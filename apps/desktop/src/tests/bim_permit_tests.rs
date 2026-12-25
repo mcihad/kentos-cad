@@ -1,4 +1,4 @@
-//! BIM ruhsat paketi (docs/adr/8075; plan/bim-plan.md BIM-14) in Paftaları toplu yayınla, opened from Ruhsat takımı: the
+//! BIM ruhsat paketi (docs/adr/8075) in Paftaları toplu yayınla, opened from Ruhsat takımı: the
 //! switch adds the IFC model and the model quality control form; Denetle writes the model in memory, reads it back and
 //! answers the form; the five results show apart and the questions left to the author take Evet or Hayır with a note.
 //! The section building as drawn still lacks mandatory fields, so the package's errors stop the publication; declared as

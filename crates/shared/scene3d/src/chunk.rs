@@ -1,4 +1,4 @@
-//! Large triangle meshes cut into tiles (plan/3d.md SCENE-PREC-04, 11, SCENE-STREAM-01, 17): a binary tree over the
+//! Large triangle meshes cut into tiles: a binary tree over the
 //! triangles' centroids, each split at the median along the longest side of the centroids' box, until a tile holds at
 //! most `max_triangles` and spans at most `max_extent` metres. Each leaf is a content: its vertices once, as float32
 //! offsets from its own f64 origin (its bounds' middle), so the rounding is bounded by the tile's extent and not by
@@ -40,7 +40,7 @@ pub struct Limits {
 
 impl Default for Limits {
     /// 32 768 triangles and 1 000 m: a draw call large enough to be cheap, small enough to cull; and a float32 offset
-    /// within 500 m of its origin keeps a half unit in the last place of 0.03 mm (plan/3d.md §5).
+    /// within 500 m of its origin keeps a half unit in the last place of 0.03 mm.
     fn default() -> Self {
         Limits {
             max_triangles: 32_768,

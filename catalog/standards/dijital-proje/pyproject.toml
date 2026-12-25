@@ -1,4 +1,4 @@
-# Dijital proje yönetmeliğinin denetimleri: KentOS'un ortak Python kuralları (plan/bim-plan.md K10). Kitaplık
+# Dijital proje yönetmeliğinin denetimleri: KentOS'un ortak Python kuralları. Kitaplık
 # kullanmaz; yalnız Python'un kendisi ve KentOS'un verdiği `kentos.ext`. `uv lock` uv.lock'u buradan yazar.
 [project]
 name = "dijital-proje"

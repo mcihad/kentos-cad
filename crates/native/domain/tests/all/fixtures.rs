@@ -75,7 +75,7 @@ fn new_entity(value: &Value, at: &str) -> Outcome<Entity> {
     serde_json::from_value(value).or_else(|e| fail(format!("{at}: nesne okunamadı: {e}")))
 }
 
-/// `patch` over `base`, as the web's `{ ...before, ...patch }`: a null removes the field.
+/// `patch` over `base`: a null removes the field.
 fn patched(mut base: Value, patch: &Value, at: &str) -> Outcome<Value> {
     let (Some(object), Some(patch)) = (base.as_object_mut(), patch.as_object()) else {
         return fail(format!("{at}: yama bir nesne olmalı"));
@@ -388,7 +388,7 @@ fn apply(doc: &mut Document, state: &mut State, step: &Value, at: &str) -> Outco
             );
             Value::Null
         }
-        // A layer's fields and the keys its objects' attributes move to (docs/adr/0199 §3).
+        // A layer's fields and the keys its objects' attributes move to.
         "setLayerFields" => {
             let fields: Vec<kentos_contracts::LayerField> =
                 serde_json::from_value(step.get("fields").cloned().unwrap_or(json!([])))
@@ -422,7 +422,7 @@ fn apply(doc: &mut Document, state: &mut State, step: &Value, at: &str) -> Outco
                 frozen: None,
                 source_crs: None,
                 geometry: None,
-                // A data layer's table (docs/adr/9101 §2), as `LayerInit` carries it.
+                // A data layer's table, as `LayerInit` carries it.
                 data: match layer.get("data") {
                     None => None,
                     Some(v) => serde_json::from_value(v.clone())
@@ -444,19 +444,19 @@ fn apply(doc: &mut Document, state: &mut State, step: &Value, at: &str) -> Outco
                     .and_then(Value::as_bool)
                     .unwrap_or(false),
                 style,
-                // A layer's own snapping, as the web's `LayerInit` carries it.
+                // A layer's own snapping.
                 snap: match layer.get("snap") {
                     None => None,
                     Some(v) => serde_json::from_value(v.clone())
                         .or_else(|e| fail(format!("{at}: kenet okunamadı: {e}")))?,
                 },
-                // Its fields (docs/adr/0199 §1), as `LayerInit` carries them.
+                // Its fields, as `LayerInit` carries them.
                 fields: match layer.get("fields") {
                     None => Vec::new(),
                     Some(v) => serde_json::from_value(v.clone())
                         .or_else(|e| fail(format!("{at}: alanlar okunamadı: {e}")))?,
                 },
-                // A service and a feed (docs/adr/0208 §2), as `LayerInit` carries them.
+                // A service and a feed, as `LayerInit` carries them.
                 service: match layer.get("service") {
                     None => None,
                     Some(v) => serde_json::from_value(v.clone())
@@ -467,7 +467,7 @@ fn apply(doc: &mut Document, state: &mut State, step: &Value, at: &str) -> Outco
                     Some(v) => serde_json::from_value(v.clone())
                         .or_else(|e| fail(format!("{at}: kaynak okunamadı: {e}")))?,
                 },
-                // A time setting, a scenario and its base layer (docs/adr/0210 §2), as `LayerInit` carries them.
+                // A time setting, a scenario and its base layer, as `LayerInit` carries them.
                 time: match layer.get("time") {
                     None => None,
                     Some(v) => serde_json::from_value(v.clone())
@@ -482,7 +482,7 @@ fn apply(doc: &mut Document, state: &mut State, step: &Value, at: &str) -> Outco
                     .get("replaces")
                     .and_then(Value::as_str)
                     .map(str::to_owned),
-                // A filter (docs/adr/0211 §2), as `LayerInit` carries it.
+                // A filter, as `LayerInit` carries it.
                 filter: match layer.get("filter") {
                     None => None,
                     Some(v) => serde_json::from_value(v.clone())

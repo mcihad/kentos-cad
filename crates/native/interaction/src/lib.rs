@@ -41,7 +41,7 @@
 //!   koordinatlara yapıştır ([`clipboard`]) and the paste tool ([`paste`]),
 //!   writing through the document as the web's do; Kaydır and Pencere
 //!   yakınlaştır ([`navigate`]), which ask the host for view changes;
-//! - Çizimden ([`pick`], docs/adr/0070): one point for a window, handed to the host;
+//! - Çizimden ([`pick`]): one point for a window, handed to the host;
 //! - Öznitelikler's writes ([`properties`], docs/adr/0066): the layer, colour,
 //!   symbol, attributes and label through `cad.entities.set`, a geometry
 //!   value through `cad.entities.edit`;
@@ -56,8 +56,7 @@
 //!   ([`offset`]) and the array along a path ([`array_path`]);
 //! - docs/adr/0141: the view history ([`view_history`]), the views left by
 //!   navigating, for Önceki and Sonraki görünüm; Mesafe ölç's fixed first point
-//!   and Alan hesapla's İçine tıkla and Alan olarak çiz ([`path`]); Dik ayak
-//!   ölç ([`station_offset`]); Çitle seç, Daireyle seç and İçeren alanı seç
+//!   and Alan hesapla's İçine tıkla and Alan olarak çiz ([`path`]); Çitle seç, Daireyle seç and İçeren alanı seç
 //!   ([`select_fence`], [`select_circle`], [`select_containing`]), which select
 //!   what a fence crosses, a circle holds or touches and the areas around a
 //!   point, and go back to Seç;
@@ -66,15 +65,6 @@
 //!   Sıfırla) through `cad.entities.edit`; [`elevation`] reads them for
 //!   Öznitelikler, the grip's tag, Koordinat oku and the hover card, and
 //!   builds what Kot ver and Öznitelikler write;
-//! - docs/adr/0148: Topolojik temizlik ([`topology`]), which puts line work
-//!   and area outlines right within a typed tolerance through
-//!   `cad.entities.edit`;
-//! - docs/adr/0151: Toplu alan ([`polygonize`]), which makes every region
-//!   the line work closes an area, its label the attribute, through
-//!   `cad.entities.create`;
-//! - docs/adr/0162: Bitişik alan ([`adjoin`], a shape of [`path`]), which
-//!   writes the region a drawn path closes with the neighbouring areas
-//!   through `cad.entities.create`;
 //! - the geometry store kept in step with the document ([`Spatial`]): what
 //!   a click picks, a box selects and a point snaps to;
 //! - [`Format`]: numbers as the web shows them in messages and the tag.
@@ -303,7 +293,7 @@ pub mod regular;
 pub mod reshape;
 #[path = "core/reshape_by.rs"]
 pub mod reshape_by;
-// Parsel alan çizelgesini yerleştir: the window's table hung from the cursor (docs/adr/9306).
+// Parsel alan çizelgesini yerleştir: the window's table hung from the cursor.
 #[path = "arch/arch_layer.rs"]
 pub mod arch_layer;
 #[path = "core/escape_tool.rs"]

@@ -1,7 +1,7 @@
 //! `cad.fields.edit` v1 (docs/adr/0325 §1–§3): a field put into a text in place of some of its letters, taken out
 //! (its letters stay as text), formatted, or the fields written again (Alanları yenile), each as one undo step. The
 //! value is the document's rule (`kentos_domain::text_fields`); the document keeps the fields with their sources at
-//! every later step. The web is paused (docs/adr/0228): the desktop's handler alone, passing
+//! every later step. The web is paused: the desktop's handler alone, passing
 //! `fixtures/commands/v1/cad.fields.edit.json`.
 
 use std::collections::HashSet;

@@ -1,4 +1,4 @@
-//! Eklentiler's views (plan/eklenti.md ADIM 18, D1): Kurulu, Bulunabilir, Güncellenebilir, Yeni and Sorunlu, each with
+//! Eklentiler's views: Kurulu, Bulunabilir, Güncellenebilir, Yeni and Sorunlu, each with
 //! its count, the lists filtered by a word (name, summary, description, keywords, id, publisher).
 //! "Yeni" is what came to the catalog since its previous opening: what was seen is kept beside the registry
 //! (`katalog-gorulen.json`), and a session's list does not change while it is looked at.

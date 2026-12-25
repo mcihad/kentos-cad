@@ -1,7 +1,7 @@
 //! The Denetim tab's standards findings (bim-plan K10): the standards packages' Python rules, listed in the Mevzuat group
 //! beside the regulation's other findings, each naming its article.
 //!
-//! - **Dijital proje** (`dijital_proje.mimari.denetle`): EK-3 and EK-4 (docs/adr/8064; plan/bim-plan.md BIM-03), the
+//! - **Dijital proje** (`dijital_proje.mimari.denetle`): EK-3 and EK-4 (docs/adr/8064), the
 //!   sheets from the model (docs/adr/8065, BIM-04) and the model quality control form (EK-9, docs/adr/8074), on the
 //!   drawing's CAD facts (`kentos_standards::audit_facts::cad`) and on the facts of the IFC file KentOS would write now,
 //!   read back (`crate::ifc_facts`).
@@ -16,7 +16,7 @@
 //!   worked out off the window's thread, on a reading copy of the drawing taken when the check is asked; the rules run
 //!   in their own short processes, one after the other; an answer to an older ask (its generation) is dropped, and the
 //!   last answer is put back after each check until the new one comes.
-//! - **The model the form reads** (docs/adr/8116; Dijital Proje Yön. Md. 15, plan/bim-plan.md K4): the drawing's model
+//! - **The model the form reads** (docs/adr/8116; Dijital Proje Yön. Md. 15): the drawing's model
 //!   now, written in memory and read back; or, when asked, the last delivered model as it went (its folder's IFC file,
 //!   `kentos_native_application::delivered_model`). Either way the line over the table names the last delivered model
 //!   and how the drawing differs from it, or why it could not be read.

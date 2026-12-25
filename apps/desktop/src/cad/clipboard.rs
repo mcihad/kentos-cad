@@ -6,7 +6,7 @@
 //! (`tool.copyBase`, `kentos_interaction::copy_base`).
 //!
 //! The clipboard is the app's, not the drawing's: it outlives the drawing on
-//! screen and never reaches the system clipboard, as on the web. A command
+//! screen and never reaches the system clipboard. A command
 //! the web has switched off (copying with nothing selected, pasting with an
 //! empty clipboard) does nothing here either.
 
@@ -90,7 +90,7 @@ impl App {
     }
 
     /// Yapıştır: the paste tool with a copy of the clipboard, in place of
-    /// whatever ran (the web's `tools.run(new PasteTool(…), 'Yapıştır')`);
+    /// whatever ran;
     /// Blok olarak yapıştır with `as_block`.
     fn paste(&mut self, as_block: bool) -> Task<Message> {
         if !self.clipboard_available("edit.paste") {

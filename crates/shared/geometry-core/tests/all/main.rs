@@ -56,7 +56,7 @@ mod reshape;
 mod ring_direction;
 mod roofs;
 mod sections;
-// A record without a geometry (docs/adr/0410).
+// A record without a geometry.
 mod records;
 mod selection;
 mod snap;

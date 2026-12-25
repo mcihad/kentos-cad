@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The drawing of the exchange round-trip check (`file.exchange.check`, docs/adr/1660; plan/map-cad.md MAP-17).
+"""The drawing of the exchange round-trip check (`file.exchange.check`, docs/adr/1660).
 
 A small survey drawing at real coordinates (TUREF / TM36, EPSG:5256): spot heights with Z, a route polyline with Z
 and M, a road edge with an arc (bulge), a manhole circle, a parcel with a hole, a text, attributes (text and number)

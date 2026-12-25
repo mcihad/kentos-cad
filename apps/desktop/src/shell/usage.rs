@@ -121,7 +121,7 @@ fn play(
         // The command history open for the picture, so it shows what the tools said, where the
         // window has room for it (the status bar says the last message in a small one); closed
         // again while the steps play (its scrolling is no operation the trace player follows).
-        // A panel the trace opened itself (a tab it works in, docs/adr/0178) stays open, as on the web.
+        // A panel the trace opened itself (a tab it works in, docs/adr/0178) stays open.
         let opened = app.command_expanded;
         app.command_expanded = opened || size.height >= 800.0;
         snapshot.settle(app, App::view, &mut update);

@@ -1,4 +1,4 @@
-//! IFC dışa aktar (bina) (plan/architecture-advanced.md M47, docs/adr/8047, `arch.ifcExport`): the drawing's building
+//! IFC dışa aktar (bina) (docs/adr/8047, `arch.ifcExport`): the drawing's building
 //! written to an IFC 4.3 file where the user says, by `cad.arch.ifc`; the drawing does not change. What the file does
 //! not hold (an object without a body) and a body that is not closed are said as the command's warnings. IFC dışa aktar
 //! (bina, kesilmiş gövde) (`arch.ifcExportCut`, docs/adr/8071 §4) writes the bodies already cut (Reference View). A
@@ -231,7 +231,7 @@ impl ArchIfcApp for App {
         }
     }
 
-    /// The file written, with Görüntüle: it opens in IFC modeli (ifc_viewer.rs, plan/ifc-uyum.md IFC-12).
+    /// The file written, with Görüntüle: it opens in IFC modeli (ifc_viewer.rs).
     fn offer_ifc_view(&mut self, path: PathBuf, title: String) {
         let open = crate::ifc_viewer::msg(crate::ifc_viewer::Event::Open(path.clone()));
         self.toast(

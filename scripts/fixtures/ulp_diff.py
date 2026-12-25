@@ -17,7 +17,7 @@ Two versions of a file, read:
   python3 scripts/fixtures/ulp_diff.py old.json new.json --abs 1e-8
   git show HEAD:fixtures/x.ifc | python3 scripts/fixtures/ulp_diff.py - fixtures/x.ifc --text   # a text file's numbers
 
-A file recorded by a program that is gone (the web's recorders), patched: its frozen test, run with
+A file recorded by a program that is gone, patched: its frozen test, run with
 KENTOS_WRITE_FROZEN=<folder>, writes what it computes now as a list of patches, `[{"at": [path…], "value": …}, …]`;
 this writes those values into the file where they differ, each number that moved as its fewest digits (JavaScript's
 form, the recorders'), every other byte as it was:

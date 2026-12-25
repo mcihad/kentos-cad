@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use super::*;
 
 /// A component of a template's side, outward from the axis: its width and cross slope (a grade: rise over run, −0.025
-/// is −2.5 %; falling outward negative; docs/adr/0977).
+/// is −2.5 %; falling outward negative).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -47,16 +47,16 @@ pub struct TemplateSideDef {
     pub fill: f64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ditch: Option<TemplateDitchDef>,
-    /// The cut slope's benches (berme, docs/adr/0958; KCAD schema 177).
+    /// The cut slope's benches (berme; KCAD schema 177).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bench: Option<TemplateBenchDef>,
-    /// The fill slope's benches (docs/adr/0958; KCAD schema 177).
+    /// The fill slope's benches (KCAD schema 177).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fill_bench: Option<TemplateBenchDef>,
 }
 
-/// A slope's benches (docs/adr/0958): every `height` m up a cut slope or down a fill slope a bench `width` m wide, its
-/// surface falling `fall` outward (a grade, 0.04 is 4 %; absent: level; docs/adr/0977). From the project's geotechnical report: KentOS gives none.
+/// A slope's benches: every `height` m up a cut slope or down a fill slope a bench `width` m wide, its
+/// surface falling `fall` outward (a grade, 0.04 is 4 %; absent: level). From the project's geotechnical report: KentOS gives none.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -70,7 +70,7 @@ pub struct TemplateBenchDef {
     pub fall: f64,
 }
 
-/// A template (docs/adr/0903 §3): its left side and its right; absent right: the left's mirror.
+/// A template: its left side and its right; absent right: the left's mirror.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -83,13 +83,13 @@ pub struct TemplateDef {
     pub left: TemplateSideDef,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub right: Option<TemplateSideDef>,
-    /// The pavement under the finish grade, both sides alike (docs/adr/0975 §2); absent: none (an older template).
+    /// The pavement under the finish grade, both sides alike; absent: none (an older template).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pavement: Option<PavementDef>,
 }
 
-/// A pavement layer: its name (aşınma, binder, temel …), its thickness and an optional material code (a pay item's,
-/// docs/adr/0909).
+/// A pavement layer: its name (aşınma, binder, temel …), its thickness and an optional material code
+/// (a pay item's).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -101,7 +101,7 @@ pub struct PavementLayerDef {
     pub material: Option<String>,
 }
 
-/// How a pavement's layers end at a side's hinge (docs/adr/0975 §1).
+/// How a pavement's layers end at a side's hinge.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(tag = "kind", rename_all = "camelCase", deny_unknown_fields)]
@@ -124,7 +124,7 @@ pub struct PavementDef {
     pub edge: PavementEdge,
 }
 
-/// How a sample line set's stations are had (docs/adr/0903 §2).
+/// How a sample line set's stations are had.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(tag = "method", rename_all = "camelCase", deny_unknown_fields)]
@@ -141,7 +141,7 @@ pub enum SectionStations {
         every: f64,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         geometry: bool,
-        /// On curves and clothoids every round `curve` metres too (docs/adr/0933 §3; schema 168).
+        /// On curves and clothoids every round `curve` metres too (schema 168).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
         curve: Option<f64>,
@@ -149,7 +149,7 @@ pub enum SectionStations {
     /// Where the centreline's ground breaks (it crosses a triangle's edge of the set's surface) from `from` to `to`,
     /// kept so the ground read linearly between two sections is within `tolerance` metres of the exact profile, with
     /// no gap longer than `most` metres where the profile has a break to fill it, and with the curves' points and the
-    /// profile's PVIs when `geometry` (docs/adr/0933 §3; schema 168).
+    /// profile's PVIs when `geometry` (schema 168).
     #[serde(rename_all = "camelCase")]
     Breaks {
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
@@ -173,7 +173,7 @@ pub enum SectionStations {
     Lines { uids: Vec<String> },
 }
 
-/// A sample line set (docs/adr/0903 §1–§2): on an alignment of its own PIs (its revision held), with an optional profile
+/// A sample line set: on an alignment of its own PIs (its revision held), with an optional profile
 /// on it, template and surface; its swath widths and how its stations are had.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -194,7 +194,7 @@ pub struct SectionSetDef {
     pub template: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub surface: Option<String>,
-    /// The superelevation schedule on the same alignment its lanes take their cross slopes from (docs/adr/0904 §3).
+    /// The superelevation schedule on the same alignment its lanes take their cross slopes from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub superelevation: Option<String>,
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
@@ -202,13 +202,13 @@ pub struct SectionSetDef {
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
     pub right: f64,
     pub stations: SectionStations,
-    /// Lines that meet on a curve's inside are shortened to their meeting, nearest first (docs/adr/0933 §1; schema
+    /// Lines that meet on a curve's inside are shortened to their meeting, nearest first (schema
     /// 166); otherwise they are left and said.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub clip: bool,
 }
 
-/// A curve's superelevation (docs/adr/0904 §2): its PI, the full rate (a grade, 0.07 is 7 %), the runoff length (level crown to full
+/// A curve's superelevation: its PI, the full rate (a grade, 0.07 is 7 %), the runoff length (level crown to full
 /// rate), the share of the runoff before the curve (0–1) and the extra width on its inside.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -240,7 +240,7 @@ pub struct SuperRowDef {
     pub right: f64,
 }
 
-/// How a superelevation schedule is had (docs/adr/0904 §2).
+/// How a superelevation schedule is had.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(tag = "method", rename_all = "camelCase", deny_unknown_fields)]
@@ -251,8 +251,8 @@ pub enum SuperelevationMethod {
     Stations { rows: Vec<SuperRowDef> },
 }
 
-/// A superelevation schedule (docs/adr/0904): on an alignment of its own PIs (its revision held), the normal cross
-/// slopes of the left and the right side (grades, outward; falling outward negative; docs/adr/0977) and how it is had.
+/// A superelevation schedule: on an alignment of its own PIs (its revision held), the normal cross
+/// slopes of the left and the right side (grades, outward; falling outward negative) and how it is had.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -271,12 +271,12 @@ pub struct SuperelevationDef {
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "grade")))]
     pub normal_right: f64,
     pub method: SuperelevationMethod,
-    /// The line the traveled way turns about (docs/adr/0931 §1); absent: the centreline.
+    /// The line the traveled way turns about; absent: the centreline.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pivot: Option<SuperelevationPivot>,
 }
 
-/// The axis of rotation of a superelevation (docs/adr/0931 §1): the centreline, an edge of the traveled way by side,
+/// The axis of rotation of a superelevation: the centreline, an edge of the traveled way by side,
 /// or the curve's inside or outside edge.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -301,8 +301,8 @@ impl SuperelevationPivot {
     }
 }
 
-/// A corridor's region (docs/adr/0905 §1): the alignment's stations it spans (m) and its template; and an optional
-/// slope transition (docs/adr/0960, KCAD schema 178): over its first `transition` m the sides' cut and fill slopes go
+/// A corridor's region: the alignment's stations it spans (m) and its template; and an optional
+/// slope transition (KCAD schema 178): over its first `transition` m the sides' cut and fill slopes go
 /// linearly from the region before's template's to its own. The region before ends where it starts.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -318,7 +318,7 @@ pub struct CorridorRegionDef {
     pub transition: Option<f64>,
 }
 
-/// A corridor (docs/adr/0905): on an alignment of its own PIs (its revision held), its profile's elevations, the
+/// A corridor: on an alignment of its own PIs (its revision held), its profile's elevations, the
 /// surface its slopes meet, an optional superelevation schedule, the swath searched on each side (m), how often it
 /// is sampled (the tangent and curve intervals, an optional chord tolerance; the profile's points, the critical
 /// stations and the stations written) and its regions in order.
@@ -361,16 +361,16 @@ pub struct CorridorDef {
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
     pub stations: Vec<f64>,
     pub regions: Vec<CorridorRegionDef>,
-    /// The chord height the profile's vertical curves are divided by (m; docs/adr/0939 §1; schema 170).
+    /// The chord height the profile's vertical curves are divided by (m; schema 170).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
     pub vertical_sag: Option<f64>,
-    /// The sections between stations measured and the stations refined (docs/adr/0939 §2; schema 170).
+    /// The sections between stations measured and the stations refined (schema 170).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub refine: Option<CorridorRefineDef>,
 }
 
-/// How a corridor's sampling is checked (docs/adr/0939 §2): the plan distance and the height a section between two
+/// How a corridor's sampling is checked: the plan distance and the height a section between two
 /// stations may stray from their straight join (m; absent: not checked), and the least step an interval is halved to
 /// (m). A section whose kind changes (cut to fill, a slope that meets nothing, none) halves it in any case.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -387,7 +387,7 @@ pub struct CorridorRefineDef {
     pub least: f64,
 }
 
-/// How an earthwork volume is computed (docs/adr/0906 §2–§3).
+/// How an earthwork volume is computed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -398,13 +398,13 @@ pub enum VolumeMethod {
     Prismoidal,
     /// Between the corridor's top surface and the terrain, the triangulations laid over each other.
     Surfaces,
-    /// Between the corridor's top surface and the terrain on a regular grid (docs/adr/0974; schema 179): at each cell's
+    /// Between the corridor's top surface and the terrain on a regular grid (schema 179): at each cell's
     /// centre the two heights' difference times the cell's area (the midpoint rule), the cell (`cell`, m) given by
     /// the volume; KentOS gives none.
     Grid,
 }
 
-/// The factors over a stretch of stations (docs/adr/0906 §4): the cut's (bank to the volume it makes, kabarma) and the
+/// The factors over a stretch of stations: the cut's (bank to the volume it makes, kabarma) and the
 /// fill's (compacted to the volume it needs, sıkışma), each a multiplier; absent: not converted.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -420,12 +420,12 @@ pub struct VolumeFactorDef {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub fill: Option<f64>,
-    /// The soil's densities from the soil report (docs/adr/0957; KCAD schema 176): the factors follow from them, the
+    /// The soil's densities from the soil report (KCAD schema 176): the factors follow from them, the
     /// cut's bank over loose, the fill's compacted over loose (both volumes in loose m³, as a truck carries them); a
     /// row with densities writes no factor of its own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub densities: Option<VolumeDensities>,
-    /// Where its factors or densities come from (the soil report, its borehole or test), in words (docs/adr/0957).
+    /// Where its factors or densities come from (the soil report, its borehole or test), in words.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source: Option<String>,
 }
@@ -454,7 +454,7 @@ pub struct VolumeDensities {
     pub compacted: f64,
 }
 
-/// The topsoil stripped over a stretch of stations (docs/adr/0906 §6): its depth (m) under the earthwork's footprint.
+/// The topsoil stripped over a stretch of stations: its depth (m) under the earthwork's footprint.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -467,8 +467,8 @@ pub struct VolumeStripDef {
     pub depth: f64,
 }
 
-/// The fill's foundation benched (diş kazısı, docs/adr/0906 §6): where the ground falls across steeper than `slope`
-/// (a grade, 0.2 is 20 %; docs/adr/0977) under a fill, steps `height` (m) high; both the project's (its regulation, its soil report).
+/// The fill's foundation benched (diş kazısı): where the ground falls across steeper than `slope`
+/// (a grade, 0.2 is 20 %) under a fill, steps `height` (m) high; both the project's (its regulation, its soil report).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -479,7 +479,7 @@ pub struct VolumeBenchDef {
     pub height: f64,
 }
 
-/// A source a road answer was computed from, as it is now (docs/adr/1038, 1039, 1040): its id and revision (0 where
+/// A source a road answer was computed from, as it is now: its id and revision (0 where
 /// the project has no such source).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -490,7 +490,7 @@ pub struct RoadSource {
     pub revision: u32,
 }
 
-/// The terrain surface a road answer was computed on (docs/adr/1038, 1039, 1040): its id, the digest of what it is
+/// The terrain surface a road answer was computed on: its id, the digest of what it is
 /// made of now (the drawing's points and lines it was triangulated from, with its method; absent where the project
 /// has no such surface) and the digest it was last accepted from (absent: never accepted). The two differ when the
 /// drawing changed after the surface was accepted: the answer is the drawing's of now.
@@ -505,7 +505,7 @@ pub struct RoadSurfaceSource {
     pub built: Option<String>,
 }
 
-/// What an earthwork volume is computed from, each as it is now (docs/adr/1040; ROAD-VOL-01): its corridor, the
+/// What an earthwork volume is computed from, each as it is now: its corridor, the
 /// corridor's alignment and profile, its regions' templates in order and once each, its superelevation schedule and
 /// its terrain surface (the original ground; the design is the corridor's).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -521,7 +521,7 @@ pub struct VolumeSources {
     pub surface: RoadSurfaceSource,
 }
 
-/// An approved earthwork volume's figures (docs/adr/0906 §5): when and by which revision of its definition, a note,
+/// An approved earthwork volume's figures: when and by which revision of its definition, a note,
 /// the totals and each stretch's cut and fill (from, to, cut, fill; the stretches with volume) as they were.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -549,25 +549,25 @@ pub struct VolumeApprovalDef {
     pub bench: Option<f64>,
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "volume")))]
     pub rows: Vec<[f64; 4]>,
-    /// Its number among the volume's approvals, from 1 (docs/adr/0950; schema 173); 0: approved before approvals were
+    /// Its number among the volume's approvals, from 1 (schema 173); 0: approved before approvals were
     /// numbered.
     #[serde(default, skip_serializing_if = "is_zero_u32")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub number: u32,
-    /// How it ended, in the volume's history (docs/adr/0950; schema 173): none while it stands.
+    /// How it ended, in the volume's history (schema 173): none while it stands.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ended: Option<VolumeApprovalEnd>,
-    /// What the figures were computed from when approved, each as it was then (docs/adr/1041; schema 197): none on an
+    /// What the figures were computed from when approved, each as it was then (schema 197): none on an
     /// approval made before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sources: Option<VolumeSources>,
-    /// The method's algorithm by name and version they were computed by (docs/adr/1040, 1041; schema 197): none on an
+    /// The method's algorithm by name and version they were computed by (schema 197): none on an
     /// approval made before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub algorithm: Option<String>,
 }
 
-/// How an approval ended (docs/adr/0950): the day (YYYY-MM-DD; none where it was not given), whether it was revoked
+/// How an approval ended: the day (YYYY-MM-DD; none where it was not given), whether it was revoked
 /// (else a later approval took its place) and why.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -581,7 +581,7 @@ pub struct VolumeApprovalEnd {
     pub note: Option<String>,
 }
 
-/// An earthwork volume (docs/adr/0906, Kübaj): a corridor's, by a method, with the factors by stations.
+/// An earthwork volume (Kübaj): a corridor's, by a method, with the factors by stations.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -604,25 +604,25 @@ pub struct VolumeDef {
     /// Its figures as approved; an approved volume's definition does not change.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub approved: Option<VolumeApprovalDef>,
-    /// Its approvals that ended, oldest first, each as it was approved with how it ended (docs/adr/0950; schema 173):
+    /// Its approvals that ended, oldest first, each as it was approved with how it ended (schema 173):
     /// never changed nor removed.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub history: Vec<VolumeApprovalDef>,
-    /// Which two lines it measures between (docs/adr/0975 §2); absent: the road's top against the
+    /// Which two lines it measures between; absent: the road's top against the
     /// ground, stripped when it strips (as before the rule).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rule: Option<VolumeRule>,
-    /// The volume on a curve by the sections' moments (docs/adr/0934; schema 169): each section's effective area
+    /// The volume on a curve by the sections' moments (schema 169): each section's effective area
     /// `A + κ·Q`; the average end area method only.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub curve: bool,
-    /// The grid method's cell (m, docs/adr/0974; schema 179): 0.01 to 1000; the grid method only.
+    /// The grid method's cell (m; schema 179): 0.01 to 1000; the grid method only.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
     pub cell: Option<f64>,
 }
 
-/// An earthwork volume's rule (docs/adr/0975 §2): the road's top (Yol) or the formation (Formasyon) against the ground
+/// An earthwork volume's rule: the road's top (Yol) or the formation (Formasyon) against the ground
 /// (Zemin) or the ground with its topsoil stripped (Bitkisel Toprak). The topsoil stripped is its own item (Sıyırma
 /// Kazısı) whichever rule.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -655,7 +655,7 @@ impl VolumeRule {
     }
 }
 
-/// A borrow site or a waste site on a mass haul diagram (docs/adr/0907 §1): its name, kind, station and the volume
+/// A borrow site or a waste site on a mass haul diagram: its name, kind, station and the volume
 /// (m³, in the volume sheet's state) it gives (borrow) or takes (waste) there.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -667,7 +667,7 @@ pub struct HaulSiteDef {
     pub station: f64,
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "volume")))]
     pub volume: f64,
-    /// Where it lies off the road, in plan (docs/adr/0955; KCAD schema 175): it is reached along the diagram's haul
+    /// Where it lies off the road, in plan (KCAD schema 175): it is reached along the diagram's haul
     /// road network, which says where it meets the alignment and how far; `station` is then that station as last
     /// written. None: on the road at `station`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -675,7 +675,7 @@ pub struct HaulSiteDef {
     pub at: Option<crate::Vec2>,
 }
 
-/// A mass haul diagram's haul road network (docs/adr/0955; KCAD schema 175): the line and polyline objects on these
+/// A mass haul diagram's haul road network (KCAD schema 175): the line and polyline objects on these
 /// layers are its roads; two join where an end of one lies within `connect` (m) of the other; a road joins the
 /// alignment where an end lies within `reach` (m) of its centre line (none: `connect`).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -699,7 +699,7 @@ pub enum HaulSiteKind {
     Waste,
 }
 
-/// A mass haul diagram's prices (docs/adr/0907 §5): the currency, the overhaul's price per m³·km beyond the free haul,
+/// A mass haul diagram's prices: the currency, the overhaul's price per m³·km beyond the free haul,
 /// the waste's and the borrow's per m³ (absent: not priced), and a truck's payload (m³, in the volume sheet's state) for
 /// the trips; all the project's (its contract and price list).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -721,7 +721,7 @@ pub struct HaulCostDef {
     pub payload: Option<f64>,
 }
 
-/// A mass haul diagram (docs/adr/0907): an earthwork volume's mass ordinate against a balance line (m³), with a free
+/// A mass haul diagram: an earthwork volume's mass ordinate against a balance line (m³), with a free
 /// haul distance (m; absent: none, every haul is overhaul) and borrow and waste sites.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -744,24 +744,24 @@ pub struct HaulDef {
     /// Its prices and the truck's payload.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cost: Option<HaulCostDef>,
-    /// The cut unsuitable for fill, by stations (docs/adr/0944; KCAD schema 171).
+    /// The cut unsuitable for fill, by stations (KCAD schema 171).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub unsuitable: Vec<HaulUnsuitableDef>,
-    /// What the haul road crosses (docs/adr/0944; KCAD schema 171).
+    /// What the haul road crosses (KCAD schema 171).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub barriers: Vec<HaulBarrierDef>,
-    /// Its plan as approved (docs/adr/0954; KCAD schema 174): a plan read later against it says what changed.
+    /// Its plan as approved (KCAD schema 174): a plan read later against it says what changed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub approved: Option<HaulApprovalDef>,
-    /// Its approvals that ended, oldest first, as they were (docs/adr/0954): never changed nor removed.
+    /// Its approvals that ended, oldest first, as they were: never changed nor removed.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub history: Vec<HaulApprovalDef>,
-    /// Its haul road network, by which its sites off the road are reached (docs/adr/0955; KCAD schema 175).
+    /// Its haul road network, by which its sites off the road are reached (KCAD schema 175).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub network: Option<HaulNetworkDef>,
 }
 
-/// A haul plan as approved (docs/adr/0954): its number from 1, the day and a note; what it was made from — the
+/// A haul plan as approved: its number from 1, the day and a note; what it was made from — the
 /// diagram's revision, its volume's revision and approval number (0: not approved), the objective (cost, else the least
 /// moment); what it was — the moment (m³·m), the volume moved (m³), the cost in all where priced, each site's capacity
 /// and use; how it ended, in the history.
@@ -808,7 +808,7 @@ pub struct HaulApprovedSite {
     pub used: f64,
 }
 
-/// The share of the cut unsuitable for fill between two stations (docs/adr/0944): percent, from the soil report;
+/// The share of the cut unsuitable for fill between two stations: percent, from the soil report;
 /// KentOS gives none. It goes to waste sites only.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -822,7 +822,7 @@ pub struct HaulUnsuitableDef {
     pub share: f64,
 }
 
-/// Something the haul road crosses (docs/adr/0944): its name, station, and the extra distance a load goes round it
+/// Something the haul road crosses: its name, station, and the extra distance a load goes round it
 /// (m); absent: closed, nothing crosses.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -952,7 +952,7 @@ pub(super) fn templates_problem(list: &[TemplateDef]) -> Option<(String, String)
 pub const MAX_PAVEMENT_LAYERS: usize = 12;
 pub const MAX_PAVEMENT_DEPTH: f64 = 5.0;
 
-/// What is wrong with a pavement (docs/adr/0975 §2): at least one layer, each named and in (0, 2] m, the whole not
+/// What is wrong with a pavement: at least one layer, each named and in (0, 2] m, the whole not
 /// deeper than 5 m; the edge's slope in (0, 100]. Whether its edge meets the layers is the template's (its last
 /// component's slope) and is said when a section is built.
 pub(super) fn pavement_problem(p: &PavementDef, at: &str) -> Option<(String, String)> {
@@ -1277,7 +1277,7 @@ pub(super) fn hauls_problem(road: &RoadSettings) -> Option<(String, String)> {
     let mut names = std::collections::BTreeSet::new();
     for (i, h) in list.iter().enumerate() {
         let at = |field: &str| format!("hauls[{i}].{field}");
-        // Its approvals (docs/adr/0954): days, notes, finite figures; the standing one not ended, the history's ended,
+        // Its approvals: days, notes, finite figures; the standing one not ended, the history's ended,
         // the numbers rising.
         let day = |d: &str| {
             let b = d.as_bytes();
@@ -1780,7 +1780,7 @@ pub(super) fn volumes_problem(road: &RoadSettings) -> Option<(String, String)> {
 
 /// What is wrong with the corridors: each on an alignment of its own PIs, its profile on it, its schedule on it, its
 /// regions' templates in the project, its numbers finite and in range. Its regions' geometry is judged where it is
-/// built (docs/adr/0905 §1).
+/// built.
 pub(super) fn corridors_problem(road: &RoadSettings) -> Option<(String, String)> {
     let fail = |path: String, words: &str| Some((path, words.to_string()));
     let list = &road.corridors;
@@ -1933,7 +1933,7 @@ pub(super) fn corridors_problem(road: &RoadSettings) -> Option<(String, String)>
     None
 }
 
-/// What is wrong with a volume's sources as an approval keeps them (docs/adr/1041): ids are words, the templates at
+/// What is wrong with a volume's sources as an approval keeps them: ids are words, the templates at
 /// most a corridor's regions, the surface's digests 64 lower-case hex digits.
 pub(super) fn volume_sources_problem(s: &VolumeSources) -> Option<String> {
     let named = [&s.corridor, &s.alignment, &s.profile]

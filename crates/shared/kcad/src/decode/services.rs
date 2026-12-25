@@ -1,5 +1,5 @@
-//! Schema 32's map services (docs/specs/kcad-v2.md §6.4, §6.5,
-//! docs/adr/0208 §2): a layer node's `service` and `feed`, the settings'
+//! Schema 32's map services
+//! (docs/specs/kcad-v2.md §6.4, §6.5): a layer node's `service` and `feed`, the settings'
 //! `connections`. Each is read field by field and then checked whole by the
 //! contract's rules (`ServiceLayer::problem`, `FeatureFeed::problem`,
 //! `connections_problem`), as the writers check it; a flag written false and

@@ -1,4 +1,4 @@
-//! Son teslim edilen model in Denetim (docs/adr/8116; Dijital Proje Yön. Md. 15, plan/bim-plan.md K4): the declared
+//! Son teslim edilen model in Denetim (docs/adr/8116; Dijital Proje Yön. Md. 15): the declared
 //! building's BIM package written as Paftaları toplu yayınla writes one (the model, the form's record, the list naming
 //! both with their SHA-256, the drawing under kaynaklar when it carries it) and recorded with Teslim kaydı's command.
 //! Denetim names it over the table; asked, it reads the EK-9 form from the delivered file; a wall moved after the

@@ -1,4 +1,4 @@
-//! Zstandard decoding (RFC 8878; docs/adr/0628 §1): frames (skippable ones passed over), raw, RLE
+//! Zstandard decoding (RFC 8878): frames (skippable ones passed over), raw, RLE
 //! and compressed blocks, the literals section (raw, RLE, Huffman with one or four streams, the tree reused), the
 //! sequences section and the content checksum (xxHash64). Dictionaries are refused. Every length is checked against
 //! the caller's limit, so a hostile stream cannot make it allocate past it.

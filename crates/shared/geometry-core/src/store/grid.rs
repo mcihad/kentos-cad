@@ -1,4 +1,4 @@
-//! The one cell grid of the neighbour searches (plan/geometri.md GM-08, ADR 9406 §2): things by the squares of a grid
+//! The one cell grid of the neighbour searches (ADR 9406 §2): things by the squares of a grid
 //! they fall in or cover, keyed by the cell's column and row with the quick hash ([`super::quick`]).
 //!
 //! A place's cell is `⌊(p − origin) / side⌋` each way; a grid with no origin takes `0.0` off, which changes no bit.

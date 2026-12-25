@@ -1,5 +1,5 @@
 //! Places on an object that an annotation measures, and how they follow the
-//! object's edits (docs/adr/0249, 0263; plan/cad.md `CAD-DATA-13`, `14`, `DEC-03`).
+//! object's edits (docs/adr/0249, 0263).
 //!
 //! A place is named by the object's persistent id (kept by the caller) and a
 //! [`Place`]: a point's node, a line's or arc's start or end, a centre, a

@@ -1,7 +1,7 @@
 //! The interface without a window, driven as Iced's runtime drives it (the core's test kit, docs/adr/9199 §4.11): the
 //! app's view built, laid out and drawn by a headless renderer, wgpu when there is a GPU and tiny-skia otherwise, and the
 //! window's picture read back. The measurements of `perf` (TODOS.md PERF-03, PERF-08) and the drawing area's visual
-//! conformance (plan/render.md RM-16, docs/adr/9224) drive the app through it; a module package's tests use it too.
+//! conformance (docs/adr/9224) drive the app through it; a module package's tests use it too.
 //!
 //! Test code only.
 #![cfg_attr(not(test), allow(dead_code))]

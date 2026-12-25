@@ -1,5 +1,5 @@
 """Otel yatak odasının ve süitin içindeki kaçış uzaklığı: Binaların Yangından Korunması Hakkında Yönetmelik 50/3
-(docs/adr/8111; plan/bim-plan.md B22, BIM-13'ün konut dışı kullanımları).
+(docs/adr/8111, BIM-13'ün konut dışı kullanımları).
 
 - **50/3 (19.12.2007):** otel yatak odasında ya da süit odada en uzak noktadan çıkış kapısına uzaklık 15 m'yi aşmıyorsa
   tek kaçış kapısı yeter. (a) Aşıyorsa birbirinden uzakta en az 2 çıkış kapısı gerekir. (b) Tamamı yağmurlamalı otelde

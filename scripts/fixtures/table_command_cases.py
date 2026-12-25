@@ -1056,7 +1056,7 @@ def cases():
     rooms = copy.deepcopy(ent(10))
     cells, kept, replaced = overridden(rooms, ROOMS_NEW, "keep")
     # Under keep, a cell both the user and the file changed since the copy keeps the whole table (the rule of
-    # 5 November 2026, plan/cad-advanced.md CAD-ADV-13 “Aynı hücre çatışması”): nothing is written, said.
+    # 5 November 2026): nothing is written, said.
     assert replaced == 1, "the case's file changes one hand-edited cell"
     out.append({"name": "Güncelle: bağlı dosya, elle değişen hücreler korunur", "steps": [
         {"op": "execute", "input": {"operation": {"kind": "refresh", "uids": ["$uidOf:10"], "base": "$fixture:commands/v1/tables"}},

@@ -548,7 +548,7 @@ pub trait Flat: Sized {
     fn write_flat(&self, out: &mut String, first: &mut bool);
 }
 
-/// A boxed one's fields are the value's (a shape's large parts are held apart, plan/render.md RM-19).
+/// A boxed one's fields are the value's (a shape's large parts are held apart).
 impl<T: Flat> Flat for Box<T> {
     const NAMES: &'static [&'static str] = T::NAMES;
 

@@ -38,8 +38,8 @@ pub enum Hit {
     Extension(crate::extensions::ExtHit),
 }
 
-/// The commands `query` finds, best first (the web's `CommandRegistry.search`;
-/// the app ranks the user's models with them, `App::hits`).
+/// The commands `query` finds, best first
+/// (the app ranks the user's models with them, `App::hits`).
 #[cfg(test)]
 pub fn search(query: &str) -> Vec<&'static Command> {
     scored_commands(&fold_turkish(query))

@@ -15,7 +15,7 @@ use crate::designer::Designer;
 use crate::icons;
 use crate::message::{InspectorTab, Message};
 
-/// The drawing's tab's name by the project's type: Harita for a CBS project, Model for any other (docs/adr/9185).
+/// The drawing's tab's name by the project's type: Harita for a CBS project, Model for any other.
 pub fn model_name(workspace: Option<kentos_contracts::Workspace>) -> &'static str {
     if workspace == Some(kentos_contracts::Workspace::Gis) {
         "Harita"
@@ -30,7 +30,7 @@ fn mm1(um: f64) -> String {
 }
 
 impl Designer {
-    /// The drawing's tab's name: a CBS project's map is its Harita, a CAD drawing's its Model (docs/adr/9185).
+    /// The drawing's tab's name: a CBS project's map is its Harita, a CAD drawing's its Model.
     pub fn model_name(&self) -> &'static str {
         model_name(self.ctx.workspace)
     }

@@ -20,7 +20,7 @@ use kentos_sheet_ui::{
 };
 use kentos_ui::widget::rulers;
 
-// The tests by topic (plan/bakim.md BK-40).
+// The tests by topic.
 #[path = "designer/editing.rs"]
 mod editing;
 #[path = "designer/maps_and_output.rs"]

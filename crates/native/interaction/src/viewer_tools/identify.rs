@@ -5,7 +5,7 @@
 //! click moves the card to it; a click on nothing and Esc close it; Esc again
 //! leaves. The object is the click's first candidate (docs/adr/0187 §1).
 //! The click's other objects go to the host too: its card says how many are
-//! under the click and goes to the next (docs/adr/9145).
+//! under the click and goes to the next.
 
 use kentos_domain::Slot;
 use kentos_native_application::geometry::shape;

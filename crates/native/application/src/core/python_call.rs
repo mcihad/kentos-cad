@@ -262,10 +262,10 @@ mod tests {
     }
 }
 
-/// The text a hidden value is written as (docs/adr/0443 §2): the document core's, one for every cut.
+/// The text a hidden value is written as: the document core's, one for every cut.
 pub use kentos_domain::HIDDEN;
 
-/// The names of the fields marked `withheld` (docs/adr/0638 §5): their values stay in the drawing and are kept out
+/// The names of the fields marked `withheld`: their values stay in the drawing and are kept out
 /// of the recorder's examples and what a caller outside the program reads.
 pub fn redacted_names(doc: &kentos_domain::Document) -> Vec<String> {
     let mut names: Vec<String> = Vec::new();
@@ -280,7 +280,7 @@ pub fn redacted_names(doc: &kentos_domain::Document) -> Vec<String> {
 }
 
 /// `input` with every text value under a hidden name written as [`HIDDEN`]: a call's values, attributes,
-/// children's values and notes alike, however deep (docs/adr/0443 §2).
+/// children's values and notes alike, however deep.
 pub fn redacted(input: &Value, names: &[String]) -> Value {
     match input {
         Value::Object(map) => Value::Object(
@@ -302,7 +302,7 @@ pub fn redacted(input: &Value, names: &[String]) -> Value {
 }
 
 /// The calls as one Python script, in their order, each as [`python_call`] writes it, the hidden values
-/// written as [`HIDDEN`] (docs/adr/0443 §2).
+/// written as [`HIDDEN`].
 pub fn python_script(
     calls: &[(String, u32, Option<String>, Value, bool)],
     names: &[String],

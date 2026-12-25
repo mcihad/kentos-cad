@@ -81,15 +81,15 @@ pub fn entity_vertices(e: &Shape) -> Vec<Vec2> {
         Shape::Nurbs { ctrl, .. } => ctrl.to_vec(),
         // The corners of the part shown (docs/adr/0192 §4).
         Shape::Image { .. } => crate::geom::image::shown(e),
-        // Its frame's corners (docs/adr/0204 §7).
+        // Its frame's corners.
         Shape::Raster { .. } => crate::geom::raster::corners(e)
             .map(|c| c.to_vec())
             .unwrap_or_default(),
-        // Its plan's rectangle (docs/adr/0207 §3).
+        // Its plan's rectangle.
         Shape::PointCloud { .. } => crate::geom::pointcloud::corners(e)
             .map(|c| c.to_vec())
             .unwrap_or_default(),
-        // A record has none (docs/adr/0410).
+        // A record has none.
         Shape::Record {} => Vec::new(),
         // Its corners, its top left first (docs/adr/0184 §2).
         Shape::Table { .. } => crate::geom::table::table_geom(e)

@@ -1,4 +1,4 @@
-//! The organisation's wheel folder on the desktop (docs/adr/8057 §123, plan/eklenti.md PY-UV-27). Municipal computers
+//! The organisation's wheel folder on the desktop (docs/adr/8057 §123). Municipal computers
 //! often reach no package index; without one an extension's Python contributions never ran there. Where the policy
 //! names a folder (`wheelFolder`, a network share the IT unit fills), an extension's environment is prepared from it
 //! alone and offline, as the KentOS server prepares one (§66): wheels only, nothing built, each file against the

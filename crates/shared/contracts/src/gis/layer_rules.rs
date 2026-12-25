@@ -1,4 +1,4 @@
-//! A layer's record rules (Kayıt kuralları, docs/adr/0438 §1): the dataset's own constraints, each an
+//! A layer's record rules (Kayıt kuralları): the dataset's own constraints, each an
 //! expression over the record that every write must keep true, whatever writes it (a form, the table,
 //! a command, an import, Python or an agent). A form over the layer shows a rule on the fields it names
 //! instead of repeating it; a form's own checks stay the form's. A rule whose answer is empty (a value

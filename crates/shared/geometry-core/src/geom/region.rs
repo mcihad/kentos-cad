@@ -239,7 +239,7 @@ impl FaceIndex {
     }
 
     /// Every bounded face, smallest first; with `islands`, the closed groups
-    /// inside each as its holes (Toplu alan, docs/adr/0151 §3).
+    /// inside each as its holes (Toplu alan).
     pub fn faces(&self, islands: bool) -> Vec<Area> {
         self.outers
             .iter()

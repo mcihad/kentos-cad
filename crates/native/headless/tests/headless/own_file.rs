@@ -1,4 +1,4 @@
-//! The open drawing's own file given to the commands that take one (docs/adr/0548 §3): a file the caller gives stays; a
+//! The open drawing's own file given to the commands that take one: a file the caller gives stays; a
 //! command that takes no file is left as it was; a drawing with no file gives none.
 
 use super::*;

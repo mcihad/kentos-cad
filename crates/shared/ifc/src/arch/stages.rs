@@ -1,4 +1,4 @@
-//! The stages of the IFC building writer (arch.rs's `building` runs them in order; plan/bakim.md BK-40). Each takes
+//! The stages of the IFC building writer (arch.rs's `building` runs them in order). Each takes
 //! what it reads and gives what the later stages read.
 
 use super::*;

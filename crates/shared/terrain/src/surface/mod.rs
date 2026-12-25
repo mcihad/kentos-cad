@@ -1,4 +1,4 @@
-//! The terrain surface (docs/adr/0900): spot points and breaklines triangulated as a constrained Delaunay TIN
+//! The terrain surface: spot points and breaklines triangulated as a constrained Delaunay TIN
 //! (`kentos.cdt/1`), clipped by a draped boundary and draped voids, its outer slivers trimmed by the longest edge,
 //! and the height of a place read off its triangle. Every decision is the geometry core's exact predicates; no
 //! number is constructed (a draped ring's corner takes the height the surface has there).
@@ -24,7 +24,7 @@ use mesh::{Mesh, Walk};
 /// The algorithm's id, kept with a surface so a later one is told apart (ROAD-TIN-02).
 pub const ALGORITHM: &str = "kentos.cdt/1";
 
-/// The heights two records at one place may differ by and still be one point, in metres (ADR 0900 §3).
+/// The heights two records at one place may differ by and still be one point, in metres.
 pub const DEFAULT_TOLERANCE: f64 = 0.001;
 
 /// A surveyed point: where it is and its height, in metres in the project's plane.
@@ -39,7 +39,7 @@ pub struct SpotPoint {
     pub source: Option<String>,
 }
 
-/// A breakline (ADR 0900 §4): its corners with their heights; each of its pieces is an edge of the surface.
+/// A breakline: its corners with their heights; each of its pieces is an edge of the surface.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Breakline {
@@ -51,7 +51,7 @@ pub struct Breakline {
     pub source: Option<String>,
 }
 
-/// A boundary or a void (ADR 0900 §5): a closed ring without heights, draped on the surface.
+/// A boundary or a void: a closed ring without heights, draped on the surface.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Ring {
@@ -60,7 +60,7 @@ pub struct Ring {
     pub source: Option<String>,
 }
 
-/// What is done with the long, thin triangles of a surface's outer edge (ADR 0900 §6).
+/// What is done with the long, thin triangles of a surface's outer edge.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum EdgeMethod {
@@ -88,11 +88,11 @@ pub struct SurfaceInput {
     pub tolerance: Option<f64>,
     #[serde(default)]
     pub edge: EdgeMethod,
-    /// TIN edges put in between two corners (ADR 1560: Kenar ekle, Kenar çevir), after the breaklines; absent from the
+    /// TIN edges put in between two corners (Kenar ekle, Kenar çevir), after the breaklines; absent from the
     /// digest's input when none, so a surface without edits keeps its digest.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub edges: Vec<ForcedEdge>,
-    /// Places whose kept triangle is taken out (ADR 1560: Üçgen sil).
+    /// Places whose kept triangle is taken out (Üçgen sil).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub removed: Vec<RemovedAt>,
 }
@@ -115,7 +115,7 @@ pub struct RemovedAt {
     pub edit: u32,
 }
 
-/// An edit that could not be done on the surface made now (ADR 1560 §2): its index and why (`no_corner`: an end is
+/// An edit that could not be done on the surface made now: its index and why (`no_corner`: an end is
 /// no corner; `crosses`: it crosses a breakline, a ring or an earlier edge; `no_triangle`: no kept triangle there).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -160,7 +160,7 @@ enum Kind {
     Void,
     /// Taken off the outer edge by the edge method.
     Trimmed,
-    /// Taken out by an edit (ADR 1560: Üçgen sil).
+    /// Taken out by an edit (Üçgen sil).
     Removed,
 }
 
@@ -174,7 +174,7 @@ pub struct Report {
     pub split: usize,
     /// Triangles the edge method took off.
     pub trimmed: usize,
-    /// Triangles edits took out, and the edits that could not be done (ADR 1560); unwritten when none.
+    /// Triangles edits took out, and the edits that could not be done; unwritten when none.
     #[serde(skip_serializing_if = "is_zero")]
     pub removed: usize,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -373,7 +373,7 @@ fn is_zero(n: &usize) -> bool {
 }
 
 impl Surface {
-    /// The triangles its edits took out (ADR 1560 §2), as corner triples: drawn apart, they are no part of it.
+    /// The triangles its edits took out, as corner triples: drawn apart, they are no part of it.
     pub fn removed_triangles(&self) -> Vec<[u32; 3]> {
         self.kinds
             .iter()
@@ -436,7 +436,7 @@ fn pairs(n: usize, closed: bool) -> Vec<(usize, usize)> {
     out
 }
 
-/// The surface of `input` (ADR 0900).
+/// The surface of `input`.
 pub fn build(input: &SurfaceInput) -> Result<Surface, SurfaceError> {
     let tolerance = check(input)?;
     let mut corners = Corners::default();
@@ -460,7 +460,7 @@ pub fn build(input: &SurfaceInput) -> Result<Surface, SurfaceError> {
     }
     let rings: Vec<&Ring> = input.boundary.iter().chain(input.voids.iter()).collect();
     if !rings.is_empty() {
-        // Drape (ADR 0900 §5): the rings' corners take the heights of the surface of the points and breaklines.
+        // Drape: the rings' corners take the heights of the surface of the points and breaklines.
         let data = triangulate(&corners, &pieces, tolerance)?;
         let mut first = 0;
         for ring in &rings {
@@ -496,7 +496,7 @@ pub fn build(input: &SurfaceInput) -> Result<Surface, SurfaceError> {
             }
         }
     }
-    // Kenar ekle / Kenar çevir (ADR 1560 §2): between two corners (a ring's draped corner too), unless an end is no
+    // Kenar ekle / Kenar çevir: between two corners (a ring's draped corner too), unless an end is no
     // corner or it crosses a piece put in before it (a breakline, a ring, an earlier edge).
     let mut skipped = Vec::new();
     for e in &input.edges {
@@ -539,7 +539,7 @@ pub fn build(input: &SurfaceInput) -> Result<Surface, SurfaceError> {
         EdgeMethod::None => 0,
         EdgeMethod::MaxEdge { length } => trim(&mesh, &corners.xy, &mut kinds, length),
     };
-    // Üçgen sil (ADR 1560 §2): the kept triangle at each place goes; none there is said back.
+    // Üçgen sil: the kept triangle at each place goes; none there is said back.
     let mut removed = 0;
     let mut start = 0;
     for r in &input.removed {
@@ -733,7 +733,7 @@ fn classify(mesh: &Mesh, xy: &[Vec2], input: &SurfaceInput) -> Vec<Kind> {
     kinds
 }
 
-/// The edge method's longest outer edge (ADR 0900 §6): outer triangles with a longer outer edge go, until none is.
+/// The edge method's longest outer edge: outer triangles with a longer outer edge go, until none is.
 fn trim(mesh: &Mesh, xy: &[Vec2], kinds: &mut [Kind], length: f64) -> usize {
     let mut trimmed = 0;
     loop {

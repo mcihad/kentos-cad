@@ -1,5 +1,5 @@
 //! Changes from outside this drawing: another editor's commits, the server's
-//! copy chosen in a conflict (docs/adr/0040), as the web's `applyExternal`
+//! copy chosen in a conflict, as the web's `applyExternal`
 //! takes them.
 //!
 //! They are not this user's edits: nothing goes into the undo history, the

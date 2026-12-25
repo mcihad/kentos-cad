@@ -1,4 +1,4 @@
-//! The rule catalog compared with IFC 4.3 (ISO 16739-1:2024, `IFC4X3_ADD2`; plan/ifc-uyum.md §3, IFC-01; docs/adr/8062
+//! The rule catalog compared with IFC 4.3 (ISO 16739-1:2024, `IFC4X3_ADD2`; docs/adr/8062
 //! §5): every class, attribute, property set and property, quantity set and quantity, and predefined type the annexes
 //! print, against the schema and its official property and quantity set templates (data/ifc4x3-sozluk.json, written by
 //! scripts/mevzuat/ifc_sozluk.py from the published schema and templates; docs/adr/8062 §7). The schema is above a table's

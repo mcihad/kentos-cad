@@ -91,8 +91,8 @@ pub trait Stages {
     /// Typed text the stage reads before a point (an option, a number):
     /// what became of it, or `None` to read it as a point.
     fn typed(&mut self, text: &str, cx: &mut Context<'_>) -> Option<Flow>;
-    /// Whether text the stage did not read is read as a point (the web's
-    /// `super.input`): not by Dizi, which reads counts and spacings only.
+    /// Whether text the stage did not read is read as a point:
+    /// not by Dizi, which reads counts and spacings only.
     fn typed_points(&self) -> bool {
         true
     }
@@ -108,8 +108,8 @@ pub trait Stages {
     fn edits_sources(&self) -> bool {
         matches!(self.id(), "move" | "align")
     }
-    /// Every transform to preview, one ghost of the selection each (the web's
-    /// `previewTransforms`): the arrays' copies show without a cursor too.
+    /// Every transform to preview, one ghost of the selection each:
+    /// the arrays' copies show without a cursor too.
     fn previews(&self, hover: Option<Vec2>) -> Vec<Affine> {
         hover
             .and_then(|hover| self.preview(hover))
@@ -218,7 +218,7 @@ pub struct Modify<S: Stages> {
     /// Source-driven dimension membership, computed in a reversible document preview.
     followers: Preview,
     follower_scratch: Option<kentos_domain::Document>,
-    /// Written and left (the web's `ctx.tools.exit()` after a transform).
+    /// Written and left.
     done: bool,
 }
 
@@ -360,8 +360,7 @@ impl<S: Stages> Tool for Modify<S> {
         self.stages.snaps()
     }
 
-    /// A computed point in the stages, not while picking (the web's
-    /// `SelectionFirstTool.acceptPoint`).
+    /// A computed point in the stages, not while picking.
     fn accepts_points(&self) -> bool {
         self.stages.takes_points()
     }

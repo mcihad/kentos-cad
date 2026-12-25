@@ -361,8 +361,8 @@ impl<'a> Nurbs<'a> {
 
     /// The curve as points ([`Self::tessellate`]'s form): within `tol` of it in and near `b`, within [`TOLERANCE`] away
     /// from it, and never coarser than [`Self::tessellate`] at [`TOLERANCE`] (docs/adr/9233). A piece is near `b` when
-    /// the box of its five probes, grown by how far they stray from its chord, meets it. The deep view's curve
-    /// (plan/render.md RM-09): a NURBS kept its 0.1 mm chords at every zoom, a hundred pixels at 10⁶ px/m.
+    /// the box of its five probes, grown by how far they stray from its chord, meets it. The deep view's curve:
+    /// a NURBS kept its 0.1 mm chords at every zoom, a hundred pixels at 10⁶ px/m.
     pub fn tessellate_in_box(&self, b: &crate::geometry::Bounds, tol: f64) -> Vec<Vec2> {
         if !self.valid() || !(tol > 0.0) {
             return Vec::new();

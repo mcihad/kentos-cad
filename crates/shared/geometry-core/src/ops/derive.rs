@@ -1,4 +1,4 @@
-//! A curve as straight chords with a stated deviation (docs/adr/0530, plan/gis.md CBS-16): what a GIS dataset made
+//! A curve as straight chords with a stated deviation: what a GIS dataset made
 //! from the drawing holds of an analytic arc, circle, bulged edge, ellipse, fit-point curve or NURBS. The chords are
 //! a derivative: the curve stays the source, and each run says how far its chords come from it.
 //!

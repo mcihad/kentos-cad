@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Writes fixtures/scene3d/v1/cases.json: the shared cases of KentOS's 3D scene core (crates/shared/scene3d,
-plan/3d.md D1, docs/adr/0910 §3), their expectations computed here from the rules alone, without KentOS code:
+"""Writes fixtures/scene3d/v1/cases.json: the shared cases of KentOS's 3D scene core
+(crates/shared/scene3d, docs/adr/0910 §3), their expectations computed here from the rules alone, without KentOS code:
 
 - the camera: its translation-free rotation and projection (reversed depth, perspective's far plane at infinity), the
   frustum's verdict on boxes (the p-vertex test), a point's pixel and depth, a pixel's ray, a tile origin's offset

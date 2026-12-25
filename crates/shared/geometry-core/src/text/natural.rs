@@ -1,4 +1,4 @@
-//! Doğal sıra (docs/adr/0153 §6): how the point editor sorts names and codes
+//! Doğal sıra: how the point editor sorts names and codes
 //! on both platforms, so that P2 comes before P10 and 101/2 before 101/10.
 //! The independent reference is `scripts/fixtures/point_editor_cases.py`.
 //!

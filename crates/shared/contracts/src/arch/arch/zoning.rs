@@ -144,7 +144,7 @@ impl Zone {
     /// A zoning plan decision's Kullanım as the profile `imar-plani` writes it (its domain `plan-kullanim`) or that
     /// domain's label, its ends and Turkish case aside (docs/adr/8143): konut and MPYY's Gelişme and Yerleşik konut alanı
     /// a dwelling area (28/1-c), ticaret a commercial area (28/1-a), ticaret-konut a mixed one (28/1-b), every other use
-    /// of the list (docs/adr/9255 §12) one 28/1 gives no storey height for; none for anything else. The profile has no
+    /// of the list one 28/1 gives no storey height for; none for anything else. The profile has no
     /// code for 28/1-ç's ground storey shops: never read from a plan. The list is the profile's own, so a use it gains
     /// is read without a change here; a label it had before (“Ticaret + konut alanı”) is still read.
     pub fn from_plan(text: &str) -> Option<Zone> {

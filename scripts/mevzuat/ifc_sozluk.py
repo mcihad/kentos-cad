@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""IFC 4.3's dictionary for what the rule catalog names (docs/adr/8062; plan/ifc-uyum.md IFC-01): every class the
+"""IFC 4.3's dictionary for what the rule catalog names (docs/adr/8062): every class the
 catalog names (EK-5's, EK-6's and EK-7's tables', the relations' and the material's) with its attributes in order, each
 attribute's type and whether it is optional, and its predefined types; and every property and quantity set that
 the catalog names, with its properties' or quantities' names, kinds and types and the classes it applies to, and the

@@ -18,7 +18,7 @@ use kentos_contracts::{
 use kentos_formats::dxf;
 use kentos_formats::math::{atan2, cos, sin};
 
-// The tests by topic (plan/bakim.md BK-40).
+// The tests by topic.
 #[path = "dxf_write/annotations.rs"]
 mod annotations;
 #[path = "dxf_write/blocks.rs"]

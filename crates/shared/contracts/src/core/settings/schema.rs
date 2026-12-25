@@ -152,7 +152,7 @@ fn settings() -> Vec<SettingDescriptor> {
                 "Seçim aracında bir nesnenin üzerinde durunca türü, katmanı, uzunluğu ya da alanı gösterilir.",
             ),
         // Off by default (docs/adr/0282): the classic English CAD command names typed in the
-        // command line, beside KentOS's own; the desktop only while the web waits (ADR 0228).
+        // command line, beside KentOS's own; the desktop only while the web waits.
         boolean("drafting.autocadAliases", false)
             .hosts(&[Desktop])
             .text(
@@ -176,7 +176,7 @@ fn settings() -> Vec<SettingDescriptor> {
                 "Açıkken çizilen, düzenlenen, taşınan ve seçilen her şeyin Python karşılığı alttaki Python konsoluna yazılır; kod kopyalanıp betikte yeniden çalıştırılabilir. Konsolun kendi çalıştırmaları yazılmaz.",
             ),
         // On by default (docs/adr/0622 §4): a selection brings its kind's ribbon tab to the front,
-        // as a contextual tab does; the desktop only while the web waits (ADR 0228).
+        // as a contextual tab does; the desktop only while the web waits.
         boolean("drafting.contextualTabs", true)
             .hosts(&[Desktop])
             .text(

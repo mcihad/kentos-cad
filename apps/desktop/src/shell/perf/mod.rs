@@ -42,9 +42,9 @@ mod cursor;
 // The pointer moving over a real drawing's blocks, frame by frame (the owner's report of 1 December 2026).
 mod hover;
 mod file;
-// Real drawings (a project, NCZ, DXF, DWG): open, trace, wheel bursts, show everything, a click (plan/render.md RM-01).
+// Real drawings (a project, NCZ, DXF, DWG): open, trace, wheel bursts, show everything, a click.
 mod files;
-// The drawing area's shortcuts against frames drawn afresh, twin apps on the same input (plan/render.md RM-02).
+// The drawing area's shortcuts against frames drawn afresh, twin apps on the same input.
 mod oracle;
 pub(crate) mod frame;
 // A large mixed 2D drawing: open, frames, keys, commands, cancel, memory (docs/adr/1062).

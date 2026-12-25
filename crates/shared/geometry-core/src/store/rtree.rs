@@ -147,7 +147,7 @@ impl PackedTree {
         self.levels.last().and_then(|top| top.first())
     }
 
-    /// The items nearest something, best first (docs/adr/0215 §4): the
+    /// The items nearest something, best first: the
     /// caller's `gap`s order the boxes, its `measure`s the items, and `take`
     /// is given the measured items in order until it says stop or none is
     /// left within `max` (inclusive). A box comes off the queue before any

@@ -98,7 +98,7 @@ pub fn base_inputs(doc: &Document, user: &str, date: &str) -> RenderInputs {
             second_crs: facts.second,
             epsg: facts.epsg,
             epoch: facts.epoch,
-            // The drawing's own variables, read after the book's (docs/adr/0214 §2.3), and what the drawing says of
+            // The drawing's own variables, read after the book's, and what the drawing says of
             // itself for a title block (docs/adr/8037).
             variables: crate::inputs::drawing_variables(doc),
         },
@@ -540,7 +540,7 @@ pub(crate) fn prepare_captured(
                     | "block_field_unverified" | "block_text_field_stale" | "block_text_field_unverified" | "block_text_layout_unsupported"
                     | "block_table_field_stale" | "block_table_field_unverified"
                     | "block_table_field_source_stale" | "block_table_field_source_unverified"
-                    // A drawing not up to date on a map (docs/adr/1720): not delivered until drawn again.
+                    // A drawing not up to date on a map: not delivered until drawn again.
                     | "outdated_drawing"
             )
         }) {

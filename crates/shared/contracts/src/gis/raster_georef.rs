@@ -1,5 +1,5 @@
-//! A raster's georeference record and `cad.rasters.georef` v1 (docs/adr/0518): Raster oturt
-//! (docs/adr/0204 §6) as a persistent, reproducible operation. The record is kept on the raster (`RasterFields::georef`,
+//! A raster's georeference record and `cad.rasters.georef` v1: Raster oturt
+//! as a persistent, reproducible operation. The record is kept on the raster (`RasterFields::georef`,
 //! `.kcad` schema 88): the method, the control and check points as given (pixels of the source, targets in `srid`), the
 //! source the pixels are of (its file, embedded asset or address and its SHA-256), the control points' m0, the check
 //! points' error, and for a resampled raster the output grid and resampling. Run again with the same record, the
@@ -16,7 +16,7 @@ pub const MAX_GEOREF_NAME: usize = 64;
 /// The longest definition of the targets' system a record keeps (docs/adr/0594 §1): a WKT is a few kilobytes.
 pub const MAX_GEOREF_CRS: usize = 16 * 1024;
 
-/// A transform from the source's pixels to the drawing (docs/adr/0204 §6).
+/// A transform from the source's pixels to the drawing.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -169,7 +169,7 @@ pub struct GeorefSource {
     pub digest: Option<String>,
 }
 
-/// A resampled raster's grid: north-up, its corner on a multiple of its pixel (docs/adr/0204 §6).
+/// A resampled raster's grid: north-up, its corner on a multiple of its pixel.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -191,7 +191,7 @@ pub struct GeorefOutput {
     pub digest: Option<String>,
 }
 
-/// How a raster was georeferenced (docs/adr/0518 §1): enough to do it again.
+/// How a raster was georeferenced: enough to do it again.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

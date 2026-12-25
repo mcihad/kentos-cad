@@ -1,4 +1,4 @@
-"""Kauçuk levha's sheet in IEEE double, in the core's order of operations (ops::rubber, docs/adr/0158 §2).
+"""Kauçuk levha's sheet in IEEE double, in the core's order of operations (ops::rubber).
 
 The command cases (transform_command_cases.py) expect the platforms' geometry bit for bit, and a thin
 plate spline's bits are its solution's arithmetic:
@@ -272,7 +272,7 @@ def assert_near_reference(links, probes, metres=1e-9):
         assert off <= metres, f"{p}: {got} is {off} m from the reference {want}"
 
 
-# ── How far a shape on the sheet lies from its true image (ops::warp::bend_of, docs/adr/0158 §3) ──
+# ── How far a shape on the sheet lies from its true image (ops::warp::bend_of) ──
 # Only for the `rubber_bends` warning: how many shapes bend over 0.1 mm and the largest bend in mm with
 # one decimal. Its trigonometry (an arc's points, the nearest similarity) is Python's; the cases assert
 # that no count or shown decimal is within reach of a last-bit difference (`margins`).

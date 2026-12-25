@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The shared cases of `cad.blocks.insert` (docs/adr/0315 §4; plan/cad.md CAD-BLOCK-03, 04).
+"""The shared cases of `cad.blocks.insert` (docs/adr/0315 §4).
 
     python3 scripts/fixtures/block_insert_cases.py           # writes the file
     python3 scripts/fixtures/block_insert_cases.py --check   # writes nothing; compares

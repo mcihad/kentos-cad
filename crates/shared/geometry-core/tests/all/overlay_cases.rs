@@ -1,4 +1,4 @@
-//! The overlay's correctness corpus (docs/adr/0500, plan/gis.md CBS-13): fixtures/overlay/v1/cases.json, written by
+//! The overlay's correctness corpus (docs/adr/0500): fixtures/overlay/v1/cases.json, written by
 //! scripts/fixtures/overlay_cases.py from GEOS (straight edges) and closed forms (arcs), neither KentOS code. Each case's
 //! union, intersection and two differences must measure what the reference says, within the case's budget, with as many
 //! areas and holes; every result must be valid; union must be idempotent; the identities between the four must hold;

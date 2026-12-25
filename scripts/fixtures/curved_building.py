@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The curved building (docs/adr/8071; plan/bim-plan.md BIM-10's first acceptance): a 10 × 6 m plan whose north wall is
+"""The curved building (docs/adr/8071): a 10 × 6 m plan whose north wall is
 an arc bowing 2 m out (its line's bulge 0.4: radius 7.25 m round (5, 0.75)), on two storeys of different heights at
 different levels (Zemin ±0.00, 3.20 m; 1. kat +3.35, 2.90 m): the ground's walls from the ground slab's structure
 (−0.05, under its finish) to the 1. kat slab's underside (+3.20), the 1. kat's from +3.35 to the roof slab's (+6.25). Walls 30 cm, no layers, on their centre lines, joined at

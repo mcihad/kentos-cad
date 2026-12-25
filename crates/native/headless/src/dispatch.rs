@@ -174,7 +174,7 @@ pub fn call_envelope(
     answer
 }
 
-/// An agent's call by the protocol (docs/adr/0743): [`call_envelope`] when the drawing hides no field from
+/// An agent's call by the protocol: [`call_envelope`] when the drawing hides no field from
 /// agents; else refused when it names a hidden field ([`agent_refusal`]), and a file it writes is made without the
 /// hidden fields. The answer is the caller's to cut ([`crate::Veil::cut`]).
 pub fn call_envelope_for_agent(
@@ -205,7 +205,7 @@ pub fn call_envelope_veiled(
     call_envelope(doc, store, envelope)
 }
 
-/// Why an agent's call is refused on a drawing that hides fields (docs/adr/0743 §1): it names a hidden field.
+/// Why an agent's call is refused on a drawing that hides fields: it names a hidden field.
 pub fn agent_refusal(
     veil: &crate::Veil,
     input: &serde_json::Value,

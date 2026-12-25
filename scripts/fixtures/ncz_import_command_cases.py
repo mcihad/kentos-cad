@@ -1,5 +1,5 @@
-"""Writes fixtures/commands/v1/file.import.ncz.json: the shared cases of `file.import.ncz` (docs/adr/0138; plan/bakim.md
-BK-101).
+"""Writes fixtures/commands/v1/file.import.ncz.json: the shared cases of `file.import.ncz`
+(docs/adr/0138).
 
 Written without KentOS code, from the ADR, the DXF import's rules (docs/adr/0257 §3, whose cases'
 helpers are used here) and the NCZ files' generator (ncz_reference.py, which says what each file holds):

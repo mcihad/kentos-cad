@@ -291,7 +291,7 @@ fn centre_line_offset(corners: [[f32; 2]; 4]) -> f64 {
 
 /// The deepest zoom the plain scene's 128 m pieces are cut for, and a highlight's outside a deep view. The drawing
 /// area goes deeper, to [`MAX_SCALE`], through the deep view's scene and highlight, split at a box round the view
-/// (plan/render.md RM-24, docs/adr/9220; `a_deep_view_s_highlight_stays_on_its_exact_place_at_the_deepest_zoom`).
+/// (docs/adr/9220; `a_deep_view_s_highlight_stays_on_its_exact_place_at_the_deepest_zoom`).
 const PIECES_DEEPEST: f64 = 1e4;
 
 #[test]

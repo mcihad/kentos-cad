@@ -41,7 +41,7 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
             e.widths = widths;
             let before = e.holes.take();
             e.holes = holes_back(holes, before.as_deref());
-            // Every part too, with its elevations and measures (docs/adr/0174, 0224).
+            // Every part too, with its elevations and measures (docs/adr/0174).
             let was = e.parts.take();
             e.parts = parts_back(parts, was.as_deref());
             if e.ms.as_ref().is_some_and(|ms| ms.len() != e.pts.len()) {

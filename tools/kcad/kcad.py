@@ -67,12 +67,12 @@ WORKING_ELEVATION_EXTENSION = "kentos.working-elevation"
 # `kentos.xyz` (ADR 9407 decision 18): the plane's Z of nine kinds, `z`; a spline's Zs, `zs`; a NURBS curve's control
 # points' and fit points' Zs, `zs` and `fitZs`.
 XYZ_EXTENSION = "kentos.xyz"
-# `kentos.plan-parts` (ADR 9255): what an object is in the drawing's zoning plan, `planPart`.
+# `kentos.plan-parts`: what an object is in the drawing's zoning plan, `planPart`.
 PLAN_PARTS_EXTENSION = "kentos.plan-parts"
 KNOWN_EXTENSIONS = (PENS_EXTENSION, SYMBOL_PLACES_EXTENSION, SYMBOL_OF_EXTENSION, HATCH_BACKGROUNDS_EXTENSION,
                     ANNOTATIVE_INSERTS_EXTENSION, HATCH_TILES_EXTENSION, PATTERN_CATEGORIES_EXTENSION,
                     WORKING_ELEVATION_EXTENSION, XYZ_EXTENSION, PLAN_PARTS_EXTENSION)
-# A zoning plan's parts and the kinds that can be each (ADR 9255 §2).
+# A zoning plan's parts and the kinds that can be each.
 PLAN_PARTS = {"boundary": ("polygon", "polyline", "circle"), "road": ("line", "polyline", "arc", "circle"),
               "divider": ("line", "polyline", "arc"), "block": ("polygon",), "area": ("polygon",), "edge": ("polygon",)}
 # A placed symbol's largest size: paper mm, ground metres (ADR 9377).
@@ -113,11 +113,11 @@ SCHEMA_WITH_SECOND_SRID = 12
 # Schema 13: schema 12 and the project's own coordinate systems and datum choices, the settings' `customCrs`,
 # `secondCustomCrs` and `datumTransforms` (docs/adr/0168).
 SCHEMA_WITH_CUSTOM_CRS = 13
-# Schema 14: schema 13 and the project's survey constants and tolerances, the settings' `survey` (docs/adr/0169 §3).
+# Schema 14: schema 13 and the project's survey constants and tolerances, the settings' `survey`.
 SCHEMA_WITH_SURVEY = 14
-# Schema 15: schema 14 and the survey settings' traverse tolerances, `twoWay`, `traverseAngle`, `traverseCoord` (docs/adr/0169 §3).
+# Schema 15: schema 14 and the survey settings' traverse tolerances, `twoWay`, `traverseAngle`, `traverseCoord`.
 SCHEMA_WITH_TRAVERSE_TOLERANCES = 15
-# Schema 16: schema 15 and the survey settings' ground, `groundHeight` and `reduceToGrid` (docs/adr/0171 §2, §4).
+# Schema 16: schema 15 and the survey settings' ground, `groundHeight` and `reduceToGrid`.
 SCHEMA_WITH_GROUND = 16
 # Schema 17: schema 16 and multi-part polylines and points, a polyline's and a point's `parts` (docs/adr/0174).
 SCHEMA_WITH_LINE_PARTS = 17
@@ -140,34 +140,34 @@ SCHEMA_WITH_HATCH_PATTERNS = 23
 SCHEMA_WITH_IMAGES = 24
 # Schema 25: schema 24 and a text's curve, `path`, in the drawing and in block definitions (docs/adr/0196 §1).
 SCHEMA_WITH_TEXT_PATHS = 25
-# Schema 26: schema 25 and a layer's fields, a layer node's `fields` (docs/adr/0199 §1).
+# Schema 26: schema 25 and a layer's fields, a layer node's `fields`.
 SCHEMA_WITH_LAYER_FIELDS = 26
-# Schema 27: schema 26 and the project's topology rules, tolerance and exceptions, the settings' `topology` (docs/adr/0202 §7).
+# Schema 27: schema 26 and the project's topology rules, tolerance and exceptions, the settings' `topology`.
 SCHEMA_WITH_TOPOLOGY = 27
 # Schema 28: schema 27 and the survey settings' a priori standard deviations, `sigmaDirection`, `sigmaDistance`,
-# `sigmaPpm`, `sigmaCentering`, `sigmaZenith`, `sigmaLevelling` (docs/adr/0203 §1).
+# `sigmaPpm`, `sigmaCentering`, `sigmaZenith`, `sigmaLevelling`.
 SCHEMA_WITH_SURVEY_SIGMAS = 28
-# Schema 29: schema 28 and the `raster` kind, only in the drawing (docs/adr/0204 §2).
+# Schema 29: schema 28 and the `raster` kind, only in the drawing.
 SCHEMA_WITH_RASTERS = 29
 # Schema 30: schema 29 and the project's annotation heights, the settings' `annotation`; a dimension's and a dimension
 # style's lines (`dimLineColor`, `dimLineWeight`, `dimLineType`, `extColor`, `extWeight`, `extLineType`, `textColor`); a
 # leader's DXF arrowheads and `arrowSize` (docs/adr/0205).
 SCHEMA_WITH_ANNOTATION = 30
-# Schema 31: schema 30 and the `pointcloud` kind, only in the drawing, and a raster's `url` (docs/adr/0207 §1, §3).
+# Schema 31: schema 30 and the `pointcloud` kind, only in the drawing, and a raster's `url`.
 SCHEMA_WITH_POINT_CLOUDS = 31
-# Schema 32: schema 31 and map services (docs/adr/0208 §2): a layer node's `service` and `feed`, the settings'
+# Schema 32: schema 31 and map services: a layer node's `service` and `feed`, the settings'
 # `connections` (without their secrets).
 SCHEMA_WITH_SERVICES = 32
-# Schema 33: schema 32 and the settings' `networks` (docs/adr/0209 §2).
+# Schema 33: schema 32 and the settings' `networks`.
 SCHEMA_WITH_NETWORKS = 33
-# Schema 34: schema 33 and a layer node's `time`, a group's `scenario`, a scenario layer's `replaces` (docs/adr/0210 §2).
+# Schema 34: schema 33 and a layer node's `time`, a group's `scenario`, a scenario layer's `replaces`.
 SCHEMA_WITH_TEMPORAL = 34
-# Schema 35: schema 34 and a layer node's `filter` (docs/adr/0211 §2).
+# Schema 35: schema 34 and a layer node's `filter`.
 SCHEMA_WITH_FILTERS = 35
-# Schema 36: schema 35 and the label engine (docs/adr/0212 §2): a label style's engine fields, a layer style's
+# Schema 36: schema 35 and the label engine: a label style's engine fields, a layer style's
 # `labels`, an object's `labelPins`.
 SCHEMA_WITH_LABELS = 36
-# Schema 37: schema 36 and the settings' `variables`, the project's `@` values (docs/adr/0214 §2.3).
+# Schema 37: schema 36 and the settings' `variables`, the project's `@` values.
 SCHEMA_WITH_VARIABLES = 37
 # A project's variables' bounds (kentos_contracts::variables).
 VARIABLES_MAX = 200
@@ -175,16 +175,16 @@ VARIABLE_NAME_MAX = 64
 VARIABLE_TEXT_MAX = 4000
 VARIABLE_KINDS = ("text", "number", "bool", "date")
 BUILTIN_VARIABLES = ("proje_adi", "koordinat_sistemi", "epsg", "olcek", "tarih", "simdi", "katman_adi", "katman", "kullanici")
-# Schema 38: schema 37 and multidimensional rasters (docs/adr/0243 §6): a raster's `dataset` (a NetCDF variable and its
+# Schema 38: schema 37 and multidimensional rasters: a raster's `dataset` (a NetCDF variable and its
 # slice) and its look's `edges` (a mesh's lines).
 SCHEMA_WITH_MULTIDIM = 38
-# Schema 39: schema 38 and vertex measures (M), a line's `ma`, `mb`, a polyline's and its parts' `ms` (docs/adr/0224 §1).
+# Schema 39: schema 38 and vertex measures (M), a line's `ma`, `mb`, a polyline's and its parts' `ms`.
 SCHEMA_WITH_MEASURES = 39
 # Schema 40: schema 39 and an object's `attachments`, a layer's `actions` and `card` (docs/adr/0225).
 SCHEMA_WITH_ATTACHMENTS = 40
 # Schema 41: schema 40 and a layer's `compose`: its opacity, blending mode and mask (docs/adr/0226 §3, §4).
 SCHEMA_WITH_COMPOSE = 41
-# Schema 42: schema 41 and the settings' `addressLocators`, the project's address data (docs/adr/0229 §2).
+# Schema 42: schema 41 and the settings' `addressLocators`, the project's address data.
 SCHEMA_WITH_ADDRESSES = 42
 # Schema 43: schema 42 and a dimension's `refs`, the places on objects its points follow; only in the drawing
 # (docs/adr/0249 §4).
@@ -286,7 +286,7 @@ TEXT_OVERRIDES = ("font", "bold", "italic", "oblique", "widthFactor", "height")
 DIMENSION_OVERRIDES = ("arrow", "arrowSize", "extOffset", "extBeyond", "textGap", "textPlace", "decimals", "unit", "prefix", "suffix",
                        "font", "dimLineColor", "dimLineWeight", "dimLineType", "extColor", "extWeight", "extLineType", "textColor",
                        "options", "height")
-# Schema 72: schema 71, the settings' `forms` (the project's forms) and a layer field's stable `id` (docs/adr/0401).
+# Schema 72: schema 71, the settings' `forms` (the project's forms) and a layer field's stable `id`.
 SCHEMA_WITH_FORMS = 72
 # Schema 73: schema 72 and the document's `constraints` (the geometric and dimensional constraints and the parameter
 # table, docs/adr/0334).
@@ -299,7 +299,7 @@ PARAMETER_NAME_MAX = 64
 PARAMETER_FUNCTIONS = {"sin": 1, "cos": 1, "tan": 1, "asin": 1, "acos": 1, "atan": 1, "sqrt": 1, "abs": 1, "round": 1,
                        "floor": 1, "ceil": 1, "min": 2, "max": 2}
 LITERAL_UNITS = ("mm", "cm", "km", "m", "ft", "in", "deg", "grad", "rad")
-# Schema 74: schema 73 and the settings' `sources`: layers bound to a table of a file (docs/adr/0503).
+# Schema 74: schema 73 and the settings' `sources`: layers bound to a table of a file.
 SCHEMA_WITH_SOURCES = 74
 # Schema 75: schema 74, the `wall` kind (its path, width, justification, offset, style, components, ends, fill, height
 # and architectural information) and the settings' `wallStyles` and `arch` (docs/adr/0339).
@@ -344,32 +344,32 @@ MAX_CLIPPING_CORNERS = 10_000
 MAX_UNDERLAY_FADE = 80
 # Schema 86: schema 85 and the settings' `heights` and `coordinateEpoch` (docs/adr/0519 §1).
 SCHEMA_WITH_HEIGHTS = 86
-# Schema 87: schema 86 and a network's `turns` and `levels` and a speed cost's `periods` (docs/adr/0521).
+# Schema 87: schema 86 and a network's `turns` and `levels` and a speed cost's `periods`.
 SCHEMA_WITH_NETWORK_TURNS = 87
 # The vertical systems a project may name (kentos_contracts::VERTICAL_SYSTEMS, EPSG's registry).
 VERTICAL_SRIDS = (5775, 3855, 5773, 5714, 8050, 5735)
-# Schema 88: schema 87 and a raster's georeference record `georef` (docs/adr/0518 §1).
+# Schema 88: schema 87 and a raster's georeference record `georef`.
 SCHEMA_WITH_GEOREF = 88
-# Schema 89: schema 88 and the settings' join views `joinViews` (docs/adr/0527).
+# Schema 89: schema 88 and the settings' join views `joinViews`.
 SCHEMA_WITH_JOIN_VIEWS = 89
-# Schema 90: schema 89 and a layer time's `recordedStart` and `recordedEnd`, its versions' system time (docs/adr/0537).
+# Schema 90: schema 89 and a layer time's `recordedStart` and `recordedEnd`, its versions' system time.
 SCHEMA_WITH_RECORDED_TIME = 90
 # Schema 91: schema 90 and the settings' `sourceBases`, each bound layer's objects' hashes when the layer and its table
-# last matched (docs/adr/0538 §1).
+# last matched.
 SCHEMA_WITH_SOURCE_BASES = 91
-# Schema 92: schema 91 and a source base's `fields`, what each object held besides its hashes (docs/adr/0553 §1).
+# Schema 92: schema 91 and a source base's `fields`, what each object held besides its hashes.
 SCHEMA_WITH_SOURCE_FIELD_BASES = 92
-# Schema 93: schema 92 and a network's `terminals` and `subnetworks` (docs/adr/0557).
+# Schema 93: schema 92 and a network's `terminals` and `subnetworks`.
 SCHEMA_WITH_NETWORK_TERMINALS = 93
-# Schema 94: schema 93 and a network device's `by` and `configs` and the subnetworks' `keepCurrent` (docs/adr/0562).
+# Schema 94: schema 93 and a network device's `by` and `configs` and the subnetworks' `keepCurrent`.
 SCHEMA_WITH_NETWORK_CONFIGS = 94
-# Schema 95: schema 94 and a network's vehicle `profiles` and dated `closures` (docs/adr/0567).
+# Schema 95: schema 94 and a network's vehicle `profiles` and dated `closures`.
 SCHEMA_WITH_NETWORK_PROFILES = 95
-# Schema 96: schema 95 and a closure's `days` and `hours` (docs/adr/0568).
+# Schema 96: schema 95 and a closure's `days` and `hours`.
 SCHEMA_WITH_TIMED_CLOSURES = 96
-# Schema 97: schema 96 and the settings' links of event layers to their routes `linearEvents` (docs/adr/0569).
+# Schema 97: schema 96 and the settings' links of event layers to their routes `linearEvents`.
 SCHEMA_WITH_LINEAR_EVENTS = 97
-# Schema 98 (docs/adr/0583): a layer's `sourceCrs` and the settings' `mapSrid`.
+# Schema 98: a layer's `sourceCrs` and the settings' `mapSrid`.
 SCHEMA_WITH_SOURCE_CRS = 98
 # Schema 99 (docs/adr/0589 §3): a topology exception's `digest`, its objects' geometry when marked.
 SCHEMA_WITH_EXCEPTION_DIGESTS = 99
@@ -379,16 +379,16 @@ SCHEMA_WITH_GEOREF_CRS = 100
 SCHEMA_WITH_LINEAGE = 101
 # Schema 102 (docs/adr/0622 §5): a layer's `geometry` (what it holds) and the settings' `autoSelect` (Otomatik seçim).
 SCHEMA_WITH_LAYER_GEOMETRY = 102
-# Schema 103 (docs/adr/0627 §3): a raster's `tiles`, the GeoPackage tile table it shows from its file.
+# Schema 103: a raster's `tiles`, the GeoPackage tile table it shows from its file.
 SCHEMA_WITH_RASTER_TILES = 103
-# Schema 104 (docs/adr/0629 §5): a layer field of the kinds bigint, instant, uuid, json, binary.
+# Schema 104: a layer field of the kinds bigint, instant, uuid, json, binary.
 SCHEMA_WITH_FIELD_KINDS = 104
-# Schema 105 (docs/adr/0632 §4): a join view's `source` (a source's table) and `aggregates` (its summing columns).
+# Schema 105: a join view's `source` (a source's table) and `aggregates` (its summing columns).
 SCHEMA_WITH_JOIN_SOURCES = 105
-# Schema 106 (docs/adr/0633 §3): a layer's `dataset` (its description as a dataset) and `derivation` (what a tool made
+# Schema 106: a layer's `dataset` (its description as a dataset) and `derivation` (what a tool made
 # it from).
 SCHEMA_WITH_DATASETS = 106
-# Schema 107 (docs/adr/0638 §5): a layer field's `withheld` (its values do not leave the drawing).
+# Schema 107: a layer field's `withheld` (its values do not leave the drawing).
 SCHEMA_WITH_WITHHELD_FIELDS = 107
 MAX_TILE_TABLE_NAME = 256
 # Schema 108 (docs/adr/0672): persistent column deductions on associative spaces.
@@ -453,19 +453,19 @@ SCHEMA_WITH_AUDIT_EXCEPTIONS = 130
 # schedule's fixtures, new fields, type filter, headings and subtotals, written only when one is.
 SCHEMA_WITH_FIXTURES = 131
 SCHEDULE_EXTRA_FIELDS = ("floorFinish", "baseFinish", "wallFinish", "ceilingFinish", "baseboard", "category", "space")
-# Schema 132 (docs/adr/0735): the data profiles and mappings a project carries inside its file (`profileFiles`), written
+# Schema 132: the data profiles and mappings a project carries inside its file (`profileFiles`), written
 # only when it carries one: each a profile or a mapping, its name and its document as text.
 SCHEMA_WITH_PROFILE_FILES = 132
-# Schema 133 (docs/adr/0753): a layer field's bound column (`column`): the default the table makes for a new row itself
+# Schema 133: a layer field's bound column (`column`): the default the table makes for a new row itself
 # (`made`) and the table its foreign key refers to (`refers`: table, column, label), written only when a field has one.
 SCHEMA_WITH_FIELD_COLUMNS = 133
-# Schema 134 (docs/adr/0755): a bound table's CHECK and unique constraints in its link (`checks`, `uniques`) and the
+# Schema 134: a bound table's CHECK and unique constraints in its link (`checks`, `uniques`) and the
 # CHECK a field's bound column takes its list from (`column.check`), written only when a link or a field has one.
 SCHEMA_WITH_TABLE_CONSTRAINTS = 134
-# Schema 135 (docs/adr/0801): what a CAD project is drawn for (`cadWork`: `architecture`, `map`, `detail`), its KentOS
+# Schema 135: what a CAD project is drawn for (`cadWork`: `architecture`, `map`, `detail`), its KentOS
 # program and its ribbon; written only when a CAD project has one, and only a CAD project has one.
 SCHEMA_WITH_CAD_WORK = 135
-# Schema 136 (docs/adr/0758): a layer's indexes (`indexes`: name, fields' keys, `unique`, `nullsEqual`), its keys when
+# Schema 136: a layer's indexes (`indexes`: name, fields' keys, `unique`, `nullsEqual`), its keys when
 # unique; written only when a layer has one.
 SCHEMA_WITH_LAYER_INDEXES = 136
 # Schema 137 (docs/adr/0770): constraints naming a wall's line (`wall`: edge, line) or an opening's jamb (`jamb`: end),
@@ -534,24 +534,24 @@ SCHEMA_WITH_BLOCK_PUBLICATIONS = 158  # ADR 0856: component family/type/release
 SCHEMA_WITH_BLOCK_PARAMETER_GROUPS = 159  # ADR 0858: ordered property headings
 SCHEMA_WITH_BLOCK_TYPE_VALUES = 160  # ADR 0863: common drawing-type parameter values
 SCHEMA_WITH_LATTICE_ARRAYS = 161  # ADR 0882: independently directed grid axes
-SCHEMA_WITH_ROAD_WORK = 162  # plan/road.md Y1.1: cadWork may be road (KentOS Yol)
+SCHEMA_WITH_ROAD_WORK = 162  # cadWork may be road (KentOS Yol)
 SCHEMA_WITH_SHAPE_RESOURCES = 164
 SCHEMA_WITH_STANDARD_DOCS = 165
 SCHEMA_WITH_TEXT_ENGINE = 163  # ADR 0914: opt-in frozen Unicode text layout
-SCHEMA_WITH_ROAD_PAVEMENT = 166  # docs/adr/0975 §2: a road template's pavement and a volume's rule
-SCHEMA_WITH_ROAD_PIVOT = 167  # docs/adr/0931 §2: a superelevation's axis of rotation
-SCHEMA_WITH_SECTION_BREAKS = 168  # docs/adr/0933 §3: a sample line set's clip, breaks method and curve step
-SCHEMA_WITH_VOLUME_CURVE = 169  # docs/adr/0934 §2: an earthwork volume's curve correction
-SCHEMA_WITH_CORRIDOR_SAMPLING = 170  # docs/adr/0939: a corridor's vertical chord height and sampling check
-SCHEMA_WITH_HAUL_SORTING = 171  # docs/adr/0944: a mass haul diagram's unsuitable cut and barriers
-SCHEMA_WITH_PROFILE_CROSSINGS = 172  # docs/adr/0946: a profile's crossings
-SCHEMA_WITH_VOLUME_HISTORY = 173  # docs/adr/0950: a volume's numbered approvals and their history
-SCHEMA_WITH_HAUL_APPROVAL = 174  # docs/adr/0954: a mass haul diagram's approved plan and its history
-SCHEMA_WITH_HAUL_NETWORK = 175  # docs/adr/0955: a mass haul diagram's haul road network and its sites off the road
-SCHEMA_WITH_VOLUME_STATES = 176  # docs/adr/0957: a volume factor row's soil densities and source
-SCHEMA_WITH_CUT_BENCHES = 177  # docs/adr/0958: a template side's cut and fill slope benches
-SCHEMA_WITH_SLOPE_TRANSITIONS = 178  # docs/adr/0960: a corridor region's slope transition
-SCHEMA_WITH_VOLUME_GRID = 179  # docs/adr/0974: an earthwork volume on a grid and its cell
+SCHEMA_WITH_ROAD_PAVEMENT = 166  # a road template's pavement and a volume's rule
+SCHEMA_WITH_ROAD_PIVOT = 167  # a superelevation's axis of rotation
+SCHEMA_WITH_SECTION_BREAKS = 168  # a sample line set's clip, breaks method and curve step
+SCHEMA_WITH_VOLUME_CURVE = 169  # an earthwork volume's curve correction
+SCHEMA_WITH_CORRIDOR_SAMPLING = 170  # a corridor's vertical chord height and sampling check
+SCHEMA_WITH_HAUL_SORTING = 171  # a mass haul diagram's unsuitable cut and barriers
+SCHEMA_WITH_PROFILE_CROSSINGS = 172  # a profile's crossings
+SCHEMA_WITH_VOLUME_HISTORY = 173  # a volume's numbered approvals and their history
+SCHEMA_WITH_HAUL_APPROVAL = 174  # a mass haul diagram's approved plan and its history
+SCHEMA_WITH_HAUL_NETWORK = 175  # a mass haul diagram's haul road network and its sites off the road
+SCHEMA_WITH_VOLUME_STATES = 176  # a volume factor row's soil densities and source
+SCHEMA_WITH_CUT_BENCHES = 177  # a template side's cut and fill slope benches
+SCHEMA_WITH_SLOPE_TRANSITIONS = 178  # a corridor region's slope transition
+SCHEMA_WITH_VOLUME_GRID = 179  # an earthwork volume on a grid and its cell
 SCHEMA_WITH_REVIEW_NOTES = 180  # docs/adr/1000 §2: the review notes a drawing carries
 SCHEMA_WITH_LONG_PATTERNS = 181  # docs/adr/1001 §1: a pattern past a LIN file's 12 elements, up to 256
 # docs/adr/1030: a table's parts (`breaks`), cells of several lines and a data extraction table (`schedule` of kind
@@ -568,30 +568,30 @@ SCHEMA_WITH_SHX_FONTS = 184
 SCHEMA_WITH_TABLE_STYLES = 185
 SCHEMA_WITH_DIMENSION_TEXT_STYLES = 186
 SCHEMA_WITH_LEADER_TEXT_STYLES = 187
-# docs/adr/1200 §2: a map project's work structure (`settings.mapWork`).
+# a map project's work structure (`settings.mapWork`).
 SCHEMA_WITH_MAP_WORK = 188
-# docs/adr/1260: the topology quality profile and an exception's decision, reason, rule version and scope.
+# the topology quality profile and an exception's decision, reason, rule version and scope.
 SCHEMA_WITH_TOPOLOGY_REVIEWS = 189
 # docs/adr/1129: the standards findings the project accepts with a reason (`settings.standardExceptions`).
 SCHEMA_WITH_STANDARD_EXCEPTIONS = 190
-# docs/adr/0977: a road project's grades (cross slopes, superelevation, a culvert's fall, a pad's grade, a benched
+# a road project's grades (cross slopes, superelevation, a culvert's fall, a pad's grade, a benched
 # ground's slope) as rise over run; an older file's are percent and are divided by 100 as they are read.
 SCHEMA_WITH_ROAD_GRADES = 191
-# docs/adr/0979: an alignment PI's `ove`, an ove clothoid into the next PI's curve.
+# an alignment PI's `ove`, an ove clothoid into the next PI's curve.
 SCHEMA_WITH_ROAD_OVE = 192
-# docs/adr/1201 §1: a map work item's file keeps its path from the project file's folder (`relative`).
+# a map work item's file keeps its path from the project file's folder (`relative`).
 SCHEMA_WITH_MAP_WORK_RELATIVE = 193
-# docs/adr/1340 §5: a map project's GNSS archive (`settings.mapSurvey`).
+# a map project's GNSS archive (`settings.mapSurvey`).
 SCHEMA_WITH_MAP_SURVEY = 194
-# docs/adr/1520: a map project's terrain surfaces (`settings.road` holding `surfaces` only).
+# a map project's terrain surfaces (`settings.road` holding `surfaces` only).
 SCHEMA_WITH_MAP_SURFACES = 195
-# docs/adr/1560: a terrain surface's edits (`settings.road.surfaces[].edits`).
+# a terrain surface's edits (`settings.road.surfaces[].edits`).
 SCHEMA_WITH_SURFACE_EDITS = 196
-# docs/adr/1580: a map project's graded pads (`settings.road.platforms`).
+# a map project's graded pads (`settings.road.platforms`).
 SCHEMA_WITH_MAP_PLATFORMS = 197
-# Schema 198 (docs/adr/1720): a map project's drawings kept with their sources' stamps (`settings.road.drawings`).
+# Schema 198: a map project's drawings kept with their sources' stamps (`settings.road.drawings`).
 SCHEMA_WITH_MAP_DRAWINGS = 198
-# Schema 199 (docs/adr/1740): a GNSS archive's baselines, known points and network adjustments, and its points made by a
+# Schema 199: a GNSS archive's baselines, known points and network adjustments, and its points made by a
 # network (`settings.mapSurvey`).
 SCHEMA_WITH_GNSS_NETWORK = 199
 # Docs/adr/0985: an alignment's design speed and a PI's own, km/h.
@@ -604,38 +604,37 @@ SCHEMA_WITH_ROAD_CLOUD_HEIGHTS = 202
 SCHEMA_WITH_ROAD_CLOUD_CONVERSIONS = 203
 # Docs/adr/1041: a volume approval's sources and algorithm, what its figures were computed from.
 SCHEMA_WITH_ROAD_APPROVAL_SOURCES = 204
-# Schema 205: two surfaces' cut and fill zones kept as a drawing (docs/adr/1840).
+# Schema 205: two surfaces' cut and fill zones kept as a drawing.
 SCHEMA_WITH_CUTFILL_DRAWINGS = 205
-# Schema 206: a map work item's approval stamp and derivations from an item without a file (docs/adr/2080).
+# Schema 206: a map work item's approval stamp and derivations from an item without a file.
 SCHEMA_WITH_WORK_STAMPS = 206
-# Schema 207: a GNSS archive's known point's own velocity, Earth-centred X, Y, Z in m/yr (docs/adr/2520).
+# Schema 207: a GNSS archive's known point's own velocity, Earth-centred X, Y, Z in m/yr.
 SCHEMA_WITH_KNOWN_VELOCITIES = 207
 # Schema 208: a constraint naming a boundary edge (`boundary`: part, ring, index), the map bond: a distance from a
 # straight segment or another boundary edge to it (docs/adr/2580).
 SCHEMA_WITH_BOUNDARY_BONDS = 208
 # Schema 209: a road drawing's record keeps the command's version that drew it (`version`) and the drawing's revision
-# its write made (`revision`, decimal digits) (docs/adr/2840).
+# its write made (`revision`, decimal digits).
 SCHEMA_WITH_DRAWING_PROVENANCE = 209
 # Schema 210: a map work item's approval keeps its objects' digests (`approvedObjects`: [persistent id, object digest]
-# by id, the list its `approved` stamp is the SHA-256 of) (docs/adr/2880).
+# by id, the list its `approved` stamp is the SHA-256 of).
 SCHEMA_WITH_APPROVED_OBJECTS = 210
 # Schema 211: a map work item's approval keeps its objects' parts' digests (`approvedParts`: geometry, attributes, layer
-# and look, 16 hex digits each, one to one with `approvedObjects`) (docs/adr/3280).
+# and look, 16 hex digits each, one to one with `approvedObjects`).
 SCHEMA_WITH_APPROVED_PARTS = 211
-# Schema 212: a utility network's pipe run profile kept as a drawing, the network its source (docs/adr/3560).
+# Schema 212: a utility network's pipe run profile kept as a drawing, the network its source.
 SCHEMA_WITH_PIPE_PROFILE_DRAWINGS = 212
 # Schema 213: a map work item's approval keeps its objects' values (`approvedValues`: each the text its object digest is
-# the SHA-256 of, one to one with `approvedObjects`, at most 4 MiB together) (docs/adr/3680).
+# the SHA-256 of, one to one with `approvedObjects`, at most 4 MiB together).
 SCHEMA_WITH_APPROVED_VALUES = 213
 MAX_APPROVED_VALUES_BYTES = 4 * 1024 * 1024
-# Schema 214: a terrain surface's edit that pastes another surface of the project (`{"op": "paste", "terrain": <id>}`)
-# (docs/adr/3920).
+# Schema 214: a terrain surface's edit that pastes another surface of the project (`{"op": "paste", "terrain": <id>}`).
 SCHEMA_WITH_SURFACE_PASTES = 214
 # Schema 215: a review note records a decision a command took on a reviewer's word (`decision`: its command,
-# candidate, source, accept, class, fields, reject and asset) (docs/adr/4140).
+# candidate, source, accept, class, fields, reject and asset).
 SCHEMA_WITH_REVIEW_DECISIONS = 215
 # Schema 216: the parcel register (`settings.parcelRegister`): documents, boundaries and parcels whose rings are chains
-# of boundaries (docs/adr/4220).
+# of boundaries.
 SCHEMA_WITH_PARCEL_REGISTER = 216
 # Docs/adr/8012: the project's plan cut height, the height its plans are cut at.
 SCHEMA_WITH_PLAN_CUT = 217
@@ -724,7 +723,7 @@ SCHEMA_WITH_MONITORING_REVIEWS = 253
 SCHEMA_WITH_MODULE_VERSIONS = 254
 # Usage review UR-003: the layer each annotation tool draws on (`toolLayers`).
 SCHEMA_WITH_TOOL_LAYERS = 255
-# docs/adr/9198: a layer's or group's place on the mobile clients (`mobile`: `edit` or `hide`).
+# a layer's or group's place on the mobile clients (`mobile`: `edit` or `hide`).
 SCHEMA_WITH_LAYER_MOBILE = 256
 # docs/adr/9314: a text linked to a point without a scale (`labelOf` alone), the point's name that moves with it.
 SCHEMA_WITH_NAME_LINKS = 257
@@ -732,17 +731,17 @@ SCHEMA_WITH_NAME_LINKS = 257
 # (0: not raised). A newer one, an unknown module or an extension's data is a newer KentOS's file.
 # GIS 1 (docs/adr/8057 §15): a layer's derivation names the extension whose tool made it and where its code ran.
 GIS_WITH_EXTENSION_DERIVATIONS = 1
-# GIS 2 (docs/adr/9101 §3): a data layer (`data` of a layer node), a table drawn as it is now, its rows not in the file.
+# GIS 2: a data layer (`data` of a layer node), a table drawn as it is now, its rows not in the file.
 GIS_WITH_DATA_LAYERS = 2
-# GIS data 3 (docs/adr/9104 §2): the settings' `editGrouping`, how the data layers' edit sessions go together.
+# GIS data 3: the settings' `editGrouping`, how the data layers' edit sessions go together.
 GIS_WITH_EDIT_GROUPING = 3
-# GIS data 4 (docs/adr/9105 §4): a layer's `classCounts`, the tree saying how many objects it and its classes hold.
+# GIS data 4: a layer's `classCounts`, the tree saying how many objects it and its classes hold.
 GIS_WITH_CLASS_COUNTS = 4
-# GIS data 5 (docs/adr/9114 §1): a data layer whose rows are texts (`text` of a data layer).
+# GIS data 5: a data layer whose rows are texts (`text` of a data layer).
 GIS_WITH_TEXT_TABLES = 5
-# GIS data 6 (docs/adr/9135): a relation by a parent key (`parentKey` of a relation).
+# GIS data 6: a relation by a parent key (`parentKey` of a relation).
 GIS_WITH_RELATION_KEYS = 6
-# GIS data 7 (docs/adr/9192): where a layer's objects were copied from (`origin` of a layer node).
+# GIS data 7: where a layer's objects were copied from (`origin` of a layer node).
 GIS_WITH_LAYER_ORIGINS = 7
 ARCH_WITH_BLOCK_ELEMENTS = 2
 # Architecture data 3 (docs/adr/8070 §7): a curtain wall's grid (`curtain` of a wall).
@@ -772,7 +771,7 @@ MODULE_VERSIONS = {"arch": ("mimari", ARCH_WITH_MASSES), "gis": ("CBS", GIS_WITH
 # The plan cut height's range in metres (docs/adr/8012).
 CUT_HEIGHT_RANGE = (0.3, 3.0)
 def grades_from_percent(road):
-    """A road project's settings written before schema 191 (docs/adr/0977): its grades were percent, each is divided
+    """A road project's settings written before schema 191: its grades were percent, each is divided
     by 100 (the same IEEE division KentOS makes). Anything not shaped as expected is left for the checks to refuse."""
     if not isinstance(road, dict):
         return road
@@ -846,7 +845,7 @@ MAX_CONSTRAINT_NAME = 256
 
 
 def table_constraints_problem(checks, uniques):
-    """What is wrong with a link's constraints (docs/adr/0755 §1): at most 256 of each, a CHECK's text not blank, not
+    """What is wrong with a link's constraints: at most 256 of each, a CHECK's text not blank, not
     padded and at most 8000 characters, names and columns' names not blank, not padded, not long, without a control
     character, a unique constraint with a column and each column once."""
     def bad(n):
@@ -1031,7 +1030,7 @@ MAX_ANNOTATION_MM = 100.0
 MIN_LEADER_ARROW = 0.1
 MAX_LEADER_ARROW = 10.0
 LINE_TYPES = ("continuous", "dashed", "dashdot", "dotted")
-# The topology rules' kinds (docs/adr/0202 §1): whether each is between two layers and what value it takes.
+# The topology rules' kinds: whether each is between two layers and what value it takes.
 TOPOLOGY_KINDS = {
     "mustNotOverlap": (False, None),
     "mustNotHaveGaps": (False, None),
@@ -1110,7 +1109,7 @@ TEXT_ALIGNS = ("baselineCenter", "baselineRight", "bottomLeft", "bottomCenter", 
 MAX_WIDTH_FACTOR = 100.0
 MAX_BLOCK_DEPTH = 16
 def field_records_ok(raw, count):
-    """Whether `raw` is `count` whole field records (docs/adr/0553 §1): two 8-byte shape hashes, a flag byte (1:
+    """Whether `raw` is `count` whole field records: two 8-byte shape hashes, a flag byte (1:
     attributes, 2: vertices), a 2-byte attribute count and that many (4-byte name hash, 8-byte value hash) in strictly
     rising name hash order, a 2-byte vertex count (at most 128) and that many 4-byte hashes in strictly rising order;
     what a flag does not name is empty."""
@@ -1217,9 +1216,9 @@ def crs_problem(d, base=False):
     return crs_problem(b["definition"], True) or plane_problem(s["plane"])
 
 
-# A layer's fields (docs/adr/0199 §1): kinds, and the rules a field list keeps.
+# A layer's fields: kinds, and the rules a field list keeps.
 FIELD_KINDS = ("text", "integer", "decimal", "date", "boolean")
-# docs/adr/0629 §2: schema 104's kinds.
+# schema 104's kinds.
 WIDE_KINDS = ("bigint", "instant", "uuid", "json", "binary")
 JS_SPACE = " \t\n\v\f\r\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff"
 
@@ -1240,7 +1239,7 @@ def _canonical(kind, scale, v):
         if not m:
             return None
         n = int(m.group(2)) * (-1 if m.group(1) == "-" else 1)
-        # docs/adr/0629 §2: a big integer is a 64-bit one.
+        # a big integer is a 64-bit one.
         if (kind == "integer" and abs(n) > 9007199254740991) or not -(1 << 63) <= n < (1 << 63):
             return None
         return str(n)
@@ -1258,7 +1257,7 @@ def _canonical(kind, scale, v):
 
 
 def _instant_moment(t):
-    """A time stamp's canonical text (docs/adr/0629 §2) as its moment in UTC: seconds and nanoseconds; None if it is
+    """A time stamp's canonical text as its moment in UTC: seconds and nanoseconds; None if it is
     not one."""
     import datetime
 
@@ -1644,7 +1643,7 @@ def network_problem(n):
 
 
 def profiles_problem(profiles, bad_field):
-    """A network's vehicle profiles (docs/adr/0567 §1; kentos_contracts::network::NetworkDef::profiles_problem): at most
+    """A network's vehicle profiles (kentos_contracts::network::NetworkDef::profiles_problem): at most
     8, each named once (Turkish case aside), at most 8 limits and 8 forbidding fields, a limit's value above zero, a
     forbidding field's 1–16 trimmed values, a top speed in (0, 300] km/h."""
     if len(profiles) > 8:
@@ -1688,7 +1687,7 @@ def network_id_holds(i):
 
 
 def terminals_problem(n, t, bad_field):
-    """A network's terminals (docs/adr/0557 §1; kentos_contracts::network::NetworkDef::terminals_problem)."""
+    """A network's terminals (kentos_contracts::network::NetworkDef::terminals_problem)."""
     if bad_field(t["start"]) or bad_field(t["end"]):
         return "Terminal alanı boş, kırpılmamış ya da çok uzun."
     if t["start"] == t["end"]:
@@ -1744,7 +1743,7 @@ def terminal_set_problem(terms, paths):
 
 
 def configs_problem(d, bad_field):
-    """A device's configurations (docs/adr/0562 §2; kentos_contracts::network::NetworkDef::configs_problem)."""
+    """A device's configurations (kentos_contracts::network::NetworkDef::configs_problem)."""
     configs = d.get("configs", [])
     if "by" not in d:
         return "Cihazın yapılandırmaları var ama hangi öznitelikle seçildiği yok." if configs else None
@@ -1770,7 +1769,7 @@ def configs_problem(d, bad_field):
 
 
 def subnetworks_problem(n, s, bad_field):
-    """A network's subnetworks (docs/adr/0557 §2; kentos_contracts::network::NetworkDef::subnetworks_problem)."""
+    """A network's subnetworks (kentos_contracts::network::NetworkDef::subnetworks_problem)."""
     if not any(j["role"] == "source" for j in n.get("junctions", [])):
         return "Alt ağların denetleyicisi yok."
     if bad_field(s["attribute"]):
@@ -2001,7 +2000,7 @@ def scenario_problem(s):
 
 
 def layer_filter_problem(f):
-    """A layer's filter (kentos_contracts::layer_filter::LayerFilter::problem, docs/adr/0211 §2): a condition or a list
+    """A layer's filter (kentos_contracts::layer_filter::LayerFilter::problem): a condition or a list
     of objects or both; the condition trimmed, 1–10 000 characters; the list at most 100 000 ids, each once (the reader
     refuses an empty one: an empty list is not written)."""
     if "expression" not in f and not f.get("objects"):
@@ -2037,7 +2036,7 @@ def label_color_ok(c):
 
 
 def label_style_problem(s):
-    """A label style with the label engine's fields (kentos_contracts::labels::style_problem, docs/adr/0212 §2): its
+    """A label style with the label engine's fields (kentos_contracts::labels::style_problem): its
     numbers in their ranges, its colours and expressions as the rules say."""
 
     def out(x, lo, hi):
@@ -2299,7 +2298,7 @@ def composes_problem(layers):
 
 
 def filters_problem(layers):
-    """The tree's filters (kentos_contracts::layer_filter::filters_problem, docs/adr/0211 §2): a filter only on a layer
+    """The tree's filters (kentos_contracts::layer_filter::filters_problem): a filter only on a layer
     that holds objects (not a group, not a layer drawn from a service), and every filter by its rule."""
     for n in layers:
         if "filter" in n:
@@ -2317,7 +2316,7 @@ def filters_problem(layers):
 
 
 def scenarios_problem(layers):
-    """The tree's time settings and scenarios (kentos_contracts::temporal::scenarios_problem, docs/adr/0210 §2): a time
+    """The tree's time settings and scenarios (kentos_contracts::temporal::scenarios_problem): a time
     only on a layer that holds objects; a scenario only a group, never inside another; `replaces` only on a layer inside
     a scenario, not empty, not itself, naming a base layer (a layer outside every scenario) when the node is in the tree,
     each base layer replaced at most once in a scenario. A `replaces` naming no node is left out."""
@@ -2400,7 +2399,7 @@ def service_links_problem(layers, connections, entities):
 
 
 def contingents_problem(fields, subtypes, groups):
-    """The contract's `contingents_problem` (docs/adr/0423 §1): at most 50 groups, each named once, 2–8 single-valued
+    """The contract's `contingents_problem`: at most 50 groups, each named once, 2–8 single-valued
     listed fields each once, 1–10000 rows of a cell per field, codes of the fields' lists, subtypes of the layer's, no
     row twice."""
     def key(f):
@@ -2439,7 +2438,7 @@ def contingents_problem(fields, subtypes, groups):
 
 
 def subtypes_problem(fields, st):
-    """The contract's `subtypes_problem` (docs/adr/0422 §1): the subtype field a single-valued listed field, the
+    """The contract's `subtypes_problem`: the subtype field a single-valued listed field, the
     subtypes its codes, each once, labels within 64 characters; each rule a field of the layer, not the subtype field,
     once; values of the field's list, each once, not none; a default not empty and offered by its subtype."""
     def key(f):
@@ -2494,7 +2493,7 @@ def _is_date(s):
 
 
 def layer_rules_problem(fields, rules):
-    """The contract's `layer_rules_problem` (docs/adr/0438 §1): at most 64 rules, each its id once, a name, an
+    """The contract's `layer_rules_problem`: at most 64 rules, each its id once, a name, an
     expression and a message within their lengths, its fields the layer's, each once (the expressions are the forms
     core's to compile)."""
     keys = [f.get("id", f["name"]) for f in fields]
@@ -2534,7 +2533,7 @@ def fold_tr(text):
 
 
 def layer_indexes_problem(fields, indexes):
-    """The contract's `layer_indexes_problem` (docs/adr/0758 §1): at most 64 indexes, each its name once (folded the
+    """The contract's `layer_indexes_problem`: at most 64 indexes, each its name once (folded the
     Turkish way) within its length, 1–32 fields of the layer by their keys, each once, none holding bytes,
     `nullsEqual` only with `unique`, no two over the same fields in the same order."""
     kinds = {f.get("id", f["name"]): f["kind"] for f in fields}
@@ -2583,7 +2582,7 @@ def fields_problem(fields):
             return f"“{name}” alanının ondalık basamağı geçersiz"
         ends = [f[k] for k in ("min", "max") if k in f]
         if ends:
-            # docs/adr/0436: a date, a date and time or a time of day too, its text sorting as written.
+            # a date, a date and time or a time of day too, its text sorting as written.
             temporal = {"date": r"\d{4}-\d{2}-\d{2}", "datetime": r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}",
                         "time": r"\d{2}:\d{2}:\d{2}"}
             if kind == "instant":
@@ -2615,7 +2614,7 @@ def fields_problem(fields):
                 return f"“{name}” çok değerli; değer listesinde “;” olamaz"
             if all(c.get("retired") for c in vs):
                 return f"“{name}” alanının bütün değerleri kullanımdan kalkmış"
-            # Schema 60 (docs/adr/0438 §5): a value's description and days.
+            # Schema 60: a value's description and days.
             for c in vs:
                 if "description" in c and (not c["description"].strip(JS_SPACE) or len(c["description"]) > 500):
                     return f"“{name}” alanının “{c['code']}” değerinin açıklaması geçersiz"
@@ -2624,7 +2623,7 @@ def fields_problem(fields):
                         return f"“{name}” alanının “{c['code']}” değerinin geçerlilik tarihi geçersiz"
                 if "from" in c and "until" in c and c["from"] > c["until"]:
                     return f"“{name}” alanının “{c['code']}” değerinin geçerliliği bitişinden sonra başlıyor"
-        # Schema 60 (docs/adr/0438 §3, §4): the range's left-out ends, the unit, unique.
+        # Schema 60: the range's left-out ends, the unit, unique.
         if f.get("minExclusive") and "min" not in f:
             return f"“{name}” alanının alt ucu en azı olmadan hariç tutulamaz"
         if f.get("maxExclusive") and "max" not in f:
@@ -2652,7 +2651,7 @@ def fields_problem(fields):
             return f"“{name}” alanı çok değerli olamaz"
         if "default" in f and not _default_fits(f, f["default"]):
             return f"“{name}” alanının varsayılanı alanın kurallarına uymuyor"
-        # Schema 133 (docs/adr/0753): the bound column's texts: not blank, not padded, no control character.
+        # Schema 133: the bound column's texts: not blank, not padded, no control character.
         if "column" in f:
             c = f["column"]
 
@@ -2675,12 +2674,12 @@ def fields_problem(fields):
         if key in seen:
             return f"“{name}” adlı iki alan var"
         seen.add(key)
-        # Schema 60 (docs/adr/0401 §2): the stable id, and no field's key (its id, else its name) twice.
+        # Schema 60: the stable id, and no field's key (its id, else its name) twice.
         if "id" in f:
             fid = f["id"]
             if not fid.strip(JS_SPACE) or fid.strip(JS_SPACE) != fid or len(fid) > 64 or any(ord(c) < 32 or 127 <= ord(c) < 160 for c in fid):
                 return f"“{name}” alanının kimliği geçersiz"
-        # Schema 60 (docs/adr/0430): the value list it links, by its id.
+        # Schema 60: the value list it links, by its id.
         if "domain" in f and (not f["domain"] or len(f["domain"]) > 64):
             return f"“{name}” alanının değer listesi kimliği geçersiz"
         stable = f.get("id", name)
@@ -2694,7 +2693,7 @@ MOST_DOMAINS = 200
 
 
 def domains_problem(domains):
-    """The contract's `domains_problem` (docs/adr/0430): at most 200 lists, ids and names that hold (names unique,
+    """The contract's `domains_problem`: at most 200 lists, ids and names that hold (names unique,
     folded to lower case), a description within 500 characters, a coded list or a range, never both, not every code
     retired, the values and bounds a field of the list's kind could hold."""
     if len(domains) > MOST_DOMAINS:
@@ -2738,7 +2737,7 @@ _PIN_DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
 
 
 def _action_tool_ok(tool):
-    """A registered processing tool's id (docs/adr/0441 §6): dotted parts of ASCII letters and digits, a letter
+    """A registered processing tool's id: dotted parts of ASCII letters and digits, a letter
     first, at most 64; an extension's tool `ext.<eklenti>.<araç>` (docs/adr/8057 §12) in lower-case letters, digits
     and hyphens, at most 196."""
     if tool.startswith("ext."):
@@ -2831,7 +2830,7 @@ def body_problem(body):
     tops = [i for i in body["items"] if i["type"] == "tab"]
     if tops and len(tops) != len(body["items"]):
         return "formun üstünde sekmelerle başka öğeler var"
-    # docs/adr/0437: a form of steps is one of two or more tabs.
+    # a form of steps is one of two or more tabs.
     if body.get("steps") and len(tops) < 2:
         return "adım adım form en az iki sekmeden olur"
     seen = set()
@@ -2859,7 +2858,7 @@ def body_problem(body):
         if t == "note" and (not i["text"].strip() or not _form_text_ok(i["text"], MOST_FORM_TEXT)):
             return f"“{iid}” notu geçersiz"
         if t == "related":
-            # docs/adr/0404 §4: the objects of another layer whose field holds this record's id.
+            # the objects of another layer whose field holds this record's id.
             if "label" in i and not _form_name_ok(i["label"]):
                 return f"“{iid}” öğesinin adı geçersiz"
             if any(not i[k].strip() or len(i[k]) > MOST_FORM_NAME for k in ("layer", "field")):
@@ -2887,7 +2886,7 @@ def body_problem(body):
         if t in ("location", "divider", "action") and "visibleWhen" in i and not _rule_ok(i["visibleWhen"]):
             return f"“{iid}” öğesinin kuralı geçersiz"
         if t == "action":
-            # docs/adr/0441 §6, 0442 §5: a tool by its id, a step by its label, the others no target.
+            # a tool by its id, a step by its label, the others no target.
             kind = i.get("kind", "tool")
             if not _form_name_ok(i["label"]):
                 return f"“{iid}” eylemi geçersiz"
@@ -2914,7 +2913,7 @@ def body_problem(body):
                 return f"“{iid}” öğesinin kuralı geçersiz"
             lk = i.get("lookup")
             if lk is not None:
-                # docs/adr/0404 §1: a field's list from another layer; docs/adr/0439: its order,
+                # a field's list from another layer; its order,
                 # columns, page, copies, stamp and tolerance.
                 names = [lk["layer"], lk["key"]] + ([lk["label"]] if "label" in lk else []) + \
                     [n for m in lk.get("matches", []) for n in (m["field"], m["record"])] + \
@@ -2935,7 +2934,7 @@ def body_problem(body):
             checks = i.get("checks", [])
             if len(checks) > MOST_FORM_CHECKS or any(not _rule_ok(c["rule"]) or not c["message"].strip() or not _form_text_ok(c["message"], MOST_FORM_TEXT) for c in checks):
                 return f"“{iid}” alanının denetimi geçersiz"
-    # docs/adr/0420: at most 50 scenarios, each named once, 1–64 characters, no white space at its ends.
+    # at most 50 scenarios, each named once, 1–64 characters, no white space at its ends.
     tests = body.get("tests", [])
     if len(tests) > 50:
         return f"Bir formda en çok 50 senaryo olur; {len(tests)} var."
@@ -2951,7 +2950,7 @@ def body_problem(body):
 
 
 def relations_problem(relations):
-    """The contract's `relations_problem` (docs/adr/0405 §1): at most 100, ids and names that hold, ids unique, the
+    """The contract's `relations_problem`: at most 100, ids and names that hold, ids unique, the
     layers and the field written."""
     if len(relations) > 100:
         return "projede çok ilişki var"
@@ -2964,14 +2963,14 @@ def relations_problem(relations):
             return f"“{r['id']}” ilişkisinin adı geçersiz"
         if any(not r[k].strip() or len(r[k]) > MOST_FORM_NAME for k in ("parent", "child", "field")):
             return f"“{r['id']}” ilişkisinin katmanları ve alanı yazılmalı"
-        # A parent key (docs/adr/9135) is never blank: none is not written.
+        # A parent key is never blank: none is not written.
         if "parentKey" in r and (not r["parentKey"].strip() or len(r["parentKey"]) > MOST_FORM_NAME):
             return f"“{r['id']}” ilişkisinin üst anahtarı boş olamaz"
     return None
 
 
 def join_views_problem(views):
-    """The contract's `join_views_problem` (docs/adr/0527): at most 50, each view's id and name holding, its layers
+    """The contract's `join_views_problem`: at most 50, each view's id and name holding, its layers
     and keys written, at most 200 fields none empty or twice, ids unique."""
     if len(views) > 50:
         return "projede çok birleşik görünüm var"
@@ -2983,7 +2982,7 @@ def join_views_problem(views):
             return f"“{v['id']}” görünümünün adı geçersiz"
         if any(not v[k] for k in ("layer", "key", "withKey")):
             return f"“{v['name']}” görünümünün katmanları ve anahtarları yazılmalı"
-        # docs/adr/0632 §1: the joined records are a layer's (`with`) or a source's table's (`source`), never both.
+        # the joined records are a layer's (`with`) or a source's table's (`source`), never both.
         source = v.get("source")
         if (source is None) == (not v["with"]):
             return f"“{v['name']}” görünümü ya bir katmanla ya bir kaynak tablosuyla birleşir"
@@ -2994,7 +2993,7 @@ def join_views_problem(views):
             for scheme in ("postgresql://", "postgres://"):
                 if low.startswith(scheme) and ":" in low[len(scheme):].split("@", 1)[0] and "@" in low[len(scheme):]:
                     return f"“{v['name']}” görünümünün kaynak adresinde parola var"
-        # docs/adr/0632 §2: at most 20 summing columns, names holding and unique, a field for all but a count.
+        # at most 20 summing columns, names holding and unique, a field for all but a count.
         aggregates = v.get("aggregates", [])
         if len(aggregates) > 20:
             return f"“{v['name']}” görünümünde çok toplama sütunu var"
@@ -3017,7 +3016,7 @@ def join_views_problem(views):
 
 
 def event_links_problem(links):
-    """The contract's `event_links_problem` (docs/adr/0569): at most 50 links, each link's id and name holding, an
+    """The contract's `event_links_problem`: at most 50 links, each link's id and name holding, an
     event layer, 1-16 distinct route layers none the event layer, the field names written, a point link's measure or
     a line link's from and to (never the other's), a tolerance of zero or more; ids unique, an event layer of one
     link only and never another link's route layer."""
@@ -3088,7 +3087,7 @@ def forms_problem(forms):
                 return f"“{f['name']}” formunun yayın notu çok uzun"
         if f.get("enforce") and not releases:
             return f"“{f['name']}” formu yayınlanmadan kuralları uygulanamaz"
-        # docs/adr/0441 §5: at most 200 comments, numbered once, with a text.
+        # at most 200 comments, numbered once, with a text.
         comments = f.get("comments", [])
         if len(comments) > 200 or len({c["id"] for c in comments}) != len(comments) or any(
                 c["id"] == 0 or not c["text"].strip() or not _form_text_ok(c["text"], MOST_FORM_TEXT) for c in comments):
@@ -3106,7 +3105,7 @@ def _default_fits(f, d):
         ok = "length" not in f or len(d) <= f["length"]
         codes = [c["code"] for c in f.get("values", [])]
         if f.get("multiple"):
-            # docs/adr/0408 §1, 0409 §1: listed codes in the list's order, free values in theirs, once each,
+            # listed codes in the list's order, free values in theirs, once each,
             # joined with "; ", each trimmed and not empty.
             parts = d.split("; ")
             ok = ok and all(p and p.strip(JS_SPACE) == p and ";" not in p for p in parts) and len(set(parts)) == len(parts)
@@ -4048,23 +4047,23 @@ class _Schema:
         # Schema 73's rules (docs/adr/0334 §1), once the objects are known.
         if "constraints" in d:
             self.check_constraints(d["constraints"], set(self.uids))
-        # Schema 32's links (docs/adr/0208 §2).
+        # Schema 32's links.
         links = service_links_problem(d["layers"], d["settings"].get("connections", []), d["entities"])
         if links:
             place, words = links
             self.path.extend(place.split("/"))
             self.fail("bad_value", words)
-        # Schema 34's tree rules (docs/adr/0210 §2).
+        # Schema 34's tree rules.
         tree = scenarios_problem(d["layers"])
         if tree:
             self.path.append("layers")
             self.fail("bad_value", tree)
-        # Schema 35's tree rule (docs/adr/0211 §2).
+        # Schema 35's tree rule.
         tree = filters_problem(d["layers"])
         if tree:
             self.path.append("layers")
             self.fail("bad_value", tree)
-        # Schema 36's tree rule (docs/adr/0212 §2).
+        # Schema 36's tree rule.
         tree = labels_problem(d["layers"])
         if tree:
             self.path.append("layers")
@@ -4923,19 +4922,19 @@ class _Schema:
                 **({"workingElevation": (self.float, False)} if self.working_elevation else {}),
             }
         )(v)
-        # A map's work structure is a map project's (docs/adr/1200 §2).
-        # A map's GNSS archive is a map project's (docs/adr/1340 §5).
+        # A map's work structure is a map project's.
+        # A map's GNSS archive is a map project's.
         if "mapSurvey" in s and s.get("cadWork") != "map":
             self.path.append("mapSurvey")
             self.fail("bad_value", "GNSS arşivi yalnız harita projesinin olur (cadWork map)")
         if "mapWork" in s and s.get("cadWork") != "map":
             self.path.append("mapWork")
             self.fail("bad_value", "harita işi yalnız harita projesinin olur (cadWork map)")
-        # A road's settings are a road project's (plan/road.md Y2.2); since schema 195 a map project's terrain surfaces
-        # are written there too, and nothing else of a road (docs/adr/1520).
+        # A road's settings are a road project's; since schema 195 a map project's terrain surfaces
+        # are written there too, and nothing else of a road.
         if "road" in s and s.get("cadWork") != "road":
             on_map = s.get("cadWork") == "map" and self.map_surfaces
-            # Since schema 197 its graded pads, since 198 what its commands drew from them (docs/adr/1580, 1720).
+            # Since schema 197 its graded pads, since 198 what its commands drew from them.
             allowed = ({"surfaces", "platforms", "drawings", "autoRebuild", "rebuildWhole"} if self.map_drawings
                        else {"surfaces", "platforms"} if self.map_platforms else {"surfaces"})
             if not (on_map and set(s["road"]) <= allowed):
@@ -4949,7 +4948,7 @@ class _Schema:
         if second is not None and (second == 0 or not has_system or second == s["srid"]):
             self.path.append("secondSrid")
             self.fail("bad_value", "ikinci koordinat sistemi projeninkinden başka bir sistem olmalı; yerel projenin ikinci sistemi olmaz")
-        # A base is a link's, one a link (docs/adr/0538 §1).
+        # A base is a link's, one a link.
         bases = s.get("sourceBases", [])
         links = {x["id"] for x in s.get("sources", [])}
         seen = set()
@@ -4958,7 +4957,7 @@ class _Schema:
                 self.path.extend(["sourceBases", str(i)])
                 self.fail("bad_value", f"“{b['source']}” bağı yok ya da ikinci tabanı")
             seen.add(b["source"])
-        # The map's system is another EPSG system than the project's; a project without one has none (docs/adr/0583 §3).
+        # The map's system is another EPSG system than the project's; a project without one has none.
         if "mapSrid" in s and (s["mapSrid"] == 0 or s["srid"] == 0 or s["mapSrid"] == s["srid"]):
             self.path.append("mapSrid")
             self.fail("bad_value", "harita sistemi projeninkinden başka bir EPSG sistemi olmalı; yerel projenin harita sistemi olmaz")
@@ -4972,7 +4971,7 @@ class _Schema:
         if "secondCustomCrs" in s and ("secondSrid" in s or not has_system):
             self.path.append("secondCustomCrs")
             self.fail("bad_value", "ikinci sistem ya EPSG kodu ya tanımdır; koordinat sistemi olmayan projenin ikinci sistemi olmaz")
-        # A work is a CAD project's (docs/adr/0801): not a CBS project's, nor one's whose type is not asked.
+        # A work is a CAD project's: not a CBS project's, nor one's whose type is not asked.
         if "cadWork" in s and s.get("workspace") != "cad":
             self.path.append("cadWork")
             self.fail("bad_value", "iş yalnız CAD projesinin olur; başka türde ya da türü seçilmemiş projede yazılmaz")
@@ -5048,7 +5047,7 @@ class _Schema:
         return h
 
     def topology_(self, v):
-        # The project's topology settings (schema 27, spec §6.4.5, docs/adr/0202 §7): a tolerance within [1e-6, 1] m; rules
+        # The project's topology settings (schema 27, spec §6.4.5): a tolerance within [1e-6, 1] m; rules
         # with an id neither empty nor twice, a known kind, a layer, another layer only between two layers (neither empty
         # nor the rule's own), a value only for a kind that takes one (finite, above zero, an angle below a right
         # angle); exceptions of a rule there is, with objects; not all empty.
@@ -5062,7 +5061,7 @@ class _Schema:
             return d
 
         def rule_digest(x):
-            # Schema 190 (docs/adr/1260 §3): the rule's version when marked, 16 lowercase hexadecimal digits.
+            # Schema 190: the rule's version when marked, 16 lowercase hexadecimal digits.
             d = self.text(x)
             if len(d) != 16 or any(c not in "0123456789abcdef" for c in d):
                 self.fail("bad_value", "istisnanın kural sürümü 16 küçük onaltılık rakam değil")
@@ -5081,7 +5080,7 @@ class _Schema:
         exception = self.fields({"at": (self.point, True), "rule": (self.text, True), "objects": (self.array(self.id16), True),
                                  **({"digest": (digest, False)} if self.exception_digests else {}),
                                  **(reviews if self.topology_reviews else {})})
-        # Schema 190 (docs/adr/1260 §2): the quality profile.
+        # Schema 190: the quality profile.
         profile = self.fields({"name": (self.text, True), "edition": (self.text, False), "precision": (self.float, True),
                                "acceptance": (self.float, True)})
         t = self.fields({"rules": (self.array(rule), False), "tolerance": (self.float, False), "exceptions": (self.array(exception), False),
@@ -5375,19 +5374,19 @@ class _Schema:
         return read
 
     def survey(self, v):
-        # The project's survey constants and tolerances (schema 14, spec §6.4.2, docs/adr/0169 §3): at least one, k
+        # The project's survey constants and tolerances (schema 14, spec §6.4.2): at least one, k
         # within [−1, 1], tolerances above zero; schema 16's ground height within [−500, 9000] m, the reduction to the
-        # grid only with one (docs/adr/0171); schema 28's a priori standard deviations above zero, the parts per million
-        # and the centering not below (docs/adr/0203 §1).
+        # grid only with one; schema 28's a priori standard deviations above zero, the parts per million
+        # and the centering not below.
         table = {"index": (self.float, False), "faceHz": (self.float, False), "faceSlope": (self.float, False), "refraction": (self.float, False)}
         if self.traverse_tolerances:
             # Schema 15: the traverse tolerances.
             table.update({"twoWay": (self.float, False), "traverseAngle": (self.float, False), "traverseCoord": (self.float, False)})
         if self.ground:
-            # Schema 16: the mean ellipsoidal height and the reduction to the grid (docs/adr/0171).
+            # Schema 16: the mean ellipsoidal height and the reduction to the grid.
             table.update({"groundHeight": (self.float, False), "reduceToGrid": (self.bool, False)})
         if self.survey_sigmas:
-            # Schema 28: the a priori standard deviations of a network adjustment (docs/adr/0203 §1).
+            # Schema 28: the a priori standard deviations of a network adjustment.
             table.update({k: (self.float, False) for k in ("sigmaDirection", "sigmaDistance", "sigmaPpm", "sigmaCentering", "sigmaZenith", "sigmaLevelling")})
         s = self.fields(table)(v)
         if not s:
@@ -5431,27 +5430,27 @@ class _Schema:
                 **({"compose": (self.layer_compose_, False)} if self.compose else {}),
                 **({"plot": (self.only_false, False)} if self.look else {}),
                 **({"frozen": (self.only_true, False)} if self.frozen else {}),
-                # Schema 256 (docs/adr/9198): the node on the mobile clients; shown, the default, is never written.
+                # Schema 256: the node on the mobile clients; shown, the default, is never written.
                 **({"mobile": (self.layer_mobile_, False)} if self.layer_mobile else {}),
-                # Schema 60 (docs/adr/0413 §3): the attribute table's rules.
+                # Schema 60: the attribute table's rules.
                 **({"tableStyles": (self.table_styles_, False)} if self.forms else {}),
-                # Schema 60 (docs/adr/0422 §4): the subtypes.
+                # Schema 60: the subtypes.
                 **({"subtypes": (self.subtypes_, False)} if self.forms else {}),
-                # Schema 60 (docs/adr/0423 §4): the value groups.
+                # Schema 60: the value groups.
                 **({"contingents": (self.contingents_, False)} if self.forms else {}),
-                # Schema 60 (docs/adr/0438 §1): the record rules.
+                # Schema 60: the record rules.
                 **({"rules": (self.layer_rules_, False)} if self.forms else {}),
-                # Schema 136 (docs/adr/0758): the indexes.
+                # Schema 136: the indexes.
                 **({"indexes": (self.layer_indexes_, False)} if self.layer_indexes else {}),
-                # Schema 98 (docs/adr/0583 §1): the system its objects came from.
+                # Schema 98: the system its objects came from.
                 **({"sourceCrs": (self.source_crs_, False)} if self.source_crs else {}),
-                # Schema 106 (docs/adr/0633 §3): the layer as a dataset and what it was derived from.
+                # Schema 106: the layer as a dataset and what it was derived from.
                 **({"dataset": (self.dataset_, False), "derivation": (self.derivation_, False)} if self.datasets else {}),
-                # GIS data 2 (docs/adr/9101 §3): a data layer's table.
+                # GIS data 2: a data layer's table.
                 **({"data": (self.data_layer_, False)} if getattr(self, "gis_version", 0) >= GIS_WITH_DATA_LAYERS else {}),
-                # GIS data 4 (docs/adr/9105 §4): Nesne sayısını göster, only true.
+                # GIS data 4: Nesne sayısını göster, only true.
                 **({"classCounts": (self.only_true, False)} if getattr(self, "gis_version", 0) >= GIS_WITH_CLASS_COUNTS else {}),
-                # GIS data 7 (docs/adr/9192): where the layer's objects were copied from.
+                # GIS data 7: where the layer's objects were copied from.
                 **({"origin": (self.layer_origin_, False)} if getattr(self, "gis_version", 0) >= GIS_WITH_LAYER_ORIGINS else {}),
                 # Schema 102 (docs/adr/0622 §5): what the layer holds.
                 **({"geometry": (self.enum(("point", "line", "area", "annotation")), False)} if self.layer_geometry else {}),
@@ -5529,9 +5528,9 @@ class _Schema:
                 self.fail("bad_value", problem)
         return n
 
-    # Schema 60's record rules (docs/adr/0438 §1): rule by rule; `warning` only true, the list not empty.
+    # Schema 60's record rules: rule by rule; `warning` only true, the list not empty.
 
-    # Schema 136's indexes (docs/adr/0758): index by index; `unique` and `nullsEqual` only true, the list not empty.
+    # Schema 136's indexes: index by index; `unique` and `nullsEqual` only true, the list not empty.
 
     def layer_indexes_(self, v):
         def only_true(x):
@@ -5566,7 +5565,7 @@ class _Schema:
             self.fail("bad_value", "boş liste yazılmaz; kural yoksa alan hiç yazılmaz")
         return out
 
-    # Schema 60's value groups (docs/adr/0423 §1): field by field; `restrictive` only true, the list not empty.
+    # Schema 60's value groups: field by field; `restrictive` only true, the list not empty.
 
     def contingents_(self, v):
         def only_true(x):
@@ -5588,11 +5587,11 @@ class _Schema:
             self.fail("bad_value", "boş liste yazılmaz; grup yoksa alan hiç yazılmaz")
         return out
 
-    # Schema 60's subtypes (docs/adr/0422 §1): field by field; `required` only true, the label and the lists not
+    # Schema 60's subtypes: field by field; `required` only true, the label and the lists not
     # written empty. Their fit to the layer's fields is checked with the layer.
 
     def dataset_(self, v):
-        """Schema 106 (docs/adr/0633 §1): a layer's description as a dataset; an absent part is not written, nothing
+        """Schema 106: a layer's description as a dataset; an absent part is not written, nothing
         empty is."""
         def line(x):
             t = self.text(x)
@@ -5654,7 +5653,7 @@ class _Schema:
         return d
 
     def data_layer_(self, v):
-        """GIS data 2 (docs/adr/9101 §2): where a data layer's rows are. A flag is written only when true; a database's
+        """GIS data 2: where a data layer's rows are. A flag is written only when true; a database's
         address carries no password and names a server and a database; a file's relative path uses `/`."""
         def text_(x):
             t = self.text(x)
@@ -5685,7 +5684,7 @@ class _Schema:
                 self.fail("bad_value", "tablonun kutusu dört sonlu sayıdır, en küçükler en büyüklerden önce")
             return b
 
-        # GIS data 5 (docs/adr/9114 §1): which columns hold a text's words, height, angle, alignment and width factor.
+        # GIS data 5: which columns hold a text's words, height, angle, alignment and width factor.
         text_map = self.fields({"text": (text_, True), "height": (text_, False), "angle": (text_, False),
                                 "align": (text_, False), "width": (text_, False)})
         texts = {"text": (text_map, False)} if getattr(self, "gis_version", 0) >= GIS_WITH_TEXT_TABLES else {}
@@ -5724,7 +5723,7 @@ class _Schema:
         return d
 
     def layer_origin_(self, v):
-        """GIS data 7 (docs/adr/9192): where a layer's objects were copied from: the format, the file or database address
+        """GIS data 7: where a layer's objects were copied from: the format, the file or database address
         (no password), the table, the file's SHA-256 and when it was read (UTC, to the second)."""
         def word(x):
             t = self.text(x)
@@ -5763,7 +5762,7 @@ class _Schema:
                             "sha256": (hex64, False), "at": (instant, True)})(v)
 
     def derivation_(self, v):
-        """Schema 106 (docs/adr/0633 §2): what a processing tool made the layer from."""
+        """Schema 106: what a processing tool made the layer from."""
         def hex64(x):
             t = self.text(x)
             if len(t) != 64 or any(c not in "0123456789abcdef" for c in t):
@@ -5821,7 +5820,7 @@ class _Schema:
         return d
 
     def source_crs_(self, v):
-        """Schema 98 (docs/adr/0583 §1): the system a layer's objects came from; `srid` and `area` written only when
+        """Schema 98: the system a layer's objects came from; `srid` and `area` written only when
         known."""
         def nonempty(x):
             t = self.text(x)
@@ -5878,7 +5877,7 @@ class _Schema:
         kind = self.fields({"code": (self.text, True), "label": (label, False), "fields": (rules, False)})
         return self.fields({"field": (self.text, True), "types": (self.array(kind), True)})(v)
 
-    # Schema 60's table rules (docs/adr/0413 §1): field by field, then the rules' rule; `bold` only true, the list not
+    # Schema 60's table rules: field by field, then the rules' rule; `bold` only true, the list not
     # empty, at most 50.
 
     def table_styles_(self, v):
@@ -5973,7 +5972,7 @@ class _Schema:
             self.fail("bad_value", p)
         return xs
 
-    # Schema 35's layer filter (docs/adr/0211 §2): read field by field, then checked by the contract's rule.
+    # Schema 35's layer filter: read field by field, then checked by the contract's rule.
 
     def layer_filter_(self, v):
         f = self.fields({"objects": (self.array(self.id16), False), "expression": (self.text, False)})(v)
@@ -5982,7 +5981,7 @@ class _Schema:
             self.fail("bad_value", p)
         return f
 
-    # Schema 34's time settings and scenarios (docs/adr/0210 §2): read field by field, then checked by the contract's rules.
+    # Schema 34's time settings and scenarios: read field by field, then checked by the contract's rules.
 
     def layer_time_(self, v):
         t = self.fields({"start": (self.text, True), "end": (self.text, False), "key": (self.text, False), "cumulative": (self.only_true, False),
@@ -5999,7 +5998,7 @@ class _Schema:
             self.fail("bad_value", p)
         return s
 
-    # Schema 32's map services (docs/adr/0208 §2): read field by field, then checked whole by the contract's rules.
+    # Schema 32's map services: read field by field, then checked whole by the contract's rules.
 
     def nonempty_texts(self, v):
         texts = self.array(self.text)(v)
@@ -6118,7 +6117,7 @@ class _Schema:
         return all_
 
     def address_locators_(self, v):
-        """The project's address data (schema 42, docs/adr/0229 §2): read field by field, an area list and a field's
+        """The project's address data (schema 42): read field by field, an area list and a field's
         name never empty; then checked whole."""
 
         def field(v):
@@ -6158,7 +6157,7 @@ class _Schema:
         return all_
 
     def networks_(self, v):
-        """The project's networks (schema 33, docs/adr/0209 §2): read field by field, lists only when not empty, a
+        """The project's networks (schema 33): read field by field, lists only when not empty, a
         direction's field and values only with a field direction; then checked whole. A field direction's lists come
         back as the contract's JSON form writes them: all three, an empty one too."""
 
@@ -6480,7 +6479,7 @@ class _Schema:
         return all_
 
     def variables_(self, v):
-        """The project's variables (schema 37, docs/adr/0214 §2.3): each its kind and name, its label and value when
+        """The project's variables (schema 37): each its kind and name, its label and value when
         given (null, true/false, a float64 or text); then checked whole."""
 
         def value(v):
@@ -6506,50 +6505,50 @@ class _Schema:
         return all_
 
     def field_column_(self, v):
-        """A field's bound column (schema 133, docs/adr/0753): `made` and `refers` (its table and column, a label),
+        """A field's bound column (schema 133): `made` and `refers` (its table and column, a label),
         at least one."""
         refers = self.fields({"table": (self.text, True), "column": (self.text, True), "label": (self.text, False)})
         c = self.fields({"made": (self.text, False), "refers": (refers, False),
-                         # Schema 134 (docs/adr/0755 §4): the CHECK its list comes from.
+                         # Schema 134: the CHECK its list comes from.
                          **({"check": (self.text, False)} if self.table_constraints else {})})(v)
         if not c:
             self.fail("bad_value", "column boş yazılmaz")
         return c
 
     def layer_fields_(self, v):
-        """A layer's fields (schema 26, docs/adr/0199 §1): each its name and kind and what it has, `required` only
+        """A layer's fields (schema 26): each its name and kind and what it has, `required` only
         true; the list checked whole."""
         field = self.fields(
             {
                 **({"id": (self.text, False)} if self.forms else {}),
                 "max": (self.text, False),
                 "min": (self.text, False),
-                # Schema 60 (docs/adr/0412 §4): a date and time, a time of day.
+                # Schema 60: a date and time, a time of day.
                 "kind": (self.enum(FIELD_KINDS + (("datetime", "time") if self.forms else ())
                                    + (WIDE_KINDS if self.field_kinds else ())), True),
                 "name": (self.text, True),
                 "alias": (self.text, False),
                 "scale": (self.uint(32), False),
                 "length": (self.uint(32), False),
-                # Schema 60 (docs/adr/0418): a retired value.
+                # Schema 60: a retired value.
                 "values": (self.array(self.fields({"code": (self.text, True), "label": (self.text, True),
                                                    **({"retired": (self.bool, False), "description": (self.text, False),
                                                        "from": (self.text, False), "until": (self.text, False)}
                                                       if self.forms else {})})), False),
                 "default": (self.text, False),
-                # Schema 60 (docs/adr/0408 §1): a listed text field holding several codes.
+                # Schema 60: a listed text field holding several codes.
                 **({"multiple": (self.bool, False)} if self.forms else {}),
-                # Schema 60 (docs/adr/0419): the split and merge policies.
+                # Schema 60: the split and merge policies.
                 **({"split": (self.enum(("copy", "clear", "default", "ratio")), False),
                     "merge": (self.enum(("first", "clear", "sum", "min", "max")), False)} if self.forms else {}),
-                # Schema 60 (docs/adr/0430): the value list it links.
+                # Schema 60: the value list it links.
                 **({"domain": (self.text, False)} if self.forms else {}),
-                # Schema 60 (docs/adr/0438 §3, §4): unique, the left-out ends, the unit.
+                # Schema 60: unique, the left-out ends, the unit.
                 **({"unique": (self.bool, False), "minExclusive": (self.bool, False),
                     "maxExclusive": (self.bool, False), "unit": (self.text, False)} if self.forms else {}),
-                # Schema 107 (docs/adr/0638 §5): its values do not leave the drawing.
+                # Schema 107: its values do not leave the drawing.
                 **({"withheld": (self.bool, False)} if self.withheld_fields else {}),
-                # Schema 133 (docs/adr/0753): the bound table's column.
+                # Schema 133: the bound table's column.
                 **({"column": (self.field_column_, False)} if self.field_columns else {}),
                 "required": (self.bool, False),
             }
@@ -6568,7 +6567,7 @@ class _Schema:
             self.fail("bad_value", problem)
         return all_
 
-    # The project's forms (schema 60, spec §6.11, docs/adr/0401).
+    # The project's forms (schema 60, spec §6.11).
 
     def forms_(self, v):
         """The project's forms: each its id, name, layer, draft, releases and `enforce` (true only), each item by its
@@ -6589,14 +6588,14 @@ class _Schema:
 
         widgets = ("text", "textArea", "number", "date", "check", "switch", "list", "radio", "segmented", "slider",
                    "color", "checkList", "search", "chips", "tree")
-        # docs/adr/0438 §2: when a check is asked (save or submit; as the value changes it is written not at all).
+        # when a check is asked (save or submit; as the value changes it is written not at all).
         check = self.fields({"rule": (self.text, True), "message": (self.text, True), "warning": (true_, False),
                              "on": (self.enum(("save", "submit", "leave")), False)})
-        # docs/adr/0404 §1: a field's list from another layer, its chain's matches.
+        # a field's list from another layer, its chain's matches.
         match = self.fields({"field": (self.text, True), "record": (self.text, True),
-                             # docs/adr/0439 §4: compared folded.
+                             # compared folded.
                              "fold": (true_, False)})
-        # docs/adr/0439: the list's order, columns, page, copies, stamp, duplicates and geometry.
+        # the list's order, columns, page, copies, stamp, duplicates and geometry.
         sort = self.fields({"field": (self.text, True), "descending": (true_, False)})
         copy = self.fields({"from": (self.text, True), "to": (self.text, True)})
 
@@ -6628,7 +6627,7 @@ class _Schema:
                 self.fail("wrong_type", "harita olmalı")
             shapes = {
                 "tab": {"id": (self.text, True), "label": (self.text, True), "items": (items, True),
-                        # docs/adr/0426: a tab's visibility rule.
+                        # a tab's visibility rule.
                         "visibleWhen": (self.text, False)},
                 "group": {
                     "id": (self.text, True),
@@ -6636,7 +6635,7 @@ class _Schema:
                     "columns": (self.uint(8), False),
                     "visibleWhen": (self.text, False),
                     "collapsed": (true_, False),
-                    # docs/adr/0443 §6: two columns filled a row at a time.
+                    # two columns filled a row at a time.
                     "across": (true_, False),
                     "items": (items, True),
                 },
@@ -6661,12 +6660,12 @@ class _Schema:
                     "overridable": (true_, False),
                     "suggest": (true_, False),
                     "lookup": (lookup, False),
-                    # docs/adr/0439 §6: a searched list's letters before it searches.
+                    # a searched list's letters before it searches.
                     "minSearch": (self.uint(32), False),
                     "checks": (nonempty(self.array(check)), False),
-                    # docs/adr/0437: the field shown again, read-only.
+                    # the field shown again, read-only.
                     "mirror": (true_, False),
-                    # docs/adr/0443 §2: kept out of the recorder's examples.
+                    # kept out of the recorder's examples.
                     "redact": (true_, False),
                 },
                 "note": {"id": (self.text, True), "text": (self.text, True)},
@@ -6676,17 +6675,17 @@ class _Schema:
                     "layer": (self.text, True),
                     "field": (self.text, True),
                     "visibleWhen": (self.text, False),
-                    # docs/adr/0425: a table of the other layer's fields; a list is not written.
+                    # a table of the other layer's fields; a list is not written.
                     "view": (self.enum(("table", "cards", "chart")), False),
                     "columns": (self.array(self.text), False),
-                    # docs/adr/0444 §1: the fewest and most related objects.
+                    # the fewest and most related objects.
                     "min": (self.uint(32), False),
                     "max": (self.uint(32), False),
-                    # docs/adr/0762 §1: what the item lets do with the children.
+                    # what the item lets do with the children.
                     "actions": (self.array(self.enum(("create", "update", "delete", "link", "unlink", "view",
                                                       "show"))), False),
                 },
-                # docs/adr/0407 §1: the record's photos and documents.
+                # the record's photos and documents.
                 "attachments": {
                     "id": (self.text, True),
                     "label": (self.text, False),
@@ -6695,13 +6694,13 @@ class _Schema:
                     "max": (self.uint(32), False),
                     "visibleWhen": (self.text, False),
                 },
-                # docs/adr/0433: the record's place.
+                # the record's place.
                 "location": {
                     "id": (self.text, True),
                     "label": (self.text, False),
                     "visibleWhen": (self.text, False),
                 },
-                # docs/adr/0441 §2, §6: a divider and an action opening a registered processing tool.
+                # a divider and an action opening a registered processing tool.
                 "divider": {
                     "id": (self.text, True),
                     "label": (self.text, False),
@@ -6710,7 +6709,7 @@ class _Schema:
                 "action": {
                     "id": (self.text, True),
                     "label": (self.text, True),
-                    # docs/adr/0442 §5, §6: its kind, its target and where a tool runs.
+                    # its kind, its target and where a tool runs.
                     "kind": (self.enum(("recompute", "step", "show")), False),
                     "tool": (self.text, False),
                     "step": (self.text, False),
@@ -6733,23 +6732,23 @@ class _Schema:
         def items(x):
             return self.array(item)(x)
 
-        # docs/adr/0420: the designer's scenarios.
+        # the designer's scenarios.
         strings = self.attrs
         expect = self.fields({"attrs": (strings, False), "shown": (self.array(self.text), False),
                               "required": (self.array(self.text), False), "readOnly": (self.array(self.text), False),
                               "issues": (self.array(self.text), False)})
         scenario = self.fields({"name": (self.text, True), "values": (strings, False), "new": (true_, False),
                                 "expect": (expect, True)})
-        # docs/adr/0428: the records' workflow; its fit to the layer's fields is the preflight's.
+        # the records' workflow; its fit to the layer's fields is the preflight's.
         step = self.fields({"label": (self.text, True), "from": (nonempty(self.array(self.text)), False),
                             "to": (self.text, True), "valid": (true_, False), "reason": (self.text, False)})
         workflow = self.fields({"field": (self.text, True), "initial": (self.text, True),
                                 "locked": (nonempty(self.array(self.text)), False), "steps": (nonempty(self.array(step)), True),
-                                # docs/adr/0429: the field each step appends its line to.
+                                # the field each step appends its line to.
                                 "log": (self.text, False),
-                                # docs/adr/0432: the states a record may be kept incomplete in.
+                                # the states a record may be kept incomplete in.
                                 "drafts": (nonempty(self.array(self.text)), False),
-                                # docs/adr/0442 §4: the field the steps' notes are written to.
+                                # the field the steps' notes are written to.
                                 "notes": (self.text, False)})
         words = self.fields({"label": (self.text, False), "help": (self.text, False), "placeholder": (self.text, False),
                              "choices": (lambda v: nonempty(self.keyed(self.text))(v), False)})
@@ -6758,11 +6757,11 @@ class _Schema:
         body = self.fields({"revision": (self.uint(32), True), "items": (items, True), "clearHidden": (true_, False),
                             "steps": (true_, False),
                             "tests": (nonempty(self.array(scenario)), False), "workflow": (workflow, False),
-                            # docs/adr/0443 §5: the form's words in other languages, by tag.
+                            # the form's words in other languages, by tag.
                             "translations": (lambda v: nonempty(self.keyed(translation))(v), False)})
         release = self.fields(
             {"version": (self.uint(32), True), "digest": (self.text, True), "body": (body, True), "note": (self.text, False),
-             # docs/adr/0444 §2: the bound fields' digest at publishing.
+             # the bound fields' digest at publishing.
              "fields": (self.text, False)}
         )
         form = self.fields(
@@ -6772,10 +6771,10 @@ class _Schema:
                 "layer": (self.text, True),
                 "draft": (body, True),
                 "releases": (nonempty(self.array(release)), False),
-                # docs/adr/0445 §1: withdrawn; written only as true.
+                # withdrawn; written only as true.
                 "withdrawn": (true_, False),
                 "enforce": (true_, False),
-                # docs/adr/0441 §5: the reviewers' comments.
+                # the reviewers' comments.
                 "comments": (nonempty(self.array(self.fields({
                     "id": (self.uint(32), True), "item": (self.text, False), "author": (self.text, False),
                     "at": (self.text, False), "text": (self.text, True), "resolved": (true_, False)}))), False),
@@ -6788,7 +6787,7 @@ class _Schema:
         return all_
 
     def domains_(self, v):
-        """Schema 60 (docs/adr/0430): the project's value lists, each its id, name, kind and its values or bounds;
+        """Schema 60: the project's value lists, each its id, name, kind and its values or bounds;
         the list checked whole (`domains_problem`)."""
         choice = self.fields({"code": (self.text, True), "label": (self.text, True), "retired": (self.bool, False),
                               "description": (self.text, False), "from": (self.text, False),
@@ -6816,7 +6815,7 @@ class _Schema:
         return lst
 
     def join_views_(self, v):
-        """Schema 89 (docs/adr/0527): the project's join views; `keep` written only when not `all`, `fields` only when
+        """Schema 89: the project's join views; `keep` written only when not `all`, `fields` only when
         some."""
         def keep(x):
             if x != "matched":
@@ -6841,7 +6840,7 @@ class _Schema:
                 self.fail("bad_value", "boş toplama listesi yazılmaz")
             return lst
 
-        # Schema 105 (docs/adr/0632 §4): a source's table and the summing columns; before it unknown fields.
+        # Schema 105: a source's table and the summing columns; before it unknown fields.
         extra = {"source": (self.fields({"path": (self.text, True), "table": (self.text, True)}), False),
                  "aggregates": (aggregates, False)} if self.join_sources else {}
         view = self.fields({
@@ -6864,7 +6863,7 @@ class _Schema:
         return lst
 
     def linear_events_(self, v):
-        """Schema 97 (docs/adr/0569): the project's links of event layers to their routes; `side` written only when
+        """Schema 97: the project's links of event layers to their routes; `side` written only when
         `left`, `tolerance` only when given."""
         def kind(x):
             if x not in ("point", "line"):
@@ -6900,7 +6899,7 @@ class _Schema:
         return lst
 
     def profile_files_(self, v):
-        """Schema 132 (docs/adr/0735): the profiles and mappings a project carries: each its kind, a name of small
+        """Schema 132: the profiles and mappings a project carries: each its kind, a name of small
         letters, digits and `-` (1–64), a text not blank and at most 4 MiB in UTF-8; at most 256, in order of their names
         (a profile before a mapping of the same name), none twice. The text's document is the profile commands' to read,
         not the file format's."""
@@ -6976,7 +6975,7 @@ class _Schema:
         return lst
 
     def monitoring_reviews_(self, v):
-        """Schema 253 (docs/adr/5220): the reviews the project keeps of its monitoring jobs, never empty, at most 1000:
+        """Schema 253: the reviews the project keeps of its monitoring jobs, never empty, at most 1000:
         each a name (a short label of at most 120 characters, unique); the job (its layers, the names' attribute and the
         control marks short labels, its days Gregorian days YYYY-MM-DD, at most 1000 earlier epochs, the limits finite
         and not below nought, the confidence between 0 and 1, the thresholds' limits above nought with a source of at
@@ -7059,7 +7058,7 @@ class _Schema:
         return out
 
     def kept_adjustments_(self, v):
-        """Schema 252 (docs/adr/5200): the adjustments the project keeps, never empty: each a name (a short label of at most
+        """Schema 252: the adjustments the project keeps, never empty: each a name (a short label of at most
         120 characters, unique), a kind (horizontal, height), the revision it was made on (a whole number's text), its
         points (at most 100 000; a name unique in it; a horizontal one's place and no height, a height one's height and no
         place; σ finite and not below nought), f, and m0 (finite, not below nought) and the test only with f above
@@ -7102,7 +7101,7 @@ class _Schema:
         return out
 
     def zoning_plan_(self, v):
-        """Schema 250 (docs/adr/5040): a zoning plan's data, never empty: symbol choices (level, use and symbol, each a
+        """Schema 250: a zoning plan's data, never empty: symbol choices (level, use and symbol, each a
         short label of at most 200 characters; a level and use once; at most 1000) and plan change drafts (at most 100;
         an id of at most 64 characters, once; a plan id (200); the revision a run of digits; a reason of at most 4000
         characters; 1–10000 changes, each a decision area's lowercase UUID, one of the nine fields a draft changes,
@@ -7155,7 +7154,7 @@ class _Schema:
         return v
 
     def parcel_register_(self, v):
-        """Schema 216 (docs/adr/4220): the parcel register, never empty: documents (number 1 or more, unique; a name,
+        """Schema 216: the parcel register, never empty: documents (number 1 or more, unique; a name,
         unique, a short label of at most 120 characters; kind (120) and date (64) short labels; a note of at most 4000
         characters), boundaries (number unique; two places, the lesser by east then north first, not one place; a finite
         bulge; made by a document and closed by a later one) and parcels (number unique; İl, İlçe, Mahalle short labels
@@ -7188,7 +7187,7 @@ class _Schema:
             return x
 
         place = self.fields({"x": (self.float, True), "y": (self.float, True)})
-        # Schema 249 (docs/adr/5020): a document's approval, the stated lengths, the drafts.
+        # Schema 249: a document's approval, the stated lengths, the drafts.
         drafts_ok = self.parcel_drafts
         approval = self.fields({"reference": (self.text, True), "date": (self.text, False), "by": (self.text, False)})
         document = self.fields({"number": (self.uint(32), True), "name": (self.text, True), "kind": (self.text, False),
@@ -7310,7 +7309,7 @@ class _Schema:
         for b in bounds:
             if b["number"] not in used or ("closedBy" not in b and b["number"] not in used_now):
                 self.fail("bad_value", f"{b['number']}. sınırı hiçbir parsel kullanmıyor")
-        # Schema 249 (docs/adr/5020): each stated length a boundary's, of a document not before it, a plain decimal above
+        # Schema 249: each stated length a boundary's, of a document not before it, a plain decimal above
         # 0, once per boundary and document; drafts numbered apart, named apart from the documents and each other, each
         # making or closing something, closing recorded parcels once, its parcels' areas once, identities, rings of three
         # vertices or more (finite, no two in one place, a bulge per edge or none, parts in order) and lengths on their
@@ -7385,7 +7384,7 @@ class _Schema:
         return reg
 
     def map_survey_(self, v):
-        """Schema 194 (docs/adr/1340 §2, §5): a map project's GNSS archive, never empty, its empty lists unwritten: its
+        """Schema 194: a map project's GNSS archive, never empty, its empty lists unwritten: its
         campaigns (kp-N), sessions (os-N, of a campaign; a mark; times YYYY-MM-DDThh:mm:ss[.f]Z, the end not before the
         start; an antenna 0–100 m, slant with 0 < radius < height, a radius and an offset only when slant; a file with
         its SHA-256 (rinex, nmea or gpx); positions only from an NMEA or GPX file, at most 86 400), solutions (cz-N, of a
@@ -7487,7 +7486,7 @@ class _Schema:
             "rulesPassed": (self.bool, False), "freeM0": (number, False), "freeDof": (u32, True),
             "m0": (number, False), "dof": (u32, True), "srid": (u32, True), "epoch": (number, False),
             **({"sessions": (texts, False)} if self.gnss_sessions else {})})
-        # Schema 248 (docs/adr/4920): baseline sessions and the kept place limits.
+        # Schema 248: baseline sessions and the kept place limits.
         block = self.fields({"row": (self.text, True), "col": (self.text, True), "r": (self.array(number), True)})
         bsession = self.fields({
             "id": (self.text, True), "campaign": (self.text, True), "name": (self.text, True),
@@ -7613,7 +7612,7 @@ class _Schema:
             m3 = nn * (ee * uu - eu * eu) - ne * (ne * uu - eu * nu) + nu * (ne * eu - ee * nu)
             return nn > 0 and m2 > 0 and m3 > 0
 
-        # Schema 199 (docs/adr/1740): baselines (bz-N: a campaign's, from one mark to another, ΔX ΔY ΔZ each at most
+        # Schema 199: baselines (bz-N: a campaign's, from one mark to another, ΔX ΔY ΔZ each at most
         # 2·10⁷ m and not all 0, a positive definite covariance, times as a session's, a file gvx or text), known points
         # (bn-N: a mark with one known point not excluded, latitude ±90, longitude ±180, an EPSG code, an epoch
         # 1900–2100, σ above 0) and network adjustments (da-N: their baselines and known points in the archive and once,
@@ -7656,7 +7655,7 @@ class _Schema:
                 fail("epok 1900–2100 olur")
             if "sigma" in k and (len(k["sigma"]) != 3 or not all(finite(g) and g > 0 for g in k["sigma"])):
                 fail("σ üç pozitif sayı olur")
-            # Schema 207 (docs/adr/2520): a velocity is three components of at most 1 m/yr, from the point's epoch.
+            # Schema 207: a velocity is three components of at most 1 m/yr, from the point's epoch.
             if "velocity" in k and (len(k["velocity"]) != 3 or not all(finite(v) and abs(v) <= 1 for v in k["velocity"])):
                 fail("hız en çok 1 m/yıl olan üç bileşen olur")
             if "velocity" in k and "epoch" not in k:
@@ -7721,7 +7720,7 @@ class _Schema:
                 p = points.get(pr["point"])
                 if p is None or not 1 <= pr["revision"] <= p["result"]["revision"]:
                     fail("dayananın noktası ve revizyonu geçerli olmalı")
-        # Schema 248 (docs/adr/4920): a baseline session names 2–100 of its campaign's baselines, each baseline in one
+        # Schema 248: a baseline session names 2–100 of its campaign's baselines, each baseline in one
         # session at most; at most n(n − 1)/2 blocks, each two different baselines of it once, nine correlations in
         # [−1, 1]; its file a GVX file. The kept limits: one at least, above 0, a source. A velocity: three components
         # of at most 1 m/yr and its grid.
@@ -7777,13 +7776,13 @@ class _Schema:
         return w
 
     def map_work_(self, v):
-        """Schema 188 (docs/adr/1200 §2): a map project's work structure, never empty: its items (at most 1000, each
+        """Schema 188: a map project's work structure, never empty: its items (at most 1000, each
         an id is-N without leading zeros and once, a kind, a name of 1–200 characters without space at its ends, a status
         written only when it is not draft, layers written only when there are any, a layer in one item at most, a file
         with a path not blank and its SHA-256 revision of 64 lower-case hex digits) and its derivations (at most 10 000,
         each an id tr-N once, a source item with a file, a revision of 64 lower-case hex digits, an operation of 1–200
-        characters, 1 to 1 000 000 objects as lower-case UUIDs, an object in one derivation at most). Schema 206
-        (docs/adr/2080): an approved item's stamp (`approved`, a SHA-256, only on an approved item) and a derivation from
+        characters, 1 to 1 000 000 objects as lower-case UUIDs, an object in one derivation at most). Schema 206:
+ an approved item's stamp (`approved`, a SHA-256, only on an approved item) and a derivation from
         an item without a file."""
         def numbered(t, prefix):
             n = t[len(prefix):] if t.startswith(prefix) else ""
@@ -7798,7 +7797,7 @@ class _Schema:
         def uuid_ok(t):
             return re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", t) is not None and t != "00000000-0000-0000-0000-000000000000"
 
-        # Schema 193 (docs/adr/1201 §1): the file's path from the project file's folder.
+        # Schema 193: the file's path from the project file's folder.
         file_ = self.fields({"path": (self.text, True), "revision": (self.text, True),
                              **({"relative": (self.text, False)} if self.map_work_relative else {})})
         item = self.fields({
@@ -7843,7 +7842,7 @@ class _Schema:
             f = i.get("file")
             if f is not None and (f["path"].strip() == "" or f["path"].strip() != f["path"] or not sha(f["revision"])):
                 self.fail("bad_value", "öğenin dosyası geçersiz")
-            # Schema 247 (docs/adr/4880): the typed layers' profile: a name, its classes each once (none written empty).
+            # Schema 247: the typed layers' profile: a name, its classes each once (none written empty).
             if "profile" in i:
                 pr = i["profile"]
                 cl = pr.get("classes")
@@ -7852,7 +7851,7 @@ class _Schema:
                     self.fail("bad_value", "öğenin profili geçersiz")
             if "approved" in i and (i.get("status") != "approved" or not sha(i["approved"])):
                 self.fail("bad_value", "onay damgası yalnız onaylı öğede, SHA-256 olur")
-            # Schema 210 (docs/adr/2880): the objects an approval stamped, the list its stamp is the SHA-256 of.
+            # Schema 210: the objects an approval stamped, the list its stamp is the SHA-256 of.
             if "approvedObjects" in i:
                 pairs = i["approvedObjects"]
                 if not pairs:
@@ -7867,7 +7866,7 @@ class _Schema:
                 text = json.dumps(pairs, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
                 if hashlib.sha256(text).hexdigest() != i["approved"]:
                     self.fail("bad_value", "nesnelerin listesi onay damgasını vermiyor")
-            # Schema 211 (docs/adr/3280): each approved object's parts' digests, one to one with the list.
+            # Schema 211: each approved object's parts' digests, one to one with the list.
             if "approvedParts" in i:
                 parts = i["approvedParts"]
                 if len(parts) != len(i.get("approvedObjects", [])):
@@ -7875,7 +7874,7 @@ class _Schema:
                 for four in parts:
                     if len(four) != 4 or not all(len(d) == 16 and all(c in "0123456789abcdef" for c in d) for d in four):
                         self.fail("bad_value", "her nesnenin dört parçası 16 küçük onaltılık haneli özettir")
-            # Schema 213 (docs/adr/3680): each approved object's value, one to one with the list, its SHA-256 the
+            # Schema 213: each approved object's value, one to one with the list, its SHA-256 the
             # object's digest; at most 4 MiB together.
             if "approvedValues" in i:
                 values, pairs = i["approvedValues"], i.get("approvedObjects", [])
@@ -7924,7 +7923,7 @@ class _Schema:
         """Schema 180 (docs/adr/1000 §2): the review notes, each its id (lowercase UUID, unique), number (1 or more,
         unique), text (not blank, no space at its edges, no control character but a line break or a tab, at most 4000
         characters), status, origin, short labels, point, anchors (at most 1000, unique, each a uid and stamps) and
-        replies (at most 200); at most 10 000 notes; never an empty list. Schema 215 (docs/adr/4140): a note's decision,
+        replies (at most 200); at most 10 000 notes; never an empty list. Schema 215: a note's decision,
         its command and source short labels, its candidate and asset lowercase UUIDs the note is bound to, and what it
         says (accept, a class, fields, a rejection's reason): something, never accept with reject nor a rejection with an
         asset."""
@@ -8201,13 +8200,13 @@ class _Schema:
         return lst
 
     def relations_(self, v):
-        """Schema 60 (docs/adr/0405 §1): the project's relations; `onDelete` written only when not `unlink`."""
+        """Schema 60: the project's relations; `onDelete` written only when not `unlink`."""
         def policy(x):
             if x not in ("keep", "cascade", "restrict"):
                 self.fail("bad_value", f"“{x}” bilinmiyor (keep, cascade, restrict; unlink yazılmaz)")
             return x
 
-        # GIS data 6 (docs/adr/9135): the parent field whose value the child field holds.
+        # GIS data 6: the parent field whose value the child field holds.
         keys = {"parentKey": (self.text, False)} if getattr(self, "gis_version", 0) >= GIS_WITH_RELATION_KEYS else {}
         relation = self.fields({
             "id": (self.text, True),
@@ -8227,7 +8226,7 @@ class _Schema:
         return lst
 
     def source_bases_(self, v):
-        """Schema 91 (docs/adr/0538 §1): each bound layer's base; its revision and digest 64 lower-case hex digits, its
+        """Schema 91: each bound layer's base; its revision and digest 64 lower-case hex digits, its
         rows base64 (RFC 4648 with padding) of whole 32-byte rows in strictly rising lasting id order, at most 200 000."""
         import base64
         import binascii
@@ -8272,7 +8271,7 @@ class _Schema:
         lst = self.array(base)(v)
         if not lst:
             self.fail("bad_value", "boş liste yazılmaz")
-        # The field records: one a row, whole, their hashes in rising order (docs/adr/0553 §1).
+        # The field records: one a row, whole, their hashes in rising order.
         for i, b in enumerate(lst):
             if "fields" not in b:
                 continue
@@ -8283,7 +8282,7 @@ class _Schema:
         return lst
 
     def sources_(self, v):
-        """Schema 74 (docs/adr/0503): the layers bound to a table of a file; `srid` written only when the table
+        """Schema 74: the layers bound to a table of a file; `srid` written only when the table
         declares one; ids and layers once each, an absolute path, a table, the file's SHA-256."""
         def kind(x):
             if x not in ("geopackage", "postgis"):
@@ -8291,7 +8290,7 @@ class _Schema:
             return x
 
         def box(x):
-            # docs/adr/0510: [minX, minY, maxX, maxY] as written, kept a list (the writer writes it back as one).
+            # [minX, minY, maxX, maxY] as written, kept a list (the writer writes it back as one).
             if type(x) is not list or len(x) != 4:
                 self.fail("bad_value", "alan sınırı 4 sayılık dizi olmalı")
             return [self.at(i, self.float, v) for i, v in enumerate(x)]
@@ -8300,7 +8299,7 @@ class _Schema:
             return self.fields({"x": (self.float, True), "y": (self.float, True)})(x)
 
         def pins(x):
-            # docs/adr/0578 §3: the pins of an object whose row is outside the part, as an object's own are.
+            # the pins of an object whose row is outside the part, as an object's own are.
             return self.array(self.fields({"at": (at, False), "class": (self.text, False), "hidden": (self.bool, False),
                                            "rotation": (self.float, False)}))(x)
 
@@ -8320,7 +8319,7 @@ class _Schema:
             "extent": (box, False),
             "key": (self.text, False),
             "parked": (parked, False),
-            # Schema 134 (docs/adr/0755 §1): the table's CHECK and unique constraints.
+            # Schema 134: the table's CHECK and unique constraints.
             **({"checks": (self.array(self.fields({"name": (self.text, False), "sql": (self.text, True),
                                                    "columns": (self.array(self.text), True),
                                                    "tableOnly": (self.true_only, False)})), False),
@@ -8339,10 +8338,10 @@ class _Schema:
                 self.fail("bad_value", f"“{s['id']}” kaynak kimliği boş ya da iki kez kullanılmış")
             ids.add(s["id"])
             if "key" in s and (not s["key"].strip() or len(s["key"]) > 128 or _control(s["key"])):
-                # docs/adr/0533 §1: a column's name, the key that ties a row to its object across rewrites.
+                # a column's name, the key that ties a row to its object across rewrites.
                 self.fail("bad_value", "anahtar alanının adı boş, çok uzun ya da denetim karakteri taşıyor")
             if "parked" in s:
-                # docs/adr/0578 §3: at most 100 000 objects, each once with a lasting id and pins, a key value not empty.
+                # at most 100 000 objects, each once with a lasting id and pins, a key value not empty.
                 if len(s["parked"]) > 100000:
                     self.fail("bad_value", "en çok 100 000 nesnenin iğneleri park edilir")
                 seen_uids = set()
@@ -8361,12 +8360,12 @@ class _Schema:
             if problem:
                 self.fail("bad_value", problem)
             if s["kind"] == "geopackage" and "extent" in s:
-                # docs/adr/0510: the area of a part's working copy, finite, its minimum below its maximum.
+                # the area of a part's working copy, finite, its minimum below its maximum.
                 e = s["extent"]
                 if any(x != x or x in (float("inf"), float("-inf")) for x in e) or e[0] >= e[2] or e[1] >= e[3]:
                     self.fail("bad_value", "alan sınırının en küçüğü en büyüğünden küçük ve sonlu olmalı")
             if s["kind"] == "postgis":
-                # docs/adr/0505: a database's address, no password in it.
+                # a database's address, no password in it.
                 if not s["path"].startswith(("postgresql://", "postgres://")):
                     self.fail("bad_value", f"“{s['path']}” bir veritabanı adresi değil")
                 rest = s["path"].split("://", 1)[1]
@@ -8643,7 +8642,7 @@ class _Schema:
     def label_style(self, v):
         engine = {}
         if self.labels:
-            # The label engine's fields (schema 36, docs/adr/0212 §2).
+            # The label engine's fields (schema 36).
             engine = {
                 "text": (self.text, False),
                 "color": (self.text, False),
@@ -8702,7 +8701,7 @@ class _Schema:
                 self.fail("bad_value", p)
         return s
 
-    # Schema 36's labelling (docs/adr/0212 §2): read field by field, then checked by the contract's rule.
+    # Schema 36's labelling: read field by field, then checked by the contract's rule.
 
     def layer_labels_(self, v):
         cls = self.fields({"name": (self.text, True), "when": (self.text, False), "style": (self.label_style, True)})
@@ -8754,11 +8753,11 @@ class _Schema:
         if kind == "image" and self.inside is not None:
             self.path.append(kind)
             self.fail("bad_value", "blok tanımında resim olamaz")
-        # Nor a raster (docs/adr/0204 §2).
+        # Nor a raster.
         if kind == "raster" and self.inside is not None:
             self.path.append(kind)
             self.fail("bad_value", "blok tanımında raster olamaz")
-        # Nor a point cloud (docs/adr/0207 §3).
+        # Nor a point cloud.
         if kind == "pointcloud" and self.inside is not None:
             self.path.append(kind)
             self.fail("bad_value", "blok tanımında nokta bulutu olamaz")
@@ -8809,7 +8808,7 @@ class _Schema:
         if kind == "opening" and self.inside is not None:
             self.path.append(kind)
             self.fail("bad_value", "blok tanımında açıklık olamaz")
-        # Nor a record without a geometry (docs/adr/0410 §2).
+        # Nor a record without a geometry.
         if kind == "record" and self.inside is not None:
             self.path.append(kind)
             self.fail("bad_value", "blok tanımında geometrisiz kayıt olamaz")
@@ -8858,7 +8857,7 @@ class _Schema:
             if "background" in fields and (kind != "hatch" or not re.fullmatch(r"#[0-9A-F]{6}", fields["background"])):
                 self.path.append("background")
                 self.fail("bad_value", "arka plan yalnız taramada olur ve #RRGGBB biçiminde büyük harfli bir renktir")
-            # A zoning plan's part is of a kind that can be it (ADR 9255).
+            # A zoning plan's part is of a kind that can be it.
             if "planPart" in fields and kind not in PLAN_PARTS[fields["planPart"]]:
                 self.path.append("planPart")
                 self.fail("bad_value", f"imar planında “{fields['planPart']}” bir {kind} olamaz")
@@ -9677,7 +9676,7 @@ class _Schema:
         return a
 
     def raster_style(self, v):
-        """A raster's look (§6.6, docs/adr/0204 §4): `render` and `bands`; the rest only when not their default."""
+        """A raster's look (§6.6): `render` and `bands`; the rest only when not their default."""
         def flag(v):
             if self.bool(v) is not True:
                 self.fail("bad_value", "ters çevirme false yazılmaz; çevrilmemiş rampada alan yoktur")
@@ -9707,13 +9706,13 @@ class _Schema:
                 "zFactor": (self.float, False),
                 "nodata": (self.float, False),
                 "resampling": (resampling, False),
-                # Schema 38 (docs/adr/0243 §5): a mesh's lines.
+                # Schema 38: a mesh's lines.
                 **({"edges": (self.text, False)} if self.multidim else {}),
             }
         )(v)
 
     def raster_dataset(self, v):
-        """A raster's NetCDF variable and slice (§6.6, docs/adr/0243 §6): `variable`; `vector`, `mesh`, `dims` and
+        """A raster's NetCDF variable and slice (§6.6): `variable`; `vector`, `mesh`, `dims` and
         `followTime` only when given (no empty list, no false)."""
         def dims(v):
             d = self.array(self.dataset_dim)(v)
@@ -9768,7 +9767,7 @@ class _Schema:
         asset = r.get("asset", "").strip() or None
         file = r.get("file", "").strip() or None
         url = r.get("url", "").strip() or None
-        # One source given, the others absent (schema 31's address beside the asset and the file, docs/adr/0207 §1).
+        # One source given, the others absent (schema 31's address beside the asset and the file).
         given = (asset is not None) + (file is not None) + (url is not None)
         named = ("asset" in r) + ("file" in r) + ("url" in r)
         if given == 0:
@@ -9828,13 +9827,13 @@ class _Schema:
                 self.fail("bad_value", "Karo tablosunu gösteren raster ya 4 bantlı 8 bitlik (resim) ya da tek bantlı U16, I16 veya F32 (kapsam) olur.")
 
     def raster_tiles(self, v):
-        """A raster's GeoPackage tile table (§6.6, docs/adr/0627 §3): its table, the zoom of the raster's own pixels and
+        """A raster's GeoPackage tile table (§6.6): its table, the zoom of the raster's own pixels and
         the raster's first column and row in that zoom's matrix of pixels (not negative)."""
         return self.fields({"table": (self.text, True), "zoom": (self.uint(32), True),
                             "x": (self.uint(63), True), "y": (self.uint(63), True)})(v)
 
     def raster_georef(self, v):
-        """A raster's georeference record (§6.6, docs/adr/0518 §1), the contract's JSON: the method, the points (pixel
+        """A raster's georeference record (§6.6), the contract's JSON: the method, the points (pixel
         and target pairs of floats; `check` and `off` only when true; a name when given), the targets' system when not
         the project's, the source (size, one of asset, file, url; its SHA-256 as hex), m0 and the check points' errors
         when there are, and a resampled raster's output grid (`resampling` only when nearest)."""
@@ -9966,7 +9965,7 @@ class _Schema:
         return a
 
     def cloud_source(self, v):
-        """A point cloud's file (§6.6, docs/adr/0207 §3): its one source, its format, points and bounds."""
+        """A point cloud's file (§6.6): its one source, its format, points and bounds."""
         return self.fields(
             {
                 "asset": (self.text, False),
@@ -9975,13 +9974,13 @@ class _Schema:
                 "format": (self.enum(CLOUD_FORMATS), True),
                 "count": (self.uint(64), True),
                 "bounds": (self.bounds6, True),
-                # Schema 251 (docs/adr/5100): the file's place, 16 numbers row by row.
+                # Schema 251: the file's place, 16 numbers row by row.
                 **({"pose": (self.array(self.float), False)} if self.cloud_poses else {}),
             }
         )(v)
 
     def cloud_style(self, v):
-        """A point cloud's look (§6.6, docs/adr/0207 §5): `render` and `size`; the rest only when not their default."""
+        """A point cloud's look (§6.6): `render` and `size`; the rest only when not their default."""
         def only_true(words):
             def check(v):
                 if self.bool(v) is not True:
@@ -10043,7 +10042,7 @@ class _Schema:
                 self.url_rule(given[2])
             if bad(f["bounds"]):
                 self.fail("bad_value", f"{i}. dosyanın kapsamı sonlu altı sayı olmalı, her eksende en küçük en büyükten büyük olmamalı.")
-            # Schema 251 (docs/adr/5100): a place is a rigid map, 16 numbers row by row: the bottom row 0 0 0 1, the
+            # Schema 251: a place is a rigid map, 16 numbers row by row: the bottom row 0 0 0 1, the
             # rotation's columns orthonormal within 1e-9, its determinant above nought.
             m = f.get("pose")
             if m is not None:
@@ -12054,7 +12053,7 @@ class _Schema:
         return p
 
     def road_(self, v):
-        """A road project's terrain surfaces' definitions (plan/road.md Y2.2): what each is made of, never its
+        """A road project's terrain surfaces' definitions: what each is made of, never its
         triangles; ids and names (case aside) unique, points or breaklines named, the boundary no void."""
         if not self.road_grades:
             v = grades_from_percent(v)
@@ -12112,7 +12111,7 @@ class _Schema:
             return t
 
         def cloud(x):
-            # The ground points taken from point clouds (plan/road.md Y15, docs/adr/0928 §2).
+            # The ground points taken from point clouds.
             t = self.fields({"layer": (word, True), "clouds": (words, True), "classes": (self.array(self.uint(8)), True),
                              "returns": (self.enum(("all", "first", "last", "single")), False), "area": (word, False),
                              "cell": (positive(None), True), "zTolerance": (positive(None), False),
@@ -12135,7 +12134,7 @@ class _Schema:
             return got
 
         def exclusions(x):
-            # The point records a repair left out (plan/road.md Y18.6, docs/adr/0916 §6): places, each once.
+            # The point records a repair left out: places, each once.
             got = self.array(self.fields({"x": (finite, True), "y": (finite, True)}))(x)
             places = [(e["x"] + 0.0, e["y"] + 0.0) for e in got]
             if not got or len(got) > 100_000 or len(set(places)) != len(places):
@@ -12143,8 +12142,8 @@ class _Schema:
             return got
 
         def edit(x):
-            # Docs/adr/1560: an edit, tagged by its op; numbers finite, an edge's ends at two places. Schema 214
-            # (docs/adr/3920): a paste names a surface by its id, not empty.
+            # Docs/adr/1560: an edit, tagged by its op; numbers finite, an edge's ends at two places. Schema 214:
+            # a paste names a surface by its id, not empty.
             if isinstance(x, dict) and x.get("op") == "paste":
                 if not self.surface_pastes:
                     self.fail("unknown_field", "yüzey yapıştırma şema 214 ister")
@@ -12893,19 +12892,19 @@ class _Schema:
             commands = ("road.alignments.label", "road.profiles.draw", "road.sections.draw", "road.corridors.draw",
                         "road.guardrails.draw", "road.culverts.draw", "road.walls.draw", "road.junctions.draw",
                         "road.terrains.contours", "road.platforms.draw")
-            # A zero line's drawing since schema 198 (docs/adr/1720).
+            # A zero line's drawing since schema 198.
             if self.map_drawings:
                 commands += ("road.terrains.zeroline",)
-            # Cut and fill zones' drawing since schema 205 (docs/adr/1840).
+            # Cut and fill zones' drawing since schema 205.
             if self.cutfill_drawings:
                 commands += ("road.terrains.cutfill",)
             kinds = ("surface", "alignment", "profile", "template", "sections", "superelevation", "corridor",
                      "guardrail", "culvert", "wall", "junction", "platform")
-            # A pipe run profile's drawing and a network as a source since schema 212 (docs/adr/3560).
+            # A pipe run profile's drawing and a network as a source since schema 212.
             if self.pipe_profile_drawings:
                 commands += ("cad.pipes.profile",)
                 kinds += ("network",)
-            # A sheet's contour lines' drawing and a layer as a source since schema 246 (docs/adr/4740); before it they
+            # A sheet's contour lines' drawing and a layer as a source since schema 246; before it they
             # are refused as values.
             commands += ("road.terrains.sheetcontours",)
             kinds += ("layer",)
@@ -12914,7 +12913,7 @@ class _Schema:
                              "sources": (self.array(source), True), "uids": (self.array(self.text), False),
                              "digest": (self.text, True), "version": (self.uint(32), False),
                              "revision": (self.text, False)})(x)
-            # The version that drew it and the revision its write made, since schema 209 (docs/adr/2840).
+            # The version that drew it and the revision its write made, since schema 209.
             if not self.drawing_provenance and ("version" in t or "revision" in t):
                 self.fail("bad_value", "çizim kaydının işlem sürümü ve çıktı revizyonu şema 209'dan önce yazılmaz")
             if t.get("version") == 0:
@@ -12951,7 +12950,7 @@ class _Schema:
                          "junctions": (self.array(junction), False),
                          "drawings": (self.array(drawing), False), "autoRebuild": (self.bool, False),
                          "rebuildWhole": (self.bool, False)})(v)
-        # Drawing again whole is schema 246's (docs/adr/4740); a sheet's contour lines' drawing and a layer source too.
+        # Drawing again whole is schema 246's; a sheet's contour lines' drawing and a layer source too.
         if not self.sheet_contour_drawings and r.get("rebuildWhole"):
             self.fail("bad_value", "bütün yeniden üretim şema 246'dan önce yazılmaz")
         got = r.get("surfaces", [])
@@ -13682,7 +13681,7 @@ class _Schema:
             "symbol": (self.text, False),
             "layerId": (self.text, True),
             **({"lineWeight": (self.line_weight, False)} if self.weights else {}),
-            # Labels pinned by hand (schema 36, docs/adr/0212 §2): the drawing's objects only.
+            # Labels pinned by hand (schema 36): the drawing's objects only.
             **({"labelPins": (self.label_pins_, False)} if self.labels and self.inside is None else {}),
             # Photos and documents (schema 40, docs/adr/0225 §1): the drawing's objects only.
             **({"attachments": (self.attachments_, False)} if self.attachments and self.inside is None else {}),
@@ -13700,7 +13699,7 @@ class _Schema:
             **({"symbolOf": (self.id16, False)} if self.symbol_of and self.inside is None else {}),
             # A hatch's background colour (the extension `kentos.hatch-backgrounds`, ADR 9382).
             **({"background": (self.text, False)} if self.hatch_backgrounds else {}),
-            # What it is in the zoning plan (the extension `kentos.plan-parts`, ADR 9255): the drawing's objects only.
+            # What it is in the zoning plan (the extension `kentos.plan-parts`): the drawing's objects only.
             **({"planPart": (self.enum(tuple(PLAN_PARTS)), False)} if self.plan_parts and self.inside is None else {}),
         }
 
@@ -13885,7 +13884,7 @@ class _Schema:
         table = {"pts": (self.array(self.point), True), "bulges": (self.array(self.float), False)}
         if self.elevations:
             table["zs"] = (self.array(self.elevation), False)
-        # A polyline's part's measures from schema 39 on (docs/adr/0224).
+        # A polyline's part's measures from schema 39 on.
         if self.measures:
             table["ms"] = (self.array(self.elevation), False)
         part = self.fields(table)(v)
@@ -13921,7 +13920,7 @@ def _path(s, holes):
         table["parts"] = (s.array(s.line_part), False)
     if s.elevations:
         table["zs"] = (s.array(s.elevation), False)
-    # A polyline's measures from schema 39 on (docs/adr/0224): a route's; an area has none.
+    # A polyline's measures from schema 39 on: a route's; an area has none.
     if s.measures and not holes:
         table["ms"] = (s.array(s.elevation), False)
     # A polyline's `closed` and `widths` from schema 46 on (docs/adr/0258): a line's; an area has neither.
@@ -13952,7 +13951,7 @@ ENTITY_KINDS = {
         "a": (s.point, True),
         "b": (s.point, True),
         **({"za": (s.float, False), "zb": (s.float, False)} if s.elevations else {}),
-        # Its ends' measures from schema 39 on (docs/adr/0224), as its elevations.
+        # Its ends' measures from schema 39 on, as its elevations.
         **({"ma": (s.float, False), "mb": (s.float, False)} if s.measures else {}),
     },
     "polyline": lambda s: _path(s, holes=False),
@@ -14126,7 +14125,7 @@ ENTITY_KINDS = {
         "clip": (s.array(s.point), False),
         "opacity": (s.float, False),
     },
-    # Schema 29 (docs/adr/0204 §2): a raster's affine, size, bands and samples, its one source, its file's system, its
+    # Schema 29: a raster's affine, size, bands and samples, its one source, its file's system, its
     # look and opacity; only in the drawing.
     "raster": lambda s: {
         "affine": (s.raster_affine, True),
@@ -14136,19 +14135,19 @@ ENTITY_KINDS = {
         "sample": (s.enum(RASTER_SAMPLES), True),
         "asset": (s.text, False),
         "file": (s.text, False),
-        # Schema 31 (docs/adr/0207 §1): an address read by ranges.
+        # Schema 31: an address read by ranges.
         **({"url": (s.text, False)} if s.point_clouds else {}),
         "srid": (s.uint(32), True),
         "style": (s.raster_style, True),
         "opacity": (s.float, False),
-        # Schema 38 (docs/adr/0243 §6): a NetCDF variable and its slice.
+        # Schema 38: a NetCDF variable and its slice.
         **({"dataset": (s.raster_dataset, False)} if s.multidim else {}),
-        # Schema 88 (docs/adr/0518 §1): how it was georeferenced.
+        # Schema 88: how it was georeferenced.
         **({"georef": (s.raster_georef, False)} if s.georef else {}),
-        # Schema 103 (docs/adr/0627 §3): the GeoPackage tile table it shows from its file.
+        # Schema 103: the GeoPackage tile table it shows from its file.
         **({"tiles": (s.raster_tiles, False)} if s.tile_tables else {}),
     },
-    # Schema 31 (docs/adr/0207 §3): a point cloud's files, their bounds and points together, the files' system, its
+    # Schema 31: a point cloud's files, their bounds and points together, the files' system, its
     # look and opacity; only in the drawing.
     "pointcloud": lambda s: {
         "sources": (s.array(s.cloud_source), True),
@@ -14158,7 +14157,7 @@ ENTITY_KINDS = {
         "style": (s.cloud_style, True),
         "opacity": (s.float, False),
     },
-    # Schema 60 (docs/adr/0410 §2): a record without a geometry, no fields of its own.
+    # Schema 60: a record without a geometry, no fields of its own.
     "record": lambda s: {},
     # Schema 75 (docs/adr/0339 §4): a wall; `closed` only when true, `caps` only when open.
     "wall": lambda s: {

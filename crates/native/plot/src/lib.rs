@@ -31,7 +31,7 @@ pub mod preview;
 pub mod provenance;
 mod raster;
 mod source_images;
-/// Each map's own survey quality (docs/adr/2800).
+/// Each map's own survey quality.
 mod svg_source;
 pub use raster::{
     MapImage, render_image as render_map_image, render_image_profile as render_map_image_profile,

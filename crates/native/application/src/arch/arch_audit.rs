@@ -1,6 +1,6 @@
 //! `cad.arch.audit` v1 (read-only, docs/adr/0703): the drawing's architectural problems in one list, each with what
 //! resolves it and, where a command plainly does, its call. Walls are checked level by level (walls of different
-//! levels never join, docs/adr/0639): the joins' issues are `cad.walls.joins`'s; a free end that stops short of another
+//! levels never join): the joins' issues are `cad.walls.joins`'s; a free end that stops short of another
 //! wall's body, or of another free end, is said. The other groups read the followers' stored `broken` fields, the
 //! spaces' rings and the numbers. Given profiles, the ramps and the stairs are measured against them (docs/adr/0723 §4,
 //! 0724 §2).

@@ -178,8 +178,8 @@ impl Session {
     }
 
     /// Runs a tool that is not in the catalog (Yapıştır with the clipboard's
-    /// objects), dropping whatever ran; it is not remembered for repeat (the
-    /// web's `ToolManager.run`). The host calls [`Session::activate`] right after.
+    /// objects), dropping whatever ran; it is not remembered for repeat.
+    /// The host calls [`Session::activate`] right after.
     pub fn run(&mut self, tool: Box<dyn Tool>) {
         self.runs += 1;
         self.tool = Some(tool);
@@ -509,7 +509,7 @@ impl Session {
         }
     }
 
-    /// Whether the running tool shows the labels hidden by hand (docs/adr/0212 §4).
+    /// Whether the running tool shows the labels hidden by hand.
     pub fn shows_hidden_labels(&self) -> bool {
         self.tool.as_ref().is_some_and(|t| t.shows_hidden_labels())
     }
@@ -1247,8 +1247,8 @@ impl Session {
         })
     }
 
-    /// `#ad` typed where a point is asked (docs/adr/0152 §4; the web's
-    /// `namedPoint`): the place of the point named so, given to the running
+    /// `#ad` typed where a point is asked
+    /// (docs/adr/0152 §4): the place of the point named so, given to the running
     /// tool as if clicked (as the point calculator gives one), or to a grip
     /// being moved. The name is matched with the points' labels, the spaces
     /// round them dropped; hidden layers count too: a name is an identity.
@@ -1279,7 +1279,7 @@ impl Session {
         }
         self.settle(cx);
     }
-    /// The object Bilgi's card went to among the click's hits (docs/adr/9145): the tool rings it.
+    /// The object Bilgi's card went to among the click's hits: the tool rings it.
     pub fn info_shown(&mut self, slot: kentos_domain::Slot, cx: &mut Context<'_>) {
         if let Some(tool) = self.tool.as_mut() {
             tool.info_shown(slot, cx);

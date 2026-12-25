@@ -91,7 +91,7 @@ class CarriageTests(unittest.TestCase):
                 item["file"].pop("relative", None)
         layers = [json.loads(dumps(n.to_json())) for n in doc.layers()]
 
-        # So it writes a data layer's file (docs/adr/9117 §3).
+        # So it writes a data layer's file.
         def without_relative(nodes: list) -> None:
             for n in nodes:
                 if isinstance(n.get("data"), dict):

@@ -1,8 +1,8 @@
 //! The model quality control form's table in the drawing (Mimarlık ve Mühendislik Projelerinin Dijital Olarak
 //! Hazırlanması Hakkında Yönetmelik Md. 15, EK-9 Tablo 9.1, Mimari; docs/adr/8047 §10): its header, by which a drawing's
 //! table is known as the form. Its rows, the 21 questions answered, are the standards package's
-//! (`dijital_proje.form.tablo`, docs/adr/8074), read from the file KentOS writes: the form's rules are Python's
-//! (plan/bim-plan.md K10), what this crate gives them is the file's facts (`crate::read::file_facts`).
+//! (`dijital_proje.form.tablo`, docs/adr/8074), read from the file KentOS writes: the form's rules are Python's,
+//! what this crate gives them is the file's facts (`crate::read::file_facts`).
 
 /// The form's table header: Tablo 9.1's columns and KentOS's note beside them. A drawing's table with this header is the
 /// form (Mimari › Metraj ▾ › Model kalite kontrol formu places it, Ruhsat takımı writes its answers again); the

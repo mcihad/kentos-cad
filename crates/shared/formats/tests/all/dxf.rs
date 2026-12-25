@@ -10,7 +10,7 @@ use kentos_contracts::{
 use kentos_formats::dxf;
 use kentos_formats::math::{cos, sin};
 
-// The tests by topic (plan/bakim.md BK-40).
+// The tests by topic.
 mod annotations;
 mod objects;
 mod planes;

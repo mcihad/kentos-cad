@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Closings of near blocks (docs/adr/0221 §10): an area buffered out and back in by the same distance, written
+"""Closings of near blocks: an area buffered out and back in by the same distance, written
 without KentOS code.
 
 Alanları kümele closes each cluster this way, and so does a Tampon taken out and back in. Four stepped buildings of a

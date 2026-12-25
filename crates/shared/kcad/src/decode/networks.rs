@@ -1,9 +1,9 @@
-//! Schema 33's networks (docs/specs/kcad-v2.md §6.4.8, docs/adr/0209 §2): the
+//! Schema 33's networks (docs/specs/kcad-v2.md §6.4.8): the
 //! settings' `networks`, read field by field and then checked whole by the
 //! contract's rules (`networks_problem`), as the writers check them; an
-//! empty list is refused (a writer leaves it out). Schema 87 (docs/adr/0521)
+//! empty list is refused (a writer leaves it out). Schema 87
 //! adds a network's `turns` and `levels` and a speed cost's `periods`; an
-//! older file holding them is refused. Schema 95 (docs/adr/0567) adds a
+//! older file holding them is refused. Schema 95 adds a
 //! network's vehicle `profiles` and dated `closures`.
 
 use kentos_contracts::{
@@ -390,7 +390,7 @@ fn costs(r: &mut Reader<'_>, turned: bool) -> Result<Vec<NetworkCost>, KcadError
     Ok(all)
 }
 
-/// A network's vehicle profiles (schema 95, docs/adr/0567 §1); an empty list is not written.
+/// A network's vehicle profiles (schema 95); an empty list is not written.
 fn profiles(r: &mut Reader<'_>) -> Result<Vec<NetworkProfile>, KcadError> {
     let at = r.position();
     let all = list(r, |r, _| {
@@ -471,7 +471,7 @@ fn profiles(r: &mut Reader<'_>) -> Result<Vec<NetworkProfile>, KcadError> {
     Ok(all)
 }
 
-/// A network's dated closures (schema 95, docs/adr/0567 §2), their weekdays and hours (schema 96, docs/adr/0568).
+/// A network's dated closures (schema 95), their weekdays and hours (schema 96).
 fn closures(r: &mut Reader<'_>, timed: bool) -> Result<NetworkClosures, KcadError> {
     let (mut from, mut to, mut days, mut hours) = (None, None, None, None);
     map(r, |r, key| {

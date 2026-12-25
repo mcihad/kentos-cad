@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The shared cases of Veri çıkarımı: `cad.extract.run`, `cad.extract.table` and Tabloyu güncelle of an extraction table
-(`cad.tables.edit` refresh) (docs/adr/1030; plan/cad-advanced.md CAD-ADV-13).
+(`cad.tables.edit` refresh) (docs/adr/1030).
 
     python3 scripts/fixtures/extract_command_cases.py           # writes the files
     python3 scripts/fixtures/extract_command_cases.py --check   # writes nothing; compares

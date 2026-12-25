@@ -718,7 +718,7 @@ pub fn contract_image(shape: Shape) -> Option<ImageFields> {
     }
 }
 
-/// A raster's fields as the geometry core takes them (docs/adr/0204 §2): its
+/// A raster's fields as the geometry core takes them: its
 /// look as the contract's JSON, which the core carries.
 pub fn core_raster(r: &RasterFields) -> Shape {
     Shape::Raster {
@@ -799,14 +799,14 @@ pub fn contract_raster(shape: Shape) -> Option<RasterFields> {
         )?,
         opacity,
         dataset,
-        // A raster the core moved or reshaped is no longer where its record put it (docs/adr/0518 §3).
+        // A raster the core moved or reshaped is no longer where its record put it.
         georef: None,
-        // Its tiles are the table's wherever it is drawn (docs/adr/0627 §3).
+        // Its tiles are the table's wherever it is drawn.
         tiles,
     })
 }
 
-/// A point cloud's fields as the geometry core takes them (docs/adr/0207 §3):
+/// A point cloud's fields as the geometry core takes them:
 /// its files and look as the contract's JSON, which the core carries.
 pub fn core_cloud(c: &kentos_commands::PointCloudFields) -> Shape {
     Shape::PointCloud {
@@ -1080,7 +1080,7 @@ pub fn shape(entity: &Entity) -> Shape {
     }
 }
 
-/// An object as a route (docs/adr/0224): a line's two ends and their
+/// An object as a route: a line's two ends and their
 /// measures, a polyline's own part and its parts, a vertex without a
 /// measure none; none of another kind. Km yaz and the Doğrusal referans
 /// tools read routes through here.
@@ -1191,7 +1191,7 @@ fn holes_back(
     })
 }
 
-/// The core's parts back, each with its Zs as `zs_back` writes them, its own measures (docs/adr/0224) while its
+/// The core's parts back, each with its Zs as `zs_back` writes them, its own measures while its
 /// vertex count is the same, and its holes' as `holes_back` does (docs/adr/0143).
 fn parts_back(parts: Option<Vec<Part>>, before: Option<&[AreaPart]>) -> Option<Vec<AreaPart>> {
     parts.map(|ps| {
@@ -1214,7 +1214,7 @@ fn parts_back(parts: Option<Vec<Part>>, before: Option<&[AreaPart]>) -> Option<V
 }
 
 /// An operation's parts back (docs/adr/0143), each with the Zs the operation gave its vertices and its holes'
-/// (docs/adr/9407 §3). A route's measures (docs/adr/0224) are not the core's: the edit carries them.
+/// (docs/adr/9407 §3). A route's measures are not the core's: the edit carries them.
 fn parts_with_z(parts: Option<Vec<Part>>) -> Option<Vec<AreaPart>> {
     parts.map(|ps| {
         ps.into_iter()
@@ -1649,7 +1649,7 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
         s @ Shape::Raster { .. } => EntityGeometry::Raster(contract_raster(s)?),
         s @ Shape::PointCloud { .. } => EntityGeometry::PointCloud(contract_cloud(s)?),
         s @ Shape::Wall { .. } => EntityGeometry::Wall(kentos_formats::walls::contract_wall(&s)?),
-        // A record has no geometry to edit (docs/adr/0410); an opening is edited by its own command (docs/adr/0341).
+        // A record has no geometry to edit; an opening is edited by its own command (docs/adr/0341).
         // A grid, column, stair or ramp by its own commands too (docs/adr/0343 §4).
         Shape::Record {}
         | Shape::Opening { .. }

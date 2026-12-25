@@ -1,4 +1,4 @@
-//! Eklentiye ekle (plan/eklenti.md ADIM 18A, the last step of PY-OPT-06's example: "betik/eklenti bağımlılığına ekle";
+//! Eklentiye ekle (the last step of PY-OPT-06's example: "betik/eklenti bağımlılığına ekle";
 //! docs/adr/8057 §95): a package the user asked for in the personal environment and tried in the console, added to the
 //! Python project of an extension they develop and its lock renewed, the extension loaded again with it.
 //!

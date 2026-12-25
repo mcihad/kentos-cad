@@ -1,4 +1,4 @@
-//! An element's type in Öznitelikler (docs/adr/8106 §5; plan/bim-plan.md BIM-12): the column's, beam's, slab's,
+//! An element's type in Öznitelikler (docs/adr/8106 §5): the column's, beam's, slab's,
 //! roof's, railing's or stair's project type and the version it took, the values it keeps as its own and the actions
 //! on its type (Tipe bağla through the Tip list, Tipten ayır, Tipe uygula, Tipe döndür, Tipi yeniden uygula, Aynı
 //! tiptekileri seç, Tipe çevir). Each of its values' rows says where the value comes from: Tipten, or Örnekten (its

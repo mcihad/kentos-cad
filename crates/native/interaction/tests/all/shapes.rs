@@ -59,7 +59,7 @@ fn points_are_written_one_by_one_and_enter_leaves() {
         panic!("a point");
     };
     assert_eq!(rel(p.p), [5.0, 6.0]);
-    // The echo is the only message: no “eklendi” for a point, as on the web.
+    // The echo is the only message: no “eklendi” for a point.
     assert_eq!(b.last_level(), Some(Level::Info));
     assert_eq!(b.points(), 0, "the tool never holds a point");
     // Ctrl+Z takes the newest point back; Enter leaves.

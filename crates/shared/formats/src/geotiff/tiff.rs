@@ -1,4 +1,4 @@
-//! TIFF and BigTIFF directories (docs/adr/0204 §1): the header, every image
+//! TIFF and BigTIFF directories: the header, every image
 //! file directory (IFD) of the chain and the tags a grid needs. Unknown tags
 //! are skipped without reading their values.
 //!

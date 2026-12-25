@@ -1,4 +1,4 @@
-"""A point against EPSG's area of use as the CRS notes read it (docs/adr/3700, 4900), for the CRS case generators. No
+"""A point against EPSG's area of use as the CRS notes read it, for the CRS case generators. No
 KentOS code.
 
 A registry system whose extent's polygon is carried (fixtures/crs/v1/area-polygons.json, the EPSG Dataset's, unchanged)
@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 EDGE = 1e-9
 _EXTENTS = json.loads((ROOT / "fixtures/crs/v1/area-polygons.json").read_text("utf-8"))["extents"]
 POLYGONS = {s: x["rings"] for x in _EXTENTS for s in x["srids"]}
-# docs/adr/5300: an EPSG extent's polygon by its code (a datum operation's area).
+# an EPSG extent's polygon by its code (a datum operation's area).
 EXTENTS = {x["code"]: x["rings"] for x in _EXTENTS}
 
 
@@ -42,7 +42,7 @@ def rings_hold(rings, x, y):
 
 
 def extent_of(code, box):
-    """docs/adr/5300: a datum operation's area: its extent's polygon where carried, else its box."""
+    """a datum operation's area: its extent's polygon where carried, else its box."""
     return ("rings", EXTENTS[code]) if code in EXTENTS else ("box", box)
 
 

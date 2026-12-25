@@ -1,4 +1,4 @@
-//! The objects an approval kept (docs/adr/2880 §2): on a map work item without a file, approved and stamped, each a
+//! The objects an approval kept: on a map work item without a file, approved and stamped, each a
 //! non-nil persistent id with a lower-hex SHA-256, sorted by id and written once, at most `MAX_APPROVED_OBJECTS`, the
 //! list whose compact JSON's SHA-256 is the stamp. Every other list is refused at `items[i].approvedObjects`.
 
@@ -101,7 +101,7 @@ fn the_objects_an_approval_kept_are_its_stamp() {
     assert!(refused(&approved(many, Some(s))).is_some_and(|w| w.contains("en çok")));
 }
 
-/// docs/adr/3280: the parts kept beside the list, one to one with it, four digests of 16 lower-case hex digits each;
+/// the parts kept beside the list, one to one with it, four digests of 16 lower-case hex digits each;
 /// else refused at `items[i].approvedParts`.
 #[test]
 fn the_parts_an_approval_kept_are_one_to_one_with_its_objects() {

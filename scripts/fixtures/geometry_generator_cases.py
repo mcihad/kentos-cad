@@ -544,7 +544,7 @@ def cases():
         buffer_case("tampon: çizgi, iki yan", {"lines": [{"points": [[0, 0], [30, 0]], "closed": False}]}, 4),
         buffer_case("tampon: çizgi, sol yan", {"lines": [{"points": [[0, 0], [30, 0]], "closed": False}]}, 4, side="left"),
     ]
-    # An area buffered inwards keeps its corners sharp (docs/adr/0201 §2): a rectangle 1 m in, whichever corner the
+    # An area buffered inwards keeps its corners sharp: a rectangle 1 m in, whichever corner the
     # ring starts at (`unordered`: the same ring turned round its corners).
     out.append(
         {

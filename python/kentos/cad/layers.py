@@ -135,7 +135,7 @@ class _LayersEdit(LocalCommand[LayersEdit, LayersEdited, LayersEdited]):
             blocks: Purge's block definitions, by their ids.
             color:
             expected_revision: The document revision the input was prepared against, as decimal text.
-            fields: The layer's fields (docs/adr/0199 §1).
+            fields: The layer's fields.
             geometry: add, geometry: what the layer holds (docs/adr/0622 §5); `mixed`: any kind.
             id: Add's id for the new node (docs/adr/8057 §23): a name a program finds it by again, as an extension's layer
                 schema names its layers (`mezar_parsel`) and a template's layers have theirs (`parsel`). ASCII letters, digits,

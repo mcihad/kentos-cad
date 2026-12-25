@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The rules of a project's address data (docs/adr/0229 §2) as shared cases: fixtures/geocode/v1/rules.json.
+"""The rules of a project's address data as shared cases: fixtures/geocode/v1/rules.json.
 
 Without --check: writes the cases' values (a locator, or a project's list of them) from the ADR's rules, each with the
 verdict of tools/kcad/kcad.py's own copy of the rules; a case's words (`problem`) are the contract's and Rust writes

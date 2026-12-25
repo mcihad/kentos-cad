@@ -443,7 +443,7 @@ fn sheet_comparison_screens() {
             .map(|s| s.id.clone())
             .expect("a sheet")
     };
-    // A template of the user's own, as the web's run saves one.
+    // A template of the user's own.
     sheet(&mut app, Sheet::SaveTemplate(SaveMessage::Open));
     sheet(
         &mut app,

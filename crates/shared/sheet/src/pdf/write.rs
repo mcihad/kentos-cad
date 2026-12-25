@@ -367,7 +367,7 @@ pub(super) fn document_audited(
     let mut page_refs = Vec::new();
     let mut gpts: Vec<String> = Vec::new();
     // The pages a few at a time: each built, their contents compressed side by side, then written in order, so the
-    // file is the one a page-by-page writer makes (docs/adr/0638 §4).
+    // file is the one a page-by-page writer makes.
     let workers = std::thread::available_parallelism()
         .map_or(1, |n| n.get())
         .clamp(1, 8);

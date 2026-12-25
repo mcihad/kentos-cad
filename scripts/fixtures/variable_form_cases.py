@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent reference of Proje ayarları › Değişkenler's form (docs/adr/0214 §2.3, §4).
+"""Independent reference of Proje ayarları › Değişkenler's form.
 
 Writes fixtures/project/v1/variable-form.json from the rules alone, no KentOS code: the project's variables as the
 form's rows of texts (name, label, kind, value), the rows read back into variables with what is said of a row that
@@ -29,7 +29,7 @@ The rules:
 8. The built-in values, after the project's own variables: @proje_adi the project's name; @koordinat_sistemi the name
    of its system (the registry's, or its own definition's; none for a local project); @epsg the registry's code (none
    for a local project or a definition); @olcek the scale's denominator; @tarih today, @simdi now to the second, both
-   ISO and local, as the time core writes them (a moment at midnight is its date, docs/adr/0210 §3); @kullanici the
+   ISO and local, as the time core writes them (a moment at midnight is its date); @kullanici the
    signed-in person's name, none when no one is. A variable of the project is described
    by its label, else "Projenin değişkeni (metin | sayı | doğru/yanlış | tarih)".
 """
@@ -212,7 +212,7 @@ def with_kind(r, kind):
 
 
 def wall(iso):
-    """A local moment as the time core writes it (docs/adr/0210 §3): today's date; now to the second, a moment at
+    """A local moment as the time core writes it: today's date; now to the second, a moment at
     midnight being its date."""
     day, time = iso.split("T")
     second = time[:8]

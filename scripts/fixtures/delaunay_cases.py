@@ -1,4 +1,4 @@
-"""Delaunay triangulation's cases (docs/adr/0232 §4), worked out without
+"""Delaunay triangulation's cases, worked out without
 KentOS code: point sets in general position triangulated by qhull (through
 matplotlib.tri), each triangle then checked with exact rational arithmetic
 (no point of the set strictly inside its circumcircle; counter-clockwise);

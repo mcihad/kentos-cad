@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The 2026 digital project regulation's annexes as KentOS's rule catalog (plan/bim-plan.md BIM-01, plan/ifc-uyum.md
-IFC-01, docs/adr/8062). Reads the annexes' transcription (mevzuat/bim/*.md: every PDF page marked, every table under
+"""The 2026 digital project regulation's annexes as KentOS's rule catalog
+(docs/adr/8062). Reads the annexes' transcription (mevzuat/bim/*.md: every PDF page marked, every table under
 its own heading) and writes the base profile's rows, each with its annex, its table or clause, its row and its PDF
 page:
 

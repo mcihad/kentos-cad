@@ -220,7 +220,7 @@ pub enum EntityGeometry {
         /// The ends' elevations as written (docs/adr/0142); on the wire `a`'s and `b`'s `z`.
         #[cfg_attr(feature = "schema", schemars(skip_deserializing))]
         zs: Option<Vec<Option<f64>>>,
-        /// The ends' measures (M) as written (docs/adr/0224 §2), as `zs`;
+        /// The ends' measures (M) as written, as `zs`;
         /// absent: each takes one from the objects the edit names.
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "measure")))]
         ms: Option<Vec<Option<f64>>>,
@@ -245,7 +245,7 @@ pub enum EntityGeometry {
         /// The vertices' elevations as written; on the wire each point's `z`.
         #[cfg_attr(feature = "schema", schemars(skip_deserializing))]
         zs: Option<Vec<Option<f64>>>,
-        /// The vertices' measures (M) as written (docs/adr/0224 §2), as
+        /// The vertices' measures (M) as written, as
         /// `zs`; a part's come with it (`AreaPart.ms`). Absent: each vertex
         /// takes one from the objects the edit names.
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "measure")))]
@@ -692,11 +692,11 @@ pub enum EntityGeometry {
     /// `file`, exactly one; clipped to `clip` in its own fractions; drawn at
     /// `opacity`.
     Image(crate::ImageFields),
-    /// A raster (docs/adr/0204 §2): its pixels placed by `affine`, its size,
+    /// A raster: its pixels placed by `affine`, its size,
     /// bands and samples, its file (`asset` embedded, `file` linked or `url`
     /// read by ranges, exactly one), the file's system, its look and opacity.
     Raster(crate::RasterFields),
-    /// A point cloud (docs/adr/0207 §3): its files (each embedded, linked or
+    /// A point cloud: its files (each embedded, linked or
     /// an address), their points and bounds, the system, its look and opacity.
     PointCloud(crate::PointCloudFields),
     /// A wall (docs/adr/0339 §1): its path (the base line, bulges one per vertex), width, justification, base line

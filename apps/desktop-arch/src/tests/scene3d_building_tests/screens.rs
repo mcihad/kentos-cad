@@ -1,4 +1,4 @@
-//! The building in 3D pictured, element by element (scene3d_building_tests.rs holds their helpers; plan/bakim.md BK-40.)
+//! The building in 3D pictured, element by element (scene3d_building_tests.rs holds their helpers.)
 
 use super::*;
 
@@ -180,7 +180,7 @@ fn missing_elements_screens() {
     }
 }
 
-/// Geometri doğruluğu (docs/adr/8071; plan/bim-plan.md BIM-10): the curved building (fixtures/arch/v1/curved-building.kcad)
+/// Geometri doğruluğu (docs/adr/8071): the curved building (fixtures/arch/v1/curved-building.kcad)
 /// in plan and in 3D, its north wall's and its slabs' arcs smooth (the view's own step), its storeys at ±0.00 and +3.35.
 /// `.run/gui-evidence/egri-bina-8071/`:
 ///

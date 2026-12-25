@@ -1,4 +1,4 @@
-//! The project's forms (docs/adr/0401, the `core/1` profile): a form is a layer's data
+//! The project's forms (the `core/1` profile): a form is a layer's data
 //! entry screen, kept with the project: tabs, groups and fields bound to the layer's fields by their
 //! stable keys ([`LayerField::key`](crate::LayerField::key)), the rules that show, require or lock a
 //! field, and the checks a record must pass. A form has a draft, edited by the designer, and
@@ -51,16 +51,16 @@ pub struct ProjectForm {
     /// written only as `true`, and only with a release.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub enforce: bool,
-    /// Yayından kaldırıldı (docs/adr/0445 §1): no record is written through it; a window open on it keeps
+    /// Yayından kaldırıldı: no record is written through it; a window open on it keeps
     /// what was typed. Written only as `true`, and only with a release.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub withdrawn: bool,
-    /// The reviewers' comments on the form, oldest first (docs/adr/0441 §5).
+    /// The reviewers' comments on the form, oldest first.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub comments: Vec<FormComment>,
 }
 
-/// A reviewer's comment on a form or one of its items (docs/adr/0441 §5).
+/// A reviewer's comment on a form or one of its items.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -94,28 +94,28 @@ pub struct FormBody {
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "version")))]
     pub revision: u32,
     pub items: Vec<FormItem>,
-    /// A write through the form empties the fields the record hides (docs/adr/0402 §3); written only
+    /// A write through the form empties the fields the record hides; written only
     /// as `true`. Without it a hidden field keeps its value.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub clear_hidden: bool,
-    /// The designer's scenarios (docs/adr/0420): values typed into a record and what the form made of
+    /// The designer's scenarios: values typed into a record and what the form made of
     /// them, run again whenever the form changes.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tests: Vec<FormTest>,
-    /// The records' workflow (docs/adr/0428): their state, the steps between states, the states that
+    /// The records' workflow: their state, the steps between states, the states that
     /// lock a record.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub workflow: Option<FormWorkflow>,
-    /// Adım adım (docs/adr/0437): the tabs are steps, taken in order with Geri and İleri; a step with
+    /// Adım adım: the tabs are steps, taken in order with Geri and İleri; a step with
     /// an error is not left forward. Only a form of tabs; written only as `true`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub steps: bool,
-    /// The form's words in other languages (docs/adr/0443 §5), by language tag (`en`, `de`, `ar`): its
+    /// The form's words in other languages, by language tag (`en`, `de`, `ar`): its
     /// name and its items' labels and help. Only what is shown changes; the values, codes and rules are
     /// the form's own.
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub translations: std::collections::BTreeMap<String, FormTranslation>,
-    /// Kapsam (docs/adr/0539): an expression over the layer's fields and the `@` values; a Veri girişi
+    /// Kapsam: an expression over the layer's fields and the `@` values; a Veri girişi
     /// reads and writes, through this form, only the records it holds true for (`@kullanici`,
     /// `@kullanici_eposta` the person signed in). None: every record of the layer. At most
     /// `MOST_SCOPE_LETTERS` letters.
@@ -123,10 +123,10 @@ pub struct FormBody {
     pub scope: Option<String>,
 }
 
-/// The longest a form's scope may be, in letters (docs/adr/0539).
+/// The longest a form's scope may be, in letters.
 pub const MOST_SCOPE_LETTERS: usize = 2000;
 
-/// A form's words in one language (docs/adr/0443 §5).
+/// A form's words in one language.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -173,7 +173,7 @@ pub fn language_tag_ok(tag: &str) -> bool {
         && tag != "tr"
 }
 
-/// A form's workflow (İş akışı, docs/adr/0428): a listed field holds each record's state; a step
+/// A form's workflow (İş akışı): a listed field holds each record's state; a step
 /// (`cad.forms.transition`) takes a record from one state to another, the form valid when the step
 /// says so and a reason written when it names one; a locked state's record is read-only until a step
 /// takes it out.
@@ -190,15 +190,15 @@ pub struct FormWorkflow {
     pub locked: Vec<String>,
     /// The steps, in their order (the editor's buttons).
     pub steps: Vec<WorkflowStep>,
-    /// A text field's key each step appends a line to (docs/adr/0429): the moment, the person, the step,
+    /// A text field's key each step appends a line to: the moment, the person, the step,
     /// the states and the reason; read-only in the form.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub log: Option<String>,
-    /// The draft states (docs/adr/0432): a record in one may be kept incomplete, the form's own
+    /// The draft states: a record in one may be kept incomplete, the form's own
     /// requirements warn; the layer's and the subtype's still refuse.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub drafts: Vec<String>,
-    /// A text field's key each step writes its notes on the record's fields to (docs/adr/0442 §4): the
+    /// A text field's key each step writes its notes on the record's fields to: the
     /// latest step's notes as canonical JSON (`{"<field key>":"<note>"}`), emptied by a step without;
     /// read-only in the form, shown under the fields.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -235,7 +235,7 @@ impl FormWorkflow {
 /// The most scenarios a form keeps.
 pub const MOST_FORM_TESTS: usize = 50;
 
-/// A scenario of a form (docs/adr/0420): a record's typed values and what the form showed, required,
+/// A scenario of a form: a record's typed values and what the form showed, required,
 /// locked, wrote and said for them.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -287,12 +287,12 @@ pub struct FormRelease {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
     /// The layer's fields the body binds as they were at publishing ([`bound_fields_digest`]): a
-    /// release whose fields changed since is said (docs/adr/0444 §2). None: published before it was kept.
+    /// release whose fields changed since is said. None: published before it was kept.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fields: Option<String>,
 }
 
-/// How a related item shows its objects (docs/adr/0425).
+/// How a related item shows its objects.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -302,10 +302,9 @@ pub enum RelatedView {
     List,
     /// A table of the item's columns, the numbers totalled under them.
     Table,
-    /// A card for each child: its columns' labels and values, as its form names them (docs/adr/0440 §6).
+    /// A card for each child: its columns' labels and values, as its form names them.
     Cards,
-    /// A bar for each value of its first column, as long as the children holding it are many
-    /// (docs/adr/0441 §3).
+    /// A bar for each value of its first column, as long as the children holding it are many.
     Chart,
 }
 
@@ -315,7 +314,7 @@ impl RelatedView {
     }
 }
 
-/// What a related item lets the record's user do with its children (docs/adr/0762 §1): the form's
+/// What a related item lets the record's user do with its children: the form's
 /// offer; whether the user may is asked apart (the child layer's lock, the project role).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -388,7 +387,7 @@ impl RelatedAction {
 /// A related table holds at most this many columns.
 pub const MOST_RELATED_COLUMNS: usize = 8;
 
-/// The largest count a related item bounds its objects by (docs/adr/0444 §1).
+/// The largest count a related item bounds its objects by.
 pub const MOST_RELATED_COUNT: u32 = 1000;
 
 /// An item of a form: a tab (only at the top), a group, a field or a note.
@@ -408,7 +407,7 @@ pub enum FormItem {
         id: String,
         label: String,
         items: Vec<FormItem>,
-        /// The tab is shown while it holds (docs/adr/0426): a record's kind may have tabs of its own.
+        /// The tab is shown while it holds: a record's kind may have tabs of its own.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         visible_when: Option<String>,
     },
@@ -426,7 +425,7 @@ pub enum FormItem {
         /// It opens closed (its title opens it); written only as `true`.
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         collapsed: bool,
-        /// In two columns, filled a row at a time: Tab goes across, then down (docs/adr/0443 §6); else
+        /// In two columns, filled a row at a time: Tab goes across, then down; else
         /// down the first column, then the second. Written only as `true`.
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         across: bool,
@@ -435,9 +434,9 @@ pub enum FormItem {
     /// A field of the layer.
     Field(FormField),
     /// A line of text: a hint for whoever fills the form. A `{…}` in it is an expression put in with
-    /// the record's value (docs/adr/0225 §6's templates; docs/adr/0402 §1).
+    /// the record's value (docs/adr/0225 §6's templates).
     Note { id: String, text: String },
-    /// The objects of another layer whose field holds this record's persistent id (docs/adr/0404 §4):
+    /// The objects of another layer whose field holds this record's persistent id:
     /// a list in the form, each opened by its own form.
     Related {
         id: String,
@@ -449,14 +448,14 @@ pub enum FormItem {
         field: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         visible_when: Option<String>,
-        /// How the objects are shown (docs/adr/0425): a list of their names, or a table of `columns`.
+        /// How the objects are shown: a list of their names, or a table of `columns`.
         #[serde(default, skip_serializing_if = "RelatedView::is_list")]
         view: RelatedView,
         /// The table's columns: the other layer's fields' keys, at most 8; empty: its first four.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         columns: Vec<String>,
         /// The fewest related objects (0–1000) the record holds while the item is shown: 1 a child it
-        /// must have (docs/adr/0444 §1).
+        /// must have.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
         min: Option<u32>,
@@ -464,12 +463,12 @@ pub enum FormItem {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
         max: Option<u32>,
-        /// What it lets do with the children (docs/adr/0762 §1), each once; none: every action but
+        /// What it lets do with the children, each once; none: every action but
         /// deleting; empty: the children only listed.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         actions: Option<Vec<RelatedAction>>,
     },
-    /// The record's photos and documents (docs/adr/0407 §1): the object's own attachments, added
+    /// The record's photos and documents: the object's own attachments, added
     /// and removed in the form; their count may be bounded.
     Attachments {
         id: String,
@@ -489,7 +488,7 @@ pub enum FormItem {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         visible_when: Option<String>,
     },
-    /// The record's place (docs/adr/0433): its shape on a small map, its centre's coordinates and its
+    /// The record's place: its shape on a small map, its centre's coordinates and its
     /// area or length; nothing is written.
     Location {
         id: String,
@@ -498,7 +497,7 @@ pub enum FormItem {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         visible_when: Option<String>,
     },
-    /// A divider (docs/adr/0441 §2): a line across the form, its title on it, that a rule may hide.
+    /// A divider: a line across the form, its title on it, that a rule may hide.
     Divider {
         id: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -506,7 +505,7 @@ pub enum FormItem {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         visible_when: Option<String>,
     },
-    /// An action (docs/adr/0441 §6, 0442 §5): a button of a declared kind on the record: a registered
+    /// An action: a button of a declared kind on the record: a registered
     /// processing tool by its id, the form's calculations again, a workflow step by its label, or the
     /// record shown on the drawing; no address, query or script.
     Action {
@@ -523,7 +522,7 @@ pub enum FormItem {
         /// A `step` action's workflow step, by its label.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         step: Option<String>,
-        /// Where a `tool` action's tool runs (docs/adr/0442 §6); written unless `auto`.
+        /// Where a `tool` action's tool runs; written unless `auto`.
         #[serde(default, skip_serializing_if = "ActionRuns::is_auto")]
         runs: ActionRuns,
         /// The extension a `tool` action's extension tool came from when it was chosen (docs/adr/8057
@@ -557,7 +556,7 @@ pub const PIN_DIGEST_TEXT: &str = r"^sha256:[0-9a-f]{64}$";
 /// The longest extension tool id: `ext.`, an extension's id (128) and a tool's (63).
 pub const MOST_EXTENSION_TOOL: usize = 196;
 
-/// What a form action does (docs/adr/0442 §5).
+/// What a form action does.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -587,7 +586,7 @@ impl ActionKind {
     }
 }
 
-/// Where a `tool` action's tool runs (İşlemler's “Nerede çalışır”, docs/adr/0124).
+/// Where a `tool` action's tool runs (İşlemler's “Nerede çalışır”).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -609,7 +608,7 @@ impl ActionRuns {
 /// An action's tool id as a pattern (the schema's; [`action_tool_ok`] also bounds its length).
 pub const ACTION_TOOL_TEXT: &str = r"^(?:(?!ext\.)[A-Za-z][A-Za-z0-9]*(?:\.[A-Za-z][A-Za-z0-9]*)+|ext(?:\.[a-z](?:[a-z0-9-]*[a-z0-9])?){3,})$";
 
-/// Whether `tool` can name a registered processing tool (docs/adr/0441 §6): two or more dotted parts of
+/// Whether `tool` can name a registered processing tool: two or more dotted parts of
 /// ASCII letters and digits, each starting with a letter, at most 64 characters; an extension's tool
 /// `ext.<eklenti>.<araç>` (docs/adr/8057 §12) in the extension's lower-case letters, digits and hyphens,
 /// at most 196. An address, a query or a script is none.
@@ -687,7 +686,7 @@ impl AttachmentAccept {
 /// The most attachments an attachments item may ask for.
 pub const MOST_FORM_ATTACHMENTS: u32 = 100;
 
-/// A field's list of values from another layer (docs/adr/0404 §1, docs/adr/0439 §1).
+/// A field's list of values from another layer.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -705,30 +704,30 @@ pub struct FormLookup {
     /// Asked of each of the list's objects (its fields by name, the project's `@` values).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub filter: Option<String>,
-    /// The list's order (docs/adr/0439 §1): by a field of its layer; none: the labels' natural order.
+    /// The list's order: by a field of its layer; none: the labels' natural order.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sort: Option<LookupSort>,
-    /// Its layer's fields shown beside a value's label in the list and under the chosen value
-    /// (docs/adr/0439 §2), in order; at most [`MOST_LOOKUP_COLUMNS`].
+    /// Its layer's fields shown beside a value's label in the list and under the chosen value,
+    /// in order; at most [`MOST_LOOKUP_COLUMNS`].
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub columns: Vec<String>,
-    /// How many values a page of the list holds (docs/adr/0439 §1): a form's state carries the
+    /// How many values a page of the list holds: a form's state carries the
     /// first ones and the count of the rest; searching reaches them all. None: every value.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub limit: Option<u32>,
-    /// The chosen object's fields copied into the record's when the value is chosen (docs/adr/0439
-    /// §3): a copy, kept when the source changes.
+    /// The chosen object's fields copied into the record's when the value is chosen:
+    /// a copy, kept when the source changes.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub copy: Vec<LookupCopy>,
-    /// A text field of the record that is told where the copy came from (docs/adr/0439 §3): the
+    /// A text field of the record that is told where the copy came from: the
     /// layer, the code, the copied values' fingerprint and the day.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stamp: Option<String>,
-    /// What a code held by more than one of the list's objects is (docs/adr/0439 §4).
+    /// What a code held by more than one of the list's objects is.
     #[serde(default, skip_serializing_if = "LookupDuplicates::is_warn")]
     pub duplicates: LookupDuplicates,
-    /// Only the list's objects standing so to the record's geometry are offered (docs/adr/0439 §5).
+    /// Only the list's objects standing so to the record's geometry are offered.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub spatial: Option<LookupSpatial>,
 }
@@ -765,7 +764,7 @@ pub struct LookupCopy {
     pub to: String,
 }
 
-/// What a code held by more than one of the list's objects is (docs/adr/0439 §4).
+/// What a code held by more than one of the list's objects is.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -785,7 +784,7 @@ impl LookupDuplicates {
     }
 }
 
-/// The objects of the list a record's geometry takes (docs/adr/0439 §5).
+/// The objects of the list a record's geometry takes.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -854,7 +853,7 @@ pub struct LookupMatch {
     /// The record's field's key.
     pub record: String,
     /// Compared without regard to case, Turkish letters folded (`İ` and `i`, `I` and `ı`), ends
-    /// trimmed (docs/adr/0439 §4); written only as `true`. Numbers are compared by their values.
+    /// trimmed; written only as `true`. Numbers are compared by their values.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub fold: bool,
 }
@@ -919,20 +918,20 @@ pub struct FormField {
     /// form's interface keeps it); written only as `true`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub reuse_last: bool,
-    /// The calculation may be overridden (docs/adr/0417): it fills the field while the field is
+    /// The calculation may be overridden: it fills the field while the field is
     /// empty, the field stays open to typing, and emptying it calculates it again. Only with
     /// `calculate`; written only as `true`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub overridable: bool,
-    /// The layer's values of the field offered while typing, the value staying free (docs/adr/0407
-    /// §3): text fields without a list; written only as `true`.
+    /// The layer's values of the field offered while typing, the value staying free:
+    /// text fields without a list; written only as `true`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub suggest: bool,
-    /// The field's values from another layer (docs/adr/0404 §1). Not with the field's own list or
+    /// The field's values from another layer. Not with the field's own list or
     /// `choiceFilter`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lookup: Option<FormLookup>,
-    /// A searched list searches once this many letters are typed (docs/adr/0439 §6); none: from the
+    /// A searched list searches once this many letters are typed; none: from the
     /// first.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
@@ -940,12 +939,12 @@ pub struct FormField {
     /// What the record must satisfy, in order.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub checks: Vec<FormCheck>,
-    /// A mirror (docs/adr/0437): the field's value shown again, read-only, where the form needs it; the
+    /// A mirror: the field's value shown again, read-only, where the form needs it; the
     /// field's own item elsewhere writes it. Only its label, help, widget and visibility rule. Written
     /// only as `true`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub mirror: bool,
-    /// Kept out of the recorder's examples (docs/adr/0443 §2): the field's values are written as
+    /// Kept out of the recorder's examples: the field's values are written as
     /// `‹gizli›` in the Python and replay a call is copied as. Written only as `true`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub redact: bool,
@@ -994,13 +993,13 @@ pub struct FormCheck {
     /// A soft check: when not true it warns and the record is still written; written only as `true`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub warning: bool,
-    /// When it is asked (docs/adr/0438 §2); none: as the value changes. A check asked later is still
+    /// When it is asked; none: as the value changes. A check asked later is still
     /// asked of every save that reaches it: the moment only says when the form shows it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub on: Option<CheckMoment>,
 }
 
-/// When a check is asked (docs/adr/0438 §2).
+/// When a check is asked.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -1010,7 +1009,7 @@ pub enum CheckMoment {
     /// When the record goes forward in the form's workflow (a step); a form without a workflow asks it
     /// when the record is saved.
     Submit,
-    /// Once its field was left (focus moved on, a list's value chosen), and on saving (docs/adr/0760 §1).
+    /// Once its field was left (focus moved on, a list's value chosen), and on saving.
     Leave,
 }
 
@@ -1037,17 +1036,17 @@ pub enum FormWidget {
     Radio,
     /// A segmented choice: fields with a short value list.
     Segmented,
-    /// A slider between the field's least and most (docs/adr/0406 §2): number fields with both.
+    /// A slider between the field's least and most: number fields with both.
     Slider,
-    /// A colour, `#RRGGBB` or `#RRGGBBAA` (docs/adr/0407 §2): text fields.
+    /// A colour, `#RRGGBB` or `#RRGGBBAA`: text fields.
     Color,
-    /// A check box for each listed value (docs/adr/0408 §2): multiple fields, and only they.
+    /// A check box for each listed value: multiple fields, and only they.
     CheckList,
-    /// A list searched by typing (docs/adr/0431): single-valued fields with a long value list.
+    /// A list searched by typing: single-valued fields with a long value list.
     Search,
-    /// The codes held as chips, one added from a list (docs/adr/0431): multiple fields with a value list.
+    /// The codes held as chips, one added from a list: multiple fields with a value list.
     Chips,
-    /// A tree of the list (docs/adr/0437): its labels' “Üst / Alt” parts as branches; single-valued
+    /// A tree of the list: its labels' “Üst / Alt” parts as branches; single-valued
     /// fields with a value list. The codes are the list's.
     Tree,
 }
@@ -1188,7 +1187,7 @@ mod tests;
 mod body_checks;
 pub use body_checks::*;
 
-/// What happens to a relation's child records when their parent is deleted (docs/adr/0405 §1).
+/// What happens to a relation's child records when their parent is deleted.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -1210,8 +1209,8 @@ impl RelationDelete {
     }
 }
 
-/// A relation of the project (docs/adr/0405 §1): the child layer's field holds the parent object's
-/// persistent id, or, with a parent key (docs/adr/9135), the value of that parent field: an institution's own code.
+/// A relation of the project: the child layer's field holds the parent object's
+/// persistent id, or, with a parent key, the value of that parent field: an institution's own code.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -1225,7 +1224,7 @@ pub struct ProjectRelation {
     pub child: String,
     /// The child field's key that holds the parent's persistent id (or its key's value).
     pub field: String,
-    /// The parent field's key whose value the child field holds (docs/adr/9135): a code such as a neighbourhood's
+    /// The parent field's key whose value the child field holds: a code such as a neighbourhood's
     /// `M1`; none: the parent's persistent id. Written only when given.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub parent_key: Option<String>,

@@ -1,4 +1,4 @@
-//! Grafikler (docs/adr/0227, `kentos.charts/1`): the data ([`data`]), the six charts' models ([`model`]), the axes
+//! Grafikler: the data ([`data`]), the six charts' models ([`model`]), the axes
 //! ([`ticks`]), the drawing list ([`layout`]) with the text's estimated width ([`fonts`]) and the work kept between
 //! calls ([`work`]). The independent reference is `scripts/fixtures/chart_cases.py`.
 

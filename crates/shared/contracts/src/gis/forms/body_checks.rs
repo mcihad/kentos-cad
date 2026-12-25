@@ -241,7 +241,7 @@ pub fn body_problem(body: &FormBody) -> Option<String> {
                         "“{id}” eyleminin adı boş olamaz ve en çok {MOST_FORM_NAME} karakterdir."
                     ));
                 }
-                // Each kind its own target, the others none (docs/adr/0442 §5).
+                // Each kind its own target, the others none.
                 match (kind, tool, step) {
                     (ActionKind::Tool, Some(tool), None) if action_tool_ok(tool) => {}
                     (ActionKind::Tool, Some(tool), None) => {
@@ -333,7 +333,7 @@ pub fn body_problem(body: &FormBody) -> Option<String> {
                         .into_iter()
                         .flatten()
                         .chain(l.matches.iter().flat_map(|m| [&m.field, &m.record]))
-                        // docs/adr/0439: its order's, columns', copies' and stamp's fields.
+                        // its order's, columns', copies' and stamp's fields.
                         .chain(l.sort.iter().map(|s| &s.field))
                         .chain(&l.columns)
                         .chain(l.copy.iter().flat_map(|c| [&c.from, &c.to]))
@@ -396,7 +396,7 @@ pub fn body_problem(body: &FormBody) -> Option<String> {
             return Some(format!("“{name}” senaryosu formda iki kez var."));
         }
     }
-    // The translations (docs/adr/0443 §5): tags, at most twenty, words as the form's own are written.
+    // The translations: tags, at most twenty, words as the form's own are written.
     if body.translations.len() > MOST_TRANSLATIONS {
         return Some(format!(
             "Bir form kendi dilinden başka en çok {MOST_TRANSLATIONS} dilde yazılır; {} var.",
@@ -527,7 +527,7 @@ pub fn forms_problem(forms: &[ProjectForm]) -> Option<String> {
                 f.name
             ));
         }
-        // The reviewers' comments (docs/adr/0441 §5): at most 200, numbered once, with a text.
+        // The reviewers' comments: at most 200, numbered once, with a text.
         let mut numbers: Vec<u32> = f.comments.iter().map(|c| c.id).collect();
         numbers.sort_unstable();
         numbers.dedup();
@@ -565,4 +565,4 @@ pub fn forms_of_layer<'a>(forms: &'a [ProjectForm], layer: &str) -> Vec<&'a Proj
     forms.iter().filter(|f| f.layer == layer).collect()
 }
 
-// A form's change between two versions (`cad.forms.compare`, docs/adr/0427): `kentos_forms::compare` writes them.
+// A form's change between two versions (`cad.forms.compare`): `kentos_forms::compare` writes them.

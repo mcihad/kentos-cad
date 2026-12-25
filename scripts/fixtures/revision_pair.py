@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The section building's second revision (docs/adr/8103; plan/ifc-uyum.md IFC-10), made by IfcOpenShell, not by KentOS:
+"""The section building's second revision (docs/adr/8103), made by IfcOpenShell, not by KentOS:
 the first revision is KentOS's file of the declared section building (fixtures/arch/v1/ifc/kesit-binasi-tam.ifc); the
 second is the same file with two changes another program made, its GlobalIds kept:
 

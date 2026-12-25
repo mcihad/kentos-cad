@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The shared cases of dynamic blocks (docs/adr/0318, 0319; plan/cad.md CAD-BLOCK-14, 15, 16, 19).
+"""The shared cases of dynamic blocks (docs/adr/0318, 0319).
 
     python3 scripts/fixtures/dynamic_block_cases.py           # writes the files
     python3 scripts/fixtures/dynamic_block_cases.py --check   # writes nothing; compares

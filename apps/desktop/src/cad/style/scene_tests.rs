@@ -420,7 +420,7 @@ fn a_part_left_empty_goes() {
     ));
 }
 
-/// plan/render.md RM-11: the markers a path left out over its limit are said once for the layer, never dropped unseen.
+/// the markers a path left out over its limit are said once for the layer, never dropped unseen.
 #[test]
 fn the_markers_a_layer_left_out_are_said_once() {
     let library = kentos_native_style::system::library();
@@ -447,7 +447,7 @@ fn the_markers_a_layer_left_out_are_said_once() {
     assert!(cache.take_dropped().is_empty());
 }
 
-/// plan/render.md RM-19: a layer whose markers cut another (a mask by its markers' boxes, docs/adr/0226 §3) keeps its
+/// a layer whose markers cut another (a mask by its markers' boxes, docs/adr/0226 §3) keeps its
 /// parts' numbers for the mask to read on the CPU; every other layer's parts let them go once the GPU has them.
 #[test]
 fn a_mask_s_source_keeps_its_numbers_and_the_rest_let_them_go() {
@@ -937,7 +937,7 @@ fn a_table_whose_words_alone_changed_leaves_its_part() {
     }
 }
 
-/// plan/render.md RM-24: a deep view's scene builds only the objects its box meets, and splits their edges where they
+/// a deep view's scene builds only the objects its box meets, and splits their edges where they
 /// cross the box's edge, so the pieces in the view have their ends near it.
 #[test]
 fn a_deep_view_builds_the_objects_its_box_meets_split_at_its_edge() {
@@ -1039,7 +1039,7 @@ fn openings() -> Document {
     Document::from_v2(snapshot, None).expect("opens")
 }
 
-/// What the cache that drew `doc` draws after `edit`, against what a new cache draws of it (plan/render.md RM-16, docs/adr
+/// What the cache that drew `doc` draws after `edit`, against what a new cache draws of it (docs/adr
 /// 9221): every object whose drawing the edit changes is built again, whatever changed it, at once.
 fn draws_as_new(mut doc: Document, what: &str, edit: impl FnOnce(&mut Document)) {
     let library = kentos_native_style::system::library();

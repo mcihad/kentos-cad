@@ -85,7 +85,7 @@ use crate::style;
 use crate::theme::{Tokens, typography};
 use crate::widget::elided::Elided;
 
-// Parts of this file in their own files (plan/bakim.md BK-40), at their old paths.
+// Parts of this file in their own files, at their old paths.
 #[path = "context_menu/menu_overlay.rs"]
 mod menu_overlay;
 use menu_overlay::*;
@@ -1483,8 +1483,8 @@ fn item_row<'a, Message: 'a>(
             .width(Fill),
     );
 
-    // Quiet beside the label, in the interface's letters (the web's
-    // `.menu__hint`, `.menu__kbd`): on the soft highlight they stay readable.
+    // Quiet beside the label, in the interface's letters:
+    // on the soft highlight they stay readable.
     if let Some(hint) = hint {
         content = content.push(
             container(label::caption(hint).style(style::text::muted))

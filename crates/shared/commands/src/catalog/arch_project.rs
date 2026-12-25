@@ -167,8 +167,8 @@ fn cad_openings_edit() -> CommandDescriptor {
 }
 
 // Yeniden bağla (docs/adr/0249 §3), held together by
-// fixtures/commands/v1/cad.dimensions.reassociate.json. The web is paused
-// (docs/adr/0228): the desktop's host alone runs it for now.
+// fixtures/commands/v1/cad.dimensions.reassociate.json. The web is paused:
+// the desktop's host alone runs it for now.
 // Kapı ve pencere tipleri (docs/adr/0772), held together by fixtures/commands/v1/cad.openingtypes.edit.json and
 // cad.openings.query.json (scripts/fixtures/opening_types_cases.py).
 fn cad_opening_types_edit() -> CommandDescriptor {

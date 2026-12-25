@@ -1,4 +1,4 @@
-//! The desktop's sources stay readable (plan/argon-tavsiye.md ADIM 07, docs/adr/8054 §7): no file under `src` passes
+//! The desktop's sources stay readable (docs/adr/8054 §7): no file under `src` passes
 //! 2 000 lines. One that grows past it is split by its subjects into child files, as the twenty big ones were.
 
 use std::path::{Path, PathBuf};

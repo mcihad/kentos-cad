@@ -37,7 +37,7 @@ use kentos_native_application::geometry::shape;
 
 /// The most objects measured: past it the facts are cut (`cut`). Every caller passes this one, so
 /// that a large drawing gives the same facts everywhere. Boşluk olmamalı's overlay of a whole layer takes about 5 µs a
-/// vertex (docs/adr/0756): 200 000 parcels of 8 corners, some 8 s on the audit's own thread.
+/// vertex: 200 000 parcels of 8 corners, some 8 s on the audit's own thread.
 pub const MOST_OBJECTS: usize = 200_000;
 
 /// The facts of `doc`'s objects, at most `most` of them by persistent id; none when `stopped` said to stop.

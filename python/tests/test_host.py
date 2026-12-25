@@ -141,7 +141,7 @@ class Host(unittest.TestCase):
         self.assertEqual(len(self.desktop.drawing), 1)
 
     def test_the_view_and_its_scale_are_the_desktops(self) -> None:
-        # The owner, 14 November 2026: "ölçek her yerden erişilebilir olmalı" (docs/adr/8058 §4).
+        # The owner, 14 November 2026: "ölçek her yerden erişilebilir olmalı".
         done, out, _ = self.desktop.run(
             "v = doc.view()\nprint(v.scale, v.px_per_metre, v.window.min_x, v.center.y, v.twist, v.plot_scale)"
         )

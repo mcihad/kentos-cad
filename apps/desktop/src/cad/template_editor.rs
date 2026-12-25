@@ -4,8 +4,8 @@
 //! the drawing's with the look it is opened with), the objects' own colour,
 //! weight and symbol (chosen in the Stil yöneticisi), their attributes,
 //! label, and the point's, text's or block's own fields; a picture of what it
-//! draws. The form's rules are `kentos_native_style::template_form`'s (the
-//! web's `model/templateForm.ts`): the problems show under the fields as they
+//! draws. The form's rules are `kentos_native_style::template_form`'s:
+//! the problems show under the fields as they
 //! are typed, and Kaydet waits until there are none. A new template goes to
 //! Kitaplığım or the project; an edited one stays where it is; a system
 //! template is copied to Kitaplığım.

@@ -343,7 +343,7 @@ impl<Message: Clone> overlay::Overlay<Message, Theme, Renderer> for Overlay<'_, 
     }
 
     fn layout(&mut self, renderer: &Renderer, bounds: Size) -> layout::Node {
-        // Opened from the keyboard: its first command is lit, as the web's.
+        // Opened from the keyboard: its first command is lit.
         if self.state.from_keyboard {
             self.state.from_keyboard = false;
             self.state.hovered = self

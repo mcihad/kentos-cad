@@ -547,7 +547,7 @@ class Feature:
     name, its attributes (texts, as KentOS keeps them) and its shape as GeoJSON (``geometry``; arcs tessellated as the
     drawing draws them). It is a GeoJSON feature itself (``__geo_interface__``): ``shapely.geometry.shape(f)`` and
     ``geopandas.GeoDataFrame.from_features(features)`` read it. A field the drawing hides from third parties comes
-    with its value cut, as an agent reads it (docs/adr/0738)."""
+    with its value cut, as an agent reads it."""
 
     __slots__ = ("uid", "kind", "layer", "attrs", "geometry", "_raw", "_entity")
 

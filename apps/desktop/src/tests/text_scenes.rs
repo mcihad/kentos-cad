@@ -139,7 +139,7 @@ fn text_file(app: &mut App) {
 
 /// Where the first line goes: 1.6 of the web's `u` (10 m here) left of the
 /// ground's centre and 3 × 1.5 × 3 m over Ada 101's line, so that the empty
-/// fourth line falls on Ada 101, as the web's `FILE_AT` puts it.
+/// fourth line falls on Ada 101.
 const TEXT_FILE_AT: [f64; 2] = [10.0, 25.5];
 
 pub(crate) fn scenes() -> Vec<Scene> {

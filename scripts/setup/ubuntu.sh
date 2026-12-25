@@ -6,7 +6,7 @@
 #   - GDAL, PROJ, OpenCASCADE (geliştirme paketleriyle), LibreOffice, poppler, sqlite3 (bağımsız başvuruların ve
 #     çapraz denetimlerin araçları)
 #   - Rust (rust-toolchain.toml'daki sürüm, clippy, rustfmt)
-#   - Node.js 24 ve pnpm 11.24.0 (betikler ve bağımlılık denetimi), GitHub CLI
+#   - Node.js 24 (bağımlılık yönünün denetimi), GitHub CLI
 #   - uv ve Python SDK'sının ortamı .run/py (maturin, ezdxf)
 #   - OpenCASCADE başvuru aracı .run/occt_ref
 #
@@ -22,7 +22,6 @@ set -euo pipefail
 
 # --- Sürümler (depodaki dosyalarla aynı tutun) -----------------------------------------------------
 NODE_MAJOR=24
-PNPM_VERSION=11.24.0
 REPO_URL="https://github.com/mcihad/kentos-cad.git"
 PROJECTS="${KENTOS_PROJECTS:-$HOME/Projects}"
 REPO="$PROJECTS/kentos-cad"
@@ -91,7 +90,7 @@ if want apt; then
     python3-numpy python3-mpmath python3-sympy python3-matplotlib python3-pil python3-jsonschema \
     python3-openpyxl python3-shapely python3-scipy \
     `# GDAL, PROJ, OpenCASCADE (geliştirme paketleriyle)` \
-    gdal-bin libgdal-dev python3-gdal proj-bin proj-data libproj-dev python3-pyproj \
+    gdal-bin python3-gdal proj-bin proj-data libproj-dev python3-pyproj \
     libocct-foundation-dev libocct-modeling-data-dev libocct-modeling-algorithms-dev \
     libocct-data-exchange-dev libocct-ocaf-dev \
     `# çapraz denetimlerin araçları` \
@@ -105,9 +104,9 @@ if want gui; then
   apt_install libreoffice-calc
 fi
 
-# --- 3. Node.js ve pnpm ----------------------------------------------------------------------------
+# --- 3. Node.js ------------------------------------------------------------------------------------
 if want node; then
-  say "node $NODE_MAJOR ve pnpm $PNPM_VERSION"
+  say "node $NODE_MAJOR"
   if ! have node || [[ "$(node -p 'process.versions.node.split(".")[0]')" -lt $NODE_MAJOR ]]; then
     if curl -fsSL "https://deb.nodesource.com/setup_${NODE_MAJOR}.x" -o /tmp/nodesource_setup.sh; then
       sudo -E bash /tmp/nodesource_setup.sh && apt_install nodejs || FAILED+=("nodejs")
@@ -115,9 +114,6 @@ if want node; then
     else
       apt_install nodejs npm
     fi
-  fi
-  if ! have pnpm || [[ "$(pnpm -v)" != "$PNPM_VERSION" ]]; then
-    sudo npm install -g "pnpm@$PNPM_VERSION" || FAILED+=("pnpm")
   fi
 fi
 
@@ -163,7 +159,7 @@ if want python; then
   done
   if [[ -d "$REPO" ]]; then
     mkdir -p "$REPO/.run"
-    # SDK'nın ortamı: maturin, ezdxf (bağımsız DXF okuyucusu), mypy; kentos paketi pnpm py:test ile derlenir.
+    # SDK'nın ortamı: maturin, ezdxf (bağımsız DXF okuyucusu), mypy; kentos paketi scripts/python/test.sh ile derlenir.
     [[ -x "$REPO/.run/py/bin/python" ]] || uv venv --python /usr/bin/python3 "$REPO/.run/py"
     uv pip install --python "$REPO/.run/py/bin/python" "maturin>=1.9.4,<2" "ezdxf==1.4.5" numpy mypy fonttools
   fi
@@ -214,7 +210,7 @@ fi
 
 # --- Özet ----------------------------------------------------------------------------------------
 say "Bitti"
-for t in rustc cargo node pnpm uv gdalinfo projinfo soffice gh; do
+for t in rustc cargo node uv gdalinfo projinfo soffice gh; do
   if have "$t"; then printf '  %-14s %s\n' "$t" "$("$t" --version 2>/dev/null | head -1)"; else printf '  %-14s —\n' "$t"; fi
 done
 if [[ ${#FAILED[@]} -gt 0 ]]; then
@@ -227,6 +223,6 @@ Sonraki adımlar:
   1. Oturumu kapatıp açın (PATH: ~/.cargo/bin, ~/.local/bin).
   2. cd ~/Projects/kentos-cad && make            # komut listesi
   3. cargo build -p kentos-cad
-  4. pnpm py:test                                # Python SDK'sını derler ve sınar
+  4. sh scripts/python/test.sh                   # Python SDK'sını derler ve sınar
   5. Yedekten geri koyun: ~/.config/kentos-cad, ~/.local/share/kentos-cad, ~/.claude (bellek).
 EOT

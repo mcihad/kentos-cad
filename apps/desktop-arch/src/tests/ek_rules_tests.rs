@@ -1,4 +1,4 @@
-//! EK-3 and EK-4 on the 2+1 flat (docs/adr/8064; plan/bim-plan.md BIM-03): the mouse-and-keyboard trace
+//! EK-3 and EK-4 on the 2+1 flat (docs/adr/8064): the mouse-and-keyboard trace
 //! (fixtures/interaction/v1/acceptance-flat.json) played as KentOS Mimari starts, then the Denetim tab's check with the
 //! standards package's rule.
 

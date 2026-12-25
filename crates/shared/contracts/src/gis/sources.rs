@@ -1,4 +1,4 @@
-//! A layer bound to its source (docs/adr/0503): the project's `sources`, each a
+//! A layer bound to its source: the project's `sources`, each a
 //! layer of the drawing kept as the working copy of a table of a file (a GeoPackage today), with the file's revision
 //! when the layer last matched it. The objects stay in the drawing, so a project whose file is gone still opens with
 //! them; writing back and reloading go through `cad.sources.*`, which compare the file with this revision first. No
@@ -15,7 +15,7 @@ pub const MAX_SOURCES: usize = 1000;
 #[serde(rename_all = "camelCase")]
 pub enum SourceKind {
     Geopackage,
-    /// A PostGIS table (docs/adr/0505): `path` is the database's address without a password.
+    /// A PostGIS table: `path` is the database's address without a password.
     Postgis,
 }
 
@@ -48,30 +48,30 @@ pub struct SourceLink {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "epsg")))]
     pub srid: Option<u32>,
-    /// The area the working copy holds (minimum east, north, maximum east, north, in the project's system; docs/adr/0510):
+    /// The area the working copy holds (minimum east, north, maximum east, north, in the project's system):
     /// only the table's rows whose box meets it are read, and a write leaves the rows outside as they are. None: the
     /// whole table.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub extent: Option<[f64; 4]>,
-    /// The attribute that names a row the same whatever its place in the table (docs/adr/0533 §1): its value is unique
+    /// The attribute that names a row the same whatever its place in the table: its value is unique
     /// among the rows and not empty. A reload follows a label pin to the row of the same value when the table was
     /// written again with other row ids, and says the pins whose row is gone. None: a row is its row id, the rule
     /// of every bound layer before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub key: Option<String>,
-    /// The label pins of objects that left the part (docs/adr/0578 §3): the object's row is in the table but outside
+    /// The label pins of objects that left the part: the object's row is in the table but outside
     /// `extent` (it was moved out, or the part was narrowed), so the layer holds no object for its pins. They are kept
     /// here with the row's lasting id and its key's value, not drawn, and go back to the object when the row comes
     /// into the part again; a row gone from the table takes its parked pins with it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub parked: Vec<ParkedPin>,
-    /// The table's CHECK constraints as the link last read them (docs/adr/0755 §1): every write of a record is asked them
+    /// The table's CHECK constraints as the link last read them: every write of a record is asked them
     /// with SQL's own meaning, and one that ties a column to a list of values makes the field's value list. Binding and
     /// every reading of the table write them anew.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub checks: Vec<TableCheck>,
-    /// The table's unique constraints and plain unique indexes as the link last read them (docs/adr/0755 §1): no two
+    /// The table's unique constraints and plain unique indexes as the link last read them: no two
     /// records of the layer hold the same values in their columns.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub uniques: Vec<TableUnique>,
@@ -79,14 +79,14 @@ pub struct SourceLink {
     pub writable: bool,
 }
 
-/// The most CHECK constraints and the most unique constraints a link keeps (docs/adr/0755 §1).
+/// The most CHECK constraints and the most unique constraints a link keeps.
 pub const MAX_TABLE_CONSTRAINTS: usize = 256;
 /// The most characters of a CHECK constraint's text a link keeps.
 pub const MAX_CHECK_SQL: usize = 8000;
 /// The most characters of a constraint's and of its columns' names.
 pub const MAX_CONSTRAINT_NAME: usize = 256;
 
-/// A CHECK constraint of a bound table (docs/adr/0755 §1).
+/// A CHECK constraint of a bound table.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -99,14 +99,14 @@ pub struct TableCheck {
     pub sql: String,
     /// The table's columns it reads, in the table's order.
     pub columns: Vec<String>,
-    /// Only the table judges it (docs/adr/0755 §3): it reads a column whose comparisons KentOS cannot follow (a
+    /// Only the table judges it: it reads a column whose comparisons KentOS cannot follow (a
     /// collation other than byte order, SQLite's affinity other than the field kind's, PostgreSQL's blank-padded
     /// `character(n)`); written only as `true`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub table_only: bool,
 }
 
-/// A unique constraint or a plain unique index of a bound table (docs/adr/0755 §1).
+/// A unique constraint or a plain unique index of a bound table.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -155,7 +155,7 @@ fn columns_problem(columns: &[String], need: bool) -> Option<&'static str> {
     None
 }
 
-/// What is wrong with a link's constraints, if anything (docs/adr/0755 §1): at most [`MAX_TABLE_CONSTRAINTS`] of each, a
+/// What is wrong with a link's constraints, if anything: at most [`MAX_TABLE_CONSTRAINTS`] of each, a
 /// check's text not empty and at most [`MAX_CHECK_SQL`] characters, names and columns' names not blank, a unique
 /// constraint with a column and each column once.
 pub fn table_constraints_problem(checks: &[TableCheck], uniques: &[TableUnique]) -> Option<String> {
@@ -198,7 +198,7 @@ pub fn table_constraints_problem(checks: &[TableCheck], uniques: &[TableUnique])
 /// The most label pins a bound layer parks, objects counted.
 pub const MAX_PARKED: usize = 100_000;
 
-/// The pins of a row outside the part (docs/adr/0578 §3).
+/// The pins of a row outside the part.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -378,12 +378,12 @@ pub fn relative_problem(r: &str) -> Option<&'static str> {
     None
 }
 
-/// Whether a source's address is a database's (`postgresql://…`) rather than a file's path (docs/adr/0505).
+/// Whether a source's address is a database's (`postgresql://…`) rather than a file's path.
 pub fn is_database(address: &str) -> bool {
     address.starts_with("postgresql://") || address.starts_with("postgres://")
 }
 
-/// What is wrong with a database address, if anything (docs/adr/0505): a password in it (passwords stay on the
+/// What is wrong with a database address, if anything: a password in it (passwords stay on the
 /// device: the environment's `PGPASSWORD` or `~/.pgpass`, never the project), no host or no database.
 pub fn address_problem(address: &str) -> Option<String> {
     const PASSWORD: &str = "adreste parola var; parola projeye yazılmaz: PGPASSWORD ortam değişkenine ya da ~/.pgpass dosyasına koyun";
@@ -417,13 +417,13 @@ pub fn address_problem(address: &str) -> Option<String> {
     None
 }
 
-/// The most objects a bound layer's base is kept for (docs/adr/0538 §1): a layer of more has none, and its two sides'
+/// The most objects a bound layer's base is kept for: a layer of more has none, and its two sides'
 /// changes cannot be told apart (`cad.sources.reconcile` refuses, `no_source_base`).
 pub const MAX_BASE_ROWS: usize = 200_000;
 /// The bytes of one row of a base: the lasting id (16), the layer's hash (8) and the table's (8), big-endian.
 pub const BASE_ROW: usize = 32;
 
-/// A bound layer's base (docs/adr/0538 §1): each object's hashes when the layer and its table last matched, so a
+/// A bound layer's base: each object's hashes when the layer and its table last matched, so a
 /// later reconcile tells what the layer changed from what the table did, object by object. The layer's hash is that of
 /// the object's kind, geometry and attributes (the first 8 bytes of the SHA-256 of their canonical JSON, the
 /// essence `layer_digest` hashes); the table's that of the object its row reads as. The two differ only where a row
@@ -440,16 +440,16 @@ pub struct SourceBase {
     pub digest: String,
     /// The rows, `BASE_ROW` bytes each in the lasting ids' byte order, in base64 (RFC 4648, with padding).
     pub rows: String,
-    /// What each row's object held besides its hashes (docs/adr/0553 §1), one record per row in the same order, in
+    /// What each row's object held besides its hashes, one record per row in the same order, in
     /// base64: the hashes of its kind and geometry on each side, of each attribute (name and value) and of its
     /// vertices. Without it two sides' changes to one object cannot be told apart field by field (a conflict as a
-    /// whole, docs/adr/0538), nor related changes found. Written only when it fits [`MAX_FIELD_BASE_BYTES`].
+    /// whole), nor related changes found. Written only when it fits [`MAX_FIELD_BASE_BYTES`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fields: Option<String>,
 }
 
 /// The most bytes a base's field records take (decoded): a layer whose records are more keeps none, and its
-/// objects conflict as a whole (docs/adr/0553 §1).
+/// objects conflict as a whole.
 pub const MAX_FIELD_BASE_BYTES: usize = 8 * 1024 * 1024;
 /// The most vertices a record keeps hashes of; an object of more has none (no related changes through it).
 pub const MAX_BASE_VERTICES: usize = 128;
@@ -458,7 +458,7 @@ pub const FIELDS_FLAG_ATTRS: u8 = 1;
 /// A record's flag: its vertex hashes are those of the layer and of the table alike.
 pub const FIELDS_FLAG_VERTICES: u8 = 2;
 
-/// What a base keeps of one object besides the two hashes (docs/adr/0553 §1).
+/// What a base keeps of one object besides the two hashes.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct BaseDetail {
     /// The hash of the object's kind and geometry (no attributes) in the layer and in the table.
@@ -596,7 +596,7 @@ pub fn bases_problem(bases: &[SourceBase], sources: &[SourceLink]) -> Option<Str
 mod base_row_tests {
     use super::*;
 
-    /// docs/adr/0651 §1: a row found by binary search over the text is the row the whole decoding gives, for every
+    /// a row found by binary search over the text is the row the whole decoding gives, for every
     /// count of rows (each of the three base64 alignments) and every id, and none for an id not there.
     /// The rows written as a base's text, in rising id order.
     fn base_text(rows: &[BaseRow]) -> String {

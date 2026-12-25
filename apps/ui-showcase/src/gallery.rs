@@ -30,7 +30,7 @@ use kentos_ui::widget::viewports::{self, Arrangement, Views};
 use crate::message::Message;
 use crate::sample;
 
-// Parts of this file in their own files (plan/bakim.md BK-40), at their old paths.
+// Parts of this file in their own files, at their old paths.
 #[path = "gallery/samples.rs"]
 mod samples;
 use crate::view::gallery::scene::{Camera, Shading};

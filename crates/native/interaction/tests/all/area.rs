@@ -485,7 +485,7 @@ fn parts_join_in_the_first_ones_place_and_split_back() {
 }
 
 /// Parçaları birleştir and Parçalara ayır on lines and points (docs/adr/0174
-/// §4), as the web's: lines 4 and 10 one polyline in line 4's place, a
+/// §4): lines 4 and 10 one polyline in line 4's place, a
 /// polyline's part of two points one again when split; points one object,
 /// each with its elevation; kinds mixed refused.
 #[test]

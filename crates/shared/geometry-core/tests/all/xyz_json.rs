@@ -1,5 +1,5 @@
-//! The core's JSON of the shapes whose points carry their Zs (docs/adr/9407 §5 and decision 16, plan/geometri.md
-//! GM-26): each list of points is one (a path's vertices, a hole's, a part's; a line's or a dimension's two points; a
+//! The core's JSON of the shapes whose points carry their Zs
+//! (docs/adr/9407 §5 and decision 16): each list of points is one (a path's vertices, a hole's, a part's; a line's or a dimension's two points; a
 //! point's place with a multi-point's other points), the old fields beside the places are read and turned, never
 //! written, and a list some of whose points have a `z` or a Z given twice is refused.
 

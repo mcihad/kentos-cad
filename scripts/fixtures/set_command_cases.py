@@ -642,7 +642,7 @@ cases.append({
     ],
 })
 
-# A layer's fields (docs/adr/0199 §2): the values given to a field's key are written in their canonical text; one
+# A layer's fields: the values given to a field's key are written in their canonical text; one
 # that does not keep its rules is `invalid_attribute`, an empty or removed one of a required field
 # `attribute_required` (path attrs.<name>); objects in the input's order, names in theirs. The rules and their words
 # are the independent reference's (scripts/fixtures/layer_field_cases.py).
@@ -832,7 +832,7 @@ cases.append({
     ],
 })
 
-# A photo the cloud keeps (docs/adr/0883): `cloud:<the project attachment's id>`, its bytes the server's; not looked
+# A photo the cloud keeps: `cloud:<the project attachment's id>`, its bytes the server's; not looked
 # for in the library, the server judges it.
 BULUT = {"name": "Saha fotoğrafı", "asset": "cloud:0199bbbb-0000-7000-8000-000000000001"}
 cases.append({

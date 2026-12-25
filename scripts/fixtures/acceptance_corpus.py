@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The acceptance corpus's other samples (plan/architecture-advanced.md ADV-07, docs/adr/0798): after the 2+1
+"""The acceptance corpus's other samples (docs/adr/0798): after the 2+1
 apartment from an empty project (acceptance_flat.py, docs/adr/0776) a measured change on an existing plan, a
 two-storey house, a curved plan with a shaft and a renovation over a DXF underlay. Each is a ``kentos.acceptance``
 scenario the Python, MCP and desktop-agent runners replay as the apartment's (same step kinds: ``command``,

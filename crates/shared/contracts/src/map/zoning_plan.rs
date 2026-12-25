@@ -1,4 +1,4 @@
-//! What a zoning plan's project keeps beside its drawing (docs/adr/5040; `.kcad` schema 250):
+//! What a zoning plan's project keeps beside its drawing (`.kcad` schema 250):
 //! the user's symbol choices for a plan level and a use, which Sembolü karardan ver and the zoning check read before
 //! KentOS's table, and plan change drafts. A draft names the plan it changes, the drawing's revision it was made from,
 //! its reason (the plan report's justification) and, for each decision area it changes, a field's value before and
@@ -6,7 +6,7 @@
 //! elsewhere. A draft is never an approved change: approval, the plan's number and its announcement are outside KentOS.
 //! The file reader checks the structure here; the commands check the drawing.
 //!
-//! A plan drawn from its roads (docs/adr/9255) also keeps how it is worked out (`design`): the corner rule, the layers
+//! A plan drawn from its roads also keeps how it is worked out (`design`): the corner rule, the layers
 //! the worked out blocks and edges lie on and the assumptions its figures are made with. What each object is in the plan
 //! is on the object itself (`look.planPart`); its width, kind and decision are its attributes, by the names below.
 
@@ -46,7 +46,7 @@ pub const MAX_PLAN_CORNER_STEPS: usize = 10;
 /// The farthest a corner goes back along an edge, m.
 pub const MAX_PLAN_CORNER: f64 = 100.0;
 
-/// How a block's corner between two roads is drawn (köşe kırığı, docs/adr/9255 §4).
+/// How a block's corner between two roads is drawn (köşe kırığı).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -87,7 +87,7 @@ pub struct PlanCorners {
 }
 
 /// A development area's corners: 5 m where the road is narrower than 20 m, else 7 m (the measures of İstanbul's
-/// metropolitan municipality, 2012; docs/adr/9255 §4).
+/// metropolitan municipality, 2012).
 impl Default for PlanCorners {
     fn default() -> Self {
         PlanCorners {
@@ -101,7 +101,7 @@ impl Default for PlanCorners {
     }
 }
 
-/// A ready corner rule (docs/adr/9255 §25): the rows of the same decision as the default (İstanbul's metropolitan
+/// A ready corner rule: the rows of the same decision as the default (İstanbul's metropolitan
 /// municipality, transport department, 07.06.2012), by the kind of area.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -170,7 +170,7 @@ impl PlanCornerPreset {
     }
 }
 
-/// How the project's zoning plan is worked out from its roads (docs/adr/9255 §6).
+/// How the project's zoning plan is worked out from its roads.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -191,7 +191,7 @@ pub struct PlanDesign {
     pub district_population: Option<u32>,
 }
 
-/// 35 m² a person: within the 30 to 50 m² approved plans' reports use (docs/adr/9255 §7).
+/// 35 m² a person: within the 30 to 50 m² approved plans' reports use.
 pub const PLAN_PERSON_AREA: f64 = 35.0;
 
 fn default_person_area() -> f64 {
@@ -299,7 +299,7 @@ pub struct ZoningPlanData {
     pub symbols: Vec<ZoningSymbolPick>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub drafts: Vec<PlanDraft>,
-    /// How the plan is worked out from its roads (docs/adr/9255; the `.kcad`'s named extension `kentos.plan-parts`);
+    /// How the plan is worked out from its roads (the `.kcad`'s named extension `kentos.plan-parts`);
     /// absent: no plan was drawn so.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub design: Option<PlanDesign>,

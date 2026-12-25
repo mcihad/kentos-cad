@@ -80,7 +80,7 @@ pub(crate) fn target(path: &str, overwrite: bool) -> Result<(PathBuf, bool), Ref
             "path",
         ));
     }
-    // A file marked read only is not replaced (docs/adr/9139): the write goes through a finished copy renamed over it,
+    // A file marked read only is not replaced: the write goes through a finished copy renamed over it,
     // which the folder would allow.
     if exists && std::fs::metadata(p).is_ok_and(|m| m.permissions().readonly()) {
         return Err(refuse(
@@ -681,7 +681,7 @@ pub fn call(doc: &mut Document, envelope: CallEnvelope) -> CallAnswer {
     call_without(doc, envelope, &[])
 }
 
-/// [`call`] for an agent (docs/adr/0743 §2): the file made from the drawing without the fields `hidden`, its call
+/// [`call`] for an agent: the file made from the drawing without the fields `hidden`, its call
 /// checked against and recorded in the drawing itself.
 pub fn call_without(doc: &mut Document, envelope: CallEnvelope, hidden: &[String]) -> CallAnswer {
     let command = envelope.command.clone();
@@ -796,7 +796,7 @@ pub fn job_work(
                 };
             }
         };
-        // An agent's file is made without the fields the drawing hides (docs/adr/0743 §2); the call is checked
+        // An agent's file is made without the fields the drawing hides; the call is checked
         // against the drawing as it is.
         let made = if hidden.is_empty() {
             run_typed_with_progress(&copy, &command, envelope.op, input.clone(), Some(progress))
@@ -849,7 +849,7 @@ pub fn run(doc: &mut Document, command: &str, op: CallOp, input: Value) -> Resul
     run_without(doc, command, op, input, &[])
 }
 
-/// [`run`] for an agent: the file made without the fields `hidden` (docs/adr/0743 §2).
+/// [`run`] for an agent: the file made without the fields `hidden`.
 pub fn run_without(
     doc: &mut Document,
     command: &str,

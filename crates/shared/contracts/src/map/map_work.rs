@@ -1,4 +1,4 @@
-//! A map project's work structure (docs/adr/1200): its survey campaigns, reference sources,
+//! A map project's work structure: its survey campaigns, reference sources,
 //! working data, designs, check results and delivery packages as project items, and what the drawn objects were derived
 //! from. An item holds layers (the layer profile: an object belongs to the item of its layer or of a group above it) and,
 //! when it is a file the project rests on (a GNSS log, an orthophoto, a CAD reference), the file with the SHA-256 of the
@@ -6,7 +6,7 @@
 //! revision when they were made and the operation that made them: the derivation is out of date when the item's
 //! revision moved on. A project setting (`.kcad` schema 188, `mapWork`), a map project's only.
 //!
-//! An item without a file has a content revision (schema 206, docs/adr/2080 §1): the digest of the objects its layers
+//! An item without a file has a content revision (schema 206): the digest of the objects its layers
 //! hold, worked out when read (`kentos-native-application`'s `map_work::content_revision`), so objects can be derived
 //! from a design and an approval can stamp what it approved.
 //!
@@ -94,8 +94,8 @@ pub struct WorkFile {
     pub path: String,
     /// The SHA-256 of its content when the project last accepted it, 64 lower-case hex digits: the item's revision.
     pub revision: String,
-    /// Its path from the project file's folder, `/` between its parts, written when the project is saved (schema 193,
-    /// docs/adr/1201 §1): a project moved with its data finds the file again; none on another drive.
+    /// Its path from the project file's folder, `/` between its parts, written when the project is saved
+    /// (schema 193): a project moved with its data finds the file again; none on another drive.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub relative: Option<String>,
 }
@@ -117,33 +117,33 @@ pub struct WorkItem {
     pub layers: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub file: Option<WorkFile>,
-    /// The revision its approval stamped (schema 206, docs/adr/2080 §3), 64 lower-case hex digits: its file's revision
+    /// The revision its approval stamped (schema 206), 64 lower-case hex digits: its file's revision
     /// or, without a file, its content revision then; only on an approved item. None on an item approved before 206.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub approved: Option<String>,
-    /// The objects its approval stamped (schema 210, docs/adr/2880): `[persistent id, object digest]` by id, the very
+    /// The objects its approval stamped (schema 210): `[persistent id, object digest]` by id, the very
     /// list whose compact JSON's SHA-256 is `approved`; only on an approved item without a file, of at most
     /// [`MAX_APPROVED_OBJECTS`]. Empty: approved before 210, an item with a file, or one of more objects.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub approved_objects: Vec<(EntityId, String)>,
-    /// Each approved object's parts' digests (schema 211, docs/adr/3280), in `approved_objects`' order: its geometry,
+    /// Each approved object's parts' digests (schema 211), in `approved_objects`' order: its geometry,
     /// attributes, layer and look, so what changes after can be told part by part.
     /// Empty: approved before 211, or no `approved_objects`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub approved_parts: Vec<[String; 4]>,
-    /// Each approved object's value as approved (schema 213, docs/adr/3680), in `approved_objects`' order: the very text
+    /// Each approved object's value as approved (schema 213), in `approved_objects`' order: the very text
     /// its object digest is the SHA-256 of (`kentos.object-digest/1`: its snapshot form without the slot id, keys
     /// sorted, compact JSON), so what an attribute was and what a removed object was can be said. Empty: approved before
     /// 213, no `approved_objects`, or their texts together over [`MAX_APPROVED_VALUES_BYTES`].
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub approved_values: Vec<String>,
-    /// Its typed layers' profile (schema 247, docs/adr/4880): a data profile by name whose classes type the item's
+    /// Its typed layers' profile (schema 247): a data profile by name whose classes type the item's
     /// layers (each class's layer its kind of geometry and fields); the item's other layers stay free drawing layers.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub profile: Option<WorkProfile>,
 }
 
-/// An item's typed layers' profile (docs/adr/4880): a data profile (`catalog/v1/profiles/`, or the project's own) by
+/// An item's typed layers' profile: a data profile (`catalog/v1/profiles/`, or the project's own) by
 /// name and the classes of it the item holds; none listed, all of them.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -159,10 +159,10 @@ pub struct WorkProfile {
 /// At most this many classes an item's profile names (a data profile holds at most 64).
 pub const MAX_PROFILE_CLASS_IDS: usize = 64;
 
-/// The most objects an approval keeps a digest for (docs/adr/2880): an item of more is stamped whole only.
+/// The most objects an approval keeps a digest for: an item of more is stamped whole only.
 pub const MAX_APPROVED_OBJECTS: usize = 100_000;
 
-/// The most bytes of its objects' values an approval keeps together (docs/adr/3680): an item of more keeps their digests
+/// The most bytes of its objects' values an approval keeps together: an item of more keeps their digests
 /// and parts only. KentOS's choice, no rule's: the file and each undo step of the work's settings stay small.
 pub const MAX_APPROVED_VALUES_BYTES: usize = 4 * 1024 * 1024;
 
@@ -180,7 +180,7 @@ fn is_part_digest(d: &str) -> bool {
 pub struct WorkDerivation {
     /// `tr-N`.
     pub id: String,
-    /// The item they came from: one with a file or, from schema 206 (docs/adr/2080 §2), one without (a design).
+    /// The item they came from: one with a file or, from schema 206, one without (a design).
     pub source: String,
     /// The item's revision when they were made (64 lower-case hex digits): its file's, or its content revision.
     pub revision: String,
@@ -211,34 +211,34 @@ impl MapWork {
         self.items.iter().find(|i| i.id == id)
     }
 
-    /// Whether an item's file keeps its relative path (schema 193, docs/adr/1201 §1).
+    /// Whether an item's file keeps its relative path (schema 193).
     pub fn has_relative(&self) -> bool {
         self.items
             .iter()
             .any(|i| i.file.as_ref().is_some_and(|f| f.relative.is_some()))
     }
 
-    /// Whether an approval keeps its objects' digests (schema 210, docs/adr/2880).
+    /// Whether an approval keeps its objects' digests (schema 210).
     pub fn has_approved_objects(&self) -> bool {
         self.items.iter().any(|i| !i.approved_objects.is_empty())
     }
 
-    /// Whether an approval keeps its objects' parts' digests (schema 211, docs/adr/3280).
+    /// Whether an approval keeps its objects' parts' digests (schema 211).
     pub fn has_approved_parts(&self) -> bool {
         self.items.iter().any(|i| !i.approved_parts.is_empty())
     }
 
-    /// Whether an item has a typed layers' profile (schema 247, docs/adr/4880).
+    /// Whether an item has a typed layers' profile (schema 247).
     pub fn has_profiles(&self) -> bool {
         self.items.iter().any(|i| i.profile.is_some())
     }
 
-    /// Whether an approval keeps its objects' values (schema 213, docs/adr/3680).
+    /// Whether an approval keeps its objects' values (schema 213).
     pub fn has_approved_values(&self) -> bool {
         self.items.iter().any(|i| !i.approved_values.is_empty())
     }
 
-    /// Whether it says what schema 206 added (docs/adr/2080): an approval's stamp, or a derivation from an item without
+    /// Whether it says what schema 206 added: an approval's stamp, or a derivation from an item without
     /// a file.
     pub fn has_stamps(&self) -> bool {
         self.items.iter().any(|i| i.approved.is_some())
@@ -568,7 +568,7 @@ mod tests {
         let mut w = work();
         w.items[1].id = "is-01".into();
         assert_eq!(w.problem().map(|p| p.0), Some("items[1].id".into()));
-        // From schema 206 an item without a file is a source too (docs/adr/2080 §2); an item that is none is not.
+        // From schema 206 an item without a file is a source too; an item that is none is not.
         let mut w = work();
         w.derivations[0].source = "is-2".into();
         assert_eq!(w.problem(), None);
@@ -578,7 +578,7 @@ mod tests {
             w.problem().map(|p| p.0),
             Some("derivations[0].source".into())
         );
-        // An approval's stamp: only on an approved item, a SHA-256 (docs/adr/2080 §3).
+        // An approval's stamp: only on an approved item, a SHA-256.
         let mut w = work();
         assert!(!w.has_stamps());
         w.items[1].approved = Some("b".repeat(64));

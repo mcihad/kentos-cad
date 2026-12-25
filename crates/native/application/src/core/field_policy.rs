@@ -1,4 +1,4 @@
-//! A field's value when its object is split or merged (docs/adr/0419): the pieces keep it, empty it,
+//! A field's value when its object is split or merged: the pieces keep it, empty it,
 //! take the default or share it by their areas (lines: lengths); the merged object takes the first
 //! one's, empties it, or the sum, least or greatest. Sharing and summing are exact in the field's
 //! last digit: the value is whole units (an integer, or a decimal times ten to its fraction digits);
@@ -54,7 +54,7 @@ fn text_of(field: &LayerField, n: i128) -> String {
     format!("{sign}{whole}.{fraction}")
 }
 
-/// `total` shared by `weights` (docs/adr/0419): each its floor of total × weight / sum, the rest one
+/// `total` shared by `weights`: each its floor of total × weight / sum, the rest one
 /// unit each to the largest remainders, the earlier first on a tie; equal weights when they sum to
 /// nothing.
 pub fn share_units(total: i128, weights: &[f64]) -> Vec<i128> {

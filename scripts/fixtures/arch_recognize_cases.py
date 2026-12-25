@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Planı tanı's shared cases (plan/architecture-advanced.md M48, docs/adr/8048), from the ADR's rules, without KentOS
+"""Planı tanı's shared cases (docs/adr/8048), from the ADR's rules, without KentOS
 code.
 
 Each case draws a plan as an office's exploded DWG has it — walls' outlines as lines, a door's leaf and swing, a

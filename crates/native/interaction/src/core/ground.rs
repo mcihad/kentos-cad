@@ -1,5 +1,5 @@
-//! Plane, ellipsoid and ground in Mesafe ölç and Alan hesapla
-//! (docs/adr/0171 §4a): after their own line, what was measured on the
+//! Plane, ellipsoid and ground in Mesafe ölç and Alan hesapla:
+//! after their own line, what was measured on the
 //! project's ellipsoid and on the ground at its mean ellipsoidal height
 //! (`crs::ground`); the web's `model/groundMeasures.ts` writes the same. Only
 //! a project that names the height asks for them: any other says what it
@@ -17,7 +17,7 @@ use crate::format::Format;
 /// Said in place of both when a point is beyond the project's system.
 pub const UNREACHED: &str = "Elipsoit üstünde: ölçülen yerin bir noktası projenin sisteminin ulaştığı yerin dışında; değer yazılmadı.";
 
-/// The grid the survey windows take measured lengths to (docs/adr/0171 §4):
+/// The grid the survey windows take measured lengths to:
 /// the project asks for it (Uzunlukları projeksiyona indir, with a height)
 /// and its system has one scale at a point; none otherwise.
 pub fn survey_grid(settings: &ProjectSettings) -> Option<Grid> {
@@ -30,7 +30,7 @@ pub fn survey_grid(settings: &ProjectSettings) -> Option<Grid> {
     })
 }
 
-/// Why Uzunlukları projeksiyona indir cannot be turned on (docs/adr/0171 §4).
+/// Why Uzunlukları projeksiyona indir cannot be turned on.
 pub const NEEDS_HEIGHT: &str = "Ortalama elipsoit yüksekliği yazılınca açılır.";
 pub const NEEDS_SYSTEM: &str =
     "Projenin koordinat sistemi yok: uzunluklar projeksiyona indirilemez.";

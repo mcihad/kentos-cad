@@ -203,7 +203,7 @@ pub struct BatchSink {
     /// strokes of the object being drawn are left out.
     hide_fills: bool,
     hide_strokes: bool,
-    /// Markers and waves the paths' limits left out (plan/render.md RM-11).
+    /// Markers and waves the paths' limits left out.
     markers_left: u64,
     waves_left: u64,
     /// The effect group what follows belongs to (0 none) and its effects;
@@ -261,7 +261,7 @@ impl<T: PartialEq + Clone> Recent<T> {
 }
 
 /// The batches of a layer: a JSON array describing them and their numbers
-/// one after another (`from`, `len` in each description); the markers and waves left out over a path's (plan/render.md RM-11).
+/// one after another (`from`, `len` in each description); the markers and waves left out over a path's.
 pub struct Batches {
     pub json: String,
     pub data: Vec<f32>,
@@ -609,7 +609,7 @@ impl BatchSink {
                 .then(a.sub.cmp(&b.sub))
         });
         let mut json = String::from("[");
-        // The numbers' exact count first (plan/render.md RM-19): grown a batch at a time, the layer's float32 numbers
+        // The numbers' exact count first: grown a batch at a time, the layer's float32 numbers
         // and their residuals took up to twice their size (a city plan's NCZ: 322 MB reserved for each), and each
         // batch's own numbers stayed until the end, besides them.
         let total: usize = order

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent reference of the point editor's computations (docs/adr/0153 §2, §3, §5, §6).
+"""Independent reference of the point editor's computations.
 
 Writes fixtures/point-editor/v1/cases.json from the rules alone, with Python's standard library and no KentOS code. The
 geometry core (`text::natural`, `ops::point_editor`; crates/shared/geometry-core/tests/all/point_editor.rs) must give

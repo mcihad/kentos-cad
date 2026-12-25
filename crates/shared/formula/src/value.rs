@@ -35,7 +35,7 @@ impl Value {
         }
     }
 
-    pub fn truthy(&self) -> bool {
+    pub fn is_true(&self) -> bool {
         match self {
             Value::Null => false,
             Value::Bool(b) => *b,
@@ -80,7 +80,7 @@ impl Value {
             return self.is_empty() && other.is_empty();
         }
         if matches!(self, Value::Bool(_)) || matches!(other, Value::Bool(_)) {
-            return self.truthy() == other.truthy();
+            return self.is_true() == other.is_true();
         }
         match (self.to_number(), other.to_number()) {
             (Some(a), Some(b)) => (a - b).abs() <= 1e-9 * a.abs().max(b.abs()).max(1.0),

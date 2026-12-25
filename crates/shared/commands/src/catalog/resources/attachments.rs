@@ -4,7 +4,7 @@
 use super::*;
 use serde_json::json;
 
-// What each attachment is (docs/adr/0442 §7), held together by fixtures/commands/v1/cad.attachments.inspect.json.
+// What each attachment is, held together by fixtures/commands/v1/cad.attachments.inspect.json.
 pub(super) fn cad_attachments_inspect() -> CommandDescriptor {
     CommandDescriptor {
         title: "Ekleri incele".into(),

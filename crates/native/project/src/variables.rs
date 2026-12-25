@@ -1,4 +1,4 @@
-//! The `@` values a sheet's texts read (docs/adr/0214 §2.3): the project's own variables first, then the built-in
+//! The `@` values a sheet's texts read: the project's own variables first, then the built-in
 //! ones: the project's name, its coordinate system and EPSG code, its scale, the date and the moment (the caller's
 //! clock, the same through one drawing) and the user.
 

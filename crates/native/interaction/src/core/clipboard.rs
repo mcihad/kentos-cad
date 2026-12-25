@@ -2,7 +2,7 @@
 //! Yapıştır, Özgün koordinatlara yapıştır and Blok olarak yapıştır.
 //!
 //! - It is the session's (CLAUDE.md §4.4), not the drawing's: it outlives the drawing on screen, so objects go from
-//!   one drawing to another, and it stays in the app. The system clipboard is not used, as on the web.
+//!   one drawing to another, and it stays in the app. The system clipboard is not used.
 //! - It holds a copy (`cad.entities.copy`'s [`Clip`]): the objects with the layers, blocks, styles and library items
 //!   they use, the source's unit and a base point (the lower left corner of their box, or the one given).
 //! - Kes deletes through `cad.entities.delete` (docs/adr/0029) inside one undo step “Kes”; objects on locked layers

@@ -1,4 +1,4 @@
-//! What follows every message (plan/bakim.md BK-33): the program's features look at what the message changed, one
+//! What follows every message: the program's features look at what the message changed, one
 //! after another. The order is the program's list (after_list.rs at the crate's root), a row a hook; the update
 //! walks it and names none of them.
 //!

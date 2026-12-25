@@ -67,7 +67,7 @@ impl Workspace {
     }
 }
 
-/// What a CAD project is drawn for (docs/adr/0801, 0802; the Yeni proje
+/// What a CAD project is drawn for (the Yeni proje
 /// wizard's works, docs/adr/0626 §1): a building or a map and zoning plan, the
 /// two CAD programs KentOS has (the owner: “bizde iki tür cad var mimari ve
 /// harita”); and a road, KentOS Yol's. It decides the KentOS
@@ -210,7 +210,7 @@ pub struct ProjectSettings {
     /// (see [`ProjectSettings::project_type`]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub workspace: Option<Workspace>,
-    /// What a CAD project is drawn for (docs/adr/0801): its KentOS program and its ribbon. Only a CAD project has
+    /// What a CAD project is drawn for: its KentOS program and its ribbon. Only a CAD project has
     /// one; none while it is not asked (CAD projects written before works).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cad_work: Option<CadWork>,
@@ -219,7 +219,7 @@ pub struct ProjectSettings {
     /// CBS project, on otherwise ([`ProjectSettings::auto_select`]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub auto_select: Option<bool>,
-    /// How the data layers' edit sessions go together (docs/adr/9104 §2); absent: each layer alone.
+    /// How the data layers' edit sessions go together; absent: each layer alone.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub edit_grouping: Option<crate::EditGrouping>,
     /// Absent in files written before drawing typefaces (read as Barlow).
@@ -231,10 +231,10 @@ pub struct ProjectSettings {
     /// The project's own hatch patterns (docs/adr/0331 §1): a PAT file's or a user's, offered beside the library's.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub hatch_patterns: Vec<crate::HatchPatternDef>,
-    /// The layers bound to a table of a file, each with the file's revision when it last matched (docs/adr/0503).
+    /// The layers bound to a table of a file, each with the file's revision when it last matched.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub sources: Vec<crate::SourceLink>,
-    /// The bound layers' bases (docs/adr/0538 §1): each object's hashes when a layer and its table last matched, so a
+    /// The bound layers' bases: each object's hashes when a layer and its table last matched, so a
     /// reconcile tells each side's changes apart. A link has at most one; a layer of more than `MAX_BASE_ROWS`
     /// objects has none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -254,7 +254,7 @@ pub struct ProjectSettings {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "epsg")))]
     pub second_srid: Option<u32>,
-    /// The map's system (docs/adr/0583 §3): the view drawn in it, the objects staying in the project's; absent:
+    /// The map's system: the view drawn in it, the objects staying in the project's; absent:
     /// the project's own. Changing it changes no coordinate.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "epsg")))]
@@ -269,7 +269,7 @@ pub struct ProjectSettings {
     /// The project's datum choices (docs/adr/0168 §3); none: EPSG's ways.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub datum_transforms: Vec<DatumTransform>,
-    /// The project's survey constants and tolerances (docs/adr/0169 §3);
+    /// The project's survey constants and tolerances;
     /// absent: k = [`REFRACTION`] and no tolerance.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub survey: Option<SurveySettings>,
@@ -291,23 +291,23 @@ pub struct ProjectSettings {
     /// The project's levels and the detail its walls are drawn at (docs/adr/0339 §3); absent: no level, by the scale.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub arch: Option<crate::ArchSettings>,
-    /// The project's topology rules, tolerance and exceptions (docs/adr/0202 §1).
+    /// The project's topology rules, tolerance and exceptions.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub topology: Option<crate::TopologySettings>,
     /// The project's annotation heights on paper (docs/adr/0205 §1); absent:
     /// every kind's default.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub annotation: Option<crate::AnnotationHeights>,
-    /// The project's service connections without their secrets (docs/adr/0208 §2).
+    /// The project's service connections without their secrets.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub connections: Vec<crate::ServiceConnection>,
-    /// The project's networks (docs/adr/0209 §2).
+    /// The project's networks.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub networks: Vec<crate::NetworkDef>,
-    /// The project's own `@` variables (docs/adr/0214 §2.3), in the settings window's order.
+    /// The project's own `@` variables, in the settings window's order.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub variables: Vec<crate::ProjectVariable>,
-    /// The project's address data (docs/adr/0229 §2), in the order they were made.
+    /// The project's address data, in the order they were made.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub address_locators: Vec<crate::AddressLocator>,
     /// The drawing's user coordinate system (docs/adr/0261 §1); none: the
@@ -323,19 +323,19 @@ pub struct ProjectSettings {
     /// The project's view templates, in the order they were kept (docs/adr/0783 §2).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub view_templates: Vec<crate::ViewTemplate>,
-    /// The project's forms, in the order they were made (docs/adr/0401).
+    /// The project's forms, in the order they were made.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub forms: Vec<crate::ProjectForm>,
-    /// The project's value lists, in the order they were made (docs/adr/0430).
+    /// The project's value lists, in the order they were made.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub domains: Vec<crate::FieldDomain>,
-    /// The project's relations (docs/adr/0405 §1).
+    /// The project's relations.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub relations: Vec<crate::ProjectRelation>,
-    /// The project's join views (docs/adr/0527), in the table's order.
+    /// The project's join views, in the table's order.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub join_views: Vec<crate::JoinView>,
-    /// The project's links of event layers to their routes (docs/adr/0569), in the list's order.
+    /// The project's links of event layers to their routes, in the list's order.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub linear_events: Vec<crate::EventLink>,
     /// What the split and merged objects came from (docs/adr/0598), in the order the steps made them; kept in the undo
@@ -350,7 +350,7 @@ pub struct ProjectSettings {
     /// to the project file's folder with `/` between their parts.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub xref_paths: Vec<String>,
-    /// The data profiles and mappings the project carries inside its file (docs/adr/0735): by name, a profile before a
+    /// The data profiles and mappings the project carries inside its file: by name, a profile before a
     /// mapping of the same name; each its JSON document as text. The `profiller` folder beside the drawing's file holds
     /// others; of a name both have, the drawing's is the one read.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -391,24 +391,24 @@ pub struct ProjectSettings {
     pub working_elevation: Option<f64>,
     /// A road project's own settings: its terrain surfaces' definitions; absent: none. Only a CAD
     /// project drawn for a road has them (`.kcad` schema 158); a map project's terrain surfaces are kept here too,
-    /// nothing else of a road (`.kcad` schema 195, docs/adr/1520).
+    /// nothing else of a road (`.kcad` schema 195).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub road: Option<crate::RoadSettings>,
-    /// A map project's work structure (docs/adr/1200): its items and what the objects were
+    /// A map project's work structure: its items and what the objects were
     /// derived from; absent: none. Only a CAD project drawn for a map has it (`.kcad` schema 188).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub map_work: Option<crate::MapWork>,
-    /// A map project's GNSS campaign archive (docs/adr/1340): campaigns, sessions, solutions,
+    /// A map project's GNSS campaign archive: campaigns, sessions, solutions,
     /// accepted points and what was made from them; absent: none. Only a CAD project drawn for a map has it (`.kcad`
     /// schema 194).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub map_survey: Option<crate::MapSurvey>,
-    /// The parcel register (docs/adr/4220): the documents that made and closed parcels, each
+    /// The parcel register: the documents that made and closed parcels, each
     /// parcel as its document made it and the boundaries the parcels share, apart from the areas that draw them;
     /// absent: none (`.kcad` schema 216).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub parcel_register: Option<crate::ParcelRegister>,
-    /// The adjustments the project keeps (docs/adr/5200); absent: none (`.kcad` schema 252).
+    /// The adjustments the project keeps; absent: none (`.kcad` schema 252).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub survey_adjustments: Vec<crate::KeptAdjustment>,
     /// The layer each annotation tool draws on (usage review UR-003); absent: the active layer (`.kcad` schema 255).
@@ -418,18 +418,18 @@ pub struct ProjectSettings {
     /// extension `kentos.pens`).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub pens: Vec<crate::Pen>,
-    /// The reviews the project keeps of its monitoring jobs (docs/adr/5220); absent: none
+    /// The reviews the project keeps of its monitoring jobs; absent: none
     /// (`.kcad` schema 253).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub monitoring_reviews: Vec<crate::MonitoringReview>,
-    /// A zoning plan's kept symbol choices and plan change drafts (docs/adr/5040); absent: none
+    /// A zoning plan's kept symbol choices and plan change drafts; absent: none
     /// (`.kcad` schema 250).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub zoning_plan: Option<crate::ZoningPlanData>,
 }
 
 /// The refraction coefficient of trigonometric heights when a project names
-/// none (docs/adr/0169 §3; the owner's choice, 4 October 2026).
+/// none (the owner's choice, 4 October 2026).
 pub const REFRACTION: f64 = 0.13;
 
 /// What is wrong with a working elevation (docs/adr/9407 §4), or none: any finite number is one.
@@ -437,12 +437,12 @@ pub fn working_elevation_problem(z: f64) -> Option<&'static str> {
     (!z.is_finite()).then_some("çalışma kotu sonlu bir sayı olmalı")
 }
 
-/// The project's survey constants and tolerances (docs/adr/0169 §3): the
+/// The project's survey constants and tolerances: the
 /// refraction coefficient k of trigonometric heights, and the greatest
 /// differences a field book's two faces are checked against; the mean
 /// ellipsoidal height of the ground values and whether the survey windows
-/// reduce lengths to the grid (docs/adr/0171); the a priori standard
-/// deviations of a network adjustment (docs/adr/0203 §1). Angles are in
+/// reduce lengths to the grid; the a priori standard
+/// deviations of a network adjustment. Angles are in
 /// radians, lengths in metres. An absent tolerance is not checked; the
 /// differences are still shown.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -479,19 +479,19 @@ pub struct SurveySettings {
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
     pub traverse_coord: Option<f64>,
     /// The project's mean ellipsoidal height (m), within [−500, 9000]: the
-    /// ground values of Mesafe ölç and Alan hesapla (docs/adr/0171 §2;
-    /// schema 16). Points' elevations are not used: whether orthometric or
+    /// ground values of Mesafe ölç and Alan hesapla
+    /// (schema 16). Points' elevations are not used: whether orthometric or
     /// ellipsoidal is not known.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
     pub ground_height: Option<f64>,
     /// Kutupsal alım and Poligon hesabı take measured (ground) lengths to the
-    /// grid, Aplikasyon gives grid lengths on the ground (docs/adr/0171 §4;
-    /// schema 16): only with a ground height; absent, off.
+    /// grid, Aplikasyon gives grid lengths on the ground
+    /// (schema 16): only with a ground height; absent, off.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reduce_to_grid: Option<bool>,
-    /// A direction's a priori standard deviation, radians (docs/adr/0203 §1;
-    /// schema 28).
+    /// A direction's a priori standard deviation, radians
+    /// (schema 28).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "rad")))]
     pub sigma_direction: Option<f64>,
@@ -517,8 +517,8 @@ pub struct SurveySettings {
     pub sigma_levelling: Option<f64>,
 }
 
-/// The lowest and the highest mean ellipsoidal height a project may name (m;
-/// docs/adr/0171 §2): below the Dead Sea's shore, above the highest summit.
+/// The lowest and the highest mean ellipsoidal height a project may name
+/// (m): below the Dead Sea's shore, above the highest summit.
 pub const GROUND_HEIGHTS: (f64, f64) = (-500.0, 9000.0);
 
 impl SurveySettings {
@@ -695,7 +695,7 @@ impl ProjectSettings {
         self.workspace.filter(|w| *w != Workspace::LegacyHybrid)
     }
 
-    /// What a CAD project is drawn for (docs/adr/0801); none for any other project and while it is not asked.
+    /// What a CAD project is drawn for; none for any other project and while it is not asked.
     pub fn cad_work(&self) -> Option<CadWork> {
         self.cad_work
             .filter(|_| self.project_type() == Some(Workspace::Cad))
@@ -707,7 +707,7 @@ impl ProjectSettings {
         self.auto_select.unwrap_or(true)
     }
 
-    /// How the data layers' edit sessions go together (docs/adr/9104 §2): the project's, else each layer alone.
+    /// How the data layers' edit sessions go together: the project's, else each layer alone.
     pub fn edit_grouping(&self) -> crate::EditGrouping {
         self.edit_grouping.unwrap_or_default()
     }
@@ -719,21 +719,21 @@ impl ProjectSettings {
     }
 
     /// The refraction coefficient k of trigonometric heights: the project's,
-    /// or [`REFRACTION`] (docs/adr/0169 §3).
+    /// or [`REFRACTION`].
     pub fn refraction(&self) -> f64 {
         self.survey
             .as_ref()
             .map_or(REFRACTION, SurveySettings::refraction)
     }
 
-    /// The project's mean ellipsoidal height, for the ground values
-    /// (docs/adr/0171 §2); none when it names none.
+    /// The project's mean ellipsoidal height, for the ground values;
+    /// none when it names none.
     pub fn ground_height(&self) -> Option<f64> {
         self.survey.as_ref().and_then(|s| s.ground_height)
     }
 
     /// Whether the survey windows take lengths between the ground and the
-    /// grid (docs/adr/0171 §4).
+    /// grid.
     pub fn reduces_to_grid(&self) -> bool {
         self.survey
             .as_ref()
@@ -806,14 +806,13 @@ impl ProjectSettings {
     /// its own definition only without an EPSG code and where its rules
     /// hold, a second system only where it may be (an EPSG code before a
     /// definition), a unit only without a system, the datum choices only
-    /// when they all hold, the survey settings that hold (docs/adr/0169 §3),
+    /// when they all hold, the survey settings that hold,
     /// the layer states that hold (docs/adr/0177 §4), the topology rules
-    /// and exceptions that hold (docs/adr/0202 §1), the annotation heights
+    /// and exceptions that hold, the annotation heights
     /// that hold and are not their kind's default (docs/adr/0205 §1), the
-    /// networks that hold (docs/adr/0209 §2), a work only in a CAD project
-    /// (docs/adr/0801).
+    /// networks that hold, a work only in a CAD project.
     pub fn sanitized(mut self) -> Self {
-        // A work is a CAD project's (docs/adr/0801).
+        // A work is a CAD project's.
         self.cad_work = self.cad_work();
         if self.srid != 0
             || self

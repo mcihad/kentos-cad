@@ -1,4 +1,4 @@
-//! Kurtarma (docs/adr/1013; plan/cad-advanced.md CAD-ADV-18): what can be taken out of a `.kcad` the reader refuses,
+//! Kurtarma (docs/adr/1013): what can be taken out of a `.kcad` the reader refuses,
 //! apart from the reader's strict rules and never by loosening them.
 //!
 //! The container is read leniently (a wrong checksum, a short or over-long file), the payload as a plain CBOR tree

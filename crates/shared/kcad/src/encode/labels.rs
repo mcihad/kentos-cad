@@ -1,4 +1,4 @@
-//! Labels in the file (docs/specs/kcad-v2.md §6.5, §6.6; docs/adr/0212 §2):
+//! Labels in the file (docs/specs/kcad-v2.md §6.5, §6.6):
 //! a label style (its first fields as every schema wrote them, the label
 //! engine's after them), a layer style's `labels` and an object's
 //! `labelPins`, checked by the contract's rules as the readers check them,

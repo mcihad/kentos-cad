@@ -1,4 +1,4 @@
-//! An extension's audit rules (`entrypoints.audits`, `@ext.audit`; docs/adr/8057 §17, plan/eklenti.md ADIM 20).
+//! An extension's audit rules (`entrypoints.audits`, `@ext.audit`; docs/adr/8057 §17).
 //!
 //! Pressed on the ribbon, a rule runs in its extension version's process on the drawing's layers as data
 //! (`kentos_standards::audit_job::facts_of`, hidden fields masked) and on what KentOS

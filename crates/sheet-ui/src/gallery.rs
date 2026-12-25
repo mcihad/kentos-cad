@@ -36,7 +36,7 @@ use crate::painter::Painter;
 use crate::pictures::{self, Raster};
 use crate::store::StoredTemplate;
 
-// The type's methods by topic (plan/bakim.md BK-40).
+// The type's methods by topic.
 mod templates;
 
 /// The gallery's sections.
@@ -417,7 +417,7 @@ impl Designer {
                 m
             })
             .collect();
-        // A program of some types (docs/adr/0802) ranks by them; one of every type by the project's.
+        // A program of some types ranks by them; one of every type by the project's.
         let ranked: Vec<RankedTemplate> = if self.ctx.project_types.is_empty() {
             rank_templates(&metas, self.ctx.workspace, self.ctx.project_type)
         } else {

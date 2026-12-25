@@ -1,4 +1,4 @@
-//! Delaunay triangulation (docs/adr/0232 §4): the cases of
+//! Delaunay triangulation: the cases of
 //! `fixtures/delaunay/v1/cases.json` (`scripts/fixtures/delaunay_cases.py`:
 //! qhull's triangles checked exactly), and the rules every triangulation
 //! keeps on random and degenerate sets, checked with the exact predicates:

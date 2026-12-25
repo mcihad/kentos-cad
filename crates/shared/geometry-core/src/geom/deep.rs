@@ -1,4 +1,4 @@
-//! Deep zoom (plan/render.md RM-24): a path's segments split where they cross a box round the view.
+//! Deep zoom: a path's segments split where they cross a box round the view.
 //!
 //! The GPU takes a point's offset from the camera to float32 parts, good to about 2⁻²⁴ of its distance from the
 //! camera (crates/render/wgpu/src/precision.rs). A segment's position near the camera is as good as its ends: a
@@ -17,7 +17,7 @@ use crate::geom::bulge::{bulge_arc, bulge_at};
 use crate::geometry::Bounds;
 use kentos_num::{TAU, acos, atan2, cos, hypot, maximum, minimum, sin};
 
-/// A deep view (plan/render.md RM-24, docs/adr/9220): the box round it and how far a chord may stray from its curve
+/// A deep view (docs/adr/9220): the box round it and how far a chord may stray from its curve
 /// in the box (a quarter pixel at the view's scale), world units.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Deep {
@@ -236,7 +236,7 @@ fn in_box(k: &Conic, t0: f64, sweep: f64, b: &Bounds, fine: f64, coarse: f64) ->
 
 /// Points of an arc (centre `c`, radius `r`, from angle `a0` over signed `sweep`; a full turn at most), both ends
 /// included: in and near `b` its chords within `tol` of it, away from it 72 a turn, as the drawing draws it; one at
-/// each crossing of `b`'s edge. Every point lies on the arc. The deep view's curve (plan/render.md RM-24): round to
+/// each crossing of `b`'s edge. Every point lies on the arc. The deep view's curve: round to
 /// a fraction of a pixel in the view.
 pub fn arc_in_box(c: Vec2, r: f64, a0: f64, sweep: f64, b: &Bounds, tol: f64) -> Vec<Vec2> {
     if !(r > 0.0) {

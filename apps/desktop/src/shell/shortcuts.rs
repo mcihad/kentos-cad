@@ -187,7 +187,7 @@ struct Line {
     user: bool,
 }
 
-/// The commands with keys the program offers (`offers`: a module's program its own, docs/adr/0802; its keys run
+/// The commands with keys the program offers (`offers`: a module's program its own; its keys run
 /// nothing else), by category in the catalog's order, those the search finds (its title, keys or names).
 fn groups(query: &str, offers: impl Fn(&str) -> bool) -> Vec<(&'static str, Vec<Line>)> {
     let keymap = crate::keymap::active();

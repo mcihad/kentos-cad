@@ -2,7 +2,7 @@
 //! keep and make, and the geometry carries them: written as they are (docs/adr/9407 §3). A geometry without them is in
 //! plan; when the edit moved an object's own vertices, each keeps its Z ([`keep`], docs/adr/9407 decision 11). A
 //! route's measures (M) are carried from the objects the edit names by the core's rules for them
-//! (`kentos_geometry_core::ops::elevation`, docs/adr/0224 §2). It passes the shared cases.
+//! (`kentos_geometry_core::ops::elevation`). It passes the shared cases.
 
 use kentos_commands::{AreaPart, Entity, EntityGeometry, RingGeometry, Vec2 as Point};
 use kentos_geometry_core::Vec2;
@@ -74,8 +74,8 @@ pub fn paths(e: &Entity) -> Vec<Elevated> {
     }
 }
 
-/// A route's paths with their measures (M) in the elevations' place
-/// (docs/adr/0224 §2): a line's two ends, a polyline then each other part;
+/// A route's paths with their measures (M) in the elevations' place:
+/// a line's two ends, a polyline then each other part;
 /// nothing for the other kinds (an area has none). The core's elevation
 /// rules carry measures as they carry elevations.
 pub fn measure_paths(e: &Entity) -> Vec<Elevated> {
@@ -99,8 +99,8 @@ pub fn measure_paths(e: &Entity) -> Vec<Elevated> {
 }
 
 /// `entity` with the measures its vertices take from `sources` and from
-/// `same`, the paths of the object it replaces, by the core's rules
-/// (docs/adr/0224 §2). Whether any vertex got one: an area or another kind
+/// `same`, the paths of the object it replaces, by the core's rules.
+/// Whether any vertex got one: an area or another kind
 /// gets none.
 pub fn carry_measures(
     entity: &mut Entity,
@@ -139,7 +139,7 @@ pub fn carry_measures(
 }
 
 /// `entity`'s routes given the measures `ms`, in [`measure_paths`]' order,
-/// as [`assign`] gives elevations (docs/adr/0224 §2).
+/// as [`assign`] gives elevations.
 pub fn assign_measures(entity: &mut Entity, ms: &[Vec<Option<f64>>]) {
     let take = |k: usize| ms.get(k).filter(|m| m.iter().any(Option::is_some)).cloned();
     match entity {
@@ -161,7 +161,7 @@ pub fn assign_measures(entity: &mut Entity, ms: &[Vec<Option<f64>>]) {
 /// `entity`'s paths given the elevations `zs`, in [`paths`]' order (a
 /// line's two ends); a path where no vertex has one keeps none
 /// (docs/adr/0142). What Oturt writes: the core warps the paths with their
-/// elevations (docs/adr/0156 §4).
+/// elevations.
 pub fn assign(entity: &mut Entity, zs: &[Vec<Option<f64>>]) {
     let take = |k: usize| zs.get(k).filter(|z| z.iter().any(Option::is_some)).cloned();
     match entity {
@@ -557,7 +557,7 @@ fn wires(pts: &[Vec2]) -> Vec<Point> {
 }
 
 /// Line work's geometry with its paths (in [`paths`]' order: the outer ring, its holes, then each part's ring and
-/// holes) put back: a point moved and the vertices on it with it (the point editor's rule, docs/adr/0153 §3).
+/// holes) put back: a point moved and the vertices on it with it (the point editor's rule).
 pub fn with_paths(e: &Entity, ps: &[Elevated]) -> Option<EntityGeometry> {
     match e {
         Entity::Line(_) => Some(EntityGeometry::Line {

@@ -1,4 +1,4 @@
-//! Eklentiler (docs/adr/8057 §3; plan/eklenti.md ADIM 18): the user's extension registry in the window.
+//! Eklentiler (docs/adr/8057 §3): the user's extension registry in the window.
 //!
 //! The manager lists the installed extensions with their state, trust and source, and the packages of a catalog
 //! folder (an organisation's share or an offline disk, `kentos kek index`). A package is reviewed before it is
@@ -130,7 +130,7 @@ pub(crate) struct Pending {
     /// The package has Python contributions at all.
     pub(crate) has_python: bool,
     pub(crate) replace_source: bool,
-    /// The person read that it imitates another extension and installs it anyway (docs/adr/8059 §14).
+    /// The person read that it imitates another extension and installs it anyway.
     pub(crate) accept_imitation: bool,
     /// The person read that an update comes from another publisher and installs it anyway (docs/adr/8057 §126).
     pub(crate) accept_publisher: bool,
@@ -209,7 +209,7 @@ pub(crate) struct Extensions {
     pub(crate) result: Option<(String, String, serde_json::Value)>,
     /// Their İşlemler tools: listed from the registry, run in the extension versions' processes (tools.rs).
     pub(crate) tools: tools::ExtTools,
-    /// A map tool drawing (runner.rs, plan/eklenti.md ADIM 19): its extension, local id, title and what it captures;
+    /// A map tool drawing (runner.rs): its extension, local id, title and what it captures;
     /// started again after each placement until Esc or a failure.
     pub(crate) capturing: Option<runner::Capturing>,
     /// A point being picked on the map for a panel's point picker (panel_points.rs).
@@ -375,7 +375,7 @@ pub enum Event {
     Grant(Capability, bool),
     Python(bool),
     ReplaceSource(bool),
-    /// Install a package that imitates another anyway (docs/adr/8059 §14).
+    /// Install a package that imitates another anyway.
     AcceptImitation(bool),
     /// An update from another publisher installed anyway (docs/adr/8057 §126).
     AcceptPublisher(bool),
@@ -638,7 +638,7 @@ impl App {
     pub(crate) fn extensions_changed(&mut self) {
         self.extension_tabs_changed();
         self.ext_tools_changed();
-        // What a stopped extension showed goes with it (plan/eklenti.md, Referans eklenti: no ghost): its open panels,
+        // What a stopped extension showed goes with it (Referans eklenti: no ghost): its open panels,
         // the calls their buttons left and, with the last panel, the dock tab. Both stayed, the panel's buttons
         // pressable (14 November 2026).
         self.ext_panels_of_stopped_go();
@@ -1083,7 +1083,7 @@ impl App {
             self.extensions_say(true, why);
             return;
         };
-        // Compared with the installed extensions and the catalog read (docs/adr/8059 §14).
+        // Compared with the installed extensions and the catalog read.
         let catalog = self
             .extensions
             .catalog
@@ -1181,7 +1181,7 @@ impl App {
         let Some(pending) = self.extensions.review.as_ref() else {
             return;
         };
-        // An imitation installs only when the person said so (docs/adr/8059 §14): Kur is off until then.
+        // An imitation installs only when the person said so: Kur is off until then.
         // Nor an update from another publisher (docs/adr/8057 §126).
         if pending.review.publisher_changed() && !pending.accept_publisher {
             return;

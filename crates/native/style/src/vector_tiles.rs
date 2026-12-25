@@ -1,4 +1,4 @@
-//! A pattern tile's SVG marks as a program the tile shader draws them from (plan/render.md RM-11, docs/adr/9239).
+//! A pattern tile's SVG marks as a program the tile shader draws them from (docs/adr/9239).
 //!
 //! A pattern fill whose marks are SVG pictures (an olive grove's sprigs, a marsh's reeds) is drawn from one atlas tile: its marks rasterized into a bitmap at most [`TILE_WIDE_PX`] wide
 //! (`styled/atlas.rs`), repeated over the area by the tile shader (`tileFs`). Close up the tile is magnified and the

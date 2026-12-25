@@ -1,5 +1,5 @@
 """Sağlık yapılarının yatılan katları ve hastane koridorları: Binaların Yangından Korunması Hakkında Yönetmelik 49/1-b ve
-49/2 (docs/adr/8110; plan/bim-plan.md B22, BIM-13'ün konut dışı kullanımları).
+49/2 (docs/adr/8110, BIM-13'ün konut dışı kullanımları).
 
 - **49/1-b (9.9.2009):** hastanelerin ve bakımevlerinin 300 m²'den büyük yatılan katlarının her biri en az yarısı
   büyüklüğünde iki ya da daha çok yangın kompartımanına ayrılır ya da korunumlu yatay tahliye alanları kurulur (yatay

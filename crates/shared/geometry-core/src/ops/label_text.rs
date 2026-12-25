@@ -1,4 +1,4 @@
-//! An object's label written as a text (docs/adr/0175 §4, 0212 §4): a text linked to its object at a scale keeps
+//! An object's label written as a text (docs/adr/0175 §4): a text linked to its object at a scale keeps
 //! writing the object's label, placed alone as the label engine places it at 1:N. A label's size in CSS px on the paper
 //! (25.4/96 mm each) is its text's height on the ground; a one-line label is a text centred where the engine puts its
 //! line, a stacked one a multi-line text whose lines are the label's, a curved one starts at its first letter.

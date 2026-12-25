@@ -1,4 +1,4 @@
-//! Geçerliliği denetle and Onar (docs/adr/0201 §6): what is wrong with an
+//! Geçerliliği denetle and Onar: what is wrong with an
 //! area's rings or a path as written, each problem once per ring (or path)
 //! at its first place; and the area rebuilt from its own rings by the
 //! core's overlay (a ring that crosses itself falls into its parts, a hole
@@ -6,7 +6,7 @@
 //! vertices dropped; a kept vertex keeps its Z, a crossing takes the edge's
 //! there (docs/adr/9407 §3). Two vertices at one place at two Zs are a
 //! vertical edge (Birleştir's), not a repeated vertex: the check passes it and
-//! Onar keeps both (plan/geometri.md GM-46).
+//! Onar keeps both.
 
 use super::{Class, path_shape, paths_keeping_vertical, shape_of, two_zs, union_all};
 use crate::coords::Coords;
@@ -482,7 +482,7 @@ fn cosine(a: Vec2, b: Vec2) -> f64 {
 }
 
 /// A rebuilt ring with the vertical edges of the rings it was made of: the overlay works in plan and keeps one vertex
-/// at a place, so the other Z goes back beside it, in the order the ring now runs (plan/geometri.md GM-46). A place
+/// at a place, so the other Z goes back beside it, in the order the ring now runs. A place
 /// the rebuild left out has no vertical edge to keep.
 fn stand_up(r: &mut Ring, vertical: &[Vertical]) {
     let n = r.pts.len();

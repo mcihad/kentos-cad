@@ -1,4 +1,4 @@
-//! A label's words as the engine fits them (docs/adr/0212 §3.2, §3.4): their
+//! A label's words as the engine fits them: their
 //! widths in the drawing's typeface (the measured advances, `text::metrics`),
 //! cut into lines at the stacking letters, shortened from the abbreviation
 //! dictionary.

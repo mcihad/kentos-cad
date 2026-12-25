@@ -228,7 +228,7 @@ pub(crate) fn check_geometry(
             )));
         }
     }
-    // Measures as written (docs/adr/0224 §2): a route's, one for each vertex; an area has none.
+    // Measures as written: a route's, one for each vertex; an area has none.
     if let EntityGeometry::Polygon { parts, .. } = g
         && let Some(k) = parts.iter().flatten().position(|q| q.ms.is_some())
     {
@@ -490,14 +490,14 @@ pub(crate) fn check_geometry(
     {
         return Err(Stop::failed(error(codes::INVALID_IMAGE, words, at(""))));
     }
-    // A raster's affine, size, bands, samples, source, look and opacity (docs/adr/0204 §9).
+    // A raster's affine, size, bands, samples, source, look and opacity.
     if let EntityGeometry::Raster(raster) = g
         && raster_finite(raster)
         && let Some(words) = raster.problem()
     {
         return Err(Stop::failed(error(codes::INVALID_RASTER, words, at(""))));
     }
-    // A point cloud's files, bounds, points, look and opacity (docs/adr/0207 §10).
+    // A point cloud's files, bounds, points, look and opacity.
     if let EntityGeometry::PointCloud(cloud) = g
         && cloud_finite(cloud)
         && let Some(words) = cloud.problem()

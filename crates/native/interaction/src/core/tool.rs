@@ -101,8 +101,8 @@ pub enum ViewChange {
     /// docs/adr/0182 §4); the host gives back what was written with
     /// [`Tool::paragraph_typed`].
     Paragraph(ParagraphField),
-    /// The point a window asked for (Çizimden, [`crate::pick::PickPoint`],
-    /// docs/adr/0070), or none when the user left without one.
+    /// The point a window asked for
+    /// (Çizimden, [`crate::pick::PickPoint`]), or none when the user left without one.
     Picked(Option<Vec2>),
     /// Objects picked for a window's field ([`crate::pick_objects::PickObjects`],
     /// docs/adr/0088): kept (the selection holds them), or left (Esc).
@@ -128,12 +128,12 @@ pub enum ViewChange {
     /// under this name.
     PlaceTable(Box<kentos_commands::EntityGeometry>, &'static str),
     /// A command the host runs for the tool, as a click on its button would
-    /// (Ağ analizi's tools open Ağlar with G, docs/adr/0209 §10).
+    /// (Ağ analizi's tools open Ağlar with G).
     Command(&'static str),
     /// Bilgi's card (docs/adr/0225 §5): the object it shows and the drawing's
     /// point it was clicked at, or none (closed).
     InfoCard(Option<(kentos_domain::Slot, Vec2)>),
-    /// The objects under Bilgi's click, the card's first (docs/adr/9145), and the click's reach (world units): the card
+    /// The objects under Bilgi's click, the card's first, and the click's reach (world units): the card
     /// says how many and goes to the next with [`Tool::info_shown`]; with the click's reach. Pushed before the click's
     /// [`ViewChange::InfoCard`].
     InfoHits(Vec<kentos_domain::Slot>, f64),
@@ -202,7 +202,7 @@ pub struct OptionChoice {
     pub icon: Option<&'static str>,
     /// A wide sample drawn in its menu instead of the icon (a hatch
     /// pattern's, docs/adr/0186 §11); a colour written `#rrggbb` is a swatch
-    /// before its name instead (a zoning use's, docs/adr/9255 §12).
+    /// before its name instead (a zoning use's).
     pub preview: Option<&'static str>,
     pub checked: bool,
     /// A command the host runs instead of choosing (“Yazı stilleri…” opens
@@ -879,11 +879,11 @@ pub enum MarkerShape {
     /// The right angle at a perpendicular's foot: an 8 px square corner, 1
     /// px, its sides towards these world points (docs/adr/0057).
     RightAngle { along: Vec2, up: Vec2 },
-    /// A filled disc of this radius (Şebeke izleme's starts, docs/adr/0209 §10).
+    /// A filled disc of this radius (Şebeke izleme's starts).
     Dot(f32),
-    /// A filled 8 px disc with its number in the background's colour (En kısa yol's stops, docs/adr/0209 §10).
+    /// A filled 8 px disc with its number in the background's colour (En kısa yol's stops).
     Numbered(u32),
-    /// A filled square this far from its centre (Şebeke izleme's valves to close, docs/adr/0209 §10).
+    /// A filled square this far from its centre (Şebeke izleme's valves to close).
     Square(f32),
 }
 
@@ -909,7 +909,7 @@ pub trait Tool {
         Flow::Exit
     }
 
-    /// İşlemler › Geçmiş's Yeniden aç on a run this tool recorded with [`ViewChange::Ran`] (docs/adr/9334): its settings
+    /// İşlemler › Geçmiş's Yeniden aç on a run this tool recorded with [`ViewChange::Ran`]: its settings
     /// and inputs given back; false when the tool records no runs.
     fn reopen(
         &mut self,
@@ -1044,7 +1044,7 @@ pub trait Tool {
     /// The picture it asked for ([`ViewChange::OpenImageFile`]), read; none
     /// when the picker was cancelled or the file could not be read (said).
     fn image_given(&mut self, _file: Option<ImageFile>, _cx: &mut Context<'_>) {}
-    /// The object Bilgi's card went to among the click's hits ([`ViewChange::InfoHits`], docs/adr/9145).
+    /// The object Bilgi's card went to among the click's hits ([`ViewChange::InfoHits`]).
     fn info_shown(&mut self, _slot: kentos_domain::Slot, _cx: &mut Context<'_>) {}
     /// The answer of the values it asked for ([`ViewChange::AttributeValues`]):
     /// the attributes to write (Yerleştir), or none (Vazgeç, Esc).
@@ -1087,7 +1087,7 @@ pub trait Tool {
         None
     }
     /// Whether the drawing shows the labels hidden by hand while it runs,
-    /// faint (Etiketi gizle's Göster, docs/adr/0212 §4).
+    /// faint (Etiketi gizle's Göster).
     fn shows_hidden_labels(&self) -> bool {
         false
     }

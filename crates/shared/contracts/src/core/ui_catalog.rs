@@ -1,4 +1,4 @@
-//! The interface catalog (`catalog/v1/desktop.json`; docs/adr/0228 §4, docs/adr/9400): every interface command with
+//! The interface catalog (`catalog/v1/desktop.json`, docs/adr/9400): every interface command with
 //! its title, icon, description, aliases and keys and whether it runs yet; the tools' methods; the icons' markup. One
 //! file holds what the frozen inventory of the removed web application, the additions made beside it and the
 //! desktop's own corrections held apart. A client embeds it (the desktop does; a mobile shell will read the same

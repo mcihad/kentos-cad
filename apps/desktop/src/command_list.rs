@@ -1,4 +1,4 @@
-//! What runs the program's commands (shell/command_rows.rs; plan/bakim.md BK-32): the features' rows, and the
+//! What runs the program's commands (shell/command_rows.rs): the features' rows, and the
 //! families that answer by rule, in the order they are asked. The list stands at the crate's root, above the layers,
 //! like the list of windows (dialog_list.rs): the shell's runner names no command.
 //!

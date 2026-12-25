@@ -1213,8 +1213,8 @@ fn cad_review_notes_list() -> CommandDescriptor {
 }
 
 // Ötele's semantic command (docs/adr/0246), held together by
-// fixtures/commands/v1/cad.entities.offset.json. The web is paused
-// (docs/adr/0228): the desktop's host alone runs it for now.
+// fixtures/commands/v1/cad.entities.offset.json. The web is paused:
+// the desktop's host alone runs it for now.
 fn cad_entities_offset() -> CommandDescriptor {
     CommandDescriptor {
         title: "Nesneleri ötele".into(),
@@ -1305,7 +1305,7 @@ fn cad_entities_flatten() -> CommandDescriptor {
     }
 }
 
-// fixtures/commands/v1/cad.entities.order.json. The web is paused (docs/adr/0228).
+// fixtures/commands/v1/cad.entities.order.json. The web is paused.
 fn cad_entities_order() -> CommandDescriptor {
     CommandDescriptor {
         title: "Çizim sırasını değiştir".into(),
@@ -1350,7 +1350,7 @@ fn cad_entities_order() -> CommandDescriptor {
 }
 
 // Ölçekli açıklamalar (docs/adr/0323 §4), held together by
-// fixtures/commands/v1/cad.annotations.scales.json. The web is paused (docs/adr/0228).
+// fixtures/commands/v1/cad.annotations.scales.json. The web is paused.
 fn cad_annotations_scales() -> CommandDescriptor {
     CommandDescriptor {
         title: "Açıklamanın ölçekleri".into(),
@@ -1400,7 +1400,7 @@ fn cad_annotations_scales() -> CommandDescriptor {
 }
 
 // Denetim noktalı and Geçiş noktalı eğri's command (docs/adr/0259 §3), held together by
-// fixtures/commands/v1/cad.nurbs.create.json. The web is paused (docs/adr/0228).
+// fixtures/commands/v1/cad.nurbs.create.json. The web is paused.
 fn cad_nurbs_create() -> CommandDescriptor {
     CommandDescriptor {
         title: "NURBS eğrisi oluştur".into(),

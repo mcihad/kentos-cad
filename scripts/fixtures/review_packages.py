@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Packages for the administration's review (docs/adr/8104; plan/bim-plan.md BIM-18's first acceptance), made here from
+"""Packages for the administration's review (docs/adr/8104), made here from
 KentOS's own package (fixtures/bim/v1/paket/kentos: the declared section building published with its BIM part, on
 TUREF / TM36, EPSG:5256) without KentOS code: the IFC edits are IfcOpenShell's, the PDF edits byte for byte, and every
 list (yayin.json, teslim-listesi.csv, the form's record) is brought up to the files as an author's program would, so

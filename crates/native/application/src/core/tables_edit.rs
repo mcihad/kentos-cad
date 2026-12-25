@@ -3,7 +3,7 @@
 //! bağla) or let go of it; each as one undo step. The cells and merged ranges change by the core's rules
 //! (`ops::table_edit`), the styles, formulas' references and fields move with the rows and columns
 //! (`table_formula::shift`); a table's computed cells are written by the document's rule (`table_worked_out`). The web
-//! is paused (docs/adr/0228): the desktop's handler alone, passing `fixtures/commands/v1/cad.tables.edit.json`.
+//! is paused: the desktop's handler alone, passing `fixtures/commands/v1/cad.tables.edit.json`.
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};

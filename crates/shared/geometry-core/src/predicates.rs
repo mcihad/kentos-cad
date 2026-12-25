@@ -410,7 +410,7 @@ fn compress(e: &[f64], h: &mut [f64]) -> usize {
 const ICC_ERRBOUND_A: f64 = (10.0 + 96.0 * EPSILON) * EPSILON;
 
 /// Whether d lies inside the circle through a, b and c, these counter-
-/// clockwise (docs/adr/0232 §4): positive inside, negative outside, zero
+/// clockwise: positive inside, negative outside, zero
 /// when the four are cocircular, the sign exact for float64 input
 /// (Shewchuk's `incircle`). The plain determinant while its error bound
 /// proves the sign; otherwise the exact determinant of the input as an

@@ -3,7 +3,7 @@
 
 use super::*;
 
-/// A Shapefile, a GeoJSON file and a KML go into a drawing as the product commands (docs/adr/0563): each is one
+/// A Shapefile, a GeoJSON file and a KML go into a drawing as the product commands: each is one
 /// recorded step under its command's name, the plan says what execute takes, the file's system is a question the
 /// input answers, and the journal replays on another drawing.
 

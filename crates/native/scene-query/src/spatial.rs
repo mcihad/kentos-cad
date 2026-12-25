@@ -1073,8 +1073,7 @@ pub fn dimension_layout(
 }
 
 /// A store id back to the document's slot (ids are the slots, exactly).
-/// An object's grips as the store lists them (the web's `GripSet`,
-/// `viewport/storeRecords.ts`).
+/// An object's grips as the store lists them.
 #[derive(Clone, Debug, PartialEq)]
 pub struct GripSet {
     pub slot: Slot,
@@ -1195,8 +1194,8 @@ pub fn layer_rows(tree: &LayerTree) -> Vec<(String, LayerFlags)> {
 }
 
 /// A layer's own snapping as the store's kinds (docs/adr/0163 §4): none
-/// when off; Uç nokta brings Çeyrek with it, as the settings do (the web's
-/// `layerSnapMask`), and Nokta brings Ekleme noktası (docs/adr/0269 §1: a layer's kinds keep their names).
+/// when off; Uç nokta brings Çeyrek with it, as the settings do,
+/// and Nokta brings Ekleme noktası (docs/adr/0269 §1: a layer's kinds keep their names).
 pub fn layer_snap_mask(snap: &LayerSnap) -> u32 {
     kentos_geometry_core::store::snap::layer_mask(
         snap.off,

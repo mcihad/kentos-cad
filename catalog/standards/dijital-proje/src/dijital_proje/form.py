@@ -1,4 +1,4 @@
-"""EK-9 Model Kalite Kontrol Formu, yazılmış dosyadan (docs/adr/8074; plan/ifc-uyum.md IFC-08, bim-plan B13). Mimari
+"""EK-9 Model Kalite Kontrol Formu, yazılmış dosyadan (docs/adr/8074, bim-plan B13). Mimari
 disiplinin modeli Tablo 9.1'in 21 sorusuyla, öbür disiplinlerinki (statik, mekanik, elektrik …) Tablo 9.2'nin 16 sorusuyla
 cevaplanır (EK-9 9.1; docs/adr/8114): disiplin dosyanın adının EK-2 alanından.
 

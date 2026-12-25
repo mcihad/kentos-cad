@@ -222,7 +222,7 @@ codes! {
     INVALID_NAME = "invalid_name", Failed, false, "Ad 80 karakterden uzun.";
 
     // ── Filters, cards, composition, labels ─────────────────────────────
-    /// A field the input names that is not there: a layer's by its name (docs/adr/0413 §2) or a text's by its number
+    /// A field the input names that is not there: a layer's by its name or a text's by its number
     /// (docs/adr/0325).
     FIELD_NOT_FOUND = "field_not_found", Failed, false, "Verilen alan yok: katmanda bu adla ya da yazıda bu sırada alan bulunmuyor.";
     /// An object's attachments against their rules.
@@ -231,7 +231,7 @@ codes! {
     ATTACHMENT_NOT_FOUND = "attachment_not_found", Failed, false, "Nesnenin bu sırada bir eki yok.";
     /// An attachment that is not a PNG or a JPEG photo (an address, a document).
     NOT_A_PHOTO = "not_a_photo", Failed, false, "Ek bir fotoğraf değil: yalnız PNG ve JPEG düzenlenir.";
-    /// A photo kept by the cloud (docs/adr/0883): its edited copy goes through the cloud, not the drawing.
+    /// A photo kept by the cloud: its edited copy goes through the cloud, not the drawing.
     PHOTO_IN_CLOUD = "photo_in_cloud", Failed, false, "Fotoğraf bulutta saklanıyor; düzenlenen hâli bulut projesinin içinden gönderilir.";
     /// A photo edit that cannot be made: a crop outside, a turn, a brightness or a contrast out of range, a quality
     /// outside 1–100, a photo too large.
@@ -264,7 +264,7 @@ codes! {
     INVALID_STATES = "invalid_states", Failed, false, "Katman durumları dosyası kurallarına uymuyor.";
     /// A layer name pattern that does not read (docs/adr/0311 §4).
     INVALID_PATTERN = "invalid_pattern", Failed, false, "Örüntü okunmuyor: katman adında boş ya da kapanmayan küme, DE-9IM deseninde T, F, *, 0, 1, 2 dışında harf ya da dokuzdan başka uzunluk.";
-    /// More pairs than `cad.entities.relate` answers (docs/adr/0501 §3).
+    /// More pairs than `cad.entities.relate` answers.
     TOO_MANY_PAIRS = "too_many_pairs", Failed, false, "1 000 000'dan çok çift olurdu; nesneleri daha küçük kümelere bölün.";
     /// Katmanları çevir without a rule (docs/adr/0311 §5).
     NO_RULES = "no_rules", Failed, false, "Çevirme kuralı verilmedi.";
@@ -417,7 +417,7 @@ codes! {
     NOTHING_TO_TRANSFORM = "nothing_to_transform", Failed, false, "Dönüştürülecek nokta yok ya da 100 000'den çok.";
     /// A side is the project's system and the project has none.
     NO_SYSTEM = "no_system", Failed, false, "Projenin koordinat sistemi yok; tarafın sistemini EPSG koduyla verin.";
-    /// A side is the project's system and its stored EPSG code is not one the registry resolves (docs/adr/1230 §1).
+    /// A side is the project's system and its stored EPSG code is not one the registry resolves.
     UNSUPPORTED_SRID = "unsupported_srid", Failed, false, "Projenin kayıtlı EPSG kodu KentOS'un çözdüğü sistemler arasında yok; projeye kayıttaki bir sistemi atayın ya da tarafın sistemini EPSG koduyla verin.";
     /// A source uncertainty not 0 or more.
     INVALID_UNCERTAINTY = "invalid_uncertainty", Failed, false, "Kaynağın belirsizliği 0 ya da büyük sonlu bir sayı olmalı.";
@@ -452,9 +452,9 @@ codes! {
     VERTICAL_CRS = "vertical_crs", Warning, false, "Dosya kotların düşey sistemini söylüyor; kotlar olduğu gibi alındı.";
     /// Some points have no value in the target.
     POINTS_OUTSIDE = "points_outside", Warning, false, "Bazı noktaların hedef sistemde değeri yok (izdüşümün ya da ızgaranın dışında).";
-    /// The coordinate chain is limited: not a precise transformation (docs/adr/1230 §3).
+    /// The coordinate chain is limited: not a precise transformation.
     CHAIN_LIMITED = "chain_limited", Warning, false, "Dönüşüm zinciri sınırlı: bir adımın doğruluğu, epok, kot ya da kapsam eksik; sonuç hassas dönüşüm değil.";
     /// Some moved objects' points fall outside an EPSG area of use: the source system's, the datum transformation's
-    /// or the project system's (docs/adr/2500 §3).
+    /// or the project system's.
     OUTSIDE_AREA = "outside_area", Warning, false, "Bazı nesnelerin noktaları EPSG'nin kullanım alanlarından birinin dışında (kaynak sistem, datum dönüşümü ya da projenin sistemi); kaymaları denetlenmeli.";
 }

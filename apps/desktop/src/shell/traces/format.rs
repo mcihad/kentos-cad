@@ -155,7 +155,7 @@ pub struct Step {
     /// chosen and formatted, then kept or dropped.
     pub(super) paragraph: Option<ParagraphStep>,
     /// Grafik's n-th element pressed (1 first), as a click on the chart
-    /// does; `shift` and `ctrl` held (docs/adr/0227 §6).
+    /// does; `shift` and `ctrl` held.
     pub(super) chart_press: Option<u32>,
     pub(super) expect: Option<Expect>,
     /// For the reader; not checked.
@@ -253,7 +253,7 @@ pub struct Expect {
     /// Every layer and group by its path, in tree order (docs/adr/0177 §5).
     pub(super) layers: Option<Vec<String>>,
     /// The layer tree's counts as its rows show them, by path (“Kadastro / Parsel”): “geçen / bütün” where a
-    /// filter leaves objects out (docs/adr/0211 §4); only the rows named, each exactly.
+    /// filter leaves objects out; only the rows named, each exactly.
     pub(super) layer_counts: Option<std::collections::BTreeMap<String, String>>,
     /// The layers' Katman çizimi by path (docs/adr/0226 §3, §4): only the layers named, each exactly
     /// (numbers as numbers); `null` none.
@@ -275,7 +275,7 @@ pub struct Expect {
     /// The drawing's journal (docs/adr/0253 §3): edits made without a
     /// command, command rows done, and that it replays to the same drawing.
     pub(super) journal: Option<JournalExpect>,
-    /// The label pins of the objects named, by id (docs/adr/0212 §2): each pin's class (`null` the
+    /// The label pins of the objects named, by id: each pin's class (`null` the
     /// object's first label), place from the object's anchor (`clickTolerance`), turn (1e-9) and
     /// whether it hides the label; `[]` none.
     pub(super) label_pins: Option<std::collections::BTreeMap<String, Vec<PinExpect>>>,
@@ -319,7 +319,7 @@ pub struct InfoCardExpect {
     pub(super) attachments: Option<usize>,
 }
 
-/// A label pin as a step expects it (docs/adr/0212 §2): absent fields are absent in the pin.
+/// A label pin as a step expects it: absent fields are absent in the pin.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PinExpect {
@@ -511,7 +511,7 @@ pub struct TableExpect {
 }
 
 /// A JSON object's members in the order they are written (a `dialog` step's
-/// fields and boxes are used in that order, as on the web).
+/// fields and boxes are used in that order).
 #[derive(Debug)]
 pub struct InOrder<T>(pub(super) Vec<(String, T)>);
 

@@ -1,4 +1,4 @@
-//! emit.rs's tests (kept beside it so the file stays under the size limit; plan/bakim.md BK-40).
+//! emit.rs's tests (kept beside it so the file stays under the size limit).
 
 use super::*;
 
@@ -255,7 +255,7 @@ fn a_symbol_turns_and_scales_about_its_anchor() {
     assert_eq!(p.apply((0.0, 10.0)), Vec2 { x: 95.0, y: 50.0 });
 }
 
-/// The city plan NCZ lost a whole turn whose ends meet (plan/render.md RM-17); what still falls says why and where.
+/// The city plan NCZ lost a whole turn whose ends meet; what still falls says why and where.
 #[test]
 fn a_full_turn_whose_ends_meet_is_a_circle_and_what_falls_says_where() {
     use crate::format::Sink;

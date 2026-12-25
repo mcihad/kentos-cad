@@ -212,7 +212,7 @@ pub fn body_scrollbar() -> scrollable::Direction {
 }
 
 /// Kaydırıcı: vurgu renginde dolu ray, alan renginde kenarlı tutamak
-/// (formun kaydırıcısı, docs/adr/0406 §2); üzerine gelince ve sürüklerken
+/// (formun kaydırıcısı); üzerine gelince ve sürüklerken
 /// tutamağın kenarı vurgulanır.
 pub fn slider(theme: &Theme, status: iced::widget::slider::Status) -> iced::widget::slider::Style {
     use iced::widget::slider::{Handle, HandleShape, Rail, Status, Style};

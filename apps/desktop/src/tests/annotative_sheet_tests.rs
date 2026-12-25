@@ -1,4 +1,4 @@
-//! Ölçekli açıklamalar on a sheet's maps (docs/adr/0323 §2; plan/cad.md CAD-ANNO-13): the acceptance room's two A3
+//! Ölçekli açıklamalar on a sheet's maps (docs/adr/0323 §2): the acceptance room's two A3
 //! sheets (fixtures/acceptance/v1/room.json: a 1:50 and a 1:100 map over the same ground) printed through the sheet
 //! mode's Dışa aktar › PDF, the dimension's value measured on each page by poppler's `pdftotext -bbox`. One height
 //! (the dimension made for 1:50) is half as high at 1:100, too small to be written there; annotative with 1:100 too,

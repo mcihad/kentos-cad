@@ -45,7 +45,7 @@ fn cad_entities_grade() -> CommandDescriptor {
     }
 }
 
-// Referanstan kot ver (docs/adr/3780).
+// Referanstan kot ver.
 fn cad_entities_raise() -> CommandDescriptor {
     CommandDescriptor {
         title: "Referanstan kot ver".into(),

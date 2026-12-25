@@ -10,7 +10,7 @@
 //! What a tool needs comes from the project, not the mode: a coordinate
 //! system (`georeferenced`).
 //!
-//! A program whose projects have only some catalog types (docs/adr/0802: KentOS Mimari a building's) starts a new
+//! A program whose projects have only some catalog types (KentOS Mimari a building's) starts a new
 //! sheet with its own template when the mode's row names one for its types (`programs`, [`profile_for_types`]), and its
 //! gallery shows the templates made for its types and those made for no type, another type's only with “Bütün türlerin
 //! şablonları” ([`rank_templates_for_types`]). Without types both are as before.
@@ -98,7 +98,7 @@ struct ProfileDef {
     default_template: Option<String>,
     #[serde(default)]
     gallery: Vec<String>,
-    /// What a program of some project types starts its sheets with (docs/adr/0802), the first that shares a type.
+    /// What a program of some project types starts its sheets with, the first that shares a type.
     #[serde(default)]
     programs: Vec<ProgramDef>,
 }
@@ -320,7 +320,7 @@ pub fn profile_for(workspace: Option<Workspace>, caps: &Capabilities) -> Profile
     }
 }
 
-/// `profile_for` in a program whose projects have `project_types` (a KentOS module's program, docs/adr/0802): a
+/// `profile_for` in a program whose projects have `project_types` (a KentOS module's program): a
 /// new sheet starts with the program's own template when the mode's row names one for a type of its (`programs`,
 /// the first that shares one), else the mode's. No types: `profile_for`'s, as before.
 pub fn profile_for_types(
@@ -555,7 +555,7 @@ pub fn rank_templates(
     ranked.into_iter().map(|(.., r)| r).collect()
 }
 
-/// The gallery's order in a program whose projects have `project_types` (docs/adr/0802): the templates made for one of its types, then those made for no type (its mode's and the
+/// The gallery's order in a program whose projects have `project_types`: the templates made for one of its types, then those made for no type (its mode's and the
 /// common ones, as `rank_templates` ranks them); a template made for other types only is not shown by default, as
 /// another mode's is, badged with its type (“İmar planı şablonu”). No types: `rank_templates` for none, as before.
 pub fn rank_templates_for_types(
@@ -764,7 +764,7 @@ mod tests {
         );
     }
 
-    /// docs/adr/0802: a program of some catalog types starts a new sheet with its own template and its gallery shows
+    /// a program of some catalog types starts a new sheet with its own template and its gallery shows
     /// its types' templates and those made for no type; without types nothing changes.
     #[test]
     fn a_programs_types_choose_its_first_template_and_its_gallery() {

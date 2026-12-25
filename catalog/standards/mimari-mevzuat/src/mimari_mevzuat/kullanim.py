@@ -1,5 +1,5 @@
 """Kullanım sınıfına özel kaçış hükümleri: Binaların Yangından Korunması Hakkında Yönetmelik 49/1-a, 50/1-a, 50/1-b ve
-52 (docs/adr/8107; plan/bim-plan.md B22, BIM-13'ün konut dışı kullanımları).
+52 (docs/adr/8107, BIM-13'ün konut dışı kullanımları).
 
 - **Kullanım sınıfı (8–17. maddeler):** binanın kullanımı bina programının yazdığından (``uses``), o yoksa mahallerin
   adlarından okunur. Sağlık yapısı (11/1-b: hastane, huzurevi, bakımevi, klinik), konaklama (10: otel, motel,

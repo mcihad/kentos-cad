@@ -1,4 +1,4 @@
-//! Nokta editörü's computations (docs/adr/0153 §6) against the independent reference in
+//! Nokta editörü's computations against the independent reference in
 //! `fixtures/point-editor/v1/cases.json` (`scripts/fixtures/point_editor_cases.py`, no KentOS code): the operations,
 //! called by name, give every case's natural order, table rows, duplicate groups and moved vertices; numbers within
 //! 1e-9 m, everything else exactly.

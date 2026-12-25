@@ -65,9 +65,9 @@ pub fn entity_edges(e: &Shape) -> Vec<Edge> {
         }
         // The part shown's sides (docs/adr/0192 §4).
         Shape::Image { .. } => path_edges(&crate::geom::image::shown(e), true),
-        // Its frame's sides: a raster is picked by its edge (docs/adr/0204 §7).
+        // Its frame's sides: a raster is picked by its edge.
         Shape::Raster { .. } => path_edges(&crate::entity::entity_vertices(e), true),
-        // Its plan's sides: a cloud is picked by its edge (docs/adr/0207 §3).
+        // Its plan's sides: a cloud is picked by its edge.
         Shape::PointCloud { .. } => path_edges(&crate::entity::entity_vertices(e), true),
         Shape::Record {} => Vec::new(),
         // Its faces and caps (docs/adr/0339 §1).

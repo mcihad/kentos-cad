@@ -64,7 +64,7 @@ use crate::settings::RenderSettings;
 use crate::shader;
 use crate::stats::FrameStats;
 
-// The type's methods by topic (plan/bakim.md BK-40).
+// The type's methods by topic.
 mod rendering;
 use crate::styled::{ImageSource, StyledFrame, StyledGpu, StyledScene, ViewStyled};
 use crate::targets::{self, Compose, Targets, pop_error_now, supported_samples};
@@ -75,7 +75,7 @@ pub type ViewId = u64;
 /// Largest buffer the scene cache makes; a larger part is split.
 const MAX_CHUNK_BYTES: u64 = 64 << 20;
 /// What a measurement leaves undrawn to find where a frame's GPU time goes (`KENTOS_DIAG_SKIP`: `styled`, `plain`,
-/// comma separated; plan/render.md F3). Never set outside a measurement.
+/// comma separated). Never set outside a measurement.
 #[derive(Clone, Copy, Default)]
 struct Skips {
     styled: bool,
@@ -872,7 +872,7 @@ impl Renderer {
     pub fn trim(&mut self) {
         self.views.retain(|_, view| {
             view.idle += 1;
-            // Its styled layers' buffers may be the only copy of their numbers the app has (plan/render.md RM-19).
+            // Its styled layers' buffers may be the only copy of their numbers the app has.
             view.idle <= KEEP_IDLE_FRAMES
                 || view
                     .styled
@@ -1212,7 +1212,7 @@ struct View {
     /// The host's camera and area this frame (the picture's may be on whole pixels or scaled): the texts are drawn at
     /// it, over the picture.
     host: Drawn,
-    /// The view's texts and overlays on the GPU (docs/adr/9212 §5, plan/render.md RM-14), a layer a set in the order
+    /// The view's texts and overlays on the GPU (docs/adr/9212 §5), a layer a set in the order
     /// drawn, each with the version of the set it was built from.
     glyphs: Vec<(u64, crate::glyphs::GlyphLayer)>,
 }

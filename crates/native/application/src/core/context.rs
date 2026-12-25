@@ -54,7 +54,7 @@ impl<'a> ExecutionContext<'a> {
         }
     }
 
-    /// The context running as a job (docs/adr/0253 §9, 4860): a host that runs a command on its own thread gives the
+    /// The context running as a job (docs/adr/0253 §9): a host that runs a command on its own thread gives the
     /// job's progress and stop; a long reckoning tells it how far it has come and hears its stop.
     pub fn in_job(mut self, job: &'a Progress) -> Self {
         self.job = Some(job);
@@ -94,7 +94,7 @@ impl<'a> ExecutionContext<'a> {
 
     /// Whether the command runs only to say what it would do: the protocol's plan executes it on a reading copy to find
     /// its summary and its plan's id (docs/adr/0253 §5), so a command that writes a file the document does not hold
-    /// (a bound layer's table, a mapping, a sink) leaves the file alone then (docs/adr/0532 §4).
+    /// (a bound layer's table, a mapping, a sink) leaves the file alone then.
     pub fn dry(&self) -> bool {
         self.call.as_ref().is_some_and(|s| s.dry)
     }

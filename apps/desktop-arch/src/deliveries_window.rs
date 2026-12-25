@@ -1,4 +1,4 @@
-//! Teslim kaydı (docs/adr/8099; plan/bim-plan.md BIM-15; `arch.deliveries`): which package of the project went to which
+//! Teslim kaydı (docs/adr/8099): which package of the project went to which
 //! authority, when and how, and what came back. The deliveries on the left (DESIGN.md §7.9 Liste ve ayrıntı); on the
 //! right the chosen one: its package and record, the authority's answer with the review notes that bind its reasons to
 //! objects, and its package beside the previous delivery's to the same authority. Every change of the record is

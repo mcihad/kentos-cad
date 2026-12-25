@@ -359,7 +359,7 @@ fn desktop_pdf_refuses_an_impossible_model_curve_without_a_gray_raster_fallback(
     );
 }
 
-/// plan/cad-advanced.md CAD-ADV-11: “Ekran temasını değiştirmek çizimin atanmış veya basılacak rengini
+/// “Ekran temasını değiştirmek çizimin atanmış veya basılacak rengini
 /// değiştirmesin.” The same set printed under each of the four themes is the same PDF, byte for byte, and the drawing
 /// (its colours with it) is the same; the screen's palette never reaches the paper (kentos-plot's paper palette).
 #[test]

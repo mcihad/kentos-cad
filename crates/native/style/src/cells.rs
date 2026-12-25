@@ -1,5 +1,5 @@
-//! A large batch's items grouped by where they lie, so a view draws only those near it (plan/render.md RM-08,
-//! docs/adr/9241).
+//! A large batch's items grouped by where they lie, so a view draws only those near it
+//! (docs/adr/9241).
 //!
 //! A batch gathers a style's items across the whole layer: a city plan's parcel lines are a few batches of hundreds of
 //! thousands of segments each. A view tested the batch's box alone (`StyledBatch::in_view`), so eight wheel notches
@@ -247,7 +247,7 @@ fn item_box(kind: &BatchKind, v: &[f32]) -> [f64; 4] {
 }
 
 /// Sorts the large batches' parts by cell and keeps their cells (`StyledLayer::cells`). `KENTOS_DIAG_NO_CELLS` (a
-/// measurement's, plan/render.md RM-08) leaves every batch as it was, for the frames without cells.
+/// measurement's) leaves every batch as it was, for the frames without cells.
 pub fn add(layer: &mut StyledLayer) {
     if std::env::var_os("KENTOS_DIAG_NO_CELLS").is_some() {
         return;

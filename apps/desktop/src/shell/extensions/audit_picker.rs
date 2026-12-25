@@ -27,7 +27,7 @@ pub(crate) struct RuleChoice {
 
 impl App {
     /// Whether an extension offers an audit rule, as [`App::ext_audit_choices`] would list one:
-    /// Eklenti denetimi shows only then (docs/adr/9195 §5). The bottom panel asks it every frame, so it lists nothing.
+    /// Eklenti denetimi shows only then. The bottom panel asks it every frame, so it lists nothing.
     pub(crate) fn offers_ext_audits(&self) -> bool {
         let Some(registry) = self.extensions.registry.as_ref() else {
             return false;

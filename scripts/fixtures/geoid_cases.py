@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent reference of geoid models and velocity grids in `cad.crs.transform` (docs/adr/0631, plan/gis.md CBS-08).
+"""Independent reference of geoid models and velocity grids in `cad.crs.transform` (docs/adr/0631).
 
     .run/geo-py/bin/python scripts/fixtures/geoid_cases.py --files   # writes the grids, fixtures/geoid/v1 (GDAL)
     .run/geo-py/bin/python scripts/fixtures/geoid_cases.py           # writes fixtures/commands/v1/cad.crs.transform.geoid.json
@@ -344,11 +344,11 @@ def transformed(points, frm=None, to=None, vel=None, op="execute", warn=(), unre
                     "output": {"points": out, "unreached": unreached, "operation": rec, "report": report},
                     "warnings": warnings},
          "expect": SAME, "within": tol}
-    # The coordinate chain (docs/adr/1230): the sides from PROJ's database, the grids with the boxes their nodes cover.
+    # The coordinate chain: the sides from PROJ's database, the grids with the boxes their nodes cover.
     (fe, fs), (te, ts), stated = chain.epoch_sources(se, de, "srid" not in (frm or {}), "srid" not in (to or {}))
     step = chain.add(c, chain.side(cv.entry(src), sh, fe, fs), chain.side(cv.entry(dst), dh, te, ts), stated,
                      [chain_grid(g) for g in rec["grids"]])
-    # docs/adr/3700: each point against the areas of use (crs_vertical_cases.py's rule).
+    # each point against the areas of use (crs_vertical_cases.py's rule).
     return cv.flag(step, cv.area_notes(src, dst, rec, points, out))
 
 

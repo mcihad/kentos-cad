@@ -1,4 +1,4 @@
-//! Memory a large job freed, given back to the system (plan/render.md RM-19, docs/adr/9235 §3).
+//! Memory a large job freed, given back to the system (docs/adr/9235 §3).
 //!
 //! glibc keeps the memory a thread freed in that thread's arena: a drawing read on the open's own thread, then made
 //! the document, left the process's resident memory at the reading's peak (a city plan's NCZ: the reading peaked at

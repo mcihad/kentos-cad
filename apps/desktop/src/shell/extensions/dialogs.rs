@@ -1,4 +1,4 @@
-//! An extension's dialog (plan/eklenti.md ADIM 22's "Python'dan iletişim kutusu", docs/adr/8057 §29): its running code
+//! An extension's dialog (docs/adr/8057 §29): its running code
 //! asks the user (`ctx.dialog`, `ctx.confirm`), a KentOS window over the drawing with a panel's fields; the run waits
 //! for the answer.
 //!

@@ -7,7 +7,7 @@ The curve the command builds is computed three ways:
 - an IEEE double twin of the ADR's construction, every operation in the ADR's order (chord lengths as
   sqrt(dx·dx + dy·dy), running sums from the start, The NURBS Book's A2.1 span and A2.2 basis, the open system
   eliminated in its band without pivoting, the closed one with partial pivoting, the first largest pivot): its
-  numbers are the cases' expected numbers, bit for bit (as ADR 0158's sheet_f64.py does for the rubber sheet);
+  numbers are the cases' expected numbers, bit for bit (as the sheet_f64.py does for the rubber sheet);
 - the same construction in 50-digit arithmetic (mpmath): the twin's control points must lie within 1e-9 of it
   (relative to the coordinates), so the twin is the construction, not a copy of a mistake;
 - OpenCASCADE (tools/occt/occt_ref.cpp, its own B-spline evaluator): the stored curve passes through every fit

@@ -1,4 +1,4 @@
-//! The building's bodies as triangles (docs/adr/8067; plan/bim-plan.md BIM-06, plan/ifc-uyum.md IFC-12): every element's
+//! The building's bodies as triangles (docs/adr/8067): every element's
 //! shapes as the IFC file writes them ([`crate::building::Building`]), its openings taken out of its walls, and every
 //! space's volume, each with its element's id, class and storey. For a 3D view: the shapes stay the source and the
 //! measure, the triangles only show them (plan K7).

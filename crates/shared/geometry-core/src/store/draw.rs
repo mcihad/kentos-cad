@@ -196,7 +196,7 @@ fn drawn_record(s: &Shape, oriented: bool, clip: Option<&Bounds>, refs: bool, ou
             }
             None => out.push(NONE),
         },
-        // A record is not drawn (docs/adr/0410).
+        // A record is not drawn.
         Shape::Record {} => out.push(NONE),
         // Its jambs' ring until the store expands it into its pieces (docs/adr/0341).
         Shape::Opening { place, .. } if place.len() == 4 => drawn_record(
@@ -253,7 +253,7 @@ fn drawn_record(s: &Shape, oriented: bool, clip: Option<&Bounds>, refs: bool, ou
             refs,
             out,
         ),
-        // Its plan as a line, then as an area the points pass paints its picture on (docs/adr/0207 §6).
+        // Its plan as a line, then as an area the points pass paints its picture on.
         Shape::PointCloud { .. } => match crate::geom::pointcloud::corners(s) {
             Some(c) => {
                 out.extend([MIXED, 1.0]);
@@ -263,7 +263,7 @@ fn drawn_record(s: &Shape, oriented: bool, clip: Option<&Bounds>, refs: bool, ou
             }
             None => out.push(NONE),
         },
-        // Its frame as a line, then as an area the raster pass paints (docs/adr/0204 §5).
+        // Its frame as a line, then as an area the raster pass paints.
         Shape::Raster { .. } => match crate::geom::raster::corners(s) {
             Some(c) => {
                 out.extend([MIXED, 1.0]);

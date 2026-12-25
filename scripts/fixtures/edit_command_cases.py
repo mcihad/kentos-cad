@@ -2031,7 +2031,7 @@ cases.append({
     ],
 })
 
-# Measures (M, ADR 0224 §2): a route's measures are carried by the elevations' rules (on a source vertex its
+# Measures (M): a route's measures are carried by the elevations' rules (on a source vertex its
 # own, a moved vertex its own, on an edge linear along it, an extended end the edge's rate on); an area has
 # none: a route turned into an area loses them and is warned of (measure_lost). Written measures (the vertex
 # table) are written as they are; not one for each vertex, or on an area's part, is refused (invalid_measures).

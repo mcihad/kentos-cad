@@ -1088,7 +1088,7 @@ impl SheetPainter<'_> {
         );
         // Rounded to a thousandth of a pixel before the ceiling: the content's size is a float32 of the screen's
         // or the file's own zoom, and a 1e-7 of noise must not make the window a pixel larger in one and not the
-        // other (docs/adr/0533 §5: the same map at the same scale is placed the same on both).
+        // other (the same map at the same scale is placed the same on both).
         let up = |v: f64| ((v * 1000.0).round() / 1000.0).ceil();
         let (bw, bh) = (up(w * co + h * s), up(w * s + h * co));
         let camera = Camera {

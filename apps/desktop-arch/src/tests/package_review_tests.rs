@@ -1,4 +1,4 @@
-//! Gelen paketi incele (docs/adr/8104; plan/bim-plan.md BIM-18's first acceptance) worked by hand: the package broken
+//! Gelen paketi incele (docs/adr/8104) worked by hand: the package broken
 //! on purpose (fixtures/bim/v1/paket/bozuk: the model on TM33, the east wall without its fire rating, the ground floor's
 //! plan from the drawing's revision 8) reviewed against the administration's EPSG:5256; each layer says what failed; the
 //! fire rating's finding opens the model in the IFC viewer with the wall chosen; the return note is written as BCF and

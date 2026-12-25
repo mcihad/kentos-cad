@@ -1,4 +1,4 @@
-//! Çalışan işler (plan/eklenti.md ADIM 21, EKL-06: "çalışan işler … kullanıcıya anlaşılır gösterilir"; docs/adr/8057
+//! Çalışan işler (EKL-06: "çalışan işler … kullanıcıya anlaşılır gösterilir"; docs/adr/8057
 //! §102): the work going on in the background, in one list whoever started it (the user, Asistan, an agent on the
 //! link): what it is, who asked for it, since when, how far it is, and its Durdur. The status bar's cell says it while
 //! there is some; the bottom panel's İşler tab lists it (view.rs).

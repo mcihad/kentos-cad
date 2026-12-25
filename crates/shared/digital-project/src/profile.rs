@@ -1,4 +1,4 @@
-//! The profile's layers (plan/ifc-uyum.md §3; docs/adr/8062 §3): the base profile (the regulation), an
+//! The profile's layers (docs/adr/8062 §3): the base profile (the regulation), an
 //! administration's layer (Md. 11/3: its own four-character sub-disciplines, not EK-2's; Md. 12/2 and 13: the
 //! optional classes' and the project's optional fields it asks; its written readings of the open points) and a
 //! project's. A layer narrows or widens the one below it and says where it comes from; the resolved profile keeps, for

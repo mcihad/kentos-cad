@@ -23,7 +23,7 @@ use crate::cbor::{Seg, key_order};
 use crate::error::{Code, KcadError};
 use crate::watch::{EVERY, Step};
 
-// The later kinds' fields (plan/bakim.md BK-40).
+// The later kinds' fields.
 mod kinds;
 
 /// Why a width factor is refused (a text's or an attribute definition's, §6.6).
@@ -34,7 +34,7 @@ pub(super) fn width_factor_words(w: f64) -> String {
 /// One field of an object, before the fields are sorted by key.
 pub(super) enum Val<'d> {
     Text(&'d str),
-    /// An object's labels pinned by hand (docs/adr/0212 §2).
+    /// An object's labels pinned by hand.
     Pins(&'d [kentos_contracts::LabelPin]),
     /// An object's photos and documents (docs/adr/0225 §1).
     Attachments(&'d [kentos_contracts::Attachment]),
@@ -49,7 +49,7 @@ pub(super) enum Val<'d> {
     Attrs(&'d BTreeMap<String, String>),
     /// Elevations and the number of vertices they belong to (one each, §6.6).
     Elevations(&'d [Option<f64>], usize),
-    /// A polyline's or its part's measures, as many as its vertices (docs/adr/0224).
+    /// A polyline's or its part's measures, as many as its vertices.
     Measures(&'d [Option<f64>], usize),
     Rings(&'d [RingGeometry]),
     /// A multi-part area's or polyline's parts past its first (§6.6).
@@ -94,13 +94,13 @@ pub(super) enum Val<'d> {
     Aligns(&'d [TableAlign]),
     /// Where a table's rows came from.
     Source(&'d TableSource),
-    /// A raster's look (§6.6, docs/adr/0204 §4).
+    /// A raster's look (§6.6).
     RasterStyle(&'d RasterStyle),
-    /// A raster's NetCDF variable and slice (§6.6, docs/adr/0243 §6).
+    /// A raster's NetCDF variable and slice (§6.6).
     Dataset(&'d kentos_contracts::RasterDataset),
-    /// A point cloud's files (§6.6, docs/adr/0207 §3).
+    /// A point cloud's files (§6.6).
     CloudSources(&'d [CloudSource]),
-    /// A point cloud's look (§6.6, docs/adr/0207 §5).
+    /// A point cloud's look (§6.6).
     CloudStyle(&'d PointCloudStyle),
 }
 
@@ -264,7 +264,7 @@ impl<'d> Encoder<'d> {
         if let Some(s) = &base.symbol {
             f.push(("symbol", Val::Text(s)));
         }
-        // Labels pinned by hand (docs/adr/0212 §2): the drawing's objects only.
+        // Labels pinned by hand: the drawing's objects only.
         if !base.label_pins.is_empty() {
             if uid.is_none() {
                 self.path.push(Seg::Name(kind));
@@ -361,7 +361,7 @@ impl<'d> Encoder<'d> {
         if let Some(colour) = &look.background {
             f.push(("background", Val::Text(colour)));
         }
-        // What it is in the zoning plan (docs/adr/9255): the header names `kentos.plan-parts`.
+        // What it is in the zoning plan: the header names `kentos.plan-parts`.
         if let Some(problem) = kentos_contracts::plan_part_problem(look, kind, uid.is_none()) {
             self.path.push(Seg::Name(kind));
             self.path.push(Seg::Name("planPart"));
@@ -389,7 +389,7 @@ impl<'d> Encoder<'d> {
                 if let Some(z) = e.zb {
                     f.push(("zb", Val::Float(z)));
                 }
-                // A route's measures (docs/adr/0224 §1).
+                // A route's measures.
                 if let Some(m) = e.ma {
                     f.push(("ma", Val::Float(m)));
                 }
@@ -411,7 +411,7 @@ impl<'d> Encoder<'d> {
                 if let Some(z) = &e.zs {
                     f.push(("zs", Val::Elevations(z, e.pts.len())));
                 }
-                // A polyline's measures (docs/adr/0224 §1): a route is a line, an area has none.
+                // A polyline's measures: a route is a line, an area has none.
                 let measured = e.ms.is_some()
                     || e.parts
                         .as_ref()
@@ -896,7 +896,7 @@ impl<'d> Encoder<'d> {
                     f.push(("path", Val::TextPath(path)));
                 }
             }
-            // The later kinds are written by object_b (plan/bakim.md BK-40: the kinds in three parts).
+            // The later kinds are written by object_b (the kinds in three parts).
             Entity::Dimension(_)
             | Entity::Hatch(_)
             | Entity::Insert(_)
@@ -955,7 +955,7 @@ impl<'d> Encoder<'d> {
         self.optional_floats(list)
     }
 
-    /// A path's measures (docs/adr/0224), one a vertex, `null` for one without.
+    /// A path's measures, one a vertex, `null` for one without.
     fn measures(&mut self, list: &'d [Option<f64>], vertices: usize) -> Result<(), KcadError> {
         if list.len() != vertices {
             return Err(self.fail(
@@ -1471,7 +1471,7 @@ impl<'d> Encoder<'d> {
                             e.key("file");
                             e.at(Seg::Name("file"), |e| e.text(f))?;
                         }
-                        // Schema 251 (docs/adr/5100): the file's place in the drawing.
+                        // Schema 251: the file's place in the drawing.
                         if let Some(m) = &s.pose {
                             e.key("pose");
                             e.at(Seg::Name("pose"), |e| e.floats(m))?;

@@ -459,10 +459,10 @@ fn up_and_down_go_through_the_runs() {
 }
 
 /// The real Python: `python -m kentos.host` from KENTOS_PYTHON or the
-/// checkout's `.run/py` (`pnpm py:test` makes it). Not run by default, as it
+/// checkout's `.run/py` (`scripts/python/test.sh` makes it). Not run by default, as it
 /// needs that Python: `cargo test -p kentos-desktop python::tests -- --ignored`.
 #[test]
-#[ignore = "needs a Python with the kentos package (pnpm py:test)"]
+#[ignore = "needs a Python with the kentos package"]
 fn real_python_writes_the_open_drawing() {
     use iced::futures::StreamExt as _;
     let mut app = app_with_drawing();
@@ -553,9 +553,9 @@ fn ask_real(app: &mut App, event: Event, heard: &mut Option<Heard>, done: impl F
 }
 
 /// The real console completes a name and shows the signature of the call
-/// being written. Needs the checkout's Python (`pnpm py:test`).
+/// being written. Needs the checkout's Python (`scripts/python/test.sh`).
 #[test]
-#[ignore = "needs a Python with the kentos package (pnpm py:test)"]
+#[ignore = "needs a Python with the kentos package"]
 fn real_python_completes_and_shows_signatures() {
     let mut app = app_with_drawing();
     let mut heard = None;
@@ -625,7 +625,7 @@ print(f"Toplam: {toplam:.2f} m²")  # 1 dönüm = 1000 m²
 "#;
 
 /// Pictures of the Python tab for the owner, with real runs (needs the
-/// checkout's Python, `pnpm py:test`): dark and light, at 1440×900 and
+/// checkout's Python, `scripts/python/test.sh`): dark and light, at 1440×900 and
 /// 1100×650; `.run/shots/python-konsol-*`:
 ///
 /// ```text
@@ -910,9 +910,9 @@ fn saving_writes_the_file_and_a_new_line_keeps_its_indentation() {
 }
 
 /// A script run whole in the real console: its output beside it, and on an
-/// error the cursor on the line it stopped at. Needs `pnpm py:test`'s Python.
+/// error the cursor on the line it stopped at. Needs `scripts/python/test.sh`'s Python.
 #[test]
-#[ignore = "needs a Python with the kentos package (pnpm py:test)"]
+#[ignore = "needs a Python with the kentos package"]
 fn real_python_runs_the_script_and_shows_where_it_failed() {
     let mut app = app_with_drawing();
     app.python.script.editor =
@@ -1053,7 +1053,7 @@ fn an_agent_reads_and_writes_the_open_drawing_each_write_its_own_step() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
-/// docs/adr/0738 §1: an agent on the desktop's link reads no value of a field the drawing withholds; the
+/// an agent on the desktop's link reads no value of a field the drawing withholds; the
 /// console's Python, the drawing's owner, reads it.
 #[cfg(unix)]
 #[test]
@@ -1074,7 +1074,7 @@ fn an_agent_reads_no_value_of_a_field_the_drawing_withholds() {
         .as_ref()
         .map(|d| d.model.layers().active().to_owned())
         .expect("a layer");
-    // The value is written first, the field withheld after: an agent writes no hidden field (docs/adr/0743 §1).
+    // The value is written first, the field withheld after: an agent writes no hidden field.
     let fields = |app: &mut App, withheld: bool| {
         let fields = ask_agent(
             app,
@@ -1096,7 +1096,7 @@ fn an_agent_reads_no_value_of_a_field_the_drawing_withholds() {
     );
     assert_eq!(written["result"]["status"], "completed", "{written}");
     fields(&mut app, true);
-    // A call that reads the field is refused before it runs (docs/adr/0743 §1).
+    // A call that reads the field is refused before it runs.
     let read = ask_agent(
         &mut app,
         &answers,

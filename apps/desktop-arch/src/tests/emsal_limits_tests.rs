@@ -1,4 +1,4 @@
-//! Emsalin 22. madde sınırları (docs/adr/8079; plan/bim-plan.md BIM-13) on zones_tests' 15 × 6 m plan built on two
+//! Emsalin 22. madde sınırları (docs/adr/8079) on zones_tests' 15 × 6 m plan built on two
 //! storeys: a basement (−3.00, 3.00 m high: its top at ±0.00, under the ground) and the ground storey. Each bay is 5 × 6
 //! m: its regulation gross 30 m², its net 4.675 × 5.5 = 25.7125 m² at the ends (paiy_area_tests checks them by hand).
 //! On the ground: flat 1 (west), the stair hall (middle, named Merdiven, the common area's), flat 2 (east); in the

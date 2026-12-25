@@ -29,8 +29,8 @@ pub const CAD_ENTITIES_EXTEND_VERSION: u32 = 1;
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum TrimBoundaries {
     /// Every shown object of the drawing: on a visible layer, passing its
-    /// layer's filter (docs/adr/0211) and, on a host showing a time slice,
-    /// inside it (docs/adr/0210).
+    /// layer's filter and, on a host showing a time slice,
+    /// inside it.
     All,
     /// Every shown object whose box meets the rectangle (the tools give their
     /// view: “every visible edge”).

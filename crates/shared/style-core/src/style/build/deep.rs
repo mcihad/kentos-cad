@@ -1,4 +1,4 @@
-//! Deep zoom (plan/render.md RM-24): an object's drawn geometry with its paths and rings split at the edge of the
+//! Deep zoom: an object's drawn geometry with its paths and rings split at the edge of the
 //! view's box (`View::deep`, `kentos_geometry_core::geom::deep`). The pieces in the view have their ends near it,
 //! so the GPU's float32 offsets from the camera place them to a fraction of a pixel however deep the view.
 
@@ -146,7 +146,7 @@ pub(super) fn refined(s: &Shape, d: &Deep) -> Option<Shape> {
 }
 
 /// Curves round to `tolerance` all along, as a deep view rounds them in its box (`curve`, `refined`): the screen's
-/// own outside a deep view (`View::curve_tolerance`, plan/render.md RM-09).
+/// own outside a deep view (`View::curve_tolerance`).
 pub(super) fn everywhere(tolerance: f64) -> Deep {
     Deep {
         bounds: Bounds {
@@ -433,7 +433,7 @@ mod tests {
         assert!(deep > plain, "finer in the box: {plain} → {deep}");
     }
 
-    /// plan/render.md RM-09: outside a deep view the screen's curves are round to its tolerance all along, a big circle
+    /// outside a deep view the screen's curves are round to its tolerance all along, a big circle
     /// with as many chords as keep every one within it; without one, the drawing's 72 chords a turn.
     #[test]
     fn the_screen_s_curves_are_round_to_its_tolerance_everywhere() {

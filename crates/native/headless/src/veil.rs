@@ -1,16 +1,15 @@
-//! What an agent is given of a drawing (docs/adr/0738 §1). A field a layer marks `withheld` (docs/adr/0638 §5) is read
+//! What an agent is given of a drawing. A field a layer marks `withheld` is read
 //! on screen and written by the drawing's owner; no answer to an agent (MCP, the desktop's agents' link) carries its
 //! values. The owner's own
-//! Python reads the drawing whole: the drawing is theirs (docs/adr/0550 §3).
+//! Python reads the drawing whole: the drawing is theirs.
 //!
 //! An answer is cut where its shapes hold a field's value: an attribute map (`attrs`, `values`) under the field's
 //! name; a join view's cells and sums under a column of the field; a reconciliation's two sides of the field; a
 //! statistic of the field. A value of a hidden field quoted in a text (“…”) is written as hidden too: a rule's
 //! words name the value they refuse. A drawing's text or table holds what it writes as words (an alanlı yazı, a
 //! schedule's cell, a label written as text): a hidden value in its `text` or `cells` is hidden wherever it stands as
-//! whole words (`kentos_domain::hide_words`, docs/adr/0743 §5); so is one in an extraction's rows, which the owner's
-//! saved recipe reads without the call naming the field (docs/adr/1030). The command history's rule writes the journal's inputs
-//! (docs/adr/0443 §2).
+//! whole words (`kentos_domain::hide_words`); so is one in an extraction's rows, which the owner's
+//! saved recipe reads without the call naming the field (docs/adr/1030). The command history's rule writes the journal's inputs.
 //! What is cut is written [`HIDDEN`]; the summary names the hidden fields.
 //!
 //! **Every field** (docs/adr/8057 §103, PY-AI-13): an agent the user or the organisation sends no attribute value
@@ -28,7 +27,7 @@ pub use every::STRUCTURAL;
 use serde_json::{Map, Value};
 
 /// The keys under which a call's texts are what it writes (an object's attribute values, a text's words, a
-/// note, a file's path), not what it reads (docs/adr/0743 §1).
+/// note, a file's path), not what it reads.
 pub const WRITTEN: [&str; 9] = [
     "attrs", "values", "value", "text", "content", "note", "notes", "comment", "path",
 ];
@@ -91,7 +90,7 @@ impl Veil {
         self.names.iter().any(|n| n == name)
     }
 
-    /// Where an agent's call input names a hidden field (docs/adr/0743 §1): the first place in the input's own
+    /// Where an agent's call input names a hidden field: the first place in the input's own
     /// order (keys sorted, `a.b[2]`) and the field. A key that is the field's name names it, wherever it is; a
     /// text names it when it is the name, or an expression or a template (`{…}`) that reads the field. The texts
     /// a call writes ([`WRITTEN`]) are content, not read: only their keys are looked at.
@@ -215,8 +214,8 @@ impl Veil {
         summary
     }
 
-    /// A drawing's journal as an agent reads it: its calls' inputs as the command history writes them
-    /// (docs/adr/0443 §2), then cut.
+    /// A drawing's journal as an agent reads it: its calls' inputs as the command history writes them,
+    /// then cut.
     pub fn journal(&self, journal: Value) -> Value {
         self.cut(redacted(&journal, &self.names))
     }
@@ -264,7 +263,7 @@ impl Veil {
 
     fn cut_object(&self, mut map: Map<String, Value>) -> Map<String, Value> {
         self.cut_join(&mut map);
-        // A reconciliation's field: its name and the two sides' values (`ConflictField`, docs/adr/0538).
+        // A reconciliation's field: its name and the two sides' values (`ConflictField`).
         if map
             .keys()
             .all(|k| matches!(k.as_str(), "name" | "layer" | "table"))
@@ -277,7 +276,7 @@ impl Veil {
                 hide(&mut map, side);
             }
         }
-        // A statistic of the field (`QueriedStatistic`, docs/adr/0581).
+        // A statistic of the field (`QueriedStatistic`).
         if map.contains_key("read")
             && map
                 .get("field")
@@ -288,7 +287,7 @@ impl Veil {
                 hide(&mut map, figure);
             }
         }
-        // A drawing's text or table: its words are what it writes (docs/adr/0743 §5).
+        // A drawing's text or table: its words are what it writes.
         let writes_words = matches!(
             map.get("kind").and_then(Value::as_str),
             Some("text" | "table")
@@ -342,7 +341,7 @@ impl Veil {
             .collect()
     }
 
-    /// A join view's answer (`JoinsAnswer`, docs/adr/0527): the cells and sums under a hidden field's column.
+    /// A join view's answer (`JoinsAnswer`): the cells and sums under a hidden field's column.
     fn cut_join(&self, map: &mut Map<String, Value>) {
         let Some(columns) = map.get("columns").and_then(Value::as_array) else {
             return;

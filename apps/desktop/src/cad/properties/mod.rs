@@ -108,7 +108,7 @@ pub enum Event {
     /// Kaynak ▾'s Göm of a linked picture: its file read and kept in the
     /// project's library, the picture embedded (docs/adr/0192 §2).
     EmbedImage(Slot),
-    /// Kaynak ▾'s Göm of a linked raster (docs/adr/0204 §8).
+    /// Kaynak ▾'s Göm of a linked raster.
     /// A wall's own field chosen (Hiza, Stil, Uçlar, Kat, Tadilat durumu): written through `cad.walls.edit` (docs/adr/0339 §6).
     Wall(Slot, kentos_commands::WallChange),
     /// A wall's joins (docs/adr/0340 §6).
@@ -390,7 +390,7 @@ pub enum Field {
     /// pocket door's lip (empty: none).
     OpeningBuild(Slot, kentos_commands::OpeningTypeField),
     /// A space's number, name, usage, inside height (empty: up to its ceiling; with an asma tavan, its height) and
-    /// finishes (empty: none; docs/adr/0342 §5, 3040 §3).
+    /// finishes (empty: none; docs/adr/0342 §5).
     SpaceNumber(Slot),
     SpaceName(Slot),
     SpaceUsage(Slot),

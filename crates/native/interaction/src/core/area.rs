@@ -128,7 +128,7 @@ fn rings(a: &Area) -> Vec<Vec<Vec2>> {
         .collect()
 }
 
-/// An area outlined in the accent colour, 2 px (the web's `drawArea(…, { width: 2 })`).
+/// An area outlined in the accent colour, 2 px.
 fn outlined(a: &Area) -> tool::Area {
     tool::Area {
         rings: rings(a),

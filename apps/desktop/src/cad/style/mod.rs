@@ -148,7 +148,7 @@ impl Styles {
 
     /// After an edit of `source` in the library: Kitaplığım is written to its
     /// file, the project's part into the drawing (an edit, not an undo step:
-    /// the library keeps no undo, as on the web). What to say when it could
+    /// the library keeps no undo). What to say when it could
     /// not be kept.
     pub fn changed(
         &mut self,
@@ -164,7 +164,7 @@ impl Styles {
                 let Some(doc) = doc else {
                     return Some("Açık çizim yok: projenin kitaplığı kaydedilemedi.".into());
                 };
-                // Through the command, as Python and the agent write it (plan/bakim.md BK-19): the items checked by
+                // Through the command, as Python and the agent write it: the items checked by
                 // the file's rules, an item still in use kept, the write recorded under the command's name.
                 let (items, categories) = self.library.dump(Source::Project);
                 let input = kentos_commands::LibraryEdit {
@@ -236,9 +236,9 @@ impl Styles {
                 block_proxy: self.block_proxy,
                 // CAD line types along the source curve, as the sheet and the PDF (docs/adr/1122).
                 cad_phase: true,
-                // The drawing as it is; the deep view's scene sets its own box (plan/render.md RM-24).
+                // The drawing as it is; the deep view's scene sets its own box.
                 deep: None,
-                // The viewport gives its own, from its unit (plan/render.md RM-09).
+                // The viewport gives its own, from its unit.
                 curve_tolerance: None,
             },
             view_colors: kentos_native_style::color::ViewColors {

@@ -135,8 +135,7 @@ impl App {
 
     /// A row pressed: it is chosen, and the tree has
     /// the keyboard (layer_tree.rs). A second press soon after is a double
-    /// click: a layer becomes the active one, a group opens or closes (the
-    /// web's `onActivate`).
+    /// click: a layer becomes the active one, a group opens or closes.
     pub fn layer_pressed(&mut self, id: String) {
         let now = Instant::now();
         let double = self

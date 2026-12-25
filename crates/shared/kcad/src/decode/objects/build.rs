@@ -59,7 +59,7 @@ pub(super) fn build(
             return Err(r.fail(Code::BadValue, &problem));
         }
     }
-    // A plan's part is of a kind that can be it (docs/adr/9255).
+    // A plan's part is of a kind that can be it.
     if look.plan_part.is_some() {
         let name = KINDS
             .iter()
@@ -671,7 +671,7 @@ pub(super) fn build(
                 georef: f.raster.georef.take(),
                 tiles: f.raster.tiles.take(),
             };
-            // Its place, size, bands, one source, look and opacity hold together (docs/adr/0204 §2).
+            // Its place, size, bands, one source, look and opacity hold together.
             if let Some(words) = raster.problem() {
                 return Err(r.fail(Code::BadValue, &words));
             }
@@ -689,7 +689,7 @@ pub(super) fn build(
                 style: required(r, f.cloud.style.take(), "style")?,
                 opacity: f.opacity,
             };
-            // Its files, bounds, points, look and opacity hold together (docs/adr/0207 §3).
+            // Its files, bounds, points, look and opacity hold together.
             if let Some(words) = cloud.problem() {
                 return Err(r.fail(Code::BadValue, &words));
             }
@@ -715,7 +715,7 @@ pub(super) fn bounds6(r: &mut Reader<'_>) -> Result<[f64; 6], KcadError> {
     })
 }
 
-/// Sixteen numbers: a cloud file's place, row by row (schema 251, docs/adr/5100).
+/// Sixteen numbers: a cloud file's place, row by row (schema 251).
 pub(super) fn pose16(r: &mut Reader<'_>) -> Result<[f64; 16], KcadError> {
     let at = r.position();
     let v = floats(r)?;
@@ -728,8 +728,8 @@ pub(super) fn pose16(r: &mut Reader<'_>) -> Result<[f64; 16], KcadError> {
     })
 }
 
-/// A point cloud's files (§6.6, docs/adr/0207 §3): each its one source, format, points and bounds; from schema 251
-/// its place (docs/adr/5100).
+/// A point cloud's files (§6.6): each its one source, format, points and bounds; from schema 251
+/// its place.
 pub(super) fn cloud_sources(
     r: &mut Reader<'_>,
     has: Features,
@@ -749,7 +749,7 @@ pub(super) fn cloud_sources(
                 }
                 "count" => count = Some(r.uint(u64::MAX)?),
                 "bounds" => bounds = Some(bounds6(r)?),
-                // Schema 251 (docs/adr/5100): the file's place in the drawing, 16 numbers row by row.
+                // Schema 251: the file's place in the drawing, 16 numbers row by row.
                 "pose" if has.cloud_poses => pose = Some(pose16(r)?),
                 _ => return Err(unknown(r)),
             }
@@ -767,7 +767,7 @@ pub(super) fn cloud_sources(
     })
 }
 
-/// A point cloud's look (§6.6, docs/adr/0207 §5): `render` and `size` always,
+/// A point cloud's look (§6.6): `render` and `size` always,
 /// the rest only when not their default (one spelling: no `invert` or `rgb8`
 /// false, no `sizeUnit` "px", no `shape` "round", no empty `hidden`).
 pub(super) fn cloud_style(r: &mut Reader<'_>) -> Result<PointCloudStyle, KcadError> {
@@ -858,7 +858,7 @@ pub(super) fn cloud_style(r: &mut Reader<'_>) -> Result<PointCloudStyle, KcadErr
     Ok(st)
 }
 
-/// A raster's look (§6.6, docs/adr/0204 §4): `render` and `bands` always, the
+/// A raster's look (§6.6): `render` and `bands` always, the
 /// rest only when not their default (one spelling: no `stretch` "none", no
 /// `resampling` "bilinear", no `invert` false).
 pub(super) fn raster_style(r: &mut Reader<'_>, multidim: bool) -> Result<RasterStyle, KcadError> {
@@ -936,7 +936,7 @@ pub(super) fn raster_style(r: &mut Reader<'_>, multidim: bool) -> Result<RasterS
             "altitude" => st.altitude = Some(r.float()?),
             "zFactor" => st.z_factor = Some(r.float()?),
             "nodata" => st.nodata = Some(r.float()?),
-            // Schema 38: a mesh's lines (docs/adr/0243 §5).
+            // Schema 38: a mesh's lines.
             "edges" if multidim => st.edges = Some(text(r)?),
             _ => return Err(unknown(r)),
         }
@@ -947,7 +947,7 @@ pub(super) fn raster_style(r: &mut Reader<'_>, multidim: bool) -> Result<RasterS
     Ok(st)
 }
 
-/// A raster's NetCDF variable and slice (§6.6, docs/adr/0243 §6): `variable`
+/// A raster's NetCDF variable and slice (§6.6): `variable`
 /// always; `vector`, `mesh`, `dims` and `followTime` only when given (no empty
 /// list, no false).
 pub(super) fn raster_dataset(
@@ -988,7 +988,7 @@ pub(super) fn raster_dataset(
     Ok(d)
 }
 
-/// A raster's georeference record (§6.6, docs/adr/0518 §1): its JSON, read back exactly as the writer writes it
+/// A raster's georeference record (§6.6): its JSON, read back exactly as the writer writes it
 /// (no default written, integers and floats where the contract has them); the record's own rules hold.
 pub(super) fn raster_georef(
     r: &mut Reader<'_>,
@@ -1027,7 +1027,7 @@ pub(super) fn raster_georef(
     Ok(read)
 }
 
-/// A raster's GeoPackage tile table (§6.6, docs/adr/0627 §3): `table`, `zoom`, `x` and `y`, read back exactly as the
+/// A raster's GeoPackage tile table (§6.6): `table`, `zoom`, `x` and `y`, read back exactly as the
 /// writer writes them.
 pub(super) fn raster_tiles(r: &mut Reader<'_>) -> Result<kentos_contracts::RasterTiles, KcadError> {
     let at = r.position();

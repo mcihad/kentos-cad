@@ -46,7 +46,7 @@ pub const LABEL: &str = "Daire";
 const TANGENT_KINDS: [&str; 7] = [
     "line", "polyline", "polygon", "arc", "circle", "xline", "ray",
 ];
-/// Segments of a previewed circle (the web's `tessellateCircle(…, 96)`).
+/// Segments of a previewed circle.
 const PREVIEW_SEGMENTS: f64 = 96.0;
 /// A radius at or below this writes nothing.
 const TINY: f64 = 1e-9;
@@ -501,7 +501,7 @@ impl Tool for Circle {
     }
 
     /// Ctrl+Z (ADR 0018): the circle just written (as an undo), else the
-    /// draft starts over; tangent picks stay, as on the web.
+    /// draft starts over; tangent picks stay.
     fn undo_step(&mut self, cx: &mut Context<'_>) -> bool {
         let done = self.d.undo_step(false, cx);
         self.see(cx);

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent reference of the coordinate locks (docs/adr/0267, plan/cad.md CAD-INPUT-03).
+"""Independent reference of the coordinate locks (docs/adr/0267).
 
 Writes fixtures/locks/v1/coordinates.json from the ADR's rule alone, with Python's standard library (exact fractions;
 the square root with `decimal` at 60 digits), no KentOS code. The geometry core

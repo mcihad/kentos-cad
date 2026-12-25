@@ -1,4 +1,4 @@
-//! Bir eklentinin Python'u çalışırken (plan/eklenti.md ADIM 19; docs/adr/8057 §6): an extension's commands run in a
+//! Bir eklentinin Python'u çalışırken (docs/adr/8057 §6): an extension's commands run in a
 //! process of its own, one for each extension version, in the extension's own environment (environment.rs):
 //! `<ortam>/python -I -m kentos.ext_host`, started when one of its contributions is first called (PY-RUN-05).
 //!
@@ -7,7 +7,7 @@
 //!   (PY-RUN-06…08); never another drawing than the one open when the run began (PY-RUN-16). A run is one undo step,
 //!   named after the command, taken back when it raises or is stopped. An extension is a third party's code, not the
 //!   user's own: it reads the drawing as an agent does, the values of the fields the drawing hides cut and a call
-//!   naming them refused (docs/adr/0738, 0743); the console's code is its owner's and reads it whole.
+//!   naming them refused; the console's code is its owner's and reads it whole.
 //! - **One writer at a time:** while a run that may write goes, the drawing takes no other edit, as while the
 //!   console's code runs (an edit of the user's would join its step, or be taken back with it); looking, panning and
 //!   Durdur go on (EKL-04). Nor does the console, an agent or another extension write meanwhile.
@@ -107,7 +107,7 @@ impl std::fmt::Debug for Runner {
 }
 
 /// What a run of a contribution needs, found from the manifest, the grants and the environment, ready to start.
-/// A map tool drawing: whose, which, its title and what the user draws (plan/eklenti.md ADIM 19).
+/// A map tool drawing: whose, which, its title and what the user draws.
 #[derive(Clone, Debug)]
 pub(crate) struct Capturing {
     pub ext: String,

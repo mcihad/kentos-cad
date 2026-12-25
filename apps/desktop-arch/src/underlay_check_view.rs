@@ -1,4 +1,4 @@
-//! Denetim of Altlık modeller (docs/adr/8102; plan/bim-plan.md BIM-17, B19): the chosen underlay set beside the
+//! Denetim of Altlık modeller (docs/adr/8102): the chosen underlay set beside the
 //! drawing's own model by `cad.underlay.check`, off the window's thread, and its answer one table at a time:
 //!
 //! - **Katlar:** the project's levels and the file's storeys paired by elevation, and the difference; a difference past

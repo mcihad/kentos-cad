@@ -1,8 +1,8 @@
-//! A chart's drawing list painted (docs/adr/0227 §5; the web's
-//! `ui/charts/drawChart.ts`): the core lays the chart out, this only paints
+//! A chart's drawing list painted:
+//! the core lays the chart out, this only paints
 //! its primitives with the theme's colours. The shapes go into one picture
-//! in the screen's own pixels with tiny-skia (Skia's antialiasing, as the
-//! web's canvas), the bulk points of a scatter splatted straight into it;
+//! in the screen's own pixels with tiny-skia (Skia's antialiasing),
+//! the bulk points of a scatter splatted straight into it;
 //! the texts are the interface's, drawn over it by the canvas. The paths are
 //! written once as commands, for the picture and for the canvas's outline.
 
@@ -26,8 +26,8 @@ pub(crate) enum Step {
 /// A quarter circle's control length as a share of its radius.
 const KAPPA: f32 = 0.552_284_8;
 
-/// A rectangle with rounded top or bottom corners (a bar's data end), as
-/// the web's `roundRect`: a radius at most half the width and the height.
+/// A rectangle with rounded top or bottom corners (a bar's data end):
+/// a radius at most half the width and the height.
 pub(crate) fn round_rect(x: f32, y: f32, w: f32, h: f32, rt: f32, rb: f32) -> Vec<Step> {
     let rt = rt.min(w / 2.0).min(h).max(0.0);
     let rb = rb.min(w / 2.0).min(h).max(0.0);

@@ -1,4 +1,4 @@
-"""Dijital proje yönetmeliğinin denetimleri (catalog/standards/dijital-proje; plan/bim-plan.md K10, docs/adr/8063).
+"""Dijital proje yönetmeliğinin denetimleri (catalog/standards/dijital-proje, docs/adr/8063).
 
 Kural Python'dadır, ölçü KentOS'tadır: çizimin olguları (``facts.project``) Rust'ta bir kez ölçülür, bu paket yalnız
 karar verir. Masaüstünde ve bulut işinde aynı betik çalışır.

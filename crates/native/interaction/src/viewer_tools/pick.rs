@@ -1,5 +1,5 @@
 //! Çizimden: one point on the drawing for a window that asked for it (the
-//! web's `tools/pickPointTool.ts`, docs/adr/0070). Snaps and typed
+//! web's `tools/pickPointTool.ts`). Snaps and typed
 //! coordinates work as in any command. The point goes to the host as a
 //! view change ([`ViewChange::Picked`]). Esc, Enter or a quick right click
 //! give none. The tool is not in the catalog and is not repeated

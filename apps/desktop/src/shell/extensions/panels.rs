@@ -1,4 +1,4 @@
-//! An extension's panel (docs/adr/8057 §24; plan/eklenti.md ADIM 22): its `kentos.ui.panel` drawn in the dock's Eklenti
+//! An extension's panel (docs/adr/8057 §24): its `kentos.ui.panel` drawn in the dock's Eklenti
 //! tab with KentOS's own components. A button runs one of the extension's commands with the panel's values as its
 //! parameters (`ctx.params`, by each input's id); the rows the command answers fill the panel's table, its words show
 //! under it. The extension's code never gets a widget: the panel is data, its buttons are commands, and a command runs

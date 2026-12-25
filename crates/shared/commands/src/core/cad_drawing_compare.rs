@@ -2,7 +2,7 @@
 //! the same drawing as it was.
 //!
 //! `cad.drawing.compare` pairs the objects of the drawing and of another state of it by their persistent ids and
-//! says which were added, removed or changed, geometry and attributes by the data compare core's rules (ADR 0179).
+//! says which were added, removed or changed, geometry and attributes by the data compare core's rules.
 //! The other state is the drawing some undo steps back, or a drawing file (a revision downloaded, a copy). It writes
 //! nothing.
 

@@ -16,7 +16,7 @@
 //! 3. the expected revision, then the layer (every create command's, `checks.rs`);
 //! 4. every insert's block is the drawing's (docs/adr/0144);
 //! 5. every linked text's object is the drawing's;
-//! 6. the attributes given, by the layer's fields (docs/adr/0199 §2), objects
+//! 6. the attributes given, by the layer's fields, objects
 //!    in order, names in theirs: written in their canonical text, and the
 //!    fields' defaults fill what an object does not give.
 
@@ -242,7 +242,7 @@ fn check(doc: &Document, input: &EntitiesCreate) -> Result<Checked, Stop> {
             .map(|(i, o)| (i, &o.geometry)),
         "objects",
     )?;
-    // A project line type by its name (docs/adr/0313 §1, 2720).
+    // A project line type by its name (docs/adr/0313 §1).
     for (i, object) in input.objects.iter().enumerate() {
         if let Some(name) = &object.line_pattern
             && !doc
@@ -295,7 +295,7 @@ fn check(doc: &Document, input: &EntitiesCreate) -> Result<Checked, Stop> {
         }
     }
     // The values given to the layer's fields in their canonical text, and its (and the record's
-    // subtype's) defaults where an object gives none (docs/adr/0199 §2, 0422 §2).
+    // subtype's) defaults where an object gives none.
     let mut attrs = Vec::with_capacity(input.objects.len());
     for (i, object) in input.objects.iter().enumerate() {
         let given: BTreeMap<String, Option<String>> = object

@@ -285,10 +285,10 @@ pub(crate) fn evaluate(
             .get(*i)
             .map_or(Value::Null, |n| read(Name::Variable(n))),
         Node::Call(f, arguments) => (f.run)(&arguments.iter().map(of).collect::<Vec<Value>>()),
-        Node::Not(a) => Value::Bool(!of(a).truthy()),
+        Node::Not(a) => Value::Bool(!of(a).is_true()),
         Node::Neg(a) => of(a).to_number().map_or(Value::Null, |x| Value::Num(-x)),
-        Node::Bin(BinOp::Or, a, b) => Value::Bool(of(a).truthy() || of(b).truthy()),
-        Node::Bin(BinOp::And, a, b) => Value::Bool(of(a).truthy() && of(b).truthy()),
+        Node::Bin(BinOp::Or, a, b) => Value::Bool(of(a).is_true() || of(b).is_true()),
+        Node::Bin(BinOp::And, a, b) => Value::Bool(of(a).is_true() && of(b).is_true()),
         Node::Bin(op, a, b) => binary(*op, &of(a), &of(b)),
     }
 }

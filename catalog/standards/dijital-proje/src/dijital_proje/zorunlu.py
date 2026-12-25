@@ -1,4 +1,4 @@
-"""Modelin zorunlu alanları (docs/adr/8068; plan/bim-plan.md BIM-07, plan/ifc-uyum.md IFC-02): EK-6 ve EK-7'nin zorunlu
+"""Modelin zorunlu alanları (docs/adr/8068): EK-6 ve EK-7'nin zorunlu
 satırlarından modelin bazı nesnelerinde taşımadığı her alan, nesneleriyle. Kural modeli okumaz: KentOS'un ölçtüğü
 olgulara (``facts.cad.modelGaps``: ``cad.arch.ifc``'nin yazacağı modelde, sınıfının her nesnesinde değeri olmayan
 zorunlu satır) bakar.

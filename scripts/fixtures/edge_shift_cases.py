@@ -11,7 +11,7 @@ with mpmath at 50 digits).
   shrinking to nothing or turning round.
 - A target area: A(d) = A0 + a1·d + a2·d², the root with the smaller |d|.
 
-Arcs (docs/adr/1024, plan/map-cad.md MAP-06), at 50 digits: when the edge or
+Arcs (docs/adr/1024), at 50 digits: when the edge or
 a neighbour is an arc, an arc is its own circle (centre on the chord's left
 at chord/2·cot(θ/2), θ = 4·atan(bulge), radius chord/(2·|sin(θ/2)|)). The
 moved edge is its line moved d along the unit normal, or its circle with the

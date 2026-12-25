@@ -1,8 +1,8 @@
 //! `cad.leaders.edit` v1 (docs/adr/0326 §5): a leader's arms added and taken away, leaders' landings aligned
 //! (MLEADERALIGN), block content leaders collected into one (MLEADERCOLLECT), a leader's note and content blocks, its
 //! look and style, and what its tips follow; each as one undo step named after the edit. The document keeps the tips
-//! and content blocks with their objects at every later step (`kentos_domain::leader_ties`). The web is paused
-//! (docs/adr/0228): the desktop's handler alone, passing `fixtures/commands/v1/cad.leaders.edit.json`.
+//! and content blocks with their objects at every later step (`kentos_domain::leader_ties`). The web is paused:
+//! the desktop's handler alone, passing `fixtures/commands/v1/cad.leaders.edit.json`.
 
 use std::collections::HashSet;
 

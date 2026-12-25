@@ -1,10 +1,10 @@
-//! The project's networks (document schema 33, docs/specs/kcad-v2.md §6.4.8,
-//! docs/adr/0209 §2): checked whole by the contract's rules
+//! The project's networks
+//! (document schema 33, docs/specs/kcad-v2.md §6.4.8): checked whole by the contract's rules
 //! (`networks_problem`), as the readers check them, each map's keys sorted
 //! as RFC 8949 sorts them. An optional field is written only when it has a
-//! value, a list only when it is not empty. Schema 87 (docs/adr/0521) adds a
+//! value, a list only when it is not empty. Schema 87 adds a
 //! network's `turns` and `levels` and a speed cost's `periods`. Schema 95
-//! (docs/adr/0567) a network's vehicle `profiles` and dated `closures`.
+//! a network's vehicle `profiles` and dated `closures`.
 
 use kentos_contracts::{
     DeviceTerminal, JunctionRole, NetworkClosures, NetworkConnect, NetworkCostKind, NetworkDef,
@@ -393,7 +393,7 @@ impl<'d> Encoder<'d> {
         }
     }
 
-    /// The project's networks (docs/adr/0209 §2), checked whole.
+    /// The project's networks, checked whole.
     pub(super) fn networks(&mut self, list: &'d [NetworkDef]) -> Result<(), KcadError> {
         if let Some(problem) = networks_problem(list) {
             return Err(self.fail(Code::BadValue, &problem));

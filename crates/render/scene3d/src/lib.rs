@@ -1,4 +1,4 @@
-//! KentOS's 3D scene on wgpu (docs/adr/0910 §5, plan/3d.md D1, SCENE-RENDER-01, 02): the tiles `kentos-scene3d`
+//! KentOS's 3D scene on wgpu (docs/adr/0910 §5): the tiles `kentos-scene3d`
 //! selects drawn with a depth buffer. It knows no Iced and no window: a host hands it the device, the queue and a
 //! render pass whose colour target it owns and whose depth target is a [`DepthTarget`].
 //!
@@ -20,7 +20,7 @@
 //! - Opaque ranges first, nearest tile first (early depth rejection), writing depth; the see-through ranges (a part
 //!   whose style has alpha below 1) after, farthest first, testing depth without writing it, premultiplied, biased a
 //!   hair nearer so that one lying on an opaque face covers it evenly.
-//! - Depth is reversed, `Depth32Float`, cleared to [`DEPTH_CLEAR`] (0), compared `Greater` (plan/3d.md SCENE-CAM-05, 06).
+//! - Depth is reversed, `Depth32Float`, cleared to [`DEPTH_CLEAR`] (0), compared `Greater`.
 //! - A [`Quality`] (docs/adr/8120; Uygulama ayarları › 3B görünüm kalitesi): its samples a pixel, whether the bodies'
 //!   edges are drawn (found once a content is uploaded, [`edges`]; lines over the opaque faces, before the see-through
 //!   ones) and whether their corners are darkened by the ambient light's occlusion. A host drawing at a quality above

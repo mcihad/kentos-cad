@@ -31,10 +31,10 @@ use crate::codes;
 use crate::crs_heights::{self, Grids, Heights, NoWay, grid_at_hand};
 use crate::crs_models::ModelKind;
 
-/// The areas a transformed point is read against (docs/adr/3700, the rule of a layer's objects in docs/adr/2500 §3):
-/// EPSG's areas of use of the source system and of the target system (their polygons where the registry carries them,
-/// docs/adr/4900), the datum transformation's operation's box; none where not known (a definition of the project's
-/// own, the same datum); docs/adr/5300: the operation's extent's polygon where carried.
+/// The areas a transformed point is read against (the rule of a layer's objects in docs/adr/2500 §3):
+/// EPSG's areas of use of the source system and of the target system
+/// (their polygons where the registry carries them), the datum transformation's operation's box; none where not known (a definition of the project's
+/// own, the same datum); the operation's extent's polygon where carried.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct PointAreas {
     pub source: Option<kentos_project::crs::Region>,
@@ -88,7 +88,7 @@ impl PointAreas {
     }
 }
 
-/// What a point's note says (docs/adr/3700).
+/// What a point's note says.
 pub fn point_note_words(note: &str) -> &'static str {
     match note {
         "outside_source_area" => {
@@ -157,7 +157,7 @@ fn side(settings: &ProjectSettings, given: Option<&CrsSide>, path: &str) -> Resu
         }
         None => {
             let Some(named) = kentos_project::systems::own(settings) else {
-                // A stored code the registry does not resolve is not a local project (docs/adr/1230 §1).
+                // A stored code the registry does not resolve is not a local project.
                 if settings.srid != kentos_project::crs::LOCAL_SRID {
                     return Err(fail(
                         codes::UNSUPPORTED_SRID,
@@ -446,7 +446,7 @@ pub fn answer(doc: &Document, input: &CrsTransform) -> CommandResult<CrsTransfor
     let choices = kentos_project::systems::choices(settings);
     let mut points = Vec::with_capacity(input.points.len());
     let mut unreached = Vec::new();
-    // docs/adr/3700: the boxes each point is read against.
+    // the boxes each point is read against.
     let areas = PointAreas::of(
         p.from.srid,
         p.to.srid,
@@ -472,7 +472,7 @@ pub fn answer(doc: &Document, input: &CrsTransform) -> CommandResult<CrsTransfor
         );
         match moved {
             Ok((v, z)) => {
-                // docs/adr/3700: the point read against the areas of use, its own decision.
+                // the point read against the areas of use, its own decision.
                 let notes = areas.notes(&p.from.system, &p.to.system, at, v);
                 if !notes.is_empty() {
                     flagged.push(CrsPointNotes {
@@ -632,7 +632,7 @@ pub fn answer(doc: &Document, input: &CrsTransform) -> CommandResult<CrsTransfor
             path: Some("to".into()),
         });
     }
-    // docs/adr/3700: the points beyond an area of use, how many beyond which.
+    // the points beyond an area of use, how many beyond which.
     if !flagged.is_empty() {
         let said: Vec<String> = CRS_POINT_NOTES
             .iter()
@@ -690,7 +690,7 @@ pub fn answer(doc: &Document, input: &CrsTransform) -> CommandResult<CrsTransfor
                     south: s,
                     east: e,
                     north: n,
-                    // docs/adr/5300: the extent whose polygon the points are read against.
+                    // the extent whose polygon the points are read against.
                     extent: op
                         .extent
                         .filter(|c| kentos_project::crs::extent_area(*c).is_some()),
@@ -711,7 +711,7 @@ pub fn answer(doc: &Document, input: &CrsTransform) -> CommandResult<CrsTransfor
     }
 }
 
-/// The reasons a chain is limited, in their order (docs/adr/1230 §3).
+/// The reasons a chain is limited, in their order.
 pub const REASONS: [&str; 7] = [
     "points_outside",
     "accuracy_unknown",
@@ -799,7 +799,7 @@ fn degrees([west, south, east, north]: [f64; 4]) -> DegreeBox {
     }
 }
 
-/// The coordinate chain of an answer (docs/adr/1230): the sides, what each step's accuracy rests on, the grids
+/// The coordinate chain of an answer: the sides, what each step's accuracy rests on, the grids
 /// with their extents, the verdict and the numeric budget.
 fn chain(
     settings: &ProjectSettings,

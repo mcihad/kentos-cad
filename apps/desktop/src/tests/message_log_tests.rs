@@ -84,7 +84,7 @@ fn what_is_typed_in_the_command_line_comes_back_with_its_arrow() {
     let _ = app.update(Message::CommandRun("L".into()));
     let _ = app.update(Message::CommandInput("0,0".into()));
     let _ = app.update(Message::CommandSubmitted);
-    // Typed twice in a row: kept once, as the web's `remember`.
+    // Typed twice in a row: kept once.
     let _ = app.update(Message::CommandInput("0,0".into()));
     let _ = app.update(Message::CommandSubmitted);
     assert_eq!(

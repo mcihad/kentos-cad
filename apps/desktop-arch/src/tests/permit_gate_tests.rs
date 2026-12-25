@@ -1,4 +1,4 @@
-//! Ruhsat yayınının kapısı (docs/adr/8065; plan/bim-plan.md BIM-04): on the section building (fixtures/arch/v1/
+//! Ruhsat yayınının kapısı (docs/adr/8065): on the section building (fixtures/arch/v1/
 //! section-building.kcad, written without KentOS code), a permit set's Paftaları toplu yayınla keeps Yayınla shut while a
 //! section is stale or a model layer holds free drawing, says each with its object, and opens once they are mended; the
 //! Mimari audit lists the same and its Düzelt draws the section again.

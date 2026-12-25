@@ -1,4 +1,4 @@
-//! A layer's fields (docs/adr/0199 §1) hold to the shared cases the
+//! A layer's fields hold to the shared cases the
 //! independent reference writes (scripts/fixtures/layer_field_cases.py,
 //! fixtures/layer-fields/v1/cases.json): a value's canonical text or why
 //! not, a field list's first problem and a value's display, word for word.
@@ -106,7 +106,7 @@ fn a_field_reads_and_writes_the_contract_shape() {
     assert_eq!(plain, json!({ "name": "Ad", "kind": "text" }));
 }
 
-/// How a field's column says the table makes its value (docs/adr/0754 §1): an identity's clause, a generated column's
+/// How a field's column says the table makes its value: an identity's clause, a generated column's
 /// with its expression (one cut short keeps what it has), else a default; only an always-numbered identity and a
 /// generated column refuse a kept record's change.
 #[test]

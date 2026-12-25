@@ -1,4 +1,4 @@
-//! A wall's path edited (docs/adr/0340 §4, plan/cad.md `CAD-ARCH-10`): split where a point is nearest it, reversed,
+//! A wall's path edited (docs/adr/0340 §4): split where a point is nearest it, reversed,
 //! its end run on to another path, cut back where it crosses another path. Arcs stay arcs, cut exactly
 //! (`ops::path::sub_path`); a straight last edge runs on itself, an arc's on a straight edge along its tangent. The
 //! paths' bulges are one per vertex, an open path's last 0, as the document keeps a wall's.

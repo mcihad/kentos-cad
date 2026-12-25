@@ -194,7 +194,7 @@ impl Document {
             .map(|slots| (slots, detached))
     }
 
-    /// Adds objects with the persistent ids given (a caller's new records, docs/adr/0440 §2) as one change;
+    /// Adds objects with the persistent ids given (a caller's new records) as one change;
     /// inside a transaction they join it. Nothing is added when an id is taken or slots run out.
     pub fn add_many_with_uids(
         &mut self,
@@ -316,7 +316,7 @@ impl Document {
         true
     }
 
-    /// Gives a layer its fields as one undo step “Alanlar” (docs/adr/0199 §3):
+    /// Gives a layer its fields as one undo step “Alanlar”:
     /// the schema `fields` (empty: none), and the keys `renames` moves on the
     /// layer's objects (old → new, all at once, so two may swap), their values
     /// kept; a deleted field's values stay as attributes without a schema.
@@ -346,7 +346,7 @@ impl Document {
             &kentos_contracts::forms_of_layer(&self.settings.forms, id),
             &[],
         );
-        // A linked field's values are its list's (docs/adr/0430): a new link to a list the project lacks
+        // A linked field's values are its list's: a new link to a list the project lacks
         // or one the field cannot take is refused, a list gone leaves the copy.
         for f in &fields {
             let Some(id) = &f.domain else { continue };
@@ -401,7 +401,7 @@ impl Document {
             }
         }
         let mut next_node = node.clone();
-        // The subtypes follow the fields (docs/adr/0422 §1): what is gone leaves them.
+        // The subtypes follow the fields: what is gone leaves them.
         next_node.subtypes = node
             .subtypes
             .as_ref()
@@ -411,9 +411,9 @@ impl Document {
             &fields,
             next_node.subtypes.as_ref(),
         );
-        // A record rule's fields follow too (docs/adr/0438 §1); its expression followed the renames.
+        // A record rule's fields follow too; its expression followed the renames.
         next_node.rules = kentos_contracts::follow_layer_rules(&next_node.rules, &fields);
-        // An index over a field that is gone goes whole (docs/adr/0758 §1).
+        // An index over a field that is gone goes whole.
         next_node.indexes = kentos_contracts::follow_layer_indexes(&node.indexes, &fields);
         if before == fields && changes.is_empty() {
             return Ok(false);
@@ -770,8 +770,8 @@ impl Document {
     }
 
     /// Adds a layer or a group as one undo step, “Katman ekle” or “Grup
-    /// ekle” (into the open transaction or group, if one is, under its name;
-    /// the web's `CadDocument.addLayer`). It goes last into `parent` when
+    /// ekle”
+    /// (into the open transaction or group, if one is, under its name). It goes last into `parent` when
     /// that is a group, last into the group of `parent` when that is a
     /// layer, last at the top otherwise (an unknown `parent` too); the group
     /// it enters opens, and undo leaves it open (a view state). With
@@ -792,7 +792,7 @@ impl Document {
     /// [`Document::add_layer`] at `index` among the group's nodes (first on
     /// top; none or past the end: last, drawn under everything else) and
     /// named `label` (none: “Katman ekle” or “Grup ekle”), as
-    /// `cad.layers.service` places a service layer (docs/adr/0208 §15).
+    /// `cad.layers.service` places a service layer.
     pub fn add_layer_at(
         &mut self,
         new: NewLayer,
@@ -1003,7 +1003,7 @@ pub(crate) fn set_slot(entity: &mut Entity, slot: Slot) {
     base_mut(entity).id = slot.0;
 }
 
-/// A layer's new fields keep their stable ids (docs/adr/0401 §2): a field keeps the id it had (found
+/// A layer's new fields keep their stable ids: a field keeps the id it had (found
 /// by its rename's source or by its name); a field a form of the layer binds by its name gets that
 /// name as its id when it is renamed, so the form still finds it. A new field whose name a kept id
 /// already holds gets a fresh id, the name and a number. A field given an id keeps it.
@@ -1052,7 +1052,7 @@ pub(crate) fn keep_field_ids(
     fields
 }
 
-/// The undo step's parts for a layer's own places that a rename changed (docs/adr/0414 §2): its
+/// The undo step's parts for a layer's own places that a rename changed: its
 /// table rules, filter, labels, time, card and actions.
 fn followed_ops(node: &kentos_contracts::LayerNode, next: &kentos_contracts::LayerNode) -> Vec<Op> {
     let layer = &node.id;

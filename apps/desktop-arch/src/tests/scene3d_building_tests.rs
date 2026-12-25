@@ -1,4 +1,4 @@
-//! 3B görünüm of a building (scene3d_building.rs, docs/adr/8067, 8119; plan/bim-plan.md BIM-06): on the section
+//! 3B görünüm of a building (scene3d_building.rs, docs/adr/8067, 8119): on the section
 //! building (fixtures/arch/v1/section-building.kcad, written without KentOS code) the window's viewer shows the bodies
 //! the IFC file holds, as many as it holds; a click on a wall selects it in the plan and the plan's selection shows in
 //! 3D; the storeys and the rooms hide; an edit makes the model again and the view stays; two rooms of one storey that
@@ -13,7 +13,7 @@ use kentos_scene3d::Viewport;
 use crate::app::{App, Message};
 use crate::scene3d_window::Event as W;
 
-// The tests by topic (plan/bakim.md BK-40).
+// The tests by topic.
 #[path = "scene3d_building_tests/behaviour.rs"]
 mod behaviour;
 #[path = "scene3d_building_tests/screens.rs"]

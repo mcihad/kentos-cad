@@ -23,7 +23,7 @@ use crate::naming::name;
 
 #[path = "arch/emsal.rs"]
 mod emsal;
-// The building's stages, each a function (plan/bakim.md BK-40).
+// The building's stages, each a function.
 mod stages;
 pub use emsal::EmsalArea;
 use emsal::emsal_state;

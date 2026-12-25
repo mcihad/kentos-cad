@@ -1,4 +1,4 @@
-//! Veri çıkarımı (docs/adr/1030 §8; plan/cad-advanced.md CAD-ADV-13): a recipe written in the window, the rows
+//! Veri çıkarımı (docs/adr/1030 §8): a recipe written in the window, the rows
 //! `cad.extract.run` gives for it shown as it changes (nothing written), then Tabloyu yerleştir places the table
 //! `cad.extract.table` writes (kentos_interaction::extract_place). Tarifi kaydet and Tarif aç keep a recipe in a
 //! `.kxtarif` file (kentos_formats::extract::recipe_file) for another drawing.

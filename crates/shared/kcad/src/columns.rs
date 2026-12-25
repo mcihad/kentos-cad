@@ -40,7 +40,7 @@
 //! | leader | n; arrow if any (its place in `LeaderArrow::ALL`) | pts (2n), height, rotation, arrow size if any | text if any, its scales as JSON if any (option 4) |
 //! | table | n, m, r, then per cell row its length; q if merges, then row, col, rows, cols per range; a if aligns, then each its place in `TableAlign::ALL`; grid if any (its place in `TableGrid::ALL`); font if any; source if any: its kind (0 coordinates, 1 areas, 2 attributes, 3 file), then k objects, or a file's sheet flag (0 or 1) | p, rotation, height, rows (n), columns (m), oblique if any, frame if any | each cell (row by row), text style if any, the source's objects (UUID text) or the file's name and sheet, then schema 68's styles, formulas, fields, link and block schedule as one JSON object if any (docs/adr/0327) |
 //! | image | n if clip | p, width, height, rotation, clip (2n) if clip, opacity if any | asset if any, file if any |
-//! | raster | width, height, bands, sample (its place in `RASTER_SAMPLES`), srid; the look's kind (`RASTER_RENDERS`), its band count and bands, its stretch (`RASTER_STRETCHES`), its flags (`LOOK_*`); a dataset's dimension count and flags, each dimension's index, value count and flags | affine (6), opacity if any; the look's min, max, azimuth, altitude, z factor and nodata, each if any; each dimension's values | the look's ramp if any, its edges if any, asset if any, file if any, url if any; a dataset's variable, vector, mesh, each dimension's name and units; its georeference record as one JSON text if any (option 5, docs/adr/0518); its tile table as one JSON text if any (option 6, docs/adr/0627) |
+//! | raster | width, height, bands, sample (its place in `RASTER_SAMPLES`), srid; the look's kind (`RASTER_RENDERS`), its band count and bands, its stretch (`RASTER_STRETCHES`), its flags (`LOOK_*`); a dataset's dimension count and flags, each dimension's index, value count and flags | affine (6), opacity if any; the look's min, max, azimuth, altitude, z factor and nodata, each if any; each dimension's values | the look's ramp if any, its edges if any, asset if any, file if any, url if any; a dataset's variable, vector, mesh, each dimension's name and units; its georeference record as one JSON text if any (option 5); its tile table as one JSON text if any (option 6) |
 //! | record | | | |
 //! | wall | n, 1 if bulges | pts (2n), bulges (n) if any | the rest of its source (closed, width, justify, offset, style, components, caps, fill, height, arch, joins, cleanup) as one JSON object (docs/adr/0339, 0340) |
 //! | space | | | its parts and the rest of its source (seed, method, number, name, usage, arch, height, finishes, broken) as one JSON object (docs/adr/0342) |
@@ -49,13 +49,13 @@
 //! | tag | | | its fields (of, at, content, shape, size, leader, text, anchor, broken) as one JSON object (docs/adr/0344) |
 //! | viewmark | | | its fields (form, points, radius, at, angle, flip, mark, target, size, label, broken) as one JSON object (docs/adr/0345) |
 //! | slab | | | its fields (parts, role, thickness, offset, arch, material, edge, excluded) as one JSON object (docs/adr/0722) |
-//! | pointcloud | srid, n (files); the look's kind (its place in `CloudRender::ALL`), its flags (`CLOUD_*`), the hidden classes' count and classes; per file its format (its place in `CloudFormat::ALL`) and source (1 asset, 2 file, 4 url; 8 added with a place, docs/adr/5100) | bounds (6), count, the look's size, opacity if any, the look's min and max if any; per file its count and bounds (6), its place (16) if any | the look's ramp if any; per file its asset, file or url |
+//! | pointcloud | srid, n (files); the look's kind (its place in `CloudRender::ALL`), its flags (`CLOUD_*`), the hidden classes' count and classes; per file its format (its place in `CloudFormat::ALL`) and source (1 asset, 2 file, 4 url; 8 added with a place) | bounds (6), count, the look's size, opacity if any, the look's min and max if any; per file its count and bounds (6), its place (16) if any | the look's ramp if any; per file its asset, file or url |
 //!
 //! A point is two floats, x then y. Flags: 1 colour, 2 label, 4 symbol, 8
 //! line weight (docs/adr/0139); a
 //! kind's optional fields from bit 8 up, in the order the table names them
-//! (point: z; line: za, zb, ma, mb (docs/adr/0224); polyline and polygon:
-//! bulges, holes, zs, parts, ms (docs/adr/0224), closed (no value), widths
+//! (point: z; line: za, zb, ma, mb; polyline and polygon:
+//! bulges, holes, zs, parts, ms, closed (no value), widths
 //! (docs/adr/0258; a polygon has neither, the columns carry them anyway so
 //! that the encoder refuses them with their place); text: align, width factor, mask (no value; docs/adr/0145), link
 //! (docs/adr/0175), box width, line spacing, runs (docs/adr/0182; a run's
@@ -73,8 +73,8 @@
 //! docs/adr/0146), arrow size (docs/adr/0205 §7); table: merges, aligns, header (no value), grid, text
 //! style, font, bold (no value), italic (no value), oblique, source, frame
 //! (docs/adr/0184); image: mirror (no value), asset, file, clip, opacity
-//! (docs/adr/0192); raster: asset, file, opacity (docs/adr/0204), url
-//! (docs/adr/0207); pointcloud: opacity (docs/adr/0207)). A
+//! (docs/adr/0192); raster: asset, file, opacity, url;
+//! pointcloud: opacity). A
 //! hole's flags: 1 bulges, 2 elevations; a part's: 1 bulges, 2 elevations, 4
 //! holes, 8 measures.
 //!
@@ -103,7 +103,7 @@
 //! every number after it. A path's `zs` numbers follow its bulges and come
 //! before its holes', though its flag (bit 10) is the last of the three.
 //!
-//! Vertex measures (docs/adr/0224) are laid out as elevations are: a line's
+//! Vertex measures are laid out as elevations are: a line's
 //! ends two optional floats after its elevations, a path's or a part's `ms`
 //! a list after its `zs` (NaN a vertex without one). A polygon has none; the
 //! columns carry one anyway so that the encoder refuses it with its place.
@@ -164,10 +164,10 @@ const LOOK_ALTITUDE: u32 = 32;
 const LOOK_Z_FACTOR: u32 = 64;
 const LOOK_NODATA: u32 = 128;
 const LOOK_NEAREST: u32 = 256;
-/// A mesh's lines' colour (docs/adr/0243 §5): a text after the ramp.
+/// A mesh's lines' colour: a text after the ramp.
 const LOOK_EDGES: u32 = 512;
 
-/// A point cloud's look's flags (docs/adr/0207 §5).
+/// A point cloud's look's flags.
 const CLOUD_MIN: u32 = 1;
 const CLOUD_MAX: u32 = 2;
 const CLOUD_RAMP: u32 = 4;
@@ -179,7 +179,7 @@ const CLOUD_SQUARE: u32 = 64;
 const SOURCE_ASSET: u32 = 1;
 const SOURCE_FILE: u32 = 2;
 const SOURCE_URL: u32 = 4;
-/// A point cloud file with a place in the drawing (docs/adr/5100): its 16 numbers follow its bounds.
+/// A point cloud file with a place in the drawing: its 16 numbers follow its bounds.
 const SOURCE_POSE: u32 = 8;
 
 pub const KINDS: [&str; 35] = [
@@ -224,7 +224,7 @@ const COLOR: u32 = 1;
 const LABEL: u32 = 2;
 const SYMBOL: u32 = 4;
 const WEIGHT: u32 = 8;
-/// An object's labels pinned by hand (docs/adr/0212 §2): after the symbol, how many, then each pin's
+/// An object's labels pinned by hand: after the symbol, how many, then each pin's
 /// bits (`PIN_CLASS` …) and its class (a text), place (two floats) and turn (a float) as it has them.
 const PINS: u32 = 16;
 const PIN_CLASS: u32 = 1;
@@ -260,7 +260,7 @@ const LOOK_SYMBOL_PLACE: u32 = 256;
 const LOOK_SYMBOL_OF: u32 = 512;
 /// A hatch's background (docs/adr/9382): its `#RRGGBB` as text, after the symbol's object.
 const LOOK_BACKGROUND: u32 = 1024;
-/// An object's part in the zoning plan (docs/adr/9255): its place in `PlanPart::ALL`, an int after the background.
+/// An object's part in the zoning plan: its place in `PlanPart::ALL`, an int after the background.
 const LOOK_PLAN_PART: u32 = 2048;
 /// A kind's optional fields, in the order the module's table names them.
 const OPT: [u32; 19] = [

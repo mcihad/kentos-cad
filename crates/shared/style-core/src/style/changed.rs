@@ -38,7 +38,7 @@ fn recolor_markers(layers: &mut [Option<MarkerLayer>], c: &str) {
     }
 }
 
-/// The symbol with its **main colour** `c` (docs/adr/0213 §2.10): a fill
+/// The symbol with its **main colour** `c`: a fill
 /// symbol's fills (not its edges), a line symbol's lines and the marks along
 /// them, a marker symbol's shapes, drawings and texts.
 pub fn with_color(symbol: &Symbol, c: &str) -> Symbol {

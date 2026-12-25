@@ -1,6 +1,6 @@
 //! `cad.options.query` v1 (docs/adr/0788 §2): the project's design option sets with each option's objects counted by
 //! kind, its spaces' area and its walls' length; the set and option an object is in; and two options of a set compared,
-//! their objects paired by place as Veri karşılaştır pairs them (`ops::compare`, docs/adr/0179); and two combinations
+//! their objects paired by place as Veri karşılaştır pairs them (`ops::compare`); and two combinations
 //! compared set by set where they show different options (docs/adr/0809). Read-only. The shared cases are
 //! `fixtures/commands/v1/cad.options.query.json`, `.combos.json` and `.compare-combos.json`.
 

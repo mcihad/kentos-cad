@@ -1,4 +1,4 @@
-//! IFC modeli (ifc_viewer.rs, plan/ifc-uyum.md IFC-12 "İlk kabul", docs/adr/8073): the section building's file
+//! IFC modeli (ifc_viewer.rs, docs/adr/8073): the section building's file
 //! (fixtures/arch/v1/section-building.kcad, written without KentOS code, exported by `cad.arch.ifc`) opens in the
 //! viewer with as many bodies as the file holds and its storeys in the tree; a click on a wall reads its details as the
 //! drawing made them and chooses it in the plan, and the plan's choice is chosen in the viewer; a broken file is refused

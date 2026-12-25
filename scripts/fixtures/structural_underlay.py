@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The section building's structural model (docs/adr/8102; plan/bim-plan.md BIM-17, B19), written by IfcOpenShell, not by
+"""The section building's structural model (docs/adr/8102), written by IfcOpenShell, not by
 KentOS: the alignment and clash checks' independent other discipline.
 
 The architecture is fixtures/arch/v1/ifc/kesit-binasi-tam.ifc (KentOS's file of the section building on TUREF / TM33,

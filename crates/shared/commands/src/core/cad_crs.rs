@@ -10,7 +10,7 @@
 //! Points are the side's own units: metres east and north on a grid, degrees longitude and latitude on a
 //! geographic system; heights in the side's vertical unit.
 //!
-//! The answer also carries the coordinate chain (docs/adr/1230): each side's horizontal and vertical system, axes,
+//! The answer also carries the coordinate chain: each side's horizontal and vertical system, axes,
 //! unit and epoch with where it came from, the grids read with their extents, what each step's accuracy rests on,
 //! whether the chain is complete or limited and why, and the engine's numeric budget against PROJ.
 
@@ -76,7 +76,7 @@ pub struct SourceUncertainty {
 /// Refusals (`CommandError.code`), checked in this order: `nothing_to_transform` (none, or more than 100 000), `not_finite`
 /// (a coordinate or height not finite), `unknown_srid` (a side's EPSG code not in the registry), `no_system` (a side
 /// is the project's and the project has none), `unsupported_srid` (a side is the project's and its stored EPSG code
-/// is not one the registry resolves, docs/adr/1230 §1), `invalid_heights` (a side's heights against their rules),
+/// is not one the registry resolves), `invalid_heights` (a side's heights against their rules),
 /// `invalid_epoch` (an epoch outside 1900–2100), `invalid_uncertainty` (not 0 or more); then the way:
 /// `no_datum_link` (a datum of the project's without a way to WGS 84), `grid_missing` (the project's datum choice is
 /// a grid this device does not have); `heights_unknown` (heights given and one side says what they are, the other
@@ -172,7 +172,7 @@ pub struct AreaOfUse {
     pub east: f64,
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "deg")))]
     pub north: f64,
-    /// docs/adr/5300: the EPSG extent whose polygon a point is read against (the box: approximate, for selecting).
+    /// the EPSG extent whose polygon a point is read against (the box: approximate, for selecting).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub extent: Option<u32>,
@@ -268,7 +268,7 @@ pub struct UnreachedPoint {
     pub reason: String,
 }
 
-/// What a transformed point may lie beyond (docs/adr/3700, as a layer's objects in docs/adr/2500 §3), in this order:
+/// What a transformed point may lie beyond (as a layer's objects in docs/adr/2500 §3), in this order:
 /// EPSG's area of use of the source system (read at the point on the source's datum), of the datum transformation's
 /// operation (the same place; none when the datum stays or the way is the project's own), of the target system (where
 /// the point lands). A box is approximate (IOGP GN 7-1 §5.7): a note warns, it does not refuse.
@@ -278,7 +278,7 @@ pub const CRS_POINT_NOTES: [&str; 3] = [
     "outside_target_area",
 ];
 
-/// A transformed point beyond an area of use (docs/adr/3700): its place in `points` and its notes ([`CRS_POINT_NOTES`]).
+/// A transformed point beyond an area of use: its place in `points` and its notes ([`CRS_POINT_NOTES`]).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -289,8 +289,8 @@ pub struct CrsPointNotes {
 }
 
 /// Output of `cad.crs.transform` v1: the points in the target's units (none where unreached), the unreached ones,
-/// the operation's record, the report and the coordinate chain (docs/adr/1230); the points beyond an area of use, each
-/// with its notes (docs/adr/3700: the decision point by point, the chain's stays the call's).
+/// the operation's record, the report and the coordinate chain; the points beyond an area of use, each
+/// with its notes (the decision point by point, the chain's stays the call's).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -304,7 +304,7 @@ pub struct CrsTransformed {
     pub flagged: Vec<CrsPointNotes>,
 }
 
-/// The families of horizontal systems KentOS's engine resolves (docs/adr/1230 §1). A system outside them, or an EPSG
+/// The families of horizontal systems KentOS's engine resolves. A system outside them, or an EPSG
 /// code the registry does not hold, is refused by name: a stored code is not assumed resolvable.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -349,7 +349,7 @@ pub struct ChainVertical {
     pub geoid: Option<crate::heights::GeoidModel>,
 }
 
-/// One side of the chain (docs/adr/1230 §1): its horizontal system (EPSG code when the registry's, name, family,
+/// One side of the chain: its horizontal system (EPSG code when the registry's, name, family,
 /// datum, unit, the order KentOS reads x and y in and the order EPSG gives the axes), the datum ensemble's accuracy
 /// when the datum is one (WGS 84: EPSG says 2 m), what its heights rest on, and its epoch with where it came from.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -406,7 +406,7 @@ pub struct DegreeBox {
     pub north: f64,
 }
 
-/// A grid the chain read (docs/adr/1230 §2): what it does, its name, its file's SHA-256 (its version: another file
+/// A grid the chain read: what it does, its name, its file's SHA-256 (its version: another file
 /// is another grid), the box its nodes cover (degrees; a point beyond has no value) and the accuracy the project
 /// states for it (none: not stated; a geoid's and a velocity grid's are not known here).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -422,7 +422,7 @@ pub struct ChainGrid {
     pub accuracy: Option<f64>,
 }
 
-/// What a step's accuracy rests on (docs/adr/1230 §2): exact (a conversion, a unit change), EPSG's registry, the
+/// What a step's accuracy rests on: exact (a conversion, a unit change), EPSG's registry, the
 /// project's own statement (its Helmert or grid), or nothing (a geoid model, a velocity grid).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -435,7 +435,7 @@ pub enum AccuracyBasis {
 }
 
 /// Whether the chain is complete (every step's accuracy stated, the epochs settled, every point reached, heights
-/// carried by a stated rule) or limited, and why (docs/adr/1230 §3). A limited answer is never a precise one.
+/// carried by a stated rule) or limited, and why. A limited answer is never a precise one.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -444,7 +444,7 @@ pub enum ChainStatus {
     Limited,
 }
 
-/// The engine's numeric budget for the call (docs/adr/1230 §4): how far its numbers may lie from an independent
+/// The engine's numeric budget for the call: how far its numbers may lie from an independent
 /// engine's (PROJ) for the same operation — the target's horizontal units (metres on a grid, degrees on a geographic
 /// system) and metres of height. Not an accuracy: the transformation's is the report's.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -457,7 +457,7 @@ pub struct NumericBudget {
     pub vertical: f64,
 }
 
-/// The coordinate chain of a call (docs/adr/1230): the two sides, the basis of each step's accuracy (in the
+/// The coordinate chain of a call: the two sides, the basis of each step's accuracy (in the
 /// operation's steps' order), the grids read, the verdict and its reasons (in a fixed order: `points_outside`,
 /// `accuracy_unknown`, `height_accuracy_unknown`, `heights_unchanged`, `epoch_unknown`, `datum_ensemble`,
 /// `unofficial_operation`) and the numeric budget.

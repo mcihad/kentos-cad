@@ -56,38 +56,38 @@ pub(crate) struct Features {
     pub(super) images: bool,
     /// Schema 25: a text's curve, `path` (docs/adr/0196).
     pub(super) text_paths: bool,
-    /// Schema 26: a layer's fields, `fields` (docs/adr/0199 §1).
+    /// Schema 26: a layer's fields, `fields`.
     pub(crate) layer_fields: bool,
-    /// Schema 27: the settings' topology rules (docs/adr/0202 §7).
+    /// Schema 27: the settings' topology rules.
     pub(crate) topology: bool,
-    /// Schema 28: the survey settings' a priori standard deviations (docs/adr/0203 §1).
+    /// Schema 28: the survey settings' a priori standard deviations.
     pub(crate) survey_sigmas: bool,
-    /// Schema 29: the `raster` kind (docs/adr/0204 §2).
+    /// Schema 29: the `raster` kind.
     pub(super) rasters: bool,
-    /// Schema 31: the `pointcloud` kind and a raster's `url` (docs/adr/0207).
+    /// Schema 31: the `pointcloud` kind and a raster's `url`.
     pub(super) point_clouds: bool,
     /// Schema 32: a layer node's `service` and `feed`, the settings'
-    /// `connections` (docs/adr/0208 §2).
+    /// `connections`.
     pub(crate) services: bool,
-    /// Schema 33: the settings' `networks` (docs/adr/0209 §2).
+    /// Schema 33: the settings' `networks`.
     pub(crate) networks: bool,
-    /// Schema 34: a layer node's `time`, `scenario` and `replaces` (docs/adr/0210 §2).
+    /// Schema 34: a layer node's `time`, `scenario` and `replaces`.
     pub(crate) temporal: bool,
-    /// Schema 35: a layer node's `filter` (docs/adr/0211 §2).
+    /// Schema 35: a layer node's `filter`.
     pub(crate) filters: bool,
-    /// Schema 36: the label engine's fields, a layer style's `labels`, an object's `labelPins` (docs/adr/0212 §2).
+    /// Schema 36: the label engine's fields, a layer style's `labels`, an object's `labelPins`.
     pub(crate) labels: bool,
-    /// Schema 37: the settings' `variables` (docs/adr/0214 §2.3).
+    /// Schema 37: the settings' `variables`.
     pub(crate) variables: bool,
-    /// Schema 38: a raster's `dataset` and its look's `edges` (docs/adr/0243 §6).
+    /// Schema 38: a raster's `dataset` and its look's `edges`.
     pub(super) multidim: bool,
-    /// Schema 39: the vertex measures (`ma`, `mb`, a polyline's and its parts' `ms`; docs/adr/0224).
+    /// Schema 39: the vertex measures (`ma`, `mb`, a polyline's and its parts' `ms`).
     pub(super) measures: bool,
     /// Schema 40: an object's `attachments`, a layer's `actions` and `card` (docs/adr/0225).
     pub(crate) attachments: bool,
     /// Schema 41: a layer's `compose` (docs/adr/0226 §3, §4).
     pub(crate) compose: bool,
-    /// Schema 42: the settings' `addressLocators` (docs/adr/0229 §2).
+    /// Schema 42: the settings' `addressLocators`.
     pub(crate) addresses: bool,
     /// Schema 43: a dimension's `refs` (docs/adr/0249 §4).
     pub(super) dimension_refs: bool,
@@ -151,7 +151,7 @@ pub(crate) struct Features {
     /// Schema 131 (docs/adr/0733): a block insert's level and phase, a space's skirting finish, a schedule's fixtures,
     /// new fields, type filter, headings and subtotals.
     pub(crate) fixtures: bool,
-    /// Schema 132 (docs/adr/0735): the data profiles and mappings the project carries.
+    /// Schema 132: the data profiles and mappings the project carries.
     pub(crate) profile_files: bool,
     pub(crate) standard_docs: bool,
     /// Schema 180 (docs/adr/1000 §2): review notes.
@@ -166,20 +166,20 @@ pub(crate) struct Features {
     pub(crate) dimension_text_styles: bool,
     /// Schema 187 (docs/adr/1025): a leader style's text style.
     pub(crate) leader_text_styles: bool,
-    /// Schema 188 (docs/adr/1200 §2): a map project's work structure.
+    /// Schema 188: a map project's work structure.
     pub(crate) map_work: bool,
     pub(crate) map_work_relative: bool,
-    /// Schema 194 (docs/adr/1340 §5): a map project's GNSS archive.
+    /// Schema 194: a map project's GNSS archive.
     pub(crate) map_survey: bool,
-    /// Schema 195 (docs/adr/1520): a map project's terrain surfaces.
+    /// Schema 195: a map project's terrain surfaces.
     pub(crate) map_surfaces: bool,
-    /// Schema 196 (docs/adr/1560): a terrain surface's edits.
+    /// Schema 196: a terrain surface's edits.
     pub(crate) surface_edits: bool,
-    /// Schema 197 (docs/adr/1580): a map project's graded pads.
+    /// Schema 197: a map project's graded pads.
     pub(crate) map_platforms: bool,
-    /// Schema 198 (docs/adr/1720): a map project's drawings kept with their sources' stamps.
+    /// Schema 198: a map project's drawings kept with their sources' stamps.
     pub(crate) map_drawings: bool,
-    /// Schema 199 (docs/adr/1740): a GNSS archive's baselines, known points and network adjustments.
+    /// Schema 199: a GNSS archive's baselines, known points and network adjustments.
     pub(crate) gnss_network: bool,
     /// Schema 190 (docs/adr/1129): the accepted standards findings.
     pub(crate) standard_exceptions: bool,
@@ -196,20 +196,20 @@ pub(crate) struct Features {
     pub(crate) join_views: bool,
     pub(crate) linear_events: bool,
     pub(crate) lineage: bool,
-    /// Schema 98: a layer's source system and the map's system (docs/adr/0583).
+    /// Schema 98: a layer's source system and the map's system.
     pub(crate) source_crs: bool,
     /// Schema 102: a layer's type and the project's Otomatik seçim (docs/adr/0622 §5).
     pub(crate) layer_geometry: bool,
     /// Schema 99: a topology exception's geometry digest (docs/adr/0589).
     pub(crate) exception_digests: bool,
-    /// Schema 189: the topology quality profile and an exception's review fields (docs/adr/1260).
+    /// Schema 189: the topology quality profile and an exception's review fields.
     pub(crate) topology_reviews: bool,
     /// Schema 100: a georeference record's `crs` (docs/adr/0594 §1).
     pub(crate) georef_crs: bool,
-    /// Schema 90: a layer time's system time attributes (docs/adr/0537).
+    /// Schema 90: a layer time's system time attributes.
     pub(crate) recorded_time: bool,
     pub(crate) source_bases: bool,
-    /// Schema 92: a source base's field records (docs/adr/0553 §1).
+    /// Schema 92: a source base's field records.
     pub(crate) source_field_bases: bool,
     /// Schema 85: an insert's clipping and a PDF underlay's page and look (docs/adr/0351).
     pub(crate) clipping: bool,
@@ -217,89 +217,89 @@ pub(crate) struct Features {
     pub(crate) heights: bool,
     /// Schema 87: a network's turns and levels, a speed cost's periods.
     pub(crate) network_turns: bool,
-    /// Schema 93: a network's terminals and subnetworks (docs/adr/0557).
+    /// Schema 93: a network's terminals and subnetworks.
     pub(crate) network_terminals: bool,
     pub(crate) network_configs: bool,
     pub(crate) network_profiles: bool,
-    /// Schema 96: a closure's weekdays and hours (docs/adr/0568).
+    /// Schema 96: a closure's weekdays and hours.
     pub(crate) timed_closures: bool,
-    /// Schema 88: a raster's georeference record (docs/adr/0518 §1).
+    /// Schema 88: a raster's georeference record.
     pub(crate) georef: bool,
-    /// Schema 103: a raster's GeoPackage tile table (docs/adr/0627 §3).
+    /// Schema 103: a raster's GeoPackage tile table.
     pub(crate) raster_tiles: bool,
     /// Schema 104: a layer field's kinds of docs/adr/0629 §2.
     pub(crate) field_kinds: bool,
     pub(crate) withheld_fields: bool,
-    /// Schema 133: a layer field's bound column, what the table makes and refers to (docs/adr/0753).
+    /// Schema 133: a layer field's bound column, what the table makes and refers to.
     pub(crate) field_columns: bool,
     pub(crate) table_constraints: bool,
-    /// Schema 135 (docs/adr/0801): what a CAD project is drawn for.
+    /// Schema 135: what a CAD project is drawn for.
     pub(crate) cad_work: bool,
-    /// Schema 159 (plan/road.md Y1.1): `cadWork` may be `road`.
+    /// Schema 159: `cadWork` may be `road`.
     pub(crate) road_work: bool,
-    /// Schema 166: a road template's pavement and a volume's rule (docs/adr/0975 §2).
+    /// Schema 166: a road template's pavement and a volume's rule.
     pub(crate) road_pavement: bool,
-    /// Schema 167: a superelevation's axis of rotation (docs/adr/0931 §2).
+    /// Schema 167: a superelevation's axis of rotation.
     pub(crate) road_pivot: bool,
-    /// Schema 168: a sample line set's clip, breaks method and curve step (docs/adr/0933 §3).
+    /// Schema 168: a sample line set's clip, breaks method and curve step.
     pub(crate) section_breaks: bool,
-    /// Schema 169: an earthwork volume's curve correction (docs/adr/0934 §2).
+    /// Schema 169: an earthwork volume's curve correction.
     pub(crate) volume_curve: bool,
-    /// Schema 170: a corridor's vertical chord height and sampling check (docs/adr/0939).
+    /// Schema 170: a corridor's vertical chord height and sampling check.
     pub(crate) corridor_sampling: bool,
-    /// Schema 171: a mass haul diagram's unsuitable cut and barriers (docs/adr/0944).
+    /// Schema 171: a mass haul diagram's unsuitable cut and barriers.
     pub(crate) haul_sorting: bool,
-    /// Schema 172: a profile's crossings (docs/adr/0946).
+    /// Schema 172: a profile's crossings.
     pub(crate) profile_crossings: bool,
-    /// Schema 173: a volume's numbered approvals and their history (docs/adr/0950).
+    /// Schema 173: a volume's numbered approvals and their history.
     pub(crate) volume_history: bool,
-    /// Schema 174: a mass haul diagram's approved plan and its history (docs/adr/0954).
+    /// Schema 174: a mass haul diagram's approved plan and its history.
     pub(crate) haul_approval: bool,
-    /// Schema 175: a mass haul diagram's haul road network and its sites off the road (docs/adr/0955).
+    /// Schema 175: a mass haul diagram's haul road network and its sites off the road.
     pub(crate) haul_network: bool,
-    /// Schema 176: a volume factor row's densities and source (docs/adr/0957).
+    /// Schema 176: a volume factor row's densities and source.
     pub(crate) volume_states: bool,
-    /// Schema 177: a template side's cut slope benches (docs/adr/0958).
+    /// Schema 177: a template side's cut slope benches.
     pub(crate) cut_benches: bool,
-    /// Schema 178: a corridor region's slope transition (docs/adr/0960).
+    /// Schema 178: a corridor region's slope transition.
     pub(crate) slope_transitions: bool,
-    /// Schema 179: an earthwork volume on a grid and its cell (docs/adr/0974).
+    /// Schema 179: an earthwork volume on a grid and its cell.
     pub(crate) volume_grid: bool,
-    /// Schema 191: a road project's grades as rise over run, percent before (docs/adr/0977).
+    /// Schema 191: a road project's grades as rise over run, percent before.
     pub(crate) road_grades: bool,
-    /// Schema 192: an alignment PI's ove (docs/adr/0979).
+    /// Schema 192: an alignment PI's ove.
     pub(crate) road_ove: bool,
-    /// Schema 200: an alignment's design speed and a PI's own (docs/adr/0985).
+    /// Schema 200: an alignment's design speed and a PI's own.
     pub(crate) road_speed: bool,
-    /// Schema 201: an alignment's places beyond its ends (docs/adr/1028).
+    /// Schema 201: an alignment's places beyond its ends.
     pub(crate) road_places: bool,
-    /// Schema 202: a cloud record's vertical system (docs/adr/1029).
+    /// Schema 202: a cloud record's vertical system.
     pub(crate) road_cloud_heights: bool,
-    /// Schema 203: a cloud record's heights as the call said them (docs/adr/1032).
+    /// Schema 203: a cloud record's heights as the call said them.
     pub(crate) road_cloud_conversions: bool,
-    /// Schema 204: a volume approval's sources and algorithm (docs/adr/1041).
+    /// Schema 204: a volume approval's sources and algorithm.
     pub(crate) road_approval_sources: bool,
-    /// Schema 205: two surfaces' cut and fill zones kept as a drawing (docs/adr/1840).
+    /// Schema 205: two surfaces' cut and fill zones kept as a drawing.
     pub(crate) cutfill_drawings: bool,
-    /// Schema 212: a pipe run profile kept as a drawing, a network its source (docs/adr/3560).
+    /// Schema 212: a pipe run profile kept as a drawing, a network its source.
     pub(crate) pipe_profile_drawings: bool,
     pub(crate) sheet_contour_drawings: bool,
     pub(crate) work_stamps: bool,
-    /// Schema 207: a known point's own velocity (docs/adr/2520).
+    /// Schema 207: a known point's own velocity.
     pub(crate) known_velocities: bool,
-    /// Schema 248: a GNSS archive's baseline sessions, kept limits, a network point's velocity (docs/adr/4920).
+    /// Schema 248: a GNSS archive's baseline sessions, kept limits, a network point's velocity.
     pub(crate) gnss_sessions: bool,
-    /// Schema 249: the parcel register's stated lengths, drafts and approvals (docs/adr/5020).
+    /// Schema 249: the parcel register's stated lengths, drafts and approvals.
     pub(crate) parcel_drafts: bool,
-    /// Schema 251: a point cloud file's place in the drawing (docs/adr/5100).
+    /// Schema 251: a point cloud file's place in the drawing.
     pub(crate) cloud_poses: bool,
-    /// Schema 252: the adjustments the project keeps (docs/adr/5200).
+    /// Schema 252: the adjustments the project keeps.
     pub(crate) kept_adjustments: bool,
-    /// Schema 253: the reviews the project keeps of its monitoring jobs (docs/adr/5220).
+    /// Schema 253: the reviews the project keeps of its monitoring jobs.
     pub(crate) monitoring_reviews: bool,
     /// Schema 255: the layer each annotation tool draws on (usage review UR-003).
     pub(crate) tool_layers: bool,
-    /// Schema 256: a node's place on the mobile clients (docs/adr/9198).
+    /// Schema 256: a node's place on the mobile clients.
     pub(crate) layer_mobile: bool,
     /// Schema 257: a text linked to a point without a scale, its name (docs/adr/9314).
     pub(crate) name_links: bool,
@@ -324,25 +324,25 @@ pub(crate) struct Features {
     /// The extension `kentos.xyz` (docs/adr/9407 decision 18): a plane's Z, a spline's and a NURBS curve's Zs; from the
     /// header.
     pub(crate) xyz: bool,
-    /// The extension `kentos.plan-parts` (docs/adr/9255): what an object is in the zoning plan; from the header.
+    /// The extension `kentos.plan-parts`: what an object is in the zoning plan; from the header.
     pub(crate) plan_parts: bool,
-    /// Schema 209: a road drawing's record with its version and revision (docs/adr/2840).
+    /// Schema 209: a road drawing's record with its version and revision.
     pub(crate) drawing_provenance: bool,
-    /// Schema 210: a map work approval's objects' digests (docs/adr/2880).
+    /// Schema 210: a map work approval's objects' digests.
     pub(crate) approved_objects: bool,
-    /// Schema 211: a map work approval's objects' parts' digests (docs/adr/3280).
+    /// Schema 211: a map work approval's objects' parts' digests.
     pub(crate) approved_parts: bool,
-    /// Schema 213: a map work approval's objects' values (docs/adr/3680).
+    /// Schema 213: a map work approval's objects' values.
     pub(crate) approved_values: bool,
-    /// Schema 247: a map work item's typed layers' profile (docs/adr/4880).
+    /// Schema 247: a map work item's typed layers' profile.
     pub(crate) work_profiles: bool,
-    /// Schema 214: a terrain surface's edit that pastes another surface (docs/adr/3920).
+    /// Schema 214: a terrain surface's edit that pastes another surface.
     pub(crate) surface_pastes: bool,
-    /// Schema 215: a review note's decision (docs/adr/4140).
+    /// Schema 215: a review note's decision.
     pub(crate) review_decisions: bool,
-    /// Schema 216: the parcel register (docs/adr/4220).
+    /// Schema 216: the parcel register.
     pub(crate) parcel_register: bool,
-    /// Schema 250: a zoning plan's kept symbol choices and plan change drafts (docs/adr/5040).
+    /// Schema 250: a zoning plan's kept symbol choices and plan change drafts.
     pub(crate) zoning_drafts: bool,
     /// Schema 208: a constraint naming a boundary edge, a map bond (docs/adr/2580).
     pub(crate) boundary_bonds: bool,
@@ -354,7 +354,7 @@ pub(crate) struct Features {
     pub(crate) extraction: bool,
     /// Schema 183 (docs/adr/1100 §3): the approved sheet template revisions.
     pub(crate) approved_sheet_templates: bool,
-    /// Schema 136 (docs/adr/0758): a layer's indexes.
+    /// Schema 136: a layer's indexes.
     pub(crate) layer_indexes: bool,
     /// Schema 137 (docs/adr/0770): constraints naming a wall's line or a jamb.
     pub(crate) arch_bonds: bool,
@@ -442,9 +442,9 @@ pub(crate) struct Features {
     pub(crate) options: bool,
     /// Schema 151 (docs/adr/0795): a schedule of the program's units.
     pub(crate) unit_schedules: bool,
-    /// Schema 105: a join view's source table and summing columns (docs/adr/0632 §4).
+    /// Schema 105: a join view's source table and summing columns.
     pub(crate) join_sources: bool,
-    /// Schema 106: a layer's dataset description and derivation record (docs/adr/0633 §3).
+    /// Schema 106: a layer's dataset description and derivation record.
     pub(crate) datasets: bool,
     /// Schema 51: a reference's `along` place and block `path` (docs/adr/0263).
     pub(super) subref_extras: bool,
@@ -486,11 +486,11 @@ pub(crate) struct Features {
     /// Schema 70: a face's tie's `gap` (docs/adr/0329 §3).
     pub(crate) hatch_gaps: bool,
     pub(crate) hatch_extras: bool,
-    /// Schema 72: the settings' `forms` and a layer field's `id` (docs/adr/0401).
+    /// Schema 72: the settings' `forms` and a layer field's `id`.
     pub(crate) forms: bool,
     /// Schema 73: the document's `constraints` (docs/adr/0334).
     pub(crate) constraints: bool,
-    /// Schema 74: the settings' `sources` (docs/adr/0503).
+    /// Schema 74: the settings' `sources`.
     pub(crate) sources: bool,
     /// Schema 48: an object's `lineType`, `lineTypeScale`, `transparency`,
     /// `order` and a block's object's `byLayer` (docs/adr/0260).
@@ -998,7 +998,7 @@ pub(super) fn allowed(kind: Kind, key: &str, has: Features) -> bool {
                 key,
                 "sources" | "bounds" | "count" | "srid" | "style" | "opacity"
             ),
-            // A record has no fields of its own (docs/adr/0410 §2).
+            // A record has no fields of its own.
             Kind::Record => false,
         }
 }

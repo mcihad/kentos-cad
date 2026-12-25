@@ -273,8 +273,7 @@ fn an_open_group_counts_its_changes() {
     assert_eq!(doc.len(), 0);
 }
 
-/// A batch row that stops takes back its own edits, the rows before it stay and the group ends as one step
-/// (docs/adr/0551 §1).
+/// A batch row that stops takes back its own edits, the rows before it stay and the group ends as one step.
 #[test]
 fn a_group_goes_back_to_a_savepoint_and_goes_on() {
     let mut doc = empty();

@@ -1,4 +1,4 @@
-"""Writes fixtures/table-styles/v1/looks.json: what a table's conditional rules give a cell (docs/adr/0413 §1: a field's
+"""Writes fixtures/table-styles/v1/looks.json: what a table's conditional rules give a cell (a field's
 rules before the row's, the first that holds gives each of background, colour and bold), without KentOS code; the
 contracts' test reads it.
 

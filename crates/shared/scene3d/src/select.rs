@@ -1,4 +1,4 @@
-//! Which tiles to draw and which contents to ask for (plan/3d.md SCENE-STREAM-03, 04, 05, 08).
+//! Which tiles to draw and which contents to ask for.
 //!
 //! The screen-space error of a tile is CesiumJS's (`Cesium3DTile.getScreenSpaceError`): in perspective the geometric
 //! error times the viewport's height in pixels over the distance from the eye to the tile's bounds times

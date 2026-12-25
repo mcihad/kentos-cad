@@ -1,4 +1,4 @@
-//! Tanımlı özniteliğin boşluklu etiketinin geri adı, docs/adr/4800 (plan/map-cad.md MAP-17), seen where the user meets
+//! Tanımlı özniteliğin boşluklu etiketinin geri adı, docs/adr/4800, seen where the user meets
 //! it: on fixtures/exchange/v1/devir-blok.json's Rögar given an attribute definition named “Kapak tipi” and its
 //! insert a value, Dışa aktarma kaybı denetimi's DXF trip loses no attribute and no block: the ATTDEF and the ATTRIB go
 //! out as “Kapak_tipi” and come back under the name. And its pictures.

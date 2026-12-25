@@ -261,7 +261,7 @@ pub(super) fn style_rows(
     ]
 }
 
-/// A value that reads as a number: `12`, `-3,5` (the web's `/^-?\d+([.,]\d+)?$/`).
+/// A value that reads as a number: `12`, `-3,5`.
 /// A text's Hiza, Genişlik çarpanı, Kutu genişliği, Satır aralığı (docs/adr/0182
 /// §4) and Zemin rows (docs/adr/0145 §6), for one
 /// text or the texts of a selection: their common value, or “Çeşitli”. A new

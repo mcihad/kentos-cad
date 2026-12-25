@@ -1,4 +1,4 @@
-//! The label engine's placing (docs/adr/0212 §3.3–§3.8): each label unit's
+//! The label engine's placing: each label unit's
 //! forms and their candidates, the room labels take, the obstacles, the
 //! order, the greedy pass, the one-step improvement and the result. Pure:
 //! the store gathers the units, the obstacles and the drawing's texts of a
@@ -30,7 +30,7 @@ const OUTSIDE: f64 = 1.0;
 const SYMBOL: f64 = 0.05;
 /// An obstacle's cost per weight.
 const PER_WEIGHT: f64 = 0.05;
-/// How near, px, a candidate's middle is to the place a label was last put for it to be that place (docs/adr/0533 §3).
+/// How near, px, a candidate's middle is to the place a label was last put for it to be that place.
 const PREFER_TOL: f64 = 2.0;
 /// How many of a label's candidates, cheapest first, are looked through for its last place once a free one is known.
 const PREFER_TRIES: usize = 48;
@@ -90,7 +90,7 @@ pub struct Unit<'a> {
     /// A contour's reading direction: true the path's own, false reversed; none by the upright rule.
     pub uphill: Option<bool>,
     /// Where the label was last placed (its middle, px): the candidate there is taken first when it is free, so a
-    /// small pan does not move a label that has not been displaced (docs/adr/0533 §3).
+    /// small pan does not move a label that has not been displaced.
     pub prefer: Option<Vec2>,
 }
 
@@ -165,7 +165,7 @@ pub struct Options {
     pub hidden: bool,
 }
 
-/// A label's form: its lines and size (docs/adr/0212 §3.4).
+/// A label's form: its lines and size.
 #[derive(Clone, Debug, PartialEq)]
 struct Form {
     lines: Vec<String>,
@@ -178,7 +178,7 @@ struct Form {
 
 /// A candidate: where a form of a label would go and what it costs. A straight one keeps only its
 /// block's middle and angle (its lines are made for the label placed) and its one box in place:
-/// a unit's many candidates allocate nothing (docs/adr/0212 §6).
+/// a unit's many candidates allocate nothing.
 #[derive(Clone, Debug)]
 struct Cand {
     cost: f64,
@@ -241,7 +241,7 @@ fn apart(a: &[f64; 4], b: &[f64; 4]) -> bool {
     a[2] < b[0] - EPS || b[2] < a[0] - EPS || a[3] < b[1] - EPS || b[3] < a[1] - EPS
 }
 
-/// The placed labels' middles by their texts, for the duplicates (docs/adr/0212 §3.5): kept only when
+/// The placed labels' middles by their texts, for the duplicates: kept only when
 /// a unit asks for them.
 struct Texts<'a> {
     on: bool,
@@ -513,7 +513,7 @@ pub struct Scene<'a> {
     pub options: Options,
 }
 
-/// The forms a unit's label is tried in, in order (docs/adr/0212 §3.4).
+/// The forms a unit's label is tried in, in order.
 fn forms(u: &Unit<'_>, font: Font, size: f64) -> Vec<Form> {
     let c = u.cls;
     let make = |lines: Vec<String>, size: f64, outside: bool| {
@@ -863,7 +863,7 @@ fn turned_axis(rings: &[Vec<Vec2>]) -> Option<f64> {
     (a.abs() > 1e-3).then_some(a)
 }
 
-/// An area's candidate where its label was last put: only when it still fits inside (docs/adr/0533 §3). The pole of
+/// An area's candidate where its label was last put: only when it still fits inside. The pole of
 /// an area cut to the window moves with the window, a long strip's anywhere along its ridge; a label that has a
 /// place and room there stays.
 fn area_last(f: &Form, u: &Unit<'_>, rings: &[Vec<Vec2>], at: Vec2) -> Option<Cand> {
@@ -980,7 +980,7 @@ fn point_at(f: &Form, u: &Unit<'_>, p: Vec2, r: f64, k: usize) -> Option<Cand> {
 const POINT_ON: usize = 8;
 
 /// Some of a unit's candidates for a form before they are made: the least any of them costs and
-/// their first's place in the made order (docs/adr/0212 §6: a unit's candidates are made only while
+/// their first's place in the made order (a unit's candidates are made only while
 /// one of them may be the next cheapest; most labels take their first).
 #[derive(Clone, Copy, Debug)]
 struct Group {
@@ -1449,7 +1449,7 @@ pub struct Outcome {
     pub labels: Vec<Label>,
 }
 
-/// Places the scene's units (docs/adr/0212 §3.6).
+/// Places the scene's units.
 pub fn place(scene: &Scene<'_>) -> Outcome {
     let units = &scene.units;
     let margin = 256.0;
@@ -1556,7 +1556,7 @@ pub fn place(scene: &Scene<'_>) -> Outcome {
                 break;
             }
             // An unplaced label's first form's candidates, all of them by the end: the improvement's. A
-            // label with a last place takes the candidate there when it is free (docs/adr/0533 §3), else the
+            // label with a last place takes the candidate there when it is free, else the
             // first free one as ever.
             let mut tried: Vec<Cand> = Vec::new();
             let (mut first_free, mut pick) = (None, None);

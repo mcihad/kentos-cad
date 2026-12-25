@@ -262,8 +262,8 @@ impl<'a, Message: Clone + 'a> From<Select<'a, Message>> for Element<'a, Message>
             searchable.unwrap_or(choices.iter().filter(|c| !c.header).count() >= SEARCH_FROM);
         let search_id = widget::Id::unique();
 
-        // One line whatever the text: a long one ends in “…” (the web's
-        // `.dropdown__text`), so every box has the same height.
+        // One line whatever the text: a long one ends in “…”,
+        // so every box has the same height.
         let current = selected.and_then(|index| choices.get(index));
         let shown: Element<'a, Message> = match current {
             Some(choice) => {

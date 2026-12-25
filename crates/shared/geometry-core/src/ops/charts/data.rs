@@ -1,5 +1,5 @@
-//! A chart's data (docs/adr/0227 §2): rows and columns as the platforms read
-//! them from a layer's objects (their fields' canonical values, ADR 0199 §1)
+//! A chart's data: rows and columns as the platforms read
+//! them from a layer's objects (their fields' canonical values)
 //! or from an İşlemler table. A cell is empty, a value (its canonical text
 //! and what it shows) or one its column's kind refuses (as written).
 //!

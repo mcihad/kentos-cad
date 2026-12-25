@@ -14,7 +14,7 @@ code as the Rust test wrote it (``KENTOS_PYTHON_CALLS_OUT``, a JSON list of
   (``input_type.from_json(...).to_json()``): the same input, so the code
   runs the command with what the history recorded.
 
-Run with the SDK's Python (``.run/py/bin/python``; ``pnpm py:test`` builds it):
+Run with the SDK's Python (``.run/py/bin/python``; ``sh scripts/python/test.sh`` builds it):
 
     KENTOS_PYTHON_CALLS_OUT=$PWD/.run/python-calls.json cargo test -p kentos-native-application --test all python_calls
     .run/py/bin/python scripts/python/history_calls.py .run/python-calls.json

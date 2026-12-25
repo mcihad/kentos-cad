@@ -20,7 +20,7 @@ use super::{Event, msg};
 use crate::app::{App, Message};
 use crate::exchange::words;
 
-/// Rows a table shows a page; its pager goes through the rest (plan/eklenti.md ADIM 22: an extension's table may hold
+/// Rows a table shows a page; its pager goes through the rest (an extension's table may hold
 /// tens of thousands of rows, and the 500 it drew before left the others out of reach).
 const PAGE_ROWS: usize = 200;
 /// Cards a card component shows a page (each is a few rows tall), and figures a stats component shows.

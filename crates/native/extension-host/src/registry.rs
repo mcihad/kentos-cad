@@ -1063,7 +1063,7 @@ impl Registry {
     }
 
     /// [`Registry::review`], the package compared also with `catalog` (the entries of the catalog the desktop read,
-    /// [`crate::imitation::of_entry`]): what it reads as among them and the installed extensions (docs/adr/8059 §14).
+    /// [`crate::imitation::of_entry`]): what it reads as among them and the installed extensions.
     pub fn review_beside(
         &self,
         bytes: &[u8],

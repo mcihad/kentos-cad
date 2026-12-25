@@ -1,4 +1,4 @@
-//! The project's coordinate facts in words (docs/adr/1680): the datum, the ellipsoid, the
+//! The project's coordinate facts in words: the datum, the ellipsoid, the
 //! projection with its central meridian and scale factor, what the heights are, the coordinates' epoch, the second
 //! system and the EPSG code. A sheet's texts read them from here (`@datum`, `@elipsoit`, `@projeksiyon`,
 //! `@kot_sistemi`, `@epok`, `@ikinci_sistem`, `@epsg_kodu`), so a title block says what the project is and never what

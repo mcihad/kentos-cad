@@ -1,9 +1,9 @@
-//! `cad.entities.grade` v1 (docs/adr/1290): Eğimle kot ver. The range's elevations from the
+//! `cad.entities.grade` v1: Eğimle kot ver. The range's elevations from the
 //! shared core (`ops::grade`) written to the object's vertices in one undo step; the others keep theirs. The shared
 //! cases are `fixtures/commands/v1/cad.entities.grade.json`. Docs/adr/4980: the range lies on any part's outer ring or
 //! hole (`part`, `ring`), as `cad.entities.drape`'s.
 //!
-//! docs/adr/3380: the high or low point (`ahead` and `back`, the core's `peak`). A vertex added inside an edge splits
+//! the high or low point (`ahead` and `back`, the core's `peak`). A vertex added inside an edge splits
 //! it (an arc's halves keep its circle; a line becomes a polyline, as Köşe ekle makes it); its measure (M) and the
 //! polyline's widths come by the shared core's carrying rules, as `cad.entities.edit` carries them (`elevation`,
 //! `widths`); the constraints naming the object's indexed parts go by the shared rule after the write (ADR 0337 §1).
@@ -25,7 +25,7 @@ const STEP: &str = "Eğimle kot ver";
 /// A path: its vertices, bulges and elevations.
 type Path = (Vec<Vec2>, Option<Vec<f64>>, Vec<Option<f64>>);
 
-/// The object's path (a line's two ends); a polyline's or an area's ring `at` (part, ring; docs/adr/4980).
+/// The object's path (a line's two ends); a polyline's or an area's ring `at` (part, ring).
 fn path_of(e: &Entity, at: (usize, usize)) -> Option<Path> {
     let v = |p: &kentos_commands::Vec2| Vec2::new(p.x, p.y);
     let ring = |pts: &[kentos_commands::Vec2],
@@ -61,7 +61,7 @@ fn path_of(e: &Entity, at: (usize, usize)) -> Option<Path> {
     }
 }
 
-/// The ring `at` of a polyline or an area to write: its vertices, bulges and elevations (docs/adr/4980).
+/// The ring `at` of a polyline or an area to write: its vertices, bulges and elevations.
 #[allow(clippy::type_complexity)]
 fn ring_mut(
     p: &mut PathEntity,
@@ -93,7 +93,7 @@ fn ring_mut(
     }
 }
 
-/// Why the object has no ring `at`: the field and the words (docs/adr/4980, as `cad.entities.drape`'s).
+/// Why the object has no ring `at`: the field and the words (as `cad.entities.drape`'s).
 fn no_ring(e: &Entity, (part, ring): (usize, usize)) -> Stop {
     let (at, why) = match e {
         Entity::Line(_) => (
@@ -344,7 +344,7 @@ fn check(doc: &Document, input: &EntitiesGrade) -> Result<(Slot, Entity, Entitie
     Ok((slot, next, out))
 }
 
-/// The object through its high or low point: the range's elevations on the ring `at` (docs/adr/4980), a vertex added
+/// The object through its high or low point: the range's elevations on the ring `at`, a vertex added
 /// inside an edge (its bulges split, a line made a polyline), the measures and widths carried; the point's vertex after
 /// it and whether it was added.
 fn peaked(

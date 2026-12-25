@@ -49,7 +49,7 @@ const NAMES: [&str; 32] = [
     "Blender",
     "Autodesk",
     // A spreadsheet program: its files are XLSX (XLS the old ones). Case counts: the alias EXCELNOKTA and the
-    // lowercase search words that find a table tool stay (owner, 7 December 2026, plan/bakim.md BK-96).
+    // lowercase search words that find a table tool stay (owner, 7 December 2026).
     "Excel",
 ];
 

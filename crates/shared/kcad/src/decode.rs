@@ -271,7 +271,7 @@ fn root(r: &mut Reader<'_>) -> Result<DocumentSnapshotV2, KcadError> {
         )
     };
     // A newer file is not a broken one: the words say which program wrote it, not "bozuk" (a reader that did not know
-    // a road template's pavement called the sample road project broken, docs/adr/0975 §2).
+    // a road template's pavement called the sample road project broken).
     let version_error = |_: &Reader<'_>, v: &str| {
         let newest = SCHEMAS.last().copied().unwrap_or_default();
         let newer = v.parse::<u32>().is_ok_and(|n| n > newest);
@@ -1021,7 +1021,7 @@ fn constraints(
     Ok((at, set))
 }
 
-/// Schema 34's tree rules (docs/adr/0210 §2), as `scenarios_problem` says
+/// Schema 34's tree rules, as `scenarios_problem` says
 /// them: a time on a layer that holds objects, scenarios not nested, a
 /// scenario layer standing for one base layer.
 fn scenario_tree(r: &mut Reader<'_>, layers: &[LayerNode]) -> Result<(), KcadError> {
@@ -1034,7 +1034,7 @@ fn scenario_tree(r: &mut Reader<'_>, layers: &[LayerNode]) -> Result<(), KcadErr
     Err(e)
 }
 
-/// Schema 35's tree rule (docs/adr/0211 §2), as `filters_problem` says it:
+/// Schema 35's tree rule, as `filters_problem` says it:
 /// a filter on a layer that holds objects.
 fn filter_tree(r: &mut Reader<'_>, layers: &[LayerNode]) -> Result<(), KcadError> {
     let Some(problem) = kentos_contracts::filters_problem(layers) else {
@@ -1070,7 +1070,7 @@ fn compose_tree(r: &mut Reader<'_>, layers: &[LayerNode]) -> Result<(), KcadErro
     Err(e)
 }
 
-/// Schema 36's tree rule (docs/adr/0212 §2), as `labels_problem` says it:
+/// Schema 36's tree rule, as `labels_problem` says it:
 /// no group labels.
 fn label_tree(r: &mut Reader<'_>, layers: &[LayerNode]) -> Result<(), KcadError> {
     let Some(problem) = kentos_contracts::labels_problem(layers) else {
@@ -1082,7 +1082,7 @@ fn label_tree(r: &mut Reader<'_>, layers: &[LayerNode]) -> Result<(), KcadError>
     Err(e)
 }
 
-/// Schema 32's links (docs/adr/0208 §2), as `service_links` says them: a
+/// Schema 32's links, as `service_links` says them: a
 /// service's and a feed's connection is one of the project's; a layer drawn
 /// from a service holds no objects.
 fn service_links(
@@ -1283,7 +1283,7 @@ fn project_styles(r: &mut Reader<'_>) -> Result<ProjectStyles, KcadError> {
 mod layers;
 pub(crate) use layers::*;
 
-// Parts of this file in their own files (plan/bakim.md BK-40), at their old paths.
+// Parts of this file in their own files, at their old paths.
 #[path = "decode/project_settings.rs"]
 mod project_settings;
 use project_settings::*;

@@ -1,5 +1,5 @@
-//! Genel bakış and Büyüteç over the drawing (docs/adr/0181; the web's
-//! `viewport/navigationCards.ts`): two cards at the places the core's rule
+//! Genel bakış and Büyüteç over the drawing
+//! (docs/adr/0181): two cards at the places the core's rule
 //! gives them (`kentos_geometry_core::tools::navigation`).
 //!
 //! - The overview shows the core's picture of the whole drawing and of the

@@ -126,7 +126,7 @@ pub enum Dialog {
     Module(crate::module_parts::ModuleDialog),
     /// A window of the shell's own that is a `DialogWindow` (dialogs.rs): the shell names none of its types.
     Own(crate::dialogs::Shown),
-    /// The CAD layer's windows that wait for an answer (cad/state.rs, plan/bakim.md BK-31).
+    /// The CAD layer's windows that wait for an answer (cad/state.rs).
     Cad(crate::cad::CadDialogKind),
 }
 
@@ -258,7 +258,7 @@ pub enum Message {
     SavePicture(kentos_ui::widget::picture::Saved),
     /// The picture written (its path and size), or why not; none when the file was not chosen.
     PictureWritten(Option<Result<(std::path::PathBuf, u32, u32), String>>),
-    /// An event of 3B görünüm (scene3d_window.rs, plan/road.md Y12.3d).
+    /// An event of 3B görünüm (scene3d_window.rs).
     Scene3d(crate::scene3d_window::Event),
     /// The card of a write the bonds refused (bond_notice.rs, docs/adr/0790 §2).
     BondNotice(crate::bond_notice::Event),
@@ -385,7 +385,7 @@ pub enum Message {
     Module(crate::module_parts::ModuleEvent),
     /// A message of a window of the shell's own that is a `DialogWindow` (dialogs.rs).
     Dialog(crate::dialogs::DialogEvent),
-    /// The CAD layer's messages (cad/state.rs, plan/bakim.md BK-31).
+    /// The CAD layer's messages (cad/state.rs).
     Cad(crate::cad::Event),
 }
 
@@ -458,7 +458,7 @@ pub struct App {
     /// Öznitelikler's closed sections, by id, while the app runs.
     pub(crate) props_closed: std::collections::HashSet<&'static str>,
     pub(crate) props_groups_closed: std::collections::HashSet<String>,
-    /// What the drawing area's overlays send its renderer (shell/gpu_frame.rs, plan/render.md RM-14).
+    /// What the drawing area's overlays send its renderer (shell/gpu_frame.rs).
     pub gpu_layers: crate::gpu_frame::GpuLayers,
     /// The last left press's object with no command running, and when (a double click edits a text).
     pub(crate) last_click: Option<(kentos_domain::Slot, Instant)>,
@@ -486,15 +486,15 @@ pub struct App {
     pub(crate) assistant: crate::assistant::Assistant,
     /// The user's extension registry and the manager's state (docs/adr/8057 §3).
     pub(crate) extensions: crate::extensions::Extensions,
-    /// Python ve eklentiler: the user's optional Python (python_setup.rs, plan/eklenti.md ADIM 18A).
+    /// Python ve eklentiler: the user's optional Python (python_setup.rs).
     pub(crate) python_setup: crate::python_setup::PythonSetup,
     /// The open history's height when the panel's edge was dragged (in memory,
     /// as the docks' layout); `None`: the command line's own.
     pub bottom_log: Option<f32>,
     pub dialog: Option<Dialog>,
     /// A window waiting under the one on top, back when that one closes:
-    /// Uygulama ayarları under Proje ayarları, or the other way (the web's
-    /// stacked dialogs; settings_sections.rs, project/settings.rs).
+    /// Uygulama ayarları under Proje ayarları, or the other way
+    /// (settings_sections.rs, project/settings.rs).
     pub dialog_under: Option<Dialog>,
     /// What Fare ve klavye kısayolları searches for (shortcuts.rs).
     pub shortcuts_query: String,
@@ -582,7 +582,7 @@ pub struct App {
     pub doc_tabs: crate::doc_tabs::DocTabs,
     /// Bilgi's card: the object it shows and the drawing's point it was clicked at (info_card.rs).
     pub(crate) info_card: Option<(kentos_domain::Slot, kentos_interaction::Vec2)>,
-    /// The objects under Bilgi's last click, the card's Sonraki going through them (docs/adr/9145).
+    /// The objects under Bilgi's last click, the card's Sonraki going through them.
     pub(crate) info_hits: Vec<kentos_domain::Slot>,
     /// The photo viewer (attachments.rs).
     pub(crate) photo_viewer: Option<crate::attachments::Viewer>,
@@ -590,9 +590,9 @@ pub struct App {
     pub(crate) photo_editor: Option<crate::photo_editor::Editor>,
     /// Adres ekle and Eki düzenle (attachments.rs).
     pub(crate) attachment_form: Option<crate::attachments::Form>,
-    /// 3B görünüm (scene3d_window.rs, plan/road.md Y12.3d).
+    /// 3B görünüm (scene3d_window.rs).
     pub scene3d_window: Option<Box<crate::scene3d_window::Window>>,
-    /// IFC modeli (ifc_viewer.rs, plan/ifc-uyum.md IFC-12): none until a file is opened in it.
+    /// IFC modeli (ifc_viewer.rs): none until a file is opened in it.
     pub ifc_viewer: Option<Box<crate::ifc_viewer::IfcWindow>>,
     /// Mahalleri birleştir asked: its input and its decision's words (docs/adr/0773 §4).
     pub space_merging: Option<(kentos_commands::SpacesEdit, String)>,
@@ -699,7 +699,7 @@ pub struct App {
     pub modules: crate::module_parts::ModuleStates,
     /// The states of the shell's own windows (dialogs.rs), each as its window keeps it.
     pub dialogs: crate::dialogs::DialogStates,
-    /// The CAD layer's windows and panels (cad/state.rs, plan/bakim.md BK-31).
+    /// The CAD layer's windows and panels (cad/state.rs).
     pub cad: crate::cad::CadState,
 }
 

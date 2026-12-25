@@ -1,5 +1,5 @@
-//! A layer's filter (document schema 35, docs/specs/kcad-v2.md §6.5,
-//! docs/adr/0211 §2): checked by the contract's rules, as the readers check
+//! A layer's filter
+//! (document schema 35, docs/specs/kcad-v2.md §6.5): checked by the contract's rules, as the readers check
 //! it, its keys sorted as RFC 8949 sorts them (`objects`, `expression`). Each
 //! is written only when it has a value; the objects are 16-byte ids (§6.8).
 

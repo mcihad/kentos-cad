@@ -1,4 +1,4 @@
-"""Checks fixtures/services/v1/rules.json with tools/kcad/kcad.py's own copy of the rules (docs/adr/0208 §2): the KCAD
+"""Checks fixtures/services/v1/rules.json with tools/kcad/kcad.py's own copy of the rules: the KCAD
 reader written from the specification refuses exactly the cases the contract gives words for. The words themselves are
 the contract's; this checks the verdicts.
 

@@ -1,4 +1,4 @@
-//! The later kinds' geometry read from the columns (unpack.rs's `geometry` sends them here; plan/bakim.md BK-40).
+//! The later kinds' geometry read from the columns (unpack.rs's `geometry` sends them here).
 
 use super::*;
 
@@ -612,7 +612,7 @@ fn geometry_c(
             }
             Entity::Nurbs(e)
         }
-        // A record: nothing more (docs/adr/0410 §2).
+        // A record: nothing more.
         20 => Entity::Record(kentos_contracts::RecordEntity { base }),
         // A wall (docs/adr/0339 §4): its path, then the rest of its source as one JSON text; checked as the file's
         // reader checks it.

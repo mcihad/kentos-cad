@@ -1,4 +1,4 @@
-//! Geometri işlemleri (docs/adr/0201) against the independent reference in `fixtures/geoprocess/v1/cases.json`
+//! Geometri işlemleri against the independent reference in `fixtures/geoprocess/v1/cases.json`
 //! (`scripts/fixtures/geoprocess_cases.py`, no KentOS code): Tampon's pieces (closed-form areas, places inside and
 //! outside), Kes, the overlays, Birleştir, the problems Geçerliliği denetle finds and where, Onar, Sadeleştir and Alan
 //! oranıyla paylaştır; by name. A result's vertices carry their
@@ -299,7 +299,7 @@ fn repair_rebuilds_from_the_rings() {
     }
 }
 
-/// Onar puts a vertical edge's two Zs back in the order the rebuilt ring runs (plan/geometri.md GM-46): the written
+/// Onar puts a vertical edge's two Zs back in the order the rebuilt ring runs: the written
 /// ring came to (10, 10) from the crossing's way at 10 and went on to (10, 0) at 12, so in the right triangle, run
 /// either way, the vertex at 12 is next to (10, 0) and the one at 10 next to the crossing.
 #[test]
@@ -494,7 +494,7 @@ fn closing_of(rings: &[Vec<Vec2>], d: f64) -> (f64, usize) {
     (parts.iter().sum(), parts.len())
 }
 
-/// The closings of near blocks (docs/adr/0221 §10): four turned buildings out and back in by the same distance,
+/// The closings of near blocks: four turned buildings out and back in by the same distance,
 /// against the exact closing of `scripts/fixtures/closing_cases.py`, among them the blocks whose faces the overlay
 /// once lost where circles met within 10⁻⁶ m.
 #[test]

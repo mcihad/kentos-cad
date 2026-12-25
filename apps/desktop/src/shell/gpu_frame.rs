@@ -1,4 +1,4 @@
-//! The drawing area's overlays drawn by its renderer (plan/render.md RM-14, docs/adr/9214): a frame that takes what an
+//! The drawing area's overlays drawn by its renderer (docs/adr/9214): a frame that takes what an
 //! Iced canvas frame takes from them (paths stroked, dashed and filled, rectangles, texts, a saved and turned transform)
 //! and hands it to the area's glyph layer (`kentos_render_wgpu::glyphs`) as segments, rings and glyphs. A layer draws
 //! through the `Paint` trait, onto a canvas frame or onto this one, with the same code.

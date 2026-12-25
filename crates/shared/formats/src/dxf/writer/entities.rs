@@ -59,7 +59,7 @@ use kentos_geometry_core::coords::Coords;
 /// The elevation of each vertex of a run: none when no vertex has one, else one entry per vertex.
 type Zs = Option<Vec<Option<f64>>>;
 
-// The type's methods by topic (plan/bakim.md BK-40).
+// The type's methods by topic.
 mod annotations;
 mod block_parts;
 mod curves;
@@ -531,7 +531,7 @@ impl Writer<'_> {
                 0,
             );
         }
-        // A route's measures (docs/adr/0224): DXF has no vertex measure; the line is written without them.
+        // A route's measures: DXF has no vertex measure; the line is written without them.
         if crate::import::has_measure(e) {
             self.report.note(
                 "Ölçü (M)",
@@ -728,7 +728,7 @@ impl Writer<'_> {
                 );
                 false
             }
-            // Nor a record without a geometry (docs/adr/0410 §4).
+            // Nor a record without a geometry.
             Entity::Record(_) => {
                 self.report.skip(
                     "Kayıt",
@@ -737,7 +737,7 @@ impl Writer<'_> {
                 );
                 false
             }
-            // Nor a point cloud (docs/adr/0207 §11).
+            // Nor a point cloud.
             Entity::PointCloud(_) => {
                 self.report.skip(
                     "Nokta bulutu",
@@ -746,7 +746,7 @@ impl Writer<'_> {
                 );
                 false
             }
-            // Nor a raster (docs/adr/0204 §10).
+            // Nor a raster.
             Entity::Raster(_) => {
                 self.report.skip(
                     "Raster",

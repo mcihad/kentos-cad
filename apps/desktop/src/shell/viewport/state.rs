@@ -216,8 +216,8 @@ impl Viewport {
     }
 
     /// A drawing was opened: its scene is built afresh and the view goes to
-    /// its start view, else to `extent`, its box as its store has it (the
-    /// web's `replaceDrawing`); without one, to its objects' boxes.
+    /// its start view, else to `extent`, its box as its store has it;
+    /// without one, to its objects' boxes.
     pub fn opened(&mut self, doc: &Document, extent: Option<Bounds>) {
         self.sheet_saved_camera = None;
         self.generation += 1;
@@ -551,7 +551,7 @@ impl Viewport {
                 }
             }
         };
-        // Deep, the view's own scene of the objects round it, their paths split at its box (plan/render.md RM-24).
+        // Deep, the view's own scene of the objects round it, their paths split at its box.
         let deep = self.deep_box();
         let look = crate::style::scene::Look {
             phasing,
@@ -572,8 +572,8 @@ impl Viewport {
             origin: self.draw_origin(doc),
             view_build: kentos_native_style::View {
                 deep,
-                // Curves round to a quarter pixel at every zoom short of the deep view, which rounds its own
-                // (plan/render.md RM-09): the tolerance at its threshold, in world units.
+                // Curves round to a quarter pixel at every zoom short of the deep view, which rounds its own:
+                // the tolerance at its threshold, in world units.
                 curve_tolerance: Some(DEEP_TOLERANCE_PX / (DEEP_PX_PER_M * self.metres_a_unit())),
                 ..s.view_build
             },
@@ -584,8 +584,8 @@ impl Viewport {
         let nodes = themed
             .as_deref()
             .map_or(doc.model.layers().nodes(), |t| t.nodes());
-        // The renderer met a part whose numbers were on the GPU only, in buffers it no longer had (plan/render.md
-        // RM-19): it drew nothing for it, and the styled layers are built again, once for the frame that said so.
+        // The renderer met a part whose numbers were on the GPU only, in buffers it no longer had:
+        // it drew nothing for it, and the styled layers are built again, once for the frame that said so.
         let lost = {
             let status = self.status.lock().unwrap_or_else(PoisonError::into_inner);
             status.stats.parts_lost.then_some(status.stats.frames)
@@ -656,7 +656,7 @@ impl Viewport {
         }
     }
 
-    /// The deep view (plan/render.md RM-24, docs/adr/9220): from [`DEEP_PX_PER_M`] in, the view and three times its
+    /// The deep view (docs/adr/9220): from [`DEEP_PX_PER_M`] in, the view and three times its
     /// size round it, its curves round to a quarter pixel there; kept while the view stays in the box and its scale
     /// within twice the one the tolerance was made at; none again below half the threshold, so a view at the threshold
     /// does not switch back and forth.
@@ -698,7 +698,7 @@ impl Viewport {
     }
 
     /// The styled scenes built anew at the next frame, as a drawing opened afresh builds them: the visual conformance
-    /// check's own (plan/render.md RM-16), to tell a kept part that missed an edit from a drawing that draws differently.
+    /// check's own, to tell a kept part that missed an edit from a drawing that draws differently.
     #[cfg(any(test, feature = "testing"))]
     pub fn forget_styled(&self) {
         *self.styled.borrow_mut() = Default::default();
@@ -714,8 +714,8 @@ impl Viewport {
         }
     }
 
-    /// The layers that left dots, markers or waves out over a limit since last asked, each once a kind
-    /// (docs/adr/0213 §2.4, plan/render.md RM-11): name, what and how many.
+    /// The layers that left dots, markers or waves out over a limit since last asked, each once a kind:
+    /// name, what and how many.
     pub fn take_dropped(&self) -> Vec<(String, crate::style::scene::LeftOut, u64)> {
         self.styled_in_use()
             .try_borrow_mut()
@@ -975,7 +975,7 @@ impl Viewport {
     /// Where the camera stands, for the view history (docs/adr/0141).
     pub fn viewpoint(&self) -> Viewpoint {
         Viewpoint {
-            // The world's point, whatever system the map is in (docs/adr/0583 §3).
+            // The world's point, whatever system the map is in.
             center: self.camera.center,
             scale: self.camera.scale,
             twist: self.camera.twist,

@@ -1,4 +1,4 @@
-//! Dates and times as text (docs/adr/0210 §3): a text read as a moment and a moment written.
+//! Dates and times as text: a text read as a moment and a moment written.
 //!
 //! A moment is a whole number of milliseconds since 1970-01-01 00:00 (the
 //! proleptic Gregorian calendar backwards), held in an `f64`: every moment of

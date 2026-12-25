@@ -1,4 +1,4 @@
-//! Schema 35's layer filter (docs/specs/kcad-v2.md §6.5, docs/adr/0211 §2):
+//! Schema 35's layer filter (docs/specs/kcad-v2.md §6.5):
 //! a layer's `filter`, read field by field and checked whole by the
 //! contract's rules (`LayerFilter::problem`), as the writers check it. The
 //! tree's own rule (`filters_problem`: not on a group, not on a layer drawn

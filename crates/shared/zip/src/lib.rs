@@ -1,4 +1,4 @@
-//! Zip archives in (docs/adr/0053): the files of a zipped Shapefile, a `.kek` extension package (docs/adr/8057 §1). Only
+//! Zip archives in: the files of a zipped Shapefile, a `.kek` extension package (docs/adr/8057 §1). Only
 //! what GIS programs write is read: stored and deflated entries in one
 //! archive, no encryption, no ZIP64. The central directory is the index;
 //! each entry's local header is checked against it and its bytes against
@@ -364,7 +364,7 @@ pub fn crc32(data: &[u8]) -> u32 {
 }
 
 /// CRC-32 of the parts one after another, as of their bytes joined (a PNG chunk: its type, then its data); the one
-/// CRC-32 of the formats (plan/bakim.md BK-52).
+/// CRC-32 of the formats.
 pub fn crc32_parts(parts: &[&[u8]]) -> u32 {
     const fn table() -> [u32; 256] {
         let mut t = [0u32; 256];
@@ -407,7 +407,7 @@ pub enum Pack {
 
 /// A zip archive of `entries` (name, bytes), each deflated (stored when that
 /// is no smaller), its name in UTF-8 (the language flag set), dated 1 January
-/// 1980 so the same entries always make the same bytes (KMZ, docs/adr/0222 §4).
+/// 1980 so the same entries always make the same bytes (KMZ).
 /// No ZIP64: an entry or the archive past 4 GiB is refused.
 pub fn write(entries: &[(&str, &[u8])]) -> Result<Vec<u8>, String> {
     let packed: Vec<(&str, &[u8], Pack)> =
@@ -718,7 +718,7 @@ mod tests {
             entries: 10,
             ..Limits::default()
         };
-        // More entries than the reader reads: a file too large, by its kind (plan/bakim.md BK-54).
+        // More entries than the reader reads: a file too large, by its kind.
         let refused = list(&z, &limits).unwrap_err();
         assert!(refused.message().contains("12 dosya"), "{refused}");
         assert!(matches!(refused, Fault::TooLarge(_)), "{refused:?}");

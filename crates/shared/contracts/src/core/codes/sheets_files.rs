@@ -157,7 +157,7 @@ codes! {
     SIDE_EFFECT_IN_CHANGESET = "side_effect_in_changeset", Failed, false, "Dosyaya yazan komut değişiklik kümesine giremez: yan etkisi geri alınamaz.";
     /// A command this host does not run.
     UNKNOWN_COMMAND = "unknown_command", Failed, false, "Bu komut burada çalışmıyor ya da katalogda yok.";
-    /// An agent's call that names a field the drawing hides from agents (docs/adr/0743 §1).
+    /// An agent's call that names a field the drawing hides from agents.
     HIDDEN_FIELD = "hidden_field", Failed, false, "Çağrı, çizimin ajandan gizlediği bir alanı anıyor; o alanla süzme, sıralama ve hesap çizimin sahibinindir.";
     /// A command's version this host does not run.
     UNKNOWN_VERSION = "unknown_version", Failed, false, "Komutun bu sürümü burada çalışmıyor.";
@@ -219,9 +219,9 @@ codes! {
     BLOCK_UNITS_DIFFER = "block_units_differ", Warning, false, "Bazı blokların birimi dosyanınkinden başka; yerleştirmelerin ölçeği oranı taşır.";
     /// What the reader could not take (the report says each).
     IMPORT_LOSSES = "import_losses", Warning, false, "Okuyucu dosyanın bazı nesnelerini ya da özelliklerini alamadı; rapor nedenlerini söyler.";
-    /// The file's coordinate system is not the project's, and moving was not asked (docs/adr/0502).
+    /// The file's coordinate system is not the project's, and moving was not asked.
     CRS_MISMATCH = "crs_mismatch", Failed, false, "Dosyanın koordinat sistemi projeninkinden başka; çevirmeyi isteyin ya da projeyi o sistemde açın.";
-    /// A key the source gives more than one row, with `duplicates: stop` (docs/adr/0628 §5).
+    /// A key the source gives more than one row, with `duplicates: stop`.
     DUPLICATE_KEY = "duplicate_key", Failed, false, "Kaynakta aynı anahtar birden çok satırda; ilkini almak ya da hiçbirini almamak için duplicates verin.";
     /// A finding's lasting key no finding of the drawing as it is now has (docs/adr/0589, 0732).
     FINDING_NOT_FOUND = "finding_not_found", Failed, false, "Çizimin bugünkü denetiminde bu anahtarla bulgu ya da istisna yok; önce denetleyin (cad.topology.check, cad.arch.audit).";
@@ -230,29 +230,29 @@ codes! {
     EXCEPTION_LAPSED = "exception_lapsed", Warning, false, "İstisna verildikten sonra bulgu değişti (nesnelerinin geometrisi ya da ölçüsü); bulgu yeniden açık.";
     /// A processing input read from its source holds more records than a run takes in memory (docs/adr/0592 §1).
     INPUT_TOO_LARGE = "input_too_large", Failed, false, "Kaynaktan okunacak kayıt bir çalıştırmanın alabileceğinden çok; süzgeçle ya da kutuyla daraltın.";
-    /// Eğimle kot ver (docs/adr/1290): no start elevation given and the start vertex has none; for the high or low point
-    /// (docs/adr/3380), no end elevation given and the end vertex has none.
+    /// Eğimle kot ver: no start elevation given and the start vertex has none; for the high or low point,
+    /// no end elevation given and the end vertex has none.
     ELEVATION_MISSING = "elevation_missing", Failed, false, "Başlangıç ya da bitiş köşesinin kotu yok; o kotu verin.";
     NOT_A_PARCEL = "not_a_parcel", Failed, false, "Nesne bir alan değil; parsel alan denetimi alanları denetler.";
-    // ── İmar planı yollarından (docs/adr/9255) ──────────────────────────
+    // ── İmar planı yollarından ──────────────────────────
     /// Kodla çiz: a code no class of the profile has; its points are left as they are.
     UNKNOWN_CODE = "unknown_code", Warning, false, "Profilin hiçbir sınıfında olmayan saha kodu; noktaları olduğu gibi bırakıldı.";
     /// A drawing compared with a state of its history that is not there: no steps back asked, or more than it holds (docs/adr/0576).
     NO_SUCH_STEP = "no_such_step", Failed, false, "Geri alma geçmişi bu kadar adım tutmuyor; 1 ile geçmişin adım sayısı arasında bir sayı verin.";
     /// A list limit out of its range (docs/adr/0576).
     INVALID_LIMIT = "invalid_limit", Failed, false, "Liste sınırı 1 ile 1 000 000 arasında bir tam sayı olmalı.";
-    /// The database cannot be reached, refuses the login, or this host has no provider for it (docs/adr/0505).
+    /// The database cannot be reached, refuses the login, or this host has no provider for it.
     SOURCE_UNREACHABLE = "source_unreachable", Failed, false, "Veritabanına ulaşılamadı ya da bu ortamda onun sağlayıcısı yok.";
-    /// An area a bound layer cannot hold (docs/adr/0510).
+    /// An area a bound layer cannot hold.
     INVALID_EXTENT = "invalid_extent", Failed, false, "Alan sınırı geçerli değil ya da bu bağda olmaz; ileti nedenini söyler.";
-    /// A processing tool not among İşlemler's (docs/adr/0508).
+    /// A processing tool not among İşlemler's.
     UNKNOWN_TOOL = "unknown_tool", Failed, false, "Böyle bir işlem aracı yok; araçların listesi cad.processing.tools'ta.";
     /// Links Paketle did not copy: a missing file, a database's table, an address (docs/adr/0506).
     PACKAGE_LEFT = "package_left", Warning, false, "Bazı bağlar pakete kopyalanmadı (yerinde olmayan dosya, veritabanı, adres ya da yerine başka yüzle çizilen yazı tipi); bağlar olduğu gibi kaldı.";
     /// Resources the drawing or its references draw with that nothing in the package defines, or only a reference's
     /// source does (docs/adr/1111 §2).
     PACKAGE_RESOURCES = "package_resources", Warning, false, "Çizimin ya da dış başvurularının kullandığı bazı çizgi tipi, SHX şekil dosyası, tarama deseni, yazı stili ya da baskı stili pakette tanımlı değil ya da yalnız dış başvurunun kaynak dosyasında var; yanıtın resources bölümü hangileri olduğunu ve kimin kullandığını söyler. Eksikleri projeye ekleyip yeniden paketleyin.";
-    /// Objects a file format has no place for, or written approximately (docs/adr/0502).
+    /// Objects a file format has no place for, or written approximately.
     EXPORT_LOSSES = "export_losses", Warning, false, "Bazı nesneler dosyaya yazılamadı ya da yaklaşık yazıldı; çıktı sayılarını verir.";
     /// A body written to an IFC file that is not a closed, simple solid (docs/adr/8071 §3).
     IFC_OPEN_BODY = "ifc_open_body", Warning, false, "Bir nesnenin gövdesi kapalı bir katı değil (kendini kesen ya da kapanmayan halka, eşlenmeyen yüz); nesneyi düzeltip yeniden aktarın.";
@@ -261,7 +261,7 @@ codes! {
     PUBLISH_BLOCKED = "publish_blocked", Failed, false, "Pafta seti eksik kaynak veya ön denetim hatası nedeniyle yayınlanmadı; pafta bazlı plan raporunu düzeltip yeniden deneyin.";
     PDF_UNWRITABLE = "pdf_unwritable", Failed, false, "PDF yapılamadı.";
 
-    // ── The atlas (docs/adr/0534) ───────────────────────────────────────
+    // ── The atlas ───────────────────────────────────────
     /// The drawing or a bound source is not the state a plan pinned.
     PIN_MISMATCH = "pin_mismatch", Conflict, true, "Çizim ya da bağlı kaynak, planın sabitlediği hâlden değişti; planı yeniden alıp çıktıyı yenileyin.";
 }

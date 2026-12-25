@@ -1,5 +1,5 @@
-"""The shared cases of cad.dimensions.edit and cad.dimensions.query (docs/adr/0321 §3, §4; plan/cad.md CAD-ANNO-08, 09,
-10).
+"""The shared cases of cad.dimensions.edit and cad.dimensions.query
+(docs/adr/0321 §3, §4).
 
     python3 scripts/fixtures/dimension_edit_cases.py           # writes the files
     python3 scripts/fixtures/dimension_edit_cases.py --check   # writes nothing; compares

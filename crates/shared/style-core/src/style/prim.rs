@@ -315,7 +315,7 @@ pub trait Sink {
     }
     /// `angle`: radians, the direction the marker faces (0 = east).
     fn marker(&mut self, style: &MarkerStyle, at: Vec2, angle: f64);
-    /// Markers a path's placement left out over its limit (`place::MAX_MARKERS_PER_PATH`, plan/render.md RM-11):
+    /// Markers a path's placement left out over its limit (`place::MAX_MARKERS_PER_PATH`):
     /// counted, so they are said, never dropped unseen.
     fn markers_left_out(&mut self, _n: u64) {}
     /// Waves a path left out over its limit (`place::MAX_WAVES_PER_PATH`), as [`Self::markers_left_out`].

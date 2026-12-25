@@ -1,4 +1,4 @@
-//! How wide a chart's text is (docs/adr/0227 §5): an estimate from the
+//! How wide a chart's text is: an estimate from the
 //! interface typeface's average letter and its widest digit, measured in
 //! the web's own faces (the letters on the Turkish interface sample, as
 //! KentOS UI's `typography` keeps them; the digits in Chrome, 12 Oct 2026).

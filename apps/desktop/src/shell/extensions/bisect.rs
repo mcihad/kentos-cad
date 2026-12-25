@@ -1,4 +1,4 @@
-//! Sorunlu eklentiyi bul (docs/adr/8057 §4; plan/eklenti.md ADIM 18, D6): when the window misbehaves and no extension
+//! Sorunlu eklentiyi bul (docs/adr/8057 §4): when the window misbehaves and no extension
 //! is named, KentOS holds the running extensions off round by round and the user says whether the problem is still
 //! there: first with none (is it an extension's at all?), then halves. The user's choices never change: a round only
 //! holds extensions off for the session ([`State::Held`]), the end, or leaving, brings every one back. The rounds are

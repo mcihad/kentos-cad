@@ -9,10 +9,10 @@
 //! (`transform_shape`); Taşı's `dz` raises the objects' Zs by the core's rule
 //! (`Shape::raise_z`, docs/adr/9407 decision 34). Nothing is computed here.
 //!
-//! Oturt's similarity, affine and projective transforms (docs/adr/0156)
+//! Oturt's similarity, affine and projective transforms
 //! are the core's warp (`ops::warp`): what it does to each kind, with the
 //! paths' elevations; an object may change its kind (a circle becomes an
-//! ellipse or a polyline). Kauçuk levha (docs/adr/0158) is the core's sheet
+//! ellipse or a polyline). Kauçuk levha is the core's sheet
 //! (`ops::rubber`) and its rules (`ops::warp::sheet_shape`): only vertices
 //! move, kinds stay, how far a shape bends from its true image is counted.
 //!
@@ -32,7 +32,7 @@
 //! 4. every id names an object of the document (in order);
 //! 5. not every object on a locked layer (with others, a warning); a
 //!    spread with at least three objects off locked layers;
-//! 6. no raster under a projective transform or a rubber sheet (docs/adr/0204 §7);
+//! 6. no raster under a projective transform or a rubber sheet;
 //!    no point of an object beyond a projective transform's horizon;
 //! 7. no coordinate or Z carried past the largest float64 by the transform.
 //!
@@ -382,7 +382,7 @@ fn locked_message(n: usize) -> String {
 }
 
 /// What a transform does once checked: the modify tools' matrix, Oturt's
-/// warp (docs/adr/0156) or Kauçuk levha's sheet (docs/adr/0158).
+/// warp or Kauçuk levha's sheet.
 enum How {
     Matrix(Affine),
     Warp(Warp),
@@ -716,7 +716,7 @@ fn check(doc: &Document, input: &EntitiesTransform) -> Result<Checked, Stop> {
             locked.push(uid.clone());
             continue;
         }
-        // A cloud's place is its files' (docs/adr/0207 §3): no transform moves or copies it.
+        // A cloud's place is its files': no transform moves or copies it.
         if matches!(entity, Entity::PointCloud(_)) {
             let i = input.uids.iter().position(|u| u == uid).unwrap_or(0);
             return Err(Stop::failed(checks::error(
@@ -733,7 +733,7 @@ fn check(doc: &Document, input: &EntitiesTransform) -> Result<Checked, Stop> {
         {
             crate::shape_edits::text_orientation_ready(doc, uid, t, "uids")?;
         }
-        // Only resampling its pixels could follow a projective map or a rubber sheet (docs/adr/0204 §7).
+        // Only resampling its pixels could follow a projective map or a rubber sheet.
         let bends = matches!(&how, How::Sheet(_) | How::Warp(Warp::Projective { .. }));
         if bends && matches!(entity, Entity::Raster(_)) {
             let i = input.uids.iter().position(|u| u == uid).unwrap_or(0);
@@ -774,8 +774,7 @@ fn check(doc: &Document, input: &EntitiesTransform) -> Result<Checked, Stop> {
                 kept += usize::from(w.kept);
                 bent += usize::from(b > CHORD);
                 bend = maximum(bend, b);
-                // Kinds stay on a sheet; the elevations stay with their vertices, a route's measures too
-                // (docs/adr/0224 §2).
+                // Kinds stay on a sheet; the elevations stay with their vertices, a route's measures too.
                 let mut e = with_shape(entity, w.shape);
                 if let Some(e) = e.as_mut() {
                     elevation::assign(e, &w.zs);
@@ -1230,7 +1229,7 @@ pub(crate) fn finite_shape(s: &Shape) -> bool {
 }
 
 /// A route's measures path by path (`elevation::measure_paths`' order) when
-/// a vertex has one (docs/adr/0224 §2), for a warp to carry as it carries
+/// a vertex has one, for a warp to carry as it carries
 /// elevations.
 fn measures_of(entity: &Entity) -> Option<Vec<Vec<Option<f64>>>> {
     let paths = elevation::measure_paths(entity);

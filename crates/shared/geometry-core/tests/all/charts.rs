@@ -1,4 +1,4 @@
-//! Grafikler (docs/adr/0227) against the independent
+//! Grafikler against the independent
 //! reference in `fixtures/charts/v1/cases.json`
 //! (`scripts/fixtures/chart_cases.py`, no KentOS code): every chart's model (titles, notes, the
 //! elements' rows, the table and what is drawn), the axes' ticks, four

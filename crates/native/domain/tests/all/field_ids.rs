@@ -1,4 +1,4 @@
-//! A layer field's stable id (docs/adr/0401 §2): a field a form binds keeps
+//! A layer field's stable id: a field a form binds keeps
 //! its key when it is renamed; an unbound field takes no id, so a drawing
 //! without forms is written as it was.
 

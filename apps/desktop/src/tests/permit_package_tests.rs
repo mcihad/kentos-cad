@@ -1,4 +1,4 @@
-//! 2B ruhsat paketi (docs/adr/8066; plan/bim-plan.md BIM-05): a permit set's publication passes its gate when its files are
+//! 2B ruhsat paketi (docs/adr/8066): a permit set's publication passes its gate when its files are
 //! PDF/A, one a sheet, on A4 multiples and named by EK-2, and writes the delivery list beside them; a wrong name, one file
 //! for all and PDF/A off shut the gate, each said. By hand: an independent reading (qpdf, Poppler) of the section
 //! building's and the 2+1 flat's packages, and of files broken on purpose.

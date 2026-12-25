@@ -1,4 +1,4 @@
-//! The terrain surface against the shared cases (fixtures/road/v1/surfaces.json, docs/adr/0900): written by
+//! The terrain surface against the shared cases (fixtures/road/v1/surfaces.json): written by
 //! Shewchuk's Triangle and exact fractions (scripts/fixtures/road_surface_cases.py), no KentOS code.
 
 use kentos_terrain::surface::{Place, Surface, SurfaceInput, build};

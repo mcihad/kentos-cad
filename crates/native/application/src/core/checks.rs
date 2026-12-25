@@ -149,7 +149,7 @@ pub(crate) fn line_weight(weight: Option<f64>, path: &str) -> Result<(), Stop> {
     }
 }
 
-/// A new object's attributes on `layer` (docs/adr/0199 §2): the values given in their canonical
+/// A new object's attributes on `layer`: the values given in their canonical
 /// text by [`field_values`] (refused as it refuses), and the fields' defaults where none is given;
 /// none when it has none. Every drawing command writes what this gives (FORM-O).
 pub(crate) fn object_attrs(
@@ -172,15 +172,15 @@ pub(crate) fn object_attrs(
     Ok((!out.is_empty()).then_some(out))
 }
 
-/// A new object's empty fields filled with their defaults (docs/adr/0199 §2).
+/// A new object's empty fields filled with their defaults.
 pub(crate) fn new_defaults(doc: &Document, layer: &str, out: &mut BTreeMap<String, String>) {
     if let Some(node) = doc.layers().get(layer) {
         kentos_commands::new_record_defaults(&node.fields, node.subtypes.as_ref(), out, |_| false);
     }
 }
 
-/// The attributes written to an object on `layer`, by its fields
-/// (docs/adr/0199 §2): each value given to a field's key in its canonical
+/// The attributes written to an object on `layer`, by its fields:
+/// each value given to a field's key in its canonical
 /// text, a null (taken away) checked as empty; in the names' order, the first
 /// that does not keep its field's rules `invalid_attribute`, an empty value of
 /// a required field `attribute_required`, at `{at}.{name}`. Keys no field
@@ -338,7 +338,7 @@ pub(crate) fn layer_at(doc: &Document, id: &str, path: &str) -> Result<Vec<Comma
             at(),
         )));
     }
-    // A layer drawn from a map service holds no objects (docs/adr/0208 §2).
+    // A layer drawn from a map service holds no objects.
     if node.service.is_some() {
         return Err(Stop::failed(error(
             codes::SERVICE_LAYER,
@@ -476,7 +476,7 @@ pub(crate) fn skip_locked<'a>(
 }
 
 /// A text that is empty or only white space, as Unicode's `White_Space` has
-/// it (the web's `isBlank`; not JavaScript's `trim`, which takes U+FEFF and
+/// it (not JavaScript's `trim`, which takes U+FEFF and
 /// leaves U+0085).
 pub(crate) fn is_blank(text: &str) -> bool {
     text.chars().all(char::is_whitespace)

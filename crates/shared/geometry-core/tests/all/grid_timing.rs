@@ -1,4 +1,4 @@
-//! The neighbour searches' cell grids timed (plan/geometri.md GM-08), in a release build:
+//! The neighbour searches' cell grids timed, in a release build:
 //!
 //! ```text
 //! cargo test --release -p kentos-geometry-core --test all grid_timing -- --ignored --nocapture --test-threads=1

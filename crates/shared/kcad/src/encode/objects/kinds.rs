@@ -1,4 +1,4 @@
-//! An object's fields of the later kinds, written (objects.rs's `object` sends them here; plan/bakim.md BK-40).
+//! An object's fields of the later kinds, written (objects.rs's `object` sends them here).
 
 use super::*;
 
@@ -563,7 +563,7 @@ impl<'d> Encoder<'d> {
                     this.path.push(Seg::Name(field));
                     Err(this.fail(Code::BadValue, words))
                 };
-                // Only the drawing's: a block definition holds no raster (docs/adr/0204 §2).
+                // Only the drawing's: a block definition holds no raster.
                 if uid.is_none() {
                     return refuse(self, "affine", "blok tanımında raster olamaz");
                 }
@@ -614,7 +614,7 @@ impl<'d> Encoder<'d> {
                 if let Some(file) = &r.file {
                     f.push(("file", Val::Text(file)));
                 }
-                // Schema 31 (docs/adr/0207 §1).
+                // Schema 31.
                 if let Some(url) = &r.url {
                     f.push(("url", Val::Text(url)));
                 }
@@ -623,18 +623,18 @@ impl<'d> Encoder<'d> {
                 if let Some(o) = r.opacity {
                     f.push(("opacity", Val::Float(o)));
                 }
-                // Schema 38 (docs/adr/0243 §6).
+                // Schema 38.
                 if let Some(d) = &r.dataset {
                     f.push(("dataset", Val::Dataset(d)));
                 }
-                // Schema 88 (docs/adr/0518 §1): its georeference record, as its JSON.
+                // Schema 88: its georeference record, as its JSON.
                 if let Some(g) = &r.georef {
                     f.push((
                         "georef",
                         Val::Json(serde_json::to_value(g).unwrap_or_default()),
                     ));
                 }
-                // Schema 103 (docs/adr/0627 §3): the GeoPackage tile table it shows, as its JSON.
+                // Schema 103: the GeoPackage tile table it shows, as its JSON.
                 if let Some(t) = &r.tiles {
                     f.push((
                         "tiles",
@@ -642,7 +642,7 @@ impl<'d> Encoder<'d> {
                     ));
                 }
             }
-            // A record has no fields of its own; only the drawing's (docs/adr/0410 §2).
+            // A record has no fields of its own; only the drawing's.
             Entity::Record(_) => {
                 if uid.is_none() {
                     self.path.push(Seg::Name(kind));
@@ -657,7 +657,7 @@ impl<'d> Encoder<'d> {
                     this.path.push(Seg::Name(field));
                     Err(this.fail(Code::BadValue, words))
                 };
-                // Only the drawing's: a block definition holds no cloud (docs/adr/0207 §3).
+                // Only the drawing's: a block definition holds no cloud.
                 if uid.is_none() {
                     return refuse(self, "sources", "blok tanımında nokta bulutu olamaz");
                 }

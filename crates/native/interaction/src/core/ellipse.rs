@@ -384,7 +384,7 @@ impl Tool for Ellipse {
 
     /// Ctrl+Z (ADR 0018): the ellipse just written (as an undo), else the
     /// draft starts over; while an arc's angles are chosen the drawing is
-    /// undone, as on the web.
+    /// undone.
     fn undo_step(&mut self, cx: &mut Context<'_>) -> bool {
         if self.d.undo_last_made(cx) {
             return true;

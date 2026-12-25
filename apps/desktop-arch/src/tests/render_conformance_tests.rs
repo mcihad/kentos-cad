@@ -1,4 +1,4 @@
-//! The drawing area's visual conformance on Mimari's walls, doors and windows (plan/render.md RM-16, docs/adr/9224;
+//! The drawing area's visual conformance on Mimari's walls, doors and windows (docs/adr/9224;
 //! the check is the core's render_testing.rs). The owner, 24 November 2026: a window or a door put on a wall did not
 //! show until the view was zoomed or moved (docs/adr/9221). Each picture right after the edit, nothing moved, against
 //! an app that opens the edited drawing afresh with the same camera.

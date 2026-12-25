@@ -1,4 +1,4 @@
-//! Detay paftaları (`sheet.details`, docs/adr/1112; plan/cad-advanced.md CAD-ADV-16): the general 2D detail set of
+//! Detay paftaları (`sheet.details`, docs/adr/1112): the general 2D detail set of
 //! `cad.sheets.details` built in one window — the details' list, each detail's model scope taken from the selection
 //! or a model table's part, an exact paper:model ratio, its own layer state, frozen layers and annotation
 //! representation, the camera locked; the paper preview and the plan's placing follow the form (nothing written),

@@ -1,4 +1,4 @@
-//! The volumes between two surfaces (docs/adr/0906): the integral of `d = z_design − z_ground` over the plan where both
+//! The volumes between two surfaces: the integral of `d = z_design − z_ground` over the plan where both
 //! are, cut and fill apart.
 //!
 //! The two triangulations are laid over each other: each design triangle is clipped by each ground triangle it meets

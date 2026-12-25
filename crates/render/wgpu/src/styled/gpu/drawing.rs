@@ -116,7 +116,7 @@ impl StyledGpu {
                 },
                 None => None,
             };
-            // A pattern tile magnified past its bitmap draws from its marks' triangles (plan/render.md RM-11), the lens at
+            // A pattern tile magnified past its bitmap draws from its marks' triangles, the lens at
             // its own scale.
             let px_per_m = seen.map_or(f64::from(view.uniform.px_per_m), |(_, px_per_m, _)| {
                 px_per_m
@@ -151,7 +151,7 @@ impl StyledGpu {
                 _ => b.proxied,
             };
             let lod = source.and_then(|s| s.lod.as_ref());
-            // A batch with cells draws the cells its view meets (plan/render.md RM-08): the lens its own.
+            // A batch with cells draws the cells its view meets: the lens its own.
             let cells = layer.source.layer.cells.get(i).and_then(|c| c.as_deref());
             let shown = match (seen, source) {
                 (Some((box_, px_per_m, dpr)), Some(s)) => {
@@ -276,7 +276,7 @@ impl StyledGpu {
                 pass.set_bind_group(0, frame_bind, &[]);
             }
         };
-        // `KENTOS_DIAG_SKIP` (a measurement's, plan/render.md F3): the styled batches of these pipes left undrawn.
+        // `KENTOS_DIAG_SKIP` (a measurement's): the styled batches of these pipes left undrawn.
         let skipped = |g: &GpuBatch| {
             static ASKED: std::sync::OnceLock<String> = std::sync::OnceLock::new();
             let asked = ASKED.get_or_init(|| std::env::var("KENTOS_DIAG_SKIP").unwrap_or_default());

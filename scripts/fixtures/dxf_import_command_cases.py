@@ -477,7 +477,7 @@ def cases() -> list:
          [z_step(crs, 2322, "dropped")], crs)
     case("Z'li DXF TUREF / TM33'ten: datum değişmiyor, Z'ler sorulmadan olduğu gibi",
          [z_step(crs, 5255, "kept")], crs)
-    # Plan and validate ask as execute does, and refuse a move that cannot be made (plan/geometri.md GM-51).
+    # Plan and validate ask as execute does, and refuse a move that cannot be made.
     asked = failed({"path": f"$fixture:{IMPORT_DIR}/z.dxf", "srid": 2322, "reproject": True}, "vertical_datum",
                    "2 nesnenin Z'si var ve datum değişiyor; ne nesnelerin Z'lerinin ne de projenin kotlarının ne olduğu "
                    "söylenmedi. Projenin kotlarını Proje ayarları › Kotlar ve epok'ta, nesnelerinkini fromHeights ile "

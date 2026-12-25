@@ -1,4 +1,4 @@
-//! The drawing area's glyph layer as the rest of the desktop reaches it (plan/render.md RM-14, docs/adr/9212 §4):
+//! The drawing area's glyph layer as the rest of the desktop reaches it (docs/adr/9212 §4):
 //! whether the area's texts go to its renderer, the slot a painting leaves its texts in for the renderer
 //! (`kentos_render_wgpu::glyphs`), and a text shaped into glyphs of the faces the layer holds. The drawing's labels
 //! (cad/labels) and the area's overlays (gpu_frame.rs) send their texts through these.

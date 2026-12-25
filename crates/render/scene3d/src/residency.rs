@@ -1,4 +1,4 @@
-//! Which contents live on the GPU (plan/3d.md SCENE-STREAM-10, 11): a frame asks for contents by priority; this
+//! Which contents live on the GPU: a frame asks for contents by priority; this
 //! decides, without the GPU, which to upload now and which to let go. Two budgets: the bytes resident at once and the
 //! bytes uploaded in one frame (so a large scene arriving at once does not stall a frame; the first content of a frame
 //! always goes, so nothing starves). To make room it lets go of the contents used longest ago, never one this frame
@@ -16,7 +16,7 @@ pub struct Budgets {
 impl Default for Budgets {
     /// 1 GiB resident and 64 MiB a frame: what an integrated GPU of today keeps for a view without crowding the rest
     /// of the screen, and about a frame's worth of bus at 60 frames a second. A host with a measured device sets its
-    /// own (plan/3d.md SCENE-DEC-06).
+    /// own.
     fn default() -> Self {
         Budgets {
             resident: 1 << 30,

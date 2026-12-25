@@ -1,5 +1,5 @@
-//! Yazı stilleri and Ölçü stilleri (docs/adr/0183 §5; the web's
-//! `ui/annotation/StylesDialog.ts`): the project's styles of a kind,
+//! Yazı stilleri and Ölçü stilleri
+//! (docs/adr/0183 §5): the project's styles of a kind,
 //! Standart first and not edited, each with how many objects follow it. A
 //! style chosen shows its form and a preview drawn as the drawing draws it;
 //! Yeni copies the chosen one, Sil takes the chosen one away (asking when
@@ -80,7 +80,7 @@ const UNIT: &str = "Birim";
 const PREFIX: &str = "Önek";
 const SUFFIX: &str = "Sonek";
 
-/// The number fields: their key (the style's field), label and hint, as the web's.
+/// The number fields: their key (the style's field), label and hint.
 const TEXT_NUMBERS: [(&str, &str, &str); 3] = [
     ("oblique", "Eğiklik (°)", "−85 ile 85; boş: dik"),
     ("height", "Yükseklik (mm)", "Kâğıtta; boş: aracın"),
@@ -1183,7 +1183,7 @@ impl App {
                 .spacing(12)
                 .align_y(iced::Top),
             )
-            // Its lines (docs/adr/0205 §6), as the web's Çizgiler.
+            // Its lines (docs/adr/0205 §6).
             .push(kentos_ui::label::strong("Çizgiler"))
             .push(
                 row![

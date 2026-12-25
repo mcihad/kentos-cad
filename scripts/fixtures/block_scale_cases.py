@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent reference of an insert's own y factor (docs/adr/0315 §3; plan/cad.md CAD-BLOCK-03).
+"""Independent reference of an insert's own y factor (docs/adr/0315 §3).
 
     python3 scripts/fixtures/block_scale_cases.py           # writes the file
     python3 scripts/fixtures/block_scale_cases.py --check   # writes nothing; compares

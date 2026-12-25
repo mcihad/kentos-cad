@@ -1,5 +1,5 @@
-//! Where the fillet and the chamfer find their corner (the web's
-//! `cornerAt`, `pathCorner`, `linesCorner`, `cornerOfPicks`): under the
+//! Where the fillet and the chamfer find their corner:
+//! under the
 //! cursor, by the shared core (`corner_near`), or from two picked straight
 //! sides (lines, open polylines' end edges; docs/adr/0295) or neighbouring
 //! edges of one path.

@@ -24,7 +24,7 @@ kentos-num = { path = "../../shared/num" }
 kentos-commands = { path = "../../shared/commands", default-features = false, features = ["schema"] }
 kentos-domain = { path = "../domain" }
 kentos-headless = { path = "../headless" }
-# The installed extensions an agent reads and hears about (kentos://extensions/installed, plan/eklenti.md ADIM 18): the
+# The installed extensions an agent reads and hears about (kentos://extensions/installed): the
 # user's registry, read only; no extension code runs here.
 kentos-extension-host = { path = "../extension-host" }
 # What an agent writing an extension reads first (kentos://sdk/ai-kek-pack, docs/adr/8057 §20); the shared extension

@@ -15,7 +15,7 @@ pub trait View {
     /// How much world `px` logical pixels span at the current zoom.
     fn world_length(&self, px: f64) -> f64;
     /// The world box the area shows: the edges a trim or an extend meets by
-    /// default (the web's `camera.visibleBounds()`); with a twist, the box round the turned area.
+    /// default; with a twist, the box round the turned area.
     fn visible(&self) -> Bounds;
     /// The view's twist (docs/adr/0285 §2): the angle of the screen's x axis from the world's, radians; 0 with the
     /// north up.

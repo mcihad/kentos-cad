@@ -1,9 +1,9 @@
-//! The GIS settings as a payload keeps them: the topology rules (docs/adr/0202 §7) and a bound source.
+//! The GIS settings as a payload keeps them: the topology rules and a bound source.
 
 use super::*;
 
 impl<'d> Encoder<'d> {
-    /// The topology settings (docs/adr/0202 §7), checked whole as a reader
+    /// The topology settings, checked whole as a reader
     /// checks them: `rules` (`id`, `kind`, `layer`, `other`, `value`),
     /// `tolerance`, `exceptions` (`at`, `rule`, `objects`).
     pub(super) fn topology(&mut self, t: &'d TopologySettings) -> Result<(), KcadError> {
@@ -49,7 +49,7 @@ impl<'d> Encoder<'d> {
                 Ok(())
             })?;
         }
-        // Schema 189 (docs/adr/1260 §2): the quality profile, its keys in the file's order.
+        // Schema 189: the quality profile, its keys in the file's order.
         if let Some(p) = &t.profile {
             self.key("profile");
             self.at(Seg::Name("profile"), |e| {
@@ -90,7 +90,7 @@ impl<'d> Encoder<'d> {
                         e.at(Seg::Name("at"), |e| e.point(&x.at))?;
                         e.key("rule");
                         e.text(&x.rule)?;
-                        // Schema 189 (docs/adr/1260 §1): what it covers, why, what was decided, the rule's version.
+                        // Schema 189: what it covers, why, what was decided, the rule's version.
                         if let Some(s) = x.scope {
                             e.key("scope");
                             e.w.text(match s {

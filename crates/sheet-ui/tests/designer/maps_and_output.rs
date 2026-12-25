@@ -1,4 +1,4 @@
-//! Maps, scales, viewports, page setups, plot profiles and inks, failed outputs and the lists (designer.rs holds their helpers; plan/bakim.md BK-40.)
+//! Maps, scales, viewports, page setups, plot profiles and inks, failed outputs and the lists (designer.rs holds their helpers.)
 
 use super::*;
 
@@ -244,7 +244,7 @@ fn a_coordinate_list_takes_its_objects_and_headings() {
     );
 }
 
-/// Ad ver (plan/cad.md §24.1 madde 2, docs/adr/0247): a sheet's and an item's name typed in place, one undo step each;
+/// Ad ver (docs/adr/0247): a sheet's and an item's name typed in place, one undo step each;
 /// Esc leaves the name, an empty name is not kept; F2 names the one chosen item.
 #[test]
 fn a_sheet_and_an_item_are_renamed_in_place() {
@@ -1117,7 +1117,7 @@ fn kat_plani_paftalari_make_a_sheet_per_level() {
     assert!(d.book().sheets.is_empty(), "one step");
 }
 
-/// docs/adr/0802: a program whose projects have some catalog types starts Yeni pafta with its own template, the
+/// a program whose projects have some catalog types starts Yeni pafta with its own template, the
 /// gallery opening on it; without types with the mode's.
 #[test]
 fn yeni_pafta_starts_with_the_programs_own_template() {

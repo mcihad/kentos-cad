@@ -1,4 +1,4 @@
-//! Ruhsat takımı's Dijital teslim kapsamı (docs/adr/8063; plan/bim-plan.md BIM-02): the window asks the dated scope
+//! Ruhsat takımı's Dijital teslim kapsamı (docs/adr/8063): the window asks the dated scope
 //! decision's particulars, the standards package's Python rule decides from them and the drawing's measured area and
 //! storeys, the set writes them into the drawing's variables and the audit facts carry them.
 

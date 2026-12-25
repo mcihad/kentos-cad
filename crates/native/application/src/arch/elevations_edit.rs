@@ -1,5 +1,5 @@
 //! `cad.elevations.edit` v1 (docs/adr/0799, ADV-06f): a room's interior elevations derived from the model on a layer
-//! of their own in the group İç görünüşler, with the layer's derivation record (docs/adr/0633 §2) naming the space,
+//! of their own in the group İç görünüşler, with the layer's derivation record naming the space,
 //! the sides, the origin, each object by its role and the digest of what was drawn (`derive`); drawn again from the
 //! model as it is now, the same objects kept by their roles (`refresh`); or the record removed, the drawing kept
 //! (`release`). Each is one undo step “Oda iç görünüşü”; the plan is the tool's preview. The shared cases are

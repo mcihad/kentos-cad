@@ -1,5 +1,5 @@
 """Writes fixtures/commands/v1/cad.entities.edit.policies.json: the shared cases of the layer fields' split and merge
-policies (docs/adr/0419) through `cad.entities.edit`, their expectations built here from the ADR's rules without KentOS
+policies through `cad.entities.edit`, their expectations built here from the ADR's rules without KentOS
 code: which changes are a split object's pieces (an update, a kept-data replacement or new piece of it) and which a
 merge's one piece and its contributors; a share is each piece's floor of total × weight / weights (areas, else lengths)
 in the field's last digit, the rest one unit each to the largest remainders, the earlier on a tie; a sum exact; the least
@@ -68,7 +68,7 @@ def setup():
             "activeLayer": "parsel", "entities": copy.deepcopy(ENTITIES), "styles": {"items": [], "categories": []}}
 
 
-# ── The rules (docs/adr/0419) ─────────────────────────────────────────────
+# ── The rules ─────────────────────────────────────────────
 
 
 def units(f, v):

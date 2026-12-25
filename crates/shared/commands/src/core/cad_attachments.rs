@@ -1,4 +1,4 @@
-//! `cad.attachments.inspect` (docs/adr/0442 §7): what each attachment of some objects is, read from its
+//! `cad.attachments.inspect`: what each attachment of some objects is, read from its
 //! bytes, writing nothing: its media type, size and SHA-256, and for a photo the moment and place its
 //! EXIF says; an embedded photo from the project's library, a linked file from the disk (a relative path
 //! from the folder given), a web address by its name only (it is not fetched).
@@ -152,7 +152,7 @@ pub enum PhotoEdit {
 /// picture embedded does (docs/adr/0092).
 ///
 /// Refusals: `invalid_uid`, `entity_not_found`, `layer_locked`, `attachment_not_found`, `not_a_photo` (an address, a
-/// document), `photo_in_cloud` (a cloud project's photo, docs/adr/0883), `unknown_asset` (an embedded photo the library
+/// document), `photo_in_cloud` (a cloud project's photo), `unknown_asset` (an embedded photo the library
 /// has not), `invalid_file_path`, `file_not_found`, `import_unreadable` (a file or picture that does not read),
 /// `invalid_count` (no edit or more than 64), `invalid_photo_edit`, `invalid_revision`, `revision_conflict`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

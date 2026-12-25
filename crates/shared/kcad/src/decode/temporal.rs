@@ -1,5 +1,5 @@
 //! Schema 34's layer time settings and scenarios (docs/specs/kcad-v2.md
-//! §6.5, docs/adr/0210 §2): a layer's `time`, a group's `scenario`, a
+//! §6.5): a layer's `time`, a group's `scenario`, a
 //! scenario layer's `replaces`. Each is read field by field and checked whole
 //! by the contract's rules (`LayerTime::problem`, `ScenarioInfo::problem`),
 //! as the writers check it; Birikimli written false is refused (a writer
@@ -21,7 +21,7 @@ pub(super) fn layer_time(r: &mut Reader<'_>, recorded: bool) -> Result<LayerTime
             "end" => end = Some(text(r)?),
             "key" => key = Some(text(r)?),
             "start" => start = Some(text(r)?),
-            // Schema 90 (docs/adr/0537): the attributes of a version's system time.
+            // Schema 90: the attributes of a version's system time.
             "recordedEnd" if recorded => recorded_end = Some(text(r)?),
             "recordedStart" if recorded => recorded_start = Some(text(r)?),
             "cumulative" => {

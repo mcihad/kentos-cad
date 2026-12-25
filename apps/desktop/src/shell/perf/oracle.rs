@@ -1,4 +1,4 @@
-//! The drawing area's truth check (plan/render.md RM-02, docs/adr/9202): what the area shows with its shortcuts
+//! The drawing area's truth check (docs/adr/9202): what the area shows with its shortcuts
 //! against what it shows drawn afresh. The shortcuts are pictures kept, moved or scaled from an earlier frame and
 //! labels kept while the view moves.
 //!

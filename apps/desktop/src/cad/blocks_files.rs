@@ -288,7 +288,7 @@ impl App {
         self.cad.blocks_panel.library_shown = true;
         self.cad.blocks_panel.library.at = None;
         self.cad.blocks_panel.library.open = None;
-        // KentOS's own library opened (docs/adr/9386).
+        // KentOS's own library opened.
         self.cad.blocks_panel.library.builtin = Some(crate::blocks_library::BUILTIN);
     }
 

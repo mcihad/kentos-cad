@@ -1,4 +1,4 @@
-//! Mahal, zon ve emsal (docs/adr/8069; plan/bim-plan.md BIM-08) on the building paiy_area_tests checks by hand: 15 × 6 m,
+//! Mahal, zon ve emsal (docs/adr/8069) on the building paiy_area_tests checks by hand: 15 × 6 m,
 //! exterior walls 25 cm, two 15 cm walls at x = 5 and 10; the west and east rooms two independent units (net 4.675 ×
 //! 5.5 = 25.7125 m² each), the middle one the common stair hall. A balcony 5 × 1.5 m (7.5 m²) drawn on unit 1's south
 //! façade, one 4 × 1 m (4 m²) on unit 2's.

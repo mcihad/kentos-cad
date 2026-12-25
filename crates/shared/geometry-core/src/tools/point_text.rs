@@ -468,7 +468,7 @@ mod tests {
         );
     }
 
-    /// A point typed with its Z, `Y,X,Z` (plan/geometri.md GM-42): the point's text reads as the point it is, the third
+    /// A point typed with its Z, `Y,X,Z`: the point's text reads as the point it is, the third
     /// number is its Z; the same separators as a pair's, the Z's sign and unit kept. Two numbers have none.
     #[test]
     fn a_typed_point_s_z_is_its_third_number() {

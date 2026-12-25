@@ -1,4 +1,4 @@
-//! Ruhsat yayınının kapısı (docs/adr/8065; plan/bim-plan.md BIM-04; Md. 9/1, EK-9 Tablo 9.1 satır 21): Paftaları toplu
+//! Ruhsat yayınının kapısı (docs/adr/8065; Md. 9/1, EK-9 Tablo 9.1 satır 21): Paftaları toplu
 //! yayınla, Ruhsat takımından açıldığında, paftaların modelden üretildiğini denetletir ve kapı kapalıyken Yayınla'yı
 //! açmaz. Karar standart kural paketinin Python kuralıdır (`dijital_proje.ruhsat.denetle`, bim-plan K10): eski kesit ve
 //! görünüş, işareti silinmiş kesit, model katmanında serbest çizim, kopmuş etiket ve ölçü (ADR 8065); PDF/A seçilmemiş,

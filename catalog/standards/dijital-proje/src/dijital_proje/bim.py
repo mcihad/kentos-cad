@@ -1,4 +1,4 @@
-"""BIM ruhsat paketinin kararı (docs/adr/8075; plan/bim-plan.md BIM-14; Md. 9/1, 15; e-PYS Md. 4/2, 5/1–2): paftalar,
+"""BIM ruhsat paketinin kararı (docs/adr/8075; Md. 9/1, 15; e-PYS Md. 4/2, 5/1–2): paftalar,
 model ve kontrol formu aynı yayında, yazılmış dosyalardan denetlenir; kalan her bulgu yayını durdurur.
 
 Kural dosyayı okumaz: KentOS'un ölçtüğü olgulara bakar.

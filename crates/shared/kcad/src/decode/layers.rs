@@ -28,7 +28,7 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
     map(r, |r, key| {
         match key {
             "id" => id = Some(text(r)?),
-            // GIS data 7 (docs/adr/9192): where the layer's objects were copied from; before it an unknown field.
+            // GIS data 7: where the layer's objects were copied from; before it an unknown field.
             "origin" if has.gis >= crate::GIS_WITH_LAYER_ORIGINS => {
                 let at = r.position();
                 let value = r.opaque()?;
@@ -54,7 +54,7 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
                 }
                 origin = Some(read);
             }
-            // GIS data 4 (docs/adr/9105 §4): Nesne sayısını göster; before it an unknown field.
+            // GIS data 4: Nesne sayısını göster; before it an unknown field.
             "classCounts" if has.gis >= crate::GIS_WITH_CLASS_COUNTS => {
                 if !r.bool()? {
                     return Err(r.fail(
@@ -77,7 +77,7 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
             "card" if has.attachments => card = Some(info::info_card(r)?),
             "actions" if has.attachments => actions = Some(info::layer_actions(r)?),
             "compose" if has.compose => compose = Some(compose::layer_compose(r)?),
-            // Schema 72 (docs/adr/0413 §3): the table's rules, read whole and checked.
+            // Schema 72: the table's rules, read whole and checked.
             "tableStyles" if has.forms => {
                 let at = r.position();
                 let value = r.opaque()?;
@@ -110,7 +110,7 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
                 }
                 table_styles = list;
             }
-            // Schema 72 (docs/adr/0422 §4): the subtypes, read whole; checked with the fields below.
+            // Schema 72: the subtypes, read whole; checked with the fields below.
             "subtypes" if has.forms => {
                 let at = r.position();
                 let value = r.opaque()?;
@@ -133,7 +133,7 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
                 }
                 subtypes = Some((at, read));
             }
-            // Schema 72 (docs/adr/0423 §4): the value combinations, read whole; checked below.
+            // Schema 72: the value combinations, read whole; checked below.
             "contingents" if has.forms => {
                 let at = r.position();
                 let value = r.opaque()?;
@@ -163,7 +163,7 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
                 }
                 contingents = Some((at, read));
             }
-            // Schema 72 (docs/adr/0438 §1): the record rules, read whole; checked below.
+            // Schema 72: the record rules, read whole; checked below.
             "rules" if has.forms => {
                 let at = r.position();
                 let value = r.opaque()?;
@@ -193,7 +193,7 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
                 }
                 rules = Some((at, read));
             }
-            // Schema 136 (docs/adr/0758): the indexes, read whole; checked below.
+            // Schema 136: the indexes, read whole; checked below.
             "indexes" if has.layer_indexes => {
                 let at = r.position();
                 let value = r.opaque()?;
@@ -242,7 +242,7 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
                     }
                 });
             }
-            // Schema 106 (docs/adr/0633 §3): the layer as a dataset and what it was derived from, read whole.
+            // Schema 106: the layer as a dataset and what it was derived from, read whole.
             "dataset" if has.datasets => {
                 let at = r.position();
                 let value = r.opaque()?;
@@ -268,7 +268,7 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
                 }
                 dataset = Some(read);
             }
-            // GIS data 2 (docs/adr/9101 §3): a data layer's table, read whole and checked; before it an unknown field.
+            // GIS data 2: a data layer's table, read whole and checked; before it an unknown field.
             "data" if has.gis >= crate::GIS_WITH_DATA_LAYERS => {
                 let at = r.position();
                 let value = r.opaque()?;
@@ -293,7 +293,7 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
                         "veri katmanının tablosu yazıcının biçiminde değil (boş ya da yanlış bir alan yazılmış)",
                     ));
                 }
-                // GIS data 5 (docs/adr/9114 §1): a table of texts; before it an unknown field.
+                // GIS data 5: a table of texts; before it an unknown field.
                 if read.text.is_some() && has.gis < crate::GIS_WITH_TEXT_TABLES {
                     return Err(r.fail_at(
                         Code::UnknownField,
@@ -341,7 +341,7 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
                 }
                 derivation = Some(read);
             }
-            // Schema 98 (docs/adr/0583 §1): the system its objects came from, read whole and checked.
+            // Schema 98: the system its objects came from, read whole and checked.
             "sourceCrs" if has.source_crs => {
                 let at = r.position();
                 let value = r.opaque()?;
@@ -367,7 +367,7 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
                 }
                 source_crs = Some(read);
             }
-            // Schema 256 (docs/adr/9198): the node on the mobile clients; shown, the default, is never written.
+            // Schema 256: the node on the mobile clients; shown, the default, is never written.
             "mobile" if has.layer_mobile => {
                 let at = r.position();
                 mobile = Some(match text(r)?.as_str() {
@@ -663,7 +663,7 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
     })
 }
 
-/// Schema 26's fields of a layer (docs/adr/0199 §1), checked whole
+/// Schema 26's fields of a layer, checked whole
 /// (`layer_fields_problem`): a list that is not empty, each field by its
 /// kind's rules, no name twice.
 pub(super) fn layer_fields(
@@ -684,7 +684,7 @@ pub(super) fn layer_fields(
     }
 }
 
-/// A layer's field; `ids`: schema 72's stable `id` is read (docs/adr/0401 §2).
+/// A layer's field; `ids`: schema 72's stable `id` is read.
 pub(super) fn layer_field(
     r: &mut Reader<'_>,
     ids: bool,
@@ -708,7 +708,7 @@ pub(super) fn layer_field(
             "id" if ids => id = Some(text(r)?),
             "max" => max = Some(text(r)?),
             "min" => min = Some(text(r)?),
-            // A date and time and a time of day are schema 72's (docs/adr/0412 §4), the kinds of docs/adr/0629 §2
+            // A date and time and a time of day are schema 72's, the kinds of docs/adr/0629 §2
             // schema 104's.
             "kind" => {
                 let kinds: Vec<(&str, LayerFieldKind)> = LayerFieldKind::ALL
@@ -729,18 +729,18 @@ pub(super) fn layer_field(
             "default" => default = Some(text(r)?),
             "required" => must = Some(r.bool()?),
             "multiple" if ids => many = Some(r.bool()?),
-            // Schema 72 (docs/adr/0430): the value list it links.
+            // Schema 72: the value list it links.
             "domain" if ids => domain = Some(text(r)?),
-            // Schema 72 (docs/adr/0438 §3, §4): unique, the range's left-out ends, the unit.
+            // Schema 72: unique, the range's left-out ends, the unit.
             "unique" if ids => unique = Some(r.bool()?),
             "minExclusive" if ids => min_out = Some(r.bool()?),
             "maxExclusive" if ids => max_out = Some(r.bool()?),
             "unit" if ids => unit = Some(text(r)?),
-            // Schema 107 (docs/adr/0638 §5): its values do not leave the drawing.
+            // Schema 107: its values do not leave the drawing.
             "withheld" if withholds => withheld = Some(r.bool()?),
-            // Schema 133 (docs/adr/0753): the bound table's column, what the table makes and what it refers to.
+            // Schema 133: the bound table's column, what the table makes and what it refers to.
             "column" if columns => column = Some(field_column(r, constraints)?),
-            // Schema 72 (docs/adr/0419): the split and merge policies.
+            // Schema 72: the split and merge policies.
             "split" if ids => {
                 let all: Vec<(&str, kentos_contracts::SplitPolicy)> =
                     kentos_contracts::SplitPolicy::ALL
@@ -804,7 +804,7 @@ pub(super) fn layer_field(
     })
 }
 
-/// A field's bound column (schema 133, docs/adr/0753): `made` and `refers`, from schema 134 `check` (docs/adr/0755 §4),
+/// A field's bound column (schema 133): `made` and `refers`, from schema 134 `check`,
 /// at least one; their texts are checked with the field's (`field_problem`).
 pub(super) fn field_column(
     r: &mut Reader<'_>,
@@ -849,7 +849,7 @@ pub(super) fn field_column(
     })
 }
 
-/// A value of a field's list; `later`: schema 72's `retired` is read (docs/adr/0418).
+/// A value of a field's list; `later`: schema 72's `retired` is read.
 pub(super) fn field_choice(r: &mut Reader<'_>, later: bool) -> Result<FieldChoice, KcadError> {
     let (mut code, mut label, mut retired) = (None, None, None);
     let (mut description, mut from, mut until) = (None, None, None);
@@ -858,7 +858,7 @@ pub(super) fn field_choice(r: &mut Reader<'_>, later: bool) -> Result<FieldChoic
             "code" => code = Some(text(r)?),
             "label" => label = Some(text(r)?),
             "retired" if later => retired = Some(r.bool()?),
-            // Schema 72 (docs/adr/0438 §5): what it means and its days.
+            // Schema 72: what it means and its days.
             "description" if later => description = Some(text(r)?),
             "from" if later => from = Some(text(r)?),
             "until" if later => until = Some(text(r)?),

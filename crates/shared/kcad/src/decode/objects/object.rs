@@ -3,7 +3,7 @@
 
 use super::*;
 
-// The object's later keys (plan/bakim.md BK-40).
+// The object's later keys.
 mod keys;
 
 // Out of line on purpose: a browser's WebAssembly engine runs a function in its
@@ -67,11 +67,11 @@ pub(crate) fn object(
     if kind == Kind::Image && !has.uids {
         return Err(r.fail(Code::BadValue, "blok tanımında resim olamaz"));
     }
-    // Nor a raster (docs/adr/0204 §2).
+    // Nor a raster.
     if kind == Kind::Raster && !has.uids {
         return Err(r.fail(Code::BadValue, "blok tanımında raster olamaz"));
     }
-    // Nor a point cloud (docs/adr/0207 §3).
+    // Nor a point cloud.
     if kind == Kind::PointCloud && !has.uids {
         return Err(r.fail(Code::BadValue, "blok tanımında nokta bulutu olamaz"));
     }
@@ -122,7 +122,7 @@ pub(crate) fn object(
     if kind == Kind::Opening && !has.uids {
         return Err(r.fail(Code::BadValue, "blok tanımında açıklık olamaz"));
     }
-    // Nor a record without a geometry (docs/adr/0410 §2).
+    // Nor a record without a geometry.
     if kind == Kind::Record && !has.uids {
         return Err(r.fail(Code::BadValue, "blok tanımında geometrisiz kayıt olamaz"));
     }
@@ -511,7 +511,7 @@ pub(crate) fn object(
             "degree" => {
                 f.degree = Some(r.uint(u64::from(kentos_contracts::MAX_NURBS_DEGREE))? as u32)
             }
-            // The rest are read by the next part (plan/bakim.md BK-40: the keys in three parts, in their order).
+            // The rest are read by the next part (the keys in three parts, in their order).
             _ => return keys::key_b(r, key, &mut f, kind, has),
         }
         Ok(())

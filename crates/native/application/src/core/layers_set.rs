@@ -1,4 +1,4 @@
-//! `cad.layers.set` v1 (docs/adr/0248 §2, 0311 §1–§2, 9105 §3–§4): the layer tree's own
+//! `cad.layers.set` v1 (docs/adr/0248 §2, 0311 §1–§2): the layer tree's own
 //! changes, as the Katmanlar panel's eye, lock, freeze, name, Etkin katman
 //! yap make them: an
 //! edit of the drawing (dirty, a new revision), never an undo step

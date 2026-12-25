@@ -111,7 +111,7 @@ static FUNCTIONS: &[Function] = &[
         signature: "eğer(koşul, doğruysa, yanlışsa)",
         arity: (3, 3),
         run: |a| match a {
-            [c, yes, no] => if c.truthy() { yes } else { no }.clone(),
+            [c, yes, no] => if c.is_true() { yes } else { no }.clone(),
             _ => Value::Null,
         },
     },

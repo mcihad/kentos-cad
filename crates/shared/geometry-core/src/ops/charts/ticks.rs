@@ -1,4 +1,4 @@
-//! A chart's axes and numbers (docs/adr/0227 §5): the ticks of an axis in
+//! A chart's axes and numbers: the ticks of an axis in
 //! exact decimals (steps 1, 2, 2.5 and 5 times a power of ten, the first in
 //! that order whose ticks covering the range are no more than asked), and a
 //! double with four significant digits (the trend line's words).

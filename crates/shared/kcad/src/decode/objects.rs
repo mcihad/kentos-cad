@@ -9,7 +9,7 @@
 //! `leader` kind (docs/adr/0146), schema 9 the dimension's new kinds, its
 //! `mask` and a slope's `za`, `zb` (docs/adr/0147), schema 22 the `table`
 //! kind (docs/adr/0184), schema 24 the `image` kind (docs/adr/0192) and 29
-//! the `raster` kind (docs/adr/0204), the drawing's only; in an older schema they are
+//! the `raster` kind, the drawing's only; in an older schema they are
 //! unknown fields, kinds or values. A block definition's objects are read
 //! the same way, without persistent ids.
 
@@ -133,7 +133,7 @@ const KINDS: &[(&str, Kind)] = &[
 ];
 
 /// Every field an object may have; each kind takes its own.
-/// A raster's own fields (docs/adr/0204 §2).
+/// A raster's own fields.
 #[derive(Default)]
 struct RasterRead {
     affine: Option<[f64; 6]>,
@@ -148,7 +148,7 @@ struct RasterRead {
     tiles: Option<kentos_contracts::RasterTiles>,
 }
 
-/// A point cloud's own fields (docs/adr/0207 §3).
+/// A point cloud's own fields.
 #[derive(Default)]
 struct CloudRead {
     sources: Option<Vec<CloudSource>>,
@@ -248,7 +248,7 @@ struct Fields {
     /// A path's elevations, and where in the payload they start (for a length error).
     zs: Option<Vec<Option<f64>>>,
     zs_at: usize,
-    /// A polyline's measures, alike (docs/adr/0224).
+    /// A polyline's measures, alike.
     ms: Option<Vec<Option<f64>>>,
     ms_at: usize,
     rings: Option<Vec<RingGeometry>>,
@@ -537,7 +537,7 @@ fn line_part(r: &mut Reader<'_>, has: Features) -> Result<AreaPart, KcadError> {
                 zs_at = r.position();
                 zs = Some(elevations(r)?);
             }
-            // Its measures from schema 39 on (docs/adr/0224).
+            // Its measures from schema 39 on.
             "ms" if has.measures => {
                 ms_at = r.position();
                 ms = Some(elevations(r)?);
@@ -627,7 +627,7 @@ fn as_long_as(
 }
 
 /// `ms` as it is when it has one measure per vertex, else a bad value
-/// (§6.6, docs/adr/0224), as [`as_long_as`]: `ms` comes before `pts`.
+/// (§6.6), as [`as_long_as`]: `ms` comes before `pts`.
 fn measures_as_long_as(
     r: &mut Reader<'_>,
     ms: Option<Vec<Option<f64>>>,

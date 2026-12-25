@@ -258,7 +258,7 @@ fn a_projects_own_systems_keep_their_rules() {
 #[test]
 fn a_ground_height_and_the_reduction_to_the_grid_keep_their_rules() {
     use kentos_contracts::{GROUND_HEIGHTS, ProjectSettings, SurveySettings};
-    // docs/adr/0171 §2, §4: a mean ellipsoidal height within [−500, 9000] m;
+    // a mean ellipsoidal height within [−500, 9000] m;
     // the reduction to the grid only with one.
     assert_eq!(GROUND_HEIGHTS, (-500.0, 9000.0));
     let with = |h: Option<f64>, r: Option<bool>| SurveySettings {

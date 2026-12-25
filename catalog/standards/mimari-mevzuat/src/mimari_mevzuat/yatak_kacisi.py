@@ -1,5 +1,5 @@
 """Otel ve yurt yatak odasının kapısından kaçış uzaklığı: Binaların Yangından Korunması Hakkında Yönetmelik 50/4, 50/5
-ve Ek-5/B (docs/adr/8156; plan/bim-plan.md B22, BIM-13'ün konut dışı kullanımları).
+ve Ek-5/B (docs/adr/8156, BIM-13'ün konut dışı kullanımları).
 
 - **50/4 (19.12.2007):** kaçış uzaklığı yatak odasının ya da süit odanın çıkış kapısından başlayarak kaçış merdivenine,
   dış kaçış geçidine ya da dış açık alana açılan çıkış kapısına kadar ölçülür. Olguların ``doorExit``'i: odanın

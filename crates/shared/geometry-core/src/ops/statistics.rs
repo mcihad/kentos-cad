@@ -1,7 +1,7 @@
-//! Sayıların kuralı (docs/adr/0200 §4, `kentos.statistics/1`): Bilgi al's
+//! Sayıların kuralı: Bilgi al's
 //! and Özet istatistik's numbers. A value is read as a decimal number (sign,
 //! digits, at most one `.` or `,`, no exponent, at most 30 digits; the
-//! spaces round it dropped: ADR 0199 §1's decimal rule); one that is not is
+//! spaces round it dropped: the decimal rule); one that is not is
 //! skipped and counted. Sum, least and greatest are exact (a 128-bit
 //! mantissa at the inputs' largest scale; a sum too large for it is said,
 //! never rounded). The mean is the sum over the count at the inputs' largest
@@ -238,8 +238,8 @@ pub fn figures(values: &[Option<&str>], scale: Option<u32>) -> Result<Figures, S
     Ok(f)
 }
 
-/// The figures of numbers already read (Grafikler's columns, docs/adr/0227
-/// §3): as [`figures`] gives them, nothing skipped.
+/// The figures of numbers already read
+/// (Grafikler's columns): as [`figures`] gives them, nothing skipped.
 pub fn figures_of(nums: &[Dec], scale: Option<u32>) -> Result<Figures, String> {
     let mut f = Figures {
         read: nums.len(),
@@ -419,7 +419,7 @@ pub fn summarize(items: &[(Option<&str>, Option<&str>)], grouped: bool) -> Resul
     Ok(out)
 }
 
-/// A key as Anahtarla birleştir compares it (docs/adr/0200 §6): the
+/// A key as Anahtarla birleştir compares it: the
 /// spaces round it dropped; a number's canonical text (`007` and `7`
 /// alike, `#` before it so it never meets a text); empty is no key.
 pub fn join_key(text: &str) -> Option<String> {
@@ -505,7 +505,7 @@ fn repeated_rows(
         .count()
 }
 
-// ── Apportioning (docs/adr/0201 §5) ──────────────────────────────────
+// ── Apportioning ──────────────────────────────────
 
 /// `a` × `b` (`b` below 2⁶⁴) as a 256-bit number: its high and low halves.
 fn mul_wide(a: u128, b: u64) -> (u128, u128) {
@@ -558,7 +558,7 @@ fn shr_even(hi: u128, lo: u128, s: u32) -> Option<u128> {
 }
 
 /// A value's share of a piece (Kesişim's and Birleşim's Alan oranıyla
-/// paylaştır, docs/adr/0201 §5; the rule's addendum): the value read as a
+/// paylaştır; the rule's addendum): the value read as a
 /// decimal number times `share` (the double, exactly), rounded half to even
 /// at two more fraction digits than the value has. None when the value is
 /// not read as a number, the share is not a number from 0 up, or the result

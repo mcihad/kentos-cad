@@ -237,7 +237,7 @@ def cases():
                 "steps": [step("execute", {"autoSelect": False}, done(["autoSelect"]), {**FLAGS, "settings": {"autoSelect": False}}),
                           step("execute", {"autoSelect": False}, done([]), {"settings": {"autoSelect": False}}),
                           step("execute", {"autoSelect": True}, done(["autoSelect"]), {"settings": {"autoSelect": True}})]})
-    # Veri katmanlarının düzenleme grubu (docs/adr/9104 §2): the project's choice, written even when it is the default;
+    # Veri katmanlarının düzenleme grubu: the project's choice, written even when it is the default;
     # an unknown one is refused by the input's own shape.
     out.append({"name": "Düzenleme grubu: aynı kaynaktakiler, hepsi, her katman ayrı; proje ayarıdır",
                 "steps": [step("execute", {"editGrouping": "source"}, done(["editGrouping"]), {**FLAGS, "settings": {"editGrouping": "source"}}),
@@ -463,8 +463,8 @@ def cases():
     out.append(refused("epok 1850", {"coordinateEpoch": 1850}, "invalid_epoch",
                        "Epok: koordinat epoku 1900 ile 2100 arasında ondalık bir yıl olmalı (2023.5 gibi); 0 epoku kaldırır.",
                        "coordinateEpoch"))
-    # docs/adr/4900: the project's refraction coefficient, a measured one written (Poligon hesabı's Projeye yaz);
-    # within [−1, 1]; the default 0.13 is not written (the settings' rule, docs/adr/0169 §3).
+    # the project's refraction coefficient, a measured one written (Poligon hesabı's Projeye yaz);
+    # within [−1, 1]; the default 0.13 is not written (the settings' rule).
     out.append({"name": "Kırılma katsayısı (ADR 4900): ölçülen k projeye yazılır; 0,13 öntanımlıdır, yazılmaz",
                 "steps": [step("execute", {"refraction": 0.1625}, done(["refraction"]),
                                {**FLAGS, "settings": {"survey": {"refraction": 0.1625}}}),

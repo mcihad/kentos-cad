@@ -14,7 +14,7 @@ use crate::app::Message;
 use crate::document::Document;
 use crate::properties::{ArchField, Event, Field};
 
-// The large kinds' rows, each in its own function (plan/bakim.md BK-40).
+// The large kinds' rows, each in its own function.
 mod marks;
 mod structure;
 

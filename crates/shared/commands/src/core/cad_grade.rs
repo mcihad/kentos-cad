@@ -1,4 +1,4 @@
-//! `cad.entities.grade` v1 (docs/adr/1290): Eğimle kot ver. A line's, a polyline's or an area's
+//! `cad.entities.grade` v1: Eğimle kot ver. A line's, a polyline's or an area's
 //! outer ring's vertices from `from` to `to` take elevations along a constant grade: the start's elevation (given, else
 //! the vertex's own), then the end's elevation or the grade (rise over run); each between by its horizontal distance
 //! along the path (an arc edge along its arc). One undo step “Eğimle kot ver”. The core is
@@ -19,9 +19,9 @@ pub const CAD_ENTITIES_GRADE: &str = "cad.entities.grade";
 pub const CAD_ENTITIES_GRADE_VERSION: u32 = 1;
 
 /// Input of `cad.entities.grade` v1: the object, the range's first and last vertex (0-based, `from` < `to`) on the ring
-/// `ring` of the part `part` (docs/adr/4980, as `DrapeRange`'s: both 0 when absent, the first part's outer ring), the
+/// `ring` of the part `part` (as `DrapeRange`'s: both 0 when absent, the first part's outer ring), the
 /// start's elevation (none: the vertex's own), and exactly one of the end's elevation and the grade;
-/// or, for the high or low point (docs/adr/3380), both `ahead` and `back` without `grade`, the end's elevation being
+/// or, for the high or low point, both `ahead` and `back` without `grade`, the end's elevation being
 /// `end` or else the end vertex's own.
 ///
 /// Refusals, in this order: `invalid_revision`, `revision_conflict`, `invalid_uid`, `entity_not_found`, `not_a_path`
@@ -71,7 +71,7 @@ pub struct EntitiesGrade {
 
 /// Output of `cad.entities.grade` v1 (and its plan): the range's horizontal length, its start's and end's elevations,
 /// the grade (rise over run; for the high or low point the grade ahead, and `back` the grade back), each vertex's new
-/// elevation from `from` to `to` (an added vertex among them), the high or low point (`point`, docs/adr/3380) and the
+/// elevation from `from` to `to` (an added vertex among them), the high or low point (`point`) and the
 /// drawing's revision.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -95,7 +95,7 @@ pub struct EntitiesGraded {
     pub revision: String,
 }
 
-/// The high or low point of `cad.entities.grade` (docs/adr/3380): its vertex after the write (0-based), whether that
+/// The high or low point of `cad.entities.grade`: its vertex after the write (0-based), whether that
 /// vertex was added (else an existing one lay there), its horizontal distance from the start along the path, its place
 /// and elevation, and which it is.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -127,7 +127,7 @@ pub enum GradePointKind {
     Break,
 }
 
-/// `cad.entities.raise` v1 (docs/adr/3780): Referanstan kot ver. The object's vertex `at` takes the reference's elevation plus the grade times its horizontal distance
+/// `cad.entities.raise` v1: Referanstan kot ver. The object's vertex `at` takes the reference's elevation plus the grade times its horizontal distance
 /// from the reference (or plus the difference), and every other elevation of the object moves by as much: the object
 /// is raised or lowered whole, its grades kept. One undo step “Referanstan kot ver”.
 pub const CAD_ENTITIES_RAISE: &str = "cad.entities.raise";
@@ -147,8 +147,7 @@ pub struct RaiseReference {
 }
 
 /// Input of `cad.entities.raise` v1: the object (a line, a polyline or an area), its vertex whose elevation is given
-/// (0-based: a line's ends 0 and 1, a polyline's or an area's vertices of the ring `ring` of the part `part`,
-/// docs/adr/4980, both 0 when absent: the first part's outer ring), the reference, and
+/// (0-based: a line's ends 0 and 1, a polyline's or an area's vertices of the ring `ring` of the part `part`, both 0 when absent: the first part's outer ring), the reference, and
 /// exactly one of the grade from the reference to the vertex (rise over run, up positive: 0.02 is 2 % up) and the
 /// difference (the vertex's elevation minus the reference's, m).
 ///

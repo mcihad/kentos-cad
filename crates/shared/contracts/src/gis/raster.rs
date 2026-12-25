@@ -1,4 +1,4 @@
-//! Raster layers (docs/adr/0204 §2, §4): an orthophoto, a scanned sheet or a
+//! Raster layers: an orthophoto, a scanned sheet or a
 //! digital elevation model placed by an affine transform from its pixels to
 //! the drawing, its samples in a GeoTIFF, PNG or JPEG the object links
 //! (`file`) or the project embeds (`asset`), shown by its style. The samples
@@ -17,12 +17,12 @@ pub const MAX_RASTER_SIDE: u32 = 4_000_000;
 pub const MAX_RASTER_BANDS: u32 = 255;
 /// The longest a linked file's path may be, in letters.
 pub const MAX_RASTER_PATH: usize = 4096;
-/// The longest a NetCDF variable's name may be, in letters (docs/adr/0243 §6).
+/// The longest a NetCDF variable's name may be, in letters.
 pub const MAX_DATASET_NAME: usize = 256;
 /// The most slice dimensions a dataset may have, and values a dimension.
 pub const MAX_DATASET_DIMS: usize = 8;
 pub const MAX_DIM_VALUES: usize = 100_000;
-/// The ramps a single band may be coloured with (docs/adr/0204 §4), in the menu's order.
+/// The ramps a single band may be coloured with, in the menu's order.
 pub const RASTER_RAMPS: [&str; 6] = [
     "Gri",
     "Arazi",
@@ -109,7 +109,7 @@ impl RasterSample {
         matches!(self, RasterSample::F32 | RasterSample::F64)
     }
 
-    /// The least a sample may be (a resampled integer raster's empty value, docs/adr/0204 §6).
+    /// The least a sample may be (a resampled integer raster's empty value).
     pub fn least(self) -> f64 {
         match self {
             RasterSample::U8 | RasterSample::U16 | RasterSample::U32 => 0.0,
@@ -121,7 +121,7 @@ impl RasterSample {
     }
 }
 
-/// How the bands are drawn (docs/adr/0204 §4).
+/// How the bands are drawn.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -155,7 +155,7 @@ impl RasterRender {
     }
 }
 
-/// How values are brought to colours (docs/adr/0204 §4).
+/// How values are brought to colours.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -181,7 +181,7 @@ pub enum RasterResampling {
     Nearest,
 }
 
-/// A raster's look (docs/adr/0204 §4).
+/// A raster's look.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -223,7 +223,7 @@ pub struct RasterStyle {
     pub nodata: Option<f64>,
     #[serde(default, skip_serializing_if = "is_default")]
     pub resampling: RasterResampling,
-    /// A mesh's edges drawn over it in this colour (`#RRGGBB`; docs/adr/0243 §5).
+    /// A mesh's edges drawn over it in this colour (`#RRGGBB`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub edges: Option<String>,
 }
@@ -321,7 +321,7 @@ impl RasterStyle {
     }
 }
 
-/// One of a dataset's slice dimensions (docs/adr/0243 §6): its name, the
+/// One of a dataset's slice dimensions: its name, the
 /// index shown, its values (coordinates; moments in milliseconds since 1970
 /// when `time`) and units.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -340,7 +340,7 @@ pub struct DatasetDim {
     pub units: Option<String>,
 }
 
-/// A GeoPackage tile table a raster shows from its file (docs/adr/0627 §3): the raster's `file` is the GeoPackage,
+/// A GeoPackage tile table a raster shows from its file: the raster's `file` is the GeoPackage,
 /// its tiles read where they are; level 0 is zoom `zoom`'s pixels from (`x`, `y`), counted from the tile matrix set's
 /// top-left corner, and each coarser level the table's zoom of twice the pixel when it has one.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -362,7 +362,7 @@ pub struct RasterTiles {
 /// The most characters a tile table's name may have in a raster's `tiles`.
 pub const MAX_TILE_TABLE_NAME: usize = 256;
 
-/// A NetCDF variable a raster shows (docs/adr/0243 §6): a CF grid's or a
+/// A NetCDF variable a raster shows: a CF grid's or a
 /// UGRID mesh's dataset, one slice of its other dimensions.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -379,7 +379,7 @@ pub struct RasterDataset {
     /// Its slice dimensions in the file's order.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub dims: Vec<DatasetDim>,
-    /// The step shown follows the time slider (docs/adr/0243 §7).
+    /// The step shown follows the time slider.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub follow_time: bool,
 }
@@ -463,7 +463,7 @@ impl RasterDataset {
     }
 }
 
-/// A raster (docs/adr/0204 §2).
+/// A raster.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -500,7 +500,7 @@ pub struct RasterFields {
     /// The file it shows (linked): absolute, or relative to the drawing's folder.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub file: Option<String>,
-    /// An HTTP or HTTPS address read by ranges (a COG; docs/adr/0207 §1).
+    /// An HTTP or HTTPS address read by ranges (a COG).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub url: Option<String>,
     /// The file's coordinate system; 0: the file named none and the user took the project's.
@@ -511,13 +511,13 @@ pub struct RasterFields {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub opacity: Option<f64>,
-    /// A NetCDF file's variable and slice it shows (docs/adr/0243 §6).
+    /// A NetCDF file's variable and slice it shows.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dataset: Option<RasterDataset>,
-    /// How it was georeferenced (Raster oturt, docs/adr/0518): the points, the source and, resampled, the output grid.
+    /// How it was georeferenced (Raster oturt): the points, the source and, resampled, the output grid.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub georef: Option<Box<crate::RasterGeoref>>,
-    /// A GeoPackage tile table it shows from `file` (docs/adr/0627 §3).
+    /// A GeoPackage tile table it shows from `file`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tiles: Option<RasterTiles>,
 }

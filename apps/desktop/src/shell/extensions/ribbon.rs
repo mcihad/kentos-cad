@@ -1,4 +1,4 @@
-//! What the extensions add to the ribbon (docs/adr/8057 §3; plan/eklenti.md ADIM 18).
+//! What the extensions add to the ribbon (docs/adr/8057 §3).
 //!
 //! A vertical extension's tab, registered under its lease when the user granted `ui.ribbonTab`, joins the ribbon of
 //! its own program only: KentOS GIS's tab is not offered in KentOS Mimari (kentos-cad, which runs every program's

@@ -68,7 +68,7 @@ pub const WORKING_ELEVATION: &str = "kentos.working-elevation";
 /// object has one; without it in the list they are unknown fields.
 pub const XYZ: &str = "kentos.xyz";
 
-/// `kentos.plan-parts` (docs/adr/9255): what an object is in the drawing's zoning plan (İmar planı), `planPart` on the
+/// `kentos.plan-parts`: what an object is in the drawing's zoning plan (İmar planı), `planPart` on the
 /// drawing's objects, and how the plan is worked out, `settings.zoningPlan.design`. Written only when an object has one
 /// or the project has a design; without it in the list both are unknown fields.
 pub const PLAN_PARTS: &str = "kentos.plan-parts";

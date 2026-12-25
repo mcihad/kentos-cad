@@ -1,8 +1,8 @@
 //! The system library: everything that ships with KentOS. Two files:
 //! - the basic symbols and MPYY's 695 symbols and 81 drawings (docs/STYLE.md §8), a `.kstil` file kept as it is: its
 //!   TypeScript source left with the web app (docs/adr/9402);
-//! - the general library: Genel, point, line and area symbols for every kind of map by theme (docs/adr/9118), and
-//!   Kent, a city's trees, plants, furniture, signs, markings, paving and utility details (docs/adr/9119).
+//! - the general library: Genel, point, line and area symbols for every kind of map by theme, and
+//!   Kent, a city's trees, plants, furniture, signs, markings, paving and utility details.
 //!
 //! Read once, on first use. Below the product commands (docs/adr/9377): `cad.symbols.place` draws a system symbol as
 //! drawing objects from it; the files stay beside the style page (`crates/native/style/assets/`), which re-exports this
@@ -86,7 +86,7 @@ mod tests {
         assert!(lib.symbol("temel.cizgi.surekli").is_some());
         assert!(lib.symbol("genel.nokta.ulasim.otobus-duragi").is_some());
         assert!(lib.symbol("kent.nokta.agac.yaprakli").is_some());
-        // Harita's Nokta layer draws its points with it (docs/adr/9315).
+        // Harita's Nokta layer draws its points with it.
         assert!(lib.symbol("genel.nokta.olcme.balastro").is_some());
     }
 }

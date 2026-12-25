@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The shared cases of `cad.inserts.clip` (docs/adr/0351 §1; plan/cad.md CAD-REF-12).
+"""The shared cases of `cad.inserts.clip` (docs/adr/0351 §1).
 
     python3 scripts/fixtures/inserts_clip_cases.py           # writes the file
     python3 scripts/fixtures/inserts_clip_cases.py --check   # writes nothing; compares

@@ -1,4 +1,4 @@
-//! The six charts' models (docs/adr/0227 §4): what a chart counts from its
+//! The six charts' models: what a chart counts from its
 //! rows, before any layout. Categories are a column's keys in its order
 //! (`data::groups`); the aggregates follow `kentos.statistics/1` (the mean
 //! and the median at the chart's largest scale plus two). Every part a
@@ -171,7 +171,7 @@ impl Sort {
     }
 }
 
-/// What to chart: the columns by their keys and the choices (docs/adr/0227 §4).
+/// What to chart: the columns by their keys and the choices.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Spec {
     pub kind: ChartKind,
@@ -1272,7 +1272,7 @@ pub fn box_tip(b: &BoxItem) -> Vec<(String, String)> {
     out
 }
 
-/// What an element's tooltip says (docs/adr/0227 §6): its value first, its name after.
+/// What an element's tooltip says: its value first, its name after.
 pub fn tip(model: &Model, element: usize, selected: usize) -> Vec<(String, String)> {
     let mut out: Vec<(String, String)> = Vec::new();
     match &model.body {

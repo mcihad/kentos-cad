@@ -626,7 +626,7 @@ impl Pen {
             Icon::ChevronUp => {
                 self.polyline(frame, &[(4.0, 10.0), (8.0, 6.0), (12.0, 10.0)], false);
             }
-            // The rest are drawn by draw_more (plan/bakim.md BK-40: one function each half of the icons).
+            // The rest are drawn by draw_more (one function each half of the icons).
             Icon::ChevronLeft
             | Icon::Close
             | Icon::Plus

@@ -1,7 +1,5 @@
-//! The drawing's typefaces as files (docs/adr/0055): the web's faces as
-//! TrueType (paket/fonts/cizim; scripts/fonts/drawing_fonts.py
-//! holds them to the web's), as a sheet PDF embeds them (docs/sheet/design.md
-//! §9a) and the desktop loads them into its text system. The desktop's PDF
+//! The drawing's typefaces as files (docs/adr/0055; paket/fonts/cizim), as a
+//! sheet PDF embeds them (docs/sheet/design.md §9a) and the desktop loads them into its text system. The desktop's PDF
 //! and the headless host's embed the same bytes.
 
 use kentos_contracts::DrawingFont;

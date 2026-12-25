@@ -1,4 +1,4 @@
-"""EPSG's area of use polygons (docs/adr/4900), held by the test's own reading.
+"""EPSG's area of use polygons, held by the test's own reading.
 
 - A point in the Sea of Marmara written in TUREF / TM30 is in its area of use's box but out of its polygon: the test
   reads the polygon file itself (fixtures/crs/v1/area-polygons.json, the EPSG Dataset's) with its own even-odd rule;

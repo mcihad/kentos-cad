@@ -1,4 +1,4 @@
-//! Ruhsat takımı's Dijital teslim kapsamı (docs/adr/8063, plan/bim-plan.md BIM-02): the dated scope decision's
+//! Ruhsat takımı's Dijital teslim kapsamı (docs/adr/8063): the dated scope decision's
 //! particulars asked in the window (`kentos_digital_project::scope::inputs`, written into the drawing's variables with
 //! the others when the set is made) and the decision as it comes: which obligation — the regulation itself, PDF/A, IFC,
 //! PDF/A from the model, e-PYS — starts when for this project, by which article, or what it still needs. The decision

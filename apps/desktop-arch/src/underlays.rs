@@ -1,4 +1,4 @@
-//! Altlık modeller on the drawing (docs/adr/8101; plan/ifc-uyum.md IFC-09, B18): each underlay's file read off the
+//! Altlık modeller on the drawing (docs/adr/8101): each underlay's file read off the
 //! window's thread — checked against the digest the drawing keeps, its bodies made by the reading engine and placed by
 //! the same rule the command placed it with (`kentos_ifc::underlay::place`) — then its plan at the active level for
 //! the drawing area (cut at the level's cut height, the edges under it down to its floor, faint, under the drawing),

@@ -1,4 +1,4 @@
-//! BCF sorunları (docs/adr/8103; plan/ifc-uyum.md IFC-10; `arch.bcfIssues`): a BCF file's topics read by `cad.bcf.read`
+//! BCF sorunları (docs/adr/8103): a BCF file's topics read by `cad.bcf.read`
 //! (3.0 or 2.1), the IFC file they are about named to lead their objects to it. The topics on the left (DESIGN.md §7.9
 //! Liste ve ayrıntı), the chosen one's fields, comments and objects on the right; Çizimde seç selects the drawing's
 //! objects the topic's GlobalIds stand for (those KentOS wrote) and shows them.

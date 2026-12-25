@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent reference of Vektör oturtma's solution (docs/adr/0156 §2–§3).
+"""Independent reference of Vektör oturtma's solution.
 
 Writes fixtures/fit/v1/solve.json from the rules alone, with Python's standard library and no KentOS code: every number
 below is worked out with exact fractions of the float64 inputs (centroids, sums, normal equations), and only the answers

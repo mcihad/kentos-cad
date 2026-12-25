@@ -1,4 +1,4 @@
-//! Picking (plan/3d.md SCENE-PICK-04: the GPU's picture is a candidate, the source decides): a ray through a pixel
+//! Picking (the GPU's picture is a candidate, the source decides): a ray through a pixel
 //! meets the tiles drawn; their boxes, as shown, narrow it to the tiles it passes nearest first, and each tile's
 //! triangles are met in f64 with the source's own coordinates (its lineage gives each triangle's mesh and index), not
 //! the float32 the GPU drew. The point returned is the source's, its height real (the exaggeration taken off).

@@ -1,4 +1,4 @@
-//! Elevations, paths and multi-part areas written and read back (dxf_write.rs holds their helpers; plan/bakim.md BK-40.)
+//! Elevations, paths and multi-part areas written and read back (dxf_write.rs holds their helpers.)
 
 use super::*;
 

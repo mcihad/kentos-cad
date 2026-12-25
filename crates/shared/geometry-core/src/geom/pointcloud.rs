@@ -42,7 +42,7 @@ mod tests {
         assert_eq!(c[2], Vec2::new(4.0, 6.0));
     }
 
-    /// Kind 21 and a raster's address (docs/adr/0207 §1, §3): packed as the web
+    /// Kind 21 and a raster's address: packed as the web
     /// packs them and read back as they were.
     #[test]
     fn a_cloud_and_a_rasters_address_are_packed_and_read_back() {

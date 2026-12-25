@@ -17,7 +17,7 @@
 //! 7. no object on a locked layer (in the input's order), then the layer
 //!    given not locked;
 //! 8. the attributes given, by the fields of each object's layer (the one
-//!    it moves to, else its own; docs/adr/0199 §2), objects in the input's
+//!    it moves to, else its own), objects in the input's
 //!    order, names in theirs: written in their canonical text.
 //!
 //! An object already as asked is left alone; when none changes nothing is
@@ -364,7 +364,7 @@ fn check(doc: &Document, input: &EntitiesSetProperties) -> Result<Checked, Stop>
         )));
     }
     // An embedded photo is an image of the project's library (docs/adr/0225 §1); one the cloud keeps is the server's
-    // to judge (`cloud:<id>`, docs/adr/0883).
+    // to judge (`cloud:<id>`).
     for (k, a) in input.attachments.iter().flatten().enumerate() {
         if let Some(asset) = &a.asset
             && a.cloud_id().is_none()
@@ -444,7 +444,7 @@ fn check(doc: &Document, input: &EntitiesSetProperties) -> Result<Checked, Stop>
             }
         }
     }
-    // The values given to a layer's fields, in their canonical text (docs/adr/0199 §2).
+    // The values given to a layer's fields, in their canonical text.
     let mut given = Vec::with_capacity(found.len());
     for (_, _, e, _) in &found {
         given.push(match attrs {

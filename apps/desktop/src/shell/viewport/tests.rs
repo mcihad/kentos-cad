@@ -344,8 +344,8 @@ fn the_middle_button_drags_the_view_even_past_the_edge() {
 }
 
 /// The command strip over the area (command_bar.rs) levitates the
-/// pointer: a press that began over the area still moves and ends there,
-/// as the web's captured pointer does; with no press, the pointer has
+/// pointer: a press that began over the area still moves and ends there;
+/// with no press, the pointer has
 /// left the area.
 #[test]
 fn a_press_goes_on_and_ends_over_the_strip_above_the_area() {

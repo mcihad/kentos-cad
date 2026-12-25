@@ -885,22 +885,22 @@ fn arch_version_of<'a>(
 /// GIS data version 1 (docs/adr/8057 §15): a layer's derivation names the extension whose tool made it and where its
 /// code ran (`extension`, `environment`). The first module version raised: the document schema stays as it is.
 pub const GIS_WITH_EXTENSION_DERIVATIONS: u16 = 1;
-/// GIS data version 2 (docs/adr/9101 §3): a data layer (`data` of a layer node): a table of a GeoPackage or a database
+/// GIS data version 2: a data layer (`data` of a layer node): a table of a GeoPackage or a database
 /// drawn as it is now, its rows never in the file. The document schema stays as it is.
 pub const GIS_WITH_DATA_LAYERS: u16 = 2;
-/// GIS data version 3 (docs/adr/9104 §2): how the data layers' edit sessions go together (the settings'
+/// GIS data version 3: how the data layers' edit sessions go together (the settings'
 /// `editGrouping`: `layer`, `source` or `all`). The document schema stays as it is.
 pub const GIS_WITH_EDIT_GROUPING: u16 = 3;
-/// GIS data version 4 (docs/adr/9105 §4): a layer whose tree row says how many objects it and each of its style's
+/// GIS data version 4: a layer whose tree row says how many objects it and each of its style's
 /// classes hold (`classCounts` of a layer node, only `true`). The document schema stays as it is.
 pub const GIS_WITH_CLASS_COUNTS: u16 = 4;
-/// GIS data version 5 (docs/adr/9114 §1): a data layer whose rows are texts (`text` of a data layer: which columns hold
+/// GIS data version 5: a data layer whose rows are texts (`text` of a data layer: which columns hold
 /// their words, height, angle, alignment and width factor). The document schema stays as it is.
 pub const GIS_WITH_TEXT_TABLES: u16 = 5;
-/// GIS data version 6 (docs/adr/9135): a relation by a parent key (`parentKey` of a relation: the parent field whose
+/// GIS data version 6: a relation by a parent key (`parentKey` of a relation: the parent field whose
 /// value the child field holds). The document schema stays as it is.
 pub const GIS_WITH_RELATION_KEYS: u16 = 6;
-/// GIS data version 7 (docs/adr/9192): where a layer's objects were copied from (`origin` of a layer node: the format,
+/// GIS data version 7: where a layer's objects were copied from (`origin` of a layer node: the format,
 /// file or database address, table, the file's SHA-256 and when an import read it). The document schema stays as it is.
 pub const GIS_WITH_LAYER_ORIGINS: u16 = 7;
 

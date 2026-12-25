@@ -1,5 +1,5 @@
 //! The level plane of a circle, an arc, an ellipse, a text, a hatch, a block's placing, a leader, a table and an image
-//! (docs/adr/9407 decision 18, plan/geometri.md GM-27): the core's JSON reads and writes its `z`; Taşı, Döndür,
+//! (docs/adr/9407 decision 18): the core's JSON reads and writes its `z`; Taşı, Döndür,
 //! Aynala and Ölçekle keep it (a scale does not scale Z, decision 3); the pieces Kır, Buda, Ötele and Patlat cut from
 //! such an object lie in its plane; Birleştir makes one circle only of arcs in one plane; and Çizimi temizle finds no
 //! repeat across two planes. What an operation puts down lies at its source's Z there (decision 19): Böl's places, a

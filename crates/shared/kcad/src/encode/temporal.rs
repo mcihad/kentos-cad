@@ -1,5 +1,5 @@
 //! A layer's time setting, a group's scenario and a scenario layer's base
-//! layer (document schema 34, docs/specs/kcad-v2.md §6.5, docs/adr/0210 §2):
+//! layer (document schema 34, docs/specs/kcad-v2.md §6.5):
 //! each checked by the contract's rules, as the readers check it, its keys
 //! sorted as RFC 8949 sorts them (`end`, `key`, `start`, `cumulative`, `recordedEnd`, `recordedStart`). An
 //! optional field is written only when it has a value, Birikimli only when true.

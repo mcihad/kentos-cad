@@ -1,6 +1,6 @@
 //! The building's cells of Öznitelikler into the drawing: openings, rooms, slabs, curtain walls and walls, and the
 //! architectural fields. They are arms of the cell's commit (commit.rs) kept apart, so that each function is read in
-//! one sitting (plan/bakim.md BK-40); a field that is not a building's gives none and the commit goes on.
+//! one sitting; a field that is not a building's gives none and the commit goes on.
 
 use super::commit::*;
 use super::*;

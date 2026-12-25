@@ -1,4 +1,4 @@
-//! Plane, ellipsoid and ground (docs/adr/0171) against
+//! Plane, ellipsoid and ground against
 //! `fixtures/geodesy/v1/ground.json` (`scripts/fixtures/ground_cases.py`:
 //! PROJ and GeographicLib's C library through pyproj, and mpmath; no KentOS
 //! code): point and line scales and height factors within 1e-10 (PROJ's
@@ -280,7 +280,7 @@ fn calls(file: &Value) -> Vec<(&'static str, Value)> {
 }
 
 /// The ops' answers to every case, frozen in `fixtures/geodesy/v1/ground-answers.json`, bit for bit (geodesics
-/// through the libm copy of GeographicLib, docs/adr/0171). `KENTOS_WRITE_GROUND=1` writes them
+/// through the libm copy of GeographicLib). `KENTOS_WRITE_GROUND=1` writes them
 /// anew; read the difference.
 #[test]
 fn the_answers_are_frozen_for_every_target() {

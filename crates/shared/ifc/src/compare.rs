@@ -1,4 +1,4 @@
-//! Two revisions of a model set side by side (feature `geometry`; docs/adr/8103; plan/ifc-uyum.md IFC-10): objects
+//! Two revisions of a model set side by side (feature `geometry`; docs/adr/8103): objects
 //! are the same object when their GlobalIds are the same, nothing else; an object only the newer file has is added,
 //! one only the older has is removed, one both have is changed when any of these differ:
 //!

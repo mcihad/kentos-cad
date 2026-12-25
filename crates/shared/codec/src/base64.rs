@@ -1,5 +1,5 @@
-//! Base64 (RFC 4648 §4: the standard alphabet, with padding), once for every writer and every strict reader
-//! (plan/bakim.md BK-52). A reader of foreign files that takes more (no padding, the URL-safe alphabet) keeps its own,
+//! Base64 (RFC 4648 §4: the standard alphabet, with padding), once for every writer and every strict reader.
+//! A reader of foreign files that takes more (no padding, the URL-safe alphabet) keeps its own,
 //! said where it is.
 
 const B64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";

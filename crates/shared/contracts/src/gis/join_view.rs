@@ -1,20 +1,20 @@
-//! Birleşik görünüm (docs/adr/0527): a read-only view of a layer's records each beside the records of
+//! Birleşik görünüm: a read-only view of a layer's records each beside the records of
 //! another layer whose key matches its own, computed from the drawing whenever it is read. A project
 //! setting (`.kcad` schema 89, `joinViews`): what joins with what, never the rows; the rows are the
 //! drawing's at the moment they are read, so a view whose layer or key is gone says so instead of
 //! showing a copy. Its joined records may be a source's table instead of a layer (a GeoPackage's or a PostGIS
 //! database's, read whole through the provider whenever the view is), and it may sum each record's joined records in
-//! columns of its own (`.kcad` schema 105, docs/adr/0632).
+//! columns of its own (`.kcad` schema 105).
 
 use serde::{Deserialize, Serialize};
 
 /// The most join views a project holds, and the most fields a view names.
 pub const MOST_JOIN_VIEWS: usize = 50;
 pub const MOST_JOIN_FIELDS: usize = 200;
-/// The most summing columns a view has (docs/adr/0632 §2).
+/// The most summing columns a view has.
 pub const MOST_JOIN_AGGREGATES: usize = 20;
 
-/// A table the joined records are read from instead of a layer (docs/adr/0632 §1): a GeoPackage file's (its path) or
+/// A table the joined records are read from instead of a layer: a GeoPackage file's (its path) or
 /// a PostgreSQL database's (its address, without a password) table, view or read-only query, read whole through its
 /// provider whenever the view is read; never a copy.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -39,7 +39,7 @@ pub enum JoinHow {
     Mean,
 }
 
-/// A column summing each record's joined records (docs/adr/0632 §2): the owners' count, their shares' sum.
+/// A column summing each record's joined records: the owners' count, their shares' sum.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -94,10 +94,10 @@ pub struct JoinView {
     /// The joined layer's fields the view shows, in order (keys); none: all of them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub fields: Vec<String>,
-    /// The joined records' table, read through its provider (docs/adr/0632 §1); `with` is then empty.
+    /// The joined records' table, read through its provider; `with` is then empty.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source: Option<JoinSource>,
-    /// Columns summing each record's joined records, after the joined fields (docs/adr/0632 §2).
+    /// Columns summing each record's joined records, after the joined fields.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub aggregates: Vec<JoinAggregate>,
 }

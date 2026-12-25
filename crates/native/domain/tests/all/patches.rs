@@ -1,5 +1,5 @@
 //! A job's patch written into the document it was copied from (docs/adr/0253 §9): the objects it added keep the copy's
-//! slots, and the document's next slot comes after them (docs/adr/0757: a bind's 50 000 parcels left the next drawn
+//! slots, and the document's next slot comes after them (a bind's 50 000 parcels left the next drawn
 //! object on the first parcel's slot).
 
 use kentos_domain::Document;

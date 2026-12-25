@@ -117,7 +117,7 @@ pub struct LabelStyle {
     pub max_scale: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ink: Option<LabelInk>,
-    /// The text as an expression (İfadeyle seç's language, docs/adr/0212 §2): instead of the template.
+    /// The text as an expression (İfadeyle seç's language): instead of the template.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub text: Option<String>,
     /// The letters' colour (hex or a theme name): instead of `ink`.
@@ -298,7 +298,7 @@ pub struct LayerStyle {
     pub point: Option<PointStyle>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub label: Option<LabelStyle>,
-    /// How the layer is labelled (docs/adr/0212 §2): rule-based classes,
+    /// How the layer is labelled: rule-based classes,
     /// none, its objects as obstacles; absent, by `label` (one label).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub labels: Option<crate::labels::LayerLabels>,
@@ -329,7 +329,7 @@ pub enum LayerNodeType {
     Layer,
 }
 
-/// What a layer is on the mobile clients (docs/adr/9198): its project on the desktop says it. Absent, shown read only;
+/// What a layer is on the mobile clients: its project on the desktop says it. Absent, shown read only;
 /// `edit`, its rows written by the mobile app (only a CBS project's data layer takes it); `hide`, not on the phone. A
 /// group's covers what it holds. Only `edit` and `hide` are written.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -455,35 +455,35 @@ pub struct LayerNode {
     /// absent, the general kinds. Only a layer has it, never a group.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub snap: Option<LayerSnap>,
-    /// A layer's fields (docs/adr/0199 §1): the schema of its objects'
+    /// A layer's fields: the schema of its objects'
     /// attributes, in the order the table and the form show them; empty, no
     /// schema (and nothing written). Only a layer has them, never a group.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub fields: Vec<crate::fields::LayerField>,
-    /// A layer drawn from a map service (docs/adr/0208 §2): it holds no
+    /// A layer drawn from a map service: it holds no
     /// objects. Only a layer has it, never a group.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub service: Option<crate::service::ServiceLayer>,
-    /// A data layer (docs/adr/9101 §2): drawn from a table of a GeoPackage or a database as it is now, its rows asked
+    /// A data layer: drawn from a table of a GeoPackage or a database as it is now, its rows asked
     /// of the source, never copied into the drawing; it holds no objects. Only a layer has it, never a group, and
     /// never with a service or a feed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub data: Option<crate::data_layer::DataLayer>,
-    /// Where the layer's objects were taken from, to take them again
-    /// (docs/adr/0208 §10). Only a layer has it, never a group.
+    /// Where the layer's objects were taken from, to take them again.
+    /// Only a layer has it, never a group.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub feed: Option<crate::service::FeatureFeed>,
-    /// A temporal layer's time setting (docs/adr/0210 §2): which attributes
+    /// A temporal layer's time setting: which attributes
     /// hold its objects' start and end. Only a layer has it, never a group.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub time: Option<crate::temporal::LayerTime>,
-    /// A group made a scenario (docs/adr/0210 §9). Only a group has it.
+    /// A group made a scenario. Only a group has it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scenario: Option<crate::temporal::ScenarioInfo>,
-    /// A scenario's layer: the base layer it stands for (docs/adr/0210 §9).
+    /// A scenario's layer: the base layer it stands for.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub replaces: Option<String>,
-    /// The layer's filter (docs/adr/0211 §2): only the objects that pass it
+    /// The layer's filter: only the objects that pass it
     /// are shown, picked and given to its tools. Only a layer has it, never a
     /// group or a layer drawn from a service.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -502,7 +502,7 @@ pub struct LayerNode {
     /// absent, opaque and normal. Only a layer has it, never a group.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub compose: Option<crate::layer_compose::LayerCompose>,
-    /// The system its objects came from (docs/adr/0583 §1); absent: not known. Only a layer has it, never a group.
+    /// The system its objects came from; absent: not known. Only a layer has it, never a group.
     #[serde(rename = "sourceCrs", default, skip_serializing_if = "Option::is_none")]
     pub source_crs: Option<crate::layer_crs::LayerSourceCrs>,
     /// What the layer holds (docs/adr/0622 §5): points, lines, areas or annotation; absent, any kind. Only a layer
@@ -514,7 +514,7 @@ pub struct LayerNode {
     /// docs/adr/0260 §4). A group's covers what it holds. Only `false` is written.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub plot: Option<bool>,
-    /// On the mobile clients (docs/adr/9198): absent, shown read only. Only `edit` and `hide` are written.
+    /// On the mobile clients: absent, shown read only. Only `edit` and `hide` are written.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mobile: Option<LayerMobile>,
     /// Dondur (DXF's 70 bit 1; docs/adr/0311 §1): absent,
@@ -524,34 +524,34 @@ pub struct LayerNode {
     /// `true` is written.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub frozen: Option<bool>,
-    /// Koşullu biçim (docs/adr/0413 §1): how the attribute table paints its rows and cells by
+    /// Koşullu biçim: how the attribute table paints its rows and cells by
     /// conditions; empty, plainly. Only a layer holding objects has them.
     #[serde(default, skip_serializing_if = "Vec::is_empty", rename = "tableStyles")]
     pub table_styles: Vec<crate::table_styles::TableStyle>,
-    /// Alt türler (docs/adr/0422): the field that sorts the records and what each kind narrows.
+    /// Alt türler: the field that sorts the records and what each kind narrows.
     /// Only a layer holding objects has them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub subtypes: Option<crate::subtypes::LayerSubtypes>,
-    /// Değer bileşimleri (docs/adr/0423): the groups of fields whose values go together. Only a
+    /// Değer bileşimleri: the groups of fields whose values go together. Only a
     /// layer holding objects has them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub contingents: Vec<crate::contingents::FieldGroup>,
-    /// Kayıt kuralları (docs/adr/0438 §1): the constraints every write of the layer's records keeps.
+    /// Kayıt kuralları: the constraints every write of the layer's records keeps.
     /// Only a layer holding objects has them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub rules: Vec<crate::layer_rules::LayerRule>,
-    /// Dizinler (docs/adr/0758): what the records are looked up by; a unique one is the layer's key. Only a layer
+    /// Dizinler: what the records are looked up by; a unique one is the layer's key. Only a layer
     /// holding objects has them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub indexes: Vec<crate::layer_indexes::LayerIndex>,
-    /// The layer as a dataset (docs/adr/0633 §1): its title, responsible party, license, quality. Only a layer
+    /// The layer as a dataset: its title, responsible party, license, quality. Only a layer
     /// has it, never a group.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dataset: Option<crate::dataset::DatasetInfo>,
-    /// What a processing tool made the layer from (docs/adr/0633 §2). Only a layer has it, never a group.
+    /// What a processing tool made the layer from. Only a layer has it, never a group.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub derivation: Option<crate::dataset::LayerDerivation>,
-    /// Nesne sayısını göster (docs/adr/9105 §4): the layer tree says how many objects the layer and each of its style's
+    /// Nesne sayısını göster: the layer tree says how many objects the layer and each of its style's
     /// classes hold. Only a layer has it, never a group; only `true` is written.
     #[serde(
         default,
@@ -559,14 +559,14 @@ pub struct LayerNode {
         rename = "classCounts"
     )]
     pub class_counts: Option<bool>,
-    /// Where the layer's objects were copied from (docs/adr/9192): the file's or database's table an import read. The
+    /// Where the layer's objects were copied from: the file's or database's table an import read. The
     /// objects are the project's own; the source is not bound, nothing is written back to it. Only a layer has it,
     /// never a group.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub origin: Option<LayerOrigin>,
 }
 
-/// Where a layer's objects were copied from (docs/adr/9192): what the import read, and when.
+/// Where a layer's objects were copied from: what the import read, and when.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -586,7 +586,7 @@ pub struct LayerOrigin {
     pub at: String,
 }
 
-/// What is wrong with a layer's origin (docs/adr/9192); none when it holds.
+/// What is wrong with a layer's origin; none when it holds.
 pub fn layer_origin_problem(o: &LayerOrigin) -> Option<String> {
     let word = |t: &str| {
         !t.is_empty()

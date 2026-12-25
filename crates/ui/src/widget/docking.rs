@@ -72,13 +72,13 @@ use crate::theme::{Tokens, typography};
 use crate::widget::context_menu::{Menu, MenuButton};
 use crate::widget::tabs::{self, Look};
 
-// Parts of this file in their own files (plan/bakim.md BK-40), at their old paths.
+// Parts of this file in their own files, at their old paths.
 mod arrangement;
 mod model;
 use arrangement::*;
 pub use model::*;
 
-// Parts of this file in their own files (plan/bakim.md BK-40), at their old paths.
+// Parts of this file in their own files, at their old paths.
 mod widget;
 
 /// Alanların varsayılan boyutları, 12 piksellik gövde metnine göre: sol,

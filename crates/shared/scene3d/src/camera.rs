@@ -1,11 +1,11 @@
-//! The 3D camera (plan/3d.md SCENE-CAM): its eye and target in f64 in the source's coordinates (x east, y north,
+//! The 3D camera: its eye and target in f64 in the source's coordinates (x east, y north,
 //! z up) as shown, perspective or orthographic, and what the GPU, the frustum test, the level of detail and a pick
 //! take from it.
 //!
 //! - The GPU takes a translation-free matrix (the rotation and the projection: small numbers) and, per tile, the
 //!   tile's origin minus the eye computed in f64 and only then made float32 (SCENE-PREC-05, 08): the vertex shader
 //!   adds the tile's local position to it, so no large number is ever rounded.
-//! - Depth is reversed (plan/3d.md SCENE-CAM-05, 06; Reed, “Depth Precision Visualized”): the near plane at 1, far at
+//! - Depth is reversed (Reed, “Depth Precision Visualized”): the near plane at 1, far at
 //!   0, compared `Greater`, cleared to 0; perspective's far plane is at infinity, so a road and the mountains behind it
 //!   share one float32 depth buffer without a far plane to choose.
 //! - The vertical exaggeration is the view's alone (SCENE-CAM-14): heights shown are `datum + factor · (z − datum)`;

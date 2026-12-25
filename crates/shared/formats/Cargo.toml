@@ -15,7 +15,7 @@ publish.workspace = true
 # same transcendental functions, so an imported file gets the same
 # coordinates in the browser and on the server (§23.4, docs/adr/0008, 0009).
 [dependencies]
-# Bytes and text as files write them: XML escaping, base64 (plan/bakim.md BK-52).
+# Bytes and text as files write them: XML escaping, base64.
 kentos-codec = { path = "../codec" }
 # The numeric base (docs/adr/9403): correctly rounded functions, the same on every platform.
 kentos-num = { path = "../num" }
@@ -25,7 +25,7 @@ kentos-contracts = { path = "../contracts", default-features = false }
 kentos-geometry-core = { path = "../geometry-core" }
 libm = { workspace = true }
 miniz_oxide = { workspace = true }
-# Zip archives (docs/adr/0053), a crate of their own since docs/adr/8057 §1: given on as `zip`.
+# Zip archives, a crate of their own since docs/adr/8057 §1: given on as `zip`.
 kentos-zip = { path = "../zip" }
 # A workbook's parts are XML; roxmltree reads them (docs/deps/README.md).
 roxmltree = { workspace = true }

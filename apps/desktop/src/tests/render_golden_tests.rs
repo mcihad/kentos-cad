@@ -1,4 +1,4 @@
-//! The drawing area's golden pictures (plan/render.md RM-16, docs/adr/9225): small drawings of the repository drawn at
+//! The drawing area's golden pictures (docs/adr/9225): small drawings of the repository drawn at
 //! fixed cameras against pictures kept in `fixtures/render/golden/`. The twin check (render_testing.rs) holds a kept
 //! picture to a fresh one of the same program; this holds the program's picture to the one it drew when the golden
 //! was taken: a change that draws differently (a curve back to chords, a line's weight, a lost hatch, a text's face)
@@ -27,7 +27,7 @@ use crate::tools_scenes::run;
 
 /// The pixels of a picture that may have no match in its golden: another GPU's smoothing of the edges. Taken on the
 /// owner's Intel UHD 770, the goldens matched on Mesa's software Vulkan with at most 4. Curves drawn back with 72
-/// chords (plan/render.md RM-09) left 21 and 38 in two of them.
+/// chords left 21 and 38 in two of them.
 const ALLOWED: u64 = 16;
 
 /// Where a golden looks.

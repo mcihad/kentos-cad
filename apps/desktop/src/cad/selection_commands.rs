@@ -1,4 +1,4 @@
-//! The selection's commands of docs/adr/0187 on the desktop, as the web's:
+//! The selection's commands of docs/adr/0187 on the desktop:
 //! Önceki seçim (§3), Sıradakini
 //! seç (§1, Shift+Boşluk; its chip is `selection_chip.rs`) and Seçim süzgeci
 //! with its kinds (§5): the status bar's Süzgeç cell and its right-click
@@ -92,7 +92,7 @@ fn kinds_text(mask: u32) -> String {
 
 impl App {
     /// Seçim süzgeci's list: the shown ribbon's Seçim süzgeci ▾ under
-    /// its on/off row, so the architectural kinds only where the work is a building's (docs/adr/0802), then
+    /// its on/off row, so the architectural kinds only where the work is a building's, then
     /// every kind or none at once. Without the menu, the kinds whose commands the program offers.
     fn select_filter_blocks(&self) -> Vec<(&'static str, Vec<&'static str>)> {
         let shown = self
@@ -272,7 +272,7 @@ mod tests {
             );
         }
         assert!(menu.contains("label: \"Resim\""), "the seventeenth kind");
-        // No long titles: the short names under the header, as the web's.
+        // No long titles: the short names under the header.
         assert!(!menu.contains("Seçim süzgecinde"), "{menu}");
         for row in ["Bütün türler", "Hiçbir tür"] {
             assert!(menu.contains(&format!("label: \"{row}\"")), "{row}");

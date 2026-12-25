@@ -1,5 +1,5 @@
-//! Bul ve değiştir's matches and write (docs/adr/0145 §6; the web's
-//! `ui/text/findReplace.ts`): the texts in scope whose words the core's
+//! Bul ve değiştir's matches and write
+//! (docs/adr/0145 §6): the texts in scope whose words the core's
 //! rule changes (`text::edit::replace`), each with its layer and whether it
 //! may be written. A text on a locked layer is listed but not written; one
 //! that would become empty neither (a text is never empty). The changed

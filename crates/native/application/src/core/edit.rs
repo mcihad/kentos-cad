@@ -503,7 +503,7 @@ fn resolve_axes(doc: &Document, input: &EntitiesEdit) -> Result<Checked, Stop> {
     Ok(checked)
 }
 
-/// The layer fields' split and merge policies (docs/adr/0419) on what the edit writes: a split object's
+/// The layer fields' split and merge policies on what the edit writes: a split object's
 /// pieces (those that carry its data) share, empty or default its values; a merge's one piece takes
 /// its fields' values from its object and the removed ones, its object first.
 fn follow_policies(
@@ -610,8 +610,8 @@ fn follow_policies(
 /// What a replacement or a new piece takes from its object: the layer, the
 /// colour and its own line weight (a trimmed 0.70 mm line stays 0.70 mm,
 /// docs/adr/0139), the attributes, the label and the attachments
-/// (docs/adr/0225 §1) with `keep_data`; not the symbol (the web's
-/// `EdgePickTool.inherit`) nor the labels' pins (they are the object's
+/// (docs/adr/0225 §1) with `keep_data`; not the symbol
+/// nor the labels' pins (they are the object's
 /// place's). With `whole` (Kır, Birleştir, Yönü çevir: docs/adr/0296) the
 /// symbol and the look (line type, its scale, transparency, drawing order)
 /// too. `id` is its slot (0 for a new one).
@@ -753,7 +753,7 @@ pub fn cloud_finite(c: &kentos_commands::PointCloudFields) -> bool {
         .all(|v| v.is_finite())
 }
 
-/// Whether the project's library has the LAS, LAZ, COPC or XYZ cloud `id` (docs/adr/0207 §3).
+/// Whether the project's library has the LAS, LAZ, COPC or XYZ cloud `id`.
 pub fn has_cloud(doc: &Document, id: &str) -> bool {
     doc.styles().items.iter().any(|it| {
         it.get("kind").and_then(|k| k.as_str()) == Some("asset")
@@ -765,7 +765,7 @@ pub fn has_cloud(doc: &Document, id: &str) -> bool {
     })
 }
 
-/// Whether the project's library has the GeoTIFF, PNG, JPEG or NetCDF (docs/adr/0243) raster `id` (docs/adr/0204 §2).
+/// Whether the project's library has the GeoTIFF, PNG, JPEG or NetCDF raster `id`.
 pub fn has_raster(doc: &Document, id: &str) -> bool {
     doc.styles().items.iter().any(|it| {
         it.get("kind").and_then(|k| k.as_str()) == Some("asset")
@@ -892,7 +892,7 @@ fn written_w(g: &EntityGeometry) -> bool {
     )
 }
 
-/// Whether measures are written with the geometry (docs/adr/0224 §2): a
+/// Whether measures are written with the geometry: a
 /// line's or a polyline's own or a part's list.
 fn written_m(g: &EntityGeometry) -> bool {
     match g {
@@ -904,7 +904,7 @@ fn written_m(g: &EntityGeometry) -> bool {
     }
 }
 
-/// A geometry's written measures (docs/adr/0224 §2): each list with its
+/// A geometry's written measures: each list with its
 /// vertex count and its path.
 fn written_measures(g: &EntityGeometry) -> Vec<(&[Option<f64>], usize, String)> {
     let mut out: Vec<(&[Option<f64>], usize, String)> = Vec::new();

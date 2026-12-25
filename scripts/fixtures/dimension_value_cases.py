@@ -1,4 +1,4 @@
-"""The shared cases of a dimension's written value (docs/adr/0321 §2, §3; plan/cad.md CAD-ANNO-09, CAD-ANNO-10).
+"""The shared cases of a dimension's written value (docs/adr/0321 §2, §3).
 
     python3 scripts/fixtures/dimension_value_cases.py           # writes the file
     python3 scripts/fixtures/dimension_value_cases.py --check   # writes nothing; compares

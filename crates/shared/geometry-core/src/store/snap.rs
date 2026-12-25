@@ -1118,7 +1118,7 @@ fn shape_snaps(
         }
         // Its boundary is snapped through the outline object itself.
         Shape::Hatch { .. } => return,
-        // A record has nothing to snap to (docs/adr/0410); a wall is snapped through its pieces (docs/adr/0339).
+        // A record has nothing to snap to; a wall is snapped through its pieces (docs/adr/0339).
         // An opening too, through its symbol's pieces (docs/adr/0341 §2).
         // Grids, columns, stairs and ramps through their pieces too (docs/adr/0343 §2).
         Shape::Record {}
@@ -1134,8 +1134,7 @@ fn shape_snaps(
         | Shape::Railing { .. }
         | Shape::Tag { .. }
         | Shape::ViewMark { .. } => {}
-        // The part shown's corners and its sides' middles (docs/adr/0192 §4); a raster's frame's
-        // (docs/adr/0204 §7).
+        // The part shown's corners and its sides' middles (docs/adr/0192 §4); a raster's frame's.
         Shape::Image { .. } | Shape::Raster { .. } | Shape::PointCloud { .. } => {
             let ring = if matches!(e, Shape::Raster { .. } | Shape::PointCloud { .. }) {
                 entity_vertices(e)

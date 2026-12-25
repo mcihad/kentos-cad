@@ -1,4 +1,4 @@
-//! The fields a text of an agent's call names (veil.rs, docs/adr/0743 §1), read as a formula's words are read
+//! The fields a text of an agent's call names (veil.rs), read as a formula's words are read
 //! (`kentos-formula`) but never given up on: a text the language refuses (an operator or a function it does not have,
 //! an unclosed quote, a stray character) still names its fields. Compiling the text would name none there, and the
 //! field would pass.

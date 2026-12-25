@@ -1,29 +1,15 @@
 #!/usr/bin/env python3
-"""Geometri işlemleri (docs/adr/0201): the shared cases, written from the ADR without KentOS code.
+"""Geometri işlemleri: the shared cases, written from the ADR without KentOS code.
 
-Two files come out of it:
-
-- fixtures/geoprocess/v1/cases.json: the core's rules. Tampon's pieces (their areas in closed form: a point's π d², a
-  segment's 2 d L + π d², a convex area's A + P d + π d², a turn's sector and its inner kite, an arc's band; places
-  inside and outside them at distances worked out here), Kes, the overlays and Birleştir (areas of straight edges as
-  exact fractions, lengths, points), the problems Geçerliliği denetle finds and where, what Onar makes of them,
-  Sadeleştir's vertices (Douglas–Peucker as ADR 0140 writes it), Koordinat sistemine dönüştür's vertices (PROJ, through
-  pyproj, the registry's paths), and the shares Alan oranıyla paylaştır writes (Fraction × the double, half to even).
-- fixtures/processing/v1/geometry.json (with geometry.kcad): the eleven tools run on a drawing, in the processing
-  cases' format (fixtures/processing/README.md), their objects measured (`addedShapes`); and Topolojiyi kurallarla
-  denetle (docs/adr/1980) on topology.kcad, five parcels and two rules: each pair of rectangles that overlap, the
-  overlap's area and centroid; each edge shorter than the rule's length, its length and middle; in the rules' order.
-  Asked to (docs/adr/2200), the findings go to an error layer as points: the drawing is in the v2 form, so the
-  objects' lasting ids are known, and each finding's key is ADR 0524 §1's FNV-1a written again here. On geometry-z.kcad
-  the tools meet objects with Zs (docs/adr/9407 §3, §4); geometry-z-kot.kcad is the same drawing with the project's
-  heights said (Antalya height, the synthetic TG geoid of fixtures/geoid/v1).
+fixtures/geoprocess/v1/cases.json holds the core's rules. Tampon's pieces (their areas in closed form: a point's π d², a
+segment's 2 d L + π d², a convex area's A + P d + π d², a turn's sector and its inner kite, an arc's band; places inside
+and outside them at distances worked out here), Kes, the overlays and Birleştir (areas of straight edges as exact
+fractions, lengths, points), the problems Geçerliliği denetle finds and where, what Onar makes of them, Sadeleştir's
+vertices (Douglas–Peucker as ADR 0140 writes it), Koordinat sistemine dönüştür's vertices (PROJ, through pyproj, the
+registry's paths), and the shares Alan oranıyla paylaştır writes (Fraction × the double, half to even).
 
 Zs (docs/adr/9407 §3): a kept vertex keeps its own; one on an edge takes its share of the edge's plan length between
-the edge's two (fractions); another object's vertex inside an area is on none of its edges and has none, and a result
-that joins vertices with Zs and vertices without is written without them by the processing tools. Koordinat sistemine
-dönüştür moves them by the heights' rule (docs/adr/9407 decision 32): they pass where the vertical datum stays; otherwise
-the tool stops with the question unless they are turned (PROJ's 3D way through the geoid, geoid_cases.record's
-pipeline with the grid under its SHA-256 name, checked a second way) or left behind.
+the edge's two (fractions).
 
 Closed forms in mpmath at 50 digits; distances of sample places from a shape in mpmath (a point's, a segment's, an
 arc's, a ring's boundary; inside by crossing number). A sample place stands at least 1 mm inside or outside.
@@ -34,9 +20,7 @@ arc's, a ring's boundary; inside by crossing number). A sample place stands at l
 
 import json
 import math
-import shutil
 import sys
-import tempfile
 from fractions import Fraction as F
 from pathlib import Path
 
@@ -47,13 +31,11 @@ from crs_transform_cases import REGISTRY, system as crs_system, transformer as c
 import crs_vertical_cases as cv  # noqa: E402
 import geoid_cases as G  # noqa: E402
 import pyproj  # noqa: E402
-from pyproj import Transformer  # noqa: E402
 
 mp.mp.dps = 50
 
 ROOT = Path(__file__).resolve().parents[2]
 CORE_OUT = ROOT / "fixtures" / "geoprocess" / "v1" / "cases.json"
-PROC_DIR = ROOT / "fixtures" / "processing" / "v1"
 SOURCE = "scripts/fixtures/geoprocess_cases.py (docs/adr/0201)"
 
 E, N = 487000, 4420000
@@ -259,37 +241,6 @@ def piece(source, ring, distance, area, inside, outside, parts=1, holes=0, dist=
         "inside": [jp(q) for q in inside],
         "outside": [jp(q) for q in outside],
     }
-
-
-def signed_left(p, a, b):
-    """The place's distance to the left of the line a → b (plus on the left) and its parameter along it."""
-    (px, py), (ax, ay), (bx, by) = mpp(p), mpp(a), mpp(b)
-    dx, dy = bx - ax, by - ay
-    length = mp.sqrt(dx * dx + dy * dy)
-    t = ((px - ax) * dx + (py - ay) * dy) / (length * length)
-    return (dx * (py - ay) - dy * (px - ax)) / length, t
-
-
-def in_left_buffer(path, d, p):
-    """The left buffer as ADR 0201 §2 builds it: each edge's strip on its left, and where the path turns right
-    (away from the left) the disc's wedge between the two edges' left normals."""
-    for a, b in zip(path, path[1:]):
-        s, t = signed_left(p, a, b)
-        if 0 <= t <= 1 and 0 <= s <= d:
-            return True
-    for a, v, b in zip(path, path[1:], path[2:]):
-        (ax, ay), (vx, vy), (bx, by) = mpp(a), mpp(v), mpp(b)
-        cross = (vx - ax) * (by - vy) - (vy - ay) * (bx - vx)
-        if cross >= 0:
-            continue
-        if d_pt(p, v) > d:
-            continue
-        # Between the two left normals: on the left of the first edge's end line and of the second's start line.
-        s1, t1 = signed_left(p, a, v)
-        s2, t2 = signed_left(p, v, b)
-        if t1 >= 1 and t2 <= 0:
-            return True
-    return False
 
 
 def build_buffers():
@@ -639,7 +590,7 @@ def build_validity():
         {"id": "path-repeated", "title": "Yolda yinelenen köşe", "shape": polyline([P(0, 0), P(5, 0), P(5, 0), P(10, 0)]), "expect": [problem("repeated", P(5, 0))]},
         {"id": "parts", "title": "Çok parçalı alan: her parça kendi sorunlarıyla, sırasıyla", "shape": polygon(rect(0, 0, 10, 10), parts=[bow_at(20)]),
          "expect": [problem("ringCrossing", P(25, 5))]},
-        # Two vertices at one place at two Zs are a vertical edge (Birleştir's), not a repeat (plan/geometri.md GM-46).
+        # Two vertices at one place at two Zs are a vertical edge (Birleştir's), not a repeat.
         {"id": "vertical-edge", "title": "Aynı yerde iki kotta iki köşe düşey kenardır: sorun yok",
          "shape": zpolygon([P(0, 0), P(10, 0), P(10, 0), P(10, 10), P(0, 10)], [0, 0, 3, 3, 0]), "expect": []},
         {"id": "repeated-z", "title": "Aynı yerde aynı kotta iki köşe yinelenendir",
@@ -680,7 +631,7 @@ def build_repairs():
             [4, 6], (0, 50), ["ringCrossing"],
             {**measure("polygon", 2, area=50), "corners": corners([(P(0, 0), 0), (P(5, 5), z_on(P(0, 0), 0, P(10, 10), 10, P(5, 5))), (P(0, 10), 10),
                                                                     (P(10, 0), 0), (P(10, 10), 10), (P(5, 5), z_on(P(10, 0), 0, P(0, 10), 10, P(5, 5)))])}),
-        # A vertical edge keeps both its Zs (plan/geometri.md GM-46): a path's as written, less the repeat at one height;
+        # A vertical edge keeps both its Zs: a path's as written, less the repeat at one height;
         # a rebuilt area's back beside the place the overlay keeps, in the order the triangle runs.
         rep("path-vertical-edge", "Yolun düşey kenarı iki Z'siyle kalır, aynı kottaki yinelenen köşe düşer",
             zpolyline([P(0, 0), P(5, 0), P(5, 0), P(5, 0), P(10, 0)], [0, 0, 2, 2, 2]), [1, 1], [0, 0], [5, 4], None, ["repeated"],
@@ -857,74 +808,9 @@ def build_core():
 
 # ── The processing cases' drawing (fixtures/processing/v1/geometry.kcad) ─────────────────────
 
-def style(color, weight=0.25, **more):
-    return {"color": color, "lineType": "continuous", "lineWeight": weight, **more}
-
-
-def layer(i, name, st, locked=False):
-    return {"id": i, "name": name, "type": "layer", "visible": True, "locked": locked, "expanded": True, "style": st, "children": []}
-
-
-LAYERS = [
-    layer("cizim", "Çizim", style("fg")),
-    layer("parsel", "Parsel", style("#E5484D", 0.35, fill="#E5484D1F")),
-    layer("imar", "İmar adaları", style("#3E63DD", 0.25, fill="#3E63DD1F")),
-    layer("yol", "Yol", style("fg", 0.5)),
-    layer("agac", "Ağaç", style("#30A46C", point={"symbol": "ring", "size": 6})),
-    layer("hatali", "Hatalı", style("#FFC53D")),
-    layer("sinir", "Sınır", style("#8C9AAA")),
-    layer("eski", "Eski pafta (ED50)", style("#AD7F58")),
-]
-
-
-def ent(i, kind, layer_id, attrs, **geom):
-    return {"kind": kind, "id": i, "layerId": layer_id, "attrs": attrs, **geom}
-
 
 def pts(points):
     return [jp(p) for p in points]
-
-
-# ED50 / TM30 coordinates of the old sheet's objects (not of the drawing's origin).
-OLD_SQUARE = [(F(470000), F(4420000)), (F(470100), F(4420000)), (F(470100), F(4420100)), (F(470000), F(4420100))]
-OLD_WELL = ((470200.0, 4420200.0), 10.0)
-
-ENTITIES = [
-    ent(1, "polygon", "parsel", {"Ada": "101", "Parsel": "1", "Değer": "1000.00", "Tür": "Konut"}, pts=pts(rect(0, 0, 20, 30))),
-    ent(2, "polygon", "parsel", {"Ada": "101", "Parsel": "2", "Değer": "1500", "Tür": "Konut"}, pts=pts(rect(20, 0, 45, 30))),
-    ent(3, "polygon", "parsel", {"Ada": "101", "Parsel": "3", "Değer": "bilinmiyor", "Tür": "Ticaret"}, pts=pts(rect(45, 0, 60, 30))),
-    ent(4, "polygon", "parsel", {"Ada": "102", "Parsel": "4", "Değer": "800,5", "Tür": "Konut"}, pts=pts(rect(0, 40, 30, 60))),
-    ent(5, "polygon", "imar", {"Ada": "Y1", "Kullanım": "Yol"}, pts=pts(rect(10, 10, 50, 20))),
-    ent(6, "polygon", "imar", {"Ada": "Y2", "Kullanım": "Park"}, pts=pts(rect(25, 45, 35, 70))),
-    ent(7, "line", "yol", {"Ad": "Cumhuriyet Caddesi"}, a=jp(P(-10, -5)), b=jp(P(70, -5))),
-    ent(8, "polyline", "yol", {"Ad": "Okul Sokağı"}, pts=pts([P(5, -10), P(5, 35), P(65, 35)])),
-    ent(9, "point", "agac", {"Tür": "Çam", "Yarıçap": "1,5"}, p=jp(P(5, 25)), z=1203.5),
-    ent(10, "point", "agac", {"Tür": "Meşe", "Yarıçap": "geniş"}, p=jp(P(30, 5))),
-    ent(11, "point", "agac", {"Tür": "Çınar", "Yarıçap": "3"}, p=jp(P(100, 100))),
-    ent(12, "polygon", "hatali", {"Ad": "Papyon"}, pts=pts(bow_at(70))),
-    ent(13, "polygon", "hatali", {"Ad": "Yinelenen köşe"}, pts=pts([P(85, 0), P(95, 0), P(95, 0), P(95, 10), P(85, 10)])),
-    ent(14, "polygon", "hatali", {"Ad": "Taşan delik"}, pts=pts(rect(100, 0, 110, 10)), holes=[{"pts": pts([P(108, 2), P(112, 2), P(112, 6), P(108, 6)])}]),
-    ent(15, "polyline", "hatali", {"Ad": "Yinelenen çizgi"}, pts=pts([P(70, 20), P(75, 20), P(75, 20), P(80, 20)])),
-    ent(16, "polyline", "hatali", {"Ad": "Kendini kesen"}, pts=pts([P(85, 20), P(95, 20), P(95, 30), P(90, 15)])),
-    ent(17, "polygon", "hatali", {"Ad": "Geçerli"}, pts=pts(rect(120, 0, 130, 10))),
-    ent(18, "polygon", "sinir", {"Ad": "Çentikli"}, pts=pts([P(0, 100), P(5, F("100.02")), P(10, 100), P(10, 110), P(0, 110)])),
-    ent(19, "polyline", "sinir", {"Ad": "Kırıklı"}, pts=pts([P(20, 100), P(25, F("100.01")), P(30, 100), P(35, 105)])),
-    ent(20, "polygon", "eski", {"Ad": "Eski parsel"}, pts=[jp(p) for p in OLD_SQUARE]),
-    ent(21, "circle", "eski", {"Ad": "Eski kuyu"}, c={"x": OLD_WELL[0][0], "y": OLD_WELL[0][1]}, r=OLD_WELL[1]),
-]
-
-DOCUMENT = {
-    "format": "kentos.document",
-    "version": 1,
-    "name": "İşlem durumları: geometri işlemleri",
-    "settings": {"srid": 5254, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "grad", "plotScale": 1000,
-                 "workspace": "gis", "drawingFont": "barlow"},
-    "origin": {"x": E, "y": N},
-    "layers": LAYERS,
-    "activeLayer": "cizim",
-    "entities": ENTITIES,
-    "styles": {"items": [], "categories": []},
-}
 
 
 # ── The drawing with Zs (fixtures/processing/v1/geometry-z.kcad; docs/adr/9407 §3, §4) ─────────
@@ -932,148 +818,6 @@ DOCUMENT = {
 # corner stands inside (its result joins vertices with Zs and without and is written without), two areas of one
 # block sharing an edge, a point with a Z and one without, a kinked boundary, a bow tie, an old road in ED50 and a road
 # that already mixes (old data: its result is left as it comes, docs/adr/9407 decision 12).
-
-Z_ROAD, Z_ROAD_Z = [P(-5, 15), P(10, 15), P(65, 15)], [100, 115, 126]
-Z_UP, Z_UP_Z = rect(40, 5, 50, 25), [10, 20, 30, 20]
-Z_OVER, Z_OVER_Z = rect(40, 25, 50, 35), [1, 2, 3, 4]
-Z_BLOCK = [(rect(80, 0, 90, 10), [1, 2, 3, 4]), (rect(90, 0, 100, 10), [7, 5, 6, 8])]
-Z_ZIG, Z_ZIG_Z = [P(20, 100), P(25, F("100.01")), P(30, 100), P(35, 105)], [1, 2, 3, 4]
-Z_BOW, Z_BOW_Z = bow_at(110), [0, 10, 0, 10]
-# A vertical edge at (140, 0): two vertices at one place at 0 and 3, no repeat (plan/geometri.md GM-46).
-Z_RISE, Z_RISE_Z = [P(130, 0), P(140, 0), P(140, 0), P(140, 10), P(130, 10)], [0, 0, 3, 3, 0]
-Z_OLD, Z_OLD_Z = OLD_SQUARE[:3], [F("900.5"), F("905.25"), 910]
-Z_MIXED, Z_MIXED_Z = [P(-5, 20), P(10, 20), P(30, 20)], [100, None, 120]  # already mixed: old data (ADR 9407 decision 12)
-
-Z_ENTITIES = [
-    ent(1, "polygon", "parsel", {"Parsel": "1"}, pts=pts(rect(0, 0, 20, 30))),
-    ent(2, "polygon", "parsel", {"Parsel": "2"}, pts=pts(rect(20, 0, 45, 30))),
-    ent(3, "polyline", "kotlu", {"Ad": "Kotlu yol"}, pts=zpts(Z_ROAD, Z_ROAD_Z)),
-    ent(4, "polygon", "kotlu", {"Ad": "Kesimi kenarında"}, pts=zpts(Z_UP, Z_UP_Z)),
-    ent(5, "polygon", "kotlu", {"Ad": "Parsel köşesi içinde"}, pts=zpts(Z_OVER, Z_OVER_Z)),
-    ent(6, "polygon", "ada", {"Ada": "A"}, pts=zpts(*Z_BLOCK[0])),
-    ent(7, "polygon", "ada", {"Ada": "A"}, pts=zpts(*Z_BLOCK[1])),
-    ent(8, "point", "ada", {"Ada": "B"}, p=jpz(P(70, 0), 5)),
-    ent(9, "point", "ada", {"Ada": "B"}, p=jp(P(75, 0))),
-    ent(10, "polyline", "sinir", {"Ad": "Kotlu kırık"}, pts=zpts(Z_ZIG, Z_ZIG_Z)),
-    ent(11, "polygon", "hatali", {"Ad": "Kotlu papyon"}, pts=zpts(Z_BOW, Z_BOW_Z)),
-    ent(12, "polyline", "eski", {"Ad": "Eski yol"}, pts=zpts(Z_OLD, Z_OLD_Z)),
-    ent(13, "polyline", "karisik", {"Ad": "Eksik kotlu yol"}, pts=zpts(Z_MIXED, Z_MIXED_Z)),
-    ent(14, "polygon", "hatali", {"Ad": "Düşey kenarlı"}, pts=zpts(Z_RISE, Z_RISE_Z)),
-]
-
-Z_DOCUMENT = {
-    **DOCUMENT,
-    "name": "İşlem durumları: kotlu nesneler",
-    "layers": [layer("cizim", "Çizim", style("fg")), layer("parsel", "Parsel", style("#E5484D", 0.35, fill="#E5484D1F")),
-               layer("kotlu", "Kotlu", style("#3E63DD", 0.25, fill="#3E63DD1F")), layer("ada", "Kotlu ada", style("#30A46C", 0.25, fill="#30A46C1F")),
-               layer("sinir", "Sınır", style("#8C9AAA")), layer("hatali", "Hatalı", style("#FFC53D")),
-               layer("eski", "Eski pafta (ED50)", style("#AD7F58")), layer("karisik", "Eksik kotlu", style("#E93D82"))],
-    "entities": Z_ENTITIES,
-}
-
-
-# Topolojiyi kurallarla denetle's drawing (docs/adr/1980): the parcels of cad.topology.check's cases, the rules on them.
-TOPO_PARCELS = [
-    [(0, 0), (10, 0), (10, 10), (0, 10)],
-    [(8, 2), (18, 2), (18, 8), (8, 8)],
-    [(20, 0), (30, 0), (30, 10), (20, 10)],
-    [(29, 0), (40, 0), (40, 10), (29, 10)],
-    [(50, 0), (60, 0), (60, 10), (50.5, 10), (50, 10)],
-]
-TOPO_SHORT = 1.0
-TOPO_UIDS = [f"0192f5c0-2200-7000-8000-{k:012x}" for k in range(1, len(TOPO_PARCELS) + 1)]
-TOPO_DOCUMENT = {
-    "format": "kentos.document",
-    "version": 2,
-    "name": "İşlem durumları: topoloji kuralları",
-    "settings": {"srid": 5256, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "grad", "plotScale": 1000,
-                 "workspace": "hybrid", "drawingFont": "barlow",
-                 "topology": {"tolerance": 0.001, "rules": [{"id": "r1", "kind": "mustNotOverlap", "layer": "parsel"},
-                                                            {"id": "r2", "kind": "mustNotHaveShortEdges", "layer": "parsel",
-                                                             "value": TOPO_SHORT}]}},
-    "origin": {"x": E, "y": N},
-    "layers": [{"id": "parsel", "name": "Parsel", "type": "layer", "visible": True, "locked": False, "expanded": True,
-                "style": {"color": "#E5484D", "lineType": "continuous", "lineWeight": 0.35}, "children": []}],
-    "activeLayer": "parsel",
-    "entities": [{"kind": "polygon", "id": k + 1, "layerId": "parsel", "attrs": {}, "pts": [{"x": E + x, "y": N + y} for x, y in pts]}
-                 for k, pts in enumerate(TOPO_PARCELS)],
-    # The v2 form (docs/adr/2200): the objects' lasting ids are the ones written here, so the error layer's fields and
-    # the findings' keys are known.
-    "uids": TOPO_UIDS,
-    "styles": {"items": [], "categories": []},
-}
-
-
-def finding_key(rule, uids, at, tolerance=0.001):
-    """A finding's lasting key (docs/adr/0524 §1): FNV-1a over the rule, the objects' ids and the place rounded to the
-    tolerance (JS round, half up), each part closed by 0xff; 16 hex digits."""
-    h = 0xcbf29ce484222325
-    prime, mask = 0x100000001b3, (1 << 64) - 1
-
-    def eat(bs):
-        nonlocal h
-        for b in bs:
-            h ^= b
-            h = (h * prime) & mask
-        h ^= 0xff
-        h = (h * prime) & mask
-    eat(rule.encode())
-    for u in uids:
-        eat(u.encode())
-    for v in at:
-        eat(int(math.floor(v / tolerance + 0.5)).to_bytes(8, "little", signed=True))
-    return f"{h:016x}"
-
-
-def topology_rows(rules):
-    """The findings by hand, in the rules' order: an overlap of two rectangles (their boxes' meet) at its centroid with
-    its area; an edge shorter than the rule's length at its middle with its length."""
-    rows = []
-    if "r1" in rules:
-        boxes = [(min(x for x, _ in p), min(y for _, y in p), max(x for x, _ in p), max(y for _, y in p)) for p in TOPO_PARCELS[:4]]
-        for i in range(len(boxes)):
-            for j in range(i + 1, len(boxes)):
-                x0, y0 = max(boxes[i][0], boxes[j][0]), max(boxes[i][1], boxes[j][1])
-                x1, y1 = min(boxes[i][2], boxes[j][2]), min(boxes[i][3], boxes[j][3])
-                if x1 > x0 and y1 > y0:
-                    rows.append(["r1", "Çakışma", "Değerlendirilmedi", f"#{i + 1}, #{j + 1}", f"{E + (x0 + x1) / 2:.3f}",
-                                 f"{N + (y0 + y1) / 2:.3f}", f"{(x1 - x0) * (y1 - y0):.2f} m²", ""])
-    if "r2" in rules:
-        for k, p in enumerate(TOPO_PARCELS):
-            for a, b in zip(p, p[1:] + p[:1]):
-                d = math.hypot(b[0] - a[0], b[1] - a[1])
-                if d < TOPO_SHORT:
-                    rows.append(["r2", "Kısa kenar", "Değerlendirilmedi", f"#{k + 1}", f"{E + (a[0] + b[0]) / 2:.3f}",
-                                 f"{N + (a[1] + b[1]) / 2:.3f}", f"{d:.3f} m", ""])
-    return rows
-
-
-def exact_place(row):
-    """A finding's place exactly, not as the table writes it: an overlap's box centre, a short edge's middle."""
-    rule = row[0]
-    if rule == "r1":
-        i, j = (int(t[1:]) - 1 for t in row[3].split(", "))
-        boxes = [(min(x for x, _ in p), min(y for _, y in p), max(x for x, _ in p), max(y for _, y in p)) for p in TOPO_PARCELS]
-        x0, y0 = max(boxes[i][0], boxes[j][0]), max(boxes[i][1], boxes[j][1])
-        x1, y1 = min(boxes[i][2], boxes[j][2]), min(boxes[i][3], boxes[j][3])
-        return (E + (x0 + x1) / 2, N + (y0 + y1) / 2)
-    k = int(row[3][1:]) - 1
-    p = TOPO_PARCELS[k]
-    for a, b in zip(p, p[1:] + p[:1]):
-        if math.hypot(b[0] - a[0], b[1] - a[1]) < TOPO_SHORT:
-            return (E + (a[0] + b[0]) / 2, N + (a[1] + b[1]) / 2)
-    raise AssertionError(row)
-
-
-def topology_case(cid, title, values, rules):
-    rows = topology_rows(rules)
-    ids = sorted({int(t[1:]) for r in rows for t in r[3].split(", ")})
-    said = f"{len(rules)} kural {len(TOPO_PARCELS)} nesnede {len(rows)} bulgu verdi ({len(rows)} değerlendirilmedi); bulgulu nesneler seçildi."
-    return {"id": cid, "title": title, "document": "topology.kcad", "run": {"tool": "topology.check"}, "values": values,
-            "expect": ok(said, None, [], [], outputs={"count": len(rows), "open": len(rows), "objects": ids,
-                                                     "findings": {"columns": ["Kural", "Sorun", "Durum", "Nesneler", "Doğu",
-                                                                              "Kuzey", "Ölçü", "Gerekçe"], "rows": rows}},
-                         selection=ids)}
 
 
 def layer_id(name):
@@ -1088,19 +832,6 @@ def layer_id(name):
             out += "-"
             dash = True
     return "islem-" + out
-
-
-def new_layer(name, color):
-    return {"id": layer_id(name), "name": name, "style": {"color": color, "lineType": "continuous", "lineWeight": 0.25, "fill": color + "26"}}
-
-
-def buffer_layer(rings=False):
-    """Tampon's new layer: its own values are numbers there (docs/adr/1070), Halka only when it draws rings."""
-    layer = new_layer("Tampon", "#0090FF")
-    layer["fields"] = [{"name": "Uzaklık", "kind": "decimal", "unit": "m"}]
-    if rings:
-        layer["fields"].append({"name": "Halka", "kind": "integer", "min": "1"})
-    return layer
 
 
 def shape(kind, layer_name, attrs, parts=1, holes=0, area=None, length=None, points=None, vertices=None, corners=None):
@@ -1120,455 +851,17 @@ def shape(kind, layer_name, attrs, parts=1, holes=0, area=None, length=None, poi
     return out
 
 
-ATTRS = {e["id"]: e["attrs"] for e in ENTITIES}
-LAY = lambda i: {"scope": "layer", "layerId": i}  # noqa: E731
-
-
-def proc_case(cid, title, tool, values, expect, selection=None, document="geometry.kcad"):
-    out = {"id": cid, "title": title, "document": document, "run": {"tool": tool}, "values": values, "expect": expect}
-    if selection is not None:
-        out["selection"] = selection
-    return out
-
-
-def ok(summary, undo, layers, shapes, log=(), outputs=None, selection=None):
-    out = {"status": "ok", "summary": summary, "undo": undo, "layers": layers, "addedShapes": shapes}
-    if log:
-        out["log"] = [{"level": "warn", "text": t} for t in log]
-    if outputs is not None:
-        out["outputs"] = outputs
-    if selection is not None:
-        out["selection"] = selection
-    return out
-
-
-def share_text(value, area, whole):
-    """Alan oranıyla paylaştır's text: the share as the core computes it (the piece's area over the whole's, doubles)."""
-    return apportion(value, float(area) / float(whole))
-
-
-HEIGHTS = "1 nesnenin kotları sonuca taşınmadı."
-UNMIXED = "1 sonuç Z'siz yazıldı: Z'li ve Z'siz köşeleri birleşiyordu."
-
-
-def build_processing_z():
-    """The tools on the drawing with Zs: a kept vertex keeps its Z, one on an edge takes the edge's there (the core
-    cases' rule); a result that joins vertices with Zs and vertices without is written without them and said."""
-    zc = lambda name, values, expect, tool, title: proc_case(name, title, tool, values, expect, document="geometry-z.kcad")  # noqa: E731
-    a = {e["id"]: e["attrs"] for e in Z_ENTITIES}
-    road = lambda x: (P(x, 15), z_on(Z_ROAD[0], Z_ROAD_Z[0], Z_ROAD[1], Z_ROAD_Z[1], P(x, 15)) if x <= 10  # noqa: E731
-                      else z_on(Z_ROAD[1], Z_ROAD_Z[1], Z_ROAD[2], Z_ROAD_Z[2], P(x, 15)))
-    up = lambda i, p: (p, z_on(Z_UP[i], Z_UP_Z[i], Z_UP[(i + 1) % 4], Z_UP_Z[(i + 1) % 4], p))  # noqa: E731
-    up_kept = corners([(P(40, 5), 10), up(0, P(45, 5)), up(2, P(45, 25)), (P(40, 25), 20)])
-    over_plane = corners([P(40, 25), P(45, 25), P(45, 30), P(40, 30)])
-    kesim = new_layer("Kırpılan", "#30A46C")
-    meet = new_layer("Kesişim", "#F76B15")
-    zig_kept, zig_dev = dp(Z_ZIG, F(5, 100), False)
-    zig_z = dict(zip(Z_ZIG, Z_ZIG_Z))
-    reg = registry()
-    t, _, _ = crs_transformer(reg[2320], reg[5254])
-    old_moved = [{"x": x, "y": y, "z": num(z)} for (x, y), z in
-                 zip((t.transform(float(px), float(py)) for px, py in Z_OLD), Z_OLD_Z, strict=True)]
-    bow = lambda q, r, p: (p, z_on(Z_BOW[q], Z_BOW_Z[q], Z_BOW[r], Z_BOW_Z[r], p))  # noqa: E731
-    return [
-        zc("clip-z", {"input": LAY("kotlu"), "cut": LAY("parsel")},
-           ok("3 nesne kırpılarak yazıldı.", "Kırp", [kesim],
-              [shape("polyline", "Kırpılan", a[3], length=45, corners=corners([road(0), (P(10, 15), 115), road(45)])),
-               shape("polygon", "Kırpılan", a[4], area=100, corners=up_kept),
-               shape("polygon", "Kırpılan", a[5], area=25, corners=over_plane)], [UNMIXED], {"count": 3}),
-           "geometry.clip", "Kırp, kotlu nesneler Z'siz parsellerle: kesim kenarın Z'sinde; parsel köşesi içine düşen alan Z'siz yazılır"),
-        zc("clip-mixed", {"input": LAY("karisik"), "cut": LAY("parsel")},
-           ok("1 nesne kırpılarak yazıldı.", "Kırp", [kesim],
-              [shape("polyline", "Kırpılan", a[13], length=30, corners=corners([(P(0, 20), None), (P(10, 20), None), (P(30, 20), 120)]))],
-              [], {"count": 1}),
-           "geometry.clip", "Kırp, zaten eksik kotlu yol: sonucu olduğu gibi karışık, Z'si eksik köşenin yanındaki kesim Z'siz (eski veri)"),
-        zc("intersection-z", {"input": LAY("kotlu"), "overlay": LAY("parsel"), "prefix": ""},
-           ok("4 kesişim parçası yazıldı.", "Kesişim", [meet],
-              [shape("polyline", "Kesişim", {**a[3], **a[1]}, length=20, corners=corners([road(0), (P(10, 15), 115), road(20)])),
-               shape("polyline", "Kesişim", {**a[3], **a[2]}, length=25, corners=corners([road(20), road(45)])),
-               shape("polygon", "Kesişim", {**a[4], **a[2]}, area=100, corners=up_kept),
-               shape("polygon", "Kesişim", {**a[5], **a[2]}, area=25, corners=over_plane)], [UNMIXED], {"count": 4}),
-           "geometry.intersection", "Kesişim, kotlu nesneler Z'siz parsellerle: parçalar Z'leriyle; karışan parça Z'siz"),
-        zc("dissolve-z", {"input": LAY("ada"), "group": "Ada"},
-           ok("4 nesne 2 grupta birleştirildi; 2 nesne yazıldı.", "Gruplayarak birleştir", [new_layer("Birleştirilen", "#6E56CF")],
-              [shape("polygon", "Birleştirilen", {"Ada": "A", "Nesne sayısı": "2"}, area=200,
-                     corners=corners([(P(80, 0), 1), (P(90, 0), 2), (P(100, 0), 5), (P(100, 10), 6), (P(90, 10), 3), (P(80, 10), 4)])),
-               shape("point", "Birleştirilen", {"Ada": "B", "Nesne sayısı": "2"}, parts=2, points=[P(70, 0), P(75, 0)],
-                     corners=corners([P(70, 0), P(75, 0)]))], [UNMIXED], {"count": 2}),
-           "geometry.dissolve", "Gruplayarak birleştir: kotlu ada Z'leriyle, ortak köşede ilk nesneninki; kotlu ve kotsuz nokta Z'siz"),
-        zc("simplify-z", {"input": LAY("sinir"), "tolerance": 0.05},
-           ok(f"1 nesne yazıldı; 1 nesnede 1 köşe atıldı, en büyük sapma {float(zig_dev):.3f} m.", "Sadeleştir",
-              [new_layer("Sadeleştirilen", "#AD7F58")],
-              [shape("polyline", "Sadeleştirilen", a[10], length=sum(d_pt(p, q) for p, q in zip(zig_kept, zig_kept[1:])),
-                     vertices=zpts(zig_kept, [zig_z[p] for p in zig_kept]))],
-              [], {"count": 1, "report": {"columns": ["Nesne", "Köşe (önce)", "Köşe (sonra)", "Alan değişimi (m²)", "Alan değişimi (%)",
-                                                       "En büyük sapma (m)"], "rows": [["#10", "4", "3", "", "", f"{float(zig_dev):.3f}"]]}}),
-           "geometry.simplify", "Sadeleştir, kotlu kırık: kalan köşeler Z'leriyle"),
-        zc("repair-z", {"input": LAY("hatali")},
-           ok("2 nesne yazıldı; 1 nesne onarıldı.", "Onar", [new_layer("Onarılan", "#12A594")],
-              [shape("polygon", "Onarılan", a[11], parts=2, area=50,
-                     corners=corners([(Z_BOW[0], 0), bow(0, 1, P(115, 5)), (Z_BOW[3], 10), (Z_BOW[2], 0), (Z_BOW[1], 10), bow(2, 3, P(115, 5))])),
-               shape("polygon", "Onarılan", a[14], area=100, corners=corners(list(zip(Z_RISE, Z_RISE_Z))))],
-              [], {"count": 1, "report": {"columns": ["Nesne", "Önce", "Sonra", "Değişiklik"],
-                                          "rows": [["#11", "1 parça, 0 delik, 0.00 m²", "2 parça, 0 delik, 50.00 m²", "Kendini kesen halka"]]}}),
-           "geometry.repair", "Onar, kotlu papyon: üçgenler Z'leriyle, kesişme kenarların Z'sinde; düşey kenarlı alan iki Z'siyle olduğu gibi"),
-        zc("validity-z", {"input": LAY("hatali")},
-           {"status": "ok", "summary": "2 nesneden 1 nesnede 1 sorun bulundu; sorunlu nesneler seçildi.", "undo": None, "layers": [],
-            "addedShapes": [], "selection": [11],
-            "outputs": {"count": 1, "invalid": [11], "problems": {"columns": ["Nesne", "Katman", "Sorun", "Doğu", "Kuzey"],
-                                                                 "rows": [["#11", "Hatalı", "Kendini kesen halka",
-                                                                           f"{float(P(115, 5)[0]):.3f}", f"{float(P(115, 5)[1]):.3f}"]]}}},
-           "geometry.validity", "Geçerliliği denetle, kotlu: papyon kendini keser; düşey kenar yinelenen köşe değildir"),
-        # The road's Zs by the heights' rule (docs/adr/9407 decision 32): ED50 to TUREF shifts the datum, and neither the
-        # objects' heights nor the project's are said.
-        zc("reproject-z", {"input": LAY("eski"), "source": "2320"},
-           {"status": "error", "message": f"1 nesnenin Z'si var ve datum değişiyor; {NEITHER_SAID} ya da Z'leri bırakın "
-                                          f"({ZS_DROP}). Z'ler bir varsayımla taşınmaz."},
-           "geometry.reproject", "Koordinat sistemine dönüştür, kotlu eski yol, kotlar söylenmemiş: datum değişiyor, araç "
-                                 "Z'leri sormak için durur"),
-        zc("reproject-z-drop", {"input": LAY("eski"), "source": "2320", "z": "drop"},
-           ok("1 nesne dönüştürüldü: EPSG:2320 → EPSG:5254.", "Koordinat sistemine dönüştür", [new_layer("Dönüştürülen", "#AB4ABA")],
-              [shape("polyline", "Dönüştürülen", a[12], vertices=[{"x": v["x"], "y": v["y"]} for v in old_moved])],
-              [f"1 nesnenin Z'leri bırakılır ({ZS_DROP}); nesneler Z'siz yazılır."], {"count": 1}),
-           "geometry.reproject", "Koordinat sistemine dönüştür, Z'ler › Bırakılsın: köşeler PROJ'la, yol Z'siz ve söylenerek"),
-        zc("reproject-z-geoid-unsaid", {"input": LAY("eski"), "source": "2320", "z": "geoid"},
-           {"status": "error", "message": f"Z'ler çevrilemiyor: {NEITHER_SAID} ya da Z'leri bırakın ({ZS_DROP})."},
-           "geometry.reproject", "Koordinat sistemine dönüştür, Z'ler › Çevrilsin, kotlar söylenmemiş: çevrilemez, varsayım yok"),
-    ]
-
-
-# The rule's words as the tool says them (docs/adr/9407 decision 32): its choices by their names.
-ZS_DROP = "Z'ler › Bırakılsın"
-NEITHER_SAID = ("ne nesnelerin Z'lerinin ne de projenin kotlarının ne olduğu söylenmedi. Projenin kotlarını Proje ayarları "
-                "› Kotlar ve epok'ta, nesnelerinkini “Nesnelerin kotları” ile söyleyin")
-# The drawing with Zs whose project says its heights: Antalya height by the synthetic TG geoid (fixtures/geoid/v1/tg.gtx,
-# geoid_cases.py).
-Z_HEIGHTS_DOCUMENT = {**Z_DOCUMENT, "name": "İşlem durumları: kotlu nesneler, projenin kotları",
-                      "settings": {**DOCUMENT["settings"], "heights": G.PROJECT_HEIGHTS}}
-HEIGHTS_TITLE = "ortometrik, Antalya height (EPSG:5775), geoit TG-20 (sentetik)"
-
-
-def through_tg(points, zs):
-    """ED50 / TM30's ellipsoidal heights into the project's Antalya heights: PROJ's pipeline of the transformation's
-    record (the 3D Helmert in Earth-centred coordinates, `vgridshift` with the TG grid under its SHA-256 name), checked
-    a second way (PROJ's 3D operation, the script's own bilinear N, H = h − N) within 1e-6 m."""
-    pipeline = Transformer.from_pipeline(G.record(2320, 5254, False, None, G.TG, None)["pipeline"])
-    t3 = cv.proj_3d(2320, 5254)
-    out = []
-    for (x, y), z in zip(points, zs, strict=True):
-        px, py, pz = pipeline.transform(float(x), float(y), float(z))
-        ox, oy, oh = t3(float(x), float(y), float(z))
-        lon, lat = G.geographic(5254, ox, oy)
-        oh -= G.own_n("tg.gtx", lon, lat)
-        assert abs(ox - px) < 1e-6 and abs(oy - py) < 1e-6 and abs(oh - pz) < 1e-6, (ox - px, oy - py, oh - pz)
-        out.append({"x": px, "y": py, "z": pz})
-    return out
-
-
-def build_reproject_heights():
-    """Koordinat sistemine dönüştür on the drawing whose project says its heights (docs/adr/9407 decision 32): the
-    objects' heights unsaid asks; said as the project's, the Zs pass; ellipsoidal, the run asks, and turned, the road's
-    points and heights go PROJ's 3D way through the geoid."""
-    zc = lambda name, values, expect, title: proc_case(name, title, "geometry.reproject", values, expect,  # noqa: E731
-                                                       document="geometry-z-kot.kcad")
-    a = {e["id"]: e["attrs"] for e in Z_ENTITIES}
-    reg = registry()
-    t, _, _ = crs_transformer(reg[2320], reg[5254])
-    kept = [{"x": x, "y": y, "z": num(z)} for (x, y), z in
-            zip((t.transform(float(px), float(py)) for px, py in Z_OLD), Z_OLD_Z, strict=True)]
-    layer = [new_layer("Dönüştürülen", "#AB4ABA")]
-    done = "1 nesne dönüştürüldü: EPSG:2320 → EPSG:5254."
-    undo = "Koordinat sistemine dönüştür"
-    old = {"input": LAY("eski"), "source": "2320"}
-    return [
-        zc("reproject-z-unsaid", old,
-           {"status": "error", "message": "1 nesnenin Z'si var ve datum değişiyor; nesnelerin Z'lerinin ne olduğu "
-                                          f"söylenmedi (projenin kotları: {HEIGHTS_TITLE}). Z'lerin ne olduğunu söyleyin "
-                                          "(“Nesnelerin kotları”; projeninkiyle aynıysa olduğu gibi geçer, değilse çevrilir) "
-                                          f"ya da Z'leri bırakın ({ZS_DROP}). Z'ler bir varsayımla taşınmaz."},
-           "Koordinat sistemine dönüştür, projenin kotları söylenmiş, nesnelerinki söylenmemiş: araç projenin kotlarını "
-           "anarak durur"),
-        zc("reproject-z-same", {**old, "heights": "project"},
-           ok(done, undo, layer, [shape("polyline", "Dönüştürülen", a[12], vertices=kept)], [], {"count": 1}) | {
-               "log": [{"level": "info", "text": "1 nesnenin Z'si olduğu gibi kaldı: düşey datum değişmiyor."}]},
-           "Koordinat sistemine dönüştür, nesnelerin kotları projeninkiyle aynı: datum değişse de Z'ler olduğu gibi"),
-        zc("reproject-z-asks", {**old, "heights": "ellipsoidal"},
-           {"status": "error", "message": "1 nesnenin Z'si var ve Z'lerin düşey datumu değişiyor: elipsoit yüksekliği → "
-                                          f"{HEIGHTS_TITLE}. Z'ler sessizce taşınmaz: çevrilsin (Z'ler › Çevrilsin; "
-                                          "ortometrik kot geoit modeliyle, elipsoit yüksekliği datum kaymasıyla) ya da "
-                                          f"bırakılsın ({ZS_DROP})."},
-           "Koordinat sistemine dönüştür, elipsoit yükseklikleri, Z'ler › Sorulsun: düşey datum değişiyor, araç durur"),
-        zc("reproject-z-geoid", {**old, "heights": "ellipsoidal", "z": "geoid"},
-           ok(done, undo, layer, [shape("polyline", "Dönüştürülen", a[12], vertices=through_tg(Z_OLD, Z_OLD_Z))], [],
-              {"count": 1}) | {
-               "log": [{"level": "info", "text": "1 nesnenin Z'si çevrildi: ortometrik kot geoit modeliyle, elipsoit "
-                                                 "yüksekliği datum kaymasıyla."}]},
-           "Koordinat sistemine dönüştür, elipsoit yükseklikleri, Z'ler › Çevrilsin: datum kaymasıyla TUREF'in "
-           "elipsoidine, TG-20 geoidiyle Antalya kotuna; köşeler PROJ'un 3B yoluyla"),
-    ]
-
-
-def build_processing():
-    a = ATTRS
-    buf, rings = "#0090FF", "Tampon"
-    cases = [
-        proc_case("buffer-points", "Tampon, noktalar 2 m: üç daire, π d²; kotlu nokta söylenir", "geometry.buffer",
-                  {"input": LAY("agac"), "distance": 2},
-                  ok("3 nesnenin tamponu yazıldı (3 alan).", "Tampon", [buffer_layer()],
-                     [shape("polygon", "Tampon", {**a[i], "Uzaklık": "2"}, area=4 * PI) for i in (9, 10, 11)], [HEIGHTS], {"count": 3})),
-        proc_case("buffer-rings", "Tampon, iki halka, birleştirerek: halka başına tek alan, “Uzaklık” ve “Halka”", "geometry.buffer",
-                  {"input": LAY("agac"), "distance": 2, "rings": 2, "dissolve": True},
-                  ok("3 nesnenin tamponu birleştirilerek yazıldı (2 alan).", "Tampon", [buffer_layer(True)],
-                     [shape("polygon", "Tampon", {"Uzaklık": "2", "Halka": "1"}, parts=3, area=12 * PI),
-                      shape("polygon", "Tampon", {"Uzaklık": "4", "Halka": "2"}, parts=3, holes=3, area=36 * PI)], [HEIGHTS], {"count": 2})),
-        proc_case("buffer-inward", "Tampon, eksi uzaklık: parseller 1 m içe küçülür", "geometry.buffer",
-                  {"input": LAY("parsel"), "distance": -1},
-                  ok("4 nesnenin tamponu yazıldı (4 alan).", "Tampon", [buffer_layer()],
-                     [shape("polygon", "Tampon", {**a[i], "Uzaklık": "-1"}, area=ar) for i, ar in ((1, 18 * 28), (2, 23 * 28), (3, 13 * 28), (4, 28 * 18))], [],
-                     {"count": 4})),
-        proc_case("buffer-field", "Tampon, Uzaklık alanından: virgüllü değer okunur, okunamayan söylenir", "geometry.buffer",
-                  {"input": LAY("agac"), "distanceField": "Yarıçap"},
-                  ok("2 nesnenin tamponu yazıldı (2 alan).", "Tampon", [buffer_layer()],
-                     [shape("polygon", "Tampon", {**a[9], "Uzaklık": "1.5"}, area=PI * mp.mpf("2.25")),
-                      shape("polygon", "Tampon", {**a[11], "Uzaklık": "3"}, area=9 * PI)],
-                     [HEIGHTS, "1 nesnenin uzaklığı “Yarıçap” alanından sayı olarak okunamadı; alınmadı."], {"count": 2})),
-        proc_case("buffer-left", "Tampon, Sol: sağa dönen sokağın solu, dönüşte çeyrek daire, uçları düz", "geometry.buffer",
-                  {"input": {"scope": "selection"}, "distance": 1, "side": "left"},
-                  ok("1 nesnenin tamponu yazıldı (1 alan).", "Tampon", [buffer_layer()],
-                     [shape("polygon", "Tampon", {**a[8], "Uzaklık": "1"}, area=45 + 60 + PI / 4)], [], {"count": 1}), selection=[8]),
-        proc_case("buffer-right", "Tampon, Sağ: sağa dönen sokağın içi, iki şeridin ortak 1 m²'si bir kez (docs/adr/0741)",
-                  "geometry.buffer", {"input": {"scope": "selection"}, "distance": 1, "side": "right"},
-                  ok("1 nesnenin tamponu yazıldı (1 alan).", "Tampon", [buffer_layer()],
-                     [shape("polygon", "Tampon", {**a[8], "Uzaklık": "1"}, area=45 + 60 - 1)], [], {"count": 1}), selection=[8]),
-        proc_case("refuse-buffer-rings", "Eksi uzaklıkla birden çok halka çizilmez", "geometry.buffer",
-                  {"input": LAY("parsel"), "distance": -1, "rings": 2},
-                  {"status": "invalid", "issues": [{"message": "Halkalar yalnız artı uzaklıkla çizilir; Halka sayısını 1 yapın ya da uzaklığı artı yazın."}]}),
-        proc_case("clip-roads", "Kırp, yollar parsellerle: sokağın parseldeki parçası; caddeden bir şey kalmaz", "geometry.clip",
-                  {"input": LAY("yol"), "cut": LAY("parsel")},
-                  ok("1 nesne kırpılarak yazıldı.", "Kırp", [new_layer("Kırpılan", "#30A46C")],
-                     [shape("polyline", "Kırpılan", a[8], length=30)], ["1 nesnenin sonucu boş; yazılmadı."], {"count": 1})),
-        proc_case("clip-trees", "Kırp, ağaçlar parsellerle: içerideki iki ağaç, kotlu olan Z'siyle (docs/adr/9407 §3)", "geometry.clip",
-                  {"input": LAY("agac"), "cut": LAY("parsel")},
-                  ok("2 nesne kırpılarak yazıldı.", "Kırp", [new_layer("Kırpılan", "#30A46C")],
-                     [shape("point", "Kırpılan", a[9], parts=1, points=[P(5, 25)], vertices=[jpz(P(5, 25), F("1203.5"))]),
-                      shape("point", "Kırpılan", a[10], parts=1, points=[P(30, 5)], vertices=[jp(P(30, 5))])],
-                     ["1 nesnenin sonucu boş; yazılmadı."], {"count": 2})),
-        proc_case("dissolve-ada", "Gruplayarak birleştir, Ada'ya göre: komşu parseller tek alan, Değer toplanır", "geometry.dissolve",
-                  {"input": LAY("parsel"), "group": "Ada", "sums": "Değer"},
-                  ok("4 nesne 2 grupta birleştirildi; 2 nesne yazıldı.", "Gruplayarak birleştir", [new_layer("Birleştirilen", "#6E56CF")],
-                     [shape("polygon", "Birleştirilen", {"Ada": "101", "Nesne sayısı": "3", "Değer": "2500.00"}, area=1800),
-                      shape("polygon", "Birleştirilen", {"Ada": "102", "Nesne sayısı": "1", "Değer": "800.5"}, area=600)],
-                     ["1 değer sayı olarak okunamadığı için toplanmadı."], {"count": 2})),
-        proc_case("dissolve-parts", "Gruplayarak birleştir, gruplamasız ve tek parçalı: büyükten küçüğe iki nesne", "geometry.dissolve",
-                  {"input": LAY("parsel"), "multi": False},
-                  ok("4 nesne birleştirildi; 2 nesne yazıldı.", "Gruplayarak birleştir", [new_layer("Birleştirilen", "#6E56CF")],
-                     [shape("polygon", "Birleştirilen", {"Nesne sayısı": "4"}, area=1800), shape("polygon", "Birleştirilen", {"Nesne sayısı": "4"}, area=600)],
-                     [], {"count": 2})),
-    ]
-    # Kesişim: each parcel with the zoning area it meets; Değer apportioned by the piece's share of the parcel.
-    meets = [(1, 5, 100, 600), (2, 5, 250, 750), (3, 5, 50, 450), (4, 6, 75, 600)]
-
-    def apportioned(i, area, whole):
-        attrs = dict(a[i])
-        s = share_text(attrs["Değer"], area, whole)
-        if s is not None:
-            attrs["Değer"] = s
-        return attrs
-
-    def second(attrs, j, prefix):
-        out = dict(attrs)
-        for k, v in a[j].items():
-            name = prefix + k
-            if name in out:
-                n = 2
-                while f"{name} ({n})" in out:
-                    n += 1
-                name = f"{name} ({n})"
-            out[name] = v
-        return out
-
-    cases.append(proc_case("intersection", "Kesişim, parseller imar adalarıyla: önek boş, aynı ad “Ada (2)”; Değer alan oranıyla", "geometry.intersection",
-                           {"input": LAY("parsel"), "overlay": LAY("imar"), "prefix": "", "apportion": "Değer"},
-                           ok("4 kesişim parçası yazıldı.", "Kesişim", [new_layer("Kesişim", "#F76B15")],
-                              [shape("polygon", "Kesişim", second(apportioned(i, ar, w), j, ""), area=ar) for i, j, ar, w in meets],
-                              ["1 değer sayı olarak okunamadığı için paylaştırılmadı."], {"count": 4})))
-    rest = [(1, 500, 600, 1), (2, 500, 750, 2), (3, 400, 450, 1), (4, 525, 600, 1)]
-    cases.append(proc_case("difference", "Fark, parsellerden imar adaları: ortasından kesilen parsel iki parça", "geometry.difference",
-                           {"input": LAY("parsel"), "overlay": LAY("imar")},
-                           ok("4 nesnenin farkı yazıldı.", "Fark", [new_layer("Fark", "#E5484D")],
-                              [shape("polygon", "Fark", a[i], parts=parts, area=ar) for i, ar, _, parts in rest], [], {"count": 4})))
-    cases.append(proc_case("sym-difference", "Simetrik fark: parsellerin adaların dışı, parkın parsel dışı; yol adası tümüyle örtülü", "geometry.symDifference",
-                           {"input": LAY("parsel"), "overlay": LAY("imar"), "prefix": "İmar "},
-                           ok("5 parça yazıldı: 4 birinci, 1 ikinci alanlardan.", "Simetrik fark", [new_layer("Simetrik fark", "#E93D82")],
-                              [shape("polygon", "Simetrik fark", a[i], parts=parts, area=ar) for i, ar, _, parts in rest]
-                              + [shape("polygon", "Simetrik fark", second({}, 6, "İmar "), area=250 - 75)],
-                              ["1 nesnenin sonucu boş; yazılmadı."], {"count": 5})))
-    cases.append(proc_case("union", "Birleşim: ortaklar iki tarafın, kalanlar kendi tarafının öznitelikleriyle; Değer paylaşılır", "geometry.union",
-                           {"input": LAY("parsel"), "overlay": LAY("imar"), "prefix": "İmar ", "apportion": "Değer"},
-                           ok("9 parça yazıldı: 4 ortak, 4 yalnız birinci, 1 yalnız ikinci alanlarda.", "Birleşim", [new_layer("Birleşim", "#3E63DD")],
-                              [shape("polygon", "Birleşim", second(apportioned(i, ar, w), j, "İmar "), area=ar) for i, j, ar, w in meets]
-                              + [shape("polygon", "Birleşim", apportioned(i, ar, w), parts=parts, area=ar) for i, ar, w, parts in rest]
-                              + [shape("polygon", "Birleşim", second({}, 6, "İmar "), area=250 - 75)],
-                              ["2 değer sayı olarak okunamadığı için paylaştırılmadı."], {"count": 9})))
-    # Geçerliliği denetle: the problems of the faulty layer and where they first show (the core cases' rules).
-    def at(p):
-        return [f"{float(p[0]):.3f}", f"{float(p[1]):.3f}"]
-    found = [(12, "Kendini kesen halka", P(75, 5)), (13, "Yinelenen köşe", P(95, 0)), (14, "Delik dış halkanın dışına taşıyor", P(112, 2)),
-             (15, "Yinelenen köşe", P(75, 20)), (16, "Kendini kesen yol", first_crossing([P(85, 20), P(95, 20), P(95, 30), P(90, 15)], False))]
-    check(found[4][2] == P(F(275, 3), 20), "kendini kesen yolun yeri")
-    rows = [[f"#{i}", "Hatalı", t, *at(p)] for i, t, p in found]
-    cases.append(proc_case("validity", "Geçerliliği denetle: beş nesnede beş sorun, yerleriyle; sorunlular seçilir, çizim değişmez", "geometry.validity",
-                           {"input": LAY("hatali")},
-                           {"status": "ok", "summary": "6 nesneden 5 nesnede 5 sorun bulundu; sorunlu nesneler seçildi.", "undo": None, "layers": [], "addedShapes": [],
-                            "selection": [12, 13, 14, 15, 16],
-                            "outputs": {"count": 5, "invalid": [12, 13, 14, 15, 16], "problems": {"columns": ["Nesne", "Katman", "Sorun", "Doğu", "Kuzey"], "rows": rows}}}))
-    report = [
-        ["#12", "1 parça, 0 delik, 0.00 m²", "2 parça, 0 delik, 50.00 m²", "Kendini kesen halka"],
-        ["#13", "1 parça, 0 delik, 100.00 m²", "1 parça, 0 delik, 100.00 m²", "Yinelenen köşe"],
-        ["#14", "1 parça, 1 delik, 84.00 m²", "1 parça, 0 delik, 92.00 m²", "Delik dış halkanın dışına taşıyor"],
-        ["#15", "4 köşe", "3 köşe", "Yinelenen köşe"],
-        ["#16", "4 köşe", "4 köşe", "Kendini kesen yol (onarılmaz)"],
-    ]
-    cases.append(proc_case("repair", "Onar: papyon iki üçgen, yinelenen köşe düşer, taşan delik kesilir; kendini kesen yol olduğu gibi", "geometry.repair",
-                           {"input": LAY("hatali")},
-                           ok("6 nesne yazıldı; 4 nesne onarıldı.", "Onar", [new_layer("Onarılan", "#12A594")],
-                              [shape("polygon", "Onarılan", a[12], parts=2, area=50), shape("polygon", "Onarılan", a[13], area=100),
-                               shape("polygon", "Onarılan", a[14], area=92), shape("polyline", "Onarılan", a[15], length=10),
-                               shape("polyline", "Onarılan", a[16], length=10 + 10 + mp.sqrt(250)), shape("polygon", "Onarılan", a[17], area=100)],
-                              ["1 kendini kesen yol onarılmadı; olduğu gibi yazıldı."],
-                              {"count": 4, "report": {"columns": ["Nesne", "Önce", "Sonra", "Değişiklik"], "rows": report}})))
-    # Sadeleştir: the dent and the kink go (the core cases' rule); the area's change and the deviation.
-    dent = [P(0, 100), P(5, F("100.02")), P(10, 100), P(10, 110), P(0, 110)]
-    kept, dev = dp(dent, F(5, 100), True)
-    zig = [P(20, 100), P(25, F("100.01")), P(30, 100), P(35, 105)]
-    kept_z, dev_z = dp(zig, F(5, 100), False)
-    before, after = ring_area(dent), ring_area(kept)
-    change = float(after) - float(before)
-    rows = [["#18", "5", "4", f"{change:.2f}", f"{change / float(before) * 100:.2f}", f"{float(dev):.3f}"], ["#19", "4", "3", "", "", f"{float(dev_z):.3f}"]]
-    cases.append(proc_case("simplify", "Sadeleştir 5 cm: alanın çentiği ve çizginin kırığı düşer; rapor", "geometry.simplify",
-                           {"input": LAY("sinir"), "tolerance": 0.05},
-                           ok(f"2 nesne yazıldı; 2 nesnede 2 köşe atıldı, en büyük sapma {float(max(dev, dev_z)):.3f} m.", "Sadeleştir",
-                              [new_layer("Sadeleştirilen", "#AD7F58")],
-                              [shape("polygon", "Sadeleştirilen", a[18], area=after, vertices=[jp(p) for p in kept]),
-                               shape("polyline", "Sadeleştirilen", a[19], length=sum(d_pt(p, q) for p, q in zip(kept_z, kept_z[1:])),
-                                     vertices=[jp(p) for p in kept_z])],
-                              [], {"count": 2, "report": {"columns": ["Nesne", "Köşe (önce)", "Köşe (sonra)", "Alan değişimi (m²)", "Alan değişimi (%)",
-                                                                       "En büyük sapma (m)"], "rows": rows}})))
-    # Koordinat sistemine dönüştür: the old sheet's square and well from ED50 / TM30 to the project's TUREF / TM30 (PROJ).
-    reg = registry()
-    t, _, _ = crs_transformer(reg[2320], reg[5254])
-    moved = lambda ps: [{"x": x, "y": y} for x, y in (t.transform(float(px), float(py)) for px, py in ps)]  # noqa: E731
-    (cx, cy), r = OLD_WELL
-    h1, _ = chords((cx, cy), r, 0.0, math.pi)
-    h2, _ = chords((cx, cy), r, math.pi, math.pi)
-    well = [(cx + r, cy)] + h1 + h2[:-1]
-    sq_moved, well_moved = moved(OLD_SQUARE), moved(well)
-    cases.append(proc_case("reproject", "Koordinat sistemine dönüştür, ED50 / TM30'dan: köşeler PROJ'la, kuyu 1 mm içinde doğru parçalarıyla", "geometry.reproject",
-                           {"input": LAY("eski"), "source": "2320"},
-                           ok("2 nesne dönüştürüldü: EPSG:2320 → EPSG:5254.", "Koordinat sistemine dönüştür", [new_layer("Dönüştürülen", "#AB4ABA")],
-                              [shape("polygon", "Dönüştürülen", a[20], vertices=sq_moved), shape("polygon", "Dönüştürülen", a[21], vertices=well_moved)],
-                              ["1 nesnenin yayları 1 mm içinde doğru parçalarına çevrildi."], {"count": 2})))
-    cases.append(proc_case("refuse-reproject-same", "Kaynak sistem projeninkiyle aynıysa çalışmaz", "geometry.reproject",
-                           {"input": LAY("eski"), "source": "5254"},
-                           {"status": "error", "message": "Kaynak sistem projenin sistemiyle aynı; dönüştürülecek bir şey yok."}))
-    # The defaults the tools take from the drawing (the ADR's parameters): a features input's first scope a layer, the
-    # active one, unless the tool says otherwise; a new output layer named for the tool.
-    active = {"scope": "layer", "layerId": "cizim"}
-    tools = {
-        "geometry.buffer": {"input": active, "distance": 5, "side": "both", "rings": 1, "dissolve": False, "distanceField": "",
-                            "layer": {"newName": "Tampon"}},
-        "geometry.clip": {"input": active, "cut": {"scope": "selection"}, "layer": {"newName": "Kırpılan"}},
-        "geometry.dissolve": {"input": active, "group": "", "sums": "", "multi": True, "layer": {"newName": "Birleştirilen"}},
-        "geometry.intersection": {"input": active, "overlay": active, "prefix": "", "apportion": "", "layer": {"newName": "Kesişim"}},
-        "geometry.difference": {"input": active, "overlay": active, "layer": {"newName": "Fark"}},
-        "geometry.symDifference": {"input": active, "overlay": active, "prefix": "", "layer": {"newName": "Simetrik fark"}},
-        "geometry.union": {"input": active, "overlay": active, "prefix": "", "apportion": "", "layer": {"newName": "Birleşim"}},
-        "geometry.validity": {"input": active},
-        "geometry.repair": {"input": active, "layer": {"newName": "Onarılan"}},
-        "geometry.simplify": {"input": active, "tolerance": 0.1, "layer": {"newName": "Sadeleştirilen"}},
-        "geometry.reproject": {"input": active, "source": "4326", "heights": "unknown", "z": "ask",
-                               "layer": {"newName": "Dönüştürülen"}},
-    }
-    defaults = {"lengthDecimals": 3, "areaDecimals": 2, "angleUnit": "grad", "plotScale": 1000, "drawingFont": "barlow", "activeLayer": "cizim", "measureHeightMm": 2}
-    # Topolojiyi kurallarla denetle (docs/adr/1980): the project's rules from the toolbox, cad.topology.check's findings.
-    cases.append(topology_case("topology-check", "Topolojiyi kurallarla denetle: iki çakışma ve kısa kenar, yer ve ölçüleriyle; bulgulu nesneler seçilir, çizim değişmez",
-                               {}, ["r1", "r2"]))
-    cases.append(topology_case("topology-check-one-rule", "Topolojiyi kurallarla denetle: yalnız kısa kenar kuralı", {"rules": "r2"}, ["r2"]))
-    # docs/adr/2200: the findings written as points on an error layer, their fields the table's with the lasting ids.
-    rows = topology_rows(["r1", "r2"])
-    errors = []
-    for r in rows:
-        objs = [TOPO_UIDS[int(t[1:]) - 1] for t in r[3].split(", ")]
-        at = (float(r[4]), float(r[5]))
-        attrs = {"Kural": r[0], "Sorun": r[1], "Durum": r[2], "Nesneler": ", ".join(objs), "Ölçü": r[6],
-                 "Anahtar": finding_key(r[0], objs, exact_place(r))}
-        errors.append(shape("point", "Topoloji bulguları", attrs, parts=1, points=[exact_place(r)]))
-    said = f"2 kural {len(TOPO_PARCELS)} nesnede {len(rows)} bulgu verdi ({len(rows)} değerlendirilmedi); {len(rows)} bulgu hata katmanına yazıldı."
-    cases.append({"id": "topology-check-errors", "title": "Topolojiyi kurallarla denetle: bulgular yerlerinde nokta olarak hata katmanına yazılır, tek geri alma adımı",
-                  "document": "topology.kcad", "run": {"tool": "topology.check"},
-                  "values": {"write": True, "layer": {"newName": "Topoloji bulguları"}},
-                  "expect": ok(said, "Topolojiyi kurallarla denetle",
-                               [{"id": layer_id("Topoloji bulguları"), "name": "Topoloji bulguları",
-                                 "style": {"color": "#E5484D", "lineType": "continuous", "lineWeight": 0.25,
-                                           "point": {"symbol": "ring", "size": 10}}}], errors,
-                               outputs={"count": len(rows), "open": len(rows),
-                                        "objects": sorted({int(t[1:]) for r in rows for t in r[3].split(", ")}),
-                                        "findings": {"columns": ["Kural", "Sorun", "Durum", "Nesneler", "Doğu", "Kuzey",
-                                                                 "Ölçü", "Gerekçe"], "rows": rows}})})
-    cases.append({"id": "refuse-topology-rule", "title": "Projede olmayan kural söylenir", "document": "topology.kcad",
-                  "run": {"tool": "topology.check"}, "values": {"rules": "r9"},
-                  "expect": {"status": "error", "message": "Projede “r9” kimlikli topoloji kuralı yok."}})
-    topo_defaults = {**defaults, "activeLayer": "parsel"}
-    cases.extend(build_processing_z())
-    cases.extend(build_reproject_heights())
-    return {
-        "format": "kentos.processing-cases",
-        "version": 1,
-        "tolerance": 1e-6,
-        "measureTolerance": 1e-6,
-        "documents": {"geometry.kcad": {"defaults": defaults, "tools": tools},
-                      "geometry-z.kcad": {"defaults": defaults, "tools": {}},
-                      "geometry-z-kot.kcad": {"defaults": defaults, "tools": {}},
-                      "topology.kcad": {"defaults": topo_defaults, "tools": {"topology.check": {"rules": "", "exceptions": False,
-                                                                                               "write": False,
-                                                                                               "layer": {"newName": "Topoloji bulguları"}}}}},
-        "cases": cases,
-    }
-
-
-def built_with_grids():
-    """The processing cases, PROJ reading the TG grid by the name the transformation's record gives it: its SHA-256."""
-    tmp = Path(tempfile.mkdtemp(prefix="kentos-geoprocess-z-"))
-    shutil.copy(G.GRIDS / "tg.gtx", tmp / f"{G.sha(G.GRIDS / 'tg.gtx')}.gtx")
-    pyproj.datadir.append_data_dir(str(tmp))
-    try:
-        return build_processing()
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
-
-
 def main():
     core = json.dumps(build_core(), ensure_ascii=False, indent=1) + "\n"
-    proc = json.dumps(built_with_grids(), ensure_ascii=False, indent=1) + "\n"
-    doc = json.dumps(DOCUMENT, ensure_ascii=False, indent=1) + "\n"
-    topo = json.dumps(TOPO_DOCUMENT, ensure_ascii=False, indent=1) + "\n"
-    zdoc = json.dumps(Z_DOCUMENT, ensure_ascii=False, indent=1) + "\n"
-    zkot = json.dumps(Z_HEIGHTS_DOCUMENT, ensure_ascii=False, indent=1) + "\n"
-    outs = [(CORE_OUT, core), (PROC_DIR / "geometry.json", proc), (PROC_DIR / "geometry.kcad", doc),
-            (PROC_DIR / "geometry-z.kcad", zdoc), (PROC_DIR / "geometry-z-kot.kcad", zkot),
-            (PROC_DIR / "topology.kcad", topo)]
     if "--check" in sys.argv[1:]:
-        bad = [p for p, t in outs if not p.exists() or p.read_text() != t]
-        for p in bad:
-            print(f"{p.relative_to(ROOT)} yeniden üretilenle aynı değil (betiği --check olmadan çalıştırın)", file=sys.stderr)
-        if bad:
+        if not CORE_OUT.exists() or CORE_OUT.read_text() != core:
+            print(f"{CORE_OUT.relative_to(ROOT)} yeniden üretilenle aynı değil (betiği --check olmadan çalıştırın)", file=sys.stderr)
             return 1
-        print("geometri işlemlerinin durumları tutarlı: fixtures/geoprocess/v1/cases.json, fixtures/processing/v1/geometry*")
+        print("geometri işlemlerinin durumları tutarlı: fixtures/geoprocess/v1/cases.json")
         return 0
-    for p, t in outs:
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(t)
-        print(f"yazıldı: {p.relative_to(ROOT)}")
+    CORE_OUT.parent.mkdir(parents=True, exist_ok=True)
+    CORE_OUT.write_text(core)
+    print(f"yazıldı: {CORE_OUT.relative_to(ROOT)}")
     return 0
 
 

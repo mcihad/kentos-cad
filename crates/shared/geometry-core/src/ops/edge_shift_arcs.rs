@@ -1,4 +1,4 @@
-//! Paralel kaydır on arcs (docs/adr/1024; plan/map-cad.md MAP-06): the edge `a → b` of a ring moved by `d` along its
+//! Paralel kaydır on arcs (docs/adr/1024): the edge `a → b` of a ring moved by `d` along its
 //! normal when the edge or a neighbour is an arc. Each moved vertex is where the moved edge's curve meets its
 //! neighbour's own curve: a straight edge's line moved `d` along its normal, an arc's circle with its radius grown or
 //! shrunk by `d` about the same centre; a straight neighbour keeps its line, an arc neighbour its circle (centre and

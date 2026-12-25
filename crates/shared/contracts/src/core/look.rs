@@ -101,13 +101,13 @@ pub struct ObjectLook {
     /// alone over what lies under it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub background: Option<String>,
-    /// What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+    /// What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
     /// a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub plan_part: Option<PlanPart>,
 }
 
-/// What an object is in the drawing's zoning plan (docs/adr/9255 §2). The plan is worked out from these roles, never
+/// What an object is in the drawing's zoning plan. The plan is worked out from these roles, never
 /// from the layer an object lies on: the layer is the user's.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -171,7 +171,7 @@ impl PlanPart {
     }
 }
 
-/// What is wrong with an object's part in the plan (`look.planPart`, docs/adr/9255), said so a reader can fix it; none:
+/// What is wrong with an object's part in the plan (`look.planPart`), said so a reader can fix it; none:
 /// it is right. `kind`: the object's name in the contract; `in_block`: whether it is a block definition's object.
 pub fn plan_part_problem(look: &ObjectLook, kind: &str, in_block: bool) -> Option<String> {
     let part = look.plan_part?;
@@ -348,7 +348,7 @@ impl ObjectLook {
     /// Whether it says nothing of the parts a `.kcad` schema brought (48 and on): its symbol size and turn, its bound
     /// object, a hatch's background and an object's part in the zoning plan come with the named extensions
     /// `kentos.symbol-places`, `kentos.symbol-of`, `kentos.hatch-backgrounds` and `kentos.plan-parts` (docs/adr/9377,
-    /// 9378, 9382, 9255, 9404), so a drawing holding only them keeps its schema.
+    /// 9378, 9382, 9404), so a drawing holding only them keeps its schema.
     pub fn is_empty_in_schema(&self) -> bool {
         Self {
             symbol_place: None,

@@ -1,11 +1,11 @@
-"""EPSG's area of use of the CRS registry's systems (docs/adr/2500 §3), read from PROJ's database. No KentOS code.
+"""EPSG's area of use of the CRS registry's systems, read from PROJ's database. No KentOS code.
 
 Writes fixtures/crs/v1/areas.json: for every system of fixtures/crs/v1/registry.json but the local one, EPSG's area of
 use as PROJ's database gives it (`pyproj.CRS.area_of_use`): its text and bounding box, degrees west, south, east, north.
 IOGP's Guidance Note 7-1 (§5.7) says these boxes are approximate, meant for selecting records, in WGS 84 terms; the
 command reads them as such (a point outside is a note to look at, never a refusal). `--check` compares the file.
 
-Run with QGIS's Python and its proj.db (PROJ_DATA), as the other CRS generators are (docs/adr/1230 §Doğrulama).
+Run with QGIS's Python and its proj.db (PROJ_DATA), as the other CRS generators are.
 """
 
 import json

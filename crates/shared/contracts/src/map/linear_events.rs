@@ -1,5 +1,5 @@
-//! Olayları rotalarına bağla (docs/adr/0569): a project's links of an event layer to its routes. An event object
-//! carries its route's id and its measures in its own attributes (docs/adr/0224, 0526); a link names where the routes
+//! Olayları rotalarına bağla: a project's links of an event layer to its routes. An event object
+//! carries its route's id and its measures in its own attributes; a link names where the routes
 //! are and which attributes hold the id, the measures and the offset, so that every write that changes a route (its
 //! geometry, its M, its id) or an event (its attributes) places the layer's events again, in the same undo step.
 //! A project setting (`.kcad` schema 97, `linearEvents`): what follows what, never the places.

@@ -1,4 +1,4 @@
-//! A TIFF block's bytes made plain (docs/adr/0204 §1): LZW (TIFF's, most
+//! A TIFF block's bytes made plain: LZW (TIFF's, most
 //! significant bit first, the code width growing one code early), PackBits
 //! and Deflate (zlib, else raw); the horizontal (2) and floating point (3)
 //! predictors undone.

@@ -163,7 +163,7 @@ impl App {
                     .unwrap_or_default(),
                 date: kentos_sheet_ui::text::today(),
                 crs_name: crs.clone().unwrap_or_default(),
-                // The drawing's own variables, read after the book's (docs/adr/0214 §2.3), and what the drawing says
+                // The drawing's own variables, read after the book's, and what the drawing says
                 // of itself for a title block (docs/adr/8037), read once a change of the drawing.
                 variables: doc.map_or_else(Vec::new, |d| {
                     let key = Some((d.session, d.model.generation()));
@@ -173,7 +173,7 @@ impl App {
                     }
                     cached.1.clone()
                 }),
-                // The coordinate facts (docs/adr/1680), as the printed sheet
+                // The coordinate facts, as the printed sheet
                 // has them.
                 ..settings.map_or_else(ProjectInfo::default, |s| {
                     let f = kentos_project::facts::coordinate_facts(s);

@@ -83,7 +83,7 @@ impl Store {
     /// Layers with `pickInterior: false` are edge-pick only (`PickIndex.hit`).
     /// The first of [`Store::hits`], found without sorting them.
     ///
-    /// Nearest first (plan/render.md RM-08, docs/adr/9234): the objects in a small box round `p` first, the box four
+    /// Nearest first (docs/adr/9234): the objects in a small box round `p` first, the box four
     /// times wider each round up to the reach. An edge found no farther than the box's half width is the answer:
     /// every object as near or nearer has its box within that distance, so it was in the small box, in the
     /// document's order, ties as before. A far view's click met a reach over an eighth of the drawing and scored

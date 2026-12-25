@@ -179,8 +179,8 @@ fn around_the_anchor_positions_pack_as_before() {
     }
 }
 
-/// A millimetre's detail on real coordinates (plan/cad.md `CAD-DATA-25`,
-/// docs/specs/numeric-policy.md §2): two corners 1 mm apart at 10 000 px/m
+/// A millimetre's detail on real coordinates
+/// (docs/specs/numeric-policy.md §2): two corners 1 mm apart at 10 000 px/m
 /// (1 mm = 10 px, the deepest views of a building's plan). The packing reads
 /// the float64 sources and writes the GPU's own numbers: the drawing's
 /// coordinates are never touched. On screen a corner is off by at most the

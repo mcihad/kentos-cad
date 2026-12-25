@@ -133,7 +133,7 @@ fn a_save_that_finishes_after_another_drawing_was_opened_leaves_that_one_alone()
     assert_eq!(last_output(&app), "Kaydedildi: ilk.kcad.");
 }
 
-/// Another editor's deletion comes in from outside (docs/adr/0040): the
+/// Another editor's deletion comes in from outside: the
 /// revision stays, so nothing is to save, but the store, the selection
 /// and the screen follow the generation and let the object go.
 #[test]
@@ -395,7 +395,7 @@ fn a_running_command_owns_what_is_typed() {
     );
 }
 
-/// A feature's dispatcher that is handed a command it has no arm for says so (plan/bakim.md BK-32): it used to end
+/// A feature's dispatcher that is handed a command it has no arm for says so: it used to end
 /// with `_ => {}`, and a command listed for the feature without its arm passed as done.
 #[test]
 fn a_dispatcher_says_a_command_it_has_no_arm_for() {

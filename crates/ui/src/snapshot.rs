@@ -454,7 +454,7 @@ impl Snapshot {
             .screenshot(size, self.scale, palette.background);
 
         // Bir karenin sonrakine bıraktığı iş (çizim alanının yazı atlasında süresi dolunca kalan harfler): pencere
-        // sonraki kareyi çizer, resim de onu bekler; yoksa ölçünün “8.000”ü “8” görünür (plan/bakim.md BK-104).
+        // sonraki kareyi çizer, resim de onu bekler; yoksa ölçünün “8.000”ü “8” görünür.
         for _ in 0..MORE_FRAMES {
             let (state, _) = ui.update(
                 &[redraw()],
@@ -663,7 +663,7 @@ mod tests {
     }
 
     /// The picture is the frame the window would end at: a widget that left work for the next frame (the drawing
-    /// area's letters past the glyph atlas's time, plan/bakim.md BK-104) is drawn again until it asks no more; one
+    /// area's letters past the glyph atlas's time) is drawn again until it asks no more; one
     /// that always asks, at most `MORE_FRAMES` times more.
     #[test]
     fn a_picture_waits_for_the_frames_a_widget_asks_for() {

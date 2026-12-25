@@ -153,7 +153,7 @@ impl App {
             icon: kentos_ui::widget::brand::window_icon(),
             // Its close button is its surface's Kapat (`surface_closed`).
             exit_on_close_request: false,
-            // The main window's class: the desktop groups the two as one program (docs/adr/0802).
+            // The main window's class: the desktop groups the two as one program.
             #[cfg(target_os = "linux")]
             platform_specific: window::settings::PlatformSpecific {
                 application_id: crate::program::PROGRAM.to_owned(),

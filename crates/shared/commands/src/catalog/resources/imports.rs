@@ -38,7 +38,7 @@ pub(super) fn file_import_pdf() -> CommandDescriptor {
 }
 
 // A DXF into the drawing, its unit decided by one rule (docs/adr/0257), held together by
-// fixtures/commands/v1/file.import.dxf.json. The web is paused (docs/adr/0228).
+// fixtures/commands/v1/file.import.dxf.json. The web is paused.
 pub(super) fn file_import_dxf() -> CommandDescriptor {
     CommandDescriptor {
         title: "DXF içe aktar".into(),

@@ -14,7 +14,7 @@ The rules (ADR 0717 §1–§2):
   of them locked is refused; none left to change: nothing_to_assign.
 - Refusals in order: no_entities, invalid_uid, entity_not_found, not_levelled, level_not_found, invalid_revision,
   revision_conflict, layer_locked, nothing_to_assign.
-- A room is found again on its level's walls (a room on no level looks at every level's walls, ADR 0641): one its
+- A room is found again on its level's walls (a room on no level looks at every level's walls): one its
   new level's walls do not enclose keeps its boundary, broken lostEnclosure, and the step warns arch_space_broken.
 - One undo step “Kat ver”; the answer lists the objects in the drawing's order: uid, id, kind, the level they were on.
 """
@@ -132,7 +132,7 @@ def given(e, level):
 
 
 def room_encloses(d, room):
-    """Whether the room's level's walls close round its seed: the room on no level looks at every wall (ADR 0641),
+    """Whether the room's level's walls close round its seed: the room on no level looks at every wall,
     a room on a level only at that level's. In this drawing only the closed wall WALL can enclose the seed."""
     wall = next(e for e in d["entities"] if e["id"] == WALL)
     return level_of(room) is None or level_of(wall) == level_of(room)

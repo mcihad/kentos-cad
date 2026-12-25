@@ -1,5 +1,5 @@
-//! What the model does not carry of EK-6's and EK-7's mandatory rows (docs/adr/8068; plan/ifc-uyum.md IFC-02,
-//! plan/bim-plan.md BIM-07): each mandatory row of the catalog (`crate::catalog`) for a class the model writes, held to
+//! What the model does not carry of EK-6's and EK-7's mandatory rows
+//! (docs/adr/8068): each mandatory row of the catalog (`crate::catalog`) for a class the model writes, held to
 //! the objects the writer made (`crate::building::Building`): an attribute, a property of a set, a quantity, the
 //! material's name. A row is carried when every object of its class has it, with a value. These are facts: whether a
 //! gap is a finding, and how it is said, is the standards package's rule (bim-plan K10); EK-9's 9th question reads

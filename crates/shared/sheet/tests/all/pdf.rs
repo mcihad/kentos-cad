@@ -559,7 +559,7 @@ fn a_sheet_s_export_name_is_written_in_its_scope() {
     );
 }
 
-/// The drawing's own variables (Proje ayarları › Değişkenler, docs/adr/0214 §2.3) are read
+/// The drawing's own variables (Proje ayarları › Değişkenler) are read
 /// after the book's: a name the book has keeps the book's value, one only the drawing has
 /// is the drawing's, looked for with Turkish letters and case aside.
 #[test]

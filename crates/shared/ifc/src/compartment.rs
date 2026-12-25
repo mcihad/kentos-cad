@@ -1,7 +1,7 @@
 //! Yangın kompartımanları as IFC groups (docs/adr/8088; Binaların Yangından Korunması Hakkında Yönetmelik 4/tt, 24;
 //! EK-6 Tablo 6.68): each compartment is an `IfcZone` of its rooms' spaces (`IfcRelAssignsToGroup`), named by EK-5
 //! (`MM-ZON-Yangın_kompartımanı_N`), its long name "Yangın kompartımanı N", its object type "Yangın kompartımanı". The
-//! compartments are not found here: the rule is the standards package's (plan/bim-plan.md K10); this writes what it is
+//! compartments are not found here: the rule is the standards package's; this writes what it is
 //! given.
 
 use crate::building::{Building, Group};

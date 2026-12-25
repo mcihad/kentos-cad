@@ -125,8 +125,7 @@ fn every_record_type_on_its_layer_with_the_files_system() {
     assert_eq!(attr(sheet, "Pafta"), Some("H40-D-07-B-1-C"));
     let skipped: Vec<&str> = r.report.skipped.iter().map(|s| s.what.as_str()).collect();
     assert_eq!(skipped, ["Pafta çerçevesinin gerçek biçimi"]);
-    // The records of the types no reader knows have nothing past their header: no object, so not lost
-    // (plan/render.md RM-17).
+    // The records of the types no reader knows have nothing past their header: no object, so not lost.
     for t in ["NCZ türü 8", "NCZ türü 14"] {
         assert!(
             r.report.notes.iter().any(|n| n.what == t

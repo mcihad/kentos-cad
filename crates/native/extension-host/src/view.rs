@@ -122,7 +122,7 @@ pub struct ExtensionView {
     /// The error still standing: the newest in its log not followed by new files or a retry.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub problem: Option<Record>,
-    /// Another installed extension it reads as, by name or id (docs/adr/8059 §14): said beside it while both are
+    /// Another installed extension it reads as, by name or id: said beside it while both are
     /// installed, so the one installed in spite of the review's warning stays marked. Icons were compared at Kur.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub resemblances: Vec<kentos_extensions::resemblance::Resemblance>,
@@ -194,7 +194,7 @@ pub struct Review {
     /// Installed from another source: installing this one is the user's explicit choice.
     pub source_conflict: bool,
     pub capabilities: Vec<CapabilityLine>,
-    /// What it reads as among the installed extensions and the catalog's (docs/adr/8059 §14): its name, its id or its
+    /// What it reads as among the installed extensions and the catalog's: its name, its id or its
     /// icon, the imitations first. Said before Kur; an imitation installs only when the person says so.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub resemblances: Vec<kentos_extensions::resemblance::Resemblance>,

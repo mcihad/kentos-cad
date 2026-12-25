@@ -1,4 +1,4 @@
-//! A run's drawing (PY-RUN-16; plan/eklenti.md PY-UI-17: "belge değişimi geç geri çağırmayı etkisiz kılar, bir taslak
+//! A run's drawing (PY-RUN-16; "belge değişimi geç geri çağırmayı etkisiz kılar, bir taslak
 //! başka belgeye uygulanmaz"; docs/adr/8057 §125). While an extension's command that may write runs, its drawing is
 //! held in front as the console holds it: another drawing is not opened in a tab, the drawing is not closed. Were it set
 //! aside anyway, its late writes go to no other drawing and its undo step still ends on its own drawing. Before, a

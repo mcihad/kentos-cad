@@ -40,8 +40,8 @@ pub struct EntityBase {
     #[cfg_attr(feature = "schema", schemars(range(min = 0.0, max = 100.0)))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "paper-mm")))]
     pub line_weight: Option<f64>,
-    /// Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-    /// §3.7), one a class at most.
+    /// Its labels moved, turned, pinned or hidden by hand,
+    /// one a class at most.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub label_pins: Vec<crate::labels::LabelPin>,
     /// The photos and documents it carries, in their order (docs/adr/0225
@@ -121,7 +121,7 @@ pub struct LineEntity {
     #[cfg_attr(feature = "schema", schemars(skip))]
     pub zb: Option<f64>,
     /// The start's measure (M) on a route, in the route's own unit; absent =
-    /// none (docs/adr/0224 §1).
+    /// none.
     #[cfg_attr(
         feature = "schema",
         schemars(
@@ -200,8 +200,8 @@ pub struct AreaPart {
     /// the wire each point's `z`.
     #[cfg_attr(feature = "schema", schemars(skip))]
     pub zs: Option<Vec<Option<f64>>>,
-    /// A polyline's part's measures, as the polyline's own `ms`
-    /// (docs/adr/0224 §1); an area's part has none.
+    /// A polyline's part's measures, as the polyline's own `ms`;
+    /// an area's part has none.
     #[cfg_attr(
         feature = "schema",
         schemars(
@@ -258,8 +258,8 @@ pub struct PathEntity {
     #[cfg_attr(feature = "schema", schemars(skip))]
     pub zs: Option<Vec<Option<f64>>>,
     /// A polyline's vertices' measures (M) on a route, as many as `pts`;
-    /// `null` for a vertex without one; absent when none has one
-    /// (docs/adr/0224 §1). A polygon has none: a route is a line.
+    /// `null` for a vertex without one; absent when none has one.
+    /// A polygon has none: a route is a line.
     #[cfg_attr(
         feature = "schema",
         schemars(
@@ -1564,9 +1564,9 @@ pub enum Entity {
     Table(Box<crate::TableEntity>),
     /// A picture (docs/adr/0192).
     Image(crate::ImageEntity),
-    /// An orthophoto, a scanned sheet or an elevation model (docs/adr/0204).
+    /// An orthophoto, a scanned sheet or an elevation model.
     Raster(crate::RasterEntity),
-    /// A point cloud: LAS, LAZ, COPC or text files (docs/adr/0207).
+    /// A point cloud: LAS, LAZ, COPC or text files.
     PointCloud(crate::PointCloudEntity),
     /// A wall (docs/adr/0339): its path, width, justification and components; its faces drawn from them.
     Wall(crate::WallEntity),
@@ -1597,12 +1597,12 @@ pub enum Entity {
     Tag(crate::TagEntity),
     /// A view mark (docs/adr/0345): a section, elevation or detail mark pointing at a view.
     ViewMark(crate::ViewMarkEntity),
-    /// A record without a geometry (docs/adr/0410): a table's row, with the base's attributes,
+    /// A record without a geometry: a table's row, with the base's attributes,
     /// attachments and label; not drawn, picked or snapped to.
     Record(RecordEntity),
 }
 
-/// A record without a geometry (docs/adr/0410 §1).
+/// A record without a geometry.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -1612,7 +1612,7 @@ pub struct RecordEntity {
 }
 
 impl Entity {
-    /// Whether it has a geometry: every object but a record (docs/adr/0410).
+    /// Whether it has a geometry: every object but a record.
     pub fn has_geometry(&self) -> bool {
         !matches!(self, Entity::Record(_))
     }

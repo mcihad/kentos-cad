@@ -11,7 +11,7 @@
 //! - a path's edge middle, also (docs/adr/0288): Yay… (the edge, straight or
 //!   an arc, becomes the arc through a point clicked or of a radius typed) and,
 //!   on a polyline, Kenar genişliği… (its start and end widths typed; not in a
-//!   program without a polyline's widths, KentOS GIS, docs/adr/0802): both
+//!   program without a polyline's widths, KentOS GIS): both
 //!   start Kenar düzenle (`segment_edit`) on the edge;
 //! - every grip: Esnet (the grip turns hot, the next click places it), then
 //!   Taşı, Döndür, Ölçekle and Aynala with the grip as their base point, on
@@ -296,7 +296,7 @@ pub fn segment_tool(
     cx: &Context<'_>,
 ) -> Option<crate::segment_edit::SegmentEdit> {
     let ask = action.segment_edit()?;
-    // Kenar genişliği… on an edge that takes widths alone (docs/adr/0802).
+    // Kenar genişliği… on an edge that takes widths alone.
     let Target::Edge {
         segment, widths, ..
     } = menu.target

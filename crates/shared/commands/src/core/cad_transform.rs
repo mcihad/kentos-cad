@@ -38,8 +38,8 @@ pub enum MirrorText {
 
 /// One transform of the plane: a similarity as the modify tools ask for it
 /// (docs/adr/0037, 0047), Vektör oturtma's similarity, affine or projective
-/// transform in centred form (docs/adr/0156 §6), or Kauçuk levha's links
-/// (docs/adr/0158). Coordinates are x east (Y), y north (X), in the
+/// transform in centred form, or Kauçuk levha's links.
+/// Coordinates are x east (Y), y north (X), in the
 /// project's units (m), float64.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -104,7 +104,7 @@ pub enum Transform {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         scale: Option<bool>,
     },
-    /// Oturt (docs/adr/0156): a similarity between centred frames, `from`
+    /// Oturt: a similarity between centred frames, `from`
     /// the source centre, `to` the target's: x′ = to.x + a·x̄ − b·ȳ,
     /// y′ = to.y + b·x̄ + a·ȳ, x̄ = x − from.x, ȳ = y − from.y. Every kind
     /// moves as the modify tools move it.
@@ -123,7 +123,7 @@ pub enum Transform {
     /// circle, an arc or an ellipse becomes the ellipse of its image (an
     /// object may change its kind), a path's arc segments straight vertices
     /// within 0.1 mm; texts, notes, blocks, dimensions and hatch patterns
-    /// keep their shape at their anchor (docs/adr/0156 §4, §5).
+    /// keep their shape at their anchor.
     Affine {
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
         from: Vec2,
@@ -145,7 +145,7 @@ pub enum Transform {
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
         h: [f64; 8],
     },
-    /// Kauçuk levha (docs/adr/0158): the thin plate spline of the links'
+    /// Kauçuk levha: the thin plate spline of the links'
     /// displacements, through every link exactly (a link whose `to` is its
     /// `from` holds its point), following their affine trend far from them.
     /// Only vertices move: straight edges stay straight, an arc segment keeps

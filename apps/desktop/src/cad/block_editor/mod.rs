@@ -1,4 +1,4 @@
-//! Blok düzenleyici (docs/adr/0316 §1, plan/cad.md CAD-BLOCK-05): a block's definition opened as a drawing of its
+//! Blok düzenleyici (docs/adr/0316 §1): a block's definition opened as a drawing of its
 //! own, every tool at work on it, and its objects written back whole with `cad.blocks.edit`'s `update` as one undo
 //! step of the drawing it came from.
 //!

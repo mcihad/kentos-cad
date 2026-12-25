@@ -1,4 +1,4 @@
-//! IFC revizyonlarını karşılaştır (docs/adr/8103; plan/ifc-uyum.md IFC-10; `arch.ifcCompare`): two revisions of a model
+//! IFC revizyonlarını karşılaştır (docs/adr/8103): two revisions of a model
 //! compared by `cad.ifc.compare` off the window's thread, one table at a time (Değişen, Eklenen, Silinen; DESIGN.md §7.9
 //! Liste ve ayrıntı: the rows on the left, the chosen object's changes in words on the right); the rows marked are
 //! written as issues by `cad.bcf.write`, each topic selecting its object in the newer file.

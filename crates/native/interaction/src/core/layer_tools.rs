@@ -1,5 +1,5 @@
-//! Layer actions by an object (docs/adr/0177 §1; the web's
-//! `tools/layerTools.ts`): a click on an object acts on its layer.
+//! Layer actions by an object
+//! (docs/adr/0177 §1): a click on an object acts on its layer.
 //!
 //! - Katmanı gizle and Katmanı kilitle go on, a layer a click; Katmanı etkin
 //!   yap leaves after its click; Katmanı yalıt gathers the clicked objects'

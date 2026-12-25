@@ -1,5 +1,5 @@
-//! The last rule the geometry core was ported from TypeScript with (docs/adr/9403 §1), under its own name (plan/bakim.md
-//! BK-88): a length of many parts by a scaled sum ([`hypot_n`]); its behaviour is the port's, a new use is not written
+//! The last rule the geometry core was ported from TypeScript with (docs/adr/9403 §1), under its own name:
+//! a length of many parts by a scaled sum ([`hypot_n`]); its behaviour is the port's, a new use is not written
 //! (`make guard` counts it). The comparison that called a NaN equal and the sort that bore it are gone: every sort
 //! orders by `f64::total_cmp` (the owner's decision, 29 November 2026).
 

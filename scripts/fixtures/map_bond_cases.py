@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Paralel kaydır's reference and Bu uzaklığı koru (docs/adr/2580; plan/map-cad.md MAP-06): the shared cases,
+"""Paralel kaydır's reference and Bu uzaklığı koru (docs/adr/2580): the shared cases,
 written from the ADR's rules without KentOS code, with exact fractions.
 
 - Paralel kaydır (docs/adr/0191): a straight edge's line moves d along its normal (an area's away from its inside,

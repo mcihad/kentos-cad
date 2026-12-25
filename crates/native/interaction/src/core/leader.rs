@@ -42,7 +42,7 @@ use crate::tool::{
 pub const ID: &str = "leader";
 pub const LABEL: &str = "Kılavuz";
 
-/// The note's box at least this high on screen, logical pixels (the web's `Math.max(8, …)`).
+/// The note's box at least this high on screen, logical pixels.
 const LEAST_BOX_PX: f64 = 8.0;
 
 /// The arrowheads in Ok's menu (docs/adr/0146 §7, 0205 §7): the value

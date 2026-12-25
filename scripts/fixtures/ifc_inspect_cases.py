@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared cases of `cad.ifc.inspect` (plan/ifc-uyum.md IFC-12, docs/adr/8073 §6), written from another reader's reading
+"""Shared cases of `cad.ifc.inspect` (docs/adr/8073 §6), written from another reader's reading
 of the same files: IfcOpenShell (not KentOS code, not KentOS's reading engine) gives each file's schema, records,
 objects by class, project units, storeys with what each contains directly, and the asked object's attributes and its
 property and quantity sets as the file writes them (its own in the order of their relations' records, then its type's

@@ -1,4 +1,4 @@
-//! Kişisel ortam (plan/eklenti.md ADIM 18A, P04; docs/adr/8057 §5): the user's own Python environment, in Python ve
+//! Kişisel ortam (docs/adr/8057 §5): the user's own Python environment, in Python ve
 //! eklentiler under KentOS's Python. Made offline with KentOS's library from the installation. The Python console runs
 //! in it (python/host.rs).
 //!

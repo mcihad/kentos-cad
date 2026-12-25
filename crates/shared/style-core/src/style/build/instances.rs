@@ -143,8 +143,8 @@ impl Instancer {
                 rec.set_line_lod(view.line_lod && !view.plot_precision);
                 rec.set_block_proxy(view.block_proxy && !view.plot_precision);
                 // A definition is in its own units, its inserts scaled: its curves are drawn to the world's tolerance
-                // over its largest insert's scale, round wherever an insert of it is drawn (plan/render.md RM-09,
-                // docs/adr/9232). They kept 72 chords a turn, and a curve of a large block (a bound reference's
+                // over its largest insert's scale, round wherever an insert of it is drawn
+                // (docs/adr/9232). They kept 72 chords a turn, and a curve of a large block (a bound reference's
                 // 30 m façade) was faceted by three pixels at 100 px/m. Without a scale, the drawing's own chords.
                 let curve_tolerance = cx.curve_tolerance.take();
                 cx.curve_tolerance = curve_tolerance.zip(most).map(|(t, k)| t / k);

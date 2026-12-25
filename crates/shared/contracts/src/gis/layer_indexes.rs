@@ -1,4 +1,4 @@
-//! A layer's indexes (Dizinler, docs/adr/0758): what its records are looked up by, one field or several in order, as
+//! A layer's indexes (Dizinler): what its records are looked up by, one field or several in order, as
 //! an attribute index and a database's CREATE INDEX are. A unique one is the layer's key: no two records hold the
 //! same values in its fields, whatever writes them (a form, the table, a command, an import, Python or an agent). An
 //! empty value is no value, as SQL's NULL: a set with one is not compared unless the index takes empty values as the

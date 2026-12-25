@@ -19,8 +19,8 @@ Values are trimmed and a blank one is no field. The row shows the first that
 answers, looked at in that order, the attributes by their names (code point
 order); `more` counts the others that answer. Rows are in the records'
 order, or sorted by `layer`, `kind`, `field` (label, text, block, attribute,
-then the attribute's name) or `value`, in the natural order (docs/adr/0153
-§6), equal ones in the records' order; the descending sort reverses the
+then the attribute's name) or `value`, in the natural order,
+ equal ones in the records' order; the descending sort reverses the
 comparison only. `limit` rows at most (0: all); `total` is how many records
 answer.
 
@@ -66,7 +66,7 @@ def folded(s):
     return "".join(fold(c) for c in s)
 
 
-# ── Natural order (docs/adr/0153 §6) ───────────────────────────────────
+# ── Natural order ───────────────────────────────────
 
 
 def tokens(text):

@@ -127,8 +127,8 @@ impl System {
     }
 
     /// The point's latitude and longitude (degrees) on the system's own
-    /// datum: what a raster's insolation takes its rows' latitudes from
-    /// (docs/adr/0231 §8); none outside the system.
+    /// datum: what a raster's insolation takes its rows' latitudes from;
+    /// none outside the system.
     pub fn geographic_of(&self, p: Vec2) -> Option<(f64, f64)> {
         self.unproject(p)
     }
@@ -278,7 +278,7 @@ pub fn transform(from: &System, to: &System, p: Vec2) -> Option<Transformed> {
     transform_in(from, to, p, &[]).ok()
 }
 
-/// The box `[min x, min y, max x, max y]` of the system `from` as a box of the system `to` (docs/adr/0504 §2): each
+/// The box `[min x, min y, max x, max y]` of the system `from` as a box of the system `to`: each
 /// edge sampled at `densify` inner points besides its corners (PROJ's `proj_trans_bounds` with `densify_pts`), the
 /// moved points' extent. Points the target does not reach are left out; none when no point is reached. A target in
 /// degrees whose sampled edges cross the antimeridian answers `min x > max x` (the box wraps), as PROJ does.

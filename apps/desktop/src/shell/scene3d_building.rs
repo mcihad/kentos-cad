@@ -1,4 +1,4 @@
-//! 3B görünüm of a building (docs/adr/8067, 8119; plan/bim-plan.md BIM-06): the model viewer (crates/model-view-ui;
+//! 3B görünüm of a building (docs/adr/8067, 8119): the model viewer (crates/model-view-ui;
 //! docs/adr/8073, 8118) over the drawing's own model — the IFC file the export would write now, written in memory and
 //! read back with the reading face (ifc_viewer.rs's reading), so what the architect sees is what the file holds — and
 //! the underlay models shown beside it (docs/adr/8101), their objects apart and violet. The viewer's tree with its

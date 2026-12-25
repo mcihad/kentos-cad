@@ -1,5 +1,5 @@
 """Otomatik yağmurlama sisteminin zorunlu olduğu binalar: Binaların Yangından Korunması Hakkında Yönetmelik 96/2
-(docs/adr/8108; plan/bim-plan.md B22).
+(docs/adr/8108).
 
 Proje yağmurlama sistemini beyan eder (``settings.arch.sprinklers``, olgularda ``sprinklers``); beyan varsa madde
 geçer. Yoksa bentler sırayla okunur, gerektiren her bent bulgudur (``bykhy_sprinklers_required``):

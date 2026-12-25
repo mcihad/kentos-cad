@@ -133,7 +133,7 @@ pub(super) struct Paint {
     pub fill: Option<f32>,
     /// Stroke width in grid units, when the element gives its own.
     pub width: Option<f32>,
-    /// Stroke opacity (a wide faint band under a line: Tampon's, docs/adr/0201).
+    /// Stroke opacity (a wide faint band under a line: Tampon's).
     pub stroke_opacity: f32,
     pub dash: Vec<f32>,
     pub cap: LineCapKind,

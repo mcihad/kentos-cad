@@ -1,4 +1,4 @@
-"""Dijital teslim kapsamı (docs/adr/8063; plan/bim-plan.md BIM-02): bu projede hangi yükümlülük, hangi tarihten,
+"""Dijital teslim kapsamı (docs/adr/8063): bu projede hangi yükümlülük, hangi tarihten,
 hangi maddeyle başlar. Satırlar: yönetmeliğin kapsamı, 2B çizim ve belgelerin PDF/A'sı (Md. 4/2–3), IFC modeli
 (Md. 4/5), modelden üretilen çizimlerin PDF/A'sı (Md. 9/1) ve e-PYS'de teslim (e-PYS Md. 4).
 

@@ -1,6 +1,6 @@
 //! A GeoTIFF read as a grid of nodes: what the coordinate systems' geoid models and velocity grids come in
-//! (docs/adr/0631 §3). Classic and BigTIFF, tiles or strips, uncompressed, LZW, Deflate, PackBits or ZSTD
-//! (docs/adr/0204 §1); any other compression is refused with the way to convert the file. A file never panics the
+//! (docs/adr/0631 §3). Classic and BigTIFF, tiles or strips, uncompressed, LZW, Deflate, PackBits or ZSTD;
+//! any other compression is refused with the way to convert the file. A file never panics the
 //! reader: every fault is a [`RasterError`] that says what is wrong.
 
 mod codec;

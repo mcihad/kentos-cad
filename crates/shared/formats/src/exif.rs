@@ -10,8 +10,8 @@
 //!
 //! The place is WGS 84 as the file wrote it; the app moves it into the
 //! project's system (docs/adr/0167). Its height is above sea level, its
-//! datum unsaid: the app writes it as an attribute, not an elevation
-//! (docs/adr/0169). `scripts/fixtures/exif_cases.py` writes the photos of
+//! datum unsaid: the app writes it as an attribute, not an elevation.
+//! `scripts/fixtures/exif_cases.py` writes the photos of
 //! `fixtures/exif/v1` by hand and their expected values from the rules, and
 //! reads them back with Pillow.
 

@@ -1,4 +1,4 @@
-//! Real drawings measured as `perf::large` measures its made one (plan/render.md RM-01, docs/adr/9201). Each file of
+//! Real drawings measured as `perf::large` measures its made one (docs/adr/9201). Each file of
 //! `KENTOS_PERF_FILES` (comma separated: a project, an NCZ, a DXF or a DWG) is opened through the app's own open in a
 //! process of its own, then:
 //!
@@ -9,7 +9,7 @@
 //! - **tümü**: show everything (a middle double click), and the box it shows: whether the origin is in it;
 //! - **seçim**: a click on the drawing's middle, and the view's share of its frame (the interface built again);
 //! - **yakın**: the view at [`NEAR_PX_PER_M`] at the drawing's middle (a neighbourhood: where one works), the wheel
-//!   four notches in and out twice, and the items each frame drew (plan/render.md RM-08);
+//!   four notches in and out twice, and the items each frame drew;
 //! - **bellek**: resident memory after the open and the highest.
 //!
 //! The files never come into the repository; the report goes to `KENTOS_PERF_OUT`
@@ -132,7 +132,7 @@ fn measure(file: &Path) -> Value {
     let (resident, _) = memory();
     let objects = app.document.as_ref().map_or(0, |d| d.model.entities().count());
     let fit = app.viewport.camera.visible_bounds();
-    // What the GPU draws for the opened view (plan/render.md F3): the work a far view's frame is made of.
+    // What the GPU draws for the opened view: the work a far view's frame is made of.
     h.frame(&mut app, &[]);
     let drawn = scene_stats(&app);
     let shown = everything(&mut app, &mut h);
@@ -164,7 +164,7 @@ fn measure(file: &Path) -> Value {
     })
 }
 
-/// Close to the ground (plan/render.md RM-08): the view at [`NEAR_PX_PER_M`] at the opened view's middle, settled,
+/// Close to the ground: the view at [`NEAR_PX_PER_M`] at the opened view's middle, settled,
 /// then the wheel four notches in and four out, twice; the frames and the styled items they drew.
 fn near(app: &mut App, h: &mut Harness, fit: &kentos_render_wgpu::Bounds) -> Value {
     app.viewport.camera.center =

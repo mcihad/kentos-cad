@@ -3,7 +3,7 @@
 //! layer) against the standard the check is given with its source; the acceptance keeps the source's revision and what
 //! the drawing had, so it lapses once either changes. The accepted findings are the project's settings
 //! (`standardExceptions`): writing them makes the drawing dirty and is no undo step, as topology exceptions
-//! (docs/adr/0589 §3, 1260 §2).
+//! (docs/adr/0589 §3).
 
 use serde::{Deserialize, Serialize};
 

@@ -1,4 +1,4 @@
-//! KentOS's 3D scene core (plan/3d.md D1, docs/adr/0910 §3): what every 3D view computes on the CPU, apart from the
+//! KentOS's 3D scene core (docs/adr/0910 §3): what every 3D view computes on the CPU, apart from the
 //! GPU and the window, so a road's terrain and corridor, a building, a point cloud or a twin's assets are seen through
 //! one camera, one tile hierarchy and one level-of-detail rule.
 //!
@@ -16,7 +16,7 @@
 //! - [`pick`]: the first source triangle a pixel's ray meets among the tiles drawn, in f64 with the source's own
 //!   coordinates, and the point, its height real.
 //!
-//! Precision (plan/3d.md §5, SCENE-PREC): the source stays f64. A tile's positions are float32 offsets from its own
+//! Precision (SCENE-PREC): the source stays f64. A tile's positions are float32 offsets from its own
 //! origin, bounded by the tile's extent; the camera's eye is f64 and only a tile's origin minus the eye reaches the GPU,
 //! as float32: the large numbers cancel in f64 before anything is rounded.
 

@@ -321,7 +321,7 @@ pub(crate) fn row_title<'a>(title: &'a str, menu: Option<&str>) -> &'a str {
         .unwrap_or(title)
 }
 
-/// [`menu_of`] with a header (a category's name) before the rows `heads` names (docs/adr/0221 §9); `menu`: the
+/// [`menu_of`] with a header (a category's name) before the rows `heads` names; `menu`: the
 /// drop-down's own name, which its rows do not say again ([`row_title`]). A long one (more than twelve rows) starts
 /// with its commands last run (`recent`, usage review G30-45).
 pub(crate) fn headed_menu_of(
@@ -579,7 +579,7 @@ pub(crate) fn theme_color_words(token: &str) -> Option<&'static str> {
     }
 }
 
-/// A whole number with Turkish digit grouping (12.345), as the web's `toLocaleString('tr-TR')`.
+/// A whole number with Turkish digit grouping (12.345).
 pub(crate) fn thousands(value: f64) -> String {
     if !value.is_finite() {
         return "—".to_owned();
@@ -597,7 +597,7 @@ pub(crate) fn thousands(value: f64) -> String {
 
 /// The drawing's name in the tab row, on one line; an accent dot before it while the project
 /// is unsaved, and after it the count of its data layers' rows their sources do not have yet, in amber, a click opening
-/// Katman değişiklikleri (docs/adr/9123): the project saved, its rows may still wait.
+/// Katman değişiklikleri: the project saved, its rows may still wait.
 fn document_title(name: &str, dirty: bool) -> Element<'static, Message> {
     let mut title = row![].spacing(6).align_y(iced::Center);
     if dirty {

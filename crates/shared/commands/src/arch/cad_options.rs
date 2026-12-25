@@ -137,7 +137,7 @@ pub struct OptionsEdited {
 }
 
 /// Two options of one set to compare (docs/adr/0788 §2): `a` the one compared against, `b` the other; objects paired
-/// by place as Veri karşılaştır pairs them (docs/adr/0179), within `search` (absent: 0.5 m in the drawing's unit) and
+/// by place as Veri karşılaştır pairs them, within `search` (absent: 0.5 m in the drawing's unit) and
 /// the same within `tolerance` (absent: 1 mm).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]

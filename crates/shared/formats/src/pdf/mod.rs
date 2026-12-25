@@ -1,4 +1,4 @@
-//! Our own PDF reader for underlays (docs/adr/0351 §2; plan/cad.md `CAD-REF-17`): a page's vector drawing as an
+//! Our own PDF reader for underlays (docs/adr/0351 §2): a page's vector drawing as an
 //! underlay takes it, without a renderer or a library. The file's objects (`file`, `object`, `filter`), the page tree
 //! with what pages inherit, and the page's content (`content`, `font`): its paths with their stroke and fill, its texts
 //! with their place, height and turn, its optional content groups as layers. Coordinates are points (1/72 inch) on the

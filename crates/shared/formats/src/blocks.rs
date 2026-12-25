@@ -287,7 +287,7 @@ pub fn image_corners(i: &kentos_contracts::ImageEntity) -> Vec<Vec2> {
     f.corners().iter().map(|p| back(*p)).collect()
 }
 
-/// A raster's frame's four corners (docs/adr/0204 §2).
+/// A raster's frame's four corners.
 pub fn raster_corners(r: &kentos_contracts::RasterEntity) -> Vec<Vec2> {
     r.raster
         .corners()
@@ -296,7 +296,7 @@ pub fn raster_corners(r: &kentos_contracts::RasterEntity) -> Vec<Vec2> {
         .collect()
 }
 
-/// A point cloud's plan's four corners (docs/adr/0207 §3).
+/// A point cloud's plan's four corners.
 pub fn cloud_corners(c: &kentos_contracts::PointCloudEntity) -> Vec<Vec2> {
     let [x1, y1, x2, y2] = c.cloud.rect();
     vec![
@@ -742,7 +742,7 @@ pub(crate) fn shape(e: &Entity) -> Shape {
             opacity: i.image.opacity,
             z: i.image.z,
         },
-        // A point cloud is no block's piece either (docs/adr/0207 §3); its plan for what it covers.
+        // A point cloud is no block's piece either; its plan for what it covers.
         Entity::PointCloud(c) => {
             let f = &c.cloud;
             let json = |t: String| {
@@ -758,7 +758,7 @@ pub(crate) fn shape(e: &Entity) -> Shape {
                 opacity: f.opacity,
             }
         }
-        // A record has no geometry (docs/adr/0410).
+        // A record has no geometry.
         Entity::Record(_) => Shape::Record {},
         Entity::Wall(w) => crate::walls::core_wall(&w.wall),
         Entity::Opening(o) => crate::openings::core_opening(&o.opening),
@@ -774,7 +774,7 @@ pub(crate) fn shape(e: &Entity) -> Shape {
         Entity::Railing(r) => crate::arch_elements::core_railing(&r.railing),
         Entity::Tag(t) => crate::arch_elements::core_tag(&t.tag),
         Entity::ViewMark(m) => crate::arch_elements::core_viewmark(&m.mark),
-        // A raster is no block's piece either (docs/adr/0204 §2); its frame for what it covers.
+        // A raster is no block's piece either; its frame for what it covers.
         Entity::Raster(r) => {
             let f = &r.raster;
             Shape::Raster {

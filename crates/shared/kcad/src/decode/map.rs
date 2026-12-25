@@ -13,7 +13,7 @@ pub(super) fn parcel_register(
     if v.is_empty() {
         return Err(r.fail_at(Code::BadValue, at, "boş parsel kayıtları yazılmaz"));
     }
-    // Schema 249 (docs/adr/5020): stated lengths, drafts, an approval.
+    // Schema 249: stated lengths, drafts, an approval.
     if !has.parcel_drafts && v.has_drafts() {
         return Err(r.fail_at(
             Code::UnknownField,
@@ -119,7 +119,7 @@ pub(super) fn map_survey(
     if let Some((field, words)) = v.problem() {
         return Err(r.fail_at(Code::BadValue, at, &format!("{field}: {words}")));
     }
-    // Schema 199 (docs/adr/1740): its baselines, known points, network adjustments and network points.
+    // Schema 199: its baselines, known points, network adjustments and network points.
     if !has.gnss_network && v.has_network() {
         return Err(r.fail_at(
             Code::BadValue,
@@ -127,7 +127,7 @@ pub(super) fn map_survey(
             "GNSS arşivinin bazları, bilinen noktaları ve ağ dengelemeleri şema 199'dan önce yazılmaz",
         ));
     }
-    // Schema 207 (docs/adr/2520): a known point's own velocity.
+    // Schema 207: a known point's own velocity.
     if !has.known_velocities && v.has_velocities() {
         return Err(r.fail_at(
             Code::UnknownField,
@@ -135,7 +135,7 @@ pub(super) fn map_survey(
             "bilinen noktada velocity (şema 207'den önce yok)",
         ));
     }
-    // Schema 248 (docs/adr/4920): baseline sessions, an adjustment's sessions, kept limits, a point's velocity.
+    // Schema 248: baseline sessions, an adjustment's sessions, kept limits, a point's velocity.
     if !has.gnss_sessions && v.has_sessions() {
         return Err(r.fail_at(
             Code::UnknownField,
@@ -155,7 +155,7 @@ pub(super) fn map_work(
     if v.is_empty() {
         return Err(r.fail_at(Code::BadValue, at, "boş harita işi yazılmaz"));
     }
-    // Schema 193 (docs/adr/1201 §1): an item's file's relative path.
+    // Schema 193: an item's file's relative path.
     if !has.map_work_relative && v.has_relative() {
         return Err(r.fail_at(
             Code::UnknownField,
@@ -163,7 +163,7 @@ pub(super) fn map_work(
             "harita işi öğesinin dosyasında relative (şema 193'ten önce yok)",
         ));
     }
-    // Schema 206 (docs/adr/2080): an approval's stamp; a derivation from an item without a file.
+    // Schema 206: an approval's stamp; a derivation from an item without a file.
     if !has.work_stamps && v.items.iter().any(|i| i.approved.is_some()) {
         return Err(r.fail_at(
             Code::UnknownField,
@@ -178,7 +178,7 @@ pub(super) fn map_work(
             "dosyası olmayan öğeden türetme şema 206'dan önce yazılmaz",
         ));
     }
-    // Schema 210 (docs/adr/2880): an approval's objects' digests.
+    // Schema 210: an approval's objects' digests.
     if !has.approved_objects && v.has_approved_objects() {
         return Err(r.fail_at(
             Code::UnknownField,
@@ -186,7 +186,7 @@ pub(super) fn map_work(
             "harita işi öğesinde approvedObjects (şema 210'dan önce yok)",
         ));
     }
-    // Schema 211 (docs/adr/3280): an approval's objects' parts' digests.
+    // Schema 211: an approval's objects' parts' digests.
     if !has.approved_parts && v.has_approved_parts() {
         return Err(r.fail_at(
             Code::UnknownField,
@@ -194,7 +194,7 @@ pub(super) fn map_work(
             "harita işi öğesinde approvedParts (şema 211'den önce yok)",
         ));
     }
-    // Schema 213 (docs/adr/3680): an approval's objects' values.
+    // Schema 213: an approval's objects' values.
     if !has.approved_values && v.has_approved_values() {
         return Err(r.fail_at(
             Code::UnknownField,
@@ -202,7 +202,7 @@ pub(super) fn map_work(
             "harita işi öğesinde approvedValues (şema 213'ten önce yok)",
         ));
     }
-    // Schema 247 (docs/adr/4880): an item's typed layers' profile.
+    // Schema 247: an item's typed layers' profile.
     if !has.work_profiles && v.has_profiles() {
         return Err(r.fail_at(
             Code::UnknownField,
@@ -270,12 +270,12 @@ pub(super) fn height_reference(r: &mut Reader<'_>) -> Result<HeightReference, Kc
     }
 }
 
-/// Schema 14's survey settings (docs/adr/0169 §3), checked whole: at least
+/// Schema 14's survey settings, checked whole: at least
 /// one, k within [−1, 1], tolerances above zero; schema 15's traverse
 /// tolerances too; schema 16's ground height within [−500, 9000] m and its
-/// reduction to the grid only with one (docs/adr/0171); schema 28's a priori
+/// reduction to the grid only with one; schema 28's a priori
 /// standard deviations above zero, the parts per million and the centering
-/// not below (docs/adr/0203 §1).
+/// not below.
 pub(super) fn survey_settings(
     r: &mut Reader<'_>,
     has: Features,

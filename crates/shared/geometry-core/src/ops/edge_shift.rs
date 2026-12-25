@@ -10,7 +10,7 @@
 //! quadratic in `d`: the edge sweeps a trapezoid, `L·d + ½(λ_b − λ_a)·d²`,
 //! `λ` each vertex's slide along the edge per unit of `d` (§3).
 //!
-//! An arc edge or an arc neighbour (docs/adr/1024, plan/map-cad.md MAP-06) is `edge_shift_arcs`'s: each arc stays
+//! An arc edge or an arc neighbour (docs/adr/1024) is `edge_shift_arcs`'s: each arc stays
 //! an arc of its own circle.
 
 use crate::api::Op;

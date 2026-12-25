@@ -1,4 +1,4 @@
-//! A data layer (docs/adr/9101 §2): a layer drawn from a table of a GeoPackage or a database as it is now, its rows
+//! A data layer: a layer drawn from a table of a GeoPackage or a database as it is now, its rows
 //! never copied into the drawing. The layer keeps where the table is (the driver, the source's address, the table),
 //! its key, and its geometry column's type and system as last read; the rows are asked of the source as the view, the
 //! table or a tool needs them. No password is kept: a database's address names its user,
@@ -6,13 +6,13 @@
 
 use serde::{Deserialize, Serialize};
 
-/// The drivers a data layer may name (docs/adr/9100): a GeoPackage file, a PostGIS database.
+/// The drivers a data layer may name: a GeoPackage file, a PostGIS database.
 pub const DATA_DRIVERS: [&str; 2] = ["gpkg", "postgis"];
 
 /// Longest address, table and column names kept.
 pub const MAX_DATA_TEXT: usize = 2048;
 
-/// How the project's data layers' edit sessions go together (docs/adr/9104 §2): which layers open, save, let go and
+/// How the project's data layers' edit sessions go together: which layers open, save, let go and
 /// close together, and which are written in one transaction.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -87,7 +87,7 @@ pub struct DataLayer {
     /// The layer is not edited even where the source allows it (the user's choice); only `true` is written.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub read_only: bool,
-    /// Its rows are texts (docs/adr/9114 §1): which columns hold their words, height, angle, alignment and width
+    /// Its rows are texts: which columns hold their words, height, angle, alignment and width
     /// factor. Drawn as the drawing's texts are; absent: its rows are drawn by its style.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub text: Option<crate::DataText>,
@@ -250,7 +250,7 @@ impl DataLayer {
         format!("{source} › {}", self.table_words())
     }
 
-    /// Its table as the interface says it: a query read as a table (docs/adr/9113 §1: its text begins with
+    /// Its table as the interface says it: a query read as a table (its text begins with
     /// `-- kentos:`) is “SQL sorgusu”, not its text.
     pub fn table_words(&self) -> &str {
         if self.table.starts_with("-- kentos:") {

@@ -1,4 +1,4 @@
-//! What an agent reads of a drawing whose layers withhold a field (docs/adr/0738 §1): the owner of the drawing reads
+//! What an agent reads of a drawing whose layers withhold a field: the owner of the drawing reads
 //! and writes every value, but no answer through MCP carries the values of a field a layer marks `withheld`: not the
 //! objects' pages, not a refusal's words, not the journal. The other fields' values are there; the summary names the hidden fields.
 
@@ -42,7 +42,7 @@ fn done(server: &mut Server, drawing: &str, name: &str, mut arguments: Value) ->
 }
 
 /// A drawing whose `Bina` layer holds two objects with `Malik` and `TC` (`withheld`): the values
-/// are written first, the fields hidden after (an agent writes no hidden field, docs/adr/0743 §1). The handle, the
+/// are written first, the fields hidden after (an agent writes no hidden field). The handle, the
 /// layer and the objects' ids.
 fn veiled_drawing(server: &mut Server) -> (String, String, Vec<String>) {
     let made = told(
@@ -136,8 +136,7 @@ fn an_agent_reads_no_value_of_a_hidden_field() {
     );
     assert_eq!(one["entity"]["attrs"]["Malik"], HIDDEN);
     assert_eq!(one["entity"]["attrs"]["Ada"], "101");
-    // A write of a hidden field is refused before it runs: a unique field's refusal would tell a value is taken
-    // (docs/adr/0743 §1).
+    // A write of a hidden field is refused before it runs: a unique field's refusal would tell a value is taken.
     let refused = told(
         &mut server,
         "cad.polygon.create",
@@ -163,7 +162,7 @@ fn an_agent_reads_no_value_of_a_hidden_field() {
     assert!(session_text.is_object());
 }
 
-/// An agent computes, filters and sorts with no hidden field, and the files it writes hold none (docs/adr/0743).
+/// An agent computes, filters and sorts with no hidden field, and the files it writes hold none.
 #[test]
 fn an_agent_neither_reads_a_hidden_field_nor_writes_one_to_a_file() {
     let mut server = Server::new();
@@ -247,14 +246,14 @@ fn an_agent_neither_reads_a_hidden_field_nor_writes_one_to_a_file() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// A drawing's texts and tables hold what they write as words (docs/adr/0743 §5): a text that writes a value, a
+/// A drawing's texts and tables hold what they write as words: a text that writes a value, a
 /// schedule's cells. Neither the agent's reads nor a file it writes carry a hidden value of theirs; the other words
 /// stay.
 #[test]
 fn a_text_or_a_table_tells_an_agent_no_hidden_value() {
     let mut server = Server::new();
     let (drawing, layer, _) = veiled_drawing(&mut server);
-    // Written with the values (an agent may write words: they are content, not read, docs/adr/0743 §1).
+    // Written with the values (an agent may write words: they are content, not read).
     let made = done(
         &mut server,
         &drawing,

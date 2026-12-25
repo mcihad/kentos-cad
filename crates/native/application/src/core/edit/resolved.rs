@@ -143,7 +143,7 @@ pub(super) fn check_resolved(doc: &Document, input: &EntitiesEdit) -> Result<Che
         removed: Vec::new(),
         warnings: Vec::new(),
     };
-    // The routes' measures of the objects the edit names, for what it writes (docs/adr/0224 §2); nothing to carry
+    // The routes' measures of the objects the edit names, for what it writes; nothing to carry
     // when none has one. Zs are not carried: the geometry has them (docs/adr/9407 §3).
     let measured: Vec<Elevated> = found
         .iter()
@@ -184,7 +184,7 @@ pub(super) fn check_resolved(doc: &Document, input: &EntitiesEdit) -> Result<Che
     // Zs written with the geometry are written as they are (an operation's, Kot ver, Öznitelikler, a script):
     // `entity_of` already holds them. A geometry without them is in plan (docs/adr/9407 decision 11): an edit that
     // moved the object's own vertices keeps each one's Z, any other writes it without and says so. No Z is pasted
-    // on afterwards. Measures written with it are written as they are too (docs/adr/0224 §2). Kot ver's geometry
+    // on afterwards. Measures written with it are written as they are too. Kot ver's geometry
     // is its Zs, all of them, a kind in a plane's none too: Kotu kaldır loses nothing (decision 20).
     let given = input.operation == EditOperation::Elevation;
     let mut separator_error = None;
@@ -259,7 +259,7 @@ pub(super) fn check_resolved(doc: &Document, input: &EntitiesEdit) -> Result<Che
         input.operation,
         EditOperation::Break | EditOperation::Join | EditOperation::Reverse
     );
-    // What the field policies read (docs/adr/0419): the pieces that carry their object's data (an
+    // What the field policies read: the pieces that carry their object's data (an
     // update, a kept-data replacement or new piece) with their object, and the removed objects.
     let mut pieces: Vec<(Piece, Slot)> = Vec::new();
     let mut gone: Vec<(Slot, std::collections::BTreeMap<String, String>)> = Vec::new();

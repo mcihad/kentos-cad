@@ -1,6 +1,6 @@
 //! What the host asks of the running tool through the session, without a pointer or a key (split from session.rs):
 //! its option's values, its settings and those the value field offers, a change of the drawing, and İşlemler ›
-//! Geçmiş's Yeniden aç on a run it recorded (docs/adr/9334).
+//! Geçmiş's Yeniden aç on a run it recorded.
 
 use crate::session::Session;
 use crate::tool::Context;
@@ -20,7 +20,7 @@ impl Session {
             .map_or_else(Vec::new, |tool| tool.settings(format))
     }
 
-    /// İşlemler › Geçmiş's Yeniden aç (docs/adr/9334): the running tool takes a run's values back; false when it
+    /// İşlemler › Geçmiş's Yeniden aç: the running tool takes a run's values back; false when it
     /// records no runs.
     pub fn reopen(
         &mut self,

@@ -13,7 +13,7 @@
 //!   a malformed request is a JSON-RPC error.
 //! - `desktop.attach` gives a handle on the drawing open in the KentOS
 //!   desktop, through the link the user opens there (`desktop`, docs/adr/0137);
-//!   KentOS Mimari's is named by `program` (docs/adr/0802).
+//!   KentOS Mimari's is named by `program`.
 //! - `kentos://extensions/installed` is the user's installed extensions and what
 //!   they add (`extensions`); a client watching it
 //!   hears when it changes ([`Server::notices`]: `subscriptions/listen` of

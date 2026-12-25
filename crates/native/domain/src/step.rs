@@ -686,7 +686,7 @@ fn report_of_ops(ops: &[Op]) -> StepReport {
                     report.parts.push(ProjectPart::Constraints);
                 }
             }
-            // The unit and the value lists are settings (docs/adr/0256 §1, 0430).
+            // The unit and the value lists are settings (docs/adr/0256 §1).
             Op::Sheets { .. } => {
                 if !report.parts.contains(&ProjectPart::Sheets) {
                     report.parts.push(ProjectPart::Sheets);

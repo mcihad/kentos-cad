@@ -15,10 +15,10 @@ pub struct ObjectCard {
     pub rows: Vec<(String, String)>,
 }
 
-/// How a value never written shows (docs/adr/9188).
+/// How a value never written shows.
 pub(crate) const NULL: &str = "NULL";
 
-/// A code of a value list by its label (docs/adr/9188, 9194).
+/// A code of a value list by its label.
 fn shown_value(field: Option<&kentos_commands::LayerField>, raw: String) -> String {
     match field {
         Some(f) if f.values.as_ref().is_some_and(|v| !v.is_empty()) && !raw.is_empty() => {
@@ -55,7 +55,7 @@ impl App {
     }
 
     /// The card of the object in `slot`: its layer's declared fields in their order, then its other attributes; a field
-    /// never written says NULL, an empty text shows empty (docs/adr/9188).
+    /// never written says NULL, an empty text shows empty.
     pub(crate) fn slot_card(&self, slot: Slot) -> Option<ObjectCard> {
         let doc = self.document.as_ref()?;
         let e = doc.model.get(slot)?;
@@ -84,7 +84,7 @@ impl App {
                 .filter(|(k, _)| !declared.iter().any(|f| f.name == **k))
                 .map(|(k, v)| (k.clone(), v.clone())),
         );
-        // Two layers' objects under one click are told apart by the layer and the object's lasting id (docs/adr/9145):
+        // Two layers' objects under one click are told apart by the layer and the object's lasting id:
         // the id's last eight digits, its first being the time it was made, the same for objects made together.
         let id = doc.model.uid(slot)?.to_string();
         Some(ObjectCard {

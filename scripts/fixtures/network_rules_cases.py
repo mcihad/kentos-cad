@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The rules of a project's networks (docs/adr/0209 §2) as shared cases: fixtures/network/v1/rules.json.
+"""The rules of a project's networks as shared cases: fixtures/network/v1/rules.json.
 
 Without --check: writes the cases' values (a network, or a project's list of them) from the ADR's rules, each with the
 verdict of tools/kcad/kcad.py's own copy of the rules; a case's words (`problem`) are the contract's and Rust writes
@@ -101,12 +101,12 @@ def config(value="üç yollu", **over):
 
 
 def truck(**over):
-    """A truck profile (docs/adr/0567 §1)."""
+    """A truck profile."""
     return {"name": "Kamyon", "limits": [{"field": "agirlik", "value": 18.0}], "forbidden": [{"field": "tur", "values": ["yaya"]}], "topSpeed": 60.0, **over}
 
 
 def configured(*configs, **over):
-    """A device chosen by the attribute `tip` among `configs` (docs/adr/0562 §2)."""
+    """A device chosen by the attribute `tip` among `configs`."""
     return terminals(device(by="tip", configs=list(configs) or [config()], **over))
 
 
@@ -183,7 +183,7 @@ NETWORKS = [
     ("alan maliyetinin birimi kırpılmamış", changed(plain(), set_("costs", [field_cost(unit=" TL")]))),
     ("kapalı kenarlar ifadesi boşluk", changed(plain(), set_("closed", "  "))),
     ("kapalı kenarlar ifadesi", changed(plain(), set_("closed", "durum = 'kapalı'"))),
-    # Turns, levels and time profiles (docs/adr/0521).
+    # Turns, levels and time profiles.
     ("dönüşler", changed(plain(), set_("turns", {"uTurns": "deadEnds", "right": 5.0, "left": 15.0, "back": 30.0,
                                                  "layers": [{"layer": "donus", "field": "gecikme"}]}))),
     ("geri dönüş yok, gecikmesiz", changed(plain(), set_("turns", {"uTurns": "never"}))),
@@ -209,7 +209,7 @@ NETWORKS = [
     ("bütün gün kapalı", changed(plain(), set_("costs", [speed(periods=[{"from": 0, "to": 1440, "factor": 0.0}])]))),
     ("25 dönem", changed(plain(), set_("costs", [speed(periods=[{"from": i * 50, "to": i * 50 + 10, "factor": 0.5} for i in range(25)])]))),
     ("alan maliyetinde zaman profili", changed(plain(), set_("costs", [field_cost(periods=[{"from": 420, "to": 570, "factor": 0.5}])]))),
-    # Terminals and subnetworks (docs/adr/0557).
+    # Terminals and subnetworks.
     ("terminaller", changed(water(), set_("terminals", terminals()))),
     ("terminaller, kimlik ve ad aynı", changed(water(), set_("terminals", terminals(device(terminals=[{"id": "yg", "name": "YG"}, {"id": "ag", "name": "ag"}], paths=[["yg", "ag"]]))))),
     ("terminaller, 3 terminalli iki yollu cihaz", changed(water(), set_("terminals", terminals(device(
@@ -247,7 +247,7 @@ NETWORKS = [
     ("alt ağ özniteliği terminal alanıyla aynı", changed(water(), lambda n: (set_("terminals", terminals())(n), set_("subnetworks", subnets(attribute="uc_son"))(n)))),
     ("alt ağ özniteliği yön alanıyla aynı", changed(water(), lambda n: (set_("direction", field_direction(forward=["FT"]))(n), set_("subnetworks", subnets(attribute="yon"))(n)))),
     ("terminaller ve alt ağlar birlikte", changed(water(), lambda n: (set_("terminals", terminals())(n), set_("subnetworks", subnets())(n)))),
-    # Configurations by an attribute and keeping subnetworks current (docs/adr/0562).
+    # Configurations by an attribute and keeping subnetworks current.
     ("yapılandırma: üç yollu", changed(water(), set_("terminals", configured()))),
     ("yapılandırma: iki yapılandırma, biri trafo", changed(water(), set_("terminals", configured(
         config(), config("trafo", terminals=[{"id": "yg", "name": "Yüksek gerilim"}, {"id": "ag", "name": "Alçak gerilim"}], paths=[["yg", "ag"]]))))),
@@ -276,7 +276,7 @@ NETWORKS = [
     ("alt ağlar: güncel tut", changed(water(), set_("subnetworks", subnets(keepCurrent=True)))),
     ("alt ağlar: güncel tut, terminaller ve yapılandırmalarla", changed(water(), lambda n: (set_("terminals", configured())(n), set_("subnetworks", subnets(keepCurrent=True))(n)))),
     ("alt ağ özniteliği yapılandırmayı seçen alanla aynı", changed(water(), lambda n: (set_("terminals", configured())(n), set_("subnetworks", subnets(attribute="tip"))(n)))),
-    # Vehicle profiles and dated closures (docs/adr/0567).
+    # Vehicle profiles and dated closures.
     ("araç profilleri", changed(road(), set_("profiles", [truck(), {"name": "Yaya", "forbidden": [{"field": "tur", "values": ["otoyol"]}], "topSpeed": 5.0, "bothWays": True}]))),
     ("araç profili: yalnız adı", changed(road(), set_("profiles", [{"name": "Otobüs"}]))),
     ("9 araç profili", changed(road(), set_("profiles", [{"name": f"P{i}"} for i in range(9)]))),

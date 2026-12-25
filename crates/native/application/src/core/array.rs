@@ -4,7 +4,7 @@
 //!
 //! The array tools (Dizi, Kutupsal dizi) make the selection explicit here
 //! (TODOS.md CMD-07): they give the selected objects' ids. The layout is the
-//! shared core's, as on the web: the copies' affines (`array_transforms`,
+//! shared core's: the copies' affines (`array_transforms`,
 //! a polar array's middle measured in the drawing's typeface) and what each
 //! does to every kind of object (`transform_shape`); nothing is computed here.
 //!
@@ -16,7 +16,7 @@
 //! 3. the expected revision (every command's, `checks.rs`);
 //! 4. every id names an object of the document (in order);
 //! 5. not every object on a locked layer (with others, a warning); no
-//!    point cloud (`pointcloud_fixed`, docs/adr/0207 §3);
+//!    point cloud (`pointcloud_fixed`);
 //! 6. no copy carried past the largest float64.
 //!
 //! Objects on a locked layer are not copied (docs/adr/0037). The web's
@@ -524,7 +524,7 @@ fn check(doc: &Document, input: &EntitiesArray) -> Result<Checked, Stop> {
             locked.push(uid.clone());
             continue;
         }
-        // A cloud's place is its files' (docs/adr/0207 §3): no array copies it.
+        // A cloud's place is its files': no array copies it.
         if matches!(entity, Entity::PointCloud(_)) {
             let i = input.uids.iter().position(|u| u == uid).unwrap_or(0);
             return Err(refuse(

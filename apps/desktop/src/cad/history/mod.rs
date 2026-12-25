@@ -105,7 +105,7 @@ pub enum Event {
     SaveReplay(u64),
     /// Where its replay input goes (none: not chosen).
     SaveTo(u64, Option<PathBuf>),
-    /// Every call as one Python script, to the clipboard (docs/adr/0443 §2).
+    /// Every call as one Python script, to the clipboard.
     CopyScript,
 }
 
@@ -176,7 +176,7 @@ impl App {
             Call::Row(_) => return None,
             Call::Refused(r) => (r.command.as_str(), r.version, &r.input, false),
         };
-        // A form's hidden fields are written hidden (docs/adr/0443 §2).
+        // A form's hidden fields are written hidden.
         let names = self
             .document
             .as_ref()
@@ -194,7 +194,7 @@ impl App {
     }
 
     /// Every command call of the open drawing's history as one Python script, in their order; the
-    /// form's hidden fields written hidden (docs/adr/0443 §2). None without a call.
+    /// form's hidden fields written hidden. None without a call.
     pub(crate) fn python_script_of_history(&self) -> Option<String> {
         let doc = self.document.as_ref()?;
         let calls: Vec<(String, u32, Option<String>, serde_json::Value, bool)> = self
@@ -366,8 +366,8 @@ impl App {
 }
 
 /// `value` with every key its texts hold written as hidden (‹API anahtarı gizlendi›): the history's Python and replay
-/// are copied and shared, and a call's input may carry a key a service address was written with (plan/eklenti.md
-/// ADIM 21 › API ailesi, ECO-API-13: "sır ve hassas alan kayda girmez"; docs/adr/8057 §111). Each text alone, so a
+/// are copied and shared, and a call's input may carry a key a service address was written with
+/// (ECO-API-13: "sır ve hassas alan kayda girmez"; docs/adr/8057 §111). Each text alone, so a
 /// hidden key never takes the quotes around it.
 fn without_secrets(value: &serde_json::Value) -> serde_json::Value {
     use serde_json::Value;

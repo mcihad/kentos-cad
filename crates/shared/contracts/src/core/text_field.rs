@@ -98,7 +98,7 @@ pub enum ProjectValue {
     Unit,
     /// The coordinate system, `EPSG:5254`, or `Yerel`.
     Crs,
-    /// The project's variable named (docs/adr/0214 §4).
+    /// The project's variable named.
     Variable,
     /// How many inserts of the block named the drawing holds (docs/adr/0327 §3).
     BlockCount,

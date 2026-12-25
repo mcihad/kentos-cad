@@ -1,4 +1,4 @@
-"""The SDK and the host agreeing on command versions (docs/adr/0443 §3)."""
+"""The SDK and the host agreeing on command versions."""
 
 import unittest
 

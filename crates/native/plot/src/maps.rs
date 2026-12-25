@@ -59,7 +59,7 @@ pub struct MapLabel {
     pub mask: Option<Vec<[f64; 2]>>,
     /// A multi-line text's underlined run's bar, on the ground, in its colour (docs/adr/0182 §3).
     pub underline: Option<Vec<[f64; 2]>>,
-    /// A placed label's background or its shadow (docs/adr/0212 §3.8): a ring on the ground filled in `color`.
+    /// A placed label's background or its shadow: a ring on the ground filled in `color`.
     pub fill: Option<Vec<[f64; 2]>>,
     /// A placed label's callout or its background's outline: a line on the ground in `color`, closed or not.
     pub stroke: Option<(Vec<[f64; 2]>, bool)>,
@@ -644,7 +644,7 @@ fn built_layers_profile_unchecked(
                 node.name
             ));
         }
-        // Only what the view shows (docs/adr/0534 §4): an object its layer's filter or the time leaves out is on
+        // Only what the view shows: an object its layer's filter or the time leaves out is on
         // no map and no paper, and a layer with none of them has no content group in the file.
         let objects: Vec<&kentos_contracts::Entity> =
             in_order(reaching.remove(node.id.as_str()).unwrap_or_default());
@@ -830,7 +830,7 @@ pub fn collect_vector_clipped(
                 id: l.id.clone(),
                 name: l.name.clone(),
                 // Placed labels' shadows and backgrounds, then the texts' masks, the underlines and
-                // the callouts and outlines (docs/adr/0212 §4), all under the texts.
+                // the callouts and outlines, all under the texts.
                 paths: mine
                     .iter()
                     .filter_map(|t| {

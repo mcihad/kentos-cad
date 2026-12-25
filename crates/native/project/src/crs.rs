@@ -35,7 +35,7 @@ pub struct System {
     /// `metre` or `degree`.
     pub unit: String,
     /// The order EPSG gives its axes: `en`, `ne` (TUREF's and ED50's TM
-    /// zones) or `latlon` (docs/adr/0208 §5).
+    /// zones) or `latlon`.
     #[serde(default)]
     pub axis_order: String,
     /// Where the system is meant for (“25.5°–28.5° D (3° dilim)”).
@@ -74,7 +74,7 @@ pub fn system(srid: u32) -> Option<&'static System> {
     systems().iter().find(|s| s.srid == srid)
 }
 
-/// EPSG's area of use of a registry system (docs/adr/2500 §3): its text and bounding box, degrees. IOGP's Guidance
+/// EPSG's area of use of a registry system: its text and bounding box, degrees. IOGP's Guidance
 /// Note 7-1 (§5.7) gives the box as approximate, meant for selecting records, in WGS 84 terms: a point outside it is
 /// a note to look at, not an error. Written from PROJ's database (fixtures/crs/v1/areas.json,
 /// scripts/fixtures/crs_areas.py).
@@ -110,7 +110,7 @@ impl AreaOfUse {
         [self.west, self.south, self.east, self.north]
     }
 
-    /// Whether the area holds a point as a note reads it (docs/adr/3700, 4900): inside its polygon or within
+    /// Whether the area holds a point as a note reads it: inside its polygon or within
     /// [`EDGE`] of one of its edges when it has one, else in its box with every edge [`EDGE`] out.
     pub fn holds_near(&self, lon: f64, lat: f64) -> bool {
         if self.polygon.is_empty() {
@@ -168,13 +168,13 @@ impl Region {
     }
 }
 
-/// How near an edge (degrees) a point is read as on it when a point is noted against an area of use (docs/adr/3700):
+/// How near an edge (degrees) a point is read as on it when a point is noted against an area of use:
 /// 10⁻⁹° (about 0.1 mm), far below an EPSG box's own precision (two decimals) and the noise two engines' inverse
 /// projections leave on a point exactly on an edge (a central meridian that is a zone's border), so the note does not
 /// turn on it.
 pub const EDGE: f64 = 1e-9;
 
-/// [`box_holds`] with every edge [`EDGE`] out (docs/adr/3700): the box a point's note reads.
+/// [`box_holds`] with every edge [`EDGE`] out: the box a point's note reads.
 pub fn box_holds_near([west, south, east, north]: [f64; 4], lon: f64, lat: f64) -> bool {
     box_holds(
         [west - EDGE, south - EDGE, east + EDGE, north + EDGE],
@@ -215,7 +215,7 @@ pub fn areas() -> &'static [AreaOfUse] {
             serde_json::from_str::<File>(include_str!("../../../../fixtures/crs/v1/areas.json"))
                 .map(|f| f.areas)
                 .unwrap_or_default();
-        // docs/adr/4900: the polygons of the extents that are not just their boxes.
+        // the polygons of the extents that are not just their boxes.
         let polygons = serde_json::from_str::<Polygons>(include_str!(
             "../../../../fixtures/crs/v1/area-polygons.json"
         ))
@@ -231,12 +231,12 @@ pub fn areas() -> &'static [AreaOfUse] {
     })
 }
 
-/// docs/adr/5300: the area of an EPSG extent whose polygon is carried (a registry system's area of that extent).
+/// the area of an EPSG extent whose polygon is carried (a registry system's area of that extent).
 pub fn extent_area(code: u32) -> Option<&'static AreaOfUse> {
     areas().iter().find(|a| a.extent == Some(code))
 }
 
-/// docs/adr/5300: the region a datum operation's points are read against: its extent's polygon where carried, else
+/// the region a datum operation's points are read against: its extent's polygon where carried, else
 /// its box; none for an operation without an area (the datum stays).
 pub fn operation_region(op: &kentos_geometry_core::crs::operation::Operation) -> Option<Region> {
     match (op.extent.and_then(extent_area), op.area) {
@@ -311,8 +311,8 @@ impl System {
         })
     }
 
-    /// The system as the transforms read it (docs/adr/0167 §3; the web's
-    /// `systemOf`); none for the local one and an unknown datum.
+    /// The system as the transforms read it
+    /// (docs/adr/0167 §3); none for the local one and an unknown datum.
     pub fn transform_system(&self) -> Option<kentos_geometry_core::crs::System> {
         use kentos_geometry_core::crs::{Datum, System as Of};
         if self.projection.as_deref() == Some("Pseudo-Mercator") {
@@ -358,7 +358,7 @@ mod tests {
 
     #[test]
     fn the_turkish_zones_read_their_polygons() {
-        // docs/adr/4900: TUREF / TM30's extent leaves the Sea of Marmara out; its box holds it.
+        // TUREF / TM30's extent leaves the Sea of Marmara out; its box holds it.
         let tm30 = area(5254).expect("TM30");
         assert_eq!(tm30.extent, Some(1525));
         let (lon, lat) = (28.9, 40.75);
@@ -369,7 +369,7 @@ mod tests {
         assert!(area(32636).expect("UTM 36N").polygon.is_empty());
     }
 
-    /// docs/adr/5300: the datum operations' area is extent 1237's polygon: Burgas is in their box, not in it.
+    /// the datum operations' area is extent 1237's polygon: Burgas is in their box, not in it.
     #[test]
     fn a_datum_operation_reads_its_extent_s_polygon() {
         let ed50 = system(23035)
@@ -397,7 +397,7 @@ mod tests {
         assert!(operation_region(&same).is_none());
     }
 
-    /// Every registry system but the local one has EPSG's area of use (docs/adr/2500 §3); the boxes hold their own
+    /// Every registry system but the local one has EPSG's area of use; the boxes hold their own
     /// zone's middle and not a neighbour's, and one crossing the antimeridian holds both its ends.
     #[test]
     fn every_registry_system_but_the_local_one_has_its_area_of_use() {

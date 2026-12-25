@@ -5,7 +5,7 @@ kurulu, CBS ve CAD uygulamaları için bileşen kütüphanesi.
 
 ```sh
 make showcase                   # vitrin uygulaması: KentOS CAD (apps/ui-showcase)
-make test-desktop               # kütüphane ve vitrin testleri (pnpm rust:test:desktop)
+make test-desktop               # kütüphane ve vitrin testleri
 cargo doc -p kentos-ui --open   # API belgeleri
 cargo run -p kentos-ui-showcase -- snapshot ekran.png   # pencere açmadan ekran görüntüsü
 ```

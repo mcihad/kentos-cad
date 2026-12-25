@@ -1,4 +1,4 @@
-//! The unit applied once (plan/map-cad.md MAP-02, docs/adr/2100): DXF files in millimetres, centimetres, inches, feet
+//! The unit applied once (docs/adr/2100): DXF files in millimetres, centimetres, inches, feet
 //! and metres read into a metre project put every point, height, radius and text size where an independent reader's
 //! block decomposition puts it, times the unit's length (`scripts/fixtures/dxf_units_once_cases.py`, no KentOS code). A
 //! unit taken twice — a block's points, a nested insert's offset, a height or a text's size scaled again — would put a

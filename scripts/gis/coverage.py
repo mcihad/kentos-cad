@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The coverage matrix of commands and processing tools (docs/adr/0548; plan/gis.md CBS-41): not command names alone but
+"""The coverage matrix of commands and processing tools: not command names alone but
 operation + option + data type + host, each cell with the shared cases that exercise it.
 
 Product commands (catalog/v1/commands.json: the Rust catalog kentos-commands writes and its tests hold,

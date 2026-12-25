@@ -1,4 +1,4 @@
-"""Referanstan kot ver (`cad.entities.raise`, docs/adr/3780) through the SDK, held by this
+"""Referanstan kot ver (`cad.entities.raise`) through the SDK, held by this
 test's own arithmetic (no KentOS code in the expectations).
 
 On the shared cases' drawing (scripts/fixtures/raise_cases.py's setup):

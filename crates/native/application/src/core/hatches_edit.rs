@@ -1,7 +1,7 @@
 //! `cad.hatches.edit` v1 (docs/adr/0329 §4): a hatch's boundary written as objects again (HATCHEDIT's Recreate
 //! boundary), its region found again around a point (Reselect), islands added and taken away, its tie broken; each as
 //! one undo step named after the edit. A tied hatch is cut again from its objects by the document's own rule
-//! (`Document::recut_hatch`); another has its region cut by the areas given. The web is paused (docs/adr/0228): the
+//! (`Document::recut_hatch`); another has its region cut by the areas given. The web is paused: the
 //! desktop's handler alone, passing `fixtures/commands/v1/cad.hatches.edit.json`.
 
 use std::collections::HashSet;

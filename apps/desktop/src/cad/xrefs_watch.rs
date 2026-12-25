@@ -1,4 +1,4 @@
-//! External references followed while the drawing is open (docs/adr/0349 §3; plan/cad.md `CAD-REF-09`): every five
+//! External references followed while the drawing is open (docs/adr/0349 §3): every five
 //! seconds each loaded reference's file is looked at (its size and change time; the SHA-256 only when they moved), and
 //! a source that changed is told by a card over the drawing with the sheets and named views it affects — Yeniden yükle,
 //! Dış başvurular, Kapat. Nothing is loaded or saved by itself. When the drawing opens, `cad.assets.check` says the

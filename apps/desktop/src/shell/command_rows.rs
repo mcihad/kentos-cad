@@ -1,4 +1,4 @@
-//! A command's handler as a row (plan/bakim.md BK-32): the feature that runs a command says so in its own file, and
+//! A command's handler as a row: the feature that runs a command says so in its own file, and
 //! the program's list (command_list.rs at the crate's root) names the features. The shell's runner looks the id up
 //! and names no command.
 //!

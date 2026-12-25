@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""What an agent reads of an answer about a drawing that hides fields (docs/adr/0738 §1), written from the ADR
+"""What an agent reads of an answer about a drawing that hides fields, written from the ADR
 without KentOS code: fixtures/agent-veil/v1/cases.json. Each case gives the hidden fields' names, the values they
 hold in the drawing, an answer and the answer as the agent reads it.
 
-The rules (ADR 0738 §1):
+The rules:
 - an attribute map (an object under `attrs` or `values`): a hidden field's value (anything but null) is written
   ‹gizli›; other values are cut as answers are;
 - a join view (an object with `columns` whose items name a `field`): the `cells` of every row and the `sum`,
@@ -13,7 +13,7 @@ The rules (ADR 0738 §1):
 - a statistic (an object with `read` whose `field` is a hidden field): `read`, `skipped`, `sum`, `mean`, `min`,
   `max`, `std` are written ‹gizli›;
 - any text: a hidden value it quotes (“…”) is written ‹gizli› between the quotes;
-- a drawing's text or table (an object whose `kind` is `text` or `table`, docs/adr/0743 §5): in its `text` and in
+- a drawing's text or table (an object whose `kind` is `text` or `table`): in its `text` and in
   every one of its `cells`, a hidden value of three letters or more that stands as whole words (a word: a run of
   letters and digits; a value of up to four words with what lies between them) is written ‹gizli›, the longest first,
   quoted or not;
@@ -185,7 +185,7 @@ CASES = [
                         "summary": {"added": ["u1"]}, "planId": "p"}),
     ("Kaydın girdisi", {"calls": [{"command": "cad.entities.set", "input": {"attrs": {"TC": "12345678901"}}}]}),
     ("Sayılar ve mantıksal değerler", {"attrs": {"TC": 5, "Malik": True, "Kat": 3}}),
-    # A drawing's text or table writes its words (docs/adr/0743 §5).
+    # A drawing's text or table writes its words.
     ("Yazıda gizli değer", {"uid": "u5", "entity": {"kind": "text", "id": 5, "layerId": "yazi", "attrs": {},
                                                     "p": {"x": 0.0, "y": 0.0}, "text": "Malik: Ali Yılmaz",
                                                     "height": 2.5, "rotation": 0.0}}),

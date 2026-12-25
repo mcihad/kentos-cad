@@ -85,8 +85,8 @@ impl Family {
         }
     }
 
-    /// Harflerin ortalama genişliği (em), Türkçe arayüz metninde ölçülmüş
-    /// (`scripts/fonts/ui_fonts.py --advance`): normal ve yarı kalın. Sistemin
+    /// Harflerin ortalama genişliği (em), Türkçe arayüz metninde ölçülmüş:
+    /// normal ve yarı kalın. Sistemin
     /// yazı tipi bilinmediği için geniş bir sans (DejaVu Sans) gibi sayılır:
     /// yazı kesilmez, şerit biraz erken küçülür.
     const fn advance(self) -> (f32, f32) {

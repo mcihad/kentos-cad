@@ -485,7 +485,7 @@ impl Default for Coords {
     }
 }
 
-// No conversion makes a path of places alone or lets its Zs go unseen (plan/geometri.md GM-23): a path is built in its
+// No conversion makes a path of places alone or lets its Zs go unseen: a path is built in its
 // dimension (`plane`, `ends`, `begin`, `pick`, `read`), and a write back takes the places and the Zs together
 // (`into_written`).
 

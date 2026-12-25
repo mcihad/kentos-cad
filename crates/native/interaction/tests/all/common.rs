@@ -55,7 +55,7 @@ pub struct Bench {
     pub views: Vec<ViewChange>,
     /// Object tracking (docs/adr/0085): off in these tests unless one acquires a point.
     pub tracking: ObjectTracking,
-    /// Seçili katmanlarda önle's layers (docs/adr/0162 §1).
+    /// Seçili katmanlarda önle's layers.
     /// The last write the bonds refused (docs/adr/0790 §2).
     pub refused: Option<kentos_commands::CommandError>,
     /// The last measurement for the host's box (docs/adr/9328).

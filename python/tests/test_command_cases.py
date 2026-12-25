@@ -38,7 +38,7 @@ import kentos.cad as cad  # noqa: E402
 import kentos.cad._runtime as cad_runtime  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-# The catalog's queries: commands that write nothing (docs/adr/0741 §1).
+# The catalog's queries: commands that write nothing.
 QUERIES = {
     c["id"]
     for c in json.loads((ROOT / "catalog/v1/commands.json").read_text("utf-8"))["commands"]
@@ -52,7 +52,7 @@ _KCAD_SPEC.loader.exec_module(_KCAD)
 # `KENTOS_CASES_ONLY=cad.rasters,cad.walls` runs only the files whose names hold one of the words (the desktop's rule).
 ONLY = [w for w in os.environ.get("KENTOS_CASES_ONLY", "").split(",") if w]
 FILES = sorted(p for p in (ROOT / "fixtures/commands/v1").glob("*.json") if not ONLY or any(w in p.name for w in ONLY))
-# The folder `$tmp:name` files are written in (a command that writes a file, docs/adr/0517): the run's own.
+# The folder `$tmp:name` files are written in (a command that writes a file): the run's own.
 TMP = Path(tempfile.mkdtemp(prefix="kentos-cases-"))
 
 
@@ -65,9 +65,9 @@ def paths(value: str) -> str:
 class Case:
     def __init__(self, command: str, setup: dict[str, Any], steps: list[dict[str, Any]], at: str) -> None:
         self.wrapper = cad.command(command)
-        # A bound layer's file in the setup is a fixture's path (docs/adr/0503).
+        # A bound layer's file in the setup is a fixture's path.
         setup_text = re.sub(r"\$fixture:([^\s\"]+)", lambda m: str(ROOT / "fixtures" / m.group(1)), json.dumps(setup))
-        # A file the case puts in its own folder (a map work item's moved file, docs/adr/1201 §1), as the desktop's
+        # A file the case puts in its own folder (a map work item's moved file), as the desktop's
         # runner fills it in.
         setup_text = re.sub(r"\$tmp:([^\s\"]+)", lambda m: json.dumps(str(TMP / m.group(1)))[1:-1], setup_text)
         if setup.get("version") == 2:
@@ -92,9 +92,9 @@ class Case:
         # Block ids taken by `captureBlock`, and the setup's (docs/adr/0144).
         self.blocks: dict[str, str] = {}
         self.setup_blocks = [b.id for b in self.doc.blocks()]
-        # The layer the last command added or would add (`$layer`, docs/adr/0208 §15).
+        # The layer the last command added or would add (`$layer`).
         self.layer: str | None = None
-        # The layers the last command that added any added or would add, by their number (`$layer:1` …, docs/adr/0210 §11).
+        # The layers the last command that added any added or would add, by their number (`$layer:1` …).
         self.fresh: list[str] = []
 
     def held(self) -> tuple[str, bool, bool, bool]:
@@ -194,7 +194,7 @@ class Case:
                 if "returns" in step:
                     assert label == step["returns"], f"{at}: returned {label!r}"
             elif op == "reopen":
-                # The project saved as a .kcad file and opened again (docs/adr/1260 §5): what follows runs on what the
+                # The project saved as a .kcad file and opened again: what follows runs on what the
                 # file keeps, the undo chain gone.
                 self.doc = cad.Document.from_bytes(self.doc.to_bytes())
                 before = self.doc.revision
@@ -207,7 +207,7 @@ class Case:
                 _, snapshot = _KCAD.read(self.doc.to_bytes())
                 self.uids[step["as"]] = snapshot["casework"][step.get("index", 0)]["id"]
             elif op == "copyFile":
-                # A file changed by someone else between two steps (another program's edit of a bound table, docs/adr/0538).
+                # A file changed by someone else between two steps (another program's edit of a bound table).
                 assert step["to"].startswith("$tmp:"), f"{at}: “to” is not a $tmp: file"
                 target = Path(paths(step["to"]))
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -253,7 +253,7 @@ class Case:
         else:
             outcome = wrapper.run(self.doc, typed, op=step["op"])
         got = wire(outcome)
-        # A plan, a validation, a query's execute and a refused one leave the drawing as it was (docs/adr/0741 §1).
+        # A plan, a validation, a query's execute and a refused one leave the drawing as it was.
         why = writes_nothing(step, wrapper, got)
         if why:
             assert self.held() == held, f"{at}: {why} çizimi değiştirdi: önce {held}, sonra {self.held()}"
@@ -262,7 +262,7 @@ class Case:
             # A step that only prepares the case (a dimension tied before the command, docs/adr/0296): any answer.
             return
         # `$layer:K`: the layers the command added (execute) or would add (plan), ids the tree did not have, by their
-        # number (docs/adr/0210 §11); a command that adds none leaves the last ones.
+        # number; a command that adds none leaves the last ones.
         fresh = sorted({s for s in strings(got) if re.fullmatch(r"layer-\d+", s) and s not in layers_before}, key=lambda s: int(s[6:]))
         if fresh:
             after = self.layer_ids()
@@ -291,7 +291,7 @@ class Case:
             slot = got["output"]["id"]
             assert self.slots()[slot].uid == uid, f"{at}: output.uid {uid} is not slot {slot}'s"
             want["output"]["uid"] = uid
-        # “$uid” in a list of ids (cad.records.create, docs/adr/0410): each the persistent id of the slot beside it.
+        # “$uid” in a list of ids (cad.records.create): each the persistent id of the slot beside it.
         wanted = want.get("output") if isinstance(want.get("output"), dict) else {}
         if isinstance(wanted.get("uids"), list) and "$uid" in wanted["uids"]:
             slots = self.slots()
@@ -301,7 +301,7 @@ class Case:
                 uid, slot = got["output"]["uids"][i], got["output"]["ids"][i]
                 assert slots[slot].uid == uid, f"{at}: output.uids[{i}] {uid} is not slot {slot}'s"
                 wanted["uids"][i] = uid
-        # “$uid” in `added` (cad.sensors.ingest, docs/adr/0646 §4): each the persistent id of an object the drawing holds.
+        # “$uid” in `added` (cad.sensors.ingest): each the persistent id of an object the drawing holds.
         if isinstance(wanted.get("added"), list) and "$uid" in wanted["added"]:
             held = {r.uid for r in self.slots().values()}
             for i, w in enumerate(wanted["added"]):
@@ -438,7 +438,7 @@ class Case:
                     else:
                         assert block.id == self.fill(id, at), f"{at}: {name} is {block.id}"
             elif key == "layers":
-                # The layer tree, every node whole; `$layer` the one a command added (docs/adr/0208 §15).
+                # The layer tree, every node whole; `$layer` the one a command added.
                 same(json.loads(self.doc._session.layers()), self.fill(want, at), f"{at}: layers")
             elif key in ("activeLayer", "name"):
                 # The active layer and the drawing's name (docs/adr/0248 §2, §5).
@@ -498,7 +498,7 @@ class Case:
     def block_ids(self, value: Any, at: str) -> Any:
         """An expected object with its block ids (`$blockOf:Ad`, `$block:name`) and the persistent ids of the objects it
         names (`$uidOf:12`: a linked text's object, docs/adr/0175 §4; `$uid:name`: a captured one, a relation's
-        parent, docs/adr/0405) and an external reference's source file (`$fixture:`, docs/adr/0348) filled in; nothing else
+        parent) and an external reference's source file (`$fixture:`, docs/adr/0348) filled in; nothing else
         is a placeholder."""
         if isinstance(value, str):
             placeholder = (
@@ -618,7 +618,7 @@ def same(got: Any, want: Any, at: str, within: float | None = None, relative: bo
     """Equal as JSON, numbers as numbers (the file's 1 is 1.0); an expected "$any" takes whatever is there (a reader's
     report, docs/adr/0257 §3). With `within`, numbers within it of each other (a transcendental value the reference
     rounds once, docs/adr/0289 §4); with `relative` too, within it of the expected number's size, at least 1 (a haul
-    fleet's seconds, litres and ratios, docs/adr/0936 §2)."""
+    fleet's seconds, litres and ratios)."""
     if want == "$any":
         return
     if isinstance(want, dict):

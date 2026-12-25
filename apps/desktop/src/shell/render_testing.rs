@@ -1,4 +1,4 @@
-//! The drawing area's visual conformance (plan/render.md RM-16, docs/adr/9224), the core's test kit (docs/adr/9199
+//! The drawing area's visual conformance (docs/adr/9224), the core's test kit (docs/adr/9199
 //! §4.11): what the area shows right after an edit, the camera untouched, against what an app that opens the edited
 //! drawing afresh shows with the same camera.
 //!

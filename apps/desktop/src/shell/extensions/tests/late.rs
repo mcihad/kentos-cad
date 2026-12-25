@@ -1,4 +1,4 @@
-//! A late answer does not reach a panel opened again (plan/eklenti.md ADIM 22 › Tanım ve oturum, PY-UI-17: "pencere
+//! A late answer does not reach a panel opened again (PY-UI-17: "pencere
 //! kapanması, kaldırma ve belge değişimi geç geri çağırmayı etkisiz kılar"; docs/adr/8057 §117): a panel closed while
 //! its command ran and opened again is a new panel; the old run's rows and its `ctx.panel` calls do not reach it.
 

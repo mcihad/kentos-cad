@@ -43,7 +43,7 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
 }
 
 // Duvar, Çizgiden duvar and the wall's own fields (docs/adr/0339 §5), held together by
-// fixtures/commands/v1/cad.walls.{create,convert,edit}.json. The web is paused (docs/adr/0228).
+// fixtures/commands/v1/cad.walls.{create,convert,edit}.json. The web is paused.
 fn cad_walls_create() -> CommandDescriptor {
     CommandDescriptor {
         title: "Duvar oluştur".into(),
@@ -358,9 +358,9 @@ fn cad_columns_distances() -> CommandDescriptor {
 }
 
 // Kapı, Pencere, Boşluk and Açıklığı düzenle (docs/adr/0341 §4), held together by
-// fixtures/commands/v1/cad.openings.{create,edit}.json. The web is paused (docs/adr/0228).
+// fixtures/commands/v1/cad.openings.{create,edit}.json. The web is paused.
 // Mahal, Mahali düzenle and Metraj (docs/adr/0342 §4), held together by
-// fixtures/commands/v1/cad.spaces.{create,edit,quantities}.json. The web is paused (docs/adr/0228).
+// fixtures/commands/v1/cad.spaces.{create,edit,quantities}.json. The web is paused.
 fn cad_spaces_number() -> CommandDescriptor {
     CommandDescriptor {
         title: "Mahalleri numarala".into(),

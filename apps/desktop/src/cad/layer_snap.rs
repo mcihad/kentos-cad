@@ -1,4 +1,4 @@
-//! A layer's own snapping in the layer tree (docs/adr/0163 §4), as the web's:
+//! A layer's own snapping in the layer tree (docs/adr/0163 §4):
 //! the row's magnet (the general
 //! kinds, off, or kinds of its own; a group's from its layers) and the row
 //! menu's Kenet ▸. A group's magnet and menu write to all its layers (a group

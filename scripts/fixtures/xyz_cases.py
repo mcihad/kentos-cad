@@ -13,7 +13,7 @@ gives none; an XY object stays XY.
 Exact arithmetic: places, fractions along the edges and Zs are fractions; a place on an arc needs √2, taken from the
 integers' square root to 200 bits. A slope bounds a tolerance; it is not a reference value.
 
-Cases (plan/geometri.md GM-22, GM-23): Yönü çevir, Taşı, aynala, Ölçekle, köşe ekle (on a straight edge and an
+Cases: Yönü çevir, Taşı, aynala, Ölçekle, köşe ekle (on a straight edge and an
 arc), köşe sil, Sadeleştir, Patlat, Kır (at a point, between two points, round a ring, on an arc, with a missing Z, an
 XY object, a level one, across edges whose lengths are not exact), Buda, Parçala (equal parts, a length), Pah and köşe
 yuvarla at a path's corner, köşe yuvarla between two lines, the area operations (union, difference and intersection,

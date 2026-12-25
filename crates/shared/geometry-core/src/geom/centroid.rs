@@ -1,4 +1,4 @@
-//! The centroid of an area (docs/adr/0100 §3, 0163 §1): the rings' first
+//! The centroid of an area (docs/adr/0163 §1): the rings' first
 //! moments relative to the first vertex (projected coordinates of millions
 //! of metres would cancel away the decimals otherwise), a bulged edge's
 //! circular segment exactly, holes subtracted, a multi-part area's parts

@@ -21,7 +21,7 @@ use crate::entity::{HatchPattern, Shape};
 use crate::text::TextAlign;
 use crate::vec2::Vec2;
 
-// Parts of this file in their own files (plan/bakim.md BK-40), at their old paths.
+// Parts of this file in their own files, at their old paths.
 #[path = "arch/stairs.rs"]
 mod stairs;
 use kentos_num::{PI, atan, atan2, cos, hypot, maximum, minimum, round_half_up, sin};

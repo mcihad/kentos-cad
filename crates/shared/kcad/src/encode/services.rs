@@ -1,6 +1,5 @@
 //! A layer node's map service and feed, and the project's connections
-//! (document schema 32, docs/specs/kcad-v2.md §6.5 and §6.4,
-//! docs/adr/0208 §2): each checked whole by the contract's rules, as the
+//! (document schema 32, docs/specs/kcad-v2.md §6.5 and §6.4): each checked whole by the contract's rules, as the
 //! readers check it, its keys sorted as RFC 8949 sorts them. A flag is
 //! written only when it is true; a list only when it is not empty.
 
@@ -113,7 +112,7 @@ impl<'d> Encoder<'d> {
         ])
     }
 
-    /// A layer's map service (docs/adr/0208 §2), on a layer only, checked whole.
+    /// A layer's map service, on a layer only, checked whole.
     pub(super) fn service(
         &mut self,
         kind: LayerNodeType,
@@ -183,7 +182,7 @@ impl<'d> Encoder<'d> {
         self.sorted(f)
     }
 
-    /// Where a layer's objects came from (docs/adr/0208 §10), on a layer only, checked whole.
+    /// Where a layer's objects came from, on a layer only, checked whole.
     pub(super) fn feed(
         &mut self,
         kind: LayerNodeType,
@@ -223,7 +222,7 @@ impl<'d> Encoder<'d> {
         self.sorted(f)
     }
 
-    /// The project's connections (docs/adr/0208 §2), checked whole, without secrets.
+    /// The project's connections, checked whole, without secrets.
     pub(super) fn connections(&mut self, list: &'d [ServiceConnection]) -> Result<(), KcadError> {
         if let Some(problem) = connections_problem(list) {
             return Err(self.fail(Code::BadValue, &problem));

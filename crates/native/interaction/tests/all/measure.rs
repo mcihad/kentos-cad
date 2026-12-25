@@ -120,7 +120,7 @@ fn at(b: &mut Bench, lon: f64, lat: f64) {
     b.click(lon - common::E, lat - common::N);
 }
 
-/// GIS-040 (docs/adr/1097): in a geographic project Mesafe ölç measures on the ellipsoid, in metres: 0.103° of
+/// GIS-040: in a geographic project Mesafe ölç measures on the ellipsoid, in metres: 0.103° of
 /// longitude is 9 287.328 m at 35.996° N and 5 747.400 m at 60° N (pyproj's Geod, WGS 84: 9287.328372554475 and
 /// 5747.3995815299195), never “0.103 m”; Alan hesapla's 2° square from 36° N is 39 510 856 108.41 m² with a perimeter
 /// of 799 896.451 m (pyproj: 39510856108.41333 and 799896.451280943; a square this large so that its last corner is

@@ -182,8 +182,7 @@ impl VertexPanel {
 }
 
 /// What a click on the row at `at` selects: it alone; with Ctrl the
-/// selection with it turned over; with Shift the run from `anchor` (the
-/// web's `clickRows`).
+/// selection with it turned over; with Shift the run from `anchor`.
 pub fn click_rows(
     selected: &BTreeSet<At>,
     rows: &[At],
@@ -211,8 +210,8 @@ pub fn click_rows(
     BTreeSet::from([key])
 }
 
-/// Where the editor goes after a cell (docs/adr/0172 §4; the web's
-/// `nextVertexCell`), by the rows' order: Enter down the column (to the next
+/// Where the editor goes after a cell
+/// (docs/adr/0172 §4), by the rows' order: Enter down the column (to the next
 /// row whose cell is edited), Tab right (Yarıçap to the next row's Y),
 /// Shift+Tab left; none past the ends.
 pub fn next_cell(

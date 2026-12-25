@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The shared cases of `cad.images.edit` (docs/adr/0350 §1; plan/cad.md CAD-REF-16).
+"""The shared cases of `cad.images.edit` (docs/adr/0350 §1).
 
     python3 scripts/fixtures/images_edit_cases.py           # writes the file
     python3 scripts/fixtures/images_edit_cases.py --check   # writes nothing; compares

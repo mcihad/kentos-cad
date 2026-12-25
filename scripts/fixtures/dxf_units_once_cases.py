@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The unit applied once (plan/map-cad.md MAP-02, docs/adr/2100): DXF files written in millimetres, centimetres,
+"""The unit applied once (docs/adr/2100): DXF files written in millimetres, centimetres,
 inches, feet and metres by ezdxf, and where every point, height and text height lands in metres, as ezdxf itself
 places them (its recursive block decomposition) times the unit's length, without KentOS code.
 

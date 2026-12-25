@@ -4,7 +4,7 @@
 use super::*;
 use crate::properties::Coord;
 
-// The large kinds' rows, each in its own function (plan/bakim.md BK-40).
+// The large kinds' rows, each in its own function.
 mod notes;
 mod roof;
 mod shapes;
@@ -42,7 +42,7 @@ pub(super) fn turn(deg: f64) -> String {
     fixed(((deg % 360.0) + 360.0) % 360.0, 4)
 }
 
-/// A route's measures (docs/adr/0224 §6), read-only (the vertex table
+/// A route's measures, read-only (the vertex table
 /// writes them): a line's `M (başlangıç)` and `M (bitiş)`, a polyline's `M`
 /// from its first measured vertex to its last, with a note when some
 /// vertices have none; nothing for an object without a measure. The
@@ -242,7 +242,7 @@ pub(super) fn entity_sections(doc: &Document, e: &Entity, locked: bool) -> Vec<S
         )
         .editor(edit(layer_editor(doc, &ids, Some(&base.layer_id)))),
     ];
-    // A record is not drawn (docs/adr/0410 §4): no colour or transparency.
+    // A record is not drawn: no colour or transparency.
     let drawn = e.has_geometry();
     if drawn {
         general.push(Row::text("Renk", color_text(color)).editor(edit(color_editor(&ids, color))));
@@ -505,7 +505,7 @@ pub(super) fn entity_sections(doc: &Document, e: &Entity, locked: bool) -> Vec<S
         // A picture's source, place, size, turn, see-through share, clip and mirror (docs/adr/0192 §4).
         Entity::Image(_) => geo.extend(shapes::image(&kit)),
         Entity::Raster(_) | Entity::PointCloud(_) => {}
-        // A record has no geometry (docs/adr/0410): its attributes are its rows.
+        // A record has no geometry: its attributes are its rows.
         Entity::Record(_) => {}
         // Its note, height, turn, arrowhead and mask, its corners and length (docs/adr/0146 §7).
         Entity::Leader(l) => {
@@ -526,7 +526,7 @@ pub(super) fn entity_sections(doc: &Document, e: &Entity, locked: bool) -> Vec<S
         title: "Genel".into(),
         rows: general,
     }];
-    // A record has no geometry (docs/adr/0410 §4): no section for it.
+    // A record has no geometry: no section for it.
     if drawn {
         sections.push(Section {
             id: "geometry".into(),
@@ -693,7 +693,7 @@ pub(super) fn entity_sections(doc: &Document, e: &Entity, locked: bool) -> Vec<S
                 .collect(),
         });
     }
-    // The layer's fields first, each by its kind (docs/adr/0199 §5); the keys no field names after them, as text.
+    // The layer's fields first, each by its kind; the keys no field names after them, as text.
     let fields = layers
         .get(&base.layer_id)
         .map(|n| n.fields.clone())

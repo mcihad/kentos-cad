@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The shared cases of `cad.entities.flatten` (2B düzleme indir; docs/adr/1061 §4; plan/cad-advanced.md CAD-ADV-17).
+"""The shared cases of `cad.entities.flatten` (2B düzleme indir; docs/adr/1061 §4).
 
     python3 scripts/fixtures/flatten_command_cases.py           # writes the file
     python3 scripts/fixtures/flatten_command_cases.py --check   # writes nothing; compares

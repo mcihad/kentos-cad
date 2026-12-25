@@ -293,8 +293,8 @@ impl CornerTool {
         }
     }
 
-    /// Writes the corner through `cad.entities.fillet` or `.chamfer` (docs/adr/0250; the web's
-    /// `commit`): the sides take their whole new geometry, the arc or the cut is a new object
+    /// Writes the corner through `cad.entities.fillet` or `.chamfer`
+    /// (docs/adr/0250): the sides take their whole new geometry, the arc or the cut is a new object
     /// from the first side; without Kırp only the arc or the cut is added. A refusal leaves the
     /// corner picked.
     fn commit(&mut self, op: Op, cx: &mut Context<'_>) {

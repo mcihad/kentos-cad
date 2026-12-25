@@ -7,8 +7,8 @@
 //!   for as long as the app lives.
 //!
 //! Every ring is a solid hatch written through `cad.donut.create`, its
-//! own object and undo step (“Ekle”); the ring says nothing but its point,
-//! as on the web. The rings' points are the shared core's (`donut_rings`).
+//! own object and undo step (“Ekle”); the ring says nothing but its point.
+//! The rings' points are the shared core's (`donut_rings`).
 
 use kentos_commands::DonutCreate;
 use kentos_geometry_core::tools::drawing::donut_rings;

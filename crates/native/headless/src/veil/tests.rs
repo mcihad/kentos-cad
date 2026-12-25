@@ -1,4 +1,4 @@
-//! The veil (veil.rs, docs/adr/0738, 0743; docs/adr/8057 §103).
+//! The veil (veil.rs; docs/adr/8057 §103).
 
 use super::*;
 use serde_json::json;

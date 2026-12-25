@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The rule catalog's baseline, measured from written IFC files (plan/bim-plan.md BIM-01 “Başlangıç ölçümü”,
-plan/ifc-uyum.md IFC-01; docs/adr/8062 §7) by IfcOpenShell, not by KentOS: for each file, how many objects of each of
+"""The rule catalog's baseline, measured from written IFC files
+(docs/adr/8062 §7) by IfcOpenShell, not by KentOS: for each file, how many objects of each of
 EK-5's classes it holds and, for every mandatory row of EK-6 and EK-7 whose class it holds, on how many of the class's
 objects the row's value is there (an attribute set and not blank, a property or quantity in its set, a material with a
 name, the relation made). A predefined type of NOTDEFINED is there but said; a material's name is checked for EK-6's

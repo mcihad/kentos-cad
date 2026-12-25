@@ -110,10 +110,9 @@ impl App {
 
     /// After every message: the geometry store takes the drawing's changes
     /// and the selection lets go of objects that are gone (an undo, a
-    /// delete, another editor's deletion taken in from the cloud; the web's
-    /// `selection.retain` on `changed`), only when the drawing changed
+    /// delete, another editor's deletion taken in from the cloud), only when the drawing changed
     /// (docs/adr/0029). It keys on the generation, which changes from outside
-    /// move too; the revision is the saves' (docs/adr/0040). The snap marker
+    /// move too; the revision is the saves'. The snap marker
     /// belongs to a running tool.
     pub(crate) fn follow_document(&mut self) {
         if !self.session.is_running() {
@@ -211,7 +210,7 @@ impl App {
         // What the drawing area's device can draw with, known after its first frame (AA-01).
         self.sync_device();
         // What a layer left out over a limit is said once a layer and kind: a line's markers and
-        // waves (plan/render.md RM-11).
+        // waves.
         for (name, kind, n) in self.viewport.take_dropped() {
             use crate::style::scene::LeftOut;
             // The count and the limit written alike (12.345), as the rest of the app writes counts.
@@ -450,7 +449,7 @@ impl App {
             Message::Assistant(event) => return self.assistant_event(event),
             Message::Extensions(event) => return self.extensions_event(event),
             Message::Works(event) => return self.works_event(event),
-            // The layer tree's changes go through the document, as on the web: visibility
+            // The layer tree's changes go through the document: visibility
             // and lock are edits (unsaved) but not undo steps.
             // Through `cad.layers.set`, as Python and MCP do (docs/adr/0248 §6).
             Message::LayerVisible(id) => self.toggle_layer_visible(&id),

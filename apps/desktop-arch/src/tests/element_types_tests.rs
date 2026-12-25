@@ -1,4 +1,4 @@
-//! Eleman tipleri (docs/adr/8106; plan/bim-plan.md BIM-12's first acceptance) worked by hand: the section building's
+//! Eleman tipleri (docs/adr/8106) worked by hand: the section building's
 //! first column made a type (Tipe çevir), its sixteen columns tied to it through Öznitelikler's Tip list, one given its
 //! own width there (an exception). The type's width typed in the window, the plan says before Uygula what follows;
 //! after it fifteen columns follow and the one with its own width keeps it; Öznitelikler says where each value comes

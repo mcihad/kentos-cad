@@ -296,7 +296,7 @@ impl App {
         let registry = self.extensions.registry.as_ref();
         let manifest = registry.and_then(|r| r.manifest(&e.id));
         let mut form = Form::new().label_width(120.0).section(e.name.clone());
-        // Another installed extension it reads as (docs/adr/8059 §14): the one installed in spite of the warning.
+        // Another installed extension it reads as: the one installed in spite of the warning.
         let (same, near): (Vec<_>, Vec<_>) = e.resemblances.iter().cloned().partition(|r| r.exact);
         if !same.is_empty() {
             form = form.wide(Banner::warning(format!(
@@ -330,7 +330,7 @@ impl App {
             }
             form = form.wide(label::caption(said));
         }
-        // Retired by its publisher, with its replacement (plan/eklenti.md ADIM 22A › Emeklilik ve devir; §119): said
+        // Retired by its publisher, with its replacement: said
         // before what it is, with the way to the replacement when it is not installed.
         if let Some(d) = manifest.and_then(|m| m.deprecation.as_ref()) {
             form = form.wide(self.retired_banner(d));
@@ -685,7 +685,7 @@ fn report_card<'a>(
             Err(p) => format!("Çalışmaz: {}", p.message),
         }),
     );
-    // What it reads as among the installed extensions (docs/adr/8059 §14): before the review, while browsing.
+    // What it reads as among the installed extensions: before the review, while browsing.
     if let Some(r) = registry {
         let installed: Vec<Known> = r
             .extensions()
@@ -869,7 +869,7 @@ fn review_form<'a>(p: &'a Pending, manifest: Option<&'a Manifest>) -> Element<'a
     use kentos_extensions::resemblance::sentences;
     let r = &p.review;
     let mut form = Form::new().label_width(120.0);
-    // What it reads as, first (docs/adr/8059 §14): an imitation a warning to answer, a resemblance said.
+    // What it reads as, first: an imitation a warning to answer, a resemblance said.
     let (imitations, near): (Vec<_>, Vec<_>) = r.resemblances.iter().partition(|x| x.exact);
     if !imitations.is_empty() {
         let imitations: Vec<_> = imitations.into_iter().cloned().collect();

@@ -1,5 +1,5 @@
-//! Nesne ekleri (docs/adr/0225 §1, §2; the web's `app/attachments.ts`,
-//! `ui/attachments/`): an object's photos and documents as Öznitelikler, the
+//! Nesne ekleri
+//! (docs/adr/0225 §1, §2): an object's photos and documents as Öznitelikler, the
 //! photo viewer, the hover card and the Bilgi tool show them, and the writes
 //! that add, rename, embed and remove them through `cad.entities.set`
 //! (operation `attachments`, one step “Ekler”).
@@ -153,7 +153,7 @@ fn base_name(path: &str) -> &str {
 #[derive(Debug, Clone)]
 pub enum Event {
     Add(Slot),
-    /// Ekle of a form's photos item (docs/adr/0407 §1): only photos are offered.
+    /// Ekle of a form's photos item: only photos are offered.
     AddPhotos(Slot),
     AddLink(Slot),
     Edit(Slot, usize),

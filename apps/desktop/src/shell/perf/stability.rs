@@ -1,4 +1,4 @@
-//! Whether the large mixed drawing holds still on a real GPU (plan/cad-advanced.md CAD-ADV-19, docs/adr/1062): the
+//! Whether the large mixed drawing holds still on a real GPU (docs/adr/1062): the
 //! window's own pictures (`Renderer::screenshot`, the app drawn as the user sees it) compared pixel by pixel, and the
 //! object snap asked at the same source points from views far apart.
 //!

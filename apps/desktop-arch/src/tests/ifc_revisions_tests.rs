@@ -1,4 +1,4 @@
-//! IFC revizyonlarını karşılaştır and BCF sorunları (docs/adr/8103; plan/ifc-uyum.md IFC-10) worked by hand: the
+//! IFC revizyonlarını karşılaştır and BCF sorunları (docs/adr/8103) worked by hand: the
 //! section building's two revisions (KentOS's file and the one IfcOpenShell changed: an interior wall moved 0.50 m
 //! north, the east wall REI 60 → REI 90) compared in the window; both rows marked and written as issues; the file read
 //! back in BCF sorunları, whose Çizimde seç finds the drawing's wall the moved wall's GlobalId stands for (the shared

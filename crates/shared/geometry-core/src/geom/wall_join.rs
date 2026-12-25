@@ -1,4 +1,4 @@
-//! Walls where they meet (docs/adr/0340 §2, plan/cad.md `CAD-ARCH-06`, `07`): a wall's lines are its own offsets
+//! Walls where they meet (docs/adr/0340 §2): a wall's lines are its own offsets
 //! (`geom::wall`); where walls meet they are cut, extended and interrupted so the walls read as one construction.
 //! Nothing is stored: the joints follow from the walls' paths, their join modes and their components' priorities.
 //!

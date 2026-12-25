@@ -1,4 +1,4 @@
-//! The JSON of the shapes whose points carry their Zs (docs/adr/9407 §5 and decision 16, plan/geometri.md GM-26): a
+//! The JSON of the shapes whose points carry their Zs (docs/adr/9407 §5 and decision 16): a
 //! point with a multi-point's other points, a line, a polyline and a polygon (their holes' and parts' as `Ring` and
 //! `Part` read them), a dimension. The contract's rule, read and written by the core:
 //!

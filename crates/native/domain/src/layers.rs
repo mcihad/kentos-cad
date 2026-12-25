@@ -18,7 +18,7 @@ pub struct LayerTree {
     roots: Vec<LayerNode>,
     active: String,
     /// Where each node is: child indices from the roots. An id a file repeats
-    /// resolves to its last node in tree order, as the web's index does.
+    /// resolves to its last node in tree order.
     paths: HashMap<String, Vec<usize>>,
     /// The number in the last `layer-N` id given or read: new layers count on
     /// from it, so an id is never given twice.
@@ -42,22 +42,22 @@ pub struct NewLayer {
     /// A layer's own snapping (docs/adr/0163 §4), kept by the node it makes
     /// (Başka çizimden al's layers, docs/adr/0193 §2); a group keeps none.
     pub snap: Option<LayerSnap>,
-    /// A layer's fields (docs/adr/0199 §1): an import's file gives them
+    /// A layer's fields: an import's file gives them
     /// (§6), Başka çizimden al keeps them; a group keeps none.
     pub fields: Vec<LayerField>,
-    /// A layer drawn from a map service, or where its objects came from
-    /// (docs/adr/0208 §2); a group keeps neither.
+    /// A layer drawn from a map service, or where its objects came from;
+    /// a group keeps neither.
     pub service: Option<ServiceLayer>,
     pub feed: Option<FeatureFeed>,
-    /// A data layer's table (docs/adr/9101 §2): its rows stay in the source; a group keeps none.
+    /// A data layer's table: its rows stay in the source; a group keeps none.
     pub data: Option<kentos_contracts::DataLayer>,
     /// A layer's time setting, a group's scenario and a scenario layer's
-    /// base layer (docs/adr/0210 §2): Senaryo oluştur's copies keep their
+    /// base layer: Senaryo oluştur's copies keep their
     /// source's time and stand for it; a group keeps only `scenario`.
     pub time: Option<kentos_contracts::LayerTime>,
     pub scenario: Option<kentos_contracts::ScenarioInfo>,
     pub replaces: Option<String>,
-    /// A layer's filter (docs/adr/0211 §2), kept by the node it makes
+    /// A layer's filter, kept by the node it makes
     /// (Başka çizimden al's layers); a group keeps none.
     pub filter: Option<kentos_contracts::LayerFilter>,
     /// Yazdır (docs/adr/0260 §4): `Some(false)` not printed.
@@ -71,7 +71,7 @@ pub struct NewLayer {
     /// A layer's composition (docs/adr/0226 §3, §4), kept by the node it makes;
     /// a group keeps none.
     pub compose: Option<kentos_contracts::LayerCompose>,
-    /// The system a layer's objects came from (docs/adr/0583 §1): an import's file or a bound table says it;
+    /// The system a layer's objects came from: an import's file or a bound table says it;
     /// a group keeps none.
     pub source_crs: Option<kentos_contracts::LayerSourceCrs>,
     /// What a layer holds (docs/adr/0622 §5); a group keeps none.
@@ -531,8 +531,8 @@ impl LayerTree {
     /// Takes a node out of the tree with everything under it (the document's
     /// undoable layer ops: a removal, and the undo of an addition; nothing
     /// else calls it). When the active layer goes with it, the first layer
-    /// of the tree becomes active, as a new tree's does (the web's
-    /// `detach`). An unknown id changes nothing.
+    /// of the tree becomes active, as a new tree's does.
+    /// An unknown id changes nothing.
     pub(crate) fn detach(&mut self, id: &str) {
         let Some(path) = self.paths.get(id).cloned() else {
             return;
@@ -585,7 +585,7 @@ impl LayerTree {
         }
     }
 
-    /// A layer's fields (docs/adr/0199 §1), as an undo or a redo puts them.
+    /// A layer's fields, as an undo or a redo puts them.
     pub(crate) fn replace_fields(&mut self, id: &str, fields: &[LayerField]) {
         if let Some(node) = self.node_mut(id) {
             node.fields = fields.to_vec();
@@ -645,7 +645,7 @@ impl LayerTree {
         }
     }
 
-    /// A layer's table rules, as an undo or a redo puts them (docs/adr/0413 §2).
+    /// A layer's table rules, as an undo or a redo puts them.
     pub(crate) fn replace_table_styles(
         &mut self,
         id: &str,
@@ -656,7 +656,7 @@ impl LayerTree {
         }
     }
 
-    /// A layer's subtypes, as an undo or a redo puts them (docs/adr/0422).
+    /// A layer's subtypes, as an undo or a redo puts them.
     pub(crate) fn replace_subtypes(
         &mut self,
         id: &str,
@@ -667,21 +667,21 @@ impl LayerTree {
         }
     }
 
-    /// A layer's record rules, as an undo or a redo puts them (docs/adr/0438 §1).
+    /// A layer's record rules, as an undo or a redo puts them.
     pub(crate) fn replace_rules(&mut self, id: &str, rules: &[kentos_contracts::LayerRule]) {
         if let Some(node) = self.node_mut(id) {
             node.rules = rules.to_vec();
         }
     }
 
-    /// A layer's indexes, as an undo or a redo puts them (docs/adr/0758).
+    /// A layer's indexes, as an undo or a redo puts them.
     pub(crate) fn replace_indexes(&mut self, id: &str, indexes: &[kentos_contracts::LayerIndex]) {
         if let Some(node) = self.node_mut(id) {
             node.indexes = indexes.to_vec();
         }
     }
 
-    /// A layer's value combinations, as an undo or a redo puts them (docs/adr/0423).
+    /// A layer's value combinations, as an undo or a redo puts them.
     pub(crate) fn replace_contingents(
         &mut self,
         id: &str,
@@ -753,8 +753,8 @@ impl LayerTree {
     }
 
     /// What [`LayerTree::make`] would give, the counter left as it is: a
-    /// node without an id gets the next `layer-N` (a command's plan,
-    /// docs/adr/0208 §15).
+    /// node without an id gets the next `layer-N`
+    /// (a command's plan).
     pub fn preview(&self, new: NewLayer) -> LayerNode {
         let mut copy = Self {
             roots: Vec::new(),
@@ -768,8 +768,7 @@ impl LayerTree {
 
     /// The group a node added beside or into `parent` goes into: `parent`
     /// when it is a group, the group of `parent` when it is a layer, none
-    /// (the top of the tree) for a top layer or an unknown id (the web's
-    /// `containerFor`).
+    /// (the top of the tree) for a top layer or an unknown id.
     pub(crate) fn container_for(&self, parent: Option<&str>) -> Option<String> {
         let node = self.get(parent?)?;
         match node.kind {
@@ -874,7 +873,7 @@ fn visit_mut(
 
 /// What a node keeps outside the undo history (docs/adr/0253 §1): its
 /// visibility, lock, fold, name and snapping, its style's classes switched on and off and whether their counts are
-/// shown (docs/adr/9105 §3, §4).
+/// shown.
 #[derive(Clone, Debug, PartialEq)]
 struct NodeFlags {
     visible: bool,

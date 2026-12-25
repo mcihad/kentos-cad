@@ -410,7 +410,7 @@ fn cad_entities_pick() -> CommandDescriptor {
 }
 
 // Points between coordinate systems with heights and the operation's record (docs/adr/0519), held together by
-// fixtures/commands/v1/cad.crs.transform.json. The web is paused (docs/adr/0228).
+// fixtures/commands/v1/cad.crs.transform.json. The web is paused.
 fn cad_crs_transform() -> CommandDescriptor {
     CommandDescriptor {
         title: "Koordinat dönüştür".into(),

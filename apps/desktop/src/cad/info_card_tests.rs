@@ -1,7 +1,7 @@
-//! Bilgi's card on the municipal report's 13th item (docs/adr/9145): the card names the object's layer and its key
+//! Bilgi's card on the municipal report's 13th item: the card names the object's layer and its key
 //! under the title; a click over overlapping objects says how many are under it and goes from one to the next, round to
 //! the first; a click on nothing closes the card and forgets them. The title names the record by its layer's display
-//! field (docs/adr/9160).
+//! field.
 
 use crate::app::{App, Message};
 use crate::files_testing::app_with_drawing;

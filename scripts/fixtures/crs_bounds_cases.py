@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent reference of the box transform (docs/adr/0504 §2, plan/gis.md CBS-07).
+"""Independent reference of the box transform.
 
     python3 scripts/fixtures/crs_bounds_cases.py           # writes fixtures/geodesy/v1/bounds.json
     python3 scripts/fixtures/crs_bounds_cases.py --check   # compares

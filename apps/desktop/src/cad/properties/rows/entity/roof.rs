@@ -1,4 +1,4 @@
-//! A roof's rows of Öznitelikler (entity.rs asks; plan/bakim.md BK-40).
+//! A roof's rows of Öznitelikler (entity.rs asks).
 
 use super::*;
 

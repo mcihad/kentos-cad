@@ -1,5 +1,5 @@
-//! The BIM permit package in Paftaları toplu yayınla, opened from Ruhsat takımı (docs/adr/8075; plan/bim-plan.md
-//! BIM-14): a switch adds the building's IFC model and the model quality control form to the publication
+//! The BIM permit package in Paftaları toplu yayınla, opened from Ruhsat takımı
+//! (docs/adr/8075): a switch adds the building's IFC model and the model quality control form to the publication
 //! (`PublishSheets::bim`). After Denetle the window shows the five results apart and, for each question KentOS leaves to
 //! the author (EK-9 Tablo 9.1: the file size, the development level, the area tables), Evet or Hayır and a note: the
 //! author's answers go with the publication. What the model or the form leaves is among the check's errors, and the

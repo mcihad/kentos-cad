@@ -1,4 +1,4 @@
-//! Issues as buildingSMART's BCF carries them (docs/adr/8103; plan/ifc-uyum.md IFC-10): a zip of `bcf.version`,
+//! Issues as buildingSMART's BCF carries them (docs/adr/8103): a zip of `bcf.version`,
 //! `extensions.xml` and a folder per topic, named by its GUID, holding its `markup.bcf` and its viewpoints (`.bcfv`).
 //! Written as BCF 3.0 (BCF-XML 3.0's schemas: the elements in their sequences' order, the dates `xs:dateTime`, the
 //! lengths metres in the IFC file's world); read as 3.0 or 2.1 (2.1 keeps the comments and viewpoints beside the topic,

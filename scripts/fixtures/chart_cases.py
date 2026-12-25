@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Independent reference of Grafikler ve alan istatistikleri (docs/adr/0227,
-`kentos.charts/1`): a field's statistics, the six charts' models, the axes'
+"""Independent reference of Grafikler ve alan istatistikleri:
+ a field's statistics, the six charts' models, the axes'
 ticks, four significant digits and the text's estimated width.
 
     python3 scripts/fixtures/chart_cases.py           # writes the file
@@ -15,7 +15,7 @@ The rules, in short (the ADR has them in full):
 - A column has a kind (number, text, date, boolean), whether its values sort
   by what they show (a value list), and cells: empty, a value (its canonical
   text and, when it differs, what it shows) or refused (as written). A number
-  reads as ADR 0200 §4's decimal (`.` or `,`, no exponent, at most 30
+  reads the decimal (`.` or `,`, no exponent, at most 30
   digits); a date as YYYY-MM-DD; yes or no as true and false; a text with
   JavaScript's spaces trimmed (empty then: empty). A value its kind does not
   read is refused.
@@ -63,7 +63,7 @@ def trim(s):
     return s.strip(JS_SPACE)
 
 
-# ── Natural order (docs/adr/0153 §6) ───────────────────────────────────
+# ── Natural order ───────────────────────────────────
 
 
 def fold(c):
@@ -118,7 +118,7 @@ def natural_cmp(a, b):
     return cmp(len(ta), len(tb)) or cmp([ord(c) for c in a], [ord(c) for c in b])
 
 
-# ── Numbers (ADR 0200 §4) ──────────────────────────────────────────────
+# ── Numbers ──────────────────────────────────────────────
 
 
 class Dec:
@@ -1091,7 +1091,7 @@ def measures():
 
 
 def roc_table():
-    """ROC ile doğrulama's table (ADR 0237 §8): thresholds high to low."""
+    """ROC ile doğrulama's table: thresholds high to low."""
     rows = [
         ("0.95", "12", "15.0", "40", "1.2"),
         ("0.90", "25", "31.3", "120", "3.6"),
@@ -1108,7 +1108,7 @@ def roc_table():
 
 
 def profile_table():
-    """Kesit's table (ADR 0243 §8): two lines' stations."""
+    """Kesit's table: two lines' stations."""
     rows = [("1", "0", "12.5"), ("1", "10", "13.25"), ("1", "20", "14"), ("2", "0", "8"), ("2", "10", ""), ("2", "20", "9.5"), ("2", "30", "11")]
     heads = [("Çizgi", "text"), ("Uzaklık (m)", "number"), ("Değer", "number")]
     cols = [{"key": h, "label": h, "kind": k, "cells": [v(r[i]) if r[i] else None for r in rows]} for i, (h, k) in enumerate(heads)]
@@ -1116,7 +1116,7 @@ def profile_table():
 
 
 def series_table():
-    """Zaman serisi's table (ADR 0243 §9): steps, a column a point."""
+    """Zaman serisi's table: steps, a column a point."""
     rows = [("1", "2026-01-01", "3.5", "4"), ("2", "2026-01-02", "2", "4.5"), ("3", "2026-01-03", "6.25", "5"), ("4", "2026-01-04", "", "3")]
     cols = [
         {"key": "Adım", "label": "Adım", "kind": "number", "cells": [v(r[0]) for r in rows]},

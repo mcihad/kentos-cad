@@ -1,4 +1,4 @@
-//! `cad.attachments.inspect` v1 (docs/adr/0442 §7): what each attachment of some objects is, read from its
+//! `cad.attachments.inspect` v1: what each attachment of some objects is, read from its
 //! bytes, writing nothing. The shared cases are `fixtures/commands/v1/cad.attachments.inspect.json`.
 //!
 //! The checks, in order: one to 1 000 objects; each a UUID text of an object of the drawing; the folder

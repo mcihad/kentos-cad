@@ -165,7 +165,7 @@ impl App {
                         let menu =
                             menu.radio(c.label, c.checked, Message::PromptChoice(key, c.typed));
                         // A hatch pattern's wide sample in its icon's place (docs/adr/0186 §11); a zoning use's
-                        // colour before its name (docs/adr/9255 §12).
+                        // colour before its name.
                         match (c.preview, c.icon) {
                             (Some(color), _) if color.starts_with('#') => {
                                 menu.swatch(crate::view::hex_color(color))

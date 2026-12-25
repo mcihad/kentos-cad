@@ -1,4 +1,4 @@
-//! Topoloji kuralları (docs/adr/0202): a project's topology rules, the
+//! Topoloji kuralları: a project's topology rules, the
 //! tolerance they are checked with and the findings marked as exceptions,
 //! as the project keeps them (`ProjectSettings::topology`). What each rule
 //! finds is the shared core's (`ops::topology_rules`); here are the rules'
@@ -14,7 +14,7 @@ pub const TOPOLOGY_TOLERANCE: f64 = 0.001;
 /// The least and the greatest tolerance a project may name (metres).
 pub const TOPOLOGY_TOLERANCES: (f64, f64) = (0.000_001, 1.0);
 
-/// The project's topology rules, tolerance and exceptions (docs/adr/0202 §1).
+/// The project's topology rules, tolerance and exceptions.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -26,16 +26,16 @@ pub struct TopologySettings {
     /// The rules, in the order they are checked and listed.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub rules: Vec<TopologyRule>,
-    /// Findings marked as left on purpose (docs/adr/0202 §3).
+    /// Findings marked as left on purpose.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub exceptions: Vec<TopologyException>,
-    /// The institution's or the job's quality profile (docs/adr/1260 §2, `.kcad` schema 189): its name, the storage
+    /// The institution's or the job's quality profile (`.kcad` schema 189): its name, the storage
     /// precision of the coordinates and the acceptance threshold, apart from the check's tolerance above.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub profile: Option<TopologyProfile>,
 }
 
-/// A quality profile (docs/adr/1260 §2): three lengths kept apart. The check's tolerance (`TopologySettings::tolerance`)
+/// A quality profile: three lengths kept apart. The check's tolerance (`TopologySettings::tolerance`)
 /// is the CAD nearness within which two places are one; `precision` is the step the coordinates are stored at (the
 /// XY resolution: the tolerance is at least twice it); `acceptance` is the institution's threshold: no repair moves a
 /// vertex of the source geometry farther than it. With a profile every exception and every error mark names its reason.
@@ -62,7 +62,7 @@ pub const TOPOLOGY_PRECISIONS: (f64, f64) = (0.000_000_001, 0.5);
 /// The longest reason an exception or an error mark keeps (characters).
 pub const TOPOLOGY_REASON_MAX: usize = 500;
 
-/// The rules' engine edition the rule digest is taken with (docs/adr/1260 §3): it changes when what a kind finds
+/// The rules' engine edition the rule digest is taken with: it changes when what a kind finds
 /// changes, so the marks made under the old one are reviewed again.
 pub const TOPOLOGY_RULES_ENGINE: u32 = 1;
 
@@ -87,7 +87,7 @@ pub struct TopologyRule {
     pub value: Option<f64>,
 }
 
-/// The thirteen kinds (docs/adr/0202 §1–§2).
+/// The thirteen kinds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -106,7 +106,7 @@ pub enum TopologyRuleKind {
     MustNotHaveShortEdges,
     /// Küçük açı olmamalı: no corner is sharper than the value.
     MustNotHaveSmallAngles,
-    /// Geçerli olmalı: ADR 0201 §6's problems.
+    /// Geçerli olmalı: the problems.
     MustBeValid,
     /// Ortak sınırda köşe eksik olmamalı: an area's vertex on a neighbour's edge is the neighbour's too.
     MustNotHaveMissingVertices,
@@ -219,7 +219,7 @@ pub struct TopologyException {
     /// the rule, the objects and the place are the same.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub digest: Option<String>,
-    /// What the review decided (docs/adr/1260 §1): absent, an exception (left on purpose); `error`, a confirmed
+    /// What the review decided: absent, an exception (left on purpose); `error`, a confirmed
     /// error to be put right. Schema 189.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub decision: Option<TopologyDecision>,
@@ -236,7 +236,7 @@ pub struct TopologyException {
     pub scope: Option<TopologyScope>,
 }
 
-/// A review's decision on a finding (docs/adr/1260 §1).
+/// A review's decision on a finding.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -247,7 +247,7 @@ pub enum TopologyDecision {
     Error,
 }
 
-/// What an exception covers (docs/adr/1260 §1).
+/// What an exception covers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -260,7 +260,7 @@ pub enum TopologyScope {
 
 impl TopologyException {}
 
-/// A rule's version (docs/adr/1260 §3): the SHA-256 of the engine edition, the kind's key, the layer, the other layer
+/// A rule's version: the SHA-256 of the engine edition, the kind's key, the layer, the other layer
 /// and the value in effect (the kind's default when the rule names none; as the 16 hexadecimal digits of its IEEE 754
 /// bits, `-` for none), each closed by a zero byte; its first 8 bytes in lowercase hexadecimal. The same rule checked
 /// by the same engine keeps it; a changed kind, layer or value is another rule.

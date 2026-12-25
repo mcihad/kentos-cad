@@ -1,5 +1,5 @@
-//! The strip over the drawing while a command runs (the web's
-//! `ui/shell/CommandBar.ts`; DESIGN.md §7.4.1): the tool, the step it waits
+//! The strip over the drawing while a command runs
+//! (DESIGN.md §7.4.1): the tool, the step it waits
 //! for, its options as buttons with their values and keys, and what the right
 //! button and Esc do, over the drawing, besides the command line at the bottom,
 //! which offers the same options. A preference (`drafting.commandBar`, off by
@@ -24,7 +24,7 @@ use crate::catalog::catalog;
 
 /// The strip's distance from the top of the drawing.
 const TOP: f32 = 10.0;
-/// Room the strip leaves beside it (the web's `max-width: calc(100% - 320px)`).
+/// Room the strip leaves beside it.
 const BESIDE: f32 = 320.0;
 /// The strip's padding left and right, and the gap on each side of its divider.
 const PAD_LEFT: f32 = 12.0;
@@ -128,7 +128,7 @@ impl App {
                     .into(),
             }
         });
-        // The step and its notes (a current value, a hint), as the web's `cmdbar__note`: smaller, muted.
+        // The step and its notes (a current value, a hint): smaller, muted.
         // The axes as the project's type names them (docs/adr/0165 §4).
         let step = p.notes.iter().fold(
             row![label::body(self.step_words(&p.step))]

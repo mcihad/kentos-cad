@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent reference of Kauçuk levha's objects (docs/adr/0158 §3).
+"""Independent reference of Kauçuk levha's objects.
 
 Writes fixtures/fit/v1/rubber-warp.json from the rules alone, with no KentOS code: the sheet's map and derivative come
 from the mpmath reference (rubber_cases.py, 50 digits), the rules every transform shares (points, lines, a spline's fit

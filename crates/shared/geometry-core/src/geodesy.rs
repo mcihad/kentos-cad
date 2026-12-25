@@ -5,8 +5,8 @@
 //! sixth order in n, as PROJ's `tmerc`; the cases are PROJ's
 //! (fixtures/geodesy/v1/tm-forward.json, scripts/fixtures/tm_cases.py).
 //! `libm` keeps every platform bit for bit equal. The way back is
-//! `tm_inverse`; the projection's scale at a point, `tm_scale` (docs/adr/0171
-//! §3; the reference is PROJ's `get_factors`, scripts/fixtures/ground_cases.py).
+//! `tm_inverse`; the projection's scale at a point, `tm_scale`
+//! (the reference is PROJ's `get_factors`, scripts/fixtures/ground_cases.py).
 
 use crate::api::Op;
 use crate::vec2::Vec2;

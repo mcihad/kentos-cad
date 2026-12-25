@@ -252,7 +252,7 @@ fn a_sheet_opens_over_the_drawing_and_the_model_comes_back() {
     assert!(!app.sheet_tab);
 }
 
-/// MODEL (`sheet.model`) returns from a sheet to the drawing, as the web's command does.
+/// MODEL (`sheet.model`) returns from a sheet to the drawing.
 #[test]
 fn the_model_command_returns_from_a_sheet() {
     let mut app = app_with_drawing();
@@ -645,7 +645,7 @@ fn a_map_keeps_inside_its_frame_and_writes_the_drawing_s_text() {
 }
 
 /// A sheet's map at one scale is laid out the same on the screen and in the PDF whatever size the map is
-/// drawn at (docs/adr/0533 §5): the same window on the ground, the same spots, the same texts; the PDF writes
+/// drawn at: the same window on the ground, the same spots, the same texts; the PDF writes
 /// what the screen shows.
 #[test]
 fn a_map_s_texts_are_placed_the_same_on_the_screen_and_in_the_pdf() {

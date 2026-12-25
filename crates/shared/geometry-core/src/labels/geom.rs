@@ -1,4 +1,4 @@
-//! The label engine's geometry on the page (docs/adr/0212 §3): pixels, the
+//! The label engine's geometry on the page: pixels, the
 //! window's lower left the origin, y up. A label's box turned by its angle
 //! (`Obb`) and the tests it takes (another box, a segment, a circle, a
 //! point), walking a path by its length, a path or an area cut to a

@@ -1,8 +1,8 @@
-//! ISO 10303-21 (STEP) writing for IFC files (docs/adr/0908 §8, docs/adr/8047): reals always with a point, strings
+//! ISO 10303-21 (STEP) writing for IFC files (docs/adr/8047): reals always with a point, strings
 //! with their apostrophes and backslashes doubled and what is not printable ASCII as `\X2\…\X0\`, GlobalIds of
 //! 128-bit numbers, the instances numbered as they are added, and the file's header and its end.
 //!
-//! **GlobalIds** (docs/adr/8117; plan/ifc-uyum.md §7 "Kimlik"; IFC 4.3, Software Identity: the IFC-GUID "has to be
+//! **GlobalIds** (docs/adr/8117; IFC 4.3, Software Identity: the IFC-GUID "has to be
 //! persistent"): an object with a KentOS id is written with that id ([`guid`]); a part made without one (a storey, an
 //! opening, a zone, a group, a property set, a relationship) with one derived from its role and its owners' GlobalIds
 //! ([`Step::derived`], [`derived_id`]) — never from the file's name, its time stamp or the order of writing, so the

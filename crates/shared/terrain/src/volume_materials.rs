@@ -1,4 +1,4 @@
-//! The difference of two surfaces inside closed boundaries (docs/adr/3540).
+//! The difference of two surfaces inside closed boundaries.
 //!
 //! Each piece of the two surfaces' overlay ([`Ground::overlay`]: convex, `d = z_comparison − z_base` linear over it) is
 //! fanned into triangles from its first corner; each triangle is the window that clips a zone's rings

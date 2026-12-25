@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GeographicLib's Rust port with libm's functions (docs/adr/0171): writes crates/shared/geographiclib-rs from the
+"""GeographicLib's Rust port with libm's functions: writes crates/shared/geographiclib-rs from the
 crates.io release of geographiclib-rs 0.2.7, its archive checked against the SHA-256 Cargo locked.
 
 The port calls Rust's own float methods (`x.sin`, `y.atan2(x)` …): on a Linux machine those are glibc's, on another

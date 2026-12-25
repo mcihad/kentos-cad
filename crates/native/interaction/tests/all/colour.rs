@@ -1,7 +1,7 @@
 //! New objects take the current colour, as on the web (docs/adr/0089): the
 //! ribbon's Renk goes into the draft (`Draft::color`) and every drawing
-//! tool writes it explicitly in its command's input (CMD-07; the web's
-//! `colour()`, `writeObjects`); “Katmana göre” writes none.
+//! tool writes it explicitly in its command's input
+//! (CMD-07); “Katmana göre” writes none.
 
 use crate::common;
 

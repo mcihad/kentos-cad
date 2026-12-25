@@ -34,7 +34,7 @@ use crate::tool::{Context, Flow, Memory, Pointer, Preview, Tag, Tool};
 pub const ID: &str = "point";
 pub const LABEL: &str = "Nokta";
 /// The spot elevation tool's id: its command is `tool.spot` (docs/adr/0057). Its name says that it adds one: a point's
-/// elevation is read with Kot oku (docs/adr/9335).
+/// elevation is read with Kot oku.
 pub const SPOT_ID: &str = "spot";
 pub const SPOT_LABEL: &str = "Kot noktası ekle";
 /// The layer spot elevations go on.

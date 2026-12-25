@@ -1,4 +1,4 @@
-//! Where a drawn view goes when its Yer is left empty (plan/road.md Y85, docs/adr/0991): under everything drawn, from
+//! Where a drawn view goes when its Yer is left empty: under everything drawn, from
 //! the drawing's left edge, a gap of paper between, so the view never covers the plan's points and boxes. A fixed
 //! guess ("0; -500", "300 m under the alignments") put a frame as tall as the sheet's profile map over them (Y84's first
 //! sheet picture). Yol's profiles, sections and sheets and Harita's pipe profiles place their views so.

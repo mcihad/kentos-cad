@@ -269,7 +269,7 @@ impl<'d> Encoder<'d> {
             self.key("card");
             self.at(Seg::Name("card"), |e| e.info_card(n.kind, card))?;
         }
-        // GIS data 2 (docs/adr/9101 §3): a data layer's table, as its JSON, checked whole.
+        // GIS data 2: a data layer's table, as its JSON, checked whole.
         if let Some(d) = &n.data {
             self.key("data");
             self.at(Seg::Name("data"), |e| {
@@ -320,7 +320,7 @@ impl<'d> Encoder<'d> {
             LayerNodeType::Group => "group",
             LayerNodeType::Layer => "layer",
         });
-        // Schema 72 (docs/adr/0438 §1): the record rules, as their JSON, fitting the fields.
+        // Schema 72: the record rules, as their JSON, fitting the fields.
         if !n.rules.is_empty() {
             self.key("rules");
             self.at(Seg::Name("rules"), |e| {
@@ -366,7 +366,7 @@ impl<'d> Encoder<'d> {
         }
         self.key("locked");
         self.w.bool(n.locked);
-        // Schema 256 (docs/adr/9198): the node on the mobile clients; shown, the default, is not written.
+        // Schema 256: the node on the mobile clients; shown, the default, is not written.
         match n.mobile {
             Some(kentos_contracts::LayerMobile::Edit) => {
                 self.key("mobile");
@@ -384,7 +384,7 @@ impl<'d> Encoder<'d> {
             }
             None => {}
         }
-        // GIS data 7 (docs/adr/9192): where the layer's objects were copied from, as its JSON, only by a layer.
+        // GIS data 7: where the layer's objects were copied from, as its JSON, only by a layer.
         if let Some(o) = &n.origin {
             self.key("origin");
             self.at(Seg::Name("origin"), |e| {
@@ -411,7 +411,7 @@ impl<'d> Encoder<'d> {
             self.key("compose");
             self.at(Seg::Name("compose"), |e| e.layer_compose(n.kind, c))?;
         }
-        // Schema 106 (docs/adr/0633 §1): the layer as a dataset, as its JSON.
+        // Schema 106: the layer as a dataset, as its JSON.
         if let Some(d) = &n.dataset {
             self.key("dataset");
             self.at(Seg::Name("dataset"), |e| {
@@ -429,7 +429,7 @@ impl<'d> Encoder<'d> {
                 e.plain(&value)
             })?;
         }
-        // Schema 136 (docs/adr/0758): the indexes, as their JSON, fitting the fields.
+        // Schema 136: the indexes, as their JSON, fitting the fields.
         if !n.indexes.is_empty() {
             self.key("indexes");
             self.at(Seg::Name("indexes"), |e| {
@@ -485,7 +485,7 @@ impl<'d> Encoder<'d> {
             self.key("scenario");
             self.at(Seg::Name("scenario"), |e| e.scenario(n.kind, scenario))?;
         }
-        // Schema 72 (docs/adr/0422 §4): the subtypes, as their JSON, on a layer whose fields they fit.
+        // Schema 72: the subtypes, as their JSON, on a layer whose fields they fit.
         if let Some(subtypes) = &n.subtypes {
             self.key("subtypes");
             self.at(Seg::Name("subtypes"), |e| {
@@ -504,7 +504,7 @@ impl<'d> Encoder<'d> {
                 e.plain(&value)
             })?;
         }
-        // Schema 98 (docs/adr/0583 §1): the system its objects came from, as its JSON (the only 9-letter key).
+        // Schema 98: the system its objects came from, as its JSON (the only 9-letter key).
         if let Some(c) = &n.source_crs {
             self.key("sourceCrs");
             self.at(Seg::Name("sourceCrs"), |e| {
@@ -522,7 +522,7 @@ impl<'d> Encoder<'d> {
                 e.plain(&value)
             })?;
         }
-        // Schema 106 (docs/adr/0633 §2): what a processing tool made the layer from, as its JSON.
+        // Schema 106: what a processing tool made the layer from, as its JSON.
         if let Some(d) = &n.derivation {
             self.key("derivation");
             self.at(Seg::Name("derivation"), |e| {
@@ -540,7 +540,7 @@ impl<'d> Encoder<'d> {
                 e.plain(&value)
             })?;
         }
-        // GIS data 4 (docs/adr/9105 §4): Nesne sayısını göster; only `true` is written, only by a layer.
+        // GIS data 4: Nesne sayısını göster; only `true` is written, only by a layer.
         match n.class_counts {
             Some(true) if n.kind == LayerNodeType::Group => {
                 return Err(self.fail(
@@ -560,7 +560,7 @@ impl<'d> Encoder<'d> {
             }
             None => {}
         }
-        // Schema 72 (docs/adr/0423 §4): the value combinations, as their JSON, fitting the fields.
+        // Schema 72: the value combinations, as their JSON, fitting the fields.
         if !n.contingents.is_empty() {
             self.key("contingents");
             self.at(Seg::Name("contingents"), |e| {
@@ -582,7 +582,7 @@ impl<'d> Encoder<'d> {
                 e.plain(&value)
             })?;
         }
-        // Schema 72 (docs/adr/0413 §3): the table's rules, as their JSON, on a layer.
+        // Schema 72: the table's rules, as their JSON, on a layer.
         if !n.table_styles.is_empty() {
             self.key("tableStyles");
             self.at(Seg::Name("tableStyles"), |e| {
@@ -639,7 +639,7 @@ impl<'d> Encoder<'d> {
         Ok(())
     }
 
-    /// A layer's fields (docs/adr/0199 §1), on a layer only, checked whole.
+    /// A layer's fields, on a layer only, checked whole.
     pub(super) fn layer_fields(
         &mut self,
         kind: LayerNodeType,
@@ -702,7 +702,7 @@ impl<'d> Encoder<'d> {
         self.w.text(f.kind.name());
         self.key("name");
         self.at(Seg::Name("name"), |e| e.text(&f.name))?;
-        // Schema 72 (docs/adr/0438 §4): the unit, in the keys' canonical order.
+        // Schema 72: the unit, in the keys' canonical order.
         if let Some(unit) = &f.unit {
             self.key("unit");
             self.at(Seg::Name("unit"), |e| e.text(unit))?;
@@ -711,7 +711,7 @@ impl<'d> Encoder<'d> {
             self.key("alias");
             self.at(Seg::Name("alias"), |e| e.text(alias))?;
         }
-        // Schema 72 (docs/adr/0419): the merge and split policies, in the keys' canonical order.
+        // Schema 72: the merge and split policies, in the keys' canonical order.
         if let Some(merge) = f.merge {
             self.key("merge");
             self.w.text(merge_name(merge));
@@ -724,12 +724,12 @@ impl<'d> Encoder<'d> {
             self.key("split");
             self.w.text(split_name(split));
         }
-        // Schema 133 (docs/adr/0753): the bound table's column, what the table makes and what it refers to.
+        // Schema 133: the bound table's column, what the table makes and what it refers to.
         if let Some(c) = &f.column {
             self.key("column");
             self.at(Seg::Name("column"), |e| e.field_column(c))?;
         }
-        // Schema 72 (docs/adr/0430): the value list it links.
+        // Schema 72: the value list it links.
         if let Some(domain) = &f.domain {
             self.key("domain");
             self.at(Seg::Name("domain"), |e| e.text(domain))?;
@@ -738,7 +738,7 @@ impl<'d> Encoder<'d> {
             self.key("length");
             self.w.uint(u64::from(length));
         }
-        // Schema 72 (docs/adr/0438 §3).
+        // Schema 72.
         if f.unique {
             self.key("unique");
             self.w.bool(true);
@@ -797,7 +797,7 @@ impl<'d> Encoder<'d> {
             self.key("required");
             self.w.bool(true);
         }
-        // Schema 107 (docs/adr/0638 §5): its values do not leave the drawing.
+        // Schema 107: its values do not leave the drawing.
         if f.withheld {
             self.key("withheld");
             self.w.bool(true);

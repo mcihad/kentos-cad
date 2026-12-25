@@ -1,4 +1,4 @@
-//! A place's height on a surface (ADR 0900 §8): its triangle's plane, nothing outside or in a void (ROAD-TIN-11).
+//! A place's height on a surface: its triangle's plane, nothing outside or in a void (ROAD-TIN-11).
 
 use serde::Serialize;
 

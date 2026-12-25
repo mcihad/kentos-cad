@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The terrain surface's shared cases (docs/adr/0900, plan/road.md Y2.1), from an independent reference: Shewchuk's
+"""The terrain surface's shared cases, from an independent reference: Shewchuk's
 Triangle (the `triangle` package) triangulates, Python's fractions give the heights; no KentOS code.
 
     uv run --no-project --python 3.11 --with triangle --with numpy python3 scripts/fixtures/road_surface_cases.py
@@ -184,7 +184,7 @@ def split_at_points(xy, segs):
 
 
 def trim(xy, tris, constrained, length):
-    """ADR 0900 §6: an outer triangle whose outer, unconstrained edge is longer than `length` goes, until none is."""
+    """an outer triangle whose outer, unconstrained edge is longer than `length` goes, until none is."""
     tris = [tuple(t) for t in tris]
     removed = 0
     while True:

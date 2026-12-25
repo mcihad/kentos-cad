@@ -1,4 +1,4 @@
-//! The rows of a column, a stair and a beam of Öznitelikler (arch.rs asks; plan/bakim.md BK-40).
+//! The rows of a column, a stair and a beam of Öznitelikler (arch.rs asks).
 
 use super::*;
 

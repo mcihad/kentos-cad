@@ -1,4 +1,4 @@
-//! The general symbol library as the engine reads it, its Genel (docs/adr/9118) and Kent (docs/adr/9119) branches:
+//! The general symbol library as the engine reads it, its Genel and Kent branches:
 //! every symbol's id says its branch and kind and sits in a category that exists, every layer is one its kind draws, every shape, font and pictogram is known (an unknown
 //! shape would draw as a circle, an unknown font as the default), every pictogram is an SVG drawing the desktop reads,
 //! every symbol draws a preview, and every category holds symbols. The file is written by

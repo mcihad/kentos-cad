@@ -1,5 +1,5 @@
-//! The installed extensions as the agents' common catalog reads them (plan/eklenti.md ADIM 21 › Üretim, PY-AI-01;
-//! docs/adr/8057 §109): each with what it is, where it stands, the capabilities it asks and was given, the Python it
+//! The installed extensions as the agents' common catalog reads them
+//! (docs/adr/8057 §109): each with what it is, where it stands, the capabilities it asks and was given, the Python it
 //! needs and whether that is ready, and its contributions with how an agent uses each. The link's `extensions`
 //! request (Asistan's and an agent's on the desktop link alike); `catalog.search` and `catalog.describe` read it.
 

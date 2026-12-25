@@ -1,4 +1,4 @@
-"""Gelen paketin incelemesi (docs/adr/8104; plan/bim-plan.md BIM-18, B20; e-PYS Md. 5/3, 6/4; Dijital Proje Yön. 4/2,
+"""Gelen paketin incelemesi (docs/adr/8104; e-PYS Md. 5/3, 6/4; Dijital Proje Yön. 4/2,
 6, 9/1, 13, 15): idarenin inceleyeni paketi geldiği gibi açar — yayının klasörü (``yayin.json``, PDF/A paftalar, IFC
 modeli, kontrol formu) ya da başka bir programın yazdığı tek bir IFC dosyası — ve kural, müellifin çizimi olmadan,
 KentOS'un dosyalardan ölçtüğü olgulara bakar. Kural dosya okumaz.

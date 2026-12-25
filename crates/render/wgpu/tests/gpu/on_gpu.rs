@@ -1,4 +1,4 @@
-//! A styled part's numbers on the GPU only (plan/render.md RM-19, docs/adr/9235): a part made `on_gpu` lets its numbers
+//! A styled part's numbers on the GPU only (docs/adr/9235): a part made `on_gpu` lets its numbers
 //! go once a view uploaded them; the view keeps its buffers while the app holds the part, drawn or not, and a renderer
 //! without them says so instead of drawing what it no longer has. A part the CPU still reads keeps them.
 use std::sync::Arc;
@@ -188,7 +188,7 @@ pub(super) fn styled_numbers_live_on_the_gpu(gpu: &mut Gpu) {
     assert!(!gpu.renderer.stats(1).expect("the view").parts_lost);
 
     // A mask whose source's markers let their numbers go (the mask set after the part was built): it cannot read their
-    // boxes, and the view says it lost the part, to be built again (plan/render.md RM-19).
+    // boxes, and the view says it lost the part, to be built again.
     let masked = |source: &Arc<StyledLayerPart>| {
         let mut styled = scene(&[source, &kept]);
         styled.compose = vec![(

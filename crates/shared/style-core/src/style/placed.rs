@@ -1,6 +1,6 @@
 //! A point's own symbol size and turn (Sembol yerleştir, docs/adr/9377): the library's marker as one placement draws
 //! it. The desktop's layer program calls it as it calls `seen_through` (crates/native/style/src/program.rs); it is the
-//! core's, for the clients to come (docs/adr/0228 §3, §4).
+//! core's, for the clients to come.
 //!
 //! A marker's size is its largest layer's (`natural_size`): Ağaç's 3.6 mm picture is 3.6, a sign of a 10 mm square
 //! and a 3.8 mm text 10. A placement of `size` scales every layer by `size / natural`: its size and height, its offset,

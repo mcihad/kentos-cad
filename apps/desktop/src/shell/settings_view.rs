@@ -165,8 +165,7 @@ pub enum Edit {
     Import,
     Imported(Option<Result<(String, String), String>>),
     Reset,
-    /// Another section; its own values back to their defaults (the web's
-    /// “Bu bölümü varsayılana döndür”).
+    /// Another section; its own values back to their defaults.
     Section(Section),
     ResetSection,
     /// Proje ayarları over this window, which comes back when it closes.

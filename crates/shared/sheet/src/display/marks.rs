@@ -380,7 +380,7 @@ impl Declination {
 /// An angle's size in degrees and minutes, “5°41'” (the sign is the caller's). The minute mark
 /// is the apostrophe, as `geodesy::dms` writes it: every drawing face draws it as a narrow tick,
 /// where Barlow's prime (U+2032) is 0.6 em wide, nearly half of it empty (“6°19′  D”).
-/// A map's north facts as a sheet's texts read them (docs/adr/1900): `@yakinsama` (grid north to true north, the
+/// A map's north facts as a sheet's texts read them: `@yakinsama` (grid north to true north, the
 /// convergence: signed degrees and minutes), `@manyetik_sapma` (true north to magnetic, the World Magnetic Model's at the
 /// map's centre on `date`, “5°41' D (WMM2025, 2026-10)”) and `@grid_manyetik` (grid north to magnetic, “5°35' D”): the
 /// north diagram's three lines, by its own sums; each none where not known (no place on the ground, no date, outside the

@@ -1,4 +1,4 @@
-//! A layer as a dataset (docs/adr/0633): what it is (its title, description, responsible party, license and use
+//! A layer as a dataset: what it is (its title, description, responsible party, license and use
 //! constraints, keywords, the day its data was last brought up to date, the scale or resolution it was made for, its
 //! positional accuracy and completeness, how it was made) and, for a layer a processing tool made, what it was derived
 //! from (the tool, its values, the layers it read and their content digests, the engine, when). Its extent, system,
@@ -87,7 +87,7 @@ impl DatasetInfo {
 }
 
 /// A layer a derivation read: the layer then (its id and name), its content digest when read
-/// (`sources::layer_digest`, docs/adr/0511), and for a bound layer its source.
+/// (`sources::layer_digest`), and for a bound layer its source.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -101,7 +101,7 @@ pub struct DerivationInput {
     pub source: Option<String>,
 }
 
-/// What a layer a processing tool made was derived from (docs/adr/0633 §2): written by the run, in its undo step.
+/// What a layer a processing tool made was derived from: written by the run, in its undo step.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

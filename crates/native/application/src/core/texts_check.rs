@@ -1,6 +1,6 @@
 //! `cad.texts.check` v1 (docs/adr/0325 §3), read only: the texts' writing faults KentOS can find without a dictionary
 //! (it has no Turkish one): two spaces or more in a row inside a line, a word written twice in a row, a bracket or a
-//! quote not closed or not opened, a field that cannot be read. The web is paused (docs/adr/0228): the desktop's
+//! quote not closed or not opened, a field that cannot be read. The web is paused: the desktop's
 //! handler alone, passing `fixtures/commands/v1/cad.texts.check.json`.
 
 use std::collections::HashSet;

@@ -19,7 +19,7 @@ use crate::template::{InstanceIds, InstanceOptions, Template, instantiate};
 use crate::units::*;
 use crate::validate::{ITEM_MIN, normalize, validate_book, validate_page};
 
-// Parts of this file in their own files (plan/bakim.md BK-40), at their old paths.
+// Parts of this file in their own files, at their old paths.
 mod applying;
 pub use applying::*;
 

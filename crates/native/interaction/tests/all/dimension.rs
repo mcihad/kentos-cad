@@ -133,7 +133,7 @@ fn aligned_takes_two_points_then_where_the_line_goes() {
     b.click(5.0, 3.0);
     let d = newest(&b);
     assert_eq!((rel(d.a), rel(d.b)), ([0.0, 0.0], [10.0, 0.0]));
-    // 2.5 paper mm at 1:1000; aligned is written without a style, as the web does.
+    // 2.5 paper mm at 1:1000; aligned is written without a style.
     assert!(near(d.offset, 3.0) && near(d.height, 2.5), "{d:?}");
     assert_eq!(
         (d.style, d.angle, d.c, d.text.as_deref()),

@@ -146,8 +146,8 @@ impl App {
     /// (second_crs.rs), the newest message for its few seconds, then at
     /// the right the selection, the drafting aids, the screen scale, the
     /// work mode, the coordinate system, the cloud cells and the engine. In a
-    /// narrow window the least needed cell gives way first (the web's
-    /// `STEPS`) until the message has room for a short line (10 × the type
+    /// narrow window the least needed cell gives way first
+    /// until the message has room for a short line (10 × the type
     /// size): the engine's name, the coordinate system (also in the tab
     /// row), the screen scale, the cloud cells' words (their lamps stay),
     /// the mode's name, the drafting aids' padding. Every cell keeps its
@@ -454,7 +454,7 @@ impl App {
     /// How wide the drafting aids' lamps are, `compact` once the bar is tight: each its name as the interface's
     /// face sets it (measured, two pixels more for its rounding, as Yardımcılar's), its lamp, the gap, its padding
     /// and the row's spacing (kentos-ui's `Toggle`: 9 px a side and a 6 px gap, 6 and 4 compact). Guessed from their letters the names came out some 40 px too wide at 13 px,
-    /// and KentOS Harita's bar folded its lamps into Yardımcılar at 1440 px where they fit (docs/adr/0802).
+    /// and KentOS Harita's bar folded its lamps into Yardımcılar at 1440 px where they fit.
     pub fn status_aids_width(&self, compact: bool) -> f32 {
         let size = kentos_ui::theme::typography::body();
         let (pad, gap) = if compact { (6.0, 4.0) } else { (9.0, 6.0) };

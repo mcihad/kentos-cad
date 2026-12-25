@@ -1,6 +1,6 @@
 //! `cad.assets.check` v1 (docs/adr/0349 §2): every file the drawing links to — external
 //! references, linked images, rasters, point clouds, linked tables, attachments, bound layers' sources and a map's
-//! work items' files (docs/adr/1201 §2) — with where
+//! work items' files — with where
 //! it was found and whether it changed since it was read, in one structured answer for the desktop, Python and an AI
 //! agent alike. Read-only: nothing is loaded, nothing written.
 
@@ -29,9 +29,9 @@ pub enum AssetKind {
     Table,
     /// An object's attachment.
     Attachment,
-    /// A bound layer's source (docs/adr/0503).
+    /// A bound layer's source.
     Source,
-    /// A map work item's file (docs/adr/1201 §2): a survey campaign's, a reference's.
+    /// A map work item's file: a survey campaign's, a reference's.
     WorkFile,
 }
 
@@ -104,7 +104,7 @@ pub struct AssetStatus {
     /// The block definition it is (an external reference) or in (an object of a block's).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub block: Option<crate::BlockId>,
-    /// The bound layer's source id (`kaynak-N`), or the map work item's (`is-N`, docs/adr/1201 §2).
+    /// The bound layer's source id (`kaynak-N`), or the map work item's (`is-N`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source: Option<String>,
     /// What it is called: an external reference's name, else the file's name.

@@ -1,4 +1,4 @@
-//! Altlık modeller (docs/adr/8101; plan/ifc-uyum.md IFC-09, B18; `arch.underlays`): other disciplines' IFC models shown
+//! Altlık modeller (docs/adr/8101): other disciplines' IFC models shown
 //! read-only under the drawing. The underlays on the left (DESIGN.md §7.9 Liste ve ayrıntı); on the right the chosen
 //! one: its file (digest, size, schema, placement), what its read gave (the objects shown and the ones that have no
 //! body, with why; how long it took and the memory it holds), its name, discipline and revision, whether it shows, and

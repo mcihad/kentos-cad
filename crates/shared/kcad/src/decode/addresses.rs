@@ -1,5 +1,5 @@
-//! Schema 42's address data (docs/specs/kcad-v2.md §6.4.10, docs/adr/0229
-//! §2): the settings' `addressLocators`, read field by field and then
+//! Schema 42's address data
+//! (docs/specs/kcad-v2.md §6.4.10): the settings' `addressLocators`, read field by field and then
 //! checked whole by the contract's rules (`address_locators_problem`), as
 //! the writers check them; an empty list, an empty area list and a field's
 //! empty name are refused (a writer leaves them out).

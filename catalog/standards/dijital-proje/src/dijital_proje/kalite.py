@@ -1,4 +1,4 @@
-"""EK-9 Model Kalite Kontrol Formu'nun modelde ölçülen soruları (docs/adr/8067; plan/bim-plan.md BIM-06). Kural modeli
+"""EK-9 Model Kalite Kontrol Formu'nun modelde ölçülen soruları (docs/adr/8067). Kural modeli
 okumaz: KentOS'un ölçtüğü olgulara (``facts.cad``) bakar.
 
 - ``quality_room_overlap`` — Tablo 9.1 satır 13: "Mahaller diğer mahallerle örtüşmeyecek şekilde ve doğru katta modellendi

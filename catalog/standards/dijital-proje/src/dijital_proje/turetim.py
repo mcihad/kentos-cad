@@ -1,4 +1,4 @@
-"""Paftanın modelden üretildiği (docs/adr/8065; plan/bim-plan.md BIM-04; Dijital Hazırlama Yönetmeliği Md. 9/1: "CAD çizim
+"""Paftanın modelden üretildiği (docs/adr/8065; Dijital Hazırlama Yönetmeliği Md. 9/1: "CAD çizim
 dosyaları, BIM modelinden üretilir"; EK-9 Tablo 9.1 satır 21: "Teslim edilen PDF paftaları BIM modelinden üretildi mi?").
 
 Kural çizimi okumaz: KentOS'un ölçtüğü olgulara (``facts.project.cad``) bakar. Bulgularının hepsi ``error``'dır: ruhsat yayını

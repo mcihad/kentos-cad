@@ -2,7 +2,7 @@
 //! styles and library items they use, and that
 //! copy pasted into a drawing (the same or another) as one undo step “Yapıştır”.
 //!
-//! The rules are the exchange's (`kentos_domain::exchange`, docs/adr/0193, 0199 §7): a copy is the selection's
+//! The rules are the exchange's (`kentos_domain::exchange`, docs/adr/0193): a copy is the selection's
 //! drawing ([`exchange::selection`]); a paste takes each of its layers with its objects ([`exchange::layer_take`]: the
 //! layer by path, a met block name is ours, styles by name, links that leave the copy drop), or the whole copy as
 //! one block ([`exchange::file_block`]). The shared cases are `fixtures/commands/v1/cad.entities.copy.json` and

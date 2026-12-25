@@ -981,7 +981,7 @@ fn the_review_shows_what_changes_before_anything_is_installed() {
 }
 
 /// A package whose name or id reads as an installed extension's, or as a catalog's the desktop read, is said in the
-/// review (docs/adr/8059 §14): the imitations first, a resemblance said too, the same extension's update not compared;
+/// review: the imitations first, a resemblance said too, the same extension's update not compared;
 /// nothing is refused by it, the person answers.
 #[test]
 fn the_review_says_what_a_package_imitates() {

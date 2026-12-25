@@ -1,7 +1,7 @@
 //! `cad.dimensions.edit` v1 (docs/adr/0321 §4): dimensions spaced from a base (Ölçü aralığı),
 //! broken where other objects cross their lines (Ölçüyü kır, DIMBREAK) or made whole again, their value moved from its
 //! place, a value written over theirs (`<>` the measured one) and their options, each as one undo step named after the
-//! edit. The web is paused (docs/adr/0228): the desktop's handler alone, passing
+//! edit. The web is paused: the desktop's handler alone, passing
 //! `fixtures/commands/v1/cad.dimensions.edit.json`.
 //!
 //! The geometry is the core's: a straight dimension's line is its first point moved `offset` along its direction's

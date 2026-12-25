@@ -282,7 +282,7 @@ pub enum Purpose {
 }
 
 /// A drawing an open has read whole, before it goes on screen: a module's
-/// program may hold it for a question, or hand its file over (docs/adr/0801).
+/// program may hold it for a question, or hand its file over.
 pub(crate) struct Opened {
     pub doc: Box<Document>,
     pub purpose: Purpose,
@@ -448,7 +448,7 @@ impl App {
                 Err(e) => Some(Err(e)),
             };
             // What the reading freed (the file's objects before they were the document's) given back to the system
-            // before the app takes the drawing (plan/render.md RM-19): this thread's arena kept it, and the first
+            // before the app takes the drawing: this thread's arena kept it, and the first
             // frame's build came on top of it (a city plan's NCZ, opened by the test app: 2 772 MB at the peak before,
             // 1 996 MB after).
             crate::give_back::now();

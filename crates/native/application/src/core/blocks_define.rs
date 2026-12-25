@@ -320,7 +320,7 @@ pub(crate) fn no_tables(named: &[(usize, Slot, &Entity, &String)]) -> Result<(),
             "Mahal ayırıcı bloğa konamaz. Sınırın mahal bağlantısını korumak için ayırıcıyı seçimden çıkarın; yalnız çizgi isteniyorsa önce ayırıcı rolünü kaldırın.".into(),
             Some(format!("uids[{i}]")))));
     }
-    // Nor a point cloud (docs/adr/0207 §3), `pointcloud_in_block`.
+    // Nor a point cloud, `pointcloud_in_block`.
     if let Some((i, ..)) = named
         .iter()
         .find(|(_, _, e, _)| matches!(e, Entity::PointCloud(_)))
@@ -332,7 +332,7 @@ pub(crate) fn no_tables(named: &[(usize, Slot, &Entity, &String)]) -> Result<(),
             Some(format!("uids[{i}]")),
         )));
     }
-    // Nor a raster (docs/adr/0204 §2), `raster_in_block`.
+    // Nor a raster, `raster_in_block`.
     if let Some((i, ..)) = named
         .iter()
         .find(|(_, _, e, _)| matches!(e, Entity::Raster(_)))

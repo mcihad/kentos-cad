@@ -404,7 +404,7 @@ fn plan_of(
     })
 }
 
-/// How a file's layers are sent to the drawing's, the DXF's and the GIS files' alike (docs/adr/0257 §3, 0563 §1).
+/// How a file's layers are sent to the drawing's, the DXF's and the GIS files' alike (docs/adr/0257 §3).
 pub(crate) struct Routing<'a> {
     /// The file's layers (their names in the file) left out.
     pub skip_layers: &'a [String],

@@ -1,4 +1,4 @@
-//! The architecture (Mimari) module's hub (plan/argon-tavsiye.md ADIM 06, docs/adr/8054 §6, 9199 §4.9): its windows'
+//! The architecture (Mimari) module's hub (docs/adr/8054 §6, 9199 §4.9): its windows'
 //! and panels' state among the modules' (`App::modules`, [`ArchState`]), its messages as the shell's
 //! (`Message::Module`), its windows numbered as the shell's (`Dialog::Module`, [`dialog`]). A new window of the module
 //! is added here and in its own file; the shell stays as it is.

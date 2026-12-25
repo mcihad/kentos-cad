@@ -1,4 +1,4 @@
-//! The volumes between two surfaces against the shared cases (fixtures/road/v1/volume.json, docs/adr/0906): written in exact
+//! The volumes between two surfaces against the shared cases (fixtures/road/v1/volume.json): written in exact
 //! fractions by scripts/fixtures/road_volume_cases.py, no KentOS code.
 
 use kentos_terrain::volume::between_surfaces;

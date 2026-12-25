@@ -1,4 +1,4 @@
-//! A layer's fields (docs/adr/0199 §1, §2): the schema a layer may give its
+//! A layer's fields: the schema a layer may give its
 //! objects' attributes. Values stay text; a field says which text it takes
 //! and in what one form (its canonical text), which the product commands
 //! write, the attribute table sorts by and the forms edit.
@@ -27,18 +27,18 @@ pub const MAX_NAME: usize = 64;
 pub const MAX_LENGTH: u32 = 10_000;
 /// A decimal field's most fraction digits.
 pub const MAX_SCALE: u32 = 15;
-/// A unit's most characters (docs/adr/0438 §4).
+/// A unit's most characters.
 pub const MAX_UNIT: usize = 16;
-/// A JSON value's most characters (docs/adr/0629 §2).
+/// A JSON value's most characters.
 pub const MAX_JSON: usize = 1_000_000;
-/// A JSON value's deepest nesting (docs/adr/0629 §2).
+/// A JSON value's deepest nesting.
 pub const MAX_JSON_DEPTH: usize = 64;
-/// A binary value's most bytes (docs/adr/0629 §2): 1 MiB.
+/// A binary value's most bytes: 1 MiB.
 pub const MAX_BINARY: usize = 1 << 20;
-/// A listed value's description's most characters (docs/adr/0438 §5).
+/// A listed value's description's most characters.
 pub const MAX_DESCRIPTION: usize = 500;
 
-/// What a field holds (docs/adr/0199 §1).
+/// What a field holds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "lowercase")]
@@ -48,21 +48,21 @@ pub enum LayerFieldKind {
     Decimal,
     Date,
     Boolean,
-    /// A date and a time of day, local (docs/adr/0412 §1): `YYYY-AA-GGTSS:DD:SS`.
+    /// A date and a time of day, local: `YYYY-AA-GGTSS:DD:SS`.
     #[serde(rename = "datetime")]
     DateTime,
-    /// A time of day (docs/adr/0412 §1): `SS:DD:SS`.
+    /// A time of day: `SS:DD:SS`.
     Time,
-    /// A 64-bit whole number (docs/adr/0629 §2), past 2⁵³ as well.
+    /// A 64-bit whole number, past 2⁵³ as well.
     #[serde(rename = "bigint")]
     BigInt,
-    /// An instant: a date and time with its offset from UTC (docs/adr/0629 §2), `…TSS:DD:SS[.k]Z|±SS:DD`.
+    /// An instant: a date and time with its offset from UTC, `…TSS:DD:SS[.k]Z|±SS:DD`.
     Instant,
-    /// A UUID, lowercase with hyphens (docs/adr/0629 §2).
+    /// A UUID, lowercase with hyphens.
     Uuid,
-    /// A JSON value without its insignificant white space (docs/adr/0629 §2).
+    /// A JSON value without its insignificant white space.
     Json,
-    /// Bytes as base64 with padding, at most 1 MiB (docs/adr/0629 §2).
+    /// Bytes as base64 with padding, at most 1 MiB.
     Binary,
 }
 
@@ -124,7 +124,7 @@ impl LayerFieldKind {
         }
     }
 
-    /// Whether it is one of docs/adr/0629's kinds, a file's of schema 104.
+    /// Whether it is one of the kinds, a file's of schema 104.
     pub fn is_wide(self) -> bool {
         matches!(
             self,
@@ -144,7 +144,7 @@ impl LayerFieldKind {
         )
     }
 
-    /// Whether its values are a date, a date and a time or a time of day (docs/adr/0412).
+    /// Whether its values are a date, a date and a time or a time of day.
     pub fn is_temporal(self) -> bool {
         matches!(
             self,
@@ -163,14 +163,14 @@ impl LayerFieldKind {
 pub struct FieldChoice {
     pub code: String,
     pub label: String,
-    /// Kullanımdan kalktı (docs/adr/0418): a record that holds it keeps it and shows it, a new
+    /// Kullanımdan kalktı: a record that holds it keeps it and shows it, a new
     /// choice does not offer it, a form does not write it anew. Written only as `true`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub retired: bool,
-    /// What the value means, said beside it in a list (docs/adr/0438 §5): 1–500 characters.
+    /// What the value means, said beside it in a list: 1–500 characters.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
-    /// The first day the value holds (`YYYY-AA-GG`, docs/adr/0438 §5); before it a new choice does not
+    /// The first day the value holds (`YYYY-AA-GG`); before it a new choice does not
     /// offer it, as a retired one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub from: Option<String>,
@@ -192,7 +192,7 @@ impl FieldChoice {
         }
     }
 
-    /// Whether the value holds on `today` (`YYYY-AA-GG`, docs/adr/0438 §5): its validity's first and
+    /// Whether the value holds on `today` (`YYYY-AA-GG`): its validity's first and
     /// last days included; none: every day.
     pub fn holds_on(&self, today: Option<&str>) -> bool {
         let Some(day) = today.map(|t| t.get(..10).unwrap_or(t)) else {
@@ -210,20 +210,20 @@ impl FieldChoice {
 
 impl LayerField {
     /// Whether `code` is a value a new choice on `today` does not offer: retired, or outside its
-    /// validity (docs/adr/0418, 0438 §5).
+    /// validity.
     pub fn is_withdrawn_on(&self, code: &str, today: Option<&str>) -> bool {
         self.values
             .as_ref()
             .is_some_and(|v| v.iter().any(|c| c.code == code && c.withdrawn_on(today)))
     }
 
-    /// The list's values a choice offers to a record holding `value` (docs/adr/0418): every value
+    /// The list's values a choice offers to a record holding `value`: every value
     /// that is not retired, and a retired one the record holds, its label saying so.
     pub fn offered_values(&self, value: &str) -> Vec<FieldChoice> {
         self.offered_values_on(value, None)
     }
 
-    /// [`LayerField::offered_values`] on `today` (docs/adr/0438 §5): a value outside its validity is
+    /// [`LayerField::offered_values`] on `today`: a value outside its validity is
     /// offered only to a record holding it, its label saying so.
     pub fn offered_values_on(&self, value: &str, today: Option<&str>) -> Vec<FieldChoice> {
         let held = self.retired_in_on(value, today);
@@ -249,7 +249,7 @@ impl LayerField {
         self.retired_in_on(value, None)
     }
 
-    /// The codes of a value that a new choice on `today` does not offer (docs/adr/0438 §5).
+    /// The codes of a value that a new choice on `today` does not offer.
     pub fn retired_in_on(&self, value: &str, today: Option<&str>) -> Vec<String> {
         if !self
             .values
@@ -270,7 +270,7 @@ impl LayerField {
             .collect()
     }
 
-    /// A value as shown with the field's unit (docs/adr/0438 §4): `12,5 m²`; a value without a unit as
+    /// A value as shown with the field's unit: `12,5 m²`; a value without a unit as
     /// [`display_value`] shows it.
     pub fn shown_with_unit(&self, value: &str) -> String {
         let shown = display_value(self, value);
@@ -281,12 +281,12 @@ impl LayerField {
     }
 }
 
-/// A field of a layer (docs/adr/0199 §1): its name is the attribute's key.
+/// A field of a layer: its name is the attribute's key.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct LayerField {
-    /// The field's stable id (docs/adr/0401 §2): what a form binds to. None: its name is its id; a
+    /// The field's stable id: what a form binds to. None: its name is its id; a
     /// rename writes the old name here so a binding holds. Unique among the layer's fields' keys.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub id: Option<String>,
@@ -318,76 +318,76 @@ pub struct LayerField {
     /// The value a new object takes, in its canonical text.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub default: Option<String>,
-    /// A text field holds several values (docs/adr/0408 §1, 0409 §1): a listed one its codes in the
+    /// A text field holds several values: a listed one its codes in the
     /// list's order, an unlisted one its values in their order (objects' persistent ids for a
     /// many-to-many reference), joined with `; `; written only as `true`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub multiple: bool,
     /// What the field's value becomes in the pieces when its object is split (Alan böl, Parçala,
-    /// Kır, Parçalara ayır; docs/adr/0419). None: each piece keeps it.
+    /// Kır, Parçalara ayır). None: each piece keeps it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub split: Option<SplitPolicy>,
     /// What the field's value becomes when objects are merged into one (Alan birleştir, Birleştir,
-    /// Parçaları birleştir; docs/adr/0419). None: the first object's.
+    /// Parçaları birleştir). None: the first object's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub merge: Option<MergePolicy>,
-    /// The project's value list it links (docs/adr/0430): its `values` (or `min` and `max`) are that
+    /// The project's value list it links: its `values` (or `min` and `max`) are that
     /// list's copy, written anew whenever the list changes. None: its own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub domain: Option<String>,
-    /// No two objects of the layer hold the same value (empty ones aside; docs/adr/0438 §3): every
+    /// No two objects of the layer hold the same value (empty ones aside): every
     /// write is refused `not_unique` that would; written only as `true`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub unique: bool,
-    /// `min` is not itself in the range (docs/adr/0438 §4); only with `min`; written only as `true`.
+    /// `min` is not itself in the range; only with `min`; written only as `true`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub min_exclusive: bool,
     /// `max` is not itself in the range; only with `max`; written only as `true`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub max_exclusive: bool,
-    /// The unit a number is in, shown after it (`m²`, `kg`; 1–16 characters; docs/adr/0438 §4); the value
+    /// The unit a number is in, shown after it (`m²`, `kg`; 1–16 characters); the value
     /// stays the number.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unit: Option<String>,
-    /// Dışarı verilmez (docs/adr/0638 §5): the values stay in the drawing, as a form's `redact` keeps them (an atlas, a
+    /// Dışarı verilmez: the values stay in the drawing, as a form's `redact` keeps them (an atlas, a
     /// table's copy and file, a statistic and a chart, the recorder leave them out), with no
     /// form needed; written only as `true`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub withheld: bool,
-    /// What the bound table's column says beyond the rules above (docs/adr/0753): the value the table makes for a new
+    /// What the bound table's column says beyond the rules above: the value the table makes for a new
     /// row itself and the table its values come from. Binding and reading the table write it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub column: Option<FieldColumn>,
 }
 
-/// The most characters of a column's default kept as its text (docs/adr/0753 §2); a longer one is shortened.
+/// The most characters of a column's default kept as its text; a longer one is shortened.
 pub const MAX_MADE: usize = 1000;
-/// The most characters of a referenced table's and its columns' names (docs/adr/0753 §1).
+/// The most characters of a referenced table's and its columns' names.
 pub const MAX_REFERS_NAME: usize = 256;
 
-/// A bound table's column as its field keeps it (docs/adr/0753).
+/// A bound table's column as its field keeps it.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct FieldColumn {
     /// The value the table makes itself, as its SQL text: a default it works out for a new row (`now()`, `uuidv7()`,
-    /// `nextval('…')`; docs/adr/0753 §2), an identity's clause (`GENERATED BY DEFAULT AS IDENTITY`, `GENERATED ALWAYS
-    /// AS IDENTITY`) or a generated column's with its expression (`GENERATED ALWAYS AS (…) STORED`; docs/adr/0754 §1).
+    /// `nextval('…')`), an identity's clause (`GENERATED BY DEFAULT AS IDENTITY`, `GENERATED ALWAYS
+    /// AS IDENTITY`) or a generated column's with its expression (`GENERATED ALWAYS AS (…) STORED`).
     /// A new object leaves the field empty for it and the form says the database gives it; a value the table always
     /// makes (an always-numbered identity, a generated column) is never written and a kept record's is not changed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub made: Option<String>,
-    /// The table the column's foreign key refers to (docs/adr/0753 §1): the field's values are that table's rows, read
+    /// The table the column's foreign key refers to: the field's values are that table's rows, read
     /// again with every reading of the table.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub refers: Option<ColumnRefers>,
-    /// The table's CHECK constraint that ties the column to a list of values (docs/adr/0755 §4), by its name or, for one
+    /// The table's CHECK constraint that ties the column to a list of values, by its name or, for one
     /// without a name, its text: the field's values are that list, read again with every reading of the table.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub check: Option<String>,
 }
 
-/// How the table makes a field's value, as its column's `made` says it (docs/adr/0754 §1).
+/// How the table makes a field's value, as its column's `made` says it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ColumnMade<'a> {
     /// A default the table works out for a new row (`now()`, `uuidv7()`): written as given otherwise.
@@ -410,7 +410,7 @@ impl ColumnMade<'_> {
 }
 
 impl FieldColumn {
-    /// How the table makes the field's value (docs/adr/0754 §1): an identity's and a generated column's clause as the
+    /// How the table makes the field's value: an identity's and a generated column's clause as the
     /// DDL writes them, else a default; none when it makes none.
     pub fn making(&self) -> Option<ColumnMade<'_>> {
         let m = self.made.as_deref()?;
@@ -443,7 +443,7 @@ fn generation_expression(rest: &str) -> Option<&str> {
 
 impl LayerField {
     /// Whether the bound table always makes the field's value itself (a generated column, an identity it always
-    /// numbers), so no write may change a kept record's (docs/adr/0754 §3).
+    /// numbers), so no write may change a kept record's.
     pub fn made_always(&self) -> bool {
         self.column
             .as_ref()
@@ -452,7 +452,7 @@ impl LayerField {
     }
 }
 
-/// A foreign key's other end (docs/adr/0753 §1).
+/// A foreign key's other end.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -466,7 +466,7 @@ pub struct ColumnRefers {
     pub label: Option<String>,
 }
 
-/// What is wrong with a field's column (docs/adr/0753), said in Turkish; none when it holds.
+/// What is wrong with a field's column, said in Turkish; none when it holds.
 fn column_problem(name: &str, c: &FieldColumn) -> Option<String> {
     let bad = |t: &str, most: usize| {
         trim_white(t).is_empty()
@@ -505,7 +505,7 @@ fn column_problem(name: &str, c: &FieldColumn) -> Option<String> {
     None
 }
 
-/// A field's value in the pieces of a split object (docs/adr/0419).
+/// A field's value in the pieces of a split object.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -539,7 +539,7 @@ impl SplitPolicy {
     }
 }
 
-/// A field's value in the object merged from several (docs/adr/0419).
+/// A field's value in the object merged from several.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -576,7 +576,7 @@ impl MergePolicy {
     }
 }
 
-/// What joins a multiple field's codes (docs/adr/0408 §1).
+/// What joins a multiple field's codes.
 pub const MULTIPLE_JOIN: &str = "; ";
 
 impl LayerField {
@@ -621,7 +621,7 @@ impl LayerField {
             .collect()
     }
 
-    /// The field's key: its stable id, else its name (what a form binds to, docs/adr/0401 §2).
+    /// The field's key: its stable id, else its name (what a form binds to).
     pub fn key(&self) -> &str {
         self.id.as_deref().unwrap_or(&self.name)
     }
@@ -703,7 +703,7 @@ fn kind_value(field: &LayerField, s: &str, text: &str) -> Result<String, Refusal
                     ));
                 }
                 // Zeros past the scale say nothing (a DBF's N(24,15), `12.500`): the value is cut to the scale, not
-                // rounded (docs/adr/0628 §5).
+                // rounded.
                 value.truncate(value.len() - cut);
                 if value.ends_with('.') {
                     value.pop();
@@ -808,7 +808,7 @@ fn kind_value(field: &LayerField, s: &str, text: &str) -> Result<String, Refusal
     }
 }
 
-/// A value written to `field` (docs/adr/0199 §1): its canonical text, or why
+/// A value written to `field`: its canonical text, or why
 /// it does not go in. Empty (blank) is `""` unless the field is required; a
 /// value list's label (folded, trimmed) gives its code; a range is exact,
 /// its ends included.
@@ -836,7 +836,7 @@ pub fn check_value(field: &LayerField, text: &str) -> Result<String, Refusal> {
         }
     }
     let choices = field.choices();
-    // A multiple field without a list: its values in their order once each (docs/adr/0409 §1).
+    // A multiple field without a list: its values in their order once each.
     if field.holds_many() && choices.is_none() {
         let mut seen: Vec<&str> = Vec::new();
         for part in field.codes_of(s) {
@@ -912,7 +912,7 @@ pub fn check_value(field: &LayerField, text: &str) -> Result<String, Refusal> {
         ));
     }
     if field.kind.is_number() || field.kind.is_temporal() {
-        // An excluded end is outside too (docs/adr/0438 §4).
+        // An excluded end is outside too.
         let below =
             field
                 .min
@@ -932,8 +932,8 @@ pub fn check_value(field: &LayerField, text: &str) -> Result<String, Refusal> {
                     _ => false,
                 });
         if below || above {
-            // A date said as the interface shows it (07.10.2026; docs/adr/0436), a number as it is,
-            // with its unit (docs/adr/0438 §4).
+            // A date said as the interface shows it (07.10.2026), a number as it is,
+            // with its unit.
             let shown = |v: &str| field.shown_with_unit(v);
             let value = shown(&value);
             let message = match (&field.min, &field.max) {
@@ -974,10 +974,10 @@ pub fn check_value(field: &LayerField, text: &str) -> Result<String, Refusal> {
 }
 
 /// Two canonical values' order in a range: numbers by their exact values, a date, a date and time or
-/// a time of day by its text (docs/adr/0436: `YYYY-AA-GG`, `…TSS:DD:SS`, `SS:DD:SS` sort as written).
+/// a time of day by its text (`YYYY-AA-GG`, `…TSS:DD:SS`, `SS:DD:SS` sort as written).
 fn range_order(kind: LayerFieldKind, a: &str, b: &str) -> Option<Ordering> {
     if kind == LayerFieldKind::Instant {
-        // The same moment with another offset is the same (docs/adr/0629 §2).
+        // The same moment with another offset is the same.
         compare_instants(a, b)
     } else if kind.is_temporal() {
         Some(a.cmp(b))
@@ -995,7 +995,7 @@ fn canonical_of(field: &LayerField, v: &str) -> bool {
 
 // ── A field list's problems ────────────────────────────────────────────
 
-/// What is wrong with a field, when anything is (docs/adr/0199 §1), in the
+/// What is wrong with a field, when anything is, in the
 /// words the project file says it.
 pub fn field_problem(field: &LayerField) -> Option<String> {
     let name = &field.name;
@@ -1111,7 +1111,7 @@ pub fn field_problem(field: &LayerField) -> Option<String> {
                 "“{name}” alanının değer listesi boş; listeyi kaldırın ya da değer ekleyin."
             ));
         }
-        // The codes and the folded labels met before, so a long list (a foreign key's rows, docs/adr/0753) is checked
+        // The codes and the folded labels met before, so a long list (a foreign key's rows) is checked
         // in one pass.
         let mut codes = std::collections::HashSet::with_capacity(values.len());
         let mut labels = std::collections::HashSet::with_capacity(values.len());
@@ -1147,7 +1147,7 @@ pub fn field_problem(field: &LayerField) -> Option<String> {
             }
         }
     }
-    // Sharing and summing keep the total to the last digit: whole units only (docs/adr/0419).
+    // Sharing and summing keep the total to the last digit: whole units only.
     let units = kind == LayerFieldKind::Integer
         || (kind == LayerFieldKind::Decimal && field.scale.is_some());
     if field.split == Some(SplitPolicy::Ratio) && !units {
@@ -1310,8 +1310,8 @@ pub fn layer_fields_problem(fields: &[LayerField]) -> Option<String> {
 
 // ── Inferred fields and display ────────────────────────────────────────
 
-/// The field Verilerden al gives a key whose values are `values` (docs/adr/0199
-/// §3): the first kind every value that is not blank takes, whole numbers,
+/// The field Verilerden al gives a key whose values are `values`:
+/// the first kind every value that is not blank takes, whole numbers,
 /// decimals (with as many fraction digits as the longest has, at most
 /// [`MAX_SCALE`]), dates and yes or no words in that order, else text.
 pub fn infer_field<'a>(name: &str, values: impl IntoIterator<Item = &'a str>) -> LayerField {
@@ -1327,7 +1327,7 @@ pub fn infer_field<'a>(name: &str, values: impl IntoIterator<Item = &'a str>) ->
     if values.iter().all(|v| matches!(integer(v), Some(Ok(_)))) {
         return field(LayerFieldKind::Integer);
     }
-    // Whole numbers past 2⁵³, within 64 bits (docs/adr/0629 §2).
+    // Whole numbers past 2⁵³, within 64 bits.
     if values.iter().all(|v| matches!(big_integer(v), Some(Ok(_)))) {
         return field(LayerFieldKind::BigInt);
     }
@@ -1348,7 +1348,7 @@ pub fn infer_field<'a>(name: &str, values: impl IntoIterator<Item = &'a str>) ->
     if values.iter().all(|v| date(v).is_some()) {
         return field(LayerFieldKind::Date);
     }
-    // A date with a time of day, and a time of day alone (docs/adr/0412 §1).
+    // A date with a time of day, and a time of day alone.
     if values
         .iter()
         .all(|v| v.contains(':') && date_time(v).is_some())
@@ -1367,7 +1367,7 @@ pub fn infer_field<'a>(name: &str, values: impl IntoIterator<Item = &'a str>) ->
     {
         return field(LayerFieldKind::Boolean);
     }
-    // Hyphenated UUIDs only: 32 bare hexadecimal digits may be a hash (docs/adr/0629 §2).
+    // Hyphenated UUIDs only: 32 bare hexadecimal digits may be a hash.
     if values.iter().all(|v| {
         let b = v.as_bytes();
         b.len() == 36
@@ -1386,7 +1386,7 @@ pub fn infer_field<'a>(name: &str, values: impl IntoIterator<Item = &'a str>) ->
 
 /// The fields Verilerden al gives objects' attributes (each object its
 /// key–value pairs): one per key, in the order `order` puts the keys (the
-/// natural order, docs/adr/0153 §6, which the geometry core has).
+/// natural order, which the geometry core has).
 pub fn infer_fields<'a>(
     rows: impl IntoIterator<Item = &'a [(String, String)]>,
     order: impl Fn(&str, &str) -> Ordering,
@@ -1406,7 +1406,7 @@ pub fn infer_fields<'a>(
         .collect()
 }
 
-/// How a value of `field` is shown (docs/adr/0199 §1): a code its label, a
+/// How a value of `field` is shown: a code its label, a
 /// yes or no Evet or Hayır, a date GG.AA.YYYY, anything else as it is.
 pub fn display_value(field: &LayerField, value: &str) -> String {
     if field.holds_many() {
@@ -1446,7 +1446,7 @@ pub fn display_value(field: &LayerField, value: &str) -> String {
         {
             format!("{}.{}.{}", &value[8..10], &value[5..7], &value[0..4])
         }
-        // GG.AA.YYYY SS:DD, the seconds when there are some (docs/adr/0412 §1).
+        // GG.AA.YYYY SS:DD, the seconds when there are some.
         LayerFieldKind::DateTime if date_time(value).as_deref() == Some(value) => {
             let clock = &value[11..];
             let clock = clock.strip_suffix(":00").unwrap_or(clock);
@@ -1460,7 +1460,7 @@ pub fn display_value(field: &LayerField, value: &str) -> String {
         LayerFieldKind::Time if time_of_day(value).as_deref() == Some(value) => {
             value.strip_suffix(":00").unwrap_or(value).to_owned()
         }
-        // GG.AA.YYYY SS:DD:SS[.k] and its offset, UTC said (docs/adr/0629 §3).
+        // GG.AA.YYYY SS:DD:SS[.k] and its offset, UTC said.
         LayerFieldKind::Instant if instant(value).as_deref() == Some(value) => {
             let rest = &value[11..];
             let at = rest.find(['Z', '+', '-']).unwrap_or(rest.len());
@@ -1476,7 +1476,7 @@ pub fn display_value(field: &LayerField, value: &str) -> String {
                 &rest[..at]
             )
         }
-        // The bytes' count, not the base64 (docs/adr/0629 §3).
+        // The bytes' count, not the base64.
         LayerFieldKind::Binary => match binary_bytes(value) {
             Some(b) => format!("ikili, {} bayt", b.len()),
             None => value.to_owned(),
@@ -1485,4 +1485,4 @@ pub fn display_value(field: &LayerField, value: &str) -> String {
     }
 }
 
-// A place that names a layer's field (`cad.fields.usage`, docs/adr/0414 §3): `kentos_forms::field_refs` finds them.
+// A place that names a layer's field (`cad.fields.usage`): `kentos_forms::field_refs` finds them.

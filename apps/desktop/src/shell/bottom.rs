@@ -164,7 +164,7 @@ struct Point {
 
 impl App {
     /// Whether the bottom panel has `tab`: Eklenti denetimi only while an extension offers an audit rule or a rule's
-    /// run is on it, an agent's too (docs/adr/9195 §5).
+    /// run is on it, an agent's too.
     pub fn shows_bottom_tab(&self, tab: BottomTab) -> bool {
         tab != BottomTab::ExtAudit || self.extensions.audit.is_some() || self.offers_ext_audits()
     }
@@ -226,7 +226,7 @@ impl App {
         column![
             sash,
             bar,
-            // On the panels' ground, as the web's `.bottom`.
+            // On the panels' ground.
             container(panel)
                 .width(Fill)
                 .height(Length::Fixed(log))
@@ -252,7 +252,7 @@ impl App {
             .unwrap_or_else(command_line::default_log_height)
     }
 
-    /// The tab row's end, as on the web: Geçmişi temizle and Paneli kapat, on
+    /// The tab row's end: Geçmişi temizle and Paneli kapat, on
     /// the tab strip's own ground and above its line.
     fn bottom_actions(&self) -> Element<'_, Message> {
         let action = |glyph: &str, message: Message, about: Tip| {
@@ -265,7 +265,7 @@ impl App {
                 iced::widget::tooltip::Position::Top,
             )
         };
-        // Komut geçmişi as one Python script (docs/adr/0443 §2), when it has calls.
+        // Komut geçmişi as one Python script, when it has calls.
         let script =
             (self.bottom_tab == BottomTab::History && self.history_has_calls()).then(|| {
                 action(
@@ -776,8 +776,8 @@ mod tests {
         app.say(kentos_interaction::Level::Success, line.to_owned());
         assert!(!app.command_expanded);
         shot.settle(&mut app, App::view, &mut update);
-        // The message's cell: after the cursor's coordinates, on the bar's line. A CBS project has no Kalınlık
-        // (docs/adr/9185), so the bar has room for the mode's name and the message's cell ends sooner: near its start.
+        // The message's cell: after the cursor's coordinates, on the bar's line. A CBS project has no Kalınlık,
+        // so the bar has room for the mode's name and the message's cell ends sooner: near its start.
         let at = iced::Point::new(250.0, size.height - 14.0);
         shot.input(&mut app, App::view, &mut update, Input::Click(at));
         assert!(app.command_expanded, "the panel opens");

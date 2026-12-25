@@ -1,4 +1,4 @@
-//! Layers and block definitions of another drawing written into this one (docs/adr/0193, 0199 §7, 0309): what
+//! Layers and block definitions of another drawing written into this one (docs/adr/0193, 0309): what
 //! Başka çizimden al, Katman olarak ekle, Dosyadan blok ekle and Yapıştır write after the exchange's rules
 //! (`kentos_domain::exchange`) made the drawing they bring in.
 
@@ -40,7 +40,7 @@ pub fn put_nodes(
                     feed: n.feed.clone(),
                     data: n.data.clone(),
                     // Its time setting comes along; a scenario's links name the other drawing's
-                    // layers, so the taken nodes are plain ones (docs/adr/0210 §2).
+                    // layers, so the taken nodes are plain ones.
                     time: n.time.clone(),
                     scenario: None,
                     replaces: None,
@@ -49,7 +49,7 @@ pub fn put_nodes(
                     card: n.card.clone(),
                     compose: n.compose.clone(),
                     filter: None,
-                    // Where its objects came from stays with them (docs/adr/0583 §1).
+                    // Where its objects came from stays with them.
                     source_crs: n.source_crs.clone(),
                     // What it holds comes with it (docs/adr/0622 §5).
                     geometry: n.geometry,

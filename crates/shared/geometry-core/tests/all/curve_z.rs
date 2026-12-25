@@ -1,4 +1,4 @@
-//! The Zs along a spline and a NURBS curve (docs/adr/9407 decision 21, plan/geometri.md GM-27b): a curve with Zs is a
+//! The Zs along a spline and a NURBS curve (docs/adr/9407 decision 21): a curve with Zs is a
 //! curve in space whose plan does not move with them. A spline's span takes its four points' Zs by the Barry–Goldman
 //! steps on the plan's knots; a NURBS curve weighs its control points' Zs as it weighs their places. The chords a
 //! computation takes a curve by keep within 0.1 mm of it in space, and a span built from a point without a Z has none

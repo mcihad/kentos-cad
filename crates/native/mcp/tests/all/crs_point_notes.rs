@@ -1,4 +1,4 @@
-//! Koordinat dönüştür's decision point by point through a real AI host (docs/adr/3700): the
+//! Koordinat dönüştür's decision point by point through a real AI host: the
 //! shared cases' project of `cad.crs.transform` opened as a .kcad file over MCP. The case whose three points go from
 //! TUREF / TM30 to WGS 84 / UTM 35N gives the case's notes (one within every area, one beyond the target's, one beyond
 //! the source's and the target's) and the warning that counts them; every point is converted.

@@ -1,4 +1,4 @@
-//! The drawing area's visual conformance on CAD's own tools (plan/render.md RM-16, docs/adr/9224; the check is
+//! The drawing area's visual conformance on CAD's own tools (docs/adr/9224; the check is
 //! render_testing.rs): a line drawn, erased, moved and undone, a circle, a text, and a line drawn in the deep view;
 //! each picture right after the edit, nothing moved, against an app that opens the edited drawing afresh. Mimari's
 //! walls, doors and windows are checked in its package (kentos-desktop-arch, render_conformance_tests.rs).

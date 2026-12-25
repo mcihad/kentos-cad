@@ -1,4 +1,4 @@
-//! Texts, attributes, leaders, dimensions, paragraphs, styles, tables, curved texts and hatches by their fixtures (dxf_write.rs holds their helpers; plan/bakim.md BK-40.)
+//! Texts, attributes, leaders, dimensions, paragraphs, styles, tables, curved texts and hatches by their fixtures (dxf_write.rs holds their helpers.)
 
 use super::*;
 

@@ -24,7 +24,7 @@ pub const CHIP_TIP: &str = "Ölçüyle nokta hesapla (yan nokta, kesişim, açı
 
 /// The calculator's rows: its heading, then each
 /// construction with its icon, what it computes and its alias, but `hidden`: a module's program leaves out
-/// the constructions it has not (docs/adr/0802; KentOS Mimari a route's km and a named point).
+/// the constructions it has not (KentOS Mimari a route's km and a named point).
 pub fn calc_menu() -> Menu<Message> {
     CALC_KINDS
         .iter()

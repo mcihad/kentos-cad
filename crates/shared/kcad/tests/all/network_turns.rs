@@ -1,5 +1,5 @@
-//! A network's turns and levels and a speed cost's time profile in the project file (docs/adr/0521,
-//! docs/specs/kcad-v2.md §6.4.8): document schema 87 is written only when a network has one, every other drawing keeps
+//! A network's turns and levels and a speed cost's time profile in the project file
+//! (docs/specs/kcad-v2.md §6.4.8): document schema 87 is written only when a network has one, every other drawing keeps
 //! its schema and its bytes; they come back as written; the writer refuses what the reader would.
 
 use kentos_kcad::Code;

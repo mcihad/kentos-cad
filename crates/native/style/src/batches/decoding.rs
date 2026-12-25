@@ -179,7 +179,7 @@ pub fn decode(out: Batches, o: &DecodeOptions) -> Result<StyledLayer, String> {
         // Ground-sized SVG symbols as vectors (svg_marks.rs, docs/adr/9208): a bitmap magnified close up turned their
         // slanted edges into steps.
         crate::svg_marks::add(&mut layer, o.text_outlines);
-        // A large batch's items by cell, last, once its batches are what they will be (cells.rs, plan/render.md RM-08):
+        // A large batch's items by cell, last, once its batches are what they will be (cells.rs):
         // a view near the ground drew a whole city's segments.
         crate::cells::add(&mut layer);
     }

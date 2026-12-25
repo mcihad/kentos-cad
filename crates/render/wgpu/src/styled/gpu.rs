@@ -20,14 +20,14 @@ use super::atlas::{Atlas, PAGE};
 use super::picture::ImageSource;
 use super::shader;
 
-// The type's methods by topic (plan/bakim.md BK-40).
+// The type's methods by topic.
 mod drawing;
 mod preparing;
 use super::uniform::{STYLE_BYTES, StyleBlock, StyledFrameUniform, style_block};
 
 /// A styled layer to draw, with the id the renderer keeps its buffers by.
 ///
-/// Its numbers (`StyledLayer::data`, `low`) are held apart from its batches (plan/render.md RM-19): a part made
+/// Its numbers (`StyledLayer::data`, `low`) are held apart from its batches: a part made
 /// [`on_gpu`](Self::on_gpu) lets them go once the GPU has them, so a large drawing's styled layers are not held twice,
 /// on the CPU and on the GPU (the 453 534 objects of a city plan's NCZ held 644 MB of them on the CPU besides the GPU's
 /// copy). A part a mask reads its markers' boxes from (docs/adr/0226 §3) is made [`new`](Self::new) and keeps them.
@@ -62,7 +62,7 @@ impl StyledLayerPart {
     ///
     /// Only a mask reads a part's numbers on the CPU while drawing (its source's markers' boxes, docs/adr/0226 §3): the
     /// app makes a mask's source [`new`](Self::new). Until 25 November every part with a marker kept them, a million
-    /// markers 40 MB besides the GPU's copy (plan/render.md RM-19); a view meeting a mask's source without them (the
+    /// markers 40 MB besides the GPU's copy; a view meeting a mask's source without them (the
     /// mask set after the part was built) says so as above.
     pub fn on_gpu(id: u64, layer: StyledLayer) -> Self {
         Self::made(id, layer, true)
@@ -85,7 +85,7 @@ impl StyledLayerPart {
         &self.layer.batches
     }
 
-    /// Markers and waves left out over a path's limit (plan/render.md RM-11).
+    /// Markers and waves left out over a path's limit.
     pub fn markers_left(&self) -> u64 {
         self.layer.markers_left
     }
@@ -194,7 +194,7 @@ enum Pipe {
     /// A block definition's strokes and solid areas drawn per insert (docs/adr/1063 §2).
     StrokeInstanced,
     SolidInstanced,
-    /// A pattern tile's SVG marks from their triangles where its bitmap would be magnified (plan/render.md RM-11).
+    /// A pattern tile's SVG marks from their triangles where its bitmap would be magnified.
     TileVector,
 }
 
@@ -230,7 +230,7 @@ impl Pipelines {
     }
 }
 
-/// A pattern tile drawn from its SVG marks' triangles (`vector_tiles.wgsl`, plan/render.md RM-11): the tile's area as
+/// A pattern tile drawn from its SVG marks' triangles (`vector_tiles.wgsl`): the tile's area as
 /// `tileFs` draws it, native only.
 const TILE_VECTOR: StyledPipelineSpec = StyledPipelineSpec {
     name: "tile-vector",
@@ -273,7 +273,7 @@ const AREA_ATTRIBUTES: [wgpu::VertexAttribute; 1] = wgpu::vertex_attr_array![0 =
 const MARKER_ATTRIBUTES: [wgpu::VertexAttribute; 2] =
     wgpu::vertex_attr_array![0 => Float32x4, 1 => Float32];
 
-/// `KENTOS_DIAG_ITEMS` (a measurement's, plan/render.md RM-10): whether a frame's drawn items are printed by kind.
+/// `KENTOS_DIAG_ITEMS` (a measurement's): whether a frame's drawn items are printed by kind.
 fn diag_items_asked() -> bool {
     static ASKED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ASKED.get_or_init(|| std::env::var_os("KENTOS_DIAG_ITEMS").is_some())
@@ -378,7 +378,7 @@ fn forced_level() -> Option<usize> {
 }
 
 /// Instances (strokes, marks, a block's placements) the draws were given since this was last read: a measurement's
-/// count of what reached the GPU (plan/render.md F3).
+/// count of what reached the GPU.
 pub static DRAWN_INSTANCES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 /// Floats per stroke segment, fill vertex and marker (the contract's strides).
@@ -923,10 +923,10 @@ struct GpuBatch {
     instanced: bool,
     block: StyleBlock,
     pattern_page: usize,
-    /// A pattern tile with its SVG marks' program in its page (plan/render.md RM-11): the scale past which it draws
+    /// A pattern tile with its SVG marks' program in its page: the scale past which it draws
     /// from the program, not its bitmap (`vector_tiles::switch`).
     vectors: Option<f64>,
-    /// The numbers this frame's view draws (from the batch's first), when the batch has cells (plan/render.md RM-08):
+    /// The numbers this frame's view draws (from the batch's first), when the batch has cells:
     /// its level's ranges cut to the cells the view meets. None: its level's ranges whole.
     shown: Option<Vec<Range<usize>>>,
     /// An instanced batch's placements this frame's view draws, when they have cells (docs/adr/9244): runs in their
@@ -1001,7 +1001,7 @@ fn work(g: &GpuBatch, b: &StyledBatch) -> u64 {
 }
 
 /// The numbers a view (`view` from the layers' origin, `px_per_m` device px a metre) draws of a batch with cells
-/// (cells.rs, plan/render.md RM-08), from the batch's first: its level's ranges, each cut to the cells the view meets.
+/// (cells.rs), from the batch's first: its level's ranges, each cut to the cells the view meets.
 /// None for a batch without cells: its level's ranges whole.
 fn culled(
     b: &StyledBatch,
@@ -1444,7 +1444,7 @@ impl ViewStyled {
     }
 
     /// The vertices (fills) and instances (strokes, marks) of the batches drawn in the last frame: the styled layers'
-    /// share of a frame's work (plan/render.md F3).
+    /// share of a frame's work.
     pub fn items(&self) -> u64 {
         let mut n = 0u64;
         let diag = diag_items_asked();
@@ -1460,7 +1460,7 @@ impl ViewStyled {
                     BatchKind::Marker { .. } => MARKER_FLOATS,
                     _ => AREA_FLOATS,
                 };
-                // A batch with levels draws one of them (docs/adr/1063 §3, 9207); one with cells those in view (RM-08).
+                // A batch with levels draws one of them (docs/adr/1063 §3); one with cells those in view (RM-08).
                 let k = match (&g.shown, &b.lod, &b.instances) {
                     (Some(shown), ..) => shown.iter().map(|r| (r.len() / floats) as u64).sum(),
                     (None, Some(lod), None) => lod

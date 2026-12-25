@@ -43,21 +43,21 @@ pub struct TerrainSurfaceDef {
     /// The digest (64 lower-case hex digits) of the sources it was last made and accepted from; absent: never.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub built: Option<String>,
-    /// The ground points taken from point clouds into its point layers (docs/adr/0928 §2), each layer's record.
+    /// The ground points taken from point clouds into its point layers, each layer's record.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub clouds: Vec<SurfaceCloudDef>,
-    /// The point records left out of it (docs/adr/0916 §6; a repair: a spike, a shot twice): each place, exactly as the
+    /// The point records left out of it (a repair: a spike, a shot twice): each place, exactly as the
     /// record's; the drawing's points stay as they are.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub excluded: Vec<SurfaceExclusion>,
-    /// The edits made on it, in their order (docs/adr/1560; `.kcad` schema 196): a point added, a point's height set,
+    /// The edits made on it, in their order (`.kcad` schema 196): a point added, a point's height set,
     /// an edge put in between two corners, a triangle taken out. Made again with the surface from its sources: an
     /// edit that no longer fits is said back, not dropped.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub edits: Vec<SurfaceEdit>,
 }
 
-/// An edit of a terrain surface (docs/adr/1560), as a surface definition keeps them: Nokta ekle (a point at
+/// An edit of a terrain surface, as a surface definition keeps them: Nokta ekle (a point at
 /// a place no record has), Kot değiştir (every point record at the place takes the height), Kenar ekle (a TIN edge
 /// between the corners at two places; Kenar çevir is the other diagonal of two triangles) and Üçgen sil (the kept
 /// triangle at the place goes).
@@ -101,7 +101,7 @@ pub enum SurfaceEdit {
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
         y: f64,
     },
-    /// Yüzey yapıştır (docs/adr/3920; `.kcad` schema 214): another surface of the project, by its id, pasted in: where its kept triangles lie, this surface's records made so far go
+    /// Yüzey yapıştır (`.kcad` schema 214): another surface of the project, by its id, pasted in: where its kept triangles lie, this surface's records made so far go
     /// and its corners and edges come in; the rest is triangulated anew round it.
     #[serde(rename_all = "camelCase")]
     Paste { terrain: String },
@@ -135,7 +135,7 @@ impl SurfaceEdit {
     }
 }
 
-/// A point record left out of a surface: its place (docs/adr/0916 §6).
+/// A point record left out of a surface: its place.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -149,7 +149,7 @@ pub struct SurfaceExclusion {
 /// The most point records one surface leaves out.
 pub const MOST_SURFACE_EXCLUSIONS: usize = 100_000;
 
-/// Which of a pulse's returns a cloud's points are taken from (docs/adr/0928): all, the first, the last (nearest the
+/// Which of a pulse's returns a cloud's points are taken from: all, the first, the last (nearest the
 /// ground), or a pulse's only return.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -162,7 +162,7 @@ pub enum CloudReturns {
     Single,
 }
 
-/// What a surface's points taken from point clouds are (docs/adr/0928 §2): the layer they were written to, the clouds,
+/// What a surface's points taken from point clouds are: the layer they were written to, the clouds,
 /// classes, returns and area they were chosen by, the thinning, and what it cost: the ground points read and kept,
 /// their coverage (0–1) and density (per m²) of the area, and the vertical error of the points left out against the
 /// surface made then (absent when none was measured), and how many were outside it.
@@ -203,18 +203,18 @@ pub struct SurfaceCloudDef {
     #[serde(default, skip_serializing_if = "is_zero_u64")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub outside: u64,
-    /// The clouds' vertical system as their files name it (docs/adr/1029; schema 195): a WKT's `VERT_CS`/`VERTCRS`
+    /// The clouds' vertical system as their files name it (schema 195): a WKT's `VERT_CS`/`VERTCRS`
     /// name or `EPSG:n` (a GeoTIFF key); absent: not known (a file naming none, sources naming different ones, or a
     /// record made before the rule).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub vertical: Option<String>,
-    /// The clouds' heights as the call said them and the project's they were written in (docs/adr/1032; schema 196);
+    /// The clouds' heights as the call said them and the project's they were written in (schema 196);
     /// absent: the call said none, the points' heights are the files'.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub heights: Option<CloudHeights>,
 }
 
-/// What the ground taken from clouds rests on when the call says the clouds' heights (docs/adr/1032): `from`, the
+/// What the ground taken from clouds rests on when the call says the clouds' heights: `from`, the
 /// clouds' as said; `to`, the project's the points were written in. Where the two differ the heights went from one to
 /// the other by the geoid models (H = h − N), as `cad.crs.transform` turns them; where they are one, unchanged.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -231,10 +231,10 @@ pub(super) fn is_zero_u64(v: &u64) -> bool {
 
 /// The most cloud records a surface keeps, and the most clouds and classes one names.
 pub const MAX_SURFACE_CLOUDS: usize = 64;
-/// The most characters of a cloud record's vertical system as its file names it (docs/adr/1029).
+/// The most characters of a cloud record's vertical system as its file names it.
 pub const MAX_CLOUD_VERTICAL_CHARS: usize = 200;
 
-/// What is wrong with a surface's cloud records (docs/adr/0928 §2): a record names its layer once and at least one
+/// What is wrong with a surface's cloud records: a record names its layer once and at least one
 /// cloud and class; the thinning's values are positive; the counts agree and the shares are shares.
 pub(super) fn clouds_problem(list: &[SurfaceCloudDef]) -> Option<String> {
     if list.len() > MAX_SURFACE_CLOUDS {
@@ -321,7 +321,7 @@ pub(super) fn is_zero_u32(v: &u32) -> bool {
     *v == 0
 }
 
-/// A PI of an alignment (docs/adr/0901 §2): its persistent id, its place, and the curve on it. The first and the last
+/// A PI of an alignment: its persistent id, its place, and the curve on it. The first and the last
 /// are the alignment's start and end and carry no curve.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -345,11 +345,11 @@ pub struct AlignmentPi {
     #[serde(default, skip_serializing_if = "is_zero")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
     pub spiral_out: f64,
-    /// The curve runs into the next PI's through an ove clothoid whose A is solved on the PIs (docs/adr/0979; KCAD
+    /// The curve runs into the next PI's through an ove clothoid whose A is solved on the PIs (KCAD
     /// schema 192): both curves turn the same way, of different radii, with no clothoid on the side they share.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub ove: bool,
-    /// The design speed at this PI's curve (km/h), when it is not the alignment's (docs/adr/0985; KCAD schema 193):
+    /// The design speed at this PI's curve (km/h), when it is not the alignment's (KCAD schema 193):
     /// KGM's 2019 sample sheets write V=110 for one curve and V=50 for a junction's on the same road.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "km/h")))]

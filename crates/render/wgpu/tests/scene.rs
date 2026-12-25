@@ -549,7 +549,7 @@ fn the_grid_spaces_its_lines_as_the_webs() {
     assert!(part.segments[..6].iter().all(|s| s.color == colors[0].0));
 }
 
-/// A drawing of numbers near the largest float, shown whole (fixtures/kcad/v2/drawing.json; plan/render.md RM-16): the
+/// A drawing of numbers near the largest float, shown whole (fixtures/kcad/v2/drawing.json): the
 /// view's box is not finite or far wider than its spacing can count. The grid is empty and comes back at once; its
 /// line count once ran past `u32` (an overflow in a debug build, a loop without end in a release one).
 #[test]
@@ -638,7 +638,7 @@ fn a_highlight_built_side_by_side_is_the_one_built_in_turn() {
         max_x: origin.x + 5_000.0,
         max_y: origin.y + 5_000.0,
     };
-    // And in a deep view round one of the sample's corners (plan/render.md RM-24).
+    // And in a deep view round one of the sample's corners.
     let deep = kentos_geometry_core::geom::deep::Deep {
         bounds: kentos_render_wgpu::Bounds {
             min_x: origin.x - 2.0,
@@ -670,7 +670,7 @@ fn a_highlight_built_side_by_side_is_the_one_built_in_turn() {
     }
 }
 
-/// A deep view's highlight (plan/render.md RM-24, docs/adr/9220): a long line
+/// A deep view's highlight (docs/adr/9220): a long line
 /// split at the view's box, a circle through the box round to the view's
 /// tolerance in it, an area's fill ring split as its outline is. Without the
 /// box, as before.

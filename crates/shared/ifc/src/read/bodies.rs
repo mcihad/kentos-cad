@@ -6,7 +6,7 @@
 //! relative-to-centre anchor) and the anchor is added back here in float64. A mesh is a view of the body: its area and volume are not the
 //! object's measure (CLAUDE.md §23.3), the file's quantity sets and the source model are.
 //!
-//! In this item the bodies are a trial (plan/ifc-uyum.md IFC-07): their boxes and volumes are measured against another
+//! In this item the bodies are a trial: their boxes and volumes are measured against another
 //! reader's; the viewer (IFC-12) takes them into the product.
 
 use ifc_lite_core::{EntityDecoder, SchemaVersion};

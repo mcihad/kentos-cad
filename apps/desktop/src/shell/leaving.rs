@@ -1,4 +1,4 @@
-//! Leaving the drawing on screen (docs/adr/0041): before the window closes or another drawing takes its place, a drawing
+//! Leaving the drawing on screen: before the window closes or another drawing takes its place, a drawing
 //! with unsaved changes is asked about, and the question says what would be lost.
 
 use iced::Task;

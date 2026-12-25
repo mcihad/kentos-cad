@@ -101,7 +101,7 @@ fn listed(doc: &Document) -> Listed<'_> {
 
 /// The objects a page of `sheet` draws or reads, by their place in `objects` (ADR 1320 §2's rule): each map's ground
 /// met and printed, the model tables it shows read, the view marks pointing at it, a paper attribute table's layer.
-/// On an atlas page (`atlas`, docs/adr/3600) each map's ground is the one the page draws it at, and a map the page
+/// On an atlas page (`atlas`) each map's ground is the one the page draws it at, and a map the page
 /// does not draw shows nothing; on a sheet's page an atlas map, like an unplaced one, has no ground. None when a
 /// ground is not known.
 fn sheet_uses(
@@ -213,7 +213,7 @@ pub fn page_sources(
     Ok(out)
 }
 
-/// The sources of each page of `sheet`'s atlas (docs/adr/3600; ADR 1320 §2's rule a page at a time): each page is its
+/// The sources of each page of `sheet`'s atlas (ADR 1320 §2's rule a page at a time): each page is its
 /// own object (`feature`, first) and the maps it draws with the ground each shows on the project's ground (its atlas
 /// maps where it puts them, an overview where it follows them, the maps that stand still); the objects those grounds
 /// meet that the map prints, the tables and marks as on a sheet's page, in drawing order after the page's object.

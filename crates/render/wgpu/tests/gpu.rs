@@ -549,7 +549,7 @@ fn glyphs_on_a_real_gpu() {
     glyphs::a_glyph_past_its_field_is_read_from_its_outline(&gpu);
 }
 
-/// plan/render.md RM-08: a large batch drawn by the cells a view meets, on a real GPU.
+/// a large batch drawn by the cells a view meets, on a real GPU.
 #[test]
 fn cells_on_a_real_gpu() {
     if std::env::var("KENTOS_GPU_TESTS").as_deref() != Ok("1") {
@@ -559,7 +559,7 @@ fn cells_on_a_real_gpu() {
     cells::a_view_draws_its_cells_as_the_batch_drawn_whole(&mut Gpu::open());
 }
 
-/// plan/render.md RM-11: a magnified pattern tile's SVG marks drawn from their triangles, on a real GPU.
+/// a magnified pattern tile's SVG marks drawn from their triangles, on a real GPU.
 #[test]
 fn pattern_tiles_on_a_real_gpu() {
     if std::env::var("KENTOS_GPU_TESTS").as_deref() != Ok("1") {
@@ -939,7 +939,7 @@ fn hi_dpi_off_draws_a_quarter_of_the_pixels_and_fills_the_area(gpu: &mut Gpu) {
 /// exactly that, with no jitter.
 fn sub_pixel_pans_at_tm_coordinates_move_the_line_by_exactly_the_pan(gpu: &mut Gpu) {
     // The plain scene's 128 m pieces' deepest zoom: the drawing area's styled layers go to `MAX_SCALE` through the
-    // deep view's scene (plan/render.md RM-24, docs/adr/9220).
+    // deep view's scene (docs/adr/9220).
     const MAX_SCALE: f64 = 1e4;
     for origin in [
         Vec2::new(486_512.34, 4_420_187.52),

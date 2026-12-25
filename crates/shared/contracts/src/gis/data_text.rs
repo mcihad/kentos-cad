@@ -1,6 +1,6 @@
-//! A data layer whose rows are texts (docs/adr/9114 §1): each row a text at its point, its words, height, angle,
+//! A data layer whose rows are texts: each row a text at its point, its words, height, angle,
 //! alignment and width factor read from columns of the row. A drawing layer's texts moved into a source become such a
-//! table (`cad.layers.migrate`, docs/adr/9114 §2); the layer draws its rows as the drawing's texts are drawn.
+//! table (`cad.layers.migrate`); the layer draws its rows as the drawing's texts are drawn.
 //!
 //! The columns KentOS writes are `metin`, `yukseklik` (metres), `aci` (degrees counter-clockwise from east), `hiza`
 //! (Yazı's names: “sol alt”, “orta”, “sağ üst” …) and `genislik` (the width factor), as the national exchange format
@@ -55,7 +55,7 @@ pub enum TextCell {
 }
 
 impl DataText {
-    /// The columns KentOS writes a text table with (docs/adr/9114 §2).
+    /// The columns KentOS writes a text table with.
     pub fn written() -> DataText {
         DataText {
             text: "metin".into(),

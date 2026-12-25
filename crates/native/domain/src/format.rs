@@ -93,7 +93,7 @@ impl Format {
         }
     }
 
-    /// The east axis's name (docs/adr/0165 §4, 9397).
+    /// The east axis's name (docs/adr/0165 §4).
     pub fn east_label(&self) -> &'static str {
         "X"
     }
@@ -216,7 +216,7 @@ impl Format {
         }
     }
 
-    /// A length without its unit (the web's `length(m, false)`): `20.000 × 10.000 m`.
+    /// A length without its unit: `20.000 × 10.000 m`.
     pub fn length_bare(&self, metres: f64) -> String {
         self.styled(metres)
     }
@@ -232,7 +232,7 @@ impl Format {
         })
     }
 
-    /// An area in the project's unit without the unit (the web's `area(m2, false)`).
+    /// An area in the project's unit without the unit.
     pub fn area_bare(&self, square_metres: f64) -> String {
         if let Some(s) = self.square_units(square_metres) {
             return s;
@@ -364,7 +364,7 @@ impl Format {
         }
     }
 
-    /// The same without its unit (the web's `angle(rad, false)`).
+    /// The same without its unit.
     pub fn angle_bare(&self, rad: f64) -> String {
         self.bearing_bare((rad * 200.0) / std::f64::consts::PI)
     }
@@ -634,7 +634,7 @@ mod tests {
         assert_eq!(other.bearing(100.0), "100.0000 g");
     }
 
-    /// The axes and the angles (docs/adr/0165 §4, 9397): east is X, north Y, angles from east, counter-clockwise,
+    /// The axes and the angles (docs/adr/0165 §4): east is X, north Y, angles from east, counter-clockwise,
     /// whatever type an old project's file names.
     #[test]
     fn east_is_x_and_angles_run_from_it() {

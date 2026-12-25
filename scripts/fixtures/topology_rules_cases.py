@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Topoloji kuralları (docs/adr/0202): the shared cases, written from the ADR without KentOS code.
+"""Topoloji kuralları: the shared cases, written from the ADR without KentOS code.
 
 fixtures/topology-rules/v1/cases.json: small layers, the project's rules over them, what each rule finds (the problem,
 the objects, the place, the measure, whether it is an exception, which fixes it offers) and what some fixes make.

@@ -1,4 +1,4 @@
-//! Yüzey yapıştır (docs/adr/3920): a pad surface pasted into the road project's sample ground
+//! Yüzey yapıştır: a pad surface pasted into the road project's sample ground
 //! (`fixtures/kcad/v2/road-work.json`): its triangles come in as they are, the ground's records under it go, the rest is
 //! triangulated round it; a paste that comes back to the surface, names no surface or one that cannot be made is said.
 

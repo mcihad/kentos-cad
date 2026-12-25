@@ -1,4 +1,4 @@
-"""The shared cases of a layer's fields (docs/adr/0199 §1, §3): a value
+"""The shared cases of a layer's fields: a value
 checked against its field (its canonical text or why not), a list of fields'
 first problem, fields inferred from the objects' attributes, and a value's
 display.
@@ -27,13 +27,13 @@ when that is one character). Trimming takes JavaScript's white space.
   day of the calendar, year 1..9999; written YYYY-MM-DD.
 - Boolean: folded and trimmed evet, true, 1 or hayır, false, 0; written true
   or false.
-- Time (docs/adr/0412 §1): H:MM or HH:MM[:SS] (ASCII digits), hour 0..23,
+- Time: H:MM or HH:MM[:SS] (ASCII digits), hour 0..23,
   minutes and seconds 0..59; written HH:MM:SS.
-- Date and time (docs/adr/0412 §1): a date as above, then — at the first 'T'
+- Date and time: a date as above, then — at the first 'T'
   or space — a time as above (trimmed); a date alone is its midnight; written
   YYYY-MM-DDTHH:MM:SS.
-- Big integer (docs/adr/0629 §2): as an integer, from -2^63 to 2^63 - 1.
-- Instant (docs/adr/0629 §2): a date as above, then — at the first 'T', 't' or
+- Big integer: as an integer, from -2^63 to 2^63 - 1.
+- Instant: a date as above, then — at the first 'T', 't' or
   space — a time H:MM, HH:MM or HH:MM:SS with at most nine fraction digits
   after the seconds, white space, and the offset Z (z), ±HH:MM, ±HHMM or ±HH,
   at most 18 hours and minutes under 60; written YYYY-MM-DDTHH:MM:SS, the
@@ -201,7 +201,7 @@ def parse_datetime(s):
 
 
 def parse_instant(s):
-    """docs/adr/0629 §2: the canonical text of an instant, or None."""
+    """the canonical text of an instant, or None."""
     cut = [i for i in (s.find("T"), s.find("t"), s.find(" ")) if i >= 0]
     if not cut:
         return None
@@ -334,7 +334,7 @@ def kind_value(f, s, text):
             cut = frac - scale
             if set(canonical[-cut:]) != {"0"}:
                 return err("scale", f"“{L}” alanı en çok {scale} ondalık basamak alır; “{text}” verildi. Değer yuvarlanmaz; basamakları azaltarak yazın.")
-            # docs/adr/0628 §5: zeros past the scale say nothing (a DBF's N(24,15)); cut, not rounded.
+            # zeros past the scale say nothing (a DBF's N(24,15)); cut, not rounded.
             canonical = canonical[:-cut]
             if canonical.endswith("."):
                 canonical = canonical[:-1]
@@ -397,7 +397,7 @@ def kind_value(f, s, text):
 
 
 def shown(f, v):
-    """A range's value as the interface shows it (docs/adr/0436): a date GG.AA.YYYY, a date and time GG.AA.YYYY SS:DD
+    """A range's value as the interface shows it: a date GG.AA.YYYY, a date and time GG.AA.YYYY SS:DD
     (its seconds when some), a time of day SS:DD; a number as it is."""
     if v is None:
         return None
@@ -415,7 +415,7 @@ def shown(f, v):
 
 
 def order_of(kind):
-    """docs/adr/0436, 0629 §2: a date, a date and time or a time of day by its text; an instant by its moment; a number
+    """a date, a date and time or a time of day by its text; an instant by its moment; a number
     exactly."""
     if kind in ("date", "datetime", "time"):
         return lambda t: t
@@ -438,7 +438,7 @@ def check(f, text):
             return err("length", f"“{L}” alanı en çok {length} karakter alır; {n} karakter verildi.")
     values = f.get("values")
     if not values and f.get("multiple") and f["kind"] == "text":
-        # docs/adr/0409 §1: an unlisted multiple field's values in their order, once each.
+        # an unlisted multiple field's values in their order, once each.
         seen = []
         for part in [trim(p) for p in s.split(";")]:
             if part and part not in seen:
@@ -447,7 +447,7 @@ def check(f, text):
             return err("required", f"“{L}” alanı zorunlu; boş bırakılamaz.")
         return {"value": "; ".join(seen)}
     if values and f.get("multiple") and f["kind"] == "text":
-        # docs/adr/0408 §1: each part a label or a code, written in the list's order once each, joined with "; ".
+        # each part a label or a code, written in the list's order once each, joined with "; ".
         picked = set()
         for part in [trim(p) for p in s.split(";")]:
             if not part:
@@ -472,12 +472,12 @@ def check(f, text):
     v = s if f["kind"] == "text" and values else r["value"]
     if values and v not in [c["code"] for c in values]:
         return err("choice", f"“{L}” alanı listedeki değerlerden birini ister; “{text}” listede yok.")
-    # docs/adr/0436: a date, a date and time or a time of day by its text, which sorts as written.
+    # a date, a date and time or a time of day by its text, which sorts as written.
     if f["kind"] in ("integer", "decimal", "date", "datetime", "time", "bigint", "instant"):
         lo, hi = f.get("min"), f.get("max")
         order = order_of(f["kind"])
         x = order(v)
-        # docs/adr/0438 §4: an end left out is outside too.
+        # an end left out is outside too.
         lo_out, hi_out = bool(f.get("minExclusive")), bool(f.get("maxExclusive"))
         below = lo is not None and (x < order(lo) or (lo_out and x == order(lo)))
         above = hi is not None and (x > order(hi) or (hi_out and x == order(hi)))
@@ -572,7 +572,7 @@ def field_problem(f):
                 return f"“{name}” çok değerli; değer listesinin kodlarında ve etiketlerinde “;” olamaz."
             codes.add(code)
             labels.add(folded(trim(label)))
-    # docs/adr/0419: sharing and summing keep the total to the last digit; the least and greatest are numbers'.
+    # sharing and summing keep the total to the last digit; the least and greatest are numbers'.
     units = k == "integer" or (k == "decimal" and "scale" in f)
     if f.get("split") == "ratio" and not units:
         return f"“{name}” alanı oranla paylaştırılamaz: bu tam sayı ya da ondalık basamağı verilmiş ondalık sayı alanında olur."
@@ -608,7 +608,7 @@ def field_problem(f):
                 return f"“{name}” alanının “{code}” değerinin geçerlilik {word} “{v[key]}” bir tarih değil (YYYY-AA-GG)."
         if "from" in v and "until" in v and v["from"] > v["until"]:
             return f"“{name}” alanının “{code}” değerinin geçerliliği bitişinden sonra başlıyor."
-    # docs/adr/0418: at least one value is offered; the default is not retired.
+    # at least one value is offered; the default is not retired.
     if f.get("values") and all(v.get("retired") for v in f["values"]):
         return f"“{name}” alanının bütün değerleri kullanımdan kalkmış; en az biri sunulmalı."
     if f.get("multiple") and k != "text":
@@ -657,7 +657,7 @@ def infer(rows):
             if all(parse_integer(v) is not None and abs(parse_integer(v)) <= MAX_SAFE for v in vs):
                 f = {"name": k, "kind": "integer"}
             elif all(parse_integer(v) is not None and INT64[0] <= parse_integer(v) <= INT64[1] for v in vs):
-                # docs/adr/0629 §2: whole numbers past 2^53, within 64 bits.
+                # whole numbers past 2^53, within 64 bits.
                 f = {"name": k, "kind": "bigint"}
             elif all(parse_decimal(v) is not None and parse_decimal(v)[1] <= 30 for v in vs):
                 scale = max(parse_decimal(v)[2] for v in vs)
@@ -675,7 +675,7 @@ def infer(rows):
             elif all(folded(v) in ("evet", "hayır", "true", "false") for v in vs):
                 f = {"name": k, "kind": "boolean"}
             elif all(re.fullmatch(r"[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}", v) for v in vs):
-                # docs/adr/0629 §2: hyphenated UUIDs only (32 bare hex digits may be a hash).
+                # hyphenated UUIDs only (32 bare hex digits may be a hash).
                 f = {"name": k, "kind": "uuid"}
         out.append(f)
     return out
@@ -719,19 +719,19 @@ DEC2 = {"name": "Alan", "kind": "decimal", "scale": 2, "min": "0"}
 DEC0 = {"name": "Kat sayısı", "kind": "decimal", "scale": 0}
 DATE = {"name": "Tarih", "kind": "date"}
 BOOL = {"name": "Ruhsat", "kind": "boolean"}
-# docs/adr/0412 §1: a date and time, a time of day.
+# a date and time, a time of day.
 DT = {"name": "Tespit", "kind": "datetime"}
 TM = {"name": "Vardiya", "kind": "time"}
 TEXT5 = {"name": "Kod", "kind": "text", "length": 5}
 REQ = {"name": "Ada", "kind": "text", "required": True}
 LIST_T = {"name": "Kullanım", "kind": "text", "values": [{"code": "K", "label": "Konut"}, {"code": "T", "label": "Ticaret"}, {"code": "İ", "label": "İşyeri"}]}
 LIST_N = {"name": "Tür", "kind": "integer", "values": [{"code": "1", "label": "Mesken"}, {"code": "2", "label": "İşyeri"}]}
-# docs/adr/0408 §1: several codes of the list.
+# several codes of the list.
 MANY = {**LIST_T, "multiple": True}
 MANY_REQ = {**MANY, "required": True}
-# docs/adr/0409 §1: several free values (objects' ids for a many-to-many reference).
+# several free values (objects' ids for a many-to-many reference).
 FREE = {"name": "Malikler", "kind": "text", "multiple": True}
-# docs/adr/0436: ranges of dates, dates and times, and times of day.
+# ranges of dates, dates and times, and times of day.
 DATE_R = {"name": "Tespit tarihi", "kind": "date", "min": "2000-01-01", "max": "2026-12-31"}
 DT_R = {"name": "Tespit", "kind": "datetime", "min": "2026-10-01T08:00:00"}
 TM_R = {"name": "Vardiya", "kind": "time", "min": "08:00:00", "max": "17:30:00"}
@@ -831,7 +831,7 @@ INFER = [
     ("tarih-ile-tarih-saat", [{"T": "2026-10-16"}, {"T": "2026-10-16 10:00"}]),
 ]
 
-# docs/adr/0438 §4, §5: ranges with left-out ends and units, unique, values' descriptions and days.
+# ranges with left-out ends and units, unique, values' descriptions and days.
 EXCL = {"name": "Kat", "kind": "integer", "min": "0", "max": "60", "minExclusive": True}
 EXCL_BOTH = {"name": "Oran", "kind": "decimal", "min": "0", "max": "1", "minExclusive": True, "maxExclusive": True}
 AREA_U = {"name": "Taban alanı", "kind": "decimal", "scale": 2, "min": "0", "minExclusive": True, "unit": "m²"}
@@ -866,7 +866,7 @@ DISPLAY = [(BOOL, "true"), (BOOL, "false"), (BOOL, "evet"), (DATE, "2026-10-07")
            (DT, "2026-10-16T14:30:00"), (DT, "2026-10-16T14:30:05"), (DT, "16.10.2026 14:30"), (TM, "08:00:00"), (TM, "17:45:30"), (TM, "8:00")]
 
 
-# docs/adr/0629 §2: a big integer, an instant, a UUID, JSON and binary.
+# a big integer, an instant, a UUID, JSON and binary.
 BIG = {"name": "Kimlik", "kind": "bigint"}
 BIG_R = {"name": "Sıra", "kind": "bigint", "min": "-10", "max": "9007199254740993"}
 INS = {"name": "Kayıt anı", "kind": "instant"}

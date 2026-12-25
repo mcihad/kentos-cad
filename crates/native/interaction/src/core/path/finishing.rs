@@ -269,7 +269,7 @@ impl Path {
     /// Writes the area through the product command `cad.polygon.create`
     /// (docs/adr/0022), as one undo step. What the web's tool knows
     /// implicitly is explicit in its input (CMD-07): the active layer and
-    /// the current colour. The overlap control (docs/adr/0162 §2) cuts what
+    /// the current colour. The overlap control cuts what
     /// overlaps the neighbours and writes the rest as one object; Topoloji
     /// joins it with its neighbours corner by corner (§4), in the same step.
     /// The area written; `None`, with the command's message, when it refused

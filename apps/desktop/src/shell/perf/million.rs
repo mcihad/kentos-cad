@@ -29,7 +29,7 @@ fn million() {
         .ok()
         .and_then(|v| v.split(',').next().and_then(|s| s.trim().parse().ok()))
         .unwrap_or(1_000_000);
-    // `KENTOS_PROFILE_FILE`: a real drawing instead of the made one (plan/render.md RM-06).
+    // `KENTOS_PROFILE_FILE`: a real drawing instead of the made one.
     let file = std::env::var("KENTOS_PROFILE_FILE").map_or_else(|_| file_of(n), std::path::PathBuf::from);
     assert!(file.exists(), "{}: made by perf::large::large", file.display());
     let what = std::env::var("KENTOS_PROFILE").unwrap_or_else(|_| "select".into());
@@ -54,7 +54,7 @@ fn million() {
                 let gpu: Vec<f64> = frames.iter().map(|p| p.gpu_ms()).collect();
                 println!("{n} kaydırma {round}: GPU p50 {:.1} ms", percentile(&gpu, 0.5));
             }
-            // `wheel`: a notch in and a notch out at the area's middle, the frames a wheel gesture draws (plan/render.md F3).
+            // `wheel`: a notch in and a notch out at the area's middle, the frames a wheel gesture draws.
             "wheel" => {
                 let center = app.viewport.bounds.center();
                 let mut gpu = Vec::new();
@@ -64,7 +64,7 @@ fn million() {
                 }
                 println!("{n} tekerlek {round}: GPU {:.1} / {:.1} ms", gpu[0], gpu[1]);
             }
-            // `click`: one object selected with a click at the area's middle, then Esc (plan/render.md RM-06).
+            // `click`: one object selected with a click at the area's middle, then Esc.
             "click" => {
                 // Tümünü göster first, as `perf::files` clicks after it: the middle of the drawing, not of its open view.
                 if round == 0 {

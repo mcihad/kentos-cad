@@ -1,5 +1,5 @@
-//! The paragraph editor over the drawing (docs/adr/0182 §4; the web's
-//! `ui/shell/ParagraphEditor.ts`), for two things:
+//! The paragraph editor over the drawing
+//! (docs/adr/0182 §4), for two things:
 //!
 //! - Çok satırlı yazı: the tool asks for it at the box
 //!   (`ViewChange::Paragraph`); Tamam gives the text and its letter formats

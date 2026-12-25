@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The shared cases of `cad.arch.ifc` (plan/architecture-advanced.md M47, docs/adr/8047), without KentOS
+"""The shared cases of `cad.arch.ifc` (docs/adr/8047), without KentOS
 code.
 
 The drawing is section_building.py's: two storeys, 16 walls, 14 openings (5 doors, 9 windows), 10 rooms, 3 slabs,

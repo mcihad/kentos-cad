@@ -172,7 +172,7 @@ impl App {
                     crate::labels::Engine { gpu: crate::glyph_layer::on(), ..self.label_engine() },
                     None,
                 );
-                // `KENTOS_DIAG_SKIP=labels`: a measurement's frame without the drawing's texts (plan/render.md F3).
+                // `KENTOS_DIAG_SKIP=labels`: a measurement's frame without the drawing's texts.
                 let skip_labels = std::env::var("KENTOS_DIAG_SKIP").is_ok_and(|s| s.contains("labels"));
                 // What the overlays below send the area's renderer, in their stack's order (gpu_frame.rs,
                 // docs/adr/9214): drawn over the picture, under the marks, grips and cards left on the canvas.
@@ -209,7 +209,7 @@ impl App {
                 let drawn = iced::widget::Stack::new()
                     // The package's layers over the drawing.
                     .extend(crate::module_parts::parts().iter().flat_map(|parts| parts.area_layers(self)))
-                    // `KENTOS_DIAG_SKIP=labels`: a measurement's frame without the drawing's texts (plan/render.md F3).
+                    // `KENTOS_DIAG_SKIP=labels`: a measurement's frame without the drawing's texts.
                     .extend((!skip_labels).then_some(labels));
                 let still = |e| following(built, live, Follows::Still, e);
                 let active: Element<'_, Message> = ContextMenu::controlled(

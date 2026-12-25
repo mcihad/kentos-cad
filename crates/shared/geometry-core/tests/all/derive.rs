@@ -1,4 +1,4 @@
-//! The chords of arcs, circles and bulged edges (docs/adr/0530 §2) against the independent reference in
+//! The chords of arcs, circles and bulged edges against the independent reference in
 //! `fixtures/gis-derivation/v1/chords.json` (`scripts/fixtures/cad_gis_derivation_cases.py`: the count and the
 //! sagitta at 50 digits with mpmath, no KentOS code).
 

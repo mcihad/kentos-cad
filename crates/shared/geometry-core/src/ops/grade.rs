@@ -1,4 +1,4 @@
-//! Eğimle kot ver (plan/map-cad.md MAP-06, docs/adr/1290): the elevations of a path's vertices from `from` to `to`
+//! Eğimle kot ver: the elevations of a path's vertices from `from` to `to`
 //! set along a constant grade, as Civil 3D's Set Grade/Slope Between Points: the start's elevation, then either the
 //! end's (the grade between them follows) or the grade (rise over run; the end follows). Each vertex between takes the
 //! start's elevation plus the grade times its horizontal distance along the path from the start: an arc edge measured
@@ -94,7 +94,7 @@ pub fn grade(
     })
 }
 
-/// Where the high or low point falls (docs/adr/3380).
+/// Where the high or low point falls.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum PeakAt {
     /// On an existing vertex of the range, neither its start nor its end: no vertex is added.
@@ -145,7 +145,7 @@ pub enum NoPeak {
 /// Köşe ekle's nearness to an existing vertex (`ops::vertex::insert_vertex`), as a fraction of the edge.
 const AT_VERTEX: f64 = 1e-9;
 
-/// The range's high or low point (docs/adr/3380): the start's and end's elevations, the grade ahead from the start and
+/// The range's high or low point: the start's and end's elevations, the grade ahead from the start and
 /// the grade back from the end (rise over run, each from its vertex into the range; 0.02 is 2 % up).
 #[allow(clippy::too_many_arguments)]
 pub fn peak(

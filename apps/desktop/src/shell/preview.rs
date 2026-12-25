@@ -514,7 +514,7 @@ impl canvas::Program<Message> for Draft {
                     b.line_to(Point::new(x, y + h));
                 }
                 MarkerShape::Circle(r) => b.circle(at, r),
-                // Filled below; their outline in the halo's colour (docs/adr/0209 §10).
+                // Filled below; their outline in the halo's colour.
                 MarkerShape::Dot(r) => b.circle(at, r),
                 MarkerShape::Numbered(_) => b.circle(at, 8.0),
                 MarkerShape::Square(h) => {
@@ -536,8 +536,7 @@ impl canvas::Program<Message> for Draft {
                     }
                 }
             });
-            // A network tool's stop or start: a filled disc, outlined in the halo, a stop's number in it (the web's
-            // `drawPoints`, docs/adr/0209 §10).
+            // A network tool's stop or start: a filled disc, outlined in the halo, a stop's number in it.
             if let MarkerShape::Dot(_) | MarkerShape::Numbered(_) | MarkerShape::Square(_) = m.shape
             {
                 frame.fill(&mark, tone(m.tone));
@@ -599,8 +598,8 @@ impl canvas::Program<Message> for Draft {
                 (accent.scale_alpha(0.65), self.halo),
             );
         }
-        // Short texts beside points: a reference line's start “A” (docs/adr/0057), a room's number to come
-        // (docs/adr/0653). Over eight copies in the halo's colour, as the map's marks: a line under one does not cross it.
+        // Short texts beside points: a reference line's start “A” (docs/adr/0057), a room's number to come.
+        // Over eight copies in the halo's colour, as the map's marks: a line under one does not cross it.
         for label in &self.preview.labels {
             let at = screen(label.at);
             let text = |position: Point, color: Color| canvas::Text {

@@ -1,10 +1,10 @@
-//! A map project's GNSS campaign archive (docs/adr/1340): its survey campaigns, the sessions
+//! A map project's GNSS campaign archive: its survey campaigns, the sessions
 //! measured on each mark (the receiver, the antenna and its height, the original file and the positions read from it),
 //! the providers' solutions (a receiver's, a processed baseline's, a PPP service's), the points the project accepted
 //! from them, and the objects made from accepted points. A raw observation, a provider's solution and an accepted point
 //! carry ids of their own; a solution is excluded with a reason, never deleted; an accepted point keeps its older
 //! results when it is made again. A project setting (`.kcad` schema 194, `mapSurvey`), a map project's only; a campaign
-//! names the map's work item (docs/adr/1200) by its id alone.
+//! names the map's work item by its id alone.
 
 use std::collections::BTreeSet;
 
@@ -19,11 +19,11 @@ pub const MAX_SURVEY_SESSIONS: usize = 10_000;
 pub const MAX_SURVEY_SOLUTIONS: usize = 100_000;
 pub const MAX_SURVEY_POINTS: usize = 10_000;
 pub const MAX_SURVEY_USES: usize = 10_000;
-/// At most this many baseline vectors, known points and network adjustments (docs/adr/1740).
+/// At most this many baseline vectors, known points and network adjustments.
 pub const MAX_SURVEY_BASELINES: usize = 100_000;
 pub const MAX_SURVEY_KNOWN: usize = 10_000;
 pub const MAX_SURVEY_ADJUSTMENTS: usize = 1000;
-/// At most this many baseline sessions, and baselines in one (docs/adr/4920): a session's full covariance is factored
+/// At most this many baseline sessions, and baselines in one: a session's full covariance is factored
 /// whole, 3n × 3n.
 pub const MAX_BASELINE_SESSIONS: usize = 10_000;
 pub const MAX_SESSION_BASELINES: usize = 100;
@@ -202,9 +202,9 @@ pub enum SurveyFileFormat {
     Gpx,
     /// A processing report (a solution's).
     Report,
-    /// NGS's GNSS Vector Exchange 1.0 (baseline vectors; docs/adr/1740).
+    /// NGS's GNSS Vector Exchange 1.0 (baseline vectors).
     Gvx,
-    /// KentOS's baseline text: `B;from;to;dX;dY;dZ;xx;xy;xz;yy;yz;zz` (docs/adr/1380 §5).
+    /// KentOS's baseline text: `B;from;to;dX;dY;dZ;xx;xy;xz;yy;yz;zz`.
     Text,
 }
 
@@ -243,7 +243,7 @@ pub struct SurveyCampaign {
     /// `kp-N`.
     pub id: String,
     pub name: String,
-    /// The map's work item it is (`is-N`, docs/adr/1200), by id alone.
+    /// The map's work item it is (`is-N`), by id alone.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub work: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -393,7 +393,7 @@ pub enum AcceptMethod {
     Mean,
     /// Each component weighted by 1/σ².
     Weighted,
-    /// A network adjustment of baseline vectors held by known points (docs/adr/1740): no solutions, its `da-N`.
+    /// A network adjustment of baseline vectors held by known points: no solutions, its `da-N`.
     Network,
 }
 
@@ -455,20 +455,20 @@ pub struct SurveyResult {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
     pub z: Option<f64>,
-    /// `complete` or `limited` (docs/adr/1230).
+    /// `complete` or `limited`.
     pub chain: String,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub reasons: Vec<String>,
-    /// The network adjustment `da-N` it was made by (method `network`; docs/adr/1740).
+    /// The network adjustment `da-N` it was made by (method `network`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub adjustment: Option<String>,
-    /// Its velocity, read from the velocity grid the user gave (docs/adr/4920), never made up.
+    /// Its velocity, read from the velocity grid the user gave, never made up.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub velocity: Option<PointVelocity>,
 }
 
-/// A point's velocity east, north, up (m/yr) and the velocity grid it was read from, by its name and SHA-256
-/// (docs/adr/4920): the grid's displacement over one year at the point, by the coordinate chain itself.
+/// A point's velocity east, north, up (m/yr) and the velocity grid it was read from, by its name and SHA-256:
+/// the grid's displacement over one year at the point, by the coordinate chain itself.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -515,7 +515,7 @@ pub enum BaselineSolution {
     NetworkRtk,
 }
 
-/// A baseline vector `bz-N` (docs/adr/1740): from mark to mark, ΔX, ΔY, ΔZ in Earth-centred, Earth-fixed axes (m)
+/// A baseline vector `bz-N`: from mark to mark, ΔX, ΔY, ΔZ in Earth-centred, Earth-fixed axes (m)
 /// with the antenna heights applied by its processor, and its covariance xx, xy, xz, yy, yz, zz (m²); its campaign,
 /// when it was observed (GPS time), how and with what it was made, the file it was read from and its id there; left
 /// out with a reason, never deleted; whether it goes into the network adjustment.
@@ -558,10 +558,10 @@ pub struct SurveyBaseline {
     pub adjust: bool,
 }
 
-/// A known point `bn-N` (docs/adr/1740): a mark's given coordinates (a TUSAGA-Aktif or TUTGA station, an older C1
+/// A known point `bn-N`: a mark's given coordinates (a TUSAGA-Aktif or TUTGA station, an older C1
 /// point) in a geographic frame at an epoch, the network's datum: held fixed, or with standard deviations north,
 /// east, up (m) weighted; its own velocity in the frame's Earth-centred X, Y, Z (m/yr, from its epoch; a station's
-/// published velocity, docs/adr/2520); where they come from; left out with a reason, never deleted.
+/// published velocity); where they come from; left out with a reason, never deleted.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -592,7 +592,7 @@ pub struct SurveyKnown {
     pub excluded: Option<String>,
 }
 
-/// A network adjustment the project accepted, `da-N` (docs/adr/1740): what it was made of (its baselines, its known
+/// A network adjustment the project accepted, `da-N`: what it was made of (its baselines, its known
 /// points, the one the free stage held), with what (the variance factor, the rule class and package checked), what
 /// it said (both stages' m0, degrees of freedom and model test; whether the rules held) and in which frame and epoch.
 /// The accepted points it made name it.
@@ -628,13 +628,13 @@ pub struct SurveyAdjustment {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "year")))]
     pub epoch: Option<f64>,
-    /// The baseline sessions `bo-N` whose full covariance it was adjusted with (docs/adr/4920); none: each baseline's
+    /// The baseline sessions `bo-N` whose full covariance it was adjusted with; none: each baseline's
     /// own 3×3 alone.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub sessions: Vec<String>,
 }
 
-/// A baseline session `bo-N` (docs/adr/4920): baselines processed together from simultaneous observations of common
+/// A baseline session `bo-N`: baselines processed together from simultaneous observations of common
 /// satellites, as GVX 1.0 keeps a `SESSION`: its id in the file, its time, its baselines and the cross-correlation
 /// blocks between them. A block's nine numbers go row by row, the rows the `row` baseline's X, Y, Z and the columns the
 /// `col` baseline's; a complete session of n baselines has n(n − 1)/2 blocks.
@@ -668,8 +668,8 @@ pub struct CorrelationBlock {
     pub r: [f64; 9],
 }
 
-/// The limits a known point's place may lie from its mark's accepted point (docs/adr/4520), kept in the project with
-/// where they come from (docs/adr/4920): a regulation's article, an administration's stricter specification
+/// The limits a known point's place may lie from its mark's accepted point, kept in the project with
+/// where they come from: a regulation's article, an administration's stricter specification
 /// (BÖHHBÜY Madde 103(1)(c)).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -741,10 +741,10 @@ pub struct MapSurvey {
     pub known: Vec<SurveyKnown>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub adjustments: Vec<SurveyAdjustment>,
-    /// Baseline sessions with their cross-correlations (docs/adr/4920).
+    /// Baseline sessions with their cross-correlations.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub baseline_sessions: Vec<SurveyBaselineSession>,
-    /// The known points' place limits kept in the project (docs/adr/4920).
+    /// The known points' place limits kept in the project.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tolerance: Option<SurveyTolerance>,
 }
@@ -768,7 +768,7 @@ impl MapSurvey {
         self.baseline_sessions.iter().find(|s| s.id == id)
     }
 
-    /// Whether it holds what schema 248 brought (docs/adr/4920): baseline sessions, an adjustment made with them, the
+    /// Whether it holds what schema 248 brought: baseline sessions, an adjustment made with them, the
     /// place limits kept, a point's velocity.
     pub fn has_sessions(&self) -> bool {
         !self.baseline_sessions.is_empty()
@@ -814,12 +814,12 @@ impl MapSurvey {
         self.adjustments.iter().find(|a| a.id == id)
     }
 
-    /// Whether it holds what schema 207 brought (docs/adr/2520): a known point's own velocity.
+    /// Whether it holds what schema 207 brought: a known point's own velocity.
     pub fn has_velocities(&self) -> bool {
         self.known.iter().any(|k| k.velocity.is_some())
     }
 
-    /// Whether it holds what schema 199 brought (docs/adr/1740): baselines, known points, network adjustments, a point
+    /// Whether it holds what schema 199 brought: baselines, known points, network adjustments, a point
     /// made by a network.
     pub fn has_network(&self) -> bool {
         !self.baselines.is_empty()
@@ -1381,7 +1381,7 @@ pub fn known_numbers_problem(k: &SurveyKnown) -> Option<(&'static str, String)> 
             "σ değerleri 0'dan büyük sonlu sayılar olmalı (m)".into(),
         ));
     }
-    // docs/adr/2520 §1: a velocity carries the point from its epoch; stations move centimetres a year, so a component
+    // a velocity carries the point from its epoch; stations move centimetres a year, so a component
     // above a metre a year is a unit's mistake (mm/yr written as m/yr), not a velocity.
     if k.velocity.is_some_and(|v| {
         !v.iter()
@@ -1401,10 +1401,10 @@ pub fn known_numbers_problem(k: &SurveyKnown) -> Option<(&'static str, String)> 
     None
 }
 
-/// The largest velocity component a known point takes (m/yr, docs/adr/2520 §1): KentOS's bound, not a rule's.
+/// The largest velocity component a known point takes (m/yr): KentOS's bound, not a rule's.
 pub const MAX_KNOWN_VELOCITY: f64 = 1.0;
 
-/// The baselines', known points' and network adjustments' rules (docs/adr/1740); `ids` are the archive's ids so far.
+/// The baselines', known points' and network adjustments' rules; `ids` are the archive's ids so far.
 fn network_problem<'a>(
     survey: &'a MapSurvey,
     ids: &mut BTreeSet<&'a str>,
@@ -1583,7 +1583,7 @@ fn network_problem<'a>(
     sessions_problem(survey, ids)
 }
 
-/// docs/adr/4920: the baseline sessions, the kept place limits, the adjustments' sessions, the points' velocities.
+/// the baseline sessions, the kept place limits, the adjustments' sessions, the points' velocities.
 fn sessions_problem<'a>(
     survey: &'a MapSurvey,
     ids: &mut BTreeSet<&'a str>,

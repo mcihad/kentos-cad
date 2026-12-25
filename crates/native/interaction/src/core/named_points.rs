@@ -2,8 +2,8 @@
 
 use crate::Vec2;
 
-/// The place of the one point named `name` (docs/adr/0152 §4; the web's
-/// `namedPoint`), or why none is taken, in `#ad`'s words. The name is
+/// The place of the one point named `name`
+/// (docs/adr/0152 §4), or why none is taken, in `#ad`'s words. The name is
 /// matched with the points' labels, the spaces round them dropped; hidden
 /// layers count too: a name is an identity. Nokta adından takes it too
 /// (docs/adr/0188 §3).

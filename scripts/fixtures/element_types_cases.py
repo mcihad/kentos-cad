@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Element types and the elements following them (docs/adr/8106; plan/bim-plan.md BIM-12), from the ADR's rules,
+"""Element types and the elements following them (docs/adr/8106), from the ADR's rules,
 without KentOS code.
 
 Writes fixtures/commands/v1/cad.elementtypes.edit.json; `--check` compares and writes nothing. The rules, as the ADR
@@ -397,7 +397,7 @@ def update_case(name, key, values, refused="stop", plan=True):
 
 def cases():
     out = []
-    # The acceptance (plan/bim-plan.md BIM-12): S1's width changes; its 16 columns follow, the one with its own width
+    # The acceptance: S1's width changes; its 16 columns follow, the one with its own width
     # keeps it; the one on a locked layer stays at the older version.
     out.append(update_case("Kabul: S1'in eni değişir; izleyen kolonlar alır, kendi eni olan korur, kilitli katmandaki "
                            "eski sürümde kalır", "S1", {"width": 0.35}))

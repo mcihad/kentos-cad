@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent reference of `cad.crs.transform` (docs/adr/0519 §2–§4, plan/gis.md CBS-08).
+"""Independent reference of `cad.crs.transform` (docs/adr/0519 §2–§4).
 
     python3 scripts/fixtures/crs_vertical_cases.py           # writes fixtures/commands/v1/cad.crs.transform.json
     python3 scripts/fixtures/crs_vertical_cases.py --check   # compares
@@ -23,7 +23,7 @@ The vertical systems KentOS knows (kentos_contracts::VERTICAL_SYSTEMS) are check
 datum, unit and area of use. Grid coordinates are compared within 1e-6 m, degrees within 1e-9 (each case's
 `within`); the rest exactly.
 
-docs/adr/3700: each transformed point read against EPSG's areas of use, as PROJ's database gives them (checked against
+each transformed point read against EPSG's areas of use, as PROJ's database gives them (checked against
 fixtures/crs/v1/areas.json): the source system's and the datum operation's at the point's place on the source's datum
 (PROJ's conversion to the source's geodetic system), the target system's where it lands; a box holds its edges (west
 past east wraps the antimeridian; a point within 1e-9° of an edge is on it, the noise of two engines' inverse
@@ -140,7 +140,7 @@ def helmert_of(code):
 
 
 TURKIYE = ("Türkiye (Turkey) - onshore and offshore.", (25.62, 34.42, 44.83, 43.45))
-# docs/adr/5300: the four operations' usage is EPSG extent 1237 “Turkey” (EPSG's registry, read 12 November 2026); its
+# the four operations' usage is EPSG extent 1237 “Turkey” (EPSG's registry, read 12 November 2026); its
 # polygon is the one area-polygons.json carries for TUREF's geographic system.
 TURKIYE_EXTENT = 1237
 for _code in (5261, 1784, 1783, 5260):
@@ -267,7 +267,7 @@ def proj_3d(src, dst):
     return lambda x, y, z: t.transform(x, y, z)
 
 
-# docs/adr/3700: EPSG's areas of use of the registry's systems, as PROJ's database gives them.
+# EPSG's areas of use of the registry's systems, as PROJ's database gives them.
 REGISTRY_AREAS = {a["srid"]: (a["west"], a["south"], a["east"], a["north"])
                   for a in json.loads((ROOT / "fixtures/crs/v1/areas.json").read_text("utf-8"))["areas"]}
 POINT_NOTES = ("outside_source_area", "outside_operation_area", "outside_target_area")
@@ -466,18 +466,18 @@ def transformed(points, frm=None, to=None, uncertainty=None, within=None, op="ex
                     "output": {"points": out, "unreached": unreached, "operation": rec, "report": report},
                     "warnings": warnings},
          "expect": SAME, "within": within or tol}
-    # The coordinate chain (docs/adr/1230), from the ADR's rules and PROJ's database.
+    # The coordinate chain, from the ADR's rules and PROJ's database.
     (fe, fs), (te, ts), stated = chain.epoch_sources(se, de, "srid" not in (frm or {}), "srid" not in (to or {}))
     chain.add(s, chain.side(entry(src), sh, fe, fs), chain.side(entry(dst), dh, te, ts), stated)
-    # docs/adr/3700: the points beyond an area of use, after the chain's word.
+    # the points beyond an area of use, after the chain's word.
     return flag(s, area_notes(src, dst, rec, points, out))
 
 
 def area_notes(src, dst, rec, points, out):
-    """docs/adr/3700: each transformed point against the source's, the operation's and the target's areas of use."""
-    # docs/adr/4900: a registry system's area is its polygon where carried (crs_area_test.py); the operation's a box.
+    """each transformed point against the source's, the operation's and the target's areas of use."""
+    # a registry system's area is its polygon where carried (crs_area_test.py); the operation's a box.
     reg = lambda srid: None if registry_box(srid) is None else AT.area_of(srid, registry_box(srid))  # noqa: E731
-    # docs/adr/5300: the operation's extent's polygon where carried.
+    # the operation's extent's polygon where carried.
     op = AT.extent_of(rec["area"].get("extent"), (rec["area"]["west"], rec["area"]["south"], rec["area"]["east"],
                                                     rec["area"]["north"])) if "area" in rec else None
     boxes = (reg(src), op, reg(dst))
@@ -493,7 +493,7 @@ def area_notes(src, dst, rec, points, out):
 
 
 def flag(step, flagged):
-    """docs/adr/3700: a completed step with its flagged points and the warning that counts them per note."""
+    """a completed step with its flagged points and the warning that counts them per note."""
     if flagged:
         step["result"]["output"]["flagged"] = flagged
         counts = [(n, sum(1 for f in flagged if n in f["notes"])) for n in POINT_NOTES]
@@ -543,7 +543,7 @@ def cases():
     out.append(case("TUREF / TM30'dan WGS 84'e elipsoit yüksekliğiyle: boş dönüşüm, kot aynen kalır",
                     transformed([pt(*own, 1043.25)], frm={"srid": 5254, "heights": ell},
                                 to={"srid": 4326, "heights": ell}, within=1e-9)))
-    # docs/adr/3700: each point's own decision against the areas of use.
+    # each point's own decision against the areas of use.
     ankara = place(5254, 39.9334, 32.8597)
     out.append(case("Nokta kaynak sistemin kullanım alanının dışında: TM30'da yazılmış Ankara noktası WGS 84'e",
                     transformed([pt(*own), pt(*ankara)], to={"srid": 4326})))
@@ -552,12 +552,12 @@ def cases():
     plovdiv = place(32635, 42.1354, 24.7453)
     out.append(case("Nokta datum dönüşümünün kullanım alanının dışında: WGS 84 / UTM 35N'de Filibe TUREF'e (hedefin de)",
                     transformed([pt(*plovdiv)], frm={"srid": 32635}, to={"srid": 5252})))
-    # docs/adr/5300: Burgas (Bulgaria) is in the datum operations' box but not in their extent's polygon.
+    # Burgas (Bulgaria) is in the datum operations' box but not in their extent's polygon.
     burgas = place(32635, 42.5, 27.47)
     assert AT.box_holds(TURKIYE[1], 27.47, 42.5) and not AT.holds(AT.extent_of(TURKIYE_EXTENT, TURKIYE[1]), 27.47, 42.5)
     out.append(case("Nokta datum dönüşümünün kullanım alanı çokgeninin dışında: WGS 84 / UTM 35N'de Burgaz (kutunun "
                     "içinde) TUREF'e", transformed([pt(*burgas)], frm={"srid": 32635}, to={"srid": 5252})))
-    # docs/adr/4900: TUREF / TM30's extent is its land; the Sea of Marmara is in its box but not in its polygon.
+    # TUREF / TM30's extent is its land; the Sea of Marmara is in its box but not in its polygon.
     marmara = place(5254, 40.75, 28.9)
     assert AT.box_holds(registry_box(5254), 28.9, 40.75) and not AT.holds(AT.area_of(5254, registry_box(5254)), 28.9, 40.75)
     out.append(case("Nokta kaynak sistemin kullanım alanı çokgeninin dışında: TM30'da Marmara Denizi'nde (kutunun içinde) "

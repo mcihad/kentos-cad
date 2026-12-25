@@ -6,7 +6,7 @@ edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
-# Pure (docs/adr/8057 §1, plan/eklenti.md ADIM 16): no file system and no network, so every surface (the desktop, the
+# Pure (docs/adr/8057 §1): no file system and no network, so every surface (the desktop, the
 # headless host, MCP, the command line) inspects a package the same way. Zips are kentos-zip's; an icon is read as XML
 # by roxmltree, which refuses a DTD and so entity bombs.
 [dependencies]

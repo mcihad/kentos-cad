@@ -9,7 +9,7 @@
 //! - [`policy`]: what IT allows (the user cannot loosen it) and the versions withdrawn.
 //! - [`journal`]: each extension's log, with levels, stable codes and the error as it came; secrets masked.
 //! - [`imitation`]: what a package being installed reads as among the installed extensions and a catalog's: said in
-//!   the install review before Kur (docs/adr/8059 §14).
+//!   the install review before Kur.
 //! - [`packages`]: the Python packages a package installs, an update's against the installed version's (§81).
 //!
 //! The registry reads and writes the user's extension folder only (`<veri>/kentos-cad/eklentiler` on the desktop);

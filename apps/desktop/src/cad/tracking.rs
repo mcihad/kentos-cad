@@ -15,7 +15,7 @@
 //!   the parallel's dashed line through the last point.
 //!
 //! Shift+F3 (`draft.tracking`, `drafting.tracking`) turns it off and on;
-//! the points are kept meanwhile, as on the web.
+//! the points are kept meanwhile.
 
 use std::time::Duration;
 

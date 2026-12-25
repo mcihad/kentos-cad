@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared cases of `cad.ifc.compare` (plan/ifc-uyum.md IFC-10, docs/adr/8103), written without KentOS code: IfcOpenShell
+"""Shared cases of `cad.ifc.compare` (docs/adr/8103), written without KentOS code: IfcOpenShell
 writes a small model (two storeys, a wall type, walls, a column, a slab, a door without a body, a room) and its
 revisions, each with known changes, and reads them back; the expected comparison is made here by the ADR's rules over
 IfcOpenShell's reading (the attributes and sets as scripts/fixtures/ifc_inspect_cases.py reads them, the bodies' boxes by

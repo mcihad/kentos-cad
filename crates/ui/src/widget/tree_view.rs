@@ -590,7 +590,7 @@ fn node_row<'a, Message: Clone + 'a>(
                 (typography::body(), typography::ui())
             };
             let name = Elided::new(name).size(size).font(font).width(Fill);
-            // A group's name in the secondary tone, as the web's layer tree;
+            // A group's name in the secondary tone;
             // the active row keeps the text's own.
             let name = if muted || heading || (folder && !active) {
                 name.style(style::text::muted)

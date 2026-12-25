@@ -1,4 +1,4 @@
-//! The rows of the annotation objects of Öznitelikler: a dimension, a text, a table (entity.rs asks; plan/bakim.md BK-40).
+//! The rows of the annotation objects of Öznitelikler: a dimension, a text, a table (entity.rs asks).
 
 use super::*;
 

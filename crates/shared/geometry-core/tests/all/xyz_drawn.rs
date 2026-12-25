@@ -1,4 +1,4 @@
-//! The Zs the drawing tools give through the core (docs/adr/9407 decision 48, plan/geometri.md GM-44): İzle's graph
+//! The Zs the drawing tools give through the core (docs/adr/9407 decision 48): İzle's graph
 //! keeps the line work's Zs, and Biçim değiştir's sketch and Sürdür's drawn path carry theirs. Expected values are
 //! worked out by hand.
 

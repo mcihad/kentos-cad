@@ -1,4 +1,4 @@
-//! Baskı stili tablosu (`sheet.plotStyles`, docs/adr/1130; plan/cad-advanced.md CAD-ADV-16): a `.ctb`/`.stb` plot style table
+//! Baskı stili tablosu (`sheet.plotStyles`, docs/adr/1130): a `.ctb`/`.stb` plot style table
 //! read by `cad.plotstyles.import`'s plan as it is chosen — its pens or styles as KentOS will plot them and every field
 //! it plots otherwise, by name — its pens given to the drawing's layers by hand (never guessed from a layer's colour)
 //! and the sheets it is applied to; İçe aktar writes the profile and the sheets' plot settings as one change of the

@@ -1,4 +1,4 @@
-//! The tools' calls (docs/adr/0201): whole objects in, what each tool
+//! The tools' calls: whole objects in, what each tool
 //! writes out. The desktop's tools call the functions with shapes; the
 //! shared cases call the operations below with objects.
 
@@ -55,7 +55,7 @@ fn times(d: Dec, k: usize) -> Option<String> {
     )
 }
 
-/// Tampon (docs/adr/0201 §2): each object at its distance (a decimal text,
+/// Tampon: each object at its distance (a decimal text,
 /// read as Özet istatistik reads values), ring by ring: ring 1 the buffer
 /// at d, ring k the band between (k − 1)·d and k·d. With `dissolve` every
 /// object's buffers at k·d are joined and the bands taken of the joined.

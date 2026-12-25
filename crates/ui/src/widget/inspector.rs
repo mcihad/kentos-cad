@@ -92,7 +92,7 @@ use crate::theme::{Tokens, metrics, typography};
 use crate::widget::cell::{Cell, is_cell};
 use crate::widget::elided::Elided;
 
-// The type's methods by topic (plan/bakim.md BK-40).
+// The type's methods by topic.
 mod rows;
 use crate::widget::property_grid::{head_face, rule};
 use crate::widget::sheet_row::{KeyWidth, SheetRow};

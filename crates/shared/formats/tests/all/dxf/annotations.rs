@@ -1,4 +1,4 @@
-//! Attributes, texts, leaders, dimensions, MTEXT, styles, exploded inserts and line types read from DXF (dxf.rs holds their helpers; plan/bakim.md BK-40.)
+//! Attributes, texts, leaders, dimensions, MTEXT, styles, exploded inserts and line types read from DXF (dxf.rs holds their helpers.)
 
 use super::*;
 

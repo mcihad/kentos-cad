@@ -16,7 +16,7 @@
 //!   their layers by path (the missing made), their blocks and styles brought
 //!   in under names this drawing has not.
 //! - [`layer_take`]: another drawing's layer with its objects (Kaynaklar's
-//!   Katman olarak ekle, docs/adr/0199 §7): the layer by path (a met one
+//!   Katman olarak ekle): the layer by path (a met one
 //!   kept), the layers their blocks' objects are on, the blocks by name (a met
 //!   name is ours), the styles by name (the missing added), the library items
 //!   the objects and the made layers draw with; links, ties and a table's
@@ -539,7 +539,7 @@ pub(crate) fn take_layers(
                 made["id"] = json!(free_id(str_of(source, "id"), taken));
                 made["children"] = json!([]);
                 // A scenario's links name the other drawing's layers, a filter's list its objects: they do not
-                // come; the time setting and the filter's condition do (docs/adr/0210 §9, 0211 §2).
+                // come; the time setting and the filter's condition do.
                 if let Some(o) = made.as_object_mut() {
                     o.remove("scenario");
                     o.remove("replaces");
@@ -978,7 +978,7 @@ pub fn file_block_json(
 ) -> Option<(Value, (usize, usize))> {
     let mut ours = ours.clone();
     let all = arr(theirs, "entities");
-    // A block holds no picture, raster (docs/adr/0204 §9) or table: they are left out and counted with the pictures.
+    // A block holds no picture, raster or table: they are left out and counted with the pictures.
     let kept: Vec<Value> = all
         .iter()
         .filter(|e| !matches!(str_of(e, "kind"), "image" | "raster" | "table"))
@@ -1127,7 +1127,7 @@ pub struct LayerTake {
     pub blocks: usize,
 }
 
-/// Their layer at `path` with its objects into `ours` (docs/adr/0199 §7).
+/// Their layer at `path` with its objects into `ours`.
 /// Refused when `path` is not a layer of theirs or our node at it is not a
 /// layer.
 pub fn layer_take(

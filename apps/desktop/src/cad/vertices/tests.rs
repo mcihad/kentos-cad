@@ -1,6 +1,6 @@
 //! Köşe tablosu's writes against `fixtures/vertex-table/v1/edits.json`
 //! (`scripts/fixtures/vertex_edit_cases.py`, worked out from the rules with
-//! no KentOS code), as the web's `vertexEdit.test.ts`.
+//! no KentOS code).
 
 // Test harness code: the std float methods are fine here.
 #![allow(clippy::disallowed_methods)]
@@ -85,7 +85,7 @@ fn view(e: &kentos_commands::Entity) -> Value {
             })
         })
         .collect();
-    // A measured route's measures, path by path (docs/adr/0224 §6).
+    // A measured route's measures, path by path.
     let ms = kentos_native_application::elevation::measure_paths(e);
     if kentos_native_application::elevation::elevated(&ms) {
         let ms: Vec<_> = ms.iter().map(|p| p.zs.clone()).collect();

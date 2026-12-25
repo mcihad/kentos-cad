@@ -1,4 +1,4 @@
-//! What a tool asked the host to do once the update is over (plan/bakim.md BK-33): a file dialog, values read off the
+//! What a tool asked the host to do once the update is over: a file dialog, values read off the
 //! thread, a command to run. One queue, in the order asked.
 //!
 //! The update's own hooks take what is theirs ([`Asked::take`]); the rest waits for its hook. Leaving the drawing

@@ -1,4 +1,4 @@
-//! A reader's refusal by its kind (plan/bakim.md BK-54): the file is not of the format, of it in a form the reader does
+//! A reader's refusal by its kind: the file is not of the format, of it in a form the reader does
 //! not take, larger than the reader reads, or broken. The message says what and why in the file's words; a command
 //! answers with the kind's code (`import_wrong_format`, `import_unsupported`, `import_too_large`, `import_unreadable`),
 //! never with one read from the words. A text refusal of a helper is a broken file's (`From<String>`). Here, under

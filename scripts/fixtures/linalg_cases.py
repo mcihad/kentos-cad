@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The linear algebra base's shared cases (docs/adr/9406, plan/geometri.md GM-02), without KentOS code.
+"""The linear algebra base's shared cases (docs/adr/9406), without KentOS code.
 
 Each operation of `kentos-linalg` is IEEE 754 arithmetic in a written order, so its answer is one double. Here the same
 steps are taken in exact rational arithmetic and each step's exact value is rounded to the nearest double (a tie to the

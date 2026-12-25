@@ -1,4 +1,4 @@
-//! Kapı 3's part that runs code (plan/eklenti.md ADIM 21; docs/adr/8057 §37, §52): an agent's trial of an installed
+//! Kapı 3's part that runs code (docs/adr/8057 §37, §52): an agent's trial of an installed
 //! extension. A synthetic drawing is made of the objects the agent gives (a new GIS drawing on TUREF / TM36, their
 //! layers by name), never the user's; on it, one after another in the background, the extension's audit rules read its
 //! facts, its İşlemler tools run, then its commands and its map tools (steps.rs, broker.rs), each in the extension's

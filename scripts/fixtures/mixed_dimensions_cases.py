@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The shared cases of vertices with Zs and vertices without in one object (docs/adr/9407 §4, plan/geometri.md GM-24),
+"""The shared cases of vertices with Zs and vertices without in one object (docs/adr/9407 §4),
 without KentOS code.
 
     python3 scripts/fixtures/mixed_dimensions_cases.py           # writes the files

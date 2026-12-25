@@ -1,4 +1,4 @@
-//! The rules of a project's networks (docs/adr/0209 §2) against
+//! The rules of a project's networks against
 //! fixtures/network/v1/rules.json: each case's words, the same the browser's
 //! port gives; the values and the
 //! verdicts are the independent reader's (scripts/fixtures/network_rules_cases.py).

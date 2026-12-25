@@ -1,4 +1,4 @@
-//! A wall's drawing from its source (docs/adr/0339 §1, plan/cad.md `CAD-ARCH-02`, `12`): its path is its base line;
+//! A wall's drawing from its source (docs/adr/0339 §1): its path is its base line;
 //! the justification line is the path moved `offset` to its left; the left face lies `left_face` further left (all
 //! of the width for a right-justified wall, half for a centred one, none for a left one), the right face a width to
 //! the right of it, and the components' boundaries between, in their order from the left face. Each line is the

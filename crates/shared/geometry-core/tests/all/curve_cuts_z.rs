@@ -1,4 +1,4 @@
-//! A cut curve, a bounded copy and a warped curve keep their Zs (docs/adr/9407 decision 23, plan/geometri.md GM-27b).
+//! A cut curve, a bounded copy and a warped curve keep their Zs (docs/adr/9407 decision 23).
 //! Kır's and Buda's pieces of a NURBS curve are the same curve in space: a piece's place and Z at a parameter are the
 //! whole curve's there, and where a control point without a Z weighs the piece has none either. A piece of a curve at a
 //! level stays at it, one in plan in plan. A bounded Ötele's copy of an ellipse lies in its plane, and each vertex of a

@@ -180,7 +180,7 @@ pub fn spline_outline(pts: &[Vec2], closed: bool) -> Vec<Vec2> {
 }
 
 /// [`spline_outline`] with the chords within `tol` (m) of the curve instead of [`CURVE_TOL`]: the bound a derivation
-/// states (docs/adr/0530). Each span is halved until both its inner control points are within `tol` of its chord, so
+/// states. Each span is halved until both its inner control points are within `tol` of its chord, so
 /// the curve is too (the distance to a segment is convex).
 pub fn spline_outline_tol(pts: &[Vec2], closed: bool, tol: f64) -> Vec<Vec2> {
     if pts.len() < 3 {
@@ -315,7 +315,7 @@ pub fn ellipse_outline(g: &EllipseGeom) -> Vec<Vec2> {
     ellipse_outline_tol(g, CURVE_TOL)
 }
 
-/// [`ellipse_outline`] with the chords within `tol` (m) of the curve (docs/adr/0530): a piece of parameter step h
+/// [`ellipse_outline`] with the chords within `tol` (m) of the curve: a piece of parameter step h
 /// comes no further than a·h²/8 from its chord, so it is halved until that is within `tol`.
 pub fn ellipse_outline_tol(g: &EllipseGeom, tol: f64) -> Vec<Vec2> {
     let chords = ellipse_pieces(g, None, tol);

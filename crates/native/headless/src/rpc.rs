@@ -48,7 +48,7 @@ impl Jobs {
         self.start_without(doc, envelope, Vec::new())
     }
 
-    /// [`Jobs::start`] for an agent (docs/adr/0743): refused when the call names a field the drawing hides; a
+    /// [`Jobs::start`] for an agent: refused when the call names a field the drawing hides; a
     /// file is made without the hidden fields.
     pub fn start_for_agent(
         &mut self,
@@ -161,7 +161,7 @@ pub fn call_with(
     call_from(doc, jobs, None, method, params)
 }
 
-/// [`call_from`] for an agent (docs/adr/0738 §1): the answer, and a refusal's words, with the values of the
+/// [`call_from`] for an agent: the answer, and a refusal's words, with the values of the
 /// fields the drawing hides cut ([`crate::Veil`]); the summary names those fields. The console's Python asks
 /// with [`call_from`] and reads the drawing whole: it is its owner's.
 pub fn call_for_agent(
@@ -187,7 +187,7 @@ pub fn call_for_agent_with(
     let Some(veil) = crate::Veil::for_agent(doc, everything) else {
         return call_from(doc, jobs, drawing, method, params);
     };
-    // A call that reads a hidden field is refused, a file it writes holds none (docs/adr/0743).
+    // A call that reads a hidden field is refused, a file it writes holds none.
     let answer = match method {
         "call" => {
             let mut e = envelope(params)?;

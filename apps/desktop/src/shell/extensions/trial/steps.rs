@@ -1,4 +1,4 @@
-//! The trial's commands and map tools as the agent asks for them (plan/eklenti.md ADIM 21; docs/adr/8057 §52): read
+//! The trial's commands and map tools as the agent asks for them (docs/adr/8057 §52): read
 //! from the call and checked against the installed manifest before anything runs; broker.rs runs them.
 //!
 //! - **As the user starts them:** a command as from the ribbon (`params` is its `ctx.params`, empty when not given),

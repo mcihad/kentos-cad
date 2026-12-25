@@ -1,4 +1,4 @@
-//! A hidden field's value where a free text holds it as words (docs/adr/0738, 0743, 8057 §103): every cut copy is cut
+//! A hidden field's value where a free text holds it as words (8057 §103): every cut copy is cut
 //! by this one rule, the agent's answer by its veil (`kentos_headless::Veil`), the file it has written by
 //! `kentos_domain::Document::reading_copy_without`, and the server's cut copies (`snapshot::take`'s `Cut`: the
 //! project's `.kcad`, the export job, the preview).

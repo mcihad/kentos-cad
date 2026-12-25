@@ -1,4 +1,4 @@
-//! Kauçuk levha's solution (docs/adr/0158 §2), one for every host: the
+//! Kauçuk levha's solution, one for every host: the
 //! thin plate spline of the links' displacements.
 //! It passes exactly through every link (a fixed point is a link whose
 //! target is its source), bends as little as it can between them, and far
@@ -80,7 +80,7 @@ fn phi(r2: f64) -> f64 {
 }
 
 /// A pivot at or below this share of the equations' largest number: they
-/// have no single solution (docs/adr/0158 §2).
+/// have no single solution.
 const SINGULAR: f64 = 1e-12;
 
 impl Sheet {

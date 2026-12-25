@@ -214,7 +214,7 @@ mod tests {
             "crates/native/python-env/src/uv.rs",
             // The waiting data edits: on macOS beside the user's extensions, not in the state folder.
             "apps/desktop/src/gis/data_journal.rs",
-            // KentOS İmza is a program apart, with no crate of KentOS CAD's (docs/adr/9002).
+            // KentOS İmza is a program apart, with no crate of KentOS CAD's.
             "apps/imza-agent/src/autostart.rs",
             "apps/imza-service/src/config_file.rs",
         ];

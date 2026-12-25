@@ -18,7 +18,7 @@ pub const CAD_ELEVATIONS_EDIT: &str = "cad.elevations.edit";
 pub const CAD_ELEVATIONS_EDIT_VERSION: u32 = 1;
 pub const CAD_ELEVATIONS_QUERY: &str = "cad.elevations.query";
 pub const CAD_ELEVATIONS_QUERY_VERSION: u32 = 1;
-/// The derivation record's tool (docs/adr/0633 §2): a layer whose record names it is a room's interior elevation.
+/// The derivation record's tool: a layer whose record names it is a room's interior elevation.
 pub const ELEVATION_TOOL: &str = "cad.elevations.edit";
 /// The record's label and the undo step's name.
 pub const ELEVATION_STEP: &str = "Oda iç görünüşü";

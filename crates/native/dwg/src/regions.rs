@@ -1,4 +1,4 @@
-//! A REGION drawn by its boundary (plan/render.md RM-22, docs/adr/9227).
+//! A REGION drawn by its boundary (docs/adr/9227).
 //!
 //! A DWG keeps a region's shape as ACIS data. The DXF bridge carries that data only in its data section (ACDSDATA),
 //! where KentOS's DXF reader does not look, so a region was left out ("3B katı, yüzey ve bölge nesneleri alınmaz"):

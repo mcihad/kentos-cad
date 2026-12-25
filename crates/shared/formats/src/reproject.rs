@@ -1,5 +1,5 @@
-//! An import's objects moved into the project's coordinate system (docs/adr/0222
-//! §2): a file whose system is known and is not the project's comes in only when
+//! An import's objects moved into the project's coordinate system:
+//! a file whose system is known and is not the project's comes in only when
 //! the user asks for the move, never silently (CLAUDE.md §5). Every vertex moves
 //! the way Koordinat dönüştür moves a point (docs/adr/0167, 0168: the projections,
 //! the datum shift, the project's datum choices). Its Z goes the way its caller's
@@ -208,7 +208,7 @@ pub fn move_entity_with(
     Ok(())
 }
 
-/// An object's vertices in the order [`move_entity`] moves them (docs/adr/2500 §1: a preview's shifts pair them);
+/// An object's vertices in the order [`move_entity`] moves them (a preview's shifts pair them);
 /// none for a kind that is not points and straight paths.
 pub fn points_of(e: &Entity) -> Option<Vec<Vec2>> {
     let mut points = Vec::new();
@@ -216,7 +216,7 @@ pub fn points_of(e: &Entity) -> Option<Vec<Vec2>> {
     vertices(&mut copy, &mut |p: &mut Vec2| points.push(*p)).then_some(points)
 }
 
-/// One object moved from `from` into `to` in place (a bound layer's object and its table's row, docs/adr/0504 §1).
+/// One object moved from `from` into `to` in place (a bound layer's object and its table's row).
 /// `Err(None)`: a kind that is not points and straight paths (an arc does not move exactly); `Err(Some(why))`: a
 /// vertex the target does not reach. The object is unchanged when it is refused.
 pub fn move_entity(

@@ -1,5 +1,5 @@
-//! A Hesap window's measurements table (the web's `Grid`, `ui/calc/common.ts`,
-//! docs/adr/0070, 0071): the row number, the columns' cells (some fixed, as
+//! A Hesap window's measurements table:
+//! the row number, the columns' cells (some fixed, as
 //! a known station's name), a delete button per row and “Satır ekle” under
 //! it. Enter goes down a column and adds a row at the end; several lines or
 //! cells pasted from a spreadsheet fill from the cell down and right, adding
@@ -150,8 +150,8 @@ fn above(table: &dyn Table, row: usize, col: usize) -> Option<usize> {
     (0..row).rev().find(|&r| !table.readonly(r, col))
 }
 
-/// “Satır ekle”: a row after the last one that may take one (the web's
-/// `add`), and the keyboard to its first open cell. An empty table that
+/// “Satır ekle”: a row after the last one that may take one,
+/// and the keyboard to its first open cell. An empty table that
 /// takes rows gets its first one.
 pub fn add(table: &mut dyn Table, owner: impl Owner) -> Task<Message> {
     let after = (0..table.rows()).rev().find(|&r| table.can_insert_after(r));
@@ -419,7 +419,7 @@ fn cell<'a>(
             }
             s
         });
-    // Numbers in the figures' face; a hint in the words' face, as the web's.
+    // Numbers in the figures' face; a hint in the words' face.
     let input: Element<'a, Message> = if col.numeric && !value.is_empty() {
         input.font(typography::mono()).align_x(Right).into()
     } else if col.numeric {

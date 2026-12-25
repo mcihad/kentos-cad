@@ -1,6 +1,6 @@
 //! `cad.settings.set` v1 (docs/adr/0248 §5): a few of the project's own
 //! settings changed by key, as Proje ayarları and the ribbon's Ölçek change
-//! them: the drawing's name, type and CAD work (docs/adr/0801), its coordinate systems (assigned,
+//! them: the drawing's name, type and CAD work, its coordinate systems (assigned,
 //! never a transformation of the coordinates, CLAUDE.md §5), a local
 //! project's unit, the shown decimals and units, the plot scale (the
 //! annotations at the old general height follow in one undo step,
@@ -323,7 +323,7 @@ fn check_input(doc: &Document, input: &SettingsSet) -> Result<(), Stop> {
             "coordinateEpoch",
         ));
     }
-    // docs/adr/4900: k within [−1, 1].
+    // k within [−1, 1].
     if let Some(k) = input
         .refraction
         .filter(|k| !kentos_commands::SurveySettings::refraction_holds(*k))
@@ -395,7 +395,7 @@ fn next_settings(doc: &Document, input: &SettingsSet) -> Result<ProjectSettings,
         // An assignment takes the place of a defined system (docs/adr/0168 §1).
         s.srid = srid;
         s.custom_crs = None;
-        // The map's system is never the project's own nor a local project's (docs/adr/0583 §3).
+        // The map's system is never the project's own nor a local project's.
         if s.map_srid == Some(srid) || srid == 0 {
             s.map_srid = None;
         }
@@ -404,12 +404,12 @@ fn next_settings(doc: &Document, input: &SettingsSet) -> Result<ProjectSettings,
     if let Some(on) = input.auto_select {
         s.auto_select = Some(on);
     }
-    // The data layers' edit grouping (docs/adr/9104 §2): the project's choice, written even when it is the default.
+    // The data layers' edit grouping: the project's choice, written even when it is the default.
     if let Some(g) = input.edit_grouping {
         s.edit_grouping = Some(g);
     }
     if let Some(map) = input.map_srid {
-        // The map's system is a view of the project's (docs/adr/0583 §3): none of the project's own, none for a
+        // The map's system is a view of the project's: none of the project's own, none for a
         // project without a registry system.
         s.map_srid = (map != 0 && map != s.srid).then_some(map);
         if s.map_srid.is_some() && (s.srid == 0 || !s.has_system()) {
@@ -508,7 +508,7 @@ fn next_settings(doc: &Document, input: &SettingsSet) -> Result<ProjectSettings,
     if let Some(e) = input.coordinate_epoch {
         s.coordinate_epoch = (e != 0.0).then_some(e);
     }
-    // docs/adr/4900: the project's k (the default 0.13 is not written: the settings' own rule).
+    // the project's k (the default 0.13 is not written: the settings' own rule).
     if let Some(k) = input.refraction {
         let mut survey = s.survey.clone().unwrap_or_default();
         survey.refraction = Some(k);

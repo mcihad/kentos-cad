@@ -40,7 +40,7 @@ pub(super) fn cad_settings_set() -> CommandDescriptor {
 }
 
 // The drawing's user coordinate system (docs/adr/0261), held together by
-// fixtures/commands/v1/cad.ucs.set.json. The web is paused (docs/adr/0228).
+// fixtures/commands/v1/cad.ucs.set.json. The web is paused.
 pub(super) fn cad_ucs_set() -> CommandDescriptor {
     CommandDescriptor {
         title: "Kullanıcı koordinat sistemi".into(),
@@ -86,7 +86,7 @@ pub(super) fn cad_ucs_set() -> CommandDescriptor {
 }
 
 // The project's named views (docs/adr/0285), held together by
-// fixtures/commands/v1/cad.views.edit.json. The web is paused (docs/adr/0228).
+// fixtures/commands/v1/cad.views.edit.json. The web is paused.
 pub(super) fn cad_views_edit() -> CommandDescriptor {
     CommandDescriptor {
         title: "Adlı görünümler".into(),
@@ -130,7 +130,7 @@ pub(super) fn cad_views_edit() -> CommandDescriptor {
 }
 
 // A local project's unit, keeping the sizes or the numbers (docs/adr/0256 §1), held together
-// by fixtures/commands/v1/cad.units.change.json. The web is paused (docs/adr/0228).
+// by fixtures/commands/v1/cad.units.change.json. The web is paused.
 pub(super) fn cad_units_change() -> CommandDescriptor {
     CommandDescriptor {
         title: "Birimi değiştir".into(),
@@ -241,7 +241,7 @@ pub(super) fn cad_sheets_details() -> CommandDescriptor {
 }
 
 // The sheet book by the sheet core's own operations (docs/adr/0252 §2), held together by
-// fixtures/commands/v1/cad.sheets.edit.json. The web is paused (docs/adr/0228).
+// fixtures/commands/v1/cad.sheets.edit.json. The web is paused.
 pub(super) fn cad_sheets_edit() -> CommandDescriptor {
     CommandDescriptor {
         title: "Pafta kitabı".into(),

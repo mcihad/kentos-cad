@@ -83,8 +83,8 @@ pub const SCHEMA_WITH_SECOND_SRID: u32 = 12;
 pub const SCHEMA_WITH_CUSTOM_CRS: u32 = 13;
 
 /// Document schema 14 (docs/specs/kcad-v2.md §6.1): schema 13 and the
-/// project's survey constants and tolerances, the settings' `survey`
-/// (docs/adr/0169 §3). A writer writes it only when the project has them:
+/// project's survey constants and tolerances, the settings' `survey`.
+/// A writer writes it only when the project has them:
 /// any other drawing stays 13 or older, byte for byte; a reader of those
 /// refuses a drawing that has them rather than reduce its field book with
 /// another refraction coefficient and no tolerances.
@@ -92,15 +92,15 @@ pub const SCHEMA_WITH_SURVEY: u32 = 14;
 
 /// Document schema 15 (docs/specs/kcad-v2.md §6.1): schema 14 and the
 /// survey settings' traverse tolerances, `twoWay`, `traverseAngle` and
-/// `traverseCoord` (docs/adr/0169 §3). A writer writes it only when the
+/// `traverseCoord`. A writer writes it only when the
 /// project has one of them: any other drawing stays 14 or older, byte for
 /// byte; a reader of those refuses a drawing that has them rather than
 /// check a traverse against none.
 pub const SCHEMA_WITH_TRAVERSE_TOLERANCES: u32 = 15;
 
 /// Document schema 16 (docs/specs/kcad-v2.md §6.1): schema 15 and the
-/// survey settings' ground, `groundHeight` and `reduceToGrid`
-/// (docs/adr/0171 §2, §4). A writer writes it only when the project has one
+/// survey settings' ground, `groundHeight` and `reduceToGrid`.
+/// A writer writes it only when the project has one
 /// of them: any other drawing stays 15 or older, byte for byte; a reader of
 /// those refuses a drawing that has them rather than give ground values at
 /// another height or leave its lengths on the ground.
@@ -176,7 +176,7 @@ pub const SCHEMA_WITH_IMAGES: u32 = 24;
 pub const SCHEMA_WITH_TEXT_PATHS: u32 = 25;
 
 /// Document schema 26 (docs/specs/kcad-v2.md §6.1): schema 25 and a layer's
-/// fields, a layer node's `fields` (docs/adr/0199 §1). A writer writes it
+/// fields, a layer node's `fields`. A writer writes it
 /// only when a layer has them: any other drawing stays 25 or older, byte for
 /// byte; a reader of those refuses a drawing that has them rather than drop
 /// its layers' schemas on its next save.
@@ -184,7 +184,7 @@ pub const SCHEMA_WITH_LAYER_FIELDS: u32 = 26;
 
 /// Document schema 27 (docs/specs/kcad-v2.md §6.1): schema 26 and the
 /// project's topology rules, tolerance and exceptions, the settings'
-/// `topology` (docs/adr/0202 §7). A writer writes it only when a project has
+/// `topology`. A writer writes it only when a project has
 /// them: any other drawing stays 26 or older, byte for byte; a reader of
 /// those refuses a drawing that has them rather than drop the rules and the
 /// exceptions on its next save.
@@ -193,14 +193,14 @@ pub const SCHEMA_WITH_TOPOLOGY: u32 = 27;
 /// Document schema 28 (docs/specs/kcad-v2.md §6.1): schema 27 and the
 /// survey settings' a priori standard deviations of a network adjustment,
 /// `sigmaDirection`, `sigmaDistance`, `sigmaPpm`, `sigmaCentering`,
-/// `sigmaZenith` and `sigmaLevelling` (docs/adr/0203 §1). A writer writes
+/// `sigmaZenith` and `sigmaLevelling`. A writer writes
 /// it only when a project names one: any other drawing stays 27 or older,
 /// byte for byte; a reader of those refuses a drawing that has them rather
 /// than drop them on its next save.
 pub const SCHEMA_WITH_SURVEY_SIGMAS: u32 = 28;
 
 /// Document schema 29 (docs/specs/kcad-v2.md §6.1): schema 28 and the
-/// `raster` kind (docs/adr/0204 §2), in the drawing only. A writer writes it
+/// `raster` kind, in the drawing only. A writer writes it
 /// only when the drawing has a raster: any other drawing stays 28 or older,
 /// byte for byte; a reader of those refuses a raster rather than lose it.
 pub const SCHEMA_WITH_RASTERS: u32 = 29;
@@ -216,61 +216,61 @@ pub const SCHEMA_WITH_RASTERS: u32 = 29;
 pub const SCHEMA_WITH_ANNOTATION: u32 = 30;
 
 /// Document schema 31 (docs/specs/kcad-v2.md §6.1): schema 30 and the
-/// `pointcloud` kind (docs/adr/0207 §3), in the drawing only, and a raster's
+/// `pointcloud` kind, in the drawing only, and a raster's
 /// address, `url` (§1). A writer writes it only when the drawing has a point
 /// cloud or a raster read from an address: any other drawing stays 30 or
 /// older, byte for byte; a reader of those refuses them rather than lose them.
 pub const SCHEMA_WITH_POINT_CLOUDS: u32 = 31;
 
 /// Document schema 32 (docs/specs/kcad-v2.md §6.4, §6.5): schema 31 and
-/// map services (docs/adr/0208 §2): a layer node's `service` and `feed`, and
+/// map services: a layer node's `service` and `feed`, and
 /// the settings' `connections` (without their secrets). A writer writes it
 /// only when the drawing has one of these: any other drawing stays 31 or
 /// older, byte for byte; a reader of those refuses them rather than lose them.
 pub const SCHEMA_WITH_SERVICES: u32 = 32;
 
 /// Document schema 33 (docs/specs/kcad-v2.md §6.1, §6.4.8): schema 32 and the
-/// settings' `networks` (docs/adr/0209 §2). A writer writes it only when the
+/// settings' `networks`. A writer writes it only when the
 /// project has a network: any other drawing stays 32 or older, byte for
 /// byte; a reader of those refuses them rather than lose them.
 pub const SCHEMA_WITH_NETWORKS: u32 = 33;
 
 /// Document schema 34 (docs/specs/kcad-v2.md §6.5): schema 33 and a layer
-/// node's `time`, a group's `scenario` and a scenario layer's `replaces`
-/// (docs/adr/0210 §2). A writer writes it only when a node has one of these:
+/// node's `time`, a group's `scenario` and a scenario layer's `replaces`.
+/// A writer writes it only when a node has one of these:
 /// any other drawing stays 33 or older, byte for byte; a reader of those
 /// refuses them rather than lose them.
 pub const SCHEMA_WITH_TEMPORAL: u32 = 34;
 
 /// Document schema 35 (docs/specs/kcad-v2.md §6.5): schema 34 and a layer
-/// node's `filter` (docs/adr/0211 §2). A writer writes it only when a layer
+/// node's `filter`. A writer writes it only when a layer
 /// has one: any other drawing stays 34 or older, byte for byte; a reader of
 /// those refuses it rather than lose it.
 pub const SCHEMA_WITH_FILTERS: u32 = 35;
 
 /// Document schema 36 (docs/specs/kcad-v2.md §6.5, §6.6): schema 35 and the
-/// label engine (docs/adr/0212 §2): a label style's engine fields, a layer
+/// label engine: a label style's engine fields, a layer
 /// style's `labels` and an object's `labelPins`. A writer writes it only when
 /// the drawing has one of these: any other drawing stays 35 or older, byte for
 /// byte; a reader of those refuses them rather than lose them.
 pub const SCHEMA_WITH_LABELS: u32 = 36;
 
 /// Document schema 37 (docs/specs/kcad-v2.md §6.4.9): schema 36 and the
-/// settings' `variables`, the project's `@` values (docs/adr/0214 §2.3). A
+/// settings' `variables`, the project's `@` values. A
 /// writer writes it only when the project has one: any other drawing stays
 /// 36 or older, byte for byte; a reader of those refuses it rather than lose it.
 pub const SCHEMA_WITH_VARIABLES: u32 = 37;
 
 /// Document schema 38 (docs/specs/kcad-v2.md §6.6): schema 37 and
-/// multidimensional rasters (docs/adr/0243 §6): a raster's `dataset` (a NetCDF
+/// multidimensional rasters: a raster's `dataset` (a NetCDF
 /// variable and its slice) and its look's `edges` (a mesh's lines). A writer
 /// writes it only when a raster has one of these: any other drawing stays 37
 /// or older, byte for byte; a reader of those refuses them rather than lose them.
 pub const SCHEMA_WITH_MULTIDIM: u32 = 38;
 
 /// Document schema 39 (docs/specs/kcad-v2.md §6.6): schema 38 and vertex
-/// measures (M), a line's `ma` and `mb`, a polyline's and its parts' `ms`
-/// (docs/adr/0224 §1). A writer writes it only when an object of the
+/// measures (M), a line's `ma` and `mb`, a polyline's and its parts' `ms`.
+/// A writer writes it only when an object of the
 /// drawing or of a block definition has one: any other drawing stays 38 or
 /// older, byte for byte; a reader of those refuses them rather than lose
 /// them. An area has none.
@@ -290,7 +290,7 @@ pub const SCHEMA_WITH_ATTACHMENTS: u32 = 40;
 /// instead of drawing it as it was not meant.
 pub const SCHEMA_WITH_COMPOSE: u32 = 41;
 
-/// Schema 42 (docs/specs/kcad-v2.md §6.4.10, docs/adr/0229 §2): the
+/// Schema 42 (docs/specs/kcad-v2.md §6.4.10): the
 /// settings' `addressLocators` (a project's address data: its doors', streets'
 /// and areas' layers and fields), written only when the project has one; older
 /// readers refuse such a file instead of losing them.
@@ -415,7 +415,7 @@ pub const SCHEMA_WITH_HATCH_GAPS: u32 = 70;
 /// hatch's `annotative`, written only when the drawing has one; older readers refuse the file instead of losing
 /// them or drawing an annotative hatch's pattern at one scale.
 pub const SCHEMA_WITH_HATCH_EXTRAS: u32 = 71;
-/// Schema 72 (docs/adr/0401 §2, §3): the settings' `forms` (the project's forms, a contract value read
+/// Schema 72: the settings' `forms` (the project's forms, a contract value read
 /// whole and checked by `forms_problem`) and a layer field's stable `id`, written only when the drawing
 /// has one; older readers refuse the file instead of losing a form or a binding.
 pub const SCHEMA_WITH_FORMS: u32 = 72;
@@ -423,7 +423,7 @@ pub const SCHEMA_WITH_FORMS: u32 = 72;
 /// parameter table, a contract value read whole and checked by `constraints_problem`), written only when the drawing
 /// has one; older readers refuse the file instead of losing them.
 pub const SCHEMA_WITH_CONSTRAINTS: u32 = 73;
-/// Schema 74 (docs/adr/0503): the settings' `sources` (layers bound to a table of a file, with the file's revision),
+/// Schema 74: the settings' `sources` (layers bound to a table of a file, with the file's revision),
 /// written only when the drawing has one; older readers refuse the file instead of losing the bindings.
 pub const SCHEMA_WITH_SOURCES: u32 = 74;
 /// Schema 75 (docs/adr/0339 §4): the wall (`wall`: its path, width, justification, offset, style, components, ends,
@@ -465,41 +465,41 @@ pub const SCHEMA_WITH_CLIPPING: u32 = 85;
 /// Schema 86 (docs/adr/0519 §1): the settings' `heights` (what the elevations are: their kind, vertical system and
 /// geoid model) and `coordinateEpoch`, written only when the project names one.
 pub const SCHEMA_WITH_HEIGHTS: u32 = 86;
-/// Schema 87 (docs/adr/0521): a network's `turns` (U-turns, turn delays, turn layers) and `levels` (the level fields)
+/// Schema 87: a network's `turns` (U-turns, turn delays, turn layers) and `levels` (the level fields)
 /// and a speed cost's `periods` (its time profile), written only when a network has one.
 pub const SCHEMA_WITH_NETWORK_TURNS: u32 = 87;
-/// Schema 88 (docs/adr/0518 §1): a raster's `georef`, the record of how it was georeferenced (its JSON), written only
+/// Schema 88: a raster's `georef`, the record of how it was georeferenced (its JSON), written only
 /// when a raster has one.
 pub const SCHEMA_WITH_GEOREF: u32 = 88;
-/// Schema 89 (docs/adr/0527): the settings' `joinViews`, the project's join views (their JSON), written only when
+/// Schema 89: the settings' `joinViews`, the project's join views (their JSON), written only when
 /// the project has one.
 pub const SCHEMA_WITH_JOIN_VIEWS: u32 = 89;
-/// Schema 90 (docs/adr/0537): a layer time's `recordedStart` and `recordedEnd`, the attributes of its objects'
+/// Schema 90: a layer time's `recordedStart` and `recordedEnd`, the attributes of its objects'
 /// system time (when each version was recorded and superseded), written only when a layer has them.
 pub const SCHEMA_WITH_RECORDED_TIME: u32 = 90;
-/// Schema 91 (docs/adr/0538 §1): the settings' `sourceBases`, each bound layer's objects' hashes when the layer and
+/// Schema 91: the settings' `sourceBases`, each bound layer's objects' hashes when the layer and
 /// its table last matched (their JSON, the rows base64), written only when a project has one.
 pub const SCHEMA_WITH_SOURCE_BASES: u32 = 91;
-/// Schema 92 (docs/adr/0553 §1): a source base's `fields`, what each object held besides its hashes (the hashes of its
+/// Schema 92: a source base's `fields`, what each object held besides its hashes (the hashes of its
 /// kind and geometry on each side, of each attribute and of its vertices), written only when a base has them.
 pub const SCHEMA_WITH_SOURCE_FIELD_BASES: u32 = 92;
-/// Schema 93 (docs/adr/0557): a network's `terminals` (its devices' terminals and the paths through them, the edge fields
+/// Schema 93: a network's `terminals` (its devices' terminals and the paths through them, the edge fields
 /// naming the terminals) and `subnetworks` (the attribute the subnetworks' names are written to), written only when a
 /// network has one.
 pub const SCHEMA_WITH_NETWORK_TERMINALS: u32 = 93;
-/// Schema 94 (docs/adr/0562): a network device's `by` and `configs` (terminals and paths chosen by an attribute of its
+/// Schema 94: a network device's `by` and `configs` (terminals and paths chosen by an attribute of its
 /// points) and the subnetworks' `keepCurrent`, written only when a network has one.
 pub const SCHEMA_WITH_NETWORK_CONFIGS: u32 = 94;
-/// Schema 95 (docs/adr/0567): a network's vehicle `profiles` (limits, forbidding values, top speed, both ways) and
+/// Schema 95: a network's vehicle `profiles` (limits, forbidding values, top speed, both ways) and
 /// dated `closures` (the edge fields of a closure's first and last day), written only when a network has one.
 pub const SCHEMA_WITH_NETWORK_PROFILES: u32 = 95;
-/// Schema 96 (docs/adr/0568): a network closure's `days` and `hours` (the edge fields of the weekdays and the hours
+/// Schema 96: a network closure's `days` and `hours` (the edge fields of the weekdays and the hours
 /// an edge is closed), written only when a closure names one.
 pub const SCHEMA_WITH_TIMED_CLOSURES: u32 = 96;
-/// Schema 97 (docs/adr/0569): the settings' `linearEvents`, the project's links of event layers to their routes (their
+/// Schema 97: the settings' `linearEvents`, the project's links of event layers to their routes (their
 /// JSON), written only when the project has one.
 pub const SCHEMA_WITH_LINEAR_EVENTS: u32 = 97;
-/// Schema 98 (docs/adr/0583): a layer's `sourceCrs` (the system its objects came from) and the settings' `mapSrid`
+/// Schema 98: a layer's `sourceCrs` (the system its objects came from) and the settings' `mapSrid`
 /// (the map's system), written only when a layer has one or the project has one.
 pub const SCHEMA_WITH_SOURCE_CRS: u32 = 98;
 /// Schema 99 (docs/adr/0589): a topology exception's `digest`, its objects' geometry when it was marked, written only
@@ -514,19 +514,19 @@ pub const SCHEMA_WITH_LINEAGE: u32 = 101;
 /// Schema 102 (docs/adr/0622 §5): a layer's `geometry` (what it holds: `point`, `line`, `area`, `annotation`) and the
 /// settings' `autoSelect` (Otomatik seçim), written only when a layer has a type or the project chose.
 pub const SCHEMA_WITH_LAYER_GEOMETRY: u32 = 102;
-/// Schema 103 (docs/adr/0627 §3): a raster's `tiles`, the GeoPackage tile table it shows from its file (its table,
+/// Schema 103: a raster's `tiles`, the GeoPackage tile table it shows from its file (its table,
 /// zoom and first column and row of pixels), written only when a raster has one.
 pub const SCHEMA_WITH_RASTER_TILES: u32 = 103;
-/// Schema 104 (docs/adr/0629 §5): a layer field of the kinds `bigint`, `instant`, `uuid`, `json` or `binary`, written
+/// Schema 104: a layer field of the kinds `bigint`, `instant`, `uuid`, `json` or `binary`, written
 /// only when a layer has one.
 pub const SCHEMA_WITH_FIELD_KINDS: u32 = 104;
-/// Schema 105 (docs/adr/0632 §4): a join view's `source` (a source's table the joined records are read from) and
+/// Schema 105: a join view's `source` (a source's table the joined records are read from) and
 /// `aggregates` (its summing columns), written only when a view has one.
 pub const SCHEMA_WITH_JOIN_SOURCES: u32 = 105;
-/// Schema 106 (docs/adr/0633 §3): a layer's `dataset` (its description as a dataset) and `derivation` (what a
+/// Schema 106: a layer's `dataset` (its description as a dataset) and `derivation` (what a
 /// processing tool made it from), written only when a layer has one.
 pub const SCHEMA_WITH_DATASETS: u32 = 106;
-/// Schema 107 (docs/adr/0638 §5): a layer field's `withheld` (its values do not leave the drawing), written only when a
+/// Schema 107: a layer field's `withheld` (its values do not leave the drawing), written only when a
 /// field has it.
 pub const SCHEMA_WITH_WITHHELD_FIELDS: u32 = 107;
 /// Schema 108 (docs/adr/0672): a space's persistent column deduction and its new
@@ -591,21 +591,21 @@ pub const SCHEMA_WITH_AUDIT_EXCEPTIONS: u32 = 130;
 /// Schema 131 (docs/adr/0733): a block insert's level and phase (`arch`), a space's skirting finish (`finishes.base`)
 /// and a schedule's fixtures, new fields, type filter, headings and subtotals, written only when one is.
 pub const SCHEMA_WITH_FIXTURES: u32 = 131;
-/// Schema 132 (docs/adr/0735): the data profiles and mappings a project carries inside its file (the settings'
+/// Schema 132: the data profiles and mappings a project carries inside its file (the settings'
 /// `profileFiles`), written only when a project carries one.
 pub const SCHEMA_WITH_PROFILE_FILES: u32 = 132;
-/// Schema 133 (docs/adr/0753): a layer field's bound column (`column`): the default the table makes for a new row
+/// Schema 133: a layer field's bound column (`column`): the default the table makes for a new row
 /// itself (`made`) and the table its foreign key refers to (`refers`), whose rows are the field's values; written only
 /// when a field has one.
 pub const SCHEMA_WITH_FIELD_COLUMNS: u32 = 133;
-/// Schema 134 (docs/adr/0755): a bound table's CHECK and unique constraints in its link (the settings' `sources`'
+/// Schema 134: a bound table's CHECK and unique constraints in its link (the settings' `sources`'
 /// `checks` and `uniques`) and the CHECK a field's bound column takes its list from (`column.check`), written only when
 /// a link or a field has one.
 pub const SCHEMA_WITH_TABLE_CONSTRAINTS: u32 = 134;
-/// Schema 135 (docs/adr/0801): what a CAD project is drawn for (the settings' `cadWork`: `architecture`, `map`,
+/// Schema 135: what a CAD project is drawn for (the settings' `cadWork`: `architecture`, `map`,
 /// `detail`), its KentOS program and its ribbon; written only when a CAD project has one.
 pub const SCHEMA_WITH_CAD_WORK: u32 = 135;
-/// Schema 136 (docs/adr/0758): a layer's indexes (`indexes`: name, fields' keys, `unique`, `nullsEqual`), its keys when
+/// Schema 136: a layer's indexes (`indexes`: name, fields' keys, `unique`, `nullsEqual`), its keys when
 /// unique; written only when a layer has one.
 pub const SCHEMA_WITH_LAYER_INDEXES: u32 = 136;
 /// Schema 137 (docs/adr/0770): constraints that name a wall's line or an opening's jamb (`wall`, `jamb` parts, the
@@ -684,7 +684,7 @@ pub const SCHEMA_WITH_BLOCK_PARAMETER_GROUPS: u32 = 159;
 pub const SCHEMA_WITH_BLOCK_TYPE_VALUES: u32 = 160;
 /// Schema 161 (ADR 0882): associative 2D grids with independent column/row axis directions.
 pub const SCHEMA_WITH_LATTICE_ARRAYS: u32 = 161;
-/// Schema 162 (plan/road.md Y1.1): a road project's work (the settings' `cadWork: road`, KentOS Yol); written only
+/// Schema 162: a road project's work (the settings' `cadWork: road`, KentOS Yol); written only
 /// when a CAD project is drawn for a road.
 pub const SCHEMA_WITH_ROAD_WORK: u32 = 162;
 /// Schema 163 (ADR 0914): opt-in frozen Unicode text layout; absent means legacy.
@@ -693,35 +693,35 @@ pub const SCHEMA_WITH_TEXT_ENGINE: u32 = 163;
 pub const SCHEMA_WITH_SHAPE_RESOURCES: u32 = 164;
 /// Schema 165: ordered drawing-standard documents carried by the project.
 pub const SCHEMA_WITH_STANDARD_DOCS: u32 = 165;
-/// Schema 166 (docs/adr/0975 §2): a road template's `pavement` and an earthwork volume's `rule`. A program that reads
+/// Schema 166: a road template's `pavement` and an earthwork volume's `rule`. A program that reads
 /// 162 or 163 says the file is newer (schema_version) instead of calling it broken: the road settings are one JSON
 /// part whose types refuse a field they do not know.
 pub const SCHEMA_WITH_ROAD_PAVEMENT: u32 = 166;
-/// Schema 167 (docs/adr/0931 §2): a superelevation schedule's `pivot`, its axis of rotation.
+/// Schema 167: a superelevation schedule's `pivot`, its axis of rotation.
 pub const SCHEMA_WITH_ROAD_PIVOT: u32 = 167;
-/// Schema 168 (docs/adr/0933 §3): a sample line set's `clip`, its `breaks` station method and a range's `curve` step.
+/// Schema 168: a sample line set's `clip`, its `breaks` station method and a range's `curve` step.
 pub const SCHEMA_WITH_SECTION_BREAKS: u32 = 168;
-/// Schema 169 (docs/adr/0934 §2): an earthwork volume's `curve`, the correction on a curve by the sections' moments.
+/// Schema 169: an earthwork volume's `curve`, the correction on a curve by the sections' moments.
 pub const SCHEMA_WITH_VOLUME_CURVE: u32 = 169;
-/// Schema 170 (docs/adr/0939): a corridor's `verticalSag` and `refine`, its sampling densified and checked.
+/// Schema 170: a corridor's `verticalSag` and `refine`, its sampling densified and checked.
 pub const SCHEMA_WITH_CORRIDOR_SAMPLING: u32 = 170;
-/// Schema 171 (docs/adr/0944): a mass haul diagram's `unsuitable` cut and `barriers`.
+/// Schema 171: a mass haul diagram's `unsuitable` cut and `barriers`.
 pub const SCHEMA_WITH_HAUL_SORTING: u32 = 171;
-/// Schema 172 (docs/adr/0946): a profile's `crossings`, what the road crosses with its clearance or cover.
+/// Schema 172: a profile's `crossings`, what the road crosses with its clearance or cover.
 pub const SCHEMA_WITH_PROFILE_CROSSINGS: u32 = 172;
-/// Schema 173 (docs/adr/0950): a volume's approval `number` and `ended`, and its `history` of ended approvals.
+/// Schema 173: a volume's approval `number` and `ended`, and its `history` of ended approvals.
 pub const SCHEMA_WITH_VOLUME_HISTORY: u32 = 173;
-/// Schema 174 (docs/adr/0954): a mass haul diagram's `approved` plan and its `history` of ended approvals.
+/// Schema 174: a mass haul diagram's `approved` plan and its `history` of ended approvals.
 pub const SCHEMA_WITH_HAUL_APPROVAL: u32 = 174;
-/// Schema 175 (docs/adr/0955): a mass haul diagram's haul road `network` and a site's place `at` off the road.
+/// Schema 175: a mass haul diagram's haul road `network` and a site's place `at` off the road.
 pub const SCHEMA_WITH_HAUL_NETWORK: u32 = 175;
-/// Schema 176 (docs/adr/0957): a volume factor row's soil `densities` and its `source`.
+/// Schema 176: a volume factor row's soil `densities` and its `source`.
 pub const SCHEMA_WITH_VOLUME_STATES: u32 = 176;
-/// Schema 177 (docs/adr/0958): a template side's cut slope `bench` and fill slope `fillBench`.
+/// Schema 177: a template side's cut slope `bench` and fill slope `fillBench`.
 pub const SCHEMA_WITH_CUT_BENCHES: u32 = 177;
-/// Schema 178 (docs/adr/0960): a corridor region's slope `transition`.
+/// Schema 178: a corridor region's slope `transition`.
 pub const SCHEMA_WITH_SLOPE_TRANSITIONS: u32 = 178;
-/// Schema 179 (docs/adr/0974): an earthwork volume's `grid` method and its `cell`.
+/// Schema 179: an earthwork volume's `grid` method and its `cell`.
 pub const SCHEMA_WITH_VOLUME_GRID: u32 = 179;
 /// Schema 180 (docs/adr/1000 §2): the review notes a drawing carries, `settings.reviewNotes`.
 pub const SCHEMA_WITH_REVIEW_NOTES: u32 = 180;
@@ -743,76 +743,76 @@ pub const SCHEMA_WITH_TABLE_STYLES: u32 = 185;
 pub const SCHEMA_WITH_DIMENSION_TEXT_STYLES: u32 = 186;
 /// Schema 187 (docs/adr/1025): the text style a leader style writes its note in (`textStyle`, by name).
 pub const SCHEMA_WITH_LEADER_TEXT_STYLES: u32 = 187;
-/// Schema 188 (docs/adr/1200 §2): a map project's work structure (`settings.mapWork`).
+/// Schema 188: a map project's work structure (`settings.mapWork`).
 pub const SCHEMA_WITH_MAP_WORK: u32 = 188;
-/// Schema 189 (docs/adr/1260): the topology settings' quality `profile` and an exception's `decision`, `reason`,
+/// Schema 189: the topology settings' quality `profile` and an exception's `decision`, `reason`,
 /// `ruleDigest` and `scope`.
 pub const SCHEMA_WITH_TOPOLOGY_REVIEWS: u32 = 189;
 /// Schema 190 (docs/adr/1129): the standards findings the project accepts with a reason
 /// (`settings.standardExceptions`).
 pub const SCHEMA_WITH_STANDARD_EXCEPTIONS: u32 = 190;
-/// Schema 191 (docs/adr/0977): a road project's grades (cross slopes, superelevation, a culvert's fall, a pad's grade, a
+/// Schema 191: a road project's grades (cross slopes, superelevation, a culvert's fall, a pad's grade, a
 /// benched ground's slope) as rise over run; before it they were percent and are divided by 100 as they are read.
 pub const SCHEMA_WITH_ROAD_GRADES: u32 = 191;
-/// Schema 192 (docs/adr/0979): an alignment PI's `ove`, an ove clothoid into the next PI's curve, its A solved.
+/// Schema 192: an alignment PI's `ove`, an ove clothoid into the next PI's curve, its A solved.
 pub const SCHEMA_WITH_ROAD_OVE: u32 = 192;
-/// Schema 193 (docs/adr/1201 §1): a map work item's file keeps its path from the project file's folder (`relative`).
+/// Schema 193: a map work item's file keeps its path from the project file's folder (`relative`).
 pub const SCHEMA_WITH_MAP_WORK_RELATIVE: u32 = 193;
-/// Schema 194 (docs/adr/1340 §5): a map project's GNSS survey archive (`settings.mapSurvey`).
+/// Schema 194: a map project's GNSS survey archive (`settings.mapSurvey`).
 pub const SCHEMA_WITH_MAP_SURVEY: u32 = 194;
-/// Schema 195 (docs/adr/1520): a map project's terrain surfaces (`settings.road` holding `surfaces` only).
+/// Schema 195: a map project's terrain surfaces (`settings.road` holding `surfaces` only).
 pub const SCHEMA_WITH_MAP_SURFACES: u32 = 195;
-/// Schema 196 (docs/adr/1560): a terrain surface's edits (`settings.road.surfaces[].edits`).
+/// Schema 196: a terrain surface's edits (`settings.road.surfaces[].edits`).
 pub const SCHEMA_WITH_SURFACE_EDITS: u32 = 196;
-/// Schema 197 (docs/adr/1580): a map project's graded pads (`settings.road.platforms`).
+/// Schema 197: a map project's graded pads (`settings.road.platforms`).
 pub const SCHEMA_WITH_MAP_PLATFORMS: u32 = 197;
-/// Schema 198 (docs/adr/1720): what a map project's commands drew from its surfaces and pads (`settings.road.drawings`).
+/// Schema 198: what a map project's commands drew from its surfaces and pads (`settings.road.drawings`).
 pub const SCHEMA_WITH_MAP_DRAWINGS: u32 = 198;
-/// Schema 199 (docs/adr/1740): a GNSS archive's baselines, known points and network adjustments, and its points made by
+/// Schema 199: a GNSS archive's baselines, known points and network adjustments, and its points made by
 /// a network (`settings.mapSurvey`).
 pub const SCHEMA_WITH_GNSS_NETWORK: u32 = 199;
-/// Schema 200 (docs/adr/0985): an alignment's `designSpeed` and a PI's own `speed`, km/h.
+/// Schema 200: an alignment's `designSpeed` and a PI's own `speed`, km/h.
 pub const SCHEMA_WITH_ROAD_SPEED: u32 = 200;
-/// Schema 201 (docs/adr/1028): an alignment's `startPlace` and `endPlace`, the places it leads to beyond its ends.
+/// Schema 201: an alignment's `startPlace` and `endPlace`, the places it leads to beyond its ends.
 pub const SCHEMA_WITH_ROAD_PLACES: u32 = 201;
-/// Schema 202 (docs/adr/1029): a cloud record's `vertical`, the vertical system its files name.
+/// Schema 202: a cloud record's `vertical`, the vertical system its files name.
 pub const SCHEMA_WITH_ROAD_CLOUD_HEIGHTS: u32 = 202;
-/// Schema 203 (docs/adr/1032): a cloud record's `heights`, the clouds' as the call said them and the project's.
+/// Schema 203: a cloud record's `heights`, the clouds' as the call said them and the project's.
 pub const SCHEMA_WITH_ROAD_CLOUD_CONVERSIONS: u32 = 203;
-/// Schema 204 (docs/adr/1041): a volume approval's `sources` and `algorithm`, what its figures were computed from.
+/// Schema 204: a volume approval's `sources` and `algorithm`, what its figures were computed from.
 pub const SCHEMA_WITH_ROAD_APPROVAL_SOURCES: u32 = 204;
-/// Schema 205 (docs/adr/1840): two surfaces' cut and fill zones kept as a drawing (`road.terrains.cutfill`).
+/// Schema 205: two surfaces' cut and fill zones kept as a drawing (`road.terrains.cutfill`).
 pub const SCHEMA_WITH_CUTFILL_DRAWINGS: u32 = 205;
-/// Schema 206 (docs/adr/2080): a map work item's approval stamp (`approved`) and derivations from an item without a
+/// Schema 206: a map work item's approval stamp (`approved`) and derivations from an item without a
 /// file (its content revision).
 pub const SCHEMA_WITH_WORK_STAMPS: u32 = 206;
-/// Schema 207 (docs/adr/2520): a GNSS archive's known point's own velocity (`velocity`, Earth-centred X, Y, Z, m/yr).
+/// Schema 207: a GNSS archive's known point's own velocity (`velocity`, Earth-centred X, Y, Z, m/yr).
 pub const SCHEMA_WITH_KNOWN_VELOCITIES: u32 = 207;
 /// Schema 208 (docs/adr/2580): a constraint naming a boundary edge (`boundary`: part, ring, index), the map bond: a
 /// distance from a straight segment or another boundary edge to it.
 pub const SCHEMA_WITH_BOUNDARY_BONDS: u32 = 208;
-/// Schema 209 (docs/adr/2840): a road drawing's record keeps the command's version that drew it (`version`) and the
+/// Schema 209: a road drawing's record keeps the command's version that drew it (`version`) and the
 /// drawing's revision its write made (`revision`, decimal digits).
 pub const SCHEMA_WITH_DRAWING_PROVENANCE: u32 = 209;
-/// Schema 210 (docs/adr/2880): a map work item's approval keeps its objects' digests (`approvedObjects`: `[persistent
+/// Schema 210: a map work item's approval keeps its objects' digests (`approvedObjects`: `[persistent
 /// id, object digest]` by id, the list its `approved` stamp is the SHA-256 of).
 pub const SCHEMA_WITH_APPROVED_OBJECTS: u32 = 210;
-/// Schema 211 (docs/adr/3280): a map work item's approval keeps its objects' parts' digests (`approvedParts`: geometry,
+/// Schema 211: a map work item's approval keeps its objects' parts' digests (`approvedParts`: geometry,
 /// attributes, layer and look, 16 hex digits each, one to one with `approvedObjects`).
 pub const SCHEMA_WITH_APPROVED_PARTS: u32 = 211;
-/// Schema 212 (docs/adr/3560): a utility network's pipe run profile kept as a drawing (`cad.pipes.profile`) with the
+/// Schema 212: a utility network's pipe run profile kept as a drawing (`cad.pipes.profile`) with the
 /// network as a source (`network`: its definition and the objects of its layers).
 pub const SCHEMA_WITH_PIPE_PROFILE_DRAWINGS: u32 = 212;
-/// Schema 213 (docs/adr/3680): a map work item's approval keeps its objects' values (`approvedValues`: each the text its
+/// Schema 213: a map work item's approval keeps its objects' values (`approvedValues`: each the text its
 /// object digest is the SHA-256 of, one to one with `approvedObjects`).
 pub const SCHEMA_WITH_APPROVED_VALUES: u32 = 213;
-/// Schema 214 (docs/adr/3920): a terrain surface's edit that pastes another surface of the project (`{"op": "paste",
+/// Schema 214: a terrain surface's edit that pastes another surface of the project (`{"op": "paste",
 /// "terrain": <id>}`).
 pub const SCHEMA_WITH_SURFACE_PASTES: u32 = 214;
-/// Schema 215 (docs/adr/4140): a review note records a decision a command took on a reviewer's word (`decision`:
+/// Schema 215: a review note records a decision a command took on a reviewer's word (`decision`:
 /// Detay eşleştirme's accept, class, fields or reject, its candidate and asset).
 pub const SCHEMA_WITH_REVIEW_DECISIONS: u32 = 215;
-/// Schema 216 (docs/adr/4220): the parcel register (`settings.parcelRegister`): the documents that made and closed
+/// Schema 216: the parcel register (`settings.parcelRegister`): the documents that made and closed
 /// parcels, the parcels as their documents made them (rings as chains of boundaries) and the boundaries they share.
 pub const SCHEMA_WITH_PARCEL_REGISTER: u32 = 216;
 /// Schema 217 (docs/adr/8012): the project's plan cut height (`settings.arch.cutHeight`).
@@ -891,32 +891,32 @@ pub const SCHEMA_WITH_COLUMN_SIDE_BONDS: u32 = 244;
 pub const SCHEMA_WITH_MODULE_SCOPE: u32 = 245;
 // Harita's schemas, written as 238–245 on map-cad-bitir beside Mimari's own 238–245 on main, follow Mimari's
 // from 246 (the merge of 12 November 2026), as Mimari's followed main's in a6e482f22.
-/// Schema 246 (docs/adr/4740): a sheet's contour lines kept as a drawing (`road.terrains.sheetcontours`), a layer as a
+/// Schema 246: a sheet's contour lines kept as a drawing (`road.terrains.sheetcontours`), a layer as a
 /// drawing's source (`kind` `layer`), and drawing again whole (`road.rebuildWhole`).
 pub const SCHEMA_WITH_SHEET_CONTOUR_DRAWINGS: u32 = 246;
-/// Schema 247 (docs/adr/4880): a map work item's typed layers' profile (`profile`).
+/// Schema 247: a map work item's typed layers' profile (`profile`).
 pub const SCHEMA_WITH_WORK_PROFILES: u32 = 247;
-/// Schema 248 (docs/adr/4920): a GNSS archive's baseline sessions with their cross-correlations (`baselineSessions`),
+/// Schema 248: a GNSS archive's baseline sessions with their cross-correlations (`baselineSessions`),
 /// an adjustment's sessions, the known points' place limits kept with their source (`tolerance`) and a network point's
 /// velocity read from a grid (`velocity`).
 pub const SCHEMA_WITH_GNSS_SESSIONS: u32 = 248;
-/// Schema 249 (docs/adr/5020): the parcel register's stated lengths (`lengths`), drafts (`drafts`) and a document's
+/// Schema 249: the parcel register's stated lengths (`lengths`), drafts (`drafts`) and a document's
 /// approval as written outside (`approval`).
 pub const SCHEMA_WITH_PARCEL_DRAFTS: u32 = 249;
-/// Schema 250 (docs/adr/5040): a zoning plan's kept symbol choices and plan change drafts (`settings.zoningPlan`).
+/// Schema 250: a zoning plan's kept symbol choices and plan change drafts (`settings.zoningPlan`).
 pub const SCHEMA_WITH_ZONING_DRAFTS: u32 = 250;
-/// Schema 251 (docs/adr/5100): a point cloud file's place in the drawing, kept without writing the file (`pose`).
+/// Schema 251: a point cloud file's place in the drawing, kept without writing the file (`pose`).
 pub const SCHEMA_WITH_CLOUD_POSES: u32 = 251;
-/// Schema 252 (docs/adr/5200): the adjustments the project keeps (`surveyAdjustments`).
+/// Schema 252: the adjustments the project keeps (`surveyAdjustments`).
 pub const SCHEMA_WITH_KEPT_ADJUSTMENTS: u32 = 252;
-/// Schema 253 (docs/adr/5220): the reviews the project keeps of its monitoring jobs (`monitoringReviews`).
+/// Schema 253: the reviews the project keeps of its monitoring jobs (`monitoringReviews`).
 pub const SCHEMA_WITH_MONITORING_REVIEWS: u32 = 253;
 /// Schema 254 (docs/adr/8054 §10): the payload's root may carry `modules`, each module's and each `.kek` extension's
 /// own version of the data it adds, so a module's new data no longer raises the document schema of the others.
 pub const SCHEMA_WITH_MODULE_VERSIONS: u32 = 254;
 /// Schema 255 (usage review UR-003): the layer each annotation tool draws on (`toolLayers`).
 pub const SCHEMA_WITH_TOOL_LAYERS: u32 = 255;
-/// Schema 256 (docs/adr/9198): a layer's or group's place on the mobile clients (`mobile`: `edit` or `hide`).
+/// Schema 256: a layer's or group's place on the mobile clients (`mobile`: `edit` or `hide`).
 pub const SCHEMA_WITH_LAYER_MOBILE: u32 = 256;
 /// Schema 257 (docs/adr/9314): a text linked to a point without a scale (`labelOf` alone), the point's name that
 /// moves with it.

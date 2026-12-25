@@ -129,7 +129,7 @@ class AcceptMethod(_StrEnum):
     - ``single``: One solution.
     - ``mean``: The arithmetic mean of two or more.
     - ``weighted``: Each component weighted by 1/σ².
-    - ``network``: A network adjustment of baseline vectors held by known points (docs/adr/1740): no solutions, its `da-N`.
+    - ``network``: A network adjustment of baseline vectors held by known points: no solutions, its `da-N`.
     """
     SINGLE = "single"
     MEAN = "mean"
@@ -142,7 +142,7 @@ AcceptMethodName = Literal["single", "mean", "weighted", "network"]
 
 
 class AccuracyBasis(_StrEnum):
-    """What a step's accuracy rests on (docs/adr/1230 §2): exact (a conversion, a unit change), EPSG's registry, the
+    """What a step's accuracy rests on: exact (a conversion, a unit change), EPSG's registry, the
     project's own statement (its Helmert or grid), or nothing (a geoid model, a velocity grid).
     """
     EXACT = "exact"
@@ -156,7 +156,7 @@ AccuracyBasisName = Literal["exact", "epsg", "project", "unknown"]
 
 
 class ActionKind(_StrEnum):
-    """What a form action does (docs/adr/0442 §5).
+    """What a form action does.
 
     - ``tool``: Opens a registered processing tool with the record chosen; the tool writes by its own rules.
     - ``recompute``: The form's calculations again on the record (`cad.forms.recompute`).
@@ -174,7 +174,7 @@ ActionKindName = Literal["tool", "recompute", "step", "show"]
 
 
 class ActionRuns(_StrEnum):
-    """Where a `tool` action's tool runs (İşlemler's “Nerede çalışır”, docs/adr/0124).
+    """Where a `tool` action's tool runs (İşlemler's “Nerede çalışır”).
 
     - ``auto``
     - ``here``: On this computer, in the window's thread.
@@ -561,8 +561,8 @@ class AssetKind(_StrEnum):
     - ``pointCloud``: A point cloud's file.
     - ``table``: A linked table's file.
     - ``attachment``: An object's attachment.
-    - ``source``: A bound layer's source (docs/adr/0503).
-    - ``workFile``: A map work item's file (docs/adr/1201 §2): a survey campaign's, a reference's.
+    - ``source``: A bound layer's source.
+    - ``workFile``: A map work item's file: a survey campaign's, a reference's.
     """
     XREF = "xref"
     IMAGE = "image"
@@ -712,7 +712,7 @@ AuditPurgeName = Literal["textStyles", "dimensionStyles", "tableStyles"]
 
 
 class AuthKind(_StrEnum):
-    """The proof a service asks for (docs/adr/0208 §12).
+    """The proof a service asks for.
 
     - ``none``
     - ``query``: `name=value` in the address, one or more.
@@ -1016,7 +1016,7 @@ BuildingSectionStateName = Literal["current", "stale", "notDrawn", "gone"]
 
 
 class CadWork(_StrEnum):
-    """What a CAD project is drawn for (docs/adr/0801, 0802; the Yeni proje
+    """What a CAD project is drawn for (the Yeni proje
     wizard's works, docs/adr/0626 §1): a building or a map and zoning plan, the
     two CAD programs KentOS has (the owner: “bizde iki tür cad var mimari ve
     harita”); and a road, KentOS Yol's. It decides the KentOS
@@ -1155,7 +1155,7 @@ CaseworkSideName = Literal["left", "right"]
 
 class ChainStatus(_StrEnum):
     """Whether the chain is complete (every step's accuracy stated, the epochs settled, every point reached, heights
-    carried by a stated rule) or limited, and why (docs/adr/1230 §3). A limited answer is never a precise one.
+    carried by a stated rule) or limited, and why. A limited answer is never a precise one.
     """
     COMPLETE = "complete"
     LIMITED = "limited"
@@ -1166,11 +1166,11 @@ ChainStatusName = Literal["complete", "limited"]
 
 
 class CheckMoment(_StrEnum):
-    """When a check is asked (docs/adr/0438 §2).
+    """When a check is asked.
 
     - ``save``: When the record is saved: not while the value is typed.
     - ``submit``: When the record goes forward in the form's workflow (a step); a form without a workflow asks it
-    - ``leave``: Once its field was left (focus moved on, a list's value chosen), and on saving (docs/adr/0760 §1).
+    - ``leave``: Once its field was left (focus moved on, a list's value chosen), and on saving.
     """
     SAVE = "save"
     SUBMIT = "submit"
@@ -1239,7 +1239,7 @@ CloudFormatName = Literal["las", "laz", "copc", "xyz"]
 
 
 class CloudRender(_StrEnum):
-    """How points are coloured (docs/adr/0207 §5).
+    """How points are coloured.
 
     - ``rgb``: The file's colours.
     - ``classification``: ASPRS's classes, each its colour.
@@ -1261,7 +1261,7 @@ CloudRenderName = Literal["rgb", "classification", "elevation", "intensity", "re
 
 
 class CloudReturns(_StrEnum):
-    """Which of a pulse's returns a cloud's points are taken from (docs/adr/0928): all, the first, the last (nearest the
+    """Which of a pulse's returns a cloud's points are taken from: all, the first, the last (nearest the
     ground), or a pulse's only return.
     """
     ALL = "all"
@@ -1427,7 +1427,7 @@ CreateOperationName = Literal["parallel", "perpendicularIn", "perpendicularOut",
 
 
 class CrossingSide(_StrEnum):
-    """Where a crossed structure is against the road (docs/adr/0946).
+    """Where a crossed structure is against the road.
 
     - ``above``: Over the road (a bridge, an overpass, a line): its elevation is its underside, the road passes under it.
     - ``below``: Under the road (a culvert, a pipe): its elevation is its top, the road passes over it.
@@ -1441,7 +1441,7 @@ CrossingSideName = Literal["above", "below"]
 
 
 class CrsFamily(_StrEnum):
-    """The families of horizontal systems KentOS's engine resolves (docs/adr/1230 §1). A system outside them, or an EPSG
+    """The families of horizontal systems KentOS's engine resolves. A system outside them, or an EPSG
     code the registry does not hold, is refused by name: a stored code is not assumed resolvable.
 
     - ``geographic``: Latitude and longitude on a datum's ellipsoid.
@@ -1835,7 +1835,7 @@ DxfFormName = Literal["native", "block"]
 
 
 class EditGrouping(_StrEnum):
-    """How the project's data layers' edit sessions go together (docs/adr/9104 §2): which layers open, save, let go and
+    """How the project's data layers' edit sessions go together: which layers open, save, let go and
     close together, and which are written in one transaction.
 
     - ``layer``: Each layer alone: its changes in a transaction of their own.
@@ -2153,7 +2153,7 @@ ExtractLengthUnitName = Literal["m", "cm", "mm", "km"]
 
 
 class FeedKind(_StrEnum):
-    """What a layer's objects were taken from (docs/adr/0208 §10).
+    """What a layer's objects were taken from.
 
     - ``wfs``
     - ``ogcFeatures``
@@ -2320,12 +2320,12 @@ class FormWidget(_StrEnum):
     - ``list``: A drop-down list: fields with a value list.
     - ``radio``: Radio buttons: fields with a value list.
     - ``segmented``: A segmented choice: fields with a short value list.
-    - ``slider``: A slider between the field's least and most (docs/adr/0406 §2): number fields with both.
-    - ``color``: A colour, `#RRGGBB` or `#RRGGBBAA` (docs/adr/0407 §2): text fields.
-    - ``checkList``: A check box for each listed value (docs/adr/0408 §2): multiple fields, and only they.
-    - ``search``: A list searched by typing (docs/adr/0431): single-valued fields with a long value list.
-    - ``chips``: The codes held as chips, one added from a list (docs/adr/0431): multiple fields with a value list.
-    - ``tree``: A tree of the list (docs/adr/0437): its labels' “Üst / Alt” parts as branches; single-valued
+    - ``slider``: A slider between the field's least and most: number fields with both.
+    - ``color``: A colour, `#RRGGBB` or `#RRGGBBAA`: text fields.
+    - ``checkList``: A check box for each listed value: multiple fields, and only they.
+    - ``search``: A list searched by typing: single-valued fields with a long value list.
+    - ``chips``: The codes held as chips, one added from a list: multiple fields with a value list.
+    - ``tree``: A tree of the list: its labels' “Üst / Alt” parts as branches; single-valued
     """
     TEXT = "text"
     TEXT_AREA = "textArea"
@@ -2349,7 +2349,7 @@ FormWidgetName = Literal["text", "textArea", "number", "date", "check", "switch"
 
 
 class GeorefMethod(_StrEnum):
-    """A transform from the source's pixels to the drawing (docs/adr/0204 §6)."""
+    """A transform from the source's pixels to the drawing."""
     HELMERT = "helmert"
     AFFINE = "affine"
     PROJECTIVE = "projective"
@@ -2727,7 +2727,7 @@ JunctionKindName = Literal["atGrade", "separated"]
 
 
 class JunctionRole(_StrEnum):
-    """What a junction is (docs/adr/0209 §2).
+    """What a junction is.
 
     - ``junction``: Bağlantı: splits the edges it lies on.
     - ``source``: Kaynak: where the supply comes from (Yalıtım's beslemesiz kalan).
@@ -2860,7 +2860,7 @@ class LayerEditOperation(_StrEnum):
     - ``remove``: A layer or a group with everything under it and the objects on them
     - ``duplicate``: A layer copied with its objects (“Katmanı kopyala”, docs/adr/0177 §3).
     - ``merge``: Layers' objects moved to a target layer and the layers removed
-    - ``fields``: A layer's fields (“Alanlar”, docs/adr/0199 §3).
+    - ``fields``: A layer's fields (“Alanlar”).
     - ``purge``: The empty layers, the groups left empty and the definitions nothing
     - ``geometry``: A layer's type (“Katman türü”, docs/adr/0622 §5): what it holds, or `mixed`.
     """
@@ -2880,20 +2880,20 @@ LayerEditOperationName = Literal["add", "style", "move", "remove", "duplicate", 
 
 
 class LayerFieldKind(_StrEnum):
-    """What a field holds (docs/adr/0199 §1).
+    """What a field holds.
 
     - ``text``
     - ``integer``
     - ``decimal``
     - ``date``
     - ``boolean``
-    - ``datetime``: A date and a time of day, local (docs/adr/0412 §1): `YYYY-AA-GGTSS:DD:SS`.
-    - ``time``: A time of day (docs/adr/0412 §1): `SS:DD:SS`.
-    - ``bigint``: A 64-bit whole number (docs/adr/0629 §2), past 2⁵³ as well.
-    - ``instant``: An instant: a date and time with its offset from UTC (docs/adr/0629 §2), `…TSS:DD:SS[.k]Z|±SS:DD`.
-    - ``uuid``: A UUID, lowercase with hyphens (docs/adr/0629 §2).
-    - ``json``: A JSON value without its insignificant white space (docs/adr/0629 §2).
-    - ``binary``: Bytes as base64 with padding, at most 1 MiB (docs/adr/0629 §2).
+    - ``datetime``: A date and a time of day, local: `YYYY-AA-GGTSS:DD:SS`.
+    - ``time``: A time of day: `SS:DD:SS`.
+    - ``bigint``: A 64-bit whole number, past 2⁵³ as well.
+    - ``instant``: An instant: a date and time with its offset from UTC, `…TSS:DD:SS[.k]Z|±SS:DD`.
+    - ``uuid``: A UUID, lowercase with hyphens.
+    - ``json``: A JSON value without its insignificant white space.
+    - ``binary``: Bytes as base64 with padding, at most 1 MiB.
     """
     TEXT = "text"
     INTEGER = "integer"
@@ -2942,7 +2942,7 @@ LayerGeometryChoiceName = Literal["point", "line", "area", "annotation", "mixed"
 
 
 class LayerMobile(_StrEnum):
-    """What a layer is on the mobile clients (docs/adr/9198): its project on the desktop says it. Absent, shown read only;
+    """What a layer is on the mobile clients: its project on the desktop says it. Absent, shown read only;
     `edit`, its rows written by the mobile app (only a CBS project's data layer takes it); `hide`, not on the phone. A
     group's covers what it holds. Only `edit` and `hide` are written.
     """
@@ -3290,7 +3290,7 @@ LookPartName = Literal["color", "lineType", "lineWeight", "transparency"]
 
 
 class LookupDuplicates(_StrEnum):
-    """What a code held by more than one of the list's objects is (docs/adr/0439 §4).
+    """What a code held by more than one of the list's objects is.
 
     - ``warn``: The first object's is taken and a record holding it is warned (`form_lookup_duplicate`).
     - ``first``: The first object's is taken, as chosen.
@@ -3402,7 +3402,7 @@ MaterialQuantityName = Literal["area", "volume"]
 
 
 class MergePolicy(_StrEnum):
-    """A field's value in the object merged from several (docs/adr/0419).
+    """A field's value in the object merged from several.
 
     - ``first``: The first object's value.
     - ``clear``: Empty.
@@ -3515,7 +3515,7 @@ ModuleSkipWhyName = Literal["locked"]
 
 
 class NetworkConnect(_StrEnum):
-    """Where edges connect (docs/adr/0209 §3).
+    """Where edges connect.
 
     - ``ends``: Uçlarda: at their ends, and an end on another edge splits it there.
     - ``vertices``: Köşelerde: at every vertex too.
@@ -3551,7 +3551,7 @@ NetworkKindName = Literal["road", "utility"]
 
 
 class NetworkUTurns(_StrEnum):
-    """Where U-turns are made (docs/adr/0521 §2).
+    """Where U-turns are made.
 
     - ``allowed``: Her yerde: at every node.
     - ``deadEnds``: Yalnız çıkmazlarda: where one piece ends (a dead end).
@@ -4000,9 +4000,9 @@ class PackagedKind(_StrEnum):
     - ``attachment``: An object's attachment.
     - ``xref``: An external reference's source drawing (docs/adr/0350 §4).
     - ``font``: A text style's typeface (left out only: KentOS's own faces come with it).
-    - ``profile``: A data profile of the project, `profiller/<ad>.profil.json` (docs/adr/0558).
-    - ``mapping``: An institution's mapping of the project, `profiller/<ad>.eslem.json` (docs/adr/0558).
-    - ``workFile``: A map work item's file (docs/adr/1201 §2): a survey campaign's, a reference's.
+    - ``profile``: A data profile of the project, `profiller/<ad>.profil.json`.
+    - ``mapping``: An institution's mapping of the project, `profiller/<ad>.eslem.json`.
+    - ``workFile``: A map work item's file: a survey campaign's, a reference's.
     - ``exchange``: The project in an open exchange format, written by KentOS's writer, or the matrix's report (docs/adr/2780):
     - ``grid``: A grid the project names (docs/adr/3180): a datum choice's NTv2 grid, the heights' geoid model, a survey
     """
@@ -4613,7 +4613,7 @@ PatternUnitName = Literal["paper", "drawing"]
 
 
 class PayMeasure(_StrEnum):
-    """A quantity KentOS reads from a road project's structures and earthwork (docs/adr/0909 §4).
+    """A quantity KentOS reads from a road project's structures and earthwork.
 
     - ``guardrailLength``: A guardrail's runs, both sides (m).
     - ``culvertLength``: A culvert's barrel (m).
@@ -4748,7 +4748,7 @@ PhotoAxisName = Literal["horizontal", "vertical"]
 
 
 class PlanCornerShape(_StrEnum):
-    """How a block's corner between two roads is drawn (köşe kırığı, docs/adr/9255 §4).
+    """How a block's corner between two roads is drawn (köşe kırığı).
 
     - ``cut``: Cut straight (kırık), each edge set back by the width of the road it faces.
     - ``round``: Rounded (yay) by the larger of the two measures.
@@ -4799,7 +4799,7 @@ PlanNoteKeyName = Literal["groundStoreyHeight", "storeyHeight", "buildingHeight"
 
 
 class PlanPart(_StrEnum):
-    """What an object is in the drawing's zoning plan (docs/adr/9255 §2). The plan is worked out from these roles, never
+    """What an object is in the drawing's zoning plan. The plan is worked out from these roles, never
     from the layer an object lies on: the layer is the user's.
 
     - ``boundary``: The plan's boundary (plan sınırı): an area or a closed line.
@@ -4842,7 +4842,7 @@ PlanRoleName = Literal["wall", "door", "window", "column", "ignore"]
 
 
 class PointLabelMode(_StrEnum):
-    """Where a point's label goes (docs/adr/0212 §3.3).
+    """Where a point's label goes.
 
     - ``around``: Around it, the cartographic order (top right first).
     - ``center``: On it.
@@ -4946,7 +4946,7 @@ class ProjectValue(_StrEnum):
     - ``scale``: The drawing's scale, `1:500`.
     - ``unit``: The drawing unit, `m`.
     - ``crs``: The coordinate system, `EPSG:5254`, or `Yerel`.
-    - ``variable``: The project's variable named (docs/adr/0214 §4).
+    - ``variable``: The project's variable named.
     - ``blockCount``: How many inserts of the block named the drawing holds (docs/adr/0327 §3).
     """
     NAME = "name"
@@ -5054,7 +5054,7 @@ RailingsName = Literal["left", "right", "both"]
 
 
 class RasterRender(_StrEnum):
-    """How the bands are drawn (docs/adr/0204 §4).
+    """How the bands are drawn.
 
     - ``rgb``: Three bands as red, green and blue, a fourth as alpha.
     - ``gray``: One band in grey.
@@ -5102,7 +5102,7 @@ RasterSampleName = Literal["u8", "i8", "u16", "i16", "u32", "i32", "f32", "f64"]
 
 
 class RasterStretch(_StrEnum):
-    """How values are brought to colours (docs/adr/0204 §4).
+    """How values are brought to colours.
 
     - ``none``: As they are (8 bit).
     - ``minMax``: The band's least to its most.
@@ -5131,7 +5131,7 @@ RegistryDatumName = Literal["TUREF", "ED50", "WGS84"]
 
 
 class RelatedAction(_StrEnum):
-    """What a related item lets the record's user do with its children (docs/adr/0762 §1): the form's
+    """What a related item lets the record's user do with its children: the form's
     offer; whether the user may is asked apart (the child layer's lock, the project role).
 
     - ``create``: Yeni: a child made, linked to the record.
@@ -5156,12 +5156,12 @@ RelatedActionName = Literal["create", "update", "delete", "link", "unlink", "vie
 
 
 class RelatedView(_StrEnum):
-    """How a related item shows its objects (docs/adr/0425).
+    """How a related item shows its objects.
 
     - ``list``: Their names, one a line.
     - ``table``: A table of the item's columns, the numbers totalled under them.
-    - ``cards``: A card for each child: its columns' labels and values, as its form names them (docs/adr/0440 §6).
-    - ``chart``: A bar for each value of its first column, as long as the children holding it are many
+    - ``cards``: A card for each child: its columns' labels and values, as its form names them.
+    - ``chart``: A bar for each value of its first column, as long as the children holding it are many.
     """
     LIST = "list"
     TABLE = "table"
@@ -5174,7 +5174,7 @@ RelatedViewName = Literal["list", "table", "cards", "chart"]
 
 
 class RelationDelete(_StrEnum):
-    """What happens to a relation's child records when their parent is deleted (docs/adr/0405 §1).
+    """What happens to a relation's child records when their parent is deleted.
 
     - ``keep``: The link stays as it is: a reference to a deleted object.
     - ``unlink``: The child's field is emptied.
@@ -5286,7 +5286,7 @@ ReviewerRoleName = Literal["responsible", "control", "staff", "approver"]
 
 
 class RoadSourceKind(_StrEnum):
-    """What kind of road source a drawing depends on (docs/adr/0911 §1).
+    """What kind of road source a drawing depends on.
 
     - ``surface``
     - ``alignment``
@@ -5300,8 +5300,8 @@ class RoadSourceKind(_StrEnum):
     - ``wall``
     - ``junction``
     - ``platform``
-    - ``network``: A utility network (docs/adr/3560): its definition and the objects of its layers.
-    - ``layer``: A layer of the drawing (docs/adr/4740): the geometries of its objects in the drawing's order. A sheet's
+    - ``network``: A utility network: its definition and the objects of its layers.
+    - ``layer``: A layer of the drawing: the geometries of its objects in the drawing's order. A sheet's
     """
     SURFACE = "surface"
     ALIGNMENT = "alignment"
@@ -5637,7 +5637,7 @@ SeriesSideName = Literal["left", "right"]
 
 
 class ServiceKind(_StrEnum):
-    """What a service layer draws (docs/adr/0208 §1).
+    """What a service layer draws.
 
     - ``wms``
     - ``wmts``
@@ -5946,7 +5946,7 @@ class SourceKind(_StrEnum):
     """What a source is.
 
     - ``geopackage``
-    - ``postgis``: A PostGIS table (docs/adr/0505): `path` is the database's address without a password.
+    - ``postgis``: A PostGIS table: `path` is the database's address without a password.
     """
     GEOPACKAGE = "geopackage"
     POSTGIS = "postgis"
@@ -6053,7 +6053,7 @@ SplitMethodName = Literal["crossings", "equal", "length"]
 
 
 class SplitPolicy(_StrEnum):
-    """A field's value in the pieces of a split object (docs/adr/0419).
+    """A field's value in the pieces of a split object.
 
     - ``copy``: Each piece keeps the value.
     - ``clear``: The pieces' values are emptied.
@@ -6300,7 +6300,7 @@ StyleEditOperationName = Literal["create", "update", "rename", "remove", "export
 
 
 class SubnetworkReach(_StrEnum):
-    """Which way a subnetwork reaches from its controller (docs/adr/0557 §2).
+    """Which way a subnetwork reaches from its controller.
 
     - ``downstream``: Akış aşağı: the way the edges' directions lead.
     - ``connected``: Bağlı: along every connection, any way.
@@ -6314,7 +6314,7 @@ SubnetworkReachName = Literal["downstream", "connected"]
 
 
 class SuperelevationPivot(_StrEnum):
-    """The axis of rotation of a superelevation (docs/adr/0931 §1): the centreline, an edge of the traveled way by side,
+    """The axis of rotation of a superelevation: the centreline, an edge of the traveled way by side,
     or the curve's inside or outside edge.
     """
     CENTERLINE = "centerline"
@@ -6335,8 +6335,8 @@ class SurveyFileFormat(_StrEnum):
     - ``nmea``
     - ``gpx``
     - ``report``: A processing report (a solution's).
-    - ``gvx``: NGS's GNSS Vector Exchange 1.0 (baseline vectors; docs/adr/1740).
-    - ``text``: KentOS's baseline text: `B;from;to;dX;dY;dZ;xx;xy;xz;yy;yz;zz` (docs/adr/1380 §5).
+    - ``gvx``: NGS's GNSS Vector Exchange 1.0 (baseline vectors).
+    - ``text``: KentOS's baseline text: `B;from;to;dX;dY;dZ;xx;xy;xz;yy;yz;zz`.
     """
     RINEX = "rinex"
     NMEA = "nmea"
@@ -6615,7 +6615,7 @@ ToleranceKindName = Literal["symmetric", "deviation", "limits"]
 
 
 class TopologyDecision(_StrEnum):
-    """A review's decision on a finding (docs/adr/1260 §1).
+    """A review's decision on a finding.
 
     - ``exception``: İstisna: left on purpose.
     - ``error``: Hata: confirmed, to be put right.
@@ -6629,7 +6629,7 @@ TopologyDecisionName = Literal["exception", "error"]
 
 
 class TopologyRuleKind(_StrEnum):
-    """The thirteen kinds (docs/adr/0202 §1–§2).
+    """The thirteen kinds.
 
     - ``mustNotOverlap``: Çakışmamalı: the layer's areas do not overlap.
     - ``mustNotHaveGaps``: Boşluk olmamalı: no gap is closed in among the layer's areas.
@@ -6638,7 +6638,7 @@ class TopologyRuleKind(_StrEnum):
     - ``mustNotHaveDangles``: Sarkan uç olmamalı: every line end meets the layer's line work.
     - ``mustNotHaveShortEdges``: Kısa kenar olmamalı: no edge is shorter than the value.
     - ``mustNotHaveSmallAngles``: Küçük açı olmamalı: no corner is sharper than the value.
-    - ``mustBeValid``: Geçerli olmalı: ADR 0201 §6's problems.
+    - ``mustBeValid``: Geçerli olmalı: the problems.
     - ``mustNotHaveMissingVertices``: Ortak sınırda köşe eksik olmamalı: an area's vertex on a neighbour's edge is the neighbour's too.
     - ``mustNotOverlapWith``: … ile çakışmamalı: the layer's areas do not overlap the other's.
     - ``mustBeCoveredBy``: … içinde kalmalı: the layer's objects stay within the other's areas.
@@ -6665,7 +6665,7 @@ TopologyRuleKindName = Literal["mustNotOverlap", "mustNotHaveGaps", "mustNotHave
 
 
 class TopologyScope(_StrEnum):
-    """What an exception covers (docs/adr/1260 §1).
+    """What an exception covers.
 
     - ``finding``: The finding at its place (within the tolerance).
     - ``objects``: Every finding of the rule between the same objects in the same order.
@@ -6854,12 +6854,12 @@ ViewMarkFormName = Literal["section", "elevation", "detail"]
 
 
 class VolumeMethod(_StrEnum):
-    """How an earthwork volume is computed (docs/adr/0906 §2–§3).
+    """How an earthwork volume is computed.
 
     - ``endArea``: The average end area between consecutive sections.
     - ``prismoidal``: The prismoidal formula with a section in the middle of each pair.
     - ``surfaces``: Between the corridor's top surface and the terrain, the triangulations laid over each other.
-    - ``grid``: Between the corridor's top surface and the terrain on a regular grid (docs/adr/0974; schema 179): at each cell's
+    - ``grid``: Between the corridor's top surface and the terrain on a regular grid (schema 179): at each cell's
     """
     END_AREA = "endArea"
     PRISMOIDAL = "prismoidal"
@@ -6872,7 +6872,7 @@ VolumeMethodName = Literal["endArea", "prismoidal", "surfaces", "grid"]
 
 
 class VolumeRule(_StrEnum):
-    """An earthwork volume's rule (docs/adr/0975 §2): the road's top (Yol) or the formation (Formasyon) against the ground
+    """An earthwork volume's rule: the road's top (Yol) or the formation (Formasyon) against the ground
     (Zemin) or the ground with its topsoil stripped (Bitkisel Toprak). The topsoil stripped is its own item (Sıyırma
     Kazısı) whichever rule.
 
@@ -7858,7 +7858,7 @@ class CrsSystem(_Union):
 
 
 class CulvertShapeDef(_Union):
-    """A culvert's barrel cross (docs/adr/0909 §2): pipes side by side (`spacing` their clear gap) or a box of cells.
+    """A culvert's barrel cross: pipes side by side (`spacing` their clear gap) or a box of cells.
 
     One of:
 
@@ -8860,7 +8860,7 @@ class ModulesOperation(_Union):
 
 
 class NetworkDirection(_Union):
-    """Which way the edges go (docs/adr/0209 §2).
+    """Which way the edges go.
 
     One of:
 
@@ -9712,7 +9712,7 @@ class PartitionExtent(_Union):
 
 
 class PavementEdge(_Union):
-    """How a pavement's layers end at a side's hinge (docs/adr/0975 §1).
+    """How a pavement's layers end at a side's hinge.
 
     One of:
 
@@ -9984,7 +9984,7 @@ class ScheduleOperation(_Union):
 
 
 class SectionStations(_Union):
-    """How a sample line set's stations are had (docs/adr/0903 §2).
+    """How a sample line set's stations are had.
 
     One of:
 
@@ -10222,7 +10222,7 @@ class SubPlace(_Union):
 
 
 class SuperelevationMethod(_Union):
-    """How a superelevation schedule is had (docs/adr/0904 §2).
+    """How a superelevation schedule is had.
 
     One of:
 
@@ -10243,7 +10243,7 @@ class SuperelevationMethod(_Union):
 
 
 class SurfaceEdit(_Union):
-    """An edit of a terrain surface (docs/adr/1560), as a surface definition keeps them: Nokta ekle (a point at
+    """An edit of a terrain surface, as a surface definition keeps them: Nokta ekle (a point at
     a place no record has), Kot değiştir (every point record at the place takes the height), Kenar ekle (a TIN edge
     between the corners at two places; Kenar çevir is the other diagonal of two triangles) and Üçgen sil (the kept
     triangle at the place goes).
@@ -10392,8 +10392,8 @@ class TextEdit(_Union):
 class Transform(_Union):
     """One transform of the plane: a similarity as the modify tools ask for it
     (docs/adr/0037, 0047), Vektör oturtma's similarity, affine or projective
-    transform in centred form (docs/adr/0156 §6), or Kauçuk levha's links
-    (docs/adr/0158). Coordinates are x east (Y), y north (X), in the
+    transform in centred form, or Kauçuk levha's links.
+    Coordinates are x east (Y), y north (X), in the
     project's units (m), float64.
 
     One of:
@@ -10695,7 +10695,7 @@ class AccuracyReport(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class AddressLocator(_Model):
-    """A project's address data (docs/adr/0229 §2).
+    """A project's address data.
     Attributes:
         id: Lower-case letters, digits and hyphens; one of its kind in the project.
         name: Trimmed; one of its kind in the project.
@@ -10777,11 +10777,11 @@ class AffectedFrame(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class AlignmentDef(_Model):
-    """A horizontal alignment's definition (docs/adr/0901): its PIs, or the alignment it is parallel to; its km.
+    """A horizontal alignment's definition: its PIs, or the alignment it is parallel to; its km.
     Attributes:
         id: Unique in the project; what a profile, a corridor or a parallel axis names.
         name: Its name (“Ana aks”), unique in the project.
-        design_speed: The road's design speed (proje hızı, km/h; docs/adr/0985, KCAD schema 193): what its curves are designed for
+        design_speed: The road's design speed (proje hızı, km/h, KCAD schema 193): what its curves are designed for
             and the V of a curve's data on the plan (KGM 2019 şartname s. 5: “Yatay kurblar proje hızına göre
             seçilmelidir”; the 2024 sample sheets write `V = 80`). A PI's own `speed` stands for its curve. A parallel axis
             has its source's. Unit: km/h.
@@ -10789,7 +10789,7 @@ class AlignmentDef(_Model):
         offset_of: A parallel axis's source; absent for an alignment of its own.
         pis: Its start, PIs and end; empty for a parallel axis.
         revision: Grows by one with every change of its geometry or km; absent: 0. Unit: version.
-        start_place: Where the road leads beyond its start (docs/adr/1028, KCAD schema 194): the place KGM's 2024 sample sheets name
+        start_place: Where the road leads beyond its start (KCAD schema 194): the place KGM's 2024 sample sheets name
             on a red arrow at the plan's end toward it ("← KAMAN"). At most 80 characters. A parallel axis has its source's.
         stationing: Its km; absent: from 0 with no equation. A parallel axis has its source's.
     """
@@ -10840,7 +10840,7 @@ class AlignmentDef(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class AlignmentOffset(_Model):
-    """A parallel axis's source (docs/adr/0901 §8): the alignment and how far right of it (left negative).
+    """A parallel axis's source: the alignment and how far right of it (left negative).
     Attributes:
         offset: Unit: m.
     """
@@ -10863,16 +10863,16 @@ class AlignmentOffset(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class AlignmentPi(_Model):
-    """A PI of an alignment (docs/adr/0901 §2): its persistent id, its place, and the curve on it. The first and the last
+    """A PI of an alignment: its persistent id, its place, and the curve on it. The first and the last
     are the alignment's start and end and carry no curve.
     Attributes:
         id: Unique in the alignment; the elements' ids come from it (`p3/kurp`).
         x: Unit: m.
         y: Unit: m.
-        ove: The curve runs into the next PI's through an ove clothoid whose A is solved on the PIs (docs/adr/0979; KCAD
+        ove: The curve runs into the next PI's through an ove clothoid whose A is solved on the PIs (KCAD
             schema 192): both curves turn the same way, of different radii, with no clothoid on the side they share.
         radius: The curve's radius; absent or 0: no curve (a kink). Unit: m.
-        speed: The design speed at this PI's curve (km/h), when it is not the alignment's (docs/adr/0985; KCAD schema 193):
+        speed: The design speed at this PI's curve (km/h), when it is not the alignment's (KCAD schema 193):
             KGM's 2019 sample sheets write V=110 for one curve and V=50 for a junction's on the same road. Unit: km/h.
         spiral_in: The entry clothoid's length; absent or 0: none. Unit: m.
         spiral_out: The exit clothoid's length; absent or 0: none. Unit: m.
@@ -11522,8 +11522,8 @@ class ArcEntity(Entity):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -11534,7 +11534,7 @@ class ArcEntity(Entity):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
@@ -13125,7 +13125,7 @@ class AreaOfUse(_Model):
         south: Unit: deg.
         east: Unit: deg.
         north: Unit: deg.
-        extent: docs/adr/5300: the EPSG extent whose polygon a point is read against (the box: approximate, for selecting). Unit: 1.
+        extent: the EPSG extent whose polygon a point is read against (the box: approximate, for selecting). Unit: 1.
     """
     name: str
     west: float
@@ -13166,8 +13166,8 @@ class AreaPart(_Model):
     Attributes:
         pts: Its vertices, each with its elevation when the part has any (`null` for a vertex without one). Unit: length.
         bulges: Unit: 1.
-        ms: A polyline's part's measures, as the polyline's own `ms`
-            (docs/adr/0224 §1); an area's part has none. Unit: measure.
+        ms: A polyline's part's measures, as the polyline's own `ms`;
+            an area's part has none. Unit: measure.
     """
     pts: list[Coord]
     bulges: list[float] | None | Unset = UNSET
@@ -13664,7 +13664,7 @@ class AssetStatus(_Model):
         current: The file's SHA-256 now, when it is not the one kept.
         digest: The SHA-256 kept, when one is.
         found: Where it was found.
-        source: The bound layer's source id (`kaynak-N`), or the map work item's (`is-N`, docs/adr/1201 §2).
+        source: The bound layer's source id (`kaynak-N`), or the map work item's (`is-N`).
         tried: The places looked in, in order, when it was not found.
         uid: The object it belongs to (an image, raster, point cloud, table or an object with the attachment), by its
             lasting id.
@@ -14627,8 +14627,8 @@ class BeamEntity(Entity):
             an `IfcCovering` of its type; absent: the frame's beam. It stands at its base (`baseOffset`) and is no
             structure: walls, columns and slabs do not stop at it, the frame's joins pass it by.
         justify: How it lies on its axis: its middle (absent), its left face or its right face, as a wall's.
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -14644,7 +14644,7 @@ class BeamEntity(Entity):
             absent: 0. Unit: elevation.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         rise: How much higher its axis's end is than its start, metres (docs/adr/8130): a sloped member (a rafter, a brace)
             rising evenly along its straight axis, its start where a level one's is, its depth across its axis as a level
@@ -17738,7 +17738,7 @@ class CellStyle(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class ChainGrid(_Model):
-    """A grid the chain read (docs/adr/1230 §2): what it does, its name, its file's SHA-256 (its version: another file
+    """A grid the chain read: what it does, its name, its file's SHA-256 (its version: another file
     is another grid), the box its nodes cover (degrees; a point beyond has no value) and the accuracy the project
     states for it (none: not stated; a geoid's and a velocity grid's are not known here).
     Attributes:
@@ -17773,7 +17773,7 @@ class ChainGrid(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class ChainSide(_Model):
-    """One side of the chain (docs/adr/1230 §1): its horizontal system (EPSG code when the registry's, name, family,
+    """One side of the chain: its horizontal system (EPSG code when the registry's, name, family,
     datum, unit, the order KentOS reads x and y in and the order EPSG gives the axes), the datum ensemble's accuracy
     when the datum is one (WGS 84: EPSG says 2 m), what its heights rest on, and its epoch with where it came from.
     Attributes:
@@ -18187,8 +18187,8 @@ class CircleEntity(Entity):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -18199,7 +18199,7 @@ class CircleEntity(Entity):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
@@ -18449,7 +18449,7 @@ class Clip(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class CloudHeights(_Model):
-    """What the ground taken from clouds rests on when the call says the clouds' heights (docs/adr/1032): `from`, the
+    """What the ground taken from clouds rests on when the call says the clouds' heights: `from`, the
     clouds' as said; `to`, the project's the points were written in. Where the two differ the heights went from one to
     the other by the geoid models (H = h − N), as `cad.crs.transform` turns them; where they are one, unchanged.
     """
@@ -18479,7 +18479,7 @@ class CloudSource(_Model):
         asset: The project library's asset its bytes are (embedded); exactly one of
             `asset`, `file` and `url` is given.
         file: The file (linked): absolute, or relative to the drawing's folder.
-        pose: Schema 251 (docs/adr/5100): the file's place in the drawing without writing it again — a rigid map of 16
+        pose: Schema 251: the file's place in the drawing without writing it again — a rigid map of 16
             numbers, row by row (rotation in the upper left 3 × 3, translation in the fourth column, the bottom row 0 0 0
             1), taking the file's points to the drawing's; absent: where the file says. Its points are drawn, queried and
             measured there; only Dönüşüm uygula writes them so. Unit: 1.
@@ -18717,8 +18717,8 @@ class ColumnEntity(Entity):
         grids: The two grids it stands where they cross, by their persistent ids.
         height: Its own height over its floor, metres (docs/adr/8070 §8: a post's, a pergola's); absent: its storey's, as the
             frame's column. Unit: length.
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         legs: An L's legs (docs/adr/0725 §3), metres: the thickness of the one along its width (measured along its depth),
             then of the one along its depth (measured across its width); only an L's, which needs them. Unit: length.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
@@ -18735,7 +18735,7 @@ class ColumnEntity(Entity):
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         place: Its place by its grids' labels (“B-3”), which the document writes.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         rotation: Its turn, radians counter-clockwise, about its reference point. Unit: rad.
         symbol: Library symbol overriding the layer's style.
@@ -18988,7 +18988,7 @@ class ColumnGaps(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class ColumnRefers(_Model):
-    """A foreign key's other end (docs/adr/0753 §1).
+    """A foreign key's other end.
     Attributes:
         table: The table as its source names it (`kbs.iller`; a GeoPackage's table).
         column: Its column whose value the field holds (`id`).
@@ -19156,7 +19156,7 @@ class ColumnsPlan(_Model):
 class Combination(_Model):
     """One combination: a cell for each field of its group, in the group's order.
     Attributes:
-        subtype: The subtype whose records it is for (docs/adr/0422); none: every record's.
+        subtype: The subtype whose records it is for; none: every record's.
     """
     cells: list[Cell]
     subtype: str | None | Unset = UNSET
@@ -19569,8 +19569,8 @@ class ConstructionEntity(_Model):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -19581,7 +19581,7 @@ class ConstructionEntity(_Model):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
@@ -19836,7 +19836,7 @@ class CorrelationBlock(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class CorridorDef(_Model):
-    """A corridor (docs/adr/0905): on an alignment of its own PIs (its revision held), its profile's elevations, the
+    """A corridor: on an alignment of its own PIs (its revision held), its profile's elevations, the
     surface its slopes meet, an optional superelevation schedule, the swath searched on each side (m), how often it
     is sampled (the tangent and curve intervals, an optional chord tolerance; the profile's points, the critical
     stations and the stations written) and its regions in order.
@@ -19848,11 +19848,11 @@ class CorridorDef(_Model):
         alignment_revision: Unit: version.
         critical: The superelevation schedule's critical stations are sampled too.
         profile_points: The profile's PVIs, its vertical curves' ends and its high and low points are sampled too.
-        refine: The sections between stations measured and the stations refined (docs/adr/0939 §2; schema 170).
+        refine: The sections between stations measured and the stations refined (schema 170).
         revision: Unit: version.
         sag: Unit: m.
         stations: Stations the user wrote (the alignment's own, m). Unit: m.
-        vertical_sag: The chord height the profile's vertical curves are divided by (m; docs/adr/0939 §1; schema 170). Unit: elevation.
+        vertical_sag: The chord height the profile's vertical curves are divided by (m; schema 170). Unit: elevation.
     """
     id: str
     name: str
@@ -19933,7 +19933,7 @@ class CorridorDef(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class CorridorRefineDef(_Model):
-    """How a corridor's sampling is checked (docs/adr/0939 §2): the plan distance and the height a section between two
+    """How a corridor's sampling is checked: the plan distance and the height a section between two
     stations may stray from their straight join (m; absent: not checked), and the least step an interval is halved to
     (m). A section whose kind changes (cut to fill, a slope that meets nothing, none) halves it in any case.
     Attributes:
@@ -19965,8 +19965,8 @@ class CorridorRefineDef(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class CorridorRegionDef(_Model):
-    """A corridor's region (docs/adr/0905 §1): the alignment's stations it spans (m) and its template; and an optional
-    slope transition (docs/adr/0960, KCAD schema 178): over its first `transition` m the sides' cut and fill slopes go
+    """A corridor's region: the alignment's stations it spans (m) and its template; and an optional
+    slope transition (KCAD schema 178): over its first `transition` m the sides' cut and fill slopes go
     linearly from the region before's template's to its own. The region before ends where it starts.
     Attributes:
         from_: Unit: m.
@@ -20093,7 +20093,7 @@ class CrsBase(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class CrsChain(_Model):
-    """The coordinate chain of a call (docs/adr/1230): the two sides, the basis of each step's accuracy (in the
+    """The coordinate chain of a call: the two sides, the basis of each step's accuracy (in the
     operation's steps' order), the grids read, the verdict and its reasons (in a fixed order: `points_outside`,
     `accuracy_unknown`, `height_accuracy_unknown`, `heights_unchanged`, `epoch_unknown`, `datum_ensemble`,
     `unofficial_operation`) and the numeric budget.
@@ -20258,7 +20258,7 @@ class CrsPoint(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class CrsPointNotes(_Model):
-    """A transformed point beyond an area of use (docs/adr/3700): its place in `points` and its notes ([`CRS_POINT_NOTES`]).
+    """A transformed point beyond an area of use: its place in `points` and its notes ([`CRS_POINT_NOTES`]).
     Attributes:
         index: Unit: index.
     """
@@ -20318,7 +20318,7 @@ class CrsTransform(_Model):
     Refusals (`CommandError.code`), checked in this order: `nothing_to_transform` (none, or more than 100 000), `not_finite`
     (a coordinate or height not finite), `unknown_srid` (a side's EPSG code not in the registry), `no_system` (a side
     is the project's and the project has none), `unsupported_srid` (a side is the project's and its stored EPSG code
-    is not one the registry resolves, docs/adr/1230 §1), `invalid_heights` (a side's heights against their rules),
+    is not one the registry resolves), `invalid_heights` (a side's heights against their rules),
     `invalid_epoch` (an epoch outside 1900–2100), `invalid_uncertainty` (not 0 or more); then the way:
     `no_datum_link` (a datum of the project's without a way to WGS 84), `grid_missing` (the project's datum choice is
     a grid this device does not have); `heights_unknown` (heights given and one side says what they are, the other
@@ -20366,8 +20366,8 @@ class CrsTransform(_Model):
 @dataclass(kw_only=True, slots=True)
 class CrsTransformed(_Model):
     """Output of `cad.crs.transform` v1: the points in the target's units (none where unreached), the unreached ones,
-    the operation's record, the report and the coordinate chain (docs/adr/1230); the points beyond an area of use, each
-    with its notes (docs/adr/3700: the decision point by point, the chain's stays the call's).
+    the operation's record, the report and the coordinate chain; the points beyond an area of use, each
+    with its notes (the decision point by point, the chain's stays the call's).
     """
     points: list[CrsPoint | None]
     unreached: list[UnreachedPoint]
@@ -20401,9 +20401,9 @@ class CrsTransformed(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class CulvertDef(_Model):
-    """A culvert across a corridor (docs/adr/0909 §2): its corridor and that corridor's revision it was made from, its
+    """A culvert across a corridor: its corridor and that corridor's revision it was made from, its
     station and skew (degrees from the cross, positive ahead on the right), its barrel, its flow line under the axis and
-    its fall (a grade, 0.02 is 2 %; docs/adr/0977) toward `flow`, the length added beyond each toe, the least cover asked, its material and Manning
+    its fall (a grade, 0.02 is 2 %) toward `flow`, the length added beyond each toe, the least cover asked, its material and Manning
     roughness (typed, kept).
     Attributes:
         station: Unit: m.
@@ -20700,7 +20700,7 @@ class DataLayer(_Model):
         read_only: The layer is not edited even where the source allows it (the user's choice); only `true` is written.
         relative: A GeoPackage's path from the project file's folder, `/` between its parts (docs/adr/0506): written on saving
             when the file lies on the same disk; read when `address` is not there.
-        text: Its rows are texts (docs/adr/9114 §1): which columns hold their words, height, angle, alignment and width
+        text: Its rows are texts: which columns hold their words, height, angle, alignment and width
             factor. Drawn as the drawing's texts are; absent: its rows are drawn by its style.
     """
     driver: str
@@ -20789,7 +20789,7 @@ class DataText(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class DatasetDim(_Model):
-    """One of a dataset's slice dimensions (docs/adr/0243 §6): its name, the
+    """One of a dataset's slice dimensions: its name, the
     index shown, its values (coordinates; moments in milliseconds since 1970
     when `time`) and units.
     Attributes:
@@ -21355,7 +21355,7 @@ class DeliveryResponse(_Model):
 @dataclass(kw_only=True, slots=True)
 class DerivationInput(_Model):
     """A layer a derivation read: the layer then (its id and name), its content digest when read
-    (`sources::layer_digest`, docs/adr/0511), and for a bound layer its source.
+    (`sources::layer_digest`), and for a bound layer its source.
     Attributes:
         digest: SHA-256, 64 lowercase hex digits.
         source: The file or database address (without a password) a bound layer's table is in, and its table.
@@ -21600,8 +21600,8 @@ class DimensionEntity(Entity):
         ext_offset: The extension lines' gap from the measured points; absent: `DEFAULT_EXT_OFFSET`. Unit: 1.
         ext_weight: The extension lines' weight, paper mm; absent: a hairline. Unit: paper-mm.
         font: The value's typeface; absent: the project's.
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         level: A Kot's level (docs/adr/0721 §2): `a`'s elevation (its `z`) is the level's elevation plus its offset, written
             again when the level's elevation changes; absent: its own. An elevation mark's only.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
@@ -21619,7 +21619,7 @@ class DimensionEntity(Entity):
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         overrides: The fields set apart from its style by hand (docs/adr/0322 §5), by name (`DIMENSION_OVERRIDES`): they keep
             their value when the style changes. Empty: each field follows while it holds the style's old value.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         prefix: Written before the value (and its kind's own prefix).
         refs: The objects its points follow (docs/adr/0249): an associative dimension; none, free points.
@@ -24896,8 +24896,8 @@ class EllipseEntity(Entity):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -24908,7 +24908,7 @@ class EllipseEntity(Entity):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
@@ -25635,7 +25635,7 @@ class EntitiesCreate(_Model):
     text's object, in order: no object of the drawing has that id), then
     `invalid_attribute` and `attribute_required` (each object's attributes by
     the layer's fields, objects in order, names in theirs, at
-    `objects[i].attrs.<name>`; docs/adr/0199 §2), then an associative
+    `objects[i].attrs.<name>`), then an associative
     dimension's places (docs/adr/0250): `entity_not_found` (a live
     reference's object, at `objects[i].geometry.refs.<point>.uid`),
     `no_such_place` (a place its object has not, at `….place`); on the
@@ -25648,7 +25648,7 @@ class EntitiesCreate(_Model):
     whatever coordinates were given for it; a broken reference's point is
     written as given.
 
-    A layer with fields (docs/adr/0199 §2): a value given to a field's key is
+    A layer with fields: a value given to a field's key is
     written in its canonical text; a value that does not keep the field's
     rules is refused (`invalid_attribute`), an empty one of a required field
     too (`attribute_required`); a field an object does not give takes its
@@ -26280,9 +26280,9 @@ class EntitiesFlattened(_Model):
 @dataclass(kw_only=True, slots=True)
 class EntitiesGrade(_Model):
     """Input of `cad.entities.grade` v1: the object, the range's first and last vertex (0-based, `from` < `to`) on the ring
-    `ring` of the part `part` (docs/adr/4980, as `DrapeRange`'s: both 0 when absent, the first part's outer ring), the
+    `ring` of the part `part` (as `DrapeRange`'s: both 0 when absent, the first part's outer ring), the
     start's elevation (none: the vertex's own), and exactly one of the end's elevation and the grade;
-    or, for the high or low point (docs/adr/3380), both `ahead` and `back` without `grade`, the end's elevation being
+    or, for the high or low point, both `ahead` and `back` without `grade`, the end's elevation being
     `end` or else the end vertex's own.
 
     Refusals, in this order: `invalid_revision`, `revision_conflict`, `invalid_uid`, `entity_not_found`, `not_a_path`
@@ -26358,7 +26358,7 @@ class EntitiesGrade(_Model):
 class EntitiesGraded(_Model):
     """Output of `cad.entities.grade` v1 (and its plan): the range's horizontal length, its start's and end's elevations,
     the grade (rise over run; for the high or low point the grade ahead, and `back` the grade back), each vertex's new
-    elevation from `from` to `to` (an added vertex among them), the high or low point (`point`, docs/adr/3380) and the
+    elevation from `from` to `to` (an added vertex among them), the high or low point (`point`) and the
     drawing's revision.
     Attributes:
         length: Unit: length.
@@ -27217,8 +27217,7 @@ class EntitiesPropertiesSet(_Model):
 @dataclass(kw_only=True, slots=True)
 class EntitiesRaise(_Model):
     """Input of `cad.entities.raise` v1: the object (a line, a polyline or an area), its vertex whose elevation is given
-    (0-based: a line's ends 0 and 1, a polyline's or an area's vertices of the ring `ring` of the part `part`,
-    docs/adr/4980, both 0 when absent: the first part's outer ring), the reference, and
+    (0-based: a line's ends 0 and 1, a polyline's or an area's vertices of the ring `ring` of the part `part`, both 0 when absent: the first part's outer ring), the reference, and
     exactly one of the grade from the reference to the vertex (rise over run, up positive: 0.02 is 2 % up) and the
     difference (the vertex's elevation minus the reference's, m).
 
@@ -27370,8 +27369,8 @@ class EntitiesReverse(_Model):
 class EntitiesSelect(_Model):
     """Input of `cad.entities.select` v1: the objects the region gives that pass the kinds and the layers, in the
     region's order (the drawing's, the smallest first for `containing`, the most specific first for `point`).
-    Only objects shown count: a hidden layer's, and what a layer's filter or the time window leaves out, never
-    (docs/adr/0211 §1, 0210); a locked layer's do (a lock forbids editing, not selecting).
+    Only objects shown count: a hidden layer's, and what a layer's filter or the time window leaves out, never;
+    a locked layer's do (a lock forbids editing, not selecting).
 
     Refusals (`CommandError.code`), the region's in its fields' order, then the layers': `not_finite` (a point, a
     tolerance, a radius), `too_many_points` (more than 100 000 points or objects), `too_few_points` (a fence of
@@ -27476,11 +27475,11 @@ class EntitiesSetProperties(_Model):
     locked layer: the first one's, in the input's order; then the `layerId` given), then `invalid_attribute`
     and `attribute_required` (the attributes given, by the fields of each
     object's layer, the one it moves to else its own, objects in the input's
-    order, names in theirs, at `attrs.<name>`; docs/adr/0199 §2). Warning:
+    order, names in theirs, at `attrs.<name>`). Warning:
     `layer_hidden` (the `layerId` given is hidden and at least one object
     moves to it).
 
-    A layer with fields (docs/adr/0199 §2): a value given to a field's key is
+    A layer with fields: a value given to a field's key is
     written in its canonical text; a value that does not keep the field's
     rules is refused (`invalid_attribute`), an empty or removed one of a
     required field too (`attribute_required`). Keys no field names are free.
@@ -29525,7 +29524,7 @@ class ExtractionRecipe(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class FeatureFeed(_Model):
-    """Where a layer's objects came from, to take them again (docs/adr/0208 §10).
+    """Where a layer's objects came from, to take them again.
     Attributes:
         bbox: The area asked, `[x₁, y₁, x₂, y₂]` in the project's system; absent: all. Unit: length.
         fetched: When they were last taken (RFC 3339).
@@ -29594,10 +29593,10 @@ class FieldChoice(_Model):
     """One value of a field's value list: the code written to the attribute
     and the label shown for it.
     Attributes:
-        description: What the value means, said beside it in a list (docs/adr/0438 §5): 1–500 characters.
-        from_: The first day the value holds (`YYYY-AA-GG`, docs/adr/0438 §5); before it a new choice does not
+        description: What the value means, said beside it in a list: 1–500 characters.
+        from_: The first day the value holds (`YYYY-AA-GG`); before it a new choice does not
             offer it, as a retired one.
-        retired: Kullanımdan kalktı (docs/adr/0418): a record that holds it keeps it and shows it, a new
+        retired: Kullanımdan kalktı: a record that holds it keeps it and shows it, a new
             choice does not offer it, a form does not write it anew. Written only as `true`.
         until: The last day the value holds (`YYYY-AA-GG`); after it a new choice does not offer it.
     """
@@ -29636,16 +29635,16 @@ class FieldChoice(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class FieldColumn(_Model):
-    """A bound table's column as its field keeps it (docs/adr/0753).
+    """A bound table's column as its field keeps it.
     Attributes:
-        check: The table's CHECK constraint that ties the column to a list of values (docs/adr/0755 §4), by its name or, for one
+        check: The table's CHECK constraint that ties the column to a list of values, by its name or, for one
             without a name, its text: the field's values are that list, read again with every reading of the table.
         made: The value the table makes itself, as its SQL text: a default it works out for a new row (`now()`, `uuidv7()`,
-            `nextval('…')`; docs/adr/0753 §2), an identity's clause (`GENERATED BY DEFAULT AS IDENTITY`, `GENERATED ALWAYS
-            AS IDENTITY`) or a generated column's with its expression (`GENERATED ALWAYS AS (…) STORED`; docs/adr/0754 §1).
+            `nextval('…')`), an identity's clause (`GENERATED BY DEFAULT AS IDENTITY`, `GENERATED ALWAYS
+            AS IDENTITY`) or a generated column's with its expression (`GENERATED ALWAYS AS (…) STORED`).
             A new object leaves the field empty for it and the form says the database gives it; a value the table always
             makes (an always-numbered identity, a generated column) is never written and a kept record's is not changed.
-        refers: The table the column's foreign key refers to (docs/adr/0753 §1): the field's values are that table's rows, read
+        refers: The table the column's foreign key refers to: the field's values are that table's rows, read
             again with every reading of the table.
     """
     check: str | None | Unset = UNSET
@@ -29680,8 +29679,8 @@ class FieldDomain(_Model):
         max: A range's greatest value, in its canonical text; included.
         max_exclusive: `max` itself left out of the range; written only as `true`.
         min: A range's least value, in its canonical text; included.
-        min_exclusive: `min` itself left out of the range (docs/adr/0438 §4); written only as `true`.
-        unit: The unit a number list's values are in (`m²`; docs/adr/0438 §4), copied to the fields linking it.
+        min_exclusive: `min` itself left out of the range; written only as `true`.
+        unit: The unit a number list's values are in (`m²`), copied to the fields linking it.
         values: A coded list's values, in their order (labels, retired codes as a field's list has them).
     """
     id: str
@@ -30128,20 +30127,20 @@ class FormBody(_Model):
     """A form's content: its items and the draft's revision (each kept change adds one).
     Attributes:
         revision: Raised by one with every saved change to the draft: an update names the revision it was made on. Unit: version.
-        clear_hidden: A write through the form empties the fields the record hides (docs/adr/0402 §3); written only
+        clear_hidden: A write through the form empties the fields the record hides; written only
             as `true`. Without it a hidden field keeps its value.
-        scope: Kapsam (docs/adr/0539): an expression over the layer's fields and the `@` values; a Veri girişi
+        scope: Kapsam: an expression over the layer's fields and the `@` values; a Veri girişi
             reads and writes, through this form, only the records it holds true for (`@kullanici`,
             `@kullanici_eposta` the person signed in). None: every record of the layer. At most
             `MOST_SCOPE_LETTERS` letters.
-        steps: Adım adım (docs/adr/0437): the tabs are steps, taken in order with Geri and İleri; a step with
+        steps: Adım adım: the tabs are steps, taken in order with Geri and İleri; a step with
             an error is not left forward. Only a form of tabs; written only as `true`.
-        tests: The designer's scenarios (docs/adr/0420): values typed into a record and what the form made of
+        tests: The designer's scenarios: values typed into a record and what the form made of
             them, run again whenever the form changes.
-        translations: The form's words in other languages (docs/adr/0443 §5), by language tag (`en`, `de`, `ar`): its
+        translations: The form's words in other languages, by language tag (`en`, `de`, `ar`): its
             name and its items' labels and help. Only what is shown changes; the values, codes and rules are
             the form's own.
-        workflow: The records' workflow (docs/adr/0428): their state, the steps between states, the states that
+        workflow: The records' workflow: their state, the steps between states, the states that
             lock a record.
     """
     revision: int
@@ -30190,7 +30189,7 @@ class FormCheck(_Model):
     """A check of a field: an expression that must be true when the field is shown and filled, and what
     the form says when it is not.
     Attributes:
-        on: When it is asked (docs/adr/0438 §2); none: as the value changes. A check asked later is still
+        on: When it is asked; none: as the value changes. A check asked later is still
             asked of every save that reaches it: the moment only says when the form shows it.
         warning: A soft check: when not true it warns and the record is still written; written only as `true`.
     """
@@ -30221,7 +30220,7 @@ class FormCheck(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class FormComment(_Model):
-    """A reviewer's comment on a form or one of its items (docs/adr/0441 §5).
+    """A reviewer's comment on a form or one of its items.
     Attributes:
         id: 1, 2, …: one more than the form's last. Unit: count.
         author: Who wrote it and when (as the command was given them).
@@ -30263,23 +30262,23 @@ class FormComment(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class FormLookup(_Model):
-    """A field's list of values from another layer (docs/adr/0404 §1, docs/adr/0439 §1).
+    """A field's list of values from another layer.
     Attributes:
         layer: The list's layer id.
         key: Its field's key whose value is written; `$uid`: the object's persistent id (a reference).
-        columns: Its layer's fields shown beside a value's label in the list and under the chosen value
-            (docs/adr/0439 §2), in order; at most [`MOST_LOOKUP_COLUMNS`].
-        copy: The chosen object's fields copied into the record's when the value is chosen (docs/adr/0439
-            §3): a copy, kept when the source changes.
-        duplicates: What a code held by more than one of the list's objects is (docs/adr/0439 §4).
+        columns: Its layer's fields shown beside a value's label in the list and under the chosen value,
+            in order; at most [`MOST_LOOKUP_COLUMNS`].
+        copy: The chosen object's fields copied into the record's when the value is chosen:
+            a copy, kept when the source changes.
+        duplicates: What a code held by more than one of the list's objects is.
         filter: Asked of each of the list's objects (its fields by name, the project's `@` values).
         label: Its field's key shown; none: the key's.
-        limit: How many values a page of the list holds (docs/adr/0439 §1): a form's state carries the
+        limit: How many values a page of the list holds: a form's state carries the
             first ones and the count of the rest; searching reaches them all. None: every value. Unit: count.
         matches: The list's object is offered when its field equals the record's (a chain: il, ilçe, mahalle).
-        sort: The list's order (docs/adr/0439 §1): by a field of its layer; none: the labels' natural order.
-        spatial: Only the list's objects standing so to the record's geometry are offered (docs/adr/0439 §5).
-        stamp: A text field of the record that is told where the copy came from (docs/adr/0439 §3): the
+        sort: The list's order: by a field of its layer; none: the labels' natural order.
+        spatial: Only the list's objects standing so to the record's geometry are offered.
+        stamp: A text field of the record that is told where the copy came from: the
             layer, the code, the copied values' fingerprint and the day.
     """
     layer: str
@@ -30346,7 +30345,7 @@ class FormRelease(_Model):
         version: 1, 2, …: one more than the release before. Unit: version.
         digest: The first 32 hex digits of the SHA-256 of the body's canonical JSON ([`body_digest`]).
         fields: The layer's fields the body binds as they were at publishing ([`bound_fields_digest`]): a
-            release whose fields changed since is said (docs/adr/0444 §2). None: published before it was kept.
+            release whose fields changed since is said. None: published before it was kept.
         note: What changed, as the publisher wrote it.
     """
     version: int
@@ -30419,7 +30418,7 @@ class FormRow(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class FormTest(_Model):
-    """A scenario of a form (docs/adr/0420): a record's typed values and what the form showed, required,
+    """A scenario of a form: a record's typed values and what the form showed, required,
     locked, wrote and said for them.
     Attributes:
         name: Unique in the form; trimmed, 1–64 characters.
@@ -30492,7 +30491,7 @@ class FormTestExpect(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class FormTranslation(_Model):
-    """A form's words in one language (docs/adr/0443 §5).
+    """A form's words in one language.
     Attributes:
         items: Item ids to their words.
         name: The form's name; none: its own.
@@ -30518,7 +30517,7 @@ class FormTranslation(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class FormWorkflow(_Model):
-    """A form's workflow (İş akışı, docs/adr/0428): a listed field holds each record's state; a step
+    """A form's workflow (İş akışı): a listed field holds each record's state; a step
     (`cad.forms.transition`) takes a record from one state to another, the form valid when the step
     says so and a reason written when it names one; a locked state's record is read-only until a step
     takes it out.
@@ -30526,12 +30525,12 @@ class FormWorkflow(_Model):
         field: The state field's key: a single-valued field with a value list.
         initial: The state a new record starts in: a code of its list.
         steps: The steps, in their order (the editor's buttons).
-        drafts: The draft states (docs/adr/0432): a record in one may be kept incomplete, the form's own
+        drafts: The draft states: a record in one may be kept incomplete, the form's own
             requirements warn; the layer's and the subtype's still refuse.
         locked: The states whose records are read-only.
-        log: A text field's key each step appends a line to (docs/adr/0429): the moment, the person, the step,
+        log: A text field's key each step appends a line to: the moment, the person, the step,
             the states and the reason; read-only in the form.
-        notes: A text field's key each step writes its notes on the record's fields to (docs/adr/0442 §4): the
+        notes: A text field's key each step writes its notes on the record's fields to: the
             latest step's notes as canonical JSON (`{"<field key>":"<note>"}`), emptied by a step without;
             read-only in the form, shown under the fields.
     """
@@ -30718,7 +30717,7 @@ class GeoidModel(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class GeorefOutput(_Model):
-    """A resampled raster's grid: north-up, its corner on a multiple of its pixel (docs/adr/0204 §6).
+    """A resampled raster's grid: north-up, its corner on a multiple of its pixel.
     Attributes:
         affine: `[x₀, s, 0, y₀, 0, −s]`. Unit: system.
         width: Unit: px.
@@ -30843,7 +30842,7 @@ class GeorefSource(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class GnssPoint(_Model):
-    """A GNSS position as the file wrote it (docs/adr/0169 §1, §6): its kind
+    """A GNSS position as the file wrote it: its kind
     (`wpt`, `rtept`, `trkpt` of GPX; `gga` of NMEA), its name, its WGS 84
     latitude and longitude (degrees), its height as written (GPX's `ele`;
     GGA's above mean sea level), the geoid's height above the WGS 84
@@ -30917,7 +30916,7 @@ class GnssPoint(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class GradedPoint(_Model):
-    """The high or low point of `cad.entities.grade` (docs/adr/3380): its vertex after the write (0-based), whether that
+    """The high or low point of `cad.entities.grade`: its vertex after the write (0-based), whether that
     vertex was added (else an existing one lay there), its horizontal distance from the start along the path, its place
     and elevation, and which it is.
     Attributes:
@@ -31013,8 +31012,8 @@ class GridEntity(Entity):
         color: Colour override; absent = the layer's colour ("katmana göre").
         ends: A gapped grid (docs/adr/0725 §5): the end segments it shows, each this long on paper, millimetres, its middle
             left out; absent: the whole grid. Unit: paper-mm.
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -31025,7 +31024,7 @@ class GridEntity(Entity):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
@@ -31439,7 +31438,7 @@ class GridsPlan(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class GuardrailDef(_Model):
-    """A guardrail (docs/adr/0909 §1): its corridor and the corridor's revision it was made from, its rule, the step its
+    """A guardrail: its corridor and the corridor's revision it was made from, its rule, the step its
     crosses are read at, and how far outward from the hinge the rail stands.
     Attributes:
         step: Unit: m.
@@ -31487,7 +31486,7 @@ class GuardrailDef(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class GuardrailRuleDef(_Model):
-    """A guardrail rule (docs/adr/0909 §1): the standard's table it comes from (`source`, required: KentOS has no number of
+    """A guardrail rule: the standard's table it comes from (`source`, required: KentOS has no number of
     its own), its rows, the lengths added before (the approach end) and after a warranted stretch, the least gap left
     between two runs.
     Attributes:
@@ -31523,7 +31522,7 @@ class GuardrailRuleDef(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class GuardrailWarrantDef(_Model):
-    """A row of a guardrail rule (docs/adr/0909 §1): a barrier where the fill is at least `height` high and, with `slope`,
+    """A row of a guardrail rule: a barrier where the fill is at least `height` high and, with `slope`,
     steeper than 1:`slope` (its run per rise at most that).
     Attributes:
         height: Unit: m.
@@ -31617,8 +31616,8 @@ class HatchEntity(Entity):
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
         holes: Unit: length.
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -31629,7 +31628,7 @@ class HatchEntity(Entity):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
@@ -32222,7 +32221,7 @@ class HatchesPlan(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class HaulApprovalDef(_Model):
-    """A haul plan as approved (docs/adr/0954): its number from 1, the day and a note; what it was made from — the
+    """A haul plan as approved: its number from 1, the day and a note; what it was made from — the
     diagram's revision, its volume's revision and approval number (0: not approved), the objective (cost, else the least
     moment); what it was — the moment (m³·m), the volume moved (m³), the cost in all where priced, each site's capacity
     and use; how it ended, in the history.
@@ -32317,7 +32316,7 @@ class HaulApprovedSite(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class HaulBarrierDef(_Model):
-    """Something the haul road crosses (docs/adr/0944): its name, station, and the extra distance a load goes round it
+    """Something the haul road crosses: its name, station, and the extra distance a load goes round it
     (m); absent: closed, nothing crosses.
     Attributes:
         station: Unit: m.
@@ -32346,7 +32345,7 @@ class HaulBarrierDef(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class HaulCostDef(_Model):
-    """A mass haul diagram's prices (docs/adr/0907 §5): the currency, the overhaul's price per m³·km beyond the free haul,
+    """A mass haul diagram's prices: the currency, the overhaul's price per m³·km beyond the free haul,
     the waste's and the borrow's per m³ (absent: not priced), and a truck's payload (m³, in the volume sheet's state) for
     the trips; all the project's (its contract and price list).
     Attributes:
@@ -32387,18 +32386,18 @@ class HaulCostDef(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class HaulDef(_Model):
-    """A mass haul diagram (docs/adr/0907): an earthwork volume's mass ordinate against a balance line (m³), with a free
+    """A mass haul diagram: an earthwork volume's mass ordinate against a balance line (m³), with a free
     haul distance (m; absent: none, every haul is overhaul) and borrow and waste sites.
     Attributes:
-        approved: Its plan as approved (docs/adr/0954; KCAD schema 174): a plan read later against it says what changed.
+        approved: Its plan as approved (KCAD schema 174): a plan read later against it says what changed.
         balance: Unit: volume.
-        barriers: What the haul road crosses (docs/adr/0944; KCAD schema 171).
+        barriers: What the haul road crosses (KCAD schema 171).
         cost: Its prices and the truck's payload.
         free: Unit: m.
-        history: Its approvals that ended, oldest first, as they were (docs/adr/0954): never changed nor removed.
-        network: Its haul road network, by which its sites off the road are reached (docs/adr/0955; KCAD schema 175).
+        history: Its approvals that ended, oldest first, as they were: never changed nor removed.
+        network: Its haul road network, by which its sites off the road are reached (KCAD schema 175).
         revision: Unit: version.
-        unsuitable: The cut unsuitable for fill, by stations (docs/adr/0944; KCAD schema 171).
+        unsuitable: The cut unsuitable for fill, by stations (KCAD schema 171).
     """
     id: str
     name: str
@@ -32462,7 +32461,7 @@ class HaulDef(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class HaulNetworkDef(_Model):
-    """A mass haul diagram's haul road network (docs/adr/0955; KCAD schema 175): the line and polyline objects on these
+    """A mass haul diagram's haul road network (KCAD schema 175): the line and polyline objects on these
     layers are its roads; two join where an end of one lies within `connect` (m) of the other; a road joins the
     alignment where an end lies within `reach` (m) of its centre line (none: `connect`).
     Attributes:
@@ -32492,12 +32491,12 @@ class HaulNetworkDef(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class HaulSiteDef(_Model):
-    """A borrow site or a waste site on a mass haul diagram (docs/adr/0907 §1): its name, kind, station and the volume
+    """A borrow site or a waste site on a mass haul diagram: its name, kind, station and the volume
     (m³, in the volume sheet's state) it gives (borrow) or takes (waste) there.
     Attributes:
         station: Unit: m.
         volume: Unit: volume.
-        at: Where it lies off the road, in plan (docs/adr/0955; KCAD schema 175): it is reached along the diagram's haul
+        at: Where it lies off the road, in plan (KCAD schema 175): it is reached along the diagram's haul
             road network, which says where it meets the alignment and how far; `station` is then that station as last
             written. None: on the road at `station`. Unit: length.
     """
@@ -32530,7 +32529,7 @@ class HaulSiteDef(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class HaulUnsuitableDef(_Model):
-    """The share of the cut unsuitable for fill between two stations (docs/adr/0944): percent, from the soil report;
+    """The share of the cut unsuitable for fill between two stations: percent, from the soil report;
     KentOS gives none. It goes to waste sites only.
     Attributes:
         from_: Unit: m.
@@ -33257,8 +33256,8 @@ class ImageEntity(Entity):
             absent: the whole picture. Unit: 1.
         color: Colour override; absent = the layer's colour ("katmana göre").
         file: The file it shows (linked): absolute, or relative to the drawing's folder.
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -33271,7 +33270,7 @@ class ImageEntity(Entity):
         opacity: 0.1 to 1; absent: opaque. Unit: 1.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
@@ -34080,8 +34079,8 @@ class InsertEntity(Entity):
         clipping: Its clipping boundary (docs/adr/0351 §1): only the part of its content inside (or outside) the boundary is
             drawn, picked and snapped to.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -34095,7 +34094,7 @@ class InsertEntity(Entity):
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         parameters: Its dynamic block's parameter values that differ from their defaults (docs/adr/0318 §3), by parameter name;
             a lookup's is not kept (its row's values are).
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
@@ -34462,7 +34461,7 @@ class ItemWords(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class JoinAggregate(_Model):
-    """A column summing each record's joined records (docs/adr/0632 §2): the owners' count, their shares' sum.
+    """A column summing each record's joined records: the owners' count, their shares' sum.
     Attributes:
         name: The heading; trimmed, 1–64 characters, unique among the view's.
         field: The joined records' field (a field's key; a source's column): none only for `count`, which then counts the
@@ -34491,7 +34490,7 @@ class JoinAggregate(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class JoinSource(_Model):
-    """A table the joined records are read from instead of a layer (docs/adr/0632 §1): a GeoPackage file's (its path) or
+    """A table the joined records are read from instead of a layer: a GeoPackage file's (its path) or
     a PostgreSQL database's (its address, without a password) table, view or read-only query, read whole through its
     provider whenever the view is read; never a copy.
     """
@@ -34522,10 +34521,10 @@ class JoinView(_Model):
         key: The main layer's key: a field's key, or `$uid`.
         with_: The joined layer's id (the main one itself for a tree); empty when the records are a source's table.
         with_key: The joined layer's key: a field's key, or `$uid`; a source's column, or `$uid` (its records' lasting ids).
-        aggregates: Columns summing each record's joined records, after the joined fields (docs/adr/0632 §2).
+        aggregates: Columns summing each record's joined records, after the joined fields.
         fields: The joined layer's fields the view shows, in order (keys); none: all of them.
         keep: Written only when not `all`.
-        source: The joined records' table, read through its provider (docs/adr/0632 §1); `with` is then empty.
+        source: The joined records' table, read through its provider; `with` is then empty.
     """
     id: str
     name: str
@@ -35037,7 +35036,7 @@ class LabelObstacle(_Model):
 @dataclass(kw_only=True, slots=True)
 class LabelPin(_Model):
     """A label moved, turned, pinned or hidden by hand (an object's
-    `labelPins`, docs/adr/0212 §3.7).
+    `labelPins`).
     Attributes:
         at: Where the label's middle is from the object's anchor, metres; absent, the engine places it. Unit: length.
         class_: The class's name; absent, the object's first label.
@@ -35167,7 +35166,7 @@ class LabelStyle(_Model):
         shadow: The label's shadow.
         shrink: The smallest size a label is made when it does not fit, a factor 0.5–1. Unit: 1.
         stack: Cutting the label into lines.
-        text: The text as an expression (İfadeyle seç's language, docs/adr/0212 §2): instead of the template.
+        text: The text as an expression (İfadeyle seç's language): instead of the template.
         weight: 400, 500 or 600. Unit: 1.
     """
     placement: LabelPlacement | LabelPlacementName
@@ -35397,7 +35396,7 @@ class LayerCompose(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class LayerDerivation(_Model):
-    """What a layer a processing tool made was derived from (docs/adr/0633 §2): written by the run, in its undo step.
+    """What a layer a processing tool made was derived from: written by the run, in its undo step.
     Attributes:
         tool: The tool's id and its name.
         tool_version: The tool's version (what it computes from the same values). Unit: version.
@@ -35456,36 +35455,36 @@ class LayerDerivation(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class LayerField(_Model):
-    """A field of a layer (docs/adr/0199 §1): its name is the attribute's key.
+    """A field of a layer: its name is the attribute's key.
     Attributes:
         alias: The name the table and the form show.
-        column: What the bound table's column says beyond the rules above (docs/adr/0753): the value the table makes for a new
+        column: What the bound table's column says beyond the rules above: the value the table makes for a new
             row itself and the table its values come from. Binding and reading the table write it.
         default: The value a new object takes, in its canonical text.
-        domain: The project's value list it links (docs/adr/0430): its `values` (or `min` and `max`) are that
+        domain: The project's value list it links: its `values` (or `min` and `max`) are that
             list's copy, written anew whenever the list changes. None: its own.
-        id: The field's stable id (docs/adr/0401 §2): what a form binds to. None: its name is its id; a
+        id: The field's stable id: what a form binds to. None: its name is its id; a
             rename writes the old name here so a binding holds. Unique among the layer's fields' keys.
         length: A text's most characters (1–10 000). Unit: count.
         max: A number's greatest value, in its canonical text; included.
         max_exclusive: `max` is not itself in the range; only with `max`; written only as `true`.
         merge: What the field's value becomes when objects are merged into one (Alan birleştir, Birleştir,
-            Parçaları birleştir; docs/adr/0419). None: the first object's.
+            Parçaları birleştir). None: the first object's.
         min: A number's least value, in its canonical text; included.
-        min_exclusive: `min` is not itself in the range (docs/adr/0438 §4); only with `min`; written only as `true`.
-        multiple: A text field holds several values (docs/adr/0408 §1, 0409 §1): a listed one its codes in the
+        min_exclusive: `min` is not itself in the range; only with `min`; written only as `true`.
+        multiple: A text field holds several values: a listed one its codes in the
             list's order, an unlisted one its values in their order (objects' persistent ids for a
             many-to-many reference), joined with `; `; written only as `true`.
         required: An object may not leave it empty; written only as `true`.
         scale: A decimal's most fraction digits (0–15). Unit: count.
         split: What the field's value becomes in the pieces when its object is split (Alan böl, Parçala,
-            Kır, Parçalara ayır; docs/adr/0419). None: each piece keeps it.
-        unique: No two objects of the layer hold the same value (empty ones aside; docs/adr/0438 §3): every
+            Kır, Parçalara ayır). None: each piece keeps it.
+        unique: No two objects of the layer hold the same value (empty ones aside): every
             write is refused `not_unique` that would; written only as `true`.
-        unit: The unit a number is in, shown after it (`m²`, `kg`; 1–16 characters; docs/adr/0438 §4); the value
+        unit: The unit a number is in, shown after it (`m²`, `kg`; 1–16 characters); the value
             stays the number.
         values: The values a text or a number takes, when only some.
-        withheld: Dışarı verilmez (docs/adr/0638 §5): the values stay in the drawing, as a form's `redact` keeps them (an atlas, a
+        withheld: Dışarı verilmez: the values stay in the drawing, as a form's `redact` keeps them (an atlas, a
             table's copy and file, a statistic and a chart, the recorder leave them out), with no
             form needed; written only as `true`.
     """
@@ -35584,10 +35583,10 @@ class LayerField(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class LayerFilter(_Model):
-    """A layer's filter (docs/adr/0211 §2): an object passes when the condition
+    """A layer's filter: an object passes when the condition
     holds for it and, when there is a list, the list names it.
     Attributes:
-        expression: The condition (İfadeyle seç's language, docs/adr/0100): an object
+        expression: The condition (İfadeyle seç's language): an object
             passes when it is true.
         objects: Only these objects, by their persistent ids (Seçimden süzgeç); an id
             the drawing does not hold is not wrong.
@@ -35701,7 +35700,7 @@ class LayerIndex(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class LayerLabels(_Model):
-    """How a layer is labelled (`LayerStyle.labels`, docs/adr/0212 §2).
+    """How a layer is labelled (`LayerStyle.labels`).
     Attributes:
         classes: The rules' classes, in order; only with `rules`.
     """
@@ -35770,25 +35769,25 @@ class LayerNode(_Model):
             service.
         card: What the Bilgi tool shows of its objects (docs/adr/0225 §5); absent:
             the default card. Only on a layer holding objects.
-        class_counts: Nesne sayısını göster (docs/adr/9105 §4): the layer tree says how many objects the layer and each of its style's
+        class_counts: Nesne sayısını göster: the layer tree says how many objects the layer and each of its style's
             classes hold. Only a layer has it, never a group; only `true` is written.
         compose: How it is composed into the drawing (Katman çizimi, docs/adr/0226 §3,
             §4): opacity, blending mode, the mask it cuts into other layers;
             absent, opaque and normal. Only a layer has it, never a group.
-        contingents: Değer bileşimleri (docs/adr/0423): the groups of fields whose values go together. Only a
+        contingents: Değer bileşimleri: the groups of fields whose values go together. Only a
             layer holding objects has them.
-        data: A data layer (docs/adr/9101 §2): drawn from a table of a GeoPackage or a database as it is now, its rows asked
+        data: A data layer: drawn from a table of a GeoPackage or a database as it is now, its rows asked
             of the source, never copied into the drawing; it holds no objects. Only a layer has it, never a group, and
             never with a service or a feed.
-        dataset: The layer as a dataset (docs/adr/0633 §1): its title, responsible party, license, quality. Only a layer
+        dataset: The layer as a dataset: its title, responsible party, license, quality. Only a layer
             has it, never a group.
-        derivation: What a processing tool made the layer from (docs/adr/0633 §2). Only a layer has it, never a group.
-        feed: Where the layer's objects were taken from, to take them again
-            (docs/adr/0208 §10). Only a layer has it, never a group.
-        fields: A layer's fields (docs/adr/0199 §1): the schema of its objects'
+        derivation: What a processing tool made the layer from. Only a layer has it, never a group.
+        feed: Where the layer's objects were taken from, to take them again.
+            Only a layer has it, never a group.
+        fields: A layer's fields: the schema of its objects'
             attributes, in the order the table and the form show them; empty, no
             schema (and nothing written). Only a layer has them, never a group.
-        filter: The layer's filter (docs/adr/0211 §2): only the objects that pass it
+        filter: The layer's filter: only the objects that pass it
             are shown, picked and given to its tools. Only a layer has it, never a
             group or a layer drawn from a service.
         frozen: Dondur (DXF's 70 bit 1; docs/adr/0311 §1): absent,
@@ -35798,29 +35797,29 @@ class LayerNode(_Model):
             `true` is written.
         geometry: What the layer holds (docs/adr/0622 §5): points, lines, areas or annotation; absent, any kind. Only a layer
             has it, never a group.
-        indexes: Dizinler (docs/adr/0758): what the records are looked up by; a unique one is the layer's key. Only a layer
+        indexes: Dizinler: what the records are looked up by; a unique one is the layer's key. Only a layer
             holding objects has them.
-        mobile: On the mobile clients (docs/adr/9198): absent, shown read only. Only `edit` and `hide` are written.
-        origin: Where the layer's objects were copied from (docs/adr/9192): the file's or database's table an import read. The
+        mobile: On the mobile clients: absent, shown read only. Only `edit` and `hide` are written.
+        origin: Where the layer's objects were copied from: the file's or database's table an import read. The
             objects are the project's own; the source is not bound, nothing is written back to it. Only a layer has it,
             never a group.
         plot: Yazdır: absent, it is printed; `false`, it is drawn on screen but not
             on a sheet, its PDF or a print (DXF's 290;
             docs/adr/0260 §4). A group's covers what it holds. Only `false` is written.
-        replaces: A scenario's layer: the base layer it stands for (docs/adr/0210 §9).
-        rules: Kayıt kuralları (docs/adr/0438 §1): the constraints every write of the layer's records keeps.
+        replaces: A scenario's layer: the base layer it stands for.
+        rules: Kayıt kuralları: the constraints every write of the layer's records keeps.
             Only a layer holding objects has them.
-        scenario: A group made a scenario (docs/adr/0210 §9). Only a group has it.
-        service: A layer drawn from a map service (docs/adr/0208 §2): it holds no
+        scenario: A group made a scenario. Only a group has it.
+        service: A layer drawn from a map service: it holds no
             objects. Only a layer has it, never a group.
         snap: A layer's own snapping (docs/adr/0163 §4): off, or only some kinds;
             absent, the general kinds. Only a layer has it, never a group.
-        source_crs: The system its objects came from (docs/adr/0583 §1); absent: not known. Only a layer has it, never a group.
-        subtypes: Alt türler (docs/adr/0422): the field that sorts the records and what each kind narrows.
+        source_crs: The system its objects came from; absent: not known. Only a layer has it, never a group.
+        subtypes: Alt türler: the field that sorts the records and what each kind narrows.
             Only a layer holding objects has them.
-        table_styles: Koşullu biçim (docs/adr/0413 §1): how the attribute table paints its rows and cells by
+        table_styles: Koşullu biçim: how the attribute table paints its rows and cells by
             conditions; empty, plainly. Only a layer holding objects has them.
-        time: A temporal layer's time setting (docs/adr/0210 §2): which attributes
+        time: A temporal layer's time setting: which attributes
             hold its objects' start and end. Only a layer has it, never a group.
     """
     id: str
@@ -35964,7 +35963,7 @@ class LayerNode(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class LayerOrigin(_Model):
-    """Where a layer's objects were copied from (docs/adr/9192): what the import read, and when.
+    """Where a layer's objects were copied from: what the import read, and when.
     Attributes:
         driver: The format read, as the data drivers name it: `gpkg`, `shp`, `geojson`, `csv`, `kml`, `fgb`, `gml`, `parquet`,
             `postgis`.
@@ -36307,7 +36306,7 @@ class LayerStyle(_Model):
         color: Hex colour or a theme token (fg, fg-dim, ink, paper).
         line_type: Its built-in line type; with a `pattern`, the one nearest to it (what a reader without patterns draws).
         line_weight: Plot line weight in mm. Unit: paper-mm.
-        labels: How the layer is labelled (docs/adr/0212 §2): rule-based classes,
+        labels: How the layer is labelled: rule-based classes,
             none, its objects as obstacles; absent, by `label` (one label).
         line_pattern: A project line type by its name (docs/adr/0313 §1; `pattern` is a hatch's); absent: `line_type`.
     """
@@ -36384,7 +36383,7 @@ class LayerSubtypes(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class LayerTime(_Model):
-    """A layer's time setting (docs/adr/0210 §2): its objects' start (or
+    """A layer's time setting: its objects' start (or
     moment) and end are the values of these attributes.
     Attributes:
         start: The attribute holding the start (an instant layer's moment).
@@ -36392,7 +36391,7 @@ class LayerTime(_Model):
         end: The attribute holding the end; absent, the objects are moments.
         key: The attribute naming an object across its versions (Zamanı karşılaştır's key).
         recorded_end: The attribute holding when the version was superseded (its system time's end); empty: still current.
-        recorded_start: The attribute holding when the object's version was recorded (its system time's start, docs/adr/0537):
+        recorded_start: The attribute holding when the object's version was recorded (its system time's start):
             what was known on a day is the versions recorded by then and not yet superseded. `.kcad` schema 90.
     """
     start: str
@@ -36555,7 +36554,7 @@ class LayersEdit(_Model):
     Attributes:
         blocks: Purge's block definitions, by their ids.
         expected_revision: The document revision the input was prepared against, as decimal text.
-        fields: The layer's fields (docs/adr/0199 §1).
+        fields: The layer's fields.
         geometry: add, geometry: what the layer holds (docs/adr/0622 §5); `mixed`: any kind.
         id: Add's id for the new node (docs/adr/8057 §23): a name a program finds it by again, as an extension's layer
             schema names its layers (`mezar_parsel`) and a template's layers have theirs (`parsel`). ASCII letters, digits,
@@ -37109,8 +37108,8 @@ class LeaderEntity(Entity):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         leader_style: The leader style it follows (docs/adr/0326 §4), by its id.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
@@ -37124,7 +37123,7 @@ class LeaderEntity(Entity):
             note is drawn, as a text's mask (docs/adr/0145).
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
@@ -38001,8 +38000,8 @@ class LineEntity(Entity):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -38012,11 +38011,11 @@ class LineEntity(Entity):
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
         ma: The start's measure (M) on a route, in the route's own unit; absent =
-            none (docs/adr/0224 §1). Unit: measure.
+            none. Unit: measure.
         mb: The end's measure; absent = none. Unit: measure.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
@@ -38422,7 +38421,7 @@ class LookupMatch(_Model):
         field: The list's field's key.
         record: The record's field's key.
         fold: Compared without regard to case, Turkish letters folded (`İ` and `i`, `I` and `ı`), ends
-            trimmed (docs/adr/0439 §4); written only as `true`. Numbers are compared by their values.
+            trimmed; written only as `true`. Numbers are compared by their values.
     """
     field: str
     record: str
@@ -38492,7 +38491,7 @@ class LookupSort(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class LookupSpatial(_Model):
-    """The objects of the list a record's geometry takes (docs/adr/0439 §5).
+    """The objects of the list a record's geometry takes.
     Attributes:
         tolerance: How far apart still counts, in the drawing's unit; none: 0 (nearest: any distance). Unit: length.
     """
@@ -38518,8 +38517,8 @@ class LookupSpatial(_Model):
 class MapSurvey(_Model):
     """A map project's GNSS campaign archive.
     Attributes:
-        baseline_sessions: Baseline sessions with their cross-correlations (docs/adr/4920).
-        tolerance: The known points' place limits kept in the project (docs/adr/4920).
+        baseline_sessions: Baseline sessions with their cross-correlations.
+        tolerance: The known points' place limits kept in the project.
     """
     adjustments: list[SurveyAdjustment] | Unset = UNSET
     baseline_sessions: list[SurveyBaselineSession] | Unset = UNSET
@@ -38652,8 +38651,8 @@ class MassEntity(Entity):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -38666,7 +38665,7 @@ class MassEntity(Entity):
         offset: Its bottom above its level's elevation, metres (negative: below it); at most 100 either way. Absent: 0. Unit: elevation.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
@@ -40360,14 +40359,14 @@ class NavigatorReadResult(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class NetworkClosures(_Model):
-    """The edge fields of a closure's first and last day (docs/adr/0567 §2): `YYYY-MM-DD`, both days in; an empty first
-    day closes from always, an empty last day until ever. Its weekdays and hours (docs/adr/0568): an edge closed on
+    """The edge fields of a closure's first and last day: `YYYY-MM-DD`, both days in; an empty first
+    day closes from always, an empty last day until ever. Its weekdays and hours: an edge closed on
     the days its weekday field names (`Pzt-Cum`, `Cmt, Paz`, `1-5`; empty: every day) and, when its hours field holds
     any, only in those hours (`22:00-06:00`, `07:00-09:00, 17:00-19:00`; empty: the whole day). An edge whose four
     values are all empty is not closed.
     Attributes:
-        days: The edge field of the weekdays an edge is closed on (docs/adr/0568 §1).
-        hours: The edge field of the hours an edge is closed in (docs/adr/0568 §1).
+        days: The edge field of the weekdays an edge is closed on.
+        hours: The edge field of the hours an edge is closed in.
     """
     from_: str
     to: str
@@ -40396,10 +40395,10 @@ class NetworkClosures(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class NetworkCost(_Model):
-    """A cost besides the length (docs/adr/0209 §2).
+    """A cost besides the length.
     Attributes:
         field: The attribute it reads: a speed in km/h, or the whole edge's cost.
-        periods: A speed cost's time profile (docs/adr/0521 §4): its periods in the day's order; the rest of the day the
+        periods: A speed cost's time profile: its periods in the day's order; the rest of the day the
             edges' own speeds. Read when a question gives a time.
         speed: A speed cost's speed (km/h) where the field gives none it can read. Unit: km/h.
         unit: A field cost's unit (“TL”, “dk”); a speed cost's is minutes and names none.
@@ -40438,26 +40437,26 @@ class NetworkCost(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class NetworkDef(_Model):
-    """A network (docs/adr/0209 §2).
+    """A network.
     Attributes:
         id: Lower-case letters, digits and hyphens; one of its kind in the project.
         name: Trimmed; one of its kind in the project.
         edges: The line layers whose lines, paths and arcs are the edges, in this order.
         tolerance: Metres, within [`NETWORK_TOLERANCES`]. Unit: length.
         closed: An expression: the edges it holds for are out of service, travelled by nothing.
-        closures: Tarihli kapanmalar (docs/adr/0567 §2): the edge fields of the first and the last day an edge is closed; a
+        closures: Tarihli kapanmalar: the edge fields of the first and the last day an edge is closed; a
             question with a date passes none closed that day. None: no edge is closed by date.
         costs: The costs besides the length, in the order the tools offer them.
         junctions: The point layers whose points are junctions, sources or valves.
-        levels: Seviyeler (docs/adr/0521 §3): which ends and insides of the edges connect, by their level fields; none: every
+        levels: Seviyeler: which ends and insides of the edges connect, by their level fields; none: every
             one at one level.
-        profiles: Araç profilleri (docs/adr/0567 §1): what a vehicle may travel (its weight, height, width against the edges'
+        profiles: Araç profilleri: what a vehicle may travel (its weight, height, width against the edges'
             limits; the edges its kind may not) and how fast; a question names one. None: every vehicle the same.
-        subnetworks: Alt ağlar (docs/adr/0557 §2): the parts the sources feed, found by `cad.subnetworks.find` and written into an
+        subnetworks: Alt ağlar: the parts the sources feed, found by `cad.subnetworks.find` and written into an
             attribute by `cad.subnetworks.update`. None: the network has no subnetworks.
-        terminals: Terminaller (docs/adr/0557 §1): the ends of a device (a valve's in and out, a transformer's two sides) and which
+        terminals: Terminaller: the ends of a device (a valve's in and out, a transformer's two sides) and which
             of them connect through it; a trace goes through a device only along those paths. None: a device is a point.
-        turns: Dönüşler (docs/adr/0521 §2): forbidden turns, U-turns and turn delays; none: every turn free.
+        turns: Dönüşler: forbidden turns, U-turns and turn delays; none: every turn free.
     """
     id: str
     name: str
@@ -40554,7 +40553,7 @@ class NetworkLayer(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class NetworkLevels(_Model):
-    """The level fields (docs/adr/0521 §3): an edge's level at its start, at its end and, when given, inside it (else
+    """The level fields: an edge's level at its start, at its end and, when given, inside it (else
     its ends' when they are one, none when they differ); a junction point's from `start` (empty: every level).
     """
     start: str
@@ -40580,7 +40579,7 @@ class NetworkLevels(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class NetworkPeriod(_Model):
-    """A period of a speed cost's day (docs/adr/0521 §4): from `from` to `to` (minutes of the day), the edges go at their
+    """A period of a speed cost's day: from `from` to `to` (minutes of the day), the edges go at their
     speed times `factor`, or at the speed `field` gives (km/h; 0 closed, empty or unreadable the edge's own speed).
     Attributes:
         from_: Unit: day-min.
@@ -40614,7 +40613,7 @@ class NetworkPeriod(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class NetworkProfile(_Model):
-    """A vehicle profile (docs/adr/0567 §1): its name, its limits (an edge is closed to it where the edge's field is
+    """A vehicle profile: its name, its limits (an edge is closed to it where the edge's field is
     below its value), what forbids an edge to it (a field's values), its top speed and whether it goes against one-way
     edges (a pedestrian).
     Attributes:
@@ -40654,12 +40653,12 @@ class NetworkProfile(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class NetworkSubnetworks(_Model):
-    """A network's subnetworks (docs/adr/0557 §2): its sources are the subnetwork controllers; a subnetwork is what a
+    """A network's subnetworks: its sources are the subnetwork controllers; a subnetwork is what a
     controller reaches (not past another controller, a closed junction or a closed edge).
     Attributes:
         attribute: The attribute `cad.subnetworks.update` writes on every object of the network: its subnetworks' names, joined
             with `; ` where it is in more than one; taken away where it is in none.
-        keep_current: Güncel tut (docs/adr/0562 §3): a write that touches the network's layers also rewrites the attribute, in its
+        keep_current: Güncel tut: a write that touches the network's layers also rewrites the attribute, in its
             own step; when it cannot, the command says `subnetwork_dirty`.
         name: The controller's attribute holding its subnetwork's name; none: its label, else its `Ad`, else `Kaynak <no>`.
     """
@@ -40690,7 +40689,7 @@ class NetworkSubnetworks(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class NetworkTerminals(_Model):
-    """The terminals of a network's devices (docs/adr/0557 §1): the edge fields naming the terminal an edge's start and
+    """The terminals of a network's devices: the edge fields naming the terminal an edge's start and
     its end are attached to, and the devices.
     Attributes:
         start: The edge attribute whose value (a terminal's id or name) is the terminal its start is attached to.
@@ -40719,7 +40718,7 @@ class NetworkTerminals(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class NetworkTurns(_Model):
-    """A network's turns (docs/adr/0521 §2): where a way may turn back, what a turn at a crossing of three or more
+    """A network's turns: where a way may turn back, what a turn at a crossing of three or more
     pieces costs by its angle (seconds, added to the speed costs), and the turn layers' lines, each a turn from the
     edge at its start to the edge at its end through their common node: forbidden, or its own delay.
     Attributes:
@@ -41092,7 +41091,7 @@ class NewObject(_Model):
             finite, over 0 (`TextEntity.label_scale`). Given with `labelOf`;
             `labelOf` without it links the text to a point as its name, which
             moves with the point (docs/adr/9314; another object: `invalid_link`). Unit: scale.
-        line_pattern: Its own project line type by its name (docs/adr/0313 §1, 2720): a type of the project's line types, its
+        line_pattern: Its own project line type by its name (docs/adr/0313 §1): a type of the project's line types, its
             nearest built-in the object's `lineType` unless one is given. Absent: none (its `lineType`, or its layer's).
         line_type: Its own line type (docs/adr/0260 §2): what the tools give a new object
             from the current line type. Absent: its layer's (katmana göre).
@@ -42232,7 +42231,7 @@ class NumberRule(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class NumericBudget(_Model):
-    """The engine's numeric budget for the call (docs/adr/1230 §4): how far its numbers may lie from an independent
+    """The engine's numeric budget for the call: how far its numbers may lie from an independent
     engine's (PROJ) for the same operation — the target's horizontal units (metres on a grid, degrees on a geographic
     system) and metres of height. Not an accuracy: the transformation's is the report's.
     Attributes:
@@ -42397,8 +42396,8 @@ class NurbsEntity(Entity):
         fit: The points it was drawn through, kept with it, each with its elevation when they have any; the control points
             are the source. Unit: length.
         fit_tolerance: How far the curve may pass from its fit points, ≥ 0. Unit: length.
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -42410,7 +42409,7 @@ class NurbsEntity(Entity):
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         periodic: Periodic: kept as written.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
@@ -42932,8 +42931,8 @@ class OpeningEntity(Entity):
         hand: Its hinge's end. Absent: its start.
         head: Its head's height above the floor, metres. Unit: elevation.
         inset: A flue's distance from its face (`side`) to its cavity, metres; absent: centred in its wall (docs/adr/0719). Unit: length.
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         leaves: Its leaves, 1 or 2; a revolving door's wings 3 or 4, a folding door's panels 2 to 6 (docs/adr/0777). Absent: 1. Unit: count.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
@@ -42949,7 +42948,7 @@ class OpeningEntity(Entity):
         overrides: The fields of its type it keeps its own value of (örnek istisnası), in the order the fields are listed.
         phase: Its own phase (docs/adr/8039 §1): a new door cut into an existing wall, an existing window closed up. Absent:
             its wall's.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         show_swing: The swing's arc is drawn. Absent: it is.
         side: The side it opens to. Absent: the path's left.
@@ -44376,7 +44375,7 @@ class OptionSetRow(_Model):
 @dataclass(kw_only=True, slots=True)
 class OptionsCompare(_Model):
     """Two options of one set to compare (docs/adr/0788 §2): `a` the one compared against, `b` the other; objects paired
-    by place as Veri karşılaştır pairs them (docs/adr/0179), within `search` (absent: 0.5 m in the drawing's unit) and
+    by place as Veri karşılaştır pairs them, within `search` (absent: 0.5 m in the drawing's unit) and
     the same within `tolerance` (absent: 1 mm).
     Attributes:
         search: Unit: length.
@@ -47470,7 +47469,7 @@ class ParametersEdited(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class ParcelApproval(_Model):
-    """An approval written outside KentOS, as written (docs/adr/5020): its number (never empty), its date and who approved."""
+    """An approval written outside KentOS, as written: its number (never empty), its date and who approved."""
     reference: str
     by: str | Unset = UNSET
     date: str | Unset = UNSET
@@ -47535,7 +47534,7 @@ class ParcelDocument(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class ParcelDraft(_Model):
-    """A document not yet approved (docs/adr/5020): its fields as a document's, the parcels it would make and the recorded
+    """A document not yet approved: its fields as a document's, the parcels it would make and the recorded
     parcels it would close. Approving it writes it as a document with the next number; nothing current changes before.
     Attributes:
         number: Unit: id.
@@ -47581,7 +47580,7 @@ class ParcelDraft(_Model):
 @dataclass(kw_only=True, slots=True)
 class ParcelRegister(_Model):
     """The register: documents, boundaries and parcels, each numbered 1, 2, 3 … in the order they were made; the lengths
-    the documents state; the drafts, numbered apart (docs/adr/5020).
+    the documents state; the drafts, numbered apart.
     """
     documents: list[ParcelDocument]
     boundaries: list[RecordedBoundary]
@@ -47613,7 +47612,7 @@ class ParcelRegister(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class ParkedPin(_Model):
-    """The pins of a row outside the part (docs/adr/0578 §3).
+    """The pins of a row outside the part.
     Attributes:
         uid: The object's lasting id (the row's).
         pins: The pins, as the object held them.
@@ -47752,8 +47751,8 @@ class PathEntity(_Model):
             area (docs/adr/0258 §1); its closing edge's bulge is the last of
             `bulges`. One part only. A polygon is a ring without saying so.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -47763,14 +47762,14 @@ class PathEntity(_Model):
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
         ms: A polyline's vertices' measures (M) on a route, as many as `pts`;
-            `null` for a vertex without one; absent when none has one
-            (docs/adr/0224 §1). A polygon has none: a route is a line. Unit: measure.
+            `null` for a vertex without one; absent when none has one.
+            A polygon has none: a route is a line. Unit: measure.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         parts: A polygon's or a polyline's parts past its first, whose own are the
             fields above; absent for one part (docs/adr/0143, 0174). A
             polyline's parts are open, of two vertices or more, without holes.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         space_separator: Explicit virtual room boundary; absent keeps an ordinary path. Only a
             single planar, widthless polyline may carry the architectural role.
@@ -48136,8 +48135,8 @@ class PavementDef(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class PavementLayerDef(_Model):
-    """A pavement layer: its name (aşınma, binder, temel …), its thickness and an optional material code (a pay item's,
-    docs/adr/0909).
+    """A pavement layer: its name (aşınma, binder, temel …), its thickness and an optional material code
+    (a pay item's).
     Attributes:
         thickness: Unit: m.
     """
@@ -48164,7 +48163,7 @@ class PavementLayerDef(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class PayBookDef(_Model):
-    """The project's pay item book (docs/adr/0909 §4): its source (the agency's list and year, required: KentOS gives no
+    """The project's pay item book: its source (the agency's list and year, required: KentOS gives no
     item), its version, its currency, its items and its rules.
     Attributes:
         revision: Unit: version.
@@ -48670,7 +48669,7 @@ class PhotosEdit(_Model):
     picture embedded does (docs/adr/0092).
 
     Refusals: `invalid_uid`, `entity_not_found`, `layer_locked`, `attachment_not_found`, `not_a_photo` (an address, a
-    document), `photo_in_cloud` (a cloud project's photo, docs/adr/0883), `unknown_asset` (an embedded photo the library
+    document), `photo_in_cloud` (a cloud project's photo), `unknown_asset` (an embedded photo the library
     has not), `invalid_file_path`, `file_not_found`, `import_unreadable` (a file or picture that does not read),
     `invalid_count` (no edit or more than 64), `invalid_photo_edit`, `invalid_revision`, `revision_conflict`.
     Attributes:
@@ -48827,7 +48826,7 @@ class PlanCorners(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class PlanDesign(_Model):
-    """How the project's zoning plan is worked out from its roads (docs/adr/9255 §6).
+    """How the project's zoning plan is worked out from its roads.
     Attributes:
         block_layer: The layer a new block lies on, by its id.
         edge_layer: The layer the roads' outer edge lies on, by its id.
@@ -48971,7 +48970,7 @@ class PlanNote(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class PlatformDef(_Model):
-    """A graded pad (docs/adr/0927): its boundary's corners, the plane through `base` rising `grade` (0.02 is 2 %; docs/adr/0977) towards
+    """A graded pad: its boundary's corners, the plane through `base` rising `grade` (0.02 is 2 %) towards
     `direction` (degrees counterclockwise from +x), its cut and fill slopes (horizontal per vertical), the spacing of
     its slope lines along an edge, a corner's widest fan step (degrees), the longest slope line and the terrain it is
     graded to. The slopes are the user's: no soil's default is guessed (ROAD-GRADE-02).
@@ -49184,7 +49183,7 @@ class PointBinding(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class PointCloudEntity(_Model):
-    """A point cloud (docs/adr/0207 §3).
+    """A point cloud.
     Attributes:
         id: Unit: id.
         attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
@@ -49200,8 +49199,8 @@ class PointCloudEntity(_Model):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -49213,7 +49212,7 @@ class PointCloudEntity(_Model):
         opacity: 0.1 to 1; absent: opaque. Unit: 1.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
@@ -49375,7 +49374,7 @@ class PointCloudFields(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class PointCloudStyle(_Model):
-    """A cloud's look (docs/adr/0207 §5).
+    """A cloud's look.
     Attributes:
         size: Unit: size-unit.
         hidden: Classes not drawn (0–255), in order. Unit: index.
@@ -49568,8 +49567,8 @@ class PointEntity(Entity):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -49582,7 +49581,7 @@ class PointEntity(Entity):
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         parts: A multi-point object's points past its first, whose own are the
             fields above; absent for one point (docs/adr/0174).
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
@@ -49793,8 +49792,8 @@ class PointStyle(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class PointVelocity(_Model):
-    """A point's velocity east, north, up (m/yr) and the velocity grid it was read from, by its name and SHA-256
-    (docs/adr/4920): the grid's displacement over one year at the point, by the coordinate chain itself.
+    """A point's velocity east, north, up (m/yr) and the velocity grid it was read from, by its name and SHA-256:
+    the grid's displacement over one year at the point, by the coordinate chain itself.
     Attributes:
         enu: Unit: m/yr.
     """
@@ -50247,7 +50246,7 @@ class PreviousPublication(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class ProfileCrossingDef(_Model):
-    """Something a road crosses (docs/adr/0946): its name, station on the profile's alignment, side, elevation (underside
+    """Something a road crosses: its name, station on the profile's alignment, side, elevation (underside
     or top) and the clearance under it or the cover over it (m). The values are the project's.
     Attributes:
         station: Unit: m.
@@ -50282,7 +50281,7 @@ class ProfileCrossingDef(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class ProfileDef(_Model):
-    """A vertical alignment's definition (docs/adr/0902): the alignment it lies on and that alignment's revision when it
+    """A vertical alignment's definition: the alignment it lies on and that alignment's revision when it
     was last made or rebound (a newer one makes it stale), its PVIs, and the surface whose terrain profile it is read
     against.
     Attributes:
@@ -50290,7 +50289,7 @@ class ProfileDef(_Model):
         name: Its name (“Proje kotu”), unique in the project.
         alignment: The alignment's id.
         alignment_revision: The alignment's revision it was made or rebound against; absent: 0. Unit: version.
-        crossings: What the road crosses (docs/adr/0946; KCAD schema 172).
+        crossings: What the road crosses (KCAD schema 172).
         revision: Grows by one with every change; absent: 0. Unit: version.
         surface: The terrain surface's id; absent: none.
     """
@@ -50379,7 +50378,7 @@ class ProfileLimit(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class ProfilePvi(_Model):
-    """A PVI of a vertical alignment (docs/adr/0902 §2): its persistent id, its station along the alignment (its own
+    """A PVI of a vertical alignment: its persistent id, its station along the alignment (its own
     horizontal length from the start, not its km), its elevation, and the curve on it: a symmetric parabola (`length`),
     an asymmetric one (`lengthIn` and `lengthOut` together) or a circle (`radius`); none of them: no curve. The first
     and the last carry none.
@@ -51155,11 +51154,11 @@ class ProjectForm(_Model):
         name: What the lists show; trimmed, 1–64 characters.
         layer: The layer the form edits: a layer's id (not a group's).
         draft: The draft the designer edits.
-        comments: The reviewers' comments on the form, oldest first (docs/adr/0441 §5).
+        comments: The reviewers' comments on the form, oldest first.
         enforce: The latest release's rules hold for every attribute write on the layer (the write profile);
             written only as `true`, and only with a release.
         releases: The frozen releases, oldest first; data entry uses the last.
-        withdrawn: Yayından kaldırıldı (docs/adr/0445 §1): no record is written through it; a window open on it keeps
+        withdrawn: Yayından kaldırıldı: no record is written through it; a window open on it keeps
             what was typed. Written only as `true`, and only with a release.
     """
     id: str
@@ -51301,15 +51300,15 @@ class ProjectProfileFile(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class ProjectRelation(_Model):
-    """A relation of the project (docs/adr/0405 §1): the child layer's field holds the parent object's
-    persistent id, or, with a parent key (docs/adr/9135), the value of that parent field: an institution's own code.
+    """A relation of the project: the child layer's field holds the parent object's
+    persistent id, or, with a parent key, the value of that parent field: an institution's own code.
     Attributes:
         id: Letters, digits, `-`, `_`, `.`; 1–64; unique in the project.
         parent: The parent layer's id.
         child: The child layer's id.
         field: The child field's key that holds the parent's persistent id (or its key's value).
         on_delete: Written only when not `unlink`.
-        parent_key: The parent field's key whose value the child field holds (docs/adr/9135): a code such as a neighbourhood's
+        parent_key: The parent field's key whose value the child field holds: a code such as a neighbourhood's
             `M1`; none: the parent's persistent id. Written only when given.
     """
     id: str
@@ -51354,7 +51353,7 @@ class ProjectSettings(_Model):
         length_decimals: Unit: count.
         area_decimals: Unit: count.
         plot_scale: Plot scale denominator (1:1000 → 1000). Unit: scale.
-        address_locators: The project's address data (docs/adr/0229 §2), in the order they were made.
+        address_locators: The project's address data, in the order they were made.
         annotation: The project's annotation heights on paper (docs/adr/0205 §1); absent:
             every kind's default.
         approved_sheet_templates: The sheet template revisions the bound office standards approved, as `cad.standards.install` recorded them
@@ -51363,25 +51362,25 @@ class ProjectSettings(_Model):
         auto_select: Otomatik seçim (docs/adr/0622 §5): on, a click and a box select any shown layer's objects (with the list of
             the ones under the click); off, only the active layer's, as a GIS edits one layer at a time. Absent: off in a
             CBS project, on otherwise ([`ProjectSettings::auto_select`]).
-        cad_work: What a CAD project is drawn for (docs/adr/0801): its KentOS program and its ribbon. Only a CAD project has
+        cad_work: What a CAD project is drawn for: its KentOS program and its ribbon. Only a CAD project has
             one; none while it is not asked (CAD projects written before works).
-        connections: The project's service connections without their secrets (docs/adr/0208 §2).
+        connections: The project's service connections without their secrets.
         coordinate_epoch: The coordinates' epoch (decimal year, docs/adr/0519 §1): when a dynamic system's coordinates hold; absent: not
             said. Only a project with a coordinate system has one. Unit: year.
         custom_crs: The project's own coordinate system when it is a definition
             (docs/adr/0168 §1); `srid` is then 0.
         datum_transforms: The project's datum choices (docs/adr/0168 §3); none: EPSG's ways.
         dimension_styles: The project's named dimension styles (docs/adr/0183 §3).
-        domains: The project's value lists, in the order they were made (docs/adr/0430).
+        domains: The project's value lists, in the order they were made.
         drawing_font: Absent in files written before drawing typefaces (read as Barlow).
         drawing_unit: A local project's unit (docs/adr/0165 §2); absent: metres. Only a
             project without a coordinate system (SRID 0) has another.
-        edit_grouping: How the data layers' edit sessions go together (docs/adr/9104 §2); absent: each layer alone.
-        forms: The project's forms, in the order they were made (docs/adr/0401).
+        edit_grouping: How the data layers' edit sessions go together; absent: each layer alone.
+        forms: The project's forms, in the order they were made.
         hatch_patterns: The project's own hatch patterns (docs/adr/0331 §1): a PAT file's or a user's, offered beside the library's.
         heights: What the drawing's elevations are (docs/adr/0519 §1): ellipsoidal or orthometric heights, the vertical system
             and the geoid model; absent: not said, and no command takes them for either.
-        join_views: The project's join views (docs/adr/0527), in the table's order.
+        join_views: The project's join views, in the table's order.
         layer_states: The project's named layer states (docs/adr/0177 §4), in the menu's order.
         leader_styles: The project's named leader styles (docs/adr/0326 §4).
         length_style: How lengths are written (docs/adr/0262 §2): none, decimal; the others
@@ -51391,55 +51390,55 @@ class ProjectSettings(_Model):
         line_types: The project's line types with patterns (docs/adr/0313 §1).
         lineage: What the split and merged objects came from (docs/adr/0598), in the order the steps made them; kept in the undo
             history (`Op::Lineage`).
-        linear_events: The project's links of event layers to their routes (docs/adr/0569), in the list's order.
-        map_srid: The map's system (docs/adr/0583 §3): the view drawn in it, the objects staying in the project's; absent:
+        linear_events: The project's links of event layers to their routes, in the list's order.
+        map_srid: The map's system: the view drawn in it, the objects staying in the project's; absent:
             the project's own. Changing it changes no coordinate. Unit: epsg.
-        map_survey: A map project's GNSS campaign archive (docs/adr/1340): campaigns, sessions, solutions,
+        map_survey: A map project's GNSS campaign archive: campaigns, sessions, solutions,
             accepted points and what was made from them; absent: none. Only a CAD project drawn for a map has it (`.kcad`
             schema 194).
-        map_work: A map project's work structure (docs/adr/1200): its items and what the objects were
+        map_work: A map project's work structure: its items and what the objects were
             derived from; absent: none. Only a CAD project drawn for a map has it (`.kcad` schema 188).
-        monitoring_reviews: The reviews the project keeps of its monitoring jobs (docs/adr/5220); absent: none
+        monitoring_reviews: The reviews the project keeps of its monitoring jobs; absent: none
             (`.kcad` schema 253).
         named_ucs: The project's named UCSs, in the order they were kept.
         named_views: The project's named views, in the order they were kept (docs/adr/0285 §1).
-        networks: The project's networks (docs/adr/0209 §2).
-        parcel_register: The parcel register (docs/adr/4220): the documents that made and closed parcels, each
+        networks: The project's networks.
+        parcel_register: The parcel register: the documents that made and closed parcels, each
             parcel as its document made it and the boundaries the parcels share, apart from the areas that draw them;
             absent: none (`.kcad` schema 216).
         pens: The project's named pens (Kalem kalınlıkları, usage review G30-27, docs/adr/9369); absent: none (the `.kcad`
             extension `kentos.pens`).
-        profile_files: The data profiles and mappings the project carries inside its file (docs/adr/0735): by name, a profile before a
+        profile_files: The data profiles and mappings the project carries inside its file: by name, a profile before a
             mapping of the same name; each its JSON document as text. The `profiller` folder beside the drawing's file holds
             others; of a name both have, the drawing's is the one read.
-        relations: The project's relations (docs/adr/0405 §1).
+        relations: The project's relations.
         review_notes: Review notes bound to objects, a sheet or a view, kept apart from the design (docs/adr/1000 §2): never drawn,
             plotted or measured. Numbered; their stamps say which state of an object each was written for.
         road: A road project's own settings: its terrain surfaces' definitions; absent: none. Only a CAD
             project drawn for a road has them (`.kcad` schema 158); a map project's terrain surfaces are kept here too,
-            nothing else of a road (`.kcad` schema 195, docs/adr/1520).
+            nothing else of a road (`.kcad` schema 195).
         second_custom_crs: The second system when it is a definition (instead of `second_srid`).
         second_srid: The project's second coordinate system (docs/adr/0167 §1): its
             coordinates are shown beside the project's own; absent: none. Never
             the project's own system, never a local project's. Unit: epsg.
-        source_bases: The bound layers' bases (docs/adr/0538 §1): each object's hashes when a layer and its table last matched, so a
+        source_bases: The bound layers' bases: each object's hashes when a layer and its table last matched, so a
             reconcile tells each side's changes apart. A link has at most one; a layer of more than `MAX_BASE_ROWS`
             objects has none.
-        sources: The layers bound to a table of a file, each with the file's revision when it last matched (docs/adr/0503).
+        sources: The layers bound to a table of a file, each with the file's revision when it last matched.
         standard_docs: Ordered portable drawing standards retained with the project. Earlier
             entries take precedence; choosing a standard does not apply it.
         standard_exceptions: The standards findings the project accepts, each with its reason (docs/adr/1129; `.kcad` schema 190): bound to
             the finding, the standard's source and revision and what the drawing had; a change of either lapses it.
-        survey: The project's survey constants and tolerances (docs/adr/0169 §3);
+        survey: The project's survey constants and tolerances;
             absent: k = [`REFRACTION`] and no tolerance.
-        survey_adjustments: The adjustments the project keeps (docs/adr/5200); absent: none (`.kcad` schema 252).
+        survey_adjustments: The adjustments the project keeps; absent: none (`.kcad` schema 252).
         table_styles: The project's named table styles (docs/adr/1126 §2; `.kcad` schema 185), in the order they were made.
         text_styles: The project's named text styles (docs/adr/0183 §2), in the order they were made.
         tool_layers: The layer each annotation tool draws on (usage review UR-003); absent: the active layer (`.kcad` schema 255).
-        topology: The project's topology rules, tolerance and exceptions (docs/adr/0202 §1).
+        topology: The project's topology rules, tolerance and exceptions.
         ucs: The drawing's user coordinate system (docs/adr/0261 §1); none: the
             world. How points are typed and shown, never where they are.
-        variables: The project's own `@` variables (docs/adr/0214 §2.3), in the settings window's order.
+        variables: The project's own `@` variables, in the settings window's order.
         view_templates: The project's view templates, in the order they were kept (docs/adr/0783 §2).
         wall_styles: The project's named wall styles (docs/adr/0339 §2), in the order they were made.
         working_elevation: The project's working elevation (Çalışma kotu, docs/adr/9407 §4): the Z a vertex without one takes when a
@@ -51450,7 +51449,7 @@ class ProjectSettings(_Model):
             (see [`ProjectSettings::project_type`]).
         xref_paths: The folders external references' sources are looked for in, in order (docs/adr/0349 §1): absolute, or relative
             to the project file's folder with `/` between their parts.
-        zoning_plan: A zoning plan's kept symbol choices and plan change drafts (docs/adr/5040); absent: none
+        zoning_plan: A zoning plan's kept symbol choices and plan change drafts; absent: none
             (`.kcad` schema 250).
     """
     srid: int
@@ -52162,8 +52161,8 @@ class RailingEntity(Entity):
         color: Colour override; absent = the layer's colour ("katmana göre").
         gap: The clear gap between its balusters, metres; absent: 0.10 (PAİY 38/4's most). Read with balusters alone. Unit: length.
         infill: What fills it under its top rail: upright balusters (absent), glass or a solid panel.
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -52175,7 +52174,7 @@ class RailingEntity(Entity):
         offset: Its floor over its storey's, metres; absent: 0. Unit: elevation.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
@@ -52440,8 +52439,8 @@ class RampEntity(Entity):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         landing: A landing's length at a turn; absent: the width. Unit: length.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
@@ -52453,7 +52452,7 @@ class RampEntity(Entity):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         railings: Its railings' sides; absent: none (docs/adr/0705 §2, schema 115).
         slope: Its slope, per cent; absent: its rise over its sloped length. Unit: percent.
@@ -52753,12 +52752,12 @@ class RampsPlan(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class RasterDataset(_Model):
-    """A NetCDF variable a raster shows (docs/adr/0243 §6): a CF grid's or a
+    """A NetCDF variable a raster shows: a CF grid's or a
     UGRID mesh's dataset, one slice of its other dimensions.
     Attributes:
         variable: The variable's name in the file (a vector's x component).
         dims: Its slice dimensions in the file's order.
-        follow_time: The step shown follows the time slider (docs/adr/0243 §7).
+        follow_time: The step shown follows the time slider.
         mesh: The mesh topology it lies on (a UGRID file); absent: a CF grid.
         vector: A vector's y component: its magnitude is shown.
     """
@@ -52794,7 +52793,7 @@ class RasterDataset(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class RasterEntity(Entity):
-    """A raster (docs/adr/0204 §2).
+    """A raster.
     Attributes:
         id: Unit: id.
         attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
@@ -52816,11 +52815,11 @@ class RasterEntity(Entity):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        dataset: A NetCDF file's variable and slice it shows (docs/adr/0243 §6).
+        dataset: A NetCDF file's variable and slice it shows.
         file: The file it shows (linked): absolute, or relative to the drawing's folder.
-        georef: How it was georeferenced (Raster oturt, docs/adr/0518): the points, the source and, resampled, the output grid.
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        georef: How it was georeferenced (Raster oturt): the points, the source and, resampled, the output grid.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -52832,7 +52831,7 @@ class RasterEntity(Entity):
         opacity: 0.1 to 1; absent: opaque. Unit: 1.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
@@ -52841,9 +52840,9 @@ class RasterEntity(Entity):
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
-        tiles: A GeoPackage tile table it shows from `file` (docs/adr/0627 §3).
+        tiles: A GeoPackage tile table it shows from `file`.
         transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
-        url: An HTTP or HTTPS address read by ranges (a COG; docs/adr/0207 §1).
+        url: An HTTP or HTTPS address read by ranges (a COG).
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
     """
@@ -52999,12 +52998,12 @@ class RasterFields(_Model):
         srid: The file's coordinate system; 0: the file named none and the user took the project's. Unit: epsg.
         asset: The project library's asset its file is (embedded); exactly one of
             `asset` and `file` is given.
-        dataset: A NetCDF file's variable and slice it shows (docs/adr/0243 §6).
+        dataset: A NetCDF file's variable and slice it shows.
         file: The file it shows (linked): absolute, or relative to the drawing's folder.
-        georef: How it was georeferenced (Raster oturt, docs/adr/0518): the points, the source and, resampled, the output grid.
+        georef: How it was georeferenced (Raster oturt): the points, the source and, resampled, the output grid.
         opacity: 0.1 to 1; absent: opaque. Unit: 1.
-        tiles: A GeoPackage tile table it shows from `file` (docs/adr/0627 §3).
-        url: An HTTP or HTTPS address read by ranges (a COG; docs/adr/0207 §1).
+        tiles: A GeoPackage tile table it shows from `file`.
+        url: An HTTP or HTTPS address read by ranges (a COG).
     """
     affine: list[float]
     width: int
@@ -53068,7 +53067,7 @@ class RasterFields(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class RasterGeoref(_Model):
-    """How a raster was georeferenced (docs/adr/0518 §1): enough to do it again.
+    """How a raster was georeferenced: enough to do it again.
     Attributes:
         points: The control, check and left-out points, as given.
         check_max: Unit: length.
@@ -53125,12 +53124,12 @@ class RasterGeoref(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class RasterStyle(_Model):
-    """A raster's look (docs/adr/0204 §4).
+    """A raster's look.
     Attributes:
         bands: The bands drawn, from 1: three or four for `rgb`, one otherwise. Unit: index.
         altitude: Its height above the horizon, degrees (0–90). Unit: deg.
         azimuth: Gölgeli kabartma's light: degrees from north, clockwise (0–360). Unit: azimuth-deg.
-        edges: A mesh's edges drawn over it in this colour (`#RRGGBB`; docs/adr/0243 §5).
+        edges: A mesh's edges drawn over it in this colour (`#RRGGBB`).
         invert: The ramp turned round.
         max: Unit: value.
         min: `manual`'s least and most value. Unit: value.
@@ -53201,7 +53200,7 @@ class RasterStyle(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class RasterTiles(_Model):
-    """A GeoPackage tile table a raster shows from its file (docs/adr/0627 §3): the raster's `file` is the GeoPackage,
+    """A GeoPackage tile table a raster shows from its file: the raster's `file` is the GeoPackage,
     its tiles read where they are; level 0 is zoom `zoom`'s pixels from (`x`, `y`), counted from the tile matrix set's
     top-left corner, and each coarser level the table's zoom of twice the pixel when it has one.
     Attributes:
@@ -53285,7 +53284,7 @@ class RecipePen(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class RecordEntity(Entity):
-    """A record without a geometry (docs/adr/0410 §1).
+    """A record without a geometry.
     Attributes:
         id: Unit: id.
         attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
@@ -53298,8 +53297,8 @@ class RecordEntity(Entity):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -53310,7 +53309,7 @@ class RecordEntity(Entity):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
@@ -53457,7 +53456,7 @@ class RecordedBoundary(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class RecordedLength(_Model):
-    """The length a document states for a boundary (docs/adr/5020): a plain decimal in metres as written, an arc's length
+    """The length a document states for a boundary: a plain decimal in metres as written, an arc's length
     on an arc. One per boundary and document.
     Attributes:
         boundary: Unit: id.
@@ -53913,7 +53912,7 @@ class RepeatPlacement(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class RetainingWallDef(_Model):
-    """A retaining wall along a corridor's side (docs/adr/0909 §3): its corridor and that corridor's revision it was made
+    """A retaining wall along a corridor's side: its corridor and that corridor's revision it was made
     from, its side and stations, the step it is read at, its cross, the highest stem asked (a warning, not a refusal) and
     its material (typed, kept).
     Attributes:
@@ -54089,7 +54088,7 @@ class ReviewAnchorCheck(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class ReviewDecision(_Model):
-    """A decision a note records (docs/adr/4140), kept apart from the feature it is about: the
+    """A decision a note records, kept apart from the feature it is about: the
     command whose decision it is, the candidate (its persistent id) and its source's name, what was decided as the
     command was given it (a single source's candidate accepted, its class corrected to a class's id, its missing fields
     given, or it rejected with a reason), and the asset the candidate's group was written as or tied to (none for a
@@ -54270,7 +54269,7 @@ class ReviewNote(_Model):
         id: Lowercase, hyphenated UUID; unique in the drawing.
         number: 1, 2, 3 …: one more than the largest a note in the drawing has. Unit: id.
         at: A point in the model, world coordinates. Unit: length.
-        decision: Schema 215 (docs/adr/4140): the decision the note records.
+        decision: Schema 215: the decision the note records.
         revision: The source revision the note was written against (“B”, “2026-11-05”).
         sheet: A sheet's id.
         view: A named view's id.
@@ -54942,14 +54941,14 @@ class RingGeometry(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class RoadDrawingDef(_Model):
-    """A drawing a road command made (docs/adr/0911 §1): its id, the command and its input as given, the sources it was
+    """A drawing a road command made: its id, the command and its input as given, the sources it was
     made from (its main source first), the objects it wrote in order and the stamp of those objects as written; since
-    schema 209 (docs/adr/2840) the command's version that drew it and the drawing's revision its write made.
+    schema 209 the command's version that drew it and the drawing's revision its write made.
     Attributes:
         digest: 16 lower-case hex digits: the objects' JSON in order, stamped.
-        revision: The drawing's revision once its objects were written, as the commands say it (decimal digits; docs/adr/2840);
+        revision: The drawing's revision once its objects were written, as the commands say it (decimal digits);
             none: a record written before schema 209.
-        version: The version of the command that drew it (docs/adr/2840); none: a record written before schema 209. Unit: version.
+        version: The version of the command that drew it; none: a record written before schema 209. Unit: version.
     """
     id: str
     command: str
@@ -54991,7 +54990,7 @@ class RoadDrawingDef(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class RoadDrawingSource(_Model):
-    """A source a drawing was made from: its kind, id and the stamp of what it was (docs/adr/0911 §1).
+    """A source a drawing was made from: its kind, id and the stamp of what it was.
     Attributes:
         digest: 16 lower-case hex digits: its definition's canonical JSON stamped (a surface's with its sources' digest).
     """
@@ -55019,26 +55018,26 @@ class RoadDrawingSource(_Model):
 class RoadSettings(_Model):
     """A road project's settings; absent while it has none.
     Attributes:
-        alignments: The horizontal alignments (docs/adr/0901), in the order the project tree shows them.
-        auto_rebuild: A write that leaves drawings stale draws them again in its step (docs/adr/0911 §3); off unless chosen.
-        corridors: The corridors (docs/adr/0905), each on an alignment, in the order the project tree shows them.
-        culverts: The culverts (docs/adr/0909 §2), each across a corridor.
-        drawings: What the road commands drew (docs/adr/0911 §1): each drawing's command, input, sources and objects.
-        guardrails: The guardrails (docs/adr/0909 §1), each along a corridor.
-        hauls: The mass haul diagrams (docs/adr/0907).
+        alignments: The horizontal alignments, in the order the project tree shows them.
+        auto_rebuild: A write that leaves drawings stale draws them again in its step; off unless chosen.
+        corridors: The corridors, each on an alignment, in the order the project tree shows them.
+        culverts: The culverts, each across a corridor.
+        drawings: What the road commands drew: each drawing's command, input, sources and objects.
+        guardrails: The guardrails, each along a corridor.
+        hauls: The mass haul diagrams.
         junctions: The junctions (docs/adr/0910 §2), each of two alignments.
-        pay: The pay item book (docs/adr/0909 §4): the agency's items and the rules that give them KentOS's quantities.
-        platforms: The graded pads (docs/adr/0927), each on a terrain surface.
-        profiles: The vertical alignments (docs/adr/0902), each on an alignment, in the order the project tree shows them.
-        rebuild_whole: Drawing again, by hand from the project tree or by itself, draws each drawing whole (docs/adr/4740); unless
-            chosen, only what changed is written (docs/adr/4320). Since `.kcad` schema 238.
-        sections: The sample line sets (docs/adr/0903 §2), in the order the project tree shows them.
-        sheet_sets: The plan–profile sheet sets (docs/adr/0908 §10), each along an alignment.
-        superelevations: The superelevation schedules (docs/adr/0904), each on an alignment, in the order the project tree shows them.
+        pay: The pay item book: the agency's items and the rules that give them KentOS's quantities.
+        platforms: The graded pads, each on a terrain surface.
+        profiles: The vertical alignments, each on an alignment, in the order the project tree shows them.
+        rebuild_whole: Drawing again, by hand from the project tree or by itself, draws each drawing whole; unless
+            chosen, only what changed is written. Since `.kcad` schema 238.
+        sections: The sample line sets, in the order the project tree shows them.
+        sheet_sets: The plan–profile sheet sets, each along an alignment.
+        superelevations: The superelevation schedules, each on an alignment, in the order the project tree shows them.
         surfaces: The terrain surfaces, in the order the project tree shows them.
-        templates: The templates (docs/adr/0903 §3), in the order the project tree shows them.
-        volumes: The earthwork volumes (docs/adr/0906), each of a corridor, in the order the project tree shows them.
-        walls: The retaining walls (docs/adr/0909 §3), each along a corridor's side.
+        templates: The templates, in the order the project tree shows them.
+        volumes: The earthwork volumes, each of a corridor, in the order the project tree shows them.
+        walls: The retaining walls, each along a corridor's side.
     """
     alignments: list[AlignmentDef] | Unset = UNSET
     auto_rebuild: bool | Unset = UNSET
@@ -55162,7 +55161,7 @@ class RoadSheetDef(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class RoadSheetSetDef(_Model):
-    """A plan–profile sheet set (docs/adr/0908 §10): sheets along an alignment, each showing
+    """A plan–profile sheet set: sheets along an alignment, each showing
     its stretch in plan at the set's scale (1:`scale`) and, with a profile, the profile view drawn for it; the sources'
     revisions it was made from, so the sheets say when the alignment or the profile changed since.
     Attributes:
@@ -55172,7 +55171,7 @@ class RoadSheetSetDef(_Model):
         alignment_revision: Unit: version.
         overlap: Unit: m.
         profile_revision: Unit: version.
-        sections: A section sheet set's sample line set (docs/adr/0908 §11) and its revision.
+        sections: A section sheet set's sample line set and its revision.
         sections_revision: Unit: version.
     """
     id: str
@@ -55233,7 +55232,7 @@ class RoadSheetSetDef(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class RoadSource(_Model):
-    """A source a road answer was computed from, as it is now (docs/adr/1038, 1039, 1040): its id and revision (0 where
+    """A source a road answer was computed from, as it is now: its id and revision (0 where
     the project has no such source).
     Attributes:
         revision: Unit: version.
@@ -55257,7 +55256,7 @@ class RoadSource(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class RoadSurfaceSource(_Model):
-    """The terrain surface a road answer was computed on (docs/adr/1038, 1039, 1040): its id, the digest of what it is
+    """The terrain surface a road answer was computed on: its id, the digest of what it is
     made of now (the drawing's points and lines it was triangulated from, with its method; absent where the project
     has no such surface) and the digest it was last accepted from (absent: never accepted). The two differ when the
     drawing changed after the surface was accepted: the answer is the drawing's of now.
@@ -55303,8 +55302,8 @@ class RoofEntity(Entity):
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
         gutter: Its gutter (oluk, docs/adr/8044 §8): its width outside every sloping eaves edge, metres; absent: none. Unit: length.
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         layers: Its layers top down (docs/adr/8071 §8), each kind once in [`RoofLayerKind`]'s order, each thick across the
             roof's face; its thickness is theirs together. Absent: one build-up of its thickness, upright.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
@@ -55321,7 +55320,7 @@ class RoofEntity(Entity):
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         overhang: How far its eaves were drawn past the walls' outer faces (saçak), metres. Unit: length.
         parts: Its chimneys, vents and roof windows (docs/adr/8044 §6).
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         snow_guard: Its snow guard (kar siperliği, docs/adr/8044 §8): its distance in from every sloping eaves edge, metres; absent:
             none. Unit: length.
@@ -55650,7 +55649,7 @@ class RubberLink(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class ScenarioInfo(_Model):
-    """A group made a scenario (docs/adr/0210 §9): its layers are an alternative
+    """A group made a scenario: its layers are an alternative
     kept apart from the field state (Mevcut durum).
     """
     note: str | None | Unset = UNSET
@@ -56090,16 +56089,16 @@ class SchedulesQuery(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class SectionSetDef(_Model):
-    """A sample line set (docs/adr/0903 §1–§2): on an alignment of its own PIs (its revision held), with an optional profile
+    """A sample line set: on an alignment of its own PIs (its revision held), with an optional profile
     on it, template and surface; its swath widths and how its stations are had.
     Attributes:
         left: Unit: m.
         right: Unit: m.
         alignment_revision: Unit: version.
-        clip: Lines that meet on a curve's inside are shortened to their meeting, nearest first (docs/adr/0933 §1; schema
+        clip: Lines that meet on a curve's inside are shortened to their meeting, nearest first (schema
             166); otherwise they are left and said.
         revision: Unit: version.
-        superelevation: The superelevation schedule on the same alignment its lanes take their cross slopes from (docs/adr/0904 §3).
+        superelevation: The superelevation schedule on the same alignment its lanes take their cross slopes from.
     """
     id: str
     name: str
@@ -56299,7 +56298,7 @@ class SelectProperties(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class ServiceConnection(_Model):
-    """A connection of the project (docs/adr/0208 §2): what proof requests to
+    """A connection of the project: what proof requests to
     its origin carry, without the secrets.
     Attributes:
         origin: `https://host[:port]`: proof goes to this origin only.
@@ -56344,7 +56343,7 @@ class ServiceConnection(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class ServiceLayer(_Model):
-    """A layer drawn from a service (docs/adr/0208 §2).
+    """A layer drawn from a service.
     Attributes:
         url: XYZ: the template; WMS, WMTS, ArcGIS: the service's address; OGC
             API Tiles: the tile set's; vector: the style's, the TileJSON's or the
@@ -56692,7 +56691,7 @@ class SettingsSet(_Model):
       the vertical system (`verticalSrid`, one KentOS knows) and the geoid model (`geoid`: name, SHA-256 of its
       file); `{"kind": "unknown"}` takes them away. Assigned: no elevation changes;
     - `coordinateEpoch`: the coordinates' epoch, a decimal year from 1900 to 2100; 0 takes it away.
-    - `refraction`: the refraction coefficient k of trigonometric heights, within [−1, 1] (docs/adr/4900).
+    - `refraction`: the refraction coefficient k of trigonometric heights, within [−1, 1].
     - `toolLayers`: the layer each annotation tool (dimension, text, hatch) draws on, whole; an empty list takes them
       away and the tools draw on the active layer (usage review UR-003).
     - `pens`: the project's named pens (Kalem kalınlıkları, docs/adr/9369), whole, at most 64: a name (unique whatever
@@ -56736,16 +56735,16 @@ class SettingsSet(_Model):
         auto_select: Otomatik seçim (docs/adr/0622 §5): true, a click and a box select any shown layer's objects; false, only
             the active layer's. No object changes.
         coordinate_epoch: Unit: year.
-        edit_grouping: How the data layers' edit sessions go together (docs/adr/9104 §2): each layer alone, a source's layers
+        edit_grouping: How the data layers' edit sessions go together: each layer alone, a source's layers
             together, or every editable layer together. No object changes.
         expected_revision: The document revision the input was prepared against, as decimal text.
         length_decimals: Unit: count.
         length_style: How lengths are written (docs/adr/0262 §2): decimal, or architectural,
             engineering and fractional feet and inches in an inch or foot drawing.
-        map_srid: The map's system (docs/adr/0583 §3); 0 takes it away (the project's own). No coordinate changes. Unit: epsg.
+        map_srid: The map's system; 0 takes it away (the project's own). No coordinate changes. Unit: epsg.
         pens: The project's named pens (docs/adr/9369), whole; empty: none.
         plot_scale: Unit: scale.
-        refraction: The refraction coefficient k of trigonometric heights (docs/adr/0169 §3, 4900), within [−1, 1]: a measured one
+        refraction: The refraction coefficient k of trigonometric heights, within [−1, 1]: a measured one
             written to the project (Poligon hesabı's Projeye yaz). Not an undo step, as every setting. Unit: 1.
         second_srid: Unit: epsg.
         srid: Unit: epsg.
@@ -58892,8 +58891,8 @@ class SlabEntity(Entity):
         covering: A covering (docs/adr/8070 §10): a plate covering another element (a suspended ceiling, a floor covering drawn by
             hand), written as an `IfcCovering` of its type; no floor of the building. Absent: a slab.
         excluded: Left out of the quantities' totals: listed, not summed.
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         layers: Its layers besides its structure (docs/adr/8040 §2): kaplama, şap, yalıtım over it, sıva under it; absent: the
             structure alone, its top the finished floor.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
@@ -58910,7 +58909,7 @@ class SlabEntity(Entity):
         offset: Its top above its level's elevation, metres (negative: below it); at most 100 either way. Absent: 0. Unit: elevation.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         slope: Its slope (docs/adr/8071 §6): a sloped slab rises along its arrow; absent: level.
         symbol: Library symbol overriding the layer's style.
@@ -59510,7 +59509,7 @@ class SnapFound(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class SourceBase(_Model):
-    """A bound layer's base (docs/adr/0538 §1): each object's hashes when the layer and its table last matched, so a
+    """A bound layer's base: each object's hashes when the layer and its table last matched, so a
     later reconcile tells what the layer changed from what the table did, object by object. The layer's hash is that of
     the object's kind, geometry and attributes (the first 8 bytes of the SHA-256 of their canonical JSON, the
     essence `layer_digest` hashes); the table's that of the object its row reads as. The two differ only where a row
@@ -59520,10 +59519,10 @@ class SourceBase(_Model):
         source: The link's id (`kaynak-N`).
         revision: The file's SHA-256 and the layer's digest it was taken at.
         rows: The rows, `BASE_ROW` bytes each in the lasting ids' byte order, in base64 (RFC 4648, with padding).
-        fields: What each row's object held besides its hashes (docs/adr/0553 §1), one record per row in the same order, in
+        fields: What each row's object held besides its hashes, one record per row in the same order, in
             base64: the hashes of its kind and geometry on each side, of each attribute (name and value) and of its
             vertices. Without it two sides' changes to one object cannot be told apart field by field (a conflict as a
-            whole, docs/adr/0538), nor related changes found. Written only when it fits [`MAX_FIELD_BASE_BYTES`].
+            whole), nor related changes found. Written only when it fits [`MAX_FIELD_BASE_BYTES`].
     """
     source: str
     revision: str
@@ -59565,17 +59564,17 @@ class SourceLink(_Model):
             and attributes by lasting id, `kentos_native_application::sources::layer_digest`): a reload compares with it to
             tell the layer's own edits from the file's.
         writable: Whether the table can be written: a feature or attribute table of a file KentOS may write.
-        checks: The table's CHECK constraints as the link last read them (docs/adr/0755 §1): every write of a record is asked them
+        checks: The table's CHECK constraints as the link last read them: every write of a record is asked them
             with SQL's own meaning, and one that ties a column to a list of values makes the field's value list. Binding and
             every reading of the table write them anew.
-        extent: The area the working copy holds (minimum east, north, maximum east, north, in the project's system; docs/adr/0510):
+        extent: The area the working copy holds (minimum east, north, maximum east, north, in the project's system):
             only the table's rows whose box meets it are read, and a write leaves the rows outside as they are. None: the
             whole table. Unit: length.
-        key: The attribute that names a row the same whatever its place in the table (docs/adr/0533 §1): its value is unique
+        key: The attribute that names a row the same whatever its place in the table: its value is unique
             among the rows and not empty. A reload follows a label pin to the row of the same value when the table was
             written again with other row ids, and says the pins whose row is gone. None: a row is its row id, the rule
             of every bound layer before.
-        parked: The label pins of objects that left the part (docs/adr/0578 §3): the object's row is in the table but outside
+        parked: The label pins of objects that left the part: the object's row is in the table but outside
             `extent` (it was moved out, or the part was narrowed), so the layer holds no object for its pins. They are kept
             here with the row's lasting id and its key's value, not drawn, and go back to the object when the row comes
             into the part again; a row gone from the table takes its parked pins with it.
@@ -59583,7 +59582,7 @@ class SourceLink(_Model):
             the file lies on the same disk, so a project moved with its data (or packed with Paketle) finds it again; read
             only when `path` is not there and the file it names has the same content. A database has none.
         srid: The EPSG code the table declares, none for an undefined system. Unit: epsg.
-        uniques: The table's unique constraints and plain unique indexes as the link last read them (docs/adr/0755 §1): no two
+        uniques: The table's unique constraints and plain unique indexes as the link last read them: no two
             records of the layer hold the same values in their columns.
     """
     id: str
@@ -59868,8 +59867,8 @@ class SpaceEntity(Entity):
             a wet room 2 cm lower. Absent: the top of the floor slab under it, else its storey's floor. Unit: elevation.
         height: Its inside height typed, metres: from its finished floor to its ceiling (PAİY 4(1)(ıı)); an asma tavan comes
             first. Absent: up to the slab over it, else its storey's top (docs/adr/8040 §3). Unit: elevation.
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -59881,7 +59880,7 @@ class SpaceEntity(Entity):
         method: What its rings stand for. Absent: the walls' inner faces.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         scope: Unassigned uses only sources without an architectural level; target level must also be absent.
         seed: The point inside it its boundary is found round from the walls; absent: its boundary is drawn. Unit: length.
@@ -60956,8 +60955,8 @@ class SplineEntity(Entity):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -60968,7 +60967,7 @@ class SplineEntity(Entity):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
@@ -61102,8 +61101,8 @@ class StairEntity(Entity):
         cut: The riser its cut line stands at; absent: none. Unit: index.
         height_from_level: Its whole rise is its level's floor-to-floor height (docs/adr/0724 §1, schema 125): its riser height is that
             height over its risers, written again whenever the level's height changes; needs its level.
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         landing: A landing's length along the walking line at a turn; absent: the width. Unit: length.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
@@ -61115,7 +61114,7 @@ class StairEntity(Entity):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         post: A curved stair's centre post, its diameter (docs/adr/0724 §3, schema 125); absent: none. Unit: length.
         railings: Its railings' sides; absent: none (docs/adr/0705 §2, schema 115).
@@ -62486,7 +62485,7 @@ class StandardsResolved(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class StatedLength(_Model):
-    """A length stated for one edge of an area's ring (docs/adr/5020): the ring in the area's order (the outline, its holes,
+    """A length stated for one edge of an area's ring: the ring in the area's order (the outline, its holes,
     then each further part's outline and holes; 0 first), the edge from the ring's vertex `edge` to the next, the length a
     plain decimal in metres as written.
     Attributes:
@@ -62516,7 +62515,7 @@ class StatedLength(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class StationEquationDef(_Model):
-    """A station equation (docs/adr/0901 §6): the km where it is (read before it), the km after it, and whether the km
+    """A station equation: the km where it is (read before it), the km after it, and whether the km
     grows after it.
     Attributes:
         back: Unit: m.
@@ -63090,7 +63089,7 @@ class SubtypeField(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class SuperCurveDef(_Model):
-    """A curve's superelevation (docs/adr/0904 §2): its PI, the full rate (a grade, 0.07 is 7 %), the runoff length (level crown to full
+    """A curve's superelevation: its PI, the full rate (a grade, 0.07 is 7 %), the runoff length (level crown to full
     rate), the share of the runoff before the curve (0–1) and the extra width on its inside.
     Attributes:
         rate: Unit: grade.
@@ -63155,13 +63154,13 @@ class SuperRowDef(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class SuperelevationDef(_Model):
-    """A superelevation schedule (docs/adr/0904): on an alignment of its own PIs (its revision held), the normal cross
-    slopes of the left and the right side (grades, outward; falling outward negative; docs/adr/0977) and how it is had.
+    """A superelevation schedule: on an alignment of its own PIs (its revision held), the normal cross
+    slopes of the left and the right side (grades, outward; falling outward negative) and how it is had.
     Attributes:
         normal_left: Unit: grade.
         normal_right: Unit: grade.
         alignment_revision: Unit: version.
-        pivot: The line the traveled way turns about (docs/adr/0931 §1); absent: the centreline.
+        pivot: The line the traveled way turns about; absent: the centreline.
         revision: Unit: version.
     """
     id: str
@@ -63207,7 +63206,7 @@ class SuperelevationDef(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class SurfaceCloudDef(_Model):
-    """What a surface's points taken from point clouds are (docs/adr/0928 §2): the layer they were written to, the clouds,
+    """What a surface's points taken from point clouds are: the layer they were written to, the clouds,
     classes, returns and area they were chosen by, the thinning, and what it cost: the ground points read and kept,
     their coverage (0–1) and density (per m²) of the area, and the vertical error of the points left out against the
     surface made then (absent when none was measured), and how many were outside it.
@@ -63220,11 +63219,11 @@ class SurfaceCloudDef(_Model):
         density: Unit: 1.
         error_max: Unit: m.
         error_rms: Unit: m.
-        heights: The clouds' heights as the call said them and the project's they were written in (docs/adr/1032; schema 196);
+        heights: The clouds' heights as the call said them and the project's they were written in (schema 196);
             absent: the call said none, the points' heights are the files'.
         near: Unit: m.
         outside: Unit: count.
-        vertical: The clouds' vertical system as their files name it (docs/adr/1029; schema 195): a WKT's `VERT_CS`/`VERTCRS`
+        vertical: The clouds' vertical system as their files name it (schema 195): a WKT's `VERT_CS`/`VERTCRS`
             name or `EPSG:n` (a GeoTIFF key); absent: not known (a file naming none, sources naming different ones, or a
             record made before the rule).
         z_tolerance: Unit: m.
@@ -63301,7 +63300,7 @@ class SurfaceCloudDef(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class SurfaceExclusion(_Model):
-    """A point record left out of a surface: its place (docs/adr/0916 §6).
+    """A point record left out of a surface: its place.
     Attributes:
         x: Unit: length.
         y: Unit: length.
@@ -63352,7 +63351,7 @@ class SurfaceSources(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class SurveyAdjustment(_Model):
-    """A network adjustment the project accepted, `da-N` (docs/adr/1740): what it was made of (its baselines, its known
+    """A network adjustment the project accepted, `da-N`: what it was made of (its baselines, its known
     points, the one the free stage held), with what (the variance factor, the rule class and package checked), what
     it said (both stages' m0, degrees of freedom and model test; whether the rules held) and in which frame and epoch.
     The accepted points it made name it.
@@ -63365,7 +63364,7 @@ class SurveyAdjustment(_Model):
         epoch: Unit: year.
         free_m0: Unit: 1.
         m0: Unit: 1.
-        sessions: The baseline sessions `bo-N` whose full covariance it was adjusted with (docs/adr/4920); none: each baseline's
+        sessions: The baseline sessions `bo-N` whose full covariance it was adjusted with; none: each baseline's
             own 3×3 alone.
     """
     id: str
@@ -63486,7 +63485,7 @@ class SurveyAntenna(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class SurveyBaseline(_Model):
-    """A baseline vector `bz-N` (docs/adr/1740): from mark to mark, ΔX, ΔY, ΔZ in Earth-centred, Earth-fixed axes (m)
+    """A baseline vector `bz-N`: from mark to mark, ΔX, ΔY, ΔZ in Earth-centred, Earth-fixed axes (m)
     with the antenna heights applied by its processor, and its covariance xx, xy, xz, yy, yz, zz (m²); its campaign,
     when it was observed (GPS time), how and with what it was made, the file it was read from and its id there; left
     out with a reason, never deleted; whether it goes into the network adjustment.
@@ -63572,7 +63571,7 @@ class SurveyBaseline(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class SurveyBaselineSession(_Model):
-    """A baseline session `bo-N` (docs/adr/4920): baselines processed together from simultaneous observations of common
+    """A baseline session `bo-N`: baselines processed together from simultaneous observations of common
     satellites, as GVX 1.0 keeps a `SESSION`: its id in the file, its time, its baselines and the cross-correlation
     blocks between them. A block's nine numbers go row by row, the rows the `row` baseline's X, Y, Z and the columns the
     `col` baseline's; a complete session of n baselines has n(n − 1)/2 blocks.
@@ -63625,7 +63624,7 @@ class SurveyCampaign(_Model):
         id: `kp-N`.
         epoch: The epoch its accepted points are given in (decimal year); none: the project's. Unit: year.
         velocity: The velocity grid that moves its solutions to that epoch.
-        work: The map's work item it is (`is-N`, docs/adr/1200), by id alone.
+        work: The map's work item it is (`is-N`), by id alone.
     """
     id: str
     name: str
@@ -63705,10 +63704,10 @@ class SurveyGrid(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class SurveyKnown(_Model):
-    """A known point `bn-N` (docs/adr/1740): a mark's given coordinates (a TUSAGA-Aktif or TUTGA station, an older C1
+    """A known point `bn-N`: a mark's given coordinates (a TUSAGA-Aktif or TUTGA station, an older C1
     point) in a geographic frame at an epoch, the network's datum: held fixed, or with standard deviations north,
     east, up (m) weighted; its own velocity in the frame's Earth-centred X, Y, Z (m/yr, from its epoch; a station's
-    published velocity, docs/adr/2520); where they come from; left out with a reason, never deleted.
+    published velocity); where they come from; left out with a reason, never deleted.
     Attributes:
         id: `bn-N`.
         lat: Unit: deg.
@@ -63839,12 +63838,12 @@ class SurveyResult(_Model):
         srid: Unit: epsg.
         x: Unit: system.
         y: Unit: system.
-        chain: `complete` or `limited` (docs/adr/1230).
-        adjustment: The network adjustment `da-N` it was made by (method `network`; docs/adr/1740).
+        chain: `complete` or `limited`.
+        adjustment: The network adjustment `da-N` it was made by (method `network`).
         epoch: Unit: year.
         sigma: Unit: m.
         target_epoch: Unit: year.
-        velocity: Its velocity, read from the velocity grid the user gave (docs/adr/4920), never made up.
+        velocity: Its velocity, read from the velocity grid the user gave, never made up.
         z: Unit: elevation.
     """
     revision: int
@@ -63984,29 +63983,29 @@ class SurveySession(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class SurveySettings(_Model):
-    """The project's survey constants and tolerances (docs/adr/0169 §3): the
+    """The project's survey constants and tolerances: the
     refraction coefficient k of trigonometric heights, and the greatest
     differences a field book's two faces are checked against; the mean
     ellipsoidal height of the ground values and whether the survey windows
-    reduce lengths to the grid (docs/adr/0171); the a priori standard
-    deviations of a network adjustment (docs/adr/0203 §1). Angles are in
+    reduce lengths to the grid; the a priori standard
+    deviations of a network adjustment. Angles are in
     radians, lengths in metres. An absent tolerance is not checked; the
     differences are still shown.
     Attributes:
         face_hz: The two faces' horizontal reading difference. Unit: rad.
         face_slope: The two faces' slope distance difference. Unit: m.
         ground_height: The project's mean ellipsoidal height (m), within [−500, 9000]: the
-            ground values of Mesafe ölç and Alan hesapla (docs/adr/0171 §2;
-            schema 16). Points' elevations are not used: whether orthometric or
+            ground values of Mesafe ölç and Alan hesapla
+            (schema 16). Points' elevations are not used: whether orthometric or
             ellipsoidal is not known. Unit: elevation.
         index: The vertical index error. Unit: rad.
         reduce_to_grid: Kutupsal alım and Poligon hesabı take measured (ground) lengths to the
-            grid, Aplikasyon gives grid lengths on the ground (docs/adr/0171 §4;
-            schema 16): only with a ground height; absent, off.
+            grid, Aplikasyon gives grid lengths on the ground
+            (schema 16): only with a ground height; absent, off.
         refraction: k, within [−1, 1]; absent: [`REFRACTION`]. Unit: 1.
         sigma_centering: Each end's centering, the instrument's and the target's, m (schema 28). Unit: m.
-        sigma_direction: A direction's a priori standard deviation, radians (docs/adr/0203 §1;
-            schema 28). Unit: rad.
+        sigma_direction: A direction's a priori standard deviation, radians
+            (schema 28). Unit: rad.
         sigma_distance: A distance's constant part, m (schema 28). Unit: m.
         sigma_levelling: Geometric levelling's per √km, m (schema 28). Unit: m.
         sigma_ppm: A distance's part per million of its length (schema 28). Unit: ppm.
@@ -64210,8 +64209,8 @@ class SurveySolution(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class SurveyTolerance(_Model):
-    """The limits a known point's place may lie from its mark's accepted point (docs/adr/4520), kept in the project with
-    where they come from (docs/adr/4920): a regulation's article, an administration's stricter specification
+    """The limits a known point's place may lie from its mark's accepted point, kept in the project with
+    where they come from: a regulation's article, an administration's stricter specification
     (BÖHHBÜY Madde 103(1)(c)).
     Attributes:
         horizontal: Unit: length.
@@ -64595,13 +64594,13 @@ class TableCellStyleDef(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class TableCheck(_Model):
-    """A CHECK constraint of a bound table (docs/adr/0755 §1).
+    """A CHECK constraint of a bound table.
     Attributes:
         sql: Its condition as the table gives it: the inside of PostgreSQL's `CHECK (…)` (`pg_get_constraintdef`), SQLite's
             as its `CREATE TABLE` text writes it.
         columns: The table's columns it reads, in the table's order.
         name: Its name; none for SQLite's constraint without one, which the database names by its text.
-        table_only: Only the table judges it (docs/adr/0755 §3): it reads a column whose comparisons KentOS cannot follow (a
+        table_only: Only the table judges it: it reads a column whose comparisons KentOS cannot follow (a
             collation other than byte order, SQLite's affinity other than the field kind's, PostgreSQL's blank-padded
             `character(n)`); written only as `true`.
     """
@@ -64661,8 +64660,8 @@ class TableEntity(Entity):
             inside it (Kalın çerçeve); absent: a line as the others. Unit: length.
         grid: Which of its lines are drawn; absent: all.
         header: The first row is its heading: bold, centred.
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -64677,7 +64676,7 @@ class TableEntity(Entity):
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         overrides: The fields set apart from its style by hand (docs/adr/0322 §5), by name (`TEXT_OVERRIDES`), as a dimension's.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         source: Where its rows came from (Tabloyu güncelle); absent: written by hand.
         styles: Its cells' styles, a later over an earlier (docs/adr/0327 §1).
@@ -64945,7 +64944,7 @@ class TableReport(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class TableStyle(_Model):
-    """One rule of a layer's table (docs/adr/0413 §1).
+    """One rule of a layer's table.
     Attributes:
         condition: When it holds: an expression over the record (`Kat > 3 ve Durum = 'kotu'`).
         background: The cell's background, `#RRGGBB`.
@@ -65024,7 +65023,7 @@ class TableStyleDef(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class TableUnique(_Model):
-    """A unique constraint or a plain unique index of a bound table (docs/adr/0755 §1).
+    """A unique constraint or a plain unique index of a bound table.
     Attributes:
         columns: Its columns, in its order.
         name: Its name; none for SQLite's constraint without one.
@@ -65238,8 +65237,8 @@ class TagEntity(Entity):
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
         content: Its template; absent: its object's kind's.
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         leader: A line from its frame to the point it ties to.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
@@ -65251,7 +65250,7 @@ class TagEntity(Entity):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         size: Its words' height on paper, millimetres; absent: 2.5. Unit: paper-mm.
         symbol: Library symbol overriding the layer's style.
@@ -65662,8 +65661,8 @@ class TargetReference(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class TemplateBenchDef(_Model):
-    """A slope's benches (docs/adr/0958): every `height` m up a cut slope or down a fill slope a bench `width` m wide, its
-    surface falling `fall` outward (a grade, 0.04 is 4 %; absent: level; docs/adr/0977). From the project's geotechnical report: KentOS gives none.
+    """A slope's benches: every `height` m up a cut slope or down a fill slope a bench `width` m wide, its
+    surface falling `fall` outward (a grade, 0.04 is 4 %; absent: level). From the project's geotechnical report: KentOS gives none.
     Attributes:
         height: Unit: length.
         width: Unit: length.
@@ -65693,7 +65692,7 @@ class TemplateBenchDef(_Model):
 @dataclass(kw_only=True, slots=True)
 class TemplateComponentDef(_Model):
     """A component of a template's side, outward from the axis: its width and cross slope (a grade: rise over run, −0.025
-    is −2.5 %; falling outward negative; docs/adr/0977).
+    is −2.5 %; falling outward negative).
     Attributes:
         width: Unit: m.
         slope: Unit: grade.
@@ -65720,9 +65719,9 @@ class TemplateComponentDef(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class TemplateDef(_Model):
-    """A template (docs/adr/0903 §3): its left side and its right; absent right: the left's mirror.
+    """A template: its left side and its right; absent right: the left's mirror.
     Attributes:
-        pavement: The pavement under the finish grade, both sides alike (docs/adr/0975 §2); absent: none (an older template).
+        pavement: The pavement under the finish grade, both sides alike; absent: none (an older template).
         revision: Unit: version.
     """
     id: str
@@ -65864,8 +65863,8 @@ class TemplateSideDef(_Model):
     Attributes:
         cut: Unit: 1.
         fill: Unit: 1.
-        bench: The cut slope's benches (berme, docs/adr/0958; KCAD schema 177).
-        fill_bench: The fill slope's benches (docs/adr/0958; KCAD schema 177).
+        bench: The cut slope's benches (berme; KCAD schema 177).
+        fill_bench: The fill slope's benches (KCAD schema 177).
     """
     cut: float
     fill: float
@@ -65996,7 +65995,7 @@ class TemplatesApply(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class TerminalConfig(_Model):
-    """A configuration of a device (docs/adr/0562 §2): the terminals and paths of the points whose `by` attribute holds
+    """A configuration of a device: the terminals and paths of the points whose `by` attribute holds
     `value` (caseless).
     Attributes:
         terminals: 2–8 terminals.
@@ -66031,7 +66030,7 @@ class TerminalDevice(_Model):
         layer: A junction layer of the network (its id).
         terminals: 2–8 terminals.
         paths: 1–16 paths: each the ids of two or more terminals connected to one another through the device.
-        by: The attribute of the device's points that names their configuration (docs/adr/0562 §2): a point whose value is
+        by: The attribute of the device's points that names their configuration: a point whose value is
             a configuration's has that configuration's terminals and paths; one with none, or an unknown value, has the
             device's own (an unknown value is said). None: every point has the device's own.
         configs: The configurations besides the device's own: 1–16 when `by` is named, none otherwise.
@@ -66073,11 +66072,11 @@ class TerrainSurfaceDef(_Model):
         boundary: The outer boundary: a closed polyline's or an area's id; its vertices take the surface's heights.
         breaklines: The breaklines: each line's and polyline's path, every vertex with an elevation.
         built: The digest (64 lower-case hex digits) of the sources it was last made and accepted from; absent: never.
-        clouds: The ground points taken from point clouds into its point layers (docs/adr/0928 §2), each layer's record.
-        edits: The edits made on it, in their order (docs/adr/1560; `.kcad` schema 196): a point added, a point's height set,
+        clouds: The ground points taken from point clouds into its point layers, each layer's record.
+        edits: The edits made on it, in their order (`.kcad` schema 196): a point added, a point's height set,
             an edge put in between two corners, a triangle taken out. Made again with the surface from its sources: an
             edit that no longer fits is said back, not dropped.
-        excluded: The point records left out of it (docs/adr/0916 §6; a repair: a spike, a shot twice): each place, exactly as the
+        excluded: The point records left out of it (a repair: a spike, a shot twice): each place, exactly as the
             record's; the drawing's points stay as they are.
         max_edge: The edge method: an outer triangle whose outer edge is longer than this is left out, m; absent: none. Unit: m.
         points: The points: each point object's places with an elevation.
@@ -66201,8 +66200,8 @@ class TextEntity(Entity):
             label at that scale (Etiketleri yazıya çevir's “Nesneye bağlı”, docs/adr/0175 §4); without, a point's name
             written where it was put, moved as the point moves (docs/adr/9314). Absent: a text of its own.
             A scale is never given without it.
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         label_scale: The scale's denominator (1:N) the linked label is written at; finite, over 0; absent: a point's name. Unit: scale.
         layout: Its indents, tab stops and columns (docs/adr/0324 §1); absent: none, a tab every
             `DEFAULT_TAB` heights, one column.
@@ -66225,7 +66224,7 @@ class TextEntity(Entity):
         overrides: The fields set apart from its style by hand (docs/adr/0322 §5), by name (`TEXT_OVERRIDES`), as a dimension's.
         path: The curve its letters stand on (Eğri boyunca yazı, docs/adr/0196 §1),
             in its own frame; absent: a straight text.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         runs: The letters' formats: ranges of the text's Unicode scalar values (not
             UTF-16 units), in order, not overlapping, each with a format; a run
@@ -66899,7 +66898,7 @@ class TileGrid(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class TileMatrix(_Model):
-    """One matrix of a tile grid (docs/adr/0208 §3): its pixel's size in the
+    """One matrix of a tile grid: its pixel's size in the
     grid system's units, its top left corner as east and north (longitude
     and latitude), whatever order the service wrote them in, its tiles' and
     its own size in tiles.
@@ -67057,7 +67056,7 @@ class TopologyException(_Model):
         rule: The rule's id.
         objects: At least one.
         at: Unit: length.
-        decision: What the review decided (docs/adr/1260 §1): absent, an exception (left on purpose); `error`, a confirmed
+        decision: What the review decided: absent, an exception (left on purpose); `error`, a confirmed
             error to be put right. Schema 189.
         digest: The objects' geometry when it was marked (docs/adr/0589 §3): 16 lowercase hexadecimal digits. The geometry
             changed since, the exception lapses and its finding is open again; absent (marked before schema 99): kept while
@@ -67110,7 +67109,7 @@ class TopologyException(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class TopologyProfile(_Model):
-    """A quality profile (docs/adr/1260 §2): three lengths kept apart. The check's tolerance (`TopologySettings::tolerance`)
+    """A quality profile: three lengths kept apart. The check's tolerance (`TopologySettings::tolerance`)
     is the CAD nearness within which two places are one; `precision` is the step the coordinates are stored at (the
     XY resolution: the tolerance is at least twice it); `acceptance` is the institution's threshold: no repair moves a
     vertex of the source geometry farther than it. With a profile every exception and every error mark names its reason.
@@ -67185,10 +67184,10 @@ class TopologyRule(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class TopologySettings(_Model):
-    """The project's topology rules, tolerance and exceptions (docs/adr/0202 §1).
+    """The project's topology rules, tolerance and exceptions.
     Attributes:
-        exceptions: Findings marked as left on purpose (docs/adr/0202 §3).
-        profile: The institution's or the job's quality profile (docs/adr/1260 §2, `.kcad` schema 189): its name, the storage
+        exceptions: Findings marked as left on purpose.
+        profile: The institution's or the job's quality profile (`.kcad` schema 189): its name, the storage
             precision of the coordinates and the acceptance threshold, apart from the check's tolerance above.
         rules: The rules, in the order they are checked and listed.
         tolerance: Metres, within [`TOPOLOGY_TOLERANCES`]; absent: [`TOPOLOGY_TOLERANCE`]. Unit: length.
@@ -68102,8 +68101,8 @@ class ViewMarkEntity(_Model):
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
         flip: A section looks to the right of its cut line's direction (absent: the left).
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -68115,7 +68114,7 @@ class ViewMarkEntity(_Model):
         mark: The mark's number; empty: a sheet frame's order on its sheet.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         radius: A detail's circle's radius. Unit: length.
         size: Its words' height on paper, millimetres; absent: 2.5. Unit: paper-mm.
@@ -68705,7 +68704,7 @@ class VisibilityState(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class VolumeApprovalDef(_Model):
-    """An approved earthwork volume's figures (docs/adr/0906 §5): when and by which revision of its definition, a note,
+    """An approved earthwork volume's figures: when and by which revision of its definition, a note,
     the totals and each stretch's cut and fill (from, to, cut, fill; the stretches with volume) as they were.
     Attributes:
         revision: Unit: version.
@@ -68715,13 +68714,13 @@ class VolumeApprovalDef(_Model):
         factored_cut: Unit: volume.
         factored_fill: Unit: volume.
         rows: Unit: volume.
-        algorithm: The method's algorithm by name and version they were computed by (docs/adr/1040, 1041; schema 197): none on an
+        algorithm: The method's algorithm by name and version they were computed by (schema 197): none on an
             approval made before.
         bench: Unit: volume.
-        ended: How it ended, in the volume's history (docs/adr/0950; schema 173): none while it stands.
-        number: Its number among the volume's approvals, from 1 (docs/adr/0950; schema 173); 0: approved before approvals were
+        ended: How it ended, in the volume's history (schema 173): none while it stands.
+        number: Its number among the volume's approvals, from 1 (schema 173); 0: approved before approvals were
             numbered. Unit: count.
-        sources: What the figures were computed from when approved, each as it was then (docs/adr/1041; schema 197): none on an
+        sources: What the figures were computed from when approved, each as it was then (schema 197): none on an
             approval made before.
         strip: Unit: volume.
     """
@@ -68787,7 +68786,7 @@ class VolumeApprovalDef(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class VolumeApprovalEnd(_Model):
-    """How an approval ended (docs/adr/0950): the day (YYYY-MM-DD; none where it was not given), whether it was revoked
+    """How an approval ended: the day (YYYY-MM-DD; none where it was not given), whether it was revoked
     (else a later approval took its place) and why.
     """
     at: str | None | Unset = UNSET
@@ -68815,8 +68814,8 @@ class VolumeApprovalEnd(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class VolumeBenchDef(_Model):
-    """The fill's foundation benched (diş kazısı, docs/adr/0906 §6): where the ground falls across steeper than `slope`
-    (a grade, 0.2 is 20 %; docs/adr/0977) under a fill, steps `height` (m) high; both the project's (its regulation, its soil report).
+    """The fill's foundation benched (diş kazısı): where the ground falls across steeper than `slope`
+    (a grade, 0.2 is 20 %) under a fill, steps `height` (m) high; both the project's (its regulation, its soil report).
     Attributes:
         slope: Unit: grade.
         height: Unit: elevation.
@@ -68840,17 +68839,17 @@ class VolumeBenchDef(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class VolumeDef(_Model):
-    """An earthwork volume (docs/adr/0906, Kübaj): a corridor's, by a method, with the factors by stations.
+    """An earthwork volume (Kübaj): a corridor's, by a method, with the factors by stations.
     Attributes:
         approved: Its figures as approved; an approved volume's definition does not change.
         bench: The fill's foundation benched (a section method's).
-        cell: The grid method's cell (m, docs/adr/0974; schema 179): 0.01 to 1000; the grid method only. Unit: m.
-        curve: The volume on a curve by the sections' moments (docs/adr/0934; schema 169): each section's effective area
+        cell: The grid method's cell (m; schema 179): 0.01 to 1000; the grid method only. Unit: m.
+        curve: The volume on a curve by the sections' moments (schema 169): each section's effective area
             `A + κ·Q`; the average end area method only.
-        history: Its approvals that ended, oldest first, each as it was approved with how it ended (docs/adr/0950; schema 173):
+        history: Its approvals that ended, oldest first, each as it was approved with how it ended (schema 173):
             never changed nor removed.
         revision: Unit: version.
-        rule: Which two lines it measures between (docs/adr/0975 §2); absent: the road's top against the
+        rule: Which two lines it measures between; absent: the road's top against the
             ground, stripped when it strips (as before the rule).
         strip: The topsoil stripped by stations (a section method's).
     """
@@ -68943,17 +68942,17 @@ class VolumeDensities(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class VolumeFactorDef(_Model):
-    """The factors over a stretch of stations (docs/adr/0906 §4): the cut's (bank to the volume it makes, kabarma) and the
+    """The factors over a stretch of stations: the cut's (bank to the volume it makes, kabarma) and the
     fill's (compacted to the volume it needs, sıkışma), each a multiplier; absent: not converted.
     Attributes:
         from_: Unit: m.
         to: Unit: m.
         cut: Unit: 1.
-        densities: The soil's densities from the soil report (docs/adr/0957; KCAD schema 176): the factors follow from them, the
+        densities: The soil's densities from the soil report (KCAD schema 176): the factors follow from them, the
             cut's bank over loose, the fill's compacted over loose (both volumes in loose m³, as a truck carries them); a
             row with densities writes no factor of its own.
         fill: Unit: 1.
-        source: Where its factors or densities come from (the soil report, its borehole or test), in words (docs/adr/0957).
+        source: Where its factors or densities come from (the soil report, its borehole or test), in words.
     """
     from_: float
     to: float
@@ -68990,7 +68989,7 @@ class VolumeFactorDef(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class VolumeSources(_Model):
-    """What an earthwork volume is computed from, each as it is now (docs/adr/1040; ROAD-VOL-01): its corridor, the
+    """What an earthwork volume is computed from, each as it is now: its corridor, the
     corridor's alignment and profile, its regions' templates in order and once each, its superelevation schedule and
     its terrain surface (the original ground; the design is the corridor's).
     """
@@ -69026,7 +69025,7 @@ class VolumeSources(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class VolumeStripDef(_Model):
-    """The topsoil stripped over a stretch of stations (docs/adr/0906 §6): its depth (m) under the earthwork's footprint.
+    """The topsoil stripped over a stretch of stations: its depth (m) under the earthwork's footprint.
     Attributes:
         from_: Unit: m.
         to: Unit: m.
@@ -69218,8 +69217,8 @@ class WallEntity(Entity):
         fill: The body's solid fill when drawn schematically (`#RRGGBB`); absent: none.
         height: Its height above its level's floor, metres; absent: the level's height. Unit: elevation.
         joins: How its ends join (docs/adr/0340 §1); absent: both by the rule.
-        label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
-            §3.7), one a class at most.
+        label_pins: Its labels moved, turned, pinned or hidden by hand,
+            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -69231,7 +69230,7 @@ class WallEntity(Entity):
         offset: The base line offset: the justification line is the path moved this far to its left (negative: right). Unit: length.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
             a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         style: The project's wall style it was made with, by its id; its components are the style's.
         symbol: Library symbol overriding the layer's style.
@@ -69844,7 +69843,7 @@ class WallRow(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class WallShapeDef(_Model):
-    """A retaining wall's cross (docs/adr/0909 §3): the stem's top thickness and its batter (m/m), the footing's width,
+    """A retaining wall's cross: the stem's top thickness and its batter (m/m), the footing's width,
     thickness and toe, the ground over the footing and what stands above the higher of the road's edge and the ground.
     Attributes:
         top: Unit: m.
@@ -70580,7 +70579,7 @@ class WorkDerivation(_Model):
     """Objects made from an item: the item, its revision then, the operation that made them and the objects.
     Attributes:
         id: `tr-N`.
-        source: The item they came from: one with a file or, from schema 206 (docs/adr/2080 §2), one without (a design).
+        source: The item they came from: one with a file or, from schema 206, one without (a design).
         revision: The item's revision when they were made (64 lower-case hex digits): its file's, or its content revision.
         operation: What made them: a command's id or a step's name, 1–200 characters.
         uids: The objects, each in one derivation at most.
@@ -70617,8 +70616,8 @@ class WorkFile(_Model):
     Attributes:
         path: An absolute path, as added or last found.
         revision: The SHA-256 of its content when the project last accepted it, 64 lower-case hex digits: the item's revision.
-        relative: Its path from the project file's folder, `/` between its parts, written when the project is saved (schema 193,
-            docs/adr/1201 §1): a project moved with its data finds the file again; none on another drive.
+        relative: Its path from the project file's folder, `/` between its parts, written when the project is saved
+            (schema 193): a project moved with its data finds the file again; none on another drive.
     """
     path: str
     revision: str
@@ -70647,20 +70646,20 @@ class WorkItem(_Model):
     Attributes:
         id: `is-N`.
         name: 1–200 characters, no space at either end.
-        approved: The revision its approval stamped (schema 206, docs/adr/2080 §3), 64 lower-case hex digits: its file's revision
+        approved: The revision its approval stamped (schema 206), 64 lower-case hex digits: its file's revision
             or, without a file, its content revision then; only on an approved item. None on an item approved before 206.
-        approved_objects: The objects its approval stamped (schema 210, docs/adr/2880): `[persistent id, object digest]` by id, the very
+        approved_objects: The objects its approval stamped (schema 210): `[persistent id, object digest]` by id, the very
             list whose compact JSON's SHA-256 is `approved`; only on an approved item without a file, of at most
             [`MAX_APPROVED_OBJECTS`]. Empty: approved before 210, an item with a file, or one of more objects.
-        approved_parts: Each approved object's parts' digests (schema 211, docs/adr/3280), in `approved_objects`' order: its geometry,
+        approved_parts: Each approved object's parts' digests (schema 211), in `approved_objects`' order: its geometry,
             attributes, layer and look, so what changes after can be told part by part.
             Empty: approved before 211, or no `approved_objects`.
-        approved_values: Each approved object's value as approved (schema 213, docs/adr/3680), in `approved_objects`' order: the very text
+        approved_values: Each approved object's value as approved (schema 213), in `approved_objects`' order: the very text
             its object digest is the SHA-256 of (`kentos.object-digest/1`: its snapshot form without the slot id, keys
             sorted, compact JSON), so what an attribute was and what a removed object was can be said. Empty: approved before
             213, no `approved_objects`, or their texts together over [`MAX_APPROVED_VALUES_BYTES`].
         layers: Layer or group ids; a layer is in one item at most.
-        profile: Its typed layers' profile (schema 247, docs/adr/4880): a data profile by name whose classes type the item's
+        profile: Its typed layers' profile (schema 247): a data profile by name whose classes type the item's
             layers (each class's layer its kind of geometry and fields); the item's other layers stay free drawing layers.
     """
     id: str
@@ -70717,7 +70716,7 @@ class WorkItem(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class WorkProfile(_Model):
-    """An item's typed layers' profile (docs/adr/4880): a data profile (`catalog/v1/profiles/`, or the project's own) by
+    """An item's typed layers' profile: a data profile (`catalog/v1/profiles/`, or the project's own) by
     name and the classes of it the item holds; none listed, all of them.
     Attributes:
         name: The profile's name, 1–200 characters without space at its ends.
@@ -71344,7 +71343,7 @@ class Zoning(_Model):
 class ZoningPlanData(_Model):
     """The project's zoning plan data (schema 250): the kept symbol choices and the plan change drafts.
     Attributes:
-        design: How the plan is worked out from its roads (docs/adr/9255; the `.kcad`'s named extension `kentos.plan-parts`);
+        design: How the plan is worked out from its roads (the `.kcad`'s named extension `kentos.plan-parts`);
             absent: no plan was drawn so.
     """
     design: PlanDesign | None | Unset = UNSET
@@ -76290,7 +76289,7 @@ class RayEntity(ConstructionEntity, Entity):
 
 @dataclass(kw_only=True, slots=True)
 class PointcloudEntity(PointCloudEntity, Entity):
-    """A point cloud: LAS, LAZ, COPC or text files (docs/adr/0207)."""
+    """A point cloud: LAS, LAZ, COPC or text files."""
     TAG_VALUE: ClassVar[str] = "pointcloud"
 
     def to_json(self) -> dict[str, Any]:
@@ -76505,7 +76504,7 @@ class LineEntityGeometry(EntityGeometry):
     Attributes:
         a: Unit: length.
         b: Unit: length.
-        ms: The ends' measures (M) as written (docs/adr/0224 §2), as `zs`;
+        ms: The ends' measures (M) as written, as `zs`;
             absent: each takes one from the objects the edit names. Unit: measure.
     """
     TAG_VALUE: ClassVar[str] = "line"
@@ -76543,7 +76542,7 @@ class PolylineEntityGeometry(EntityGeometry):
         closed: A closed line, not an area (docs/adr/0258 §1): its last vertex
             joins its first by the edge the last of `bulges` bends. Absent:
             open. One part only.
-        ms: The vertices' measures (M) as written (docs/adr/0224 §2), as
+        ms: The vertices' measures (M) as written, as
             `zs`; a part's come with it (`AreaPart.ms`). Absent: each vertex
             takes one from the objects the edit names. Unit: measure.
         parts: A multi-part polyline's parts past its first, each its vertices,
@@ -77520,7 +77519,7 @@ class ImageEntityGeometry(ImageFields, EntityGeometry):
 
 @dataclass(kw_only=True, slots=True)
 class RasterEntityGeometry(RasterFields, EntityGeometry):
-    """A raster (docs/adr/0204 §2): its pixels placed by `affine`, its size,
+    """A raster: its pixels placed by `affine`, its size,
     bands and samples, its file (`asset` embedded, `file` linked or `url`
     read by ranges, exactly one), the file's system, its look and opacity.
     """
@@ -77532,7 +77531,7 @@ class RasterEntityGeometry(RasterFields, EntityGeometry):
 
 @dataclass(kw_only=True, slots=True)
 class PointcloudEntityGeometry(PointCloudFields, EntityGeometry):
-    """A point cloud (docs/adr/0207 §3): its files (each embedded, linked or
+    """A point cloud: its files (each embedded, linked or
     an address), their points and bounds, the system, its look and opacity.
     """
     TAG_VALUE: ClassVar[str] = "pointcloud"
@@ -78016,7 +78015,7 @@ class TabFormItem(FormItem):
     """A tab: its items show when it is chosen. Tabs stand at the top only, and then the top holds
     nothing but tabs.
     Attributes:
-        visible_when: The tab is shown while it holds (docs/adr/0426): a record's kind may have tabs of its own.
+        visible_when: The tab is shown while it holds: a record's kind may have tabs of its own.
     """
     TAG_VALUE: ClassVar[str] = "tab"
     id: str
@@ -78047,7 +78046,7 @@ class TabFormItem(FormItem):
 class GroupFormItem(FormItem):
     """A group: a titled box of items, in one or two columns, that a rule may hide.
     Attributes:
-        across: In two columns, filled a row at a time: Tab goes across, then down (docs/adr/0443 §6); else
+        across: In two columns, filled a row at a time: Tab goes across, then down; else
             down the first column, then the second. Written only as `true`.
         collapsed: It opens closed (its title opens it); written only as `true`.
         columns: 1 or 2; none: 1. Unit: count.
@@ -78107,28 +78106,28 @@ class FieldFormItem(FormItem):
             in), evaluated in the form's order. Not with `default`.
         help: A line under the field.
         label: The label; none: the field's alias or name.
-        lookup: The field's values from another layer (docs/adr/0404 §1). Not with the field's own list or
+        lookup: The field's values from another layer. Not with the field's own list or
             `choiceFilter`.
-        min_search: A searched list searches once this many letters are typed (docs/adr/0439 §6); none: from the
+        min_search: A searched list searches once this many letters are typed; none: from the
             first. Unit: count.
-        mirror: A mirror (docs/adr/0437): the field's value shown again, read-only, where the form needs it; the
+        mirror: A mirror: the field's value shown again, read-only, where the form needs it; the
             field's own item elsewhere writes it. Only its label, help, widget and visibility rule. Written
             only as `true`.
-        overridable: The calculation may be overridden (docs/adr/0417): it fills the field while the field is
+        overridable: The calculation may be overridden: it fills the field while the field is
             empty, the field stays open to typing, and emptying it calculates it again. Only with
             `calculate`; written only as `true`.
         placeholder: The empty box's hint.
         read_only: Shown, never edited; written only as `true`.
         read_only_when: Locked when this expression is true.
-        redact: Kept out of the recorder's examples (docs/adr/0443 §2): the field's values are written as
+        redact: Kept out of the recorder's examples: the field's values are written as
             `‹gizli›` in the Python and replay a call is copied as. Written only as `true`.
         required: May not be left empty while shown; written only as `true`. The layer field's own `required`
             holds as well.
         required_when: Required when this expression is true (and the field is shown).
         reuse_last: A new record's field opens with the value last written through the form in the session (the
             form's interface keeps it); written only as `true`.
-        suggest: The layer's values of the field offered while typing, the value staying free (docs/adr/0407
-            §3): text fields without a list; written only as `true`.
+        suggest: The layer's values of the field offered while typing, the value staying free:
+            text fields without a list; written only as `true`.
         unique: No two objects of the layer have the same value (empty ones aside); written only as `true`.
         visible_when: Shown only when this expression is true (the record's fields by name).
         widget: How it is edited; none: the field kind's own.
@@ -78242,7 +78241,7 @@ class FieldFormItem(FormItem):
 @dataclass(kw_only=True, slots=True)
 class NoteFormItem(FormItem):
     """A line of text: a hint for whoever fills the form. A `{…}` in it is an expression put in with
-    the record's value (docs/adr/0225 §6's templates; docs/adr/0402 §1).
+    the record's value (docs/adr/0225 §6's templates).
     """
     TAG_VALUE: ClassVar[str] = "note"
     id: str
@@ -78264,18 +78263,18 @@ class NoteFormItem(FormItem):
 
 @dataclass(kw_only=True, slots=True)
 class RelatedFormItem(FormItem):
-    """The objects of another layer whose field holds this record's persistent id (docs/adr/0404 §4):
+    """The objects of another layer whose field holds this record's persistent id:
     a list in the form, each opened by its own form.
     Attributes:
         layer: The other layer's id.
         field: Its field's key that holds this record's id.
-        actions: What it lets do with the children (docs/adr/0762 §1), each once; none: every action but
+        actions: What it lets do with the children, each once; none: every action but
             deleting; empty: the children only listed.
         columns: The table's columns: the other layer's fields' keys, at most 8; empty: its first four.
         max: The most (1–1000): 1 one to one. Unit: count.
         min: The fewest related objects (0–1000) the record holds while the item is shown: 1 a child it
-            must have (docs/adr/0444 §1). Unit: count.
-        view: How the objects are shown (docs/adr/0425): a list of their names, or a table of `columns`.
+            must have. Unit: count.
+        view: How the objects are shown: a list of their names, or a table of `columns`.
     """
     TAG_VALUE: ClassVar[str] = "related"
     id: str
@@ -78328,7 +78327,7 @@ class RelatedFormItem(FormItem):
 
 @dataclass(kw_only=True, slots=True)
 class AttachmentsFormItem(FormItem):
-    """The record's photos and documents (docs/adr/0407 §1): the object's own attachments, added
+    """The record's photos and documents: the object's own attachments, added
     and removed in the form; their count may be bounded.
     Attributes:
         accept: What counts and is added: every attachment, only photos or only documents and addresses.
@@ -78372,7 +78371,7 @@ class AttachmentsFormItem(FormItem):
 
 @dataclass(kw_only=True, slots=True)
 class LocationFormItem(FormItem):
-    """The record's place (docs/adr/0433): its shape on a small map, its centre's coordinates and its
+    """The record's place: its shape on a small map, its centre's coordinates and its
     area or length; nothing is written.
     """
     TAG_VALUE: ClassVar[str] = "location"
@@ -78400,7 +78399,7 @@ class LocationFormItem(FormItem):
 
 @dataclass(kw_only=True, slots=True)
 class DividerFormItem(FormItem):
-    """A divider (docs/adr/0441 §2): a line across the form, its title on it, that a rule may hide."""
+    """A divider: a line across the form, its title on it, that a rule may hide."""
     TAG_VALUE: ClassVar[str] = "divider"
     id: str
     label: str | None | Unset = UNSET
@@ -78426,14 +78425,14 @@ class DividerFormItem(FormItem):
 
 @dataclass(kw_only=True, slots=True)
 class ActionFormItem(FormItem):
-    """An action (docs/adr/0441 §6, 0442 §5): a button of a declared kind on the record: a registered
+    """An action: a button of a declared kind on the record: a registered
     processing tool by its id, the form's calculations again, a workflow step by its label, or the
     record shown on the drawing; no address, query or script.
     Attributes:
         kind: What it does; written unless `tool`.
         pin: The extension a `tool` action's extension tool came from when it was chosen (docs/adr/8057
             §12); the host says when the one installed differs or is missing.
-        runs: Where a `tool` action's tool runs (docs/adr/0442 §6); written unless `auto`.
+        runs: Where a `tool` action's tool runs; written unless `auto`.
         step: A `step` action's workflow step, by its label.
         tool: A `tool` action's processing tool id (`attributes.calculate`): letters and digits in dotted
             parts; an extension's tool as `ext.<eklenti>.<araç>` (docs/adr/8057 §12).
@@ -86191,7 +86190,7 @@ class RangeSectionStations(SectionStations):
         from_: Unit: m.
         to: Unit: m.
         every: Unit: m.
-        curve: On curves and clothoids every round `curve` metres too (docs/adr/0933 §3; schema 168). Unit: m.
+        curve: On curves and clothoids every round `curve` metres too (schema 168). Unit: m.
     """
     TAG_VALUE: ClassVar[str] = "range"
     from_: float
@@ -86227,7 +86226,7 @@ class BreaksSectionStations(SectionStations):
     """Where the centreline's ground breaks (it crosses a triangle's edge of the set's surface) from `from` to `to`,
     kept so the ground read linearly between two sections is within `tolerance` metres of the exact profile, with
     no gap longer than `most` metres where the profile has a break to fill it, and with the curves' points and the
-    profile's PVIs when `geometry` (docs/adr/0933 §3; schema 168).
+    profile's PVIs when `geometry` (schema 168).
     Attributes:
         from_: Unit: m.
         to: Unit: m.
@@ -87789,7 +87788,7 @@ class RemoveTriangleSurfaceEdit(SurfaceEdit):
 
 @dataclass(kw_only=True, slots=True)
 class PasteSurfaceEdit(SurfaceEdit):
-    """Yüzey yapıştır (docs/adr/3920; `.kcad` schema 214): another surface of the project, by its id, pasted in: where its kept triangles lie, this surface's records made so far go
+    """Yüzey yapıştır (`.kcad` schema 214): another surface of the project, by its id, pasted in: where its kept triangles lie, this surface's records made so far go
     and its corners and edges come in; the rest is triangulated anew round it.
     """
     TAG_VALUE: ClassVar[str] = "paste"
@@ -89163,7 +89162,7 @@ class AlignTransform(Transform):
 
 @dataclass(kw_only=True, slots=True)
 class SimilarityTransform(Transform):
-    """Oturt (docs/adr/0156): a similarity between centred frames, `from`
+    """Oturt: a similarity between centred frames, `from`
     the source centre, `to` the target's: x′ = to.x + a·x̄ − b·ȳ,
     y′ = to.y + b·x̄ + a·ȳ, x̄ = x − from.x, ȳ = y − from.y. Every kind
     moves as the modify tools move it.
@@ -89204,7 +89203,7 @@ class AffineTransform(Transform):
     circle, an arc or an ellipse becomes the ellipse of its image (an
     object may change its kind), a path's arc segments straight vertices
     within 0.1 mm; texts, notes, blocks, dimensions and hatch patterns
-    keep their shape at their anchor (docs/adr/0156 §4, §5).
+    keep their shape at their anchor.
     Attributes:
         from_: Unit: length.
         to: Unit: length.
@@ -89266,7 +89265,7 @@ class ProjectiveTransform(Transform):
 
 @dataclass(kw_only=True, slots=True)
 class RubbersheetTransform(Transform):
-    """Kauçuk levha (docs/adr/0158): the thin plate spline of the links'
+    """Kauçuk levha: the thin plate spline of the links'
     displacements, through every link exactly (a link whose `to` is its
     `from` holds its point), following their affine trend far from them.
     Only vertices move: straight edges stay straight, an arc segment keeps
@@ -89326,8 +89325,8 @@ class ArrangeTransform(Transform):
 @dataclass(kw_only=True, slots=True)
 class AllTrimBoundaries(TrimBoundaries):
     """Every shown object of the drawing: on a visible layer, passing its
-    layer's filter (docs/adr/0211) and, on a host showing a time slice,
-    inside it (docs/adr/0210).
+    layer's filter and, on a host showing a time slice,
+    inside it.
     """
     TAG_VALUE: ClassVar[str] = "all"
 

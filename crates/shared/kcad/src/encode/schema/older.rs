@@ -1,4 +1,4 @@
-//! The older half of the schema chain (schema.rs's `schema_of`, plan/bakim.md BK-40): from schema 150 down to 2.
+//! The older half of the schema chain (schema.rs's `schema_of`): from schema 150 down to 2.
 
 use super::*;
 
@@ -168,15 +168,15 @@ pub(super) fn schema_older(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u
     {
         return Some(crate::SCHEMA_WITH_ARCH_BONDS);
     }
-    // Schema 136 (docs/adr/0758): a layer's indexes.
+    // Schema 136: a layer's indexes.
     if indexed(&doc.layers) {
         return Some(crate::SCHEMA_WITH_LAYER_INDEXES);
     }
-    // Schema 135 (docs/adr/0801): what a CAD project is drawn for.
+    // Schema 135: what a CAD project is drawn for.
     if doc.settings.cad_work.is_some() {
         return Some(crate::SCHEMA_WITH_CAD_WORK);
     }
-    // Schema 134 (docs/adr/0755): a bound table's constraints in its link, a field's list from one of them.
+    // Schema 134: a bound table's constraints in its link, a field's list from one of them.
     if checked(&doc.layers)
         || doc
             .settings
@@ -186,11 +186,11 @@ pub(super) fn schema_older(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u
     {
         return Some(crate::SCHEMA_WITH_TABLE_CONSTRAINTS);
     }
-    // Schema 133 (docs/adr/0753): a layer field's bound column, what the table makes and refers to.
+    // Schema 133: a layer field's bound column, what the table makes and refers to.
     if columns(&doc.layers) {
         return Some(crate::SCHEMA_WITH_FIELD_COLUMNS);
     }
-    // Schema 132 (docs/adr/0735): the data profiles and mappings the project carries.
+    // Schema 132: the data profiles and mappings the project carries.
     if !doc.settings.profile_files.is_empty() {
         return Some(crate::SCHEMA_WITH_PROFILE_FILES);
     }
@@ -351,7 +351,7 @@ pub(super) fn schema_older(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u
     if !doc.dimension_sets.is_empty() {
         return Some(crate::SCHEMA_WITH_DIMENSION_SETS);
     }
-    // Schema 90 (docs/adr/0537): a layer time's system time attributes.
+    // Schema 90: a layer time's system time attributes.
     // Schema 112 (docs/adr/0690): the project's room names, usages and level prefixes.
     if doc
         .settings
@@ -387,16 +387,16 @@ pub(super) fn schema_older(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u
     }) {
         return Some(crate::SCHEMA_WITH_SPACE_COLUMNS);
     }
-    // Schema 104 (docs/adr/0629 §5): a layer field of a kind of its own.
-    // Schema 107 (docs/adr/0638 §5): a layer field whose values do not leave the drawing.
+    // Schema 104: a layer field of a kind of its own.
+    // Schema 107: a layer field whose values do not leave the drawing.
     if withheld(&doc.layers) {
         return Some(crate::SCHEMA_WITH_WITHHELD_FIELDS);
     }
-    // Schema 106 (docs/adr/0633 §3): a layer's dataset description or derivation record.
+    // Schema 106: a layer's dataset description or derivation record.
     if described(&doc.layers) {
         return Some(crate::SCHEMA_WITH_DATASETS);
     }
-    // Schema 105 (docs/adr/0632 §4): a join view reading a source's table or summing its joined records.
+    // Schema 105: a join view reading a source's table or summing its joined records.
     if doc
         .settings
         .join_views
@@ -408,7 +408,7 @@ pub(super) fn schema_older(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u
     if wide(&doc.layers) {
         return Some(crate::SCHEMA_WITH_FIELD_KINDS);
     }
-    // Schema 103 (docs/adr/0627 §3): a raster showing a GeoPackage tile table.
+    // Schema 103: a raster showing a GeoPackage tile table.
     if objs
         .iter()
         .any(|e| matches!(e, Entity::Raster(r) if r.raster.tiles.is_some()))
@@ -438,15 +438,15 @@ pub(super) fn schema_older(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u
     {
         return Some(crate::SCHEMA_WITH_EXCEPTION_DIGESTS);
     }
-    // Schema 98 (docs/adr/0583): a layer's source system, the map's system.
+    // Schema 98: a layer's source system, the map's system.
     if doc.settings.map_srid.is_some() || source_crs(&doc.layers) {
         return Some(crate::SCHEMA_WITH_SOURCE_CRS);
     }
-    // Schema 97 (docs/adr/0569): the project's links of event layers to their routes.
+    // Schema 97: the project's links of event layers to their routes.
     if !doc.settings.linear_events.is_empty() {
         return Some(crate::SCHEMA_WITH_LINEAR_EVENTS);
     }
-    // Schema 96 (docs/adr/0568): a closure's weekdays or hours.
+    // Schema 96: a closure's weekdays or hours.
     if doc
         .settings
         .networks
@@ -456,7 +456,7 @@ pub(super) fn schema_older(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u
     {
         return Some(crate::SCHEMA_WITH_TIMED_CLOSURES);
     }
-    // Schema 95 (docs/adr/0567): a network's vehicle profiles or dated closures.
+    // Schema 95: a network's vehicle profiles or dated closures.
     if doc
         .settings
         .networks
@@ -465,7 +465,7 @@ pub(super) fn schema_older(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u
     {
         return Some(crate::SCHEMA_WITH_NETWORK_PROFILES);
     }
-    // Schema 94 (docs/adr/0562): a device's configurations, the subnetworks' keepCurrent.
+    // Schema 94: a device's configurations, the subnetworks' keepCurrent.
     if doc.settings.networks.iter().any(|n| {
         n.terminals.as_ref().is_some_and(|t| {
             t.devices
@@ -475,7 +475,7 @@ pub(super) fn schema_older(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u
     }) {
         return Some(crate::SCHEMA_WITH_NETWORK_CONFIGS);
     }
-    // Schema 93 (docs/adr/0557): a network's terminals or subnetworks.
+    // Schema 93: a network's terminals or subnetworks.
     if doc
         .settings
         .networks
@@ -484,7 +484,7 @@ pub(super) fn schema_older(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u
     {
         return Some(crate::SCHEMA_WITH_NETWORK_TERMINALS);
     }
-    // Schema 91 (docs/adr/0538 §1): the bound layers' bases.
+    // Schema 91: the bound layers' bases.
     if doc.settings.source_bases.iter().any(|b| b.fields.is_some()) {
         return Some(crate::SCHEMA_WITH_SOURCE_FIELD_BASES);
     }
@@ -494,18 +494,18 @@ pub(super) fn schema_older(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u
     if recorded(&doc.layers) {
         return Some(crate::SCHEMA_WITH_RECORDED_TIME);
     }
-    // Schema 89 (docs/adr/0527): the project's join views.
+    // Schema 89: the project's join views.
     if !doc.settings.join_views.is_empty() {
         return Some(crate::SCHEMA_WITH_JOIN_VIEWS);
     }
-    // Schema 88 (docs/adr/0518 §1): a raster's georeference record.
+    // Schema 88: a raster's georeference record.
     if objs
         .iter()
         .any(|e| matches!(e, Entity::Raster(r) if r.raster.georef.is_some()))
     {
         return Some(crate::SCHEMA_WITH_GEOREF);
     }
-    // Schema 87 (docs/adr/0521): a network's turns or levels, a speed cost's time profile.
+    // Schema 87: a network's turns or levels, a speed cost's time profile.
     if doc.settings.networks.iter().any(|n| {
         n.turns.is_some() || n.levels.is_some() || n.costs.iter().any(|c| !c.periods.is_empty())
     }) {
@@ -601,18 +601,18 @@ pub(super) fn schema_older(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u
     {
         return Some(crate::SCHEMA_WITH_WALLS);
     }
-    // Schema 74 (docs/adr/0503): a layer bound to its source.
+    // Schema 74: a layer bound to its source.
     if !doc.settings.sources.is_empty() {
         return Some(crate::SCHEMA_WITH_SOURCES);
     }
-    // Schema 72 (docs/adr/0401, 0405, 0408, 0410, 0412, 0413, 0418, 0430): a form, a value list or a relation of the
+    // Schema 72: a form, a value list or a relation of the
     // project, a layer field's stable id, its several values, its link to a list, a retired value or its date-and-time
     // or time kind, a layer's table rules, or a record without a geometry.
     // Schema 73 (docs/adr/0334): constraints or parameters.
     if !doc.constraints.is_empty() {
         return Some(crate::SCHEMA_WITH_CONSTRAINTS);
     }
-    // The project's value lists and relations and a field's link to a list are schema 72's too (docs/adr/0430, 0405).
+    // The project's value lists and relations and a field's link to a list are schema 72's too.
     if !doc.settings.forms.is_empty()
         || !doc.settings.domains.is_empty()
         || !doc.settings.relations.is_empty()
@@ -918,7 +918,7 @@ pub(super) fn schema_oldest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> u32 {
     {
         return SCHEMA_WITH_DIMENSION_REFS;
     }
-    // Schema 42 (docs/adr/0229 §2): the project's address data.
+    // Schema 42: the project's address data.
     if !doc.settings.address_locators.is_empty() {
         return SCHEMA_WITH_ADDRESSES;
     }
@@ -930,7 +930,7 @@ pub(super) fn schema_oldest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> u32 {
     if objs.iter().any(|e| !e.base().attachments.is_empty()) || informed(&doc.layers) {
         return SCHEMA_WITH_ATTACHMENTS;
     }
-    // Schema 39 (docs/adr/0224): a vertex measure of an object of the drawing or of a block definition.
+    // Schema 39: a vertex measure of an object of the drawing or of a block definition.
     if objs.iter().any(has_measure)
         || doc
             .blocks
@@ -939,18 +939,18 @@ pub(super) fn schema_oldest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> u32 {
     {
         return SCHEMA_WITH_MEASURES;
     }
-    // Schema 38 (docs/adr/0243): a raster showing a NetCDF variable, or a mesh's lines.
+    // Schema 38: a raster showing a NetCDF variable, or a mesh's lines.
     if objs.iter().any(|e| match e {
         Entity::Raster(r) => r.raster.dataset.is_some() || r.raster.style.edges.is_some(),
         _ => false,
     }) {
         return SCHEMA_WITH_MULTIDIM;
     }
-    // Schema 37 (docs/adr/0214): the project's variables.
+    // Schema 37: the project's variables.
     if !doc.settings.variables.is_empty() {
         return SCHEMA_WITH_VARIABLES;
     }
-    // Schema 36 (docs/adr/0212): the label engine's fields, a layer's labelling, an object's pins (a layer
+    // Schema 36: the label engine's fields, a layer's labelling, an object's pins (a layer
     // state's style counts too).
     if labelled(&doc.layers)
         || objs.iter().any(|e| !e.base().label_pins.is_empty())
@@ -967,24 +967,24 @@ pub(super) fn schema_oldest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> u32 {
     {
         return SCHEMA_WITH_LABELS;
     }
-    // Schema 35 (docs/adr/0211): a layer's filter.
+    // Schema 35: a layer's filter.
     if filters(&doc.layers) {
         return SCHEMA_WITH_FILTERS;
     }
-    // Schema 34 (docs/adr/0210): a layer's time, a scenario, a scenario layer's base layer.
+    // Schema 34: a layer's time, a scenario, a scenario layer's base layer.
     if temporal(&doc.layers) {
         return SCHEMA_WITH_TEMPORAL;
     }
-    // Schema 33 (docs/adr/0209): the project's networks.
+    // Schema 33: the project's networks.
     if !doc.settings.networks.is_empty() {
         return SCHEMA_WITH_NETWORKS;
     }
-    // Schema 32 (docs/adr/0208): a layer drawn from a service, a layer's
+    // Schema 32: a layer drawn from a service, a layer's
     // feed, or the project's connections.
     if services(&doc.layers) || !doc.settings.connections.is_empty() {
         return SCHEMA_WITH_SERVICES;
     }
-    // Schema 31 (docs/adr/0207): a point cloud, or a raster read from an address; the drawing's only.
+    // Schema 31: a point cloud, or a raster read from an address; the drawing's only.
     if objs.iter().any(|e| match e {
         Entity::PointCloud(_) => true,
         Entity::Raster(r) => r.raster.url.is_some(),
@@ -1015,7 +1015,7 @@ pub(super) fn schema_oldest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> u32 {
     {
         return SCHEMA_WITH_ANNOTATION;
     }
-    // A raster is the drawing's only (docs/adr/0204 §2).
+    // A raster is the drawing's only.
     if objs.iter().any(|e| matches!(e, Entity::Raster(_))) {
         return SCHEMA_WITH_RASTERS;
     }

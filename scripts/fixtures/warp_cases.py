@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent reference of Vektör oturtma's warping of objects (docs/adr/0156 §4–§5).
+"""Independent reference of Vektör oturtma's warping of objects.
 
 Writes fixtures/fit/v1/warp.json from the rules alone, with Python's standard library and no KentOS code. Both platforms
 warp every case's objects with the shared core (`ops::warp`) and must give the same geometry, the same elevations and

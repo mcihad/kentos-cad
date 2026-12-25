@@ -16,7 +16,7 @@ pub fn plain(v: f64) -> String {
 /// `v` rounded once to `places` decimals (Rust's formatting rounds the exact
 /// binary value, ties to even), trailing zeros left out; negative zero and a
 /// value that rounds to it are written as "0". Coordinates moved into WGS 84
-/// take ten (1e-10° is about 0.01 mm; docs/adr/0222 §4).
+/// take ten (1e-10° is about 0.01 mm).
 pub fn decimals(v: f64, places: usize) -> String {
     let mut s = format!("{v:.places$}");
     if s.contains('.') {

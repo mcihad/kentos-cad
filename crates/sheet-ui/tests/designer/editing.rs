@@ -1,4 +1,4 @@
-//! The designer's editing: tabs, choosing, moving, tools, the inspector, the tree, the gallery, templates, exports and variables (designer.rs holds their helpers; plan/bakim.md BK-40.)
+//! The designer's editing: tabs, choosing, moving, tools, the inspector, the tree, the gallery, templates, exports and variables (designer.rs holds their helpers.)
 
 use super::*;
 

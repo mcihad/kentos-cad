@@ -468,7 +468,7 @@ pub const INSTANCE_FLOATS: usize = kentos_style_core::style::batch::INSTANCE_FLO
 /// The curves' coarser levels' ceilings, logical px a metre (the core's, docs/adr/1063 §3).
 pub use kentos_style_core::style::batch::CURVE_LEVELS;
 
-// Parts of this file in their own files (plan/bakim.md BK-40), at their old paths.
+// Parts of this file in their own files, at their old paths.
 mod decoding;
 mod reading;
 pub use decoding::*;
@@ -548,11 +548,11 @@ pub struct StyledLayer {
     /// Float32 residual companion stream, indexed exactly like data; absent means zero.
     pub low: Vec<f32>,
     pub batches: Vec<StyledBatch>,
-    /// Markers and waves left out over a path's limit (`MAX_MARKERS_PER_PATH`, `MAX_WAVES_PER_PATH`; plan/render.md
-    /// RM-11).
+    /// Markers and waves left out over a path's limit
+    /// (`MAX_MARKERS_PER_PATH`, `MAX_WAVES_PER_PATH`).
     pub markers_left: u64,
     pub waves_left: u64,
-    /// Each batch's items by cell, a large one's (`cells`, plan/render.md RM-08): a view draws the cells it meets.
+    /// Each batch's items by cell, a large one's (`cells`): a view draws the cells it meets.
     /// Empty, or by batch.
     pub cells: Vec<Option<std::sync::Arc<crate::cells::Cells>>>,
 }

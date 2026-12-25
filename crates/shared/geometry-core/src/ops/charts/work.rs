@@ -1,4 +1,4 @@
-//! A chart's work kept between calls (docs/adr/0227 §11): the data is read once, a chart is worked out when its spec or
+//! A chart's work kept between calls: the data is read once, a chart is worked out when its spec or
 //! its rows change, laid out when its frame does, and only its marks are found again when the drawing's selection
 //! changes. The desktop keeps one in its panels.
 
@@ -35,7 +35,7 @@ impl Work {
         }
     }
 
-    /// A chart's work over rows that stand for others (a value a data source counted, docs/adr/9181): `all` each
+    /// A chart's work over rows that stand for others (a value a data source counted): `all` each
     /// row's place repeated as many times as the rows it stands for, so a pie's colours rank the values by every row
     /// holding them, as they would over the rows read.
     pub fn counted(data: DataSet, all: Vec<u32>) -> Work {

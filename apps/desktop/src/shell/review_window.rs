@@ -146,7 +146,7 @@ impl DialogWindow for ReviewNotesWindow {
 }
 
 /// Now as UTC ISO 8601 (`2026-11-05T18:30:00Z`), from the system clock: the host gives the note its time.
-/// A recorded decision (docs/adr/4140) in a line: whose, the candidate's source, what it binds.
+/// A recorded decision in a line: whose, the candidate's source, what it binds.
 pub(crate) fn decision_words(d: &kentos_commands::ReviewDecision) -> String {
     let whose = d.command.as_str();
     let bound = if d.asset.is_some() {

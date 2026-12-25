@@ -1,4 +1,4 @@
-//! PDF içe aktar (docs/adr/0352, plan/cad.md CAD-IO-21–26): the window asks for the page, the scale it was printed at,
+//! PDF içe aktar (docs/adr/0352): the window asks for the page, the scale it was printed at,
 //! where its lower left corner goes (typed or picked on the drawing), what is taken, what the curves become and their
 //! tolerance, a region and the page's layers; it shows the command's plan as the choices change (the box in the
 //! drawing, the counts, the layers, what is left out and what a PDF cannot carry) and takes the page with

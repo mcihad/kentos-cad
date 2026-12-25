@@ -1,8 +1,8 @@
 //! `cad.drawing.compare` (docs/adr/0576 §3): what changed between a drawing as it is and the same drawing as it was,
 //! its history some undo steps back or a drawing file. Read only.
 //!
-//! The objects are paired by their persistent ids (ADR 0014) and told apart by the data compare core (ADR 0179,
-//! `ops::compare`, matching by a key: each object's id), so a moved object is a changed one, not an added and a
+//! The objects are paired by their persistent ids (ADR 0014) and told apart by the data compare core
+//! (matching by a key: each object's id), so a moved object is a changed one, not an added and a
 //! removed. The geometry is the same within the tolerance; the attributes and the layer are equal or not.
 //! [`diff`] is the rule the desktop's second view highlights with.
 
@@ -328,7 +328,7 @@ fn other(doc: &Document, against: &CompareAgainst) -> Result<(Document, String),
     other_state(doc, against, "against")
 }
 
-/// A state of the drawing a question names (docs/adr/0576, 0646 §1): the document and what to call it; why not, at
+/// A state of the drawing a question names (docs/adr/0576): the document and what to call it; why not, at
 /// `prefix.steps` or `prefix.path`.
 pub(crate) fn other_state(
     doc: &Document,

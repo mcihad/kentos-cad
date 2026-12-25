@@ -1,4 +1,4 @@
-//! Belge sekmeleri (docs/adr/0351 §3; plan/cad.md `CAD-REF-01`, `02`): more than one drawing open, one on screen.
+//! Belge sekmeleri (docs/adr/0351 §3): more than one drawing open, one on screen.
 //! A drawing set aside keeps what is its own (the document with its undo, its camera, its selection and its view
 //! history) in its tab; the one on screen is the app's `document`, as always, so every tool, panel and command reads
 //! the drawing in front and nothing else. Bringing a tab in front puts its drawing on screen the way an open does

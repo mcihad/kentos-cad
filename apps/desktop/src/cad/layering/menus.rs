@@ -1,4 +1,4 @@
-//! A layer's and a group's right-click menu (docs/adr/0213); its Görünüş ▸ is submenus.rs's.
+//! A layer's and a group's right-click menu; its Görünüş ▸ is submenus.rs's.
 
 use super::*;
 

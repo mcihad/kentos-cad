@@ -1,4 +1,4 @@
-//! Teslim kaydı (docs/adr/8099; plan/bim-plan.md BIM-15) worked by hand on the house of `dated_sizes_tests`: its first
+//! Teslim kaydı (docs/adr/8099) worked by hand on the house of `dated_sizes_tests`: its first
 //! package (two sheets' PDFs, the model under EK-2's name with revision 000, the drawing under kaynaklar) goes to the
 //! municipality on 2.11.2026 by e-PYS and comes back returned on 9.11.2026; the reason — the WC's door too narrow, the
 //! entrance's too — is a review note bound to those two doors. The WC's door is widened to 1.10 m, the second package

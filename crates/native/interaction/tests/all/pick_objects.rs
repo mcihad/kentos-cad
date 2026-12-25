@@ -44,7 +44,7 @@ fn a_click_outside_every_area_takes_nothing() {
     assert!(b.selected().is_empty());
 }
 
-/// A form's list from a layer (docs/adr/0759 §1): one click takes one object of that layer, past
+/// A form's list from a layer: one click takes one object of that layer, past
 /// whatever else lies under the pointer, and ends the pick; another layer's object is not taken.
 #[test]
 fn a_pick_on_a_layer_takes_one_object_of_it() {

@@ -204,7 +204,7 @@ impl App {
     pub(super) fn add_live_sections(&self, panel: &mut Panel) {
         // Attachment tasks may finish without editing geometry. Never freeze their actions in the cache.
         if let [slot] = self.selection.ids() {
-            // The object's findings of the Topoloji tab's last check (docs/adr/3800): a check changes no drawing, so
+            // The object's findings of the Topoloji tab's last check: a check changes no drawing, so
             panel
                 .sections
                 .extend(rows::attachments::sections(self, *slot));
@@ -236,7 +236,7 @@ impl App {
             0
         };
         let all = match panel.types.as_slice() {
-            // Rows of a data layer selected in its table (docs/adr/9326): said as rows, not as nothing.
+            // Rows of a data layer selected in its table: said as rows, not as nothing.
             [] => "Seçili nesne yok".to_owned(),
             [(kind, n)] => format!("{} ({n})", crate::selecting::kind_title(kind)),
             _ => format!("Tümü ({total})"),

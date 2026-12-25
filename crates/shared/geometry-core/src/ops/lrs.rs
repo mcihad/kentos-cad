@@ -1,11 +1,11 @@
-//! A path's measures (docs/adr/0224): a route is parts walked in order, each a path of vertices, bulges (an arc edge)
+//! A path's measures: a route is parts walked in order, each a path of vertices, bulges (an arc edge)
 //! and a measure (M) a vertex, none where it has none. On an edge with both ends measured M runs linearly along it: by
 //! length on a straight edge, by angle on an arc. The measure direction is the route's: from its first measured vertex
 //! to its last in walked order; when the last is smaller, against the drawing. Km yaz by measure asks it
 //! (`ops::stationing`).
 //!
 //! An edge with no length in plan (a vertical edge, as Birleştir joins two Zs) runs the way of its part's next edge
-//! with a length, or else its last one (plan/geometri.md GM-50).
+//! with a length, or else its last one.
 
 use crate::coords::Coords;
 use crate::geom::bulge::bulge_arc;
@@ -172,7 +172,7 @@ impl Walk {
     }
 
     /// The unit direction of travel on step `k` at `t`. A step with no length in plan has the direction of the next
-    /// step of its part with a length at its start, or else of the one before at its end; a part with no length has none (plan/geometri.md GM-50).
+    /// step of its part with a length at its start, or else of the one before at its end; a part with no length has none.
     fn tangent(&self, k: usize, t: f64) -> Vec2 {
         if let Some(d) = self.steps[k].tangent(t) {
             return d;
@@ -196,7 +196,7 @@ impl Walk {
     /// The first place in walked order whose measure is `m` (on an edge of
     /// equal ends, its start), the unit direction the measures run there
     /// (the route's measure direction) and the length walked to it; none
-    /// outside the route's measures (Km yaz by measure, docs/adr/0224 §6).
+    /// outside the route's measures (Km yaz by measure).
     pub fn frame_at(&self, m: f64) -> Option<(Vec2, Vec2, f64)> {
         for (k, s) in self.steps.iter().enumerate() {
             let (Some(ma), Some(mb)) = (s.ma, s.mb) else {

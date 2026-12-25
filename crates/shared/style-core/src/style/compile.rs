@@ -50,7 +50,7 @@ pub struct Env<'a> {
     /// of drawn sizes (widths, dashes, marker and hatch sizes) become CSS px for the shader, so they stay
     /// the same while the view zooms; lengths that place geometry still follow `plot_scale` (the view's).
     pub screen: bool,
-    /// A data layer's line widths on the model screen (docs/adr/9115): a stroke's paper millimetres (its width, dashes
+    /// A data layer's line widths on the model screen: a stroke's paper millimetres (its width, dashes
     /// and blur) become CSS px, so its lines keep their paper width zoomed out too instead of thinning with the world
     /// to a faint pixel; marker and hatch sizes stay on paper.
     pub screen_widths: bool,

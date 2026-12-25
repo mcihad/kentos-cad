@@ -1,4 +1,4 @@
-//! Yangın ve performans (docs/adr/8068; plan/bim-plan.md BIM-07): on the section building (fixtures/arch/v1/
+//! Yangın ve performans (docs/adr/8068): on the section building (fixtures/arch/v1/
 //! section-building.kcad) the model's mandatory fields are the Mimari audit's findings with their objects; a wall
 //! style's fire resistance class reaches its walls, taken away they are in the finding again; the IFC file writes what is
 //! declared and never an empty word; EK-9's 9th question is read from the model.

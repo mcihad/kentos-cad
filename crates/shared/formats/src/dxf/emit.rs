@@ -46,7 +46,7 @@ use super::spatial::Map3;
 #[cfg(test)]
 use paths::arc_edge;
 
-// The type's methods by topic (plan/bakim.md BK-40).
+// The type's methods by topic.
 mod curves;
 mod inserts;
 mod kinds;

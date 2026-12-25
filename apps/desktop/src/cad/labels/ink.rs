@@ -19,7 +19,7 @@ pub(super) trait Ink {
     /// Grid north and the scale bar, or a CAD project's coordinate axes.
     fn marks(&mut self, camera: &Camera, colors: &Colors, marks: &crate::map_marks::Marks);
     /// A ring of the screen filled, and a line drawn: a grown leader's arrowhead (docs/adr/0205 §5),
-    /// a placed label's background, shadow and callout (docs/adr/0212 §3.8). A list of pieces takes
+    /// a placed label's background, shadow and callout. A list of pieces takes
     /// those of an object (`of`), on its layer.
     fn fill_ring(&mut self, ring: &[Point], color: Color, of: Option<Slot>);
     fn stroke_line(&mut self, pts: &[Point], closed: bool, color: Color, of: Option<Slot>);

@@ -290,8 +290,8 @@ impl SelectKind {
 
 /// Input of `cad.entities.select` v1: the objects the region gives that pass the kinds and the layers, in the
 /// region's order (the drawing's, the smallest first for `containing`, the most specific first for `point`).
-/// Only objects shown count: a hidden layer's, and what a layer's filter or the time window leaves out, never
-/// (docs/adr/0211 §1, 0210); a locked layer's do (a lock forbids editing, not selecting).
+/// Only objects shown count: a hidden layer's, and what a layer's filter or the time window leaves out, never;
+/// a locked layer's do (a lock forbids editing, not selecting).
 ///
 /// Refusals (`CommandError.code`), the region's in its fields' order, then the layers': `not_finite` (a point, a
 /// tolerance, a radius), `too_many_points` (more than 100 000 points or objects), `too_few_points` (a fence of

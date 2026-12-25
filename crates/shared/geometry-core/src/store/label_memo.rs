@@ -55,7 +55,7 @@ pub(super) struct TableKept {
 
 /// An object read plainly (no block pieces, no veil, no table's box) that showed no text: its stamp, the last ask that
 /// met it and how many (empty) parts it gave. A city plan's 342 522 lines and areas kept 150 MB as `Kept`s of empty
-/// parts, each with its own empty buffers (plan/render.md RM-19); this is 24 bytes.
+/// parts, each with its own empty buffers; this is 24 bytes.
 #[derive(Clone, Copy, Debug)]
 struct Blank {
     stamp: u64,
@@ -79,7 +79,7 @@ pub struct LabelMemo {
 }
 
 impl LabelMemo {
-    /// What it holds (a measurement's, plan/render.md RM-19): its objects, their parts and their records' numbers.
+    /// What it holds (a measurement's): its objects, their parts and their records' numbers.
     #[doc(hidden)]
     pub fn held(&self) -> [usize; 3] {
         let mut held = [self.kept.len() + self.blank.len(), 0, 0];

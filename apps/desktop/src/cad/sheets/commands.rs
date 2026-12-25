@@ -182,7 +182,7 @@ impl App {
             .and_then(|s| self.sheets.book().sheet_index(s))
             .map(|i| i + 1);
         Some(match id {
-            // The first sheet, as the web's PAFTA.
+            // The first sheet.
             "sheet.open" => Sheet::Tab(1),
             "sheet.importKpafta" => Sheet::ImportKpafta,
             "sheet.undo" => Sheet::Undo,

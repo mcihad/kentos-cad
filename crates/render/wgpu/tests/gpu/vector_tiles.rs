@@ -1,4 +1,4 @@
-//! A pattern tile's SVG marks drawn from their triangles (plan/render.md RM-11, docs/adr/9239): past the scale where
+//! A pattern tile's SVG marks drawn from their triangles (docs/adr/9239): past the scale where
 //! its bitmap would be magnified the GPU draws what the program's reading on the CPU (`vector_tiles::covers`) says,
 //! pixel for pixel; and just below that scale the bitmap draws the same marks. The tile is staggered, turned and
 //! shifted, its mark an L (no turn or mirror of it looks the same), turned and moved in its cell.

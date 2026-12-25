@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 #[allow(unused_imports)]
 use super::*;
 
-/// A vertical alignment's definition (docs/adr/0902): the alignment it lies on and that alignment's revision when it
+/// A vertical alignment's definition: the alignment it lies on and that alignment's revision when it
 /// was last made or rebound (a newer one makes it stale), its PVIs, and the surface whose terrain profile it is read
 /// against.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -30,12 +30,12 @@ pub struct ProfileDef {
     /// The terrain surface's id; absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub surface: Option<String>,
-    /// What the road crosses (docs/adr/0946; KCAD schema 172).
+    /// What the road crosses (KCAD schema 172).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub crossings: Vec<ProfileCrossingDef>,
 }
 
-/// Where a crossed structure is against the road (docs/adr/0946).
+/// Where a crossed structure is against the road.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -46,7 +46,7 @@ pub enum CrossingSide {
     Below,
 }
 
-/// Something a road crosses (docs/adr/0946): its name, station on the profile's alignment, side, elevation (underside
+/// Something a road crosses: its name, station on the profile's alignment, side, elevation (underside
 /// or top) and the clearance under it or the cover over it (m). The values are the project's.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]

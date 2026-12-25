@@ -1,5 +1,5 @@
-//! A group template's members (docs/adr/0176 §5; the web's
-//! `tools/templateMembers.ts`): while a group template runs, every object its
+//! A group template's members
+//! (docs/adr/0176 §5): while a group template runs, every object its
 //! tool writes takes its members' objects in the same undo step (the group
 //! `input.rs`'s `with_tool` opens around the tool): the same shape on the
 //! member's layer, its parallels, points at its vertices (Köşelere nokta's

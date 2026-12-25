@@ -14,9 +14,10 @@
 //!   Zemin (Z: the box filled with the drawing's colour) and Artır (R: the
 //!   next field opens with the last text's number one more; the last text is
 //!   this run's);
-//! - a locked active layer is said at the click and no field opens (the
-//!   web's newest rule); Esc leaves the tool, and inside the field it only
-//!   drops the text (the host's).
+//! - a locked active layer is said at the click and no field opens;
+//!
+//! Esc leaves the tool, and inside the field it only
+//! drops the text (the host's).
 //!
 //! The text is written through `cad.entities.create` (docs/adr/0057): the
 //! active layer, one undo step (“Ekle”), “Yazı eklendi: “…”” said.
@@ -44,7 +45,7 @@ use crate::tool::{
 pub const ID: &str = "text";
 pub const LABEL: &str = "Yazı";
 
-/// The hover box's least height on screen, logical pixels (the web's `Math.max(8, …)`).
+/// The hover box's least height on screen, logical pixels.
 const LEAST_BOX_PX: f64 = 8.0;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

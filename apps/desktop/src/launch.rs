@@ -103,7 +103,7 @@ fn run(path: Option<PathBuf>) -> ExitCode {
                     kept.display()
                 ));
             }
-            // Python ve eklentiler (plan/eklenti.md ADIM 18A): the user's choice; uv looked for in the background only
+            // Python ve eklentiler: the user's choice; uv looked for in the background only
             // while it is on (python_detect below).
             app.python_setup = python_setup::PythonSetup::device();
             // Eklentiler (docs/adr/8057 §3): the user's registry and IT's policy; the enabled extensions started,

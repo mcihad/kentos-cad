@@ -487,7 +487,7 @@ fn a_tadilat_plan_draws_its_view_s_state_on_its_own_storey() {
     assert!(!none.prims.iter().any(|p| matches!(p, Prim::Map(_))));
 }
 
-/// The künye's personal particulars a cloud project cuts for whoever does not work on its objects (docs/adr/8100) are
+/// The künye's personal particulars a cloud project cuts for whoever does not work on its objects are
 /// the set's own variables: a name not in the künye would cut nothing.
 #[test]
 fn every_personal_particular_is_a_variable_of_the_kunye() {

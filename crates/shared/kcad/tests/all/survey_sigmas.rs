@@ -1,5 +1,5 @@
 //! The survey settings' a priori standard deviations in the project file
-//! (docs/adr/0203 §1, docs/specs/kcad-v2.md §6.1, §6.4.2): document schema
+//! (docs/specs/kcad-v2.md §6.1, §6.4.2): document schema
 //! 28 is written only when a project names one, every other drawing keeps
 //! its schema and its bytes; they come back as written; the writer refuses
 //! what the reader would.

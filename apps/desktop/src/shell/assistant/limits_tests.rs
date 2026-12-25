@@ -175,7 +175,7 @@ fn the_organisations_policy_keeps_the_drawing_from_an_agent_outside_this_compute
 }
 
 /// The workshop refuses a file holding the user's own agent key, whatever its shape, saying whose and never the value;
-/// the same file without it is written (docs/adr/8059 §15).
+/// the same file without it is written.
 #[test]
 fn the_workshop_refuses_the_users_own_key() {
     use kentos_headless::agent_tools::{self, Guard};

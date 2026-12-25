@@ -1,4 +1,4 @@
-//! Plane, ellipsoid and ground (docs/adr/0171): what a path or an area
+//! Plane, ellipsoid and ground: what a path or an area
 //! measures in the project's plane, on its ellipsoid and on the ground at
 //! the project's mean ellipsoidal height; the projection's scale at a point
 //! and along a line, and the height's factor. The points stay on the
@@ -65,7 +65,7 @@ pub struct GroundMeasures {
     pub height_factor: Option<f64>,
 }
 
-/// A line's factors between grid and ground (docs/adr/0171 §3).
+/// A line's factors between grid and ground.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LineFactors {
     /// The geodesic's length between the line's ends (m).
@@ -84,8 +84,7 @@ pub struct LineFactors {
 pub struct Unreachable;
 
 /// The project's system and its mean ellipsoidal height (m): what the survey
-/// windows take measured lengths between the ground and the grid with
-/// (docs/adr/0171 §4).
+/// windows take measured lengths between the ground and the grid with.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Grid {
     pub system: System,
@@ -116,7 +115,7 @@ pub const NO_SCALE: &str = "Projenin sisteminde uzunluklar projeksiyona indirile
 /// Why a line's factors could not be had.
 pub const BEYOND: &str = "Projenin sistemi bu çizgiye ulaşmıyor; uzunluk projeksiyona indirilemez.";
 
-/// The factors of the line from `a` to `b` on the grid (docs/adr/0171 §3).
+/// The factors of the line from `a` to `b` on the grid.
 pub fn grid_factor(grid: &Grid, a: Vec2, b: Vec2) -> Result<GridFactor, String> {
     let f = line_factors(&grid.system, a, b, Some(grid.height)).map_err(|_| BEYOND.to_owned())?;
     match (f.scale, f.height_factor) {
@@ -167,8 +166,8 @@ fn geodesic(g: &Geodesic, p: (f64, f64), q: (f64, f64)) -> (f64, f64, f64) {
     (s12, lat, azi)
 }
 
-/// The projection's scale at a point of the system's plane (docs/adr/0171
-/// §3): a transverse Mercator's; a local system's on a similarity, its
+/// The projection's scale at a point of the system's plane:
+/// a transverse Mercator's; a local system's on a similarity, its
 /// base's over the plane's scale. None for a geographic system, for the
 /// Pseudo-Mercator (on the ellipsoid its scale along a meridian is not its
 /// scale along a parallel) and for an affine local plane (another in each
@@ -188,7 +187,7 @@ pub fn point_scale(system: &System, p: Vec2) -> Option<f64> {
 }
 
 /// Whether the system has one scale at a point, so that lengths can be
-/// taken to its grid (docs/adr/0171 §3): a transverse Mercator, or a local
+/// taken to its grid: a transverse Mercator, or a local
 /// system on one by a similarity.
 pub fn has_point_scale(system: &System) -> bool {
     match system {

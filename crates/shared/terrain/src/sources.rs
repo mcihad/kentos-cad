@@ -1,4 +1,4 @@
-//! A terrain surface's input gathered from the drawing (docs/adr/0900 §10): its definition names
+//! A terrain surface's input gathered from the drawing: its definition names
 //! layers and objects, this reads their geometry into a [`SurfaceInput`], says what it could not use and why, and
 //! takes the digest of what it read, so a surface whose sources changed since it was last accepted is known out of
 //! date. The drawing's numbers are metres in the project's plane, as the surface's.
@@ -44,7 +44,7 @@ pub struct Left {
     pub role: &'static str,
     /// `missing` (not in the drawing), `no_height`, `missing_z`, `arc_edge`, `wrong_kind`, `not_closed`, `too_few`;
     /// an edit's `occupied`, `no_point`, and a paste's `no_surface`, `cycle` (it comes back to a surface being made)
-    /// or `unbuildable` (docs/adr/3920).
+    /// or `unbuildable`.
     pub why: &'static str,
 }
 
@@ -57,7 +57,7 @@ pub struct Gathered {
     pub left: Vec<Left>,
     /// The SHA-256 (64 lower-case hex digits) of the input and the method: what `built` keeps.
     pub digest: String,
-    /// The point records left out by the definition's `excluded` (docs/adr/0916 §6), and the exclusions no record is at.
+    /// The point records left out by the definition's `excluded`, and the exclusions no record is at.
     pub excluded: usize,
     pub unmatched: Vec<[f64; 2]>,
 }
@@ -126,7 +126,7 @@ pub fn gather<'a>(
     gather_among(def, &[], tree, objects)
 }
 
-/// A surface's input as [`gather`], its paste edits (docs/adr/3920) finding the surfaces they paste among `others`
+/// A surface's input as [`gather`], its paste edits finding the surfaces they paste among `others`
 /// (the project's surfaces; `def`'s own place there is passed over: a surface does not paste itself).
 pub fn gather_among<'a>(
     def: &TerrainSurfaceDef,
@@ -222,9 +222,9 @@ pub(crate) fn gather_in<'a>(
         }
     }
 
-    // The edits (ADR 1560 §2), in their order: a point where no record is; a height for every point record and
+    // The edits, in their order: a point where no record is; a height for every point record and
     // breakline vertex at the place; the edges and the triangles taken out go to the core, which says back the ones
-    // it cannot do; a pasted surface (docs/adr/3920, `crate::paste`) takes the place of the records made so far where
+    // it cannot do; a pasted surface takes the place of the records made so far where
     // its kept triangles lie, its corners and edges coming in.
     let mut edges = Vec::new();
     let mut removed = Vec::new();

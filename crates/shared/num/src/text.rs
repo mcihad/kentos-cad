@@ -1,4 +1,4 @@
-//! Numbers as Turkish text writes them (plan/bakim.md BK-50): a count with its thousands parted by points
+//! Numbers as Turkish text writes them: a count with its thousands parted by points
 //! (`1.234.567`). One writing for every count the interface and its messages say. And the white space a typed value
 //! is trimmed of before it is read (BK-88): one set for every reader.
 

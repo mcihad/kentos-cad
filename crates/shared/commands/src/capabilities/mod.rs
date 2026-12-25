@@ -85,7 +85,7 @@ pub const PROTOCOL_CODES: &[&str] = &[
     "casework_owned",
 ];
 
-/// A new object's attributes by its layer's fields (TODOS.md FORM-O, ADR 0199 §2).
+/// A new object's attributes by its layer's fields (TODOS.md FORM-O).
 const ATTRS: &[&str] = &["invalid_attribute", "attribute_required"];
 /// The revision's two, every writing command's.
 const REVISION: &[&str] = &["invalid_revision", "revision_conflict"];

@@ -1,4 +1,4 @@
-//! Şablonlar, the object templates every module draws with (docs/adr/0176; docs/adr/9195 §5: CBS keeps them too, as
+//! Şablonlar, the object templates every module draws with (docs/adr/0176; CBS keeps them too, as
 //! its feature templates): the panel, drawing with a template, the editor and Şablonu kaldır. They are the core's, not a
 //! module's (docs/adr/9199 §4.8): their state is `App::cad.template_work`, their messages
 //! `Message::Cad(Event::TemplateWork)`, their windows `Dialog::Cad(CadDialogKind::TemplateWork)`.
@@ -60,7 +60,7 @@ impl App {
 }
 
 impl App {
-    /// A template window closed by the shell (plan/bakim.md BK-30): Şablon düzenleyici's typing is not kept
+    /// A template window closed by the shell: Şablon düzenleyici's typing is not kept
     /// (template_editor.rs).
     pub(crate) fn template_dialog_closed(&mut self, kind: TemplateDialogKind) {
         if kind == TemplateDialogKind::TemplateEditor {

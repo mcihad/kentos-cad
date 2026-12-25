@@ -23,7 +23,7 @@ pub struct RoadSheetDef {
     pub view: Option<[[f64; 2]; 2]>,
 }
 
-/// A plan–profile sheet set (docs/adr/0908 §10): sheets along an alignment, each showing
+/// A plan–profile sheet set: sheets along an alignment, each showing
 /// its stretch in plan at the set's scale (1:`scale`) and, with a profile, the profile view drawn for it; the sources'
 /// revisions it was made from, so the sheets say when the alignment or the profile changed since.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -41,7 +41,7 @@ pub struct RoadSheetSetDef {
     #[serde(default, skip_serializing_if = "is_zero_u32")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "version")))]
     pub profile_revision: u32,
-    /// A section sheet set's sample line set (docs/adr/0908 §11) and its revision.
+    /// A section sheet set's sample line set and its revision.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sections: Option<String>,
     #[serde(default, skip_serializing_if = "is_zero_u32")]
@@ -162,7 +162,7 @@ pub(super) fn sheet_sets_problem(road: &RoadSettings) -> Option<(String, String)
 pub const MAX_GUARDRAILS: usize = 256;
 pub const MAX_GUARDRAIL_WARRANTS: usize = 32;
 
-/// A row of a guardrail rule (docs/adr/0909 §1): a barrier where the fill is at least `height` high and, with `slope`,
+/// A row of a guardrail rule: a barrier where the fill is at least `height` high and, with `slope`,
 /// steeper than 1:`slope` (its run per rise at most that).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -175,7 +175,7 @@ pub struct GuardrailWarrantDef {
     pub slope: Option<f64>,
 }
 
-/// A guardrail rule (docs/adr/0909 §1): the standard's table it comes from (`source`, required: KentOS has no number of
+/// A guardrail rule: the standard's table it comes from (`source`, required: KentOS has no number of
 /// its own), its rows, the lengths added before (the approach end) and after a warranted stretch, the least gap left
 /// between two runs.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -192,7 +192,7 @@ pub struct GuardrailRuleDef {
     pub gap: f64,
 }
 
-/// A guardrail (docs/adr/0909 §1): its corridor and the corridor's revision it was made from, its rule, the step its
+/// A guardrail: its corridor and the corridor's revision it was made from, its rule, the step its
 /// crosses are read at, and how far outward from the hinge the rail stands.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -219,7 +219,7 @@ pub struct GuardrailDef {
 pub const MAX_CULVERTS: usize = 1000;
 pub const MAX_CULVERT_BARRELS: u32 = 20;
 
-/// A culvert's barrel cross (docs/adr/0909 §2): pipes side by side (`spacing` their clear gap) or a box of cells.
+/// A culvert's barrel cross: pipes side by side (`spacing` their clear gap) or a box of cells.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(tag = "kind", rename_all = "camelCase", deny_unknown_fields)]
@@ -258,9 +258,9 @@ pub enum CulvertFlow {
     Left,
 }
 
-/// A culvert across a corridor (docs/adr/0909 §2): its corridor and that corridor's revision it was made from, its
+/// A culvert across a corridor: its corridor and that corridor's revision it was made from, its
 /// station and skew (degrees from the cross, positive ahead on the right), its barrel, its flow line under the axis and
-/// its fall (a grade, 0.02 is 2 %; docs/adr/0977) toward `flow`, the length added beyond each toe, the least cover asked, its material and Manning
+/// its fall (a grade, 0.02 is 2 %) toward `flow`, the length added beyond each toe, the least cover asked, its material and Manning
 /// roughness (typed, kept).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -439,7 +439,7 @@ pub enum WallSide {
     Right,
 }
 
-/// A retaining wall's cross (docs/adr/0909 §3): the stem's top thickness and its batter (m/m), the footing's width,
+/// A retaining wall's cross: the stem's top thickness and its batter (m/m), the footing's width,
 /// thickness and toe, the ground over the footing and what stands above the higher of the road's edge and the ground.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -465,7 +465,7 @@ pub struct WallShapeDef {
     pub above: f64,
 }
 
-/// A retaining wall along a corridor's side (docs/adr/0909 §3): its corridor and that corridor's revision it was made
+/// A retaining wall along a corridor's side: its corridor and that corridor's revision it was made
 /// from, its side and stations, the step it is read at, its cross, the highest stem asked (a warning, not a refusal) and
 /// its material (typed, kept).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -598,7 +598,7 @@ pub(super) fn walls_problem(road: &RoadSettings) -> Option<(String, String)> {
 pub const MAX_PLATFORMS: usize = 1000;
 pub const MAX_PLATFORM_CORNERS: usize = 1000;
 
-/// A graded pad (docs/adr/0927): its boundary's corners, the plane through `base` rising `grade` (0.02 is 2 %; docs/adr/0977) towards
+/// A graded pad: its boundary's corners, the plane through `base` rising `grade` (0.02 is 2 %) towards
 /// `direction` (degrees counterclockwise from +x), its cut and fill slopes (horizontal per vertical), the spacing of
 /// its slope lines along an edge, a corner's widest fan step (degrees), the longest slope line and the terrain it is
 /// graded to. The slopes are the user's: no soil's default is guessed (ROAD-GRADE-02).
@@ -867,7 +867,7 @@ pub(super) fn junctions_problem(road: &RoadSettings) -> Option<(String, String)>
 pub const MAX_PAY_ITEMS: usize = 2000;
 pub const MAX_PAY_RULES: usize = 2000;
 
-/// A quantity KentOS reads from a road project's structures and earthwork (docs/adr/0909 §4).
+/// A quantity KentOS reads from a road project's structures and earthwork.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -938,7 +938,7 @@ pub struct PayRuleDef {
     pub material: Option<String>,
 }
 
-/// The project's pay item book (docs/adr/0909 §4): its source (the agency's list and year, required: KentOS gives no
+/// The project's pay item book: its source (the agency's list and year, required: KentOS gives no
 /// item), its version, its currency, its items and its rules.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]

@@ -1,4 +1,4 @@
-//! Dijital proje kuralları (plan/bim-plan.md BIM-01, plan/ifc-uyum.md IFC-01, docs/adr/8062; `arch.digitalRules`): the
+//! Dijital proje kuralları (docs/adr/8062; `arch.digitalRules`): the
 //! 2026 digital project regulation's rules as KentOS keeps them — every row of the annexes with its annex, table, row
 //! and PDF page (`kentos_ifc::rules`), KentOS's decisions on the open points, and the catalog's differences from the
 //! IFC 4.3 schema with the decision that settles each. The window only reads: it changes no drawing. What a drawing's

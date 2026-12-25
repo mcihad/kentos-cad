@@ -1,4 +1,4 @@
-//! block.rs's tests (kept beside it so the file stays under the size limit; plan/bakim.md BK-40).
+//! block.rs's tests (kept beside it so the file stays under the size limit).
 
 use super::*;
 use crate::api::json::FromJson;

@@ -1,4 +1,4 @@
-//! Proje ayarları › Değişkenler's form (docs/adr/0214 §2.3, §4): the project's variables as rows of texts (name, label,
+//! Proje ayarları › Değişkenler's form: the project's variables as rows of texts (name, label,
 //! kind, value), the rows read back into variables with what is said of a row that does not hold, the row a new
 //! variable starts as and a row whose kind changes. A name is a letter or `_`, then letters, digits and `_`, compared
 //! with Turkish letters and case aside; a value is typed as its kind reads it (a number as the Hesap windows read one,
@@ -360,7 +360,7 @@ mod tests {
         assert!(checked >= 30, "{checked}");
     }
 
-    /// The built-in values beside the project's (docs/adr/0214 §2.3): `crate::variables`.
+    /// The built-in values beside the project's: `crate::variables`.
     #[test]
     fn the_built_in_values_are_the_reference_s() {
         use kentos_contracts::ProjectSettings;

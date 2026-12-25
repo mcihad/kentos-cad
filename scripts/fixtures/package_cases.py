@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Paketle, checked without KentOS code (docs/adr/0506, plan/gis.md CBS-36).
+"""Paketle, checked without KentOS code (docs/adr/0506).
 
     python3 scripts/fixtures/package_cases.py
 
@@ -12,7 +12,7 @@ with the independent KCAD reader (tools/kcad/kcad.py) and hashlib:
   beside its copy under its name;
 - the bound layer's source keeps relative veri/kadastro.gpkg, its file's SHA-256 is the link's revision;
 - the missing file's link and the database's address are left as they were, the database without a relative path;
-- the project's own data profile and mapping (profiller/ beside the project file, docs/adr/0558) are copied under the
+- the project's own data profile and mapping (profiller/ beside the project file) are copied under the
   same names, byte for byte, read here as JSON (a profile's name is its file's name); the folder's other file and the
   folder inside it are not in the package; a file the disk does not give is left out, said (`unreadable`);
 - paket.json (docs/adr/0350 §4) names the project file and every copy with their sizes and SHA-256s as read here.
@@ -42,7 +42,7 @@ SOURCES = {
     "veri/rgb.pgw": FIX / "raster/v1/files/rgb.pgw",
     "veri/kadastro.gpkg": FIX / "geopackage/v1/qgis.gpkg",
 }
-# The project's profile and mapping (docs/adr/0558): `profiller/` beside the project file, as the commands look for them.
+# The project's profile and mapping: `profiller/` beside the project file, as the commands look for them.
 PROFILES = {
     "profiller/park-bahce.profil.json": FIX / "profiles/v1/files/park-bahce.profil.json",
     "profiller/sivas-bel.eslem.json": FIX / "profiles/v1/files/sivas-bel.eslem.json",

@@ -1,4 +1,4 @@
-//! Planı tanı (plan/architecture-advanced.md M48, docs/adr/8048 §1): an exploded plan's line work — an office's DWG or
+//! Planı tanı (docs/adr/8048 §1): an exploded plan's line work — an office's DWG or
 //! DXF whose walls, doors and windows are plain lines and arcs — read back as walls and their openings. A line's role
 //! is its layer's (a wall's, a door's, a window's,
 //! a column's); lengths are metres.

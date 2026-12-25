@@ -1,4 +1,4 @@
-//! Proje ayarları › Değişkenler (docs/adr/0214 §2.3, §4): the project's own
+//! Proje ayarları › Değişkenler: the project's own
 //! `@` values, a row each (Ad, Etiket, Tür, Değer; up, down, delete;
 //! Değişken ekle), typed as `kentos_project::variable_form` reads them,
 //! what does not hold under its row (Kaydet waits); then the built-in values
@@ -360,7 +360,7 @@ mod tests {
         ]
     }
 
-    /// Değişkenler (docs/adr/0214 §4): a new row typed and saved goes into
+    /// Değişkenler: a new row typed and saved goes into
     /// the project; a row that does not hold keeps Kaydet waiting; the rows
     /// move and go; the section's reset leaves none.
     #[test]

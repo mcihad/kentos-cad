@@ -236,8 +236,8 @@ impl App {
         }
     }
 
-    /// Closes the field: `keep`, what is typed goes where it belongs (the
-    /// web's `close(commit)`); otherwise nothing changes.
+    /// Closes the field: `keep`, what is typed goes where it belongs;
+    /// otherwise nothing changes.
     pub(crate) fn close_text_field(&mut self, keep: bool) {
         self.close_field(keep, false);
     }
@@ -324,7 +324,7 @@ impl App {
                     background: Some(Tokens::of(theme).surface.into()),
                     ..container::Style::default()
                 });
-        // Its baseline at the text's (the web's `translate(0, -85%)`), moved by
+        // Its baseline at the text's, moved by
         // where the point is on the text: a dimension's value and a centred
         // text centred on it, a text's middle or top over its baseline.
         let field_height = size * 1.25 + 4.0;

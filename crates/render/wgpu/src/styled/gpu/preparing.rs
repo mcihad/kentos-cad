@@ -8,7 +8,7 @@ impl StyledGpu {
         let layer = &part.layer;
         let held = part.numbers();
         // A part whose numbers are on the GPU only, met by a view without its buffers: drawn as nothing, and the view
-        // says it lost the part (`ViewStyled::lost`) so the app builds it again (plan/render.md RM-19).
+        // says it lost the part (`ViewStyled::lost`) so the app builds it again.
         let none = Numbers::default();
         let numbers = held.as_ref().unwrap_or(&none);
         let lost = held.is_none();
@@ -34,7 +34,7 @@ impl StyledGpu {
                 ),
             };
             let mut block = self.block(b);
-            // A pattern tile of SVG marks takes their program (plan/render.md RM-11) where a line takes its long dashes.
+            // A pattern tile of SVG marks takes their program where a line takes its long dashes.
             let vectors = match &b.kind {
                 BatchKind::Fill {
                     paint:
@@ -297,7 +297,7 @@ impl StyledGpu {
         view.order = scene.order.clone();
         view.compose = scene.compose.clone();
         // A mask's source without its numbers (the mask set after its part was built to let them go): its markers'
-        // boxes cannot be read, so the part is built again, as one whose buffers are gone (plan/render.md RM-19).
+        // boxes cannot be read, so the part is built again, as one whose buffers are gone.
         view.lost |= view.masks_lack_numbers();
         // The draw order as pairs, whether the scene gave one or not (the composer splits it into runs).
         view.seq = match &view.order {
@@ -330,7 +330,7 @@ impl StyledGpu {
                     g.level = b.lod.as_ref().map_or(0, |lod| {
                         lod.level(frame.scale, b.instances.as_ref().map_or(1.0, |i| i.scale))
                     });
-                    // `KENTOS_DIAG_LEVEL` (a measurement's, plan/render.md F3): every batch with levels at this one.
+                    // `KENTOS_DIAG_LEVEL` (a measurement's): every batch with levels at this one.
                     if let Some(forced) = forced_level()
                         && let Some(lod) = &b.lod
                     {

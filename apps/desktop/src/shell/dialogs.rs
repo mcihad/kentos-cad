@@ -1,4 +1,4 @@
-//! A window of the shell's own, as the shell knows it (plan/bakim.md BK-30): what it shows, what its messages do, how
+//! A window of the shell's own, as the shell knows it: what it shows, what its messages do, how
 //! a usage trace answers it and what it leaves behind when it closes.
 //!
 //! A window used to be written into the shell's central files by hand: a variant of `Dialog`, a variant of

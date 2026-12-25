@@ -1,4 +1,4 @@
-//! The coordinate facts on a sheet (docs/adr/1680; plan/map-cad.md MAP-18): a TUREF / TM36 project (EPSG:5256) with
+//! The coordinate facts on a sheet: a TUREF / TM36 project (EPSG:5256) with
 //! orthometric heights on the TG-20 geoid and the epoch 2005.0, its sheet's texts reading `@datum`, `@elipsoit`,
 //! `@projeksiyon`, `@kot_sistemi`, `@epok`, `@epsg_kodu`. The expected words are EPSG's record of 5256 (TUREF, GRS 1980,
 //! Transverse Mercator, natural origin 36° E, scale factor 1), not KentOS's. A text that names ED50 or another EPSG
@@ -140,7 +140,7 @@ fn the_print_check_finds_a_text_that_names_another_system() {
     );
 }
 
-/// docs/adr/1900: a sheet's texts read the north at its map's centre, the north diagram's three lines: `@yakinsama`
+/// a sheet's texts read the north at its map's centre, the north diagram's three lines: `@yakinsama`
 /// (grid to true north), `@manyetik_sapma` (true to magnetic, WMM2025 on the sheet's date) and `@grid_manyetik`. The
 /// map is the text's own when it names one, else the sheet's first map. The expected values are not KentOS's: the
 /// centre (450 000, 4 420 000) in TUREF / TM36 is 39.912705° N 35.415224° E by PROJ (pyproj 3.7), its meridian

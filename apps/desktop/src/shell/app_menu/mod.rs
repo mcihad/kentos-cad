@@ -109,7 +109,7 @@ const IMPORTS: [Format; 4] = [
         detail: "NCZ dosyası",
         badge: "NCZ",
     },
-    // Every program's: a drawing's sheet into the drawing (docs/adr/0352, 0802).
+    // Every program's: a drawing's sheet into the drawing (docs/adr/0352).
     Format {
         id: "file.import.pdf",
         label: "PDF",

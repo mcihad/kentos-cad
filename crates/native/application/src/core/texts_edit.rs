@@ -1,7 +1,7 @@
 //! `cad.texts.edit` v1 (docs/adr/0325 §3): Bul ve değiştir, Numarala, Yazıları birleştir
 //! (TXT2MTXT) and Satırlara ayır, each as one undo step named after the edit. Letters are counted as Unicode scalar
 //! values; a text's runs and fields move with its letters by the document's rule (`kentos_domain::text_fields`). The
-//! web is paused (docs/adr/0228): the desktop's handler alone, passing `fixtures/commands/v1/cad.texts.edit.json`.
+//! web is paused: the desktop's handler alone, passing `fixtures/commands/v1/cad.texts.edit.json`.
 //!
 //! Where a text's top is: its first baseline is `rise(up, height, lines, pitch)` under its point (the core's
 //! `text::paragraph::rise`, `up` its alignment's share of the height), its top a height over that; line `k` is `k`

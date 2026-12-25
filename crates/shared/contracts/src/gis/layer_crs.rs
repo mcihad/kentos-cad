@@ -1,4 +1,4 @@
-//! A layer's source system (docs/adr/0583 §1): the system its objects came from. The objects themselves are always
+//! A layer's source system: the system its objects came from. The objects themselves are always
 //! in the project's system; the record says where they were, its WKT2, the order EPSG gives its axes, its unit and
 //! the registry's words for where it is meant for. An unknown system has no record: nothing is guessed.
 

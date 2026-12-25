@@ -98,7 +98,7 @@ pub struct Marks {
     pub marked: Vec<Vec2>,
     /// Köşe tablosu's object's way (docs/adr/5000 §7): each edge's middle, its direction of travel and its length.
     pub ways: Vec<(Vec2, Vec2, f64)>,
-    /// Eğimle kot ver's range: the path from its start vertex to its end, drawn over in the accent (docs/adr/2980).
+    /// Eğimle kot ver's range: the path from its start vertex to its end, drawn over in the accent.
     pub range: Vec<Vec2>,
     /// The place the data search's Git marked and its coordinates' words
     /// (docs/adr/0178 §6).
@@ -131,8 +131,8 @@ pub struct Marks {
     pub colors: MarkColors,
 }
 
-/// The digitizing locks over the drawing (docs/adr/0166 §6; the web's
-/// `drawLocks`), in the snap colour as the other guides.
+/// The digitizing locks over the drawing
+/// (docs/adr/0166 §6), in the snap colour as the other guides.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LockMarks {
     /// The point the locks are measured from.
@@ -506,7 +506,7 @@ fn param_grips(
 /// The web's `drawMarkedVertices` (docs/adr/0172 §3): an accent ring round
 /// each vertex Köşe tablosu's selected rows name, on a halo so it shows on
 /// any drawing; at most 2 000.
-/// A range of a path (docs/adr/2980): one accent line along its points, on a wider halo so it shows on any drawing,
+/// A range of a path: one accent line along its points, on a wider halo so it shows on any drawing,
 /// under the rings of its ends.
 fn range(
     frame: &mut canvas::Frame,
@@ -1489,8 +1489,8 @@ fn snap_marker(
 }
 
 impl crate::app::App {
-    /// The crosshair the marks draw at the pointer (the web's
-    /// `drawCrosshair`): the running tool's kind, the chosen arms; none for
+    /// The crosshair the marks draw at the pointer:
+    /// the running tool's kind, the chosen arms; none for
     /// Kaydır or while the middle button pans.
     pub(crate) fn crosshair_mark(&self) -> Option<Crosshair> {
         use kentos_interaction::Cursor;

@@ -1,4 +1,4 @@
-//! A chart on a canvas (docs/adr/0227 §5): laid out in its room and painted, the shapes as one picture in the screen's
+//! A chart on a canvas: laid out in its room and painted, the shapes as one picture in the screen's
 //! pixels (paint.rs), the texts over it in the interface's typeface; kept until the chart, its room or the theme change.
 
 use std::cell::Cell;

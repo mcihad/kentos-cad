@@ -408,7 +408,7 @@ mod tests {
         assert_eq!(sel.layers.len(), fixed.layers.len() + 1);
     }
 
-    /// A deep view's highlights (plan/render.md RM-24, docs/adr/9220) are built again for its box, every piece in the
+    /// A deep view's highlights (docs/adr/9220) are built again for its box, every piece in the
     /// box with its ends in it, and kept while the box stays.
     #[test]
     fn a_deep_view_s_highlight_is_split_at_its_box() {

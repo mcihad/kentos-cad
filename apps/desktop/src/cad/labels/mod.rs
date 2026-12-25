@@ -1395,8 +1395,7 @@ fn measure(text: &str, font: Font) -> Measure {
 }
 
 /// A text to come, faint, drawn as a text object will be (Etiketleri yazıya
-/// çevir's and Koordinat yaz's previews, docs/adr/0175 §3, 0185 §5; the
-/// web's `drawTextGhost`): `at` its point on the screen, `size` px high,
+/// çevir's and Koordinat yaz's previews, docs/adr/0175 §3, 0185 §5): `at` its point on the screen, `size` px high,
 /// turned `angle` (screen radians), its point on its alignment (`along` of
 /// its width, `up` of its height over its baseline), in its face and width
 /// factor; over its mask in `halo` when it will have one.
@@ -1439,8 +1438,8 @@ pub(crate) fn ghost(
     draw(frame, &piece, halo);
 }
 
-/// A table's cell to come, faint (Tablo ekle's placement, docs/adr/0184 §3;
-/// the web's `TablePlaceTool.draw`): its words from where their baseline
+/// A table's cell to come, faint
+/// (Tablo ekle's placement, docs/adr/0184 §3): its words from where their baseline
 /// starts at `at`, `size` px high, upright in the table's face, bold when a
 /// heading row's.
 #[allow(clippy::too_many_arguments)]

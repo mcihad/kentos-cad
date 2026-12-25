@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent reference of plane, ellipsoid and ground values (docs/adr/0171).
+"""Independent reference of plane, ellipsoid and ground values.
 
 Writes fixtures/geodesy/v1/ground.json from PROJ and GeographicLib's C library (both through pyproj) and mpmath, no
 KentOS code:

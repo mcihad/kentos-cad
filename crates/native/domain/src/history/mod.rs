@@ -227,7 +227,7 @@ impl Document {
 
     /// Marks the place of the edits now, in the open command step (a command run through the protocol writes inside
     /// one) or else in the open group: [`Document::rollback_to`] takes back what was written after it and leaves
-    /// what was written before (a batch row that stops, docs/adr/0551 §1). None when neither is open.
+    /// what was written before (a batch row that stops). None when neither is open.
     pub fn group_savepoint(&self) -> Option<Savepoint> {
         let calls = self.calls.waiting();
         if let Some(step) = &self.history.pending {
@@ -469,8 +469,8 @@ impl Document {
     /// docs/adr/0175 §4), the associative hatches with theirs (hatch_ties.rs,
     /// docs/adr/0186 §6) and the dimensions with the places their points
     /// name (dimension_ties.rs, docs/adr/0249 §3) and the records of a layer
-    /// whose form enforces its rules complete (form_follow.rs, docs/adr/0402
-    /// §4) after `ops`, applied and joined to them.
+    /// whose form enforces its rules complete
+    /// (form_follow.rs) after `ops`, applied and joined to them.
     pub(crate) fn follow_into(&mut self, ops: &mut Vec<Op>) {
         // Then: the openings with their walls (docs/adr/0341 §3), before the texts linked to them.
         let openings = self.follow_openings(ops);

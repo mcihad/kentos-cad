@@ -1,4 +1,4 @@
-//! Zamansal katmanlar ve senaryolar in the layer tree (docs/adr/0210 §2): a
+//! Zamansal katmanlar ve senaryolar in the layer tree: a
 //! layer's time setting (which attributes hold its objects' start and end, a
 //! key for comparing versions, Birikimli), a group made a scenario, and a
 //! scenario layer standing for a base layer (`replaces`). The rules here are
@@ -12,7 +12,7 @@ use crate::layer::{LayerNode, LayerNodeType};
 pub const TIME_FIELD_MAX: usize = 64;
 /// The longest scenario note.
 pub const SCENARIO_NOTE_MAX: usize = 500;
-/// A layer's time setting (docs/adr/0210 §2): its objects' start (or
+/// A layer's time setting: its objects' start (or
 /// moment) and end are the values of these attributes.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -29,7 +29,7 @@ pub struct LayerTime {
     /// Birikimli: an object shows from its start on, whatever its end; written only as `true`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub cumulative: bool,
-    /// The attribute holding when the object's version was recorded (its system time's start, docs/adr/0537):
+    /// The attribute holding when the object's version was recorded (its system time's start):
     /// what was known on a day is the versions recorded by then and not yet superseded. `.kcad` schema 90.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub recorded_start: Option<String>,
@@ -101,7 +101,7 @@ impl LayerTime {
     }
 }
 
-/// A group made a scenario (docs/adr/0210 §9): its layers are an alternative
+/// A group made a scenario: its layers are an alternative
 /// kept apart from the field state (Mevcut durum).
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -123,7 +123,7 @@ impl ScenarioInfo {
 }
 
 /// What is wrong with the layer tree's time settings and scenarios, when
-/// anything is (docs/adr/0210 §2): a time on a group or a service layer, a
+/// anything is: a time on a group or a service layer, a
 /// broken setting; a scenario on a layer or inside another scenario; a
 /// `replaces` outside a scenario, on a group, empty, naming itself, naming a
 /// node that is not a base layer, or a base layer replaced twice in one
@@ -314,7 +314,7 @@ mod tests {
             recorded_end: None,
         };
         assert_eq!(ok.problem(), None);
-        // A system time: its own fields, its end only with its start (docs/adr/0537).
+        // A system time: its own fields, its end only with its start.
         let recorded = LayerTime {
             recorded_start: Some("kayit".into()),
             recorded_end: Some("kayit_bitis".into()),

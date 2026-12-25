@@ -9,7 +9,7 @@ publish.workspace = true
 # Pure dependencies only: this crate never reaches for the file system, the
 # network or a runtime (CLAUDE.md §14). libm gives every platform the same
 # transcendental functions (§23.4). geographiclib-rs gives geodesics and their
-# polygons' areas on the ellipsoid (docs/adr/0171). Objects cross a host's
+# polygons' areas on the ellipsoid. Objects cross a host's
 # boundary through the crate's own small JSON module (api/json.rs,
 # docs/adr/0008); serde is only for the tests.
 [dependencies]

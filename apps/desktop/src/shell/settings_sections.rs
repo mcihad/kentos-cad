@@ -31,7 +31,7 @@ pub enum Section {
     Shortcuts,
     /// Yapay zekâ: the user's own AI agents (assistant/settings.rs, docs/adr/8056 §4).
     Ai,
-    /// Python ve eklentiler: the user's optional Python (python_setup.rs, plan/eklenti.md ADIM 18A).
+    /// Python ve eklentiler: the user's optional Python (python_setup.rs).
     Python,
     File,
 }
@@ -475,7 +475,7 @@ impl App {
         // first rows; the device's graphics and the 3D views after them.
         let form = Form::new()
             .label_width(170.0)
-            // Görünüm kipleri (docs/adr/0195), as the web's Çizim motoru → Görünüm kipleri.
+            // Görünüm kipleri (docs/adr/0195).
             .section("Görünüm kipleri")
             .field(
                 Fields::title("graphics.colorMode"),

@@ -1,6 +1,6 @@
 //! Odağın bir parçadan çıkışı: içindeki herhangi bir odaklanabilir öğe (metin kutusu, seçim kutusu, anahtar)
 //! odağı aldığında `true`, parçanın dışına bıraktığında `false` ile haber verir. Form satırı “alandan
-//! çıkınca” denetimini bununla sorar (docs/adr/0760 §2).
+//! çıkınca” denetimini bununla sorar.
 //!
 //! ```text
 //!  ┌ Kat sayısı ─────────┐        Tab        ┌ Kat sayısı ─────────┐

@@ -1,4 +1,4 @@
-//! Nokta editörü's computations (docs/adr/0153 §2, §3, §5, §6), one for both
+//! Nokta editörü's computations, one for both
 //! platforms: the table's rows after its search,
 //! layer and selection filters in the order a column sorts them; the groups
 //! of duplicate points and what each keeps; and the vertices of a line,
@@ -93,7 +93,7 @@ fn numbers(a: &f64, b: &f64) -> Ordering {
 }
 
 /// The rows the table shows, by their index in `rows` (the drawing's order),
-/// in the order it shows them (docs/adr/0153 §2). The search (trimmed) is
+/// in the order it shows them. The search (trimmed) is
 /// looked for in the name and the code (`text::edit::search`); a sort by a
 /// column the table does not have is the drawing's order. Equal values keep
 /// the drawing's order.
@@ -223,7 +223,7 @@ fn mean(values: &[f64]) -> f64 {
     first + shift
 }
 
-/// The duplicate points of `points` (docs/adr/0153 §5): by name, the names
+/// The duplicate points of `points`: by name, the names
 /// trimmed and compared exactly, unnamed points never duplicates; by place,
 /// each point in turn joins the first group whose first point is within the
 /// tolerance, else starts one (no chains: every member is near the first).
@@ -323,7 +323,7 @@ pub fn duplicate_points(points: &[DupPoint], by: DupBy, keep: Keep) -> Duplicate
 /// with elevations takes the point's: one without any is in the plane and
 /// stays there, its vertices following the point's place alone (docs/adr/9407
 /// decision 17). The bulges stay (a grip's rule, docs/adr/0068). None when no
-/// vertex is there or nothing would change (docs/adr/0153 §3).
+/// vertex is there or nothing would change.
 pub fn follow_point(
     paths: &[Elevated],
     from: Vec2,

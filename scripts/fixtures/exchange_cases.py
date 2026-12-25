@@ -4,12 +4,12 @@ code, over two drawings in the contract's JSON form (`DocumentSnapshotV2`):
 
 - the selection's drawing (Seçilenleri dosyaya kaydet): the selected objects with the layers, groups, blocks and library
   items they and their blocks use, the settings with the kept layers' states, links to objects left out dropped;
-- taking from another drawing (Başka çizimden al): layers by path, text and dimension styles, library items by id with
+  - taking from another drawing (Başka çizimden al): layers by path, text and dimension styles, library items by id with
   their images, blocks by name with what they place and the symbols their objects draw with, layer states by name, the
   project's units and scale; the same names skipped or replaced;
-- a drawing as a block (Dosyadan blok ekle): its objects but pictures and tables, its base the lower left of their
+  - a drawing as a block (Dosyadan blok ekle): its objects but pictures and tables, its base the lower left of their
   extent, their layers by path (made when missing), their blocks and styles brought in under names the drawing has not;
-- a layer with its objects (Kaynaklar's Katman olarak ekle, docs/adr/0199 §7): the layer by path (made when missing,
+  - a layer with its objects (Kaynaklar's Katman olarak ekle): the layer by path (made when missing,
   with its groups; a met one kept as it is), its objects with the layers their blocks' objects are on, the blocks they
   place by name (a met name is the drawing's own), the styles by name (the missing added), the library items the
   objects and the made layers draw with; links, ties and a table's source dropped (the objects take new ids).
@@ -304,7 +304,7 @@ def selection(doc, uids):
     layer_styles = [n["style"] for n, _ in walk(tree)]
     for st in layer_styles:
         strings_at(st, "ref", symbols)
-    # A picture's image and a raster's embedded file (docs/adr/0204 §2).
+    # A picture's image and a raster's embedded file.
     assets = {e["asset"] for e in out if e["kind"] in ("image", "raster") and "asset" in e}
     for it in items:
         if it["kind"] == "symbol" and it["id"] in symbols:
@@ -370,7 +370,7 @@ def take_layers(ours, theirs, paths, same, taken):
             if hit is None:
                 made = {**copy.deepcopy(source), "id": free_id(source["id"], taken), "children": []}
                 # A scenario's links name the other drawing's layers, a filter's list its objects: they do not come;
-                # the time setting and the filter's condition do (docs/adr/0210 §9, 0211 §2).
+                # the time setting and the filter's condition do.
                 made.pop("scenario", None)
                 made.pop("replaces", None)
                 if "filter" in made:
@@ -578,7 +578,7 @@ def anchor_points(e):
 
 def file_block(ours, theirs, file_name):
     ours = copy.deepcopy(ours)
-    # A block holds no picture, raster (docs/adr/0204 §9) or table: counted with the pictures.
+    # A block holds no picture, raster or table: counted with the pictures.
     kept = [e for e in theirs["entities"] if e["kind"] not in ("image", "raster", "table")]
     left = {"images": sum(e["kind"] in ("image", "raster") for e in theirs["entities"]), "tables": sum(e["kind"] == "table" for e in theirs["entities"])}
     corners = [b for b in (plain_bounds(e) for e in kept) if b is not None]
@@ -706,7 +706,7 @@ THEIRS_LOOK = copy.deepcopy(THEIRS)
 THEIRS_LOOK["name"] = "Kaynak (görünüş)"
 THEIRS_LOOK["layers"][1]["children"][1]["style"]["renderer"] = {"type": "single", "symbol": {"ref": "sym-parsel"}}
 
-# The source drawing with time and a scenario (docs/adr/0210): Yol is temporal; the scenario Öneri's Yol stands for it.
+# The source drawing with time and a scenario: Yol is temporal; the scenario Öneri's Yol stands for it.
 THEIRS_SCENARIO = copy.deepcopy(THEIRS)
 THEIRS_SCENARIO["name"] = "Kaynak (senaryo)"
 THEIRS_SCENARIO["layers"][2]["time"] = {"start": "acilis", "cumulative": True}
@@ -716,7 +716,7 @@ THEIRS_SCENARIO["layers"].insert(0, {**group("k-oneri", "Öneri", [{**layer("k-o
 THEIRS_SCENARIO["entities"].append({"kind": "polygon", "id": 11, "layerId": "k-oneri-yol", "attrs": {"acilis": "2026-01-01"}, "pts": square(-10, -8, 60, -2)})
 THEIRS_SCENARIO["uids"].append(U(0x200B))
 
-# The source drawing with layer filters (docs/adr/0211): Bina by a condition and a list, Yol by a list alone; neither
+# The source drawing with layer filters: Bina by a condition and a list, Yol by a list alone; neither
 # is ours.
 THEIRS_FILTER = copy.deepcopy(THEIRS)
 THEIRS_FILTER["name"] = "Kaynak (süzgeç)"

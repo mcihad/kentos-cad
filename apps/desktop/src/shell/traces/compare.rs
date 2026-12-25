@@ -408,7 +408,7 @@ pub fn compare(expect: &Expect, got: &Observation, trace: &Trace) -> Vec<String>
             format!("{want:?}"),
         );
     }
-    // The label pins (docs/adr/0212 §2): the objects named, each pin whole; places within the click's
+    // The label pins: the objects named, each pin whole; places within the click's
     // tolerance, turns within 1e-9.
     if let Some(want) = &expect.label_pins {
         let empty = Vec::new();
@@ -443,7 +443,7 @@ pub fn compare(expect: &Expect, got: &Observation, trace: &Trace) -> Vec<String>
             );
         }
     }
-    // The layer tree's counts (docs/adr/0211 §4): only the rows the step names, exactly.
+    // The layer tree's counts: only the rows the step names, exactly.
     if let Some(want) = &expect.layer_counts {
         for (path, count) in want {
             let have = got.layer_counts.get(path);

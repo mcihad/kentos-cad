@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The shared cases of block attributes' options, their sync, block replacement and the block query
-(docs/adr/0317 §1–§3; plan/cad.md CAD-BLOCK-08, 09, 10).
+(docs/adr/0317 §1–§3).
 
     python3 scripts/fixtures/block_attribute_cases.py           # writes the files
     python3 scripts/fixtures/block_attribute_cases.py --check   # writes nothing; compares

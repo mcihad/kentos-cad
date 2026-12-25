@@ -547,7 +547,7 @@ define.append({
     ],
 })
 
-# Nor a raster (docs/adr/0204 §2); a raster is said before a picture and a table.
+# Nor a raster; a raster is said before a picture and a table.
 RASTER = {"kind": "raster", "id": 11, "layerId": "yapi", "attrs": {}, "affine": [487000, 0.5, 0.0125, 4420800, 0.0125, -0.5], "width": 2000,
           "height": 1500, "bands": 3, "sample": "u8", "file": "orto/pafta-12.tif", "srid": 5256, "style": {"render": "rgb", "bands": [1, 2, 3]}}
 RASTER_IN_BLOCK = "Seçilenlerde raster var; raster bloğa konamaz. Rasteri seçimden çıkarın."

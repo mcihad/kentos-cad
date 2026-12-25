@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The first end-to-end acceptance drawing (TODOS.md CADP-12, plan/cad.md §23.1 K01–K04): a room in a millimetre CAD
+"""The first end-to-end acceptance drawing (TODOS.md CADP-12): a room in a millimetre CAD
 project drawn, corrected, dimensioned and hatched by the catalog's commands, every value it must give worked out here
 from the definitions, without KentOS code: axis-parallel lines and their crossings, the offsets' sides, the shoelace
 area, the dimensions' places.

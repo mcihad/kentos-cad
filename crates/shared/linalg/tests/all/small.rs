@@ -134,7 +134,7 @@ impl Entries {
 }
 
 /// Skipping a row whose multiplier is zero, as the shared elimination does and the NCZ sheet's did not, changes no
-/// answer but a zero's sign, and that only when an entry is −0 (plan/geometri.md GM-04).
+/// answer but a zero's sign, and that only when an entry is −0.
 #[test]
 fn skipping_a_zero_multiplier_changes_at_most_a_zero_s_sign() {
     fn check<const N: usize>(q: &mut Entries) -> bool {

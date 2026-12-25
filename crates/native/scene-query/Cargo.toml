@@ -6,7 +6,7 @@ edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
-# Read-only and pure (plan/argon-tavsiye.md ADIM 08, scripts/arch/deps.mjs group `scene-query`): no command writes
+# Read-only and pure (scripts/arch/deps.mjs group `scene-query`): no command writes
 # here, so a viewer, a phone and the renderer take it without the authoring crates (application, interaction), the
 # heavy codecs (DWG, IFC) or the schema generators. The authoring crates re-export its modules under their old paths.
 [dependencies]

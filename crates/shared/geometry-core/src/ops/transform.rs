@@ -693,7 +693,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
                 z: *z,
             }
         }
-        // A cloud's place is its files': the commands refuse to move it (docs/adr/0207 §3).
+        // A cloud's place is its files': the commands refuse to move it.
         Shape::PointCloud { .. } | Shape::Record {} => shape.clone(),
         // Its path maps and its lengths scale; mirrored, the path runs back, so its body stays on the side of its
         // path it was on, its components in their order (docs/adr/0339 §1).
@@ -905,7 +905,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
                 opening: spec,
             }
         }
-        // Its affine composed: every pixel's corner goes where the drawing goes (docs/adr/0204 §7).
+        // Its affine composed: every pixel's corner goes where the drawing goes.
         Shape::Raster { affine, .. } => {
             let mut out = shape.clone();
             if let Shape::Raster { affine: a, .. } = &mut out {

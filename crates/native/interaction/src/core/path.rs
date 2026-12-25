@@ -2,7 +2,7 @@
 //! Bitişik alan: the web's `PathTool` with
 //! its `closed`, `measureOnly` and `parcelLayer` flags and its `AdjoinTool`
 //! (`adjoinTool.ts`), on its `PointInputTool` base (`drawTools.ts`), step for
-//! step. One tool, six shapes (docs/adr/0021, 0027, 0067, 0162):
+//! step. One tool, six shapes (docs/adr/0021, 0027, 0067):
 //!
 //! - points come from clicks (ortho and polar tracking applied) and from
 //!   typed text (the shared grammar, `point_text`);
@@ -16,21 +16,21 @@
 //!   last edge; Genişlik (E) asks the start width, then the end width (Enter:
 //!   the same), the next edge tapers and the ones after keep the end width,
 //!   each edge keeping the widths it was drawn with (not in a program without
-//!   a polyline's widths, KentOS GIS, docs/adr/0802);
+//!   a polyline's widths, KentOS GIS);
 //!   in line mode U continues the last direction by a typed length; G takes
 //!   the last point back;
 //! - closed: giving the first corner again closes and finishes the area:
 //!   typed exactly, or clicked within the snap aperture once there are three
 //!   corners; in arc mode the closing edge is the arc being drawn (ADR 0018);
 //! - a confirm with enough points (3 closed, 2 open) writes one object in
-//!   one undo step through a product command, as the web's tool does: a
+//!   one undo step through a product command: a
 //!   closed area through `cad.polygon.create` (docs/adr/0022), a polyline
 //!   through `cad.polyline.create` (docs/adr/0027), a parcel through
 //!   `cad.entities.create` on the parcel layer, numbered; the measuring
 //!   shapes write nothing and say the length, or the area and perimeter;
 //!   with fewer points it warns, writes nothing and starts over.
 //!
-//! Bitişik alan (docs/adr/0162 §3) draws an open path whose ends lie in or on
+//! Bitişik alan draws an open path whose ends lie in or on
 //! the neighbouring areas; the region it closes with them is written, filled
 //! in the preview as the cursor goes (`adjoin`). With no region, Enter says
 //! why and the path stays.
@@ -892,7 +892,7 @@ fn ground_rows(rings: &[Ring], closed: bool, cx: &Context<'_>) -> Vec<(String, S
         .collect()
 }
 
-/// Mesafe ölç's and Alan hesapla's measure on the ellipsoid and on the ground (docs/adr/0171 §4a), said.
+/// Mesafe ölç's and Alan hesapla's measure on the ellipsoid and on the ground, said.
 fn say_ground(rings: &[Ring], closed: bool, cx: &mut Context<'_>) {
     for line in ground::lines(cx.doc.settings(), rings, closed, &cx.format()) {
         cx.say(Level::Info, line);

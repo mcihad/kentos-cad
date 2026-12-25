@@ -475,11 +475,11 @@ pub struct Observation {
     pub hidden_layers: Vec<String>,
     pub locked_layers: Vec<String>,
     pub layers: Vec<String>,
-    /// The layer tree's counts by path, as its rows show them (docs/adr/0211 §4).
+    /// The layer tree's counts by path, as its rows show them.
     pub layer_counts: std::collections::BTreeMap<String, String>,
     /// The layers' Katman çizimi by path, where they have one (docs/adr/0226 §3, §4).
     pub layer_compose: std::collections::BTreeMap<String, serde_json::Value>,
-    /// Every object's label pins, by its id, where it has any (docs/adr/0212 §2).
+    /// Every object's label pins, by its id, where it has any.
     pub label_pins: BTreeMap<u32, Vec<kentos_commands::LabelPin>>,
     /// The project's named views, in order (docs/adr/0789 §2).
     pub named_views: Vec<kentos_commands::NamedView>,
@@ -631,7 +631,7 @@ impl<'a> Player<'a> {
     }
 
     /// Puts the pointer on the trace's point itself, a fraction of a pixel as
-    /// it may be, as the web's player does: a usage scenario's pictures of the
+    /// it may be: a usage scenario's pictures of the
     /// two platforms then show what the same points give (`kentos-cad
     /// kullan`). The tests keep the screen's device pixels.
     pub fn exact_pointer(&mut self) {
@@ -704,7 +704,7 @@ impl<'a> Player<'a> {
         done
     }
 
-    /// The drawing area's labels placed and kept as drawing it does every frame (docs/adr/0212 §3.8):
+    /// The drawing area's labels placed and kept as drawing it does every frame:
     /// the label tools find the label clicked among them, and the player draws no picture.
     fn keep_labels(&self) {
         let camera = &self.app.viewport.camera;

@@ -1,4 +1,4 @@
-//! Geometri işlemleri (docs/adr/0201): the processing tools' buffers,
+//! Geometri işlemleri: the processing tools' buffers,
 //! clipping, overlays, dissolving, validity and repair, simplifying and
 //! reprojecting of whole layers, over the core's overlay (areas exact with
 //! their arcs, `geom::overlay`). An object is taken as areas, paths or points
@@ -28,7 +28,7 @@ use crate::ops::path::{Rise, edges_and_rise};
 use crate::vec2::Vec2;
 use kentos_num::hypot;
 
-/// An object as the geometry tools take it (docs/adr/0201 §1), its Zs with it (docs/adr/9407 §3).
+/// An object as the geometry tools take it, its Zs with it (docs/adr/9407 §3).
 #[derive(Clone, Debug, PartialEq)]
 pub enum Class {
     /// Its areas with their holes: a multi-part area's parts, a circle, a whole ellipse, a closed curve.
@@ -96,7 +96,7 @@ fn run_of(path: (Vec<Edge>, Rise)) -> Run {
 }
 
 /// [`run_of`], with `vertical` a straight edge whose ends are one point in plan at two Zs (a vertical edge, as
-/// Birleştir joins two ends; docs/adr/9407 §3) kept: Onar does not drop one of its Zs (plan/geometri.md GM-46).
+/// Birleştir joins two ends; docs/adr/9407 §3) kept: Onar does not drop one of its Zs.
 fn run_keeping((edges, rise): (Vec<Edge>, Rise), vertical: bool) -> Run {
     // The Zs are the edges' when they are as many, as every path kind gives them (`edges_and_rise`).
     let ends = match &rise {
@@ -135,12 +135,12 @@ fn run_keeping((edges, rise): (Vec<Edge>, Rise), vertical: bool) -> Run {
 }
 
 /// Whether two Zs at one place are two heights (a vertical edge's), not one: both known and apart by more than the
-/// tolerance. A missing one is not told apart (plan/geometri.md GM-46).
+/// tolerance. A missing one is not told apart.
 pub(crate) fn two_zs(a: Option<f64>, b: Option<f64>) -> bool {
     matches!((a, b), (Some(a), Some(b)) if (a - b).abs() > TOL)
 }
 
-/// The paths of a path object as Onar takes them: [`class_of`]'s, their vertical edges kept (plan/geometri.md GM-46).
+/// The paths of a path object as Onar takes them: [`class_of`]'s, their vertical edges kept.
 fn paths_keeping_vertical(s: &Shape) -> Vec<Run> {
     let list: Vec<(Vec<Edge>, Rise)> = match s {
         Shape::Polyline { .. } => area_parts(s).iter().map(edges_and_rise).collect(),

@@ -49,7 +49,7 @@ pub struct ImportLayer {
     /// insertion point): where a choice of layers is, without walking them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bounds: Option<Bounds>,
-    /// The fields the file gives the layer's attributes (docs/adr/0199 §6): a
+    /// The fields the file gives the layer's attributes: a
     /// Shapefile's DBF fields, the kinds of a GeoJSON's properties; a new
     /// layer takes them. Empty: none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -177,7 +177,7 @@ pub enum CrsSource {
     /// An NCZ drawing's MPROJ block (datum, projection, zone) and the
     /// SRS its TILED_XML block names (docs/adr/0138).
     Ncz,
-    /// A KML or KMZ file: OGC KML 2.2 makes it WGS 84 longitude, latitude (docs/adr/0222).
+    /// A KML or KMZ file: OGC KML 2.2 makes it WGS 84 longitude, latitude.
     Kml,
 }
 
@@ -229,7 +229,7 @@ pub struct ImportResult {
     /// Extent of the objects' defining points (shown before the import).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bounds: Option<Bounds>,
-    /// The coordinate system the file declares (GeoJSON, Shapefile; docs/adr/0046).
+    /// The coordinate system the file declares (GeoJSON, Shapefile).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub declared_crs: Option<DeclaredCrs>,
     /// Where the view shows the objects once they are in: their extent without
@@ -271,7 +271,7 @@ pub struct ImportResult {
 
 // ── Coordinate lists ─────────────────────────────
 
-/// A GNSS position as the file wrote it (docs/adr/0169 §1, §6): its kind
+/// A GNSS position as the file wrote it: its kind
 /// (`wpt`, `rtept`, `trkpt` of GPX; `gga` of NMEA), its name, its WGS 84
 /// latitude and longitude (degrees), its height as written (GPX's `ele`;
 /// GGA's above mean sea level), the geoid's height above the WGS 84
@@ -803,6 +803,6 @@ pub struct NczReadOptions {
     pub drawing_font: String,
 }
 
-// ── GeoJSON (RFC 7946) and Shapefile (docs/adr/0046) ───────────────────
+// ── GeoJSON (RFC 7946) and Shapefile ───────────────────
 
-// ── KML/KMZ and GPX (docs/adr/0222) ─────────────────────────────────────
+// ── KML/KMZ and GPX ─────────────────────────────────────

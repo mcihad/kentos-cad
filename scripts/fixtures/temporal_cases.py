@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent reference of the temporal layers' time (docs/adr/0210 §3–§5), written from the ADR without KentOS code.
+"""Independent reference of the temporal layers' time, written from the ADR without KentOS code.
 
 An attribute's text read as a moment (the date and time grammar with zones, years 1–9999, milliseconds since 1970-01-01
 on the proleptic Gregorian calendar), a moment written and shown, a moment rounded down to a unit, the slider's

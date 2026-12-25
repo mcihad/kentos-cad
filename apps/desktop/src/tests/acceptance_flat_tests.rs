@@ -1,5 +1,5 @@
 //! The acceptance corpus's flows on the desktop (the 2+1 apartment and, docs/adr/0798, the corpus's other samples,
-//! `CORPUS`). The 2+1 apartment's (plan/architecture-advanced.md ADV-07, docs/adr/0776): the
+//! `CORPUS`). The 2+1 apartment's (docs/adr/0776): the
 //! shared scenario (fixtures/acceptance/v1/flat.json, worked out by scripts/fixtures/acceptance_flat.py without
 //! KentOS code) replayed in the app through the agent link an MCP client attaches to (`desktop.attach`), undone and
 //! redone as Ctrl+Z and Ctrl+Y do it, saved and opened as the app's own; every bound object the same by its id after

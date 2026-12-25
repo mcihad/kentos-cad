@@ -10,7 +10,7 @@ use crate::identity::Uuid;
 use crate::store::Stored;
 use crate::units::UnitState;
 
-/// A node's time setting, scenario and base layer (docs/adr/0210 §2), as
+/// A node's time setting, scenario and base layer, as
 /// their undo step keeps them.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Temporal {
@@ -19,15 +19,15 @@ pub struct Temporal {
     pub replaces: Option<String>,
 }
 
-/// A layer's actions and card (docs/adr/0225 §4, §5) and its description as a dataset and derivation record
-/// (docs/adr/0633), as their undo step keeps them.
+/// A layer's actions and card (docs/adr/0225 §4, §5) and its description as a dataset and derivation record,
+/// as their undo step keeps them.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct LayerInfo {
     pub actions: Vec<kentos_contracts::LayerAction>,
     pub card: Option<kentos_contracts::InfoCard>,
     pub dataset: Option<kentos_contracts::DatasetInfo>,
     pub derivation: Option<kentos_contracts::LayerDerivation>,
-    /// Where its objects were copied from (docs/adr/9192).
+    /// Where its objects were copied from.
     pub origin: Option<kentos_contracts::LayerOrigin>,
 }
 
@@ -51,19 +51,19 @@ pub(crate) enum Op {
         before: Box<LayerStyle>,
         after: Box<LayerStyle>,
     },
-    /// A layer's fields (docs/adr/0199 §3), before and after.
+    /// A layer's fields, before and after.
     LayerFields {
         layer: String,
         before: Vec<LayerField>,
         after: Vec<LayerField>,
     },
-    /// A node's time setting, scenario and base layer (docs/adr/0210 §2), before and after.
+    /// A node's time setting, scenario and base layer, before and after.
     LayerTemporal {
         layer: String,
         before: Box<Temporal>,
         after: Box<Temporal>,
     },
-    /// A layer's filter (docs/adr/0211 §2), before and after.
+    /// A layer's filter, before and after.
     LayerFilter {
         layer: String,
         before: Option<Box<kentos_contracts::LayerFilter>>,
@@ -81,31 +81,31 @@ pub(crate) enum Op {
         before: Option<kentos_contracts::LayerGeometry>,
         after: Option<kentos_contracts::LayerGeometry>,
     },
-    /// A layer's table rules (Koşullu biçim, docs/adr/0413 §2), before and after.
+    /// A layer's table rules (Koşullu biçim), before and after.
     LayerTableStyles {
         layer: String,
         before: Vec<kentos_contracts::TableStyle>,
         after: Vec<kentos_contracts::TableStyle>,
     },
-    /// A layer's subtypes (Alt türler, docs/adr/0422), before and after.
+    /// A layer's subtypes (Alt türler), before and after.
     LayerSubtypes {
         layer: String,
         before: Option<Box<kentos_contracts::LayerSubtypes>>,
         after: Option<Box<kentos_contracts::LayerSubtypes>>,
     },
-    /// A layer's value combinations (Değer bileşimleri, docs/adr/0423), before and after.
+    /// A layer's value combinations (Değer bileşimleri), before and after.
     LayerContingents {
         layer: String,
         before: Vec<kentos_contracts::FieldGroup>,
         after: Vec<kentos_contracts::FieldGroup>,
     },
-    /// A layer's record rules (Kayıt kuralları, docs/adr/0438 §1), before and after.
+    /// A layer's record rules (Kayıt kuralları), before and after.
     LayerRules {
         layer: String,
         before: Vec<kentos_contracts::LayerRule>,
         after: Vec<kentos_contracts::LayerRule>,
     },
-    /// A layer's indexes (Dizinler, docs/adr/0758), before and after.
+    /// A layer's indexes (Dizinler), before and after.
     LayerIndexes {
         layer: String,
         before: Vec<kentos_contracts::LayerIndex>,

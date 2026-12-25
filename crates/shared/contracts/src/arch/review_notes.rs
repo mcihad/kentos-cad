@@ -1,7 +1,7 @@
 //! Review notes a drawing carries (docs/adr/1000 §2): comments bound to objects, a sheet or a named view, kept apart
 //! from the design. A note is never drawn, plotted, picked or measured; its stamps say which state of an object it
 //! was written for, so a later change shows the note as stale. The file reader checks the structure here; the
-//! commands check the drawing (that an anchor, sheet or view exists). Since schema 215 (docs/adr/4140) a note may
+//! commands check the drawing (that an anchor, sheet or view exists). Since schema 215 a note may
 //! record a decision a command took on a reviewer's word (Detay eşleştirme's), as a record rather than an attribute.
 
 use serde::{Deserialize, Serialize};
@@ -68,7 +68,7 @@ pub struct ReviewAnchor {
     pub block_stamp: Option<String>,
 }
 
-/// A decision a note records (docs/adr/4140), kept apart from the feature it is about: the
+/// A decision a note records, kept apart from the feature it is about: the
 /// command whose decision it is, the candidate (its persistent id) and its source's name, what was decided as the
 /// command was given it (a single source's candidate accepted, its class corrected to a class's id, its missing fields
 /// given, or it rejected with a reason), and the asset the candidate's group was written as or tied to (none for a
@@ -141,7 +141,7 @@ pub struct ReviewNote {
     pub anchors: Vec<ReviewAnchor>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub replies: Vec<ReviewReply>,
-    /// Schema 215 (docs/adr/4140): the decision the note records.
+    /// Schema 215: the decision the note records.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub decision: Option<ReviewDecision>,
 }
@@ -175,7 +175,7 @@ pub fn review_id_ok(id: &str) -> bool {
         })
 }
 
-/// What is wrong with a note's decision (docs/adr/4140): its labels and ids, that it says something (accept, a class,
+/// What is wrong with a note's decision: its labels and ids, that it says something (accept, a class,
 /// fields or a rejection), never accept with reject nor a rejection with an asset, and that the note is bound to its
 /// candidate and its asset.
 fn decision_problem(n: &ReviewNote, d: &ReviewDecision) -> Option<String> {
@@ -292,7 +292,7 @@ fn note_problem(n: &ReviewNote) -> Option<String> {
     None
 }
 
-/// Whether any note records a decision (schema 215, docs/adr/4140).
+/// Whether any note records a decision (schema 215).
 pub fn review_notes_have_decisions(notes: &[ReviewNote]) -> bool {
     notes.iter().any(|n| n.decision.is_some())
 }

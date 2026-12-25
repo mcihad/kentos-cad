@@ -410,7 +410,7 @@ pub struct WindingIndex<'a> {
 }
 
 impl WindingIndex<'static> {
-    /// An index that keeps its edges (docs/adr/0220: many points against one set, kept beside other indexes).
+    /// An index that keeps its edges (many points against one set, kept beside other indexes).
     pub fn owned(edges: Vec<Edge>) -> WindingIndex<'static> {
         WindingIndex::build(Cow::Owned(edges))
     }
@@ -606,7 +606,7 @@ impl Circles {
     /// 1.4·10⁻⁵ m), so their pieces lying on top of each other would end at
     /// different vertices and never be merged: a disc at a corner and the
     /// next edge's capsule end around the same corner, eroding a buffer's
-    /// boundary (docs/adr/0221 §10).
+    /// boundary.
     fn on_one(&mut self, e: Edge) -> Edge {
         let Edge::Arc { c, r, sweep, .. } = e else {
             return e;
@@ -732,8 +732,7 @@ fn build_with<D: Counts, L: Limits>(
     });
     // A crossing within TOL of a third edge cuts that one too: two curves crossing at a shallow angle right
     // beside a third (a line touching two nearly identical circles, as eroding a buffer's tangent corners does)
-    // bound with it slivers thinner than TOL, whose sides would end at different vertices and never be merged
-    // (docs/adr/0221 §10).
+    // bound with it slivers thinner than TOL, whose sides would end at different vertices and never be merged.
     // A place is tried once (arcs on one circle meet another edge at the very same place); an arc on the circle of
     // the crossing's own arc is cut there by its own pair with the other edge.
     let mut tried: QuickMap<(u64, u64), ()> = QuickMap::default();
@@ -1152,7 +1151,7 @@ pub fn classify_with(
 /// point: circles through one corner, eroding a buffer's boundary) is
 /// stepped off by less than the edges merged into it stray, and may be kept
 /// the wrong way or not at all; one such piece breaks a ring and with it a
-/// whole face (docs/adr/0221 §10). Where a vertex is short, the shaky
+/// whole face. Where a vertex is short, the shaky
 /// pieces' use is changed along the shortest path of them to a vertex short
 /// the other way: kept forward, kept backward, or dropped. Cut pieces kept
 /// both ways stay as they are.
@@ -1451,7 +1450,7 @@ mod tests {
         }
     }
 
-    /// Two circles 10⁻¹⁰ m apart are one (docs/adr/0221 §10): a third crossing them at a shallow angle (7·10⁻⁶ rad)
+    /// Two circles 10⁻¹⁰ m apart are one: a third crossing them at a shallow angle (7·10⁻⁶ rad)
     /// would meet them 1,4·10⁻⁵ m apart; on one circle their pieces merge, as many as with the one circle alone.
     #[test]
     fn circles_within_tol_are_one() {
@@ -1467,7 +1466,7 @@ mod tests {
         assert_eq!(two.pieces.len(), one.pieces.len());
     }
 
-    /// A crossing within TOL of a third edge cuts it (docs/adr/0221 §10): a line touching two circles 4·10⁻⁵ m apart
+    /// A crossing within TOL of a third edge cuts it: a line touching two circles 4·10⁻⁵ m apart
     /// passes 8·10⁻¹¹ m from where they cross and is cut there, so between its touching points it lies on the
     /// circles' pieces: two pieces there, not three.
     #[test]

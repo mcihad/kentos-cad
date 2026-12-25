@@ -1,4 +1,4 @@
-//! A route's measures (M) carried to an edit's new vertices (docs/adr/0224 §2), and a path's length in space. The
+//! A route's measures (M) carried to an edit's new vertices, and a path's length in space. The
 //! measures are not Zs: the operations give the Zs of the vertices they keep and make themselves (docs/adr/9407 §3),
 //! and nothing carries a Z by place. An edit's geometry comes without measures; each vertex of the result takes one
 //! from the objects the edit started from, by the first of these rules that reaches it (docs/adr/0142 §4, kept for

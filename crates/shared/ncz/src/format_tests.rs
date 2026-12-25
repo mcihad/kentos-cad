@@ -1,4 +1,4 @@
-//! format.rs's tests (kept beside it so the file stays under the size limit; plan/bakim.md BK-40).
+//! format.rs's tests (kept beside it so the file stays under the size limit).
 
 use super::*;
 
@@ -21,7 +21,7 @@ fn the_legacy_code_page_is_latin_1_with_six_turkish_letters() {
 }
 
 /// A record of a type no reader knows with nothing past its header holds no object: counted apart, not as lost
-/// (the city plan NCZ: three of type 0 and the file's last, of type 14; plan/render.md RM-17).
+/// (the city plan NCZ: three of type 0 and the file's last, of type 14).
 #[test]
 fn a_record_of_an_unknown_type_with_nothing_past_its_header_is_empty_not_lost() {
     // A geometry block: its tag, its size (the four bytes past it and its body, less its type's two), its type

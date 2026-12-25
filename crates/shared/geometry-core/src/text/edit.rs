@@ -171,7 +171,7 @@ pub fn find_all(text: &str, find: &str, caseless: bool, whole_word: bool) -> Vec
 }
 
 /// Whether `text` answers a search for `pattern` (the point editor's
-/// search box, docs/adr/0153 §2): caseless the Turkish way; with a `*` the
+/// search box): caseless the Turkish way; with a `*` the
 /// pattern matches the whole text (`*` any run of characters), without one
 /// it is somewhere in it. An empty pattern is in every text.
 pub fn search(text: &str, pattern: &str) -> bool {

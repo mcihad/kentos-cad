@@ -1,4 +1,4 @@
-//! Map services in the project file (docs/adr/0208 §2, docs/specs/kcad-v2.md
+//! Map services in the project file (docs/specs/kcad-v2.md
 //! §6.1, §6.4.7, §6.5): document schema 32 is written only for a drawing with
 //! a layer drawn from a service, a layer whose objects came from a source, or
 //! the project's connections; every other drawing keeps its schema and its

@@ -20,7 +20,7 @@
 //!   opens the copy as unsaved work without a file (Save asks where; no file is
 //!   written over by itself), Sonra keeps it for the next start, Sil deletes it.
 //! - Every program keeps its copies in the same folder; a copy says the module
-//!   its drawing belongs to (docs/adr/0802). A module's program offers its own
+//!   its drawing belongs to. A module's program offers its own
 //!   module's copies and those of no module (a copy written before modules
 //!   were kept too); the others wait for their own program. kentos-cad offers
 //!   every one.

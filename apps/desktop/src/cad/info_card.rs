@@ -3,7 +3,7 @@
 //! clicked at and following the view, never outside the drawing. The object's
 //! kind, layer and values; its photos (a click opens the viewer) and other
 //! attachments. × closes it, as Esc and a click on nothing do.
-//! Seç puts the object in the drawing's selection (docs/adr/9341); Bilgi itself never changes the selection.
+//! Seç puts the object in the drawing's selection; Bilgi itself never changes the selection.
 
 use iced::widget::text::Wrapping;
 use iced::widget::{Column, Row, button, column, container, row};
@@ -20,7 +20,7 @@ use crate::icons::from_web;
 use crate::object_info::ObjectCard;
 use crate::photo_view::{self, Fit};
 
-/// The card's width, as the web's.
+/// The card's width.
 const WIDTH: f32 = 300.0;
 const GAP: Vector = Vector::new(14.0, 14.0);
 
@@ -29,9 +29,9 @@ pub enum Event {
     Close,
     /// One of the object's attachments, opened (a photo in the viewer).
     Attachment(Slot, usize),
-    /// Sonraki: the next of the objects under the click (docs/adr/9145).
+    /// Sonraki: the next of the objects under the click.
     Next,
-    /// Seç: the card's object chosen (docs/adr/9341).
+    /// Seç: the card's object chosen.
     Choose,
 }
 
@@ -69,7 +69,7 @@ fn card_body<'a>(
         let rows = card.rows.iter().fold(
             Pairs::new().spacing_x(10.0).spacing_y(2.0),
             |rows, (k, v)| {
-                // A value never written, muted as the table draws it (docs/adr/9188).
+                // A value never written, muted as the table draws it.
                 let null = v == crate::object_info::NULL;
                 let value = label::body(if v.is_empty() {
                     "—".to_owned()
@@ -129,7 +129,7 @@ fn card_body<'a>(
             .style(style::button::ghost),
         );
     }
-    // The object's own action (docs/adr/9341).
+    // The object's own action.
     body = body.push(
         button(label::caption("Seç"))
             .on_press(msg(Event::Choose))
@@ -146,7 +146,7 @@ impl App {
         let card = self.slot_card(slot)?;
         let views = self.attachment_views(slot);
         let body = card_body(self, &card, (slot, views));
-        // Overlapping objects under the click: how many, which, and the next (docs/adr/9145).
+        // Overlapping objects under the click: how many, which, and the next.
         let body = self.with_place(body);
         let [x, y] = self.viewport.camera.world_to_screen(at);
         let framed = container(column![body])
@@ -160,7 +160,7 @@ impl App {
         ))
     }
 
-    /// Where the card is among the click's objects (docs/adr/9145): its place from 0 and how many there are; none when it
+    /// Where the card is among the click's objects: its place from 0 and how many there are; none when it
     /// is none of them.
     pub(crate) fn info_place(&self) -> Option<(usize, usize)> {
         let (slot, _) = self.info_card?;
@@ -170,7 +170,7 @@ impl App {
             .map(|i| (i, hits.len()))
     }
 
-    /// `body` with the card's place under it and Sonraki, when the click has more than it (docs/adr/9145).
+    /// `body` with the card's place under it and Sonraki, when the click has more than it.
     fn with_place<'a>(&self, body: Element<'a, Message>) -> Element<'a, Message> {
         let Some((i, total)) = self.info_place().filter(|(_, t)| *t > 1) else {
             return body;

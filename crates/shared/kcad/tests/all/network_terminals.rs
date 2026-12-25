@@ -1,4 +1,4 @@
-//! A network's terminals and subnetworks in the project file (docs/adr/0557, docs/specs/kcad-v2.md §6.4.8): document
+//! A network's terminals and subnetworks in the project file (docs/specs/kcad-v2.md §6.4.8): document
 //! schema 93 is written only when a network has one, every other drawing keeps its schema and its bytes; they come back
 //! as written; the writer refuses what the reader would.
 

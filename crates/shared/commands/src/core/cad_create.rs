@@ -95,7 +95,7 @@ pub struct NewObject {
     /// from the current line type. Absent: its layer's (katmana göre).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line_type: Option<crate::layer::LineType>,
-    /// Its own project line type by its name (docs/adr/0313 §1, 2720): a type of the project's line types, its
+    /// Its own project line type by its name (docs/adr/0313 §1): a type of the project's line types, its
     /// nearest built-in the object's `lineType` unless one is given. Absent: none (its `lineType`, or its layer's).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line_pattern: Option<String>,
@@ -168,7 +168,7 @@ pub struct NewObject {
 /// text's object, in order: no object of the drawing has that id), then
 /// `invalid_attribute` and `attribute_required` (each object's attributes by
 /// the layer's fields, objects in order, names in theirs, at
-/// `objects[i].attrs.<name>`; docs/adr/0199 §2), then an associative
+/// `objects[i].attrs.<name>`), then an associative
 /// dimension's places (docs/adr/0250): `entity_not_found` (a live
 /// reference's object, at `objects[i].geometry.refs.<point>.uid`),
 /// `no_such_place` (a place its object has not, at `….place`); on the
@@ -181,7 +181,7 @@ pub struct NewObject {
 /// whatever coordinates were given for it; a broken reference's point is
 /// written as given.
 ///
-/// A layer with fields (docs/adr/0199 §2): a value given to a field's key is
+/// A layer with fields: a value given to a field's key is
 /// written in its canonical text; a value that does not keep the field's
 /// rules is refused (`invalid_attribute`), an empty one of a required field
 /// too (`attribute_required`); a field an object does not give takes its

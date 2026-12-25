@@ -1,4 +1,4 @@
-//! Eleman tipleri (docs/adr/8106 §5; plan/bim-plan.md BIM-12; `arch.elementTypes`): the project's column, beam, slab,
+//! Eleman tipleri (docs/adr/8106 §5): the project's column, beam, slab,
 //! roof, railing and stair types, each with the elements following it counted (those keeping a value of their own,
 //! those at an older version). The chosen type's values are typed in the project's unit; before Uygula the plan of
 //! `cad.elementtypes.edit` says what the change does. Yeni tip ▾ starts a type of a kind or makes one from the selected

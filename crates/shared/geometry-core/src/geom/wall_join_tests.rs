@@ -1,4 +1,4 @@
-//! wall_join.rs's tests (kept beside it so the file stays under the size limit; plan/bakim.md BK-40).
+//! wall_join.rs's tests (kept beside it so the file stays under the size limit).
 
 use super::*;
 use crate::geom::wall::{Component, Justify};

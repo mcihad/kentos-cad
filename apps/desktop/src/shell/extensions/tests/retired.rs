@@ -1,4 +1,4 @@
-//! A retired extension (plan/eklenti.md ADIM 22A › Emeklilik ve devir; docs/adr/8057 §119): its publisher's words and
+//! A retired extension (docs/adr/8057 §119): its publisher's words and
 //! its replacement in the manager, by name when installed, else a press away in the catalogs' list.
 
 use kentos_extensions::manifest::Deprecation;

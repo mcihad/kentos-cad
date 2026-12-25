@@ -62,7 +62,7 @@ pub(crate) fn after(delay: Duration, message: Message) -> iced::Task<Message> {
     iced::Task::perform(wait, |message| message.ok()).and_then(iced::Task::done)
 }
 
-/// A route's first and last measure in walked order (docs/adr/0224 §6); none without one.
+/// A route's first and last measure in walked order; none without one.
 fn measure_span(e: &Entity) -> Option<(f64, f64)> {
     let paths = kentos_native_application::elevation::measure_paths(e);
     let mut ms = paths.iter().flat_map(|p| p.zs.iter().flatten().copied());
@@ -148,7 +148,7 @@ pub(crate) fn card(
             rows.push((name, format.length(length), true));
         }
     }
-    // A route's measures (docs/adr/0224 §6): from its first measured vertex to its last.
+    // A route's measures: from its first measured vertex to its last.
     if let Some((first, last)) = measure_span(e) {
         let t = |m: f64| kentos_geometry_core::display::fixed(m, format.length_decimals);
         rows.push(("M", format!("{} → {}", t(first), t(last)), true));

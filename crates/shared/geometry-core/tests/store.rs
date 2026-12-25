@@ -377,7 +377,7 @@ fn check(path: &std::path::Path) {
 }
 
 /// A recorded `labels` answer without the objects' label records (centre,
-/// corner, beside, along: 2–5), which the store writes no more (docs/adr/0212).
+/// corner, beside, along: 2–5), which the store writes no more.
 fn without_object_labels(v: &Value) -> Value {
     let list = v.as_array().expect("records");
     Value::Array(

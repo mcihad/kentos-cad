@@ -666,7 +666,7 @@ fn host(e: HeadlessError) -> Value {
     refused(e.code, e.message)
 }
 
-/// What an agent may read of `value`, an answer about a local drawing (docs/adr/0738 §1): the values of the fields
+/// What an agent may read of `value`, an answer about a local drawing: the values of the fields
 /// the drawing hides cut (`kentos_headless::Veil`).
 fn veiled(s: &Session, value: Value) -> Value {
     match kentos_headless::Veil::of(s.document()) {
@@ -814,7 +814,7 @@ fn opened(server: &mut Server, session: Session) -> Result<Value, Value> {
     }
     let handle = Uuid::new_v4().to_string();
     let summary = session.summary();
-    // The fields the drawing hides from an agent are named (docs/adr/0738 §1).
+    // The fields the drawing hides from an agent are named.
     let summary = match kentos_headless::Veil::of(session.document()) {
         Some(veil) => veil.summary(summary),
         None => summary,
@@ -1227,8 +1227,8 @@ fn run(server: &mut Server, name: &str, args: &Value) -> Result<Value, Value> {
             let (s, _) = session(server, args)?;
             // The call's way is checked as before; the protocol answers.
             Op::parse(text(args, "op").unwrap_or("execute")).map_err(host)?;
-            // An agent reads no value of a field the drawing hides (docs/adr/0738 §1), filters, sorts and
-            // computes with none, and writes no file holding one (docs/adr/0743).
+            // An agent reads no value of a field the drawing hides, filters, sorts and
+            // computes with none, and writes no file holding one.
             let result = match s.call_for_agent(envelope_of(command, args)) {
                 Ok(result) => veiled(s, result),
                 Err(e) => return Err(veiled_host(s, e)),

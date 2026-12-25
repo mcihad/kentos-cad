@@ -1,4 +1,4 @@
-//! The rules of a project's address data (docs/adr/0229 §2) against
+//! The rules of a project's address data against
 //! fixtures/geocode/v1/rules.json: each case's words; the values and the
 //! verdicts are the independent reader's (scripts/fixtures/address_rules_cases.py).
 //! `KENTOS_WRITE_ADDRESS_RULES=1` writes the words where the verdicts agree;

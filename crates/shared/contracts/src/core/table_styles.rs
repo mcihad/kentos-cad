@@ -1,4 +1,4 @@
-//! Koşullu biçim (docs/adr/0413 §1): how the attribute table shows a layer's rows and cells by
+//! Koşullu biçim: how the attribute table shows a layer's rows and cells by
 //! conditions. Each rule is a condition over the record (the
 //! expression language, the layer's fields by name), where it paints (the whole row, or one field's
 //! cell), and what it gives: a background colour, a text colour, bold. The first rule that holds
@@ -19,7 +19,7 @@ fn is_false(b: &bool) -> bool {
     !*b
 }
 
-/// One rule of a layer's table (docs/adr/0413 §1).
+/// One rule of a layer's table.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -40,7 +40,7 @@ pub struct TableStyle {
     pub bold: bool,
 }
 
-/// What a cell shows by the rules that hold for it (docs/adr/0413 §1).
+/// What a cell shows by the rules that hold for it.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct CellLook {
     pub background: Option<String>,

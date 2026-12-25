@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The shared cases of `cad.xrefs.edit` and `cad.xrefs.list` (docs/adr/0348; plan/cad.md CAD-REF-05…14).
+"""The shared cases of `cad.xrefs.edit` and `cad.xrefs.list` (docs/adr/0348).
 
     python3 scripts/fixtures/xref_command_cases.py           # writes the files
     python3 scripts/fixtures/xref_command_cases.py --check   # writes nothing; compares

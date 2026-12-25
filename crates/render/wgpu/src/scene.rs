@@ -23,7 +23,7 @@
 //! last. Colours are resolved here: the object's own
 //! colour, else its layer's; theme tokens through the host's palette.
 //! Dimensions are their layout's lines here, their values text over the
-//! scene (the host's, as on the web); text objects are the host's too. A
+//! scene (the host's); text objects are the host's too. A
 //! dimension the core cannot lay out is counted, not guessed at.
 
 use std::collections::{BTreeMap, HashMap};
@@ -285,7 +285,7 @@ pub fn grid_spacing(scale: f64, min_px: f64) -> (f64, f64) {
 
 /// More grid lines than this across a view are no grid at its spacing: the view's box is not finite or the spacing is
 /// below its coordinates' precision (a drawing of numbers near the largest float, shown whole). None are drawn; the
-/// count stays bounded (an unbounded count looped without end, plan/render.md RM-16).
+/// count stays bounded (an unbounded count looped without end).
 const MOST_GRID_LINES: f64 = 20_000.0;
 
 /// The whole multiples of `minor` from `from` to `to` (both finite): the first and how many, or none when there would be
@@ -301,8 +301,8 @@ fn grid_steps(from: f64, to: f64, minor: f64) -> Option<(f64, u32)> {
 }
 
 /// Grid lines across `area` (absolute world coordinates), on round world
-/// values so that they fall on round TM values, relative to `origin` (the
-/// web's `buildGrid`): the minor lines one drawn layer, the major lines the
+/// values so that they fall on round TM values, relative to `origin`:
+/// the minor lines one drawn layer, the major lines the
 /// next, in `colors` (minor, major). None when the area is not finite or would
 /// take more than [`MOST_GRID_LINES`].
 pub fn build_grid(
@@ -607,7 +607,7 @@ pub struct Highlight {
 /// highlighted by its layout's lines, a construction line inside `clip`
 /// (the construction part's box); text is the host's.
 ///
-/// In a deep view (`deep`, plan/render.md RM-24) every segment and fill ring
+/// In a deep view (`deep`) every segment and fill ring
 /// is split where it crosses the view's box and its curves are round in it
 /// (`geom::deep`): the pieces in the view have their ends near it, so they lie
 /// where the deep view's scene draws its objects however deep the view.
@@ -1031,7 +1031,7 @@ const STRAIGHT_ON: u32 = 1024;
 /// Appends a part's arrays, layer by layer.
 struct Builder {
     origin: Vec2,
-    /// A deep view's box (plan/render.md RM-24): segments and fill rings are split where they cross its edge.
+    /// A deep view's box: segments and fill rings are split where they cross its edge.
     deep: Option<Bounds>,
     fills: Vec<FillVertex>,
     segments: Vec<SegmentInstance>,
@@ -1575,7 +1575,7 @@ fn shape(entity: &Entity) -> Shape {
             opacity: i.image.opacity,
             z: i.image.z,
         },
-        // A raster of an older file (docs/adr/0204): its frame is drawn, its pixels are not.
+        // A raster of an older file: its frame is drawn, its pixels are not.
         Entity::Raster(r) => {
             Shape::Raster {
                 affine: r.raster.affine,
@@ -1600,7 +1600,7 @@ fn shape(entity: &Entity) -> Shape {
                         kentos_geometry_core::api::json::Json::parse(&d.to_json_text()).ok()
                     })
                     .map(Box::new),
-                // A GeoPackage tile table it shows (docs/adr/0627 §3): its table, zoom and window's first pixel.
+                // A GeoPackage tile table it shows: its table, zoom and window's first pixel.
                 tiles: r
                     .raster
                     .tiles
@@ -1617,7 +1617,7 @@ fn shape(entity: &Entity) -> Shape {
                     .map(Box::new),
             }
         }
-        // A record is not drawn (docs/adr/0410).
+        // A record is not drawn.
         Entity::Record(_) => Shape::Record {},
         // A wall (docs/adr/0339): as the application turns one.
         Entity::Wall(_) => kentos_native_style::entity_shape(entity),
@@ -1636,7 +1636,7 @@ fn shape(entity: &Entity) -> Shape {
         | Entity::Railing(_)
         | Entity::Tag(_)
         | Entity::ViewMark(_) => kentos_native_style::entity_shape(entity),
-        // A point cloud of an older file (docs/adr/0207): its plan is drawn, its points are not.
+        // A point cloud of an older file: its plan is drawn, its points are not.
         Entity::PointCloud(c) => Shape::PointCloud {
             bounds: c.cloud.bounds,
             count: c.cloud.count as f64,

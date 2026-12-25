@@ -1,4 +1,4 @@
-//! The shell layer's modules (plan/bakim.md BK-34): the window, its panels and menus, the files, the cloud, the
+//! The shell layer's modules: the window, its panels and menus, the files, the cloud, the
 //! extensions, and what every project's program shares. Each is named from the crate's root as before (`crate::app` is
 //! this module's `app`): lib.rs re-exports what is declared here.
 //!
@@ -7,16 +7,16 @@
 
 #[cfg(target_os = "macos")]
 pub(crate) mod accessibility;
-// Memory a large job freed, given back to the system (plan/render.md RM-19).
+// Memory a large job freed, given back to the system.
 pub mod active_level;
-// What follows every message (plan/bakim.md BK-33): the hook as the shell knows it, and the program's list of them.
+// What follows every message: the hook as the shell knows it, and the program's list of them.
 pub(crate) mod after;
 pub(crate) mod aids;
 pub(crate) mod alias_profile;
 pub mod app;
 pub mod app_menu;
 pub mod appearance;
-// What a tool asked the host to do once the update is over (plan/bakim.md BK-33).
+// What a tool asked the host to do once the update is over.
 pub mod asked;
 // Asistan: the user's own AI agent (docs/adr/8056 §4).
 pub(crate) mod assistant;

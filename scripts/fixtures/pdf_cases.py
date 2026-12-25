@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The PDF reader's shared cases (docs/adr/0351 §2; plan/cad.md CAD-REF-17, 18).
+"""The PDF reader's shared cases (docs/adr/0351 §2).
 
     python3 scripts/fixtures/pdf_cases.py           # writes the files
     python3 scripts/fixtures/pdf_cases.py --check   # writes nothing; compares

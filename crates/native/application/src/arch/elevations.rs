@@ -819,7 +819,7 @@ pub fn utc_now() -> String {
     format!("{text}Z")
 }
 
-/// Whether the elevation on a layer is stale (`cad.datasets.describe`'s word for it, docs/adr/0633 §3).
+/// Whether the elevation on a layer is stale (`cad.datasets.describe`'s word for it).
 pub fn is_stale(doc: &Document, layer: &str, d: &LayerDerivation) -> Option<bool> {
     let r = record_of(d)?;
     Some(standing(doc, layer, &r).state != ElevationState::Current)

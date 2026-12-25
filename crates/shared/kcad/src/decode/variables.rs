@@ -1,4 +1,4 @@
-//! Schema 37's variables (docs/specs/kcad-v2.md §6.4.9, docs/adr/0214 §2.3):
+//! Schema 37's variables (docs/specs/kcad-v2.md §6.4.9):
 //! the settings' `variables`, read field by field and then checked whole by
 //! the contract's rules (`variables_problem`), as the writers check them; an
 //! empty list is refused (a writer leaves it out).

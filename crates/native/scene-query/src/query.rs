@@ -85,7 +85,7 @@ pub enum Method {
     /// circles and ellipses from their source (CLAUDE.md §23.3).
     #[default]
     Plane,
-    /// On the project's ellipsoid: geodesics (docs/adr/0171), metres.
+    /// On the project's ellipsoid: geodesics, metres.
     Ellipsoid,
     /// On the ground at the project's mean ellipsoidal height, metres.
     Ground,

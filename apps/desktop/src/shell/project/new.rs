@@ -1,4 +1,4 @@
-//! Yeni proje: a building's drawing, made at once (docs/adr/0802, 8007): metres at 1:100, local coordinates, its ground
+//! Yeni proje: a building's drawing, made at once (docs/adr/8007): metres at 1:100, local coordinates, its ground
 //! floor and the technical drawing layers. Proje ayarları changes them later. Unsaved work on screen is asked about
 //! first.
 

@@ -268,7 +268,7 @@ pub struct Program {
     /// Line weights hidden (Kalınlık off): every line one pixel, a
     /// dimension's own weights too (docs/adr/0205 §6).
     hairlines: bool,
-    /// A data layer's line widths on the model screen, in px (docs/adr/9115).
+    /// A data layer's line widths on the model screen, in px.
     screen_widths: bool,
 }
 
@@ -320,7 +320,7 @@ impl Program {
         };
         let aspects = aspects_of(v.get("assets"));
         let hairlines = matches!(v.get("hairlines"), Json::Bool(true));
-        // A data layer's line widths on the model screen (docs/adr/9115).
+        // A data layer's line widths on the model screen.
         let screen_widths = matches!(v.get("screenWidths"), Json::Bool(true));
         Ok(Program {
             symbols,
@@ -383,12 +383,12 @@ pub struct View {
     /// The drawing's own looks (`MODE_SET`) dash a CAD line type along the source
     /// curve itself (docs/adr/1122); off, the renderer measures the drawn chords.
     pub cad_phase: bool,
-    /// Deep zoom (plan/render.md RM-24): a box round the view and the curves' tolerance in it. Every path's and
+    /// Deep zoom: a box round the view and the curves' tolerance in it. Every path's and
     /// ring's segments are split where they cross the box's edge (`geom::deep`), so the pieces in the view have their
     /// ends near it; circles, arcs, ellipses and bulged edges are round to the tolerance in and near the box; inserts
     /// are drawn out and the far levels left off. None: the drawing as it is.
     pub deep: Option<Deep>,
-    /// The screen's curves round to this world tolerance at every point (plan/render.md RM-09): circles, arcs, ellipses
+    /// The screen's curves round to this world tolerance at every point: circles, arcs, ellipses
     /// and bulged edges drawn with as many chords as keep them within it, where a deep view does not draw them (its own
     /// box and tolerance). The drawing area gives the quarter pixel at the deep view's threshold, so they stay round
     /// at every zoom short of it. Not in a plot or a block's definition. None: 72 chords a turn.
@@ -628,7 +628,7 @@ fn output_parts(
     env: &Env<'_>,
     cx: &mut Cx,
 ) -> Vec<Geom> {
-    // A deep view's curves round in its box; the screen's round everywhere to its tolerance (plan/render.md RM-09).
+    // A deep view's curves round in its box; the screen's round everywhere to its tolerance.
     let round = cx.deep.or(cx.curve_tolerance.map(deep::everywhere));
     if let Some(d) = round
         && let Some(parts) = deep::curve(s, &d)

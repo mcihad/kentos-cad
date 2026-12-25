@@ -106,7 +106,7 @@ fn stand_in_desktop(path: &std::path::Path) -> std::thread::JoinHandle<()> {
     })
 }
 
-/// A program's link standing in for it (docs/adr/0802): every connection's `hello` answered with `name`, for
+/// A program's link standing in for it: every connection's `hello` answered with `name`, for
 /// `connections` connections, each on a thread of its own while it lasts.
 #[cfg(unix)]
 fn named_link(path: &std::path::Path, name: &'static str, connections: usize) {

@@ -478,7 +478,7 @@ pub(crate) struct Ctx<'a> {
 
 impl Ctx<'_> {
     /// The scope for an item: a text tied to a map reads that map's scale as `@olcek` and its north facts
-    /// (`@yakinsama`, `@manyetik_sapma`, `@grid_manyetik`, docs/adr/1900).
+    /// (`@yakinsama`, `@manyetik_sapma`, `@grid_manyetik`).
     pub fn scope_for(&self, item: &Item) -> Scope {
         let mut s = self.scope.clone();
         if let Some((id, m)) = item
@@ -526,7 +526,7 @@ fn primary_of(drawn: &[(Item, bool)], maps: &BTreeMap<ItemId, map::MapFrame>) ->
     })
 }
 
-/// A map's north facts into a scope (docs/adr/1900): the date is the scope's `@tarih` (a sheet's or the project's
+/// A map's north facts into a scope: the date is the scope's `@tarih` (a sheet's or the project's
 /// variable of that name, else today's), as the north arrow reads it.
 fn north_builtins(s: &mut Scope, inputs: &RenderInputs, id: &str, m: &map::MapFrame) {
     let date = match s.lookup("@tarih") {
@@ -580,7 +580,7 @@ fn builtins(book: &SheetBook, sheet: &Sheet, inputs: &RenderInputs, scope: &mut 
     };
     scope.builtin("kagit", VarValue::Text(paper));
     scope.builtin("koordinat_sistemi", text(crs));
-    // The coordinate facts (docs/adr/1680): the project's, never typed on the sheet.
+    // The coordinate facts: the project's, never typed on the sheet.
     scope.builtin("datum", text(&project.datum));
     scope.builtin("elipsoit", text(&project.ellipsoid));
     scope.builtin("projeksiyon", text(&project.projection));
@@ -829,7 +829,7 @@ fn sheet_scope(
     notes: &mut Vec<Note>,
 ) -> (Scope, Vec<(Item, bool)>, BTreeMap<ItemId, MapFrame>) {
     let sheet = scene.sheet;
-    // The book's project variables, then the drawing's own (docs/adr/0214 §2.3).
+    // The book's project variables, then the drawing's own.
     let mut scope = Scope {
         sheet: sheet.variables.clone(),
         project: book

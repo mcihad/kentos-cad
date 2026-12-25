@@ -1,4 +1,4 @@
-//! A number given or not (docs/adr/9403, plan/bakim.md BK-88): the rule the geometry core was ported with for an
+//! A number given or not (docs/adr/9403): the rule the geometry core was ported with for an
 //! optional number written as a plain double. A width, a scale or a count of `0`, `−0` or NaN is not given and its
 //! default stands; any other value is given. The rule had JavaScript's name (`x || fallback`); it is the numeric
 //! base's own now, the same in behaviour.

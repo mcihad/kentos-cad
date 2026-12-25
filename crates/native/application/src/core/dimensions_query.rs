@@ -1,8 +1,8 @@
 //! `cad.dimensions.query` v1 (docs/adr/0321 §3), read only: each dimension's measured value (the core's layout of its
 //! geometry) apart from what it shows (`Format::dimension_value`: its options, and a written value with `<>` the
 //! measured one), whether what it shows is an override, and what its points follow. A written value without `<>` is
-//! not the geometry's measure: a program reading a drawing's sizes reads `measured`. The web is paused
-//! (docs/adr/0228): the desktop's handler alone, passing `fixtures/commands/v1/cad.dimensions.query.json`.
+//! not the geometry's measure: a program reading a drawing's sizes reads `measured`. The web is paused:
+//! the desktop's handler alone, passing `fixtures/commands/v1/cad.dimensions.query.json`.
 
 use kentos_commands::{
     CommandResult, DimensionBond, DimensionEntity, DimensionRead, DimensionStyle, DimensionsQuery,

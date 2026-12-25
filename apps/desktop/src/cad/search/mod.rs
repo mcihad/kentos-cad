@@ -1,5 +1,5 @@
-//! Arama, the bottom panel's data search (docs/adr/0178; the web's
-//! `ui/bottom/SearchPanel.ts`): the search box over every object's label,
+//! Arama, the bottom panel's data search
+//! (docs/adr/0178): the search box over every object's label,
 //! text, block name and attributes, the fields asked for, the layer and the
 //! three options, and the objects found as rows (Katman, Tür, Alan, Değer).
 //! Which objects answer, by which field and in what order is the shared

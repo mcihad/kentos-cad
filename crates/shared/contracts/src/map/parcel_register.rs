@@ -1,4 +1,4 @@
-//! The parcel register a drawing carries (docs/adr/4220), apart from its areas: the documents
+//! The parcel register a drawing carries, apart from its areas: the documents
 //! that made and closed parcels, each parcel as its document made it, and the boundaries the parcels share. A document
 //! (a deed, a plan, a survey) creates parcels and closes earlier ones, which stay as history; a parcel's boundaries are
 //! shared with its neighbours and close once no current parcel uses them.
@@ -37,7 +37,7 @@ pub const MAX_PARCEL_NOTE: usize = 4000;
 pub const MAX_APPROVAL_REFERENCE: usize = 64;
 
 /// The register: documents, boundaries and parcels, each numbered 1, 2, 3 … in the order they were made; the lengths
-/// the documents state; the drafts, numbered apart (docs/adr/5020).
+/// the documents state; the drafts, numbered apart.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -51,7 +51,7 @@ pub struct ParcelRegister {
     pub drafts: Vec<ParcelDraft>,
 }
 
-/// An approval written outside KentOS, as written (docs/adr/5020): its number (never empty), its date and who approved.
+/// An approval written outside KentOS, as written: its number (never empty), its date and who approved.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -63,7 +63,7 @@ pub struct ParcelApproval {
     pub by: String,
 }
 
-/// The length a document states for a boundary (docs/adr/5020): a plain decimal in metres as written, an arc's length
+/// The length a document states for a boundary: a plain decimal in metres as written, an arc's length
 /// on an arc. One per boundary and document.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -76,7 +76,7 @@ pub struct RecordedLength {
     pub length: String,
 }
 
-/// A length stated for one edge of an area's ring (docs/adr/5020): the ring in the area's order (the outline, its holes,
+/// A length stated for one edge of an area's ring: the ring in the area's order (the outline, its holes,
 /// then each further part's outline and holes; 0 first), the edge from the ring's vertex `edge` to the next, the length a
 /// plain decimal in metres as written.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -131,7 +131,7 @@ pub struct DraftParcel {
     pub lengths: Vec<StatedLength>,
 }
 
-/// A document not yet approved (docs/adr/5020): its fields as a document's, the parcels it would make and the recorded
+/// A document not yet approved: its fields as a document's, the parcels it would make and the recorded
 /// parcels it would close. Approving it writes it as a document with the next number; nothing current changes before.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -247,7 +247,7 @@ pub struct RecordedParcel {
 }
 
 impl RecordedParcel {
-    /// The identity's key, `İl/İlçe/Mahalle/Ada/Parsel` (docs/adr/1400: never the parcel number alone).
+    /// The identity's key, `İl/İlçe/Mahalle/Ada/Parsel` (never the parcel number alone).
     pub fn key(&self) -> String {
         format!(
             "{}/{}/{}/{}/{}",
@@ -272,7 +272,7 @@ impl ParcelRegister {
             && self.drafts.is_empty()
     }
 
-    /// Whether the register holds what schema 249 brought (docs/adr/5020): stated lengths, drafts or an approval.
+    /// Whether the register holds what schema 249 brought: stated lengths, drafts or an approval.
     pub fn has_drafts(&self) -> bool {
         !self.lengths.is_empty()
             || !self.drafts.is_empty()

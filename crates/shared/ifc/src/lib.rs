@@ -1,4 +1,4 @@
-//! KentOS's IFC core (ISO 16739; docs/adr/8047, docs/adr/0908 §8): every IFC operation in one crate, so the IFC work
+//! KentOS's IFC core (ISO 16739; docs/adr/8047): every IFC operation in one crate, so the IFC work
 //! KentOS grows (reading a file, checking a model against the 2026 digital project regulation's EK-9, IDS, more classes
 //! and property sets) has one home.
 //!
@@ -15,7 +15,7 @@
 //! - [`rules`]: every rule of the base profile, the 2D annexes' and the IFC annexes', as one list a window reads.
 //! - [`turns`]: a stair's and a ramp's predefined type from its walking line's flights and turns (docs/adr/8070 §2).
 //! - [`read`] (feature `read`): reading an IFC file through the engine's STEP parser: summary, objects, tree, relations,
-//!   sets on demand and findings (docs/adr/8061, plan/ifc-uyum.md IFC-07).
+//!   sets on demand and findings (docs/adr/8061).
 
 pub mod arch;
 pub mod bcf;

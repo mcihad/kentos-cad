@@ -3,7 +3,7 @@
 //! of the tile's simplified representation” (0: the source itself); replacement refinement draws the children in
 //! the tile's place, additive draws them with it. Here bounds are axis-aligned boxes in the source's coordinates
 //! (f64), a content is referred to by an id the host and the renderer share, and its size in bytes is what the
-//! residency budgets count (plan/3d.md SCENE-STREAM-02, 11).
+//! residency budgets count.
 
 use crate::math::{self, V3};
 

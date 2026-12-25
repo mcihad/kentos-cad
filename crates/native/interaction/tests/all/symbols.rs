@@ -91,7 +91,7 @@ fn a_north_arrow_takes_a_typed_angle_a_size_and_the_true_north() {
             .is_some_and(|t| t.contains("meridyen yakınsaması"))
     );
     // A local project has no meridian: Coğrafi kuzey is not offered, chosen it is refused and said, the plan's north
-    // kept (docs/adr/0802).
+    // kept.
     let mut b = bench();
     let mut s = b.doc.settings().clone();
     s.srid = 0;

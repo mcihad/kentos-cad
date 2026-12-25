@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The raster codec profile (docs/adr/0642 §1): GeoTIFFs in the compressions a COG is written with today, written and read
+"""The raster codec profile: GeoTIFFs in the compressions a COG is written with today, written and read
 by GDAL, without KentOS code.
 
 fixtures/raster/v1/codecs/: ZSTD (with the horizontal and the floating point predictor, tiled and in strips), WebP

@@ -56,7 +56,7 @@ pub use workshop::*;
 
 /// What the tools run on: a drawing's requests, and what the host offers.
 pub trait Host {
-    /// A request of the drawing by name, answered as an agent may see it (docs/adr/0738 §1).
+    /// A request of the drawing by name, answered as an agent may see it.
     fn request(&mut self, method: &str, params: &Value) -> Result<Value, HeadlessError>;
 
     /// Why this host does not run `command` (a module's program, docs/adr/8056 §1); none when it does.
@@ -71,7 +71,7 @@ pub trait Host {
     }
 
     /// The user's own secrets this host knows, each with its words for a refusal (its AI agents' keys): a workshop
-    /// write holding one is refused, whatever its shape (docs/adr/8059 §15). None by default.
+    /// write holding one is refused, whatever its shape. None by default.
     fn own_secrets(&self) -> Vec<(String, String)> {
         Vec::new()
     }
@@ -290,8 +290,7 @@ pub const DESTRUCTIVE: &[&str] = &[
     "cad.images.edit",
     // 2B düzleme indir removes the objects' elevations and measures (docs/adr/1061 §4).
     "cad.entities.flatten",
-    // Eğimle kot ver, Referanstan kot ver and Yüzeyden kot ver write over the vertices' elevations
-    // (docs/adr/1290, 3780, 4180).
+    // Eğimle kot ver, Referanstan kot ver and Yüzeyden kot ver write over the vertices' elevations.
     "cad.entities.grade",
     "cad.entities.raise",
     "cad.inserts.clip",
@@ -362,7 +361,7 @@ pub const DESTRUCTIVE: &[&str] = &[
     "cad.delivery.edit",
     "cad.underlay.edit",
     // The drawing order of what is there shifts, as a set changes it (docs/adr/0260 §3, 0310). A layer's
-    // filter is its view and takes nothing away (docs/adr/0211): not here.
+    // filter is its view and takes nothing away: not here.
     "cad.entities.order",
 ];
 

@@ -77,7 +77,7 @@ fn screen_sized_symbols_draw_paper_mm_as_px_and_keep_placement_in_metres() {
     assert_eq!(to_world(1.0, Unit::Mm, &env), 2.0);
 }
 
-/// docs/adr/9115: a data layer's lines on the model screen keep their paper width at every scale: a stroke's paper mm
+/// a data layer's lines on the model screen keep their paper width at every scale: a stroke's paper mm
 /// (its width and dashes) go to the shader in px; a width in metres stays on the ground, and without the flag a paper
 /// width thins with the world as before.
 #[test]
@@ -276,7 +276,7 @@ fn keeps_codes_clear_of_sharp_corners_only() {
     );
 }
 
-/// plan/render.md RM-11: a path's markers past the old 50 000 are drawn; past the limit each one is drawn or counted,
+/// a path's markers past the old 50 000 are drawn; past the limit each one is drawn or counted,
 /// none left out unseen.
 #[test]
 fn a_long_line_keeps_every_marker_and_counts_those_past_the_limit() {

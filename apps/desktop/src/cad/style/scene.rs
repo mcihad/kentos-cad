@@ -89,7 +89,7 @@ struct Dirty {
 /// NCZ: about 440 MB above what it keeps).
 const GIVE_BACK_AFTER: Duration = Duration::from_millis(250);
 
-/// What a layer's build left out over a limit, said once a layer and kind (docs/adr/0213 §2.4, plan/render.md RM-11).
+/// What a layer's build left out over a limit, said once a layer and kind.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum LeftOut {
     /// Markers over a path's `MAX_MARKERS_PER_PATH`.
@@ -131,13 +131,12 @@ pub struct StyledCache {
     scene: StyledScene,
     /// What the last rebuild cost, and how many layer parts it built.
     pub last_build: Option<(Duration, usize)>,
-    /// A deep view's box (plan/render.md RM-24): only the objects it meets are built, their paths split at its edge
+    /// A deep view's box: only the objects it meets are built, their paths split at its edge
     /// by the look's `View::deep`. None: every object.
     only: Option<Bounds>,
     /// The faces text markers are drawn as vectors with on the model screen (docs/adr/9245); none keeps them bitmaps.
     text: Option<Arc<dyn kentos_native_style::picture::ImageSource + Send + Sync>>,
-    /// Layers already said to have left something out, by what, and those to say (docs/adr/0213 §2.4, plan/render.md
-    /// RM-11).
+    /// Layers already said to have left something out, by what, and those to say.
     dropped_said: HashSet<(String, LeftOut)>,
     dropped: Vec<(String, LeftOut, u64)>,
     /// The view the walls were drawn at (docs/adr/0339 §4): when the view's changes (the store's, or the drawing
@@ -279,7 +278,7 @@ fn compositions(
 }
 
 impl StyledCache {
-    /// Builds only the objects `b` meets from the next scene on (a deep view's, plan/render.md RM-24); none: every
+    /// Builds only the objects `b` meets from the next scene on (a deep view's); none: every
     /// object. The look's `View::deep` is the same box, so a new box builds every layer again.
     pub fn set_only(&mut self, b: Option<Bounds>) {
         self.only = b;
@@ -298,8 +297,8 @@ impl StyledCache {
         self.look.as_ref().map(|l| (l.symbol_scale, l.screen))
     }
 
-    /// The layers that left something out over a limit since last asked, each once a kind (docs/adr/0213 §2.4,
-    /// plan/render.md RM-11): name, what and how many.
+    /// The layers that left something out over a limit since last asked, each once a kind:
+    /// name, what and how many.
     pub fn take_dropped(&mut self) -> Vec<(String, LeftOut, u64)> {
         std::mem::take(&mut self.dropped)
     }
@@ -637,7 +636,7 @@ impl StyledCache {
                 screen: look.screen,
                 hairlines: look.hairlines,
                 // A data layer's rows taken into the drawing (its edit session) draw as its read rows do: their lines
-                // keep their paper width on the model screen at every scale (docs/adr/9115).
+                // keep their paper width on the model screen at every scale.
                 screen_widths: look.hold_weights && node.data.is_some(),
                 clip: Some(clip),
                 library,
@@ -766,7 +765,7 @@ impl StyledCache {
             }
         }
         // What a layer left out over a limit is said once a kind: a path's markers and
-        // waves (plan/render.md RM-11).
+        // waves.
         for plan in &plans {
             let id = &plan.node.id;
             let Some(layer) = self.layers.get(id) else {
@@ -841,7 +840,7 @@ impl StyledCache {
         if count > 0 {
             let took = started.elapsed();
             self.last_build = Some((took, count));
-            // A large build's passing numbers given back to the system (plan/render.md RM-19).
+            // A large build's passing numbers given back to the system.
             if took >= GIVE_BACK_AFTER {
                 crate::give_back::soon();
             }
@@ -997,7 +996,7 @@ fn new_part(layer: StyledLayer, entities: &[&Entity], mask: bool) -> Part {
     let id = NEXT_LAYER.fetch_add(1, Ordering::Relaxed);
     Part {
         // A mask's source keeps its numbers: the mask reads its markers' boxes on the CPU (docs/adr/0226 §3); every
-        // other part lets them go once the GPU has them (plan/render.md RM-19).
+        // other part lets them go once the GPU has them.
         part: Arc::new(if mask {
             StyledLayerPart::new(id, layer)
         } else {

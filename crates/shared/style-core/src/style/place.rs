@@ -21,7 +21,7 @@ pub(crate) fn positive(x: f64) -> bool {
 }
 
 /// No path gets more markers than this: a tiny interval would hang the page. A path's markers past it are counted
-/// (`place_along_counted`) and said, never left out unseen (plan/render.md RM-11). It was 50 000: a 60 km line of
+/// (`place_along_counted`) and said, never left out unseen. It was 50 000: a 60 km line of
 /// 1 m ticks lost its last 10 km.
 pub const MAX_MARKERS_PER_PATH: usize = 1_000_000;
 

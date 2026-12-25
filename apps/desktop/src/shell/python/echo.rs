@@ -70,7 +70,7 @@ impl App {
             _ => newest,
         };
         if on && !console && newest > from {
-            // A form's hidden fields are written hidden (docs/adr/0443 §2).
+            // A form's hidden fields are written hidden.
             let names = redacted_names(&doc.model);
             for row in doc
                 .model

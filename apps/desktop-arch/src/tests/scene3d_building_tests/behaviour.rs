@@ -1,4 +1,4 @@
-//! The building in 3D: its bodies, picking, editing, the sun, masses, rooms and the axonometric view (scene3d_building_tests.rs holds their helpers; plan/bakim.md BK-40.)
+//! The building in 3D: its bodies, picking, editing, the sun, masses, rooms and the axonometric view (scene3d_building_tests.rs holds their helpers.)
 
 use super::*;
 

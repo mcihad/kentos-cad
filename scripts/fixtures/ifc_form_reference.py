@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""EK-9's form on another reader's facts (plan/ifc-uyum.md IFC-08 "İlk kabul", docs/adr/8074 §7): IfcOpenShell (not
+"""EK-9's form on another reader's facts (docs/adr/8074 §7): IfcOpenShell (not
 KentOS code, not KentOS's reading engine) reads KentOS's files and gives the facts the form reads, each by its own means:
 
 - the objects (products, the project, groups) with their storey (containment and aggregation walked up), attributes,

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Independent reference of the IFC files KentOS writes (and of two another program writes), read by another reader (docs/adr/8061 §7; plan/ifc-uyum.md
-IFC-07's first acceptance: "yazılan her örnek geri okununca aynı nesne çizgesini verir").
+"""Independent reference of the IFC files KentOS writes (and of two another program writes), read by another reader
+(docs/adr/8061 §7).
 
 For every file below, IfcOpenShell (not KentOS code, not the reading engine) gives: the schema and the header, the
 number of records, the project's length unit, the map conversion, every object (each IfcObjectDefinition) with its

@@ -469,8 +469,8 @@ fn accent_option(theme: &Theme, status: button::Status, chosen: bool) -> button:
 
 // ── Typefaces ───────────────────────────────────────────────────────────
 
-/// The typefaces as cards written in their own letters (the web's
-/// `.font-pick`), in rows of four.
+/// The typefaces as cards written in their own letters,
+/// in rows of four.
 pub(crate) fn typeface_cards(current: &Value) -> Element<'static, Message> {
     let card = |family: Family| {
         let id = family_id(family);

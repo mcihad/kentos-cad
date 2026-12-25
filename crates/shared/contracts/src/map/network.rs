@@ -1,4 +1,4 @@
-//! Ağ analizi (docs/adr/0209 §2): a project's networks as the project keeps
+//! Ağ analizi: a project's networks as the project keeps
 //! them (`ProjectSettings::networks`): which line layers are its edges and
 //! which point layers its junctions, how they connect, which way each edge
 //! goes and what travelling it costs. A network is the analysis graph the
@@ -33,13 +33,13 @@ pub const LENGTH_COST: &str = "Uzunluk";
 /// The greatest speed a speed cost's default may be (km/h).
 pub const NETWORK_SPEED_LIMIT: f64 = 1000.0;
 
-/// The most turn layers a network names (docs/adr/0521 §2).
+/// The most turn layers a network names.
 pub const NETWORK_TURN_LAYER_LIMIT: usize = 4;
 
 /// The longest turn delay (seconds).
 pub const NETWORK_DELAY_LIMIT: f64 = 3600.0;
 
-/// The most periods a speed cost's time profile holds (docs/adr/0521 §4).
+/// The most periods a speed cost's time profile holds.
 pub const NETWORK_PERIOD_LIMIT: usize = 24;
 
 /// The greatest factor a period may multiply the speeds by.
@@ -48,17 +48,17 @@ pub const NETWORK_FACTOR_LIMIT: f64 = 10.0;
 /// A time profile's day, minutes.
 pub const DAY_MINUTES: u32 = 1440;
 
-/// The most devices (junction layers with terminals) a network names (docs/adr/0557 §1).
+/// The most devices (junction layers with terminals) a network names.
 pub const NETWORK_DEVICE_LIMIT: usize = 16;
 
 /// The most terminals a device has, and the most paths through it.
 pub const NETWORK_TERMINAL_LIMIT: usize = 8;
 pub const NETWORK_PATH_LIMIT: usize = 16;
 
-/// The most configurations a device has besides its own terminals (docs/adr/0562 §2).
+/// The most configurations a device has besides its own terminals.
 pub const NETWORK_CONFIG_LIMIT: usize = 16;
 
-/// The most vehicle profiles a network has, and limits and forbidding fields a profile (docs/adr/0567 §1).
+/// The most vehicle profiles a network has, and limits and forbidding fields a profile.
 pub const NETWORK_PROFILE_LIMIT: usize = 8;
 pub const NETWORK_PROFILE_RULE_LIMIT: usize = 8;
 /// A profile's name's most characters.
@@ -74,7 +74,7 @@ const FIELD_LENGTH: usize = 64;
 const UNIT_LENGTH: usize = 12;
 const EXPRESSION_LENGTH: usize = 1000;
 
-/// A network (docs/adr/0209 §2).
+/// A network.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -100,32 +100,32 @@ pub struct NetworkDef {
     /// An expression: the edges it holds for are out of service, travelled by nothing.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub closed: Option<String>,
-    /// Dönüşler (docs/adr/0521 §2): forbidden turns, U-turns and turn delays; none: every turn free.
+    /// Dönüşler: forbidden turns, U-turns and turn delays; none: every turn free.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub turns: Option<NetworkTurns>,
-    /// Seviyeler (docs/adr/0521 §3): which ends and insides of the edges connect, by their level fields; none: every
+    /// Seviyeler: which ends and insides of the edges connect, by their level fields; none: every
     /// one at one level.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub levels: Option<NetworkLevels>,
-    /// Terminaller (docs/adr/0557 §1): the ends of a device (a valve's in and out, a transformer's two sides) and which
+    /// Terminaller: the ends of a device (a valve's in and out, a transformer's two sides) and which
     /// of them connect through it; a trace goes through a device only along those paths. None: a device is a point.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub terminals: Option<NetworkTerminals>,
-    /// Alt ağlar (docs/adr/0557 §2): the parts the sources feed, found by `cad.subnetworks.find` and written into an
+    /// Alt ağlar: the parts the sources feed, found by `cad.subnetworks.find` and written into an
     /// attribute by `cad.subnetworks.update`. None: the network has no subnetworks.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub subnetworks: Option<NetworkSubnetworks>,
-    /// Araç profilleri (docs/adr/0567 §1): what a vehicle may travel (its weight, height, width against the edges'
+    /// Araç profilleri: what a vehicle may travel (its weight, height, width against the edges'
     /// limits; the edges its kind may not) and how fast; a question names one. None: every vehicle the same.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub profiles: Vec<NetworkProfile>,
-    /// Tarihli kapanmalar (docs/adr/0567 §2): the edge fields of the first and the last day an edge is closed; a
+    /// Tarihli kapanmalar: the edge fields of the first and the last day an edge is closed; a
     /// question with a date passes none closed that day. None: no edge is closed by date.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub closures: Option<NetworkClosures>,
 }
 
-/// A vehicle profile (docs/adr/0567 §1): its name, its limits (an edge is closed to it where the edge's field is
+/// A vehicle profile: its name, its limits (an edge is closed to it where the edge's field is
 /// below its value), what forbids an edge to it (a field's values), its top speed and whether it goes against one-way
 /// edges (a pedestrian).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -167,8 +167,8 @@ pub struct ProfileForbid {
     pub values: Vec<String>,
 }
 
-/// The edge fields of a closure's first and last day (docs/adr/0567 §2): `YYYY-MM-DD`, both days in; an empty first
-/// day closes from always, an empty last day until ever. Its weekdays and hours (docs/adr/0568): an edge closed on
+/// The edge fields of a closure's first and last day: `YYYY-MM-DD`, both days in; an empty first
+/// day closes from always, an empty last day until ever. Its weekdays and hours: an edge closed on
 /// the days its weekday field names (`Pzt-Cum`, `Cmt, Paz`, `1-5`; empty: every day) and, when its hours field holds
 /// any, only in those hours (`22:00-06:00`, `07:00-09:00, 17:00-19:00`; empty: the whole day). An edge whose four
 /// values are all empty is not closed.
@@ -178,10 +178,10 @@ pub struct ProfileForbid {
 pub struct NetworkClosures {
     pub from: String,
     pub to: String,
-    /// The edge field of the weekdays an edge is closed on (docs/adr/0568 §1).
+    /// The edge field of the weekdays an edge is closed on.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub days: Option<String>,
-    /// The edge field of the hours an edge is closed in (docs/adr/0568 §1).
+    /// The edge field of the hours an edge is closed in.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hours: Option<String>,
 }
@@ -200,7 +200,7 @@ impl NetworkClosures {
     }
 }
 
-/// The terminals of a network's devices (docs/adr/0557 §1): the edge fields naming the terminal an edge's start and
+/// The terminals of a network's devices: the edge fields naming the terminal an edge's start and
 /// its end are attached to, and the devices.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -227,7 +227,7 @@ pub struct TerminalDevice {
     pub terminals: Vec<DeviceTerminal>,
     /// 1–16 paths: each the ids of two or more terminals connected to one another through the device.
     pub paths: Vec<Vec<String>>,
-    /// The attribute of the device's points that names their configuration (docs/adr/0562 §2): a point whose value is
+    /// The attribute of the device's points that names their configuration: a point whose value is
     /// a configuration's has that configuration's terminals and paths; one with none, or an unknown value, has the
     /// device's own (an unknown value is said). None: every point has the device's own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -237,7 +237,7 @@ pub struct TerminalDevice {
     pub configs: Vec<TerminalConfig>,
 }
 
-/// A configuration of a device (docs/adr/0562 §2): the terminals and paths of the points whose `by` attribute holds
+/// A configuration of a device: the terminals and paths of the points whose `by` attribute holds
 /// `value` (caseless).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -259,7 +259,7 @@ pub struct DeviceTerminal {
     pub name: String,
 }
 
-/// Which way a subnetwork reaches from its controller (docs/adr/0557 §2).
+/// Which way a subnetwork reaches from its controller.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -270,7 +270,7 @@ pub enum SubnetworkReach {
     Connected,
 }
 
-/// A network's subnetworks (docs/adr/0557 §2): its sources are the subnetwork controllers; a subnetwork is what a
+/// A network's subnetworks: its sources are the subnetwork controllers; a subnetwork is what a
 /// controller reaches (not past another controller, a closed junction or a closed edge).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -283,13 +283,13 @@ pub struct NetworkSubnetworks {
     /// with `; ` where it is in more than one; taken away where it is in none.
     pub attribute: String,
     pub reach: SubnetworkReach,
-    /// Güncel tut (docs/adr/0562 §3): a write that touches the network's layers also rewrites the attribute, in its
+    /// Güncel tut: a write that touches the network's layers also rewrites the attribute, in its
     /// own step; when it cannot, the command says `subnetwork_dirty`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub keep_current: bool,
 }
 
-/// Where U-turns are made (docs/adr/0521 §2).
+/// Where U-turns are made.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -302,7 +302,7 @@ pub enum NetworkUTurns {
     Never,
 }
 
-/// A network's turns (docs/adr/0521 §2): where a way may turn back, what a turn at a crossing of three or more
+/// A network's turns: where a way may turn back, what a turn at a crossing of three or more
 /// pieces costs by its angle (seconds, added to the speed costs), and the turn layers' lines, each a turn from the
 /// edge at its start to the edge at its end through their common node: forbidden, or its own delay.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -345,7 +345,7 @@ pub struct TurnLayer {
     pub field: Option<String>,
 }
 
-/// The level fields (docs/adr/0521 §3): an edge's level at its start, at its end and, when given, inside it (else
+/// The level fields: an edge's level at its start, at its end and, when given, inside it (else
 /// its ends' when they are one, none when they differ); a junction point's from `start` (empty: every level).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -357,7 +357,7 @@ pub struct NetworkLevels {
     pub inside: Option<String>,
 }
 
-/// A period of a speed cost's day (docs/adr/0521 §4): from `from` to `to` (minutes of the day), the edges go at their
+/// A period of a speed cost's day: from `from` to `to` (minutes of the day), the edges go at their
 /// speed times `factor`, or at the speed `field` gives (km/h; 0 closed, empty or unreadable the edge's own speed).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -409,7 +409,7 @@ pub struct JunctionLayer {
     pub closed: Option<String>,
 }
 
-/// What a junction is (docs/adr/0209 §2).
+/// What a junction is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -422,7 +422,7 @@ pub enum JunctionRole {
     Valve,
 }
 
-/// Where edges connect (docs/adr/0209 §3).
+/// Where edges connect.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -433,7 +433,7 @@ pub enum NetworkConnect {
     Vertices,
 }
 
-/// Which way the edges go (docs/adr/0209 §2).
+/// Which way the edges go.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(tag = "kind", rename_all = "camelCase")]
@@ -455,7 +455,7 @@ pub enum NetworkDirection {
     },
 }
 
-/// A cost besides the length (docs/adr/0209 §2).
+/// A cost besides the length.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -471,7 +471,7 @@ pub struct NetworkCost {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "km/h")))]
     pub speed: Option<f64>,
-    /// A speed cost's time profile (docs/adr/0521 §4): its periods in the day's order; the rest of the day the
+    /// A speed cost's time profile: its periods in the day's order; the rest of the day the
     /// edges' own speeds. Read when a question gives a time.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub periods: Vec<NetworkPeriod>,
@@ -788,7 +788,7 @@ impl NetworkDef {
         None
     }
 
-    /// What is wrong with the vehicle profiles (docs/adr/0567 §1), in words that continue “ağının …”.
+    /// What is wrong with the vehicle profiles, in words that continue “ağının …”.
     fn profiles_problem(&self) -> Option<String> {
         if self.profiles.len() > NETWORK_PROFILE_LIMIT {
             return Some(format!(
@@ -870,7 +870,7 @@ impl NetworkDef {
             .find(|p| network_caseless(&p.name) == key)
     }
 
-    /// What is wrong with the terminals (docs/adr/0557 §1), in words that continue “ağının …”.
+    /// What is wrong with the terminals, in words that continue “ağının …”.
     fn terminals_problem(&self, t: &NetworkTerminals) -> Option<String> {
         if field_bad(&t.start) || field_bad(&t.end) {
             return Some("terminal alanı boş, kırpılmamış ya da çok uzun".into());
@@ -906,7 +906,7 @@ impl NetworkDef {
         None
     }
 
-    /// What is wrong with a device's configurations (docs/adr/0562 §2), in words that continue “ağının …”.
+    /// What is wrong with a device's configurations, in words that continue “ağının …”.
     fn configs_problem(&self, n: usize, d: &TerminalDevice) -> Option<String> {
         match (&d.by, d.configs.is_empty()) {
             (None, true) => return None,
@@ -957,7 +957,7 @@ impl NetworkDef {
         None
     }
 
-    /// What is wrong with the subnetworks (docs/adr/0557 §2), in words that continue “ağının …”.
+    /// What is wrong with the subnetworks, in words that continue “ağının …”.
     fn subnetworks_problem(&self, s: &NetworkSubnetworks) -> Option<String> {
         if !self
             .junctions
@@ -1006,7 +1006,7 @@ impl NetworkDef {
     }
 
     /// Whether a question about the network may give a time: one of its speed costs has a time profile, or its
-    /// closures have hours (docs/adr/0568).
+    /// closures have hours.
     pub fn timed(&self) -> bool {
         self.costs.iter().any(|c| !c.periods.is_empty())
             || self.closures.as_ref().is_some_and(|c| c.hours.is_some())
@@ -1034,7 +1034,7 @@ impl NetworkDef {
     }
 }
 
-/// What is wrong with a device's terminals and paths (docs/adr/0557 §1), `who` being the words they belong to
+/// What is wrong with a device's terminals and paths, `who` being the words they belong to
 /// (“1. cihazın”, “1. cihazın “x” yapılandırmasının”).
 fn terminal_set_problem(
     who: &str,
@@ -1104,7 +1104,7 @@ fn field_bad(f: &str) -> bool {
     f.trim().is_empty() || f.trim() != f || chars(f) > FIELD_LENGTH
 }
 
-/// What is wrong with a speed cost's periods (docs/adr/0521 §4), if anything: each within the day, later than the one
+/// What is wrong with a speed cost's periods, if anything: each within the day, later than the one
 /// before it, a factor (0–10) or a field, not both; at most [`NETWORK_PERIOD_LIMIT`]; not the whole day closed.
 pub fn periods_problem(periods: &[NetworkPeriod]) -> Option<String> {
     if periods.len() > NETWORK_PERIOD_LIMIT {
@@ -1432,7 +1432,7 @@ mod tests {
         assert_eq!(same.problem(), None);
     }
 
-    /// A device's configurations and `keepCurrent` (docs/adr/0562 §2, §3): what holds and what each rule says.
+    /// A device's configurations and `keepCurrent`: what holds and what each rule says.
     #[test]
     fn configurations_and_keep_current_say_what_is_wrong() {
         let config = |value: &str| TerminalConfig {

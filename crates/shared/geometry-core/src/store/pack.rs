@@ -712,7 +712,7 @@ impl Reader<'_> {
                     z: None,
                 }
             }
-            // docs/adr/0204: the affine, the size, bands and samples, the source, the system, the
+            // the affine, the size, bands and samples, the source, the system, the
             // look (its JSON text) and the opacity (NaN none).
             20 => {
                 let mut affine = [0.0; 6];
@@ -758,7 +758,7 @@ impl Reader<'_> {
                     tiles: tiles.map(Box::new),
                 }
             }
-            // docs/adr/0410: a record, nothing more.
+            // a record, nothing more.
             27 => Shape::Record {},
             // docs/adr/0339: the path, then the rest of the wall as its JSON text.
             28 => {
@@ -823,7 +823,7 @@ impl Reader<'_> {
                     space: <crate::geom::space::Spec as crate::api::json::Flat>::read_flat(&v)?,
                 }
             }
-            // docs/adr/0207 §3: the bounds, the points, the files (their JSON text), the
+            // the bounds, the points, the files (their JSON text), the
             // system, the look (its JSON text) and the opacity (NaN none).
             21 => {
                 let mut bounds = [0.0; 6];

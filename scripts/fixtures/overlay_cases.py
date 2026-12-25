@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent reference for the overlay's correctness corpus (docs/adr/0500, plan/gis.md CBS-13, TODOS.md GEO-01).
+"""Independent reference for the overlay's correctness corpus (docs/adr/0500, TODOS.md GEO-01).
 
 Each case gives two sets of areas `a` and `b` and what their union, intersection and both differences must measure,
 how many areas and holes each result has, and the budget a measure may be off by. Straight-edged cases are measured by

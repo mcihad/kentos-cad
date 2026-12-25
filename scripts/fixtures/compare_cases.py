@@ -1,4 +1,4 @@
-"""Independent reference of Veri karşılaştır's rule (docs/adr/0179), and the cases both platforms play.
+"""Independent reference of Veri karşılaştır's rule, and the cases both platforms play.
 
 Two sets of objects, old and new, are paired and compared:
 

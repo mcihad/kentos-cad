@@ -82,7 +82,7 @@ const GROUPS = [
   { name: 'extension-tools', path: 'crates/native/extension-tools/', targets: [HOST], uses: ['cad-codec', 'shared', 'domain', 'scene-query', 'project', 'stylelib', 'launch', 'application', 'style', 'plot', 'standards', 'python-env', 'headless', 'extension-host'], forbid: [...RUNTIMES, ...BROWSER, ...DESKTOP, 'pyo3*'] },
   // The Python SDK's extension module (docs/adr/0131): the headless host under CPython. The one crate that uses pyo3.
   { name: 'python', path: 'crates/native/python/', targets: [HOST], uses: ['cad-codec', 'shared', 'domain', 'scene-query', 'project', 'stylelib', 'launch', 'application', 'style', 'plot', 'standards', 'python-env', 'headless', 'extension-host', 'extension-tools'], forbid: [...RUNTIMES, ...BROWSER, ...DESKTOP] },
-  // The MCP server (docs/adr/0133, 0134): the headless host's tools over stdio, JSON-RPC by hand.
+  // The MCP server (docs/adr/0133): the headless host's tools over stdio, JSON-RPC by hand.
   { name: 'mcp', path: 'crates/native/mcp/', targets: [HOST], uses: ['cad-codec', 'shared', 'domain', 'scene-query', 'project', 'stylelib', 'launch', 'application', 'style', 'plot', 'standards', 'python-env', 'headless', 'extension-host', 'extension-tools'], forbid: [...RUNTIMES, ...BROWSER, ...DESKTOP, 'pyo3*'] },
   // The in-app AI agent's provider layer (docs/adr/8056 §4): agents, the providers' wire formats and a chat turn's tool
   // loop over HTTP, on a tokio runtime of its own. The one network crate: no other KentOS crate (the desktop hands it the

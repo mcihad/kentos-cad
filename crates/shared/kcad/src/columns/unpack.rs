@@ -2,7 +2,7 @@
 
 use super::*;
 
-// The geometry's later kinds (plan/bakim.md BK-40).
+// The geometry's later kinds.
 mod parts;
 
 impl<'c> Cursor<'c> {
@@ -404,10 +404,10 @@ pub(super) fn allowed(kind: u8) -> u32 {
         0 => OPT[0] | OPT[1],
         // A circle's, an arc's and an ellipse's plane's Z, a spline's Zs (docs/adr/9407 decision 18).
         4..=7 => OPT[0],
-        // A line's measures are schema 39's (docs/adr/0224).
+        // A line's measures are schema 39's.
         1 => OPT[0] | OPT[1] | OPT[2] | OPT[3],
-        // A polyline's parts are schema 17's (docs/adr/0174), its measures schema 39's (docs/adr/0224;
-        // a polygon's are carried for the encoder to refuse), its closed and widths schema 46's
+        // A polyline's parts are schema 17's (docs/adr/0174), its measures schema 39's
+        // (a polygon's are carried for the encoder to refuse), its closed and widths schema 46's
         // (docs/adr/0258; a polygon's alike).
         2 => OPT[..8].iter().fold(0, |m, b| m | b),
         3 => OPT[..8].iter().fold(0, |m, b| m | b),
@@ -435,10 +435,10 @@ pub(super) fn allowed(kind: u8) -> u32 {
         15 => OPT[..13].iter().fold(0, |m, b| m | b),
         // A picture: mirror, asset, file, clip, opacity (docs/adr/0192).
         16 => OPT[..6].iter().fold(0, |m, b| m | b),
-        // A raster: asset, file, opacity (docs/adr/0204), url (docs/adr/0207), dataset (docs/adr/0243), georeference
-        // record (docs/adr/0518), tile table (docs/adr/0627).
+        // A raster: asset, file, opacity, url, dataset, georeference
+        // record, tile table.
         17 => OPT[..7].iter().fold(0, |m, b| m | b),
-        // A point cloud: opacity (docs/adr/0207).
+        // A point cloud: opacity.
         18 => OPT[0],
         _ => 0,
     }
@@ -1044,7 +1044,7 @@ pub(super) fn geometry(
                 level,
             }))
         }
-        // The rest are read by the next part (plan/bakim.md BK-40: the kinds in three parts, in their order).
+        // The rest are read by the next part (the kinds in three parts, in their order).
         _ => return parts::geometry_b(c, kind, base, flags, place),
     })
 }

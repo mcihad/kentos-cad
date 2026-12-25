@@ -49,7 +49,7 @@ pub enum LayerEditOperation {
     /// Layers' objects moved to a target layer and the layers removed
     /// (“Katmanları birleştir”, docs/adr/0177 §3).
     Merge,
-    /// A layer's fields (“Alanlar”, docs/adr/0199 §3).
+    /// A layer's fields (“Alanlar”).
     Fields,
     /// The empty layers, the groups left empty and the definitions nothing
     /// places (“Kullanılmayanları temizle”, docs/adr/0177 §5).
@@ -213,7 +213,7 @@ pub struct LayersEdit {
     pub locked: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub activate: Option<bool>,
-    /// The layer's fields (docs/adr/0199 §1).
+    /// The layer's fields.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fields: Option<Vec<LayerField>>,
     /// add, geometry: what the layer holds (docs/adr/0622 §5); `mixed`: any kind.

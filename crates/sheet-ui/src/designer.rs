@@ -111,7 +111,7 @@ pub enum Say {
 pub struct Context {
     pub workspace: Option<Workspace>,
     pub project_type: Option<ProjectType>,
-    /// The catalog types of the program's projects (a KentOS module's program, docs/adr/0802): a new sheet starts
+    /// The catalog types of the program's projects (a KentOS module's program): a new sheet starts
     /// with its own template and the gallery shows its types' templates; empty: every type (kentos-cad, as before).
     pub project_types: Vec<ProjectType>,
     pub capabilities: Capabilities,

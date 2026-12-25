@@ -1,4 +1,4 @@
-//! A record without a geometry in the store (docs/adr/0410 §1): kept, never drawn, picked, snapped to,
+//! A record without a geometry in the store: kept, never drawn, picked, snapped to,
 //! boxed or counted in an extent; its JSON reads back.
 
 use kentos_geometry_core::api::json::{FromJson, Json, to_string};

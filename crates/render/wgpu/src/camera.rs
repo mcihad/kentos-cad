@@ -17,7 +17,7 @@ pub const MIN_SCALE: f64 = 1e-4;
 /// its [`Camera::metres_per_unit`], so a drawing in degrees goes as deep.
 /// Float64 source coordinates and hi/lo GPU positions remain independent of this display limit. It was 0.1 mm a pixel
 /// while far segment ends set the precision; from 500 px/m the drawing area draws a deep view's scene and highlight,
-/// split at a box round the view and their curves round there (plan/render.md RM-24, docs/adr/9220). What is left is
+/// split at a box round the view and their curves round there (docs/adr/9220). What is left is
 /// the hi/lo pair's own: 2⁻⁴⁸ of a point's distance from the scene's origin, 0.016 px here for an origin 500 km away.
 pub const MAX_SCALE: f64 = 1e7;
 /// Margin a fit leaves around the box, logical pixels.

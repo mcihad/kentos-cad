@@ -36,7 +36,7 @@ const DEPTH: u32 = 18;
 
 /// [`catmull_rom`]'s curve with its `per_span` steps a span, and in and near `b` each step halved until its middle
 /// lies within `tol` of its chord (docs/adr/9233): never coarser than the outline, round to the deep view's tolerance
-/// in it (plan/render.md RM-09). A step is near `b` when the box of its ends and middle, grown by how far the middle
+/// in it. A step is near `b` when the box of its ends and middle, grown by how far the middle
 /// strays, meets it.
 pub fn catmull_rom_in_box(
     pts: &[Vec2],

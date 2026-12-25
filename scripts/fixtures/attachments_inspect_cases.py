@@ -1,5 +1,5 @@
 """Writes fixtures/commands/v1/cad.attachments.inspect.json and the files it reads (fixtures/attachments/v1): the shared
-cases of `cad.attachments.inspect` v1 (Ekleri incele, docs/adr/0442 §7), their expectations built here without KentOS
+cases of `cad.attachments.inspect` v1 (Ekleri incele), their expectations built here without KentOS
 code from the ADR's rule: the media type by the first bytes (PNG, JPEG, GIF, TIFF, PDF, ZIP; a ZIP by its extension too),
 else by the name's extension, else `application/octet-stream`; a web address by its extension only; the size and SHA-256
 of the bytes; a photo's moment and place as its EXIF says, taken from the EXIF reader's independent reference

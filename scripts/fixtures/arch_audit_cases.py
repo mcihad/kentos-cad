@@ -245,7 +245,7 @@ def drawing():
         wall(5, [(8.53, 2.04), (8.53, 3.5)], 0.1),
         wall(6, [(20, 0), (24, 0)], 0.2),
         wall(7, [(24, 0), (19, 1.125)], 0.2),
-        # Without a level: 4 cm from the room's outer face, but walls of different levels never join (ADR 0639).
+        # Without a level: 4 cm from the room's outer face, but walls of different levels never join.
         wall(28, [(14, 6), (10.14, 6)], 0.2, level=None),
         opening(8, w1, U(1), 2.0, 0.9, number="K01"),
         opening(9, w1, U(1), 6.0, 1.2, form="window", style=None, number="P01"),

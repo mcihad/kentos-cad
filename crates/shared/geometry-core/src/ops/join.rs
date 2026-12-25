@@ -88,7 +88,7 @@ fn reversed(c: &Chain) -> Chain {
 }
 
 /// A chain's vertices with a column of Zs when it has none and `other` has: its vertices then miss theirs, and the
-/// command settles the mix (plan/geometri.md GM-24).
+/// command settles the mix.
 fn widened(pts: &Coords, other: &Coords) -> Coords {
     if pts.has_z() || !other.has_z() {
         return pts.clone();

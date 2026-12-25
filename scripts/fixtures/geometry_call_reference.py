@@ -286,8 +286,8 @@ def UNIT(u):
 
 def trav(unit, start, back, end, fore, angles, dists, heights=None):
     """A traverse adjusted as in the Hesap dialog: angles equally, coordinates by the compass rule; with `heights`
-    (docs/adr/4100) its heights by trigonometric heighting (İTÜ Topografya, Trigonometrik nivelman): each leg's
-    S·cot z + i − t, with k plus (1 − k)·S²/(2R), R the field book's mean radius 6 371 000 m (docs/adr/0169 §3); closed
+ its heights by trigonometric heighting (İTÜ Topografya, Trigonometrik nivelman): each leg's
+    S·cot z + i − t, with k plus (1 − k)·S²/(2R), R the field book's mean radius 6 371 000 m; closed
     on a known height, the misclosure taken off in proportion to the lengths."""
     k = UNIT(unit)
     A = [Decimal(a) / k for a in angles]
@@ -331,7 +331,7 @@ def trav(unit, start, back, end, fore, angles, dists, heights=None):
             d = s * dcos(z) / dsin(z) + Decimal(heights["instruments"][i]) - Decimal(heights["targets"][i])
             b = backs[i]
             if b is not None:
-                # docs/adr/4500: sighted back, the mean of the two one-way differences (the curvature and refraction
+                # sighted back, the mean of the two one-way differences (the curvature and refraction
                 # term, one k both ways, falls out); the pair's refraction coefficient, Baselga, García-Asenjo and
                 # Garrigues (J. Surv. Eng. 2014) eq. 11: k = ½ sin z + ½ sin z′ + (2R/s) cos((z + z′)/2), s = S / sin z.
                 zb = Decimal(b["zenith"]) / k
@@ -411,7 +411,7 @@ case("Açık poligon (grad)", "surveyTraverse",
      [{"unit": "grad", "start": A[0], "back": A0[0], "end": None, "fore": None, "angles": [float(a) for a in angles], "distances": [float(d) for d in dists]}],
      trav("grad", A, A0, None, None, angles, dists), "1e-8")
 
-# docs/adr/4100: the connected traverse with its heights by trigonometric heighting: zeniths read to 0.1 mgon, the
+# the connected traverse with its heights by trigonometric heighting: zeniths read to 0.1 mgon, the
 # instrument and target heights, the start's and the end's heights; the misclosure taken off by the lengths.
 angles, dists = notes("grad", route, A0, E0, 4, [(2, "0.0025")])
 hts = {"start": "912.345", "end": "905.117", "zeniths": ["101.2345", "98.7766", "100.5021", "99.8754"],
@@ -434,7 +434,7 @@ case("Açık poligon kotlarla, yer küreselliği ve kırılma (k)", "surveyTrave
                    "refraction": 0.13}}],
      trav("grad", A, A0, None, None, angles, dists, hts), "1e-8")
 
-# docs/adr/4500: the connected traverse's first and third legs sighted back too (their zenith angles at the far end,
+# the connected traverse's first and third legs sighted back too (their zenith angles at the far end,
 # that set-up's instrument at the forward target's height and the target at the station at the forward instrument's:
 # one chord both ways): their differences the means of the two one-way ones, k falling out; their pairs' refraction
 # coefficients; the other legs one way with k 0.13.
@@ -478,7 +478,7 @@ case("Kutupsal alım (grad, eğik uzunluk ve başucu açısı)", "surveyPolar",
        "shots": [{"reading": float(r), "distance": float(d), "zenith": None if z is None else float(z), "targetHeight": None if th is None else float(th)} for r, d, z, th in shots]}],
      exp, "1e-8")
 
-# Kutupsal alım with the project's refraction coefficient k (docs/adr/0169 §3): the height difference gains the earth's
+# Kutupsal alım with the project's refraction coefficient k: the height difference gains the earth's
 # curvature and refraction, (1 − k)·D²/2R with R = 6 371 000 m.
 R_EARTH, KR = Decimal(6371000), Decimal("0.13")
 exp = []

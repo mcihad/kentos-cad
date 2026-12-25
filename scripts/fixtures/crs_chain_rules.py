@@ -1,4 +1,4 @@
-"""The coordinate chain of `cad.crs.transform` (docs/adr/1230), written from the ADR's rules and PROJ's database.
+"""The coordinate chain of `cad.crs.transform`, written from the ADR's rules and PROJ's database.
 
 No KentOS code. Imported by the scripts that write `cad.crs.transform`'s shared cases (crs_vertical_cases.py,
 geoid_cases.py, crs_chain_cases.py): each completed case gets its `chain` and, when the chain is limited, the
@@ -11,7 +11,7 @@ import json
 
 from pyproj import CRS
 
-# docs/adr/1230 §4: the engine against PROJ, the target's horizontal units (metres; degrees) and metres of height.
+# the engine against PROJ, the target's horizontal units (metres; degrees) and metres of height.
 BUDGET_METRES, BUDGET_DEGREES, BUDGET_HEIGHT = 1e-6, 1e-9, 1e-6
 
 REASONS = ["points_outside", "accuracy_unknown", "height_accuracy_unknown", "heights_unchanged", "epoch_unknown",

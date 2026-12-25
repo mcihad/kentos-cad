@@ -117,7 +117,7 @@ pub fn all_corners_of_path(
 }
 
 /// Whether vertex `i` of a closed ring turns into the area (Kavşak temizle's
-/// inner corners, docs/adr/0198 §3): right with the area's inside on the
+/// inner corners): right with the area's inside on the
 /// ring's left (`area_left`), left with it on the right. An arc edge's
 /// tangent there gives its direction.
 pub fn turns_inward(pts: &[Vec2], bulges: Option<&[f64]>, i: usize, area_left: bool) -> bool {
@@ -138,7 +138,7 @@ pub fn turns_inward(pts: &[Vec2], bulges: Option<&[f64]>, i: usize, area_left: b
 
 /// [`all_corners_of_path`] for the corners `keep` takes (by vertex index):
 /// the others are no corners, and the counts are of the kept ones only
-/// (Kavşak temizle's inner corners, docs/adr/0198 §3).
+/// (Kavşak temizle's inner corners).
 pub fn corners_of_path_where(
     pts: &Coords,
     bulges: Option<&[f64]>,

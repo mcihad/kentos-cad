@@ -4,7 +4,7 @@
 use super::*;
 
 pub(super) const ENTRIES: &[Entry] = &[
-    // Eğimle kot ver (docs/adr/1290).
+    // Eğimle kot ver.
     Entry {
         id: "cad.entities.grade",
         refusals: &[
@@ -23,7 +23,7 @@ pub(super) const ENTRIES: &[Entry] = &[
         warnings: &[],
         targets: none,
     },
-    // Referanstan kot ver (docs/adr/3780).
+    // Referanstan kot ver.
     Entry {
         id: "cad.entities.raise",
         refusals: &[

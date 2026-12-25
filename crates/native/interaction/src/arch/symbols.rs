@@ -4,7 +4,7 @@
 //! bulutu with a revision's number (`revcloud.rs`).
 //!
 //! - **Kuzey oku**: Yön (Y): Plan kuzeyi (the drawing's up), Coğrafi kuzey (the project's meridian at the point; only
-//!   in a drawing with a coordinate system, as `cad.north.create` refuses it without one, docs/adr/0802) or Açı (A,
+//!   in a drawing with a coordinate system, as `cad.north.create` refuses it without one) or Açı (A,
 //!   degrees counter-clockwise from the plan's north); Boyut (B): its width on paper, mm. The tool leaves once the
 //!   arrow is placed.
 //! - **Malzeme lejandı**: a click places the legend's top left corner; Yükseklik (H): its text's height on paper, mm;

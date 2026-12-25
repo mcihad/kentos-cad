@@ -1,4 +1,4 @@
-//! Başvuru tarihine göre kural seti (docs/adr/8078; plan/bim-plan.md BIM-13): the same drawing audited with an
+//! Başvuru tarihine göre kural seti (docs/adr/8078): the same drawing audited with an
 //! application on 30.6.2026 and on 2.7.2026 is read by two versions of Planlı Alanlar İmar Yönetmeliği 34/1 and 34/8
 //! (RG 1.7.2026/33297, Geçici 3/11); without a date the outcome turns on is eksik veri. The Denetim tab says the rule
 //! set over its table and lists the standards package's findings with their state.

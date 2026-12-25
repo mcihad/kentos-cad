@@ -180,7 +180,7 @@ pub(super) fn date_time(s: &str) -> Option<String> {
     Some(format!("{day}T{clock}"))
 }
 
-/// A 64-bit whole number's canonical text (docs/adr/0629 §2), or `Err` past the 64-bit range; none when `s` is no
+/// A 64-bit whole number's canonical text, or `Err` past the 64-bit range; none when `s` is no
 /// whole number.
 pub(super) fn big_integer(s: &str) -> Option<Result<String, ()>> {
     let (minus, rest) = signed(s);
@@ -203,7 +203,7 @@ pub(super) fn big_integer(s: &str) -> Option<Result<String, ()>> {
     })
 }
 
-/// An instant's canonical text (docs/adr/0629 §2): a date as `date` reads it, a `T` or a space, a time of day
+/// An instant's canonical text: a date as `date` reads it, a `T` or a space, a time of day
 /// `S:DD`, `SS:DD` or `SS:DD:SS` with at most nine fraction digits, and its offset from UTC: `Z`, `±SS:DD`, `±SSDD` or
 /// `±SS`, at most 18 hours. The fraction's trailing zeros are dropped; a zero offset is `Z`.
 pub(super) fn instant(s: &str) -> Option<String> {
@@ -303,13 +303,13 @@ pub fn instant_moment(v: &str) -> Option<(i64, u32)> {
     Some((seconds, nanos))
 }
 
-/// Two instants' order by their moments (docs/adr/0629 §2: the same moment with another offset is equal); none when
+/// Two instants' order by their moments (the same moment with another offset is equal); none when
 /// either is not one.
 pub fn compare_instants(a: &str, b: &str) -> Option<Ordering> {
     Some(instant_moment(a)?.cmp(&instant_moment(b)?))
 }
 
-/// A UUID's canonical text (docs/adr/0629 §2): 32 hexadecimal digits with or without the hyphens of 8-4-4-4-12, in
+/// A UUID's canonical text: 32 hexadecimal digits with or without the hyphens of 8-4-4-4-12, in
 /// braces or after `urn:uuid:`, written lowercase with the hyphens.
 pub(super) fn uuid(s: &str) -> Option<String> {
     let s = match s.get(..9) {
@@ -351,7 +351,7 @@ pub(super) enum JsonFault {
     Deep,
 }
 
-/// A JSON value's canonical text (docs/adr/0629 §2, RFC 8259): its insignificant white space dropped, its numbers and
+/// A JSON value's canonical text (RFC 8259): its insignificant white space dropped, its numbers and
 /// strings as written.
 pub(super) fn json(s: &str) -> Result<String, JsonFault> {
     struct Scan<'a> {

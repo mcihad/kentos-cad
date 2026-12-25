@@ -1,4 +1,4 @@
-//! A chart's colours (docs/adr/0227 §10):
+//! A chart's colours:
 //! the roles of the core's drawing list as the theme gives them, the chart
 //! tokens `--chart-1` … `--chart-8` and `--chart-other` of the web's
 //! `tokens.css` (a test keeps them equal), and the light theme's colours on

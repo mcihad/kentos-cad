@@ -29,7 +29,7 @@ use crate::op;
 use crate::text::{Font, TextAlign};
 use crate::vec2::Vec2;
 
-// Parts of this file in their own files (plan/bakim.md BK-40), at their old paths.
+// Parts of this file in their own files, at their old paths.
 #[path = "entity/outlines.rs"]
 mod outlines;
 pub use outlines::*;
@@ -645,7 +645,7 @@ pub enum Shape {
         /// Its plane's Z (decision 18 of docs/adr/9407); none: XY.
         z: Option<f64>,
     },
-    /// A raster (docs/adr/0204 §2): its pixels placed by `affine`
+    /// A raster: its pixels placed by `affine`
     /// (`[x₀, a, b, y₀, c, d]`, GDAL's order: pixel corner (i, j) at
     /// x₀ + a·i + b·j, y₀ + c·i + d·j), `width` × `height` pixels; its bands,
     /// samples, source, system, look (the contract's JSON) and opacity, which
@@ -658,17 +658,17 @@ pub enum Shape {
         sample: String,
         asset: Option<String>,
         file: Option<String>,
-        /// An address read by ranges (docs/adr/0207 §1).
+        /// An address read by ranges.
         url: Option<String>,
         srid: f64,
         style: Box<crate::api::json::Json>,
         opacity: Option<f64>,
-        /// A NetCDF variable and its slice (the contract's JSON; docs/adr/0243 §6).
+        /// A NetCDF variable and its slice (the contract's JSON).
         dataset: Option<Box<crate::api::json::Json>>,
-        /// A GeoPackage tile table it shows from `file` (the contract's JSON; docs/adr/0627 §3).
+        /// A GeoPackage tile table it shows from `file` (the contract's JSON).
         tiles: Option<Box<crate::api::json::Json>>,
     },
-    /// A point cloud (docs/adr/0207 §3): its files' bounds together
+    /// A point cloud: its files' bounds together
     /// (`[x₁, y₁, z₁, x₂, y₂, z₂]`), its points, its files (the contract's
     /// JSON), system, look and opacity, which the core carries through and the
     /// points pass draws with; the core sees its plan's rectangle (`geom::pointcloud`).
@@ -680,7 +680,7 @@ pub enum Shape {
         style: crate::api::json::Json,
         opacity: Option<f64>,
     },
-    /// A record without a geometry (docs/adr/0410): a table's row. It has no vertices, edges or
+    /// A record without a geometry: a table's row. It has no vertices, edges or
     /// bounds; the store keeps it undrawn, unpicked and unsnapped.
     Record {},
     /// A wall (docs/adr/0339): its path (the base line, bulges one per vertex) and the rest of its source; the store
@@ -1407,9 +1407,9 @@ pub fn entity_anchor(e: &Shape) -> Option<Vec2> {
         | Shape::Table { p, .. } => *p,
         // The middle of the part shown (docs/adr/0192).
         Shape::Image { .. } => centroid(&crate::geom::image::shown(e)),
-        // The middle of its frame (docs/adr/0204, 0207).
+        // The middle of its frame.
         Shape::Raster { .. } | Shape::PointCloud { .. } => centroid(&entity_vertices(e)),
-        // A record is nowhere (docs/adr/0410).
+        // A record is nowhere.
         Shape::Record {} => return None,
     })
 }

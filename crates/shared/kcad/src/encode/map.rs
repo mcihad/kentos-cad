@@ -1,10 +1,10 @@
-//! The surveying settings as a payload keeps them: the survey and annotation settings and the heights (docs/adr/0169,
-//! 0519).
+//! The surveying settings as a payload keeps them: the survey and annotation settings and the heights
+//! (docs/adr/0519).
 
 use super::*;
 
 impl<'d> Encoder<'d> {
-    /// The survey settings (docs/adr/0169 §3), checked whole as a reader checks them.
+    /// The survey settings, checked whole as a reader checks them.
     /// The annotation heights (docs/adr/0205 §1), each kind given, in the
     /// canonical order of their keys; checked as a reader checks them.
     pub(super) fn annotation(&mut self, a: &AnnotationHeights) -> Result<(), KcadError> {

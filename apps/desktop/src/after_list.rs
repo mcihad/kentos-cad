@@ -1,4 +1,4 @@
-//! What the program does after every message, in this order (shell/after.rs; plan/bakim.md BK-33): each feature
+//! What the program does after every message, in this order (shell/after.rs): each feature
 //! looks at what the message changed. The list stands at the crate's root, above the layers, like the list of
 //! windows (dialog_list.rs): the shell's update walks it and names no feature.
 //!
@@ -116,7 +116,7 @@ mod tests {
         }
     }
 
-    /// What every message pays for the list (plan/bakim.md BK-33, the review's C4): each hook's time over pointer
+    /// What every message pays for the list (the review's C4): each hook's time over pointer
     /// moves across the drawing area, with the sample drawing and with twenty thousand objects more, with no tool
     /// and with a line being drawn. A measurement a person reads, so it does not run with the rest:
     /// `cargo test -p kentos-desktop --lib after_list::tests::cost -- --ignored --nocapture` (add `--release` for

@@ -1,4 +1,4 @@
-//! The CAD layer's modules (plan/bakim.md BK-34): the drawing's tools' windows, blocks, tables, text, styles, sheets
+//! The CAD layer's modules: the drawing's tools' windows, blocks, tables, text, styles, sheets
 //! and what a CAD project's program shares. Each is named from the crate's root as before (`crate::blocks` is this
 //! module's `blocks`): lib.rs re-exports what is declared here.
 //!
@@ -19,7 +19,7 @@ pub(crate) mod blocks_files;
 pub(crate) mod blocks_library;
 pub(crate) mod blocks_panel;
 pub(crate) mod cad_inspection;
-// The layer's part of the shell: its windows' and panels' state (plan/bakim.md BK-31).
+// The layer's part of the shell: its windows' and panels' state.
 pub(crate) mod attribute_table;
 pub(crate) mod attribute_values;
 pub(crate) mod auto_select;

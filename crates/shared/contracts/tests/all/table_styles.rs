@@ -1,4 +1,4 @@
-//! What the table's rules give a cell (docs/adr/0413 §1), by the shared cases
+//! What the table's rules give a cell, by the shared cases
 //! (fixtures/table-styles/v1/looks.json, written by scripts/fixtures/table_styles_command_cases.py).
 
 use kentos_contracts::{CellLook, TableStyle, cell_look};

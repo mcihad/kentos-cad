@@ -62,7 +62,7 @@ codes! {
     /// An object of a kind its layer does not hold (docs/adr/0622 §5): a point layer's points, a line layer's
     /// lines, an area layer's areas, an annotation layer's texts and the like. Every write is held to it.
     LAYER_GEOMETRY_MISMATCH = "layer_geometry_mismatch", Failed, false, "Katman yalnız kendi türündeki nesneleri tutar (nokta, çizgi, alan ya da açıklama); nesneyi türüne uyan bir katmana yazın ya da katmanın türünü Karışık yapın. Hiçbir şey yazılmadı.";
-    /// The layer named is drawn from a map service and holds no objects (docs/adr/0208 §2).
+    /// The layer named is drawn from a map service and holds no objects.
     SERVICE_LAYER = "service_layer", Failed, false, "Katman bir harita servisinden çizilir; nesne tutmaz.";
     /// A warning: the layer is hidden, by itself or a group above it.
     LAYER_HIDDEN = "layer_hidden", Warning, false, "Katman ya da üstündeki bir grup gizli; yazılan görünmez.";
@@ -147,9 +147,9 @@ codes! {
     /// An alignment's second pair given by half, or its points within a
     /// nanometre of the first pair's (`cad.entities.transform`).
     INVALID_ALIGN = "invalid_align", Failed, false, "Hizalamanın ikinci çifti yarım verildi ya da ilk çiftle aynı yerde.";
-    /// An affine or projective transform whose linear part squashes the plane (docs/adr/0156).
+    /// An affine or projective transform whose linear part squashes the plane.
     INVALID_TRANSFORM = "invalid_transform", Failed, false, "Dönüşümün doğrusal kısmı düzlemi eziyor.";
-    /// A point of an object beyond a projective transform's horizon (docs/adr/0156).
+    /// A point of an object beyond a projective transform's horizon.
     BEYOND_HORIZON = "beyond_horizon", Failed, false, "Bir nesnenin noktası izdüşümsel dönüşümün ufkunun ötesinde.";
     /// Objects whose curves became straight vertices under a transform that
     /// is not a similarity (a warning).
@@ -157,12 +157,12 @@ codes! {
     /// Texts, notes, blocks, dimensions and hatch patterns that kept their
     /// shape under a transform that is not a similarity (a warning).
     WARP_SHAPES = "warp_shapes", Warning, false, "Benzerlik olmayan dönüşümde yazılar, notlar, bloklar, ölçüler ve tarama desenleri biçimlerini korudu.";
-    /// A rubber sheet's links that give no sheet (docs/adr/0158).
+    /// A rubber sheet's links that give no sheet.
     INVALID_LINKS = "invalid_links", Failed, false, "Kauçuk levhanın bağları bir levha vermiyor: 3'ten az ya da 1000'den çok, aynı noktadan iki, kaynakları bir doğru üstünde ya da tek çözümü yok.";
     /// A spread of Hizala ve dağıt with fewer than three objects off locked layers (docs/adr/0194).
     TOO_FEW_OBJECTS = "too_few_objects", Failed, false, "İşlemin istediğinden az nesne verildi (dağıtmak için kilitsiz katmanlarda en az üç, birleştirmek için en az iki alan).";
     /// Shapes on a rubber sheet whose kept edges or curves lie over 0.1 mm
-    /// from their true image (a warning, docs/adr/0158).
+    /// from their true image (a warning).
     RUBBER_BENDS = "rubber_bends", Warning, false, "Kauçuk levhada bazı kenarlar ya da eğriler gerçek görüntülerinden 0,1 mm'den uzak kaldı.";
     /// Rows and columns, or a polar array's count, out of their range (`cad.entities.array`).
     INVALID_COUNT = "invalid_count", Failed, false, "Dizinin satır, sütun ya da öğe sayısı aralığının dışında.";
@@ -202,10 +202,10 @@ codes! {
     /// Elevations written with a geometry that are not one for each vertex (docs/adr/0142).
     INVALID_ELEVATIONS = "invalid_elevations", Failed, false, "Geometriyle yazılan kotlar her köşeye bir tane değil.";
     /// A warning: an edit could not carry the measures (M) of a route's
-    /// vertices to what it wrote (docs/adr/0224 §2).
+    /// vertices to what it wrote.
     MEASURE_LOST = "measure_lost", Warning, false, "Düzenleme rotanın bazı köşelerinin ölçüsünü (M) taşıyamadı.";
     /// Measures written with a geometry that are not one for each vertex, or
-    /// measures given to an area (docs/adr/0224 §2).
+    /// measures given to an area.
     INVALID_MEASURES = "invalid_measures", Failed, false, "Ölçüler her köşeye bir tane değil ya da alana ölçü verildi.";
 
     // ── Closed and wide polylines ───────────────────────────────────────
@@ -271,13 +271,13 @@ codes! {
     /// A template removed: the views following it keep its fields as their own recipe (docs/adr/0783 §2).
     TEMPLATE_DETACHED = "template_detached", Warning, false, "Şablon kaldırıldı; ona bağlı görünümler tarifini kendi tarifi olarak tutar.";
 
-    // ── Forms (docs/adr/0401) ───────────────────────────────────────────
-    /// A step's reason not given (docs/adr/0428).
+    // ── Forms ───────────────────────────────────────────
+    /// A step's reason not given.
     REASON_REQUIRED = "reason_required", Failed, false, "Adımın gerekçesi yazılmalı.";
-    /// A relation whose id, name, layers or field break its rules (docs/adr/0405).
+    /// A relation whose id, name, layers or field break its rules.
     INVALID_RELATION = "invalid_relation", Failed, false, "İlişkinin kimliği, adı, katmanları ya da alanı kurallarına uymuyor.";
-    /// A publish whose scenarios fail (docs/adr/0442 §1).
-    /// A folder given that is not an absolute path (docs/adr/0442 §7).
+    /// A publish whose scenarios fail.
+    /// A folder given that is not an absolute path.
     INVALID_FOLDER = "invalid_folder", Failed, false, "Klasör mutlak bir yol değil.";
 
     // ── Properties, texts, links ────────────────────────────────────────
@@ -286,9 +286,9 @@ codes! {
     /// No property given (`cad.entities.set`).
     NOTHING_TO_SET = "nothing_to_set", Failed, false, "Değiştirilecek bir özellik verilmedi.";
     /// An attribute name empty, or a value that does not keep its layer's
-    /// field's rules (docs/adr/0199 §2).
+    /// field's rules.
     INVALID_ATTRIBUTE = "invalid_attribute", Failed, false, "Öznitelik adı boş ya da değer katmanın alanının kuralına uymuyor.";
-    /// A required field of the layer written empty or taken away (docs/adr/0199 §2).
+    /// A required field of the layer written empty or taken away.
     ATTRIBUTE_REQUIRED = "attribute_required", Failed, false, "Katmanın zorunlu alanı boş yazıldı ya da kaldırıldı.";
     /// A line weight that is not a number from 0 to 100 mm (docs/adr/0139).
     INVALID_LINE_WEIGHT = "invalid_line_weight", Failed, false, "Çizgi kalınlığı 0 ile 100 mm arasında bir sayı olmalı.";
@@ -331,17 +331,17 @@ codes! {
     /// A picture among the objects a block is defined from (docs/adr/0192 §1).
     IMAGE_IN_BLOCK = "image_in_block", Failed, false, "Blok tanımının nesneleri arasında resim olamaz.";
     /// A raster's affine, size, bands, samples, source, look or opacity out
-    /// of their rules (docs/adr/0204 §9).
+    /// of their rules.
     INVALID_RASTER = "invalid_raster", Failed, false, "Rasterin dönüşümü, boyu, bantları, kaynağı ya da görünüşü kurallarına uymuyor.";
-    /// A raster among the objects a block is defined from (docs/adr/0204 §2).
+    /// A raster among the objects a block is defined from.
     RASTER_IN_BLOCK = "raster_in_block", Failed, false, "Blok tanımının nesneleri arasında raster olamaz.";
-    /// A raster under a projective transform or a rubber sheet (docs/adr/0204 §7).
+    /// A raster under a projective transform or a rubber sheet.
     RASTER_NOT_WARPED = "raster_not_warped", Failed, false, "Raster izdüşümsel dönüşüme ya da kauçuk levhaya uyamaz; yalnız pikselleri yeniden örneklenerek izlenebilir.";
-    /// A point cloud's files, bounds, points, look or opacity out of their rules (docs/adr/0207 §10).
+    /// A point cloud's files, bounds, points, look or opacity out of their rules.
     INVALID_POINTCLOUD = "invalid_pointcloud", Failed, false, "Nokta bulutunun dosyaları, kutusu, noktaları ya da görünüşü kurallarına uymuyor.";
-    /// A point cloud among the objects a block is defined from (docs/adr/0207 §3).
+    /// A point cloud among the objects a block is defined from.
     POINTCLOUD_IN_BLOCK = "pointcloud_in_block", Failed, false, "Blok tanımının nesneleri arasında nokta bulutu olamaz.";
-    /// A point cloud moved, turned, scaled, mirrored or copied (docs/adr/0207 §3).
+    /// A point cloud moved, turned, scaled, mirrored or copied.
     POINTCLOUD_FIXED = "pointcloud_fixed", Failed, false, "Nokta bulutunun yeri dosyalarınındır; taşınmaz, döndürülmez, ölçeklenmez, kopyalanmaz.";
 
     // ── Blocks ──────────────────────────────────────────────────────────

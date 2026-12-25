@@ -57,7 +57,7 @@ pub struct BuildOptions<'a> {
     pub screen: bool,
     /// Line weights hidden (Kalınlık off): the simple look draws one-pixel lines.
     pub hairlines: bool,
-    /// A data layer on the model screen (docs/adr/9115): its lines' paper widths drawn as px, so they keep their paper
+    /// A data layer on the model screen: its lines' paper widths drawn as px, so they keep their paper
     /// width zoomed out too instead of thinning with the world to a faint pixel.
     pub screen_widths: bool,
     /// The box construction lines are clipped to.

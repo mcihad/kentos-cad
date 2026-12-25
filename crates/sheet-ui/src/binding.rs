@@ -21,8 +21,8 @@ use serde_json::json;
 use crate::designer::{Designer, Dialog as Window, Effect};
 use crate::message::Message;
 
-/// The ready names every expression of a sheet may read; the coordinate facts (docs/adr/1680) and the map's
-/// north (docs/adr/1900) last.
+/// The ready names every expression of a sheet may read; the coordinate facts and the map's
+/// north last.
 pub const READY: [&str; 20] = [
     "@proje_adi",
     "@pafta_adi",

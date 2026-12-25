@@ -40,7 +40,7 @@ pub struct Paste {
     /// The cursor (snapped when a snap applies).
     hover: Option<Vec2>,
     /// The copies in a geometry store of their own, numbered 1…n: their
-    /// ghosts come from it. Made at the first move (the web's `copies()`).
+    /// ghosts come from it. Made at the first move.
     store: Option<Store>,
     ghosts: Vec<Stroke>,
     marks: Vec<Vec2>,

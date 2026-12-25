@@ -1,4 +1,4 @@
-//! Yüzey yapıştır (docs/adr/3920): another surface of the project pasted into a surface's input: where the
+//! Yüzey yapıştır: another surface of the project pasted into a surface's input: where the
 //! pasted surface's kept triangles lie, the records made so far go and its corners and edges come in, so its triangles
 //! are made again as they are and the rest is triangulated round them.
 //!

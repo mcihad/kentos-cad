@@ -196,18 +196,18 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
             coordinate_epoch: Unit: year.
             drawing_font:
             drawing_unit:
-            edit_grouping: How the data layers' edit sessions go together (docs/adr/9104 §2): each layer alone, a source's layers
+            edit_grouping: How the data layers' edit sessions go together: each layer alone, a source's layers
                 together, or every editable layer together. No object changes.
             expected_revision: The document revision the input was prepared against, as decimal text.
             heights:
             length_decimals: Unit: count.
             length_style: How lengths are written (docs/adr/0262 §2): decimal, or architectural,
                 engineering and fractional feet and inches in an inch or foot drawing.
-            map_srid: The map's system (docs/adr/0583 §3); 0 takes it away (the project's own). No coordinate changes. Unit: epsg.
+            map_srid: The map's system; 0 takes it away (the project's own). No coordinate changes. Unit: epsg.
             name:
             pens: The project's named pens (docs/adr/9369), whole; empty: none.
             plot_scale: Unit: scale.
-            refraction: The refraction coefficient k of trigonometric heights (docs/adr/0169 §3, 4900), within [−1, 1]: a measured one
+            refraction: The refraction coefficient k of trigonometric heights, within [−1, 1]: a measured one
                 written to the project (Poligon hesabı's Projeye yaz). Not an undo step, as every setting. Unit: 1.
             second_srid: Unit: epsg.
             srid: Unit: epsg.

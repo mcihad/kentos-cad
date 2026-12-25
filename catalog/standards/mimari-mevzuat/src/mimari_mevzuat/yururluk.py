@@ -1,4 +1,4 @@
-"""Kuralların yürürlüğü (docs/adr/8078; plan/bim-plan.md BIM-13): bir maddenin başvuru gününde uygulanan hâli.
+"""Kuralların yürürlüğü (docs/adr/8078): bir maddenin başvuru gününde uygulanan hâli.
 
 Maddelerin hâlleri ``data/surumler.json``'dadır: metni, Resmî Gazete'si, yürürlüğe girdiği ve yerini bıraktığı gün,
 geçiş hükmü ve kuralın o hâli okurken kullandığı anahtarlar (bodrumu neyin saydırdığı gibi). Hangi günün sayıldığını

@@ -20,7 +20,7 @@
 //!
 //! Hidden layers' objects are never picked; locked layers' are, as on the
 //! web (the erase tool leaves them in place), but their grips are not
-//! taken. Ctrl does nothing here, as on the web.
+//! taken. Ctrl does nothing here.
 //!
 //! The selection filter (docs/adr/0187 §5) passes what it holds: the hover,
 //! the click and the box. A click among several objects opens Sıradakini
@@ -686,8 +686,8 @@ impl Select {
         true
     }
 
-    /// A point computed by the point calculator: the grip goes there (the
-    /// web's `SelectTool.acceptPoint`). False when no grip moves.
+    /// A point computed by the point calculator: the grip goes there.
+    /// False when no grip moves.
     pub fn accept_point(&mut self, p: Vec2, cx: &mut Context<'_>) -> bool {
         if let Some(mut g) = self.param.take() {
             g.follow(p, cx);

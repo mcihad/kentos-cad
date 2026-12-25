@@ -16,7 +16,7 @@ linker_messages = "allow"
 # (Python, MCP) draw a map from the same paths, the same tables and legends, the same faces.
 
 [dependencies]
-# Bytes and text as files write them: XML escaping, base64 (plan/bakim.md BK-52).
+# Bytes and text as files write them: XML escaping, base64.
 kentos-codec = { path = "../../shared/codec" }
 # The numeric base (docs/adr/9403): correctly rounded functions, the same on every platform.
 kentos-num = { path = "../../shared/num" }

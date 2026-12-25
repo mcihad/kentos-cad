@@ -125,7 +125,7 @@ where
     let parts = (state.summary || state.plan.is_some()).then(|| PartStamps::of(cx.doc));
     let (store, job, library) = (cx.store, cx.job, cx.library);
     let relax = state.relax;
-    // A plan's write on its reading copy stays dry inside the step: it writes no file (docs/adr/0532 §4).
+    // A plan's write on its reading copy stays dry inside the step: it writes no file.
     let dry = state.dry;
     let mut outcome: Option<Outcome> = None;
     let result = cx.doc.run_step(

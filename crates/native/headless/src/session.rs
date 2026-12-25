@@ -261,7 +261,7 @@ impl Session {
         ))
     }
 
-    /// [`Session::call`] for an agent (docs/adr/0743): refused when it names a field the drawing hides from
+    /// [`Session::call`] for an agent: refused when it names a field the drawing hides from
     /// agents; a file it writes holds none of those fields.
     pub fn call_for_agent(&mut self, envelope: Value) -> Result<Value, HeadlessError> {
         let mut envelope = crate::rpc::envelope(&envelope)?;

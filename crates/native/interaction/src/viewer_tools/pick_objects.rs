@@ -21,7 +21,7 @@
 //! [`PickObjects::one`] picks a single object (the expression builder's
 //! preview object): a click on one takes it and ends the pick; there is no
 //! box. [`PickObjects::on_layer`] picks one object of a layer (a form's list
-//! from that layer, docs/adr/0759 §1): the selection filter and Otomatik
+//! from that layer): the selection filter and Otomatik
 //! seçim do not narrow it, the layer does. [`PickObjects::selection`] picks
 //! the selection a window works on (Çizimden seç, docs/adr/8006): a
 //! selecting step, Otomatik seçim narrows it to the active layer.

@@ -1,4 +1,4 @@
-//! A panel's attachments (plan/eklenti.md ADIM 22, the inventory's "ek"; docs/adr/8057 §68): the photos, documents
+//! A panel's attachments (the inventory's "ek"; docs/adr/8057 §68): the photos, documents
 //! and addresses of the record a picker holds, as Öznitelikler shows them (attachments.rs): a photo's picture once
 //! decoded, decoded off the thread with the others the shell shows, else its kind's icon; Aç opens one (the photo
 //! viewer, the system's opener). Dosya ekle… and Adres ekle… are KentOS's own, on a record whose layer is not locked:

@@ -63,7 +63,7 @@ use crate::label;
 use crate::style;
 use crate::style::button::radius;
 
-// Parts of this file in their own files (plan/bakim.md BK-40), at their old paths.
+// Parts of this file in their own files, at their old paths.
 #[path = "floating/widget.rs"]
 mod widget;
 use crate::theme::{Tokens, typography};

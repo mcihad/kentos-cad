@@ -4,7 +4,7 @@ the checks and their order, the codes, the paths and the words; the step's name)
 (a path's vertex, a line's middle, a circle's centre; a place along an edge or a curve and a piece inside a block,
 docs/adr/0263), without KentOS code. The desktop
 (crates/native/application/tests/all/fixtures.rs) and Python (python/tests/test_command_cases.py) run them; the web is
-paused (docs/adr/0228).
+paused.
 
     python3 scripts/fixtures/dimension_command_cases.py           # writes the file
     python3 scripts/fixtures/dimension_command_cases.py --check   # compares it with the one on disk

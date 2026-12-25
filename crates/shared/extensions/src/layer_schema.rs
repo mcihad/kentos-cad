@@ -49,8 +49,8 @@ const LAYER: [&str; 7] = [
     "subtypes",
     "contingents",
 ];
-/// A layer holds at most this many subtypes; value groups, a group's fields and rows (KentOS's own bounds,
-/// docs/adr/0422, 0423).
+/// A layer holds at most this many subtypes; value groups, a group's fields and rows
+/// (KentOS's own bounds).
 const MOST_SUBTYPES: usize = 256;
 const MOST_GROUPS: usize = 50;
 const MOST_GROUP_FIELDS: usize = 8;
@@ -209,7 +209,7 @@ fn listed_field<'a>(
     }
 }
 
-/// A layer's `subtypes` (KentOS's `LayerSubtypes`, docs/adr/0422): the field that sorts its records, a listed
+/// A layer's `subtypes` (KentOS's `LayerSubtypes`): the field that sorts its records, a listed
 /// single-valued one, and its subtypes, each a code of that field's list narrowing the other fields (`values` of
 /// their lists, `default`, `required`). The subtypes' codes, for the value groups' rows.
 fn subtypes_check(
@@ -313,7 +313,7 @@ fn subtypes_check(
     codes
 }
 
-/// A layer's `contingents` (KentOS's value groups, docs/adr/0423): each 2–8 listed single-valued fields whose values go
+/// A layer's `contingents` (KentOS's value groups): each 2–8 listed single-valued fields whose values go
 /// together, its rows the combinations allowed (a cell each: `code` of the field's list, `any`, `empty`; a row may be
 /// a subtype's).
 fn contingents_check(
@@ -918,7 +918,7 @@ mod tests {
         assert!(warnings.is_empty(), "{warnings:#?}");
     }
 
-    /// MEBİS's schema with a subtype field and a value group on its graves (docs/adr/0422, 0423).
+    /// MEBİS's schema with a subtype field and a value group on its graves.
     fn with_subtypes() -> Value {
         let mut s = mebis();
         s["domains"].as_array_mut().unwrap().push(json!({

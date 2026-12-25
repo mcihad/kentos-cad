@@ -165,8 +165,8 @@ impl App {
     }
 
     /// Tab in the value field: the typed number locks its value and the
-    /// field turns to the other one (length ↔ direction; the web's
-    /// `CursorInput.tab`).
+    /// field turns to the other one
+    /// (length ↔ direction).
     pub(super) fn tab_field(&mut self) {
         let Some(field) = self.field.clone() else {
             return;
@@ -505,8 +505,8 @@ impl App {
         Task::none()
     }
 
-    /// Enter or Space in the command line with no suggestion chosen (the web's
-    /// `CommandLine.submit`): a value for the running command, else a command's name.
+    /// Enter or Space in the command line with no suggestion chosen:
+    /// a value for the running command, else a command's name.
     pub fn submit_line(&mut self, text: &str) -> Task<Message> {
         if text.is_empty() {
             return self.run("tool.confirm");
@@ -552,8 +552,7 @@ impl App {
         self.run_typed(text)
     }
 
-    /// An option of the running command, from its letter or its button (the
-    /// web's `runPromptOption`).
+    /// An option of the running command, from its letter or its button.
     pub(crate) fn prompt_option(&mut self, key: &str) -> Task<Message> {
         match key {
             "Enter" => self.run("tool.confirm"),
@@ -591,8 +590,8 @@ impl App {
         }
     }
 
-    /// A tool's method from its ribbon menu (docs/adr/0032), as the web's
-    /// `runEntry`: the tool starts, then its option goes in as if typed. A
+    /// A tool's method from its ribbon menu (docs/adr/0032):
+    /// the tool starts, then its option goes in as if typed. A
     /// method the tool refuses now says so; a tool that did not start has
     /// said why already.
     pub(crate) fn run_method(
@@ -637,7 +636,7 @@ impl App {
         } else {
             chord
         };
-        // A module's program runs only its own commands' shortcuts (docs/adr/0802); the user's keys over the
+        // A module's program runs only its own commands' shortcuts; the user's keys over the
         // catalog's (keymap.rs, docs/adr/9308).
         let command = match crate::keymap::active().command_for(chord, |id| self.offers(id)) {
             Some(c) => c,

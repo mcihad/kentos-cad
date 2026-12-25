@@ -1,4 +1,4 @@
-//! The CAD layer's part of the shell (plan/bakim.md BK-31): the drawing's tools' windows and panels — blocks,
+//! The CAD layer's part of the shell: the drawing's tools' windows and panels — blocks,
 //! tables, text, styles, sheets, references, layers' windows — held in `App::cad`, as the GIS layer's are in
 //! `App::gis`; their messages under `Message::Cad`. A new CAD window or panel keeps its state here and its message
 //! in [`Event`], not in `App` and `Message`.
@@ -10,7 +10,7 @@ use crate::app::{App, Message};
 
 /// The CAD layer's windows and panels.
 pub struct CadState {
-    /// The selection's roles in the project (docs/adr/2480): what the contextual tabs' role panels ask.
+    /// The selection's roles in the project: what the contextual tabs' role panels ask.
     /// Süzgeç ▾'s properties over the layer tree (layer_tree.rs, docs/adr/0311 §4).
     pub(crate) layer_props: crate::layer_tree::LayerProps,
     /// The menu open over the drawing (drawing_menus.rs).

@@ -54,7 +54,7 @@ def chord_count(r, theta, tol):
     return hi
 
 
-CAP = 1 << 16  # ADR 0530 §2: no arc is cut into more chords than this; its deviation then says it is over the tolerance
+CAP = 1 << 16  # no arc is cut into more chords than this; its deviation then says it is over the tolerance
 
 
 def arc_row(name, r, theta, tol):

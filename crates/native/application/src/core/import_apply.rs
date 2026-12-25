@@ -32,7 +32,7 @@ pub enum LayerTarget {
         style: Box<LayerStyle>,
         visible: bool,
         locked: bool,
-        /// The fields the file gives the layer (docs/adr/0199 §6).
+        /// The fields the file gives the layer.
         fields: Vec<kentos_commands::LayerField>,
         /// `Some(false)`: the file's layer is not printed (docs/adr/0260 §4).
         plot: Option<bool>,
@@ -51,7 +51,7 @@ pub struct ImportPlan {
     /// A group at the top of the tree the new layers go into (made if
     /// missing); without it they go to the top of the tree.
     pub group: Option<String>,
-    /// The system the file's objects came from, when it declared one (docs/adr/0583 §1): the new layers record it.
+    /// The system the file's objects came from, when it declared one: the new layers record it.
     pub source_srid: Option<u32>,
 }
 
@@ -426,7 +426,7 @@ pub fn same_layer_name(a: &str, b: &str) -> bool {
     fold_turkish(a.trim()) == fold_turkish(b.trim())
 }
 
-/// A name for a new layer that no layer has (docs/adr/9329): `base`, else `base_2`, `base_3`…, compared as
+/// A name for a new layer that no layer has: `base`, else `base_2`, `base_3`…, compared as
 /// [`layer_named`] compares. An import window offers it, so that a new layer is never one of the drawing's.
 pub fn free_layer_name(doc: &Document, base: &str) -> String {
     let base = base.trim();
@@ -440,7 +440,7 @@ pub fn free_layer_name(doc: &Document, base: &str) -> String {
         .unwrap_or_else(|| base.to_owned())
 }
 
-/// The file an import window read, told to the layers it makes (docs/adr/9192, 9329): its format as a word (`gpx`,
+/// The file an import window read, told to the layers it makes: its format as a word (`gpx`,
 /// `nmea`, `ncn`), its path and its bytes.
 pub struct FileOrigin<'a> {
     pub driver: &'a str,
@@ -722,7 +722,7 @@ pub fn apply_styled_import(
     apply_inner(doc, entities, None, blocks, styles, plan)
 }
 
-/// As [`apply_import`], each object with the lasting id given (a GeoPackage's rows, docs/adr/0502): refused when an
+/// As [`apply_import`], each object with the lasting id given (a GeoPackage's rows): refused when an
 /// id is an object of the drawing already.
 pub fn apply_import_with_uids(
     doc: &mut Document,
@@ -1259,7 +1259,7 @@ mod tests {
 
     use super::*;
 
-    /// Layers “Noktalar” (a) and “Kilitli” (k, locked), as the web's test.
+    /// Layers “Noktalar” (a) and “Kilitli” (k, locked).
     fn doc() -> Document {
         let text = r#"{"format":"kentos.document","version":1,"name":"t","settings":{"srid":5256,"lengthDecimals":3,
             "areaDecimals":2,"areaUnit":"m2","angleUnit":"grad","plotScale":1000},"origin":{"x":0,"y":0},

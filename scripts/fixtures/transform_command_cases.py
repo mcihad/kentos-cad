@@ -24,7 +24,7 @@ import sys
 sys.dont_write_bytecode = True  # no __pycache__ in the tree
 from affine_reference import alignment, assert_no_negative_zero, mirror, moved, rotation, scaling, translation  # noqa: E402  (the maps, beside this file)
 from numeric_display import shown  # noqa: E402  (the display rule, docs/adr/0149)
-import sheet_f64  # noqa: E402  (Kauçuk levha's sheet in the core's arithmetic, docs/adr/0158)
+import sheet_f64  # noqa: E402  (Kauçuk levha's sheet in the core's arithmetic)
 import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 style = {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}
@@ -288,7 +288,7 @@ cases.append({
     ],
 })
 
-# A raster (docs/adr/0204 §7): its affine composed with the transform: the first pixel's corner goes where the drawing
+# A raster: its affine composed with the transform: the first pixel's corner goes where the drawing
 # goes, the columns' and rows' steps by the linear part; moved, turned, mirrored and scaled as copies alike. A scanned
 # sheet's pixels lean a little: no step is a zero that a mirror would make −0.
 RASTER = {"kind": "raster", "id": 22, "layerId": "yapi", "attrs": {"Pafta": "12"}, "affine": [487000, 0.5, 0.0125, 4420800, 0.0125, -0.5], "width": 2000,
@@ -705,7 +705,7 @@ cases.append({
 })
 
 
-# ── Oturt (docs/adr/0156 §6): the similarity, affine and projective transforms in centred form ──
+# ── Oturt: the similarity, affine and projective transforms in centred form ──
 # Their geometry is the core's warp (ops::warp; its rules have their own reference, warp_cases.py): a
 # similarity moves every kind as the modify tools do, in three passes (to the source centre, the linear
 # part, to the target centre); otherwise a point goes to `to + g(p − from)`. The cases compare only what
@@ -748,7 +748,7 @@ def warp_point(p, t):
 
 def warped(e, t, new_id=None):
     """A point, a line or a straight path under a non-similar warp: its vertices by f, its elevations kept; a raster under an
-    affine: its affine composed, to + J·(corner − from) (docs/adr/0204 §7)."""
+    affine: its affine composed, to + J·(corner − from)."""
     out = json.loads(json.dumps(e))
     if new_id is not None:
         out["id"] = new_id
@@ -772,7 +772,7 @@ def warped(e, t, new_id=None):
 
 OTURT = [
     {"kind": "point", "id": 1, "layerId": "yapi", "attrs": {"Ad": "101"}, "label": "101", "p": P(487010.5, 4420020.25), "z": 101.5},
-    # A route's measures (ADR 0224 §2) stay with its vertices as its elevations do.
+    # A route's measures stay with its vertices as its elevations do.
     {"kind": "line", "id": 2, "layerId": "yapi", "attrs": {}, "a": P(487000, 4420000), "b": P(487030, 4420010), "za": 100.0, "zb": 102.0, "ma": 0.0, "mb": 31.25},
     {"kind": "polygon", "id": 3, "layerId": "sinir", "attrs": {"Ada": "101"}, "pts": [P(487000, 4420000), P(487040, 4420000), P(487040, 4420030), P(487000, 4420030)],
      "zs": [100.0, 100.5, None, 101.0], "holes": [{"pts": [P(487010, 4420010), P(487015, 4420010), P(487015, 4420015)], "zs": [99.0, 99.5, 99.25]}]},
@@ -871,7 +871,7 @@ cases.append({
 })
 
 
-# ── Kauçuk levha (docs/adr/0158 §3–§4): only vertices move by the sheet ──
+# ── Kauçuk levha: only vertices move by the sheet ──
 # A sheet's bits are its solution's arithmetic: sheet_f64.py (beside this file) solves it in the core's
 # order of operations and is held to the 50-digit reference (rubber_cases.py). Points, ends and vertices
 # go to their image, bulges and elevations stay; a circle and an arc move by the nearest similarity at
@@ -1102,7 +1102,7 @@ cases.append({
 })
 
 
-# Oturt and Kauçuk levha with a raster (docs/adr/0204 §7): a similarity and an affine compose its affine (the similarity
+# Oturt and Kauçuk levha with a raster: a similarity and an affine compose its affine (the similarity
 # in its three passes, the affine as to + J·(corner − from)); a projective transform and a rubber sheet would have to
 # resample its pixels: raster_not_warped at the raster's id, nothing written.
 O_RASTER = {"kind": "raster", "id": 9, "layerId": "yapi", "attrs": {}, "affine": [487000.5, 0.25, 0.003, 4420060.75, 0.003, -0.25], "width": 400,

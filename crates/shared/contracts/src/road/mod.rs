@@ -1,4 +1,4 @@
-//! A road project's own settings (docs/adr/0900 §10): its terrain surfaces' definitions. A surface
+//! A road project's own settings: its terrain surfaces' definitions. A surface
 //! is kept as what it is made of, not as its triangles: the layers and objects its points and breaklines come from,
 //! its boundary and voids, its height tolerance and edge method. Its triangles are made again from the drawing when it
 //! is read (`kentos-terrain`'s `kentos.cdt/1`: exact and fast), so a surface never disagrees with its sources; `built`
@@ -44,13 +44,13 @@ pub const MAX_SECTION_SETS: usize = 256;
 /// The most superelevation schedules a road project holds, curves or rows one holds.
 pub const MAX_SUPERELEVATIONS: usize = 256;
 pub const MAX_SUPERELEVATION_ROWS: usize = 10_000;
-/// The most corridors a road project holds, regions a corridor holds (docs/adr/0905).
+/// The most corridors a road project holds, regions a corridor holds.
 pub const MAX_CORRIDORS: usize = 256;
 pub const MAX_CORRIDOR_REGIONS: usize = 256;
-/// The most earthwork volumes a road project holds, factor rows one holds (docs/adr/0906).
+/// The most earthwork volumes a road project holds, factor rows one holds.
 pub const MAX_VOLUMES: usize = 256;
 pub const MAX_VOLUME_FACTORS: usize = 1000;
-/// At most so many ended approvals in a volume's history (docs/adr/0950).
+/// At most so many ended approvals in a volume's history.
 pub const MAX_VOLUME_HISTORY: usize = 200;
 
 /// At most so many approved stretches: a corridor's stations at most (`kentos_terrain::corridor::MAX_STATIONS`).
@@ -67,64 +67,64 @@ pub struct RoadSettings {
     /// The terrain surfaces, in the order the project tree shows them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub surfaces: Vec<TerrainSurfaceDef>,
-    /// The horizontal alignments (docs/adr/0901), in the order the project tree shows them.
+    /// The horizontal alignments, in the order the project tree shows them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub alignments: Vec<AlignmentDef>,
-    /// The vertical alignments (docs/adr/0902), each on an alignment, in the order the project tree shows them.
+    /// The vertical alignments, each on an alignment, in the order the project tree shows them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub profiles: Vec<ProfileDef>,
-    /// The templates (docs/adr/0903 §3), in the order the project tree shows them.
+    /// The templates, in the order the project tree shows them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub templates: Vec<TemplateDef>,
-    /// The sample line sets (docs/adr/0903 §2), in the order the project tree shows them.
+    /// The sample line sets, in the order the project tree shows them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub sections: Vec<SectionSetDef>,
-    /// The superelevation schedules (docs/adr/0904), each on an alignment, in the order the project tree shows them.
+    /// The superelevation schedules, each on an alignment, in the order the project tree shows them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub superelevations: Vec<SuperelevationDef>,
-    /// The corridors (docs/adr/0905), each on an alignment, in the order the project tree shows them.
+    /// The corridors, each on an alignment, in the order the project tree shows them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub corridors: Vec<CorridorDef>,
-    /// The earthwork volumes (docs/adr/0906), each of a corridor, in the order the project tree shows them.
+    /// The earthwork volumes, each of a corridor, in the order the project tree shows them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub volumes: Vec<VolumeDef>,
-    /// The mass haul diagrams (docs/adr/0907).
+    /// The mass haul diagrams.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub hauls: Vec<HaulDef>,
-    /// The plan–profile sheet sets (docs/adr/0908 §10), each along an alignment.
+    /// The plan–profile sheet sets, each along an alignment.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub sheet_sets: Vec<RoadSheetSetDef>,
-    /// The guardrails (docs/adr/0909 §1), each along a corridor.
+    /// The guardrails, each along a corridor.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub guardrails: Vec<GuardrailDef>,
-    /// The culverts (docs/adr/0909 §2), each across a corridor.
+    /// The culverts, each across a corridor.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub culverts: Vec<CulvertDef>,
-    /// The retaining walls (docs/adr/0909 §3), each along a corridor's side.
+    /// The retaining walls, each along a corridor's side.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub walls: Vec<RetainingWallDef>,
-    /// The graded pads (docs/adr/0927), each on a terrain surface.
+    /// The graded pads, each on a terrain surface.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub platforms: Vec<PlatformDef>,
     /// The junctions (docs/adr/0910 §2), each of two alignments.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub junctions: Vec<JunctionDef>,
-    /// The pay item book (docs/adr/0909 §4): the agency's items and the rules that give them KentOS's quantities.
+    /// The pay item book: the agency's items and the rules that give them KentOS's quantities.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pay: Option<PayBookDef>,
-    /// What the road commands drew (docs/adr/0911 §1): each drawing's command, input, sources and objects.
+    /// What the road commands drew: each drawing's command, input, sources and objects.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub drawings: Vec<RoadDrawingDef>,
-    /// A write that leaves drawings stale draws them again in its step (docs/adr/0911 §3); off unless chosen.
+    /// A write that leaves drawings stale draws them again in its step; off unless chosen.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub auto_rebuild: bool,
-    /// Drawing again, by hand from the project tree or by itself, draws each drawing whole (docs/adr/4740); unless
-    /// chosen, only what changed is written (docs/adr/4320). Since `.kcad` schema 238.
+    /// Drawing again, by hand from the project tree or by itself, draws each drawing whole; unless
+    /// chosen, only what changed is written. Since `.kcad` schema 238.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub rebuild_whole: bool,
 }
 
-/// The road commands that draw (docs/adr/0911 §1): what a drawing's `command` is.
+/// The road commands that draw: what a drawing's `command` is.
 pub const ROAD_DRAWING_COMMANDS: [&str; 14] = [
     "road.alignments.label",
     "road.profiles.draw",
@@ -136,15 +136,13 @@ pub const ROAD_DRAWING_COMMANDS: [&str; 14] = [
     "road.junctions.draw",
     "road.platforms.draw",
     "road.terrains.contours",
-    // A zero line between two surfaces (docs/adr/1620), kept since `.kcad` schema 198 (docs/adr/1720).
+    // A zero line between two surfaces, kept since `.kcad` schema 198.
     "road.terrains.zeroline",
-    // Two surfaces' cut and fill zones (docs/adr/1840), kept since `.kcad` schema 205.
+    // Two surfaces' cut and fill zones, kept since `.kcad` schema 205.
     "road.terrains.cutfill",
-    // A utility network's pipe run profile (docs/adr/1860), kept with its network since `.kcad` schema 212
-    // (docs/adr/3560).
+    // A utility network's pipe run profile, kept with its network since `.kcad` schema 212.
     "cad.pipes.profile",
-    // A sheet's contour lines (docs/adr/1820), kept with their surface and the layers they read since `.kcad` schema 246
-    // (docs/adr/4740).
+    // A sheet's contour lines, kept with their surface and the layers they read since `.kcad` schema 246.
     "road.terrains.sheetcontours",
 ];
 /// The most drawings a project keeps, sources a drawing names and objects it holds.
@@ -152,7 +150,7 @@ pub const MAX_ROAD_DRAWINGS: usize = 1000;
 pub const MAX_DRAWING_SOURCES: usize = 256;
 pub const MAX_DRAWING_OBJECTS: usize = 1_000_000;
 
-/// What kind of road source a drawing depends on (docs/adr/0911 §1).
+/// What kind of road source a drawing depends on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -169,14 +167,14 @@ pub enum RoadSourceKind {
     Wall,
     Junction,
     Platform,
-    /// A utility network (docs/adr/3560): its definition and the objects of its layers.
+    /// A utility network: its definition and the objects of its layers.
     Network,
-    /// A layer of the drawing (docs/adr/4740): the geometries of its objects in the drawing's order. A sheet's
+    /// A layer of the drawing: the geometries of its objects in the drawing's order. A sheet's
     /// contour lines read their details, slopes, chosen points, built-up areas and roads from layers.
     Layer,
 }
 
-/// A source a drawing was made from: its kind, id and the stamp of what it was (docs/adr/0911 §1).
+/// A source a drawing was made from: its kind, id and the stamp of what it was.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -187,9 +185,9 @@ pub struct RoadDrawingSource {
     pub digest: String,
 }
 
-/// A drawing a road command made (docs/adr/0911 §1): its id, the command and its input as given, the sources it was
+/// A drawing a road command made: its id, the command and its input as given, the sources it was
 /// made from (its main source first), the objects it wrote in order and the stamp of those objects as written; since
-/// schema 209 (docs/adr/2840) the command's version that drew it and the drawing's revision its write made.
+/// schema 209 the command's version that drew it and the drawing's revision its write made.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -206,11 +204,11 @@ pub struct RoadDrawingDef {
     pub uids: Vec<String>,
     /// 16 lower-case hex digits: the objects' JSON in order, stamped.
     pub digest: String,
-    /// The version of the command that drew it (docs/adr/2840); none: a record written before schema 209.
+    /// The version of the command that drew it; none: a record written before schema 209.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "version")))]
     pub version: Option<u32>,
-    /// The drawing's revision once its objects were written, as the commands say it (decimal digits; docs/adr/2840);
+    /// The drawing's revision once its objects were written, as the commands say it (decimal digits);
     /// none: a record written before schema 209.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub revision: Option<String>,
@@ -218,7 +216,7 @@ pub struct RoadDrawingDef {
 
 impl RoadSettings {
     /// Whether a grade (rise over run) is held: a template's cross slopes, a superelevation schedule, a culvert's fall,
-    /// a pad's grade or a volume's benched ground slope (docs/adr/0977; KCAD schema 191 holds them as grades).
+    /// a pad's grade or a volume's benched ground slope (KCAD schema 191 holds them as grades).
     pub fn has_grades(&self) -> bool {
         !(self.templates.is_empty()
             && self.superelevations.is_empty()
@@ -227,7 +225,7 @@ impl RoadSettings {
             || self.volumes.iter().any(|v| v.bench.is_some())
     }
 
-    /// A file written before schema 191 held these in percent (docs/adr/0977): each is divided by 100 as it is read,
+    /// A file written before schema 191 held these in percent: each is divided by 100 as it is read,
     /// so −2.5 becomes −0.025. Nothing else is touched (a side slope is horizontal per vertical, a share is a share).
     pub fn grades_from_percent(&mut self) {
         let p = |v: &mut f64| *v /= 100.0;
@@ -262,7 +260,7 @@ impl RoadSettings {
     }
 
     /// Whether it says nothing (and is not written).
-    /// Whether it holds terrain surfaces only, as a map project's may (`.kcad` schema 195, docs/adr/1520).
+    /// Whether it holds terrain surfaces only, as a map project's may (`.kcad` schema 195).
     pub fn surfaces_only(&self) -> bool {
         Self {
             surfaces: Vec::new(),
@@ -271,8 +269,8 @@ impl RoadSettings {
         .is_empty()
     }
 
-    /// Whether it holds only what a map project may: terrain surfaces and graded pads (`.kcad` schema 197,
-    /// docs/adr/1580).
+    /// Whether it holds only what a map project may: terrain surfaces and graded pads
+    /// (`.kcad` schema 197).
     pub fn map_part_only(&self) -> bool {
         Self {
             surfaces: Vec::new(),
@@ -282,7 +280,7 @@ impl RoadSettings {
         .is_empty()
     }
 
-    /// Whether it holds only what a map project may since `.kcad` schema 198 (docs/adr/1720): terrain surfaces,
+    /// Whether it holds only what a map project may since `.kcad` schema 198: terrain surfaces,
     /// graded pads, what the commands drew from them (`drawings`: contours, a pad in plan, a zero line) and whether the
     /// stale ones are drawn again by themselves (`autoRebuild`), so that a map project's drawing knows when its sources
     /// changed.
@@ -511,7 +509,7 @@ fn drawings_problem(road: &RoadSettings) -> Option<(String, String)> {
         }
         let mut seen = std::collections::BTreeSet::new();
         for (k, s) in d.sources.iter().enumerate() {
-            // A layer's id is the drawing's own (docs/adr/4740): it may hold spaces.
+            // A layer's id is the drawing's own: it may hold spaces.
             let id_ok = if s.kind == RoadSourceKind::Layer {
                 !s.id.is_empty() && s.id.chars().count() <= 256
             } else {
@@ -559,7 +557,7 @@ fn drawings_problem(road: &RoadSettings) -> Option<(String, String)> {
 /// stretches in increasing stations that do not overlap.
 /// At most so many mass haul diagrams, and so many sites on one.
 pub const MAX_SHEET_SETS: usize = 256;
-/// The highest design speed a road takes (km/h, docs/adr/0985): a bound of sense, not a standard's. Design speed
+/// The highest design speed a road takes (km/h): a bound of sense, not a standard's. Design speed
 /// tables end at 130 km/h (AASHTO Green Book, RAA); Türkiye's highest legal limit is 140 km/h on toll motorways.
 pub const MAX_DESIGN_SPEED: f64 = 200.0;
 
@@ -576,7 +574,7 @@ fn digest_ok(d: &str) -> bool {
     d.len() == 64 && d.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
 }
 
-/// An algorithm by name and version (docs/adr/1040): `kentos.end-area/1`; lower-case letters, digits, dots and dashes,
+/// An algorithm by name and version: `kentos.end-area/1`; lower-case letters, digits, dots and dashes,
 /// a slash and the version's digits, at most 64 characters.
 fn algorithm_ok(t: &str) -> bool {
     let Some((name, version)) = t.split_once('/') else {

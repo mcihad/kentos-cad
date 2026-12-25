@@ -1,4 +1,4 @@
-//! EPSG's area of use polygons and the project's refraction coefficient through a real AI host (docs/adr/4900): a TUREF
+//! EPSG's area of use polygons and the project's refraction coefficient through a real AI host: a TUREF
 //! / TM30 drawing opened over MCP. A point in the Sea of Marmara (in TM30's box, out of its
 //! polygon) is noted out of the source's area, one on Kütahya's plain is not; `cad.settings.set` writes a measured k
 //! and refuses one outside [−1, 1].

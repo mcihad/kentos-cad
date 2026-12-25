@@ -1,4 +1,4 @@
-//! docking.rs's `interaction` (kept in their own file; plan/bakim.md BK-40).
+//! docking.rs's `interaction` (kept in their own file).
 
 use iced::keyboard::key::Named;
 use iced::widget::text;

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""EK-3 and EK-4 checked on a DXF without KentOS's code (docs/adr/8064, plan/bim-plan.md BIM-03 "bağımsız başvuru"): the
+"""EK-3 and EK-4 checked on a DXF without KentOS's code (docs/adr/8064): the
 file read with ezdxf as another program reads it, the regulation's rules written again from its text, the discipline
 codes taken from the annexes' transcription (mevzuat/bim/ek-2…, Tablo 2.2). It prints each rule's verdict, "pass" or
 "fail", as JSON; the desktop's test compares them with the standards package's rule on the same drawing.

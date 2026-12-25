@@ -1,6 +1,6 @@
 """Türkiye imar ve yangın mevzuatının mimari denetimi: başvuru gününde yürürlükte olan kural seti (docs/adr/8078).
 
-KentOS'un standart kural paketi (plan/bim-plan.md K10, BIM-13): kurallar KentOS'un Rust'ta ölçtüğü olguları okur
+KentOS'un standart kural paketi: kurallar KentOS'un Rust'ta ölçtüğü olguları okur
 (``facts.building``, ``facts.permit``), çizimi okumaz. Maddenin hangi hâlinin uygulandığını künyedeki başvuru tarihi
 seçer (``yururluk``); gün yoksa ve sonuç ona göre değişiyorsa bulgu "eksik veri"dir. Her bulgu kaldı, eksik veri ya da
 uzman incelemesidir; her maddenin özet satırı geçti, kaldı, eksik veri, uzman incelemesi ya da kapsam dışıdır.

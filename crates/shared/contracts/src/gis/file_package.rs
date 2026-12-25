@@ -97,11 +97,11 @@ pub enum PackagedKind {
     Xref,
     /// A text style's typeface (left out only: KentOS's own faces come with it).
     Font,
-    /// A data profile of the project, `profiller/<ad>.profil.json` (docs/adr/0558).
+    /// A data profile of the project, `profiller/<ad>.profil.json`.
     Profile,
-    /// An institution's mapping of the project, `profiller/<ad>.eslem.json` (docs/adr/0558).
+    /// An institution's mapping of the project, `profiller/<ad>.eslem.json`.
     Mapping,
-    /// A map work item's file (docs/adr/1201 §2): a survey campaign's, a reference's.
+    /// A map work item's file: a survey campaign's, a reference's.
     WorkFile,
     /// The project in an open exchange format, written by KentOS's writer, or the matrix's report (docs/adr/2780):
     /// `devir/…`, its `from` the command that wrote it.

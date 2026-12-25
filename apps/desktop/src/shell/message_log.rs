@@ -23,8 +23,7 @@ use crate::bottom::BottomTab;
 use crate::local_time::Zone;
 use crate::log_plan::{self as plan, Line, Listing};
 
-/// The status bar's message fades in and out in this long (the web's
-/// 160 ms opacity transition, `look.flash.fadeMs`).
+/// The status bar's message fades in and out in this long.
 pub(crate) const FADE: Duration = Duration::from_millis(160);
 
 /// The lists' scroll id: new lines take them to their end.
@@ -121,13 +120,13 @@ impl App {
     }
 
     /// A value or an option given to the running command, echoed as the
-    /// history writes it before it is handled (the web's `log.command(echo(text))`).
+    /// history writes it before it is handled.
     pub(crate) fn echo_value(&mut self, text: impl AsRef<str>) {
         self.say(Level::Command, plan::echo(text.as_ref()));
     }
 
-    /// What was typed in the command line, for its ↑ (the web's
-    /// `CommandLine.remember`): the same text twice in a row is kept once.
+    /// What was typed in the command line, for its ↑:
+    /// the same text twice in a row is kept once.
     pub(crate) fn remember(&mut self, text: &str) {
         if text.is_empty() || matches!(self.typed.last(), Some(Entry::Input(last)) if last == text)
         {
@@ -176,8 +175,7 @@ impl App {
 
     /// After every message: the status bar takes the newest line it shows,
     /// and the list on screen follows new lines to its end when it was near
-    /// it; a list just shown starts at its end (the web's `appendLog`,
-    /// `renderContent`).
+    /// it; a list just shown starts at its end.
     pub(crate) fn follow_log(&mut self, now: Instant) -> Task<Message> {
         let mut tasks = Vec::new();
         let flashed = self.follow.flashed;

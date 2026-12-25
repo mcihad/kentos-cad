@@ -3,7 +3,7 @@
 
 use super::*;
 
-/// Python ve eklentiler (plan/eklenti.md ADIM 18A, P01/P02): off by default, nothing looked for; an extension's Python
+/// Python ve eklentiler: off by default, nothing looked for; an extension's Python
 /// button says why it does not run: Python off, uv not ready, or the runner still to come; the choice is written at
 /// once; turned off, what was found is dropped.
 #[test]
@@ -243,7 +243,7 @@ fn an_extensions_python_buttons_say_why_by_the_users_python() {
     let _ = std::fs::remove_dir_all(&python_root);
 }
 
-/// Kişisel ortam (plan/eklenti.md ADIM 18A, P04): on KentOS's Python, made on the user's press; a package typed as an
+/// Kişisel ortam: on KentOS's Python, made on the user's press; a package typed as an
 /// option never reaches uv; a change is previewed (asked for, dependencies) and made only when agreed, with how far it
 /// is and Durdur; packages and the environment are removed from the same place, the environment asking first; each
 /// outcome a notice (the owner, 13 November 2026).
@@ -572,7 +572,7 @@ fn the_personal_environment_is_made_previewed_changed_and_removed() {
     let _ = std::fs::remove_dir_all(&python_root);
 }
 
-/// Bir eklentinin Python ortamı (plan/eklenti.md ADIM 18A, P05, P07): in the extension's details, once KentOS's Python
+/// Bir eklentinin Python ortamı: in the extension's details, once KentOS's Python
 /// is ready: looked for when chosen; what preparing would install previewed from its lock, its optional feature ticked
 /// into it; made with a bar and Durdur, each outcome a notice; the ribbon's button says, for that extension, whether
 /// its environment is ready (files on disk); removed from the same place, and with the extension.
@@ -804,7 +804,7 @@ fn an_extensions_python_environment_is_previewed_prepared_and_removed() {
     let _ = std::fs::remove_dir_all(&python_root);
 }
 
-/// Bir eklentinin komutu çalışırken (plan/eklenti.md ADIM 19): its ribbon button runs once its environment is ready;
+/// Bir eklentinin komutu çalışırken: its ribbon button runs once its environment is ready;
 /// its process is started with a hello and the call; the broker answers its reads on the open drawing and refuses
 /// what it was not granted (İmar asked to read, not to write) and what is the user's (undo); its report comes back
 /// as a notice and the messages; a failure is logged with its traceback; Durdur asks the code, then ends a process

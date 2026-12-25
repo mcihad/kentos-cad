@@ -43,7 +43,7 @@ impl Host for AppHost<'_> {
         })
     }
 
-    /// The keys of the user's AI agents (kept, this session's or the environment's): a workshop write holding one is refused (docs/adr/8059 §15).
+    /// The keys of the user's AI agents (kept, this session's or the environment's): a workshop write holding one is refused.
     fn own_secrets(&self) -> Vec<(String, String)> {
         let store = &self.0.assistant.store;
         store

@@ -8,7 +8,7 @@
 //!
 //! Everything is the drawing's own rule (`kentos_domain`): `add_layer_at`,
 //! `set_layer_style`, `move_layer`, `remove_layer` (docs/adr/0072),
-//! `set_layer_fields` (docs/adr/0199 §3), `layer_purge` (docs/adr/0177 §5),
+//! `set_layer_fields`, `layer_purge` (docs/adr/0177 §5),
 //! `set_layer_geometry` (a layer's type, docs/adr/0622 §5);
 //! a copy's objects are written by `cad.entities.create`, a merge's moved by
 //! `cad.entities.set`, in the same step. The checks are in the contract's
@@ -661,7 +661,7 @@ fn duplicate(doc: &mut Document, id: &str, name: Option<&str>) -> CommandResult<
             }
         }
     }
-    // Its fields after the copies (docs/adr/0199 §1): their values go as they are, kept or not.
+    // Its fields after the copies: their values go as they are, kept or not.
     if !source.fields.is_empty()
         && let Err(r) = doc.set_layer_fields(&layer, source.fields.clone(), &[])
     {

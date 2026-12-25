@@ -138,7 +138,7 @@ impl App {
                 Length::FillPortion(2),
             ),
         ]);
-        // A measured route's measures (docs/adr/0224 §6): their own unit, written as they are.
+        // A measured route's measures: their own unit, written as they are.
         if super::edit::is_measured(e) {
             cols.push(col(
                 Key::Value(Column::M),

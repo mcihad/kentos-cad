@@ -1,4 +1,4 @@
-//! IFC modeli (plan/ifc-uyum.md IFC-12, docs/adr/8061 §4–§5, docs/adr/8073 §5): the application's adapter of the
+//! IFC modeli (docs/adr/8061 §4–§5, docs/adr/8073 §5): the application's adapter of the
 //! model viewer (crates/model-view-ui). It opens an IFC file in a window of its own, always beside the plan
 //! (shell/windows/, docs/adr/8060 §10, 8122), reads it on a thread of its own with the reading
 //! face (`kentos_ifc::read`): the file's summary and objects, their bodies and the openings' volumes, handed to the

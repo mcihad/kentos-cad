@@ -1,4 +1,4 @@
-//! A panel's point picker (docs/adr/8057 §57, plan/eklenti.md ADIM 22's "panelden nokta seçimi"): its field takes a
+//! A panel's point picker (docs/adr/8057 §57): its field takes a
 //! point typed as `x, y`, or Çizimden seç picks one on the map as the processing window's point parameters do
 //! (`PickPoint`: snaps apply, the command line says for which field, Esc leaves the field as it was). The point
 //! picked is the field's words to the millimetre and a change: its `onChange` command runs.

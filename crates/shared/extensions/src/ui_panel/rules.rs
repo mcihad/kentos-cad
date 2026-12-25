@@ -235,7 +235,7 @@ pub fn compile(source: &str, inputs: &[(String, FieldType)]) -> Result<PanelForm
 /// Whether `expr` holds for the panel's values: `value` gives an input's value by its id as the formula reads it
 /// (module doc); none is empty.
 pub fn holds(expr: &PanelFormula, value: impl Fn(&str) -> Option<String>) -> bool {
-    expr.evaluate(value).truthy()
+    expr.evaluate(value).is_true()
 }
 
 #[cfg(test)]

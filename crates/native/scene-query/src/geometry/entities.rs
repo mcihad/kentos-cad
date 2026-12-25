@@ -37,7 +37,7 @@ pub fn entity_of(geometry: &EntityGeometry, base: EntityBase) -> Entity {
             holes: None,
             zs: held(zs),
             ms: held(ms),
-            // Every part as written, its elevations and measures held as the polyline's (docs/adr/0174, 0224).
+            // Every part as written, its elevations and measures held as the polyline's (docs/adr/0174).
             parts: parts.map(|ps| {
                 ps.into_iter()
                     .map(|mut p| {

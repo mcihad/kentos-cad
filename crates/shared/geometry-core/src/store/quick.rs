@@ -1,4 +1,4 @@
-//! The one quick hash of the geometry and the documents (plan/geometri.md GM-08, ADR 9406 §2). Ids (an `f64`'s bits),
+//! The one quick hash of the geometry and the documents (ADR 9406 §2). Ids (an `f64`'s bits),
 //! slots given in turn, grid cells (two whole numbers) and short keys are looked up hundreds of thousands of times at
 //! once, where the standard hash's protection against chosen keys only costs time.
 //!

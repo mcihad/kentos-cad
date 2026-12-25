@@ -37,7 +37,7 @@ use crate::sheets::Sheets;
 use crate::table::{self, TableView};
 use crate::view::library;
 
-// The type's methods by topic (plan/bakim.md BK-40).
+// The type's methods by topic.
 mod commands;
 mod editing;
 mod tables;

@@ -43,7 +43,7 @@ pub mod renderer;
 #[cfg(test)]
 mod shapes_tests;
 pub mod simple;
-// SVG symbols as vectors on the model screen (plan/render.md RM-11).
+// SVG symbols as vectors on the model screen.
 pub mod svg_marks;
 pub mod template_form;
 pub mod uniform;
@@ -57,7 +57,7 @@ pub use color::StylePalette;
 pub use kentos_scene_query::geometry::shape as entity_shape;
 /// What Görünüm kipleri leave out of a layer build (docs/adr/0195).
 pub use kentos_style_core::style::build::{Deep, View};
-/// The limits over which a layer build counts what it left out, to be said (plan/render.md RM-11).
+/// The limits over which a layer build counts what it left out, to be said.
 pub use kentos_style_core::style::place::{MAX_MARKERS_PER_PATH, MAX_WAVES_PER_PATH};
 pub use library::{Item, ItemKind, Source, StyleLibrary};
 pub use program::{BuildOptions, LayerCall, symbol_scale_of};

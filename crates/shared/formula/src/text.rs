@@ -177,7 +177,7 @@ pub fn split_join(s: &str, a: &str, b: &str) -> Option<String> {
 
 // ── Written at the end of a buffer ───────────────────────────────────────
 // The expression engine writes the text it makes into one buffer per batch
-// of objects (docs/adr/0100): the same results as the functions above,
+// of objects: the same results as the functions above,
 // without text of their own. The functions above stay as they were; the
 // engine's differential test holds these to them.
 
@@ -223,7 +223,7 @@ pub fn push_fold_turkish(out: &mut String, s: &str) {
 }
 
 /// `fold_turkish`'s letters without its trimming, at the end of `out`: a
-/// `benzer` (ILIKE) pattern keeps its spaces (docs/adr/0100 §4).
+/// `benzer` (ILIKE) pattern keeps its spaces.
 pub fn push_fold(out: &mut String, s: &str) {
     for c in s.chars() {
         for u in if c == 'i' { 'İ' } else { c }.to_uppercase() {

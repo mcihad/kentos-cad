@@ -285,7 +285,7 @@ fn the_zone_is_read_from_the_plan_s_uses() {
         (read("konut+ticaret"), read("ticari"), read("")),
         (None, None, None)
     );
-    // MPYY's detailed uses (docs/adr/9255 §12): its two dwelling areas, the mixed use by MPYY's name, the rest other.
+    // MPYY's detailed uses: its two dwelling areas, the mixed use by MPYY's name, the rest other.
     assert_eq!(
         (
             read("gelisme-konut"),

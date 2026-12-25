@@ -62,7 +62,7 @@ pub(crate) fn fixtures() -> &'static [Fixture] {
 /// The library of furniture and fixtures.
 const TEMEL: &str = "kentos-temel";
 
-/// The blocks Kitaplık lists of KentOS's library `library` (docs/adr/9386), read once: the furniture and fixtures of
+/// The blocks Kitaplık lists of KentOS's library `library`, read once: the furniture and fixtures of
 /// kentos-temel (its doors, windows and marks have their own tools), every block of another.
 pub(crate) fn library_blocks(library: &str) -> &'static [Fixture] {
     type Libraries = Vec<(&'static str, Vec<Fixture>)>;
@@ -199,7 +199,7 @@ impl App {
         self.place_library_block(TEMEL, name)
     }
 
-    /// A block of KentOS's library `library` placed, as [`Self::place_fixture`]; a map sign (docs/adr/9386) with
+    /// A block of KentOS's library `library` placed, as [`Self::place_fixture`]; a map sign with
     /// Boyut kâğıtta and Ölçekli on, at its size on paper at the drawing scale.
     pub(crate) fn place_library_block(
         &mut self,

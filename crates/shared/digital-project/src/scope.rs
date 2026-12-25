@@ -1,5 +1,5 @@
 //! The dated scope decision's data (Dijital Hazırlama Yönetmeliği Md. 1, 16, Geçici 1–2; e-PYS Yönetmeliği Md. 1, 4/4,
-//! 8; plan/bim-plan.md BIM-02, docs/adr/8063). The decision itself is a Python rule (bim-plan K10;
+//! 8, docs/adr/8063). The decision itself is a Python rule (bim-plan K10;
 //! `catalog/standards/dijital-proje`, `dijital_proje.kapsam`); this module holds what it reads:
 //!
 //! - [`inputs`]: the project's particulars it asks, as the drawing's variables hold them: the contract between the

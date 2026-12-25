@@ -1,4 +1,4 @@
-//! Referanstan kot ver through a real AI host (docs/adr/3780): the tool is listed as one that
+//! Referanstan kot ver through a real AI host: the tool is listed as one that
 //! writes over what is there; the shared cases' drawing opened as a .kcad file over MCP; the plan of the two-part area
 //! by the typed reference gives the case's answer and writes nothing; execute moves the area whole, and the saved file
 //! holds the outer ring's, the hole's and the other part's elevations as the case leaves them.

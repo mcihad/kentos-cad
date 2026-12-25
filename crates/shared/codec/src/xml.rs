@@ -1,4 +1,4 @@
-//! Text in XML (plan/bakim.md BK-52, docs/adr/9401 §16). Every writer of XML escapes its text one way: `&`, `<`, `>`,
+//! Text in XML (docs/adr/9401 §16). Every writer of XML escapes its text one way: `&`, `<`, `>`,
 //! `"` and `'` as entities, so the same text is right in an element and in an attribute between either quote; a
 //! character XML 1.0 does not have (a control character other than tab, line feed and carriage return; U+FFFE,
 //! U+FFFF) is left out, since a reader refuses the whole file for it.

@@ -81,7 +81,7 @@ pub(crate) static ROWS: &[CommandRow] = &[
     command_row!("tool.repeat", |app, _id| app.repeat_last()),
 ];
 
-/// Zoom step of the + and − keys and the ribbon's buttons (the web's `zoomBy(1.5)`).
+/// Zoom step of the + and − keys and the ribbon's buttons.
 const ZOOM_STEP: f64 = 1.5;
 
 /// The value field beside the cursor while it is open (ADR 0018, `UX-04`).
@@ -393,7 +393,7 @@ impl App {
                     }
                     self.info_card = card;
                 }
-                // The objects under Bilgi's click: the card counts them and goes to the next (docs/adr/9145).
+                // The objects under Bilgi's click: the card counts them and goes to the next.
                 ViewChange::InfoHits(hits, _) => self.info_hits = hits,
                 // Otomatik seçim off left other layers' objects out: a notice offers to turn it on (auto_select.rs).
                 ViewChange::LayerLeftOut => self.offer_auto_select(),
@@ -501,7 +501,7 @@ impl App {
     /// `tool.confirm`: Enter, Space or the Onayla button. The running tool
     /// commits (or leaves when it has nothing); with no command, or one that
     /// takes no confirm (Kaydır, Pencere yakınlaştır), the last one starts
-    /// again (the web's `t.confirm ? t.confirm() : tools.repeatLast()`).
+    /// again.
     pub(crate) fn confirm(&mut self) -> Task<Message> {
         if self
             .field
@@ -1041,7 +1041,7 @@ fn shortcut_in_input(chord: &str) -> Option<&'static str> {
 }
 
 /// A task that takes the keyboard from every text box: the drawing has it
-/// after a tool starts from the command line (the web's `view.focus()`).
+/// after a tool starts from the command line.
 pub fn release_keyboard() -> Task<Message> {
     iced::advanced::widget::operate(operation::focusable::unfocus::<()>()).discard()
 }

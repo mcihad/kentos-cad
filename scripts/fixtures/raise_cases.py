@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The shared cases of `cad.entities.raise` (Referanstan kot ver; plan/map-cad.md MAP-06, docs/adr/3780 and 4980),
+"""The shared cases of `cad.entities.raise` (Referanstan kot ver, docs/adr/3780 and 4980),
 without KentOS code.
 
     python3 scripts/fixtures/raise_cases.py           # writes fixtures/commands/v1/cad.entities.raise.json
@@ -85,7 +85,7 @@ SAME = {"revision": "same", "canUndo": False}
 
 
 def ring_of(e, rg):
-    """The ring `rg` (part, ring) of a polyline or an area (docs/adr/4980): the dict holding its pts and zs."""
+    """The ring `rg` (part, ring) of a polyline or an area: the dict holding its pts and zs."""
     part, ring = rg
     owner = e if part == 0 else e["parts"][part - 1]
     return owner if ring == 0 else owner["holes"][ring - 1]
@@ -136,7 +136,7 @@ def raised(e, at, ref, grade=None, difference=None, rg=(0, 0)):
             ring(part)
             for h in part.get("holes", []):
                 ring(h)
-        # The vertex takes the new elevation itself, on its ring (docs/adr/4980).
+        # The vertex takes the new elevation itself, on its ring.
         ring_of(after, rg)["zs"][at] = new
     g = None if d == 0.0 else (grade if grade is not None else (new - ref["z"]) / d)
     out = {"distance": d, "before": z0, "after": new, "by": by}
@@ -222,7 +222,7 @@ def cases():
                                           "expectedRevision": "abc"},
                 "invalid_revision", "Beklenen sürüm “abc” geçerli bir sürüm değil; sürüm “12” gibi bir tamsayı yazısıdır. "
                 "Sürümü belgeden ya da komutun planından alın.", "expectedRevision"),
-        # Çok parçalı nesne (ADR 4980).
+        # Çok parçalı nesne.
         ok("Alan: ikinci parçanın köşesi eğimle; bütün kotlar aynı farkla", 3, 2, YAZILAN, grade=0.02, rg=(1, 0)),
         ok("Alan: ilk parçanın deliğinin köşesi, kot farkıyla", 3, 1, YAZILAN, difference=-0.5, rg=(0, 1)),
         ok("Çoklu çizginin ikinci parçasının köşesi; ilk parça aynı farkla", 7, 2, ESIK, grade=0.01, rg=(1, 0)),

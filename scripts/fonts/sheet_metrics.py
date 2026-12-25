@@ -3,44 +3,41 @@
 A sheet's text (title blocks, legends, tables, grid labels) is laid out in
 the Rust core, so a line breaks at the same word wherever it is drawn. The
 core measures with this table: per face of the drawing's typefaces (ADR 0055;
-the WOFF2 files in apps/portal/src/assets/fonts), the em size, the ascent,
+the files in paket/fonts/cizim), the em size, the ascent,
 descent and line gap a line is laid out with, the cap and x
 heights, and the advance of every Latin and Turkish character the sheet
-writes. The faces are the ones scripts/fonts/drawing_fonts.py builds for the
-desktop (both subsets merged, variable fonts at 400, 500, 600 and 700), so
-both platforms measure the letters they draw.
+writes. The faces are the ones the program draws with, so it measures the
+letters it draws.
 
     python3 scripts/fonts/sheet_metrics.py           # writes crates/shared/sheet/data/font-metrics.json
     python3 scripts/fonts/sheet_metrics.py --check   # writes nothing; fails when the table is stale
 
 A character a face does not have is -1 (the core takes the face's average
 lowercase letter). Kerning is not in the table: phase 1 leaves it out
-(design §6). Needs fontTools with brotli (WOFF2).
+(design §6). Needs fontTools.
 """
 import json
 import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from drawing_fonts import WEIGHTS, faces, merged  # noqa: E402  (the same faces the desktop draws with)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "crates/shared/sheet/data/font-metrics.json"
 
-# The CSS family → the DrawingFont id the sheet names it by.
+# The drawing's own families: the DrawingFont id the sheet names each by and how its files begin
+# (`<name>-<weight>.ttf`, `<name>-<weight>-italic.ttf`).
 IDS = {
-    "Barlow": "barlow",
-    "Arimo": "arimo",
-    "Overpass": "overpass",
-    "Quicksand": "quicksand",
-    "Architects Daughter": "architects-daughter",
-    "Courier Prime": "courier-prime",
-    "IBM Plex Mono": "plex-mono",
+    "barlow": "Barlow",
+    "arimo": "Arimo",
+    "overpass": "Overpass",
+    "quicksand": "Quicksand",
+    "architects-daughter": "ArchitectsDaughter",
+    "courier-prime": "CourierPrime",
+    "plex-mono": "IBMPlexMono",
 }
 
-# The faces the desktop added after the web paused (docs/adr/9311), by their metric twins' files: Arial in Arimo's
+# The faces named by others' names (docs/adr/9311), by their metric twins' files: Arial in Arimo's
 # (the drawing's own Arimo faces), Times New Roman in Liberation Serif's. Measured as the twins draw, their letters as
 # wide as the named faces'.
 DRAWING = ROOT / "paket/fonts/cizim"
@@ -84,7 +81,7 @@ def glyph_height(font, ch):
     return getattr(g, "yMax", 0) or 0
 
 
-def face_metrics(family, style, weight, font, font_id=None):
+def face_metrics(font_id, weight, italic, font):
     cmap = font.getBestCmap()
     hmtx = font["hmtx"].metrics
     ascent, descent, gap = line_metrics(font)
@@ -94,9 +91,9 @@ def face_metrics(family, style, weight, font, font_id=None):
     advances = [hmtx[cmap[c]][0] if c in cmap else -1 for c in CHARS]
     lower = [hmtx[cmap[c]][0] for c in range(ord("a"), ord("z") + 1) if c in cmap]
     return {
-        "font": font_id or IDS[family],
+        "font": font_id,
         "weight": weight,
-        "italic": style == "italic",
+        "italic": italic,
         "unitsPerEm": font["head"].unitsPerEm,
         "ascent": ascent,
         "descent": descent,
@@ -109,24 +106,21 @@ def face_metrics(family, style, weight, font, font_id=None):
 
 
 def build():
-    out = []
-    for family, style, weights, files in faces():
-        wanted = [w for w in WEIGHTS if weights[0] <= w <= weights[-1]] if len(weights) == 2 else list(weights)
-        for weight in wanted:
-            if style == "italic" and weight != 400:
-                continue
-            out.append(face_metrics(family, style, weight, merged(family, style, weight, files)))
     from fontTools.ttLib import TTFont
 
+    out = []
+    for font_id, name in IDS.items():
+        for file in sorted(DRAWING.glob(f"{name}-*.ttf")):
+            weight, _, italic = file.stem.removeprefix(f"{name}-").partition("-")
+            out.append(face_metrics(font_id, int(weight), italic == "italic", TTFont(file)))
     for font_id, weight, italic, file in ADDED:
-        style = "italic" if italic else "normal"
-        out.append(face_metrics(None, style, weight, TTFont(DRAWING / file), font_id))
-    order = list(IDS.values()) + ["arial", "times-new-roman"]
+        out.append(face_metrics(font_id, weight, italic, TTFont(DRAWING / file)))
+    order = list(IDS) + ["arial", "times-new-roman"]
     out.sort(key=lambda f: (order.index(f["font"]), f["weight"], f["italic"]))
     return {
         "schema": "kentos.sheet.font-metrics/1",
         "generator": "scripts/fonts/sheet_metrics.py",
-        "source": "apps/portal/src/assets/fonts (the faces of scripts/fonts/drawing_fonts.py)",
+        "source": "paket/fonts/cizim",
         "chars": "".join(chr(c) for c in CHARS),
         "faces": out,
     }

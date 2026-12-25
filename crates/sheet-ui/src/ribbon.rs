@@ -217,7 +217,7 @@ impl Designer {
                         ),
                 )
                 .tool({
-                    // A CBS project's map is its Harita (docs/adr/9185).
+                    // A CBS project's map is its Harita.
                     let (name, back) = match self.model_name() {
                         "Harita" => ("Harita", "Haritaya dön"),
                         _ => ("Model", "Modele dön"),

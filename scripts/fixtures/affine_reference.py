@@ -230,7 +230,7 @@ def moved(e, m, new_id=None, policy="readable"):
         else:
             e.pop("mirror", None)
     elif k == "raster":
-        # docs/adr/0204 §7: the affine composed: the first pixel's corner goes where the drawing goes, the columns' and
+        # the affine composed: the first pixel's corner goes where the drawing goes, the columns' and
         # rows' steps by the linear part.
         x0, a, b, y0, c, d = e["affine"]
         o = apply(m, (x0, y0))

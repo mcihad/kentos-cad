@@ -35,7 +35,7 @@ pub struct ProjectInfo {
     /// `@koordinat_sistemi` when `crs` is not given.
     #[serde(default)]
     pub crs_name: String,
-    /// The project's coordinate facts (docs/adr/1680), each `@` value none when empty: `@datum`, `@elipsoit`,
+    /// The project's coordinate facts, each `@` value none when empty: `@datum`, `@elipsoit`,
     /// `@projeksiyon`, `@kot_sistemi`, `@ikinci_sistem`, `@epsg_kodu` and `@epok`.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub datum: String,
@@ -51,8 +51,8 @@ pub struct ProjectInfo {
     pub epsg: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub epoch: Option<f64>,
-    /// The drawing's own variables (Proje ayarları › Değişkenler, docs/adr/0214
-    /// §2.3): `@name` answered after the book's variables of the same name.
+    /// The drawing's own variables
+    /// (Proje ayarları › Değişkenler): `@name` answered after the book's variables of the same name.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub variables: Vec<Variable>,
 }
@@ -143,7 +143,7 @@ pub struct ImageSymbol {
     pub asset: String,
 }
 
-/// A legend row's symbol, as the host's legend engine (ADR 0093) draws it.
+/// A legend row's symbol, as the host's legend engine draws it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum LegendSymbol {

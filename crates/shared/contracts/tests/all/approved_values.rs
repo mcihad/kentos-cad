@@ -1,4 +1,4 @@
-//! The values an approval kept (docs/adr/3680): one text per approved object, in its list's order, each the very text
+//! The values an approval kept: one text per approved object, in its list's order, each the very text
 //! the object's digest is the SHA-256 of, at most `MAX_APPROVED_VALUES_BYTES` together. Every other list is refused at
 //! `items[i].approvedValues`.
 

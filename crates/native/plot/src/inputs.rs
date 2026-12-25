@@ -79,7 +79,7 @@ fn system(srid: u32) -> Option<&'static System> {
         .find(|s| s.srid == srid)
 }
 
-/// A drawing's variable as a sheet keeps one: the same shape (docs/adr/0214 §2.3).
+/// A drawing's variable as a sheet keeps one: the same shape.
 pub fn sheet_variable(v: &kentos_contracts::ProjectVariable) -> kentos_sheet::model::Variable {
     use kentos_contracts::{VariableKind, VariableValue};
     use kentos_sheet::model::VarKind;
@@ -146,7 +146,7 @@ pub fn pdf_crs(srid: u32) -> Option<kentos_sheet::pdf::PdfCrs> {
 pub fn crs_info(srid: u32) -> Option<CrsInfo> {
     let s = system(srid)?;
     // The ellipsoids by name: semi-major axis and inverse flattening (GRS80: IUGG 1979;
-    // WGS 84: NIMA TR8350.2; International 1924: Hayford), as the web's ELLIPSOID.
+    // WGS 84: NIMA TR8350.2; International 1924: Hayford).
     let ellipsoid = match s.ellipsoid.as_str() {
         "GRS80" => Some((6_378_137.0, 298.257_222_101)),
         "WGS84" => Some((6_378_137.0, 298.257_223_563)),
@@ -370,7 +370,7 @@ fn inside(
     )
 }
 
-/// What a sheet's tables and legends may read of the drawing besides what is shown (docs/adr/0534 §4): the
+/// What a sheet's tables and legends may read of the drawing besides what is shown: the
 /// attribute names no output carries.
 #[derive(Clone, Debug, Default)]
 pub struct Permit {
@@ -597,7 +597,7 @@ pub fn sheet_data(
     )
 }
 
-/// [`sheet_data`] for an output that keeps attributes out (docs/adr/0534 §4).
+/// [`sheet_data`] for an output that keeps attributes out.
 #[allow(clippy::too_many_arguments)]
 pub fn sheet_data_in(
     doc: &Document,

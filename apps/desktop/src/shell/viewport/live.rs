@@ -1,4 +1,4 @@
-//! The drawing area's live view (plan/render.md RM-05, docs/adr/9205): the camera the area draws with while a gesture
+//! The drawing area's live view (docs/adr/9205): the camera the area draws with while a gesture
 //! runs, apart from the app.
 //!
 //! The wheel and a middle-button pan change this camera in the area's own widget, which then asks only for a frame.

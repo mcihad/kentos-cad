@@ -1,5 +1,5 @@
-//! Vertex measures (M) in the project file (docs/adr/0224 §1,
-//! docs/specs/kcad-v2.md §6.1, §6.6): document schema 39 is written only for
+//! Vertex measures (M) in the project file
+//! (docs/specs/kcad-v2.md §6.1, §6.6): document schema 39 is written only for
 //! a drawing with a line's `ma` or `mb` or a polyline's or a part's `ms`,
 //! every other drawing keeps its schema and its bytes; the measures come back
 //! bit for bit, `null` for a vertex without one; an area has none; the writer

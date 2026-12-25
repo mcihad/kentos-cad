@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The rule catalog compared row by row with an independent transcription of the annexes (docs/adr/8062 §6;
-plan/bim-plan.md BIM-01): an open-source transcription's data files (MIT; docs/adr/8062 §8 names it; EK-2's disciplines, EK-5's classes,
+"""The rule catalog compared row by row with an independent transcription of the annexes
+(docs/adr/8062 §6): an open-source transcription's data files (MIT; docs/adr/8062 §8 names it; EK-2's disciplines, EK-5's classes,
 EK-6's 68 mandatory tables, EK-7's mandatory tables, EK-9's 21 questions). Neither is the legal text: a row where the
 two differ is read again from the annexes PDF's page and closed as “the catalog was wrong” (the transcription is
 fixed), “the other was wrong” or “a reading”.

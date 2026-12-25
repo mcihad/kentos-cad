@@ -1,5 +1,5 @@
-//! The profile's mandatory rows as an Information Delivery Specification (buildingSMART IDS 1.0; docs/adr/8074 §5;
-//! plan/ifc-uyum.md IFC-08): each EK-6 and EK-7 table with mandatory rows is a specification for its class in IFC 4.3
+//! The profile's mandatory rows as an Information Delivery Specification
+//! (buildingSMART IDS 1.0; docs/adr/8074 §5): each EK-6 and EK-7 table with mandatory rows is a specification for its class in IFC 4.3
 //! (`IFC4X3_ADD2`), applicable when the file has the class (EK-5 §5.1: a class is asked when the design has it; EK-7's
 //! project, people, system and context, Tablo 7.1–7.8, are in every model and must be there: K51), each
 //! mandatory row a requirement: an attribute, a property of its set, a quantity, the material, the group it is part

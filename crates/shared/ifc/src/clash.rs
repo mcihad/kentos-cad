@@ -1,4 +1,4 @@
-//! Çakışma (docs/adr/8102; plan/bim-plan.md BIM-17): two models' bodies that take the same room. The boxes are the first
+//! Çakışma (docs/adr/8102): two models' bodies that take the same room. The boxes are the first
 //! sieve: two bodies whose boxes overlap by more than the tolerance on every axis are looked at; the bodies themselves
 //! decide. Their surfaces cross — a triangle of each on both sides of the other's plane, the two crossings sharing a
 //! stretch of their line — or one body holds the other whole (a point of it inside, by a ray's crossings). Faces that

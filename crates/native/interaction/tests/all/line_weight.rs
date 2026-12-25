@@ -1,7 +1,7 @@
 //! New objects take the current line weight, as on the web (docs/adr/0139):
 //! the ribbon's Kalınlık goes into the draft (`Draft::line_weight`) and every
 //! tool that draws with lines writes it explicitly in its command's input
-//! (CMD-07; the web's `weight()`, `writeObjects`). A point and a text are not
+//! (CMD-07). A point and a text are not
 //! drawn with lines and take none; “Katmana göre” writes none; 0 is the
 //! thinnest line, not “none”.
 

@@ -1,4 +1,4 @@
-//! Reading an IFC file (docs/adr/8061 §1, §3, §7; plan/ifc-uyum.md IFC-07): the reading face over the engine's STEP
+//! Reading an IFC file (docs/adr/8061 §1, §3, §7): the reading face over the engine's STEP
 //! parser. Bytes in, plain data out: the file's summary (schema, header, units, map conversion), its objects
 //! (GlobalId, class, type, name), the spatial tree, the relations and their inverse index, property and quantity sets
 //! on demand, and findings with the line they are on. The engine's types never show on this face (docs/adr/8061 §3.3

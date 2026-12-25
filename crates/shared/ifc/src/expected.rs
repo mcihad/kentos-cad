@@ -1,4 +1,4 @@
-//! The objects a building's file is expected to hold (docs/adr/8074 §2; plan/ifc-uyum.md IFC-08): each by the GlobalId
+//! The objects a building's file is expected to hold (docs/adr/8074 §2): each by the GlobalId
 //! it is written with, the KentOS object it comes from and its IFC class, from the building to write (the export's
 //! mapping of the drawing), not from the file. The model quality control form compares them with the file read back:
 //! an object of this list the file lacks is EK-9/8's finding, one of another class EK-9/17's, whatever the file's other

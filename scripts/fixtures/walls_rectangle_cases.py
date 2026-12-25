@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent cases for cad.walls.rectangle v1 (plan/architecture.md).
+"""Independent cases for cad.walls.rectangle v1.
 
 Only the command's public contract is used. No KentOS module, executable, shape
 reference or generated answer is imported. Coordinates are calculated with an

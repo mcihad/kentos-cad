@@ -1,5 +1,5 @@
-//! The reading face against another reader (plan/ifc-uyum.md IFC-07 "yazılan her örnek geri okununca aynı nesne
-//! çizgesini verir"): every sample (the files KentOS writes, two another program writes, real-world ones from
+//! The reading face against another reader:
+//! every sample (the files KentOS writes, two another program writes, real-world ones from
 //! fixtures/ifc/v1/disaridan/), read by IfcOpenShell into fixtures/ifc/v1/okuma/ (scripts/fixtures/ifc_read_cases.py),
 //! gives the same header, records, unit, map conversion, objects (class, names, predefined type, shape, parent,
 //! container, type) and the same own property and quantity sets, value for value. The checks are functions so the
@@ -321,8 +321,8 @@ fn an_object_s_own_sets_are_the_other_reader_s_value_for_value() {
     assert!(compared > 50, "{compared} objects' sets compared");
 }
 
-/// The engine's IFC 4.3 table (its classes, their parents, their attributes in order) against the published schema
-/// (plan/ifc-uyum.md IFC-07 "Şema sözlüğü"): the dictionary data/ifc4x3-sozluk.json holds every class KentOS writes or
+/// The engine's IFC 4.3 table (its classes, their parents, their attributes in order) against the published schema:
+/// the dictionary data/ifc4x3-sozluk.json holds every class KentOS writes or
 /// checks, read from IFC4X3_ADD2 (docs/adr/8062 §7). A difference is listed, never passed over.
 #[test]
 fn the_engine_s_schema_table_is_the_published_ifc_4_3_for_every_class_kentos_uses() {

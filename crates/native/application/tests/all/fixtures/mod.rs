@@ -29,10 +29,10 @@ struct State {
     blocks: HashMap<String, BlockId>,
     /// The ids of the setup's definitions: a new one is none of them.
     setup_blocks: Vec<BlockId>,
-    /// The layer the last command added or would add (`$layer`, docs/adr/0208 §15).
+    /// The layer the last command added or would add (`$layer`).
     layer: Option<String>,
     /// The layers the last command that added any added or would add, by
-    /// their number (`$layer:1`, `$layer:2` …, docs/adr/0210 §11).
+    /// their number (`$layer:1`, `$layer:2` …).
     fresh: Vec<String>,
 }
 
@@ -102,7 +102,7 @@ fn close(a: &Value, b: &Value, within: f64) -> bool {
 }
 
 /// [`close`], with `relative` the numbers within `within` of the expected one's size (at least 1): a result whose
-/// numbers run from a ratio to thousands of litres, solved by two integrators (docs/adr/0936 §2).
+/// numbers run from a ratio to thousands of litres, solved by two integrators.
 fn close_by(a: &Value, b: &Value, within: f64, relative: bool) -> bool {
     match (a, b) {
         (_, Value::String(w)) if w == "$any" => true,
@@ -148,7 +148,7 @@ fn expect_same(got: &Value, want: &Value, what: &str, at: &str) -> Outcome<()> {
 /// `$blockOf:Rögar`, the id of the drawing's block of that name now, and
 /// `$block:name`, one `captureBlock` took (docs/adr/0144); `$layer:2`, the
 /// second layer the last command that added any added or would add, by
-/// their numbers (docs/adr/0210 §11); `$array:0`, the id of the drawing's
+/// their numbers; `$array:0`, the id of the drawing's
 /// first associative array now (docs/adr/0301).
 fn fill(value: &Value, doc: &Document, state: &State, at: &str) -> Outcome<Value> {
     Ok(match value {
@@ -288,7 +288,7 @@ fn block_ids(value: &Value, doc: &Document, state: &State, at: &str) -> Outcome<
             if text.starts_with("$blockOf:")
                 || text.starts_with("$block:")
                 || text.starts_with("$uidOf:")
-                // A captured object's id: a relation's parent the child refers to (docs/adr/0405).
+                // A captured object's id: a relation's parent the child refers to.
                 || text.starts_with("$uid:")
                 || text.starts_with("$layer:")
                 // An external reference's source file (docs/adr/0348).
@@ -340,7 +340,7 @@ fn with_root(text: &str, marker: &str, root: &std::path::Path) -> String {
     out
 }
 
-/// The folder `$tmp:name` files are written in (a command that writes a file, docs/adr/0517): the test run's own,
+/// The folder `$tmp:name` files are written in (a command that writes a file): the test run's own,
 /// made empty once, under the build's own temporary folder (`CARGO_TARGET_TMPDIR`). It was under the system's
 /// (`/tmp`), never removed: 91 runs' folders (48 MB each, 3.2 GB) filled a memory-backed `/tmp` until an environment
 /// could not be installed (14 November 2026). An earlier run's folder whose process is gone is removed here.
@@ -513,7 +513,7 @@ fn run_command(
             *field = Value::String(text.to_owned());
         }
     }
-    // “$uid” in a list of ids (cad.records.create, docs/adr/0410): each the persistent id of the slot beside it.
+    // “$uid” in a list of ids (cad.records.create): each the persistent id of the slot beside it.
     let listed = want
         .pointer("/output/uids")
         .and_then(Value::as_array)
@@ -546,7 +546,7 @@ fn run_command(
             }
         }
     }
-    // “$uid” in `added` (cad.sensors.ingest, docs/adr/0646 §4): each the persistent id of an object the drawing now
+    // “$uid” in `added` (cad.sensors.ingest): each the persistent id of an object the drawing now
     // holds, in the order written (the entities' expectation checks what they are).
     let added = want
         .pointer("/output/added")
@@ -573,8 +573,8 @@ fn run_command(
             *field = Value::String(text.to_owned());
         }
     }
-    // “$layer:K”: the layers the command added (execute) or would add (plan), ids the tree did not have, by their number
-    // (docs/adr/0210 §11); a command that adds none leaves the last ones.
+    // “$layer:K”: the layers the command added (execute) or would add (plan), ids the tree did not have, by their number;
+    // a command that adds none leaves the last ones.
     let fresh = fresh_layers(&got, &before);
     if !fresh.is_empty() {
         let after = layer_ids(doc.layers().nodes());
@@ -589,7 +589,7 @@ fn run_command(
         }
         state.fresh = fresh;
     }
-    // “$layer”: the layer the command added (execute) or would add (plan): an id the tree did not have (docs/adr/0208 §15).
+    // “$layer”: the layer the command added (execute) or would add (plan): an id the tree did not have.
     for pointer in ["/output/layer", "/output/node/id"] {
         if want.pointer(pointer) != Some(&json!("$layer")) {
             continue;
@@ -665,7 +665,7 @@ fn node_with_parent<'a>(
     None
 }
 
-/// What a step that writes nothing leaves as it was (docs/adr/0741 §1): a plan or a validation, a
+/// What a step that writes nothing leaves as it was: a plan or a validation, a
 /// query's execute and a refused one change neither the drawing's revision nor its dirty flag, its undo and redo (the
 /// calls' journal may note them: it is the record, not the drawing).
 #[derive(Debug, PartialEq)]
@@ -772,7 +772,7 @@ fn run_step(
             if let Some(why) = Held::why(step, name) {
                 held.same(doc, why, at)?;
             }
-            // A write is the command's own row in the journal (docs/adr/0253 §3, 0548 §4): its name and input, so
+            // A write is the command's own row in the journal (docs/adr/0253 §3): its name and input, so
             // the history says it and a replay runs it again; never an anonymous edit.
             if step["op"] == "execute" && doc.revision() != before {
                 let last = doc.journal().last();
@@ -788,7 +788,7 @@ fn run_step(
                 }
             }
         }
-        // The project saved as a .kcad file and opened again (docs/adr/1260 §5): what follows runs on what the file
+        // The project saved as a .kcad file and opened again: what follows runs on what the file
         // keeps, the undo chain gone.
         "reopen" => {
             let bytes = kentos_kcad::encode(&doc.to_snapshot_v2())
@@ -838,7 +838,7 @@ fn run_step(
                 .uids
                 .insert(name.to_owned(), Uuid::from_bytes(run.id.0));
         }
-        // A file changed by someone else between two steps (another program's edit of a bound table, docs/adr/0538): a
+        // A file changed by someone else between two steps (another program's edit of a bound table): a
         // fixture's bytes over a `$tmp:` file.
         "copyFile" => {
             let from = with_fixtures(step["from"].as_str().ok_or(format!("{at}: “from” yok"))?);
@@ -847,14 +847,14 @@ fn run_step(
                 return Err(format!("{at}: “to” bir $tmp: dosyası olmalı"));
             }
             let to = with_fixtures(to);
-            // A file in a folder the case names (the project's `profiller`, docs/adr/0558): the folder is made.
+            // A file in a folder the case names (the project's `profiller`): the folder is made.
             if let Some(folder) = std::path::Path::new(&to).parent() {
                 std::fs::create_dir_all(folder)
                     .map_err(|e| format!("{at}: {}: {e}", folder.display()))?;
             }
             std::fs::copy(&from, &to).map_err(|e| format!("{at}: {from}: {e}"))?;
         }
-        // A file moved, deleted or put back between two steps (a source that is not where its link says, docs/adr/0740):
+        // A file moved, deleted or put back between two steps (a source that is not where its link says):
         // a `$tmp:` file renamed to another `$tmp:` path, its time and bytes kept.
         "moveFile" => {
             let from = step["from"].as_str().ok_or(format!("{at}: “from” yok"))?;
@@ -869,7 +869,7 @@ fn run_step(
             }
             std::fs::rename(&from, &to).map_err(|e| format!("{at}: {from}: {e}"))?;
         }
-        // A file a command wrote, read back (docs/adr/9106): its text whole, its JSON (numbers as numbers, `$any`
+        // A file a command wrote, read back: its text whole, its JSON (numbers as numbers, `$any`
         // anywhere), or its text in Windows-1254.
         "readFile" => {
             let from = step["from"].as_str().ok_or(format!("{at}: “from” yok"))?;
@@ -914,7 +914,7 @@ fn run_step(
     )
 }
 
-/// A KML file's styles and its placemarks' (docs/adr/9112 §4), as written: `styles` by id, each its icon's colour and
+/// A KML file's styles and its placemarks', as written: `styles` by id, each its icon's colour and
 /// scale, its line's colour and width, its polygon's colour, fill and outline (none when the element is not there);
 /// `placemarks` each one's style URL in the file's order (null: none). The Python runner sums the file up the same way.
 fn kml_styles(text: &str) -> Value {
@@ -1084,7 +1084,7 @@ fn check(
                         let v = block_ids(v, doc, state, at)?;
                         let have = &field_of(&got, k);
                         match within {
-                            // Coordinates a reference moved by PROJ (docs/adr/0563 §1): within the step's `within`.
+                            // Coordinates a reference moved by PROJ: within the step's `within`.
                             Some(w) if !close(have, &v, w) => {
                                 return Err(format!(
                                     "{at}: nesne {id}.{k} (±{w}): beklenen {v}, bulunan {have}"
@@ -1332,7 +1332,7 @@ fn check(
                     }
                 }
             }
-            // The layer tree, every node whole; `$layer` the one a command added (docs/adr/0208 §15).
+            // The layer tree, every node whole; `$layer` the one a command added.
             "layers" => {
                 let got =
                     serde_json::to_value(doc.layers().nodes()).map_err(|e| format!("{at}: {e}"))?;
@@ -1462,7 +1462,7 @@ fn check(
     Ok(())
 }
 
-/// `value` with every `$fixture:` path in its texts made absolute (a bound layer's file, docs/adr/0503).
+/// `value` with every `$fixture:` path in its texts made absolute (a bound layer's file).
 fn setup_paths(value: &Value) -> Value {
     match value {
         Value::String(text) if (text.contains("$fixture:") || text.contains("$tmp:")) => {
@@ -1636,7 +1636,7 @@ fn every_command_case_matches_the_desktop_handlers() {
     }
 }
 
-/// Cases of the kinds no tool draws (fixtures/commands/v1/desktop, docs/adr/0207 §10): an older drawing's point
+/// Cases of the kinds no tool draws (fixtures/commands/v1/desktop): an older drawing's point
 /// clouds, and what the other commands of that folder do with theirs.
 #[test]
 fn the_desktops_own_cases_match_its_handlers() {

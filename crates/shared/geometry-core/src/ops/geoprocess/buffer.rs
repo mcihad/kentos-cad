@@ -1,4 +1,4 @@
-//! Tampon (docs/adr/0201 §2): the points within a distance of an object,
+//! Tampon: the points within a distance of an object,
 //! built of exact pieces joined by the core's overlay: a point's disc, a
 //! segment's capsule (two sides and two half circles), an arc's band with a
 //! disc at each end; an area with them all around its boundary, or less

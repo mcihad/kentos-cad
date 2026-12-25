@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The shared cases of `cad.entities.grade` (Eğimle kot ver; plan/map-cad.md MAP-06, docs/adr/1290, 3380 and
-4980), without KentOS code.
+"""The shared cases of `cad.entities.grade`
+(Eğimle kot ver), without KentOS code.
 
     python3 scripts/fixtures/grade_cases.py           # writes fixtures/commands/v1/cad.entities.grade.json
     python3 scripts/fixtures/grade_cases.py --check   # writes nothing; compares
@@ -10,7 +10,7 @@ chord, an arc edge with bulge b its arc: θ = 4·atan|b|, r = chord / (2·sin(θ
 start) / L or the one given; each vertex start + g·s, the last the end as given (or start + g·L); the start is the one
 given, else the vertex's own elevation. Vertices outside the range keep theirs.
 
-The high or low point (docs/adr/3380), by hand: the line from the start
+The high or low point, by hand: the line from the start
 rising `ahead` and the line from the end rising `back` towards the start meet at s = (end − start + back·L) / (ahead +
 back); none when the grades are parallel or s is not strictly inside (0, L). On the edge holding s at the fraction t of
 its length: t within 10⁻⁹ of an end is that vertex (none when it is the range's start or end), else a new vertex there:
@@ -90,7 +90,7 @@ def edge(a, b, bulge):
 
 
 def ring_of(e, at):
-    """The ring `at` (part, ring) of a polyline or an area (docs/adr/4980): the dict holding its pts, bulges, zs."""
+    """The ring `at` (part, ring) of a polyline or an area: the dict holding its pts, bulges, zs."""
     part, ring = at
     owner = e if part == 0 else e["parts"][part - 1]
     return owner if ring == 0 else owner["holes"][ring - 1]
@@ -219,7 +219,7 @@ def peaked(e, frm, to, start=None, end=None, ahead=None, back=None, at=(0, 0)):
 
 
 def where(at):
-    """The input's part and ring (docs/adr/4980), absent when 0."""
+    """The input's part and ring, absent when 0."""
     return {k: v for k, v in (("part", at[0]), ("ring", at[1])) if v}
 
 
@@ -273,7 +273,7 @@ def ok(name, slot, frm, to, op="execute", at=(0, 0), **kw):
         for k, v in enumerate(g["zs"]):
             zs[frm + k] = v
         ring["zs"] = zs
-        # The ring's own field, or the whole holes or parts it is in (docs/adr/4980).
+        # The ring's own field, or the whole holes or parts it is in.
         fields = {"zs": zs} if at == (0, 0) else {k: after.get(k) for k in ("zs", "holes", "parts")}
     return {"name": name, "steps": [
         {"op": "execute", "input": input_, "result": result, "within": 1e-9,
@@ -319,7 +319,7 @@ def cases():
         refused("Sürüm yazısı geçersiz", {"uid": uid(1), "from": 0, "to": 1, "grade": 0.01, "expectedRevision": "abc"},
                 "invalid_revision", "Beklenen sürüm “abc” geçerli bir sürüm değil; sürüm “12” gibi bir tamsayı yazısıdır. "
                 "Sürümü belgeden ya da komutun planından alın.", "expectedRevision"),
-        # Yüksek/alçak nokta (ADR 3380).
+        # Yüksek/alçak nokta.
         peak_ok("Yüksek nokta düz kenarda: yeni köşe, kendi kotlarından; geri alma", 1, 0, 3, ahead=0.04, back=0.01),
         peak_ok("Yüksek nokta yaylı kenarda: iki yarı aynı çemberde", 1, 0, 3, ahead=0.03, back=0.02),
         peak_ok("Alçak nokta: plan yazmaz", 1, 0, 3, op="plan", ahead=-0.02, back=-0.03),
@@ -348,7 +348,7 @@ def cases():
         refused("Kesişme bitişte: uçlar sayılmaz", {"uid": uid(1), "from": 0, "to": 2, "end": 854.375, "ahead": 0.0625,
                                                     "back": 0.03125},
                 "no_intersection", outside_message(1, 0, 2, end=854.375, ahead=0.0625, back=0.03125), "back"),
-        # Çok parçalı nesne (ADR 4980).
+        # Çok parçalı nesne.
         ok("İkinci parçanın dış halkası, eğimle: öbür halkalar olduğu gibi", 6, 0, 2, start=100.0, grade=0.02,
            at=(1, 0)),
         ok("İkinci parçanın deliği, bitiş kotuyla", 6, 1, 3, start=101.0, end=101.6, at=(1, 1)),

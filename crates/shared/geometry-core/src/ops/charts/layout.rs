@@ -1,4 +1,4 @@
-//! A chart laid out (docs/adr/0227 §5): its drawing list in CSS pixels,
+//! A chart laid out: its drawing list in CSS pixels,
 //! the same on both platforms. A primitive carries a role (a theme colour
 //! the platform resolves) and, when a click selects through it, its element.
 //! Sizes scale with the text (u = the chart's text size / 12): 12u margins,

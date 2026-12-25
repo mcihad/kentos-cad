@@ -70,7 +70,7 @@ pub struct FormDialog<'a> {
     over: Option<Element<'a, Message>>,
 }
 
-// `status`, `secondary` and `width` are other windows' as they move onto this layout (docs/adr/0975 §4).
+// `status`, `secondary` and `width` are other windows' as they move onto this layout.
 #[allow(dead_code)]
 impl<'a> FormDialog<'a> {
     pub fn new(title: &'a str, form: Form<'a, Message>, close: Message) -> Self {
@@ -305,7 +305,7 @@ pub struct Col<'a> {
     pub number: bool,
 }
 
-/// A command's words on heights not shown to rest on one vertical system (docs/adr/1029) as a window says them: its
+/// A command's words on heights not shown to rest on one vertical system as a window says them: its
 /// own choice (`choice`, “Kotlar › Aynı say”) where the command names its field `assumeHeights`.
 pub fn heights_words(text: &str, choice: &str) -> String {
     text.replace(
@@ -373,8 +373,8 @@ pub fn sheet<'a>(
     kentos_ui::widget::grow::Held::natural(sheet_in(cols, rows, empty, Length::Fill), height).into()
 }
 
-/// A sheet whose rows are chosen by pressing them, the chosen one marked (Sınır grafiği's row for Çizimde göster,
-/// docs/adr/3020); otherwise [`sheet`].
+/// A sheet whose rows are chosen by pressing them, the chosen one marked
+/// (Sınır grafiği's row for Çizimde göster); otherwise [`sheet`].
 pub fn sheet_chosen<'a>(
     cols: Vec<Col<'a>>,
     rows: Vec<Vec<String>>,
@@ -616,14 +616,14 @@ pub fn drop_cell<'a>(on_press: Message) -> Element<'a, Message> {
     kentos_ui::widget::Cell::padded(container(x).center_x(Fill)).into()
 }
 
-/// A grade (rise over run, as the sources hold it) as a percent field shows it (docs/adr/0977): −0.025 is “-2,5”, no
+/// A grade (rise over run, as the sources hold it) as a percent field shows it: −0.025 is “-2,5”, no
 /// trailing zeros, the conversion's last bit rounded off at six places.
 pub fn percent_text(grade: f64) -> String {
     let s = kentos_num::text::comma_trimmed(100.0 * grade, 6);
     if s == "-0" { "0".into() } else { s }
 }
 
-/// A percent field's text as the grade the sources hold (docs/adr/0977): “-2,5” is −0.025; empty is none.
+/// A percent field's text as the grade the sources hold: “-2,5” is −0.025; empty is none.
 #[allow(
     clippy::result_unit_err,
     reason = "the window says what could not be read in its own field's words"

@@ -541,7 +541,7 @@ impl Arc {
     }
 }
 
-/// A sweep of 0 is a full turn (the web's `normAngle(…) || 2π`).
+/// A sweep of 0 is a full turn.
 fn or_full(sweep: f64) -> f64 {
     if sweep == 0.0 { 2.0 * PI } else { sweep }
 }

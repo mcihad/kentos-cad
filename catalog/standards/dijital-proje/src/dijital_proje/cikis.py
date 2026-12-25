@@ -1,4 +1,4 @@
-"""Acil çıkış beyanı ve kaçış yolları (docs/adr/8124; plan/bim-plan.md BIM-07): kapının ve merdivenin acil çıkış rolü
+"""Acil çıkış beyanı ve kaçış yolları (docs/adr/8124): kapının ve merdivenin acil çıkış rolü
 (EK-6 Tablo 6.25 ``Pset_DoorCommon.FireExit``, Tablo 6.61 ``Pset_StairCommon.FireExit``) müellifin beyanıdır. KentOS'un
 kaçış yolları (ADR 8035) bir kapıyı ya da merdiveni kat çıkışı sayıyorsa öneri evet, saymıyorsa hayırdır. Kural modeli
 okumaz: KentOS'un ölçtüğü olgulara (``facts.cad.exits``: her kapı ve merdiven, beyanı ve yolların onu neden çıkış

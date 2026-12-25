@@ -234,8 +234,8 @@ struct Emitter {
     /// Sheets drawn as their cell, and those that keep the file's box, by why.
     framed: u32,
     boxed: BTreeMap<Kept, u32>,
-    /// Records not taken, by kind and reason: how many, and the first one's place when it has one (plan/render.md
-    /// RM-17): the report says where to look in the source.
+    /// Records not taken, by kind and reason: how many, and the first one's place when it has one:
+    /// the report says where to look in the source.
     skipped: BTreeMap<(&'static str, &'static str), (u32, Option<Vec2>)>,
 }
 
@@ -742,7 +742,7 @@ impl Emitter {
         let (a, z) = (rad(s_deg), rad(last));
         let chord = hypot(cos(z) * r - cos(a) * r, sin(z) * r - sin(a) * r);
         // Ends that meet: a sweep near a whole turn (359.999…°) covers the circle, as more than a turn does; one near
-        // nothing is no arc at all. The reference lets both fall (plan/render.md RM-17: a full turn was lost).
+        // nothing is no arc at all. The reference lets both fall (a full turn was lost).
         let closed = chord < 1e-9;
         if closed && sweep < 180.0 {
             return Err("açıklığı boş");
@@ -1322,7 +1322,7 @@ fn wrapped(text: &str, width: f64, height: f64, font: Font) -> Vec<String> {
 /// thousandths (`PROGRESS_TOTAL`), and may stop it (`Err(STOPPED)`). A file
 /// that holds no NCZ blocks at all is refused with the reason; one whose
 /// blocks hold no geometry reads as empty, and the report says why.
-/// The zoning legend's mark an NCZ zoning plan's symbol code stands for (plan/render.md RM-18, docs/adr/9218): the
+/// The zoning legend's mark an NCZ zoning plan's symbol code stands for (docs/adr/9218): the
 /// Mekânsal Planlar Yapım Yönetmeliği area symbol of KentOS's system library (MPYY, uygulama imar planı) whose centroid
 /// mark it is, drawn at the point (a fill symbol on a point draws its centroid marks there), and the attribute that
 /// mark reads (a trade area's level: T1, T2).
@@ -1387,7 +1387,7 @@ fn legend_mark(code: &str) -> Option<(&'static str, Option<(&'static str, &'stat
     Some((symbol, None))
 }
 
-/// The zoning legend's symbol an overlay layer's style stands for (plan/render.md RM-18, docs/adr/9219): an area of
+/// The zoning legend's symbol an overlay layer's style stands for (docs/adr/9219): an area of
 /// it the area symbol its layer's symbol number names (or, without one, its line type's area symbol), a line (or an
 /// area of a layer without either) the line symbol its line type number names. The writing program's layer record keeps only these
 /// numbers into its library (docs/adr/9216 §4½);
@@ -1518,7 +1518,7 @@ fn in_ring(pts: &[Vec2], p: Vec2) -> bool {
     kentos_geometry_core::geometry::point_in_ring(p, pts)
 }
 
-/// The parcel numbers the writing program shows from the parcels' labels that no text shows (plan/render.md RM-18, docs/adr/9216
+/// The parcel numbers the writing program shows from the parcels' labels that no text shows (docs/adr/9216
 /// §4, 9217); how many parcels a text of their layer numbers already, and how many were left without one.
 ///
 /// The writing program writes each parcel's number at the area centroid of the parcel, centred, 3 m high, whether or not a text of

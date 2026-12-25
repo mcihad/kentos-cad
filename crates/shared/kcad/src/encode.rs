@@ -73,8 +73,8 @@ use names::{
 /// hatch has a background (docs/adr/9382), `kentos.hatch-tiles` when a hatch or a project pattern is a tile pattern
 /// (docs/adr/9388), `kentos.hatch-pattern-categories` when a project pattern has a category (docs/adr/9389),
 /// `kentos.annotative-inserts` when an insert has scales (docs/adr/9385), `kentos.working-elevation` when the project
-/// names its working elevation (docs/adr/9407 §4), `kentos.plan-parts` when an object is a part of the zoning plan
-/// (docs/adr/9255); none otherwise, so every other drawing's bytes are as before.
+/// names its working elevation (docs/adr/9407 §4), `kentos.plan-parts` when an object is a part of the zoning plan;
+/// none otherwise, so every other drawing's bytes are as before.
 pub(crate) fn extensions(doc: &DocumentSnapshotV2, objects: Objs<'_>) -> Vec<&'static str> {
     let mut out = Vec::new();
     if !doc.settings.pens.is_empty() {
@@ -140,7 +140,7 @@ pub(crate) fn extensions(doc: &DocumentSnapshotV2, objects: Objs<'_>) -> Vec<&'s
     {
         out.push(crate::header::XYZ);
     }
-    // An object of the zoning plan (docs/adr/9255), the drawing's only, or how the plan is worked out.
+    // An object of the zoning plan, the drawing's only, or how the plan is worked out.
     let planned = |e: &Entity| e.base().look.plan_part.is_some();
     if (0..objects.len()).any(|i| objects.get(i).is_some_and(planned))
         || doc
@@ -193,30 +193,30 @@ fn modules_of(doc: &DocumentSnapshotV2, objects: Objs<'_>) -> ModuleVersions {
     if arch > 0 {
         out.modules.push(("arch".to_owned(), arch));
     }
-    // GIS 2 (docs/adr/9101 §3): a data layer.
+    // GIS 2: a data layer.
     fn data(nodes: &[kentos_contracts::LayerNode]) -> bool {
         nodes.iter().any(|n| n.data.is_some() || data(&n.children))
     }
-    // GIS 4 (docs/adr/9105 §4): a layer's class counts shown.
+    // GIS 4: a layer's class counts shown.
     fn counted(nodes: &[kentos_contracts::LayerNode]) -> bool {
         nodes
             .iter()
             .any(|n| n.class_counts.is_some() || counted(&n.children))
     }
-    // GIS 5 (docs/adr/9114 §1): a data layer whose rows are texts.
+    // GIS 5: a data layer whose rows are texts.
     fn texts(nodes: &[kentos_contracts::LayerNode]) -> bool {
         nodes
             .iter()
             .any(|n| n.data.as_ref().is_some_and(|d| d.text.is_some()) || texts(&n.children))
     }
-    // GIS 7 (docs/adr/9192): where a layer's objects were copied from.
+    // GIS 7: where a layer's objects were copied from.
     fn origins(nodes: &[kentos_contracts::LayerNode]) -> bool {
         nodes
             .iter()
             .any(|n| n.origin.is_some() || origins(&n.children))
     }
-    // GIS 3 (docs/adr/9104 §2): the data layers' edit grouping.
-    // GIS 6 (docs/adr/9135): a relation by a parent key.
+    // GIS 3: the data layers' edit grouping.
+    // GIS 6: a relation by a parent key.
     if origins(&doc.layers) {
         out.modules
             .push(("gis".to_owned(), crate::GIS_WITH_LAYER_ORIGINS));
@@ -373,7 +373,7 @@ impl<'d> Encoder<'d> {
     }
 
     /// A key of a map whose keys are fixed; the caller writes them in order.
-    /// A field's bound column (schema 133, docs/adr/0753): `made`, then (schema 134, docs/adr/0755) `check`, then
+    /// A field's bound column (schema 133): `made`, then (schema 134) `check`, then
     /// `refers` (`label`, `table`, `column`).
     fn field_column(&mut self, c: &kentos_contracts::FieldColumn) -> Result<(), KcadError> {
         self.open(
@@ -535,7 +535,7 @@ impl<'d> Encoder<'d> {
             self.path.extend(said.path);
             return Err(self.fail(said.code, &said.what));
         }
-        // Schema 32's links (docs/adr/0208 §2), as a reader checks them.
+        // Schema 32's links, as a reader checks them.
         if let Some(fault) = self
             .objs
             .service_fault(&doc.layers, &doc.settings.connections)
@@ -549,17 +549,17 @@ impl<'d> Encoder<'d> {
             }
             return Err(self.fail(Code::BadValue, &fault.words()));
         }
-        // Schema 34's tree rules (docs/adr/0210 §2), as a reader checks them.
+        // Schema 34's tree rules, as a reader checks them.
         if let Some(problem) = kentos_contracts::scenarios_problem(&doc.layers) {
             self.path.push(Seg::Name("layers"));
             return Err(self.fail(Code::BadValue, &problem));
         }
-        // Schema 35's tree rule (docs/adr/0211 §2), as a reader checks it.
+        // Schema 35's tree rule, as a reader checks it.
         if let Some(problem) = kentos_contracts::filters_problem(&doc.layers) {
             self.path.push(Seg::Name("layers"));
             return Err(self.fail(Code::BadValue, &problem));
         }
-        // Schema 36's tree rule (docs/adr/0212 §2), as a reader checks it.
+        // Schema 36's tree rule, as a reader checks it.
         if let Some(problem) = kentos_contracts::labels_problem(&doc.layers) {
             self.path.push(Seg::Name("layers"));
             return Err(self.fail(Code::BadValue, &problem));
@@ -781,7 +781,7 @@ impl<'d> Encoder<'d> {
                 e.plain(&value)
             })?;
         }
-        // Schema 159 (plan/road.md Y2.2): a road project's terrain surfaces' definitions, as their JSON (after `pens`,
+        // Schema 159: a road project's terrain surfaces' definitions, as their JSON (after `pens`,
         // before `srid`); a road project's only.
         if let Some(v) = &s.road {
             self.key("road");
@@ -789,7 +789,7 @@ impl<'d> Encoder<'d> {
                 if v.is_empty() {
                     return Err(e.fail(Code::BadValue, "boş yol ayarı yazılmaz"));
                 }
-                // A map project's terrain surfaces are written there too, nothing else of a road (docs/adr/1520).
+                // A map project's terrain surfaces are written there too, nothing else of a road.
                 let map = s.cad_work == Some(kentos_contracts::CadWork::Map);
                 if s.cad_work != Some(kentos_contracts::CadWork::Road) && !(map && v.map_drawn_only()) {
                     return Err(e.fail(
@@ -824,7 +824,7 @@ impl<'d> Encoder<'d> {
             self.key("survey");
             self.at(Seg::Name("survey"), |e| e.survey(v))?;
         }
-        // Schema 135 (docs/adr/0801): what a CAD project is drawn for (the first of the 7-letter keys); a CAD
+        // Schema 135: what a CAD project is drawn for (the first of the 7-letter keys); a CAD
         // project's only.
         if let Some(w) = s.cad_work {
             self.key("cadWork");
@@ -836,7 +836,7 @@ impl<'d> Encoder<'d> {
             }
             self.w.text(w.id());
         }
-        // Schema 72 (docs/adr/0430): the project's value lists, written whole and checked.
+        // Schema 72: the project's value lists, written whole and checked.
         if !s.domains.is_empty() {
             self.key("domains");
             self.at(Seg::Name("domains"), |e| {
@@ -865,7 +865,7 @@ impl<'d> Encoder<'d> {
                 e.plain(&value)
             })?;
         }
-        // Schema 98 (docs/adr/0583 §3): the map's system (between the 7-letter keys).
+        // Schema 98: the map's system (between the 7-letter keys).
         if let Some(srid) = s.map_srid {
             self.key("mapSrid");
             if srid == 0 || srid == s.srid || s.srid == 0 {
@@ -876,7 +876,7 @@ impl<'d> Encoder<'d> {
             }
             self.w.uint(u64::from(srid));
         }
-        // Schema 188 (docs/adr/1200 §2): a map project's work structure, as its JSON (after mapSrid); a map project's
+        // Schema 188: a map project's work structure, as its JSON (after mapSrid); a map project's
         // only.
         if let Some(v) = &s.map_work {
             self.key("mapWork");
@@ -896,7 +896,7 @@ impl<'d> Encoder<'d> {
                 e.json(&serde_json::to_value(v).unwrap_or_default())
             })?;
         }
-        // Schema 74 (docs/adr/0503): the layers bound to their sources, written whole and checked.
+        // Schema 74: the layers bound to their sources, written whole and checked.
         if !s.sources.is_empty() {
             self.key("sources");
             self.at(Seg::Name("sources"), |e| {
@@ -951,7 +951,7 @@ impl<'d> Encoder<'d> {
             self.key("lineTypes");
             self.at(Seg::Name("lineTypes"), |e| e.line_types(&s.line_types))?;
         }
-        // Schema 194 (docs/adr/1340 §5): a map project's GNSS archive, as its JSON (after lineTypes); a map project's
+        // Schema 194: a map project's GNSS archive, as its JSON (after lineTypes); a map project's
         // only.
         if let Some(v) = &s.map_survey {
             self.key("mapSurvey");
@@ -1062,7 +1062,7 @@ impl<'d> Encoder<'d> {
                 e.json(&serde_json::to_value(&s.wall_styles).unwrap_or_default())
             })?;
         }
-        // Schema 250 (docs/adr/5040): a zoning plan's kept symbol choices and plan change drafts, as their JSON.
+        // Schema 250: a zoning plan's kept symbol choices and plan change drafts, as their JSON.
         if let Some(data) = &s.zoning_plan {
             self.key("zoningPlan");
             self.at(Seg::Name("zoningPlan"), |e| {
@@ -1120,7 +1120,7 @@ impl<'d> Encoder<'d> {
                 e.plain(&value)
             })?;
         }
-        // Schema 91 (docs/adr/0538 §1): the bound layers' bases.
+        // Schema 91: the bound layers' bases.
         if !s.source_bases.is_empty() {
             self.key("sourceBases");
             self.at(Seg::Name("sourceBases"), |e| {
@@ -1147,7 +1147,7 @@ impl<'d> Encoder<'d> {
         }
         self.key("areaDecimals");
         self.w.uint(u64::from(s.area_decimals));
-        // GIS 3 (docs/adr/9104 §2): the data layers' edit grouping, only when the project chose one (after `areaDecimals`:
+        // GIS 3: the data layers' edit grouping, only when the project chose one (after `areaDecimals`:
         // the keys go in their encoded bytes' order).
         if let Some(g) = s.edit_grouping {
             self.key("editGrouping");
@@ -1171,7 +1171,7 @@ impl<'d> Encoder<'d> {
                 e.json(&serde_json::to_value(&s.leader_styles).unwrap_or_default())
             })?;
         }
-        // Schema 97 (docs/adr/0569): the project's links of event layers to their routes (written between the
+        // Schema 97: the project's links of event layers to their routes (written between the
         // 12-letter keys: canonical order is by length, then bytes).
         if !s.linear_events.is_empty() {
             self.key("linearEvents");
@@ -1184,7 +1184,7 @@ impl<'d> Encoder<'d> {
                 e.plain(&value)
             })?;
         }
-        // Schema 132 (docs/adr/0735): the data profiles and mappings the project carries, each its document as text
+        // Schema 132: the data profiles and mappings the project carries, each its document as text
         // (after `linearEvents`, the last of the 12-letter keys).
         if !s.profile_files.is_empty() {
             self.key("profileFiles");
@@ -1247,7 +1247,7 @@ impl<'d> Encoder<'d> {
         }
         self.key("lengthDecimals");
         self.w.uint(u64::from(s.length_decimals));
-        // Schema 216 (docs/adr/4220): the parcel register, as its JSON.
+        // Schema 216: the parcel register, as its JSON.
         if let Some(register) = &s.parcel_register {
             self.key("parcelRegister");
             self.at(Seg::Name("parcelRegister"), |e| {
@@ -1319,7 +1319,7 @@ impl<'d> Encoder<'d> {
                 e.float(z)
             })?;
         }
-        // Schema 253 (docs/adr/5220): the monitoring reviews the project keeps, as their JSON (17 letters: before
+        // Schema 253: the monitoring reviews the project keeps, as their JSON (17 letters: before
         // surveyAdjustments, bytewise).
         if !s.monitoring_reviews.is_empty() {
             self.key("monitoringReviews");
@@ -1334,7 +1334,7 @@ impl<'d> Encoder<'d> {
                 e.plain(&value)
             })?;
         }
-        // Schema 252 (docs/adr/5200): the adjustments the project keeps, as their JSON.
+        // Schema 252: the adjustments the project keeps, as their JSON.
         if !s.survey_adjustments.is_empty() {
             self.key("surveyAdjustments");
             self.at(Seg::Name("surveyAdjustments"), |e| {
@@ -1512,7 +1512,7 @@ fn place_count(p: &kentos_contracts::PatternPlace) -> usize {
 
 /// Whether the settings give an annotation height (docs/adr/0205 §1): a
 /// field with none is not written.
-/// Whether a surface of the road settings pastes another (docs/adr/3920).
+/// Whether a surface of the road settings pastes another.
 pub(crate) fn road_has_pastes(r: &kentos_contracts::RoadSettings) -> bool {
     r.surfaces.iter().any(|s| {
         s.edits
@@ -1578,7 +1578,7 @@ mod tests {
                 "expanded",
             ],
             &["off", "kinds"],
-            // A layer's field and its value list's entry (docs/adr/0199 §1).
+            // A layer's field and its value list's entry.
             &[
                 "id",
                 "max",
@@ -1628,7 +1628,7 @@ mod tests {
             &["type", "angle", "spacing"],
             // A polygon's hole (docs/adr/0142).
             &["zs", "pts", "bulges"],
-            // A polygon's part (docs/adr/0143), a polyline's with its measures (docs/adr/0224).
+            // A polygon's part (docs/adr/0143), a polyline's with its measures.
             &["ms", "zs", "pts", "holes", "bulges"],
             // A block definition and an attribute definition (docs/adr/0144).
             &[
@@ -1662,7 +1662,7 @@ mod tests {
             &["a", "b", "c", "d", "e", "f", "kind"],
             &["to", "from", "grid", "name", "helmert"],
             &["id", "file", "size", "accuracy"],
-            // The survey settings (docs/adr/0169 §3).
+            // The survey settings.
             &[
                 "index",
                 "faceHz",
@@ -1832,7 +1832,7 @@ fn parse_hex32(text: &str) -> Option<[u8; 32]> {
     Some(out)
 }
 
-/// A split policy's name in the file (docs/adr/0419).
+/// A split policy's name in the file.
 pub(crate) fn split_name(p: kentos_contracts::SplitPolicy) -> &'static str {
     match p {
         kentos_contracts::SplitPolicy::Copy => "copy",
@@ -1842,7 +1842,7 @@ pub(crate) fn split_name(p: kentos_contracts::SplitPolicy) -> &'static str {
     }
 }
 
-/// A merge policy's name in the file (docs/adr/0419).
+/// A merge policy's name in the file.
 pub(crate) fn merge_name(p: kentos_contracts::MergePolicy) -> &'static str {
     match p {
         kentos_contracts::MergePolicy::First => "first",

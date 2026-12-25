@@ -1,4 +1,4 @@
-//! A text's letters and formats through every output (docs/adr/0324 §6; plan/cad.md CAD-ANNO-18): Turkish letters,
+//! A text's letters and formats through every output (docs/adr/0324 §6): Turkish letters,
 //! symbols, a line break, bold and coloured runs, a raised letter, a width factor and a slant, a list's indents and
 //! tabs and a stacked fraction, written into the project file, a DXF and a sheet's PDF and read back: the file and the
 //! DXF give the same text, runs and layout; the PDF's words (poppler's `pdftotext`) are the letters as typed.

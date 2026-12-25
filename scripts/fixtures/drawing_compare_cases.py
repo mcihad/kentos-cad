@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The shared cases of cad.drawing.compare (docs/adr/0576 §3; plan/gis.md CBS-19), written from the ADR without KentOS
+"""The shared cases of cad.drawing.compare (docs/adr/0576 §3), written from the ADR without KentOS
 code, and the drawing files they compare with, written by the independent KCAD v2 writer (kcad_v2_reference.py).
 
     python3 scripts/fixtures/drawing_compare_cases.py           # writes fixtures/commands/v1/cad.drawing.compare.json
@@ -104,7 +104,7 @@ class Model:
         self.items.append((u, e))
 
 
-# ── The data compare rules (docs/adr/0179), for the kinds the drawing holds ──
+# ── The data compare rules, for the kinds the drawing holds ──
 
 
 def pts_of(e):

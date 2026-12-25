@@ -1,5 +1,5 @@
-//! Tables written as files (docs/adr/0223 §2, §3; the web's
-//! `ui/bottom/featureExport.ts`): Öznitelik tablosu's Dışa aktar ▾ and
+//! Tables written as files
+//! (docs/adr/0223 §2, §3): Öznitelik tablosu's Dışa aktar ▾ and
 //! İşlemler's Kaydet ▾, an XLSX workbook, an OpenDocument spreadsheet or a
 //! CSV file, by the formats core's writer. Where is asked, the file is
 //! written on its own thread (a big table takes a while), and what was

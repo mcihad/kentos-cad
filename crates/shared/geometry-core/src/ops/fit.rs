@@ -1,4 +1,4 @@
-//! Vektör oturtma's solution (docs/adr/0156 §2–§3), one for both platforms:
+//! Vektör oturtma's solution, one for both platforms:
 //! the Helmert, affine or projective transform that
 //! best carries the used pairs' sources onto their targets, worked out in the
 //! pairs' centred frames; every pair's residual and m0. The independent
@@ -15,7 +15,7 @@ use crate::vec2::Vec2;
 use kentos_linalg::small::{Pivot, solve};
 use kentos_num::{atan2, cos, hypot, maximum, sin};
 
-/// A control point (docs/adr/0156 §1): where it is in the drawing, where it
+/// A control point: where it is in the drawing, where it
 /// is to go, and whether it takes part in the solution.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FitPair {
@@ -118,7 +118,7 @@ impl Fit {
         Some(Vec2::new(self.to.x + x, self.to.y + y))
     }
 
-    /// What the numbers mean, as the window says them (docs/adr/0156 §7).
+    /// What the numbers mean, as the window says them.
     pub fn derived(&self) -> Derived {
         match (self.kind, self.params.as_slice()) {
             (FitKind::Helmert, &[a, b]) => Derived::Helmert {
@@ -154,7 +154,7 @@ pub enum Derived {
     Projective,
 }
 
-/// Parametrelerle (docs/adr/0156 §7): the linear part that scales east by
+/// Parametrelerle: the linear part that scales east by
 /// `east` and north by `north`, then turns the plane by `rotation` radians
 /// counter-clockwise (as [`Derived`]'s rotation turns), in the core's
 /// `Affine` order [a, b, c, d]. A scale below zero mirrors; with equal
@@ -166,7 +166,7 @@ pub fn scale_turn(east: f64, north: f64, rotation: f64) -> [f64; 4] {
 }
 
 /// The centred mapping of `kind` with `params` (none beyond a projective
-/// transform's horizon, docs/adr/0156 §4).
+/// transform's horizon).
 pub fn map_centred(kind: FitKind, params: &[f64], x: f64, y: f64) -> Option<(f64, f64)> {
     match (kind, params) {
         (FitKind::Helmert, [a, b]) => Some((a * x - b * y, b * x + a * y)),
@@ -272,7 +272,7 @@ fn centre(used: &[FitPair]) -> Centred {
 }
 
 /// The transform of `kind` that best carries the used pairs' sources onto
-/// their targets (docs/adr/0156 §2), with every pair's residual and m0 (§3).
+/// their targets, with every pair's residual and m0 (§3).
 pub fn fit(pairs: &[FitPair], kind: FitKind) -> Result<Fit, FitError> {
     let used: Vec<FitPair> = pairs.iter().copied().filter(|p| p.used).collect();
     if used.len() < kind.need() {
@@ -332,7 +332,7 @@ fn helmert(src: &[(f64, f64)], dst: &[(f64, f64)]) -> Result<Vec<f64>, FitError>
 }
 
 /// The affine's normal determinant below this share of Σx̄²·Σȳ²: the
-/// sources lie on one line (docs/adr/0156 §2).
+/// sources lie on one line.
 const COLLINEAR: f64 = 1e-12;
 
 fn affine(src: &[(f64, f64)], dst: &[(f64, f64)]) -> Result<Vec<f64>, FitError> {
@@ -360,7 +360,7 @@ fn affine(src: &[(f64, f64)], dst: &[(f64, f64)]) -> Result<Vec<f64>, FitError> 
 }
 
 /// A pivot below this share of the normal matrix's largest diagonal: the
-/// projective equations have no single solution (docs/adr/0156 §2).
+/// projective equations have no single solution.
 const SINGULAR: f64 = 1e-12;
 
 /// The projective transform's linearised equations in the centred frames,

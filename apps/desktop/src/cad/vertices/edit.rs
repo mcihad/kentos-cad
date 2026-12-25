@@ -1,5 +1,5 @@
-//! Köşe tablosu's writes (docs/adr/0172 §4, §5; the web's
-//! `ui/bottom/vertexEdit.ts`), apart from the view: a vertex's cell given a
+//! Köşe tablosu's writes
+//! (docs/adr/0172 §4, §5), apart from the view: a vertex's cell given a
 //! value, Satır ekle's draft written after a vertex, and vertices removed.
 //! The paths come from the core (`ops::vertex_table`); every write goes
 //! through `cad.entities.edit`. A cell is one undo step, “Köşe düzenle”; a
@@ -24,7 +24,7 @@ use kentos_num::text::shortest;
 use crate::document::{in_step, refusal};
 
 /// The cells that are edited, in the order Tab takes them; a route's
-/// measure (M) only on a measured one (docs/adr/0224 §6).
+/// measure (M) only on a measured one.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Column {
     East,
@@ -133,7 +133,7 @@ pub fn refusal_text(r: &Refusal, format: &Format, adding: bool) -> String {
 }
 
 /// A row of the table: the core's, and on a measured route its vertex's
-/// measure (`measured`: the object has one; docs/adr/0224 §6).
+/// measure (`measured`: the object has one).
 #[derive(Clone, Debug, PartialEq)]
 pub struct TableRow {
     pub row: Row,
@@ -148,7 +148,7 @@ impl std::ops::Deref for TableRow {
     }
 }
 
-/// Whether the object is a measured route (docs/adr/0224): a line or a
+/// Whether the object is a measured route: a line or a
 /// polyline with a vertex measure.
 pub fn is_measured(e: &Entity) -> bool {
     !matches!(e, Entity::Polygon(_)) && elevation::elevated(&elevation::measure_paths(e))
@@ -175,8 +175,8 @@ pub fn rows_of(e: &Entity) -> Vec<TableRow> {
         .collect()
 }
 
-/// The text a cell's editor opens with: the value whole (the web's
-/// `cellText`), in a local project's unit (`per_metre`, docs/adr/0165 §2)
+/// The text a cell's editor opens with: the value whole,
+/// in a local project's unit (`per_metre`, docs/adr/0165 §2)
 /// without the multiplication's last-digit noise.
 pub fn cell_text(row: &TableRow, col: Column, per_metre: f64) -> String {
     let shown = |v: f64| {
@@ -321,7 +321,7 @@ fn metres_of(doc: &Document) -> impl Fn(f64) -> f64 + use<> {
 /// (the project's decimals, in its unit), in metres (docs/adr/0172 §4).
 pub fn radius_slack(doc: &Document) -> f64 {
     let settings = doc.settings();
-    // 10⁻ᵈ read from its decimal text: the nearest double, as the web's.
+    // 10⁻ᵈ read from its decimal text: the nearest double.
     let unit: f64 = format!("1e-{}", settings.length_decimals)
         .parse()
         .unwrap_or(0.001);
@@ -388,8 +388,8 @@ fn written(
     }
 }
 
-/// A vertex's cell given `text` (docs/adr/0172 §4; the web's
-/// `writeVertexCell`): Y and X move it (its arcs keep their bulges), Z is
+/// A vertex's cell given `text`
+/// (docs/adr/0172 §4): Y and X move it (its arcs keep their bulges), Z is
 /// its elevation (empty removes it), Yarıçap its edge's radius (empty or 0:
 /// straight). A value that is no number, or that the core refuses, keeps the
 /// cell open; an unchanged one writes nothing.
@@ -471,7 +471,7 @@ pub fn write_cell(doc: &mut Document, slot: Slot, at: At, col: Column, text: &st
     )
 }
 
-/// A vertex's measure (docs/adr/0224 §6): the
+/// A vertex's measure: the
 /// route's measures written with its geometry as they are (empty removes
 /// that vertex's), one step “Köşe düzenle”; an unchanged one writes nothing.
 fn write_measure(doc: &mut Document, slot: Slot, e: &Entity, at: At, m: Option<f64>) -> Outcome {
@@ -531,8 +531,8 @@ fn write_measure(doc: &mut Document, slot: Slot, e: &Entity, at: At, m: Option<f
     }
 }
 
-/// Satır ekle's row written after vertex `after` (docs/adr/0172 §5; the
-/// web's `writeVertexDraft`): Y and X are needed, Z is optional; through
+/// Satır ekle's row written after vertex `after`
+/// (docs/adr/0172 §5): Y and X are needed, Z is optional; through
 /// `cad.entities.edit` as Köşe ekle writes (“Köşe ekle”). With the
 /// outcome, where the next draft goes (after the new vertex).
 pub fn write_draft(doc: &mut Document, slot: Slot, after: At, d: &Draft) -> (Outcome, Option<At>) {
@@ -595,8 +595,8 @@ pub fn write_draft(doc: &mut Document, slot: Slot, after: At, d: &Draft) -> (Out
     (out, next)
 }
 
-/// The vertices `at` removed in one write (docs/adr/0172 §5; the web's
-/// `removeVertices`), as Köşe sil writes (“Köşe sil”); the arcs over a removed run of one circle within `join`
+/// The vertices `at` removed in one write
+/// (docs/adr/0172 §5), as Köşe sil writes (“Köşe sil”); the arcs over a removed run of one circle within `join`
 /// become one arc (docs/adr/5000 §8).
 pub fn remove(doc: &mut Document, slot: Slot, at: &[At], join: Option<f64>) -> Outcome {
     let Some(e) = doc.get(slot).cloned() else {

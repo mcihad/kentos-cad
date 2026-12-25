@@ -1,6 +1,6 @@
 //! A panel's relation components (the inventory's "ilişki başvurusu" and "ilişki listesi";
 //! docs/adr/8057 §67), over the project's relations (a parent layer, a child layer, the child's field holding its
-//! parent's persistent id; docs/adr/0405), as the drawing holds them now:
+//! parent's persistent id), as the drawing holds them now:
 //!
 //! - **`relationPicker`:** a record of a relation's parent layer, chosen by its words (its `display` field, else its
 //!   label, else its first field with a value); its value the record's persistent id, as the child's field holds it.
@@ -79,7 +79,7 @@ pub fn check(
     }
 }
 
-/// A relation's id as the project writes it: letters, digits, `-`, `_`, `.`; 1–64 (docs/adr/0405).
+/// A relation's id as the project writes it: letters, digits, `-`, `_`, `.`; 1–64.
 fn is_id(id: &str) -> bool {
     (1..=64).contains(&id.chars().count())
         && id

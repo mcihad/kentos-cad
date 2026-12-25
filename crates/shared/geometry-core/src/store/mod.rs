@@ -1202,7 +1202,7 @@ impl Store {
     }
 
     /// Whether queries see the object: its layer is shown and the view shows it. A record
-    /// without a geometry is in no place (docs/adr/0410 §1): no query by place sees it.
+    /// without a geometry is in no place: no query by place sees it.
     pub fn shown(&self, it: &Item) -> bool {
         !matches!(it.shape, Shape::Record {}) && self.flags(it).visible && self.view_shown(it.id)
     }
@@ -1440,8 +1440,7 @@ impl Store {
     }
 
     /// Ids of objects whose box overlaps `r` and of the infinite lines (whose box cannot say), in the document's
-    /// order: what a map of the box may draw, found through the tree instead of every layer's objects
-    /// (docs/adr/0638 §4).
+    /// order: what a map of the box may draw, found through the tree instead of every layer's objects.
     pub fn reaching(&self, r: &Bounds) -> Vec<f64> {
         self.candidates(&padded(*r, 0.0))
             .into_iter()

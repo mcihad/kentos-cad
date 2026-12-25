@@ -81,7 +81,7 @@ fn said(payload: &(dyn std::any::Any + Send)) -> &str {
         .unwrap_or("(iletisiz)")
 }
 
-/// Every trace × every variant, as `pnpm e2e:interaction` plays them on the web.
+/// Every trace × every variant.
 /// Each play has an app of its own, so the plays share out among the
 /// machine's cores; the report keeps their order, and a play that panics
 /// is a problem of its own, not the end of the others.

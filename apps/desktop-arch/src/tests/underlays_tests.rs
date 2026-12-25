@@ -1,4 +1,4 @@
-//! Altlık modeller (docs/adr/8101; plan/ifc-uyum.md IFC-09, B18) worked by hand on the two-storey house of
+//! Altlık modeller (docs/adr/8101) worked by hand on the two-storey house of
 //! `dated_sizes_tests` (10 × 5 m outside, 25 cm walls, an interior wall on x = 8, each storey 3.80 m), put on TUREF /
 //! TM36 with ±0.00 at 1285.40 m and written as IFC by KentOS:
 //!

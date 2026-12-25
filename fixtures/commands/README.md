@@ -2,7 +2,7 @@
 
 TODOS.md `CMD-04..07`, [ADR 0013](../../docs/adr/komutlar.md), [ADR 0022](../../docs/adr/komutlar.md), [ADR 0027](../../docs/adr/komutlar.md), [ADR 0029](../../docs/adr/cekirdek-belge.md), [ADR 0032](../../docs/adr/cizim-araclari.md), [ADR 0037](../../docs/adr/cizim-araclari.md), [ADR 0047](../../docs/adr/cizim-araclari.md), [ADR 0057](../../docs/adr/cizim-araclari.md). Bir ürün komutunun doğrulama (`validate`), plan (`plan`) ve yürütme (`execute`) davranışını durum durum yazar: sonucun durumu, hata kodu, alan yolu, ileti ve uyarılar; yürütmeden sonra da belgenin hâli.
 
-Durumları uygulama katmanının koşucusu koşar: `crates/native/application/tests/all/fixtures/` (`kentos_domain::Document`, `cargo test -p kentos-native-application`); Python SDK'sının sınamaları aynı dosyaları kendi yolundan koşar (`pnpm py:test`). İkisi de bütün durumları geçmelidir. Kayıttaki her komutun bir dosyası vardır; her dosyada en az 20 durum bulunur.
+Durumları uygulama katmanının koşucusu koşar: `crates/native/application/tests/all/fixtures/` (`kentos_domain::Document`, `cargo test -p kentos-native-application`); Python SDK'sının sınamaları aynı dosyaları kendi yolundan koşar (`sh scripts/python/test.sh`). İkisi de bütün durumları geçmelidir. Kayıttaki her komutun bir dosyası vardır; her dosyada en az 20 durum bulunur.
 
 Her dosyanın durum sayısı dosyanın kendisindedir (`cases`); burada yazılmaz, her yeni durumda eskiyordu.
 

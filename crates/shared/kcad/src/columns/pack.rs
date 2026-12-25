@@ -933,7 +933,7 @@ impl Packer {
                 }
                 flags |= self.plane_z(*z, OPT[7]);
             }
-            // The rest are packed by geometry_more (plan/bakim.md BK-40: one function each half of the kinds).
+            // The rest are packed by geometry_more (one function each half of the kinds).
             Entity::Insert(_)
             | Entity::Image(_)
             | Entity::Raster(_)
@@ -1145,7 +1145,7 @@ impl Packer {
                     flags |= OPT[3];
                     self.text(u);
                 }
-                // A NetCDF variable and its slice (docs/adr/0243 §6): its dimensions' count and
+                // A NetCDF variable and its slice: its dimensions' count and
                 // what it has, each dimension's index, value count and what it has; their values;
                 // the names and units.
                 if let Some(d) = dataset {
@@ -1175,18 +1175,18 @@ impl Packer {
                         }
                     }
                 }
-                // Its georeference record (docs/adr/0518 §1), as one JSON text.
+                // Its georeference record, as one JSON text.
                 if let Some(g) = georef {
                     flags |= OPT[5];
                     self.text(&serde_json::to_string(g).unwrap_or_default());
                 }
-                // The GeoPackage tile table it shows (docs/adr/0627 §3), as one JSON text.
+                // The GeoPackage tile table it shows, as one JSON text.
                 if let Some(t) = tiles {
                     flags |= OPT[6];
                     self.text(&serde_json::to_string(t).unwrap_or_default());
                 }
             }
-            // A record has no fields of its own (docs/adr/0410 §2).
+            // A record has no fields of its own.
             Entity::Record(_) => {}
             // A wall (docs/adr/0339 §4): its path, then the rest of its source as one JSON text.
             Entity::Wall(kentos_contracts::WallEntity { base: _, wall }) => {

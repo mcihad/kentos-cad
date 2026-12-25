@@ -1,4 +1,4 @@
-"""EK-3 ve EK-4 denetimi (docs/adr/8064; plan/bim-plan.md BIM-03; Dijital Hazırlama Yönetmeliği Md. 7): paftaya girecek
+"""EK-3 ve EK-4 denetimi (docs/adr/8064; Dijital Hazırlama Yönetmeliği Md. 7): paftaya girecek
 2B çizimde mahal numarası ve adı (EK-3), katman, tarama, aks çizgisi, ölçü yazısı ve blok adı (EK-4).
 
 Kural çizimi okumaz: KentOS'un ölçtüğü olgulara (``facts.project.cad``) bakar. Kataloğun satırları ``data/ek34-2026.json``'dadır

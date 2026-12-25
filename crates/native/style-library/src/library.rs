@@ -395,7 +395,7 @@ impl StyleLibrary {
     }
 
     /// Replaces a source's content (loading the user's library, opening a
-    /// project). Items that shadow a system id are left out, as on the web.
+    /// project). Items that shadow a system id are left out.
     pub fn load(&mut self, source: Source, items: &[Value], categories: &[Value]) {
         if source == Source::System {
             return;

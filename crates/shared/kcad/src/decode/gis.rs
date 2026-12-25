@@ -103,7 +103,7 @@ pub(super) fn sources(
             "boş liste yazılmaz; bağlı katman yoksa alan hiç yazılmaz",
         ));
     }
-    // Schema 134 (docs/adr/0755 §1): a link's CHECK and unique constraints.
+    // Schema 134: a link's CHECK and unique constraints.
     if !has.table_constraints
         && list
             .iter()
@@ -145,7 +145,7 @@ pub(super) fn source_bases(
             "boş liste yazılmaz; taban yoksa alan hiç yazılmaz",
         ));
     }
-    // Schema 92 (docs/adr/0553 §1): the field records are unknown before it.
+    // Schema 92: the field records are unknown before it.
     if !has.source_field_bases && list.iter().any(|b| b.fields.is_some()) {
         return Err(r.fail_at(
             Code::UnknownField,
@@ -180,7 +180,7 @@ pub(super) fn relations(
             "ilişkiler yazıcının biçiminde değil (varsayılan değerinde bir alan yazılmış)",
         ));
     }
-    // GIS 6 (docs/adr/9135): a relation by a parent key; before it the field is unknown.
+    // GIS 6: a relation by a parent key; before it the field is unknown.
     if has.gis < crate::GIS_WITH_RELATION_KEYS && list.iter().any(|x| x.parent_key.is_some()) {
         return Err(r.fail_at(
             Code::UnknownField,
@@ -235,7 +235,7 @@ pub(super) fn join_views(
             "boş liste yazılmaz; görünüm yoksa alan hiç yazılmaz",
         ));
     }
-    // Schema 105 (docs/adr/0632 §4): a view's source table and summing columns.
+    // Schema 105: a view's source table and summing columns.
     if !has.join_sources
         && list
             .iter()
@@ -354,10 +354,10 @@ pub(super) fn lineage(
     Ok(list)
 }
 
-/// Schema 27's topology settings (docs/adr/0202 §7): the tolerance, the
+/// Schema 27's topology settings: the tolerance, the
 /// rules (`id`, `kind`, `layer`, `other`, `value`) and the exceptions (`at`,
 /// `rule`, `objects`; from schema 99 `digest`; from schema 189 `decision`, `reason`, `ruleDigest`, `scope`) and, from
-/// schema 189, the quality `profile` (`name`, `edition`, `precision`, `acceptance`, docs/adr/1260), checked whole as the
+/// schema 189, the quality `profile` (`name`, `edition`, `precision`, `acceptance`), checked whole as the
 /// contract checks them (`TopologySettings::problem`).
 pub(super) fn topology_settings(
     r: &mut Reader<'_>,

@@ -1,4 +1,4 @@
-//! Bir eklentinin Python ortamı (plan/eklenti.md ADIM 18A, P05, P07; docs/adr/8057 §5): in the extension's details,
+//! Bir eklentinin Python ortamı (docs/adr/8057 §5): in the extension's details,
 //! for an extension whose Python contributions were chosen at install. What preparing it would install is read from
 //! its lock first; its optional features are ticked; it is made on the user's press with a bar and Durdur (the owner's
 //! request of 13 November 2026, for whatever is installed), each outcome a notice; ready, it runs offline; it is

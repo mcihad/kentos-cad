@@ -1,4 +1,4 @@
-//! Açılışta sağlık denetimi (docs/adr/1009; plan/cad-advanced.md CAD-ADV-18): with `appearance.openHealthCheck` on,
+//! Açılışta sağlık denetimi (docs/adr/1009): with `appearance.openHealthCheck` on,
 //! a CAD drawing just opened is checked for the health group's candidates (docs/adr/1005) off the UI thread, read only,
 //! for at most `BUDGET` (and the inspection's own work limit). What it found goes to Geometri denetimi as that panel's
 //! result, and one line to Komut geçmişi says how many and whether it was cut. The same file at the same size,

@@ -1,6 +1,6 @@
 //! An object's own transparency on its own symbol (docs/adr/9219): the symbol as the object draws it, seen through.
 //! The desktop's layer program calls it (crates/native/style/src/program.rs); it is the core's, not the program's,
-//! for the clients to come (docs/adr/0228 §3, §4).
+//! for the clients to come.
 //!
 //! An object's transparency was kept for its simple look and lost with a symbol of its own: an NCZ's railway
 //! protection band drawn with the zoning legend's filled symbol hid the railway's line under it (24 November 2026).

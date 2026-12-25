@@ -1,4 +1,4 @@
-//! Networks in the project file (docs/adr/0209 §2, docs/specs/kcad-v2.md
+//! Networks in the project file (docs/specs/kcad-v2.md
 //! §6.4.8): document schema 33 is written only for a project with a network;
 //! every other drawing keeps its schema and its bytes. Networks come back bit
 //! for bit, a field direction's empty lists too; the writer refuses what the

@@ -1,4 +1,4 @@
-//! Point clouds (docs/adr/0207 §3, §5): one or more files (a virtual cloud
+//! Point clouds: one or more files (a virtual cloud
 //! when more), each linked (`file`), read from an address (`url`) or embedded
 //! (`asset`), shown by their style. The points are never in the drawing; only
 //! where they are, what they hold and how they are shown.
@@ -31,7 +31,7 @@ pub enum CloudFormat {
     Xyz,
 }
 
-/// How points are coloured (docs/adr/0207 §5).
+/// How points are coloured.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -108,7 +108,7 @@ impl CloudRender {
     }
 }
 
-/// A cloud's look (docs/adr/0207 §5).
+/// A cloud's look.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -217,7 +217,7 @@ pub struct CloudSource {
     /// `[x₁, y₁, z₁, x₂, y₂, z₂]`, as its header says.
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "system")))]
     pub bounds: [f64; 6],
-    /// Schema 251 (docs/adr/5100): the file's place in the drawing without writing it again — a rigid map of 16
+    /// Schema 251: the file's place in the drawing without writing it again — a rigid map of 16
     /// numbers, row by row (rotation in the upper left 3 × 3, translation in the fourth column, the bottom row 0 0 0
     /// 1), taking the file's points to the drawing's; absent: where the file says. Its points are drawn, queried and
     /// measured there; only Dönüşüm uygula writes them so.
@@ -226,7 +226,7 @@ pub struct CloudSource {
     pub pose: Option<[f64; 16]>,
 }
 
-/// How far a place's rotation may be from one (|RᵀR − I| per element) and still be rigid (docs/adr/5100).
+/// How far a place's rotation may be from one (|RᵀR − I| per element) and still be rigid.
 pub const POSE_RIGID: f64 = 1e-9;
 
 /// A point taken through a place (`pose`, row by row): each coordinate its row's three products and the translation,
@@ -255,7 +255,7 @@ pub fn pose_box(m: &[f64; 16], b: &[f64; 6]) -> [f64; 6] {
     [lo[0], lo[1], lo[2], hi[0], hi[1], hi[2]]
 }
 
-/// Why 16 numbers are not a place (docs/adr/5100), in the commands' words; none when they are: every number finite,
+/// Why 16 numbers are not a place, in the commands' words; none when they are: every number finite,
 /// the bottom row 0 0 0 1, the rotation rigid (RᵀR = I within [`POSE_RIGID`], determinant positive).
 pub fn pose_problem(m: &[f64; 16]) -> Option<String> {
     if m.iter().any(|v| !v.is_finite()) {
@@ -291,7 +291,7 @@ pub fn pose_problem(m: &[f64; 16]) -> Option<String> {
 }
 
 impl CloudSource {
-    /// Its bounds in the drawing: the header's taken through its place (docs/adr/5100), else the header's.
+    /// Its bounds in the drawing: the header's taken through its place, else the header's.
     pub fn placed_bounds(&self) -> [f64; 6] {
         self.pose
             .as_ref()
@@ -299,7 +299,7 @@ impl CloudSource {
     }
 }
 
-/// A point cloud (docs/adr/0207 §3).
+/// A point cloud.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -366,12 +366,12 @@ pub fn sources_from_json_text(text: &str) -> Option<Vec<CloudSource>> {
 }
 
 impl PointCloudFields {
-    /// Whether a file of it has a place of its own (docs/adr/5100).
+    /// Whether a file of it has a place of its own.
     pub fn placed(&self) -> bool {
         self.sources.iter().any(|s| s.pose.is_some())
     }
 
-    /// The members' bounds in the drawing together (each taken through its place, docs/adr/5100); the files' own
+    /// The members' bounds in the drawing together (each taken through its place); the files' own
     /// when none has one.
     pub fn placed_bounds(&self) -> [f64; 6] {
         let mut out = [
@@ -559,7 +559,7 @@ mod tests {
         assert!(c.problem().is_some());
     }
 
-    /// docs/adr/5100: a place is a rigid map; a quarter turn about Z moves the box's corners; a scale or a mirror is
+    /// a place is a rigid map; a quarter turn about Z moves the box's corners; a scale or a mirror is
     /// refused.
     #[test]
     fn places() {

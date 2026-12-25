@@ -1,4 +1,4 @@
-//! Point clouds in the project file (docs/adr/0207 §3, docs/specs/kcad-v2.md
+//! Point clouds in the project file (docs/specs/kcad-v2.md
 //! §6.1, §6.6): document schema 31 is written only for a drawing with a point
 //! cloud or a raster read from an address; every other drawing keeps its
 //! schema and its bytes. A cloud is the drawing's only; it comes back bit for

@@ -3,25 +3,25 @@
 
 use super::*;
 
-// The chain's older half (plan/bakim.md BK-40).
+// The chain's older half.
 mod older;
 
 /// The oldest schema that holds the drawing: 39 when an object of it or of a
-/// block definition has a vertex measure (docs/adr/0224), 35 when a layer has a filter
-/// (docs/adr/0211), 34 when a layer has a time
-/// setting, a group is a scenario or a layer stands for a base layer
-/// (docs/adr/0210), 33 when the project has a
-/// network (docs/adr/0209), 32 when a layer is drawn from a
-/// service or has a feed, or the project has connections (docs/adr/0208), 31
-/// when it has a point cloud or a raster read from an address
-/// (docs/adr/0207), 30 when the project has
+/// block definition has a vertex measure, 35 when a layer has a filter,
+/// 34 when a layer has a time
+/// setting, a group is a scenario or a layer stands for a base layer,
+/// 33 when the project has a
+/// network, 32 when a layer is drawn from a
+/// service or has a feed, or the project has connections, 31
+/// when it has a point cloud or a raster read from an address,
+/// 30 when the project has
 /// annotation heights or a dimension style lines, or a dimension of it or of
 /// a block definition has lines or a leader an arrowhead size or one of
-/// the DXF arrowheads (docs/adr/0205), 29 when it has a raster
-/// (docs/adr/0204 §2), 28 when its survey settings
-/// name an a priori standard deviation (docs/adr/0203 §1), 27 when the
-/// project has topology settings (docs/adr/0202 §7), 26 when a layer has fields
-/// (docs/adr/0199 §1), 25 when a text of it or of a block definition has a
+/// the DXF arrowheads (docs/adr/0205), 29 when it has a raster,
+/// 28 when its survey settings
+/// name an a priori standard deviation, 27 when the
+/// project has topology settings, 26 when a layer has fields,
+/// 25 when a text of it or of a block definition has a
 /// curve (docs/adr/0196), 24 when it has a picture (docs/adr/0192), 23 when a
 /// hatch has a pattern, a gradient or a tie (docs/adr/0186), 22 when it has a table
 /// (docs/adr/0184), 21 when the project has a text
@@ -43,7 +43,7 @@ mod older;
 /// always was, byte for byte. (An insert needs a definition: one without is
 /// refused before the schema is written.)
 pub(super) fn schema_of(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> u32 {
-    // From the newest field down, in four parts in their order (plan/bakim.md BK-40).
+    // From the newest field down, in four parts in their order.
     schema_newest(doc, objs)
         .or_else(|| schema_newer(doc, objs))
         .or_else(|| older::schema_older(doc, objs))
@@ -60,7 +60,7 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_NAME_LINKS);
     }
-    // Schema 256 (docs/adr/9198): a node's place on the mobile clients.
+    // Schema 256: a node's place on the mobile clients.
     if mobile(&doc.layers) {
         return Some(crate::SCHEMA_WITH_LAYER_MOBILE);
     }
@@ -68,26 +68,26 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     if !doc.settings.tool_layers.is_empty() {
         return Some(crate::SCHEMA_WITH_TOOL_LAYERS);
     }
-    // Schema 253 (docs/adr/5220): the monitoring reviews the project keeps.
+    // Schema 253: the monitoring reviews the project keeps.
     if !doc.settings.monitoring_reviews.is_empty() {
         return Some(crate::SCHEMA_WITH_MONITORING_REVIEWS);
     }
-    // Schema 252 (docs/adr/5200): the adjustments the project keeps.
+    // Schema 252: the adjustments the project keeps.
     if !doc.settings.survey_adjustments.is_empty() {
         return Some(crate::SCHEMA_WITH_KEPT_ADJUSTMENTS);
     }
-    // Schema 251 (docs/adr/5100): a point cloud file's place in the drawing.
+    // Schema 251: a point cloud file's place in the drawing.
     if objs
         .iter()
         .any(|e| matches!(e, Entity::PointCloud(c) if c.cloud.placed()))
     {
         return Some(crate::SCHEMA_WITH_CLOUD_POSES);
     }
-    // Schema 250 (docs/adr/5040): a zoning plan's kept symbol choices and plan change drafts.
+    // Schema 250: a zoning plan's kept symbol choices and plan change drafts.
     if doc.settings.zoning_plan.is_some() {
         return Some(crate::SCHEMA_WITH_ZONING_DRAFTS);
     }
-    // Schema 249 (docs/adr/5020): the parcel register's stated lengths, drafts or an approval.
+    // Schema 249: the parcel register's stated lengths, drafts or an approval.
     if doc
         .settings
         .parcel_register
@@ -96,7 +96,7 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_PARCEL_DRAFTS);
     }
-    // Schema 248 (docs/adr/4920): a GNSS archive's baseline sessions, kept limits, a network point's velocity.
+    // Schema 248: a GNSS archive's baseline sessions, kept limits, a network point's velocity.
     if doc
         .settings
         .map_survey
@@ -105,7 +105,7 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_GNSS_SESSIONS);
     }
-    // Schema 247 (docs/adr/4880): a map work item's typed layers' profile.
+    // Schema 247: a map work item's typed layers' profile.
     if doc
         .settings
         .map_work
@@ -114,7 +114,7 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_WORK_PROFILES);
     }
-    // Schema 246 (docs/adr/4740): a sheet's contour lines kept as a drawing, a layer as a drawing's source, drawing
+    // Schema 246: a sheet's contour lines kept as a drawing, a layer as a drawing's source, drawing
     // again whole.
     if doc
         .settings
@@ -367,19 +367,19 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_PLAN_CUT);
     }
-    // Schema 216 (docs/adr/4220): the parcel register.
+    // Schema 216: the parcel register.
     if doc.settings.parcel_register.is_some() {
         return Some(crate::SCHEMA_WITH_PARCEL_REGISTER);
     }
-    // Schema 215 (docs/adr/4140): a review note recording a decision.
+    // Schema 215: a review note recording a decision.
     if kentos_contracts::review_notes_have_decisions(&doc.settings.review_notes) {
         return Some(crate::SCHEMA_WITH_REVIEW_DECISIONS);
     }
-    // Schema 214 (docs/adr/3920): a terrain surface's edit that pastes another surface.
+    // Schema 214: a terrain surface's edit that pastes another surface.
     if doc.settings.road.as_ref().is_some_and(road_has_pastes) {
         return Some(crate::SCHEMA_WITH_SURFACE_PASTES);
     }
-    // Schema 213 (docs/adr/3680): a map work item's approval with its objects' values.
+    // Schema 213: a map work item's approval with its objects' values.
     if doc
         .settings
         .map_work
@@ -388,7 +388,7 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_APPROVED_VALUES);
     }
-    // Schema 212 (docs/adr/3560): a pipe run profile kept as a drawing, a network its source.
+    // Schema 212: a pipe run profile kept as a drawing, a network its source.
     if doc.settings.road.as_ref().is_some_and(|r| {
         r.drawings.iter().any(|d| {
             d.command == "cad.pipes.profile"
@@ -399,7 +399,7 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     }) {
         return Some(crate::SCHEMA_WITH_PIPE_PROFILE_DRAWINGS);
     }
-    // Schema 211 (docs/adr/3280): a map work item's approval with its objects' parts' digests.
+    // Schema 211: a map work item's approval with its objects' parts' digests.
     if doc
         .settings
         .map_work
@@ -408,7 +408,7 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_APPROVED_PARTS);
     }
-    // Schema 210 (docs/adr/2880): a map work item's approval with its objects' digests.
+    // Schema 210: a map work item's approval with its objects' digests.
     if doc
         .settings
         .map_work
@@ -417,7 +417,7 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_APPROVED_OBJECTS);
     }
-    // Schema 209 (docs/adr/2840): a road drawing's record with the version that drew it or the revision its write made.
+    // Schema 209: a road drawing's record with the version that drew it or the revision its write made.
     if doc.settings.road.as_ref().is_some_and(|r| {
         r.drawings
             .iter()
@@ -434,7 +434,7 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_BOUNDARY_BONDS);
     }
-    // Schema 207 (docs/adr/2520): a known point's own velocity.
+    // Schema 207: a known point's own velocity.
     if doc
         .settings
         .map_survey
@@ -443,7 +443,7 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_KNOWN_VELOCITIES);
     }
-    // Schema 206 (docs/adr/2080): a map work item's approval stamp, a derivation from an item without a file.
+    // Schema 206: a map work item's approval stamp, a derivation from an item without a file.
     if doc
         .settings
         .map_work
@@ -452,7 +452,7 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_WORK_STAMPS);
     }
-    // Schema 205 (docs/adr/1840): two surfaces' cut and fill zones kept as a drawing.
+    // Schema 205: two surfaces' cut and fill zones kept as a drawing.
     if doc.settings.road.as_ref().is_some_and(|r| {
         r.drawings
             .iter()
@@ -460,7 +460,7 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     }) {
         return Some(crate::SCHEMA_WITH_CUTFILL_DRAWINGS);
     }
-    // Schema 204 (docs/adr/1041): a volume approval's sources and algorithm.
+    // Schema 204: a volume approval's sources and algorithm.
     if doc
         .settings
         .road
@@ -469,7 +469,7 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_ROAD_APPROVAL_SOURCES);
     }
-    // Schema 203 (docs/adr/1032): a cloud record's heights as the call said them.
+    // Schema 203: a cloud record's heights as the call said them.
     if doc
         .settings
         .road
@@ -478,7 +478,7 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_ROAD_CLOUD_CONVERSIONS);
     }
-    // Schema 202 (docs/adr/1029): a cloud record's vertical system.
+    // Schema 202: a cloud record's vertical system.
     if doc
         .settings
         .road
@@ -487,7 +487,7 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_ROAD_CLOUD_HEIGHTS);
     }
-    // Schema 201 (docs/adr/1028): an alignment's places beyond its ends.
+    // Schema 201: an alignment's places beyond its ends.
     if doc
         .settings
         .road
@@ -496,7 +496,7 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_ROAD_PLACES);
     }
-    // Schema 200 (docs/adr/0985): an alignment's design speed or a PI's own.
+    // Schema 200: an alignment's design speed or a PI's own.
     if doc
         .settings
         .road
@@ -505,7 +505,7 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_ROAD_SPEED);
     }
-    // Schema 199 (docs/adr/1740): a GNSS archive's baselines, known points, network adjustments and network points.
+    // Schema 199: a GNSS archive's baselines, known points, network adjustments and network points.
     if doc
         .settings
         .map_survey
@@ -514,7 +514,7 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_GNSS_NETWORK);
     }
-    // Schema 198 (docs/adr/1720): a map project's drawings, and its drawing them again by itself; a zero line's drawing in
+    // Schema 198: a map project's drawings, and its drawing them again by itself; a zero line's drawing in
     // any project.
     if doc.settings.road.as_ref().is_some_and(|r| {
         r.drawings
@@ -529,7 +529,7 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_MAP_DRAWINGS);
     }
-    // Schema 197 (docs/adr/1580): a map project's graded pads.
+    // Schema 197: a map project's graded pads.
     if doc.settings.cad_work == Some(kentos_contracts::CadWork::Map)
         && doc
             .settings
@@ -539,7 +539,7 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_MAP_PLATFORMS);
     }
-    // Schema 196 (docs/adr/1560): a terrain surface's edits.
+    // Schema 196: a terrain surface's edits.
     if doc
         .settings
         .road
@@ -548,12 +548,12 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_SURFACE_EDITS);
     }
-    // Schema 195 (docs/adr/1520): a map project's terrain surfaces.
+    // Schema 195: a map project's terrain surfaces.
     if doc.settings.road.is_some() && doc.settings.cad_work == Some(kentos_contracts::CadWork::Map)
     {
         return Some(crate::SCHEMA_WITH_MAP_SURFACES);
     }
-    // Schema 194 (docs/adr/1340 §5): a map project's GNSS archive.
+    // Schema 194: a map project's GNSS archive.
     if doc.settings.map_survey.is_some() {
         return Some(crate::SCHEMA_WITH_MAP_SURVEY);
     }
@@ -563,7 +563,7 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
 /// [`schema_of`]'s part 2: from schema 193 down to the one newer than 150; none when the
 /// drawing has none of their fields.
 fn schema_newer(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
-    // Schema 193 (docs/adr/1201 §1): a map work item's file with its relative path.
+    // Schema 193: a map work item's file with its relative path.
     if doc
         .settings
         .map_work
@@ -572,7 +572,7 @@ fn schema_newer(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_MAP_WORK_RELATIVE);
     }
-    // Schema 192 (docs/adr/0979): an alignment PI's ove.
+    // Schema 192: an alignment PI's ove.
     if doc
         .settings
         .road
@@ -581,7 +581,7 @@ fn schema_newer(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_ROAD_OVE);
     }
-    // Schema 191 (docs/adr/0977): a road project's grades as rise over run (a reader of 190 would take them for percent).
+    // Schema 191: a road project's grades as rise over run (a reader of 190 would take them for percent).
     if doc
         .settings
         .road
@@ -594,7 +594,7 @@ fn schema_newer(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     if !doc.settings.standard_exceptions.is_empty() {
         return Some(crate::SCHEMA_WITH_STANDARD_EXCEPTIONS);
     }
-    // Schema 189 (docs/adr/1260): the topology quality profile, an exception's review fields.
+    // Schema 189: the topology quality profile, an exception's review fields.
     if doc.settings.topology.as_ref().is_some_and(|t| {
         t.profile.is_some()
             || t.exceptions.iter().any(|x| {
@@ -606,7 +606,7 @@ fn schema_newer(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     }) {
         return Some(crate::SCHEMA_WITH_TOPOLOGY_REVIEWS);
     }
-    // Schema 188 (docs/adr/1200 §2): a map project's work structure.
+    // Schema 188: a map project's work structure.
     if doc.settings.map_work.is_some() {
         return Some(crate::SCHEMA_WITH_MAP_WORK);
     }
@@ -672,7 +672,7 @@ fn schema_newer(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     if !doc.settings.review_notes.is_empty() {
         return Some(crate::SCHEMA_WITH_REVIEW_NOTES);
     }
-    // Schema 179 (docs/adr/0974): an earthwork volume on a grid and its cell.
+    // Schema 179: an earthwork volume on a grid and its cell.
     if doc
         .settings
         .road
@@ -681,7 +681,7 @@ fn schema_newer(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_VOLUME_GRID);
     }
-    // Schema 178 (docs/adr/0960): a corridor region's slope transition.
+    // Schema 178: a corridor region's slope transition.
     if doc
         .settings
         .road
@@ -690,7 +690,7 @@ fn schema_newer(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_SLOPE_TRANSITIONS);
     }
-    // Schema 177 (docs/adr/0958): a template side's cut and fill slope benches.
+    // Schema 177: a template side's cut and fill slope benches.
     if doc
         .settings
         .road
@@ -699,7 +699,7 @@ fn schema_newer(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_CUT_BENCHES);
     }
-    // Schema 176 (docs/adr/0957): a volume factor row's densities and source.
+    // Schema 176: a volume factor row's densities and source.
     if doc
         .settings
         .road
@@ -708,7 +708,7 @@ fn schema_newer(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_VOLUME_STATES);
     }
-    // Schema 175 (docs/adr/0955): a mass haul diagram's haul road network and its sites off the road.
+    // Schema 175: a mass haul diagram's haul road network and its sites off the road.
     if doc
         .settings
         .road
@@ -717,7 +717,7 @@ fn schema_newer(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_HAUL_NETWORK);
     }
-    // Schema 174 (docs/adr/0954): a mass haul diagram's approved plan and its history.
+    // Schema 174: a mass haul diagram's approved plan and its history.
     if doc
         .settings
         .road
@@ -726,7 +726,7 @@ fn schema_newer(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_HAUL_APPROVAL);
     }
-    // Schema 173 (docs/adr/0950): a volume's numbered approvals and their history.
+    // Schema 173: a volume's numbered approvals and their history.
     if doc
         .settings
         .road
@@ -735,7 +735,7 @@ fn schema_newer(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_VOLUME_HISTORY);
     }
-    // Schema 172 (docs/adr/0946): a profile's crossings.
+    // Schema 172: a profile's crossings.
     if doc
         .settings
         .road
@@ -744,7 +744,7 @@ fn schema_newer(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_PROFILE_CROSSINGS);
     }
-    // Schema 171 (docs/adr/0944): a mass haul diagram's unsuitable cut or barriers.
+    // Schema 171: a mass haul diagram's unsuitable cut or barriers.
     if doc
         .settings
         .road
@@ -753,7 +753,7 @@ fn schema_newer(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_HAUL_SORTING);
     }
-    // Schema 170 (docs/adr/0939): a corridor's vertical chord height or sampling check.
+    // Schema 170: a corridor's vertical chord height or sampling check.
     if doc
         .settings
         .road
@@ -762,7 +762,7 @@ fn schema_newer(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_CORRIDOR_SAMPLING);
     }
-    // Schema 169 (docs/adr/0934 §2): an earthwork volume's curve correction.
+    // Schema 169: an earthwork volume's curve correction.
     if doc
         .settings
         .road
@@ -771,7 +771,7 @@ fn schema_newer(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_VOLUME_CURVE);
     }
-    // Schema 168 (docs/adr/0933 §3): a sample line set's clip, breaks method or curve step.
+    // Schema 168: a sample line set's clip, breaks method or curve step.
     if doc
         .settings
         .road
@@ -780,7 +780,7 @@ fn schema_newer(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_SECTION_BREAKS);
     }
-    // Schema 167 (docs/adr/0931 §2): a superelevation's axis of rotation.
+    // Schema 167: a superelevation's axis of rotation.
     if doc
         .settings
         .road
@@ -789,7 +789,7 @@ fn schema_newer(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_ROAD_PIVOT);
     }
-    // Schema 166 (docs/adr/0975 §2): a road template's pavement or a volume's rule.
+    // Schema 166: a road template's pavement or a volume's rule.
     if doc
         .settings
         .road
@@ -816,7 +816,7 @@ fn schema_newer(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     if objs.iter().any(new_text) || doc.blocks.iter().any(|b| b.entities.iter().any(new_text)) {
         return Some(crate::SCHEMA_WITH_TEXT_ENGINE);
     }
-    // Schema 162 (plan/road.md Y1.1): a road project's work.
+    // Schema 162: a road project's work.
     if doc.settings.cad_work == Some(kentos_contracts::CadWork::Road) {
         return Some(crate::SCHEMA_WITH_ROAD_WORK);
     }
@@ -1002,7 +1002,7 @@ pub(crate) fn building_program(e: &Entity) -> bool {
     }
 }
 
-// The layer tree's and the drawing's tests schema_of asks (they were items inside it; plan/bakim.md BK-40).
+// The layer tree's and the drawing's tests schema_of asks (they were items inside it).
 fn mobile(nodes: &[kentos_contracts::LayerNode]) -> bool {
     nodes
         .iter()

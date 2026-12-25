@@ -40,8 +40,8 @@ fn every_template_case_says_what_the_web_says() {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
-/// Object templates in the style library (docs/adr/0176 §2), as the web's
-/// `style/templateLibrary.test.ts` holds them: found by a search of their
+/// Object templates in the style library (docs/adr/0176 §2):
+/// found by a search of their
 /// description, copied into a project with the user symbol they draw with
 /// and that symbol's drawings, pictured by their symbol or their look.
 #[test]

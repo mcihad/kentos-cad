@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""KentOS's own coordinate systems, written out (docs/adr/0630 §4).
+"""KentOS's own coordinate systems, written out.
 
     python3 scripts/crs/coverage.py           # writes docs/crs/coverage.md
     python3 scripts/crs/coverage.py --check   # fails when the page is not what the registry and the core say

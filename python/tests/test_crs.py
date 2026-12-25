@@ -39,7 +39,7 @@ class Transform(unittest.TestCase):
         self.assertEqual(out.report.topology_tolerance, 0.001)
 
     def test_the_chain_says_each_side_and_why_it_is_limited(self) -> None:
-        # docs/adr/1230: ED50 to TUREF is EPSG's unofficial way; the chain says it, the sides and the budget.
+        # ED50 to TUREF is EPSG's unofficial way; the chain says it, the sides and the budget.
         doc = cad.Document.new(srid=5254)
         with warnings.catch_warnings(record=True) as said:
             warnings.simplefilter("always")

@@ -1,4 +1,4 @@
-"""Eğimle kot ver's range on any part and ring (`cad.entities.grade` with `part` and `ring`, docs/adr/4980) through the SDK, held by the test's own arithmetic and scripts/fixtures/grade_cases.py's
+"""Eğimle kot ver's range on any part and ring (`cad.entities.grade` with `part` and `ring`) through the SDK, held by the test's own arithmetic and scripts/fixtures/grade_cases.py's
 reading, read back with the independent `.kcad` reader (tools/kcad/kcad.py; no KentOS code in the expectations).
 
 On the shared cases' two-part area (each part with a hole) and two-part polyline:

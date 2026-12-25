@@ -238,7 +238,7 @@ fn way_of(d: Vec2, along: Vec2) -> Option<Vec2> {
     Some(Vec2::new(d.x / l * way, d.y / l * way))
 }
 
-/// A route walked from one end (docs/adr/0188 §1, 0189 §2): the path its
+/// A route walked from one end (docs/adr/0188 §1): the path its
 /// points are taken along and the object it is drawn from, whose own curve
 /// gives a curve's points and directions.
 pub struct Walk {

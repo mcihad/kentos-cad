@@ -1,4 +1,4 @@
-//! Rasters in the project file (docs/adr/0204 §2, docs/specs/kcad-v2.md
+//! Rasters in the project file (docs/specs/kcad-v2.md
 //! §6.1, §6.6): document schema 29 is written only for a drawing with a
 //! raster; every other drawing keeps its schema and its bytes. A raster is
 //! the drawing's only; it comes back bit for bit, its look with its fields'

@@ -79,7 +79,7 @@ struct Define {
 }
 
 impl Define {
-    /// The command's input (the web's `input()`): the name and the
+    /// The command's input: the name and the
     /// description trimmed, an empty description left out.
     fn input(&self) -> BlocksDefine {
         let about = self.description.trim();
@@ -316,7 +316,7 @@ fn replace_hint(replace: bool, layer: &str) -> String {
     }
 }
 
-/// A text field of the window: Enter is Oluştur, as on the web.
+/// A text field of the window: Enter is Oluştur.
 fn field<'a>(
     value: &'a str,
     placeholder: &'a str,

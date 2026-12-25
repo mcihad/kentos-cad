@@ -52,7 +52,7 @@ pub(crate) static ROWS: [crate::command_rows::CommandRow; COMMANDS.len()] =
         |app, id| app.drawing_exchange_command(id),
         crate::command_rows::ListSays {
             // Seçilenleri kaydet writes the selection: off without one, its tip saying why (docs/adr/9342). A data
-            // layer's rows chosen in its table are a selection too (docs/adr/9344).
+            // layer's rows chosen in its table are a selection too.
             enabled: crate::command_rows::Says::Asks(|app, id| {
                 (id == "file.saveSelection").then(|| app.has_selection_to_save())
             }),
@@ -622,7 +622,7 @@ impl App {
             .layer_states
             .clone_from(&result.settings.layer_states);
         if units {
-            // By the contract's keys, as the web's: a key the other drawing leaves out takes its default.
+            // By the contract's keys: a key the other drawing leaves out takes its default.
             let theirs = serde_json::to_value(&result.settings).unwrap_or(Value::Null);
             let mut mine = serde_json::to_value(&settings).unwrap_or(Value::Null);
             if let Some(o) = mine.as_object_mut() {

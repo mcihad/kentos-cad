@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A permit package checked without KentOS's code (docs/adr/8066, plan/bim-plan.md BIM-05 "bağımsız doğrulama"): every PDF
+"""A permit package checked without KentOS's code (docs/adr/8066): every PDF
 of a delivery folder read by qpdf and Poppler, as another program reads it, against the regulation's text:
 
 - qpdf --check: the file's structure;

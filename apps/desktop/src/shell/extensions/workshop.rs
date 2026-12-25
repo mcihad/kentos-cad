@@ -1,4 +1,4 @@
-//! The agents' workshop in the app (docs/adr/8057 §22; plan/eklenti.md ADIM 21's `hot_reload` and `preview_render`):
+//! The agents' workshop in the app (docs/adr/8057 §22):
 //! a workshop's package is reviewed to be installed from its folder; an extension the user installed so takes the
 //! agent's later changes without the app closing; and what the user sees of an installed extension is told to the agent
 //! in words.

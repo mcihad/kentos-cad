@@ -1,5 +1,5 @@
-//! A glyph drawn from its outline where its field would be magnified (docs/adr/9212 §3, docs/adr/9240; plan/render.md
-//! RM-13 and RM-11).
+//! A glyph drawn from its outline where its field would be magnified
+//! (docs/adr/9212 §3, docs/adr/9240).
 //!
 //! A glyph's field is [`EM_PX`] pixels an em in bytes (`sdf`). Close up its edge is the field's bilinear reading: a
 //! sharp corner rounds over a field pixel, and past about sixteen times the byte's steps show as a staircase (a 2 m

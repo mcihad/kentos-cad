@@ -1,4 +1,4 @@
-//! Topology rules in the project file (docs/adr/0202 §7, docs/specs/kcad-v2.md
+//! Topology rules in the project file (docs/specs/kcad-v2.md
 //! §6.1, §6.4.5): document schema 27 is written only for a project with
 //! topology settings, every other drawing keeps its schema and its bytes;
 //! the rules and the exceptions come back as written; the writer refuses

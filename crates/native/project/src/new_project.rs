@@ -401,7 +401,7 @@ mod tests {
         assert_eq!((b.max_x - b.min_x, b.max_y - b.min_y), (500.0, 375.0));
     }
 
-    /// Angles are read in degrees (docs/adr/0165 §4, 9397), on a coordinate system too.
+    /// Angles are read in degrees (docs/adr/0165 §4), on a coordinate system too.
     #[test]
     fn a_new_project_reads_its_angles_in_degrees() {
         for srid in [0, 5256] {

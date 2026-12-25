@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""IFC files another program writes (docs/adr/8061 §7 "Açık örnekler"; plan/ifc-uyum.md IFC-07): a small building
+"""IFC files another program writes (docs/adr/8061 §7 "Açık örnekler"): a small building
 authored with IfcOpenShell's own API, not KentOS's writer, once in IFC4 and once in IFC 4.3, so the reading face meets
 another writer's spelling: its contexts and units, its wall and slab bodies, an opening with a door in it, a space,
 a property set and a quantity set, a type and a material, and Turkish names as that writer escapes them.

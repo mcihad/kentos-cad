@@ -173,7 +173,7 @@ def with_paths(o, kind, ps):
 
 
 def measures_of(o):
-    """A route's measures path by path (docs/adr/0224 §6): a line's ends, a polyline's vertices; none for an area."""
+    """A route's measures path by path: a line's ends, a polyline's vertices; none for an area."""
     if o["kind"] == "line":
         return [[o.get("ma"), o.get("mb")]]
     if o["kind"] == "polyline":
@@ -222,7 +222,7 @@ def cell(objects, a):
     if v is None and not (blank and col in ("z", "m", "radius")):
         return objects, [f"{PREFIX}{WORDS[col]} bir sayı olmalı."], None, True
     if col == "m":
-        # A route's measure (docs/adr/0224 §6): written as it is, empty removes it; the same one writes nothing.
+        # A route's measure: written as it is, empty removes it; the same one writes nothing.
         ms = measures_of(o)
         if v == ms[k][i]:
             return objects, [], None, False
@@ -327,7 +327,7 @@ def drawing():
          "b": vt.LINE["paths"][0]["pts"][1], "za": 812.4},
         {"kind": "polyline", "id": 4, "layerId": "kilitli", "attrs": {}, "pts": [P(0, 0), P(10, 0), P(10, 10)]},
         {"kind": "polygon", "id": 5, "layerId": "cizim", "attrs": {}, "pts": vt.TRIANGLE["paths"][0]["pts"]},
-        # Routes with measures (docs/adr/0224 §6): a polyline with a vertex without one, a line with its start's.
+        # Routes with measures: a polyline with a vertex without one, a line with its start's.
         {"kind": "polyline", "id": 6, "layerId": "cizim", "attrs": {"Rota": "D-1"}, "pts": [P(486900, 4420100), P(486950, 4420100), P(487000, 4420120)],
          "ms": [0.0, 50.0, None]},
         {"kind": "line", "id": 7, "layerId": "cizim", "attrs": {"Rota": "D-2"}, "a": P(486900, 4420200), "b": P(486950, 4420200), "ma": 100.0},
@@ -375,7 +375,7 @@ def cases():
     run_cell("Z: aynı kot, yazılmaz", 1, 0, 3, "z", "802.5")
     run_cell("Z: sayı değil", 1, 0, 3, "z", "q")
     run_cell("Z: çizginin kotsuz ucu", 3, 0, 1, "z", "813")
-    # A route's measures (docs/adr/0224 §6): written as they are, in their own unit.
+    # A route's measures: written as they are, in their own unit.
     run_cell("M: ölçüsüz köşeye ölçü", 6, 0, 2, "m", "120,5")
     run_cell("M: boş, ölçü kalkar", 6, 0, 1, "m", "")
     run_cell("M: aynı ölçü, yazılmaz", 6, 0, 0, "m", "0")

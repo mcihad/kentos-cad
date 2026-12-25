@@ -57,7 +57,7 @@ pub struct Progress {
 }
 
 impl Progress {
-    /// The stop as a flag a running tool can read as it goes (docs/adr/0551 §4).
+    /// The stop as a flag a running tool can read as it goes.
     pub fn stop_flag(&self) -> Arc<AtomicBool> {
         Arc::clone(&self.stop)
     }

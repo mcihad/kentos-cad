@@ -1,4 +1,4 @@
-//! Where a file is (docs/adr/0627 §8): the network file system a path is on (NFS, SMB, sshfs …), where SQLite's locks
+//! Where a file is: the network file system a path is on (NFS, SMB, sshfs …), where SQLite's locks
 //! do not hold, so that a GeoPackage there is not presented as a file several people may write at once. Linux reads its
 //! mount table, macOS its `mount`'s list, Windows a UNC path; a mapped Windows drive is not told.
 

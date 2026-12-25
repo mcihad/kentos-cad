@@ -1,4 +1,4 @@
-//! Delaunay triangulation (docs/adr/0232 §4): the sweep-hull method
+//! Delaunay triangulation: the sweep-hull method
 //! (Sinclair's s-hull, in the order Mapbox's Delaunator takes it), its
 //! turns and in-circle tests exact (`predicates`), so a triangulation never
 //! depends on rounding. Cocircular points are not flipped: a regular grid's

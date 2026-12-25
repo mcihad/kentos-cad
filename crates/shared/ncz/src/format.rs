@@ -355,7 +355,7 @@ pub struct Header {
     /// Geometry records of a type the reference does not read, by type byte; those with nothing past their header are
     /// `empty` instead.
     pub unsupported: [u64; 256],
-    /// Records of a type the reference does not read whose body is all zeros: no object (plan/render.md RM-17).
+    /// Records of a type the reference does not read whose body is all zeros: no object.
     pub empty: [u64; 256],
     /// Geometry records of a type it reads that produced nothing: too short,
     /// a coordinate outside ±100 000 km, no text, no height, fewer than two
@@ -1119,7 +1119,7 @@ impl Parser<'_, '_> {
             _ => {
                 if self.mode == Mode::Entities {
                     // A record with nothing past its header holds no object (the city plan NCZ: three of type 0 and
-                    // the file's last, of type 14; plan/render.md RM-17): not a loss.
+                    // the file's last, of type 14): not a loss.
                     let body = self
                         .data
                         .get(offset + 7..(offset + block_size + 1).min(self.size()))

@@ -28,7 +28,7 @@ use crate::traces::Control;
 
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] = &[
-    // LandXML ver (road_exchange.rs, plan/road.md Y10.2).
+    // LandXML ver (road_exchange.rs).
     // Çizgi tipleri (docs/adr/0313 §7).
     command_row!("lineTypes.manage", |app, _id| app.open_line_types()),
 ];

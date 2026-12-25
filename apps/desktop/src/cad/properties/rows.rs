@@ -98,7 +98,7 @@ pub struct Row {
     /// A note under the row above it, quiet: no name, no cell (the Z row's “(eksik
     /// kot)”, docs/adr/0142, docs/adr/9407 decision 36).
     pub note: bool,
-    /// The note warns (a value its layer's field refuses, docs/adr/0199 §5):
+    /// The note warns (a value its layer's field refuses):
     /// in the warning colour.
     pub warn: bool,
     /// A picture before the cell: an attachment's photo or its kind's icon,

@@ -1,9 +1,9 @@
 //! How a TIFF directory's blocks lie and how one block's bytes become
-//! samples (docs/adr/0204 §1): the sample type of its bits and format, the
+//! samples: the sample type of its bits and format, the
 //! checks that refuse what is not read (with why), and the block decoded:
 //! LZW, Deflate, PackBits or ZSTD undone, the predictor undone, white-is-zero
 //! grey turned round. The compressions a TIFF may have and which are read
-//! are one table (`TIFF_CODECS`, docs/adr/0642 §1).
+//! are one table (`TIFF_CODECS`).
 
 use kentos_contracts::RasterSample;
 
@@ -72,7 +72,7 @@ fn sample_of(bits: u64, format: u64) -> Option<RasterSample> {
     })
 }
 
-/// The TIFF compressions written elsewhere (docs/adr/0642 §1): the tag's value, the name, whether it is read here. The
+/// The TIFF compressions written elsewhere: the tag's value, the name, whether it is read here. The
 /// ones not read are refused by name with the way to convert them (`CONVERT`).
 pub const TIFF_CODECS: &[(u64, &str, bool)] = &[
     (1, "NONE", true),

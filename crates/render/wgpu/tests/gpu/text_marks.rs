@@ -1,5 +1,5 @@
-//! A ground-sized text marker drawn from its glyphs' outlines past [`VECTORS_FROM_PX`] (plan/render.md RM-11,
-//! docs/adr/9245), its bitmap below: on both sides of the switch and far past it, the ink is where the letter's outline
+//! A ground-sized text marker drawn from its glyphs' outlines past [`VECTORS_FROM_PX`]
+//! (docs/adr/9245), its bitmap below: on both sides of the switch and far past it, the ink is where the letter's outline
 //! says, away from its edges.
 use std::sync::Arc;
 

@@ -1,4 +1,4 @@
-//! Komut ara finds the extensions' buttons (docs/adr/8057 §3; plan/eklenti.md ADIM 18): a data source, a form or a
+//! Komut ara finds the extensions' buttons (docs/adr/8057 §3): a data source, a form or a
 //! Python item of an extension's tab this program shows, by its label, its tab's or its extension's name. Each row
 //! says where it lives (“Kent Rehberi › Altlık · Kent Rehberi eklentisi”) or why it does not run yet; Enter runs it,
 //! Alt+Enter opens its tab and outlines it. A button that runs a KentOS command is not listed again: the command itself

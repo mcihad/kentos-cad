@@ -1,5 +1,5 @@
-//! What another discipline's model says about where it stands (feature `geometry`; docs/adr/8102; plan/bim-plan.md
-//! BIM-17): its storeys' elevations (`IfcBuildingStorey.Elevation`, above the building's ±0.00) and its grids' axes
+//! What another discipline's model says about where it stands
+//! (feature `geometry`; docs/adr/8102): its storeys' elevations (`IfcBuildingStorey.Elevation`, above the building's ±0.00) and its grids' axes
 //! (`IfcGrid` U, V and W axes, each an `IfcGridAxis` with its tag and curve) in the file's world, in metres. The
 //! alignment check sets them beside the project's levels and grids. An axis's ends are its polyline's, its indexed
 //! curve's first and last points, or its trimmed curve's trimming points (docs/adr/8169). Nothing is guessed: a storey

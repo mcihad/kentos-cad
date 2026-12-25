@@ -10,8 +10,8 @@ pub struct FrameStats {
     pub triangles: u64,
     /// Point marks drawn.
     pub markers: u64,
-    /// The styled layers' vertices (fills) and instances (strokes, marks) drawn: the drawing's own objects
-    /// (plan/render.md F3). The counts above are the plain parts': the grid, the underlay, the highlights.
+    /// The styled layers' vertices (fills) and instances (strokes, marks) drawn: the drawing's own objects.
+    /// The counts above are the plain parts': the grid, the underlay, the highlights.
     pub styled_items: u64,
     /// Draw calls issued, the background included.
     pub draw_calls: u32,
@@ -42,7 +42,7 @@ pub struct FrameStats {
     /// The drawing's text's glyphs drawn on the GPU (docs/adr/9212 §5).
     pub glyphs: u64,
     /// The frame met a styled part whose numbers were on the GPU only, in buffers the view no longer had
-    /// (`StyledLayerPart::on_gpu`): drawn as nothing; the app builds its styled layers again (plan/render.md RM-19).
+    /// (`StyledLayerPart::on_gpu`): drawn as nothing; the app builds its styled layers again.
     pub parts_lost: bool,
     /// Of `resident_bytes`, the styled layers' kept for parts the app holds but the frame did not draw (a hidden layer,
     /// the drawing under the deep view; `StyledLayerPart::on_gpu`).

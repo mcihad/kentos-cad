@@ -131,7 +131,7 @@ impl Document {
         let json = serde_json::to_string(object).ok()?;
         let core = CoreEntity::from_json(&Json::parse(&json).ok()?).ok()?;
         let font = font_of(self.settings().drawing_font);
-        // The label engine places it alone (docs/adr/0212 §4), its layer's point symbol beside it.
+        // The label engine places it alone, its layer's point symbol beside it.
         let point = self
             .layers()
             .get(&object.base().layer_id)

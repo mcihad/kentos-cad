@@ -3,7 +3,7 @@
 //! [`CrsQuestion::declare`]) starts at what it says, or at no choice when that could not be read: a statement is never
 //! guessed into a system. Another system than the project's blocks the import, as coordinates are never reprojected
 //! silently (CLAUDE.md §5); a GeoJSON, Shapefile or KML window may move them into the project's system when the user
-//! ticks “Projenin sistemine çevir”, the way and its accuracy said first (docs/adr/0222 §2). The user may say the file
+//! ticks “Projenin sistemine çevir”, the way and its accuracy said first. The user may say the file
 //! is in the project's system after all (a file that claims WGS 84 but holds TM coordinates); the window then says what
 //! that means. Where the extent is known, coordinates that cannot be in the chosen system are pointed out. The systems
 //! are the registry's (fixtures/crs/v1/registry.json), in its order and grouped by datum; a new project and the
@@ -67,13 +67,13 @@ pub enum Said {
     Prj,
     /// An NCZ's MPROJ and TILED_XML blocks (docs/adr/0138).
     Ncz,
-    /// A KML or KMZ file: WGS 84 longitude, latitude (docs/adr/0222).
+    /// A KML or KMZ file: WGS 84 longitude, latitude.
     Kml,
     /// The file says nothing (a Shapefile without .prj).
     Nothing,
 }
 
-/// What a file says of its coordinate system (GeoJSON, Shapefile; docs/adr/0046).
+/// What a file says of its coordinate system (GeoJSON, Shapefile).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Statement {
     /// The EPSG code the statement names, when it could be read.
@@ -123,7 +123,7 @@ pub enum Note {
 /// The project's system as the question sees it: its SRID and, when its
 /// system is its own definition (then the SRID is 0, docs/adr/0168 §1), the
 /// definition's title; the system as the transforms read it and the
-/// project's datum choices, for a move into it (docs/adr/0222 §2).
+/// project's datum choices, for a move into it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Project {
     pub srid: u32,
@@ -181,7 +181,7 @@ pub struct CrsQuestion {
     statement: Option<Statement>,
     bounds: Option<Bounds>,
     /// The window can move the coordinates into the project's system
-    /// (GeoJSON, Shapefile, KML; docs/adr/0222 §2).
+    /// (GeoJSON, Shapefile, KML).
     pub convertible: bool,
     /// The user asked for the move (“Projenin sistemine çevir”).
     pub convert: bool,
@@ -351,7 +351,7 @@ impl CrsQuestion {
                 source.name, source.srid
             )));
         }
-        // A window that can move the coordinates says how, or why not (docs/adr/0222 §2).
+        // A window that can move the coordinates says how, or why not.
         if let Some(way) = self.way(own) {
             notes.push(match way {
                 Ok(t) => {
@@ -474,8 +474,7 @@ impl CrsQuestion {
         matches!(self.way(own), Some(Ok(_)))
     }
 
-    /// “Projenin sistemine çevir” under the question, when the window offers it
-    /// (docs/adr/0222 §2).
+    /// “Projenin sistemine çevir” under the question, when the window offers it.
     pub fn convert_view<'a, Message: Clone + 'a>(
         &self,
         own: &Project,

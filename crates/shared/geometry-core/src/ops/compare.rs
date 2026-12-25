@@ -1,4 +1,4 @@
-//! Veri karşılaştır (docs/adr/0179): two sets of objects, old and new,
+//! Veri karşılaştır: two sets of objects, old and new,
 //! paired by location or by a key attribute and compared, geometry and
 //! attributes. The independent reference is
 //! scripts/fixtures/compare_cases.py, whose cases
@@ -471,7 +471,7 @@ fn defs(shape: &Shape) -> Defs {
             others.extend(aligns.iter().flatten().map(|a| Other::Text(a.clone())));
             others.extend([Other::Flag(*header == Some(true)), text(grid.as_deref())]);
         }
-        // A record's attributes are compared, it has no geometry (docs/adr/0410).
+        // A record's attributes are compared, it has no geometry.
         Shape::Record {} => {}
         // Its path, its lengths and the rest of its source (docs/adr/0339).
         Shape::Wall { pts, bulges, wall } => {
@@ -606,7 +606,7 @@ fn defs(shape: &Shape) -> Defs {
             others.push(Other::Num(opening.swing));
             others.push(Other::Flag(opening.show_swing));
         }
-        // Its plan, its files and what it shows of them (docs/adr/0207).
+        // Its plan, its files and what it shows of them.
         Shape::PointCloud {
             count,
             sources,
@@ -626,7 +626,7 @@ fn defs(shape: &Shape) -> Defs {
                 Other::Num(opacity.unwrap_or(1.0)),
             ]);
         }
-        // Its frame's corners, its file and what it shows of it (docs/adr/0204).
+        // Its frame's corners, its file and what it shows of it.
         Shape::Raster {
             bands,
             sample,

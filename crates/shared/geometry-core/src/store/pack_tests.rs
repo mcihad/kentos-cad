@@ -1,4 +1,4 @@
-//! pack.rs's tests (kept beside it so the file stays under the size limit; plan/bakim.md BK-40).
+//! pack.rs's tests (kept beside it so the file stays under the size limit).
 
 use super::*;
 

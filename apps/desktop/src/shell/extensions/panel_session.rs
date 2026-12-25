@@ -1,4 +1,4 @@
-//! An extension panel's session (plan/eklenti.md ADIM 22's "Tanım ve oturum", PY-UI-03 and 04, docs/adr/8057 §32):
+//! An extension panel's session (docs/adr/8057 §32):
 //! the code a panel's button (or a changed input) started changes that panel as it runs: a field's value, a choice's
 //! options, a text's words, what is shown and what can be used, a table's rows; it says a line under the form, puts the
 //! cursor in a field, or closes the panel.

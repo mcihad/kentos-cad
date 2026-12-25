@@ -1,4 +1,4 @@
-//! A large mixed 2D drawing on the desktop, measured part by part (plan/cad-advanced.md CAD-ADV-19, docs/adr/1062):
+//! A large mixed 2D drawing on the desktop, measured part by part (docs/adr/1062):
 //! the drawing of `perf::mixed` (10 000, 100 000 and 1 000 000 objects: lines, texts, curves, nested blocks, dense
 //! hatches, dimensions, long polylines) opened through the app's own open (`opening.rs`, a thread of its own), then
 //! one fixed trace of pointer, wheel and keys, the same on every run:

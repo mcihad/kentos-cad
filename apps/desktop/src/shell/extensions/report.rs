@@ -1,4 +1,4 @@
-//! An extension's debugging report (plan/eklenti.md ADIM 21 › API ailesi, ECO-API-14: "hata ayıklama raporu sır
+//! An extension's debugging report (ECO-API-14: "hata ayıklama raporu sır
 //! içermeden ortam özeti, kaynak sürümleri, şemalar ve hata kodunu toplar"; docs/adr/8057 §110), in Markdown: what the
 //! extension is and where it came from, its package's digest and the schemas it was written for, the computer's
 //! environment (KentOS, the system, Python and uv, the extension's own environment and requirements, its capabilities),

@@ -546,7 +546,7 @@ fn a_niches_depth_and_a_flues_inset_are_written_from_the_rows_one_step_each() {
     use kentos_commands::Workspace;
     use serde_json::json;
     let mut app = objects();
-    // A CAD drawing: its length cells read explicit units (docs/adr/0647).
+    // A CAD drawing: its length cells read explicit units.
     let doc = &mut app.document.as_mut().unwrap().model;
     let mut settings = doc.settings().clone();
     settings.workspace = Some(Workspace::Cad);

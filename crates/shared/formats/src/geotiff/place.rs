@@ -1,4 +1,4 @@
-//! A GeoTIFF's place and system (docs/adr/0204 §1): the affine transform from
+//! A GeoTIFF's place and system: the affine transform from
 //! pixel corners to the model space (ModelTransformation, else
 //! ModelPixelScale with one ModelTiepoint; PixelIsPoint moves it half a
 //! pixel), whether its system is geographic and the GDAL_NODATA value.

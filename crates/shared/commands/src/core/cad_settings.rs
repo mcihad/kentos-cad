@@ -66,7 +66,7 @@ pub const MAX_PLOT_SCALE: f64 = 1_000_000.0;
 ///   the vertical system (`verticalSrid`, one KentOS knows) and the geoid model (`geoid`: name, SHA-256 of its
 ///   file); `{"kind": "unknown"}` takes them away. Assigned: no elevation changes;
 /// - `coordinateEpoch`: the coordinates' epoch, a decimal year from 1900 to 2100; 0 takes it away.
-/// - `refraction`: the refraction coefficient k of trigonometric heights, within [−1, 1] (docs/adr/4900).
+/// - `refraction`: the refraction coefficient k of trigonometric heights, within [−1, 1].
 /// - `toolLayers`: the layer each annotation tool (dimension, text, hatch) draws on, whole; an empty list takes them
 ///   away and the tools draw on the active layer (usage review UR-003).
 /// - `pens`: the project's named pens (Kalem kalınlıkları, docs/adr/9369), whole, at most 64: a name (unique whatever
@@ -117,7 +117,7 @@ pub struct SettingsSet {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "epsg")))]
     pub second_srid: Option<u32>,
-    /// The map's system (docs/adr/0583 §3); 0 takes it away (the project's own). No coordinate changes.
+    /// The map's system; 0 takes it away (the project's own). No coordinate changes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "epsg")))]
     pub map_srid: Option<u32>,
@@ -125,7 +125,7 @@ pub struct SettingsSet {
     /// the active layer's. No object changes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub auto_select: Option<bool>,
-    /// How the data layers' edit sessions go together (docs/adr/9104 §2): each layer alone, a source's layers
+    /// How the data layers' edit sessions go together: each layer alone, a source's layers
     /// together, or every editable layer together. No object changes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub edit_grouping: Option<crate::EditGrouping>,
@@ -161,7 +161,7 @@ pub struct SettingsSet {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "year")))]
     pub coordinate_epoch: Option<f64>,
-    /// The refraction coefficient k of trigonometric heights (docs/adr/0169 §3, 4900), within [−1, 1]: a measured one
+    /// The refraction coefficient k of trigonometric heights, within [−1, 1]: a measured one
     /// written to the project (Poligon hesabı's Projeye yaz). Not an undo step, as every setting.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]

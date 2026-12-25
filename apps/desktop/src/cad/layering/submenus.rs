@@ -1,4 +1,4 @@
-//! A layer's Görünüş ▸ (docs/adr/0213).
+//! A layer's Görünüş ▸.
 
 use super::*;
 
@@ -13,7 +13,7 @@ impl App {
         let mut menu = Menu::new()
             .submenu("Renk", self.layer_colors(node))
             .icon(icon("color"));
-        // One of each group, as the web's radio items.
+        // One of each group.
         let types = LINE_TYPES.iter().fold(Menu::new(), |menu, (t, name)| {
             menu.radio(
                 *name,

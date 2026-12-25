@@ -1,4 +1,4 @@
-//! Altlık model (docs/adr/8101; plan/ifc-uyum.md IFC-09, plan/bim-plan.md B18): another discipline's IFC model placed
+//! Altlık model (docs/adr/8101): another discipline's IFC model placed
 //! read-only in a KentOS project, and its plan at a level.
 //!
 //! - **Placement** ([`place`]): by the file's map conversion onto the project's system — the file's local metres turned,

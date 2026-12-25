@@ -1,5 +1,5 @@
 //! Bloklar › Kitaplık (docs/adr/0726 §1): the device's block libraries, folders of DWG, DXF and KCAD drawings, under
-//! the libraries KentOS gives that the project's module lists (docs/adr/9386). A library shows its folders and drawings in the natural order; a
+//! the libraries KentOS gives that the project's module lists. A library shows its folders and drawings in the natural order; a
 //! drawing opened shows itself as one block (Dosyanın tamamı) and its blocks with their pictures, real sizes and
 //! units, read off the drawing's thread. Yerleştir takes a block in through `file.import.block` with the library's
 //! category (the library's name, the folders down to the file and the file's name) and starts Blok ekle with it. A
@@ -124,7 +124,7 @@ pub struct Library {
     read: HashMap<PathBuf, Reading>,
     units: HashMap<PathBuf, DrawingUnit>,
     query: String,
-    /// The library KentOS gives that is shown (UR-024, docs/adr/9386): its blocks listed, each placed alone.
+    /// The library KentOS gives that is shown (UR-024): its blocks listed, each placed alone.
     pub(crate) builtin: Option<&'static str>,
 }
 
@@ -687,14 +687,14 @@ impl App {
         }
     }
 
-    /// The library KentOS gives that Kitaplık shows (docs/adr/9386); none: the libraries, a folder or a drawing.
+    /// The library KentOS gives that Kitaplık shows; none: the libraries, a folder or a drawing.
     pub fn shown_block_library(&self) -> Option<&'static str> {
         let lib = &self.cad.blocks_panel.library;
         lib.builtin
             .filter(|_| lib.open.is_none() && lib.at.is_none())
     }
 
-    /// A library KentOS gives (UR-024, docs/adr/9386): its blocks by category, the search narrowing them; a click
+    /// A library KentOS gives (UR-024): its blocks by category, the search narrowing them; a click
     /// places one, its definition alone taken in; Tanımlarının hepsini çizime al takes the whole library as one undo
     /// step.
     fn library_builtin_view(&self, library: &'static str) -> Element<'_, Message> {
@@ -788,7 +788,7 @@ impl App {
 
     fn library_roots_view(&self) -> Element<'_, Message> {
         let lib = &self.cad.blocks_panel.library;
-        // The library KentOS gives (UR-024, docs/adr/9386): opened to look and place one by one; looking changes no
+        // The library KentOS gives (UR-024): opened to look and place one by one; looking changes no
         // drawing.
         let library = crate::blocks_library::BUILTIN;
         let builtin = self.library_line(

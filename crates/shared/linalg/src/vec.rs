@@ -302,7 +302,7 @@ impl From<[f64; 3]> for Vec3 {
     }
 }
 
-// The plane's free functions (plan/bakim.md BK-51): the spelling the geometry core's modules import
+// The plane's free functions: the spelling the geometry core's modules import
 // (`use crate::vec2::{sub, dot}`). Each is the operator or method of the same name.
 
 /// `a − b`.
@@ -404,7 +404,7 @@ mod tests {
 
     #[test]
     fn the_rise_counts_in_the_length() {
-        // (0, 0, 10) to (10, 0, 20): √200, the plane's diagonal of a 10 m square (plan/geometri.md GM-33).
+        // (0, 0, 10) to (10, 0, 20): √200, the plane's diagonal of a 10 m square.
         let d = Vec3::new(0.0, 0.0, 10.0).dist(Vec3::new(10.0, 0.0, 20.0));
         assert_eq!(d, kentos_num::hypot(10.0, 10.0));
         assert_eq!(Vec3::new(2.0, 3.0, 6.0).len(), 7.0);

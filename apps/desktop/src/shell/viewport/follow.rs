@@ -1,4 +1,4 @@
-//! The drawing's overlays on the live view (plan/render.md RM-05, docs/adr/9205): what the app built for its camera,
+//! The drawing's overlays on the live view (docs/adr/9205): what the app built for its camera,
 //! drawn where the area's live camera puts it while a gesture runs.
 //!
 //! An overlay (the labels, the marks and grips, a data layer's labels, a terrain's or an alignment's marks) is built in

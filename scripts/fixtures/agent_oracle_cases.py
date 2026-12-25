@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Where an agent's call names a field the drawing hides from agents (docs/adr/0743 §1), written from the ADR
+"""Where an agent's call names a field the drawing hides from agents, written from the ADR
 without KentOS code: fixtures/agent-veil/v1/oracle.json. Each case gives the hidden fields' names, a call's input
 and where it names one: the path (`a.b[2]`) and the field, or none.
 
-The rules (ADR 0743 §1):
-- the input is walked in its own order: an object's keys sorted by their UTF-8 bytes, an array's items in order;
+The rules:
+  - the input is walked in its own order: an object's keys sorted by their UTF-8 bytes, an array's items in order;
   the first place found is told;
-- a key that is a hidden field's name names it, wherever it is (an attribute map's key too);
-- under the keys whose texts a call writes (`attrs`, `values`, `value`, `text`, `content`, `note`, `notes`,
+  - a key that is a hidden field's name names it, wherever it is (an attribute map's key too);
+  - under the keys whose texts a call writes (`attrs`, `values`, `value`, `text`, `content`, `note`, `notes`,
   `comment`, `path`) the texts are content: only keys are looked at below them;
-- any other text names a hidden field when it is the field's name; or, when it holds `{`, a template whose `{…}`
+  - any other text names a hidden field when it is the field's name; or, when it holds `{`, a template whose `{…}`
   expressions read the field; or an expression that reads it (the first hidden name, in the names' order);
-- an expression reads a field by a bracketed name (`[TC]`, trimmed) or by a bare word that is neither called
+  - an expression reads a field by a bracketed name (`[TC]`, trimmed) or by a bare word that is neither called
   (`Malik(`) nor a keyword (`ve`, `veya`, `değil`, `and`, `or`, `not`, `doğru`, `yanlış`, `boş`, `true`, `false`,
   `null`); a text in quotes (`'…'`, `"…"`, a doubled quote inside), a number, a `$` or `@` name and a comment
   (`//` to the line's end, `/* … */`) read none.

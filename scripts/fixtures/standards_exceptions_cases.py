@@ -8,7 +8,7 @@
     python3 scripts/fixtures/standards_exceptions_cases.py --check   # writes nothing; compares
 
 The findings are standards_cases.py's (its `report`, read as data). The rules, as the ADR gives them, after ArcGIS's
-MarkAsException and ADR 1260's topology exceptions: an accepted finding names the finding (kind, subject, layer), the
+MarkAsException and the topology exceptions: an accepted finding names the finding (kind, subject, layer), the
 standard's source (`origin.id`, else the standard's name) and its revision (`origin.revision`, else none), and keeps
 what the finding said then (expected, found) and the reason, who and when. The check lists every finding; one an
 acceptance against the same source names is `accepted` when the revision and both values are the same, else

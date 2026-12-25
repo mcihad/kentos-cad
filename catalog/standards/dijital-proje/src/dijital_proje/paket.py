@@ -1,4 +1,4 @@
-"""2B ruhsat paketi (docs/adr/8066; plan/bim-plan.md BIM-05): yayınlanacak paftaların dosyaları yönetmeliğe uyuyor mu.
+"""2B ruhsat paketi (docs/adr/8066): yayınlanacak paftaların dosyaları yönetmeliğe uyuyor mu.
 Dayanak: Md. 4/2 (2B çizim dosyaları PDF/A), Md. 6 ve EK-2 (dosya adları), Md. 8 (A4 ve katları; her çizim ayrı dosya).
 
 Kural paketi üretmez, okur: KentOS'un yayın denetiminin söylediği dosyaları, paftaları ve seçenekleri (``facts.package``).

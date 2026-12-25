@@ -1,4 +1,4 @@
-//! Changes from outside the drawing (`apply_external`, docs/adr/0040): the
+//! Changes from outside the drawing (`apply_external`): the
 //! web's `applyExternal` rules, which the shared fixtures leave out
 //! (fixtures/document-ops/README.md): not an edit, not undoable, and the undo
 //! steps of the objects they change are dropped.

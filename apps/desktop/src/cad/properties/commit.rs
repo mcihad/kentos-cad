@@ -605,7 +605,7 @@ pub(super) fn commit(
             let Some(id) = id else {
                 return Vec::new();
             };
-            // A length with its unit kept (−2 cm), else in the drawing's unit (docs/adr/0646).
+            // A length with its unit kept (−2 cm), else in the drawing's unit.
             let typed = kentos_interaction::trim_white(text);
             let n = if typed.is_empty() {
                 Some(0.0)
@@ -630,7 +630,7 @@ pub(super) fn commit(
                 }
             });
         }
-        // A slope's and a Kot's elevations: a length with its unit kept in CAD (docs/adr/0646, 0721 §2).
+        // A slope's and a Kot's elevations: a length with its unit kept in CAD (docs/adr/0721 §2).
         Field::DimensionZa(slots) | Field::DimensionZb(slots) => {
             let Some(n) = length(kentos_interaction::trim_white(text)).filter(|n| n.is_finite())
             else {

@@ -1866,7 +1866,7 @@ mod tests {
 #[path = "command_line_keys.rs"]
 mod keyboard_tests;
 
-// Parts of this file in their own files (plan/bakim.md BK-40), at their old paths.
+// Parts of this file in their own files, at their old paths.
 #[path = "command_line/console.rs"]
 mod console;
 use console::*;

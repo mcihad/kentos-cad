@@ -45,7 +45,7 @@ pub struct VirtualList<'a, Message> {
     height: Length,
     reveal: Option<usize>,
     /// Görünen aralık değişince gönderilen ileti (ilk ve son hariç satır): satırları sayfa sayfa bir kaynaktan
-    /// okuyan tablo, yalnız görüneni ister (docs/adr/9102 §5).
+    /// okuyan tablo, yalnız görüneni ister.
     on_range: Option<Box<dyn Fn(usize, usize) -> Message + 'a>>,
 }
 

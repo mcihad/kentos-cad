@@ -1,4 +1,4 @@
-//! A layer's subtypes (docs/adr/0422, Alt türler): one field with a value list, the subtype field, sorts
+//! A layer's subtypes (Alt türler): one field with a value list, the subtype field, sorts
 //! the records; each subtype is one of its codes and narrows the other fields for the records of that
 //! kind: the values its list offers, the value a new record starts with, whether a value is required.
 //! A field as a record of a subtype sees it is [`LayerSubtypes::field_for`]: every rule that reads a
@@ -111,8 +111,8 @@ impl LayerSubtypes {
     }
 }
 
-/// The values a choice offers `field` on a record whose values `value_of` gives (docs/adr/0422 §2): the
-/// field's offered values (docs/adr/0418) narrowed to its subtype's; a value the record holds stays,
+/// The values a choice offers `field` on a record whose values `value_of` gives: the
+/// field's offered values narrowed to its subtype's; a value the record holds stays,
 /// labelled when its subtype does not offer it.
 pub fn offered_on(
     subtypes: Option<&LayerSubtypes>,
@@ -123,7 +123,7 @@ pub fn offered_on(
 ) -> Vec<crate::fields::FieldChoice> {
     let value = value_of(&field.name).unwrap_or_default();
     let subtype = subtypes.and_then(|s| s.of(fields, &value_of));
-    // A restrictive value group narrows it to what its rows allow with the other values (docs/adr/0423).
+    // A restrictive value group narrows it to what its rows allow with the other values.
     let mut grouped: Option<Vec<String>> = None;
     for g in groups.iter().filter(|g| g.restrictive) {
         let Some(at) = g.fields.iter().position(|k| k == field.key()) else {
@@ -177,7 +177,7 @@ pub fn subtype_offers(field: &LayerField, subtype: Option<&Subtype>, code: &str)
         .is_none_or(|v| v.iter().any(|c| c == code))
 }
 
-/// A new record's empty fields filled (docs/adr/0199 §2, 0422 §2, 0752): the subtype field first by its own
+/// A new record's empty fields filled: the subtype field first by its own
 /// default, then every other field by its subtype's default, else the field's own; a default the record's subtype
 /// does not offer is left out. A field `skip` names is left to whoever gives it its default first (a form's own).
 /// Every way a record is made fills the same: a drawing command, a form's new record, a record from a form.
@@ -220,7 +220,7 @@ pub fn new_record_defaults(
     }
 }
 
-/// `subtypes` after the layer's fields became `fields` (docs/adr/0422 §1): a field gone takes its
+/// `subtypes` after the layer's fields became `fields`: a field gone takes its
 /// subtype rules with it, a code gone from a list leaves the subtypes and their values, a default that
 /// no longer fits is dropped; none when the subtype field is gone or no subtype is left.
 pub fn follow_subtypes(subtypes: &LayerSubtypes, fields: &[LayerField]) -> Option<LayerSubtypes> {
@@ -299,7 +299,7 @@ fn bad_label(label: &str) -> bool {
     label.chars().count() > 64 || label.trim() != label || label.chars().any(char::is_control)
 }
 
-/// Why `subtypes` cannot be `fields`' (docs/adr/0422 §1), with the path of the first fault; none when
+/// Why `subtypes` cannot be `fields`', with the path of the first fault; none when
 /// they can.
 pub fn subtypes_problem(
     fields: &[LayerField],

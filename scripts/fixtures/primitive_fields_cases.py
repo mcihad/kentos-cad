@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The drawing commands write a new object's attributes by its layer's fields (TODOS.md FORM-O, ADR 0199 §2): each
+"""The drawing commands write a new object's attributes by its layer's fields (TODOS.md FORM-O): each
 given value in its canonical text (a label its code, Evet true, GG.AA.YYYY a date, a multiple field's codes in the
 list's order), an empty one left out, the first that breaks its field's rules refused (`invalid_attribute`, a required
 field's empty value `attribute_required`, at `attrs.<name>`, in the names' order), keys no field names kept as given,

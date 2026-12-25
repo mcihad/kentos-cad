@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""EK-9/8's acceptance case (plan/ifc-uyum.md IFC-08 "İlk kabul", docs/adr/8074 §7): the section building's file
+"""EK-9/8's acceptance case (docs/adr/8074 §7): the section building's file
 (fixtures/arch/v1/ifc/kesit-binasi.ifc) with one of its doors, K02, and the records only it names taken out by
 IfcOpenShell, not by KentOS: its fill of the wall's opening, its place on the storey, its sets and its type's
 assignment. The opening stays in its wall. The file is still valid IFC 4.3 (IfcOpenShell's validator, with the EXPRESS

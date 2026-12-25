@@ -470,7 +470,7 @@ impl App {
         );
     }
 
-    /// Asks for a point on the drawing (Çizimden), as the web's `PickPointTool`.
+    /// Asks for a point on the drawing (Çizimden).
     fn blocks_pick(&mut self, command: String, field: String) {
         self.say(Level::Command, command);
         self.cad.blocks_panel.keyboard = false;

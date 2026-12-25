@@ -267,8 +267,8 @@ pub(crate) fn write_area_by(
 
 /// Objects a tool built (an ellipse, a spline, a perpendicular …) written
 /// through the product command `cad.entities.create` (docs/adr/0057): the
-/// active layer and the current colour explicit in its input (CMD-07; the
-/// web's `writeObjects`). One undo step, “Ekle” or the tool's `operation`.
+/// active layer and the current colour explicit in its input
+/// (CMD-07). One undo step, “Ekle” or the tool's `operation`.
 /// The command's answer, or `None` when it refused (its reason said).
 pub(crate) fn write_objects(
     geometries: Vec<kentos_commands::EntityGeometry>,
@@ -290,8 +290,8 @@ pub(crate) fn write_objects_with(
     write_objects_each(each, operation, cx)
 }
 
-/// `write_objects` with each object's own attributes (Km yaz's `Km`,
-/// docs/adr/0189 §3), over an object template's.
+/// `write_objects` with each object's own attributes
+/// (Km yaz's `Km`), over an object template's.
 pub(crate) fn write_objects_each(
     objects: Vec<(
         kentos_commands::EntityGeometry,
@@ -443,8 +443,8 @@ pub(crate) fn plain_number(text: &str) -> Option<f64> {
 }
 
 /// A plain number that is a length (a distance, a radius, a tolerance, an
-/// elevation), typed in the project's unit, in metres (docs/adr/0165 §2;
-/// the web's `parseLength`); with its own unit (`2.5m`, `5'6"`) or as a sum
+/// elevation), typed in the project's unit, in metres
+/// (docs/adr/0165 §2); with its own unit (`2.5m`, `5'6"`) or as a sum
 /// in brackets in any project (docs/adr/0262 §3, 0266).
 pub(crate) fn plain_length(text: &str, cx: &crate::tool::Context<'_>) -> Option<f64> {
     plain_value(text, cx).map(|(_, m)| m)

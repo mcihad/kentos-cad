@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The EK-3 and EK-4 rules' data for the standards package (docs/adr/8064, plan/bim-plan.md BIM-03; the sheets-from-the-model
+"""The EK-3 and EK-4 rules' data for the standards package (docs/adr/8064; the sheets-from-the-model
 rules' sources too, docs/adr/8065), taken from KentOS's
 rule catalog (crates/shared/digital-project/data/temel-2026.json, docs/adr/8062): the disciplines and each one's layer
 template, the items and sub-disciplines, EK-3 Tablo 3.2's room names and abbreviations, the dimension typefaces of

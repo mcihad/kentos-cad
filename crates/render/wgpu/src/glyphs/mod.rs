@@ -1,4 +1,4 @@
-//! The drawing's text on the GPU (plan/render.md RM-13, docs/adr/9212): the glyphs of the drawing's faces as signed
+//! The drawing's text on the GPU (docs/adr/9212): the glyphs of the drawing's faces as signed
 //! distance fields in an atlas, each glyph of a text one instanced quad. Placing and layout stay with the host.
 //!
 //! - [`sdf`]: a glyph's field from its outline;
@@ -168,7 +168,7 @@ pub enum GlyphUnit {
     /// as it was placed on the screen.
     Px { turns: bool },
     /// Logical pixels on the screen, the anchor too (from the area's top left, y down): the screen's own marks (grid
-    /// north, the scale bar, the axes; plan/render.md RM-14). Neither the camera nor a gesture moves them.
+    /// north, the scale bar, the axes). Neither the camera nor a gesture moves them.
     Screen,
 }
 

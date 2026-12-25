@@ -44,7 +44,7 @@ pub fn facts_of(doc: &Document, stopped: &dyn Fn() -> bool) -> Option<Value> {
 /// What an extension's audit rule reads (`kind: "audit"`, docs/adr/8057 §17): every layer
 /// holding objects, in the tree's order, with its objects as data (`ext.Feature`): persistent id,
 /// layer name, shape as GeoJSON (arcs tessellated, [`geojson`]) and the whole object; a field the drawing hides from
-/// third parties is masked (docs/adr/0743 §1). At most `most` objects: past it none, and `cut` says so.
+/// third parties is masked. At most `most` objects: past it none, and `cut` says so.
 fn layer_facts(doc: &Document, most: usize) -> Value {
     let hidden = redacted_names(doc);
     let mut by_layer: BTreeMap<String, Vec<Value>> = BTreeMap::new();

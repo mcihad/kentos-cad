@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The issue KentOS wrote, read by others (docs/adr/8103; plan/ifc-uyum.md IFC-10's first acceptance): IfcOpenShell's
+"""The issue KentOS wrote, read by others (docs/adr/8103): IfcOpenShell's
 BCF library (bcf-client, the BCF engine of its viewer) opens fixtures/ifc/v1/revizyon/tasinan-duvar.bcf, which KentOS
 wrote (crates/native/application/tests/all/ifc_revisions.rs), and IfcOpenShell opens the IFC file the topic names
 (fixtures/ifc/v1/revizyon/kesit-binasi-r2.ifc). The topic's viewpoint must select the wall that moved (its GlobalId, an

@@ -304,7 +304,7 @@ fn the_report_cards_signals_filter_the_catalog() {
     let _ = std::fs::remove_dir_all(&folder);
 }
 
-/// A package whose id, name and icon read as an installed extension's (docs/adr/8059 §14): the review says so and Kur
+/// A package whose id, name and icon read as an installed extension's: the review says so and Kur
 /// waits for the person's answer; answered, it installs.
 #[test]
 fn an_imitation_installs_only_when_the_person_says_so() {

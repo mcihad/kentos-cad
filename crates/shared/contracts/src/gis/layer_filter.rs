@@ -1,4 +1,4 @@
-//! Katman süzgeci in the layer tree (docs/adr/0211 §2): a layer shows, picks
+//! Katman süzgeci in the layer tree: a layer shows, picks
 //! and gives its tools only the objects that pass its filter: a condition in
 //! İfadeyle seç's language and/or a list of objects' persistent ids
 //! (Seçimden süzgeç). The rules here are the readers', the commands' and the
@@ -15,13 +15,13 @@ pub const FILTER_EXPRESSION_MAX: usize = 10_000;
 /// The most objects a list names.
 pub const FILTER_OBJECTS_MAX: usize = 100_000;
 
-/// A layer's filter (docs/adr/0211 §2): an object passes when the condition
+/// A layer's filter: an object passes when the condition
 /// holds for it and, when there is a list, the list names it.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct LayerFilter {
-    /// The condition (İfadeyle seç's language, docs/adr/0100): an object
+    /// The condition (İfadeyle seç's language): an object
     /// passes when it is true.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expression: Option<String>,
@@ -66,8 +66,8 @@ impl LayerFilter {
     }
 }
 
-/// What is wrong with the layer tree's filters, when anything is
-/// (docs/adr/0211 §2): a filter on a group or on a layer drawn from a
+/// What is wrong with the layer tree's filters, when anything is:
+/// a filter on a group or on a layer drawn from a
 /// service, or a broken filter.
 pub fn filters_problem(tree: &[LayerNode]) -> Option<String> {
     for n in tree {

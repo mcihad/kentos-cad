@@ -399,7 +399,7 @@ impl App {
                 // The desktop does not wait for a job on its interface thread: `wait` says how it is.
                 let method = if method == "wait" { "job" } else { method };
                 let before = doc.model.revision();
-                // An agent reads no value of a field the drawing hides (docs/adr/0738 §1).
+                // An agent reads no value of a field the drawing hides.
                 let mut answer = kentos_headless::rpc::call_for_agent_with(
                     &mut doc.model,
                     Some(&mut self.python.jobs),

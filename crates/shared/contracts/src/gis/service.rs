@@ -1,4 +1,4 @@
-//! Map services (docs/adr/0208 §2): a layer drawn from a service (`service`:
+//! Map services: a layer drawn from a service (`service`:
 //! XYZ and TMS tiles, WMTS, WMS, OGC API Tiles, ArcGIS REST, Google's 2D
 //! tiles, vector tiles), a layer whose objects came from one (`feed`: WFS,
 //! OGC API Features, an ArcGIS layer, a GeoJSON address), and the project's
@@ -30,7 +30,7 @@ pub const MAX_FEED_LIMIT: u64 = 500_000;
 pub const MAX_CONNECTIONS: usize = 256;
 /// The most parameter or header names a connection sends.
 pub const MAX_AUTH_NAMES: usize = 8;
-/// Google's map types (docs/adr/0208 §8), in the menu's order.
+/// Google's map types, in the menu's order.
 pub const GOOGLE_MAP_TYPES: [&str; 4] = ["roadmap", "satellite", "terrain", "hybrid"];
 /// The WMS versions read and asked.
 pub const WMS_VERSIONS: [&str; 2] = ["1.1.1", "1.3.0"];
@@ -61,7 +61,7 @@ macro_rules! named {
     };
 }
 
-/// What a service layer draws (docs/adr/0208 §1).
+/// What a service layer draws.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -105,7 +105,7 @@ pub struct ServiceParam {
     pub value: String,
 }
 
-/// One matrix of a tile grid (docs/adr/0208 §3): its pixel's size in the
+/// One matrix of a tile grid: its pixel's size in the
 /// grid system's units, its top left corner as east and north (longitude
 /// and latitude), whatever order the service wrote them in, its tiles' and
 /// its own size in tiles.
@@ -139,7 +139,7 @@ pub struct TileGrid {
     pub matrices: Vec<TileMatrix>,
 }
 
-/// A layer drawn from a service (docs/adr/0208 §2).
+/// A layer drawn from a service.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -217,7 +217,7 @@ pub struct ServiceLayer {
     pub bbox: Option<[f64; 4]>,
 }
 
-/// What a layer's objects were taken from (docs/adr/0208 §10).
+/// What a layer's objects were taken from.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -244,7 +244,7 @@ impl FeedKind {
     }
 }
 
-/// Where a layer's objects came from, to take them again (docs/adr/0208 §10).
+/// Where a layer's objects came from, to take them again.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -281,7 +281,7 @@ pub struct FeatureFeed {
     pub fetched: Option<String>,
 }
 
-/// The proof a service asks for (docs/adr/0208 §12).
+/// The proof a service asks for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -321,7 +321,7 @@ impl AuthKind {
     }
 }
 
-/// A connection of the project (docs/adr/0208 §2): what proof requests to
+/// A connection of the project: what proof requests to
 /// its origin carry, without the secrets.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -797,7 +797,7 @@ pub fn connections_problem(list: &[ServiceConnection]) -> Option<String> {
     None
 }
 
-/// How a drawing's services break their links (docs/adr/0208 §2).
+/// How a drawing's services break their links.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ServiceLinkFault {
     /// A layer's service or feed names a connection the project does not have.

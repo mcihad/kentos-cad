@@ -1,4 +1,4 @@
-//! Gelen paketi incele (docs/adr/8104; plan/bim-plan.md BIM-18, B20; `arch.reviewPackage`): the administration's
+//! Gelen paketi incele (docs/adr/8104): the administration's
 //! reviewer opens a package as it came (a publication's folder or a lone IFC file) and `file.review.package` reads it
 //! off the window's thread. The five layers on top (Paket, Pafta, Model, Konum, Form: holds, fails, not judged); below,
 //! one table at a time (Bulgular: the findings, the chosen one's words and objects on the right; Form: the author's and

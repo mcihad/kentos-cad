@@ -1,4 +1,4 @@
-//! A legend: the host's rows (its legend engine, ADR 0093) filtered and
+//! A legend: the host's rows (its legend engine) filtered and
 //! ordered as the item says, laid out here in columns of symbol and label,
 //! under a title, with group headings.
 

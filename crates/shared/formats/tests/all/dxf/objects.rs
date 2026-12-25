@@ -1,4 +1,4 @@
-//! Objects, blocks, inserts, hatches, layers and heights read from DXF (dxf.rs holds their helpers; plan/bakim.md BK-40.)
+//! Objects, blocks, inserts, hatches, layers and heights read from DXF (dxf.rs holds their helpers.)
 
 use super::*;
 

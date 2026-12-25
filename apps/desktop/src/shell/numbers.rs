@@ -18,7 +18,7 @@ pub fn read_number(text: &str) -> Option<f64> {
     })
 }
 
-/// A window's number field (plan/bakim.md BK-50): blank is no value; a comma is the decimal point Turkish writes (a
+/// A window's number field: blank is no value; a comma is the decimal point Turkish writes (a
 /// point goes too); a finite number, or the field is refused. One reader for every window's fields.
 pub fn field_number(text: &str) -> Result<Option<f64>, NotANumber> {
     let t = text.trim().replace(',', ".");
@@ -95,8 +95,7 @@ pub fn mm_text(m: f64) -> String {
     format!("{} mm", unsigned(fixed(m * 1000.0, 1)))
 }
 
-/// A rounded value that came out as −0 reads as 0 (the web's `unsigned`,
-/// `/^-0(\.0*)?$/`).
+/// A rounded value that came out as −0 reads as 0.
 fn unsigned(text: String) -> String {
     let zero = text.strip_prefix("-0").is_some_and(|rest| {
         rest.is_empty()
@@ -112,7 +111,7 @@ mod field_tests {
     use super::*;
 
     /// Blank is none, a comma is the decimal point, and only a finite number goes: `inf` and `NaN` read as numbers
-    /// by Rust's parser, and seven windows took them before (plan/bakim.md BK-50).
+    /// by Rust's parser, and seven windows took them before.
     #[test]
     fn a_field_takes_a_finite_number_or_nothing() {
         assert_eq!(field_number(""), Ok(None));

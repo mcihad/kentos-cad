@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent reference of the coordinate chain of `cad.crs.transform` (docs/adr/1230, plan/map-cad.md MAP-02).
+"""Independent reference of the coordinate chain of `cad.crs.transform`.
 
     python3 scripts/fixtures/crs_chain_cases.py           # writes fixtures/commands/v1/cad.crs.transform.chain.json
     python3 scripts/fixtures/crs_chain_cases.py --check   # compares
@@ -23,7 +23,7 @@ No KentOS code. The plan's acceptance, each against PROJ:
 - what is not resolvable: a project whose stored EPSG code the registry does not hold, a side's unknown code.
 
 The chain of every completed case is crs_chain_rules.py's (the ADR's rules, PROJ's database). Grid coordinates within
-1e-6 m, degrees within 1e-10, heights within 1e-6 m: the engine's budget (docs/adr/1230 §4).
+1e-6 m, degrees within 1e-10, heights within 1e-6 m: the engine's budget.
 """
 
 import json

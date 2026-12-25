@@ -624,8 +624,8 @@ pub fn path_corner_at(e: &Shape, index: usize) -> Option<CornerGeom> {
     )
 }
 
-/// The vertex two picked edges of one path share (the web's
-/// `cornerOfPicks`): each pick's nearest edge, both on one outer ring and
+/// The vertex two picked edges of one path share:
+/// each pick's nearest edge, both on one outer ring and
 /// neighbours. Its index counts an area's vertices part after part
 /// (docs/adr/0143); none when the edges are not neighbours on one ring.
 pub fn shared_corner(e: &Shape, a: Vec2, b: Vec2) -> Option<usize> {

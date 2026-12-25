@@ -85,7 +85,7 @@ def made(obj, slot, layer_id="yapi"):
     # A picture's (docs/adr/0192 §1): not mirrored is no field.
     if out["kind"] == "image" and out.get("mirror") is not True:
         out.pop("mirror", None)
-    # A raster's look (docs/adr/0204 §2): no stretch, not inverted and bilinear are no fields.
+    # A raster's look: no stretch, not inverted and bilinear are no fields.
     if out["kind"] == "raster":
         st = out["style"]
         if st.get("stretch") == "none":
@@ -114,7 +114,7 @@ def made(obj, slot, layer_id="yapi"):
     if out["kind"] == "text" and "labelOf" in obj:
         out["labelOf"] = obj["labelOf"]
         out["labelScale"] = obj["labelScale"]
-    # Its own line type and project pattern (docs/adr/0313 §1, 2720): a pattern given alone takes its nearest built-in.
+    # Its own line type and project pattern (docs/adr/0313 §1): a pattern given alone takes its nearest built-in.
     if "linePattern" in obj:
         out["lineType"] = obj.get("lineType", NEAREST[obj["linePattern"]])
         out["linePattern"] = obj["linePattern"]
@@ -326,7 +326,7 @@ cases.append({
     ],
 })
 
-# Toplu alan (docs/adr/0151): two regions of a block, the first with its number and its corners' elevations
+# Toplu alan: two regions of a block, the first with its number and its corners' elevations
 # carried from the lines, the second with a building as its hole and no label.
 PARCEL = {"kind": "polygon", "pts": [P(487100, 4420000), P(487120, 4420000), P(487120, 4420015), P(487100, 4420015)],
           "zs": [101.2, 101.4, None, 101.0]}
@@ -433,7 +433,7 @@ cases.append({
     ],
 })
 
-# Bitişik alan (docs/adr/0162 §3): the region a path closes with its neighbours, as one area: here two parts, the
+# Bitişik alan: the region a path closes with its neighbours, as one area: here two parts, the
 # first with a neighbour's island as its hole, the second with an arc edge.
 ADJOINED = {"kind": "polygon",
             "pts": [P(487100, 4420060), P(487120, 4420060), P(487120, 4420075), P(487100, 4420075)],
@@ -1122,10 +1122,10 @@ cases.append({
 # ── Koordinat yaz (docs/adr/0185 §1) ────────────────────────────────────
 
 
-# ── Km yaz (docs/adr/0189 §5) ───────────────────────────────────────────
+# ── Km yaz ───────────────────────────────────────────
 
 
-# ── Orta hat (docs/adr/0190 §3) ─────────────────────────────────────────
+# ── Orta hat ─────────────────────────────────────────
 
 
 # ── Resim ekle (docs/adr/0192 §6) ───────────────────────────────────────
@@ -1196,7 +1196,7 @@ cases.append({
 })
 
 
-# ── The rules of a raster an older file holds (docs/adr/0204 §9) ─────────
+# ── The rules of a raster an older file holds ─────────
 
 RASTER_ID = "raster-0011223344556677"
 RASTER_ITEM = {"kind": "asset", "id": RASTER_ID, "name": "dem", "path": ["Rasterler"], "format": "tiff", "data": "data:image/tiff;base64,SUkqAA==", "width": 50, "height": 40}
@@ -1247,7 +1247,7 @@ cases.append({
          "result": failed("invalid_raster", raster_message("both"), "objects[0].geometry"), "expect": NOTHING},
         {"op": "execute", "input": {"layerId": "yapi", "objects": [O({**{k: v for k, v in RASTER.items() if k != "file"}})]},
          "result": failed("invalid_raster", raster_message("none"), "objects[0].geometry"), "expect": NOTHING},
-        # An address is a third source (docs/adr/0207 §1): beside a file it is two; it must be HTTP or HTTPS.
+        # An address is a third source: beside a file it is two; it must be HTTP or HTTPS.
         {"op": "execute", "input": {"layerId": "yapi", "objects": [O({**RASTER, "url": "https://ornek.org/orto.tif"})]},
          "result": failed("invalid_raster", raster_message("both"), "objects[0].geometry"), "expect": NOTHING},
         {"op": "execute", "input": {"layerId": "yapi", "objects": [O({**{k: v for k, v in RASTER.items() if k != "file"}, "url": "ftp://ornek.org/orto.tif"})]},
@@ -1280,7 +1280,7 @@ cases.append({
 })
 
 
-# ── NetCDF veri seti ve mesh (docs/adr/0243 §6) ─────────────────────────
+# ── NetCDF veri seti ve mesh ─────────────────────────
 
 HOURS = [1714528800000.0, 1714539600000.0, 1714550400000.0]
 DS_GRID = {"kind": "raster", "affine": [32.875, 0.25, 0, 36.625, 0, -0.25], "width": 4, "height": 3, "bands": 1, "sample": "f32",
@@ -1614,7 +1614,7 @@ def write(command, title, note, cases):
         f.write(text)
 
 
-# A layer's fields (docs/adr/0199 §2): a value given to a field's key is written in its canonical text, one that does
+# A layer's fields: a value given to a field's key is written in its canonical text, one that does
 # not keep its rules refused (`invalid_attribute`; an empty one of a required field `attribute_required`; path
 # objects[i].attrs.<name>, objects in order, names in theirs); a field the object does not give takes its default; a
 # required field without a value or a default is not refused (the drawing tools know no fields). The rules and their
@@ -1722,7 +1722,7 @@ cases.append({
     ],
 })
 
-# ── A project line type by its name (docs/adr/0313 §1, 2720) ──
+# ── A project line type by its name (docs/adr/0313 §1) ──
 
 PATTERNED = json.loads(json.dumps(SETUP))
 PATTERNED["settings"]["lineTypes"] = [{"name": "Yardımcı eğri", "elements": [{"length": 5.0}, {"length": -1.0}], "unit": "paper"}]

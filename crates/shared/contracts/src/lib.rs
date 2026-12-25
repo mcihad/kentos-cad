@@ -195,7 +195,7 @@ pub mod zoning_plan;
 // The drawing's typeface: KentOS's own faces or a fonts folder's family (docs/adr/9313).
 #[path = "core/drawing_font.rs"]
 pub mod drawing_font;
-// Programs signing in with bearer tokens (docs/adr/9000 §12).
+// Programs signing in with bearer tokens.
 #[path = "gis/audit_job.rs"]
 pub mod audit_job;
 #[path = "core/encoding.rs"]

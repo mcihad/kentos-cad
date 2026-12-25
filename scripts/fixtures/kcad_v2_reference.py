@@ -302,19 +302,19 @@ def settings(s):
                 "angleUnit": (enum(("grad", "deg")), True),
                 "plotScale": (f64, True),
                 "workspace": (enum(("hybrid", "cad", "gis", "plan3d", "disaster")), False),
-                # Schema 135 (docs/adr/0801): what a CAD project is drawn for.
+                # Schema 135: what a CAD project is drawn for.
                 "cadWork": (enum(("architecture", "map", "road")), False),
-                # Schema 162 (plan/road.md Y2.2): a road project's terrain surfaces' definitions, as their JSON.
+                # Schema 162: a road project's terrain surfaces' definitions, as their JSON.
                 "road": (opaque, False),
                 "drawingFont": (enum(DRAWING_FONTS), False),
                 # Schema 50 (docs/adr/0262 §1): inches and feet too, written only in schema 50.
                 "drawingUnit": (enum(("mm", "cm", "m", "in", "ft")), False),
                 "secondSrid": (uint, False),
-                # Schema 98 (docs/adr/0583 §3): the map's system.
+                # Schema 98: the map's system.
                 "mapSrid": (uint, False),
                 # Schema 102 (docs/adr/0622 §5): Otomatik seçim, written only when the project chose.
                 "autoSelect": (boolean, False),
-                # GIS data 3 (docs/adr/9104 §2): the data layers' edit grouping, written only when the project chose.
+                # GIS data 3: the data layers' edit grouping, written only when the project chose.
                 "editGrouping": (text, False),
                 "customCrs": (crs_definition, False),
                 "secondCustomCrs": (crs_definition, False),
@@ -327,13 +327,13 @@ def settings(s):
                 "leaderStyles": (opaque, False),
                 "topology": (topology, False),
                 "annotation": (annotation, False),
-                # Schema 32 (docs/adr/0208 §2): the project's connections to map services, without their secrets.
+                # Schema 32: the project's connections to map services, without their secrets.
                 "connections": (connections, False),
-                # Schema 33 (docs/adr/0209 §2): the project's networks.
+                # Schema 33: the project's networks.
                 "networks": (networks, False),
-                # Schema 37 (docs/adr/0214 §2.3): the project's variables.
+                # Schema 37: the project's variables.
                 "variables": (variables, False),
-                # Schema 42 (docs/adr/0229 §2): the project's address data.
+                # Schema 42: the project's address data.
                 "addressLocators": (address_locators, False),
                 # Schema 49 (docs/adr/0261 §1): the current UCS (none: the world) and the named ones.
                 "ucs": (ucs, False),
@@ -347,22 +347,22 @@ def settings(s):
                 # Schema 56 (docs/adr/0313 §1): the project's line types with patterns and its line type scale.
                 "lineTypes": (line_types, False),
                 "lineTypeScale": (line_type_scale, False),
-                # Schema 72 (docs/adr/0401 §3): the project's forms, as their JSON.
+                # Schema 72: the project's forms, as their JSON.
                 "forms": (opaque, False),
-                # Schema 74 (docs/adr/0503): the layers bound to their sources, as their JSON.
+                # Schema 74: the layers bound to their sources, as their JSON.
                 "sources": (opaque, False),
-                # Schema 91 (docs/adr/0538 §1): the bound layers' bases, as their JSON.
+                # Schema 91: the bound layers' bases, as their JSON.
                 "sourceBases": (opaque, False),
                 # Schema 75 (docs/adr/0339 §2, §3): the wall styles and the architectural settings, as their JSON.
                 "wallStyles": (opaque, False),
                 "arch": (opaque, False),
-                # Schema 72 (docs/adr/0405 §1): the project's relations, as their JSON.
+                # Schema 72: the project's relations, as their JSON.
                 "relations": (opaque, False),
-                # Schema 89 (docs/adr/0527): the project's join views, as their JSON.
+                # Schema 89: the project's join views, as their JSON.
                 "joinViews": (opaque, False),
-                # Schema 97 (docs/adr/0569): the project's links of event layers to their routes, as their JSON.
+                # Schema 97: the project's links of event layers to their routes, as their JSON.
                 "linearEvents": (opaque, False),
-                # Schema 131 (docs/adr/0735): the profiles and mappings the project carries, as their JSON.
+                # Schema 131: the profiles and mappings the project carries, as their JSON.
                 "profileFiles": (opaque, False),
                 "standardDocs": (opaque, False),
                 # Schema 183 (docs/adr/1100 §3): the approved sheet template revisions, as their JSON.
@@ -373,17 +373,17 @@ def settings(s):
                 "tableStyles": (opaque, False),
                 # Schema 180 (docs/adr/1000 §2): the review notes, as their JSON.
                 "reviewNotes": (opaque, False),
-                # Schema 188 (docs/adr/1200 §2): a map project's work structure, as its JSON.
+                # Schema 188: a map project's work structure, as its JSON.
                 "mapWork": (opaque, False),
-                # Schema 194 (docs/adr/1340 §5): a map project's GNSS archive, as its JSON.
+                # Schema 194: a map project's GNSS archive, as its JSON.
                 "mapSurvey": (opaque, False),
-                # Schema 216 (docs/adr/4220): the parcel register, as its JSON.
+                # Schema 216: the parcel register, as its JSON.
                 "parcelRegister": (opaque, False),
-                # Schema 250 (docs/adr/5040): a zoning plan's kept symbol choices and plan change drafts, as their JSON.
+                # Schema 250: a zoning plan's kept symbol choices and plan change drafts, as their JSON.
                 "zoningPlan": (opaque, False),
-                # Schema 252 (docs/adr/5200): the adjustments the project keeps, as their JSON.
+                # Schema 252: the adjustments the project keeps, as their JSON.
                 "surveyAdjustments": (opaque, False),
-                # Schema 253 (docs/adr/5220): the monitoring reviews the project keeps, as their JSON.
+                # Schema 253: the monitoring reviews the project keeps, as their JSON.
                 "monitoringReviews": (opaque, False),
                 # Schema 255 (usage review UR-003): the layer each annotation tool draws on, as their JSON.
                 "toolLayers": (opaque, False),
@@ -394,7 +394,7 @@ def settings(s):
                 "workingElevation": (finite, False),
                 # Schema 101 (docs/adr/0598 §1): what the split and merged objects came from, as their JSON.
                 "lineage": (opaque, False),
-                # Schema 72 (docs/adr/0430): the project's value lists, as their JSON.
+                # Schema 72: the project's value lists, as their JSON.
                 "domains": (opaque, False),
                 # Schema 71 (docs/adr/0331 §1): the project's own hatch patterns, as their JSON.
                 "hatchPatterns": (opaque, False),
@@ -453,13 +453,13 @@ def leader_arrow_size(x):
     return finite(x)
 
 
-# A point cloud's formats and looks (schema 31, docs/adr/0207 §5): pixels and round points are the fields' absence.
+# A point cloud's formats and looks (schema 31): pixels and round points are the fields' absence.
 CLOUD_FORMATS = ("las", "laz", "copc", "xyz")
 CLOUD_RENDERS = ("rgb", "classification", "elevation", "intensity", "returns", "single")
 
 
 def cloud_source(f):
-    """A point cloud's file (schema 31, docs/adr/0207 §3): its one source, format, points and bounds."""
+    """A point cloud's file (schema 31): its one source, format, points and bounds."""
     table = {
         "asset": (text, False),
         "file": (text, False),
@@ -467,14 +467,14 @@ def cloud_source(f):
         "format": (enum(CLOUD_FORMATS), True),
         "count": (uint, True),
         "bounds": (floats, True),
-        # Schema 251 (docs/adr/5100): the file's place in the drawing, 16 numbers row by row.
+        # Schema 251: the file's place in the drawing, 16 numbers row by row.
         "pose": (floats, False),
     }
     return cmap(fields(f, table, "nokta bulutunun dosyası"))
 
 
 def cloud_style(st):
-    """A point cloud's look (schema 31, docs/adr/0207 §5): `render` and `size`, the rest only when not their default."""
+    """A point cloud's look (schema 31): `render` and `size`, the rest only when not their default."""
     table = {
         "render": (enum(CLOUD_RENDERS), True),
         "ramp": (enum(RASTER_RAMPS), False),
@@ -493,7 +493,7 @@ def cloud_style(st):
 
 
 def cloud_shape(e):
-    """The contract's point cloud rule, as far as an example needs it held (docs/adr/0207 §3)."""
+    """The contract's point cloud rule, as far as an example needs it held."""
     assert 1 <= len(e["sources"]) <= 4096, "nokta bulutunun dosyaları"
     assert all(sum(k in f for k in ("asset", "file", "url")) == 1 for f in e["sources"]), "her dosyanın tek kaynağı olmalı"
     assert sum(f["count"] for f in e["sources"]) == e["count"], "nokta sayısı dosyalarınkinin toplamı"
@@ -521,7 +521,7 @@ TOPOLOGY_KINDS = {
 
 
 def topology(t):
-    """The project's topology settings (schema 27, spec §6.4.5, docs/adr/0202 §7): a tolerance within [1e-6, 1] m; rules
+    """The project's topology settings (schema 27, spec §6.4.5): a tolerance within [1e-6, 1] m; rules
     with an id neither empty nor twice, a known kind, a layer, another layer only between two layers (neither empty nor
     the rule's own), a value only for a kind that takes one (above zero, an angle below a right angle); exceptions of a
     rule there is, with objects (16-byte ids) and a place; not all empty."""
@@ -544,7 +544,7 @@ def topology(t):
         # Schema 99 (docs/adr/0589 §3): the objects' geometry when marked, 16 lowercase hexadecimal digits.
         hex16 = lambda d: len(d) == 16 and all(c in "0123456789abcdef" for c in d)  # noqa: E731
         assert "digest" not in x or hex16(x["digest"]), x
-        # Schema 190 (docs/adr/1260 §1): what was decided, why, the rule's version, what it covers.
+        # Schema 190: what was decided, why, the rule's version, what it covers.
         assert "ruleDigest" not in x or hex16(x["ruleDigest"]), x
         assert "reason" not in x or (x["reason"].strip() and len(x["reason"]) <= 500), x
         assert x.get("decision", "exception") in ("exception", "error") and x.get("scope", "finding") in ("finding", "objects"), x
@@ -561,7 +561,7 @@ def topology(t):
     if exceptions:
         out["exceptions"] = array(exceptions)
     if "profile" in t:
-        # Schema 190 (docs/adr/1260 §2): a name, an edition, the storage precision within [1e-9, 0.5] m (the tolerance at
+        # Schema 190: a name, an edition, the storage precision within [1e-9, 0.5] m (the tolerance at
         # least twice it) and an acceptance threshold not below it.
         p = t["profile"]
         assert set(p) <= {"name", "edition", "precision", "acceptance"}, p
@@ -668,8 +668,8 @@ def layer_states(states):
 
 
 def survey(s):
-    """The project's survey settings (docs/adr/0169 §3): at least one, k within [−1, 1], tolerances above zero; the
-    ground height within [−500, 9000] m and the reduction to the grid only with one (schema 16, docs/adr/0171)."""
+    """The project's survey settings: at least one, k within [−1, 1], tolerances above zero; the
+    ground height within [−500, 9000] m and the reduction to the grid only with one (schema 16)."""
     assert s, "ölçme ayarları boş olamaz"
     assert "refraction" not in s or -1.0 <= s["refraction"] <= 1.0, "k −1 ile 1 arasında olmalı"
     assert all(s[k] > 0.0 for k in ("faceHz", "index", "faceSlope", "twoWay", "traverseAngle", "traverseCoord") if k in s), "tolerans sıfırdan büyük olmalı"
@@ -683,11 +683,11 @@ def survey(s):
                            **{k: (f64, False) for k in SIGMA_KEYS}}, "survey"))
 
 
-# The survey settings' a priori standard deviations (schema 28, docs/adr/0203 §1).
+# The survey settings' a priori standard deviations (schema 28).
 SIGMA_KEYS = ("sigmaDirection", "sigmaDistance", "sigmaPpm", "sigmaCentering", "sigmaZenith", "sigmaLevelling")
 
 
-# The label engine's fields of a label style (schema 36, docs/adr/0212 §2), each with its encoder.
+# The label engine's fields of a label style (schema 36), each with its encoder.
 LABEL_ENGINE = {
     "text": (text, False),
     "color": (text, False),
@@ -721,7 +721,7 @@ LABEL_ENGINE = {
 
 
 def label_style(s):
-    """A label style: its first fields every schema writes; the label engine's (schema 36, docs/adr/0212 §2)."""
+    """A label style: its first fields every schema writes; the label engine's (schema 36)."""
     return cmap(
         fields(
             s,
@@ -744,7 +744,7 @@ def label_style(s):
 
 
 def layer_labels(l):
-    """A layer style's labelling (schema 36, docs/adr/0212 §2): its mode, its rules' classes (an empty list not
+    """A layer style's labelling (schema 36): its mode, its rules' classes (an empty list not
     written) and its objects as obstacles."""
     assert l.get("classes", [None]), "boş sınıf listesi yazılmaz"
     cls = lambda c: cmap(fields(c, {"name": (text, True), "when": (text, False), "style": (label_style, True)}, "class"))
@@ -754,7 +754,7 @@ def layer_labels(l):
 
 
 def label_pins(ps):
-    """An object's labels pinned by hand (schema 36, docs/adr/0212 §2): an empty list not written, hidden only true."""
+    """An object's labels pinned by hand (schema 36): an empty list not written, hidden only true."""
     assert ps, "boş iğne listesi yazılmaz"
     assert all(p.get("hidden", True) is True for p in ps), "hidden yalnız true yazılır"
     return array([cmap(fields(p, {"class": (text, False), "at": (point, False), "rotation": (f64, False), "hidden": (lambda b: boolean(b), False)}, "pin"))
@@ -875,7 +875,7 @@ def layer_style(s):
                 "fill": (text, False),
                 "point": (lambda p: cmap(fields(p, {"symbol": (enum(("ring", "cross", "triangle")), True), "size": (f64, True)}, "point")), False),
                 "label": (label_style, False),
-                # Schema 36 (docs/adr/0212 §2): the layer's labelling.
+                # Schema 36: the layer's labelling.
                 "labels": (layer_labels, False),
                 "pickInterior": (lambda b: b"\xf5" if b else b"\xf4", False),
                 "renderer": (not_null, False),
@@ -907,17 +907,17 @@ def layer_snap(s):
 
 
 FIELD_KINDS = ("text", "integer", "decimal", "date", "boolean", "datetime", "time", "bigint", "instant", "uuid", "json", "binary")
-# docs/adr/0629 §2: schema 104's field kinds.
+# schema 104's field kinds.
 WIDE_KINDS = ("bigint", "instant", "uuid", "json", "binary")
 
 
 def field_column(c):
-    """A layer field's bound column (schema 133, docs/adr/0753): `made`, `refers` or both; never empty."""
+    """A layer field's bound column (schema 133): `made`, `refers` or both; never empty."""
     assert c, "column boş yazılmaz"
     refers = {"table": (text, True), "column": (text, True), "label": (text, False)}
     table = {
         "made": (text, False),
-        # Schema 134 (docs/adr/0755 §4): the CHECK its list comes from.
+        # Schema 134: the CHECK its list comes from.
         "check": (text, False),
         "refers": (lambda r: cmap(fields(r, refers, "column.refers")), False),
     }
@@ -925,15 +925,15 @@ def field_column(c):
 
 
 def layer_field(f):
-    """A layer's field (schema 26, docs/adr/0199 §1): its name and kind, then what it has; `required` only when true."""
+    """A layer's field (schema 26): its name and kind, then what it has; `required` only when true."""
     assert f.get("required", True) is True, f"alan {f.get('name')}: required yalnız true yazılır"
-    # Schema 72 (docs/adr/0418): a retired value.
-    # Schema 72 (docs/adr/0438 §5): a value's description and days.
+    # Schema 72: a retired value.
+    # Schema 72: a value's description and days.
     choice = lambda c: cmap(fields(c, {"code": (text, True), "label": (text, True), "retired": (boolean, False),
                                        "description": (text, False), "from": (text, False), "until": (text, False)},
                                    "değer"))
     table = {
-        # Schema 72 (docs/adr/0401 §2): the field's stable id, when it has one.
+        # Schema 72: the field's stable id, when it has one.
         "id": (text, False),
         "name": (text, True),
         "alias": (text, False),
@@ -945,21 +945,21 @@ def layer_field(f):
         "values": (lambda vs: array([choice(c) for c in vs]), False),
         "required": (boolean, False),
         "default": (text, False),
-        # Schema 72 (docs/adr/0408 §1): several codes of the list.
+        # Schema 72: several codes of the list.
         "multiple": (boolean, False),
-        # Schema 72 (docs/adr/0419): the split and merge policies.
+        # Schema 72: the split and merge policies.
         "split": (enum(("copy", "clear", "default", "ratio")), False),
         "merge": (enum(("first", "clear", "sum", "min", "max")), False),
-        # Schema 72 (docs/adr/0430): the value list it links.
+        # Schema 72: the value list it links.
         "domain": (text, False),
-        # Schema 72 (docs/adr/0438 §3, §4): unique, the range's left-out ends and the unit; flags only when true.
+        # Schema 72: unique, the range's left-out ends and the unit; flags only when true.
         "unique": (boolean, False),
         "minExclusive": (boolean, False),
         "maxExclusive": (boolean, False),
         "unit": (text, False),
-        # Schema 107 (docs/adr/0638 §5): its values do not leave the drawing; only `true` is written.
+        # Schema 107: its values do not leave the drawing; only `true` is written.
         "withheld": (boolean, False),
-        # Schema 133 (docs/adr/0753): the bound table's column, what the table makes and what it refers to.
+        # Schema 133: the bound table's column, what the table makes and what it refers to.
         "column": (field_column, False),
     }
     for flag in ("unique", "minExclusive", "maxExclusive"):
@@ -967,7 +967,7 @@ def layer_field(f):
     return cmap(fields(f, table, f"alan {f.get('name')}"))
 
 
-# Schema 32 (docs/adr/0208 §2): a layer's map service, where its objects came from, and the project's connections.
+# Schema 32: a layer's map service, where its objects came from, and the project's connections.
 SERVICE_KINDS = ("xyz", "wms", "wmts", "ogcTiles", "arcgis", "google", "vector")
 FEED_KINDS = ("wfs", "ogcFeatures", "arcgis", "geojson")
 AUTH_KINDS = ("none", "query", "header", "basic", "bearer", "arcgis", "oauth2", "google")
@@ -1000,7 +1000,7 @@ def tile_grid(g):
 
 
 def service(s):
-    """A layer's map service (schema 32, docs/adr/0208 §2): its kind and address, then what it has; a Google layer has
+    """A layer's map service (schema 32): its kind and address, then what it has; a Google layer has
     no address of its own (its tiles' address comes from its session) and its key is a connection's."""
     assert (s["url"] == "") == (s["kind"] == "google"), f"servis {s['kind']}: adres"
     assert s["kind"] != "google" or "connection" in s, "Google katmanının bağlantısı olmalı"
@@ -1038,7 +1038,7 @@ def service(s):
 
 
 def feed(f):
-    """Where a layer's objects came from (schema 32, docs/adr/0208 §10): its kind and address, then what it has."""
+    """Where a layer's objects came from (schema 32): its kind and address, then what it has."""
     assert "bbox" not in f or len(f["bbox"]) == 4, "istenen alan dört sayı"
     table = {
         "kind": (enum(FEED_KINDS), True),
@@ -1057,7 +1057,7 @@ def feed(f):
 
 
 def connection(c):
-    """A project's connection (schema 32, docs/adr/0208 §2): where its secret is used and how, never the secret."""
+    """A project's connection (schema 32): where its secret is used and how, never the secret."""
     assert ("names" in c) == (c["auth"] in ("query", "header")), f"bağlantı {c['id']}: adlar"
     table = {
         "id": (text, True),
@@ -1077,7 +1077,7 @@ def connections(list_):
     return nonempty(connection)(list_)
 
 
-# Schema 33 (docs/adr/0209 §2): the project's networks; a list only when it is not empty, the direction's field and
+# Schema 33: the project's networks; a list only when it is not empty, the direction's field and
 # values only with a field direction.
 NETWORK_KINDS = ("road", "utility")
 NETWORK_CONNECTS = ("ends", "vertices")
@@ -1114,7 +1114,7 @@ def network_cost(c):
     return cmap(fields(c, table, f"maliyet {c.get('name')}"))
 
 
-# Schema 87 (docs/adr/0521): a speed cost's periods, a network's turns (a delay only when not zero, the layers only
+# Schema 87: a speed cost's periods, a network's turns (a delay only when not zero, the layers only
 # when there are some) and level fields.
 U_TURNS = ("allowed", "deadEnds", "never")
 
@@ -1140,7 +1140,7 @@ def network_levels(l_):
     return cmap(fields(l_, {"start": (text, True), "end": (text, True), "inside": (text, False)}, "seviyeler"))
 
 
-# Schema 93 (docs/adr/0557): a network's terminals (the edge fields, the devices with their terminals and paths) and
+# Schema 93: a network's terminals (the edge fields, the devices with their terminals and paths) and
 # subnetworks (the name field, the attribute written, the way a controller reaches).
 SUBNETWORK_REACHES = ("downstream", "connected")
 
@@ -1156,7 +1156,7 @@ def device_config(c):
 
 def terminal_device(d):
     table = {"layer": (text, True), "terminals": (nonempty(device_terminal), True), "paths": (nonempty(nonempty(text)), True)}
-    # Schema 94 (docs/adr/0562 §2): the attribute that names a point's configuration and the configurations.
+    # Schema 94: the attribute that names a point's configuration and the configurations.
     table.update({"by": (text, False), "configs": (nonempty(device_config), False)})
     return cmap(fields(d, table, "cihaz"))
 
@@ -1168,7 +1168,7 @@ def network_terminals(t):
 
 def network_subnetworks(s_):
     table = {"name": (text, False), "attribute": (text, True), "reach": (enum(SUBNETWORK_REACHES), True)}
-    # Schema 94 (docs/adr/0562 §3): keep the attribute current, a flag only when on.
+    # Schema 94: keep the attribute current, a flag only when on.
     table["keepCurrent"] = (lambda b: boolean(b) if b is True else None, False)
     assert s_.get("keepCurrent", True) is not False, "keepCurrent yalnız true yazılır"
     return cmap(fields(s_, table, "alt ağlar"))
@@ -1201,9 +1201,9 @@ def network(n):
         "levels": (network_levels, False),
         "terminals": (network_terminals, False),
         "subnetworks": (network_subnetworks, False),
-        # Schema 95 (docs/adr/0567): vehicle profiles and dated closures.
+        # Schema 95: vehicle profiles and dated closures.
         "profiles": (nonempty(network_profile), False),
-        # Schema 96 (docs/adr/0568): a closure's weekdays and hours.
+        # Schema 96: a closure's weekdays and hours.
         "closures": (lambda c: cmap(fields(c, {"from": (text, True), "to": (text, True), "days": (text, False),
                                                "hours": (text, False)}, "kapanmalar")), False),
     }
@@ -1216,7 +1216,7 @@ def networks(list_):
     return nonempty(network)(list_)
 
 
-# Schema 42 (docs/adr/0229 §2): the project's address data; an optional field only when it has a value, the areas only
+# Schema 42: the project's address data; an optional field only when it has a value, the areas only
 # when there are some, a field's name never empty.
 AREA_LEVELS = ("neighbourhood", "district", "province")
 
@@ -1401,7 +1401,7 @@ def named_views(list_):
     return nonempty(one)(list_)
 
 
-# Schema 37 (docs/adr/0214 §2.3): the project's `@` variables; a label only when not empty, a value only when given.
+# Schema 37: the project's `@` variables; a label only when not empty, a value only when given.
 VARIABLE_KINDS = ("text", "number", "bool", "date")
 
 
@@ -1426,21 +1426,21 @@ def variables(list_):
 
 
 def layer_time(t):
-    """A layer's time setting (schema 34, docs/adr/0210 §2): the start's field, the end's and the key's when given,
+    """A layer's time setting (schema 34): the start's field, the end's and the key's when given,
     Birikimli only when true."""
     assert t.get("cumulative", True) is True, "cumulative yalnız true yazılır"
     return cmap(fields(t, {"start": (text, True), "end": (text, False), "key": (text, False), "cumulative": (only_true, False),
-                           # Schema 90 (docs/adr/0537): the attributes of the versions' system time.
+                           # Schema 90: the attributes of the versions' system time.
                            "recordedStart": (text, False), "recordedEnd": (text, False)}, "time"))
 
 
 def scenario(s):
-    """A group's scenario (schema 34, docs/adr/0210 §2): its note when given."""
+    """A group's scenario (schema 34): its note when given."""
     return cmap(fields(s, {"note": (text, False)}, "scenario"))
 
 
 def layer_filter(f):
-    """A layer's filter (schema 35, docs/adr/0211 §2): its objects' ids as 16-byte strings and its condition, each when
+    """A layer's filter (schema 35): its objects' ids as 16-byte strings and its condition, each when
     given; at least one, an empty list not written."""
     assert "expression" in f or f.get("objects"), "süzgeçte ifade ya da liste olmalı"
     assert f.get("objects", [None]), "boş liste yazılmaz"
@@ -1467,16 +1467,16 @@ def layer_entries(n):
                 "id": (text, True),
                 "name": (text, True),
                 "snap": (layer_snap, False),
-                # Schema 26 (docs/adr/0199 §1): the schema of its objects' attributes.
+                # Schema 26: the schema of its objects' attributes.
                 "fields": (lambda fs: array([layer_field(f) for f in fs]), False),
-                # Schema 32 (docs/adr/0208 §2, §10): drawn from a map service, or its objects from a source.
+                # Schema 32: drawn from a map service, or its objects from a source.
                 "service": (service, False),
                 "feed": (feed, False),
-                # Schema 34 (docs/adr/0210 §2): a layer's time setting, a group's scenario, a scenario layer's base layer.
+                # Schema 34: a layer's time setting, a group's scenario, a scenario layer's base layer.
                 "time": (layer_time, False),
                 "scenario": (scenario, False),
                 "replaces": (text, False),
-                # Schema 35 (docs/adr/0211 §2): a layer's filter.
+                # Schema 35: a layer's filter.
                 "filter": (layer_filter, False),
                 # Schema 40 (docs/adr/0225 §4, §5): a layer's actions and information card.
                 "actions": (layer_actions, False),
@@ -1487,28 +1487,28 @@ def layer_entries(n):
                 "plot": (lambda b: boolean(b) if b is False else None, False),
                 # Schema 55 (docs/adr/0311 §1): a layer or group frozen; only `true` is written.
                 "frozen": (lambda b: boolean(b) if b is True else None, False),
-                # Schema 256 (docs/adr/9198): the node on the mobile clients; shown, the default, is never written.
+                # Schema 256: the node on the mobile clients; shown, the default, is never written.
                 "mobile": (enum(("edit", "hide")), False),
-                # Schema 72 (docs/adr/0413 §3): the attribute table's rules, as their JSON.
+                # Schema 72: the attribute table's rules, as their JSON.
                 "tableStyles": (opaque, False),
-                # Schema 72 (docs/adr/0422 §4): the subtypes, as their JSON.
+                # Schema 72: the subtypes, as their JSON.
                 "subtypes": (opaque, False),
-                # Schema 72 (docs/adr/0423 §4): the value groups, as their JSON.
+                # Schema 72: the value groups, as their JSON.
                 "contingents": (opaque, False),
-                # Schema 72 (docs/adr/0438 §1): the record rules, as their JSON.
+                # Schema 72: the record rules, as their JSON.
                 "rules": (opaque, False),
-                # Schema 136 (docs/adr/0758): the indexes, as their JSON.
+                # Schema 136: the indexes, as their JSON.
                 "indexes": (opaque, False),
-                # Schema 98 (docs/adr/0583 §1): the system its objects came from, as its JSON.
+                # Schema 98: the system its objects came from, as its JSON.
                 "sourceCrs": (opaque, False),
-                # Schema 106 (docs/adr/0633 §3): the layer as a dataset and what it was derived from, as their JSON.
+                # Schema 106: the layer as a dataset and what it was derived from, as their JSON.
                 "dataset": (opaque, False),
                 "derivation": (opaque, False),
-                # GIS data 2 (docs/adr/9101 §3): a data layer's table, as its JSON.
+                # GIS data 2: a data layer's table, as its JSON.
                 "data": (opaque, False),
-                # GIS data 4 (docs/adr/9105 §4): Nesne sayısını göster; only `true` is written.
+                # GIS data 4: Nesne sayısını göster; only `true` is written.
                 "classCounts": (lambda b: boolean(b) if b is True else None, False),
-                # GIS data 7 (docs/adr/9192): where the layer's objects were copied from, as its JSON.
+                # GIS data 7: where the layer's objects were copied from, as its JSON.
                 "origin": (opaque, False),
                 # Schema 102 (docs/adr/0622 §5): what the layer holds.
                 "geometry": (enum(("point", "line", "area", "annotation")), False),
@@ -1547,7 +1547,7 @@ def line_part(pt):
     assert len(pt["pts"]) >= 2, "çoklu çizginin parçası: en az iki köşe"
     assert "zs" not in pt or len(pt["zs"]) == len(pt["pts"]), "parça: kot sayısı köşe sayısına eşit olmalı"
     assert "ms" not in pt or len(pt["ms"]) == len(pt["pts"]), "parça: ölçü sayısı köşe sayısına eşit olmalı"
-    # Schema 39 (docs/adr/0224): its measures, as its elevations.
+    # Schema 39: its measures, as its elevations.
     return cmap(fields(pt, {"pts": (points, True), "bulges": (floats, False), "zs": (elevations, False), "ms": (elevations, False)}, "line part"))
 
 
@@ -1572,7 +1572,7 @@ def path_fields(holes):
     else:
         # Schema 17 (docs/adr/0174): a polyline's parts.
         table["parts"] = (lambda ps: array([line_part(pt) for pt in ps]), False)
-        # Schema 39 (docs/adr/0224): a polyline's measures, a route's; an area has none.
+        # Schema 39: a polyline's measures, a route's; an area has none.
         table["spaceSeparator"] = (opaque, False)
         table["ms"] = (elevations, False)
         # Schema 46 (docs/adr/0258): a closed line, written only when closed; each vertex's edge's widths.
@@ -1671,7 +1671,7 @@ def image_shape(e):
     assert 0.1 <= e.get("opacity", 1.0) <= 1.0, "donukluk 0,1 ile 1 arasında"
 
 
-# A raster's samples, looks, stretches and resamplings (schema 29, docs/adr/0204): no stretch and the bilinear are the
+# A raster's samples, looks, stretches and resamplings (schema 29): no stretch and the bilinear are the
 # fields' absence, no value.
 RASTER_SAMPLES = ("u8", "i8", "u16", "i16", "u32", "i32", "f32", "f64")
 RASTER_RENDERS = ("rgb", "gray", "palette", "ramp", "hillshade", "rampShade")
@@ -1680,7 +1680,7 @@ RASTER_RAMPS = ("Gri", "Arazi", "Spektral", "Viridis", "Mavi-kırmızı", "Sıca
 
 
 def raster_style(st):
-    """A raster's look (schema 29, docs/adr/0204 §4): `render` and `bands`, the rest only when not their default."""
+    """A raster's look (schema 29): `render` and `bands`, the rest only when not their default."""
     table = {
         "render": (enum(RASTER_RENDERS), True),
         "bands": (lambda bs: array([uint(b) for b in bs]), True),
@@ -1694,7 +1694,7 @@ def raster_style(st):
         "zFactor": (f64, False),
         "nodata": (f64, False),
         "resampling": (enum(("nearest",)), False),
-        # Schema 38 (docs/adr/0243 §5): a mesh's lines.
+        # Schema 38: a mesh's lines.
         "edges": (text, False),
     }
     out = fields(st, table, "rasterin görünüşü")
@@ -1703,7 +1703,7 @@ def raster_style(st):
 
 
 def raster_dataset(d):
-    """A raster's NetCDF variable and slice (schema 38, docs/adr/0243 §6): `variable`; `vector`, `mesh`, `dims` and
+    """A raster's NetCDF variable and slice (schema 38): `variable`; `vector`, `mesh`, `dims` and
     `followTime` only when given (no empty list, no false)."""
     def dim(x):
         table = {
@@ -1727,7 +1727,7 @@ def raster_dataset(d):
 
 
 def raster_shape(e):
-    """The contract's raster rule, as far as an example needs it held (docs/adr/0204 §2)."""
+    """The contract's raster rule, as far as an example needs it held."""
     _, a, b, _, c, d = e["affine"]
     assert a * d - b * c != 0.0, "rasterin dönüşümü tersinmeli"
     assert 1 <= e["width"] <= 4_000_000 and 1 <= e["height"] <= 4_000_000 and 1 <= e["bands"] <= 255, "rasterin boyu ve bantları"
@@ -1742,7 +1742,7 @@ KINDS = {
     # Schema 17 (docs/adr/0174): a multi-point object's points past its first.
     "point": {"p": (point, True), "z": (f64, False), "parts": (lambda ps: array([point_part(pp) for pp in ps]), False)},
     # A line's end without an elevation has no key (spec §5.2): `null` is only for a vertex in `zs`.
-    # Schema 39 (docs/adr/0224): its ends' measures, as its elevations.
+    # Schema 39: its ends' measures, as its elevations.
     "line": {"a": (point, True), "b": (point, True), "za": (f64, False), "zb": (f64, False), "ma": (f64, False), "mb": (f64, False)},
     "polyline": path_fields(False),
     "polygon": path_fields(True),
@@ -1963,7 +1963,7 @@ KINDS = {
         "clip": (points, False),
         "opacity": (f64, False),
     },
-    # Schema 29 (docs/adr/0204 §2): a raster's affine, size, bands and samples, one source, its file's system, its look
+    # Schema 29: a raster's affine, size, bands and samples, one source, its file's system, its look
     # and opacity; only in the drawing.
     "raster": {
         "affine": (floats, True),
@@ -1973,19 +1973,19 @@ KINDS = {
         "sample": (enum(RASTER_SAMPLES), True),
         "asset": (text, False),
         "file": (text, False),
-        # Schema 31 (docs/adr/0207 §1): an address read by ranges.
+        # Schema 31: an address read by ranges.
         "url": (text, False),
         "srid": (uint, True),
         "style": (raster_style, True),
         "opacity": (f64, False),
-        # Schema 38 (docs/adr/0243 §6): a NetCDF variable and its slice.
+        # Schema 38: a NetCDF variable and its slice.
         "dataset": (raster_dataset, False),
-        # Schema 88 (docs/adr/0518 §1): its georeference record, the contract's JSON.
+        # Schema 88: its georeference record, the contract's JSON.
         "georef": (opaque, False),
-        # Schema 103 (docs/adr/0627 §3): the GeoPackage tile table it shows from its file, the contract's JSON.
+        # Schema 103: the GeoPackage tile table it shows from its file, the contract's JSON.
         "tiles": (opaque, False),
     },
-    # Schema 31 (docs/adr/0207 §3): a point cloud's files, their bounds and points together, the files' system, its look
+    # Schema 31: a point cloud's files, their bounds and points together, the files' system, its look
     # and opacity; only in the drawing.
     "pointcloud": {
         "sources": (lambda fs: array([cloud_source(f) for f in fs]), True),
@@ -1995,7 +1995,7 @@ KINDS = {
         "style": (cloud_style, True),
         "opacity": (f64, False),
     },
-    # Schema 72 (docs/adr/0410 §2): a record without a geometry, only in the drawing; no fields of its own.
+    # Schema 72: a record without a geometry, only in the drawing; no fields of its own.
     "record": {},
     # Schema 8 (docs/adr/0146): two vertices or more, a note only when there is one, an arrowhead by name, `mask` only when true.
     # Schema 30 (docs/adr/0205 §7): the DXF arrowheads, the arrowhead's size times the note's height.
@@ -2016,7 +2016,7 @@ KINDS = {
         "leaderStyle": (text, False),
     },
 }
-# The extension `kentos.plan-parts` (ADR 9255 §2): a zoning plan's parts and the kinds that can be each.
+# The extension `kentos.plan-parts`: a zoning plan's parts and the kinds that can be each.
 PLAN_PART_KINDS = {"boundary": ("polygon", "polyline", "circle"), "road": ("line", "polyline", "arc", "circle"),
                    "divider": ("line", "polyline", "arc"), "block": ("polygon",), "area": ("polygon",),
                    "edge": ("polygon",)}
@@ -2144,7 +2144,7 @@ def look_rule(e, in_block):
     # The extension `kentos.hatch-backgrounds` (ADR 9382): a hatch's background, `#RRGGBB` in capitals.
     assert not SYMBOL_PLACE_RULES[0] or "background" not in e or (
         e["kind"] == "hatch" and re.fullmatch(r"#[0-9A-F]{6}", e["background"])), "arka plan yalnız taramada, #RRGGBB"
-    # The extension `kentos.plan-parts` (ADR 9255): a drawing's object of a kind that can be the part.
+    # The extension `kentos.plan-parts`: a drawing's object of a kind that can be the part.
     assert not SYMBOL_PLACE_RULES[0] or "planPart" not in e or (
         not in_block and e["kind"] in PLAN_PART_KINDS[e["planPart"]]), "imar planındaki yer yalnız çizimin uygun türde nesnesinde"
 
@@ -2171,7 +2171,7 @@ def entity(e, uid, index):
         "symbol": (text, False),
         # Schema 3 (docs/adr/0139): an object's own line weight, mm.
         "lineWeight": (f64, False),
-        # Schema 36 (docs/adr/0212 §2): its labels pinned by hand; the drawing's objects only.
+        # Schema 36: its labels pinned by hand; the drawing's objects only.
         "labelPins": (label_pins, False),
         # Schema 40 (docs/adr/0225 §1): its photos and documents; the drawing's objects only.
         "attachments": (attachments, False),
@@ -2191,7 +2191,7 @@ def entity(e, uid, index):
         "symbolOf": (lambda u: blob(uid_bytes(u)), False),
         # The extension `kentos.hatch-backgrounds` (ADR 9382): a hatch's background colour.
         "background": (text, False),
-        # The extension `kentos.plan-parts` (ADR 9255): what the object is in the zoning plan.
+        # The extension `kentos.plan-parts`: what the object is in the zoning plan.
         "planPart": (text, False),
         "symbolPlace": (lambda s: cmap({"size": f64(s["size"]), "unit": text(s["unit"]),
                                         **({"angle": f64(s["angle"])} if "angle" in s else {})}), False),
@@ -2464,7 +2464,7 @@ def raw_document(d):
 
 
 def road_percent(d):
-    """A drawing whose road grades are written back in percent, as a file before schema 191 held them (docs/adr/0977):
+    """A drawing whose road grades are written back in percent, as a file before schema 191 held them:
     each grade's shortest decimal times 100, checked to read back to the very grade when divided by 100."""
     from decimal import Decimal
     d = copy.deepcopy(d)
@@ -2706,55 +2706,53 @@ def document(d):
         schema = max(schema, 186)
     topo = d["settings"].get("topology", {})
     if "profile" in topo or any(k in x for x in topo.get("exceptions", []) for k in ("decision", "reason", "ruleDigest", "scope")):
-        # The topology quality profile, an exception's review fields (docs/adr/1260).
+        # The topology quality profile, an exception's review fields.
         schema = max(schema, 189)
     if "mapWork" in d["settings"]:
-        # A map project's work structure (docs/adr/1200 §2).
+        # A map project's work structure.
         schema = max(schema, 188)
     if any("relative" in (i.get("file") or {}) for i in d["settings"].get("mapWork", {}).get("items", [])):
-        # A map work item's file with its path from the project file's folder (docs/adr/1201 §1).
+        # A map work item's file with its path from the project file's folder.
         schema = max(schema, 193)
     worked = d["settings"].get("mapWork", {})
     fileless = {i["id"] for i in worked.get("items", []) if "file" not in i}
     if any("approved" in i for i in worked.get("items", [])) or any(
             x["source"] in fileless for x in worked.get("derivations", [])):
-        # A map work item's approval stamp, a derivation from an item without a file (docs/adr/2080).
+        # A map work item's approval stamp, a derivation from an item without a file.
         schema = max(schema, 206)
     if "mapSurvey" in d["settings"]:
-        # A map project's GNSS archive (docs/adr/1340 §5).
+        # A map project's GNSS archive.
         schema = max(schema, 194)
     if "road" in d["settings"] and d["settings"].get("cadWork") == "map":
-        # A map project's terrain surfaces (docs/adr/1520).
+        # A map project's terrain surfaces.
         schema = max(schema, 195)
     if any(s.get("edits") for s in d["settings"].get("road", {}).get("surfaces", [])):
-        # A terrain surface's edits (docs/adr/1560).
+        # A terrain surface's edits.
         schema = max(schema, 196)
     if d["settings"].get("cadWork") == "map" and d["settings"].get("road", {}).get("platforms"):
-        # A map project's graded pads (docs/adr/1580).
+        # A map project's graded pads.
         schema = max(schema, 197)
     if any(x.get("command") == "road.terrains.zeroline" for x in d["settings"].get("road", {}).get("drawings", [])) or (
             d["settings"].get("cadWork") == "map" and (d["settings"].get("road", {}).get("drawings")
                                                        or d["settings"].get("road", {}).get("autoRebuild"))):
-        # A map project's drawings kept with their sources' stamps, and its drawing them again (docs/adr/1720).
+        # A map project's drawings kept with their sources' stamps, and its drawing them again.
         schema = max(schema, 198)
     if any(x.get("command") == "road.terrains.cutfill" for x in d["settings"].get("road", {}).get("drawings", [])):
-        # Two surfaces' cut and fill zones kept as a drawing (docs/adr/1840).
+        # Two surfaces' cut and fill zones kept as a drawing.
         schema = max(schema, 205)
     surveyed = d["settings"].get("mapSurvey", {})
     if any(surveyed.get(k) for k in ("baselines", "known", "adjustments")) or any(
             r.get("method") == "network" or "adjustment" in r
             for p in surveyed.get("points", []) for r in [p["result"], *p.get("history", [])]):
-        # A GNSS archive's baselines, known points and network adjustments, its points made by a network
-        # (docs/adr/1740).
+        # A GNSS archive's baselines, known points and network adjustments, its points made by a network.
         schema = max(schema, 199)
     if any("velocity" in k for k in surveyed.get("known", [])):
-        # A known point's own velocity (docs/adr/2520).
+        # A known point's own velocity.
         schema = max(schema, 207)
     if surveyed.get("baselineSessions") or "tolerance" in surveyed or any(
             a.get("sessions") for a in surveyed.get("adjustments", [])) or any(
             "velocity" in r for p in surveyed.get("points", []) for r in [p["result"], *p.get("history", [])]):
-        # A GNSS archive's baseline sessions, an adjustment's sessions, the kept place limits, a point's velocity
-        # (docs/adr/4920).
+        # A GNSS archive's baseline sessions, an adjustment's sessions, the kept place limits, a point's velocity.
         schema = max(schema, 248)
     if any("textStyle" in st for st in d["settings"].get("leaderStyles", [])):
         # A leader style that names the text style of its note (docs/adr/1025).
@@ -2763,14 +2761,14 @@ def document(d):
         # Standards findings the project accepts with a reason (docs/adr/1129).
         schema = max(schema, 190)
     if "profileFiles" in d["settings"]:
-        # The profiles and mappings the project carries inside its file (docs/adr/0735).
+        # The profiles and mappings the project carries inside its file.
         schema = max(schema, 132)
 
     def bound_columns(nodes):
         return any(any("column" in f for f in n.get("fields", [])) or bound_columns(n.get("children", [])) for n in nodes)
 
     if bound_columns(d.get("layers", [])):
-        # A layer field's bound column (docs/adr/0753).
+        # A layer field's bound column.
         schema = max(schema, 133)
 
     def checked_columns(nodes):
@@ -2779,81 +2777,81 @@ def document(d):
 
     if checked_columns(d.get("layers", [])) or any(
             "checks" in s or "uniques" in s for s in d["settings"].get("sources", [])):
-        # A bound table's constraints, a field's list from one of them (docs/adr/0755).
+        # A bound table's constraints, a field's list from one of them.
         schema = max(schema, 134)
     if "cadWork" in d["settings"]:
-        # What a CAD project is drawn for (docs/adr/0801).
+        # What a CAD project is drawn for.
         schema = max(schema, 135)
     if d["settings"].get("cadWork") == "road":
-        # A road project's work (plan/road.md Y1.1).
+        # A road project's work.
         schema = max(schema, 162)
     road = d["settings"].get("road") or {}
     if any("pavement" in t for t in road.get("templates", [])) or any("rule" in v for v in road.get("volumes", [])):
-        # A road template's pavement or a volume's rule (docs/adr/0975 §2).
+        # A road template's pavement or a volume's rule.
         schema = max(schema, 166)
     if any("pivot" in s for s in road.get("superelevations", [])):
-        # A superelevation's axis of rotation (docs/adr/0931 §2).
+        # A superelevation's axis of rotation.
         schema = max(schema, 167)
     if any(s.get("clip") or s["stations"]["method"] == "breaks" or "curve" in s["stations"]
            for s in road.get("sections", [])):
-        # A sample line set's clip, breaks method or curve step (docs/adr/0933 §3).
+        # A sample line set's clip, breaks method or curve step.
         schema = max(schema, 168)
     if any(v.get("curve") for v in road.get("volumes", [])):
-        # An earthwork volume's curve correction (docs/adr/0934 §2).
+        # An earthwork volume's curve correction.
         schema = max(schema, 169)
     if any("verticalSag" in c or "refine" in c for c in road.get("corridors", [])):
-        # A corridor's vertical chord height or sampling check (docs/adr/0939).
+        # A corridor's vertical chord height or sampling check.
         schema = max(schema, 170)
     if any(h.get("unsuitable") or h.get("barriers") for h in road.get("hauls", [])):
-        # A mass haul diagram's unsuitable cut or barriers (docs/adr/0944).
+        # A mass haul diagram's unsuitable cut or barriers.
         schema = max(schema, 171)
     if any(p.get("crossings") for p in road.get("profiles", [])):
-        # A profile's crossings (docs/adr/0946).
+        # A profile's crossings.
         schema = max(schema, 172)
     if any(v.get("history") or "number" in v.get("approved", {}) or "ended" in v.get("approved", {})
            for v in road.get("volumes", [])):
-        # A volume's numbered approvals and their history (docs/adr/0950).
+        # A volume's numbered approvals and their history.
         schema = max(schema, 173)
     if any("approved" in h or h.get("history") for h in road.get("hauls", [])):
-        # A mass haul diagram's approved plan and its history (docs/adr/0954).
+        # A mass haul diagram's approved plan and its history.
         schema = max(schema, 174)
     if any("network" in h or any("at" in s for s in h.get("sites", [])) for h in road.get("hauls", [])):
-        # A mass haul diagram's haul road network and its sites off the road (docs/adr/0955).
+        # A mass haul diagram's haul road network and its sites off the road.
         schema = max(schema, 175)
     if any("densities" in f or "source" in f for v in road.get("volumes", []) for f in v.get("factors", [])):
-        # A volume factor row's soil densities and source (docs/adr/0957).
+        # A volume factor row's soil densities and source.
         schema = max(schema, 176)
     if any(k in s for t in road.get("templates", []) for s in (t["left"], t.get("right") or {}) for k in ("bench", "fillBench")):
-        # A template side's cut or fill slope benches (docs/adr/0958).
+        # A template side's cut or fill slope benches.
         schema = max(schema, 177)
     if any("transition" in g for c in road.get("corridors", []) for g in c.get("regions", [])):
-        # A corridor region's slope transition (docs/adr/0960).
+        # A corridor region's slope transition.
         schema = max(schema, 178)
     if any(v.get("method") == "grid" or "cell" in v for v in road.get("volumes", [])):
-        # An earthwork volume on a grid and its cell (docs/adr/0974).
+        # An earthwork volume on a grid and its cell.
         schema = max(schema, 179)
     if any(road.get(k) for k in ("templates", "superelevations", "culverts", "platforms")) \
             or any("bench" in v for v in road.get("volumes", [])):
-        # A road project's grades as rise over run (docs/adr/0977); an older reader would take them for percent.
+        # A road project's grades as rise over run; an older reader would take them for percent.
         schema = max(schema, 191)
     if any(p.get("ove") for a in road.get("alignments", []) for p in a.get("pis", [])):
-        # An alignment PI's ove (docs/adr/0979).
+        # An alignment PI's ove.
         schema = max(schema, 192)
     if any("designSpeed" in a or any("speed" in p for p in a.get("pis", [])) for a in road.get("alignments", [])):
-        # An alignment's design speed or a PI's own (docs/adr/0985).
+        # An alignment's design speed or a PI's own.
         schema = max(schema, 200)
     if any("startPlace" in a or "endPlace" in a for a in road.get("alignments", [])):
-        # An alignment's places beyond its ends (docs/adr/1028).
+        # An alignment's places beyond its ends.
         schema = max(schema, 201)
     if any("vertical" in c for s in road.get("surfaces", []) for c in s.get("clouds", [])):
-        # A cloud record's vertical system (docs/adr/1029).
+        # A cloud record's vertical system.
         schema = max(schema, 202)
     if any("heights" in c for s in road.get("surfaces", []) for c in s.get("clouds", [])):
-        # A cloud record's heights as the call said them (docs/adr/1032).
+        # A cloud record's heights as the call said them.
         schema = max(schema, 203)
     if any("sources" in a or "algorithm" in a for v in road.get("volumes", [])
            for a in ([v["approved"]] if "approved" in v else []) + v.get("history", [])):
-        # A volume approval's sources and algorithm (docs/adr/1041).
+        # A volume approval's sources and algorithm.
         schema = max(schema, 204)
     if (d.get("settings", {}).get("arch") or {}).get("cutHeight") is not None:
         # The project's plan cut height (docs/adr/8012).
@@ -2967,13 +2965,13 @@ def document(d):
     if kept.get("rebuildWhole") or any(
             x.get("command") == "road.terrains.sheetcontours" or any(s.get("kind") == "layer" for s in x.get("sources", []))
             for x in kept.get("drawings", [])):
-        # A sheet's contour lines kept as a drawing, a layer as a drawing's source, drawing again whole (docs/adr/4740).
+        # A sheet's contour lines kept as a drawing, a layer as a drawing's source, drawing again whole.
         schema = max(schema, 246)
     if any("profile" in i for i in d["settings"].get("mapWork", {}).get("items", [])):
-        # A map work item's typed layers' profile (docs/adr/4880).
+        # A map work item's typed layers' profile.
         schema = max(schema, 247)
     if any(e["kind"] == "pointcloud" and any("pose" in s for s in e["sources"]) for e in d["entities"]):
-        # A point cloud file's place in the drawing (docs/adr/5100); 241 and 242 are other work's.
+        # A point cloud file's place in the drawing; 241 and 242 are other work's.
         schema = max(schema, 251)
     tables = [e for e in d["entities"] + [x for b in d.get("blocks", []) for x in b["entities"]] if e["kind"] == "table"]
     if any("breaks" in t or (t.get("source") or {}).get("kind") == "extraction"
@@ -2985,7 +2983,7 @@ def document(d):
         return any(n.get("indexes") or indexed(n.get("children", [])) for n in nodes)
 
     if indexed(d.get("layers", [])):
-        # A layer's indexes (docs/adr/0758).
+        # A layer's indexes.
         schema = max(schema, 136)
     rules = [c["rule"] for c in d.get("constraints", {}).get("constraints", [])]
     if any(type(r.get(k)) is dict and r[k]["element"]["kind"] == "arcEdge" for r in rules for k in ("a", "b", "axis")):
@@ -3005,42 +3003,42 @@ def document(d):
         # A constraint naming a column's side (docs/adr/8049 §3).
         schema = max(schema, 244)
     if any("version" in x or "revision" in x for x in d["settings"].get("road", {}).get("drawings", [])):
-        # A road drawing's record with the version that drew it and the revision its write made (docs/adr/2840).
+        # A road drawing's record with the version that drew it and the revision its write made.
         schema = max(schema, 209)
     if any("approvedObjects" in i for i in d["settings"].get("mapWork", {}).get("items", [])):
-        # A map work item's approval with its objects' digests (docs/adr/2880).
+        # A map work item's approval with its objects' digests.
         schema = max(schema, 210)
     if any("approvedParts" in i for i in d["settings"].get("mapWork", {}).get("items", [])):
-        # And its objects' parts' digests (docs/adr/3280).
+        # And its objects' parts' digests.
         schema = max(schema, 211)
     if any(x.get("command") == "cad.pipes.profile" or any(s.get("kind") == "network" for s in x.get("sources", []))
            for x in d["settings"].get("road", {}).get("drawings", [])):
-        # A pipe run profile kept as a drawing, a network its source (docs/adr/3560).
+        # A pipe run profile kept as a drawing, a network its source.
         schema = max(schema, 212)
     if any("approvedValues" in i for i in d["settings"].get("mapWork", {}).get("items", [])):
-        # A map work item's approval with its objects' values (docs/adr/3680).
+        # A map work item's approval with its objects' values.
         schema = max(schema, 213)
     if any(e.get("op") == "paste" for s in d["settings"].get("road", {}).get("surfaces", []) for e in s.get("edits", [])):
-        # A terrain surface's edit that pastes another surface (docs/adr/3920).
+        # A terrain surface's edit that pastes another surface.
         schema = max(schema, 214)
     if any("decision" in n for n in d["settings"].get("reviewNotes", [])):
-        # A review note recording a decision (docs/adr/4140).
+        # A review note recording a decision.
         schema = max(schema, 215)
     if "parcelRegister" in d["settings"]:
-        # The parcel register (docs/adr/4220).
+        # The parcel register.
         schema = max(schema, 216)
         register = d["settings"]["parcelRegister"]
         if register.get("lengths") or register.get("drafts") or any("approval" in x for x in register["documents"]):
-            # Its stated lengths, drafts, a document's approval (docs/adr/5020).
+            # Its stated lengths, drafts, a document's approval.
             schema = max(schema, 249)
     if "zoningPlan" in d["settings"]:
-        # A zoning plan's kept symbol choices and plan change drafts (docs/adr/5040).
+        # A zoning plan's kept symbol choices and plan change drafts.
         schema = max(schema, 250)
     if d["settings"].get("surveyAdjustments"):
-        # The adjustments the project keeps (docs/adr/5200).
+        # The adjustments the project keeps.
         schema = max(schema, 252)
     if d["settings"].get("monitoringReviews"):
-        # The monitoring reviews the project keeps (docs/adr/5220).
+        # The monitoring reviews the project keeps.
         schema = max(schema, 253)
     if d["settings"].get("toolLayers"):
         # The layer each annotation tool draws on (usage review UR-003).
@@ -3050,7 +3048,7 @@ def document(d):
         return any("mobile" in n or on_phone(n["children"]) for n in nodes)
 
     if on_phone(d["layers"]):
-        # A node's place on the mobile clients (docs/adr/9198).
+        # A node's place on the mobile clients.
         schema = max(schema, 256)
     if any(e["kind"] == "text" and "labelOf" in e and "labelScale" not in e for e in d["entities"]):
         # A point's name, a text linked without a scale (docs/adr/9314).
@@ -3208,22 +3206,22 @@ def document(d):
     def extended(nodes):
         return any("extension" in n.get("derivation", {}) or "environment" in n.get("derivation", {})
                    or extended(n.get("children", [])) for n in nodes)
-    # GIS data 2 (docs/adr/9101 §3): a data layer.
+    # GIS data 2: a data layer.
     def data_layers(nodes):
         return any("data" in n or data_layers(n.get("children", [])) for n in nodes)
-    # GIS data 4 (docs/adr/9105 §4): a layer's class counts shown.
+    # GIS data 4: a layer's class counts shown.
     def counted(nodes):
         return any(n.get("classCounts") is not None or counted(n.get("children", [])) for n in nodes)
-    # GIS data 5 (docs/adr/9114 §1): a data layer whose rows are texts.
+    # GIS data 5: a data layer whose rows are texts.
     def text_tables(nodes):
         return any("text" in n.get("data", {}) or text_tables(n.get("children", [])) for n in nodes)
-    # GIS data 6 (docs/adr/9135): a relation by a parent key.
+    # GIS data 6: a relation by a parent key.
     def keyed_relations(settings):
         return any("parentKey" in r for r in (settings or {}).get("relations", []))
-    # GIS data 7 (docs/adr/9192): where a layer's objects were copied from.
+    # GIS data 7: where a layer's objects were copied from.
     def origins(nodes):
         return any("origin" in n or origins(n.get("children", [])) for n in nodes)
-    # GIS data 3 (docs/adr/9104 §2): the data layers' edit grouping.
+    # GIS data 3: the data layers' edit grouping.
     gis = (7 if origins(d["layers"]) else 6 if keyed_relations(d.get("settings")) else 5 if text_tables(d["layers"])
            else 4 if counted(d["layers"])
            else 3 if "editGrouping" in d.get("settings", {})
@@ -3240,20 +3238,20 @@ def document(d):
 
 
 def schema_of(entities, blocks=None, layers=(), settings=None, has_sheets=False, has_requests=False, has_arrays=False, has_constraints=False, has_dimension_sets=False):
-    """The oldest schema that holds the drawing: 53 with associative arrays (docs/adr/0300), 44 with the project's sheet book (docs/adr/0251), 43 with a dimension's references (docs/adr/0249 §4), 42 with the project's address data (docs/adr/0229 §2), 41 with a layer's composition (docs/adr/0226 §3, §4), 40 with an object's
-    attachments or a layer's actions or card (docs/adr/0225), 39 with vertex measures (docs/adr/0224), 38 with a raster's
-    dataset or its look's edges (docs/adr/0243 §6), 37 with the settings' variables (docs/adr/0214 §2.3), 36 with the
+    """The oldest schema that holds the drawing: 53 with associative arrays (docs/adr/0300), 44 with the project's sheet book (docs/adr/0251), 43 with a dimension's references (docs/adr/0249 §4), 42 with the project's address data, 41 with a layer's composition (docs/adr/0226 §3, §4), 40 with an object's
+    attachments or a layer's actions or card (docs/adr/0225), 39 with vertex measures, 38 with a raster's
+    dataset or its look's edges, 37 with the settings' variables, 36 with the
     label engine's fields, a layer's labelling or an object's
-    labels pinned by hand (docs/adr/0212 §2), 35 with a layer's filter (docs/adr/0211 §2), 34 with a layer's time
+    labels pinned by hand, 35 with a layer's filter, 34 with a layer's time
     setting, a scenario or a scenario layer's base
-    layer (docs/adr/0210 §2), 33 with the project's networks (docs/adr/0209 §2), 32 with a layer drawn
+    layer, 33 with the project's networks, 32 with a layer drawn
     from a map service or one whose objects came from
-    a source, or the project's connections (docs/adr/0208 §2), 31 with a point cloud or a raster read from an address, only in the
-    drawing (docs/adr/0207), 30 with the project's annotation heights, a dimension style's or a
+    a source, or the project's connections, 31 with a point cloud or a raster read from an address, only in the
+    drawing, 30 with the project's annotation heights, a dimension style's or a
     dimension's lines, a leader's arrowhead's size or one of the DXF arrowheads, in the drawing or a block definition
-    (docs/adr/0205), 29 with a raster, only in the drawing (docs/adr/0204 §2), 28 with the
-    survey settings' a priori standard deviations (docs/adr/0203 §1), 27 with the project's topology settings (docs/adr/0202 §7), 26 with a
-    layer's fields (docs/adr/0199 §1), 25 with a text along a
+    (docs/adr/0205), 29 with a raster, only in the drawing, 28 with the
+    survey settings' a priori standard deviations, 27 with the project's topology settings, 26 with a
+    layer's fields, 25 with a text along a
     curve, in the drawing or a block definition
     (docs/adr/0196), 24 with a picture, only in the drawing (docs/adr/0192), 23 with a hatch's pattern of families or gradient (a field of theirs) or
     its tie, in the drawing or a block definition (docs/adr/0186), 22 with a table, only in the drawing (docs/adr/0184), 21 with a text or a dimension style or a text's face or a dimension's look,
@@ -3261,8 +3259,8 @@ def schema_of(entities, blocks=None, layers=(), settings=None, has_sheets=False,
     drawing or a block definition (docs/adr/0182 §1), 19 with layer states (docs/adr/0177 §4), 18 with a text that writes an
     object's label (docs/adr/0175 §4), 17
     with a multi-part polyline or a multi-point object, in the drawing or
-    a block definition (docs/adr/0174), 16 with the survey settings' ground height or reduction to the grid
-    (docs/adr/0171), 15 with their traverse tolerances, 14 with survey settings (docs/adr/0169 §3), 13 with the project's
+    a block definition (docs/adr/0174), 16 with the survey settings' ground height or reduction to the grid,
+ 15 with their traverse tolerances, 14 with survey settings, 13 with the project's
     own systems or datum choices (docs/adr/0168), 12 with a second coordinate system (docs/adr/0167 §1), 11 with a local
     project's drawing unit (docs/adr/0165 §2), 10 with a layer's own snapping (docs/adr/0163 §4), 9 with one of
     schema 9's dimension kinds, a dimension's mask or a
@@ -3337,26 +3335,26 @@ def schema_of(entities, blocks=None, layers=(), settings=None, has_sheets=False,
         return 109
     if any(e["kind"] == "space" and (e.get("columns", "ignore") != "ignore" or e.get("broken") in ("noFreeArea", "invalidBoundarySource")) for e in entities):
         return 108
-    # Schema 107 (docs/adr/0638 §5): a layer field whose values do not leave the drawing.
+    # Schema 107: a layer field whose values do not leave the drawing.
     def withheld(nodes):
         return any(any("withheld" in f for f in n.get("fields", [])) or withheld(n.get("children", [])) for n in nodes)
     if withheld(layers):
         return 107
-    # Schema 106 (docs/adr/0633 §3): a layer's dataset description or derivation record.
+    # Schema 106: a layer's dataset description or derivation record.
     def described(nodes):
         return any("dataset" in n or "derivation" in n or described(n.get("children", [])) for n in nodes)
     if described(layers):
         return 106
-    # Schema 105 (docs/adr/0632 §4): a join view reading a source's table or summing its joined records.
+    # Schema 105: a join view reading a source's table or summing its joined records.
     if any("source" in v or "aggregates" in v for v in (settings or {}).get("joinViews", [])):
         return 105
-    # Schema 104 (docs/adr/0629 §5): a layer field of a kind of its own.
+    # Schema 104: a layer field of a kind of its own.
     def wide(nodes):
         return any(any(f["kind"] in WIDE_KINDS for f in n.get("fields", [])) or wide(n.get("children", []))
                    for n in nodes)
     if wide(layers):
         return 104
-    # Schema 103 (docs/adr/0627 §3): a raster showing a GeoPackage tile table.
+    # Schema 103: a raster showing a GeoPackage tile table.
     if any(e["kind"] == "raster" and "tiles" in e for e in entities):
         return 103
     # Schema 102 (docs/adr/0622 §5): a layer's type, the project's Otomatik seçim.
@@ -3373,45 +3371,45 @@ def schema_of(entities, blocks=None, layers=(), settings=None, has_sheets=False,
     # Schema 99 (docs/adr/0589): a topology exception's geometry digest.
     if any("digest" in x for x in (settings or {}).get("topology", {}).get("exceptions", [])):
         return 99
-    # Schema 98 (docs/adr/0583): a layer's source system, the map's system.
+    # Schema 98: a layer's source system, the map's system.
     def source_crs(nodes):
         return any("sourceCrs" in n or source_crs(n.get("children", [])) for n in nodes)
     if "mapSrid" in (settings or {}) or source_crs(layers):
         return 98
-    # Schema 97 (docs/adr/0569): the project's links of event layers to their routes.
+    # Schema 97: the project's links of event layers to their routes.
     if "linearEvents" in (settings or {}):
         return 97
-    # Schema 96 (docs/adr/0568): a closure's weekdays or hours.
+    # Schema 96: a closure's weekdays or hours.
     if any("days" in n.get("closures", {}) or "hours" in n.get("closures", {}) for n in (settings or {}).get("networks", [])):
         return 96
-    # Schema 95 (docs/adr/0567): a network's vehicle profiles or dated closures.
+    # Schema 95: a network's vehicle profiles or dated closures.
     if any("profiles" in n or "closures" in n for n in (settings or {}).get("networks", [])):
         return 95
-    # Schema 94 (docs/adr/0562): a device's configurations, the subnetworks' keepCurrent.
+    # Schema 94: a device's configurations, the subnetworks' keepCurrent.
     if any(any("by" in d or "configs" in d for d in n.get("terminals", {}).get("devices", []))
            or n.get("subnetworks", {}).get("keepCurrent") for n in (settings or {}).get("networks", [])):
         return 94
-    # Schema 93 (docs/adr/0557): a network's terminals or subnetworks.
+    # Schema 93: a network's terminals or subnetworks.
     if any("terminals" in n or "subnetworks" in n for n in (settings or {}).get("networks", [])):
         return 93
-    # Schema 92 (docs/adr/0553 §1): a base's field records.
+    # Schema 92: a base's field records.
     if any("fields" in b for b in (settings or {}).get("sourceBases", [])):
         return 92
-    # Schema 91 (docs/adr/0538 §1): the bound layers' bases.
+    # Schema 91: the bound layers' bases.
     if "sourceBases" in (settings or {}):
         return 91
-    # Schema 90 (docs/adr/0537): a layer time's system time attributes.
+    # Schema 90: a layer time's system time attributes.
     def recorded(nodes):
         return any(any(k in n.get("time", {}) for k in ("recordedStart", "recordedEnd")) or recorded(n["children"]) for n in nodes)
     if recorded(layers):
         return 90
-    # Schema 89 (docs/adr/0527): the project's join views.
+    # Schema 89: the project's join views.
     if "joinViews" in (settings or {}):
         return 89
-    # Schema 88 (docs/adr/0518 §1): a raster's georeference record.
+    # Schema 88: a raster's georeference record.
     if any(e["kind"] == "raster" and "georef" in e for e in entities):
         return 88
-    # Schema 87 (docs/adr/0521): a network's turns or levels, a speed cost's time profile.
+    # Schema 87: a network's turns or levels, a speed cost's time profile.
     if any("turns" in n or "levels" in n or any(c.get("periods") for c in n.get("costs", []))
            for n in (settings or {}).get("networks", [])):
         return 87
@@ -3456,7 +3454,7 @@ def schema_of(entities, blocks=None, layers=(), settings=None, has_sheets=False,
     # Schema 75 (docs/adr/0339): a wall, a wall style or the architectural settings.
     if any(e["kind"] == "wall" for e in entities) or "wallStyles" in (settings or {}) or "arch" in (settings or {}):
         return 75
-    # Schema 74 (docs/adr/0503): a layer bound to its source.
+    # Schema 74: a layer bound to its source.
     if "sources" in (settings or {}):
         return 74
     # Schema 73 (docs/adr/0334): constraints or parameters.
@@ -3525,7 +3523,7 @@ def schema_of(entities, blocks=None, layers=(), settings=None, has_sheets=False,
     def line_patterned(nodes):
         return any("linePattern" in n.get("style", {}) or line_patterned(n.get("children", [])) for n in nodes)
 
-    # Schema 72 (docs/adr/0401): a form of the project, or a layer field's stable id.
+    # Schema 72: a form of the project, or a layer field's stable id.
     def keyed(nodes):
         return any(any("id" in f or f.get("multiple") or f["kind"] in ("datetime", "time")
                        or any(c.get("retired") for c in f.get("values", [])) or "split" in f or "merge" in f
@@ -3535,7 +3533,7 @@ def schema_of(entities, blocks=None, layers=(), settings=None, has_sheets=False,
                        for f in n.get("fields", []))
                    or keyed(n.get("children", [])) for n in nodes)
 
-    # A record without a geometry is schema 72's too (docs/adr/0410 §2).
+    # A record without a geometry is schema 72's too.
     def styled(nodes):
         return any(n.get("tableStyles") or n.get("subtypes") or n.get("contingents") or n.get("rules")
                    or styled(n.get("children", []))
@@ -4000,7 +3998,7 @@ def broken(minimal_content, minimal_file):
     files["elevation-infinity.kcad"] = in_schema(4, line(zb=infinity))
     files["elevation-int.kcad"] = in_schema(4, path("polyline", 3, zs=array([f64(101.5), uint(102), f64(103.25)])))
     files["line-elevation-null.kcad"] = in_schema(4, line(za=b"\xf6"))
-    # Vertex measures are schema 39's (docs/adr/0224): in schema 38 unknown fields; an area has none (an unknown
+    # Vertex measures are schema 39's: in schema 38 unknown fields; an area has none (an unknown
     # field there); `ms` has one entry per vertex, a line's end without one no key, as the elevations.
     files["measures-in-schema-38.kcad"] = in_schema(38, line(ma=f64(0.0), mb=f64(10.0)))
     files["measures-in-polygon.kcad"] = in_schema(39, path("polygon", 4, ms=elevations([0.0, 1.0, 2.0, 3.0])))
@@ -4072,7 +4070,7 @@ def broken(minimal_content, minimal_file):
     # A block definition's text names no object: its objects have no persistent ids (docs/adr/0175 §4).
     block_text = cmap({"text": cmap({"attrs": cmap({}), "layerId": text("0"), "p": point({"x": 0.0, "y": 0.0}), "text": text("A"), "height": f64(1.0), "rotation": f64(0.0), "labelOf": of, "labelScale": f64(1000.0)})})
     files["block-text-label-of.kcad"] = with_blocks([block(1, "Pafta", [block_text])], version=18)
-    # Nor is a definition's object's label pinned (docs/adr/0212 §2): its objects have no persistent ids.
+    # Nor is a definition's object's label pinned: its objects have no persistent ids.
     block_pinned = cmap({"circle": cmap({"attrs": cmap({}), "layerId": text("0"), "c": point({"x": 0.0, "y": 0.0}), "r": f64(0.5),
                                          "labelPins": array([cmap({"hidden": boolean(True)})])})})
     files["label-pins-in-block.kcad"] = with_blocks([block(1, "Rögar", [block_pinned])], version=36)
@@ -4460,7 +4458,7 @@ def broken(minimal_content, minimal_file):
     files["image-opacity-low.kcad"] = in_schema(24, image_of(opacity=f64(0.05)))
     files["image-mirror-false.kcad"] = in_schema(24, image_of(mirror=boolean(False)))
     files["image-file-line-break.kcad"] = in_schema(24, image_of(asset=None, file=text("foto/\nsaha.jpg")))
-    # A raster is schema 29's (docs/adr/0204 §2): in schema 28 an unknown kind; only in the drawing; an affine that
+    # A raster is schema 29's: in schema 28 an unknown kind; only in the drawing; an affine that
     # inverts, a size and bands within their bounds, one source, a look that suits its bands with its fields' defaults
     # left out, an opacity from 0.1 to 1.
     raster_affine = floats([487100.0, 0.5, 0.0, 4420800.0, 0.0, -0.5])
@@ -4488,12 +4486,12 @@ def broken(minimal_content, minimal_file):
     files["raster-invert-false.kcad"] = in_schema(29, raster_of(style=gray(invert=boolean(False))))
     files["raster-bilinear-written.kcad"] = in_schema(29, raster_of(style=gray(resampling=text("bilinear"))))
     files["raster-opacity-low.kcad"] = in_schema(29, raster_of(opacity=f64(0.05)))
-    # Schema 31 (docs/adr/0207): a raster's address beside its file is two sources; an address that is not HTTP; in
+    # Schema 31: a raster's address beside its file is two sources; an address that is not HTTP; in
     # schema 30 an unknown field.
     files["raster-url-in-schema-30.kcad"] = in_schema(30, raster_of(file=None, url=text("https://ornek.org/orto.tif")))
     files["raster-url-and-file.kcad"] = in_schema(31, raster_of(url=text("https://ornek.org/orto.tif")))
     files["raster-url-ftp.kcad"] = in_schema(31, raster_of(file=None, url=text("ftp://ornek.org/orto.tif")))
-    # A raster's NetCDF variable and its look's mesh lines are schema 38's (docs/adr/0243 §6): in schema 37 unknown
+    # A raster's NetCDF variable and its look's mesh lines are schema 38's: in schema 37 unknown
     # fields; one band; names given; no empty list, no false; an index within its values; one time dimension, its values
     # not falling; following the slider needs it; lines only on a mesh, as #RRGGBB.
     def dim_of(**extra):
@@ -4517,7 +4515,7 @@ def broken(minimal_content, minimal_file):
     files["edges-in-schema-37.kcad"] = in_schema(37, raster_of(bands=uint(1), style=gray(edges=text("#203040"))))
     files["edges-without-mesh.kcad"] = in_schema(38, raster_of(bands=uint(1), style=gray(edges=text("#203040")), dataset=dataset_of(mesh=None)))
     files["edges-not-a-colour.kcad"] = in_schema(38, raster_of(bands=uint(1), style=gray(edges=text("lacivert")), dataset=dataset_of()))
-    # A point cloud is schema 31's (docs/adr/0207 §3): in schema 30 an unknown kind; only in the drawing; files each
+    # A point cloud is schema 31's: in schema 30 an unknown kind; only in the drawing; files each
     # with one source, the points their sum, bounds in order, a look whose range a ramp needs, its defaults left out,
     # a size from 0.5 to 32, an opacity from 0.1 to 1.
     cloud_bounds = floats([487600.0, 4420300.0, 838.9, 487720.0, 4420390.0, 862.7])
@@ -4531,7 +4529,7 @@ def broken(minimal_content, minimal_file):
         body = {**common, "sources": array(sources if sources is not None else [cloud_file()]), "bounds": cloud_bounds, "count": uint(71212), "srid": uint(5256), "style": look, **extra}
         return cmap({"pointcloud": cmap({k: v for k, v in body.items() if v is not None})})
 
-    # A record without a geometry (docs/adr/0410 §2): not in a block, no field of its own.
+    # A record without a geometry: not in a block, no field of its own.
     # Nor a slab: its walls are the drawing's (docs/adr/0722 §1).
     files["slab-in-block.kcad"] = with_blocks([block(1, "Döşeme", [cmap({"slab": cmap({"attrs": cmap({}), "layerId": text("0"),
         "slab": opaque({"parts": [{"outer": {"pts": [{"x": 0.0, "y": 0.0}, {"x": 1.0, "y": 0.0}, {"x": 1.0, "y": 1.0}]}}],
@@ -4646,7 +4644,7 @@ def broken(minimal_content, minimal_file):
     files["layer-snap-empty-kinds.kcad"] = container(root(snapped(cmap({"kinds": array([])})), version=uint(10)))
     files["layer-snap-unknown-kind.kcad"] = container(root(snapped(cmap({"kinds": array([text("quadrant")])})), version=uint(10)))
     files["layer-snap-repeated-kind.kcad"] = container(root(snapped(cmap({"kinds": array([text("endpoint"), text("endpoint")])})), version=uint(10)))
-    # A layer's fields are schema 26's (docs/adr/0199 §1): in schema 25 an unknown field; on a group, an empty list, a
+    # A layer's fields are schema 26's: in schema 25 an unknown field; on a group, an empty list, a
     # name twice (folded), a default that is not the canonical text, `required: false`, an unknown kind, a fraction
     # digit count on a text, a negative length a bad value; an unknown key, a field without its kind, a value without
     # its label refused as such.
@@ -4680,8 +4678,8 @@ def broken(minimal_content, minimal_file):
     files["layer-fields-without-kind.kcad"] = with_fields([cmap({"name": text("Ada")})])
     files["layer-fields-choice-without-label.kcad"] = with_fields([field(values=array([cmap({"code": text("K")})]))])
 
-    # A layer's map service, where its objects came from and the project's connections are schema 32's
-    # (docs/adr/0208 §2, §10): in schema 31 unknown fields; a service or a source on a group, both on one layer, an
+    # A layer's map service, where its objects came from and the project's connections are schema 32's:
+    # in schema 31 unknown fields; a service or a source on a group, both on one layer, an
     # object on a service layer, a connection named that the project has not, and every rule of the contract's
     # `problem`s broken one at a time; flags written false and empty lists refused as such.
     osm = {"kind": text("xyz"), "url": text("https://tile.openstreetmap.org/{z}/{x}/{y}.png")}
@@ -4773,7 +4771,7 @@ def broken(minimal_content, minimal_file):
     files["connection-scope-not-oauth2.kcad"] = connected([conn(auth="bearer", scope=text("read"))])
     files["connection-secret.kcad"] = connected([conn(auth="basic", password=text("gizli"))])
 
-    # The project's variables are schema 37's (docs/adr/0214 §2.3): in schema 36 an unknown field; every rule of the
+    # The project's variables are schema 37's: in schema 36 an unknown field; every rule of the
     # contract's `variables_problem` broken one at a time; an empty list and an unknown field refused as such.
     def var(**fields_):
         base = {"kind": text("text"), "name": text("is_no")}
@@ -4794,7 +4792,7 @@ def broken(minimal_content, minimal_file):
     files["variable-unknown-field.kcad"] = with_variables([var(note=text("x"))])
     files["variable-no-kind.kcad"] = with_variables([cmap({"name": text("is_no")})])
 
-    # The project's networks are schema 33's (docs/adr/0209 §2): in schema 32 an unknown field; every rule of the
+    # The project's networks are schema 33's: in schema 32 an unknown field; every rule of the
     # contract's `networks_problem` broken one at a time; an empty list and a direction's field or values with another
     # kind than a field refused as such.
     def net(**fields_):
@@ -4838,7 +4836,7 @@ def broken(minimal_content, minimal_file):
     files["network-cost-field-speed.kcad"] = networked([net(costs=array([cost(name="Ücret", kind="field", speed=f64(5.0))]))])
     files["network-costs-empty.kcad"] = networked([net(costs=array([]))])
     files["network-closed-blank.kcad"] = networked([net(closed=text("  "))])
-    # A network's turns, levels and a speed cost's periods are schema 87's (docs/adr/0521): in schema 86 unknown
+    # A network's turns, levels and a speed cost's periods are schema 87's: in schema 86 unknown
     # fields; an empty list, a zero delay and every rule of the contract's broken one at a time.
     turning = lambda **t: cmap({"uTurns": text("deadEnds"), **t})  # noqa: E731
     period = lambda a, b, **x: cmap({"from": uint(a), "to": uint(b), **x})  # noqa: E731
@@ -4861,7 +4859,7 @@ def broken(minimal_content, minimal_file):
     files["network-periods-on-field-cost.kcad"] = networked(
         [net(costs=array([cost(name="Ücret", kind="field", periods=array([period(420, 570, factor=f64(0.5))]))]))], schema=87)
 
-    # A network's terminals and subnetworks are schema 93's (docs/adr/0557): in schema 92 unknown fields; every rule of
+    # A network's terminals and subnetworks are schema 93's: in schema 92 unknown fields; every rule of
     # the contract's broken one at a time.
     device = lambda **d: cmap({"layer": text("vana"), "terminals": array([cmap({"id": text("giris"), "name": text("Giriş")}), cmap({"id": text("cikis"), "name": text("Çıkış")})]),  # noqa: E731
                                "paths": array([array([text("giris"), text("cikis")])]), **d})
@@ -4885,7 +4883,7 @@ def broken(minimal_content, minimal_file):
     files["network-subnetworks-unknown-reach.kcad"] = networked([on_valve(subnetworks=subnet(reach=text("upstream")))], schema=93)
     files["network-subnetworks-over-a-read-field.kcad"] = networked([on_valve(subnetworks=subnet(name=text("Ad"), attribute=text("Ad")))], schema=93)
 
-    # A device's configurations and the subnetworks' keepCurrent are schema 94's (docs/adr/0562): in schema 93 unknown
+    # A device's configurations and the subnetworks' keepCurrent are schema 94's: in schema 93 unknown
     # fields; every rule of the contract's `configs_problem` broken one at a time.
     config = lambda value="üç-yollu", **c: cmap({"value": text(value), "terminals": array([cmap({"id": text("a"), "name": text("A")}), cmap({"id": text("b"), "name": text("B")}), cmap({"id": text("c"), "name": text("C")})]),  # noqa: E731
                                                   "paths": array([array([text("a"), text("b"), text("c")])]), **c})
@@ -4903,7 +4901,7 @@ def broken(minimal_content, minimal_file):
     files["network-configs-by-over-subnetworks.kcad"] = networked([on_valve(terminals=configured(), subnetworks=subnet(attribute=text("tip")))], schema=94)
     files["network-keep-current-false.kcad"] = networked([on_valve(subnetworks=subnet(keepCurrent=boolean(False)))], schema=94)
 
-    # A network's vehicle profiles and dated closures are schema 95's (docs/adr/0567): in schema 94 unknown fields;
+    # A network's vehicle profiles and dated closures are schema 95's: in schema 94 unknown fields;
     # every rule of the contract's `profiles_problem` and the closures' broken one at a time.
     limit = lambda field="agirlik", value=7.5: cmap({"field": text(field), "value": f64(value)})  # noqa: E731
     forbid = lambda field="tur", *values: cmap({"field": text(field), "values": array([text(v) for v in (values or ("yaya",))])})  # noqa: E731
@@ -4926,7 +4924,7 @@ def broken(minimal_content, minimal_file):
     files["network-closures-same-field.kcad"] = networked([dated("kapanis", "kapanis")], schema=95)
     files["network-closures-blank.kcad"] = networked([dated(" ", "kapanis_son")], schema=95)
 
-    # A closure's weekdays and hours are schema 96's (docs/adr/0568): in schema 95 unknown fields; a blank field and
+    # A closure's weekdays and hours are schema 96's: in schema 95 unknown fields; a blank field and
     # two fields alike refused.
     timed = lambda **x: net(closures=cmap({"from": text("kapanis_bas"), "to": text("kapanis_son"), **x}))  # noqa: E731
     files["network-closure-days-in-schema-95.kcad"] = networked([timed(days=text("gunler"))], schema=95)
@@ -4935,7 +4933,7 @@ def broken(minimal_content, minimal_file):
     files["network-closure-hours-untrimmed.kcad"] = networked([timed(hours=text("saatler "))], schema=96)
     files["network-closure-hours-same-as-day.kcad"] = networked([timed(days=text("gunler"), hours=text("kapanis_bas"))], schema=96)
 
-    # The project's address data is schema 42's (docs/adr/0229 §2): in schema 41 an unknown field; every rule of the
+    # The project's address data is schema 42's: in schema 41 an unknown field; every rule of the
     # contract's `address_locators_problem` broken one at a time; an empty list, an empty area list and a field's empty
     # name refused as such.
     def locator(**fields_):
@@ -5022,7 +5020,7 @@ def broken(minimal_content, minimal_file):
     files["address-unknown-field.kcad"] = addressed([locator(note=text("x"))])
     files["address-no-min-score.kcad"] = addressed([locator(minScore=None)])
 
-    # A layer's time setting, a group's scenario and a scenario layer's base layer are schema 34's (docs/adr/0210 §2):
+    # A layer's time setting, a group's scenario and a scenario layer's base layer are schema 34's:
     # in schema 33 unknown fields; every rule of the contract's `LayerTime::problem`, `ScenarioInfo::problem` and
     # `scenarios_problem` broken one at a time.
     def timed(**f):
@@ -5042,7 +5040,7 @@ def broken(minimal_content, minimal_file):
     files["scenario-note-blank.kcad"] = on_layer({"scenario": cmap({"note": text("")})}, node_type="group", schema=34)
     files["replaces-outside-scenario.kcad"] = on_layer({"replaces": text("yol")}, schema=34)
 
-    # A layer's filter is schema 35's (docs/adr/0211 §2): in schema 34 an unknown field; every rule of the contract's
+    # A layer's filter is schema 35's: in schema 34 an unknown field; every rule of the contract's
     # `LayerFilter::problem` and `filters_problem` broken one at a time.
     one_id = blob(uid_bytes("0192f5a1-7777-7000-8000-000000000601"))
 
@@ -5108,7 +5106,7 @@ def broken(minimal_content, minimal_file):
     files["filter-object-nil.kcad"] = on_layer({"filter": filtered_(objects=array([blob(bytes(16))]))}, schema=35)
     files["filter-unknown-field.kcad"] = on_layer({"filter": filtered_(scope=text("view"))}, schema=35)
 
-    # The label engine is schema 36's (docs/adr/0212 §2): in schema 35 a layer style's `labels`, a label style's engine
+    # The label engine is schema 36's: in schema 35 a layer style's `labels`, a label style's engine
     # fields and an object's `labelPins` are unknown fields; every rule of the contract's `style_problem`,
     # `layer_labels_problem`, `pins_problem` and `labels_problem` broken one at a time.
     def labelled_(labels=None, label=None, node_type="layer", schema=36, entities=None):
@@ -5258,7 +5256,7 @@ def broken(minimal_content, minimal_file):
         "ED50", "TUREF", helmert=seven, grid=cmap({"id": text("a" * 64), "file": text("g.gsb"), "size": uint(10)}))]))
     files["datum-transform-grid-id.kcad"] = with_settings(13, srid=5254, datumTransforms=array([choice(
         "ED50", "TUREF", grid=cmap({"id": text("A" * 64), "file": text("g.gsb"), "size": uint(10)}))]))
-    # The survey settings are schema 14's (docs/adr/0169 §3): an unknown field in schema 13; at least one, k within
+    # The survey settings are schema 14's: an unknown field in schema 13; at least one, k within
     # [−1, 1], tolerances above zero, no other key.
     files["survey-in-schema-13.kcad"] = with_settings(13, survey=cmap({"refraction": f64(0.14)}))
     files["survey-empty.kcad"] = with_settings(14, survey=cmap({}))
@@ -5268,13 +5266,13 @@ def broken(minimal_content, minimal_file):
     # The traverse tolerances are schema 15's: unknown fields in schema 14, above zero.
     files["survey-traverse-in-schema-14.kcad"] = with_settings(14, survey=cmap({"twoWay": f64(0.01)}))
     files["survey-two-way-zero.kcad"] = with_settings(15, survey=cmap({"twoWay": f64(0.0)}))
-    # The ground is schema 16's (docs/adr/0171): unknown fields in schema 15; a height within [−500, 9000] m, the
+    # The ground is schema 16's: unknown fields in schema 15; a height within [−500, 9000] m, the
     # reduction to the grid only with one, a bool.
     files["survey-ground-in-schema-15.kcad"] = with_settings(15, survey=cmap({"groundHeight": f64(850.0)}))
     files["survey-ground-range.kcad"] = with_settings(16, survey=cmap({"groundHeight": f64(9500.0)}))
     files["survey-reduce-without-height.kcad"] = with_settings(16, survey=cmap({"reduceToGrid": b"\xf5"}))
     files["survey-reduce-not-bool.kcad"] = with_settings(16, survey=cmap({"groundHeight": f64(850.0), "reduceToGrid": uint(1)}))
-    # The a priori standard deviations are schema 28's (docs/adr/0203 §1): unknown fields in schema 27; a deviation
+    # The a priori standard deviations are schema 28's: unknown fields in schema 27; a deviation
     # above zero, the parts per million not below.
     files["survey-sigma-in-schema-27.kcad"] = with_settings(27, survey=cmap({"sigmaDirection": f64(1.5e-5)}))
     files["survey-sigma-zero.kcad"] = with_settings(28, survey=cmap({"sigmaDistance": f64(0.0)}))
@@ -5302,7 +5300,7 @@ def broken(minimal_content, minimal_file):
     files["line-type-scale-one.kcad"] = with_settings(56, lineTypeScale=f64(1.0))
     files["line-types-empty.kcad"] = with_settings(56, lineTypes=array([]))
     files["line-types-same-name.kcad"] = with_settings(56, lineTypes=array([line_type_of("KESIK"), line_type_of("kesik")]))
-    # The topology settings are schema 27's (docs/adr/0202 §7): an unknown field in schema 26; not empty, a tolerance in
+    # The topology settings are schema 27's: an unknown field in schema 26; not empty, a tolerance in
     # range, a rule's id neither empty nor twice, a known kind, another layer only and always between two layers and
     # never the rule's own, a value only where a kind takes one, an angle below a right angle, an exception's rule there.
     trule = lambda i="r1", kind="mustNotOverlap", **more: cmap({"id": text(i), "kind": text(kind), "layer": text("0"), **more})
@@ -5683,7 +5681,7 @@ def build():
     out["broken/constraints-reference-written.kcad"] = constraints_broken(lambda d: param(d, "d3").update(expression="7"))
     out["broken/constraints-unknown-field.kcad"] = constraints_broken(lambda d: d["constraints"]["constraints"][0].update(weight=1.0))
     out["forms.kcad"] = container(document(load("forms.json")))
-    # The layers bound to their sources (docs/adr/0503): schema 74's; in schema 73 an unknown field; an empty list, an id
+    # The layers bound to their sources: schema 74's; in schema 73 an unknown field; an empty list, an id
     # twice, a short revision and a relative path refused.
     out["sources.kcad"] = container(document(load("sources.json")))
     src_payload = document(load("sources.json"))
@@ -5702,10 +5700,10 @@ def build():
     out["broken/sources-relative-absolute.kcad"] = sources_broken(lambda s: s[0].update(relative="/veri/kadastro.gpkg"))
     out["broken/sources-relative-climbs.kcad"] = sources_broken(lambda s: s[0].update(relative="veri/../../kadastro.gpkg"))
     out["broken/sources-database-relative.kcad"] = sources_broken(lambda s: s[2].update(relative="veri/kent"))
-    # A part's area (docs/adr/0510): its minimum below its maximum; a database's table has none yet.
+    # A part's area: its minimum below its maximum; a database's table has none yet.
     out["broken/sources-extent-reversed.kcad"] = sources_broken(lambda s: s[0].update(extent=[487100.0, 4420000.0, 487000.0, 4420100.0]))
     out["broken/sources-database-extent.kcad"] = sources_broken(lambda s: s[2].update(extent=[0.0, 0.0, 1.0, 1.0]))
-    # Pins parked for the rows outside a part (docs/adr/0578 §3): each object once, with pins and a key value.
+    # Pins parked for the rows outside a part: each object once, with pins and a key value.
     out["broken/sources-parked-twice.kcad"] = sources_broken(
         lambda s: s[0]["parked"].append(dict(s[0]["parked"][0])))
     out["broken/sources-parked-no-pins.kcad"] = sources_broken(lambda s: s[0]["parked"][1].update(pins=[]))
@@ -5886,7 +5884,7 @@ def build():
     out["broken/heights-epoch-years.kcad"] = heights_broken(lambda d: d["settings"].update(coordinateEpoch=1850.0))
     out["broken/heights-local-ellipsoidal.kcad"] = heights_broken(
         lambda d: (d["settings"].update(srid=0, heights={"kind": "ellipsoidal"}), d["settings"].pop("coordinateEpoch")))
-    # Georeference records (docs/adr/0518 §1): schema 88's; in schema 87 an unknown field; an unknown field of the
+    # Georeference records: schema 88's; in schema 87 an unknown field; an unknown field of the
     # record, a default written, an output grid on a placing method, a grid that is not the raster's, a check point
     # left out, too few control points, a check error without check points refused.
     out["georef.kcad"] = container(document(load("georef.json")))
@@ -5906,7 +5904,7 @@ def build():
     out["broken/georef-check-off.kcad"] = georef_broken(lambda d: d["entities"][0]["georef"]["points"][4].update(off=True))
     out["broken/georef-too-few.kcad"] = georef_broken(lambda d: [p.update(check=True) for p in d["entities"][0]["georef"]["points"][:2]])
     out["broken/georef-check-without-checks.kcad"] = georef_broken(lambda d: [p.pop("check") for p in d["entities"][1]["georef"]["points"] if "check" in p])
-    # Join views (docs/adr/0527): schema 89's; in schema 88 an unknown field; an unknown field of a view, a default
+    # Join views: schema 89's; in schema 88 an unknown field; an unknown field of a view, a default
     # written, an empty list, an empty field list, two views of one id.
     out["join-views.kcad"] = container(document(load("join-views.json")))
     join_payload = document(load("join-views.json"))
@@ -5923,7 +5921,7 @@ def build():
     out["broken/join-views-empty.kcad"] = join_broken(lambda d: d["settings"].update(joinViews=[]))
     out["broken/join-views-empty-fields.kcad"] = join_broken(lambda d: d["settings"]["joinViews"][0].update(fields=[]))
     out["broken/join-views-same-id.kcad"] = join_broken(lambda d: d["settings"]["joinViews"].append(dict(d["settings"]["joinViews"][0])))
-    # Withheld fields (docs/adr/0638 §5): schema 107's; in schema 106 an unknown field; `withheld: false` refused.
+    # Withheld fields: schema 107's; in schema 106 an unknown field; `withheld: false` refused.
     out["withheld-fields.kcad"] = container(document(load("withheld-fields.json")))
     wh_payload = document(load("withheld-fields.json"))
     assert wh_payload.count(b"\x67version\x18\x6b") == 1, "the withheld fields are schema 107"
@@ -5932,7 +5930,7 @@ def build():
     wh_false = copy.deepcopy(load("withheld-fields.json"))
     wh_false["layers"][0]["fields"][0]["withheld"] = False
     out["broken/withheld-false.kcad"] = container(document(wh_false))
-    # Datasets (docs/adr/0633 §3): schema 106's; in schema 105 unknown fields; a group's description, an empty one,
+    # Datasets: schema 106's; in schema 105 unknown fields; a group's description, an empty one,
     # a written empty part, a day not a day, a zero scale, an e-mail not one, a derivation with a short digest, a layer
     # read twice.
     out["datasets.kcad"] = container(document(load("datasets.json")))
@@ -5975,7 +5973,7 @@ def build():
     ext_other = copy.deepcopy(load("extension-derivation.json"))
     derived_layer(ext_other)["derivation"]["extension"]["extension"] = "tr.ornek.baska"
     out["broken/derivation-extension-other-tool.kcad"] = container(document(ext_other))
-    # Data layers (docs/adr/9101 §3): GIS data 2; without `modules` an unknown field; a group's table, a password in its
+    # Data layers: GIS data 2; without `modules` an unknown field; a group's table, a password in its
     # address, a `false` written, a data layer that is also a service's, an unknown geometry type, a box turned inside out
     # are bad values.
     out["data-layers.kcad"] = container(document(load("data-layers.json")))
@@ -6002,7 +6000,7 @@ def build():
     out["broken/data-layer-type.kcad"] = data_broken(lambda d: parcels(d)["data"]["geometry"].update(typeName="Polygon"))
     out["broken/data-layer-extent.kcad"] = data_broken(
         lambda d: parcels(d)["data"].update(extent=[617000.0, 4400000.0, 587000.0, 4430000.0]))
-    # The data layers' edit grouping (docs/adr/9104 §2): GIS data 3; under GIS data 2 an unknown field; a grouping of no
+    # The data layers' edit grouping: GIS data 3; under GIS data 2 an unknown field; a grouping of no
     # name a bad value.
     grouping = copy.deepcopy(load("data-layers.json"))
     grouping["settings"]["editGrouping"] = "source"
@@ -6014,7 +6012,7 @@ def build():
     out["broken/edit-grouping-in-gis-2.kcad"] = container(with_gis2 + grouping_payload[len(with_gis3):])
     grouping["settings"]["editGrouping"] = "katman"
     out["broken/edit-grouping-unknown.kcad"] = container(document(grouping))
-    # Nesne sayısını göster (docs/adr/9105 §4): GIS data 4; under GIS data 3 an unknown field; false written, or on a
+    # Nesne sayısını göster: GIS data 4; under GIS data 3 an unknown field; false written, or on a
     # group, a bad value.
     counts = copy.deepcopy(load("data-layers.json"))
     parcels(counts)["classCounts"] = True
@@ -6029,7 +6027,7 @@ def build():
     on_group = copy.deepcopy(load("data-layers.json"))
     on_group["layers"][2]["classCounts"] = True
     out["broken/class-counts-on-group.kcad"] = container(document(on_group))
-    # Text tables (docs/adr/9114 §1): GIS data 5; under GIS data 4 an unknown field; a mapping on a table of areas, or
+    # Text tables: GIS data 5; under GIS data 4 an unknown field; a mapping on a table of areas, or
     # one column for two parts, a bad value.
     out["text-tables.kcad"] = container(document(load("text-tables.json")))
     texts_payload = document(load("text-tables.json"))
@@ -6045,7 +6043,7 @@ def build():
     out["broken/text-table-of-areas.kcad"] = texts_broken(
         lambda data: data["geometry"].update(typeName="MULTIPOLYGON"))
     out["broken/text-table-column-twice.kcad"] = texts_broken(lambda data: data["text"].update(angle="metin"))
-    # Relations by a parent key (docs/adr/9135): GIS data 6; under GIS data 5 an unknown field; a blank key a bad value.
+    # Relations by a parent key: GIS data 6; under GIS data 5 an unknown field; a blank key a bad value.
     out["relation-keys.kcad"] = container(document(load("relation-keys.json")))
     keys_payload = document(load("relation-keys.json"))
     with_gis6 = head(5, 4) + text("format") + text("kentos.document") + text("modules") + cmap({"gis": uint(6)})
@@ -6055,7 +6053,7 @@ def build():
     blank_key = copy.deepcopy(load("relation-keys.json"))
     blank_key["settings"]["relations"][0]["parentKey"] = " "
     out["broken/relation-key-blank.kcad"] = container(document(blank_key))
-    # A copied layer's origin (docs/adr/9192): GIS data 7; under GIS data 6 an unknown field; on a group, with a password
+    # A copied layer's origin: GIS data 7; under GIS data 6 an unknown field; on a group, with a password
     # in its address or a digest of another form, a bad value.
     out["layer-origins.kcad"] = container(document(load("layer-origins.json")))
     origins_payload = document(load("layer-origins.json"))
@@ -6073,7 +6071,7 @@ def build():
     out["broken/layer-origin-password.kcad"] = origins_broken(lambda d: d["layers"][0]["origin"].update(
         driver="postgis", address="postgresql://kbs:gizli@db.ornek.bel.tr:5432/kent"))
     out["broken/layer-origin-digest.kcad"] = origins_broken(lambda d: d["layers"][0]["origin"].update(sha256="9F2B"))
-    # Join views' source tables and summing columns (docs/adr/0632 §4): schema 105's; in schema 104 an unknown field;
+    # Join views' source tables and summing columns: schema 105's; in schema 104 an unknown field;
     # a view with both a layer and a source, a source without a table, a password in its address, a sum without a field,
     # two columns of one name, an unknown way, an empty list of columns.
     out["join-sources.kcad"] = container(document(load("join-sources.json")))
@@ -6094,7 +6092,7 @@ def build():
     out["broken/join-sources-same-name.kcad"] = sources_broken(lambda d: d["settings"]["joinViews"][0]["aggregates"][1].update(name="Malik sayısı"))
     out["broken/join-sources-unknown-how.kcad"] = sources_broken(lambda d: d["settings"]["joinViews"][0]["aggregates"][0].update(how="median"))
     out["broken/join-sources-empty-aggregates.kcad"] = sources_broken(lambda d: d["settings"]["joinViews"][0].update(aggregates=[]))
-    # Linear events (docs/adr/0569): schema 97's; in schema 96 an unknown field; an unknown field of a link, a default
+    # Linear events: schema 97's; in schema 96 an unknown field; an unknown field of a link, a default
     # written (`side` right), an empty list, a point link with a from, a line link without a to, a route layer that is the
     # event layer, two links of one id, one event layer in two links, an event layer another link routes over, a
     # negative tolerance.
@@ -6118,7 +6116,7 @@ def build():
     out["broken/linear-events-same-layer.kcad"] = events_broken(lambda d: d["settings"]["linearEvents"][1].update(events="kaza"))
     out["broken/linear-events-feeds-another.kcad"] = events_broken(lambda d: d["settings"]["linearEvents"][1].update(routes=["yol", "kaza"]))
     out["broken/linear-events-negative-tolerance.kcad"] = events_broken(lambda d: d["settings"]["linearEvents"][0].update(tolerance=-1.0))
-    # Source systems (docs/adr/0583): schema 98's; in schema 97 an unknown field; an unknown field of the record, a
+    # Source systems: schema 98's; in schema 97 an unknown field; an unknown field of the record, a
     # group's record, an axis order or a unit not known, the local system's code, an empty name; a map system that is
     # the project's own, a map system of a local project.
     out["source-crs.kcad"] = container(document(load("source-crs.json")))
@@ -6380,7 +6378,7 @@ def build():
     blank = copy.deepcopy(review)
     blank["settings"]["reviewNotes"][0]["text"] = " Boşluklu"
     out["broken/review-notes-text.kcad"] = container(document(blank))
-    # Schema 215 (docs/adr/4140): a note recording Detay eşleştirme's acceptance of a candidate, bound to it and to the
+    # Schema 215: a note recording Detay eşleştirme's acceptance of a candidate, bound to it and to the
     # asset written; schema 214 refuses the field, a decision not bound to its asset and a rejection naming an asset
     # are refused.
     decided = copy.deepcopy(review)
@@ -6405,7 +6403,7 @@ def build():
     del rejected["settings"]["reviewNotes"][2]["decision"]["accept"]
     rejected["settings"]["reviewNotes"][2]["decision"]["reject"] = "Gölge"
     out["broken/review-decisions-reject-with-asset.kcad"] = container(document(rejected))
-    # Schema 216 (docs/adr/4220): a parcel register. Kadastro 1985 made 101/7, a 20 × 10 m rectangle; 2026/145 ifraz
+    # Schema 216: a parcel register. Kadastro 1985 made 101/7, a 20 × 10 m rectangle; 2026/145 ifraz
     # closed it and made 101/8 and 101/9, two squares sharing the boundary 7; the east and west boundaries (2, 4) go on,
     # the long south and north ones (1, 3) close with the document. Schema 215 refuses the field; a ring whose
     # boundaries do not meet and two current parcels on one area are refused.
@@ -6454,7 +6452,7 @@ def build():
     one_area = copy.deepcopy(registered)
     one_area["settings"]["parcelRegister"]["parcels"][2]["uid"] = "0192f5c0-4220-7000-8000-000000000101"
     out["broken/parcel-register-one-area.kcad"] = container(document(one_area))
-    # Schema 249 (docs/adr/5020): the same register with the lengths 2026/145 ifraz states for its boundaries 5–9, its
+    # Schema 249: the same register with the lengths 2026/145 ifraz states for its boundaries 5–9, its
     # approval as written outside, and a draft (2026/160 tevhit) that would close 101/8 and 101/9 and make 101/10 from
     # one 20 × 10 m area, stating its south edge. Schema 248 refuses them; a length of 0 and a draft named as a document
     # are refused.
@@ -6482,7 +6480,7 @@ def build():
     named_ = copy.deepcopy(drafted)
     named_["settings"]["parcelRegister"]["drafts"][0]["name"] = "Kadastro 1985"
     out["broken/parcel-drafts-name-taken.kcad"] = container(document(named_))
-    # Schema 189 (docs/adr/1260): a quality profile, an error mark with its reason and the rule's version, an exception
+    # Schema 189: a quality profile, an error mark with its reason and the rule's version, an exception
     # covering its objects wherever; the schema before refuses them, a tolerance below twice the precision, a blank
     # reason and an unknown decision are refused.
     reviewed = load("topology-reviews.json")
@@ -6510,11 +6508,11 @@ def build():
     bad_led = copy.deepcopy(led)
     bad_led["settings"]["leaderStyles"][0]["textStyle"] = ""
     out["broken/leader-text-style-empty.kcad"] = container(document(bad_led))
-    # Schema 194 (docs/adr/1340 §5): a map project's GNSS archive: an arazi ölçümü of two RINEX sessions and an NMEA
+    # Schema 194: a map project's GNSS archive: an arazi ölçümü of two RINEX sessions and an NMEA
     # one with its positions, four solutions (one excluded), an accepted point and a use; schema 192 refuses the field
     # (193 is another branch's), and an architecture project's archive, a mark accepted twice, a covariance that is not
     # positive definite and an accepted point whose revisions skip are refused.
-    # Schema 195 (docs/adr/1520): a map project's terrain surfaces, written in `road` with nothing else of a road;
+    # Schema 195: a map project's terrain surfaces, written in `road` with nothing else of a road;
     # schema 194 refuses them in a map project, and a map project's alignment is refused.
     mapped = load("map-surfaces.json")
     mapped_data = document(mapped)
@@ -6525,13 +6523,13 @@ def build():
     aligned = copy.deepcopy(mapped)
     aligned["settings"]["road"]["alignments"] = load("road-work.json")["settings"]["road"]["alignments"]
     out["broken/map-surfaces-alignment.kcad"] = container(document(aligned))
-    # Schema 197 (docs/adr/1580): a map project's graded pads beside its surfaces; schema 196 refuses them there.
+    # Schema 197: a map project's graded pads beside its surfaces; schema 196 refuses them there.
     padded = document(load("map-platforms.json"))
     assert padded.count(b"\x67version\x18\xc5") == 1, "a map's pads are schema 197"
     out["map-platforms.kcad"] = container(padded)
     out["broken/map-platforms-in-schema-196.kcad"] = container(
         padded.replace(b"\x67version\x18\xc5", b"\x67version\x18\xc4"))
-    # Schema 198 (docs/adr/1720): what a map project's commands drew from its surfaces and pads, kept with their
+    # Schema 198: what a map project's commands drew from its surfaces and pads, kept with their
     # sources' stamps; schema 197 refuses them there.
     drawn = document(load("map-drawings.json"))
     assert drawn.count(b"\x67version\x18\xc6") == 1, "a map's drawings are schema 198"
@@ -6545,13 +6543,13 @@ def build():
     assert zeroed_data.count(b"\x67version\x18\xc6") == 1, "a zero line's drawing is schema 198"
     out["broken/zeroline-drawing-in-schema-197.kcad"] = container(
         zeroed_data.replace(b"\x67version\x18\xc6", b"\x67version\x18\xc5"))
-    # Schema 205 (docs/adr/1840): two surfaces' cut and fill zones kept as a drawing; 204 does not know its command.
+    # Schema 205: two surfaces' cut and fill zones kept as a drawing; 204 does not know its command.
     zoned = document(load("map-cutfill.json"))
     assert zoned.count(b"\x67version\x18\xcd") == 1, "cut and fill zones' drawing is schema 205"
     out["map-cutfill.kcad"] = container(zoned)
     out["broken/cutfill-drawing-in-schema-204.kcad"] = container(
         zoned.replace(b"\x67version\x18\xcd", b"\x67version\x18\xcc"))
-    # Schema 196 (docs/adr/1560): a surface's edits (a point added, a height set, an edge put in, a triangle taken
+    # Schema 196: a surface's edits (a point added, a height set, an edge put in, a triangle taken
     # out); schema 195 refuses them, and an edge with both ends at one place is refused.
     edited = load("surface-edits.json")
     edited_data = document(edited)
@@ -6562,7 +6560,7 @@ def build():
     pointless = copy.deepcopy(edited)
     pointless["settings"]["road"]["surfaces"][0]["edits"][2].update({"bx": 0.0, "by": 0.0})
     out["broken/surface-edits-edge-of-no-length.kcad"] = container(document(pointless))
-    # Schema 214 (docs/adr/3920): a second surface pastes the first (then a point is added on it); schema 213 refuses
+    # Schema 214: a second surface pastes the first (then a point is added on it); schema 213 refuses
     # the paste, a surface pasting itself and a paste naming no surface are refused.
     pasted = copy.deepcopy(edited)
     pasted["settings"]["road"]["surfaces"].append(
@@ -6594,7 +6592,7 @@ def build():
         broken_survey = copy.deepcopy(surveyed)
         change(broken_survey)
         out[f"broken/map-survey-{name}.kcad"] = container(document(broken_survey))
-    # Schema 199 (docs/adr/1740): the archive's baselines (from a GVX file, typed in, one excluded), known points (one
+    # Schema 199: the archive's baselines (from a GVX file, typed in, one excluded), known points (one
     # held, one excluded), a network adjustment and the point it made; schema 198 refuses them, and a baseline with one
     # mark at both ends, a non positive definite baseline covariance, a second known point not excluded on one mark, an
     # adjustment naming a baseline not in the archive and a network point with a solution are refused.
@@ -6616,7 +6614,7 @@ def build():
         broken_network = copy.deepcopy(networked)
         change(broken_network)
         out[f"broken/map-survey-{name}.kcad"] = container(document(broken_network))
-    # Schema 207 (docs/adr/2520): the network's held known point at 2005.0 with its own velocity; schema 206 refuses
+    # Schema 207: the network's held known point at 2005.0 with its own velocity; schema 206 refuses
     # it, and a velocity without an epoch and one above 1 m/yr are refused.
     moving = load("map-survey-velocity.json")
     moving_data = document(moving)
@@ -6630,7 +6628,7 @@ def build():
         broken_moving = copy.deepcopy(moving)
         change(broken_moving)
         out[f"broken/map-survey-{name}.kcad"] = container(document(broken_moving))
-    # Schema 248 (docs/adr/4920): the velocity archive with a baseline session of its first two baselines (one block,
+    # Schema 248: the velocity archive with a baseline session of its first two baselines (one block,
     # row by row), the adjustment made with it, the known points' place limits kept with their source and the network
     # point's velocity read from the campaign's grid; schema 247 refuses them, and a session of one baseline, a
     # correlation above 1 and a limit of 0 are refused.
@@ -6648,7 +6646,7 @@ def build():
     network_point = next(x for x in ms_["points"] if x["result"].get("method") == "network")
     network_point["result"]["velocity"] = {"enu": [0.0213, 0.0105, -0.0012],
                                           "grid": {"name": "tr-hiz-ornek.tif", "sha256": "1" * 64}}
-    # Schema 251 (docs/adr/5100): a virtual cloud's two files placed in the drawing without writing them — a quarter
+    # Schema 251: a virtual cloud's two files placed in the drawing without writing them — a quarter
     # turn about the first file's middle and a lift, a small move; the cloud's box their placed boxes; schema 248
     # refuses the field; a place that scales, and one of 15 numbers, are refused.
     posed = load("pointclouds.json")
@@ -6688,7 +6686,7 @@ def build():
         broken_sessioned = copy.deepcopy(sessioned)
         change(broken_sessioned["settings"]["mapSurvey"])
         out[f"broken/map-survey-{name}.kcad"] = container(document(broken_sessioned))
-    # Schema 250 (docs/adr/5040): a zoning plan's kept symbol choice and a plan change draft (a use and a KAKS change);
+    # Schema 250: a zoning plan's kept symbol choice and a plan change draft (a use and a KAKS change);
     # schema 249 refuses them, and a draft without a reason, a change to a field a draft does not change and the same
     # use and level chosen twice are refused.
     zoned = copy.deepcopy(minimal)
@@ -6714,7 +6712,7 @@ def build():
         broken_zoned = copy.deepcopy(zoned)
         change(broken_zoned["settings"]["zoningPlan"])
         out[f"broken/zoning-plan-{name}.kcad"] = container(document(broken_zoned))
-    # Schema 252 (docs/adr/5200): a horizontal and a height adjustment kept in the project; schema 251 refuses them, a
+    # Schema 252: a horizontal and a height adjustment kept in the project; schema 251 refuses them, a
     # height point with a place, a negative σ and two of one name are refused.
     kept = copy.deepcopy(minimal)
     kept["name"] = "Dengeleme kayıtları"
@@ -6738,7 +6736,7 @@ def build():
         broken_kept = copy.deepcopy(kept)
         change(broken_kept["settings"]["surveyAdjustments"])
         out[f"broken/kept-adjustments-{name}.kcad"] = container(document(broken_kept))
-    # Schema 253 (docs/adr/5220): two monitoring reviews kept in the project; schema 252 refuses them, a digest not
+    # Schema 253: two monitoring reviews kept in the project; schema 252 refuses them, a digest not
     # 64 lowercase hex, a day not on the calendar, a threshold without a source and two of one name are refused.
     reviewed = copy.deepcopy(minimal)
     reviewed["name"] = "İzleme incelemeleri"
@@ -6960,7 +6958,7 @@ def build():
         change(broken_filled["entities"])
         data = document_unchecked(broken_filled)
         out[f"broken/hatch-backgrounds-{name}.kcad"] = container(data, extensions=("kentos.hatch-backgrounds",))
-    # The extension `kentos.plan-parts` (ADR 9255): a small zoning plan, each of its parts once, the header naming
+    # The extension `kentos.plan-parts`: a small zoning plan, each of its parts once, the header naming
     # `kentos.plan-parts`; without the name `planPart` is an unknown field, as on a block definition's object; a road
     # that is an area, a block that is a line and an unknown part are refused.
     planned = copy.deepcopy(minimal)
@@ -7054,7 +7052,7 @@ def build():
     scaled_data = document(scaled)
     out["annotative-inserts.kcad"] = container(scaled_data, extensions=("kentos.annotative-inserts",))
     out["broken/annotative-inserts-without-extension.kcad"] = container(scaled_data)
-    # Schema 256 (docs/adr/9198): a node left out of the mobile clients; schema 255 refuses it, and `show` (the default,
+    # Schema 256: a node left out of the mobile clients; schema 255 refuses it, and `show` (the default,
     # never written) and an unknown word are refused.
     phone = copy.deepcopy(minimal)
     phone["name"] = "Mobilde"
@@ -7108,7 +7106,7 @@ def build():
         broken_kept = copy.deepcopy(kept)
         change(broken_kept)
         out[f"broken/map-bond-{name}.kcad"] = container(document(broken_kept))
-    # Schema 209 (docs/adr/2840): the map's drawings' records with the version that drew each and the revision its
+    # Schema 209: the map's drawings' records with the version that drew each and the revision its
     # write made; schema 208 refuses them, a version 0 and a revision that is no whole number are refused.
     proven = load("map-drawing-provenance.json")
     proven_data = document(proven)
@@ -7122,7 +7120,7 @@ def build():
         broken_proven = copy.deepcopy(proven)
         change(broken_proven)
         out[f"broken/drawing-{name}.kcad"] = container(document(broken_proven))
-    # Schema 188 (docs/adr/1200 §2): a map project's work structure: a GNSS campaign and an orthophoto with their
+    # Schema 188: a map project's work structure: a GNSS campaign and an orthophoto with their
     # files, an approved design, a delivery package and a derivation of the GNSS point; schema 187 refuses the field, an architecture project's work structure, a layer in two items, a derivation from an
     # item without a file, an object in two derivations and a draft status written are refused.
     mapped = load("map-work.json")
@@ -7142,11 +7140,11 @@ def build():
         change(broken_work)
         data = document(broken_work)
         if name == "no-file-source":
-            # A derivation from an item without a file is schema 206's (docs/adr/2080 §2): written in 205, refused.
+            # A derivation from an item without a file is schema 206's: written in 205, refused.
             assert data.count(b"\x67version\x18\xce") == 1, "a derivation from an item without a file is schema 206"
             data = data.replace(b"\x67version\x18\xce", b"\x67version\x18\xcd")
         out[f"broken/map-work-{name}.kcad"] = container(data)
-    # Schema 206 (docs/adr/2080): an approved design and an approved delivery with their stamps, a line derived from
+    # Schema 206: an approved design and an approved delivery with their stamps, a line derived from
     # the design (an item without a file); schema 205 refuses the stamp, and a stamp on an item not approved and one
     # that is no SHA-256 are refused.
     stamped = load("map-work-stamps.json")
@@ -7161,7 +7159,7 @@ def build():
         broken_stamp = copy.deepcopy(stamped)
         change(broken_stamp)
         out[f"broken/map-work-{name}.kcad"] = container(document(broken_stamp))
-    # Schema 210 (docs/adr/2880): the approved design keeps its object's digest, the list its stamp is the SHA-256 of;
+    # Schema 210: the approved design keeps its object's digest, the list its stamp is the SHA-256 of;
     # schema 209 refuses the field, a list that does not give the stamp, one on an item with a file and one out of order
     # are refused.
     kept_objects = load("map-work-approved-objects.json")
@@ -7185,7 +7183,7 @@ def build():
         broken_objects = copy.deepcopy(kept_objects)
         change(broken_objects)
         out[f"broken/map-work-approved-objects-{name}.kcad"] = container(document(broken_objects))
-    # Schema 211 (docs/adr/3280): the approval's objects' parts beside its list; schema 210 refuses the field, parts not
+    # Schema 211: the approval's objects' parts beside its list; schema 210 refuses the field, parts not
     # one to one with the list and a digest of 15 digits are refused.
     kept_parts = load("map-work-approved-parts.json")
     kept_parts_data = document(kept_parts)
@@ -7205,7 +7203,7 @@ def build():
         broken_parts = copy.deepcopy(kept_parts)
         change(broken_parts)
         out[f"broken/map-work-approved-parts-{name}.kcad"] = container(document(broken_parts))
-    # Schema 213 (docs/adr/3680): the approval's objects' values beside its list, each the text its digest is the
+    # Schema 213: the approval's objects' values beside its list, each the text its digest is the
     # SHA-256 of (the drawing's own object, its JSON with sorted keys and no slot id); schema 212 refuses the field,
     # values not one to one with the list and a value whose SHA-256 is not the object's digest are refused.
     kept_values = copy.deepcopy(kept_parts)
@@ -7234,7 +7232,7 @@ def build():
         broken_values = copy.deepcopy(kept_values)
         change(broken_values)
         out[f"broken/map-work-approved-values-{name}.kcad"] = container(document(broken_values))
-    # Schema 247 (docs/adr/4880): a map work item's typed layers' profile (a data profile's name and its classes);
+    # Schema 247: a map work item's typed layers' profile (a data profile's name and its classes);
     # schema 246 refuses the field, an empty class list, a class given twice and a name with a space at its end too.
     profiled = copy.deepcopy(mapped)
     profiled["settings"]["mapWork"]["items"][0]["profile"] = {"name": "harita-varliklari",
@@ -7253,13 +7251,13 @@ def build():
         broken_profile = copy.deepcopy(profiled)
         change(broken_profile["settings"]["mapWork"]["items"][0]["profile"])
         out[f"broken/map-work-profile-{name}.kcad"] = container(document(broken_profile))
-    # Schema 212 (docs/adr/3560): a pipe run profile kept as a drawing, its network a source; 211 knows neither.
+    # Schema 212: a pipe run profile kept as a drawing, its network a source; 211 knows neither.
     piped = document(load("map-pipe-profile.json"))
     assert piped.count(b"\x67version\x18\xd4") == 1, "a pipe run profile's drawing is schema 212"
     out["map-pipe-profile.kcad"] = container(piped)
     out["broken/pipe-profile-drawing-in-schema-211.kcad"] = container(
         piped.replace(b"\x67version\x18\xd4", b"\x67version\x18\xd3"))
-    # Schema 193 (docs/adr/1201 §1): the items' files with their paths from the project file's folder (one inside it,
+    # Schema 193: the items' files with their paths from the project file's folder (one inside it,
     # one beside it); schema 192 refuses the field, an absolute, a climbing and an empty relative path are refused.
     rel = load("map-work-relative.json")
     rel_data = document(rel)
@@ -7342,7 +7340,7 @@ def build():
     duplicate = copy.deepcopy(standard_docs)
     duplicate["settings"]["standardDocs"][1] = duplicate["settings"]["standardDocs"][0].copy()
     out["broken/standard-docs-duplicate.kcad"] = container(document(duplicate))
-    # Schema 132 (docs/adr/0735): a profile, a mapping of the same name after it and another mapping, their documents
+    # Schema 132: a profile, a mapping of the same name after it and another mapping, their documents
     # as the folder's files hold them; schema 131 refuses them.
     carried = load("profile-files.json")
     pf = document(carried)
@@ -7362,7 +7360,7 @@ def build():
     carried_bad("twice", lambda s: s["profileFiles"].insert(1, dict(s["profileFiles"][0])))
     carried_bad("unsorted", lambda s: s["profileFiles"].reverse())
     carried_bad("mapping-first", lambda s: s["profileFiles"].insert(0, s["profileFiles"].pop(1)))
-    # Schema 133 (docs/adr/0753): a bound layer's fields with what the table makes (a UUID, a time) and what they refer
+    # Schema 133: a bound layer's fields with what the table makes (a UUID, a time) and what they refer
     # to (a province by its name, the layer's own table without a label); schema 132 refuses them.
     columns = load("field-columns.json")
     fc = document(columns)
@@ -7379,7 +7377,7 @@ def build():
     assert fc.count(whole) == 1
     out["broken/field-columns-refers-no-table.kcad"] = container(fc.replace(whole, cmap({"column": text("id")})))
     column_bad("refers-blank-label", 2, lambda f: f["column"]["refers"].update(label=""))
-    # Schema 134 (docs/adr/0755): a database table's CHECKs (one left to the table) and unique constraints (one taking
+    # Schema 134: a database table's CHECKs (one left to the table) and unique constraints (one taking
     # NULLs as the same), a field whose list one of them gives, a GeoPackage's unnamed CHECK; schema 133 refuses them.
     held = load("table-constraints.json")
     tc = document(held)
@@ -7394,7 +7392,7 @@ def build():
     held_bad("unique-no-columns", lambda d: d["settings"]["sources"][0]["uniques"][1].update(columns=[]))
     held_bad("unique-column-twice", lambda d: d["settings"]["sources"][0]["uniques"][0].update(columns=["kod", "kod"]))
     held_bad("column-check-blank", lambda d: d["layers"][0]["fields"][3]["column"].update(check=""))
-    # Schema 135 (docs/adr/0801): a CAD project drawn for a building; schema 134 refuses its work, a work KentOS does
+    # Schema 135: a CAD project drawn for a building; schema 134 refuses its work, a work KentOS does
     # not know, a CBS project's and a project's without a type are refused too.
     worked = load("cad-work.json")
     cw = document(worked)
@@ -7410,7 +7408,7 @@ def build():
     untyped = copy.deepcopy(worked)
     del untyped["settings"]["workspace"]
     out["broken/cad-work-no-type.kcad"] = container(document(untyped))
-    # Schema 162 (plan/road.md Y1.1): a road project, KentOS Yol's; schema 161 refuses the work.
+    # Schema 162: a road project, KentOS Yol's; schema 161 refuses the work.
     rd = document(load("road-work.json"))
     assert rd.count(b"\x67version\x18\xbf") == 1, "the road work is schema 162; the grades make it 191 (docs/adr/0977)"
     out["road-work.kcad"] = container(rd)
@@ -7419,7 +7417,7 @@ def build():
     del bare["settings"]["road"]
     out["broken/road-work-in-schema-161.kcad"] = container(
         document(bare).replace(b"\x67version\x18\xa2", b"\x67version\x18\xa1"))
-    # Schema 166 (docs/adr/0975 §2): a template's pavement and a volume's rule; schema 165 refuses them as unknown.
+    # Schema 166: a template's pavement and a volume's rule; schema 165 refuses them as unknown.
     pv = document(load("road-pavement.json"))
     assert pv.count(b"\x67version\x18\xbf") == 1, "the pavement is schema 166; the grades make it 191 (docs/adr/0977)"
     out["road-pavement.kcad"] = container(pv)
@@ -7429,14 +7427,14 @@ def build():
     rd2 = document(ruled)
     assert rd2.count(b"\x67version\x18\xbf") == 1, "a volume's rule is schema 166; the grades make it 191 (docs/adr/0977)"
     out["broken/road-volume-rule-in-schema-165.kcad"] = container(rd2.replace(b"\x67version\x18\xbf", b"\x67version\x18\xa5"))
-    # Schema 167 (docs/adr/0931 §2): a superelevation's axis of rotation; schema 166 refuses it as unknown.
+    # Schema 167: a superelevation's axis of rotation; schema 166 refuses it as unknown.
     pivoted = load("road-work.json")
     pivoted["settings"]["road"]["superelevations"][0]["pivot"] = "insideEdge"
     pd = document(pivoted)
     assert pd.count(b"\x67version\x18\xbf") == 1, "the pivot is schema 167; the grades make it 191 (docs/adr/0977)"
     out["road-pivot.kcad"] = container(pd)
     out["broken/road-pivot-in-schema-166.kcad"] = container(pd.replace(b"\x67version\x18\xbf", b"\x67version\x18\xa6"))
-    # Schema 168 (docs/adr/0933 §3): a sample line set at the terrain's breaks, clipped, and a range with a curve
+    # Schema 168: a sample line set at the terrain's breaks, clipped, and a range with a curve
     # step; schema 167 refuses them as unknown.
     broke = load("road-work.json")
     sets = broke["settings"]["road"]["sections"]
@@ -7447,103 +7445,103 @@ def build():
     assert bd.count(b"\x67version\x18\xbf") == 1, "the breaks are schema 168; the grades make it 191 (docs/adr/0977)"
     out["road-section-breaks.kcad"] = container(bd)
     out["broken/road-section-breaks-in-schema-167.kcad"] = container(bd.replace(b"\x67version\x18\xbf", b"\x67version\x18\xa7"))
-    # Schema 169 (docs/adr/0934 §2): an earthwork volume corrected on a curve; schema 168 refuses it as unknown.
+    # Schema 169: an earthwork volume corrected on a curve; schema 168 refuses it as unknown.
     curved = load("road-volume-curve.json")
     cd = document(curved)
     assert cd.count(b"\x67version\x18\xbf") == 1, "the curve correction is schema 169; the grades make it 191 (docs/adr/0977)"
     out["road-volume-curve.kcad"] = container(cd)
     out["broken/road-volume-curve-in-schema-168.kcad"] = container(cd.replace(b"\x67version\x18\xbf", b"\x67version\x18\xa8"))
-    # Schema 170 (docs/adr/0939): a corridor's vertical chord height and sampling check; schema 169 refuses them.
+    # Schema 170: a corridor's vertical chord height and sampling check; schema 169 refuses them.
     sampled = load("road-corridor-sampling.json")
     sd = document(sampled)
     assert sd.count(b"\x67version\x18\xbf") == 1, "the corridor's sampling check is schema 170; the grades make it 191 (docs/adr/0977)"
     out["road-corridor-sampling.kcad"] = container(sd)
     out["broken/road-corridor-sampling-in-schema-169.kcad"] = container(sd.replace(b"\x67version\x18\xbf", b"\x67version\x18\xa9"))
-    # Schema 171 (docs/adr/0944): a mass haul diagram's unsuitable cut and barriers; schema 170 refuses them.
+    # Schema 171: a mass haul diagram's unsuitable cut and barriers; schema 170 refuses them.
     sorting = load("road-haul-sorting.json")
     hd = document(sorting)
     assert hd.count(b"\x67version\x18\xbf") == 1, "the haul's unsuitable cut and barriers are schema 171; the grades make it 191 (docs/adr/0977)"
     out["road-haul-sorting.kcad"] = container(hd)
     out["broken/road-haul-sorting-in-schema-170.kcad"] = container(hd.replace(b"\x67version\x18\xbf", b"\x67version\x18\xaa"))
-    # Schema 172 (docs/adr/0946): a profile's crossings; schema 171 refuses them.
+    # Schema 172: a profile's crossings; schema 171 refuses them.
     crossed = load("road-profile-crossings.json")
     cd = document(crossed)
     assert cd.count(b"\x67version\x18\xbf") == 1, "a profile's crossings are schema 172; the grades make it 191 (docs/adr/0977)"
     out["road-profile-crossings.kcad"] = container(cd)
     out["broken/road-profile-crossings-in-schema-171.kcad"] = container(cd.replace(b"\x67version\x18\xbf", b"\x67version\x18\xab"))
-    # Schema 173 (docs/adr/0950): a volume's numbered approvals and their history; schema 172 refuses them.
+    # Schema 173: a volume's numbered approvals and their history; schema 172 refuses them.
     kept = load("road-volume-history.json")
     hd = document(kept)
     assert hd.count(b"\x67version\x18\xbf") == 1, "a volume's approval history is schema 173; the grades make it 191 (docs/adr/0977)"
     out["road-volume-history.kcad"] = container(hd)
     out["broken/road-volume-history-in-schema-172.kcad"] = container(hd.replace(b"\x67version\x18\xbf", b"\x67version\x18\xac"))
-    # Schema 174 (docs/adr/0954): a mass haul diagram's approved plan and its history; schema 173 refuses them.
+    # Schema 174: a mass haul diagram's approved plan and its history; schema 173 refuses them.
     signed = load("road-haul-approval.json")
     sd = document(signed)
     assert sd.count(b"\x67version\x18\xbf") == 1, "a haul plan's approval is schema 174; the grades make it 191 (docs/adr/0977)"
     out["road-haul-approval.kcad"] = container(sd)
     out["broken/road-haul-approval-in-schema-173.kcad"] = container(sd.replace(b"\x67version\x18\xbf", b"\x67version\x18\xad"))
-    # Schema 175 (docs/adr/0955): a mass haul diagram's haul road network and its sites off the road; 174 refuses them.
+    # Schema 175: a mass haul diagram's haul road network and its sites off the road; 174 refuses them.
     netted = load("road-haul-network.json")
     nd = document(netted)
     assert nd.count(b"\x67version\x18\xbf") == 1, "a haul road network is schema 175; the grades make it 191 (docs/adr/0977)"
     out["road-haul-network.kcad"] = container(nd)
     out["broken/road-haul-network-in-schema-174.kcad"] = container(nd.replace(b"\x67version\x18\xbf", b"\x67version\x18\xae"))
-    # Schema 176 (docs/adr/0957): a volume factor row's soil densities and source; schema 175 refuses them.
+    # Schema 176: a volume factor row's soil densities and source; schema 175 refuses them.
     dense = load("road-volume-states.json")
     dd = document(dense)
     assert dd.count(b"\x67version\x18\xbf") == 1, "a factor row's densities are schema 176; the grades make it 191 (docs/adr/0977)"
     out["road-volume-states.kcad"] = container(dd)
     out["broken/road-volume-states-in-schema-175.kcad"] = container(dd.replace(b"\x67version\x18\xbf", b"\x67version\x18\xaf"))
-    # Schema 177 (docs/adr/0958): a template side's cut and fill slope benches; schema 176 refuses them.
+    # Schema 177: a template side's cut and fill slope benches; schema 176 refuses them.
     benched = load("road-cut-benches.json")
     bd = document(benched)
     assert bd.count(b"\x67version\x18\xbf") == 1, "a template's slope benches are schema 177; the grades make it 191 (docs/adr/0977)"
     out["road-cut-benches.kcad"] = container(bd)
     out["broken/road-cut-benches-in-schema-176.kcad"] = container(bd.replace(b"\x67version\x18\xbf", b"\x67version\x18\xb0"))
-    # Schema 178 (docs/adr/0960): a corridor region's slope transition; schema 177 refuses it.
+    # Schema 178: a corridor region's slope transition; schema 177 refuses it.
     eased = load("road-slope-transitions.json")
     ed = document(eased)
     assert ed.count(b"\x67version\x18\xbf") == 1, "a region's slope transition is schema 178; the grades make it 191 (docs/adr/0977)"
     out["road-slope-transitions.kcad"] = container(ed)
     out["broken/road-slope-transitions-in-schema-177.kcad"] = container(ed.replace(b"\x67version\x18\xbf", b"\x67version\x18\xb1"))
-    # Schema 179 (docs/adr/0974): an earthwork volume on a grid and its cell; schema 178 refuses it.
+    # Schema 179: an earthwork volume on a grid and its cell; schema 178 refuses it.
     gridded = load("road-volume-grid.json")
     gd = document(gridded)
     assert gd.count(b"\x67version\x18\xbf") == 1, "a volume on a grid is schema 179; the grades make it 191 (docs/adr/0977)"
     out["road-volume-grid.kcad"] = container(gd)
     out["broken/road-volume-grid-in-schema-178.kcad"] = container(gd.replace(b"\x67version\x18\xbf", b"\x67version\x18\xb2"))
-    # Schema 192 (docs/adr/0979): an alignment PI's ove; schema 191 refuses it as unknown.
+    # Schema 192: an alignment PI's ove; schema 191 refuses it as unknown.
     oved = load("road-ove.json")
     od = document(oved)
     assert od.count(b"\x67version\x18\xc0") == 1, "an ove is schema 192"
     out["road-ove.kcad"] = container(od)
     out["broken/road-ove-in-schema-191.kcad"] = container(od.replace(b"\x67version\x18\xc0", b"\x67version\x18\xbf"))
-    # Schema 200 (docs/adr/0985): an alignment's design speed and a PI's own; schema 199 refuses them as unknown.
+    # Schema 200: an alignment's design speed and a PI's own; schema 199 refuses them as unknown.
     sped = load("road-speed.json")
     sd = document(sped)
     assert sd.count(b"\x67version\x18\xc8") == 1, "a design speed is schema 200"
     out["road-speed.kcad"] = container(sd)
     out["broken/road-speed-in-schema-199.kcad"] = container(sd.replace(b"\x67version\x18\xc8", b"\x67version\x18\xc7"))
-    # Schema 201 (docs/adr/1028): an alignment's places beyond its ends; schema 200 refuses them as unknown.
+    # Schema 201: an alignment's places beyond its ends; schema 200 refuses them as unknown.
     placed = load("road-places.json")
     pd = document(placed)
     assert pd.count(b"\x67version\x18\xc9") == 1, "a place is schema 201"
     out["road-places.kcad"] = container(pd)
     out["broken/road-places-in-schema-200.kcad"] = container(pd.replace(b"\x67version\x18\xc9", b"\x67version\x18\xc8"))
-    # Schema 202 (docs/adr/1029): a cloud record's vertical system; schema 201 refuses it as unknown.
+    # Schema 202: a cloud record's vertical system; schema 201 refuses it as unknown.
     heighted = load("road-cloud-heights.json")
     hd = document(heighted)
     assert hd.count(b"\x67version\x18\xca") == 1, "a cloud's vertical system is schema 202"
     out["road-cloud-heights.kcad"] = container(hd)
     out["broken/road-cloud-heights-in-schema-201.kcad"] = container(hd.replace(b"\x67version\x18\xca", b"\x67version\x18\xc9"))
-    # Schema 203 (docs/adr/1032): a cloud record's heights as the call said them; schema 202 refuses them as unknown.
+    # Schema 203: a cloud record's heights as the call said them; schema 202 refuses them as unknown.
     turned = load("road-cloud-turned.json")
     td = document(turned)
     assert td.count(b"\x67version\x18\xcb") == 1, "a cloud's turned heights are schema 203"
     out["road-cloud-turned.kcad"] = container(td)
     out["broken/road-cloud-turned-in-schema-202.kcad"] = container(td.replace(b"\x67version\x18\xcb", b"\x67version\x18\xca"))
-    # Schema 204 (docs/adr/1041): a volume approval's sources and algorithm; schema 203 refuses them as unknown.
+    # Schema 204: a volume approval's sources and algorithm; schema 203 refuses them as unknown.
     sourced = load("road-approval-sources.json")
     ad = document(sourced)
     assert ad.count(b"\x67version\x18\xcc") == 1, "an approval's sources are schema 204"
@@ -7701,7 +7699,7 @@ def build():
     assert railing_objects.count(b"\x67version\x18\xf2") == 1, "free-standing railings are schema 242"
     out["railing-objects.kcad"] = container(railing_objects)
     out["broken/railing-objects-in-schema-241.kcad"] = container(railing_objects.replace(b"\x67version\x18\xf2", b"\x67version\x18\xf1"))
-    # Schema 246 (docs/adr/4740): a sheet's contour lines kept as a drawing with a layer among its sources, and drawing
+    # Schema 246: a sheet's contour lines kept as a drawing with a layer among its sources, and drawing
     # again whole; schema 245 knows neither.
     sheeted = document(load("map-sheet-contours.json"))
     assert sheeted.count(b"\x67version\x18\xf6") == 1, "a sheet's contour drawing is schema 246"
@@ -7718,7 +7716,7 @@ def build():
     assert roles.count(b"\x67version\x18\xec") == 1, "a beam's role and base are schema 236"
     out["beam-roles.kcad"] = container(roles)
     out["broken/beam-roles-in-schema-235.kcad"] = container(roles.replace(b"\x67version\x18\xec", b"\x67version\x18\xeb"))
-    # Schema 191 (docs/adr/0977): a road project's grades as rise over run. A file of an older schema held them in
+    # Schema 191: a road project's grades as rise over run. A file of an older schema held them in
     # percent and its reader divides each by 100: each sample above, as the writer of its own schema wrote it, reads
     # as the drawing of today (`rewrite: false`); these are the samples of schemas 162 and 166–179.
     for name, version in (("road-work", b"\xa2"), ("road-pavement", b"\xa6"), ("road-pivot", b"\xa7"),
@@ -7761,18 +7759,18 @@ def build():
     out["broken/table-breaks-in-schema-181.kcad"] = in_181(only("breaks"))
     out["broken/table-lines-in-schema-181.kcad"] = in_181(only("lines"))
     out["broken/table-extraction-in-schema-181.kcad"] = in_181(only("extraction"))
-    # Schema 162 (plan/road.md Y2.2): the terrain surfaces were a road project's only; a map project's are refused
-    # there (since schema 195 a map project's surfaces are written, nothing else of a road, docs/adr/1520).
+    # Schema 162: the terrain surfaces were a road project's only; a map project's are refused
+    # there (since schema 195 a map project's surfaces are written, nothing else of a road).
     mp = load("road-work.json")
     mp["settings"]["cadWork"] = "map"
     mpd = document(mp)
     assert mpd.count(b"\x67version\x18\xc6") == 1, "a map project with a road's drawings is written as 198 (docs/adr/1720)"
     out["broken/road-settings-of-a-map-project.kcad"] = container(mpd.replace(b"\x67version\x18\xc6", b"\x67version\x18\xa2"))
-    # Schema 162 (plan/road.md Y4, docs/adr/0902): a profile lies on an alignment of its own PIs, not a parallel axis.
+    # Schema 162: a profile lies on an alignment of its own PIs, not a parallel axis.
     onp = load("road-work.json")
     onp["settings"]["road"]["profiles"][0]["alignment"] = "g-2"
     out["broken/road-profile-on-parallel-axis.kcad"] = container(document(onp))
-    # Schema 162 (plan/road.md Y5, docs/adr/0903): a sample line set lies on an alignment of its own PIs and names a
+    # Schema 162: a sample line set lies on an alignment of its own PIs and names a
     # template of the project.
     snp = load("road-work.json")
     snp["settings"]["road"]["sections"][1]["alignment"] = "g-2"
@@ -7780,69 +7778,69 @@ def build():
     sut = load("road-work.json")
     sut["settings"]["road"]["sections"][0]["template"] = "tk-yok"
     out["broken/road-section-unknown-template.kcad"] = container(document(sut))
-    # Schema 162 (plan/road.md Y6, docs/adr/0904): a superelevation schedule lies on an alignment of its own PIs.
+    # Schema 162: a superelevation schedule lies on an alignment of its own PIs.
     sup = load("road-work.json")
     sup["settings"]["road"]["superelevations"][1]["alignment"] = "g-2"
     out["broken/road-superelevation-on-parallel-axis.kcad"] = container(document(sup))
-    # Schema 162 (plan/road.md Y7, docs/adr/0905): a corridor lies on an alignment of its own PIs.
+    # Schema 162: a corridor lies on an alignment of its own PIs.
     cor = load("road-work.json")
     cor["settings"]["road"]["corridors"][0]["alignment"] = "g-2"
     out["broken/road-corridor-on-parallel-axis.kcad"] = container(document(cor))
-    # Schema 162 (plan/road.md Y8, docs/adr/0906): an earthwork volume names a corridor of the project.
+    # Schema 162: an earthwork volume names a corridor of the project.
     vol = load("road-work.json")
     vol["settings"]["road"]["volumes"][0]["corridor"] = "c-yok"
     out["broken/road-volume-unknown-corridor.kcad"] = container(document(vol))
-    # Schema 162 (plan/road.md Y8, docs/adr/0906 §5): an approval's day is YYYY-MM-DD.
+    # Schema 162: an approval's day is YYYY-MM-DD.
     apv = load("road-work.json")
     apv["settings"]["road"]["volumes"][1]["approved"]["at"] = "3 Kasım 2026"
     out["broken/road-volume-bad-approval-day.kcad"] = container(document(apv))
-    # Schema 162 (plan/road.md Y13, docs/adr/0911 §1): a road drawing's stamps are 16 hex digits.
+    # Schema 162: a road drawing's stamps are 16 hex digits.
     drw = load("road-work.json")
     drw["settings"]["road"]["drawings"][0]["sources"][0]["digest"] = "0F1E2D3C4B5A6978"
     out["broken/road-drawing-bad-stamp.kcad"] = container(document(drw))
-    # Schema 162 (plan/road.md Y9, docs/adr/0907): a mass haul diagram names an earthwork volume of the project.
+    # Schema 162: a mass haul diagram names an earthwork volume of the project.
     hau = load("road-work.json")
     hau["settings"]["road"]["hauls"][0]["volume"] = "v-yok"
     out["broken/road-haul-unknown-volume.kcad"] = container(document(hau))
-    # Schema 162 (plan/road.md Y10.5, docs/adr/0908 §10): a sheet set lies on an alignment built from its PIs.
+    # Schema 162: a sheet set lies on an alignment built from its PIs.
     sst = load("road-work.json")
     sst["settings"]["road"]["sheetSets"][0]["alignment"] = "g-2"
     sst["settings"]["road"]["sheetSets"][0].pop("profile")
     sst["settings"]["road"]["sheetSets"][0].pop("profileRevision")
     out["broken/road-sheet-set-on-parallel-axis.kcad"] = container(document(sst))
-    # Schema 162 (plan/road.md Y11.1, docs/adr/0909 §1): a guardrail names a corridor of the project.
+    # Schema 162: a guardrail names a corridor of the project.
     grd = load("road-work.json")
     grd["settings"]["road"]["guardrails"][0]["corridor"] = "c-yok"
     out["broken/road-guardrail-unknown-corridor.kcad"] = container(document(grd))
-    # Schema 162 (plan/road.md Y11.2, docs/adr/0909 §2): a culvert's skew is within ±90°.
+    # Schema 162: a culvert's skew is within ±90°.
     clv = load("road-work.json")
     clv["settings"]["road"]["culverts"][0]["skew"] = 90.0
     out["broken/road-culvert-right-angle.kcad"] = container(document(clv))
-    # Schema 162 (plan/road.md Y11.3, docs/adr/0909 §3): a retaining wall's toe and stem fit its footing.
+    # Schema 162: a retaining wall's toe and stem fit its footing.
     wal = load("road-work.json")
     wal["settings"]["road"]["walls"][0]["shape"]["toe"] = 3.0
     out["broken/road-wall-toe-past-footing.kcad"] = container(document(wal))
-    # Schema 162 (plan/road.md Y14, docs/adr/0927): a graded pad is graded to a terrain surface of the project.
+    # Schema 162: a graded pad is graded to a terrain surface of the project.
     plt = load("road-work.json")
     plt["settings"]["road"]["platforms"][0]["surface"] = "t-yok"
     out["broken/road-platform-unknown-surface.kcad"] = container(document(plt))
-    # Schema 162 (plan/road.md Y15, docs/adr/0928 §2): a surface's cloud record keeps no more points than it read.
+    # Schema 162: a surface's cloud record keeps no more points than it read.
     pcl = load("road-work.json")
     pcl["settings"]["road"]["surfaces"][0]["clouds"][0]["kept"] = 182401
     out["broken/road-surface-cloud-kept-past-read.kcad"] = container(document(pcl))
-    # Schema 162 (plan/road.md Y18.6, docs/adr/0916 §6): a surface leaves a place out once.
+    # Schema 162: a surface leaves a place out once.
     exc = load("road-work.json")
     exc["settings"]["road"]["surfaces"][0]["excluded"].append(dict(exc["settings"]["road"]["surfaces"][0]["excluded"][0]))
     out["broken/road-surface-excluded-twice.kcad"] = container(document(exc))
-    # Schema 162 (plan/road.md Y11.4, docs/adr/0909 §4): a pay rule names an item of the book.
+    # Schema 162: a pay rule names an item of the book.
     pay = load("road-work.json")
     pay["settings"]["road"]["pay"]["rules"][0]["item"] = "Z-9"
     out["broken/road-pay-rule-unknown-item.kcad"] = container(document(pay))
-    # Schema 162 (plan/road.md Y12.2, docs/adr/0910 §2): a junction's legs are alignments of their PIs.
+    # Schema 162 (docs/adr/0910 §2): a junction's legs are alignments of their PIs.
     jun = load("road-work.json")
     jun["settings"]["road"]["junctions"][0]["legs"][1]["alignment"] = "g-2"
     out["broken/road-junction-on-parallel-axis.kcad"] = container(document(jun))
-    # Schema 136 (docs/adr/0758): a layer's indexes, a key over two fields, a plain one and a key taking empty values as
+    # Schema 136: a layer's indexes, a key over two fields, a plain one and a key taking empty values as
     # the same; schema 135 refuses them, an empty list, a group's, one over a field the layer lacks, empty values the
     # same on a plain index and a default written are refused too.
     # Schema 137 (docs/adr/0770): the architectural bonds, a face to face distance, two axes parallel, a jamb to a
@@ -8348,7 +8346,7 @@ def build():
         return next(n for n in d["layers"] if n["type"] == "group")
 
     out["broken/layer-geometry-on-group.kcad"] = typed_broken(lambda d: group(d).update(geometry="area"))
-    # A raster showing a GeoPackage tile table (docs/adr/0627 §3): schema 103's; in schema 102 an unknown field; on an
+    # A raster showing a GeoPackage tile table: schema 103's; in schema 102 an unknown field; on an
     # embedded raster, of three bands, from a negative column, with a field not known, with an empty table's name.
     out["raster-tiles.kcad"] = container(document(load("raster-tiles.json")))
     tiles_payload = document(load("raster-tiles.json"))
@@ -8409,7 +8407,7 @@ def build():
     out["broken/source-crs-empty-name.kcad"] = crs_broken(lambda d: recorded(d).update(name=" "))
     out["broken/map-srid-own.kcad"] = crs_broken(lambda d: d["settings"].update(mapSrid=d["settings"]["srid"]))
     out["broken/map-srid-local.kcad"] = crs_broken(lambda d: d["settings"].update(srid=0))
-    # Recorded time (docs/adr/0537): schema 90's; in schema 89 an unknown field; an end without a start, a field the
+    # Recorded time: schema 90's; in schema 89 an unknown field; an end without a start, a field the
     # valid time holds.
     out["recorded-time.kcad"] = container(document(load("recorded-time.json")))
     rec_payload = document(load("recorded-time.json"))
@@ -8426,7 +8424,7 @@ def build():
 
     out["broken/recorded-time-end-only.kcad"] = rec_broken(lambda d: rec_time(d).pop("recordedStart"))
     out["broken/recorded-time-valid-field.kcad"] = rec_broken(lambda d: rec_time(d).update(recordedStart="gecerlilik_baslangic"))
-    # The bound layers' bases (docs/adr/0538 §1): schema 91's; in schema 90 an unknown field; a base of no link, rows
+    # The bound layers' bases: schema 91's; in schema 90 an unknown field; a base of no link, rows
     # out of order and rows not whole refused.
     out["source-bases.kcad"] = container(document(load("source-bases.json")))
     sb_payload = document(load("source-bases.json"))
@@ -8445,7 +8443,7 @@ def build():
     out["broken/source-bases-no-link.kcad"] = sb_broken(lambda b: b.update(source="kaynak-9"))
     out["broken/source-bases-out-of-order.kcad"] = sb_broken(lambda b: sb_rows(b, lambda r: r[32:64] + r[:32] + r[64:]))
     out["broken/source-bases-part-row.kcad"] = sb_broken(lambda b: sb_rows(b, lambda r: r[:-4]))
-    # The bases' field records (docs/adr/0553 §1): schema 92's; in schema 91 an unknown field; a record cut short and a
+    # The bases' field records: schema 92's; in schema 91 an unknown field; a record cut short and a
     # record too many refused.
     out["source-field-bases.kcad"] = container(document(load("source-field-bases.json")))
     fb_payload = document(load("source-field-bases.json"))
@@ -8532,13 +8530,13 @@ def build():
     out["broken/opening-head-under-sill.kcad"] = openings_broken(lambda d: d["entities"][2].update(head=0.5))
     out["broken/opening-number-blank.kcad"] = openings_broken(lambda d: d["entities"][1].update(number=" "))
     out["broken/opening-three-jambs.kcad"] = openings_broken(lambda d: d["entities"][1]["place"].pop())
-    # A record without a geometry (docs/adr/0410 §2): schema 72's; in schema 71 an unknown kind.
+    # A record without a geometry: schema 72's; in schema 71 an unknown kind.
     out["records.kcad"] = container(document(load("records.json")))
     records_payload = document(load("records.json"))
     assert records_payload.count(b"\x67version\x18\x48") == 1, "a record alone is schema 72"
     out["broken/record-in-schema-71.kcad"] = container(records_payload.replace(b"\x67version\x18\x48", b"\x67version\x18\x47"))
 
-    # The forms and a field's id are schema 72's (docs/adr/0401): in schema 71 an unknown field; an empty list, a
+    # The forms and a field's id are schema 72's: in schema 71 an unknown field; an empty list, a
     # release whose body was changed after its digest, enforcing without a release, an unknown key, a tab in a group,
     # two fields with one key refused.
     payload = document(load("forms.json"))
@@ -8558,7 +8556,7 @@ def build():
     keyed_payload = document(keyed)
     assert keyed_payload.count(b"\x67version\x18\x48") == 1, "a field's id alone is schema 72"
     out["broken/field-id-in-schema-71.kcad"] = container(keyed_payload.replace(b"\x67version\x18\x48", b"\x67version\x18\x47"))
-    # A date and time field alone is schema 72's (docs/adr/0412 §4).
+    # A date and time field alone is schema 72's.
     def unretired(d):
         """The sample without its retired value and its policies: another rule of schema 72 alone."""
         d["layers"][0]["fields"] = [f for f in d["layers"][0]["fields"] if "split" not in f and "merge" not in f]
@@ -8576,7 +8574,7 @@ def build():
     timed_payload = document(timed)
     assert timed_payload.count(b"\x67version\x18\x48") == 1, "a date and time field alone is schema 72"
     out["broken/field-datetime-in-schema-71.kcad"] = container(timed_payload.replace(b"\x67version\x18\x48", b"\x67version\x18\x47"))
-    # A retired value alone is schema 72's (docs/adr/0418).
+    # A retired value alone is schema 72's.
     aged = copy.deepcopy(load("forms.json"))
     aged["settings"].pop("forms")
     aged["layers"][0].pop("tableStyles")
@@ -8588,7 +8586,7 @@ def build():
     aged_payload = document(aged)
     assert aged_payload.count(b"\x67version\x18\x48") == 1, "a retired value alone is schema 72"
     out["broken/value-retired-in-schema-71.kcad"] = container(aged_payload.replace(b"\x67version\x18\x48", b"\x67version\x18\x47"))
-    # A field's split and merge policies alone are schema 72's (docs/adr/0419).
+    # A field's split and merge policies alone are schema 72's.
     shared = copy.deepcopy(load("forms.json"))
     shared["settings"].pop("forms")
     shared["layers"][0].pop("tableStyles")
@@ -8603,7 +8601,7 @@ def build():
     assert shared_payload.count(b"\x67version\x18\x48") == 1, "the policies alone are schema 72"
     out["broken/field-split-in-schema-71.kcad"] = container(shared_payload.replace(b"\x67version\x18\x48", b"\x67version\x18\x47"))
 
-    # A layer's table rules alone are schema 72's (docs/adr/0413 §3).
+    # A layer's table rules alone are schema 72's.
     styled = copy.deepcopy(load("forms.json"))
     styled["settings"].pop("forms")
     styled["layers"][0]["fields"] = [{k: v for k, v in f.items() if k != "id"} for f in styled["layers"][0]["fields"]
@@ -8614,7 +8612,7 @@ def build():
     styled_payload = document(styled)
     assert styled_payload.count(b"\x67version\x18\x48") == 1, "a table's rules alone are schema 72"
     out["broken/table-styles-in-schema-71.kcad"] = container(styled_payload.replace(b"\x67version\x18\x48", b"\x67version\x18\x47"))
-    # A layer's subtypes alone are schema 72's (docs/adr/0422 §4).
+    # A layer's subtypes alone are schema 72's.
     kinds = copy.deepcopy(load("forms.json"))
     kinds["settings"].pop("forms")
     kinds["layers"][0].pop("tableStyles")
@@ -8630,7 +8628,7 @@ def build():
     kinds_payload = document(kinds)
     assert kinds_payload.count(b"\x67version\x18\x48") == 1, "the subtypes alone are schema 72"
     out["broken/subtypes-in-schema-71.kcad"] = container(kinds_payload.replace(b"\x67version\x18\x48", b"\x67version\x18\x47"))
-    # A layer's value groups alone are schema 72's (docs/adr/0423 §4).
+    # A layer's value groups alone are schema 72's.
     grouped = copy.deepcopy(kinds)
     grouped["layers"][0].pop("subtypes")
     grouped["layers"][0]["contingents"] = [{"name": "Durum ve sınıf", "fields": ["Durum", "Sınıf"],
@@ -8652,9 +8650,9 @@ def build():
     out["broken/forms-tab-in-group.kcad"] = forms_broken(
         lambda d: form(d)["draft"]["items"][1]["items"][0]["items"].append({"type": "tab", "id": "ic", "label": "İç", "items": []}))
     out["broken/field-id-twice.kcad"] = forms_broken(lambda d: d["layers"][0]["fields"][2].update(id="kat-sayisi"))
-    # docs/adr/0408 §1, 0409 §1: several values only on a text field.
+    # several values only on a text field.
     out["broken/field-multiple-number.kcad"] = forms_broken(lambda d: d["layers"][0]["fields"][1].update(multiple=True))
-    # The project's value lists and a field's link are schema 72's (docs/adr/0430): in schema 71 an unknown field; an
+    # The project's value lists and a field's link are schema 72's: in schema 71 an unknown field; an
     # empty list, a list both coded and ranged, two lists of one id refused.
     out["domains.kcad"] = container(document(load("domains.json")))
     listed = copy.deepcopy(load("domains.json"))
@@ -8676,7 +8674,7 @@ def build():
     out["broken/domains-coded-and-ranged.kcad"] = domains_broken(lambda d: d["settings"]["domains"][0].update(min="1"))
     out["broken/domains-id-twice.kcad"] = domains_broken(lambda d: d["settings"]["domains"][1].update(id="durum"))
     out["broken/domains-unknown-key.kcad"] = domains_broken(lambda d: d["settings"]["domains"][0].update(color="#FF0000"))
-    # Each of schema 72's keys alone picks schema 72 (docs/adr/0430, 0405, 0438; the ek of docs/adr/0265 §2 in docs/adr/0558's
+    # Each of schema 72's keys alone picks schema 72 (the ek of docs/adr/0265 §2 in docs/adr/0558's
     # 21 Ekim fix): the project's value lists, a field's link to a list, the project's relations and a range's left-out upper
     # end, none beside a form, a field id or another of its kind. The Rust writer once chose an older schema for them and the
     # drawing could not be read back; each file is the sample the carriage test (kentos-kcad `carriage`) writes alone, and
@@ -8687,7 +8685,7 @@ def build():
         assert alone_payload.count(b"\x67version\x18\x48") == 1, f"{alone} alone is schema 72"
         out[f"broken/{alone}-in-schema-71.kcad"] = container(alone_payload.replace(b"\x67version\x18\x48", b"\x67version\x18\x47"))
     # A layer's record rules and its fields' unique, left-out ends, unit and values' descriptions and days are schema
-    # 72's (docs/adr/0438): in schema 71 unknown; an empty rule list, a rule on a field the layer lacks, a rule twice,
+    # 72's: in schema 71 unknown; an empty rule list, a rule on a field the layer lacks, a rule twice,
     # `unique: false` and a day that is no date refused.
     out["layer-rules.kcad"] = container(document(load("layer-rules.json")))
 
@@ -8758,7 +8756,7 @@ def extensions_of(content):
     reads another object (ADR 9378), `kentos.hatch-backgrounds` when a hatch has a background (ADR 9382),
     `kentos.working-elevation` when the project names its working elevation (ADR 9407 §4), `kentos.xyz` when an object
     of the drawing or a block has a plane's Z or a curve's Zs (ADR 9407 decision 18), `kentos.plan-parts` when an object
-    of the drawing is a part of its zoning plan or the project says how its plan is worked out (ADR 9255)."""
+    of the drawing is a part of its zoning plan or the project says how its plan is worked out."""
     objects = list(content["entities"]) + [e for b in content.get("blocks", []) for e in b.get("entities", [])]
     # The file's own fields: a curve's Zs beside its points.
     flat = [xyz_wire.unwire(e) for e in objects]

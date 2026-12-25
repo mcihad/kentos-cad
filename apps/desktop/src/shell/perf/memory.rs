@@ -1,4 +1,4 @@
-//! Where a large drawing's memory goes on the desktop (plan/gis.md CBS-42, docs/adr/0654): the parcels of
+//! Where a large drawing's memory goes on the desktop (docs/adr/0654): the parcels of
 //! `perf::drawing`, stage by stage: the synthetic snapshot, the document made of it, then the app taking it (the
 //! geometry store, the styled layers' first build and upload, the labels). Each stage's peak is its own (the peak is
 //! started over before it) and what it keeps is read after the allocator gave back what was freed (glibc's
@@ -8,7 +8,7 @@
 //! KENTOS_PERF_SIZES=250000 cargo test --release -p kentos-desktop --lib perf::memory -- --ignored --nocapture --test-threads=1
 //! ```
 //!
-//! `file_parts` opens a real drawing (`KENTOS_PERF_FILE`, plan/render.md RM-19) as the app does and then lets go of
+//! `file_parts` opens a real drawing (`KENTOS_PERF_FILE`) as the app does and then lets go of
 //! what holds its memory one by one: the drawing area's built scene and styled layers, the geometry store, the
 //! document, the GPU. What each step gave back is what that part held:
 //!

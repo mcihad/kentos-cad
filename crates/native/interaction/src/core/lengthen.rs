@@ -358,7 +358,7 @@ impl Tool for Lengthen {
             return false;
         };
         if let Some(ask) = self.ask {
-            // NaN is not above zero either (the web's `!(n > 0)`).
+            // NaN is not above zero either.
             if ask != LengthenMode::Delta
                 && n.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater)
             {

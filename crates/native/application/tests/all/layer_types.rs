@@ -111,7 +111,7 @@ fn a_typed_layer_takes_only_its_kind() {
     );
 }
 
-/// The refusal's way out (docs/adr/9320): another layer, or the layer made of any kind.
+/// The refusal's way out: another layer, or the layer made of any kind.
 #[test]
 fn a_refusal_offers_to_make_the_layer_karisik() {
     let mut doc = drawing();

@@ -63,8 +63,8 @@ fn epsg_codes(text: &str) -> Vec<u32> {
     out
 }
 
-/// A sheet's texts that name a coordinate system other than the project's (docs/adr/1680; plan/map-cad.md MAP-18:
-/// the grid, datum and epoch from the same project information): an EPSG code that is not the project's own, its
+/// A sheet's texts that name a coordinate system other than the project's
+/// (the grid, datum and epoch from the same project information): an EPSG code that is not the project's own, its
 /// second or its map's; a datum family the project's system is not on, in a text that names none of the project's.
 /// The `@` values (`@epsg_kodu`, `@datum`, `@koordinat_sistemi`) say it from the project.
 pub(crate) fn crs_texts(

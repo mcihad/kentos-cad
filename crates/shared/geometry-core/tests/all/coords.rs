@@ -1,4 +1,4 @@
-//! A path's vertices and their Z column (docs/adr/9407 §2, plan/geometri.md GM-20): the invariants, the reader's
+//! A path's vertices and their Z column (docs/adr/9407 §2): the invariants, the reader's
 //! missing Zs, the contract's form, the Zs an operation gives the vertices it keeps and makes (§3, GM-22) and the
 //! memory a million vertices take.
 
@@ -141,7 +141,7 @@ fn a_move_keeps_the_zs_and_a_reverse_takes_them() {
     );
 }
 
-/// plan/geometri.md GM-21: the contract's paths are read with their `zs`; Zs that are not one per vertex are not the
+/// the contract's paths are read with their `zs`; Zs that are not one per vertex are not the
 /// path's, and it stays XY (the contract checks its `zs` where it is written).
 #[test]
 fn the_contract_s_paths_are_read_with_their_zs_or_as_xy() {
@@ -363,7 +363,7 @@ fn a_cleaned_path_keeps_the_z_of_each_vertex_it_keeps() {
     );
 }
 
-/// plan/geometri.md GM-20: a million vertices. Today a path's places and its Zs are `Vec<Vec2>` and
+/// a million vertices. Today a path's places and its Zs are `Vec<Vec2>` and
 /// `Vec<Option<f64>>`, 32 bytes a vertex; an XYZ path takes 24, a level one 16 and one number, an XY one 16.
 #[test]
 fn a_million_vertices_take_24_bytes_each_with_their_zs() {

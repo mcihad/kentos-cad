@@ -1,5 +1,5 @@
-//! The project's variables (document schema 37, docs/specs/kcad-v2.md §6.4.9,
-//! docs/adr/0214 §2.3): checked whole by the contract's rules
+//! The project's variables
+//! (document schema 37, docs/specs/kcad-v2.md §6.4.9): checked whole by the contract's rules
 //! (`variables_problem`), as the readers check them; each map's keys sorted
 //! as RFC 8949 sorts them (`kind`, `name`, `label`, `value`). A label is
 //! written only when it is not empty, a value only when there is one.

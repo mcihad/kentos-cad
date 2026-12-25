@@ -1,7 +1,7 @@
 //! The document's objects: by slot, in document order, per layer in document
 //! order, and by persistent id.
 //!
-//! Document order is the order objects entered the document, as on the web:
+//! Document order is the order objects entered the document:
 //! changing an object keeps its place, even
 //! on another layer, and an object removed and put back (undo, redo, a rolled
 //! back transaction) returns to its place (docs/adr/0020). It is the drawing
@@ -63,7 +63,7 @@ pub(crate) struct Store {
     /// The points whose symbol reads an object's attributes, by that object's persistent id (docs/adr/9378): what a
     /// step that changes or removes the object updates.
     bound: HashMap<Uuid, BTreeSet<Slot>>,
-    /// The objects with a part in the zoning plan (docs/adr/9255): what the plan is worked out from and what it worked
+    /// The objects with a part in the zoning plan: what the plan is worked out from and what it worked
     /// out.
     plan: BTreeSet<Slot>,
     /// The hatches whose region follows an object, by that object's
@@ -244,7 +244,7 @@ impl Store {
         !self.bound.is_empty()
     }
 
-    /// The objects with a part in the zoning plan, in slot order (docs/adr/9255).
+    /// The objects with a part in the zoning plan, in slot order.
     pub fn plan_slots(&self) -> impl Iterator<Item = Slot> + '_ {
         self.plan.iter().copied()
     }

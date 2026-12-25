@@ -1,5 +1,5 @@
 //! The reading face against the files KentOS writes, an independent reader's graph of them, broken files and the
-//! limits (docs/adr/8061 §7; plan/ifc-uyum.md IFC-07 "İlk kabul").
+//! limits (docs/adr/8061 §7).
 //!
 //! ```text
 //! cargo test -p kentos-ifc --features read read::

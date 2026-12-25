@@ -25,7 +25,7 @@ kentos-linalg = { path = "../../shared/linalg" }
 kentos-scene-query = { path = "../scene-query" }
 kentos-commands = { path = "../../shared/commands", default-features = false }
 kentos-domain = { path = "../domain" }
-# A layer's kind is the shared module definition's (docs/adr/9197 §2.4); serde alone.
+# A layer's kind is the shared module definition's; serde alone.
 kentos-launch = { path = "../launch" }
 # Patlat (docs/adr/0302): a dimension exploded writes its value as the project shows it (the project's Format).
 kentos-project = { path = "../project" }
@@ -33,11 +33,11 @@ kentos-project = { path = "../project" }
 kentos-geometry-core = { path = "../../shared/geometry-core" }
 # Dynamic blocks' worked-out parameters.
 kentos-formula = { path = "../../shared/formula" }
-# Katman stili's renderers (docs/adr/0213 §5): the style core's rules of a renderer.
+# Katman stili's renderers: the style core's rules of a renderer.
 kentos-style-core = { path = "../../shared/style-core" }
 # The style library and its .kstil file (cad.library.edit, docs/adr/0314 §3).
 kentos-style-library = { path = "../style-library" }
-# Etiket motoru (docs/adr/0212 §3.1): the layers' labelling goes to the geometry core as the contract's JSON, as
+# Etiket motoru: the layers' labelling goes to the geometry core as the contract's JSON, as
 # the web sends it (one reader in the core for both).
 # Pafta kitabı (docs/adr/0252 §2): the sheet core's operations, the ones the sheet designer makes.
 kentos-sheet = { path = "../../shared/sheet", default-features = false }
@@ -55,10 +55,10 @@ kentos-ncz = { path = "../../shared/ncz" }
 kentos-kcad = { path = "../../shared/kcad" }
 # A linked table's file digest (docs/adr/0327 §5): SHA-256, the workspace's locked `sha2`.
 sha2 = { workspace = true }
-# KentOS Yol's core: the terrain surface (plan/road.md Y2.3).
+# KentOS Yol's core: the terrain surface.
 kentos-terrain = { path = "../../shared/terrain" }
-# A GeoPackage's JPEG tiles (docs/adr/0627 §1), a JPEG picture and a JPEG-compressed TIFF read by the headless server
-# as the desktop reads them (docs/adr/0573): the desktop's decoder (the owner's approval, 2026-09-27; docs/adr/0092).
+# A GeoPackage's JPEG tiles, a JPEG picture and a JPEG-compressed TIFF read by the headless server
+# as the desktop reads them: the desktop's decoder (the owner's approval, 2026-09-27; docs/adr/0092).
 zune-jpeg = { workspace = true }
 # The protocol's wrapper (docs/adr/0253) reads every command's input as the type it is.
 serde = { workspace = true }

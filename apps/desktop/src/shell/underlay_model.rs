@@ -1,4 +1,4 @@
-//! An underlay model's file as read (docs/adr/8101; plan/ifc-uyum.md IFC-09): checked against the digest the drawing
+//! An underlay model's file as read (docs/adr/8101): checked against the digest the drawing
 //! keeps, its bodies made by the reading engine and placed by the rule the command placed it with
 //! (`kentos_ifc::underlay::place`), and its plan at a level. Mimari's Altlık modeller reads underlays with it and 3B
 //! görünüm shows them (scene3d_building.rs); what reads them and when is the module's (docs/adr/9199 §4.9).

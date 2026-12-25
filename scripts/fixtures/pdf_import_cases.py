@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""`file.import.pdf`'s shared cases (docs/adr/0352; plan/cad.md CAD-IO-21–26).
+"""`file.import.pdf`'s shared cases (docs/adr/0352).
 
     python3 scripts/fixtures/pdf_import_cases.py           # writes fixtures/commands/v1/file.import.pdf.json
     python3 scripts/fixtures/pdf_import_cases.py --check   # writes nothing; compares

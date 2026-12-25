@@ -118,7 +118,7 @@ fn angles_are_written_and_read_as_the_rules_say() {
 }
 
 /// Boxes move as PROJ's `transform_bounds` moves them (`fixtures/geodesy/v1/bounds.json`,
-/// `scripts/fixtures/crs_bounds_cases.py`; docs/adr/0504 §2): grid coordinates within 1e-6 m, degrees within 1e-11; the
+/// `scripts/fixtures/crs_bounds_cases.py`): grid coordinates within 1e-6 m, degrees within 1e-11; the
 /// antimeridian's box wraps.
 #[test]
 fn boxes_move_as_proj_moves_them() {

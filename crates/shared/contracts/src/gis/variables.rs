@@ -1,4 +1,4 @@
-//! Projenin değişkenleri (docs/adr/0214 §2.3): `@name` values of the
+//! Projenin değişkenleri: `@name` values of the
 //! expression language that the project keeps (an order number, a client,
 //! a coefficient), beside the built-in ones every host gives (the project's
 //! name, its coordinate system, its scale, the date, the user). Their shape

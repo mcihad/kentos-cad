@@ -1,4 +1,4 @@
-"""EPSG's area of use polygons of the CRS registry's systems (docs/adr/4900), from the EPSG Dataset's own interface. No
+"""EPSG's area of use polygons of the CRS registry's systems, from the EPSG Dataset's own interface. No
 KentOS code.
 
 Writes fixtures/crs/v1/area-polygons.json: for each extent of a registry system (fixtures/crs/v1/areas.json) whose

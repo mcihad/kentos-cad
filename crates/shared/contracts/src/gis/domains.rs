@@ -1,4 +1,4 @@
-//! The project's value lists (docs/adr/0430, Değer listeleri): a coded list or a range kept once in the
+//! The project's value lists (Değer listeleri): a coded list or a range kept once in the
 //! project and linked from the fields of many layers. A linked field keeps a copy of its list's values
 //! (or bounds), so every rule that reads a field reads it as before; the document writes the copies anew
 //! whenever a list changes, in the same undo step. A field whose list is gone keeps its copy.
@@ -34,13 +34,13 @@ pub struct FieldDomain {
     /// A range's greatest value, in its canonical text; included.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max: Option<String>,
-    /// `min` itself left out of the range (docs/adr/0438 §4); written only as `true`.
+    /// `min` itself left out of the range; written only as `true`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub min_exclusive: bool,
     /// `max` itself left out of the range; written only as `true`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub max_exclusive: bool,
-    /// The unit a number list's values are in (`m²`; docs/adr/0438 §4), copied to the fields linking it.
+    /// The unit a number list's values are in (`m²`), copied to the fields linking it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unit: Option<String>,
 }

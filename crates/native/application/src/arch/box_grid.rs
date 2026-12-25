@@ -1,4 +1,4 @@
-//! A uniform grid of boxes for the pairs and the neighbours of many things at once (docs/adr/2940): each box goes in
+//! A uniform grid of boxes for the pairs and the neighbours of many things at once: each box goes in
 //! every cell it covers; a pair is reported once, in the cell that holds the lower-left
 //! corner of the two boxes' overlap, which both boxes cover. Exact, not approximate: every pair whose boxes meet
 //! (touching counts) is reported and none twice; the caller's own test then decides, so the answer is the all-pairs

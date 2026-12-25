@@ -138,7 +138,7 @@ impl Document {
                 Entity::Tag(_) => true,
                 _ => false,
             };
-            // A part of the zoning plan: its blocks follow it (docs/adr/9255 §8).
+            // A part of the zoning plan: its blocks follow it.
             before.entity.base().look.plan_part.is_some()
                 || after.base().look.plan_part.is_some()
                 || (!self.dimension_sets.is_empty()

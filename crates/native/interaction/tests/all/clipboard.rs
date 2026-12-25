@@ -341,7 +341,7 @@ fn the_paste_tool_is_not_repeated() {
     let board = copy(&mut b);
     paste_tool(&mut b, &board);
     assert_eq!(b.session.last(), Some("line"), "Yapıştır is not remembered");
-    // It snaps, as the web's does.
+    // It snaps.
     b.draft.snap = true;
     let p = b.snapped(-7.9, -12.1);
     assert_eq!(p.world, Vec2::new(E - 8.0, N - 12.0), "line 1's end");

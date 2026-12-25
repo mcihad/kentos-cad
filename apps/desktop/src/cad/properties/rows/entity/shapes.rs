@@ -1,4 +1,4 @@
-//! The rows of a polyline or polygon, a block insert and an image of Öznitelikler (entity.rs asks; plan/bakim.md BK-40).
+//! The rows of a polyline or polygon, a block insert and an image of Öznitelikler (entity.rs asks).
 
 use super::*;
 

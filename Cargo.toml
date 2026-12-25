@@ -128,7 +128,7 @@ default-members = [
     "crates/native/launch",
     "apps/cli",
 ]
-# GeographicLib's Rust port with libm's functions (docs/adr/0171): the release's own code, a path
+# GeographicLib's Rust port with libm's functions: the release's own code, a path
 # dependency of the geometry core but not a member (its tests run by hand, its lints its authors').
 exclude = ["crates/shared/geographiclib-rs", "crates/vendor/block"]
 
@@ -157,11 +157,11 @@ libm = "=0.2.16"
 # names it: every function taken from it is held bit for bit to an independent reference there, and a new version is
 # taken only when that test passes.
 pxfm = "=0.1.30"
-# Zip members and PDF streams (docs/adr/0053; the owner's approval of 26 Sep): pure Rust, no unsafe of its own; already locked through the desktop's
+# Zip members and PDF streams (the owner's approval of 26 Sep): pure Rust, no unsafe of its own; already locked through the desktop's
 # image decoders, so nothing new is downloaded.
 miniz_oxide = { version = "=0.9.1", default-features = false, features = ["with-alloc"] }
 # Geodesics and areas on the ellipsoid (Karney 2013): the measurements' ellipsoid and ground values
-# (docs/adr/0171, the owner's approval of 4 October). The crates.io release with libm's functions
+# (the owner's approval of 4 October). The crates.io release with libm's functions
 # on every target (crates/shared/geographiclib-rs, written by scripts/vendor/geographiclib.py):
 # the release calls Rust's own float methods, and two platforms parted far beyond the
 # last bits. Not a workspace member (excluded below).
@@ -241,7 +241,7 @@ debug = false
 lto = "thin"
 codegen-units = 4
 
-# The desktop's program ships without their symbol tables (docs/adr/0802 §1: 39 of kentos-cad's
+# The desktop's program ships without their symbol tables (39 of kentos-cad's
 # 255 MB). The setting is the package that links the program: kentos-cad's since the programs left the core
 # (docs/adr/9199 §4.2, §4.16; on the core's library it reached no program). For a profile with names (perf, a
 # symbolised backtrace, PGO): cargo build --release --config 'profile.release.package.kentos-cad.strip="none"' (a

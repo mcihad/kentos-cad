@@ -1,4 +1,4 @@
-//! An object's later keys read (object.rs's `object` sends them here; plan/bakim.md BK-40).
+//! An object's later keys read (object.rs's `object` sends them here).
 
 use super::*;
 

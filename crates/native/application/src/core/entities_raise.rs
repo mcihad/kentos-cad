@@ -1,5 +1,5 @@
-//! `cad.entities.raise` v1 (docs/adr/3780): Referanstan kot ver. The vertex `at` (on the ring
-//! `part`, `ring` names, docs/adr/4980) takes the reference's elevation plus the grade times its horizontal distance from the
+//! `cad.entities.raise` v1: Referanstan kot ver. The vertex `at` (on the ring
+//! `part`, `ring` names) takes the reference's elevation plus the grade times its horizontal distance from the
 //! reference (or plus the difference); every other elevation of the object (a polygon's holes, every part's) moves by
 //! as much, so the object's own grades stay. A vertex without an elevation stays without, as Kot ver's Artır leaves it
 //! (docs/adr/0142). One undo step. The shared cases are `fixtures/commands/v1/cad.entities.raise.json`.
@@ -14,7 +14,7 @@ use crate::codes;
 const STEP: &str = "Referanstan kot ver";
 
 /// The vertices the command numbers (`at`): a line's two ends, a polyline's or an area's ring `ring` of the part `part`
-/// (docs/adr/4980; 0, 0: the first part's outer ring); each with its elevation. None for another kind or no such ring.
+/// (0: the first part's outer ring); each with its elevation. None for another kind or no such ring.
 fn numbered(
     e: &Entity,
     (part, ring): (usize, usize),
@@ -44,7 +44,7 @@ fn numbered(
     }
 }
 
-/// Why the object has no ring `at` (docs/adr/4980, `cad.entities.grade`'s words): the field and the message.
+/// Why the object has no ring `at` (`cad.entities.grade`'s words): the field and the message.
 fn no_ring(e: &Entity, (part, ring): (usize, usize)) -> Stop {
     let (at, why) = match e {
         Entity::Polyline(p) | Entity::Polygon(p) => {
@@ -125,7 +125,7 @@ fn raised(
                     lift(&mut h.zs, h.pts.len());
                 }
             }
-            // The vertex on its ring (docs/adr/4980) takes the result itself.
+            // The vertex on its ring takes the result itself.
             let zs = match (part, ring) {
                 (0, 0) => Some(&mut p.zs),
                 (0, h) => p

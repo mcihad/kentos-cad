@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 #[allow(unused_imports)]
 use super::*;
 
-/// A parallel axis's source (docs/adr/0901 §8): the alignment and how far right of it (left negative).
+/// A parallel axis's source: the alignment and how far right of it (left negative).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -15,7 +15,7 @@ pub struct AlignmentOffset {
     pub offset: f64,
 }
 
-/// A station equation (docs/adr/0901 §6): the km where it is (read before it), the km after it, and whether the km
+/// A station equation: the km where it is (read before it), the km after it, and whether the km
 /// grows after it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -49,7 +49,7 @@ impl AlignmentStationing {
     }
 }
 
-/// A horizontal alignment's definition (docs/adr/0901): its PIs, or the alignment it is parallel to; its km.
+/// A horizontal alignment's definition: its PIs, or the alignment it is parallel to; its km.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -71,14 +71,14 @@ pub struct AlignmentDef {
     /// Its km; absent: from 0 with no equation. A parallel axis has its source's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stationing: Option<AlignmentStationing>,
-    /// The road's design speed (proje hızı, km/h; docs/adr/0985, KCAD schema 193): what its curves are designed for
+    /// The road's design speed (proje hızı, km/h, KCAD schema 193): what its curves are designed for
     /// and the V of a curve's data on the plan (KGM 2019 şartname s. 5: “Yatay kurblar proje hızına göre
     /// seçilmelidir”; the 2024 sample sheets write `V = 80`). A PI's own `speed` stands for its curve. A parallel axis
     /// has its source's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "km/h")))]
     pub design_speed: Option<f64>,
-    /// Where the road leads beyond its start (docs/adr/1028, KCAD schema 194): the place KGM's 2024 sample sheets name
+    /// Where the road leads beyond its start (KCAD schema 194): the place KGM's 2024 sample sheets name
     /// on a red arrow at the plan's end toward it ("← KAMAN"). At most 80 characters. A parallel axis has its source's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub start_place: Option<String>,
@@ -87,7 +87,7 @@ pub struct AlignmentDef {
     pub end_place: Option<String>,
 }
 
-/// The longest place name an alignment's end takes (docs/adr/1028): a sheet's arrow label, not a description.
+/// The longest place name an alignment's end takes: a sheet's arrow label, not a description.
 pub const MAX_PLACE_CHARS: usize = 80;
 
 /// Whether `name` is a place name an alignment's end takes: trimmed, not empty, at most [`MAX_PLACE_CHARS`] characters,
@@ -99,7 +99,7 @@ pub fn place_ok(name: &str) -> bool {
         && !name.chars().any(char::is_control)
 }
 
-/// A PVI of a vertical alignment (docs/adr/0902 §2): its persistent id, its station along the alignment (its own
+/// A PVI of a vertical alignment: its persistent id, its station along the alignment (its own
 /// horizontal length from the start, not its km), its elevation, and the curve on it: a symmetric parabola (`length`),
 /// an asymmetric one (`lengthIn` and `lengthOut` together) or a circle (`radius`); none of them: no curve. The first
 /// and the last carry none.

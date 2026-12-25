@@ -243,7 +243,7 @@ impl Document {
     }
 
     /// A layer's objects in document order with their persistent ids, in one pass (a layer's
-    /// filter asks every object's id, docs/adr/0211 §3).
+    /// filter asks every object's id).
     pub fn by_layer_with_uids(&self, layer: &str) -> impl Iterator<Item = (Uuid, &Entity)> {
         self.store
             .on_layer(layer)
@@ -272,7 +272,7 @@ impl Document {
     }
 
     /// The zoning plan's parts (`look.planPart`: its boundary, roads, dividers, blocks, edges and areas drawn by
-    /// hand), from the store's index, without reading the other objects (docs/adr/9255).
+    /// hand), from the store's index, without reading the other objects.
     pub fn plan_slots(&self) -> impl Iterator<Item = Slot> + '_ {
         self.store.plan_slots()
     }
@@ -343,7 +343,7 @@ impl Document {
         self
     }
 
-    /// A [`Document::reading_copy`] without the fields `names` (docs/adr/0743 §2): their values gone from every
+    /// A [`Document::reading_copy`] without the fields `names`: their values gone from every
     /// object and their definitions from every layer. A text or a table holding one of their values as words (an
     /// alanlı yazı, a schedule's cell, a label written as text) has it written hidden (`hide_words`, §5); such a
     /// text keeps no letter formats or bound ranges, whose places its words no longer have. What a file an agent

@@ -1,4 +1,4 @@
-//! Python ve eklentiler (plan/eklenti.md ADIM 18A; docs/adr/8057 §5): the user's choice to use Python and Python
+//! Python ve eklentiler (docs/adr/8057 §5): the user's choice to use Python and Python
 //! extensions, off by default, uv found for it, and KentOS's own Python installed when the user asks.
 //!
 //! - **Off** (P01, P02): nothing looks for uv or Python and nothing is downloaded; CAD, GIS and KentOS's own tools work;

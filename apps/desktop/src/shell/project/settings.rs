@@ -36,7 +36,7 @@ mod units;
 mod working_elevation;
 use units::units;
 
-/// The window's sections, as the web's navigation lists them.
+/// The window's sections.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Section {
     General,
@@ -44,7 +44,7 @@ pub enum Section {
     /// Birim ve ölçek (docs/adr/0626 §4): the drawing's unit and decimals, its drawing scale and the
     /// annotations' heights on paper (docs/adr/0205 §1; scale.rs), the areas' and angles' units.
     Units,
-    /// Değişkenler: the project's `@` values (docs/adr/0214 §4; variables.rs).
+    /// Değişkenler: the project's `@` values (variables.rs).
     Variables,
     /// Mimari: the levels and the walls' detail (docs/adr/0339 §3; arch.rs).
     Arch,
@@ -70,7 +70,7 @@ impl Section {
         }
     }
 
-    /// Its icon in the list, as the web's.
+    /// Its icon in the list.
     fn icon(self) -> kentos_ui::icon::Icon {
         use kentos_ui::icon::Icon;
         match self {
@@ -172,7 +172,7 @@ pub struct State {
     defined: Option<CrsDefinition>,
     /// Ölçek ve yazılar' scale denominator as typed (docs/adr/0205 §4).
     scale_typed: String,
-    /// Değişkenler' rows as typed (docs/adr/0214 §4; variables.rs).
+    /// Değişkenler' rows as typed (variables.rs).
     variables: Vec<variable_form::Row>,
     /// Mimari's levels as typed and the walls' detail (docs/adr/0339 §3; arch.rs); Kaydet writes them through
     /// `cad.settings.set`.
@@ -221,7 +221,7 @@ pub enum Event {
     LengthStyle(kentos_commands::LengthStyle),
     /// The project's own definition, chosen again.
     Defined,
-    /// Değişkenler: a row changed (docs/adr/0214 §4).
+    /// Değişkenler: a row changed.
     Variable(usize, super::variables::Edit),
     /// Kalem kalınlıkları' rows (docs/adr/9369).
     Pen(pens::Edit),
@@ -261,8 +261,7 @@ pub enum Event {
     /// Araç katmanları (UR-003): the layer a tool's objects go to; none: the active layer.
     ToolLayer(kentos_commands::AnnotationTool, Option<String>),
     RoomChoices(super::arch::ChoiceEvent),
-    /// The shown section's own values back to their defaults (the web's
-    /// “Bu bölümü varsayılana döndür”).
+    /// The shown section's own values back to their defaults.
     ResetSection,
     /// Uygulama ayarları over this window, which comes back when it closes.
     OpenApp,
@@ -472,7 +471,7 @@ impl App {
             Event::LengthStyle(style) => {
                 d.length_style = (style != kentos_commands::LengthStyle::Decimal).then_some(style);
             }
-            // The draft takes the rows that hold (docs/adr/0214 §4).
+            // The draft takes the rows that hold.
             Event::Pen(edit) => pens::edit(&mut s.pens, edit),
             Event::WorkingElevation(z) => working_elevation::typed(d, z),
             Event::Variable(i, edit) => {

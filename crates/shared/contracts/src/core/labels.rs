@@ -1,4 +1,4 @@
-//! The label engine's settings (docs/adr/0212 §2): how a label class places
+//! The label engine's settings: how a label class places
 //! and draws its labels (the new fields of `LabelStyle`), a layer's
 //! labelling (one label, rule-based classes, none; its objects as obstacles)
 //! and the labels moved, turned, pinned or hidden by hand (an object's
@@ -21,7 +21,7 @@ pub const LABEL_WORDS_MAX: usize = 500;
 /// The most pins an object holds.
 pub const LABEL_PINS_MAX: usize = 64;
 
-/// Where a point's label goes (docs/adr/0212 §3.3).
+/// Where a point's label goes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -288,7 +288,7 @@ pub struct LabelObstacle {
     pub kind: Option<ObstacleKind>,
 }
 
-/// How a layer is labelled (`LayerStyle.labels`, docs/adr/0212 §2).
+/// How a layer is labelled (`LayerStyle.labels`).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -302,7 +302,7 @@ pub struct LayerLabels {
 }
 
 /// A label moved, turned, pinned or hidden by hand (an object's
-/// `labelPins`, docs/adr/0212 §3.7).
+/// `labelPins`).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -357,7 +357,7 @@ fn expression(what: &str, e: &Option<String>) -> Option<String> {
         .then(|| format!("{what} {LABEL_EXPRESSION_MAX} karakterden uzun"))
 }
 
-/// What is wrong with a label style, when anything is (docs/adr/0212 §2).
+/// What is wrong with a label style, when anything is.
 pub fn style_problem(s: &LabelStyle) -> Option<String> {
     let opt =
         |what: &str, x: Option<f64>, lo: f64, hi: f64| x.and_then(|x| number(what, x, lo, hi));
@@ -517,8 +517,8 @@ pub fn pins_problem(pins: &[LabelPin]) -> Option<String> {
 }
 
 impl LabelStyle {
-    /// Whether it has any of the label engine's fields (docs/adr/0212 §2;
-    /// `.kcad` schema 36): only such a style is checked whole (an old one
+    /// Whether it has any of the label engine's fields
+    /// (`.kcad` schema 36): only such a style is checked whole (an old one
     /// keeps the old readers' leniency).
     pub fn has_engine_fields(&self) -> bool {
         self.text.is_some()

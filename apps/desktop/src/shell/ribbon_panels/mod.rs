@@ -10,7 +10,7 @@
 //!   category's, each with its tool's icon (a choice draws with it,
 //!   docs/adr/0176 §4); Yeni şablon…, Nesneden şablon and Şablonlar.
 //! - **Özellikler** (Giriş): the colour, line type and weight new objects
-//!   take (“Katmana göre” at first; kept for the session, as on the web) and
+//!   take (“Katmana göre” at first; kept for the session) and
 //!   the project's plot scale.
 //! - **Seçim** (the contextual Seçim tab): how many objects are selected and
 //!   of which kinds; Seçime yakınlaştır, Seçimi kaldır, Seçimi ters çevir.
@@ -114,7 +114,7 @@ fn weight_value_text(pens: &[kentos_commands::Pen], weight: Option<f64>) -> Stri
 
 impl App {
     /// A field's choice: the session's current properties, or the project's
-    /// plot scale (an edit of the drawing, as on the web; never an undo step).
+    /// plot scale (an edit of the drawing; never an undo step).
     pub(crate) fn ribbon_panel_event(&mut self, event: Event) {
         match event {
             Event::Color(color) => self.draft.color = color.and_then(DraftColor::new),
@@ -332,8 +332,8 @@ impl App {
         Some(Group::new(panel.label).stepped(widths, view, folded))
     }
 
-    /// The templates as the field's menu lists them (the web's
-    /// `templateField`): the last used ones, then every category's under
+    /// The templates as the field's menu lists them:
+    /// the last used ones, then every category's under
     /// its path, each with its tool's icon and name.
     fn template_menu_lines(&self) -> Vec<TemplateLine> {
         let lib = &self.cad.styles.library;
@@ -551,7 +551,7 @@ impl App {
     }
 
     /// The selection's kinds, the most first: (how many, the kind's name in
-    /// lower case, as the web's `toLocaleLowerCase('tr-TR')`).
+    /// lower case).
     fn selection_kinds(&self) -> Vec<(usize, String)> {
         let Some(doc) = &self.document else {
             return Vec::new();

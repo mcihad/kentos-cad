@@ -1,4 +1,4 @@
-//! A written file's facts for the model quality control form (EK-9 Tablo 9.1; plan/ifc-uyum.md IFC-08,
+//! A written file's facts for the model quality control form (EK-9 Tablo 9.1,
 //! docs/adr/8074 §2): what the file holds, measured from its bytes through the reading face, as JSON
 //! (`kentos.ifcFacts` 1). Whether something is a finding is the standards package's rule (`dijital_proje.form`,
 //! bim-plan K10); here nothing is judged.

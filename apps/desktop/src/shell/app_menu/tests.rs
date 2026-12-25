@@ -44,7 +44,7 @@ fn the_mark_opens_and_closes_the_menu() {
     key(&mut app, Named::Escape);
     assert!(app.app_menu.is_none(), "Esc closes it");
     assert!(app.dialog.is_none());
-    // A command from anywhere (a shortcut, the ribbon) closes it too, as on the web.
+    // A command from anywhere (a shortcut, the ribbon) closes it too.
     let _ = menu(&mut app, Event::Toggle);
     let _ = app.update(Message::Run("view.zoomExtents"));
     assert!(app.app_menu.is_none());

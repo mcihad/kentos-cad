@@ -1,5 +1,5 @@
-//! Kes, Kesişim, Fark, Simetrik fark, Birleşim and Birleştir (docs/adr/0201
-//! §3–§5): an object's parts inside or outside a set of areas. Areas meet
+//! Kes, Kesişim, Fark, Simetrik fark, Birleşim and Birleştir:
+//! an object's parts inside or outside a set of areas. Areas meet
 //! areas in the core's overlay; a path is cut where it crosses the set's
 //! boundary and its pieces are kept by where their middles stand (on the
 //! boundary is inside); a point by where it stands. A kept vertex keeps its

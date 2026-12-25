@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A road's earthwork volumes' shared cases (docs/adr/0906, plan/road.md Y8.1), from an independent reference in exact
+"""A road's earthwork volumes' shared cases, from an independent reference in exact
 fractions: the average end area and prismoidal formulas; and between two surfaces given as triangles with rational
 corners, each design triangle clipped by each ground triangle (Sutherland–Hodgman in fractions), the difference
 d = z_design − z_ground split where it changes sign, each part's integral A·(d₀ + d₁ + d₂)/3 to the fill or the cut,

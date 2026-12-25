@@ -1,4 +1,4 @@
-//! Vektör oturtma's warping of objects (docs/adr/0156 §4–§5), one for both
+//! Vektör oturtma's warping of objects, one for both
 //! platforms: a shape under a similarity, an affine
 //! or a projective transform, given in the command's centred form, with its
 //! paths' elevations. A similarity moves every kind as the modify tools do;
@@ -34,7 +34,7 @@ const STEP: f64 = PI / 8.0;
 /// How many times a step is halved at most.
 const DEPTH: u32 = 30;
 
-/// A transform in the command's centred form (docs/adr/0156 §6): `from` the
+/// A transform in the command's centred form: `from` the
 /// source centre, `to` the target's, the numbers between the centred frames.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Warp {
@@ -156,7 +156,7 @@ impl Warp {
 }
 
 /// What gives a point's image and the derivative there: a transform, or a
-/// rubber sheet (docs/adr/0158).
+/// rubber sheet.
 trait Map {
     fn at(&self, p: Vec2) -> Result<Vec2, Beyond>;
     fn jac(&self, p: Vec2) -> Result<Jacobian, Beyond>;
@@ -209,7 +209,7 @@ pub struct Warped {
 }
 
 /// The parameters of straight vertices along a curve `point(t)` from `t0` to
-/// `t1`, both ends included (docs/adr/0156 §4): equal steps of at most π/8,
+/// `t1`, both ends included: equal steps of at most π/8,
 /// each halved while its middle's image lies more than [`CHORD`] from the
 /// chord of its ends' images.
 fn densify(warp: &Warp, point: &dyn Fn(f64) -> Vec2, t0: f64, t1: f64) -> Result<Vec<f64>, Beyond> {
@@ -301,7 +301,7 @@ fn warp_ring(
     Ok((out, out_z, dense))
 }
 
-/// The ellipse of a curve's image (docs/adr/0156 §4): the curve is
+/// The ellipse of a curve's image: the curve is
 /// c + M·cos t + N·sin t, A = J·[M N]; its major, ratio and axes.
 struct Image {
     major: Vec2,
@@ -342,7 +342,7 @@ impl Image {
     }
 }
 
-/// A text's height, turn (degrees) and width factor at J (docs/adr/0156 §5).
+/// A text's height, turn (degrees) and width factor at J.
 fn text_rule(j: &Jacobian, height: f64, rotation: f64, width: Option<f64>) -> (f64, f64, f64) {
     let rad = rotation * PI / 180.0;
     let lu = lin(j, Vec2::new(cos(rad), sin(rad)));
@@ -360,7 +360,7 @@ fn text_rule(j: &Jacobian, height: f64, rotation: f64, width: Option<f64>) -> (f
     )
 }
 
-/// A shape under `warp` (docs/adr/0156 §4), with its paths' elevations `zs`
+/// A shape under `warp`, with its paths' elevations `zs`
 /// (as [`Warped::zs`]), or [`Beyond`] when a point of it is beyond a
 /// projective transform's horizon.
 pub fn warp_shape(shape: &Shape, zs: &[Vec<Option<f64>>], warp: &Warp) -> Result<Warped, Beyond> {
@@ -374,7 +374,7 @@ pub fn warp_shape(shape: &Shape, zs: &[Vec<Option<f64>>], warp: &Warp) -> Result
     {
         return Err(Beyond);
     }
-    // A raster under an affine: its affine composed exactly, to + J·(corner − from) (docs/adr/0204 §7).
+    // A raster under an affine: its affine composed exactly, to + J·(corner − from).
     if let (Shape::Raster { affine, .. }, Some(j)) = (shape, warp.linear()) {
         let (from, to) = warp.ends();
         let [x0, a, b, y0, c, d] = *affine;
@@ -628,8 +628,8 @@ fn mapped<M: Map + ?Sized>(pts: &Coords, m: &M) -> Result<Coords, Beyond> {
     Ok(out)
 }
 
-/// The kinds a transform and a rubber sheet move alike (docs/adr/0156
-/// §4–§5, docs/adr/0158 §3): points, lines, a spline's fit points, an xline
+/// The kinds a transform and a rubber sheet move alike:
+/// points, lines, a spline's fit points, an xline
 /// or a ray by their point and J·dir; texts, notes, blocks, dimensions and
 /// hatch patterns kept in shape at their anchor's derivative. None for a
 /// path or a curve, which each map moves its own way.
@@ -819,7 +819,7 @@ fn common<M: Map + ?Sized>(
         }
         // A raster's affine composed with the map's tangent at its frame's middle (a similarity
         // and an affine compose exactly above); a projective map and a rubber sheet are
-        // refused by the command before (docs/adr/0204 §7).
+        // refused by the command before.
         Shape::Raster { .. } => {
             let c = crate::entity::entity_anchor(shape).unwrap_or(Vec2::new(0.0, 0.0));
             let (at, j) = (m.at(c)?, m.jac(c)?);
@@ -1061,7 +1061,7 @@ fn similar(shape: &Shape, zs: &[Vec<Option<f64>>], warp: &Warp) -> Warped {
 }
 
 /// Shapes warped together: theirs, their elevations and the counts, or the
-/// first refused one's index (docs/adr/0156 §4).
+/// first refused one's index.
 pub struct WarpedAll(pub Result<(Vec<Warped>, usize, usize), usize>);
 
 impl ToJson for WarpedAll {
@@ -1105,7 +1105,7 @@ pub fn warp_shapes(shapes: &[Shape], zs: &[Vec<Vec<Option<f64>>>], warp: &Warp) 
     WarpedAll(Ok((out, curves, kept)))
 }
 
-// ── Kauçuk levha (docs/adr/0158 §3) ─────────────────────────────────────
+// ── Kauçuk levha ─────────────────────────────────────
 
 /// A shape on a rubber sheet and how far it bends from its true image
 /// (metres; [`bend_of`]). Only vertices move by the sheet: straight edges
@@ -1191,8 +1191,8 @@ fn near_similar(shape: &Shape, c: Vec2, sheet: &Sheet) -> Shape {
     transform_shape(&turned, &translation(to.x, to.y))
 }
 
-/// How far a shape on the sheet lies from its true image (docs/adr/0158
-/// §3): the largest distance, metres, between the sheet's image of a point
+/// How far a shape on the sheet lies from its true image:
+/// the largest distance, metres, between the sheet's image of a point
 /// and the kept shape's point at the same parameter. Straight edges and arc
 /// segments (of lines, paths, rings, hatch rings and leaders) at a quarter,
 /// a half and three quarters; a circle, an arc and an ellipse at the middles
@@ -1322,7 +1322,7 @@ fn curve_bend(c: Vec2, m: Vec2, n: Vec2, span: (f64, f64), sheet: &Sheet) -> f64
 
 /// Shapes on a sheet together: theirs, their elevations, how many kept their
 /// shape, how many bent more than [`CHORD`] and the largest bend; or why
-/// there is no sheet (docs/adr/0158 §3–§4).
+/// there is no sheet.
 pub struct SheetAll(pub Result<(Vec<Warped>, usize, usize, f64), RubberError>);
 
 impl ToJson for SheetAll {

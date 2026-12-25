@@ -1,4 +1,4 @@
-//! Adres arama (docs/adr/0229 §2): a project's address data as the project
+//! Adres arama: a project's address data as the project
 //! keeps it (`ProjectSettings::address_locators`): which point layer holds
 //! the doors and which of its attributes are the street, the door number and
 //! the rest; which line layer holds the streets; which area layers are the
@@ -26,7 +26,7 @@ const ID_LENGTH: usize = 40;
 const NAME_LENGTH: usize = 80;
 const FIELD_LENGTH: usize = 64;
 
-/// A project's address data (docs/adr/0229 §2).
+/// A project's address data.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]

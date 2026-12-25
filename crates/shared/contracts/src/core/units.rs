@@ -506,7 +506,7 @@ pub fn scale_entity(e: &mut Entity, s: Scale) {
             i.image.width = s.apply(i.image.width);
             i.image.height = s.apply(i.image.height);
         }
-        // Its corner and its pixels' steps: every number of its affine is a length (docs/adr/0204 §2).
+        // Its corner and its pixels' steps: every number of its affine is a length.
         Entity::Raster(r) => {
             for v in &mut r.raster.affine {
                 *v = s.apply(*v);
@@ -665,7 +665,7 @@ pub fn scale_entity(e: &mut Entity, s: Scale) {
             }
             s.height(&mut e.mark.radius);
         }
-        // A cloud's points are in its files, which no unit scales (docs/adr/0207 §11).
+        // A cloud's points are in its files, which no unit scales.
         Entity::PointCloud(_) | Entity::Record(_) => {}
     }
     if let Some(Some(a)) = crate::annotative_field(e) {

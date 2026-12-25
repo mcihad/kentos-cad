@@ -1,5 +1,5 @@
-//! What Veride ara reads of a drawing (docs/adr/0178 §1, §3; the web's
-//! `model/dataSearch.ts`): each object's words as a record for the core's
+//! What Veride ara reads of a drawing
+//! (docs/adr/0178 §1, §3): each object's words as a record for the core's
 //! `ops::data_search` (the matching), which objects a scope takes, the
 //! attribute names the drawing carries, and the place a typed coordinate
 //! names. The panel is the desktop's `search`. `fixtures/search/v1` holds

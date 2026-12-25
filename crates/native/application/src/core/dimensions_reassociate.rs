@@ -3,7 +3,7 @@
 //! bağla”. A bound point is read from its place on the object now by the
 //! core's rule (`ops::subref::point`); from then on the document keeps it
 //! with its object before every step is recorded (`kentos_domain`'s
-//! `dimension_ties`). The web is paused (docs/adr/0228): the desktop's
+//! `dimension_ties`). The web is paused: the desktop's
 //! handler alone, passing `fixtures/commands/v1/cad.dimensions.reassociate.json`.
 //!
 //! The checks, in the contract's order: the ids, at least one binding, each

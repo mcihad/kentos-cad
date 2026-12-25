@@ -1,4 +1,4 @@
-//! plan/cad-advanced.md CAD-ADV-11: “Çizim sırası, maskeler, saydamlık ve saç teli çizgilerinde model, viewport ve PDF
+//! “Çizim sırası, maskeler, saydamlık ve saç teli çizgilerinde model, viewport ve PDF
 //! eşdeğerliği aransın. Ekran temasını değiştirmek çizimin atanmış veya basılacak rengini değiştirmesin.”
 //! One drawing, its objects in this order: a red dashed line A (0.5 mm), a mask over its middle (an area's wipeout,
 //! ADR 0310), a hairline B (weight 0, the layer's theme colour `fg`) drawn after the mask across it, and a blue line C

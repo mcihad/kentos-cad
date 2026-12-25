@@ -1,4 +1,4 @@
-//! The base profile's IFC annexes (Dijital Hazırlama Yönetmeliği EK-5, EK-6, EK-7, EK-9; plan/ifc-uyum.md IFC-01,
+//! The base profile's IFC annexes (Dijital Hazırlama Yönetmeliği EK-5, EK-6, EK-7, EK-9,
 //! docs/adr/8062): data/temel-2026.json, written by scripts/mevzuat/katalog.py from the annexes' transcription. Every
 //! row with its table, its row and its PDF page, its words as printed:
 //!
@@ -19,7 +19,7 @@ use kentos_digital_project::decision::{Decision, Decisions};
 use kentos_digital_project::{Level, Source};
 use serde::{Deserialize, Serialize};
 
-/// The classes an architectural model meets (EK-5 Tablo 5.1; plan/ifc-uyum.md §4): the spatial structure, the
+/// The classes an architectural model meets (EK-5 Tablo 5.1): the spatial structure, the
 /// architectural elements, the zones and the blocks a building's drawing holds. IfcFooting (the structural model's) and
 /// IfcSign are among them as the table has them.
 pub const ARCHITECTURE: [&str; 30] = [

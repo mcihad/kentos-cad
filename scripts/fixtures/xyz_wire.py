@@ -1,4 +1,4 @@
-"""The contract's points with their Zs (docs/adr/9407 §5 and decision 16, plan/geometri.md GM-26): a drawing object's or
+"""The contract's points with their Zs (docs/adr/9407 §5 and decision 16): a drawing object's or
 a geometry's elevations, written before as fields beside its places (`zs`, `za`, `zb`, a point's `z`), are in the
 points themselves, `{x, y, z}`. The shared cases' generators write their drawings, inputs and answers through `wire`,
 so the cases say the contract as it is; one that reads another fixture as its input reads it through `unwire`, as its

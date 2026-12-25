@@ -15,13 +15,13 @@ codes! {
     // ── Settings and tables ─────────────────────────────────────────────
     /// `remove` without an id.
     NO_ID = "no_id", Failed, false, "Silmek için kimlik verilmedi.";
-    /// A refraction coefficient outside [−1, 1] (docs/adr/4900).
+    /// A refraction coefficient outside [−1, 1].
     INVALID_REFRACTION = "invalid_refraction", Failed, false, "Kırılma katsayısı k −1 ile 1 arasında olmalı (öntanımlı 0,13).";
     /// A project's tool layers that do not hold (usage review UR-003): a tool twice, a layer the drawing has not, a group.
     INVALID_TOOL_LAYERS = "invalid_tool_layers", Failed, false, "Araç katmanları geçersiz: bir araç iki kez ya da çizimde olmayan bir katman.";
     /// A project's pens that do not hold (docs/adr/9369): a name empty or twice, a weight not from 0 to 100 mm or twice.
     INVALID_PENS = "invalid_pens", Failed, false, "Kalem kalınlıkları geçersiz: adı boş ya da iki kez geçen, ya da kalınlığı 0–100 mm dışında ya da başka kalemle aynı bir kalem.";
-    /// An IFC file that cannot be written: a stamp that does not read, nothing to write (docs/adr/0908 §8).
+    /// An IFC file that cannot be written: a stamp that does not read, nothing to write.
     INVALID_IFC = "invalid_ifc", Failed, false, "IFC dosyası yazılamıyor.";
     /// An IFC file that cannot be read: not a STEP file, a schema the reader does not know, no DATA section, past a
     /// limit (docs/adr/8073 §6).
@@ -37,7 +37,7 @@ codes! {
     /// cycle, a GlobalId missing or said twice.
     IFC_READ_FINDINGS = "ifc_read_findings", Warning, false, "Dosyada okumayı durdurmayan bozukluklar var; bulgular listesi onları kayıt ve satırıyla verir.";
     /// A road drawing that cannot be kept: the project keeps at most 1000 drawings, a drawing at most 1 000 000
-    /// objects (docs/adr/0911 §1).
-    /// A road drawing the project does not keep (docs/adr/0911 §3).
+    /// objects.
+    /// A road drawing the project does not keep.
     UNKNOWN_DRAWING = "unknown_drawing", Failed, false, "Yol çizimi projede yok.";
 }

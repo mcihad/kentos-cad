@@ -78,7 +78,7 @@ pub fn stretch_entity(e: &Entity, r: &Bounds, dx: f64, dy: f64) -> Option<Entity
             }
             moved
         })?,
-        // A raster moves whole when its first pixel's corner is in the window (docs/adr/0204 §7).
+        // A raster moves whole when its first pixel's corner is in the window.
         Shape::Raster { affine, .. } => {
             let o = Vec2::new(affine[0], affine[3]);
             inside(o, r).then(|| {
@@ -89,7 +89,7 @@ pub fn stretch_entity(e: &Entity, r: &Bounds, dx: f64, dy: f64) -> Option<Entity
                 )
             })?
         }
-        // A cloud's place is its files' (docs/adr/0207 §3): it stays.
+        // A cloud's place is its files': it stays.
         Shape::PointCloud { .. } | Shape::Record {} => return None,
         // A slab's vertices in the window move as an area's (docs/adr/0722 §1); its edge's runs are the document's.
         Shape::Space { parts, space } if space.slab.is_some() => {

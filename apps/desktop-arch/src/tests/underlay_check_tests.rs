@@ -1,4 +1,4 @@
-//! Denetim of Altlık modeller (docs/adr/8102; plan/bim-plan.md BIM-17, B19) worked by hand on the shared cases' drawing
+//! Denetim of Altlık modeller (docs/adr/8102) worked by hand on the shared cases' drawing
 //! (fixtures/commands/v1/cad.underlay.check.json: two 30/30 columns at (0, 0) and (6, 0), a 20 cm wall from (0, 5) to
 //! (6, 5) and grids A, B, 1, 2 on TUREF / TM36, ±0.00 at 1285.40 m above Antalya height) with a structural model
 //! IfcOpenShell wrote beneath it:

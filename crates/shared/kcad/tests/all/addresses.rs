@@ -1,4 +1,4 @@
-//! Address data in the project file (docs/adr/0229 §2, docs/specs/kcad-v2.md
+//! Address data in the project file (docs/specs/kcad-v2.md
 //! §6.4.10): document schema 42 is written only for a project with address
 //! data; every other drawing keeps its schema and its bytes. The locators
 //! come back bit for bit; the writer refuses what the reader would; the

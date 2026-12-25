@@ -1,4 +1,4 @@
-//! SVG symbols as vectors on the model screen (plan/render.md RM-11, docs/adr/9208).
+//! SVG symbols as vectors on the model screen (docs/adr/9208).
 //!
 //! The owner (23 November 2026): “SVG çizgileri, stil çizgilerini” turned saw-toothed close up. A marker whose look is
 //! an SVG is drawn from the atlas, a bitmap of at most 512 px in one 2048 px page (`styled/atlas.rs`); a symbol sized
@@ -18,7 +18,7 @@
 //! stroke thinner than a pixel a faint continuous line, where the vectors' samples would break it into beads. Past
 //! [`VECTORS_FROM_PX`] the vectors draw instead (`StyledBatch::legible`), never both.
 //!
-//! **Text markers too** (plan/render.md RM-11, docs/adr/9245): a ground-sized text marker's bitmap (`raster::text_image`)
+//! **Text markers too** (docs/adr/9245): a ground-sized text marker's bitmap (`raster::text_image`)
 //! is magnified the same way. Its glyphs' outlines, from the host's faces (`DecodeOptions::text_outlines`), are written
 //! as the SVG the bitmap paints (`text_svg`: its halo a round-joined stroke under its fill, the letters at the box's
 //! height over 1.25, their baseline at 78 % of it) and made vectors as an SVG symbol is. Its box is its height wide over
@@ -633,7 +633,7 @@ pub fn fill_nonzero(rings: &[Vec<Vec2>]) -> Vec<f64> {
 /// The rings' area by their winding (nonzero), resolved by the geometry core's overlay into areas whose rings do not
 /// cross themselves, then ear-clipped. A stroke's outline crosses itself where the stroke turns sharply (the inside of
 /// a join folds over), and ear clipping such a ring lost what lay past the crossing: a sprig's leaf tip and base came
-/// out holed (plan/render.md RM-11, docs/adr/9239). None when the overlay gives nothing for rings with an area.
+/// out holed (docs/adr/9239). None when the overlay gives nothing for rings with an area.
 fn nonzero(rings: &[Vec<Vec2>]) -> Option<Vec<f64>> {
     use kentos_geometry_core::geom::arrangement::{Rule, Source};
     use kentos_geometry_core::geom::intersect::Edge;
@@ -1003,7 +1003,7 @@ mod tests {
         assert!((area - 40.0).abs() < 0.5, "{area}");
     }
 
-    /// plan/render.md RM-11: a stroke turning sharply is outlined by a ring that crosses itself (the join's inside folds
+    /// a stroke turning sharply is outlined by a ring that crosses itself (the join's inside folds
     /// over); ear-clipped as it was, the leaf's tip and base came out holed.
     #[test]
     fn a_stroke_turning_sharply_is_filled_past_its_crossing() {

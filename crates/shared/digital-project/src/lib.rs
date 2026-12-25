@@ -1,5 +1,5 @@
 //! The 2026 digital project regulation as data (Mimarlık ve Mühendislik Projelerinin Dijital Olarak Hazırlanması
-//! Hakkında Yönetmelik, RG 5.8.2026/33331; plan/bim-plan.md BIM-01, docs/adr/8062). A rule is data, not code: every row
+//! Hakkında Yönetmelik, RG 5.8.2026/33331, docs/adr/8062). A rule is data, not code: every row
 //! KentOS keeps of the annexes carries where it was read — the annex, its table or clause, the row, the annexes PDF's
 //! page — so a finding or an exported field can say it, and an administration's reading or the ministry's next
 //! decision is a change of data, not of code.

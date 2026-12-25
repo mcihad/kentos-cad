@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The curved building's IFC 4.3 (docs/adr/8071; plan/bim-plan.md BIM-10) read by IfcOpenShell against the closed forms
+"""The curved building's IFC 4.3 (docs/adr/8071) read by IfcOpenShell against the closed forms
 curved_building.py works out without KentOS code (fixtures/arch/v1/curved-building.json).
 
     KENTOS_WRITE_IFC_CURVED=1 cargo test -p kentos-native-application --test all the_curved_building

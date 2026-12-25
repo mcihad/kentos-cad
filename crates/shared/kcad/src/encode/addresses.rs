@@ -1,5 +1,5 @@
 //! The project's address data (document schema 42, docs/specs/kcad-v2.md
-//! §6.4.10, docs/adr/0229 §2): checked whole by the contract's rules
+//! §6.4.10): checked whole by the contract's rules
 //! (`address_locators_problem`), as the readers check them, each map's keys
 //! sorted as RFC 8949 sorts them. An optional field is written only when it
 //! has a value, the areas only when there are some.
@@ -68,7 +68,7 @@ impl<'d> Encoder<'d> {
         }
     }
 
-    /// The project's address locators (docs/adr/0229 §2), checked whole.
+    /// The project's address locators, checked whole.
     pub(super) fn address_locators(&mut self, list: &'d [AddressLocator]) -> Result<(), KcadError> {
         if let Some(problem) = address_locators_problem(list) {
             return Err(self.fail(Code::BadValue, &problem));

@@ -22,7 +22,7 @@ pub(crate) static ROWS: &[CommandRow] = &[
     command_row!("edit.invertSelection", |app, _id| app.invert_selection()),
 ];
 
-/// Seçime yakınlaştır's margin, logical pixels (the web's `camera.fit(b, 96)`).
+/// Seçime yakınlaştır's margin, logical pixels.
 const SELECTION_PADDING: f64 = 96.0;
 
 impl App {
@@ -44,7 +44,7 @@ impl App {
         self.selection.set(found.slots);
         self.say_filtered(found.left_out.kinds as usize);
         self.say_layers_left(found.left_out.layers as usize);
-        // The selected and the project's own apart (docs/adr/9341): what was not taken is said with its reasons, unless
+        // The selected and the project's own apart: what was not taken is said with its reasons, unless
         // the selection filter or Otomatik seçim said it already.
         let total = self.document.as_ref().map_or(n, |d| d.model.len());
         if total > n && !said {
@@ -162,7 +162,7 @@ impl App {
                 bounds,
                 padding: SELECTION_PADDING,
             }),
-            // Records without a geometry are in no place (docs/adr/0410 §4).
+            // Records without a geometry are in no place.
             None => self.say(
                 kentos_interaction::Level::Info,
                 "Seçilenlerin çizimde yeri yok: geometrisiz kayıtlar yalnız tabloda ve formda görünür.",

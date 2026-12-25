@@ -1,4 +1,4 @@
-//! Looks, line types, fonts, annotations, hatch boundaries, walls and building objects written and read back (dxf_write.rs holds their helpers; plan/bakim.md BK-40.)
+//! Looks, line types, fonts, annotations, hatch boundaries, walls and building objects written and read back (dxf_write.rs holds their helpers.)
 
 use super::*;
 

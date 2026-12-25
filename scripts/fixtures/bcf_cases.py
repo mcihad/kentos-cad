@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared cases of `cad.bcf.read` and `cad.bcf.write` (plan/ifc-uyum.md IFC-10, docs/adr/8103), written without KentOS
+"""Shared cases of `cad.bcf.read` and `cad.bcf.write` (docs/adr/8103), written without KentOS
 code.
 
 Reading: the BCF files are IfcOpenShell's BCF library's (bcf-client, its viewer's BCF engine: a 3.0 file with two topics,

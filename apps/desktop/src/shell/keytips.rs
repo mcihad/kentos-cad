@@ -73,7 +73,7 @@ const ALPHABET: &str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 /// extensions' tabs get theirs after them, docs/adr/8057 §3): a single
 /// letter of them starts no new tip, and no new single letter starts one of
 /// them. A digit does not count as a single: the shared fixture gives `1A`
-/// beside the bar's `1`, as the web does.
+/// beside the bar's `1`.
 pub(crate) fn assign_key_tips(labels: &[&str], reserved: &[String]) -> Vec<String> {
     let mut used: Vec<String> = reserved.to_vec();
     let mut out = vec![String::new(); labels.len()];

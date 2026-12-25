@@ -1,4 +1,4 @@
-//! A label class as the engine reads it (docs/adr/0212 §2): the contract's
+//! A label class as the engine reads it: the contract's
 //! `LabelStyle` from its JSON, every value
 //! the engine places by resolved to its default. Colours, the halo's and
 //! the shadow's look stay with the hosts (they draw); the engine keeps what
@@ -206,7 +206,7 @@ fn pick<T: Copy>(v: &Json, k: &str, of: &[(&str, T)]) -> Result<Option<T>, Strin
 /// A class from a `LabelStyle`'s JSON; `rule` its rule's name.
 pub fn read_class(v: &Json, rule: Option<String>) -> Result<Class, String> {
     let placement = name(v, "placement")?.unwrap_or("center");
-    // The old placements are the kinds' modes (docs/adr/0212 §3.3).
+    // The old placements are the kinds' modes.
     let (point, line, area) = match placement {
         "center" => (
             PointMode::Center,

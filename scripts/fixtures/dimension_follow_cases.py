@@ -1,5 +1,5 @@
-"""The shared cases of associative dimensions following their objects through other commands (docs/adr/0320; plan/cad.md
-CAD-ANNO-03, CAD-ANNO-07).
+"""The shared cases of associative dimensions following their objects through other commands
+(docs/adr/0320).
 
     python3 scripts/fixtures/dimension_follow_cases.py           # writes the file
     python3 scripts/fixtures/dimension_follow_cases.py --check   # writes nothing; compares

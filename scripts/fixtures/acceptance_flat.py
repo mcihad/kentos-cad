@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The 2+1 apartment's acceptance flow (plan/architecture-advanced.md ADV-07, docs/adr/0776): the shell, the
+"""The 2+1 apartment's acceptance flow (docs/adr/0776): the shell, the
 partitions, typed doors and windows, the rooms, a kitchen run, a wall's dimension row, a bound slab, tags, the
 schedules, a design change held by a bond, two refusals and the level's sheet, by the catalog's commands; every value
 it must give worked out here from the plan's numbers, without KentOS code.

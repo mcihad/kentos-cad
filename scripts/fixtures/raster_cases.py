@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Raster layers (docs/adr/0204): sample files and what reading and drawing them gives, written without KentOS code.
+"""Raster layers: sample files and what reading and drawing them gives, written without KentOS code.
 
 fixtures/raster/v1/files/: GeoTIFFs written by GDAL (tiled and stripped; uncompressed, LZW, Deflate with the horizontal
 and the floating point predictor, PackBits, JPEG in YCbCr; 8, 16, 32 bit integers signed and not, 32 and 64 bit floats;
@@ -215,7 +215,7 @@ def to_kind(v, kind):
     return np.clip(round_away(v), info.min, info.max).astype(DTYPES[kind][1])
 
 
-# ── The look (docs/adr/0204 §4), as style.rs works it out ────────────────────────────────────────────────────────
+# ── The look, as style.rs works it out ────────────────────────────────────────────────────────
 
 RAMPS = {
     "Gri": [(0, 0, 0), (255, 255, 255)],

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The shared cases of a table's parts and cells of several lines (docs/adr/1030 §7; plan/cad-advanced.md CAD-ADV-13).
+"""The shared cases of a table's parts and cells of several lines (docs/adr/1030 §7).
 
     python3 scripts/fixtures/table_parts_cases.py           # writes the file
     python3 scripts/fixtures/table_parts_cases.py --check   # writes nothing; compares

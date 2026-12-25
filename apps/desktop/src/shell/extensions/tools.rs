@@ -1,4 +1,4 @@
-//! The extension versions' processes (plan/eklenti.md ADIM 19; docs/adr/8057 §7): the audit rules', the trials' and the
+//! The extension versions' processes (docs/adr/8057 §7): the audit rules', the trials' and the
 //! examples' code run off the window's thread in the extension version's own process
 //! (`kentos_python_env::process::Pool`), kept between runs and closed when idle. The start and the run are
 //! `kentos_extension_tools`', which the command line shares (docs/adr/8057 §70). A separate process is not a sandbox

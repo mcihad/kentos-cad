@@ -1,4 +1,4 @@
-//! A frame that leaves work for the next wakes the window for it (plan/bakim.md BK-104): the glyph atlas's letters
+//! A frame that leaves work for the next wakes the window for it: the glyph atlas's letters
 //! past their time (docs/adr/9212 §5), the styled atlas's images (docs/adr/0090). The area asks for the next frame as
 //! one begins (`Viewport::update`), but the renderer learns what it left only as it draws, after the frame began: a
 //! last frame begins none, and its letters waited for the pointer to move (a dimension read “8” for “8.000”).

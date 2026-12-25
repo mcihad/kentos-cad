@@ -9,7 +9,7 @@
 //! zoom band changes, never per frame or per pointer event. Frames are drawn
 //! on demand (Iced redraws after an event), with no loop of their own.
 //!
-//! Gestures, as on the web: the middle button drags the view, the wheel zooms
+//! Gestures: the middle button drags the view, the wheel zooms
 //! at the pointer, a middle double click shows everything. A left press gives
 //! the running tool a point; a quick right click (under 300 ms) is Enter
 //! (docs/adr/0018). The widget reports what happened; the app decides.
@@ -80,7 +80,7 @@ impl Drawing for Document {
 
 /// Changes with every change to what the drawing holds: this user's edits,
 /// undo and redo, layer changes, and other editors' changes taken in from
-/// the cloud, which leave the revision alone (kentos-domain, docs/adr/0040).
+/// the cloud, which leave the revision alone (kentos-domain).
 fn changes(doc: &Document) -> u64 {
     doc.model.generation()
 }
@@ -312,7 +312,7 @@ pub struct Viewport {
     status: Arc<Mutex<Status>>,
     /// The drawing's layers through the style engine, as last built (docs/adr/0090).
     styled: RefCell<crate::style::scene::StyledCache>,
-    /// A deep view's scene (plan/render.md RM-24): the objects its box meets, their paths split at the box's edge;
+    /// A deep view's scene: the objects its box meets, their paths split at the box's edge;
     /// drawn instead of `styled` while the view is deeper than [`DEEP_PX_PER_M`].
     deep_styled: RefCell<crate::style::scene::StyledCache>,
     /// The deep view's box and curves' tolerance while the view is deep (`Viewport::deep_box`).
@@ -327,15 +327,15 @@ pub struct Viewport {
     zoomed_at: Option<Instant>,
     /// The view's last move, a pan or the wheel: the labels keep their placing until it settles (docs/adr/0597).
     moved_at: Option<Instant>,
-    /// Every frame drawn afresh (plan/render.md RM-02, docs/adr/9202): no picture kept, moved or scaled from an
+    /// Every frame drawn afresh (docs/adr/9202): no picture kept, moved or scaled from an
     /// earlier frame and no labels kept while the view moves. The truth a frame with them is compared with; set by
     /// the measurements only.
     pub(crate) fresh: bool,
     /// A view of a split area that is not the active one, its place among them (split_view.rs, docs/adr/0285 §3,
     /// 0637 §1): its events come as `Message::OtherViewport`.
     pub(crate) other: Option<usize>,
-    /// The renderer's frame that last said it lost styled parts whose numbers were on the GPU only (`parts_lost`,
-    /// plan/render.md RM-19): the styled layers were built again for it, once.
+    /// The renderer's frame that last said it lost styled parts whose numbers were on the GPU only
+    /// (`parts_lost`): the styled layers were built again for it, once.
     lost_seen: std::cell::Cell<u64>,
     /// Kaydırmalı karşılaştır's view (docs/adr/0523 §3): drawn, but the pointer goes through it to the view under.
     pub(crate) passive: bool,
@@ -439,13 +439,13 @@ fn construction_clip(view: &Bounds) -> Bounds {
     }
 }
 
-/// From this deep (logical pixels per metre) a view draws its deep scene (plan/render.md RM-24), back below half of
+/// From this deep (logical pixels per metre) a view draws its deep scene, back below half of
 /// it. A segment is placed on the GPU as well as its ends are near the camera (2⁻²⁴ of their distance): a 2 km
 /// segment through a view at 10 000 px/m was off by 0.6 px. From here the view's box is a few dozen metres wide and
 /// holds few objects, so its scene builds in a moment.
 pub(crate) const DEEP_PX_PER_M: f64 = 500.0;
 
-/// How far a deep view's chord may stray from its circle or arc, logical pixels (plan/render.md RM-24): the drawing's
+/// How far a deep view's chord may stray from its circle or arc, logical pixels: the drawing's
 /// 72 chords a turn strayed past it from a radius of 263 pixels on.
 pub(crate) const DEEP_TOLERANCE_PX: f64 = 0.25;
 
@@ -491,7 +491,7 @@ impl From<Mode> for Canvas {
 }
 
 /// The drawing's colours on a canvas: the web's canvas tokens for slate and
-/// paper (DESIGN.md §3.1–3.2, `apps/portal/src/styles/tokens.css`); night dims
+/// paper (DESIGN.md §3.1–3.2); night dims
 /// them, black brightens them. One token source for web and desktop is UI-08.
 pub fn palette(canvas: impl Into<Canvas>) -> Palette {
     match canvas.into() {

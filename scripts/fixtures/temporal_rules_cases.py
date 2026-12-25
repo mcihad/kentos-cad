@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The rules of temporal layers and scenarios in the layer tree (docs/adr/0210 §2) as shared cases:
+"""The rules of temporal layers and scenarios in the layer tree as shared cases:
 fixtures/temporal/v1/rules.json.
 
 Without --check: writes the cases' values (a layer's time setting, a scenario, a layer tree) from the ADR's rules, each

@@ -1,16 +1,16 @@
-//! A layer's fields in the panel (docs/adr/0199 §5).
+//! A layer's fields in the panel.
 
 use super::*;
 
-/// Öznitelikler's form of a layer's fields (docs/adr/0199 §5; the web's
-/// `ui/properties/fieldRows.ts`): a row per field, in order, its alias and a
+/// Öznitelikler's form of a layer's fields:
+/// a row per field, in order, its alias and a
 /// mark when it is required; a value list and yes or no in a list, anything
 /// else in a cell showing the value as the field displays it; a value the
 /// field refuses as written, why under it in the warning colour. Written
 /// through `cad.entities.set` (“Değiştir”), which checks the value by the
 /// same rules. `field_of` names what a field's editor writes (an object's
 /// attribute, a data layer's row's field); `lists` are the record's lists
-/// from other layers as its form offers them (docs/adr/0404), chosen like the
+/// from other layers as its form offers them, chosen like the
 /// field's own list.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn field_rows(
@@ -23,7 +23,7 @@ pub(crate) fn field_rows(
 ) -> Vec<Row> {
     use kentos_commands::{LayerFieldKind, LayerSubtypes, check_value, display_value};
     let mut rows = Vec::new();
-    // The record's subtype (docs/adr/0422): a field it makes required is marked and, empty, said as one. The panel
+    // The record's subtype: a field it makes required is marked and, empty, said as one. The panel
     // read the layer's rule only: Vitrin's Okul made Kapasite required, the row showed neither the mark nor the
     // words while a write refused emptying it (real window, 15 November 2026).
     let subtype = subtypes.and_then(|s| s.of(fields, |n| base.attrs.get(n).cloned()));
@@ -38,14 +38,14 @@ pub(crate) fn field_rows(
         let field = field_of(&f.name);
         let listed =
             f.kind == LayerFieldKind::Boolean || f.values.as_ref().is_some_and(|v| !v.is_empty());
-        // A value the bound table always makes itself is shown, not written (docs/adr/0754 §3).
+        // A value the bound table always makes itself is shown, not written.
         let made = f.made_always();
         let editor = if locked || made {
             None
         } else if listed {
             let pairs: Vec<(String, String)> = match &f.values {
-                // A retired value only for the record holding it (docs/adr/0418), narrowed to the
-                // record's subtype (docs/adr/0422).
+                // A retired value only for the record holding it, narrowed to the
+                // record's subtype.
                 Some(list) if !list.is_empty() => {
                     kentos_commands::offered_on(subtypes, groups, fields, f, |n| {
                         base.attrs.get(n).cloned()
@@ -135,7 +135,7 @@ mod tests {
     use kentos_commands::{EntityBase, LayerField, LayerFieldKind, LayerSubtypes};
     use serde_json::json;
 
-    /// docs/adr/0422: a field the record's subtype makes required is marked and, empty, said as one, in the words a
+    /// a field the record's subtype makes required is marked and, empty, said as one, in the words a
     /// write refusing it says; another subtype's record keeps the layer's rule (real window, Vitrin 1.0.16's Okul and
     /// Kapasite).
     #[test]

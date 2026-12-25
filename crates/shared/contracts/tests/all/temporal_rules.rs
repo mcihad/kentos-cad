@@ -1,5 +1,5 @@
 //! The rules of a layer's time setting, a scenario and the layer tree's
-//! scenarios (docs/adr/0210 §2) against fixtures/temporal/v1/rules.json: each
+//! scenarios against fixtures/temporal/v1/rules.json: each
 //! case's words, the same the browser's port gives;
 //! the values and the verdicts are the
 //! independent reader's (scripts/fixtures/temporal_rules_cases.py).

@@ -1,4 +1,4 @@
-//! Whether a body is a closed solid (docs/adr/8071 §1; plan/bim-plan.md BIM-10: "her gövde kapalı ve kendini kesmiyor"):
+//! Whether a body is a closed solid (docs/adr/8071 §1):
 //! what keeps a shape the file writes from bounding one volume. A prism is closed when each ring of its profile is a
 //! simple closed curve (three corners at least, an area, no edge crossing or touching another but its neighbours at
 //! their shared corner, arcs measured as arcs) and its holes lie in its outer rings, as the file nests them; its depth

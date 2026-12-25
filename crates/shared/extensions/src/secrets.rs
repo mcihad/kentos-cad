@@ -9,7 +9,7 @@
 //! its kind and its line only.
 //!
 //! On packing and installing a found key is a warning (`secret_in_text`): a person's own package for an internal
-//! service may carry its key on purpose. The catalog's secret gate blocks it (`secret_found`, docs/adr/8059 §15).
+//! service may carry its key on purpose. The catalog's secret gate blocks it (`secret_found`).
 
 use crate::problem::Problem;
 use crate::text;

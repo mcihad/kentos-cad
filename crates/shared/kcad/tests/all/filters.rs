@@ -1,4 +1,4 @@
-//! Layer filters in the project file (docs/adr/0211 §2, docs/specs/kcad-v2.md
+//! Layer filters in the project file (docs/specs/kcad-v2.md
 //! §6.5): document schema 35 is written only when a layer has a filter; every
 //! other drawing keeps its schema and its bytes. Filters come back as they
 //! were, their ids as 16-byte strings; the writer refuses what the reader

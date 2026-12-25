@@ -1,4 +1,4 @@
-//! A layer's value combinations (Değer bileşimleri, docs/adr/0423): a
+//! A layer's value combinations (Değer bileşimleri): a
 //! group of listed fields whose values go together; its rows are the combinations allowed, each cell a
 //! code, any value, or empty. A record that fills a group's fields must keep one of its rows (of the
 //! record's subtype, when a row names one); a restrictive group refuses another, an advisory one warns.
@@ -35,7 +35,7 @@ pub struct FieldGroup {
 #[serde(deny_unknown_fields)]
 pub struct Combination {
     pub cells: Vec<Cell>,
-    /// The subtype whose records it is for (docs/adr/0422); none: every record's.
+    /// The subtype whose records it is for; none: every record's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub subtype: Option<String>,
 }
@@ -167,7 +167,7 @@ fn bad_name(name: &str) -> bool {
         || name.chars().any(char::is_control)
 }
 
-/// Why `groups` cannot be the groups of a layer with `fields` (docs/adr/0423 §1), with the path of
+/// Why `groups` cannot be the groups of a layer with `fields`, with the path of
 /// the first fault; `subtypes` gives the codes a row's subtype may name.
 pub fn contingents_problem(
     fields: &[LayerField],
@@ -294,7 +294,7 @@ pub fn contingents_problem(
     None
 }
 
-/// `groups` after the layer's fields became `fields` (docs/adr/0423 §1): a group losing a field, or
+/// `groups` after the layer's fields became `fields`: a group losing a field, or
 /// whose field is no longer listed, goes; a row naming a code gone from its list goes, and a group
 /// left without rows; a row whose subtype is gone goes.
 pub fn follow_contingents(
