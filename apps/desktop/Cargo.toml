@@ -67,7 +67,6 @@ kentos-headless = { path = "../../crates/native/headless" }
 kentos-geopackage = { path = "../../crates/native/geopackage" }
 # The cloud client (docs/adr/0040): signing in, the catalog, opening, saving and following
 # cloud projects, device drafts; its own runtime, awaited on Iced's executor (docs/adr/0041).
-kentos-cloud = { path = "../../crates/native/cloud" }
 # Asistan (docs/adr/8056 §4): the user's own AI agents and their providers; its own runtime, awaited on Iced's executor.
 kentos-agent = { path = "../../crates/native/agent" }
 # KentOS İmza (docs/adr/9002 §7): the portal window signs a package's files with the e-signature card in this process,

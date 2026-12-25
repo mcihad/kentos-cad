@@ -379,12 +379,4 @@ impl App {
             .flat_map(|b| b.marked(self))
             .collect()
     }
-
-    /// A dock panel of a module; empty when no module of this program has it.
-    pub(crate) fn module_panel_view(&self, panel: Panel) -> Element<'_, Message> {
-        all()
-            .iter()
-            .find_map(|p| p.panel_view(self, panel))
-            .unwrap_or_else(|| iced::widget::Column::new().into())
-    }
 }

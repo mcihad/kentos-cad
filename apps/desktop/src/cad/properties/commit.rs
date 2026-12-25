@@ -323,12 +323,6 @@ pub(super) fn commit(
     field: &Field,
     text: &str,
 ) -> Vec<String> {
-    if let Field::SurveyPoint(slot, column) = field {
-        if model.settings().cad_work() != Some(kentos_commands::CadWork::Map) {
-            return Vec::new();
-        }
-        return crate::points::edit::write_cell(model, *slot, *column, text, false).said;
-    }
     let f = kentos_interaction::Format::of(model.settings());
     // Only physical architectural length cells opt in. Angles, paper sizes,
     // coordinates and the legacy GIS readers keep their existing grammar.
@@ -784,7 +778,7 @@ pub(super) fn commit(
         | Field::CloudClear(s)
         | Field::Attribute(s, _) => *s,
         // Taken above; a data layer's row is the window's (`App::properties_event`).
-        Field::DataRow(..) | Field::SurveyPoint(..) | Field::WallWidth(_)
+        Field::WallWidth(_)
         | Field::WallOffset(_)
         | Field::WallHeight(_)
         | Field::CurtainSpacing(_)
@@ -849,9 +843,7 @@ pub(super) fn commit(
         | Field::DimensionZb(_)
         | Field::DimensionRound(_)
         | Field::DimensionTolerance(..)
-        | Field::DimensionLevelOffset(_)
-        // Gerekçe is the Topoloji tab's own words, taken before any drawing commit (docs/adr/4600).
-        | Field::TopologyReason => return Vec::new(),
+        | Field::DimensionLevelOffset(_) => return Vec::new(),
         Field::DimensionSetGap(_) | Field::DimensionSetScales(_) | Field::CaseworkDepth(_) => {
             return Vec::new();
         }

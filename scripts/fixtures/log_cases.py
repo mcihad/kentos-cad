@@ -28,17 +28,7 @@ LEVELS = ['command', 'info', 'success', 'warn', 'error']
 TABS = [
     {'id': 'history', 'label': 'Komut geçmişi', 'icon': 'history'},
     {'id': 'coords', 'label': 'Koordinat listesi', 'icon': 'table'},
-    {'id': 'points', 'label': 'Noktalar', 'icon': 'pointEditor'},
-    {'id': 'table', 'label': 'Tablo', 'icon': 'featureTable'},
-    # Alan istatistikleri and Grafik (docs/adr/0227 §8).
-    {'id': 'statistics', 'label': 'İstatistik', 'icon': 'fieldStatistics'},
-    {'id': 'chart', 'label': 'Grafik', 'icon': 'chart'},
     {'id': 'search', 'label': 'Arama', 'icon': 'dataSearch'},
-    # Adres arama's tab beside Arama (docs/adr/0229 §13; the desktop's while the web is paused, docs/adr/0228).
-    {'id': 'address', 'label': 'Adres', 'icon': 'addressSearch'},
-    # Topoloji kuralları' findings (docs/adr/0202 §5), Servis bilgisi's answers (docs/adr/0208 §11).
-    {'id': 'topology', 'label': 'Topoloji', 'icon': 'topologyCheck'},
-    {'id': 'serviceInfo', 'label': 'Servis bilgisi', 'icon': 'serviceInfo'},
     {'id': 'messages', 'label': 'Uyarılar', 'icon': 'warning'},
 ]
 TEXTS = {

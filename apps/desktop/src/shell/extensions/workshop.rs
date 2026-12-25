@@ -272,8 +272,6 @@ impl App {
     fn preview_item(&self, item: &super::ribbon::ExtItem) -> Value {
         let opens = match &item.action {
             Action::Builtin(command) => json!({ "command": command }),
-            Action::Source(_, local) => json!({ "source": local }),
-            Action::Form(_, local) => json!({ "form": local }),
             Action::OpenPanel(_, local) => json!({ "panel": local }),
             Action::Python(_, kind, local) => {
                 let mut one = serde_json::Map::new();

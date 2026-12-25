@@ -340,25 +340,6 @@ fn every_running_command_has_a_place() {
         listed.sort_by_key(|id| catalog.by_id.get(id).copied());
         listed
     });
-    // And every İşlemler tool whose command runs is a tool the toolbox lists.
-    let app = crate::files_testing::app_with_drawing();
-    let tools: BTreeSet<String> = app
-        .gis
-        .processing
-        .registry
-        .tools()
-        .iter()
-        .map(|t| t.id.to_string())
-        .collect();
-    let gone: Vec<&str> = catalog
-        .commands()
-        .iter()
-        .filter(|c| c.standing == Standing::Runs)
-        .filter_map(|c| c.id.strip_prefix("processing.run.").map(|t| (c.id, t)))
-        .filter(|(_, t)| !tools.contains(*t))
-        .map(|(id, _)| id)
-        .collect();
-    assert!(gone.is_empty(), "not in the toolbox: {gone:?}");
 }
 
 /// The chords that pass a text field are the catalog's `shortcutsInInput`: Ctrl+S and the F-keys, not Ctrl+Z

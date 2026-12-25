@@ -11,11 +11,7 @@ use crate::settings::Settings;
 
 /// A program as main.rs starts it (none: kentos-cad), its settings and connections in memory.
 fn started(module: Option<Module>) -> App {
-    kentos_postgis::connections::keep_in_memory();
     let (mut app, _) = App::start_in(module, None, Settings::memory(), Recovery::off());
-    app.db_store = Box::leak(Box::new(
-        kentos_postgis::connections::ConnectionStore::open(None),
-    ));
     app.hand_over = |m, _| Ok(m.program().to_owned());
     app
 }

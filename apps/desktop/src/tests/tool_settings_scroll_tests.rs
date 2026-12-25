@@ -69,10 +69,8 @@ fn a_new_tool_reveals_defaults_without_resetting_scroll_on_setting_edits() {
     app.window_size = Size::new(1100., 650.);
     for panel in [
         Panel::Layers,
-        Panel::Processing,
         Panel::Blocks,
         Panel::Templates,
-        Panel::Sources,
         Panel::Navigator,
         Panel::Assistant,
     ] {

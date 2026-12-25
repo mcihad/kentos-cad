@@ -21,7 +21,6 @@ mod arch;
 pub(crate) mod attachments;
 mod building_sections;
 pub(crate) mod casework;
-pub(crate) mod cloud;
 mod dimension;
 mod dimension_set;
 mod element_types;
@@ -30,7 +29,6 @@ mod materials;
 mod modules;
 mod opening_types;
 pub(crate) mod params;
-pub(crate) mod raster;
 
 // A kind's own rows, out of `entity_sections` (docs/adr/8054 §7).
 mod opening;
@@ -130,10 +128,6 @@ pub struct Thumb {
 /// How a row is edited.
 #[derive(Clone)]
 pub enum Editor {
-    SurveyNavigation {
-        previous: Option<Slot>,
-        next: Option<Slot>,
-    },
     /// A text cell: the committed text goes to the field.
     Text(Field),
     /// A number cell: its field reads the number typed.
@@ -146,68 +140,6 @@ pub enum Editor {
         icon: Option<&'static str>,
         items: Vec<Choice>,
     },
-}
-
-/// The displayed point can be changed while the scene keeps its entire selection.
-pub(super) fn survey_identity_section(
-    doc: &Document,
-    selected: &[Slot],
-    active: Option<Slot>,
-) -> Option<Section> {
-    let index = active
-        .and_then(|slot| selected.iter().position(|s| *s == slot))
-        .unwrap_or(0);
-    let slot = *selected.get(index)?;
-    let Entity::Point(point) = doc.model.get(slot)? else {
-        return None;
-    };
-    let editable = !doc.model.layers().is_locked(&point.base.layer_id);
-    let mut rows = Vec::new();
-    if selected.len() > 1 {
-        rows.push(
-            Row::text(
-                "Seçili nokta",
-                format!("{} / {}", index + 1, selected.len()),
-            )
-            .editor(Some(Editor::SurveyNavigation {
-                previous: index.checked_sub(1).map(|i| selected[i]),
-                next: selected.get(index + 1).copied(),
-            })),
-        );
-    }
-    use crate::points::edit::{EditColumn, cell_text};
-    let unit = doc.settings().unit();
-    let value = |column| cell_text(point, column, unit.per_metre(), true);
-    for (column, label) in [
-        (EditColumn::Name, "Nokta adı"),
-        (EditColumn::Code, "Nokta kodu"),
-    ] {
-        rows.push(Row {
-            held: !editable,
-            ..Row::text(label, value(column))
-                .editor(editable.then_some(Editor::Text(Field::SurveyPoint(slot, column))))
-        });
-    }
-    let kot = if point.parts.as_ref().is_some_and(|parts| !parts.is_empty()) {
-        "İlk noktanın kotu"
-    } else {
-        "Kot (Z)"
-    };
-    // Shown at the project's precision, edited from the stored figure (UR2-015: 103,82731135400061 at rest).
-    let format = Format::of(doc.settings());
-    let shown = point.z.map(|z| format.length_bare(z)).unwrap_or_default();
-    rows.push(Row {
-        held: !editable,
-        ..Row::figure(kot, shown)
-            .full(value(EditColumn::Z))
-            .unit(format.length_unit_label())
-            .editor(editable.then_some(Editor::Number(Field::SurveyPoint(slot, EditColumn::Z))))
-    });
-    Some(Section {
-        id: "surveyIdentity".into(),
-        title: "Nokta bilgileri".into(),
-        rows,
-    })
 }
 
 /// One entry of a drop-down.
@@ -284,12 +216,6 @@ impl Row {
             numeric: true,
             ..Self::text(label, value)
         }
-    }
-
-    /// The stored figure an edit starts from, `value` being its display.
-    fn full(mut self, text: String) -> Self {
-        self.full = Some(text);
-        self
     }
 
     fn unit(mut self, unit: impl Into<Cow<'static, str>>) -> Self {
@@ -419,82 +345,6 @@ pub(super) fn locked_words(total: usize, locked: usize) -> Option<Cow<'static, s
 }
 
 /// What the panel shows for this selection, the rows `shown` says.
-/// A data layer's row Bilgi shows that the drawing does not hold: its layer's fields with the row's values, first;
-/// written while the layer is being edited (the row taken into its session, then the value written), else only shown,
-/// with how to start over them. Where the row is under them: its layer, its source, its key. The role's unread fields
-/// are left out and named.
-pub(crate) fn data_row_panel(
-    doc: &Document,
-    layer: &kentos_commands::LayerNode,
-    key: i64,
-    row: &Entity,
-    editing: bool,
-    withheld: &[String],
-) -> Panel {
-    let fields: Vec<kentos_commands::LayerField> = layer
-        .fields
-        .iter()
-        .filter(|f| !withheld.contains(&f.name))
-        .cloned()
-        .collect();
-    let labels = crate::features::lookup_labels(&doc.model, &layer.id, &fields);
-    let lists = if editing && !labels.is_empty() {
-        crate::features::record_lists(
-            &doc.model,
-            &layer.id,
-            &fields,
-            crate::features::ListsOf::Row(key, row),
-        )
-    } else {
-        Vec::new()
-    };
-    let mut values = field_rows(
-        &|name| Field::DataRow(layer.id.clone(), key, name.to_owned()),
-        row.base(),
-        &fields,
-        layer.subtypes.as_ref(),
-        &layer.contingents,
-        !editing,
-        &labels,
-        &lists,
-    );
-    if !withheld.is_empty() {
-        values.push(Row::text("Rolünüz okumuyor", withheld.join(", ")));
-    }
-    let mut place = vec![Row::text("Katman", layer.name.clone())];
-    if let Some(data) = &layer.data {
-        place.push(Row::text("Kaynak", data.place_words()));
-        place.push(Row::text(data.key.clone(), key.to_string()));
-    }
-    Panel {
-        summary: Summary::One {
-            kind: kind_title(row.kind()),
-            label: None,
-            layer: Some((layer.style.color.clone(), layer.name.clone())),
-        },
-        meta: Some(format!(
-            "{} {key}",
-            layer.data.as_ref().map_or("", |d| d.key.as_str())
-        )),
-        notice: (!editing)
-            .then_some("Değiştirmek için katmanda Düzenlemeyi başlat'ı seçin.".into()),
-        sections: vec![
-            Section {
-                id: "fields".into(),
-                title: "Alanlar".into(),
-                rows: values,
-            },
-            Section {
-                id: "general".into(),
-                title: "Genel".into(),
-                rows: place,
-            },
-        ],
-        types: vec![(kind_title(row.kind()), 1)],
-        total: 1,
-    }
-}
-
 pub(crate) fn panel(
     doc: &Document,
     selected: &[Slot],
@@ -598,10 +448,11 @@ fn fixed_number(n: f64, places: usize) -> f64 {
 }
 
 mod document;
-pub(crate) use document::*;
+use document::*;
 
 mod look;
-pub(crate) use look::*;
+pub(crate) use look::plain_number;
+use look::*;
 
 mod entity;
 use entity::*;

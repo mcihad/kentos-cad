@@ -414,13 +414,10 @@ fn a_dispatcher_says_a_command_it_has_no_arm_for() {
     assert!(missing(&|app| drop(app.clipboard_command("edit.yok"))));
     assert!(missing(&|app| drop(app.view_command("view.yok"))));
     assert!(missing(&|app| drop(app.navigation_command("view.yok"))));
-    assert!(missing(&|app| drop(app.calc_command("calc.yok"))));
-    assert!(missing(&|app| drop(app.forms_command("forms.yok"))));
     assert!(missing(&|app| drop(app.project_command("project.yok"))));
     assert!(missing(&|app| drop(
         app.drawing_exchange_command("file.yok")
     )));
-    assert!(missing(&|app| drop(app.cloud_command("cloud.yok"))));
     assert!(missing(&|app| drop(app.doc_tabs_command("file.yok"))));
     assert!(missing(&|app| drop(app.exchange_command("file.yok"))));
     // A command with its arm says no such thing.

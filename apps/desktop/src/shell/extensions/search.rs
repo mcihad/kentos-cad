@@ -102,8 +102,6 @@ impl App {
             return Task::none();
         }
         match item.action.clone() {
-            Action::Source(ext, local) => self.extensions_event(Event::OpenSource(ext, local)),
-            Action::Form(ext, local) => self.extensions_event(Event::OpenForm(ext, local)),
             Action::OpenPanel(ext, local) => self.extensions_event(Event::OpenPanel(ext, local)),
             Action::Builtin(id) => self.run(id),
             Action::Python(ext, kind, local) => self.extensions_event(Event::Run(ext, kind, local)),

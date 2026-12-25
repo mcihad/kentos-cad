@@ -33,16 +33,12 @@ fn rect(x0: f64, y0: f64, x1: f64, y1: f64) -> Value {
 /// `flats` flats of 100 m² (a living room and a bedroom each) and, with `shop`, a 60 m² shop on Zemin kat; a 100 m²
 /// Otopark and a 25 m² Sığınak below them.
 fn building(flats: usize, shop: bool) -> App {
-    kentos_postgis::connections::keep_in_memory();
     let (mut app, _) = App::start_in(
         Some(Module::Architecture),
         None,
         Settings::memory(),
         Recovery::off(),
     );
-    app.db_store = Box::leak(Box::new(
-        kentos_postgis::connections::ConnectionStore::open(None),
-    ));
     app.hand_over = |m, _| Ok(m.program().to_owned());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);

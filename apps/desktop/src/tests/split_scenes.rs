@@ -1,16 +1,16 @@
-//! The split area of docs/adr/0576 in pictures: each view with a time of its own (2015 and 2024 side by side), the
+//! The split area of docs/adr/0576 in pictures: the
 //! scale link with a scale chip per view, the other view as the drawing some undo steps back (what the drawing
 //! changed since marked), and as a drawing file. `tools_screens` takes them in the dark and the light theme:
 //!
 //! ```text
-//! KENTOS_SHOTS_ONLY=bolunmus-zaman,bolunmus-bag-merkez,bolunmus-bag-olcek,bolunmus-revizyon-gecmis,bolunmus-revizyon-dosya cargo test -p kentos-desktop tools_screens -- --ignored --nocapture
+//! KENTOS_SHOTS_ONLY=bolunmus-bag-merkez,bolunmus-bag-olcek,bolunmus-revizyon-gecmis,bolunmus-revizyon-dosya cargo test -p kentos-desktop tools_screens -- --ignored --nocapture
 //! ```
 //!
-//! and up to four views (docs/adr/0637): three side by side with a revision at its own time, four in two rows, a
+//! and up to four views (docs/adr/0637): four in two rows, a
 //! selection shown in a revision as the same records:
 //!
 //! ```text
-//! KENTOS_SHOTS_ONLY=bolunmus-uc,bolunmus-dort,bolunmus-secim-revizyon cargo test -p kentos-desktop tools_screens -- --ignored --nocapture
+//! KENTOS_SHOTS_ONLY=bolunmus-dort,bolunmus-secim-revizyon cargo test -p kentos-desktop tools_screens -- --ignored --nocapture
 //! ```
 //!
 //! and each view's own walls' detail (docs/adr/0696's 29 October addendum): the room at 1:100 far, near and close in
@@ -28,7 +28,7 @@ use kentos_native_application::{ExecutionContext, registry};
 
 use crate::app::{App, Message};
 use crate::document::Document;
-use crate::split_view::{Event, Source, TimeAsk};
+use crate::split_view::{Event, Source};
 use crate::tools_screens::Scene;
 use crate::viewport::Event as ViewEvent;
 
@@ -37,9 +37,8 @@ fn run(app: &mut App, id: &'static str) {
     crate::files_testing::drive(app, task);
 }
 
-/// The temporal drawing (parcels split in 2018, one ended in 2021, a new one in 2022) split in two views.
+/// The sample drawing split in two views.
 fn split(app: &mut App) {
-    crate::temporal_scenes::opened(app);
     run(app, "view.split");
 }
 
@@ -94,21 +93,6 @@ pub(crate) fn scenes() -> Vec<Scene> {
             three_details(app);
             app.activate_other(1);
             let _ = app.update(Message::DialogClosed);
-        }),
-        // 2015 in the other view, the slider's 2024 in the active one: parcel 101 whole on the right, split on the left.
-        ("bolunmus-zaman", |app| {
-            split(app);
-            run(app, "time.slider");
-            let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Time {
-                view: Some(0),
-                ask: TimeAsk::Own,
-            })));
-            for _ in 0..9 {
-                let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Time {
-                    view: Some(0),
-                    ask: TimeAsk::Step(-1),
-                })));
-            }
         }),
         // The link on the centre alone: the other view at three times the scale keeps it while the centre follows.
         ("bolunmus-bag-merkez", |app| {
@@ -166,36 +150,6 @@ pub(crate) fn scenes() -> Vec<Scene> {
             run(app, "view.split");
             app.revision_from_file(0, &path("tasindi.kcad"));
             let _ = app.update(Message::Run("view.zoomExtents"));
-        }),
-        // Three views (docs/adr/0637 §1, §2): the active at 2024, the drawing at 2015, two steps back at 2012.
-        ("bolunmus-uc", |app| {
-            split(app);
-            let (moved, gone) = (uid(app, 2), uid(app, 4));
-            command(
-                app,
-                "cad.entities.transform",
-                serde_json::json!({ "uids": [moved], "transform": { "kind": "move", "dx": 14.0, "dy": 6.0 } }),
-            );
-            command(
-                app,
-                "cad.entities.delete",
-                serde_json::json!({ "uids": [gone] }),
-            );
-            run(app, "view.splitAdd");
-            run(app, "time.slider");
-            let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Source(1, Source::History(2)))));
-            for (view, years) in [(0, 9), (1, 12)] {
-                let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Time {
-                    view: Some(view),
-                    ask: TimeAsk::Own,
-                })));
-                for _ in 0..years {
-                    let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Time {
-                        view: Some(view),
-                        ask: TimeAsk::Step(-1),
-                    })));
-                }
-            }
         }),
         // Four views in two rows, linked on the centre: each its own scale and theme.
         ("bolunmus-dort", |app| {

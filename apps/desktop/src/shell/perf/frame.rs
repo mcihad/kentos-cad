@@ -18,16 +18,10 @@
 //! `KENTOS_SNAPSHOT_BACKEND=tiny-skia` the renderer; `KENTOS_PERF_OUT`
 //! writes `frame-desktop-<label>-<date>.{json,md}` there instead of printing.
 //!
-//! The last scenarios, up to 10 000 parcels, run Parsel ölçü yazıları on
-//! every parcel: here, then on another thread (docs/adr/0125), where the UI
-//! thread only starts it and applies its answer; how long the thread took
-//! is printed.
 
-use crate::gis;
 use std::time::Instant;
 
 use iced::advanced::renderer::Headless as _;
-use iced::futures::StreamExt as _;
 use iced::keyboard::key;
 use iced::{Event, Point, Rectangle, mouse};
 use serde_json::{Value, json};
@@ -288,104 +282,7 @@ fn scenarios(n: usize) -> (String, Vec<(&'static str, Vec<Parts>)>) {
         vec![h.frame(&mut app, &key(key::Named::Escape))],
     ));
     assert!(app.selection.is_empty(), "Esc let the selection go");
-    // Up to 10 000 parcels: the model writes 40 objects a parcel (400 000
-    // here), run twice with a copy between; at 50 000 that is 2 million
-    // objects and more memory than the measuring machine (15 GB) has.
-    if (1..=10_000).contains(&n) {
-        processing(&mut app, &mut h, &mut out);
-    }
     (renderer, out)
-}
-
-/// Parsel ölçü yazıları on every parcel: here, where the UI thread does it
-/// all, then on another thread, where it starts the run and later applies
-/// the answer (docs/adr/0125).
-fn processing(app: &mut App, h: &mut Harness, out: &mut Vec<(&'static str, Vec<Parts>)>) {
-    use crate::processing::Event;
-    let revision = |app: &App| app.document.as_ref().map(|d| d.model.revision());
-    let _ = app.run("edit.selectAll");
-    let _ = app.update(Message::Run("processing.model.builtin.parcelSheet"));
-    let _ = app.update(Message::Gis(gis::Event::Processing(Event::Target(
-        "client".into(),
-    ))));
-    h.settle(app);
-    let before = revision(app);
-    out.push((
-        "Parsel ölçü yazıları, bu bilgisayarda",
-        vec![h.frame_with(app, &[], |app| {
-            let _ = app.update(Message::Gis(gis::Event::Processing(Event::Run)));
-        })],
-    ));
-    assert_ne!(revision(app), before, "the model ran here");
-    let _ = app.run("edit.undo");
-    let _ = app.update(Message::Gis(gis::Event::Processing(Event::Target(
-        "worker".into(),
-    ))));
-    h.settle(app);
-    let before = revision(app);
-    let mut task = None;
-    let started = Instant::now();
-    out.push((
-        "Parsel ölçü yazıları, arka planda: Çalıştır",
-        vec![h.frame_with(app, &[], |app| {
-            task = Some(app.update(Message::Gis(gis::Event::Processing(Event::Run))));
-        })],
-    ));
-    // What the thread says, heard once it is done.
-    let mut said = Vec::new();
-    if let Some(mut stream) = task.and_then(iced_runtime::task::into_stream) {
-        while let Some(action) = iced::futures::executor::block_on(stream.next()) {
-            if let iced_runtime::Action::Output(message) = action {
-                said.push(message);
-            }
-        }
-    }
-    println!(
-        "arka plandaki iş: {:.0} ms",
-        started.elapsed().as_secs_f64() * 1000.0
-    );
-    let at = said
-        .iter()
-        .position(crate::processing::is_answer)
-        .expect("the thread's answer");
-    let answer = said.remove(at);
-    for message in said {
-        let _ = app.update(message);
-    }
-    assert_eq!(revision(app), before, "nothing changes before the answer");
-    out.push((
-        "Parsel ölçü yazıları, arka planda: sonucun uygulanması",
-        vec![h.frame_with(app, &[], |app| {
-            let _ = app.update(answer);
-        })],
-    ));
-    assert_ne!(revision(app), before, "the answer was applied");
-    // The drawing with the result, the run's window closed: the pointer
-    // moving over it, frame by frame.
-    app.gis.processing.dialog = None;
-    app.dialog = None;
-    h.settle(app);
-    let area = app.viewport.bounds;
-    out.push((
-        "Parsel ölçü yazıları: sonuçlu çizimde imleç",
-        path(area, 20)
-            .into_iter()
-            .map(|p| h.frame(app, &[moved(p)]))
-            .collect(),
-    ));
-    out.push((
-        "Parsel ölçü yazıları: sonuçlu çizimde kaydırma",
-        pan(app, h, area.center()),
-    ));
-    // At 1:1000 the labels of the parcels in view show.
-    let fitted = app.viewport.camera;
-    app.viewport.camera.scale = 1.0 / (1000.0 * 0.000_264_58);
-    h.frame(app, &[moved(area.center())]);
-    out.push((
-        "Parsel ölçü yazıları: sonuçlu çizimde kaydırma, 1:1000",
-        pan(app, h, area.center()),
-    ));
-    app.viewport.camera = fitted;
 }
 
 pub(super) fn percentile(xs: &[f64], p: f64) -> f64 {

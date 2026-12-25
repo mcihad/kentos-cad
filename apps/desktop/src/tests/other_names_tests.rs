@@ -264,7 +264,7 @@ fn rust_string_literals_name_no_other_program_and_cite_no_adr() {
     for folder in &folders {
         files(folder, &["rs"], &mut sources);
     }
-    assert!(sources.len() > 5_000, "the sources are found: {}", sources.len());
+    assert!(sources.len() > 1_000, "the sources are found: {}", sources.len());
     let mut found = Vec::new();
     for path in &sources {
         let name = path.to_string_lossy().replace('\\', "/");

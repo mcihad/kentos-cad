@@ -1,19 +1,19 @@
 {
- "sin": 28,
- "cos": 27,
+ "sin": 27,
+ "cos": 26,
  "tan": 2,
  "sin_cos": 7,
  "asin": 0,
  "acos": 0,
  "atan": 0,
- "atan2": 4,
+ "atan2": 2,
  "sinh": 0,
  "cosh": 0,
  "tanh": 0,
  "asinh": 0,
  "acosh": 0,
  "atanh": 0,
- "exp": 1,
+ "exp": 0,
  "exp2": 0,
  "exp_m1": 0,
  "ln": 2,
@@ -25,5 +25,5 @@
  "cbrt": 0,
  "hypot": 1,
  "mul_add": 0,
- "js_": 247
+ "js_": 195
 }

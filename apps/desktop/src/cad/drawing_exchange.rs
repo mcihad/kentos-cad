@@ -16,7 +16,7 @@ use iced::{Center, Element, Fill, Task};
 use kentos_commands::{DocumentSnapshotV2, EntityId};
 use kentos_domain::exchange::{self, Picks, Same, TAKEN_SETTINGS};
 use kentos_interaction::Level;
-use kentos_native_application::exchange_write::{Counts, changes_tree, put_blocks, put_nodes};
+use kentos_native_application::exchange_write::{Counts, put_blocks, put_nodes};
 use kentos_ui::theme::{Tokens, typography};
 use kentos_ui::widget::segmented::Segmented;
 use kentos_ui::widget::tree_view::{Check, check_box};
@@ -320,16 +320,116 @@ fn first_checked(rows: &[Row]) -> BTreeSet<String> {
         .collect()
 }
 
+/// The selection's drawing written to `path` (docs/adr/0193 §1): what to say, or why not.
+fn write_selection(
+    drawing: &DocumentSnapshotV2,
+    uids: &[EntityId],
+    path: &Path,
+) -> Result<String, String> {
+    let made = exchange::selection(
+        drawing,
+        uids,
+        &path
+            .file_stem()
+            .map_or_else(|| "Çizim".to_owned(), |s| s.to_string_lossy().into_owned()),
+    )
+    .map_err(|why| format!("Seçilenler yazılamadı: {why}"))?;
+    crate::saving::write_watched(
+        &made,
+        path,
+        &std::sync::atomic::AtomicBool::new(false),
+        &mut |_| {},
+        &crate::saving::Faults::NONE,
+    )
+    .map_err(|e| match e {
+        crate::saving::SaveError::Failed(why) => format!("Seçilenler yazılamadı: {why}"),
+        crate::saving::SaveError::Stopped => "Seçilenler yazılamadı: kayıt durduruldu.".to_owned(),
+    })?;
+    let (hatches, dimensions) = lost_ties(drawing, uids);
+    let mut lost = Vec::new();
+    if hatches > 0 {
+        lost.push(format!("{hatches} tarama"));
+    }
+    if dimensions > 0 {
+        lost.push(format!("{dimensions} ölçü"));
+    }
+    let lost = if lost.is_empty() {
+        String::new()
+    } else {
+        format!(
+            " Kaynak nesneleri seçilmediği için {} dosyada bağsız (ilişkisiz) kaldı; bağ kalsın istiyorsanız kaynaklarını da seçip yeniden kaydedin.",
+            lost.join(" ve ")
+        )
+    };
+    Ok(format!(
+        "Seçilenler kaydedildi: {} nesne, {} blok → “{}”. Açık çizim değişmedi.{lost}",
+        made.entities.len(),
+        made.blocks.len(),
+        file_name(path)
+    ))
+}
+
+/// How many of the chosen hatches and dimensions are tied to objects not chosen (their ties do not go into the file):
+/// a hatch by its boundary objects, a dimension by the objects its points are on.
+fn lost_ties(drawing: &DocumentSnapshotV2, uids: &[EntityId]) -> (usize, usize) {
+    use kentos_commands::Entity;
+    let chosen: std::collections::HashSet<String> = uids.iter().map(|u| u.to_string()).collect();
+    // Every “uid” string under a value (a dimension's references).
+    fn named(v: &serde_json::Value, out: &mut Vec<String>) {
+        match v {
+            serde_json::Value::Object(m) => {
+                for (k, x) in m {
+                    match (k.as_str(), x) {
+                        ("uid", serde_json::Value::String(u)) => out.push(u.clone()),
+                        _ => named(x, out),
+                    }
+                }
+            }
+            serde_json::Value::Array(a) => a.iter().for_each(|x| named(x, out)),
+            _ => {}
+        }
+    }
+    let (mut hatches, mut dimensions) = (0, 0);
+    for (e, uid) in drawing.entities.iter().zip(&drawing.uids) {
+        if !chosen.contains(&uid.to_string()) {
+            continue;
+        }
+        match e {
+            Entity::Hatch(h) => {
+                if h.assoc.as_ref().is_some_and(|a| {
+                    a.outer
+                        .iter()
+                        .chain(&a.bounds)
+                        .chain(&a.islands)
+                        .any(|id| !chosen.contains(&id.to_string()))
+                }) {
+                    hatches += 1;
+                }
+            }
+            Entity::Dimension(d) => {
+                if let Some(refs) = &d.refs {
+                    let mut ids = Vec::new();
+                    named(&serde_json::to_value(refs).unwrap_or_default(), &mut ids);
+                    if ids.iter().any(|id| !chosen.contains(id)) {
+                        dimensions += 1;
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    (hatches, dimensions)
+}
+
 fn file_name(path: &Path) -> String {
     path.file_name()
         .map_or_else(String::new, |n| n.to_string_lossy().into_owned())
 }
 
 impl App {
-    /// Whether there is something chosen for Seçilenleri kaydet: objects of the drawing, or rows of a data layer's
-    /// table.
+    /// Whether there is something chosen for Seçilenleri kaydet: objects of the drawing.
     fn has_selection_to_save(&self) -> bool {
-        !self.selection.is_empty() || self.gis.features.data.selected_layer().is_some()
+        !self.selection.is_empty()
     }
 
     pub(crate) fn drawing_exchange_command(&mut self, id: &str) -> Task<Message> {
@@ -339,39 +439,9 @@ impl App {
         }
         match id {
             "file.saveSelection" => {
-                let rows = self.gis.features.data.selected_layer().map(str::to_owned);
-                if self.selection.is_empty() && rows.is_none() {
+                if self.selection.is_empty() {
                     self.warn("Seçilenleri dosyaya kaydet: önce kaydedilecek nesneleri seçin.");
                     return Task::none();
-                }
-                // A CBS project's copy (docs/adr/9339): its kind asked first, its tables in a GeoPackage beside it. A
-                // data layer's rows chosen in its table go too (docs/adr/9344), from the drawing with the rows.
-                let copy = rows.as_ref().and_then(|_| self.source_copy());
-                if let Some(doc) = &self.document {
-                    let model = copy.as_ref().map_or(&doc.model, |c| &c.doc);
-                    let mut uids: Vec<EntityId> = self
-                        .selection
-                        .ids()
-                        .iter()
-                        .filter_map(|s| model.uid(*s))
-                        .map(|u| EntityId(*u.as_bytes()))
-                        .collect();
-                    if let (Some(c), Some(layer)) = (&copy, &rows) {
-                        let keys: Vec<i64> =
-                            self.gis.features.data.selected.iter().copied().collect();
-                        uids.extend(
-                            c.uids_of(layer, &keys)
-                                .iter()
-                                .filter_map(|u| kentos_domain::Uuid::parse_str(u).ok())
-                                .map(|u| EntityId(*u.as_bytes())),
-                        );
-                    }
-                    let drawing = model.to_snapshot_v2();
-                    let held = crate::exchange::selection_save::held_layers(&drawing, &uids);
-                    if !held.is_empty() {
-                        self.selection_save_open(uids, drawing, held);
-                        return Task::none();
-                    }
                 }
                 if let Picker::File(path) = &self.picker {
                     return Task::done(msg(Event::SaveTo(Some(path.clone()))));
@@ -472,8 +542,7 @@ impl App {
                 let drawing = doc.model.to_snapshot_v2();
                 // Off the window's thread, as a save is (saving.rs).
                 return iced_runtime::task::blocking(move |mut out: mpsc::Sender<Message>| {
-                    let done =
-                        crate::exchange::selection_save::write_selection(&drawing, &uids, &path);
+                    let done = write_selection(&drawing, &uids, &path);
                     let _ = iced::futures::executor::block_on(iced::futures::SinkExt::send(
                         &mut out,
                         msg(Event::Saved(done)),
@@ -604,7 +673,6 @@ impl App {
     /// Başka çizimden al's checked rows into the open drawing (docs/adr/0193 §2); whether they went in.
     fn take_into(&mut self, w: &Window) -> bool {
         let picks = picks_of(&w.rows, &w.checked);
-        let locked = self.tree_locked();
         let Some(doc) = self.document.as_mut() else {
             return false;
         };
@@ -620,10 +688,6 @@ impl App {
                 return false;
             }
         };
-        if let Some(locked) = locked.filter(|_| changes_tree(&doc.model, &result.layers)) {
-            self.warn(format!("{TAKE_TITLE}: {locked}"));
-            return false;
-        }
         let model = &mut doc.model;
         let group = model.begin_group(TAKE_TITLE);
         let mut counts = Counts::default();
@@ -677,94 +741,11 @@ impl App {
         true
     }
 
-    /// Kaynaklar's Katman olarak ekle (docs/adr/0199 §7; the web's
-    /// `takeLayerInto`): `theirs`'s layer at `path` with its objects into the
-    /// open drawing (`exchange::layer_take`): the layers, blocks and objects
-    /// as one undo step, the styles and library items as settings; `from`
-    /// names where it came from. The objects take new ids; a layer of ours
-    /// that is locked takes none. Whether it went in.
-    pub(crate) fn take_layer_into(
-        &mut self,
-        theirs: &DocumentSnapshotV2,
-        path: &str,
-        from: &str,
-    ) -> bool {
-        const TITLE: &str = "Katman olarak ekle";
-        let locked = self.tree_locked();
-        let Some(doc) = self.document.as_mut() else {
-            self.output("Açık çizim yok. Önce bir çizim açın (Ctrl+O).");
-            return false;
-        };
-        let made = match exchange::layer_take(&doc.model.to_snapshot_v2(), theirs, path) {
-            Ok(made) => made,
-            Err(why) => {
-                self.warn(format!("{TITLE}: {why}"));
-                return false;
-            }
-        };
-        if let Some(locked) = locked.filter(|_| changes_tree(&doc.model, &made.drawing.layers)) {
-            self.warn(format!("{TITLE}: {locked}"));
-            return false;
-        }
-        let layers = doc.model.layers();
-        let shut = made
-            .objects
-            .iter()
-            .map(|e| e.base().layer_id.as_str())
-            .find(|id| layers.get(id).is_some() && layers.is_locked(id))
-            .map(|id| layers.path(id));
-        if let Some(shut) = shut {
-            self.warn(format!(
-                "{TITLE}: “{shut}” katmanı kilitli; kilidini açıp yeniden deneyin."
-            ));
-            return false;
-        }
-        let model = &mut doc.model;
-        let group = model.begin_group(TITLE);
-        let mut counts = Counts::default();
-        let objects = made.objects.len();
-        let done = put_nodes(model, &made.drawing.layers, None, &mut counts, TAKE_TITLE)
-            .and_then(|()| put_blocks(model, &made.drawing.blocks, &mut counts))
-            .and_then(|()| {
-                if made.objects.is_empty() {
-                    return Ok(());
-                }
-                model
-                    .add_many(made.objects.clone(), TITLE)
-                    .map(|_| ())
-                    .map_err(|_| "Çizimde yeni nesneye yer kalmadı.".to_owned())
-            });
-        if let Err(why) = done {
-            model.cancel_group(group);
-            self.warn(format!("{TITLE}: {why} Hiçbir şey alınmadı."));
-            return false;
-        }
-        model.end_group(group);
-        self.put_settings(&made.drawing, false);
-        let parts: Vec<String> = [
-            Some(format!("{objects} nesne")),
-            (counts.layers > 0).then(|| format!("{} yeni katman ya da grup", counts.layers)),
-            (counts.blocks > 0).then(|| format!("{} blok", counts.blocks)),
-        ]
-        .into_iter()
-        .flatten()
-        .collect();
-        self.say(
-            Level::Success,
-            format!(
-                "“{from}” içinden “{path}” alındı: {} (tek adımda geri alınır).",
-                parts.join(", ")
-            ),
-        );
-        true
-    }
-
     /// Dosyadan blok ekle (docs/adr/0193 §3): the drawing in `path` as one block through `file.import.block`
     /// (docs/adr/0316 §3), then Blok ekle with it.
     pub(crate) fn insert_file_block(&mut self, path: &Path) -> Task<Message> {
         use kentos_commands::{BlockFileMode, CommandResult, ImportBlock};
         use kentos_native_application::{ExecutionContext, file_import_block};
-        let locked = self.tree_locked();
         let Some(doc) = self.document.as_mut() else {
             return Task::none();
         };
@@ -778,15 +759,6 @@ impl App {
             category: None,
             expected_revision: None,
         };
-        // A project whose layer tree is not ours to change takes no new layer.
-        if let Some(locked) = locked
-            && let CommandResult::Completed { output, .. } =
-                file_import_block::plan(&ExecutionContext::new(&mut doc.model), &input)
-            && output.layers > 0
-        {
-            self.warn(format!("{BLOCK_TITLE}: {locked}"));
-            return Task::none();
-        }
         let (output, warnings) = match file_import_block::execute(
             &mut ExecutionContext::new(&mut doc.model),
             input,
@@ -1153,13 +1125,7 @@ mod lost_tie_tests {
         let id = |u: kentos_domain::Uuid| {
             kentos_commands::EntityId::parse(&u.to_string()).expect("an id")
         };
-        assert_eq!(
-            crate::exchange::selection_save::lost_ties(&snapshot, &[id(hu)]),
-            (1, 0)
-        );
-        assert_eq!(
-            crate::exchange::selection_save::lost_ties(&snapshot, &[id(hu), id(cu)]),
-            (0, 0)
-        );
+        assert_eq!(super::lost_ties(&snapshot, &[id(hu)]), (1, 0));
+        assert_eq!(super::lost_ties(&snapshot, &[id(hu), id(cu)]), (0, 0));
     }
 }

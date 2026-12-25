@@ -267,9 +267,8 @@ fn inspector_screens() {
             Input::Key(iced::keyboard::key::Named::Escape),
         );
     }
-    // A layer's fields with a form (docs/adr/0199 §5): lists and cells.
-    let (mut app, _) = App::boot(None);
-    crate::form_scenes::buildings(&mut app, true);
+    // An object's attributes.
+    let mut app = crate::files_testing::app_with_drawing();
     app.selection.set([Slot(1)]);
     app.props_closed.insert("general");
     app.props_closed.insert("geometry");

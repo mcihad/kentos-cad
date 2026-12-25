@@ -76,15 +76,6 @@ fn the_inspector_names_the_drawings_scale_and_the_views() {
     assert_eq!(rows[view].1, crate::screen_scale::scale_words(app.view_scale()));
 }
 
-#[test]
-fn an_import_says_where_a_cbs_projects_tables_go() {
-    let mut app = app_with_drawing();
-    let mut settings = app.document.as_ref().expect("a drawing").model.settings().clone();
-    settings.workspace = Some(kentos_commands::Workspace::Gis);
-    app.document.as_mut().expect("a drawing").model.set_settings(settings);
-    assert_eq!(app.cbs_data_place_words(), "projenin veri yerine (ilk Kaydet'te sorulan GeoPackage'a)");
-}
-
 /// Pictures for the owner (`.run/gui-evidence/kullanim-9343/`): Gezinme with Katmana sığdır and the inspector's two
 /// scales; Etiket ▾'s switches with their icons beside their ticks.
 #[test]

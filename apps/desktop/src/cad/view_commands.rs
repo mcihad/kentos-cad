@@ -1,25 +1,21 @@
 //! Commands of the web's Görünüm and Araçlar menus that arrange the window
-//! or ask the server (app/commands.ts): the side panels (F4), full screen,
-//! the command search (Alt+Q) and the server check. Koordinat sistemi… is
+//! (app/commands.ts): the side panels (F4), full screen and the command
+//! search (Alt+Q). Koordinat sistemi… is
 //! Proje ayarları on its page (project/).
 
 use iced::Task;
 use iced::window;
-use kentos_cloud::Cloud;
-use kentos_commands::{CONTRACTS_VERSION, Health};
-use kentos_interaction::Level;
 use kentos_ui::widget::docking::Side;
 
 use crate::app::{App, Message, Panel};
 
 /// The web command ids this module runs.
-pub const COMMANDS: [&str; 6] = [
+pub const COMMANDS: [&str; 5] = [
     "view.rightPanel",
     "view.assistant",
     "view.properties",
     "view.fullscreen",
     "view.commandSearch",
-    "server.check",
 ];
 /// Their rows: this file's dispatcher takes each (command_rows.rs).
 pub(crate) static ROWS: [crate::command_rows::CommandRow; COMMANDS.len()] =
@@ -27,9 +23,7 @@ pub(crate) static ROWS: [crate::command_rows::CommandRow; COMMANDS.len()] =
         &COMMANDS,
         |app, id| app.view_command(id),
         crate::command_rows::ListSays {
-            enabled: crate::command_rows::Says::Asks(|app, id| {
-                (id == "server.check").then_some(!app.server_checking)
-            }),
+            enabled: crate::command_rows::Says::Nothing,
             checked: crate::command_rows::Says::Asks(|app, id| match id {
                 "view.rightPanel" => Some(app.right_panel_shown()),
                 "view.fullscreen" => Some(app.fullscreen),
@@ -53,7 +47,6 @@ impl App {
             "view.fullscreen" => return self.toggle_fullscreen(),
             // Komut ara in the tab row takes the keyboard (ribbon_search.rs).
             "view.commandSearch" => return self.search_focus(),
-            "server.check" => return self.check_server(),
             _ => self.no_handler(id),
         }
         Task::none()
@@ -139,118 +132,14 @@ impl App {
             None => window::latest().and_then(move |id| window::set_mode(id, mode)),
         }
     }
-
-    /// Asks the server once at start, as the web does when it is idle after
-    /// start: the server cell says the answer, the log says nothing.
-    pub(crate) fn check_server_quietly(&mut self) -> Task<Message> {
-        self.server_quiet = true;
-        self.check_server()
-    }
-
-    /// The server answered a cloud request (a sign-in, the connection's
-    /// return): the server cell asks it again quietly unless it already says
-    /// it is there.
-    pub(crate) fn server_answers_again(&mut self) -> Task<Message> {
-        if self.server_checking || matches!(self.server_health, Some(Ok(_))) {
-            return Task::none();
-        }
-        self.check_server_quietly()
-    }
-
-    /// `server.check`: asks the KentOS server now.
-    fn check_server(&mut self) -> Task<Message> {
-        let server = self.cloud.client.as_ref().map_or_else(
-            || self.settings.text("cloud.server"),
-            |c| c.server().to_owned(),
-        );
-        match Cloud::new(&server) {
-            Ok(client) => {
-                // The last answer stays while the new one is on its way (the cell keeps saying it).
-                self.server_checking = true;
-                if !self.server_quiet {
-                    self.output(format!("Sunucuya soruluyor: {server}…"));
-                }
-                // Asked when the task runs, not when it is made.
-                Task::perform(async move { client.health().await }, |answer| {
-                    Message::ServerChecked(answer.map_err(|e| e.to_string()))
-                })
-            }
-            Err(e) => {
-                let quiet = std::mem::take(&mut self.server_quiet);
-                self.server_health = Some(Err(e.to_string()));
-                if !quiet {
-                    self.say(
-                        Level::Info,
-                        format!("Sunucu yok. {e} Çizim sunucusuz çalışmaya devam ediyor."),
-                    );
-                }
-                Task::none()
-            }
-        }
-    }
-
-    /// What the server answered, in the web's words.
-    pub(crate) fn server_checked(&mut self, answer: Result<Health, String>) {
-        self.server_checking = false;
-        self.server_health = Some(answer.clone());
-        // The check at start says its answer in the server cell only.
-        if std::mem::take(&mut self.server_quiet) {
-            return;
-        }
-        match answer {
-            Ok(h) if h.status != "ok" => self.say(
-                Level::Info,
-                "Sunucu yok. Yanıt KentOS sağlık sözleşmesine uymuyor: durum “ok” değil. Çizim sunucusuz çalışmaya devam ediyor.",
-            ),
-            Ok(h) if h.contracts != CONTRACTS_VERSION => self.warn(format!(
-                "Sunucu uyumsuz. Sunucu sözleşme sürümü {}, uygulama {CONTRACTS_VERSION} bekliyor. Uygulamayı ya da sunucuyu güncelleyin.",
-                h.contracts
-            )),
-            Ok(h) => self.say(
-                Level::Success,
-                format!("Sunucu bağlı: {} {}.", h.service, h.version),
-            ),
-            Err(why) => self.say(
-                Level::Info,
-                format!("Sunucu yok. {why} Çizim sunucusuz çalışmaya devam ediyor."),
-            ),
-        }
-    }
-}
-
-impl App {
-    /// The server as KentOS CAD hakkında names it:
-    /// its service, version and commit from the last check, or why there is
-    /// none.
-    pub(crate) fn server_text(&self) -> String {
-        if self.server_checking {
-            return "soruluyor…".to_owned();
-        }
-        match &self.server_health {
-            Some(Ok(h)) => {
-                let commit = h.commit.as_deref().map_or(String::new(), |c| {
-                    format!(" ({})", c.chars().take(8).collect::<String>())
-                });
-                let name = format!("{} {}{commit}", h.service, h.version);
-                if h.status == "ok" && h.contracts == CONTRACTS_VERSION {
-                    name
-                } else {
-                    format!("{name}, uyumsuz")
-                }
-            }
-            _ => "bağlı değil".to_owned(),
-        }
-    }
 }
 
 #[cfg(test)]
 mod tests {
-    use kentos_commands::{CONTRACTS_VERSION, Health};
-
     use kentos_ui::widget::docking::Side;
 
     use crate::app::{App, Dialog, Message, Panel};
-    use crate::files_testing::{app_with_drawing, last_said};
+    use crate::files_testing::app_with_drawing;
 
     fn run(app: &mut App, id: &'static str) {
         let _ = app.update(Message::Run(id));
@@ -383,43 +272,6 @@ mod tests {
             Some(Dialog::Own(crate::dialogs::Shown(&crate::project::PROJECT)))
         );
     }
-
-    #[test]
-    fn the_server_check_waits_for_its_answer() {
-        let mut app = app_with_drawing();
-        run(&mut app, "server.check");
-        assert!(!app.available("server.check"));
-        let _ = app.update(Message::ServerChecked(Err("Sunucuya ulaşılamadı.".into())));
-        assert!(app.available("server.check"));
-    }
-
-    #[test]
-    fn the_servers_answer_is_said_in_the_webs_words() {
-        let mut app = app_with_drawing();
-        let health = |contracts| Health {
-            status: "ok".into(),
-            service: "kentosd".into(),
-            version: "0.1.0".into(),
-            commit: None,
-            contracts,
-            project_changes_versions: Vec::new(),
-        };
-        assert_eq!(app.server_text(), "bağlı değil", "not asked yet");
-        app.server_checked(Ok(health(CONTRACTS_VERSION)));
-        assert_eq!(last_said(&app), "Sunucu bağlı: kentosd 0.1.0.");
-        // KentOS CAD hakkında names it as the web's `serverText`.
-        assert_eq!(app.server_text(), "kentosd 0.1.0");
-        app.server_checked(Ok(health(CONTRACTS_VERSION + 1)));
-        assert!(
-            last_said(&app).starts_with("Sunucu uyumsuz."),
-            "{}",
-            last_said(&app)
-        );
-        assert_eq!(app.server_text(), "kentosd 0.1.0, uyumsuz");
-        app.server_checked(Err("Sunucuya ulaşılamadı.".into()));
-        assert!(last_said(&app).ends_with("Çizim sunucusuz çalışmaya devam ediyor."));
-        assert_eq!(app.server_text(), "bağlı değil");
-    }
 }
 
 #[cfg(test)]
@@ -428,7 +280,6 @@ mod tests {
 fn screens() {
     use iced::Size;
     use iced::futures::StreamExt as _;
-    use kentos_commands::Health;
     use kentos_ui::snapshot::Snapshot;
 
     let out = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.run/shots");
@@ -439,7 +290,6 @@ fn screens() {
                 "odak",
                 "komut-ara",
                 "koordinat-sistemi",
-                "sunucu",
                 "yardim",
                 "hakkinda",
             ] {
@@ -463,18 +313,7 @@ fn screens() {
                     }
                     "komut-ara" => app.update(Message::Run("view.commandSearch")),
                     "koordinat-sistemi" => app.update(Message::Run("crs.set")),
-                    // KentOS CAD hakkında, the server having answered.
-                    "hakkinda" => {
-                        app.server_checked(Ok(Health {
-                            status: "ok".into(),
-                            service: "kentosd".into(),
-                            version: "0.1.0".into(),
-                            commit: Some("0123456789abcdef".into()),
-                            contracts: CONTRACTS_VERSION,
-                            project_changes_versions: Vec::new(),
-                        }));
-                        app.update(Message::Run("help.about"))
-                    }
+                    "hakkinda" => app.update(Message::Run("help.about")),
                     // An unsaved change (the accent dot before the name), and Yardım open.
                     "yardim" => {
                         let _ = app.update(Message::Cad(crate::cad::Event::Properties(
@@ -495,25 +334,7 @@ fn screens() {
                         );
                         Task::none()
                     }
-                    // Görünüm › Uygulama's Sunucuyu denetle (a CBS project's ribbon).
-                    _ => {
-                        app.tab = "view";
-                        app.output("Sunucuya soruluyor: http://127.0.0.1:8787…");
-                        app.server_checked(Ok(Health {
-                            status: "ok".into(),
-                            service: "kentosd".into(),
-                            version: "0.1.0".into(),
-                            commit: None,
-                            contracts: CONTRACTS_VERSION,
-                            project_changes_versions: Vec::new(),
-                        }));
-                        app.output("Sunucuya soruluyor: http://127.0.0.1:8787…");
-                        app.server_checked(Err(
-                            "Sunucuya ulaşılamadı; bağlantınızı ve sunucu adresini denetleyin."
-                                .into(),
-                        ));
-                        Task::none()
-                    }
+                    _ => Task::none(),
                 };
                 // The command list opens by a widget operation, as the runtime runs it.
                 if let Some(mut stream) = iced_runtime::task::into_stream(task) {

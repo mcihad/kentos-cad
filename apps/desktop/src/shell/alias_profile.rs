@@ -287,13 +287,6 @@ impl App {
         command: &'static str,
         option: Option<&'static str>,
     ) -> Option<Task<Message>> {
-        let folded = fold(text);
-        if self
-            .user_models()
-            .any(|m| fold(&m.label) == folded || fold(&format!("{}…", m.label)) == folded)
-        {
-            return None;
-        }
         // A module's program runs only its own commands (docs/adr/0802).
         if let Some(why) = catalog()
             .get(command)

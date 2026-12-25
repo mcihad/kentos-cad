@@ -110,8 +110,6 @@ pub fn picture(bitmap: &Bitmap) -> Picture {
 pub enum Source {
     Data(String),
     File(PathBuf),
-    /// Bytes read already: a cloud photo's from the server (docs/adr/0883).
-    Bytes(Arc<Vec<u8>>),
 }
 
 /// A photo's bytes read and decoded; none when they cannot be.
@@ -128,7 +126,6 @@ pub fn bytes_of(source: &Source) -> Option<Vec<u8>> {
             kentos_sheet::template::base64_decode(data)?
         }
         Source::File(path) => std::fs::read(path).ok()?,
-        Source::Bytes(b) => b.as_ref().clone(),
     };
     (bytes.len() <= crate::pictures::MOST_BYTES).then_some(bytes)
 }

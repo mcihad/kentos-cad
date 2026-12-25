@@ -64,6 +64,7 @@ impl Hook {
         self
     }
 
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     pub(crate) const fn apart(mut self) -> Self {
         self.apart = true;
         self

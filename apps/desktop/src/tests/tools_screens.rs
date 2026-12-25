@@ -128,37 +128,16 @@ fn pointed_scenes() -> Vec<Pointed> {
     all.extend(crate::dimension_scenes::pointed());
     all.extend(crate::facade_dimension_scenes::pointed());
     all.extend(crate::dimension_layout_scenes::pointed());
-    all.extend(crate::topology_scenes::pointed());
     all.extend(crate::hatch_scenes::pointed());
     all.extend(crate::hatch_pattern_scenes::pointed());
     all.extend(crate::hatch_look_scenes::pointed());
     all.extend(crate::selection_scenes::pointed());
     all.extend(crate::point_calc_scenes::pointed());
     all.extend(crate::open_health::pointed());
-    all.extend(crate::raster_scenes::pointed());
-    all.extend(crate::cloud_scenes::pointed());
-    all.extend(crate::form_scenes::pointed());
-    all.extend(crate::service_scenes::pointed());
-    all.extend(crate::surface_scenes::pointed());
-    all.extend(crate::interpolation_scenes::pointed());
-    all.extend(crate::raster_ops_scenes::pointed());
-    all.extend(crate::raster_vector_scenes::pointed());
-    all.extend(crate::hydrology_scenes::pointed());
-    all.extend(crate::distance_scenes::pointed());
-    all.extend(crate::suitability_scenes::pointed());
-    all.extend(crate::stats_scenes::pointed());
-    all.extend(crate::chart_scenes::pointed());
-    all.extend(crate::remote_scenes::pointed());
-    all.extend(crate::multidim_scenes::pointed());
-    all.extend(crate::label_scenes::pointed());
-    all.extend(crate::renderer_scenes::pointed());
-    all.extend(crate::style_exchange_scenes::pointed());
     all.extend(crate::attachment_scenes::pointed());
-    all.extend(crate::address_scenes::pointed());
     all.extend(crate::history_scenes::pointed());
     all.extend(crate::method_scenes::pointed());
     all.extend(crate::alias_profile_scenes::pointed());
-    all.extend(crate::layer_type_scenes::pointed());
     all.extend(crate::arch_scenes::pointed());
     all.extend(crate::walkthrough_scenes::pointed());
     all.extend(crate::recess_scenes::pointed());
@@ -277,11 +256,6 @@ fn ribbon_scenes() -> Vec<Scene> {
         }),
         // docs/adr/0165's “ifadeler çizim biriminde” addendum: a label's `$alan` in mm² beside Öznitelikler.
         ("cad-mm-etiket", mm_labels),
-        // The 13 Ekim addendum: Katman stili reads `$alan` in mm² too, and what it made draws the rooms.
-        ("cad-mm-stil-kategorili", mm_style_categories),
-        ("cad-mm-stil-aralikli", mm_style_classes),
-        ("cad-mm-stil-kurallar", mm_style_rules),
-        ("cad-mm-stil-cizim", mm_style_drawn),
         ("serit-harita", |app| app.tab = "map"),
         // docs/adr/0141: two zooms in and a step back, so that Önceki and Sonraki görünüm are both on.
         ("serit-gorunum", |app| {
@@ -370,158 +344,6 @@ fn mm_labels(app: &mut App) {
 }
 
 #[cfg(test)]
-/// A local CAD project in millimetres whose layer Odalar holds four rooms, a salon of 3 m²
-/// (2 × 1.5 m), a kitchen of 1.5 m², a room of 1 m² and a closet of 0.5 m², each labelled with
-/// its name and `$alan` in mm²: the layer's id (docs/adr/0165 §2, the 13 Ekim addendum). Katman
-/// stili reads the same `$alan` in mm², so the classes it makes meet the values drawn.
-fn mm_rooms(app: &mut App) -> String {
-    use kentos_commands::{DrawingUnit, Entity, EntityBase, PathEntity, ProjectSettings, Vec2};
-    crate::files_testing::make_cad(app);
-    let doc = app.document.as_mut().expect("a drawing");
-    let settings = ProjectSettings {
-        srid: 0,
-        drawing_unit: Some(DrawingUnit::Mm),
-        // An architect's scale: the lines' paper widths stay thin around rooms of a metre.
-        plot_scale: 50.0,
-        ..doc.model.settings().clone()
-    };
-    doc.model.set_settings(settings);
-    let others: Vec<String> = doc
-        .model
-        .layers()
-        .leaves()
-        .into_iter()
-        .map(|l| l.id.clone())
-        .collect();
-    let mut style = kentos_domain::default_style();
-    style.label = Some(
-        serde_json::from_str(
-            r#"{"placement":"center","size":12,"text":"Ad || ' ' || $alan || ' mm²'"}"#,
-        )
-        .expect("a label style"),
-    );
-    let layer = doc
-        .model
-        .add_layer(kentos_domain::NewLayer::layer("Odalar"), None, true)
-        .expect("a layer");
-    doc.model.set_layer_style(&layer, style, "Etiketler");
-    for id in others {
-        doc.model.set_layer_visible(&id, false);
-    }
-    let p = |x: f64, y: f64| Vec2 { x, y };
-    for (name, x, w, h) in [
-        ("Salon", 0.0, 2.0, 1.5),
-        ("Mutfak", 2.5, 1.5, 1.0),
-        ("Oda", 4.5, 1.0, 1.0),
-        ("Dolap", 6.0, 1.0, 0.5),
-    ] {
-        let base = EntityBase {
-            look: Default::default(),
-            id: 0,
-            layer_id: layer.clone(),
-            color: None,
-            attrs: [("Ad".to_owned(), name.to_owned())].into(),
-            label: None,
-            symbol: None,
-            line_weight: None,
-            label_pins: Vec::new(),
-            attachments: Vec::new(),
-        };
-        doc.model
-            .add(Entity::Polygon(PathEntity {
-                space_separator: None,
-                base,
-                pts: vec![p(x, 0.0), p(x + w, 0.0), p(x + w, h), p(x, h)],
-                ms: None,
-                bulges: None,
-                holes: None,
-                zs: None,
-                parts: None,
-                closed: false,
-                widths: None,
-            }))
-            .expect("a room");
-    }
-    app.viewport.camera.fit(
-        &kentos_render_wgpu::Bounds {
-            min_x: -0.4,
-            min_y: -0.5,
-            max_x: 7.4,
-            max_y: 2.0,
-        },
-        24.0,
-    );
-    layer
-}
-
-#[cfg(test)]
-/// Katman stili as the owner met it: Kategorili, `$alan`, Değerlerden sınıfla.
-fn mm_style_categories(app: &mut App) {
-    use crate::style::layer_style::{Event, Field, Kind};
-    let layer = mm_rooms(app);
-    app.open_layer_style(Some(layer));
-    for e in [
-        Event::Kind(Kind::Categorized),
-        Event::Expr(Field::Categories, "$alan".into()),
-        Event::Classify,
-    ] {
-        let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(e)));
-    }
-}
-
-#[cfg(test)]
-/// Aralıklı, `$alan`, three classes along the blues, Sınıfla.
-fn mm_style_classes(app: &mut App) {
-    use crate::style::layer_style::{Event, Field, Kind};
-    let layer = mm_rooms(app);
-    app.open_layer_style(Some(layer));
-    for e in [
-        Event::Kind(Kind::Graduated),
-        Event::Expr(Field::Classes, "$alan".into()),
-        Event::Count("3".into()),
-        Event::Ramp("maviler"),
-        Event::Graduate,
-    ] {
-        let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(e)));
-    }
-}
-
-#[cfg(test)]
-/// Kurallar: larger than 1 200 000 mm² (the salon and the kitchen), and what the rule left.
-fn mm_style_rules(app: &mut App) {
-    use crate::style::layer_style::{Event, Field, Kind, RuleEdit};
-    let layer = mm_rooms(app);
-    app.open_layer_style(Some(layer));
-    for e in [
-        Event::Kind(Kind::Rules),
-        Event::Rule(vec![0], RuleEdit::Label("Büyük odalar".into())),
-        Event::Expr(Field::Rule(vec![0]), "$alan > 1200000".into()),
-        Event::AddElse,
-    ] {
-        let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(e)));
-    }
-}
-
-#[cfg(test)]
-/// The rooms drawn by the classes Katman stili made, the window closed: the salon in the darkest
-/// of three blues, the kitchen in the middle one, the room and the closet in the lightest.
-fn mm_style_drawn(app: &mut App) {
-    use crate::style::layer_style::{Event, Field, Kind};
-    let layer = mm_rooms(app);
-    app.open_layer_style(Some(layer));
-    for e in [
-        Event::Kind(Kind::Graduated),
-        Event::Expr(Field::Classes, "$alan".into()),
-        Event::Count("3".into()),
-        Event::Ramp("maviler"),
-        Event::Graduate,
-        Event::Done,
-    ] {
-        let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(e)));
-    }
-}
-
-#[cfg(test)]
 /// Every scene of the new tools: the ribbon's, then each tool's (the tool
 /// modules add theirs here as they are built).
 fn scenes() -> Vec<Scene> {
@@ -533,7 +355,6 @@ fn scenes() -> Vec<Scene> {
     all.extend(crate::style_scenes::scenes());
     all.extend(crate::leader_scenes::scenes());
     all.extend(crate::dimension_scenes::scenes());
-    all.extend(crate::topology_scenes::scenes());
     all.extend(crate::table_scenes::scenes());
     all.extend(crate::coordinate_scenes::scenes());
     all.extend(crate::hatch_scenes::scenes());
@@ -544,7 +365,6 @@ fn scenes() -> Vec<Scene> {
     all.extend(crate::point_calc_scenes::scenes());
     all.extend(crate::stationing_scenes::scenes());
     all.extend(crate::centerline_scenes::scenes());
-    all.extend(crate::zoning_plan_scenes::scenes());
     all.extend(crate::edge_shift_scenes::scenes());
     all.extend(crate::edge_shift_bond_scenes::scenes());
     all.extend(crate::edge_shift_junction_scenes::scenes());
@@ -614,8 +434,6 @@ fn scenes() -> Vec<Scene> {
     all.extend(crate::linetype_font_scenes::scenes());
     all.extend(crate::curve_dash_scenes::scenes());
     all.extend(crate::shx_text_scenes::scenes());
-    all.extend(crate::profile_scenes::scenes());
-    all.extend(crate::address_compare_scenes::scenes());
     all.extend(crate::line_type_scenes::scenes());
     all.extend(crate::impact_scenes::scenes());
     all.extend(crate::block_scenes::scenes());
@@ -643,19 +461,14 @@ fn scenes() -> Vec<Scene> {
     all.extend(crate::subref_scenes::scenes());
     all.extend(crate::input_scenes::scenes());
     all.extend(crate::view_scenes::scenes());
-    all.extend(crate::form_scenes::scenes());
     all.extend(crate::method_scenes::scenes());
     all.extend(crate::segment_scenes::scenes());
     all.extend(crate::curve_scenes::scenes());
     all.extend(crate::transform_scenes::scenes());
     all.extend(crate::mirror_scenes::scenes());
     all.extend(crate::image_scenes::scenes());
-    all.extend(crate::temporal_scenes::scenes());
     all.extend(crate::split_scenes::scenes());
-    all.extend(crate::band_scenes::scenes());
     all.extend(crate::attachment_scenes::scenes());
-    all.extend(crate::source_relation_scenes::scenes());
-    all.extend(crate::layer_type_scenes::scenes());
     all.extend(crate::large_scenes::scenes());
     all
 }

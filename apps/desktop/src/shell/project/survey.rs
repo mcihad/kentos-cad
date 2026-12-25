@@ -339,68 +339,6 @@ mod tests {
         assert_eq!(settings.ground_height(), Some(850.0));
     }
 
-    /// Kutupsal alım computes its heights with the project's k: the same as
-    /// the core's with that refraction (docs/adr/0169 §3).
-    #[test]
-    fn kutupsal_alim_uses_the_projects_k() {
-        use kentos_geometry_core::survey::polar::{PolarInput, Shot, polar_survey};
-        use kentos_interaction::Vec2;
-
-        let mut app = crate::files_testing::app_with_drawing();
-        let doc = app.document.as_mut().expect("a drawing");
-        let mut settings = doc.settings().clone();
-        settings.survey = Some(SurveySettings {
-            refraction: Some(0.2),
-            ..SurveySettings::default()
-        });
-        doc.model.set_settings(settings);
-        let mut form = crate::calc::polar::Form {
-            station: "1000,2000".to_owned(),
-            back: "1000,2500".to_owned(),
-            station_z: "100".to_owned(),
-            instrument_height: "1.5".to_owned(),
-            ..Default::default()
-        };
-        form.rows[0] = [
-            "P1".to_owned(),
-            "50".to_owned(),
-            "400".to_owned(),
-            "98".to_owned(),
-            "1.7".to_owned(),
-        ];
-        let doc = app.document.as_ref().expect("a drawing");
-        let read = form.compute(&doc.model);
-        let points = read.points.expect("computed");
-        let core = |refraction| {
-            polar_survey(&PolarInput {
-                unit: "grad".to_owned(),
-                station: Vec2::new(1000.0, 2000.0),
-                back: Vec2::new(1000.0, 2500.0),
-                back_reading: 0.0,
-                station_z: Some(100.0),
-                instrument_height: Some(1.5),
-                shots: vec![Shot {
-                    reading: 50.0,
-                    distance: 400.0,
-                    zenith: Some(98.0),
-                    target_height: Some(1.7),
-                }],
-                refraction,
-                grid: None,
-                undulations: None,
-            })
-            .expect("the core computes")
-        };
-        assert_eq!(points[0].dz, core(Some(0.2))[0].dz);
-        // 400 m at k = 0.2: (1 − k)·D²/2R ≈ 10 mm more than without.
-        let without = core(None)[0].dz.expect("a height difference");
-        let with = points[0].dz.expect("a height difference");
-        assert!(
-            (with - without - 0.0100).abs() < 0.0002,
-            "{with} − {without}"
-        );
-    }
-
     /// Ölçme's pictures, in the light theme at 1440×900 and the dark at
     /// 1100×650: empty, typed, with what does not hold, and the height typed
     /// with the reduction to the grid on (docs/adr/0171 §4).

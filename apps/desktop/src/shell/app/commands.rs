@@ -14,18 +14,7 @@ pub(crate) static ROWS: &[CommandRow] = &[
         app.open_after_leave = None;
         app.open()
     }),
-    // A cloud project saves to the server (cloud/file.rs); Farklı kaydet writes a local file.
-    command_row!("file.save", |app, _id| {
-        let cloud = app
-            .document
-            .as_ref()
-            .is_some_and(|d| d.cloud_source().is_some());
-        if cloud {
-            app.save_cloud()
-        } else {
-            app.save(false)
-        }
-    }),
+    command_row!("file.save", |app, _id| app.save(false)),
     command_row!("file.saveAs", |app, _id| app.save(true)),
     command_row!("view.ribbonCollapse", |app, _id| {
         app.ribbon_collapsed = !app.ribbon_collapsed;
@@ -202,11 +191,8 @@ impl App {
                 .iter()
                 .find_map(|family| family.enabled.and_then(|asks| asks(self, id))),
         };
-        // A drawing tool that writes another kind than the typed active layer holds (docs/adr/0622 §5); a selection
-        // tool that takes none of the selected kinds (UR-007).
-        said.unwrap_or_else(|| {
-            self.layer_misfit(id).is_none() && self.selection_misfit(id).is_none()
-        })
+        // A selection tool that takes none of the selected kinds (UR-007).
+        said.unwrap_or_else(|| self.selection_misfit(id).is_none())
     }
 
     /// Why a command is off, when it says: its tip shows it.
@@ -222,8 +208,7 @@ impl App {
                 .iter()
                 .find_map(|family| family.why.and_then(|why| why(self, id))),
         };
-        said.or_else(|| self.layer_misfit(id))
-            .or_else(|| self.selection_misfit(id))
+        said.or_else(|| self.selection_misfit(id))
     }
 
     /// A name typed in the command line: an alias, the command's name or its
@@ -259,27 +244,12 @@ impl App {
             }
             return task;
         }
-        let folded = fold(text);
         // A full name first: an alias, a title (docs/adr/0281).
         let named = crate::typed_names::named(text, self.sheet_tab);
         let found = match &named {
             crate::typed_names::Named::One(command, false) => Some(*command),
             _ => None,
         };
-        // A model of the user's, by its name (“Parsel ölçüleri”, “Parsel ölçüleri…”).
-        let model = found.is_none().then(|| {
-            self.user_models()
-                .find(|m| {
-                    fold(&m.label) == folded
-                        || fold(&format!("{}…", m.label)) == folded
-                        || text == format!("processing.model.{}", m.id)
-                })
-                .map(|m| m.id.clone())
-        });
-        if let Some(Some(id)) = model {
-            self.remember(text);
-            return self.processing_command(&format!("processing.model.{id}"));
-        }
         // The start of one command's name runs it, said; a name or start several share is said with them.
         let found = match named {
             crate::typed_names::Named::One(command, true) => {

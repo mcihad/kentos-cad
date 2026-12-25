@@ -47,16 +47,12 @@ fn p(x: f64, y: f64) -> Value {
 /// The building: two storeys, the three materials, a hip roof over 1. kat in five layers sitting on a REI 60 slab (the
 /// slab's top at 1. kat's top, docs/adr/8139); applied on 2.7.2026.
 fn building() -> App {
-    kentos_postgis::connections::keep_in_memory();
     let (mut app, _) = App::start_in(
         Some(Module::Architecture),
         None,
         Settings::memory(),
         Recovery::off(),
     );
-    app.db_store = Box::leak(Box::new(
-        kentos_postgis::connections::ConnectionStore::open(None),
-    ));
     app.hand_over = |m, _| Ok(m.program().to_owned());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
@@ -131,16 +127,12 @@ fn seat(app: &mut App, level: &str) -> String {
 /// An eight-storey tower (storeys of 3.00 m: bina yüksekliği 24.00 m, a high building), its roof over 7. kat of hiç
 /// yanmaz tiles (BROOF(t1)) and steel rafters, nothing under it; applied on 2.7.2026.
 fn tower() -> App {
-    kentos_postgis::connections::keep_in_memory();
     let (mut app, _) = App::start_in(
         Some(Module::Architecture),
         None,
         Settings::memory(),
         Recovery::off(),
     );
-    app.db_store = Box::leak(Box::new(
-        kentos_postgis::connections::ConnectionStore::open(None),
-    ));
     app.hand_over = |m, _| Ok(m.program().to_owned());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);

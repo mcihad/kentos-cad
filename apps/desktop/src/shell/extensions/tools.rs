@@ -781,11 +781,9 @@ impl App {
                 self.extensions.tools.pool.close(&running.key);
             }
         }
-        let listed: Vec<kentos_processing::Tool> = tools.iter().map(|t| t.tool.clone()).collect();
         if global {
             external::set_tools(tools);
         }
-        self.gis.processing.registry.set_external(listed);
     }
 
     /// What the extensions' tools' runs noted, written by the window's thread: the log, the notice, the watchdog.

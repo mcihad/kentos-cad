@@ -42,20 +42,12 @@ use crate::traces::Control;
 pub(crate) static ROWS: &[CommandRow] = &[
     // İşareti kaldır: every mark on the map goes, whichever feature made it.
     command_row!("data.unmark", |app, _id| {
-        app.address_unmark();
-        app.gis.sources.extent_mark = None;
-        app.gis.impact_reach = None;
         for parts in crate::module_parts::all() {
             parts.unmark(app);
         }
         app.data_event(Event::Unmark)
     })
-    .enabled(|app, _id| {
-        app.data_mark().is_some()
-            || app.extent_mark().is_some()
-            || app.impact_reach_marks().is_some()
-            || !app.module_marks().is_empty()
-    }),
+    .enabled(|app, _id| app.data_mark().is_some() || !app.module_marks().is_empty()),
     // Veride ara: the bottom panel's Arama tab, its box taking the keyboard (search/, docs/adr/0178).
     command_row!("data.search", |app, _id| app.open_data_search()),
 ];
@@ -523,7 +515,7 @@ impl App {
                 }
                 let (ctrl, shift) = (self.modifiers.control(), self.modifiers.shift());
                 if ctrl || shift {
-                    let ids = crate::points::click_pick(
+                    let ids = click_pick(
                         self.selection.ids(),
                         &shown,
                         at,
@@ -591,11 +583,6 @@ impl App {
         Task::none()
     }
 
-    /// Another mark took the place of Koordinata git's (Adres's Git, docs/adr/0229 §13).
-    pub(crate) fn search_unmark(&mut self) {
-        self.cad.search.mark = None;
-    }
-
     /// Git: the view comes to the place typed, which is marked over the drawing.
     fn data_go(&mut self) {
         let (Some(p), Some(session)) =
@@ -604,7 +591,6 @@ impl App {
             return;
         };
         self.cad.search.mark = Some((session, p));
-        self.address_unmark();
         self.navigating(|app| app.viewport.camera.center_on(p));
         let said = self
             .document
@@ -755,6 +741,36 @@ impl App {
             .collect();
         Some((count, lines))
     }
+}
+
+/// What a click on the row at `at` (in the order shown) selects: that point
+/// alone; with Ctrl the selection with it turned over; with Shift the run
+/// from `anchor` (the last click without Shift) to it.
+fn click_pick(
+    selected: &[Slot],
+    shown: &[Slot],
+    at: usize,
+    anchor: Option<usize>,
+    ctrl: bool,
+    shift: bool,
+) -> Vec<Slot> {
+    let id = shown[at];
+    if shift && let Some(anchor) = anchor.filter(|&a| a < shown.len()) {
+        let (a, b) = if anchor <= at {
+            (anchor, at)
+        } else {
+            (at, anchor)
+        };
+        return shown[a..=b].to_vec();
+    }
+    if ctrl {
+        return if selected.contains(&id) {
+            selected.iter().copied().filter(|&s| s != id).collect()
+        } else {
+            selected.iter().copied().chain([id]).collect()
+        };
+    }
+    vec![id]
 }
 
 #[cfg(test)]

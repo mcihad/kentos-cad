@@ -14,7 +14,7 @@ use kentos_commands::DocumentSnapshotV1;
 use kentos_ui::snapshot::Snapshot;
 use serde_json::{Value, json};
 
-use super::general_screens::{at, bounds, picture, slug, themed, town};
+use super::general_screens::{at, bounds, picture, slug, themed};
 use crate::app::{App, Message};
 use crate::document::Document;
 
@@ -169,60 +169,6 @@ fn bohhbuy_catalog_pictures() {
                     dir.join(format!("katalog-{class}-{}{suffix}.png", page + 1)),
                 );
             }
-        }
-    }
-}
-
-#[test]
-#[ignore = "pictures for the owner, run by hand"]
-fn bohhbuy_manager_pictures() {
-    use crate::style::manager::Event;
-    use kentos_native_style::library::Source;
-    let library = kentos_native_style::system::library();
-    let (items, categories) = library.dump(Source::System);
-    let dir = out();
-    for (mode, suffix) in [("light", ""), ("dark", "-koyu")] {
-        for c in &categories {
-            let path: Vec<String> = c["path"]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .filter_map(Value::as_str)
-                .map(str::to_owned)
-                .collect();
-            if path.len() != 2 || path[0] != "BÖHHBÜY" || path[1] == "Piktogramlar" {
-                continue;
-            }
-            let Some(first) = items.iter().find(|i| {
-                i["kind"] == "symbol"
-                    && i["path"].as_array().is_some_and(|p| {
-                        p.iter()
-                            .filter_map(Value::as_str)
-                            .eq(path.iter().map(String::as_str))
-                    })
-            }) else {
-                continue;
-            };
-            let (mut app, _) = App::boot(None);
-            let _ = app.update(Message::Opened(Some(Ok(Box::new(town())))));
-            themed(&mut app, mode);
-            let _ = app.update(Message::Run("style.manager"));
-            let _ = app.update(Message::Cad(crate::cad::Event::StyleManager(Box::new(
-                Event::Go(Source::System, path[..1].to_vec(), true),
-            ))));
-            let _ = app.update(Message::Cad(crate::cad::Event::StyleManager(Box::new(
-                Event::Go(Source::System, path.clone(), false),
-            ))));
-            let _ = app.update(Message::Cad(crate::cad::Event::StyleManager(Box::new(
-                Event::Press(first["id"].as_str().unwrap_or("").to_owned()),
-            ))));
-            let mut snapshot = Snapshot::new(Size::new(1440.0, 900.0)).expect("a renderer");
-            let class = slug(path[1].split(' ').next().unwrap_or(""));
-            picture(
-                &mut snapshot,
-                &mut app,
-                dir.join(format!("yonetici-{class}{suffix}.png")),
-            );
         }
     }
 }

@@ -39,16 +39,12 @@ pub(crate) fn command(app: &mut App, name: &str, input: Value) {
 /// and grouped as `basement` says (`e1` flat 1's storage annex, `o` the common area, `k` the caretaker flat), the ground
 /// storey's flat 1, stair hall and flat 2; the parcel's zoning (400 m², emsal 1.50, TAKS 0.40).
 pub(crate) fn building(basement: [(&str, &str); 3], floor: f64) -> App {
-    kentos_postgis::connections::keep_in_memory();
     let (mut app, _) = App::start_in(
         Some(Module::Architecture),
         None,
         Settings::memory(),
         Recovery::off(),
     );
-    app.db_store = Box::leak(Box::new(
-        kentos_postgis::connections::ConnectionStore::open(None),
-    ));
     app.hand_over = |m, _| Ok(m.program().to_owned());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);

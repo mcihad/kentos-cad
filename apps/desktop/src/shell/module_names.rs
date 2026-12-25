@@ -229,16 +229,9 @@ impl App {
     }
 
     /// A name typed in the command line that is one of this program's own (docs/adr/8002): its command runs,
-    /// before KentOS's shared names and the AutoCAD profile. A model of the user's by that name still comes first.
+    /// before KentOS's shared names and the AutoCAD profile.
     pub(crate) fn run_module_name(&mut self, text: &str) -> Option<Task<Message>> {
         let name = *self.module_names()?.find(text)?;
-        let folded = fold(text);
-        if self
-            .user_models()
-            .any(|m| fold(&m.label) == folded || fold(&format!("{}…", m.label)) == folded)
-        {
-            return None;
-        }
         if let Some(why) = catalog()
             .get(name.command)
             .and_then(|c| self.not_offered(c.id, c.title))

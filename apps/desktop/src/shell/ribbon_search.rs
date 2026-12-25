@@ -29,14 +29,9 @@ const LIMIT: usize = 9;
 /// How long a revealed button stays outlined.
 pub(crate) const FLASH: Duration = Duration::from_millis(1600);
 
-/// What Komut ara found: a command of the catalog, or one of the user's
-/// models.
+/// What Komut ara found: a command of the catalog, a fixture or an extension's button.
 pub enum Hit {
     Command(&'static Command),
-    Model {
-        id: String,
-        title: String,
-    },
     /// A furniture or fixture of KentOS's library (Donatı araması, docs/adr/8024).
     Fixture(&'static crate::fixture_search::Fixture),
     /// A button of an extension's tab this program shows (docs/adr/8057 §3).
@@ -147,27 +142,6 @@ impl App {
             .filter(|(_, c)| self.offers(c.id))
             .map(|(score, c)| (score, Hit::Command(c)))
             .collect();
-        if !q.is_empty() {
-            // The user's models where this program offers them (docs/adr/0802: where İşlem araç kutusu is).
-            for m in self.user_models().filter(|m| self.offers_model(&m.id)) {
-                let title = format!("{}…", m.label);
-                let folded = fold_turkish(&title);
-                let score = if folded.starts_with(&q) {
-                    2.0
-                } else if folded.contains(&q) {
-                    3.0
-                } else {
-                    continue;
-                };
-                scored.push((
-                    score,
-                    Hit::Model {
-                        id: m.id.clone(),
-                        title,
-                    },
-                ));
-            }
-        }
         // The extensions' buttons of this program's tabs (docs/adr/8057 §3).
         scored.extend(
             self.extension_hits(&q)
@@ -205,22 +179,6 @@ impl App {
                             shortcut: None,
                             enabled: self.document.is_some(),
                             revealable: self.home_of("block.library").is_some(),
-                        };
-                    }
-                    Hit::Model { title, .. } => {
-                        let home = self.home_of("processing.newModel");
-                        return Found {
-                            icon: crate::icons::from_web(Some("processing")),
-                            title: title.into(),
-                            detail: home
-                                .map_or_else(
-                                    || "İşlemler".to_owned(),
-                                    |(_, tab, panel)| format!("{tab} › {}", panel.label),
-                                )
-                                .into(),
-                            shortcut: None,
-                            enabled: true,
-                            revealable: home.is_some(),
                         };
                     }
                 };
@@ -275,11 +233,6 @@ impl App {
                 let place = self.place_fixture(&f.name);
                 return Task::batch([release_keyboard(), place]);
             }
-            Some(Hit::Model { id, .. }) => {
-                self.ribbon_search.clear();
-                let open = self.processing_command(&format!("processing.model.{id}"));
-                return Task::batch([release_keyboard(), open]);
-            }
             None => return Task::none(),
         };
         if command.standing != Standing::Runs || !self.available(command.id) {
@@ -304,21 +257,6 @@ impl App {
                 Some(command) => command,
                 None => return Task::none(),
             },
-            // A model's button in the model library's panel.
-            Some(Hit::Model { id, .. }) => {
-                let Some((tab, ..)) = self.home_of("processing.newModel") else {
-                    return Task::none();
-                };
-                self.ribbon_search.clear();
-                self.tab = tab;
-                self.ribbon_context = false;
-                self.ribbon_collapsed = false;
-                self.ribbon_flash_model = Some(id.clone());
-                return Task::batch([
-                    release_keyboard(),
-                    crate::hover_card::after(FLASH, Message::RibbonModelFlashEnd(id)),
-                ]);
-            }
             None => return Task::none(),
         };
         let Some((tab, ..)) = self.home_of(command.id) else {
@@ -344,13 +282,6 @@ impl App {
         }
     }
 
-    /// A model's outline goes, unless another reveal took its place.
-    pub(crate) fn search_model_flash_end(&mut self, id: &str) {
-        if self.ribbon_flash_model.as_deref() == Some(id) {
-            self.ribbon_flash_model = None;
-        }
-    }
-
     /// Alt+Q (`view.commandSearch`): the box takes the keyboard, what it
     /// holds selected.
     pub(crate) fn search_focus(&mut self) -> Task<Message> {
@@ -367,11 +298,6 @@ impl App {
             Some(id) => (
                 panel_commands(panel).contains(&id),
                 panel.overflow.contains(&id),
-            ),
-            // A model outlined is in the model library's panel, never under its ▾.
-            None if self.ribbon_flash_model.is_some() => (
-                panel_commands(panel).contains(&"processing.newModel"),
-                false,
             ),
             None => (false, false),
         }
@@ -411,111 +337,6 @@ mod tests {
         assert!(ids("  ").is_empty());
         let found = ids("taşı");
         assert!(found.contains(&"tool.move"), "{found:?}");
-    }
-
-    /// The user's models are commands as on the web (`processing.model.<id>`):
-    /// a button in the model library's panel, a name on the command line and
-    /// a row of Komut ara, each opening the model's window (UX-13).
-    #[test]
-    fn the_user_s_models_are_on_the_ribbon_the_command_line_and_komut_ara() {
-        use crate::app::Dialog;
-        let mut app = app_with_drawing();
-        let mut model = app
-            .gis
-            .processing
-            .registry
-            .model("builtin.parcelSheet")
-            .cloned()
-            .expect("the built-in model");
-        model.id = "user.olculer".into();
-        model.label = "Ölçülerim".into();
-        app.gis
-            .processing
-            .registry
-            .save_model(model)
-            .expect("a user's model");
-        assert_eq!(app.user_model_buttons().len(), 1, "on the ribbon");
-
-        // Typed on the command line, by its name.
-        let _ = app.update(Message::CommandRun("ölçülerim".into()));
-        assert_eq!(
-            app.dialog,
-            Some(Dialog::Gis(crate::gis::GisDialogKind::Processing))
-        );
-        let _ = app.update(Message::DialogClosed);
-
-        // Found by Komut ara, where it lives said; Enter opens it.
-        let _ = app.update(Message::RibbonSearch("ölçüler".into()));
-        let rows = app.search_rows();
-        let at = rows
-            .iter()
-            .position(|r| r.title == "Ölçülerim…")
-            .expect("found");
-        assert!(rows[at].detail.contains("İşlemler"), "{}", rows[at].detail);
-        let _ = app.update(Message::RibbonSearchReveal(at));
-        assert_eq!(app.ribbon_flash_model.as_deref(), Some("user.olculer"));
-        let _ = app.update(Message::RibbonSearch("ölçülerim".into()));
-        let at = app
-            .search_rows()
-            .iter()
-            .position(|r| r.title == "Ölçülerim…")
-            .expect("found");
-        let _ = app.update(Message::RibbonSearchRun(at));
-        assert_eq!(
-            app.dialog,
-            Some(Dialog::Gis(crate::gis::GisDialogKind::Processing))
-        );
-    }
-
-    /// The İşlemler tab with a model of the user's for the owner;
-    /// `.run/shots/serit-kullanici-modeli-*`.
-    /// `cargo test -p kentos-desktop ribbon_search::tests::user_model_screens -- --ignored --nocapture`
-    #[test]
-    #[ignore = "pictures for the owner, run by hand"]
-    fn user_model_screens() {
-        use iced::Size;
-        use kentos_ui::snapshot::Snapshot;
-
-        let out = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.run/shots");
-        std::fs::create_dir_all(&out).expect("a folder for the pictures");
-        for (mode, suffix) in [("dark", ""), ("light", "-acik")] {
-            for (width, height) in [(1440.0, 900.0), (1100.0, 650.0)] {
-                let mut app = app_with_drawing();
-                let _ = app
-                    .settings
-                    .choose(&[("appearance.theme", serde_json::Value::from(mode))]);
-                app.apply_settings();
-                let _ = app.update(Message::WindowResized(Size::new(width, height)));
-                let mut model = app
-                    .gis
-                    .processing
-                    .registry
-                    .model("builtin.parcelSheet")
-                    .cloned()
-                    .expect("the built-in model");
-                model.id = "user.olculer".into();
-                model.label = "Ölçülerim".into();
-                app.gis
-                    .processing
-                    .registry
-                    .save_model(model)
-                    .expect("a user's model");
-                app.choose_tab("analysis");
-                let mut snapshot = Snapshot::new(Size::new(width, height)).expect("a renderer");
-                let mut update = |app: &mut App, message| {
-                    let _ = app.update(message);
-                };
-                snapshot.settle(&mut app, App::view, &mut update);
-                let file = out.join(format!(
-                    "serit-kullanici-modeli-{width}x{height}{suffix}.png"
-                ));
-                snapshot
-                    .render(app.view(), &app.theme())
-                    .save(&file)
-                    .expect("writes the picture");
-                println!("{}", file.display());
-            }
-        }
     }
 
     #[test]
@@ -620,7 +441,3 @@ fn screens() {
         }
     }
 }
-
-#[cfg(test)]
-#[path = "../tests/gis_surface_tests.rs"]
-mod gis_surface_tests;

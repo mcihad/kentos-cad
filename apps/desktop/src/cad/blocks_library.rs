@@ -508,7 +508,7 @@ impl App {
         let lib = &mut self.cad.blocks_panel.library;
         let unit = lib.units.get(&path).copied();
         lib.read.insert(path.clone(), Reading::Busy);
-        crate::db_connections::off_thread(
+        crate::off_thread::off_thread(
             {
                 let path = path.clone();
                 move || read_file(&path, unit).map(Arc::new)

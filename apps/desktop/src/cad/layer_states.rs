@@ -35,7 +35,7 @@ use kentos_ui::{label, style};
 use crate::app::{App, Message};
 use crate::command_rows::{CommandRow, command_row};
 use crate::dialogs::{DialogEvent, DialogWindow};
-use crate::exchange::words::{self, Kind};
+use crate::exchange::words;
 use crate::traces::Control;
 
 /// The commands this file runs (command_rows.rs).
@@ -49,8 +49,6 @@ pub(crate) static ROWS: &[CommandRow] = &[
 
 /// The window's title, which a trace names it by.
 pub const STATES_TITLE: &str = "Katman durumları";
-/// Why the layer states may not change here, as the web says it.
-pub const STATES_LOCKED: &str = "Bu projede katman durumlarını değiştirme yetkiniz yok (project.edit); proje sahibinden ya da yöneticisinden isteyin.";
 const NAME: &str = "Ad";
 const LOCKS: &str = "Kilitler";
 const STYLES: &str = "Stiller";
@@ -150,11 +148,6 @@ impl DialogWindow for LayerStatesWindow {
 }
 
 impl App {
-    /// Why the layer states may not change in the open drawing, or none.
-    pub(crate) fn states_locked(&self) -> Option<&'static str> {
-        self.tree_locked().map(|_| STATES_LOCKED)
-    }
-
     /// The open drawing's layer states.
     pub(crate) fn layer_states(&self) -> &[LayerState] {
         self.document
@@ -204,10 +197,6 @@ impl App {
     /// İçe aktar…: a file's states added through `cad.layers.states`' import;
     /// a state whose name the project has is skipped (said).
     pub(crate) fn import_layer_states(&mut self, path: &std::path::Path) {
-        if let Some(locked) = self.states_locked() {
-            self.warn(locked);
-            return;
-        }
         let file: kentos_commands::LayerStatesFile = match std::fs::read_to_string(path)
             .map_err(|e| e.to_string())
             .and_then(|t| serde_json::from_str(&t).map_err(|e| e.to_string()))
@@ -251,10 +240,6 @@ impl App {
         name: &str,
         parts: LayerStateParts,
     ) -> Option<String> {
-        if let Some(locked) = self.states_locked() {
-            self.warn(locked);
-            return None;
-        }
         let mut input = LayersStates::new(LayerStatesOperation::Save, None);
         input.name = Some(name.trim().to_owned());
         input.locks = Some(parts.locks);
@@ -286,10 +271,6 @@ impl App {
 
     /// The state `id` saved again from the tree as it is now, keeping `parts`.
     fn update_layer_state(&mut self, id: &str, parts: LayerStateParts) -> bool {
-        if let Some(locked) = self.states_locked() {
-            self.warn(locked);
-            return false;
-        }
         let Some(name) = self
             .layer_states()
             .iter()
@@ -316,10 +297,6 @@ impl App {
 
     /// The state `id` named `name`.
     fn rename_layer_state(&mut self, id: &str, name: &str) -> bool {
-        if let Some(locked) = self.states_locked() {
-            self.warn(locked);
-            return false;
-        }
         let Some(old) = self
             .layer_states()
             .iter()
@@ -346,10 +323,6 @@ impl App {
 
     /// Removes the state `id`.
     fn remove_layer_state(&mut self, id: &str) -> bool {
-        if let Some(locked) = self.states_locked() {
-            self.warn(locked);
-            return false;
-        }
         let Some(old) = self
             .layer_states()
             .iter()
@@ -576,7 +549,6 @@ impl App {
         let Some(w) = &self.cad.layer_states_window else {
             return iced::widget::text("").into();
         };
-        let locked = self.states_locked();
         let chosen = w.chosen.as_deref();
         let mut list = Column::new().spacing(1).padding(2);
         if self.layer_states().is_empty() {
@@ -617,23 +589,16 @@ impl App {
         let list = container(iced::widget::scrollable(list).height(typography::scaled(180.0)))
             .style(style::container::field_box)
             .width(Fill);
-        let editable = locked.is_none();
         let actions = row![
             words::secondary(APPLY, chosen.map(|id| msg(Event::Apply(id.to_owned())))),
-            words::secondary(
-                UPDATE,
-                chosen.filter(|_| editable).map(|_| msg(Event::Update))
-            ),
-            words::secondary(
-                REMOVE,
-                chosen.filter(|_| editable).map(|_| msg(Event::Remove))
-            ),
+            words::secondary(UPDATE, chosen.map(|_| msg(Event::Update))),
+            words::secondary(REMOVE, chosen.map(|_| msg(Event::Remove))),
             iced::widget::Space::new().width(Fill),
             words::secondary(
                 EXPORT,
                 (!self.layer_states().is_empty()).then(|| msg(Event::Export))
             ),
-            words::secondary(IMPORT, editable.then(|| msg(Event::Import))),
+            words::secondary(IMPORT, Some(msg(Event::Import))),
         ]
         .spacing(8);
         let name =
@@ -644,18 +609,12 @@ impl App {
         ]
         .spacing(18);
         let saving = row![
-            words::primary(SAVE, editable.then(|| msg(Event::Save))),
-            words::secondary(
-                RENAME,
-                chosen.filter(|_| editable).map(|_| msg(Event::Rename))
-            ),
+            words::primary(SAVE, Some(msg(Event::Save))),
+            words::secondary(RENAME, chosen.map(|_| msg(Event::Rename))),
         ]
         .spacing(8);
-        let mut body = Column::new().spacing(12);
-        if let Some(why) = locked {
-            body = body.push(words::summary(vec![words::text_line(Kind::Warn, why)]));
-        }
-        let body = body
+        let body = Column::new()
+            .spacing(12)
             .push(words::field("Kayıtlı durumlar", list, None))
             .push(actions)
             .push(words::field(NAME, name, None))
@@ -681,20 +640,19 @@ impl App {
         let Some(w) = &self.cad.layer_states_window else {
             return Err(format!("{STATES_TITLE} penceresi açık değil"));
         };
-        let editable = self.states_locked().is_none();
         let chosen = w.chosen.clone();
         Ok(match control {
             Control::Fill(NAME, text) => Some(msg(Event::Name(text.to_owned()))),
             Control::Check(LOCKS, on) => (w.locks != on).then(|| msg(Event::Locks(on))),
             Control::Check(STYLES, on) => (w.styles != on).then(|| msg(Event::Styles(on))),
             Control::Press(APPLY) => chosen.map(|id| msg(Event::Apply(id))),
-            Control::Press(UPDATE) => chosen.filter(|_| editable).map(|_| msg(Event::Update)),
-            Control::Press(REMOVE) => chosen.filter(|_| editable).map(|_| msg(Event::Remove)),
-            Control::Press(SAVE) => editable.then(|| msg(Event::Save)),
-            Control::Press(RENAME) => chosen.filter(|_| editable).map(|_| msg(Event::Rename)),
+            Control::Press(UPDATE) => chosen.map(|_| msg(Event::Update)),
+            Control::Press(REMOVE) => chosen.map(|_| msg(Event::Remove)),
+            Control::Press(SAVE) => Some(msg(Event::Save)),
+            Control::Press(RENAME) => chosen.map(|_| msg(Event::Rename)),
             Control::Press(CLOSE) => Some(msg(Event::Close)),
             Control::Press(EXPORT) => Some(msg(Event::Export)),
-            Control::Press(IMPORT) => editable.then(|| msg(Event::Import)),
+            Control::Press(IMPORT) => Some(msg(Event::Import)),
             Control::Press(words) => match self.layer_states().iter().find(|s| s.name == words) {
                 Some(s) => Some(msg(Event::Choose(s.id.clone()))),
                 None => {

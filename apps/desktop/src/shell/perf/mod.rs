@@ -37,9 +37,6 @@ use serde_json::{Value, json};
 use crate::document::Document;
 
 mod architecture;
-// Binding a large database table (docs/adr/0757).
-mod bind;
-mod clouds;
 // Where a pointer frame's GPU time goes on the mixed drawing (docs/adr/1064 §5).
 mod cursor;
 // The pointer moving over a real drawing's blocks, frame by frame (the owner's report of 1 December 2026).
@@ -61,8 +58,6 @@ mod corpus;
 mod flat;
 // Where a large drawing's memory goes (docs/adr/0654).
 mod memory;
-// Map services (docs/adr/0208 §16).
-mod services;
 
 /// The drawing of measure.rs: `n` parcels of 20 vertices on one layer.
 fn drawing(n: usize) -> DocumentSnapshotV2 {

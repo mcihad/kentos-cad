@@ -243,13 +243,6 @@ impl CrsQuestion {
         Some(core::transform_in(&from, &to, mid, &choices))
     }
 
-    /// Whether the file can be imported: as it is ([`CrsQuestion::matches`]),
-    /// or moved into the project's system, the user asking and the move
-    /// reaching its coordinates.
-    pub fn ready(&self, own: &Project) -> bool {
-        self.matches(own) || (self.convert && matches!(self.way(own), Some(Ok(_))))
-    }
-
     /// The user's answer.
     pub fn pick(&mut self, srid: u32) {
         self.srid = Some(srid);

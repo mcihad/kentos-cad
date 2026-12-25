@@ -14,12 +14,10 @@ use crate::command_rows::{CommandRow, command_row};
 
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] = &[
-    // A data layer's rows chosen in its table go too (docs/adr/9170): Seçimi kaldır clears every selection.
     command_row!("edit.deselect", |app, _id| {
         app.selection.clear();
-        app.gis.features.data.clear_selection();
     })
-    .enabled(|app, _id| !app.selection.is_empty() || !app.gis.features.data.selected.is_empty()),
+    .enabled(|app, _id| !app.selection.is_empty()),
     command_row!("edit.selectAll", |app, _id| app.select_all()),
     command_row!("edit.invertSelection", |app, _id| app.invert_selection()),
 ];
@@ -104,9 +102,7 @@ impl App {
     /// it fits, 96 px in from the edges (the web's `zoomToSelection`,
     /// docs/adr/0056); nothing with no selection.
     pub fn zoom_selection(&mut self) {
-        // Nothing of the drawing selected: a data layer's selected rows framed, when there are (docs/adr/9133).
         if self.selection.is_empty() {
-            self.zoom_to_data_selection();
             return;
         }
         let ids: Vec<f64> = self
@@ -125,45 +121,32 @@ impl App {
         if self.document.is_none() {
             return;
         }
-        // The data layers' boxes as their sources say them now (docs/adr/9327); one still read stands in with the box
-        // the layer kept, and the view is fitted again once the sources have answered.
-        let shown = self.shown_data_boxes();
-        let reading = !shown.reading.is_empty();
-        let shown_any = self.extents_shown(&shown, !reading);
-        if reading {
-            self.fit_when_boxes_read(!shown_any);
-            if !shown_any {
-                self.say(
-                    kentos_interaction::Level::Info,
-                    format!(
-                        "{} kapsamı kaynağından okunuyor; okununca görünüm sığdırılır.",
-                        named_layers(&shown.reading)
-                    ),
-                );
-            }
+        let (shown, far) = self.show_extents();
+        if !shown {
+            self.say(
+                kentos_interaction::Level::Info,
+                "Görünen katmanlarda gösterilecek nesne yok; dondurulmuş katmanlar sayılmaz.",
+            );
+        }
+        if far > 0 {
+            self.say(
+                kentos_interaction::Level::Warn,
+                format!("{far} nesne çizimin geri kalanından çok uzakta; görünüme alınmadı. Kapsam denetimi onları seçer."),
+            );
         }
     }
 
-    /// The view on the box of the drawing's objects (Tümünü göster's, less those far from the rest) and `data`, the
-    /// shown data layers' boxes: whether there was a box to show, and how many objects were left out.
-    pub(crate) fn show_extents(&mut self, data: &[[f64; 4]]) -> (bool, usize) {
+    /// The view on the box of the drawing's objects (Tümünü göster's, less those far from the rest): whether there was a
+    /// box to show, and how many objects were left out.
+    pub(crate) fn show_extents(&mut self) -> (bool, usize) {
         let Some(doc) = &self.document else {
             return (false, 0);
         };
-        let (objects, far) = objects_box(doc, &mut self.spatial);
-        let mut boxes = data.to_vec();
-        if let Some(b) = &objects {
-            boxes.push([b.min_x, b.min_y, b.max_x, b.max_y]);
-        }
-        let Some(b) = crate::layering::union(&boxes) else {
+        let (bounds, far) = extents_box(doc, &mut self.spatial);
+        let Some(b) = bounds else {
             return (false, far);
         };
-        self.viewport.show(&kentos_render_wgpu::Bounds {
-            min_x: b[0],
-            min_y: b[1],
-            max_x: b[2],
-            max_y: b[3],
-        });
+        self.viewport.show(&b);
         (true, far)
     }
 
@@ -190,43 +173,11 @@ impl App {
 
 /// What Tümünü göster shows, and an opened drawing that keeps no view of its own: the box of the objects not on a
 /// frozen layer (docs/adr/0311 §1; a hidden one's count), a block's insert by its pieces and a leader by its note as the
-/// store has them, with the shown data layers' tables (docs/adr/9101 §5); less the objects lying far from the rest of
+/// store has them; less the objects lying far from the rest of
 /// them by Kapsam denetimi's rule (docs/adr/0141, 9203), whose number comes with it. An object fallen to zero or brought
 /// in another system made the whole drawing a dot, and the drawing seemed to have lost its data: the 453 534 objects
 /// of a city plan were shown over 8 800 km.
 pub(crate) fn extents_box(
-    doc: &crate::document::Document,
-    spatial: &mut kentos_interaction::Spatial,
-) -> (Option<kentos_render_wgpu::Bounds>, usize) {
-    let (bounds, far) = objects_box(doc, spatial);
-    let settings = doc.settings();
-    let mut boxes: Vec<[f64; 4]> = kentos_plot::layers::shown_layers(doc.model.layers().nodes())
-        .into_iter()
-        .filter_map(|n| crate::data_layers::extent_in_project(n, settings))
-        .collect();
-    if let Some(b) = &bounds {
-        boxes.push([b.min_x, b.min_y, b.max_x, b.max_y]);
-    }
-    let bounds = crate::layering::union(&boxes).map(|b| kentos_render_wgpu::Bounds {
-        min_x: b[0],
-        min_y: b[1],
-        max_x: b[2],
-        max_y: b[3],
-    });
-    (bounds, far)
-}
-
-/// The layers named as a message says them: “Katman” or “3 katmanın”.
-fn named_layers(names: &[String]) -> String {
-    match names {
-        [one] => format!("“{one}” katmanının"),
-        many => format!("{} katmanın", many.len()),
-    }
-}
-
-/// The box of the drawing's objects Tümünü göster shows (see [`extents_box`]), without the data layers' tables, and how
-/// many objects lie far from the rest.
-fn objects_box(
     doc: &crate::document::Document,
     spatial: &mut kentos_interaction::Spatial,
 ) -> (Option<kentos_render_wgpu::Bounds>, usize) {

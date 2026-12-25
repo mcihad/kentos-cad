@@ -145,16 +145,12 @@ fn the_apartment_s_doors_are_narrower_than_the_regulation_asks() {
 /// 12.8.2023); without a date 3.60 or 4.00 by the day, eksik veri.
 #[test]
 fn a_small_dwelling_s_rooms_corridor_kitchen_and_storey_are_said() {
-    kentos_postgis::connections::keep_in_memory();
     let (mut app, _) = App::start_in(
         Some(Module::Architecture),
         None,
         Settings::memory(),
         Recovery::off(),
     );
-    app.db_store = Box::leak(Box::new(
-        kentos_postgis::connections::ConnectionStore::open(None),
-    ));
     app.hand_over = |m, _| Ok(m.program().to_owned());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
@@ -315,16 +311,12 @@ fn a_small_dwelling_s_rooms_corridor_kitchen_and_storey_are_said() {
 
 /// A blank Mimari drawing.
 fn blank() -> App {
-    kentos_postgis::connections::keep_in_memory();
     let (mut app, _) = App::start_in(
         Some(Module::Architecture),
         None,
         Settings::memory(),
         Recovery::off(),
     );
-    app.db_store = Box::leak(Box::new(
-        kentos_postgis::connections::ConnectionStore::open(None),
-    ));
     app.hand_over = |m, _| Ok(m.program().to_owned());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);

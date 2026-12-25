@@ -43,10 +43,6 @@ pub(crate) static AFTER: &[Hook] = &[
     // keyboard's targets are those of the tab on screen.
     hook!(refresh_key_tips).after(&["follow_selection_tab"]),
     hook!(dialog_back),
-    // The edited data layers' unsaved rows outlined (data_edits.rs, docs/adr/9103 §5).
-    hook!(data_edits_tasks),
-    // The project's pending data edits kept beside it follow its tables (data_journal.rs, docs/adr/9111 §3).
-    hook!(journal_tasks),
     hook!(text_field_tasks),
     hook!(paragraph_tasks),
     hook!(blocks_tasks),
@@ -55,36 +51,8 @@ pub(crate) static AFTER: &[Hook] = &[
     hook!(find_replace_tasks),
     hook!(text_file_tasks),
     hook!(image_file_tasks),
-    // A drawn object's form (forms/mod.rs, docs/adr/0403 §4).
-    hook!(open_form_on_create),
     // The attachments' photos the shell shows, decoded off the thread (attachments.rs).
     hook!(photo_tasks),
-    hook!(raster_values_tasks),
-    hook!(service_info_tasks),
-    hook!(cloud_query_tasks),
-    // Bilgi's clicks on the data layers, asked of their sources (data_info.rs, docs/adr/9101 §6).
-    hook!(data_info_tasks),
-    // A data layer's table: its pages read from its source (features/data.rs, docs/adr/9102 §5).
-    hook!(data_table_tasks),
-    // Its selected rows outlined on the map (data_selection.rs).
-    hook!(data_selection_tasks),
-    // The data layers' rows İstatistik and Grafik count, read from their sources (data_rows.rs, docs/adr/9130).
-    hook!(data_rows_tasks),
-    // A measuring tool snaps to every shown data layer's rows (measure_box.rs, docs/adr/9351).
-    hook!(snap_data, |app, _pass| crate::data_view::service()
-        .snap_all(app.measuring())),
-    // The data layers' fields İstatistik and Grafik count, counted by their sources (data_counts.rs, docs/adr/9181).
-    hook!(data_counts_tasks),
-    // The data layers' rows the inspector says, counted by their sources (source_counts.rs, docs/adr/9340).
-    hook!(source_counts_tasks),
-    // A database table's mark asked while Topoloji shows a check that read one (topology/, docs/adr/9182).
-    hook!(topology_marks_tasks),
-    // Seç's clicks and boxes on the data layers, asked of their sources (data_pick.rs, docs/adr/9103 §5).
-    hook!(data_pick_tasks),
-    // The counted layers' class counts, asked again when their style or data changed (layer_classes.rs).
-    hook!(layer_classes_tasks),
-    // Konumdan adres's places, asked on the address thread or of a provider (address/).
-    hook!(address_tasks),
     // The commands the tools asked for (asked.rs).
     hook!(command_tasks),
     // An extension's map tool: the shape drawn, run through its code (extensions/runner.rs).
@@ -99,8 +67,6 @@ pub(crate) static AFTER: &[Hook] = &[
     hook!(follow_grids),
     // The modules' work that follows the window: Mimari's underlay models read, their plan drawn (underlays.rs).
     hook!(modules_follow),
-    // The rows round a bound layer's part, the obstacles of its labels at the part's edge (band_ghosts.rs).
-    hook!(follow_bands),
     hook!(follow_history),
     // A call that asked about vertices with Zs and vertices without opens its card (mixed_notice.rs, docs/adr/9407 §4).
     hook!(follow_mixed),
@@ -108,9 +74,6 @@ pub(crate) static AFTER: &[Hook] = &[
     hook!(follow_log, |app, _pass| app.follow_log(Instant::now())).after(&["follow_history"]),
     // The operations and selections as code in the Python console when asked (python/echo.rs).
     hook!(follow_python_echo),
-    // The sheet templates' library follows the sign-in and the connection (sheet_library.rs).
-    hook!(follow_sheet_library, |app, _pass| app
-        .follow_sheet_library(Instant::now())),
     // The windows of their own follow what is open (windows/, docs/adr/8060); 3B görünüm follows the drawing first,
     // so a window it closes goes in the same pass (scene3d_window.rs).
     hook!(own_windows, |app, _pass| {
@@ -122,18 +85,8 @@ pub(crate) static AFTER: &[Hook] = &[
         .follow_layout(Instant::now())),
     hook!(follow_navigation, |app, _pass| app
         .follow_navigation(Instant::now())),
-    // The data layers' boxes and outlines Tümünü göster and Genel bakış asked for, read from their sources
-    // (data_extents.rs, docs/adr/9327): after the overview, which asks for them as it draws.
-    hook!(data_extents_tasks)
-        .after(&["follow_navigation"])
-        .apart(),
-    // İstatistik and Grafik keep the layer they read (charts/).
-    hook!(follow_charts),
     // Bilgi's card goes with its tool and its object (info_card.rs).
     hook!(follow_info_card),
-    // The online geocoding answers only beside its own shown basemap (address/online.rs).
-    hook!(follow_address),
-    hook!(cloud_after, |app, _pass| app.cloud_after(Instant::now())),
     #[cfg(target_os = "macos")]
     hook!(follow_accessibility, |app, pass| app
         .follow_accessibility(pass.pointer_only))

@@ -35,10 +35,10 @@ use kentos_ui::{label, style};
 
 use super::choices::{CAPTIONS, Rule, field};
 use crate::app::Message;
-use crate::calc::convert::{ConvertFormat, convert_point, error_text};
-use crate::calc::grid::{self, Col, Mark, Owner, Table};
-use crate::calc::traverse::mm_text;
 use crate::exchange::words;
+use crate::numbers::mm_text;
+use crate::survey_calc::convert::{ConvertFormat, convert_point, error_text};
+use crate::survey_calc::grid::{self, Col, Mark, Owner, Table};
 
 /// The largest `.prj` file read (a definition is a few hundred bytes).
 const PRJ_LIMIT: u64 = 1 << 20;

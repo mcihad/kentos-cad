@@ -361,10 +361,8 @@ mod tests {
                     app.tab = "arch";
                     for panel in [
                         crate::app::Panel::Layers,
-                        crate::app::Panel::Processing,
                         crate::app::Panel::Blocks,
                         crate::app::Panel::Templates,
-                        crate::app::Panel::Sources,
                         crate::app::Panel::Navigator,
                         crate::app::Panel::Assistant,
                     ] {

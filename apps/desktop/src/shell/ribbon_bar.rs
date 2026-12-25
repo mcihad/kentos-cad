@@ -219,43 +219,6 @@ mod tests {
             .expect("Daire's split button")
     }
 
-    /// UR-062: on a point layer the Daire family's list is off as its button is, row by row, the reason under the
-    /// first row; back on a free layer the rows run again.
-    #[test]
-    fn a_familys_list_is_off_where_the_active_layer_does_not_hold_it() {
-        let mut app = app_with_drawing();
-        let (key, entries) = circle();
-        let ids: Vec<&'static str> = entries.iter().map(|e| e.id).collect();
-        assert!(app.rows_off(&ids).iter().all(Option::is_none));
-        let doc = &mut app.document.as_mut().expect("a drawing").model;
-        let active = doc.layers().active().to_owned();
-        // The drawing's active layer holds points only (its objects fit or the type is refused).
-        if doc
-            .set_layer_geometry(
-                &active,
-                Some(kentos_commands::LayerGeometry::Point),
-                "Katman türü",
-            )
-            .is_err()
-        {
-            app.new_typed_layer(kentos_commands::LayerGeometry::Point);
-        }
-        assert!(!app.available("tool.circle"));
-        let off = app.rows_off(&ids);
-        assert!(off.iter().all(Option::is_some), "{off:?}");
-        let why = off[0].clone().unwrap_or_default();
-        assert!(why.contains("nokta katmanı"), "{why}");
-        let menu = format!("{:?}", super::split_list(key, &entries, &off, None));
-        assert!(!menu.contains("SplitChosen"), "no row runs: {menu}");
-        assert_eq!(
-            menu.matches(why.as_str()).count(),
-            1,
-            "the reason once: {menu}"
-        );
-        // Düzgün çokgen, on Çizim's own list, is off too.
-        assert!(!app.available("tool.regularPolygon"));
-    }
-
     #[test]
     fn a_command_is_put_on_the_bar_and_taken_off_and_the_fixed_ones_stay() {
         // The fixed three the rules name are the web's, as the inventory writes them.
@@ -681,49 +644,6 @@ mod screens {
                     println!("{}", file.display());
                 }
             }
-        }
-    }
-
-    /// UR-062's pictures: the Daire list opened on a point layer, its rows off and the reason under the first,
-    /// `.run/gui-evidence/kullanim-062/`.
-    #[test]
-    #[ignore = "pictures for the owner, run by hand"]
-    fn point_layer_screens() {
-        let out = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.run/gui-evidence/kullanim-062");
-        std::fs::create_dir_all(&out).expect("a folder");
-        for (mode, width, height) in [("light", 1440.0, 900.0), ("dark", 1100.0, 760.0)] {
-            let mut app = app_with_drawing();
-            let _ = app
-                .settings
-                .choose(&[("appearance.theme", serde_json::Value::from(mode))]);
-            app.apply_settings();
-            let _ = app.update(Message::WindowResized(Size::new(width, height)));
-            app.new_typed_layer(kentos_commands::LayerGeometry::Point);
-            // The tab that holds Daire in this drawing's mode.
-            let tab = app
-                .ribbon_tabs()
-                .find(|t| {
-                    t.panels.iter().flat_map(|p| p.items.iter()).any(|i| {
-                        matches!(i, crate::catalog::Item::Split { entries, .. } if entries.first().is_some_and(|e| e.id == "tool.circle"))
-                    })
-                })
-                .map(|t| t.id)
-                .expect("a tab with Daire");
-            let _ = app.update(Message::RibbonTab(tab));
-            let mut snapshot = Snapshot::new(Size::new(width, height)).expect("a renderer");
-            let mut update = |app: &mut App, message| {
-                let _ = app.update(message);
-            };
-            snapshot.settle(&mut app, App::view, &mut update);
-            let at = find_text(&mut snapshot, &app, "Daire").expect("Daire");
-            press(&mut snapshot, &mut app, at.center(), mouse::Button::Left);
-            let file = out.join(format!("daire-listesi-nokta-katmani-{mode}.png"));
-            snapshot
-                .render(app.view(), &app.theme())
-                .save(&file)
-                .expect("writes the picture");
-            println!("{}", file.display());
         }
     }
 }

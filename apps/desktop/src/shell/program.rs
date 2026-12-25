@@ -45,11 +45,6 @@ pub(crate) fn project_types_of(m: Module) -> Vec<ProjectType> {
         .collect()
 }
 
-/// The module a cloud project of catalog type `t` belongs to.
-pub(crate) fn module_of_project_type(t: ProjectType) -> Option<Module> {
-    Module::of_project_type(t.name())
-}
-
 /// The type a module's projects have.
 pub fn type_of(m: Module) -> Workspace {
     match m.project_type() {
@@ -87,11 +82,6 @@ fn offers_product(module: Module, product: &str) -> bool {
         .and_then(|d| d.module())
         .is_none_or(|m| m == module);
     own || catalog().routes_offer(module, product)
-}
-
-/// “KentOS Harita'nın”: whose something is, a module's program in a sentence.
-pub(crate) fn of_program(m: Module) -> &'static str {
-    m.of_program()
 }
 
 /// “KentOS Harita'da, KentOS GIS'te ve KentOS Yol'da”: a list in a sentence, commas and the last joined by “ve”.
@@ -287,16 +277,9 @@ impl App {
         }
     }
 
-    /// Whether a module offers a command: an İşlemler tool where its modules are (docs/adr/9310: a built-in tool's
-    /// table, an extension's descriptor, both in the registry), any other command as the catalog says.
+    /// Whether a module offers a command, as the catalog says.
     fn module_offers(&self, m: Module, id: &str) -> bool {
-        match id
-            .strip_prefix(crate::catalog::PROCESSING_RUN)
-            .and_then(|tool| self.gis.processing.registry.modules_of(tool))
-        {
-            Some(modules) => modules.has(m),
-            None => catalog().module_has(m, id),
-        }
+        catalog().module_has(m, id)
     }
 
     /// Why a command typed or found is not run here (docs/adr/0802, 9195 §2): the programs that have it.

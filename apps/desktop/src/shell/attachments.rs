@@ -15,7 +15,6 @@
 //! - The photos shown are decoded off the UI thread, each once
 //!   (`photo_view`).
 
-use crate::gis;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -26,9 +25,10 @@ use kentos_domain::Slot;
 use kentos_ui::icon::icon;
 use kentos_ui::theme::typography;
 use kentos_ui::widget::Dialog as Frame;
+
 use kentos_ui::{label, style};
 
-use crate::app::{App, Dialog, Message, Picker};
+use crate::app::{App, Message, Picker};
 use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind};
 use crate::icons::from_web;
@@ -119,16 +119,6 @@ pub(crate) fn kind_icon(k: AttachmentKind) -> &'static str {
     }
 }
 
-/// A photo's thumbnail `width` × `height` filling its box (`Fit::Cover`), or an empty box while it is read: the shell's
-/// picture for the modules' windows (a form's gallery, docs/adr/0887 §6).
-pub(crate) fn thumbnail<'a>(
-    picture: Option<Arc<Picture>>,
-    width: f32,
-    height: f32,
-) -> Element<'a, Message> {
-    photo_view::photo(picture, width, height, Fit::Cover)
-}
-
 /// A photo attachment's key in the store.
 pub(crate) fn photo_key(a: &Attachment) -> Option<String> {
     if let Some(asset) = &a.asset {
@@ -175,8 +165,6 @@ pub enum Event {
     /// Aç: a photo in the viewer, a document or an address outside.
     Open(Slot, usize),
     Picked(Slot, Vec<PathBuf>),
-    /// The photos the cloud kept for an object (docs/adr/0883).
-    CloudAttached(crate::attachments_cloud::Attached),
     Decoded(String, Option<Arc<Picture>>),
     FormName(String),
     FormUrl(String),
@@ -258,12 +246,6 @@ pub struct Viewer {
     /// The attachment shown, by its place in the object's list.
     index: usize,
     note: text_editor::Content,
-}
-
-/// Opens a file or a folder in the system's own viewer (a folder in the file manager): the shell's opener for the
-/// modules and the cores, which do not reach into the sheets' code for it.
-pub(crate) fn open_in_system(path: &std::path::Path) -> std::io::Result<()> {
-    crate::sheet_pdf::open_with_viewer(path)
 }
 
 /// Runs `work` off the UI thread and hands its answer to the app.
@@ -396,17 +378,6 @@ impl App {
             if !self.cad.photos.ask(&key) {
                 continue;
             }
-            // A photo the cloud keeps is read from the server (docs/adr/0883).
-            if let Some(fetch) = self.cloud_photo_fetch(key.clone()) {
-                tasks.push(fetch.then(|(key, bytes)| match bytes {
-                    Some(b) => off_thread(
-                        move || photo_view::decode(&Source::Bytes(Arc::new(b))),
-                        move |picture| msg(Event::Decoded(key, picture)),
-                    ),
-                    None => Task::done(msg(Event::Decoded(key, None))),
-                }));
-                continue;
-            }
             match self.photo_source(&key) {
                 Some(source) => tasks.push(off_thread(
                     move || photo_view::decode(&source),
@@ -454,15 +425,6 @@ impl App {
                 .and_then(photo_key)
         {
             keys.push(key);
-        }
-        // The open form's record's photos, its gallery's (docs/adr/0887 §6).
-        if let Some(slot) = self
-            .gis
-            .form_entry
-            .as_ref()
-            .and_then(|e| e.record_slot(&doc.model))
-        {
-            keys.extend(keys_of(slot));
         }
         keys
     }
@@ -608,13 +570,8 @@ impl App {
             Event::Relinked(slot, index, Some(path)) => self.relink_attachment(slot, index, &path),
             Event::Relinked(_, _, None) => {}
             Event::Picked(slot, paths) => {
-                // A database project of the cloud keeps the photos itself (docs/adr/0883).
-                let (paths, sent) = self.send_photos_to_cloud(slot, paths);
                 self.attach_files(slot, paths);
-                // A form showing the record counts its attachments again (docs/adr/0407 §1).
-                return Task::batch([sent, self.refresh_entry()]);
             }
-            Event::CloudAttached(kept) => return self.cloud_photos_attached(kept),
             Event::AddLink(slot) => {
                 self.attachment_form = Some(Form {
                     mode: Mode::Link(slot),
@@ -651,7 +608,6 @@ impl App {
                 if index < list.len() {
                     list.remove(index);
                     self.write_attachments(slot, list);
-                    return self.refresh_entry();
                 }
             }
             Event::Embed(slot, index) => self.embed_attachment(slot, index),
@@ -689,12 +645,6 @@ impl App {
             Event::ViewerOutside => self.viewer_outside(),
             Event::ViewerClose => {
                 self.photo_viewer = None;
-                // A photo opened from Formla düzenle goes back to its form.
-                self.dialog = self
-                    .gis
-                    .form_entry
-                    .is_some()
-                    .then_some(Dialog::Gis(gis::GisDialogKind::FormEntry));
             }
         }
         Task::none()

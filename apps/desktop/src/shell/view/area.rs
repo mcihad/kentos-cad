@@ -75,11 +75,9 @@ impl App {
                     hot: self.session.hot_grips(),
                     marked: self.marked_points(),
                     ways: self.vertex_ways(),
-                    range: self.grade_marks().0.into_iter().map(|p| kentos_interaction::Vec2::new(p.x, p.y)).collect(),
-                    found: self.address_mark_label().or_else(|| self.data_mark_label()),
-                    extent: self.extent_mark(),
-                    problem: self.topology_problem(),
-                    reach: self.impact_reach_marks(),
+                    range: Vec::new(),
+                    found: self.data_mark_label(),
+                    extent: None,
                     module: self.module_marks(),
                     broken: self.broken_marks(),
                     missing: self.missing_pictures(),
@@ -150,35 +148,6 @@ impl App {
                     &self.settings.text("graphics.highlightColor"),
                     rgba8(Tokens::of(&self.theme()).accent),
                 );
-                // The map services' labels under the drawing's text, their credits in the
-                // corner (services/overlay.rs, docs/adr/0208 §3, §9).
-                let services = crate::services::in_use().then(|| {
-                    let colors = crate::labels::colors(self.canvas(), &crate::viewport::palette(self.canvas()))
-                        .in_mode(self.color_mode());
-                    let key = crate::services::overlay::key_of_view(&doc.model, &self.viewport.camera, &colors);
-                    let marks = self
-                        .service_marks
-                        .marks(&doc.model, &self.viewport.camera, &colors, key);
-                    (marks, key)
-                });
-                let service_labels = match services.as_ref() {
-                    Some((marks, key)) => crate::services::overlay::layer(
-                        marks.clone(),
-                        *key,
-                        self.viewport.camera,
-                        &self.gpu_layers.services,
-                    ),
-                    None => {
-                        self.gpu_layers.services.clear();
-                        None
-                    }
-                };
-                let credits = services
-                    .as_ref()
-                    .map(|(marks, _)| self.credits_view(marks))
-                    .unwrap_or_default();
-                // The scale bar over the credits' strip.
-                let lift = if credits.is_empty() { 0.0 } else { crate::services::app::scale_bar_lift() };
                 // The drawing's text over the scene, under the marks (labels.rs, docs/adr/0055).
                 // The text being edited in place is hidden meanwhile (text_field.rs).
                 // The turned texts' pictures in the window's own pixels (label_picture.rs).
@@ -199,7 +168,7 @@ impl App {
                     self.paragraph_preview(),
                     self.color_mode(),
                     self.label_size(),
-                    lift,
+                    0.0,
                     // The drawing's text through the area's renderer where it can (docs/adr/9212 §4, stage 2).
                     crate::labels::Engine { gpu: crate::glyph_layer::on(), ..self.label_engine() },
                     None,
@@ -211,13 +180,7 @@ impl App {
                 // What the overlays below send the area's renderer, in their stack's order (gpu_frame.rs,
                 // docs/adr/9214): drawn over the picture, under the marks, grips and cards left on the canvas.
                 let layers = &self.gpu_layers;
-                let mut glyphs = vec![
-                    layers.terrain.clone(),
-                    layers.alignment.clone(),
-                    layers.approved.clone(),
-                    layers.services.clone(),
-                ];
-                glyphs.extend(self.data_label_glyphs());
+                let mut glyphs = Vec::new();
                 glyphs.extend([layers.selection.clone(), layers.edits.clone()]);
                 if !skip_labels {
                     glyphs.extend([self.cad.label_spots.glyphs().clone(), self.cad.label_spots.marks().clone()]);
@@ -248,25 +211,10 @@ impl App {
                 // editors hidden until the view settles.
                 let (built, live) = (self.viewport.camera, &self.viewport.live);
                 let drawn = iced::widget::Stack::new()
-                        // A road project's terrain surfaces over the drawing (terrain_layer.rs, plan/road.md Y2.4).
-                        .extend(crate::terrain_layer::layer(
-                            &doc.model,
-                            &self.viewport.camera,
-                            mark_colors(self.canvas()).fg,
-                            Tokens::of(&self.theme()).danger,
-                            &self.gpu_layers.terrain,
-                        ))
-                        // The modules' layers over the drawing (Harita işi's approved shapes, docs/adr/4480).
-                        .extend(crate::module_parts::all().iter().flat_map(|parts| parts.area_layers(self)))
-                        .extend(service_labels)
-                        // The data layers' labels under the drawing's own (data_labels.rs, docs/adr/9101 §6).
-                        .extend(self.data_label_layers(&format))
-                        // A data layer's rows selected in the table (data_selection.rs, docs/adr/9102 §5).
-                        .extend(self.data_selection_layer(crate::view::rgba_color(accent)))
-                        // The edited data layers' rows not saved yet, whatever their style draws (data_edits.rs).
-                        .extend(self.data_edits_layer(Tokens::of(&self.theme()).warning))
-                        // `KENTOS_DIAG_SKIP=labels`: a measurement's frame without the drawing's texts (plan/render.md F3).
-                        .extend((!skip_labels).then_some(labels));
+                    // The modules' layers over the drawing.
+                    .extend(crate::module_parts::all().iter().flat_map(|parts| parts.area_layers(self)))
+                    // `KENTOS_DIAG_SKIP=labels`: a measurement's frame without the drawing's texts (plan/render.md F3).
+                    .extend((!skip_labels).then_some(labels));
                 let still = |e| following(built, live, Follows::Still, e);
                 let active: Element<'_, Message> = ContextMenu::controlled(
                     stack![area, following(built, live, Follows::Moved, drawn.into())]
@@ -276,7 +224,6 @@ impl App {
                         // the camera the area shows at that frame: never scaled with the view, never hidden while it
                         // moves (preview.rs, docs/adr/9251).
                         .push(over)
-                        .extend(credits)
                         // Genel bakış and Büyüteç over the drawing (navigation_cards.rs, docs/adr/0181).
                         .extend(self.navigation_view())
                         // The rollover card beside the pointer (hover_card.rs).
@@ -307,16 +254,11 @@ impl App {
             }
             None => container(
                 EmptyState::new(Icon::Document, "Açık çizim yok")
-                    .description(if self.shows_panel(crate::app::Panel::Sources) {
-                        // A program with data layers opens a GeoPackage too (docs/adr/9116).
-                        "Kaydedilmiş bir KentOS çizimini (.kcad) ya da bir GeoPackage'ı açın. \
-                         Orta tuşla sürükleyerek kaydırın, tekerlekle imlecin olduğu yere yakınlaştırın; orta tuşa \
-                         çift tıklamak tümünü gösterir."
-                    } else {
+                    .description(
                         "Kaydedilmiş bir KentOS çizimini (.kcad) açın. Orta tuşla \
                          sürükleyerek kaydırın, tekerlekle imlecin olduğu yere yakınlaştırın; orta tuşa \
-                         çift tıklamak tümünü gösterir."
-                    })
+                         çift tıklamak tümünü gösterir.",
+                    )
                     .primary("Çizim aç…", Message::Run("file.open")),
             )
             .center(Fill)
@@ -349,16 +291,9 @@ impl App {
             hot: self.session.hot_grips(),
             marked: self.marked_points(),
             ways: self.vertex_ways(),
-            range: self
-                .grade_marks()
-                .0
-                .into_iter()
-                .map(|p| kentos_interaction::Vec2::new(p.x, p.y))
-                .collect(),
-            found: self.address_mark_label().or_else(|| self.data_mark_label()),
-            extent: self.extent_mark(),
-            problem: self.topology_problem(),
-            reach: self.impact_reach_marks(),
+            range: Vec::new(),
+            found: self.data_mark_label(),
+            extent: None,
             module: self.module_marks(),
             broken: self.broken_marks(),
             missing: self.missing_pictures(),
@@ -464,12 +399,8 @@ impl App {
                 ])
                 .virtualized(rows.len(), move |index| {
                     let row = &rows[index];
-                    let node = match row.class {
-                        // A style class under its layer (layer_classes.rs, docs/adr/9105 §2): not dragged.
-                        Some(at) => self.class_node(doc, row.node, at, row.parent_visible),
-                        // The row's place is its id for dragging (layer_order.rs).
-                        None => self.layer_node(doc, row.node, row.parent_visible).id(index),
-                    };
+                    // The row's place is its id for dragging (layer_order.rs).
+                    let node = self.layer_node(doc, row.node, row.parent_visible).id(index);
                     (row.depth, node)
                 })
                 // A row dragged before, after or into another (layer_order.rs).
@@ -483,21 +414,12 @@ impl App {
                 .height(Fill);
                 column![self.layer_search_view(), tree].into()
             }
-            // İşlemler: the toolbox and this session's runs (processing/panel.rs, docs/adr/0084).
-            Panel::Processing => self.processing_panel(),
             // Bloklar: the drawing's blocks (blocks_panel.rs, docs/adr/0144).
             Panel::Blocks => self.blocks_panel_view(),
             // Şablonlar: the library's object templates (templates_panel.rs, docs/adr/0176 §4).
             Panel::Templates => self.templates_panel_view(),
-            // Kaynaklar: folders and KentOS projects to add layers from (sources/, docs/adr/0199 §7).
-            Panel::Sources => self.sources_view(),
             // Gezgin: the project's tree (navigator.rs, docs/adr/0778).
             Panel::Navigator => self.navigator_view(),
-            Panel::RoadProject => self.road_project_view(),
-            // Harita işi, GNSS arşivi and Plan analizi: the module's own panels (docs/adr/9199 §3.3).
-            Panel::MapWork | Panel::MapSurvey | Panel::PlanAnalysis => {
-                self.module_panel_view(panel)
-            }
             Panel::Assistant => self.assistant_view(),
             Panel::Extension => self.extension_panel_view(),
             // Öznitelikler, editable as the web's (properties/, docs/adr/0063).
@@ -529,32 +451,7 @@ impl App {
         } else {
             label::caption(total.to_string()).into()
         };
-        // A filtered layer's funnel and a temporal layer's clock before its count, in the count's column
-        // (docs/adr/0211 §4, 0210 §10).
         let mut badges: Vec<Element<'_, Message>> = Vec::new();
-        if node.kind == LayerNodeType::Layer
-            && node.service.is_none()
-            && let Some(f) = &node.filter
-        {
-            let error = self.spatial.filter_error(&node.id);
-            let what = crate::layer_filters::filter_text(f);
-            badges.push(kentos_ui::widget::tip(
-                kentos_ui::icon::icon(crate::icons::from_web(Some("funnel")))
-                    .size(12.0)
-                    .tone(if error.is_some() {
-                        kentos_ui::icon::Tone::Warning
-                    } else {
-                        kentos_ui::icon::Tone::Accent
-                    }),
-                kentos_ui::widget::Tip::new(match error {
-                    Some(why) => {
-                        format!("Süzgeç çalışmıyor, hiçbir nesne geçmiyor: {why}\nSüzgeç: {what}")
-                    }
-                    None => format!("Süzgeç: {what}"),
-                }),
-                iced::widget::tooltip::Position::Top,
-            ));
-        }
         // Dondurulmuş (docs/adr/0311 §1): its own freeze marked; under a frozen group it is faint.
         if node.frozen == Some(true) {
             badges.push(kentos_ui::widget::tip(
@@ -564,51 +461,6 @@ impl App {
                 kentos_ui::widget::Tip::new(
                     "Dondurulmuş: çizilmez, seçilmez, kenetlenmez, Tümünü göster saymaz.\nÇözmek için sağ tık › Çöz.",
                 ),
-                iced::widget::tooltip::Position::Top,
-            ));
-        }
-        if let Some(t) = node
-            .time
-            .as_ref()
-            .filter(|_| node.kind == LayerNodeType::Layer)
-        {
-            badges.push(kentos_ui::widget::tip(
-                kentos_ui::icon::icon(crate::icons::from_web(Some("clock")))
-                    .size(12.0)
-                    .tone(kentos_ui::icon::Tone::Muted),
-                kentos_ui::widget::Tip::new(format!(
-                    "Zamansal katman: {}{}{}",
-                    t.start,
-                    match (&t.end, t.cumulative) {
-                        (Some(e), _) => format!(" – {e}"),
-                        (None, true) => String::new(),
-                        (None, false) => " (anlık)".to_owned(),
-                    },
-                    if t.cumulative { " (birikimli)" } else { "" }
-                )),
-                iced::widget::tooltip::Position::Top,
-            ));
-        }
-        // Bağlı katman (bound.rs, docs/adr/0503): its file and table.
-        if let Some(link) = doc
-            .model
-            .settings()
-            .sources
-            .iter()
-            .find(|s| s.layer == node.id)
-        {
-            badges.push(kentos_ui::widget::tip(
-                kentos_ui::icon::icon(crate::icons::from_web(Some("sourceLinked")))
-                    .size(12.0)
-                    .tone(kentos_ui::icon::Tone::Accent),
-                kentos_ui::widget::Tip::new(format!(
-                    "Bağlı katman: {} › {}\n{}\nSağ tık › Kaynak: yaz, oku, durumu, bağı çöz.",
-                    std::path::Path::new(&link.path)
-                        .file_name()
-                        .map_or_else(|| link.path.clone(), |n| n.to_string_lossy().into_owned()),
-                    link.table,
-                    link.path
-                )),
                 iced::widget::tooltip::Position::Top,
             ));
         }
@@ -623,12 +475,7 @@ impl App {
                     .into(),
             ]
         };
-        // Nesne sayısını göster (docs/adr/9105 §4): the layer's objects after its name, as its classes' are.
-        let name = match self.class_total(node) {
-            Some(n) => format!("{} [{}]", node.name, crate::view::thousands(n as f64)),
-            None => node.name.clone(),
-        };
-        let mut row = Node::new(name)
+        let mut row = Node::new(node.name.clone())
             // Its place in the tree.
             .tip(kentos_ui::widget::Tip::new(
                 doc.model.layers().path(&node.id),
@@ -667,143 +514,19 @@ impl App {
             ));
         }
         let built = match node.kind {
-            // A scenario's own icon, its note in the tip (docs/adr/0210 §10).
-            LayerNodeType::Group if node.scenario.is_some() => {
-                let note = node.scenario.as_ref().and_then(|s| s.note.clone());
-                row.folder()
-                    .icon(
-                        kentos_ui::icon::icon(crate::icons::from_web(Some("scenario"))).size(14.0),
-                    )
-                    .tip(kentos_ui::widget::Tip::new(format!(
-                        "{}\nSenaryo{}",
-                        doc.model.layers().path(&node.id),
-                        note.map_or_else(String::new, |n| format!(": {n}"))
-                    )))
-                    .expanded(node.expanded, Message::LayerExpanded(node.id.clone()))
-            }
             LayerNodeType::Group => row
                 .folder()
                 .icon(kentos_ui::icon::icon(Icon::Folder).size(14.0))
                 .expanded(node.expanded, Message::LayerExpanded(node.id.clone())),
-            // A layer drawn from a map service: its kind's icon, and why it shows nothing when it failed
-            // (docs/adr/0208 §14).
-            LayerNodeType::Layer if node.service.is_some() => {
-                let service = node.service.as_ref().expect("a service");
-                let mut row = row.icon(
-                    kentos_ui::icon::icon(crate::icons::from_web(Some(
-                        crate::services::app::service_icon(service),
-                    )))
-                    .size(14.0),
-                );
-                if let Some(why) = self.service_failure(service) {
-                    row = row
-                        .cells([kentos_ui::icon::icon(Icon::Warning)
-                            .size(12.0)
-                            .tone(kentos_ui::icon::Tone::Danger)
-                            .into()])
-                        .tip(kentos_ui::widget::Tip::new(format!(
-                            "{}\n{why}",
-                            doc.model.layers().path(&node.id)
-                        )));
-                }
-                row
-            }
-            // A data layer (docs/adr/9101 §5): its kind's glyph in its colour, a mark for where its rows are (a file, a
-            // database), and the tip saying both.
-            LayerNodeType::Layer if node.data.is_some() => {
-                let Some(data) = node.data.as_ref() else {
-                    return row;
-                };
-                let palette = crate::viewport::palette(self.canvas());
-                let color = palette
-                    .resolve(&node.style.color)
-                    .map_or_else(|| hex_color(&node.style.color), rgba_color);
-                let face: Element<'_, Message> = match node.geometry {
-                    Some(g) => kentos_ui::icon::icon(crate::layer_types::glyph(Some(g)))
-                        .size(14.0)
-                        .color(color)
-                        .into(),
-                    None => kentos_ui::icon::icon(crate::icons::from_web(Some("table")))
-                        .size(14.0)
-                        .color(color)
-                        .into(),
-                };
-                let mark = if data.driver == "gpkg" {
-                    "fileOpen"
-                } else {
-                    "sourceDatabase"
-                };
-                // One cell (Öğe): where its rows are, and the pencil while it is being edited.
-                let mut marks = iced::widget::Row::new()
-                    .spacing(4)
-                    .align_y(iced::Alignment::Center)
-                    .push(
-                        kentos_ui::icon::icon(crate::icons::from_web(Some(mark)))
-                            .size(11.0)
-                            .tone(kentos_ui::icon::Tone::Muted),
-                    );
-                // Being edited, a pencil; with changes not saved, the pencil in the warning's tone (docs/adr/9103 §5).
-                let mut session = String::new();
-                if doc.model.editing(&node.id) {
-                    let c = doc.model.data_changes(&node.id);
-                    let modified = !c.is_empty();
-                    marks = marks.push(
-                        kentos_ui::icon::icon(crate::icons::from_web(Some("edit")))
-                            .size(12.0)
-                            .tone(if modified {
-                                kentos_ui::icon::Tone::Warning
-                            } else {
-                                kentos_ui::icon::Tone::Accent
-                            }),
-                    );
-                    session = if modified {
-                        format!(
-                            "\nDüzenleniyor; kaynağa yazılmadı: {}",
-                            crate::data_edits::counts_words(
-                                c.added.len(),
-                                c.changed.len(),
-                                c.deleted.len()
-                            )
-                        )
-                    } else {
-                        "\nDüzenleniyor".to_owned()
-                    };
-                }
-                row.icon(MenuButton::new(face, move || self.layer_colors(node)))
-                    .cells([marks.into()])
-                    .tip(kentos_ui::widget::Tip::new(format!(
-                        "{}\n{}{}{session}",
-                        data.kind_words(),
-                        data.place_words(),
-                        if data.read_only { "\nSalt okunur" } else { "" }
-                    )))
-            }
             LayerNodeType::Layer => {
                 let palette = crate::viewport::palette(self.canvas());
                 let color = palette
                     .resolve(&node.style.color)
                     .map_or_else(|| hex_color(&node.style.color), rgba_color);
-                // A typed layer's glyph in its colour, as a map legend draws its symbol (docs/adr/0622 §5); a layer of
-                // any kind its colour's square.
-                let face: Element<'_, Message> = match node.geometry {
-                    Some(g) => kentos_ui::icon::icon(crate::layer_types::glyph(Some(g)))
-                        .size(14.0)
-                        .color(color)
-                        .into(),
-                    None => swatch(color),
-                };
+                let face: Element<'_, Message> = swatch(color);
                 row.icon(MenuButton::new(face, move || self.layer_colors(node)))
             }
         };
-        // A layer whose style has classes opens and closes them under it (docs/adr/9105 §2).
-        let classed = node.kind == LayerNodeType::Layer
-            && node.style.renderer.as_ref().is_some_and(|r| {
-                kentos_native_application::style_classes::classes_kind(r).is_some()
-            });
-        if classed {
-            built.expanded(node.expanded, Message::LayerExpanded(node.id.clone()))
-        } else {
-            built
-        }
+        built
     }
 }

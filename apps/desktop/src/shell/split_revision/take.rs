@@ -132,10 +132,6 @@ impl App {
     }
 
     fn take_chosen_differences(&mut self, i: usize) {
-        if let Some(locked) = self.tree_locked() {
-            self.warn(locked);
-            return;
-        }
         let Some(session) = self.document.as_ref().map(|d| d.session) else {
             return;
         };

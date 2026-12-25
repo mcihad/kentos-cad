@@ -1,13 +1,12 @@
 //! Up to four views (docs/adr/0637 §1, §2): each stands at a place of its own and keeps it; a press makes a view
 //! active without moving anything on the screen; × closes one; Bağla moves every one of them; Kaydırmalı karşılaştır
-//! is of two; a revision's view has a time of its own.
+//! is of two.
 
 use iced::{Point, Rectangle, Size};
-use kentos_geometry_core::time::{self, Read, Window};
 use kentos_geometry_core::tools::view_link::Link;
 
 use crate::app::{App, Message};
-use crate::split_view::{Event, MOST_VIEWS, Source, TimeAsk};
+use crate::split_view::{Event, MOST_VIEWS, Source};
 use crate::viewport::Event as ViewEvent;
 
 fn sized(app: &mut App) {
@@ -129,63 +128,6 @@ fn bagla_moves_every_view_and_swipe_is_of_two() {
     let _ = app.update(Message::Run("view.splitAdd"));
     let s = app.cad.split.as_ref().expect("split");
     assert!(s.swipe.is_none() && s.others.iter().all(|o| !o.viewport.passive));
-}
-
-/// A revision's view has a time of its own (docs/adr/0637 §2): the open drawing one step back shown at 2015 beside the
-/// drawing itself and the slider at 2024; the revision's own store shows parcel 101 then.
-#[test]
-fn a_revision_s_view_has_a_time_of_its_own() {
-    let (mut app, _) = App::boot(None);
-    crate::temporal_scenes::opened(&mut app);
-    sized(&mut app);
-    let task = app.run("time.slider");
-    crate::files_testing::drive(&mut app, task);
-    // A step to go back: a point drawn.
-    let doc = app.document.as_mut().expect("open");
-    let layer = doc.model.layers().leaves()[0].id.clone();
-    let answer = kentos_native_application::registry::run(
-        &mut kentos_native_application::ExecutionContext::new(&mut doc.model),
-        "cad.point.create",
-        kentos_commands::CallOp::Execute,
-        serde_json::json!({ "layerId": layer, "p": { "x": 0.0, "y": 0.0 } }),
-    )
-    .expect("runs");
-    assert_eq!(answer["status"], "completed", "{answer}");
-    let _ = app.update(Message::Run("view.splitAdd"));
-    let _ = app.update(Message::Run("view.splitAdd"));
-    let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Source(1, Source::History(1)))));
-    let view = Some(1);
-    let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Time {
-        view,
-        ask: TimeAsk::Own,
-    })));
-    for _ in 0..9 {
-        let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Time {
-            view,
-            ask: TimeAsk::Step(-1),
-        })));
-    }
-    let Read::Moment(y2015) = time::read("2015-01-01") else {
-        panic!("a date");
-    };
-    let s = app.cad.split.as_ref().expect("split");
-    let o = &s.others[1];
-    let window = app.view_window(o.viewport.time);
-    assert_eq!(window, Some(Window::Instant(y2015)));
-    let r = o.revision.as_ref().expect("a revision");
-    let store = r.spatial.store();
-    assert!(
-        store.with_window(window, || store.view_shown(1.0)),
-        "101 at 2015"
-    );
-    assert!(
-        !store.with_window(app.gis.time.slider.window(), || store.view_shown(1.0)),
-        "not at 2024"
-    );
-    assert!(
-        s.others[0].revision.is_none(),
-        "the other view shows the drawing"
-    );
 }
 
 /// The open drawing's selection in a revision's view (docs/adr/0637 §3): the same records, by their lasting ids, in

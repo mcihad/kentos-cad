@@ -13,7 +13,7 @@ use kentos_ui::widget::status_bar::Readout;
 
 use super::{Event, Extensions, Part, msg};
 use crate::app::{App, Message};
-use crate::cloud::local_time::{self, Zone};
+use crate::local_time::{self, Zone};
 
 /// An extension the status bar's cell names: a problem standing, or enabled and kept from running.
 #[derive(Clone, Debug, PartialEq, Eq)]

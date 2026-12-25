@@ -354,7 +354,6 @@ impl App {
     }
 
     fn xref_run_with(&mut self, operation: XrefsOperation, diff: bool) -> Option<XrefsEdited> {
-        let locked = self.tree_locked();
         let drawing = self.drawing_path();
         let doc = self.document.as_mut()?;
         let input = XrefsEdit {
@@ -363,15 +362,6 @@ impl App {
             expected_revision: None,
             diff,
         };
-        // A project whose layer tree is not ours to change takes no new layer.
-        if let Some(locked) = locked
-            && let CommandResult::Completed { output, .. } =
-                xrefs_edit::plan(&ExecutionContext::new(&mut doc.model), &input)
-            && !output.layers.is_empty()
-        {
-            self.warn(format!("{TITLE}: {locked}"));
-            return None;
-        }
         let (output, warnings) =
             match xrefs_edit::execute(&mut ExecutionContext::new(&mut doc.model), input) {
                 CommandResult::Completed { output, warnings } => (output, warnings),

@@ -290,11 +290,9 @@ impl SheetMaps {
                     let copy = Document {
                         model,
                         path: None,
-                        source: crate::document::Source::Local,
                         session: drawing.session,
                         legacy: false,
                         disk: None,
-                        kept: None,
                     };
                     (copy, spatial)
                 });
@@ -1452,11 +1450,6 @@ fn crosses(a: [f64; 2], b: [f64; 2], e: [f64; 4]) -> bool {
 mod print_check_tests;
 #[cfg(test)]
 mod tests;
-
-/// Each map's own survey quality in the sheet mode (docs/adr/2800).
-#[cfg(test)]
-#[path = "../../tests/map_survey_scope_tests.rs"]
-mod map_survey_scope_tests;
 
 pub(crate) mod mode;
 

@@ -28,16 +28,12 @@ fn run(app: &mut App, name: &str, input: Value) -> Value {
 
 /// A 15 × 6 m building of two storeys, each a flat, a stair hall and a flat; a 400 m² parcel of emsal 1.50, TAKS 0.40.
 pub fn building() -> App {
-    kentos_postgis::connections::keep_in_memory();
     let (mut app, _) = App::start_in(
         Some(Module::Architecture),
         None,
         Settings::memory(),
         Recovery::off(),
     );
-    app.db_store = Box::leak(Box::new(
-        kentos_postgis::connections::ConnectionStore::open(None),
-    ));
     app.hand_over = |m, _| Ok(m.program().to_owned());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);

@@ -412,8 +412,6 @@ impl App {
         };
         let preview = if report.is_err() {
             Err("Standart denetimi tamamlanmadan düzeltme planlanamaz.".to_owned())
-        } else if let Some(locked) = self.tree_locked() {
-            Err(locked.to_owned())
         } else {
             let mut input = w.apply_input();
             input.expected_revision = report.as_ref().ok().map(|r| r.revision.clone());
@@ -922,10 +920,6 @@ impl App {
         let Some(input) = self.cad.drawing_standard.as_ref().map(Window::apply_input) else {
             return false;
         };
-        if let Some(locked) = self.tree_locked() {
-            self.warn(locked);
-            return false;
-        }
         let Some(doc) = self.document.as_mut() else {
             return false;
         };

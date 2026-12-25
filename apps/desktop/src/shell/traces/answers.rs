@@ -52,7 +52,6 @@ impl App {
             return Some(title);
         }
         self.dialog.map(|d| match d {
-            Dialog::Gis(kind) => self.gis_dialog_title(kind),
             Dialog::Cad(kind) => self.cad_dialog_title(kind),
             // A module's window: its title is the module's (docs/adr/9199 §3.3).
             Dialog::Module(d) => match crate::module_parts::parts(d.module) {
@@ -72,7 +71,6 @@ impl App {
             return Ok(Some(moved));
         }
         match self.dialog {
-            Some(Dialog::Gis(kind)) => self.gis_dialog_control(kind, control),
             Some(Dialog::Cad(kind)) => self.cad_dialog_control(kind, control),
             Some(Dialog::Own(w)) => w.0.control(self, control),
             Some(Dialog::Module(d)) => match crate::module_parts::parts(d.module) {

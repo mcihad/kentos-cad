@@ -9,15 +9,6 @@ use super::*;
 /// dashed, locked and renamed, a group added; and Katman durumları with a
 /// state saved and one applied.
 /// `cargo test -p kentos-desktop layering::screens -- --ignored --nocapture`
-/// The SLD the screens' Parsel takes: QGIS's fill and dashed outline.
-#[cfg(test)]
-pub(super) const SLD_SCENE: &str = r##"<?xml version="1.0" encoding="UTF-8"?>
-<StyledLayerDescriptor xmlns="http://www.opengis.net/sld" version="1.1.0" xmlns:se="http://www.opengis.net/se">
- <NamedLayer><se:Name>parsel</se:Name><UserStyle><se:FeatureTypeStyle><se:Rule><se:Name>Parsel</se:Name>
-  <se:PolygonSymbolizer><se:Fill><se:SvgParameter name="fill">#7570b3</se:SvgParameter><se:SvgParameter name="fill-opacity">0.6</se:SvgParameter></se:Fill>
-   <se:Stroke><se:SvgParameter name="stroke">#d95f02</se:SvgParameter><se:SvgParameter name="stroke-width">3</se:SvgParameter><se:SvgParameter name="stroke-dasharray">12 6</se:SvgParameter></se:Stroke>
-  </se:PolygonSymbolizer></se:Rule></se:FeatureTypeStyle></UserStyle></NamedLayer></StyledLayerDescriptor>"##;
-
 #[cfg(test)]
 #[test]
 #[ignore = "pictures for the owner, run by hand"]
@@ -30,20 +21,7 @@ fn screens() {
     for (mode, suffix) in [("dark", ""), ("light", "-acik")] {
         for (width, height) in [(1440.0, 900.0), (1100.0, 650.0)] {
             for name in [
-                "tek",
-                "cok",
-                "menu",
-                "renk",
-                "ad",
-                "sil",
-                "komutlar",
-                "durumlar",
-                "sld",
-                "qml",
-                "maplibre",
-                "maplibre-yaz",
-                "menu-gorunus",
-                "stil-yukle",
+                "tek", "cok", "menu", "renk", "ad", "sil", "komutlar", "durumlar",
             ]
             .into_iter()
             .filter(|n| {
@@ -93,16 +71,6 @@ fn screens() {
                     "renk" => {
                         snapshot.input(&mut app, App::view, &mut update, Input::Click(swatch))
                     }
-                    // The menu's Görünüş submenu: SLD, QML and MapLibre out and in (docs/adr/0516, 0555, 0560).
-                    "menu-gorunus" => {
-                        snapshot.input(&mut app, App::view, &mut update, Input::RightClick(bina));
-                        let at = if width > 1200.0 {
-                            iced::Point::new(1095.0, 537.0)
-                        } else {
-                            iced::Point::new(741.0, 238.0)
-                        };
-                        snapshot.input(&mut app, App::view, &mut update, Input::Click(at));
-                    }
                     "ad" => {
                         let _ = app.update(Message::Cad(crate::cad::Event::Layer(Event::Rename(
                             "bina".into(),
@@ -115,106 +83,6 @@ fn screens() {
                         let _ = app.update(Message::Cad(crate::cad::Event::Layer(Event::Remove(
                             "cizim".into(),
                         ))));
-                    }
-                    // SLD'den görünüş al (docs/adr/0516): QGIS 4.2's rule-based look on Parsel, its Diğer purple.
-                    "sld" => {
-                        let sld = std::env::temp_dir().join("kentos-katman-sld.sld");
-                        std::fs::write(&sld, SLD_SCENE).expect("written");
-                        let _ = app.update(Message::Cad(crate::cad::Event::Layer(
-                            Event::SldImportFrom("parsel".into(), Some(sld)),
-                        )));
-                        let model = &app.document.as_ref().expect("open").model;
-                        let renderer = model
-                            .layers()
-                            .get("parsel")
-                            .and_then(|n| n.style.renderer.clone());
-                        assert_eq!(
-                            renderer.as_ref().map(|r| r["type"].clone()),
-                            Some("single".into())
-                        );
-                        app.selection.set(Vec::new());
-                        // Katman stili shows the look taken.
-                        app.open_layer_style(Some("parsel".into()));
-                    }
-                    // QML'den görünüş al (docs/adr/0555): QGIS 4.2's fill with a star at each parcel's centroid.
-                    "qml" => {
-                        let qml = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                            .join("../../fixtures/qml/v1/qgis-merkez.qml");
-                        let _ = app.update(Message::Cad(crate::cad::Event::Layer(
-                            Event::QmlImportFrom("parsel".into(), Some(qml)),
-                        )));
-                        let model = &app.document.as_ref().expect("open").model;
-                        let renderer = model
-                            .layers()
-                            .get("parsel")
-                            .and_then(|n| n.style.renderer.clone());
-                        assert_eq!(
-                            renderer.as_ref().map(|r| r["type"].clone()),
-                            Some("single".into())
-                        );
-                        app.selection.set(Vec::new());
-                        // Katman stili shows the look taken: the fill, its outline and the star.
-                        app.open_layer_style(Some("parsel".into()));
-                    }
-                    // MapLibre stilinden görünüş al (docs/adr/0560): a third party's categorized style on Parsel.
-                    "maplibre" => {
-                        let style = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                            .join("../../fixtures/maplibre/v1/kategorili.json");
-                        let _ = app.update(Message::Cad(crate::cad::Event::Layer(
-                            Event::MaplibreImportFrom(Some("parsel".into()), Some(style)),
-                        )));
-                        let model = &app.document.as_ref().expect("open").model;
-                        let renderer = model
-                            .layers()
-                            .get("parsel")
-                            .and_then(|n| n.style.renderer.clone());
-                        assert_eq!(
-                            renderer.as_ref().map(|r| r["type"].clone()),
-                            Some("categorized".into())
-                        );
-                        app.selection.set(Vec::new());
-                        app.open_layer_style(Some("parsel".into()));
-                    }
-                    // Stil yükle (docs/adr/0635 §9): the file's extension chooses the format, here QGIS's QML.
-                    "stil-yukle" => {
-                        let qml = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                            .join("../../fixtures/qml/v1/qgis-merkez.qml");
-                        let _ = app.update(Message::Cad(crate::cad::Event::Layer(
-                            Event::StyleLoadFrom("parsel".into(), Some(qml)),
-                        )));
-                        let model = &app.document.as_ref().expect("open").model;
-                        assert!(
-                            model
-                                .layers()
-                                .get("parsel")
-                                .and_then(|n| n.style.renderer.as_ref())
-                                .is_some(),
-                            "the look is taken"
-                        );
-                        let back = std::env::temp_dir()
-                            .join(format!("kentos-stil-{}.sld", std::process::id()));
-                        let _ = app.update(Message::Cad(crate::cad::Event::Layer(
-                            Event::StyleSaveTo("parsel".into(), Some(back.clone())),
-                        )));
-                        let written = std::fs::read_to_string(&back).expect("the SLD is written");
-                        assert!(written.contains("StyledLayerDescriptor"));
-                        let _ = std::fs::remove_file(&back);
-                        app.selection.set(Vec::new());
-                        app.open_layer_style(Some("parsel".into()));
-                    }
-                    // Görünüşü MapLibre stili olarak kaydet (docs/adr/0560): the visible layers as one style.
-                    "maplibre-yaz" => {
-                        let dir = std::env::temp_dir()
-                            .join(format!("kentos-maplibre-{}", std::process::id()));
-                        let _ = std::fs::remove_dir_all(&dir);
-                        std::fs::create_dir_all(&dir).expect("a folder");
-                        let style = dir.join("harita.json");
-                        let _ = app.update(Message::Cad(crate::cad::Event::Layer(
-                            Event::MaplibreExportTo(None, Some(style.clone())),
-                        )));
-                        assert!(style.exists(), "the style is written");
-                        let _ = std::fs::remove_dir_all(&dir);
-                        app.selection.set(Vec::new());
                     }
                     "komutlar" => {
                         let _ = app.update(Message::Cad(crate::cad::Event::Layer(

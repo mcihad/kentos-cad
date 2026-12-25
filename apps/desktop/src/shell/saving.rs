@@ -42,8 +42,6 @@ pub enum Stage {
     Writing { done: u64, total: u64 },
     /// The file is flushed to the disk and read back.
     Checking,
-    /// A cloud save's bytes the server has so far (docs/adr/0045).
-    Uploading { done: u64, total: u64 },
 }
 
 impl Stage {
@@ -71,14 +69,6 @@ impl Stage {
                 0.6 + 0.3 * part(*done as f64, *total as f64) as f32,
             ),
             Stage::Checking => ("Diskteki dosya denetleniyor".to_owned(), 0.95),
-            // The web's words (docs/adr/0038): “Yükleniyor %N”.
-            Stage::Uploading { done, total } => {
-                let p = part(*done as f64, *total as f64);
-                (
-                    format!("Yükleniyor %{}", (p * 100.0).round()),
-                    0.45 + 0.5 * p as f32,
-                )
-            }
         }
     }
 }
@@ -340,8 +330,6 @@ fn not_the_same() -> std::io::Error {
 pub enum Event {
     /// The save dialog answered: where to write, or nothing (cancelled).
     Picked(Option<PathBuf>),
-    /// The copy's dialog answered (docs/adr/0737 §3): where to write the drawing's copy, or nothing.
-    PickedCopy(Option<PathBuf>),
     /// How far the save `id` is.
     Progress { id: u64, stage: Stage },
     /// The save `id` ended.
@@ -349,16 +337,8 @@ pub enum Event {
         id: u64,
         result: Result<(), SaveError>,
     },
-    /// A cloud save's drawing is written and checked: its bytes go to the server now.
-    Encoded {
-        id: u64,
-        result: Result<crate::cloud::Once<Vec<u8>>, SaveError>,
-    },
     /// Durdur in the save's panel.
     Stop,
-    /// A project saved into a GeoPackage: its data layers' looks written as their tables' default styles there
-    /// (docs/adr/9117 §4), or why not.
-    Looks(Result<kentos_native_application::gpkg_looks::Looks, String>),
 }
 
 /// Where a save goes.
@@ -366,19 +346,6 @@ pub enum Event {
 pub enum Target {
     /// A `.kcad` file on this computer.
     File(PathBuf),
-    /// A copy of the drawing in a `.kcad` file on this computer (docs/adr/0737 §3): the drawing stays what it is, a cloud
-    /// project with its draft, and keeps its own state.
-    Copy(PathBuf),
-    /// A file project's next revision on the server (cloud/file.rs, docs/adr/0041),
-    /// based on the revision the drawing stands on (0 before the first).
-    Cloud {
-        tenant: kentos_domain::Uuid,
-        project: kentos_domain::Uuid,
-        based_on: u64,
-        name: String,
-    },
-    /// A project kept in a GeoPackage file or a PostgreSQL schema (docs/adr/9107): written there and read back.
-    Source(crate::document::StoredSource),
 }
 
 /// A save under way.
@@ -390,26 +357,15 @@ pub struct Saving {
     pub revision: u64,
     pub stage: String,
     pub fraction: f32,
-    /// The stage it is at (a cloud save's cell says it: preparing, uploading, the server checking).
-    pub step: Option<Stage>,
     started: Instant,
     stop: Arc<AtomicBool>,
-    /// A cloud save's request, once its bytes are ready: stopping drops it.
-    pub upload: Option<iced::task::Handle>,
-    /// A cloud save's bytes, kept for this device's copy should the server not answer (docs/adr/0043).
-    pub bytes: Option<Vec<u8>>,
-    /// The pending data edits its file leaves out, taken with the drawing it writes: written beside the project once it is
-    /// saved (data_journal.rs, docs/adr/9111 §3). None for a copy and a cloud project.
-    pub kept: Option<crate::data_journal::Kept>,
 }
 
 impl Saving {
     /// What is being saved, as the messages name it.
     pub fn name(&self) -> String {
         match &self.target {
-            Target::File(path) | Target::Copy(path) => path.display().to_string(),
-            Target::Cloud { name, .. } => format!("“{name}”"),
-            Target::Source(at) => format!("“{}” ({})", at.name, at.place()),
+            Target::File(path) => path.display().to_string(),
         }
     }
 }
@@ -436,49 +392,7 @@ impl App {
         self.start_save(Target::File(path))
     }
 
-    /// Writes a copy of the drawing to `path` (docs/adr/0737 §3) the way a save writes it; the drawing keeps its file,
-    /// its cloud project and its unsaved state.
-    pub(crate) fn start_copy(&mut self, path: PathBuf) -> Task<Message> {
-        if kentos_native_application::cad_open::Format::of(&path).is_some() {
-            self.error(
-                "Kopya yalnız KentOS (.kcad) biçiminde yazılır; .kcad uzantılı bir dosya seçin.",
-            );
-            return Task::none();
-        }
-        self.start_save(Target::Copy(path))
-    }
-
-    /// Kopyasını dosyaya yaz (docs/adr/0737 §3): asks where the drawing's copy goes, its name's “(taslak)” suggested.
-    pub(crate) fn ask_copy(&mut self) -> Task<Message> {
-        let Some(doc) = &self.document else {
-            return Task::none();
-        };
-        let suggested = format!("{} (taslak)", doc.name().trim_end_matches(".kcad"));
-        if let crate::app::Picker::File(path) = &self.picker {
-            return self.start_copy(path.clone());
-        }
-        Task::perform(
-            async move {
-                let file = rfd::AsyncFileDialog::new()
-                    .set_title("Kopyasını dosyaya yaz")
-                    .add_filter("KentOS çizimi (.kcad)", &["kcad"])
-                    .set_file_name(format!("{suggested}.kcad"))
-                    .save_file()
-                    .await?;
-                let path = file.path().to_path_buf();
-                Some(if path.extension().is_some_and(|e| e == "kcad") {
-                    path
-                } else {
-                    path.with_extension("kcad")
-                })
-            },
-            |path| Message::Saving(Event::PickedCopy(path)),
-        )
-    }
-
-    /// Starts a save to `target`: a file is written as above; a cloud save's
-    /// drawing is written into verified bytes here the same way, and they go
-    /// to the server from the app (cloud/file.rs).
+    /// Starts a save to `target`.
     pub(crate) fn start_save(&mut self, target: Target) -> Task<Message> {
         if self.saving.is_some() {
             self.warn("Bir kayıt sürüyor; bitince yeniden kaydedin.");
@@ -486,27 +400,13 @@ impl App {
             return Task::none();
         }
         // Over the file of a drawing open in another tab: refused, both files and both tabs kept (UR2-056).
-        if let Target::File(path) | Target::Copy(path) = &target
-            && let Some((name, file)) = self.open_in_another_tab(path)
-        {
+        let Target::File(path) = &target;
+        if let Some((name, file)) = self.open_in_another_tab(path) {
             self.warn(format!(
                 "“{name}” başka bir sekmede açık ({}); bu çizim onun dosyasının üstüne yazılmadı. Başka bir ad seçin ya da o sekmeye geçip orada kaydedin.",
                 file.display()
             ));
             return Task::none();
-        }
-        // A CBS project's data is its tables (docs/adr/9196 §2, CLAUDE.md §25 rule 5): its project file takes no layer of
-        // objects but its annotation, rasters and point clouds. Such a save waits: every such layer is listed in one
-        // window, moved into the place chosen there, and the save goes on (docs/adr/9321); a copy is the drawing's as it
-        // is (docs/adr/0737 §3).
-        if matches!(target, Target::File(_) | Target::Source(_)) {
-            let held = self.data_held_in_file();
-            if !held.is_empty() {
-                self.warn(App::data_held_words(&held));
-                self.save_then_dropped();
-                self.migrate_then_save(&held, target);
-                return Task::none();
-            }
         }
         // The symbols of Kitaplığım the drawing uses go into the file with it (docs/adr/9317).
         self.take_along_styles();
@@ -514,8 +414,7 @@ impl App {
             return Task::none();
         };
         // Over its own file, which changed since it was read or written: refused, the other work kept.
-        if let Target::File(path) = &target
-            && doc.path.as_deref() == Some(path.as_path())
+        if doc.path.as_deref() == Some(path.as_path())
             && let Some(why) = doc.changed_on_disk()
         {
             self.warn(why);
@@ -523,8 +422,7 @@ impl App {
         }
         // A project still called by a new project's name takes its file's (docs/adr/9138): the title, the inspector,
         // the recent projects and the opening's words then say one name.
-        if let Target::File(path) = &target
-            && doc.name() == kentos_project::new_project::NEW_PROJECT_NAME
+        if doc.name() == kentos_project::new_project::NEW_PROJECT_NAME
             && let Some(stem) = path
                 .file_stem()
                 .and_then(|s| s.to_str())
@@ -541,23 +439,6 @@ impl App {
         };
         let model = doc.model.clone();
         let (id, session, revision) = (next_id(), doc.session, doc.model.revision());
-        let mut kept = match &target {
-            Target::File(path) => Some(crate::data_journal::kept_for(
-                &model,
-                crate::data_journal::file_place(path),
-            )),
-            Target::Source(at) => Some(crate::data_journal::kept_for(
-                &model,
-                crate::data_journal::source_place(at),
-            )),
-            Target::Copy(_) | Target::Cloud { .. } => None,
-        };
-        // The writes whose answer was lost go with the journal (docs/adr/9126).
-        if let Some(k) = kept.as_mut() {
-            k.uncertain = crate::data_journal::uncertain_of(&model);
-            // When the sources of the layers waiting last answered (docs/adr/9163).
-            k.verified = crate::data_journal::verified_of(&self.gis.data_edits, &k.layers);
-        }
         // The level and view on screen go with the file, no edit of the drawing (docs/adr/0720 §1).
         let level = (self.active_level.clone(), self.level_view);
         let stop = Arc::new(AtomicBool::new(false));
@@ -569,12 +450,8 @@ impl App {
             revision,
             stage: "Çizim hazırlanıyor".to_owned(),
             fraction: 0.0,
-            step: None,
             started: Instant::now(),
             stop: stop.clone(),
-            upload: None,
-            bytes: None,
-            kept,
         });
         iced_runtime::task::blocking(move |mut out: mpsc::Sender<Message>| {
             let mut last = Instant::now();
@@ -589,55 +466,12 @@ impl App {
             let (mut snapshot, objects) = model.to_snapshot_v2_shared();
             drop(model);
             crate::active_level::with_level_state(&mut snapshot.settings, &level.0, level.1);
-            // Bound GeoPackages and external references get their path from the file's folder (docs/adr/0506, 0348).
-            if let Target::File(path) | Target::Copy(path) = &target {
-                kentos_native_application::source_places::with_relative(
-                    &mut snapshot.settings,
-                    path,
-                );
-                // Data layers' GeoPackages too (docs/adr/9107 §3).
-                kentos_native_application::source_places::with_relative_layers(
-                    &mut snapshot.layers,
-                    path,
-                );
-                kentos_native_application::xrefs::with_relative(&mut snapshot.blocks, path);
-            }
-            // A project kept in a GeoPackage: its paths from that file (docs/adr/9107 §3).
-            if let Target::Source(at) = &target {
-                kentos_native_application::project_store::with_relative(&mut snapshot, &at.address);
-            }
-            let done = match &target {
-                Target::File(path) | Target::Copy(path) => Event::Done {
-                    id,
-                    result: write_shared(&snapshot, &objects, path, &stop, &mut tell, &faults),
-                },
-                Target::Cloud { .. } => Event::Encoded {
-                    id,
-                    result: encode_shared(&snapshot, &objects, &stop, &mut tell)
-                        .map(crate::cloud::Once::new),
-                },
-                // Written into the source's projects table and read back (docs/adr/9107).
-                Target::Source(at) => Event::Done {
-                    id,
-                    result: encode_shared(&snapshot, &objects, &stop, &mut tell).and_then(
-                        |bytes| {
-                            if stop.load(Ordering::Relaxed) {
-                                return Err(SaveError::Stopped);
-                            }
-                            tell(Stage::Writing {
-                                done: 0,
-                                total: bytes.len() as u64,
-                            });
-                            kentos_native_application::project_store::write(
-                                &at.address,
-                                at.schema.as_deref(),
-                                &at.name,
-                                &bytes,
-                            )
-                            .map_err(SaveError::Failed)
-                        },
-                    ),
-                },
+            // External references get their path from the file's folder (docs/adr/0348).
+            let Target::File(path) = &target;
+            kentos_native_application::xrefs::with_relative(&mut snapshot.blocks, path);
+            let done = Event::Done {
+                id,
+                result: write_shared(&snapshot, &objects, path, &stop, &mut tell, &faults),
             };
             let _ = iced::futures::executor::block_on(iced::futures::SinkExt::send(
                 &mut out,
@@ -660,78 +494,22 @@ impl App {
             Event::Picked(Some(path)) => return self.start_saving(path),
             // UR-001: “Kaydet ve …” whose file dialog was closed: the drawing stays open.
             Event::Picked(None) => self.save_then_dropped(),
-            Event::PickedCopy(None) => {}
-            Event::PickedCopy(Some(path)) => return self.start_copy(path),
             Event::Progress { id, stage } => {
                 if let Some(s) = self.saving.as_mut().filter(|s| s.id == id) {
                     (s.stage, s.fraction) = stage.describe();
-                    s.step = Some(stage);
                 }
             }
             Event::Stop => {
-                let sent = match self.saving.as_mut() {
-                    Some(s) => {
-                        s.stop.store(true, Ordering::Relaxed);
-                        s.stage = "Durduruluyor…".to_owned();
-                        s.upload.is_some()
-                    }
-                    None => false,
-                };
-                // A cloud save's request, once sent, stops by being dropped.
-                if sent && let Some(s) = self.saving.take() {
-                    self.warn(format!(
-                        "{} buluta kaydı durduruldu; çizim kaydedilmemiş sayılıyor. Sunucuya ulaştıysa sonraki kayıt çakışma olarak görünür; hiçbir şeyin üzerine yazılmaz.",
-                        s.name()
-                    ));
+                if let Some(s) = self.saving.as_mut() {
+                    s.stop.store(true, Ordering::Relaxed);
+                    s.stage = "Durduruluyor…".to_owned();
                 }
             }
-            Event::Encoded { id, result } => {
-                if self.saving.as_ref().is_none_or(|s| s.id != id) {
-                    return Task::none();
-                }
-                return match result {
-                    Ok(bytes) => self.upload_revision(id, bytes),
-                    Err(e) => {
-                        let s = self.saving.take();
-                        let name = s.map(|s| s.name()).unwrap_or_default();
-                        match e {
-                            SaveError::Stopped => self.warn(format!(
-                                "{name} kaydı durduruldu; buluta bir şey gönderilmedi, çizim kaydedilmemiş sayılıyor."
-                            )),
-                            SaveError::Failed(why) => self.say(
-                                Level::Error,
-                                format!("{why} Çizim kaydedilmemiş sayılıyor."),
-                            ),
-                        }
-                        Task::none()
-                    }
-                };
-            }
-            Event::Looks(Ok(looks)) => {
-                if !looks.written.is_empty() {
-                    self.output(format!(
-                        "Görünüşler GeoPackage'ın stil tablosuna varsayılan stil olarak yazıldı: {}. Dosyayı açan başka bir CBS de tabloları böyle çizer; eski stiller tabloda durur.",
-                        looks.written.join(", ")
-                    ));
-                }
-                for left in looks.left {
-                    self.warn(left);
-                }
-            }
-            Event::Looks(Err(why)) => self.warn(format!(
-                "Proje kaydedildi ama katmanların görünüşü GeoPackage'ın stil tablosuna yazılamadı: {why}"
-            )),
             Event::Done { id, result } => {
                 let Some(s) = self.saving.take_if(|s| s.id == id) else {
                     return Task::none();
                 };
                 let name = s.name();
-                // The journal beside the project before its drawing may close (Kaydet ve kapat); what it kept is said
-                // after the save's own sentence.
-                let kept = match (&result, s.kept.clone()) {
-                    (Ok(()), Some(kept)) => self.journal_saved(s.session, kept),
-                    _ => None,
-                };
                 let task = match result {
                     Ok(()) => match s.target {
                         Target::File(path) => self.update(Message::Saved(Some(Ok(Written {
@@ -739,49 +517,6 @@ impl App {
                             path,
                             revision: s.revision,
                         })))),
-                        // The drawing stays what it was (docs/adr/0737 §3): neither its file nor its state changes.
-                        Target::Copy(path) => {
-                            self.say(
-                                Level::Success,
-                                format!(
-                                    "Kopyası yazıldı: {}. Çizim olduğu gibi kalır; bulut projesindeki değişiklikleriniz gönderilene ya da siz seçene kadar bu cihazda.",
-                                    path.display()
-                                ),
-                            );
-                            Task::none()
-                        }
-                        Target::Cloud { .. } => Task::none(),
-                        Target::Source(at) => {
-                            let mut then = Task::none();
-                            if let Some(doc) = self.document.as_mut().filter(|d| d.session == s.session) {
-                                doc.stored(at.clone(), s.revision);
-                                let later = if doc.dirty() { " Kayıt sürerken yapılan değişiklikler kaydedilmedi." } else { "" };
-                                // The data layers of that GeoPackage give their looks to its style table, off the
-                                // interface's thread (docs/adr/9117 §4).
-                                let looks = at.file().map(|file| (doc.model.clone(), file));
-                                self.output(format!("Kaydedildi: “{}” projesi, {}.{later}", at.name, at.place()));
-                                self.recovery_saved();
-                                if let Some((model, file)) = looks {
-                                    then = crate::db_connections::off_thread(
-                                        move || kentos_native_application::gpkg_looks::write(&model, &file),
-                                        |looks| Message::Saving(Event::Looks(looks)),
-                                    );
-                                }
-                                // UR-001: “Kaydet ve kapat” of a project kept in a source goes on once it is written
-                                // whole, as a file's does (docs/adr/9122 §3).
-                                if let Some((session, leave)) = self.save_then
-                                    && session == s.session
-                                {
-                                    self.save_then = None;
-                                    if self.document.as_ref().is_some_and(|d| !d.dirty()) {
-                                        then = Task::batch([then, self.proceed(leave)]);
-                                    } else {
-                                        self.warn("Kayıt sürerken yapılan değişiklikler kaydedilmedi; çizim açık kaldı.");
-                                    }
-                                }
-                            }
-                            then
-                        }
                     },
                     Err(SaveError::Stopped) => {
                         self.warn(format!(
@@ -799,9 +534,6 @@ impl App {
                         Task::none()
                     }
                 };
-                if let Some((level, words)) = kept {
-                    self.say(level, words);
-                }
                 return task;
             }
         }
@@ -815,12 +547,10 @@ impl App {
             .as_ref()
             .filter(|s| s.started.elapsed() >= QUIET)?;
         let name = match &s.target {
-            Target::File(path) | Target::Copy(path) => path.file_name().map_or_else(
+            Target::File(path) => path.file_name().map_or_else(
                 || path.display().to_string(),
                 |n| n.to_string_lossy().into_owned(),
             ),
-            Target::Cloud { name, .. } => name.clone(),
-            Target::Source(at) => format!("{} ({})", at.name, at.place()),
         };
         let list = TaskList::new().push(
             Job::new(format!("Kaydediliyor: {name}"))
@@ -951,7 +681,6 @@ mod tests {
                     Stage::Verifying => "verifying",
                     Stage::Writing { .. } => "writing",
                     Stage::Checking => "checking",
-                    Stage::Uploading { .. } => "uploading",
                 };
                 if now == stage {
                     stop.store(true, Ordering::Relaxed);

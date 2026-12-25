@@ -24,7 +24,6 @@ use kentos_ui::widget::command_line::Entry;
 use kentos_ui::widget::docking::{self, Docks, Side};
 
 use crate::catalog::{Standing, catalog};
-use crate::cloud::{self, CloudState};
 use crate::document::Document;
 use crate::input::{Field, release_keyboard};
 use crate::keys::{self, KeyPress};
@@ -44,26 +43,12 @@ const DOCK_WIDTH: f32 = 320.0;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Panel {
     Layers,
-    /// İşlemler: the processing toolbox and this session's runs, a tab beside Katmanlar (processing/panel.rs).
-    Processing,
-    /// Bloklar: the drawing's blocks, a tab beside Katmanlar and İşlemler (blocks_panel.rs, docs/adr/0144).
+    /// Bloklar: the drawing's blocks, a tab beside Katmanlar (blocks_panel.rs, docs/adr/0144).
     Blocks,
     /// Şablonlar: the library's object templates, a tab beside Bloklar (templates_panel.rs, docs/adr/0176 §4).
     Templates,
-    /// Kaynaklar: folders and KentOS projects to add layers from, a tab beside Şablonlar (sources/, docs/adr/0199 §7).
-    Sources,
     /// Gezgin: levels, views, sheets and schedules, and where the selected object shows (navigator.rs, docs/adr/0778).
     Navigator,
-    /// Yol projesi: the road project's sources and drawings with their states (road_project_panel.rs, docs/adr/0911 §4).
-    RoadProject,
-    /// Harita işi: a map project's items and derivations with their states (map_work_panel.rs, docs/adr/1200 §4).
-    MapWork,
-    /// GNSS arşivi: a map project's arazi ölçümleri, solutions and accepted points (map_survey_panel.rs,
-    /// docs/adr/1340 §6).
-    MapSurvey,
-    /// Plan analizi: a zoning plan's analysis as `cad.zoning.analysis` reads it (plan_analysis_panel.rs,
-    /// docs/adr/9255 §15).
-    PlanAnalysis,
     /// Asistan: the user's own AI agent, chatting and drawing (assistant/, docs/adr/8056 §4).
     Assistant,
     /// Eklenti: the extension panel opened from an extension's tab (extensions/panels.rs, docs/adr/8057 §24).
@@ -73,17 +58,11 @@ pub enum Panel {
 
 impl Panel {
     /// Every panel, in the dock's order at start (a module's program docks its own, module_surfaces.rs).
-    pub const ALL: [Panel; 13] = [
+    pub const ALL: [Panel; 7] = [
         Panel::Layers,
-        Panel::Processing,
         Panel::Blocks,
         Panel::Templates,
-        Panel::Sources,
         Panel::Navigator,
-        Panel::RoadProject,
-        Panel::MapWork,
-        Panel::MapSurvey,
-        Panel::PlanAnalysis,
         Panel::Assistant,
         Panel::Extension,
         Panel::Properties,
@@ -92,15 +71,9 @@ impl Panel {
     pub fn title(self) -> &'static str {
         match self {
             Panel::Layers => "Katmanlar",
-            Panel::Processing => "İşlemler",
             Panel::Blocks => "Bloklar",
             Panel::Templates => "Şablonlar",
-            Panel::Sources => "Kaynaklar",
             Panel::Navigator => "Gezgin",
-            Panel::RoadProject => "Yol projesi",
-            Panel::MapWork => "Harita işi",
-            Panel::MapSurvey => "GNSS arşivi",
-            Panel::PlanAnalysis => "Plan analizi",
             Panel::Assistant => "Asistan",
             Panel::Extension => "Eklenti",
             Panel::Properties => "Öznitelikler",
@@ -110,34 +83,21 @@ impl Panel {
     pub fn icon(self) -> Icon {
         match self {
             Panel::Layers => Icon::Layers,
-            Panel::Processing => crate::icons::from_web(Some("processing")),
             Panel::Blocks => crate::icons::from_web(Some("blocks")),
             Panel::Templates => crate::icons::from_web(Some("templates")),
-            Panel::Sources => crate::icons::from_web(Some("dataSources")),
             Panel::Navigator => crate::icons::from_web(Some("navigator")),
-            Panel::RoadProject => crate::icons::from_web(Some("corridorEditor")),
-            Panel::MapWork => crate::icons::from_web(Some("sourceLinked")),
-            Panel::MapSurvey => crate::icons::from_web(Some("gnssArchive")),
-            Panel::PlanAnalysis => crate::icons::from_web(Some("planAnalysis")),
             Panel::Assistant => crate::icons::from_web(Some("assistant")),
             Panel::Extension => crate::icons::from_web(Some("extensions")),
             Panel::Properties => Icon::Properties,
         }
     }
 
-    /// The panels sharing Katmanlar' slot, in their order: İşlemler, Bloklar, Şablonlar and Kaynaklar beside Katmanlar,
-    /// as the web's tabs. A panel a module closed comes back to its place in it (module_surfaces.rs).
-    pub(crate) const TOP_SLOT: [Panel; 11] = [
+    /// The panels sharing Katmanlar' slot, in their order: Bloklar, Şablonlar, Gezgin and Asistan beside Katmanlar. A panel a module closed comes back to its place in it (module_surfaces.rs).
+    pub(crate) const TOP_SLOT: [Panel; 5] = [
         Panel::Layers,
-        Panel::Processing,
         Panel::Blocks,
         Panel::Templates,
-        Panel::Sources,
         Panel::Navigator,
-        Panel::RoadProject,
-        Panel::MapWork,
-        Panel::MapSurvey,
-        Panel::PlanAnalysis,
         Panel::Assistant,
     ];
 
@@ -164,35 +124,21 @@ impl Panel {
 pub enum Dialog {
     /// The drawing has unsaved changes; asked before `then` throws them away.
     Unsaved(Then),
-    /// Portal dosyaları (cloud/portal/, docs/adr/9001); its state is `App::cloud.portal`.
-    Portal,
     /// A discipline's own windows (docs/adr/8054 §6), drawn by its `state.rs`.
     /// A module's own window (docs/adr/9199 §3.4), drawn by its parts.
     Module(crate::module_parts::ModuleDialog),
     /// A window of the shell's own that is a `DialogWindow` (dialogs.rs): the shell names none of its types.
     Own(crate::dialogs::Shown),
-    Gis(crate::gis::GisDialogKind),
     /// The CAD layer's windows that wait for an answer (cad/state.rs, plan/bakim.md BK-31).
     Cad(crate::cad::CadDialogKind),
 }
 
-/// Where the app goes once the drawing on screen is left (cloud/leaving.rs).
+/// Where the app goes once the drawing on screen is left (leaving.rs).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Then {
     /// A local file (Aç).
     Open,
     Close(window::Id),
-    /// Bulut oturumunu kapat.
-    SignOut,
-    /// A cloud project from the catalog.
-    OpenCloud {
-        tenant: kentos_domain::Uuid,
-        project: kentos_domain::Uuid,
-    },
-    /// Buluta yükle, on the storage it starts with.
-    Upload(kentos_commands::ProjectStorage),
-    /// The drawing's own cloud project again, from the server.
-    Reopen,
     /// The new project the Yeni proje window built (project/new.rs).
     NewProject,
     /// A recent file (start.rs); its path waits in `App::opening_recent`.
@@ -257,17 +203,6 @@ pub enum Message {
     /// A pointer event taken so nothing under it reacts (a right click on
     /// Komut ara keeps the ribbon's menu away).
     Swallowed,
-    /// The raster service made tiles, or a pyramid moved on: the drawing
-    /// draws again with them (docs/adr/0204 §5).
-    RastersReady,
-    /// The point cloud service made nodes, opened a file or an index moved
-    /// on: the drawing draws again with them (docs/adr/0207 §6).
-    CloudsReady,
-    /// The map services brought tiles or read what they need, or one failed:
-    /// the drawing draws again, the failure goes to the log (docs/adr/0208 §6).
-    ServicesReady,
-    /// Data layers' parts came (data_view.rs, docs/adr/9101 §6): the next frame draws them.
-    DataReady,
     /// The drawing area's last frame left letters or images for the next (viewport/waiting.rs): the window draws
     /// again.
     FrameWaits,
@@ -315,8 +250,6 @@ pub enum Message {
     LogScrolled(iced::widget::scrollable::Viewport),
     /// The kept layout is due to be written (layout.rs).
     LayoutSave,
-    /// The rows round a bound layer's part, read on a thread of their own (band_ghosts.rs, docs/adr/0578 §1).
-    BandRead(crate::band_ghosts::Read),
     /// The main window's new size: the kept sizes are shown within it.
     WindowResized(iced::Size),
     /// The main window's device pixels per logical pixel, at opening and on another screen: the brand's sizes follow
@@ -341,8 +274,6 @@ pub enum Message {
     MixedNotice(crate::mixed_notice::Event),
     /// Genel bakış and Büyüteç over the drawing (navigation_cards.rs).
     Navigation(crate::navigation_cards::Event),
-    /// The map services' credits and windows (services/app.rs, docs/adr/0208).
-    Services(crate::services::app::Event),
     /// Metin dosyası yerleştir's file: its name and bytes, or none (text_file.rs).
     TextFile(Option<(String, Vec<u8>)>),
     /// Resim ekle's file: its name, path and bytes, or none (cancelled).
@@ -386,6 +317,8 @@ pub enum Message {
         run: Option<u64>,
         reply: Box<Message>,
     },
+    /// A drawing file dropped on the window (dropped.rs).
+    FileDropped(PathBuf),
     /// An exchange window's worker answers the window that asked (exchange/mod.rs `Runs`, docs/adr/9401 §5).
     ExchangeReply {
         run: u64,
@@ -407,7 +340,6 @@ pub enum Message {
     RibbonSearchReveal(usize),
     RibbonFlashEnd(&'static str),
     /// A model's outline ends (ribbon_search.rs).
-    RibbonModelFlashEnd(String),
     LayerVisible(String),
     LayerLocked(String),
     /// Yazdır: a node printed or not (`cad.layers.set`'s `plot`, docs/adr/0260 §4).
@@ -440,8 +372,6 @@ pub enum Message {
     Saving(saving::Event),
     /// Recovery copies of unsaved work (recovery.rs).
     Recovery(recovery::Event),
-    /// The cloud: signing in, the catalog, cloud projects (cloud/, docs/adr/0041).
-    Cloud(Box<cloud::Event>),
     /// File exchange: DXF and coordinate lists, in and out (exchange/).
     Exchange(Box<crate::exchange::Event>),
     /// Yeni proje and Proje ayarları (project/).
@@ -451,8 +381,6 @@ pub enum Message {
     /// Başlangıç (start.rs).
     Start(crate::start::Event),
     /// The interface's look from the Görünüm tab (appearance.rs).
-    /// The server's answer to `server.check` (view_commands.rs).
-    ServerChecked(Result<kentos_commands::Health, String>),
     /// A layer ticked or unticked on the Çakışma cell's menu (docs/adr/0162 §1).
     OverlapLayer(String),
     /// Seçili katmanlarda önle's window closed (overlap_layers_window.rs, GIS-050).
@@ -469,8 +397,6 @@ pub enum Message {
     ToastClosed(kentos_ui::widget::toast::Id),
     /// Nokta hesapla: a construction over the running command (point_calc.rs, docs/adr/0083).
     PointCalc(kentos_interaction::point_calc::CalcKind),
-    /// Harita sistemi's window closed (GIS-054).
-    MapCrsClose,
     /// The NTv2 grids the project names, looked for in the device's library (grids.rs).
     GridsLooked(Vec<crate::grids::Looked>),
     /// A discipline's own messages (docs/adr/8054 §6), handled by its `state.rs`.
@@ -478,8 +404,7 @@ pub enum Message {
     Module(crate::module_parts::ModuleEvent),
     /// A message of a window of the shell's own that is a `DialogWindow` (dialogs.rs).
     Dialog(crate::dialogs::DialogEvent),
-    Gis(crate::gis::Event),
-    /// The CAD layer's messages (cad/state.rs, plan/bakim.md BK-31), as `Gis` carries the GIS layer's.
+    /// The CAD layer's messages (cad/state.rs, plan/bakim.md BK-31).
     Cad(crate::cad::Event),
 }
 
@@ -532,8 +457,6 @@ pub struct App {
     /// The commands last run from the ribbon, a menu or a key, the latest first: a long menu lists its own first
     /// (usage review G30-45).
     pub(crate) recent_runs: Vec<&'static str>,
-    /// One of the user's models shown by Komut ara (its id).
-    pub(crate) ribbon_flash_model: Option<String>,
     /// The layer tree has the keyboard: a row was pressed and nothing else
     /// took the keyboard since (layer_tree.rs).
     pub(crate) layers_keyboard: bool,
@@ -546,13 +469,6 @@ pub struct App {
     pub(crate) navigator: crate::navigator::PanelState,
     /// The bound standards' tool palettes (docs/adr/1014).
     pub(crate) office_palettes: crate::office_palettes::OfficePalettes,
-    /// Sil's question for a connection, by its name.
-    pub(crate) db_removing: Option<String>,
-    /// The database connections this window lists: the device's (`kentos_postgis::connections::store`), whose saved
-    /// passwords the bound layers' commands find; a test's app keeps its own in memory.
-    pub db_store: &'static kentos_postgis::connections::ConnectionStore,
-    /// The connection PostGIS'e bağlan listed last, chosen when it opens again.
-    pub(crate) postgis_last: Option<String>,
     /// What a tool asked the host to do once the update is over (asked.rs): file dialogs, values read off the
     /// thread, the network tools' questions, commands to run.
     pub asked: crate::asked::Asked,
@@ -563,18 +479,6 @@ pub struct App {
     pub(crate) props_groups_closed: std::collections::HashSet<String>,
     /// What the drawing area's overlays send its renderer (shell/gpu_frame.rs, plan/render.md RM-14).
     pub gpu_layers: crate::gpu_frame::GpuLayers,
-    /// The map services' labels and credits for the view, as last worked out (services/overlay.rs).
-    pub(crate) service_marks: crate::services::overlay::Kept,
-    /// Whether the services' credits card is open (services/app.rs).
-    pub(crate) service_credits: bool,
-    /// Bağlantılar, while it is open (services/connections.rs, docs/adr/0208 §12).
-    pub(crate) connections: Option<crate::services::connections::Window>,
-    /// Harita servisi, while it is open (services/window.rs, docs/adr/0208 §14).
-    pub(crate) service_window: Option<crate::services::window::Window>,
-    /// Servisten veri al, while it is open (services/feed_window.rs, docs/adr/0208 §10).
-    pub(crate) feed_window: Option<crate::services::feed_window::Window>,
-    /// Servis bilgisi's point and answers (services/info.rs, docs/adr/0208 §11).
-    pub service_info: crate::services::info::Info,
     /// The last left press's object with no command running, and when (a double click edits a text).
     pub(crate) last_click: Option<(kentos_domain::Slot, Instant)>,
     /// The log (message_log.rs): every line said, 500 at most, with its time
@@ -590,8 +494,6 @@ pub struct App {
     pub(crate) dialog_sizes: crate::dialog_sizes::Keeper,
     /// The main window and the windows of their own beside it (windows/, docs/adr/8060).
     pub(crate) windows: crate::windows::Windows,
-    /// The rows round the bound layers' parts, asked for and arrived (band_ghosts.rs, docs/adr/0578 §1).
-    pub(crate) bands: crate::band_ghosts::Bands,
     pub window_size: iced::Size,
     pub command_input: String,
     pub command_expanded: bool,
@@ -704,39 +606,31 @@ pub struct App {
     pub doc_tabs: crate::doc_tabs::DocTabs,
     /// Bilgi's card: the object it shows and the drawing's point it was clicked at (info_card.rs).
     pub(crate) info_card: Option<(kentos_domain::Slot, kentos_interaction::Vec2)>,
+    /// The objects under Bilgi's last click, the card's Sonraki going through them (docs/adr/9145).
+    pub(crate) info_hits: Vec<kentos_domain::Slot>,
     /// The photo viewer (attachments.rs).
     pub(crate) photo_viewer: Option<crate::attachments::Viewer>,
     /// Fotoğrafı düzenle (photo_editor.rs).
     pub(crate) photo_editor: Option<crate::photo_editor::Editor>,
     /// Adres ekle and Eki düzenle (attachments.rs).
     pub(crate) attachment_form: Option<crate::attachments::Form>,
-    pub(crate) form_clipboard:
-        Option<(kentos_commands::FormItem, Vec<kentos_commands::LayerField>)>,
-    /// Kırmızı kot önerisi (propose_window.rs, plan/road.md Y25).
-    pub propose_window: Option<Box<crate::propose_window::Window>>,
     /// 3B görünüm (scene3d_window.rs, plan/road.md Y12.3d).
     pub scene3d_window: Option<Box<crate::scene3d_window::Window>>,
     /// IFC modeli (ifc_viewer.rs, plan/ifc-uyum.md IFC-12): none until a file is opened in it.
     pub ifc_viewer: Option<Box<crate::ifc_viewer::IfcWindow>>,
     /// Mahalleri birleştir asked: its input and its decision's words (docs/adr/0773 §4).
     pub space_merging: Option<(kentos_commands::SpacesEdit, String)>,
-    /// The object a drawing tool has just written: its form opens (forms/mod.rs, docs/adr/0403 §4).
-    pub(crate) form_on_create: Option<kentos_domain::Slot>,
     /// Aç's file, chosen before the drawing on screen is left for it (docs/adr/9347); dropped when the leaving is not.
     pub(crate) open_after_leave: Option<PathBuf>,
-    pub(crate) clean_report: crate::clean_report_window::State,
     /// What opening each DWG, DXF or NCZ drawing reported, by its session (open_report_window.rs, UR-014).
     pub(crate) open_reports: std::collections::HashMap<u64, crate::open_report_window::OpenReport>,
     pub(crate) exchange_check: crate::exchange_check_window::State,
-    pub(crate) catalog_report: crate::catalog_report_window::State,
     /// Ölçek yaz…'s typed scale while its window is open (annotation_scale.rs, docs/adr/0205 §4).
     pub(crate) plot_scale_field: Option<String>,
     /// Çizimden seç: the window stepped aside and the selection before the pick (window_pick.rs, docs/adr/8006).
     pub(crate) window_pick: Option<(Dialog, Vec<kentos_domain::Slot>)>,
     /// Genel bakış and Büyüteç's session state (navigation_cards.rs, docs/adr/0181).
     pub(crate) navigation: crate::navigation_cards::Navigation,
-    /// Cihaza gönder's last format, kept for the session (exchange/field_send.rs).
-    pub(crate) field_send_format: usize,
     /// The mode the Çakışma cell's click turns on again: the last that avoided overlap.
     pub(crate) overlap_last: kentos_interaction::Overlap,
     /// The command the tracking points belong to, and the last rest whose wait began.
@@ -744,10 +638,6 @@ pub struct App {
     pub(crate) tracking_waited: u64,
     /// Whether a rest's dwell passes on real time; the trace player passes it by hand (traces/).
     pub(crate) dwell_on_time: bool,
-    /// Whether İfade oluşturucu was left in Akış (for as long as the program runs).
-    pub(crate) builder_flow: bool,
-    /// İfade oluşturucu's Son kullanılanlar (for as long as the program runs; docs/adr/0603).
-    pub(crate) builder_recent: Vec<String>,
     /// The ribbon's key tips while they show (ribbon_keys.rs, docs/adr/0118).
     pub(crate) key_tips: Option<crate::ribbon_keys::KeyTips>,
     /// Alt is down alone: letting it go shows the key tips.
@@ -776,8 +666,6 @@ pub struct App {
     pub opening: Option<opening::Opening>,
     /// A large import going into the drawing a frame at a time (exchange/drawing_import.rs).
     pub importing: Option<crate::exchange::drawing_import::Importing>,
-    /// Tables binding on a thread of their own (exchange/binding.rs, docs/adr/0757).
-    pub binding: Option<crate::exchange::binding::Binding>,
     /// The save under way, if any (saving.rs).
     pub saving: Option<saving::Saving>,
     /// UR-001: the leaving “Kaydet ve …” waits for, with the drawing's session: it goes on when that drawing's save
@@ -787,8 +675,6 @@ pub struct App {
     pub save_faults: saving::Faults,
     /// Recovery copies of unsaved work; kept only when `main` opens their folder.
     pub recovery: Recovery,
-    /// The cloud: the account, its windows, the open project's autosave (cloud/).
-    pub cloud: CloudState,
     /// The open file exchange window (exchange/).
     pub exchange: Option<crate::exchange::Window>,
     /// Which exchange window is the open one: a worker's answer names the window that asked.
@@ -819,13 +705,6 @@ pub struct App {
     /// The active module the surfaces were last kept for (module_surfaces.rs): when it changes, the layout's kept
     /// bottom tab and panel in front come back if this module shows them. None before the first keeping.
     pub(crate) surfaces_of: Option<Option<kentos_launch::Module>>,
-    /// A server check is on its way (`server.check` waits for it).
-    /// The check at start: its answer goes to the server cell, not to the log.
-    pub(crate) server_quiet: bool,
-    pub server_checking: bool,
-    /// The last server check's answer: its health, or why there was none
-    /// (KentOS CAD hakkında names the server by it).
-    pub(crate) server_health: Option<Result<kentos_commands::Health, String>>,
     // Sheet layouts (sheets.rs, docs/sheet/design.md §11).
     pub sheets: kentos_sheet_ui::Designer,
     /// The contextual Pafta tab is open (a sheet is in front).
@@ -859,8 +738,7 @@ pub struct App {
     pub modules: crate::module_parts::ModuleStates,
     /// The states of the shell's own windows (dialogs.rs), each as its window keeps it.
     pub dialogs: crate::dialogs::DialogStates,
-    pub gis: crate::gis::GisUiState,
-    /// The CAD layer's windows and panels (cad/state.rs, plan/bakim.md BK-31), as `gis` holds the GIS layer's.
+    /// The CAD layer's windows and panels (cad/state.rs, plan/bakim.md BK-31).
     pub cad: crate::cad::CadState,
 }
 
@@ -872,31 +750,14 @@ impl App {
                 return program.title().to_owned();
             };
             let dot = if doc.dirty() { " •" } else { "" };
-            return match doc.cloud_source() {
-                Some(source) => format!(
-                    "{} — {}{dot} — {}",
-                    program.title(),
-                    doc.name(),
-                    source.workspace
-                ),
-                None => format!("{} — {}{dot}", program.title(), doc.display_name()),
-            };
+            return format!("{} — {}{dot}", program.title(), doc.display_name());
         }
         match &self.document {
-            // A cloud project says its workspace too (docs/adr/0041).
-            Some(doc) => match doc.cloud_source() {
-                Some(source) => format!(
-                    "{}{} — {} — KentOS CAD",
-                    doc.name(),
-                    if doc.dirty() { " •" } else { "" },
-                    source.workspace
-                ),
-                None => format!(
-                    "{}{} — KentOS CAD",
-                    doc.display_name(),
-                    if doc.dirty() { " •" } else { "" }
-                ),
-            },
+            Some(doc) => format!(
+                "{}{} — KentOS CAD",
+                doc.display_name(),
+                if doc.dirty() { " •" } else { "" }
+            ),
             None => "KentOS CAD".to_owned(),
         }
     }
@@ -935,31 +796,17 @@ impl App {
             }
             return self.start_opening(path, purpose);
         }
-        // A program with data layers opens a GeoPackage as a project too (docs/adr/9116).
-        let gpkg = self.shows_panel(Panel::Sources);
         Task::perform(
             async move {
                 let dialog = rfd::AsyncFileDialog::new().set_title("Çizim aç");
-                let dialog = if gpkg {
-                    dialog.add_filter(
-                        "Çizimler ve GeoPackage (.kcad, .dwg, .dxf, .ncz, .gpkg)",
-                        &["kcad", "dwg", "dxf", "ncz", "gpkg"],
-                    )
-                } else {
-                    dialog.add_filter(
-                        "CAD çizimleri (.kcad, .dwg, .dxf, .ncz)",
-                        &["kcad", "dwg", "dxf", "ncz"],
-                    )
-                };
+                let dialog = dialog.add_filter(
+                    "CAD çizimleri (.kcad, .dwg, .dxf, .ncz)",
+                    &["kcad", "dwg", "dxf", "ncz"],
+                );
                 let dialog = dialog
                     .add_filter("KentOS çizimi (.kcad)", &["kcad"])
                     .add_filter("DWG ve DXF çizimleri (.dwg, .dxf)", &["dwg", "dxf"])
                     .add_filter("NCZ çizimi (.ncz)", &["ncz"]);
-                let dialog = if gpkg {
-                    dialog.add_filter("GeoPackage (.gpkg)", &["gpkg"])
-                } else {
-                    dialog
-                };
                 let file = dialog.pick_file().await?;
                 Some(file.path().to_path_buf())
             },
@@ -980,18 +827,6 @@ impl App {
             self.output("Kaydedilecek çizim yok. Önce bir çizim açın (Ctrl+O).");
             return Task::none();
         };
-        // A project kept in a data source is written there again (docs/adr/9107); Farklı kaydet asks for a file.
-        if !choose && let Some(at) = doc.stored_source().cloned() {
-            return self.start_save(saving::Target::Source(at));
-        }
-        // Made of a GeoPackage's tables and kept nowhere (docs/adr/9122): the first Kaydet shows the file and the name it
-        // would keep the project under there, and writes only when the owner says so; Farklı kaydet asks for a file.
-        if !choose
-            && doc.path.is_none()
-            && let Some(at) = doc.offered_source().cloned()
-        {
-            return self.offer_project_store(at);
-        }
         let title = if doc.legacy && !choose {
             "Yeni biçimde kaydet (KCAD v2)"
         } else {

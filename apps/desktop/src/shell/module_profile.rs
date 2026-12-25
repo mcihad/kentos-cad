@@ -99,18 +99,7 @@ impl ModuleProfile for NoProject {
         use BottomTab as T;
         match tab {
             T::History | T::Works | T::Messages | T::Python => true,
-            T::Coords
-            | T::Points
-            | T::Table
-            | T::Statistics
-            | T::Chart
-            | T::Search
-            | T::Address
-            | T::Topology
-            | T::Audit
-            | T::ExtAudit
-            | T::CadInspection
-            | T::ServiceInfo => false,
+            T::Coords | T::Search | T::Audit | T::ExtAudit | T::CadInspection => false,
         }
     }
 
@@ -120,15 +109,7 @@ impl ModuleProfile for NoProject {
             // Asistan, the user's own AI agent, and an extension's panel are every program's (docs/adr/8056 §4,
             // 8057 §24).
             P::Layers | P::Assistant | P::Extension | P::Properties => true,
-            P::Processing
-            | P::Blocks
-            | P::Templates
-            | P::Sources
-            | P::Navigator
-            | P::RoadProject
-            | P::MapWork
-            | P::MapSurvey
-            | P::PlanAnalysis => false,
+            P::Blocks | P::Templates | P::Navigator => false,
         }
     }
 

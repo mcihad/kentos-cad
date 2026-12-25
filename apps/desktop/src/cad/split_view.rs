@@ -29,7 +29,6 @@
 
 use iced::widget::{Space, button, column, container, mouse_area, row, stack};
 use iced::{Center, Element, Fill, Length, Point, Task};
-use kentos_geometry_core::time::{self, Window};
 use kentos_geometry_core::tools::view_link::{self, Frame, Link};
 use kentos_geometry_core::vec2::Vec2 as Vec2d;
 use kentos_interaction::{Cursor, Level};
@@ -57,26 +56,6 @@ pub(crate) static ROWS: &[CommandRow] = &[
                     .to_owned(),
             ) } else { None }),
 ];
-
-/// The time a view shows (docs/adr/0576 §1): the time slider's window, or a moment of its own: the slider's grid
-/// position nearest it (the slider's step and its Anlık or Aralık), while the slider is open.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub(crate) enum ViewTime {
-    #[default]
-    Follow,
-    Own(f64),
-}
-
-/// What a view's time control asks.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum TimeAsk {
-    /// Kendi zamanı: the slider's moment now, then the view goes its own way.
-    Own,
-    /// ◀ and ▶: a step of the slider's.
-    Step(i64),
-    /// Sürgüyü izle.
-    Follow,
-}
 
 /// The source the other view shows (docs/adr/0576 §3), by its place in the list.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -201,11 +180,6 @@ impl Split {
 pub enum Event {
     Candidates(crate::split_revision::CandidateEvent),
     Take(crate::split_revision::TakeEvent),
-    /// A view's time chosen (docs/adr/0576 §1).
-    Time {
-        view: Option<usize>,
-        ask: TimeAsk,
-    },
     /// What the other views follow (docs/adr/0576 §2).
     Link(Link),
     /// What a view that is not active shows (docs/adr/0576 §3); a file is asked for, then `RevisionPicked`.
@@ -422,24 +396,8 @@ impl App {
                 }
             }
         }
-        // A time of its own needs the slider: without it every view follows (the slider's window is none).
-        if !self.gis.time.slider.open {
-            self.viewport.time = ViewTime::Follow;
-            if let Some(split) = self.cad.split.as_mut() {
-                for o in &mut split.others {
-                    o.viewport.time = ViewTime::Follow;
-                }
-            }
-        } else if self.cad.split.is_none() {
-            self.viewport.time = ViewTime::Follow;
-        }
         // The marks of a revision follow the open drawing's edits (split_revision.rs).
         self.follow_revision();
-        // What is picked and snapped to is what the active view shows, at its time too (docs/adr/0576 §1).
-        let want = self.view_window(self.viewport.time);
-        if self.spatial.store().time_window() != want {
-            self.spatial.set_time_window(want);
-        }
         if let Some(doc) = &self.document
             && self.spatial.theme() != self.viewport.theme.as_ref()
         {
@@ -551,22 +509,6 @@ impl App {
         match event {
             Event::Candidates(event) => return self.revision_candidates_event(event),
             Event::Take(event) => return self.revision_take_event(event),
-            Event::Time { view, ask } => {
-                let s = &self.gis.time.slider;
-                let (anchor, step, last, moment) = (s.anchor, s.step, s.last, s.moment());
-                if let Some(view) = self.view_at_mut(view) {
-                    view.time = match (ask, view.time) {
-                        (TimeAsk::Own, _) => ViewTime::Own(moment),
-                        (TimeAsk::Step(by), ViewTime::Own(m)) => {
-                            ViewTime::Own(view_link::own_step(anchor, step, last, m, by))
-                        }
-                        (TimeAsk::Step(_), ViewTime::Follow) | (TimeAsk::Follow, _) => {
-                            ViewTime::Follow
-                        }
-                    };
-                }
-                self.follow_split();
-            }
             Event::Link(link) => {
                 if let Some(split) = self.cad.split.as_mut() {
                     split.link = link;
@@ -660,60 +602,6 @@ impl App {
             tip_words,
             iced::widget::tooltip::Position::Bottom,
         )
-    }
-
-    /// What a view with this time shows now (docs/adr/0576 §1): its own moment's position of the slider's grid, or the
-    /// slider's window (none while the slider is closed).
-    pub(crate) fn view_window(&self, time: ViewTime) -> Option<Window> {
-        let s = &self.gis.time.slider;
-        match time {
-            ViewTime::Own(moment) if s.open => Some(s.window_near(moment)),
-            _ => s.window(),
-        }
-    }
-
-    /// A view's time control (docs/adr/0576 §1): while the slider is open, Kendi zamanı, or ◀ the moment ▶ and
-    /// Sürgüyü izle. A revision's view has one too (docs/adr/0637 §2): its own drawing at its own time.
-    fn time_chip<'a>(&'a self, view: Option<usize>) -> Option<Element<'a, Message>> {
-        let slider = &self.gis.time.slider;
-        if !slider.open {
-            return None;
-        }
-        let time = self.view_at(view)?.time;
-        let ask =
-            move |ask: TimeAsk| Message::Cad(crate::cad::Event::Split(Event::Time { view, ask }));
-        let narrow = self.view_width(view).is_some_and(|w| w < NARROW);
-        let small = move |words: &'static str, a: TimeAsk| {
-            button(label::caption(words).wrapping(iced::widget::text::Wrapping::None))
-                .on_press(ask(a))
-                .padding([2, 6])
-                .style(style::button::flat)
-        };
-        let content: Element<'a, Message> = match time {
-            ViewTime::Follow => row![
-                label::caption("Zaman: sürgü"),
-                small("Kendi zamanı", TimeAsk::Own),
-            ]
-            .spacing(4)
-            .align_y(Center)
-            .into(),
-            ViewTime::Own(moment) => {
-                let w = slider.window_near(moment);
-                row![
-                    small("◀", TimeAsk::Step(-1)),
-                    label::caption(time::show_window(&w, slider.step.unit)),
-                    small("▶", TimeAsk::Step(1)),
-                    small(
-                        if narrow { "İzle" } else { "Sürgüyü izle" },
-                        TimeAsk::Follow
-                    ),
-                ]
-                .spacing(4)
-                .align_y(Center)
-                .into()
-            }
-        };
-        Some(chip(content))
     }
 
     /// A view's screen scale, 1:N on a 96 dpi screen (docs/adr/0576 §2).
@@ -838,9 +726,6 @@ impl App {
                     .align_y(Center),
             );
             col = col.push(self.theme_chooser(None));
-            if let Some(time) = self.time_chip(None) {
-                col = col.push(time);
-            }
             col = col.push(self.link_chooser(None));
             return match self.view_width(None) {
                 Some(w) => container(col).max_width((w - NORTH_ROOM).max(120.0)).into(),
@@ -864,9 +749,6 @@ impl App {
         );
         if revision.is_none() {
             col = col.push(self.theme_chooser(view));
-        }
-        if let Some(time) = self.time_chip(view) {
-            col = col.push(time);
         }
         col = col.push(self.link_chooser(view));
         if let Some(r) = revision {
@@ -1014,8 +896,7 @@ impl App {
             accent
         };
         let format = kentos_interaction::Format::of(shown.settings());
-        let window = self.view_window(other.viewport.time);
-        spatial.store().with_window(window, || {
+        spatial.store().with_window(None, || {
             let spots = other.spots.last();
             let area = other.viewport.view(
                 shown,

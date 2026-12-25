@@ -5,8 +5,8 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use crate::{
-    app, blocks_library, cloud, dialog_sizes, forms, grids, layout, processing, program, python,
-    python_setup, recent, recovery, settings, sheets, snapshot, sources, style, usage, windows,
+    app, blocks_library, dialog_sizes, grids, layout, local_time, program, python, python_setup,
+    recent, recovery, settings, sheets, snapshot, style, usage, windows,
 };
 
 use kentos_launch::Module;
@@ -88,14 +88,6 @@ fn run(program: Option<Module>, path: Option<PathBuf>) -> ExitCode {
     };
     // Embedded faces: nothing has to be installed on the machine.
     typography::load();
-    // Bound layers on PostGIS (docs/adr/0505).
-    kentos_postgis::register();
-    // The data drivers and the device's passwords for data layers (docs/adr/9101).
-    crate::data_layers::register();
-    kentos_processing::command::register_as("desktop");
-    // STAC searches (docs/adr/0528 §2): over the cloud client's HTTP.
-    kentos_native_application::stac_host::register(Box::new(kentos_cloud::stac::HttpFetch));
-    kentos_native_application::remote_host::register(Box::new(kentos_cloud::range::HttpRemote));
     // EK-9's form answered by the standards package where a command writes it again (Ruhsat takımı).
     kentos_headless::quality_form::register();
 
@@ -104,7 +96,7 @@ fn run(program: Option<Module>, path: Option<PathBuf>) -> ExitCode {
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs() as i64);
     kentos_interaction::time_version::LOCAL_OFFSET.store(
-        cloud::local_time::Zone::system().offset_at(now),
+        local_time::Zone::system().offset_at(now),
         std::sync::atomic::Ordering::Relaxed,
     );
 
@@ -126,18 +118,10 @@ fn run(program: Option<Module>, path: Option<PathBuf>) -> ExitCode {
                     None => recovery::Recovery::off(),
                 };
             let (mut app, task) = app::App::start_in(program, path.clone(), settings, recovery);
-            // Device drafts of cloud projects (docs/adr/0040, 0041), next to the recovery copies.
-            app.cloud.drafts = cloud::default_drafts();
-            // Local copies of cloud projects: they open without a connection (docs/adr/0043).
-            app.cloud.replicas = cloud::default_replicas();
             // The sheets' books, by the project's key, beside them (docs/sheet/design.md §10).
             app.sheet_store = sheets::default_store();
             // The device's NTv2 grids for the projects' datum choices (docs/adr/0168 §4).
             app.grids.library = grids::Library::device();
-            // The forms designer's section library and kept drafts (docs/adr/0441 §1, §5).
-            app.gis.form_files = forms::library::FormFiles::device();
-            // The projects' pending data edits, readable by the user alone (docs/adr/9111 §3).
-            app.gis.data_journal = crate::data_journal::Journals::device();
             // The user's AI agents, in a file of their own beside the settings, readable by the user alone
             // (docs/adr/8056 §4).
             let own = settings::Settings::config_dir();
@@ -180,8 +164,6 @@ fn run(program: Option<Module>, path: Option<PathBuf>) -> ExitCode {
                 app.recent = recent::RecentFiles::open(&folder);
                 // The view each project was left on, beside them.
                 app.last_views = crate::last_views::LastViews::open(&folder);
-                // Kaynaklar's folders, beside them (docs/adr/0199 §7).
-                app.gis.sources.folders = sources::SourceFolders::open(&folder);
                 // Bloklar's libraries, beside them (docs/adr/0726 §1).
                 app.cad.blocks_panel.library = blocks_library::Library::open(&folder);
                 // The personal hatch patterns, in the user's folder (docs/adr/9389).
@@ -192,11 +174,6 @@ fn run(program: Option<Module>, path: Option<PathBuf>) -> ExitCode {
                 }
                 // The Python tab's unsaved script, kept beside them (docs/adr/0136).
                 app.python.script = python::script::Script::load(&folder);
-                // Each processing tool's last values (islemler.json), beside them.
-                app.gis.processing.memory = processing::memory::Memory::open(&folder);
-                // The user's models (the designer's Kaydet) beside the built-in ones.
-                let models = app.gis.processing.memory.models().to_vec();
-                app.gis.processing.registry.set_user_models(models);
             }
             // Kitaplığım, the user's own symbols (kitaplik.kstil, docs/adr/0092).
             if let Some(folder) = style::user_library::default_folder()
@@ -225,15 +202,13 @@ fn run(program: Option<Module>, path: Option<PathBuf>) -> ExitCode {
             if path.is_none() {
                 app.start_at_launch();
             }
-            // The server cell's first answer.
-            let server = app.check_server_quietly();
             // The main window, opened first: the app's first tasks run once it is there, as with one window.
             let (main, opened) = iced::window::open(main_window(program));
             app.windows.set_main(main);
             // The main window's device pixels per logical pixel: the brand's pictures are chosen by it.
             let scale = iced::window::scale_factor(main).map(app::Message::DeviceScale);
             let python = app.python_detect();
-            let first = iced::Task::batch([task, server, scale, python]);
+            let first = iced::Task::batch([task, scale, python]);
             #[cfg(target_os = "macos")]
             let first = iced::Task::batch([first, app.accessibility.start()]);
             (app, opened.discard().chain(first))

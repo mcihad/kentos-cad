@@ -52,63 +52,6 @@ pub(super) fn themed(app: &mut App, mode: &str) {
 
 #[test]
 #[ignore = "pictures for the owner, run by hand"]
-fn manager_pictures() {
-    use crate::style::manager::Event;
-    use kentos_native_style::library::Source;
-    let library = kentos_native_style::system::library();
-    let (items, categories) = library.dump(Source::System);
-    let paths: Vec<Vec<String>> = categories
-        .iter()
-        .filter_map(|c| c["path"].as_array())
-        .map(|p| {
-            p.iter()
-                .filter_map(Value::as_str)
-                .map(str::to_owned)
-                .collect::<Vec<_>>()
-        })
-        .filter(|p| (p.len() == 3 && p[0] == "Genel") || (p.len() == 2 && p[0] == "Kent"))
-        .collect();
-    let dir = out();
-    for (mode, suffix) in [("light", ""), ("dark", "-koyu")] {
-        for path in &paths {
-            let Some(first) = items.iter().find(|i| {
-                i["kind"] == "symbol"
-                    && i["path"].as_array().is_some_and(|p| {
-                        p.iter()
-                            .filter_map(Value::as_str)
-                            .eq(path.iter().map(String::as_str))
-                    })
-            }) else {
-                continue;
-            };
-            let (mut app, _) = App::boot(None);
-            let _ = app.update(Message::Opened(Some(Ok(Box::new(town())))));
-            themed(&mut app, mode);
-            let _ = app.update(Message::Run("style.manager"));
-            let _ = app.update(Message::Cad(crate::cad::Event::StyleManager(Box::new(
-                Event::Go(Source::System, path[..path.len() - 1].to_vec(), true),
-            ))));
-            let _ = app.update(Message::Cad(crate::cad::Event::StyleManager(Box::new(
-                Event::Go(Source::System, path.clone(), false),
-            ))));
-            let _ = app.update(Message::Cad(crate::cad::Event::StyleManager(Box::new(
-                Event::Press(first["id"].as_str().unwrap_or("").to_owned()),
-            ))));
-            let mut snapshot = Snapshot::new(Size::new(1440.0, 900.0)).expect("a renderer");
-            let name = slug(&path.join("-"))
-                .trim_start_matches("genel-")
-                .to_owned();
-            picture(
-                &mut snapshot,
-                &mut app,
-                dir.join(format!("yonetici-{name}{suffix}.png")),
-            );
-        }
-    }
-}
-
-#[test]
-#[ignore = "pictures for the owner, run by hand"]
 fn town_pictures() {
     let dir = out();
     for (mode, suffix) in [("light", ""), ("dark", "-koyu")] {

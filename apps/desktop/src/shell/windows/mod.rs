@@ -27,13 +27,12 @@ use iced::window;
 use iced::{Point, Size};
 
 pub(crate) use memory::Memory;
-pub(crate) use surface::{OwnWindow, apart_button, placed};
+pub(crate) use surface::{OwnWindow, placed};
 
 /// What a secondary window shows: one name per window that can be taken out of the main window.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Surface {
     /// İşlemler's tool window (gis/processing/apart.rs), its Toplu çalıştır table too.
-    ProcessingTool,
     /// 3B görünüm (scene3d_view.rs): the building or the road project in 3D, beside the plan.
     Scene3d,
     /// IFC modeli (ifc_viewer.rs): an IFC file in the model viewer, beside the plan.
@@ -41,16 +40,11 @@ pub enum Surface {
 }
 
 impl Surface {
-    pub(crate) const ALL: [Surface; 3] = [
-        Surface::ProcessingTool,
-        Surface::Scene3d,
-        Surface::IfcViewer,
-    ];
+    pub(crate) const ALL: [Surface; 2] = [Surface::Scene3d, Surface::IfcViewer];
 
     /// What the surface is: its own module's [`OwnWindow`].
     pub(crate) fn spec(self) -> &'static dyn OwnWindow {
         match self {
-            Surface::ProcessingTool => &crate::processing::apart::ToolWindow,
             Surface::Scene3d => &crate::scene3d_window::View3d,
             Surface::IfcViewer => &crate::ifc_viewer::IfcView,
         }

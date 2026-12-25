@@ -10,8 +10,8 @@ const BUILDING: usize = 0;
 const PLAN: usize = 1;
 
 use super::Event;
-use crate::app::{App, Dialog, Message, Picker};
-use crate::files_testing::{app_with_drawing, drive, last_said, scratch};
+use crate::app::{App, Dialog, Message};
+use crate::files_testing::{app_with_drawing, drive, last_said};
 use crate::project::{Event as ProjectEvent, Window};
 
 fn send(app: &mut App, e: Event) {
@@ -38,8 +38,6 @@ fn state(app: &App) -> &super::State {
 }
 
 fn open(app: &mut App) {
-    // A CBS project's tables are made with the data drivers, as the program registers them at start (launch.rs).
-    crate::data_layers::register();
     let _ = app.update(Message::Run("file.new"));
     assert_eq!(
         app.dialog,
@@ -292,82 +290,6 @@ fn a_work_brings_its_unit_and_scale_and_another_type_its_own() {
         state(&app).draft.work().map(|w| w.name),
         Some("Mimari proje")
     );
-}
-
-/// A CBS project is decided on one page, its name and its place, and opens empty (docs/adr/9302; the owner's word of 24
-/// November 2026: “amaç bölümü gereksiz”, “kaydederken soruyor bu yöntem de güzel”): no layer, nothing written, its
-/// drawing tools off saying why until a layer is added; the first Kaydet asks for its file and writes it there.
-#[test]
-fn a_cbs_project_opens_empty_and_its_first_save_asks_where() {
-    let dir = scratch("cbs-bos-proje");
-    let mut app = app_with_drawing();
-    open(&mut app);
-    send(&mut app, Event::Type(Workspace::Gis));
-    send(&mut app, Event::Next);
-    let s = state(&app);
-    assert_eq!((s.step, s.draft.steps().len()), (Step::Details, 2));
-    send(&mut app, Event::Name("Ada 101".into()));
-    send(&mut app, Event::Province(58));
-    let task = app.update(Message::Project(Box::new(ProjectEvent::New(Event::Next))));
-    drive(&mut app, task);
-    if matches!(app.dialog, Some(Dialog::Unsaved(_))) {
-        let task = app.update(Message::DialogConfirmed);
-        drive(&mut app, task);
-    }
-    let doc = app.document.as_ref().expect("the new project");
-    assert_eq!(doc.name(), "Ada 101");
-    assert_eq!(doc.settings().srid, 5256, "Sivas's zone");
-    // No data or drawing layer: only Açıklama, for texts and notes the project file keeps (a tree holds one at least).
-    let leaves: Vec<(&str, Option<kentos_commands::LayerGeometry>)> = doc
-        .model
-        .layers()
-        .leaves()
-        .iter()
-        .map(|n| (n.name.as_str(), n.geometry))
-        .collect();
-    assert_eq!(
-        leaves,
-        [("Açıklama", Some(kentos_commands::LayerGeometry::Annotation))]
-    );
-    assert!(
-        doc.path.is_none() && doc.stored_source().is_none(),
-        "kept nowhere yet"
-    );
-    assert!(
-        std::fs::read_dir(&dir).map_or(true, |mut d| d.next().is_none()),
-        "nothing written"
-    );
-    assert!(
-        app.log
-            .lines()
-            .any(|l| l.text.contains("Veri ekle") && l.text.contains("ilk Kaydet'te sorulur")),
-        "{:?}",
-        app.log.lines().map(|l| l.text.as_str()).collect::<Vec<_>>()
-    );
-    // No feature is drawn before a data layer is added: the drawing tools are off and say how; a text is written.
-    assert!(!app.available("tool.polygon"));
-    assert!(
-        app.why_disabled("tool.polygon")
-            .is_some_and(|w| w.contains("bir açıklama katmanı") && w.contains("Veri ekle")),
-        "{:?}",
-        app.why_disabled("tool.polygon")
-    );
-    assert!(
-        app.available("tool.text"),
-        "{:?}",
-        app.why_disabled("tool.text")
-    );
-    // The first Kaydet asks for its file (the dialog's answer given here) and writes it there.
-    let file = dir.join("Ada 101.kcad");
-    app.picker = Picker::File(file.clone());
-    let task = app.update(Message::Run("file.save"));
-    drive(&mut app, task);
-    app.picker = Picker::Dialog;
-    assert_eq!(
-        app.document.as_ref().and_then(|d| d.path.as_deref()),
-        Some(file.as_path())
-    );
-    assert!(file.exists(), "written");
 }
 
 /// Pictures of the wizard for the owner, dark and light, at 1440 × 900 and

@@ -479,7 +479,3 @@ mod tab_label_tests {
         assert_eq!(label(&app), Some("Çizgi"));
     }
 }
-
-#[cfg(test)]
-#[path = "../tests/gis_visibility_tests.rs"]
-mod gis_visibility_tests;

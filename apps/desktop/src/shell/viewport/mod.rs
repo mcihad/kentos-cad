@@ -435,8 +435,6 @@ pub struct Viewport {
     pub(crate) theme: Option<kentos_commands::LayerState>,
     /// The tree as the theme shows it, by the drawing's session and generation and the theme it was made with.
     themed: RefCell<Option<KeptTheme>>,
-    /// The time the view shows (docs/adr/0576 §1): the slider's, or a moment of its own.
-    pub(crate) time: crate::split_view::ViewTime,
     /// The walls' view a view of the split area that is not the active one draws: its own camera's detail
     /// (docs/adr/0696's 29 October addendum); none, the store's (the active view picks and snaps at it). The active
     /// view holds one only from the press that made it active to the next message, which takes it as its detail.

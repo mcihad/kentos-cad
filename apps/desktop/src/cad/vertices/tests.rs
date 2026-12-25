@@ -443,7 +443,7 @@ fn screens() {
                 if app.cad.vertices.editing() {
                     // The field takes the keyboard with its text selected, as the app's task
                     // gives it when the edit opens.
-                    let task = crate::points::focus_field();
+                    let task = super::focus_field();
                     use iced::futures::StreamExt as _;
                     if let Some(mut stream) = iced_runtime::task::into_stream(task) {
                         while let Some(action) = iced::futures::executor::block_on(stream.next()) {

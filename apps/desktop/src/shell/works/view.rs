@@ -14,7 +14,7 @@ use kentos_ui::widget::{Tip, horizontal_divider, progress};
 use super::{Event, Work};
 use crate::app::{App, Message};
 use crate::bottom::BottomTab;
-use crate::cloud::local_time::{Zone, clock};
+use crate::local_time::{Zone, clock};
 
 /// The tab's and the cell's icon.
 pub(crate) const GLYPH: &str = "play";

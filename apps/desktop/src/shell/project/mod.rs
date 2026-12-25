@@ -10,16 +10,6 @@
 pub mod arch;
 mod area_map;
 
-/// docs/adr/5300: the EPSG extents the area map of a system (and the way to a second one) reads, for the tests.
-#[cfg(test)]
-pub(crate) fn area_map_of(srid: u32, second: Option<u32>) -> (Option<u32>, Option<u32>) {
-    let m = area_map::AreaMap::of(srid, second);
-    let op = m.operation.and_then(|(_, r)| match r {
-        kentos_project::crs::Region::Area(a) => a.extent,
-        kentos_project::crs::Region::Box(_) => None,
-    });
-    (m.area.and_then(|a| a.extent), op)
-}
 mod ask_type;
 pub(crate) mod ask_work;
 mod choices;
@@ -42,8 +32,6 @@ use kentos_ui::icon::{Icon, Tone, icon};
 use kentos_ui::theme::typography;
 use kentos_ui::{label, style};
 
-#[cfg(test)]
-pub(crate) use ask_type::Event as TypeEvent;
 pub(crate) use ask_type::TYPE_TITLE;
 
 use crate::app::{App, Message};
@@ -379,48 +367,20 @@ mod tests {
         assert_eq!(second.accuracy(&t), "±0.3 m, ED50 → TUREF: Bölge 7");
     }
 
-    /// Yeni proje's note about the drawing on screen: the web's cases
-    /// (newProjectNote.test.ts; docs/inventory/parity-audit.md N1).
+    /// Yeni proje's note about the drawing on screen: asked before edits go.
     #[test]
     fn yeni_proje_says_what_becomes_of_the_drawing_on_screen() {
         use super::wizard::{Note, note};
-        let cloud = |database: bool, autosaves: bool| Some(("Ada 101", autosaves, database));
-        // A database project that saves by itself is closed, what waits sent.
         assert_eq!(
-            note("Ada 101", cloud(true, true), true),
-            Some(Note {
-                warn: false,
-                text: "“Ada 101” bulut projesi kapanır. Bekleyen değişiklikleri buluta gönderilir; gönderilemeyenler bu cihazda kalır ve proje yeniden açılınca geri gelir.".into(),
-            })
-        );
-        // One that does not save: its edits are not sent, what to do is asked.
-        assert_eq!(
-            note("Ada 101", cloud(true, false), true),
-            Some(Note {
-                warn: true,
-                text: "“Ada 101” projesindeki değişiklikleriniz buluta kaydedilmiyor; Oluştur’a basınca ne yapılacağı sorulur.".into(),
-            })
-        );
-        // A file project's edits are saved by Kaydet: the unsaved question, as a local drawing's.
-        let local = note("Ada 101", None, true);
-        assert_eq!(note("Ada 101", cloud(false, false), true), local);
-        assert_eq!(
-            local,
+            note("Ada 101", true),
             Some(Note {
                 warn: true,
                 text: "“Ada 101” içinde kaydedilmemiş değişiklikler var; Oluştur’a basınca önce sorulur."
                     .into(),
             })
         );
-        // Nothing over a clean drawing that does not save by itself.
-        assert_eq!(
-            [
-                note("Ada 101", None, false),
-                note("Ada 101", cloud(false, false), false),
-                note("Ada 101", cloud(true, false), false),
-            ],
-            [None, None, None]
-        );
+        // Nothing over a clean drawing.
+        assert_eq!(note("Ada 101", false), None);
     }
 
     /// Made on the start screen, before the drawing area has its size, a new

@@ -53,8 +53,8 @@ use kentos_domain::Slot;
 use kentos_formats::import;
 use kentos_formats::watch::{STOPPED, Steps};
 use kentos_interaction::{Format, Level};
+use kentos_native_application::ExecutionContext;
 use kentos_native_application::file_import::{self, CadFormat, ReadDxf};
-use kentos_native_application::{ExecutionContext, zoning_signs, zoning_signs_bind};
 use kentos_ui::label;
 use kentos_ui::widget::progress::{self, Task as Job, TaskList};
 use kentos_ui::widget::select::{Choice, Select};
@@ -1069,7 +1069,7 @@ impl App {
                         &made,
                         &job.skipped,
                     );
-                    return self.bind_imported_signs(&job.name, &job.work.slots);
+                    return Task::none();
                 }
             }
             Err(error) => {
@@ -1105,38 +1105,7 @@ impl App {
     ) -> Task<Message> {
         self.zoom_to(slots);
         self.import_said(name, chosen, slots.len(), made, skipped);
-        self.bind_imported_signs(name, slots)
-    }
-
-    /// An imported plan's zoning signs bound to the decision areas they stand in (docs/adr/9379), where the open
-    /// module offers Sembolleri bağla: through its command, an undo step of its own after the import's. Without the
-    /// zoning profile's decision layer the signs keep their own values, and the log says how to bind them later.
-    fn bind_imported_signs(&mut self, name: &str, slots: &[Slot]) -> Task<Message> {
-        const BIND: &str = "zoning.bindSymbols";
-        let Some(doc) = &self.document else {
-            return Task::none();
-        };
-        let signs = slots
-            .iter()
-            .filter(|s| {
-                doc.model
-                    .get(**s)
-                    .is_some_and(zoning_signs_bind::is_zoning_sign)
-            })
-            .count();
-        if signs == 0 || !self.offers(BIND) {
-            return Task::none();
-        }
-        if zoning_signs::decision_layer_of(&doc.model).is_none() {
-            self.say(
-                Level::Info,
-                format!(
-                    "“{name}” içindeki {signs} imar işareti kendi değerlerini okuyor; imar planı profili uygulanınca Plan › İmar planı › Bağla fonksiyon alanlarından karar alanı kurar ve işaretleri onlara bağlar."
-                ),
-            );
-            return Task::none();
-        }
-        self.run(BIND)
+        Task::none()
     }
 
     /// What went in, said in the message log.
@@ -1186,29 +1155,25 @@ impl App {
     }
 
     /// While an import goes in, the drawing takes no edit, command, key or
-    /// click: they would join its undo step. Nor while a table is bound on its
-    /// thread: the job's write would be refused (exchange/binding.rs). The view
-    /// moves; Esc stops it.
+    /// click: they would join its undo step. The view moves; Esc stops it.
     pub(crate) fn while_importing(&mut self, message: &Message) -> Option<Task<Message>> {
-        if self.importing.is_none() && self.binding.is_none() {
+        if self.importing.is_none() {
             return None;
         }
         use crate::viewport::Event as V;
         match message {
             Message::Exchange(e) => match &**e {
-                Exchange::DrawingImport(Event::Frame | Event::Stop) | Exchange::Binding(_) => None,
+                Exchange::DrawingImport(Event::Frame | Event::Stop) => None,
                 _ => Some(Task::none()),
             },
             Message::Key(press) => {
                 if press.named() == Some(iced::keyboard::key::Named::Escape) {
                     self.stop_importing();
-                    self.stop_binding();
                 }
                 Some(Task::none())
             }
             Message::CloseRequested(_) => {
                 self.stop_importing();
-                self.stop_binding();
                 None
             }
             Message::Viewport(V::Pressed(_) | V::RightClick(_)) => Some(Task::none()),
@@ -1231,8 +1196,6 @@ impl App {
             | Message::Opening(_)
             | Message::Saving(_)
             | Message::Recovery(_)
-            | Message::Cloud(_)
-            | Message::ServerChecked(_)
             | Message::Swallowed => None,
             _ => Some(Task::none()),
         }
@@ -1346,12 +1309,6 @@ impl App {
             // As tall as its content; a long body (a file with many layers) scrolls, the buttons stay in view.
             .scroll(body)
             .action(words::ghost("Başka dosya…", Some(event(Event::Another))));
-        if can
-            && let Some(work) = self.dxf_server_work(s)
-            && let Some(button) = self.server_work_button(work)
-        {
-            dialog = dialog.action(button);
-        }
         if let Some((kind, words)) = self.drawing_footer(s) {
             dialog = dialog.status(words::text_line(kind, words));
         }
@@ -1363,63 +1320,6 @@ impl App {
                 .max_height(820.0)
                 .on_close(Some(event(Event::Cancel))),
         )
-    }
-
-    /// What “Sunucuya içe aktar” asks of the server for a DXF as the window stands (docs/adr/0561 §4): the command's
-    /// input without its path, the bytes the window read, the layers left out; none for an NCZ drawing or while the
-    /// file is not read.
-    pub(super) fn dxf_server_work(&self, s: &State) -> Option<super::server_work::Work> {
-        if s.source != Source::Dxf {
-            return None;
-        }
-        let result = s.result.as_ref()?;
-        let included: BTreeSet<&str> = self
-            .drawing_included(s)
-            .into_iter()
-            .map(|l| l.name.as_str())
-            .collect();
-        let skipped: Vec<String> = result
-            .layers
-            .iter()
-            .filter(|l| !included.contains(l.name.as_str()))
-            .map(|l| l.name.clone())
-            .collect();
-        let mut lines = vec![format!("{} katman alınır.", included.len())];
-        if !skipped.is_empty() {
-            lines.push(format!("Dışarıda kalan katmanlar: {}.", skipped.join(", ")));
-        }
-        if s.explode {
-            lines.push("Bloklar patlatılır: yerleştirmeler nesnelerine açılır.".to_owned());
-        }
-        // The server window says the approximations before its Gönder, the press that accepts them there.
-        let approximated = loss::approximated(&result.report);
-        if let Some(by) = &approximated {
-            lines.push(loss::approximated_text(by));
-        }
-        let (from_heights, z) = s.z_answers(self.drawing_moves(s));
-        let input = ImportDxf {
-            allow_polyline_loss: approximated.is_some(),
-            path: String::new(),
-            file_unit: s.file_unit,
-            scale_reference: s.scale_reference,
-            explode_blocks: s.explode,
-            closed_polylines: s.closed,
-            skip_layers: skipped,
-            layers: std::collections::BTreeMap::new(),
-            group: None,
-            expected_revision: None,
-            srid: self.drawing_moves(s).then_some(s.crs.srid).flatten(),
-            reproject: self.drawing_moves(s),
-            from_heights,
-            z,
-        };
-        Some(super::server_work::Work::import(
-            kentos_commands::ImportFormat::Dxf,
-            s.file.name.clone(),
-            super::server_work::Source::Bytes(s.file.bytes.clone()),
-            serde_json::to_value(input).unwrap_or_default(),
-            lines,
-        ))
     }
 
     /// Kapalı çoklu çizgiler (docs/adr/0258 §1): the project type's choice, or one chosen.

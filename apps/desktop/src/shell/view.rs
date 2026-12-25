@@ -99,8 +99,6 @@ impl App {
                     // The open drawings' tabs while there is more than one (doc_tabs.rs, docs/adr/0351 §3).
                     self.doc_tabs_view(),
                     self.drawing_area(),
-                    // Zaman sürgüsü's bar while it is open (temporal/bar.rs, docs/adr/0210 §10).
-                    self.time_bar(self.viewport.bounds.width),
                     // Blok düzenleyici's bar in the tabs' place while it is open (block_editor.rs).
                     self.block_editor_bar().unwrap_or_else(|| {
                         // A CBS project's drawing is its Harita (docs/adr/9185).
@@ -114,30 +112,20 @@ impl App {
             &self.docks,
             Message::Dock,
             move |panel| {
-                let pane = Pane::new(self.panel_title(panel), move || self.panel_body(panel))
-                    .icon(panel.icon());
+                let pane =
+                    Pane::new(panel.title(), move || self.panel_body(panel)).icon(panel.icon());
                 match (panel, &self.document) {
                     (Panel::Layers, Some(doc)) => {
                         pane.actions(self.layers_actions(doc.layer_count()))
                     }
                     // The header's meta: “#12”, “3 nesne”.
-                    // “4 araç”, “3 kayıt”; the tab scrolls its own lists.
-                    (Panel::Processing, Some(_)) => {
-                        pane.meta(label::caption(self.processing_meta()))
-                    }
                     (Panel::Blocks, Some(_)) => match self.blocks_panel_actions() {
                         Some(actions) => pane.actions(actions),
                         None => pane,
                     },
                     (Panel::Templates, _) => pane.actions(self.templates_panel_actions()),
-                    // Kaynaklar's list scrolls itself (sources/view.rs).
-                    (Panel::Sources, _) => pane,
                     // Gezgin's sections scroll with the pane (navigator.rs).
                     (Panel::Navigator, _) => pane.scrollable(),
-                    (Panel::RoadProject, _) => pane.scrollable(),
-                    (Panel::MapWork, _) => pane.scrollable(),
-                    (Panel::MapSurvey, _) => pane.scrollable(),
-                    (Panel::PlanAnalysis, _) => pane.scrollable(),
                     // Asistan's chat scrolls itself, its composer stays at the foot (assistant/view.rs).
                     (Panel::Assistant, _) => pane.actions(self.assistant_actions()),
                     // An extension's panels scroll themselves, their tabs staying at the top: in the pane's own
@@ -186,28 +174,16 @@ impl App {
         layers.extend(self.agent_window());
         // A package's review over Eklentiler (extensions/view.rs), and Sorunlu eklentiyi bul's window (bisect.rs).
         layers.extend(self.extension_review_window());
-        layers.extend(self.extension_submit_window());
         layers.extend(self.extension_bisect_window());
         // A dialog an extension's running code opened (extensions/dialogs.rs).
         layers.extend(self.ext_dialog_view());
-        // İfade oluşturucu over the window whose field opened it (expression/).
-        layers.extend(self.builder_view());
-        // The connection window, the password question and Sil's question over the window that asked for them
-        // (db_connections.rs), and Kaynaklar's question of a table in another system.
-        layers.extend(self.sources_reproject_view());
-        layers.extend(self.db_view());
         // A save's panel and an open's window (saving.rs, opening.rs), over everything else.
         layers.extend(self.saving_view());
         // A large import's panel: the objects as they go in, and Durdur (exchange/drawing_import.rs).
         layers.extend(self.importing_view());
-        // A bind's panel: the table, its step, the bar and Durdur (exchange/binding.rs).
-        layers.extend(self.binding_view());
-        // The rasters' pyramids and Raster oturt's resampling, with Durdur (rasters/jobs.rs).
-        layers.extend(self.rasters_jobs_view());
         // Çizgi kalınlığı's “Diğer…” over the window or panel that asked (weight_ask.rs).
         layers.extend(self.weight_ask_view());
         layers.extend(self.opening_view());
-        layers.extend(self.cloud_opening_view());
         // A stack even of the window alone: a panel or a dialog coming and going
         // changes the layers over the window, not the window's place in the tree,
         // so its widgets keep their state (an open menu, a field, the drawing
@@ -233,8 +209,6 @@ impl App {
                 }
                 overlay::modal(ask, Message::DialogClosed)
             }
-            Asking::Gis(inner) => self.gis_dialog_view(inner),
-            Asking::Portal => self.portal_view(),
             Asking::Cad(inner) => self.cad_dialog_view(inner),
             Asking::Module(inner) => self.module_dialog_view(inner),
             Asking::Own(inner) => inner.0.view(self),
@@ -531,20 +505,6 @@ impl App {
     }
 }
 
-impl App {
-    /// The user's models as the command line lists them: by name, as the web's
-    /// registered model commands.
-    fn model_line_commands(&self) -> impl Iterator<Item = LineCommand<'_>> {
-        self.user_models()
-            .filter(|_| !self.session.is_running())
-            .map(|m| {
-                LineCommand::new(m.label.as_str(), m.label.as_str())
-                    .description(m.description.as_str())
-                    .icon(crate::icons::from_web(Some("processing")))
-            })
-    }
-}
-
 /// A row of the command line's list with the id of the command it runs.
 type Line = (&'static str, LineCommand<'static>);
 
@@ -654,7 +614,7 @@ pub(crate) fn thousands(value: f64) -> String {
 /// The drawing's name in the tab row, on one line; an accent dot before it while the project
 /// is unsaved, and after it the count of its data layers' rows their sources do not have yet, in amber, a click opening
 /// Katman değişiklikleri (docs/adr/9123): the project saved, its rows may still wait.
-fn document_title(name: &str, dirty: bool, waiting: usize) -> Element<'static, Message> {
+fn document_title(name: &str, dirty: bool) -> Element<'static, Message> {
     let mut title = row![].spacing(6).align_y(iced::Center);
     if dirty {
         let dot = container(iced::widget::space::horizontal())
@@ -674,32 +634,6 @@ fn document_title(name: &str, dirty: bool, waiting: usize) -> Element<'static, M
     }
     title =
         title.push(label::caption(name.to_owned()).wrapping(iced::widget::text::Wrapping::None));
-    if waiting > 0 {
-        // The tabs' count badge (kentos-ui's `warning_count` pill), 16 pixels high.
-        let badge = button(
-            container(
-                iced::widget::text(waiting.to_string())
-                    .font(kentos_ui::theme::typography::ui_strong())
-                    .size(kentos_ui::theme::typography::caption() - 1.0)
-                    .line_height(1.0),
-            )
-            .height(16)
-            .padding([0, 4])
-            .align_y(iced::Center)
-            .style(style::container::warning_count),
-        )
-        .padding(0)
-        .style(style::button::flat)
-        .on_press(crate::data_pending::open());
-        title = title.push(kentos_ui::widget::tip(
-            badge,
-            Tip::new("Kaynağa yazılmadı").body(format!(
-                "Katmanlardaki {waiting} satır kaynağına yazılmadı. Kaydet projeyi yazar; satırlar kaynağa Kaynağa yaz ile \
-                 gider. Tıklayın: Katman değişiklikleri."
-            )),
-            iced::widget::tooltip::Position::Bottom,
-        ));
-    }
     title.into()
 }
 
@@ -821,8 +755,7 @@ impl App {
                 ),
             )
             .row("Çizim motoru", label::body("GPU destekli 2B çizim"))
-            .row("Koordinat sistemi", label::body(crs))
-            .row("Sunucu", label::body(self.server_text()));
+            .row("Koordinat sistemi", label::body(crs));
         // Keep the selected module's own name and description.
         let about = self.program.map_or(
             "Harita, kadastro ve imar için CAD/CBS masaüstü uygulaması.",

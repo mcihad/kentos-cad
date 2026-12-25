@@ -340,9 +340,6 @@ fn a_book_the_core_does_not_read_is_kept_as_it_is() {
     assert!(!model.is_dirty());
 }
 
-#[path = "sheet_update_tests.rs"]
-mod update;
-
 #[cfg(test)]
 #[path = "sheet_book_tests/steps.rs"]
 mod steps;
@@ -352,7 +349,6 @@ mod model_scope;
 
 #[path = "sheet_book_tests/publishing.rs"]
 mod publishing;
-use publishing::*;
 
 /// UR2-058: with a sheet in front the open drawings' tabs show over it: one click on the other drawing's tab brings it
 /// in front, with its own book; back on the first, its sheet edit not yet saved is there.

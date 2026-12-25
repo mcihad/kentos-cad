@@ -14,44 +14,9 @@
    "icon": "table"
   },
   {
-   "id": "points",
-   "label": "Noktalar",
-   "icon": "pointEditor"
-  },
-  {
-   "id": "table",
-   "label": "Tablo",
-   "icon": "featureTable"
-  },
-  {
-   "id": "statistics",
-   "label": "İstatistik",
-   "icon": "fieldStatistics"
-  },
-  {
-   "id": "chart",
-   "label": "Grafik",
-   "icon": "chart"
-  },
-  {
    "id": "search",
    "label": "Arama",
    "icon": "dataSearch"
-  },
-  {
-   "id": "address",
-   "label": "Adres",
-   "icon": "addressSearch"
-  },
-  {
-   "id": "topology",
-   "label": "Topoloji",
-   "icon": "topologyCheck"
-  },
-  {
-   "id": "serviceInfo",
-   "label": "Servis bilgisi",
-   "icon": "serviceInfo"
   },
   {
    "id": "messages",

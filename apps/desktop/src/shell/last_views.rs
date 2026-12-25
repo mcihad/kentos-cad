@@ -102,11 +102,8 @@ impl LastViews {
     }
 }
 
-/// A drawing's place for its view: its file's path, its cloud project; none for one never saved.
+/// A drawing's place for its view: its file's path; none for one never saved.
 pub(crate) fn place_of(doc: &crate::document::Document) -> Option<String> {
-    if let Some(c) = doc.cloud_source() {
-        return Some(format!("bulut:{}/{}", c.tenant, c.project));
-    }
     doc.path.as_ref().map(|p| format!("dosya:{}", p.display()))
 }
 

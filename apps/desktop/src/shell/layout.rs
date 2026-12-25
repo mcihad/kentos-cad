@@ -27,7 +27,6 @@ use crate::app::{App, Message, Panel};
 use crate::bottom::BottomTab;
 use crate::catalog::catalog;
 use crate::layout_plan::{self as plan, BOTTOM_HEIGHT, DOCK_WIDTH, LAYERS_FRACTION};
-use crate::processing::panel::Tab as ProcessingTab;
 
 /// The layout's file, beside `ayarlar.json`: kentos-cad's.
 pub const FILE_NAME: &str = "yerlesim.json";
@@ -212,17 +211,10 @@ fn tab_key(tab: BottomTab) -> &'static str {
     match tab {
         BottomTab::History => "history",
         BottomTab::Coords => "coords",
-        BottomTab::Points => "points",
-        BottomTab::Table => "table",
-        BottomTab::Statistics => "statistics",
-        BottomTab::Chart => "chart",
         BottomTab::Search => "search",
-        BottomTab::Address => "address",
-        BottomTab::Topology => "topology",
         BottomTab::Audit => "audit",
         BottomTab::ExtAudit => "extAudit",
         BottomTab::CadInspection => "cadInspection",
-        BottomTab::ServiceInfo => "serviceInfo",
         BottomTab::Works => "works",
         BottomTab::Messages => "messages",
         BottomTab::Python => "python",
@@ -240,15 +232,9 @@ fn tab_of_key(key: &str) -> BottomTab {
 /// The panel kept in front of Katmanlar' slot by its key; Katmanlar for one not known.
 fn panel_of_key(key: &str) -> Panel {
     match key {
-        "processing" => Panel::Processing,
         "blocks" => Panel::Blocks,
         "templates" => Panel::Templates,
-        "sources" => Panel::Sources,
         "navigator" => Panel::Navigator,
-        "roadProject" => Panel::RoadProject,
-        "mapWork" => Panel::MapWork,
-        "mapSurvey" => Panel::MapSurvey,
-        "planAnalysis" => Panel::PlanAnalysis,
         "assistant" => Panel::Assistant,
         "extension" => Panel::Extension,
         _ => Panel::Layers,
@@ -285,15 +271,6 @@ impl App {
         } else {
             BottomTab::History
         };
-        self.gis.processing.panel.tab = if keeper.text("processingTab") == "history" {
-            ProcessingTab::History
-        } else {
-            ProcessingTab::Tools
-        };
-        self.gis.processing.panel.folded = keeper
-            .texts("processingFolded")
-            .map(str::to_owned)
-            .collect();
         // As the tab: a panel this program has not leaves Katmanlar in front.
         let kept = panel_of_key(keeper.text("dockTab"));
         let in_front = if self.shows_panel(kept) {
@@ -403,15 +380,9 @@ impl App {
         let keeper = &mut self.layout;
         keeper.keep("rightVisible", Value::from(visible), now);
         let front = match in_front {
-            Some(Panel::Processing) => "processing",
             Some(Panel::Blocks) => "blocks",
             Some(Panel::Templates) => "templates",
-            Some(Panel::Sources) => "sources",
             Some(Panel::Navigator) => "navigator",
-            Some(Panel::RoadProject) => "roadProject",
-            Some(Panel::MapWork) => "mapWork",
-            Some(Panel::MapSurvey) => "mapSurvey",
-            Some(Panel::PlanAnalysis) => "planAnalysis",
             Some(Panel::Assistant) => "assistant",
             Some(Panel::Extension) => "extension",
             _ => "layers",
@@ -422,26 +393,6 @@ impl App {
         keeper.keep("bottomExpanded", Value::from(self.command_expanded), now);
         if !(others_tab && self.bottom_tab == BottomTab::History) {
             keeper.keep("bottomTab", Value::from(tab_key(self.bottom_tab)), now);
-        }
-        keeper.keep(
-            "processingTab",
-            Value::from(match self.gis.processing.panel.tab {
-                ProcessingTab::Tools => "tools",
-                ProcessingTab::History => "history",
-            }),
-            now,
-        );
-        let folded = &self.gis.processing.panel.folded;
-        let same = keeper.texts("processingFolded").count() == folded.len()
-            && keeper
-                .texts("processingFolded")
-                .all(|id| folded.contains(id));
-        if !same {
-            keeper.keep(
-                "processingFolded",
-                Value::from(folded.iter().cloned().collect::<Vec<_>>()),
-                now,
-            );
         }
         keeper.keep("ribbonTab", Value::from(self.tab), now);
         keeper.keep("ribbonCollapsed", Value::from(self.ribbon_collapsed), now);

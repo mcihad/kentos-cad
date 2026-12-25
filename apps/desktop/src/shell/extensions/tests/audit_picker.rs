@@ -21,7 +21,7 @@ fn mevzuat() -> Vec<u8> {
 fn a_utility_extensions_rules_are_offered_where_they_join() {
     let root = temp("kural-secici");
     // A drawing open: a run needs one.
-    let mut mimari = crate::processing::tests::app_with_parcels();
+    let mut mimari = crate::files_testing::app_with_parcels();
     mimari.program = Some(Module::Architecture);
     mimari.extensions = Extensions::open(&root, false).0;
     mimari.extensions_changed();

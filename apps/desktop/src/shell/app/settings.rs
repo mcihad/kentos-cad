@@ -147,12 +147,6 @@ impl App {
         kentos_native_style::color::ColorMode::from_key(&self.settings.text("graphics.colorMode"))
     }
 
-    pub(crate) fn map_cad_project(&self) -> bool {
-        self.document
-            .as_ref()
-            .is_some_and(|doc| doc.settings().cad_work() == Some(kentos_commands::CadWork::Map))
-    }
-
     /// What the label engine is asked besides the labels (docs/adr/0212 §4):
     /// Yerleşmeyen etiketleri göster, Etiketi gizle's Göster, Sabit etiketleri
     /// vurgula; the drawing area's labels are kept for the tools' hit test.
@@ -161,7 +155,7 @@ impl App {
             options: kentos_geometry_core::store::placing::PlaceOptions {
                 unplaced: self.settings.bool("graphics.unplacedLabels"),
                 hidden: self.session.shows_hidden_labels(),
-                fixed_survey_names: self.map_cad_project(),
+                fixed_survey_names: false,
             },
             pinned: self.settings.bool("graphics.pinnedLabels"),
             keep: true,
@@ -341,12 +335,10 @@ impl App {
         });
     }
 
-    /// Puts a drawing on screen: the one there before is left (its cloud
-    /// project's copy written whole and let go), and so are the tool's draft,
+    /// Puts a drawing on screen: the one there before is left, and so are the tool's draft,
     /// the selection and the geometry store, which belong to the drawing they
     /// were made on.
     pub fn show_document(&mut self, doc: Document) {
-        self.close_cloud_project();
         self.leave_document_interaction();
         // A point template's names go on in the drawing they were drawn in:
         // another drawing starts them again (docs/adr/0176 §3b).
@@ -362,21 +354,12 @@ impl App {
         // on an object of the drawing left.
         self.cad.photos.clear();
         self.info_card = None;
-        self.gis.data_info = Default::default();
         // What the modules kept of the drawing left goes: CBS's networks built from it (networks/mod.rs).
         for parts in crate::module_parts::all() {
             parts.drawing_shown(self);
         }
-        self.address_reset();
-        // Topoloji's last check, its chosen rows and the reason typed are the drawing's left (GIS-032).
-        self.gis.topology = Default::default();
-        // Hesap's tables, solutions and the names they are kept under are the drawing's (UR2-049: a levelling's
-        // rows and name wrote another project's N2): another drawing starts them empty, its window closed; a tab
-        // brought in front gets its own back (doc_tabs.rs).
-        self.calc_reset();
         self.spatial.reload(&doc.model);
-        // Without a view of its own, a drawing opens on Tümünü göster's box (docs/adr/9203): a drawing of data layers
-        // on their tables (docs/adr/9101 §5), never a dot because of an object fallen to zero.
+        // Without a view of its own, a drawing opens on Tümünü göster's box (docs/adr/9203), never a dot because of an object fallen to zero.
         let (first, _) = crate::selecting::extents_box(&doc, &mut self.spatial);
         self.viewport.opened(&doc, first);
         // Opened again on this device: back on the view it was left on (last_views.rs).
@@ -395,20 +378,9 @@ impl App {
         self.view_history.clear();
         self.cad.styles.follow_project(Some(doc.model.styles()));
         self.selection = Selection::new();
-        // İstatistik and Grafik start again on another drawing (docs/adr/0227 §8).
-        self.gis.charts = Default::default();
-        // The table's form and its record are the drawing's left (GIS-022): another drawing never shows them; an
-        // unsaved entry is said, not carried. The table starts on the new drawing's layer, its widths and hidden
-        // columns kept for the session.
-        self.leave_forms_of_document();
-        // Servis bilgisi's point and answers are the last drawing's (GIS-044).
-        self.leave_service_info();
         self.followed = Some((doc.session, doc.model.generation()));
         self.cad.xrefs = Default::default();
         self.document = Some(doc);
-        // The time slider is the drawing's (UR2-042: the last project's range and position went on in a drawing with
-        // no time): measured again on this one, closed when it has none.
-        self.time_for_document();
         // The level and view it opens with are the file's (docs/adr/0720 §1); a tab brought in front gives its own.
         self.take_level_state();
         // A linked file that changed or went is said, never loaded silently (docs/adr/0348 §5, 0349 §2).

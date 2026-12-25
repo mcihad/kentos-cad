@@ -134,17 +134,6 @@ pub(crate) fn tool_offers_in(module: Option<Module>) -> Offers {
     module.map_or(Offers::ALL, |m| Offers::without(profile(m).left_out()))
 }
 
-/// Whether a style library item from `source` at `path` shows with the system branches `hidden` left out
-/// (Stil yöneticisi, the symbol pickers; `App::library_hidden`).
-pub(crate) fn library_shows(
-    hidden: &[&str],
-    source: kentos_native_style::library::Source,
-    path: &[&str],
-) -> bool {
-    source != kentos_native_style::library::Source::System
-        || path.first().is_none_or(|branch| !hidden.contains(branch))
-}
-
 /// The panel in front of Katmanlar' slot.
 fn front_of_layers(docks: &kentos_ui::widget::docking::Docks<Panel>) -> Option<Panel> {
     use kentos_ui::widget::docking::Slot;
@@ -492,13 +481,8 @@ impl App {
     /// tab of its own, the drawing on screen kept; a PDF opens PDF içe aktar with it; any other file is
     /// refused, the programs that take it named.
     pub(crate) fn drop_drawing(&mut self, path: PathBuf) -> Task<Message> {
-        let name = crate::sources::folder_name(&path);
         let ext = extension(&path);
-        // kentos-cad opens a GeoPackage as a CBS project in a tab of its own, beside the project on screen
-        // (docs/adr/9195 §2: its tabs hold every module's projects).
-        let gpkg = self.program.is_none()
-            && kentos_native_application::project_store::is_geopackage(&path);
-        if DROPPED_DRAWINGS.contains(&ext.as_str()) || gpkg {
+        if DROPPED_DRAWINGS.contains(&ext.as_str()) {
             return self.update(Message::Opening(crate::opening::Event::PickedTab(Some(
                 path,
             ))));
@@ -524,15 +508,8 @@ impl App {
             None => "Bu proje çizimleri (KCAD, DWG, DXF, NCZ) açar, PDF'i içe aktarır.".to_owned(),
         };
         let here = self.here_words();
-        let others = self.others_showing(|s| s.panel(Panel::Sources));
-        let said = match kentos_interaction::sources::source_kind(&name) {
-            Some(kind) if !others.is_empty() => format!(
-                "“{name}” {here} açılmaz: {takes} {} {} açılır.",
-                kind.label(),
-                joined(&others)
-            ),
-            _ => format!("“{name}” {here} açılmaz: {takes}"),
-        };
+        let name = path.file_name().unwrap_or_default().to_string_lossy();
+        let said = format!("“{name}” {here} açılmaz: {takes}");
         self.warn(said);
         Task::none()
     }

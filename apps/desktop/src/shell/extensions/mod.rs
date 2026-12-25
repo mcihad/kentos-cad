@@ -52,8 +52,6 @@ mod report;
 mod ribbon;
 pub(crate) mod runner;
 mod search;
-pub(crate) mod submit;
-mod tool_pins;
 pub(crate) mod tools;
 mod trial;
 mod view;
@@ -61,7 +59,6 @@ mod wheel_folder;
 mod workshop;
 
 pub(crate) use search::ExtHit;
-pub(crate) use tool_pins::PinnedTool;
 
 use std::path::{Path, PathBuf};
 
@@ -159,8 +156,6 @@ pub(crate) struct Extensions {
     pub(crate) chosen: Option<String>,
     pub(crate) catalog: Option<CatalogFolder>,
     pub(crate) review: Option<Pending>,
-    /// Kataloğa gönder's window while it is open (submit.rs, docs/adr/8057 §107).
-    pub(crate) submit: Option<submit::Submit>,
     /// The last action's outcome: an error or not, and its words.
     pub(crate) note: Option<(bool, String)>,
     /// The extensions' ribbon tabs, rebuilt from the registry when it changes (ribbon.rs).
@@ -266,7 +261,6 @@ impl Default for Extensions {
             chosen: None,
             catalog: None,
             review: None,
-            submit: None,
             note: None,
             tabs: Vec::new(),
             menus: Vec::new(),
@@ -354,8 +348,6 @@ pub enum Event {
     Choose(String),
     /// An extension's Python environment (environment.rs).
     Env(environment::EnvEvent),
-    /// Kataloğa gönder's controls (submit.rs).
-    Submit(submit::SubmitEvent),
     /// An extension's contribution run in its process: extension, kind (`command`), local id (runner.rs).
     Run(String, String, String),
     /// A right-click menu's command run on what the menu was opened on: its `ctx.params` (`{"layer": …}`).
@@ -412,10 +404,6 @@ pub enum Event {
     CancelReview,
     SafeNext(bool),
     Close,
-    /// An extension's data source, from its tab or Kaynaklar: (extension, local id).
-    OpenSource(String, String),
-    /// An extension's form, from its tab: (extension, local id).
-    OpenForm(String, String),
     /// An extension's panel, from its tab, in the dock's Eklenti tab: (extension, local id).
     OpenPanel(String, String),
     /// What the user does in the open panel.
@@ -736,7 +724,6 @@ impl App {
                 return self.env_look(&id);
             }
             Event::Env(event) => return self.env_event(event),
-            Event::Submit(event) => return self.ext_submit_event(event),
             Event::Run(ext, kind, local) => return self.ext_run(&ext, &kind, &local),
             Event::RunOn(ext, kind, local, params) => {
                 self.extensions.target_params = Some((ext.clone(), local.clone(), params));
@@ -763,12 +750,7 @@ impl App {
                 if self.extensions.tools.labels.take_fresh() {
                     if let Some(doc) = &self.document {
                         self.spatial.sync(&doc.model);
-                        // An open form's calculation calling a function shows its answer.
-                        if let Some(e) = self.gis.form_entry.as_mut() {
-                            e.recompute_answered(&doc.model);
-                        }
                     }
-                    self.layer_filter_recount();
                 }
             }
             Event::Runner(ext, generation, said) => return self.ext_said(&ext, generation, said),
@@ -1034,8 +1016,6 @@ impl App {
                     self.dialog = None;
                 }
             }
-            Event::OpenSource(ext, local) => return self.open_extension_source(&ext, &local),
-            Event::OpenForm(ext, local) => self.open_extension_form(&ext, &local),
             Event::CopyReport(id) => {
                 if let Some(report) = self.extension_report(&id) {
                     self.extensions_say(
@@ -1089,195 +1069,6 @@ impl App {
             }
         }
         Task::none()
-    }
-
-    /// An extension's data source on the map, through Kaynaklar's own service window (its address, kind and first
-    /// layer filled in, the window knowing whose it is); a GeoPackage in the package opens as a file does. What fails is
-    /// said with the extension's name and kept in its log (problems.rs).
-    fn open_extension_source(&mut self, ext: &str, local: &str) -> Task<Message> {
-        use kentos_commands::ServiceKind;
-        use kentos_extensions::manifest::DataSourceKind;
-        let Some(registry) = self.extensions.registry.as_ref() else {
-            return Task::none();
-        };
-        let Some(source) = registry
-            .manifest(ext)
-            .and_then(|m| m.contributions.data_sources.iter().find(|s| s.id == local))
-            .cloned()
-        else {
-            self.extension_failed(
-                ext,
-                &format!("veri kaynağı “{local}”"),
-                "source_missing",
-                "Bu veri kaynağı eklentinin kurulu sürümünde yok. Eklentiyi güncelleyin ya da yayımcısına bildirin.",
-                None,
-            );
-            return Task::none();
-        };
-        let package_dir = registry.package_dir(ext);
-        let part = format!("veri kaynağı “{}”", source.title);
-        let service = match source.kind {
-            DataSourceKind::Wms => Some(ServiceKind::Wms),
-            DataSourceKind::Wmts => Some(ServiceKind::Wmts),
-            DataSourceKind::Xyz => Some(ServiceKind::Xyz),
-            DataSourceKind::VectorTiles => Some(ServiceKind::Vector),
-            DataSourceKind::Wfs | DataSourceKind::OgcapiFeatures | DataSourceKind::Geopackage => {
-                None
-            }
-        };
-        let incomplete = |app: &mut App| {
-            app.extension_failed(
-                ext,
-                &part,
-                "source_incomplete",
-                "Veri kaynağının adresi ya da dosyası yazılmamış; açılamadı. Yayımcısına bildirin.",
-                None,
-            );
-            Task::none()
-        };
-        match (source.kind, service) {
-            (_, Some(kind)) => {
-                let Some(url) = source.url.clone() else {
-                    return incomplete(self);
-                };
-                self.dialog = None;
-                let task =
-                    self.open_saved_service(kind, url, None, source.layers.first().cloned(), None);
-                // Whose it is: a failure to connect or to add is the extension's to say (services/window.rs).
-                if let Some(w) = self.service_window.as_mut() {
-                    w.origin = Some((ext.to_owned(), source.title.clone()));
-                }
-                task
-            }
-            (DataSourceKind::Geopackage, None) => {
-                let Some(file) = source.file.clone() else {
-                    return incomplete(self);
-                };
-                let path = package_dir.map(|dir| file.split('/').fold(dir, |d, part| d.join(part)));
-                match path {
-                    // A copy, not a link: the package's folder goes when the extension is removed.
-                    Some(path) if path.is_file() => {
-                        self.dialog = None;
-                        self.update(crate::exchange::open_gpkg(
-                            path,
-                            source.layers.first().cloned(),
-                            false,
-                        ))
-                    }
-                    _ => {
-                        self.extension_failed(
-                            ext,
-                            &part,
-                            "source_file_missing",
-                            &format!(
-                                "Paketteki dosyası ({file}) yok. Eklentiyi yeniden kurun ya da yayımcısına bildirin."
-                            ),
-                            None,
-                        );
-                        Task::none()
-                    }
-                }
-            }
-            (kind, None) => {
-                // Not the extension's failure: this KentOS does not open the kind yet.
-                let words = format!(
-                    "{} eklentisinin “{}” veri kaynağı ({}) bu sürümde Kaynaklar'dan açılmıyor; adresi: {}.",
-                    self.extension_name(ext),
-                    source.title,
-                    match kind {
-                        DataSourceKind::Wfs => "WFS",
-                        _ => "OGC API Features",
-                    },
-                    source.url.clone().unwrap_or_default()
-                );
-                if let Some(registry) = self.extensions.registry.as_mut() {
-                    registry.write_log(
-                        Record::info("source_not_supported", words.clone())
-                            .of(ext, None)
-                            .part(part),
-                    );
-                }
-                self.warn(words);
-                Task::none()
-            }
-        }
-    }
-
-    /// An extension's form into the project, as Formu içe aktar takes a `.kform` file: onto the chosen form's layer,
-    /// else the active layer. A form that is missing or not a form package is said with the extension's name and kept
-    /// in its log; the import's own refusal is said by the import.
-    fn open_extension_form(&mut self, ext: &str, local: &str) {
-        let Some(registry) = self.extensions.registry.as_ref() else {
-            return;
-        };
-        let Some(definition) = registry
-            .manifest(ext)
-            .and_then(|m| m.entrypoints.forms.iter().find(|f| f.id == local))
-            .map(|f| f.definition.clone())
-        else {
-            self.extension_failed(
-                ext,
-                &format!("form “{local}”"),
-                "form_missing",
-                "Bu form eklentinin kurulu sürümünde yok. Eklentiyi güncelleyin ya da yayımcısına bildirin.",
-                None,
-            );
-            return;
-        };
-        let part = format!("form “{local}”");
-        // Its texts in the interface's language when the package translates them (docs/adr/8057 §106).
-        let text = match registry.localized_file(ext, &definition, &format!("forms.{local}")) {
-            None => {
-                self.extension_failed(
-                    ext,
-                    &part,
-                    "form_file_missing",
-                    &format!(
-                        "Form dosyası ({definition}) pakette yok. Eklentiyi yeniden kurun ya da yayımcısına bildirin."
-                    ),
-                    None,
-                );
-                return;
-            }
-            Some(bytes) => {
-                match String::from_utf8(bytes) {
-                    Ok(text) => text,
-                    Err(e) => {
-                        self.extension_failed(
-                            ext,
-                            &part,
-                            "form_unreadable",
-                            &format!("Form dosyası ({definition}) UTF-8 metin değil. Yayımcısına bildirin."),
-                            Some(&e.to_string()),
-                        );
-                        return;
-                    }
-                }
-            }
-        };
-        if let Err(e) = serde_json::from_str::<kentos_commands::FormPackage>(&text) {
-            self.extension_failed(
-                ext,
-                &part,
-                "form_invalid",
-                &format!("Form dosyası ({definition}) bir KentOS form paketi değil. Yayımcısına bildirin."),
-                Some(&format!("{definition}: {e}")),
-            );
-            return;
-        }
-        if self.document.is_none() {
-            self.output("Formu eklemek için önce bir çizim açın (Ctrl+O).");
-            return;
-        }
-        let name = definition
-            .rsplit('/')
-            .next()
-            .unwrap_or(&definition)
-            .to_owned();
-        self.dialog = None;
-        if self.form_imported(Some((name, text))) {
-            self.extension_worked(ext, &part, "form_imported", "Form projeye alındı.");
-        }
     }
 
     /// Opens a catalog folder's `index.json`; `shown`: the user chose it here, so the window turns to it and the folder
@@ -1500,60 +1291,7 @@ impl App {
     }
 }
 
-/// A data source's kind in a word, as Kaynaklar shows it.
-pub(crate) fn kind_word(kind: kentos_extensions::manifest::DataSourceKind) -> &'static str {
-    use kentos_extensions::manifest::DataSourceKind as K;
-    match kind {
-        K::Wms => "WMS",
-        K::Wmts => "WMTS",
-        K::Xyz => "XYZ",
-        K::Wfs => "WFS",
-        K::OgcapiFeatures => "OGC API Features",
-        K::VectorTiles => "Vektör karo",
-        K::Geopackage => "GeoPackage",
-    }
-}
-
-impl App {
-    /// The data sources of the running extensions this program shows (extension, its name, the source), for
-    /// Kaynaklar's Eklentilerden.
-    pub(crate) fn extension_sources(
-        &self,
-    ) -> Vec<(String, String, kentos_extensions::manifest::DataSource)> {
-        let Some(registry) = self.extensions.registry.as_ref() else {
-            return Vec::new();
-        };
-        let mut out = Vec::new();
-        for c in registry.contributions() {
-            if c.kind != kentos_extension_host::ContributionKind::DataSource {
-                continue;
-            }
-            let ext = &c.lease.extension;
-            let Some(manifest) = registry.manifest(ext) else {
-                continue;
-            };
-            if !manifest
-                .modules
-                .iter()
-                .any(|m| self.extension_module_here(*m))
-            {
-                continue;
-            }
-            let local =
-                c.id.strip_prefix(&format!("ext.{ext}."))
-                    .unwrap_or_default();
-            if let Some(source) = manifest
-                .contributions
-                .data_sources
-                .iter()
-                .find(|s| s.id == local)
-            {
-                out.push((ext.clone(), manifest.name.clone(), source.clone()));
-            }
-        }
-        out
-    }
-}
+impl App {}
 
 /// Whether a catalog entry is newer than what is installed.
 pub(crate) fn is_update(entry: &CatalogEntry, installed: Option<&str>) -> bool {

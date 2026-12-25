@@ -43,16 +43,12 @@ fn send(app: &mut App, e: Event) {
 
 /// The shared cases' drawing with no underlay, opened in Mimari.
 fn opened() -> App {
-    kentos_postgis::connections::keep_in_memory();
     let (mut app, _) = App::start_in(
         Some(Module::Architecture),
         None,
         Settings::memory(),
         Recovery::off(),
     );
-    app.db_store = Box::leak(Box::new(
-        kentos_postgis::connections::ConnectionStore::open(None),
-    ));
     app.hand_over = |m, _| Ok(m.program().to_owned());
     let cases: serde_json::Value = serde_json::from_str(CASES).expect("the cases read");
     let mut setup = cases["setup"].clone();

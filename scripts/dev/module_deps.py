@@ -2,14 +2,13 @@
 """Modüllerin bağımlılık denetimi (ADR 9195 §6, CLAUDE.md §25 kural 3).
 
 Masaüstünün kaynağında her dosyanın başka klasördeki modüllere bağlarını ve modül adına göre dallarını sayar: çekirdeğin
-paketi (apps/desktop/src) ve kendi paketine ayrılmış modüller (ADR 9199: Harita apps/desktop-map/src). Bir modül
+paketi (apps/desktop/src) ve kendi paketine ayrılmış modül (ADR 9199: Mimari apps/desktop-arch/src). Modül
 paketinin dosyası o modülün klasörüdür; çekirdek modül paketlerine Cargo'nun kuralıyla da bağlanamaz.
 
-- Klasörler: çekirdeğin shell (kabuk), cad (CAD çekirdeği) ve gis (her modülün paylaştığı CBS ve veri çekirdeği:
-  veri katmanları, kaynaklar, işlem kutusu, raster, nokta bulutu, ifade, formlar; ADR 9199 §4.12) klasörleri; cbs, arch,
-  map, road (modüller). Sınama dosyaları sayılmaz: tests/, *_tests.rs, tests.rs, sahneler ve resimler.
-- İzlenen bağlar: kabuktan cad'e, gis'e ve modüllere; cad ile gis arasında iki yönde; cad'den ve gis'ten modüllere;
-  modülden öbür modüllere. Modüllerin çekirdeğe (cad, gis) ve her dosyanın kabuğa bağı serbesttir.
+- Klasörler: çekirdeğin shell (kabuk) ve cad (CAD çekirdeği) klasörleri; arch (modül). Sınama dosyaları sayılmaz:
+  tests/, *_tests.rs, tests.rs, sahneler ve resimler.
+- İzlenen bağlar: kabuktan cad'e ve modüle; cad'den modüle. Modülün çekirdeğe (cad) ve her dosyanın kabuğa bağı
+  serbesttir.
 - Modül adına göre dal: `Module::Architecture`, `Map`, `Gis`, `Road`, modül klasörlerinin ve kaydın
   (shell/module_profile.rs) dışında.
 
@@ -37,22 +36,21 @@ PACKAGES = {
 BASELINE = Path(__file__).resolve().parent / "module_deps.baseline.json"
 
 MODULES = ("arch",)
-# The core's folders: the shell, the CAD core and the GIS core every module shares (docs/adr/9199 §4.12).
-CORE = ("shell", "cad", "gis")
+# The core's folders: the shell and the CAD core.
+CORE = ("shell", "cad")
 FOLDERS = CORE + MODULES
 # The registry: the shell's one branch by module for its surfaces.
 REGISTRY = "shell/module_profile.rs"
 
 # Tracked directions: what may only shrink.
 TRACKED = (
-    [("shell", t) for t in ("cad", "gis") + MODULES]
-    + [("cad", t) for t in ("gis",) + MODULES]
-    + [("gis", t) for t in ("cad",) + MODULES]
+    [("shell", t) for t in ("cad",) + MODULES]
+    + [("cad", t) for t in MODULES]
     + [(m, t) for m in MODULES for t in MODULES if m != t]
 )
 
 TEST_MOD = re.compile(r"#\[cfg\(test\)\]\s*(?:pub(?:\([^)]*\))?\s+)?mod\s+[a-z_][a-z0-9_]*\s*\{")
-CORE_LAYERS = ("shell", "cad", "gis")
+CORE_LAYERS = CORE
 MOD = re.compile(r"^(?:pub(?:\([^)]*\))?\s+)?mod\s+([a-z_][a-z0-9_]*)\s*;", re.M)
 DECL = re.compile(r'#\[path\s*=\s*"([^"]+)"\]\s*(?:#\[[^\]]*\]\s*)*(?:pub(?:\([^)]*\))?\s+)?mod\s+([a-z_][a-z0-9_]*)\s*;')
 CRATE_PATH = re.compile(r"\bcrate::([a-z_][a-z0-9_]*)")
@@ -151,7 +149,7 @@ def survey() -> tuple[dict[str, list[str]], dict[str, int]]:
     """Each tracked direction's files, and the branches by module name in the shell and the CAD core."""
     owner = declared()
     edges: dict[str, list[str]] = {f"{a}->{b}": [] for a, b in TRACKED}
-    branches: dict[str, int] = {"shell": 0, "cad": 0, "gis": 0}
+    branches: dict[str, int] = {"shell": 0, "cad": 0}
     sources = [(folder, SRC / folder, SRC) for folder in FOLDERS if folder not in PACKAGES]
     sources += [(module, src, src) for module, src in PACKAGES.items()]
     for folder, top, base in sources:

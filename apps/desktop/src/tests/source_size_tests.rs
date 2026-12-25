@@ -23,7 +23,7 @@ fn no_source_file_passes_two_thousand_lines() {
     let mut files = Vec::new();
     sources(&root, &mut files);
     assert!(
-        files.len() > 1_000,
+        files.len() > 500,
         "the sources are found: {}",
         files.len()
     );

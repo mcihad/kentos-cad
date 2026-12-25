@@ -244,43 +244,6 @@ pub(super) fn outlines(
     kept_outlines(key, make)
 }
 
-/// A text's glyph outlines `size` pixels high, its baseline's left end at
-/// the origin (a map service's letter along its line, services/overlay.rs),
-/// kept as a turned text's are.
-pub(crate) fn text_outlines(text: &str, font: Font, size: f32) -> Rc<Vec<Path>> {
-    let dy = -measure(text, font).baseline * size / REFERENCE;
-    let key = (
-        text.to_owned(),
-        font,
-        size.to_bits(),
-        0f32.to_bits(),
-        dy.to_bits(),
-        0f32.to_bits(),
-    );
-    kept_outlines(key, || {
-        let mut glyphs: Vec<Path> = Vec::new();
-        canvas::Text {
-            content: text.to_owned(),
-            position: Point::new(0.0, dy),
-            max_width: f32::INFINITY,
-            color: Color::BLACK,
-            size: Pixels(size),
-            line_height: text::LineHeight::Relative(1.0),
-            font,
-            align_x: text::Alignment::Left,
-            align_y: Vertical::Top,
-            shaping: text::Shaping::Advanced,
-        }
-        .draw_with(|path, _| glyphs.push(path));
-        glyphs
-    })
-}
-
-/// How far below the top of a line one `size` high a text's baseline falls in `font`.
-pub(crate) fn baseline_in(text: &str, font: Font, size: f32) -> f32 {
-    measure(text, font).baseline * size / REFERENCE
-}
-
 pub(super) fn kept_outlines(key: OutlineKey, make: impl FnOnce() -> Vec<Path>) -> Rc<Vec<Path>> {
     OUTLINES.with(|kept| {
         if let Some(glyphs) = kept.borrow().get(&key) {

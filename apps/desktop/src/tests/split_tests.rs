@@ -3,13 +3,12 @@
 //! read-only revision (history, file, a downloaded file) with what changed marked.
 
 use iced::{Point, Rectangle, Size};
-use kentos_geometry_core::time::{self, Read, Window};
 use kentos_geometry_core::tools::view_link::{self, Link};
 use kentos_native_application::{ExecutionContext, registry};
 
 use crate::app::{App, Message};
 use crate::document::Document;
-use crate::split_view::{Event, Source, TimeAsk, ViewTime};
+use crate::split_view::{Event, Source};
 use crate::viewport::Event as ViewEvent;
 
 fn sized(app: &mut App) {
@@ -17,98 +16,6 @@ fn sized(app: &mut App) {
         Point::ORIGIN,
         Size::new(500.0, 800.0),
     ))));
-}
-
-/// The temporal drawing with its slider open at its last position (2024) and the area split.
-fn temporal() -> App {
-    let (mut app, _) = App::boot(None);
-    crate::temporal_scenes::opened(&mut app);
-    sized(&mut app);
-    let task = app.run("time.slider");
-    crate::files_testing::drive(&mut app, task);
-    assert!(app.gis.time.slider.open);
-    let _ = app.update(Message::Run("view.split"));
-    app
-}
-
-fn back(app: &mut App, active: bool, years: usize) {
-    let view = (!active).then_some(0);
-    let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Time {
-        view,
-        ask: TimeAsk::Own,
-    })));
-    for _ in 0..years {
-        let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Time {
-            view,
-            ask: TimeAsk::Step(-1),
-        })));
-    }
-}
-
-/// Each view with its own moment (docs/adr/0576 §1): the other at 2015 while the slider and the active view stand at
-/// 2024; the active view's own time is what is picked and snapped to, and without the slider every view follows.
-#[test]
-fn each_view_shows_its_own_time_and_the_active_ones_is_what_is_picked() {
-    let mut app = temporal();
-    let latest = app.gis.time.slider.window();
-    back(&mut app, false, 9);
-    let ViewTime::Own(m) = app.cad.split.as_ref().expect("split").others[0].viewport.time else {
-        panic!("the other view has a time of its own");
-    };
-    let Read::Moment(y2015) = time::read("2015-01-01") else {
-        panic!("a date");
-    };
-    assert_eq!(m, y2015, "nine yearly steps back from 2024");
-    let other = app.view_window(ViewTime::Own(m));
-    assert_eq!(other, Some(Window::Instant(y2015)));
-    assert_eq!(
-        app.view_window(app.viewport.time),
-        latest,
-        "the active view follows the slider"
-    );
-    // Parcel 101 is valid 2010 to 2018: shown at 2015, not at 2024.
-    let store = app.spatial.store();
-    assert!(store.with_window(other, || store.view_shown(1.0)));
-    assert!(
-        !store.view_shown(1.0),
-        "the store stands at the active view's time"
-    );
-    assert_eq!(store.time_window(), latest);
-    // The active view takes a time of its own: what is picked follows it, the slider stays.
-    back(&mut app, true, 9);
-    assert_eq!(
-        app.spatial.store().time_window(),
-        Some(Window::Instant(y2015))
-    );
-    assert!(app.spatial.store().view_shown(1.0));
-    assert_eq!(
-        app.gis.time.slider.window(),
-        latest,
-        "the slider is the slider's"
-    );
-    // The slider closed: every view follows again (no window at all).
-    let task = app.update(Message::Run("time.slider"));
-    crate::files_testing::drive(&mut app, task);
-    assert!(!app.gis.time.slider.open);
-    assert_eq!(app.viewport.time, ViewTime::Follow);
-    assert_eq!(
-        app.cad.split.as_ref().expect("split").others[0].viewport.time,
-        ViewTime::Follow
-    );
-    assert_eq!(app.spatial.store().time_window(), None);
-}
-
-/// A view's own time is a view setting like the theme (docs/adr/0523): the drawing, its revision and its undo steps
-/// do not move.
-#[test]
-fn a_time_of_its_own_is_no_edit() {
-    let mut app = temporal();
-    let model = &app.document.as_ref().expect("open").model;
-    let (revision, undoable) = (model.revision(), model.can_undo());
-    back(&mut app, false, 9);
-    back(&mut app, true, 3);
-    let model = &app.document.as_ref().expect("open").model;
-    assert_eq!((model.revision(), model.can_undo()), (revision, undoable));
 }
 
 fn split_app() -> App {
@@ -374,10 +281,9 @@ fn revision_follows_sheet_changes_without_marking_model_geometry() {
     assert!(revision.project_changes.is_empty());
 }
 
-/// A drawing file, and a downloaded revision, in the other view (docs/adr/0576 §3): the same counts the shared cases
-/// of `cad.drawing.compare` give; the downloaded file is read and removed, and the catalog goes.
+/// A drawing file in the other view (docs/adr/0576 §3): the same counts the shared cases of `cad.drawing.compare` give.
 #[test]
-fn a_file_and_a_downloaded_revision_are_shown_and_compared() {
+fn a_file_revision_is_shown_and_compared() {
     let mut app = crate::files_testing::app_with_drawing();
     sized(&mut app);
     let open = Document::read(&revisions("ayni.kcad")).expect("reads");
@@ -398,18 +304,13 @@ fn a_file_and_a_downloaded_revision_are_shown_and_compared() {
         7,
         "a file's store holds all its objects (reloaded, not synced)"
     );
-    // A revision downloaded to a file of the app's own.
-    let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Source(0, Source::Drawing))));
-    let temp = std::env::temp_dir().join(format!("kentos-ikinci-{}.kcad", std::process::id()));
-    std::fs::copy(revisions("oznitelik.kcad"), &temp).expect("copies");
-    app.revision_from_download("Revizyon 3", &temp);
-    assert!(!temp.exists(), "read, then removed");
+    // Another file in its place.
+    app.revision_from_file(0, &revisions("oznitelik.kcad"));
     let r = app
         .cad.split
         .as_ref()
         .and_then(|s| s.others[0].revision.as_ref())
         .expect("a revision");
-    assert_eq!(r.name, "Revizyon 3");
     assert_eq!(r.counts.changed, 3);
     // The drawing's edit marks follow the drawing: an edit that moves a parcel changes the counts.
     let before = r.counts;
@@ -436,19 +337,3 @@ fn a_file_and_a_downloaded_revision_are_shown_and_compared() {
     let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Source(0, Source::Drawing))));
 }
 
-/// UR2-042: the slider open on the temporal drawing, then a drawing with no time opened: the slider closes, its range
-/// is not the old drawing's, and opening it again says there is no time to show.
-#[test]
-fn a_drawing_without_time_closes_the_slider() {
-    let (mut app, _) = App::boot(None);
-    crate::temporal_scenes::opened(&mut app);
-    let task = app.run("time.slider");
-    crate::files_testing::drive(&mut app, task);
-    assert!(app.gis.time.slider.open && app.gis.time.slider.extent.is_some());
-    let plain = crate::files_testing::app_with_drawing();
-    let doc = plain.document.expect("a drawing");
-    let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
-    assert!(!app.gis.time.slider.open, "closed on a drawing without time");
-    assert!(!app.gis.time.slider.playing);
-    assert_eq!(app.gis.time.slider.extent, None, "no old range");
-}

@@ -169,7 +169,7 @@ impl App {
                 let input = w.input.clone();
                 let model = doc.model.clone();
                 let cancel = Arc::clone(&w.cancel);
-                return crate::db_connections::off_thread(
+                return crate::off_thread::off_thread(
                     move || {
                         kentos_native_application::blocks_convert::inspect(&model, &input, || {
                             cancel.load(Ordering::Relaxed)

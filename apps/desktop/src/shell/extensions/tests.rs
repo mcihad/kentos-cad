@@ -22,11 +22,9 @@ mod drawing_change;
 mod grants;
 mod l10n;
 mod late;
-mod pins;
 mod python;
 mod report;
 mod retired;
-mod submit;
 
 fn temp(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("kentos-eklentiler-{name}-{}", std::process::id()));
@@ -100,8 +98,8 @@ fn a_vertical_extensions_tab_shows_in_its_own_program_only() {
     assert_eq!(
         actions,
         [
-            &Action::Source(KENT.into(), "ortofoto".into()),
-            &Action::Form(KENT.into(), "bina-denetimi".into()),
+            &Action::Unavailable(super::ribbon::NO_SOURCES.into()),
+            &Action::Unavailable(super::ribbon::NO_FORMS.into()),
             &Action::Builtin("data.featureTable"),
         ]
     );
@@ -111,21 +109,8 @@ fn a_vertical_extensions_tab_shows_in_its_own_program_only() {
     gis.choose_tab(id);
     assert_eq!(gis.regular_tab(), "ext.tr.ornek.kent-rehberi.kent");
     let _ = gis.ribbon(false);
-    // Kaynaklar's Eklentilerden: the data source, whose it is.
-    let sources = gis.extension_sources();
-    assert_eq!(sources.len(), 1);
-    assert_eq!(
-        (
-            sources[0].0.as_str(),
-            sources[0].1.as_str(),
-            sources[0].2.id.as_str()
-        ),
-        (KENT, "Kent Rehberi", "ortofoto")
-    );
-    assert_eq!(super::kind_word(sources[0].2.kind), "WMTS");
-    // The same registry in KentOS Mimari: no tab, no source.
+    // The same registry in KentOS Mimari: no tab.
     let mimari = app(&root, Some(Module::Architecture));
-    assert!(mimari.extension_sources().is_empty());
     assert_eq!(mimari.extension_tabs().count(), 0);
     assert!(
         mimari
@@ -467,17 +452,13 @@ fn a_failing_extension_is_said_with_its_name_and_kept_in_its_log() {
     gis.document = Some(crate::document::Document::new(snapshot, None).expect("opens"));
 
     // Its data source, and the server does not answer.
-    let _ = gis.extensions_event(Event::OpenSource(KENT.into(), "ortofoto".into()));
-    let origin = gis.service_window.as_ref().and_then(|w| w.origin.clone());
-    assert_eq!(
-        origin,
-        Some((KENT.to_owned(), "Ortofoto (2026)".to_owned()))
+    gis.extension_failed(
+        KENT,
+        "veri kaynağı “Ortofoto (2026)”",
+        "source_unreachable",
+        "Servise bağlanılamadı.",
+        Some("Bağlantı reddedildi: harita.ornek.bel.tr:443"),
     );
-    let _ = gis.update(Message::Services(crate::services::app::Event::Window(
-        crate::services::window::Event::Connected(Err(
-            "Bağlantı reddedildi: harita.ornek.bel.tr:443".to_owned(),
-        )),
-    )));
     let said = gis.log.last().expect("said");
     assert_eq!(said.level, Level::Error);
     assert!(
@@ -626,7 +607,11 @@ fn komut_ara_finds_an_extensions_buttons_in_its_own_program() {
     let row = &rows[at];
     assert_eq!(
         (row.detail.as_ref(), row.enabled, row.revealable),
-        ("Kent Rehberi › Altlık · Kent Rehberi eklentisi", true, true)
+        (
+            "Mimari harita servisi ve veri tablosu açmaz; bu veri kaynağı burada kullanılmaz. · Kent Rehberi eklentisi",
+            false,
+            true
+        )
     );
     // By the extension's name: its own buttons, not the KentOS command it also shows (Öznitelik tablosu).
     gis.ribbon_search = "kent rehberi".into();
@@ -653,10 +638,6 @@ fn komut_ara_finds_an_extensions_buttons_in_its_own_program() {
     let _ = gis.ribbon(false);
     let _ = gis.extensions_event(Event::FlashEnd(hit.tab, hit.panel, hit.item));
     assert_eq!(gis.extensions.flash, None);
-    // Enter: what pressing it does (no drawing: the service window says so, nothing breaks).
-    gis.ribbon_search = "ortofoto".into();
-    let _ = gis.search_run(at);
-    assert!(gis.ribbon_search.is_empty());
     // KentOS Mimari: not its program's button.
     let mut mimari = app(&root, Some(Module::Architecture));
     mimari.ribbon_search = "ortofoto".into();
@@ -713,32 +694,17 @@ fn an_extensions_tab_and_its_buttons_have_key_tips() {
     // Typed: the tab opens, its buttons get tips; a builtin button too, where the program offers it.
     letter(&mut gis, "k");
     assert_eq!(gis.shown_tab(), tab);
-    let ortofoto = tip(&gis, TipKey::ExtItem(tab, 0, 0)).expect("Ortofoto's tip");
-    assert!(tip(&gis, TipKey::ExtItem(tab, 1, 0)).is_some(), "the form");
-    assert!(
-        tip(&gis, TipKey::ExtItem(tab, 2, 0)).is_some(),
-        "Öznitelik tablosu"
-    );
+    // Ortofoto and the form are off here: their buttons get no tip.
+    assert_eq!(tip(&gis, TipKey::ExtItem(tab, 0, 0)), None);
+    assert_eq!(tip(&gis, TipKey::ExtItem(tab, 1, 0)), None);
     let _ = gis.ribbon(false);
-    // What Ortofoto's tip runs: the source, as its button does.
+    // Ortofoto's data source is not used here: its button is off, so is its tip's control.
     let controls = gis.extension_tip_controls(tab);
     assert!(
-        matches!(
-            &controls[0],
-            (
-                TipKey::ExtItem(_, 0, 0),
-                label,
-                crate::ribbon_keys::TipAction::Run(Message::Extensions(Event::OpenSource(e, l)))
-            ) if label == "Ortofoto (2026)" && e == KENT && l == "ortofoto"
-        ),
-        "{:?}",
-        controls.iter().map(|(_, l, _)| l).collect::<Vec<_>>()
+        !controls
+            .iter()
+            .any(|(_, label, _)| label == "Ortofoto (2026)")
     );
-    // Typed in full, it runs and the tips go.
-    for c in ortofoto.chars() {
-        letter(&mut gis, &c.to_lowercase().to_string());
-    }
-    assert!(gis.key_tips.is_none(), "a control ran");
     let _ = std::fs::remove_dir_all(&root);
     let _ = std::fs::remove_dir_all(&bare_root);
 }

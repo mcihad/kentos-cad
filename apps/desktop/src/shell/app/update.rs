@@ -2,17 +2,12 @@
 //! of every message.
 
 use super::*;
-use crate::gis;
 
 impl App {
     pub fn subscription(&self) -> Subscription<Message> {
         // While the drawing has unsaved changes, the app looks every few seconds whether a
-        // recovery copy is due; a database project's unsent work goes to its device draft instead.
-        let unsaved = self.recovery.on()
-            && self
-                .document
-                .as_ref()
-                .is_some_and(|d| d.dirty() && !d.is_database());
+        // recovery copy is due.
+        let unsaved = self.recovery.on() && self.document.as_ref().is_some_and(|d| d.dirty());
         // The main window's events go to the shell's listeners as with one window; a secondary window's keys to its
         // own router, its close button, moves and resizes to the windows (windows/routing.rs, docs/adr/8060).
         let main = self.windows.main();
@@ -53,88 +48,13 @@ impl App {
             } else {
                 Subscription::none()
             },
-            // Toplu çalıştır: a running batch job is looked at every tick (processing/batch.rs).
-            if self.gis.processing.batch_running() {
-                Subscription::run(crate::processing::batch::ticks)
-            } else {
-                Subscription::none()
-            },
-            // A rebuild running as a job in the project tree (road_project_panel.rs, docs/adr/2440).
-            if self.cad.terrain_work.road_project.running() {
-                Subscription::run(crate::road_project_panel::ticks)
-            } else {
-                Subscription::none()
-            },
-            // A file dropped on the window goes to the SVG editor while it is open (style/svgedit/), else to
-            // Kaynaklar, which adds it by its kind (sources/, docs/adr/0599 §8).
-            crate::windows::routing::main_only(
-                main,
-                if self.cad.styles.svg_editor.is_some() {
-                    crate::style::svgedit::dropped
-                } else {
-                    crate::sources::dropped
-                },
-            ),
-            // A Kaynaklar row being dragged: the pointer and the button let go, wherever they are.
-            if self.gis.sources.drag.is_some() {
-                event::listen_with(crate::sources::dragging)
-            } else {
-                Subscription::none()
-            },
-            // The cloud's timers: autosave, the draft, following, the catalog's search.
-            if self.cloud.wants_ticks() {
-                Subscription::run(cloud::ticks)
-            } else {
-                Subscription::none()
-            },
-            // The sheet templates' library: its long poll's next wait, a retry, a run after events.
-            if self.cad.sheet_library.wants_ticks() {
-                Subscription::run(crate::sheet_library::ticks)
-            } else {
-                Subscription::none()
-            },
-            // The rasters' tiles as they are made (rasters/tiles.rs, docs/adr/0204 §5).
-            if crate::rasters::tiles::in_use() {
-                Subscription::run(crate::rasters::tiles::ready)
-            } else {
-                Subscription::none()
-            },
-            // The point clouds' nodes as they are made (pointclouds/service.rs, docs/adr/0207 §6).
-            if crate::pointclouds::service::in_use() {
-                Subscription::run(crate::pointclouds::ready)
-            } else {
-                Subscription::none()
-            },
-            // The map services' tiles as they come (services/, docs/adr/0208 §6).
-            if crate::services::in_use() {
-                Subscription::run(crate::services::ready)
-            } else {
-                Subscription::none()
-            },
+            // A file dropped on the window opens or goes in by its kind (dropped.rs).
+            crate::windows::routing::main_only(main, crate::dropped::dropped),
             // The drawing area's frames that left letters or images for the next (viewport/waiting.rs).
             Subscription::run(crate::viewport::waiting::woken),
-            // The data layers' parts as they are read and drawn (data_view.rs, docs/adr/9101 §6).
-            if crate::data_view::in_use() {
-                Subscription::run(crate::data_view::ready)
-            } else {
-                Subscription::none()
-            },
-            // A database table's mark asked every few seconds while Topoloji shows a check that read one (docs/adr/9182).
-            if self.topology_watches_marks() {
-                Subscription::run(crate::topology::marks_ticks)
-            } else {
-                Subscription::none()
-            },
             // The loaded external references' files, looked at every few seconds (xrefs_watch.rs, docs/adr/0349 §3).
             if self.xrefs_watching() {
                 Subscription::run(crate::xrefs_watch::ticks)
-            } else {
-                Subscription::none()
-            },
-            // Zaman sürgüsü's playback (temporal/, docs/adr/0210 §5): a tick is handled after the
-            // drawing showed the last step; the step itself waits for the speed.
-            if self.gis.time.slider.playing {
-                Subscription::run(crate::temporal::ticks)
             } else {
                 Subscription::none()
             },
@@ -156,30 +76,6 @@ impl App {
             } else {
                 Subscription::none()
             },
-            // A bind on its own thread: its job looked at and its bar moved each frame (exchange/binding.rs, docs/adr/0757).
-            if self.binding.is_some() {
-                window::frames().map(|_| {
-                    Message::Exchange(Box::new(crate::exchange::Event::Binding(
-                        crate::exchange::binding::Event::Frame,
-                    )))
-                })
-            } else {
-                Subscription::none()
-            },
-            // A topology check on its own thread: its bar moves each frame (topology/running.rs, docs/adr/0756).
-            if self.gis.topology.running.is_some() {
-                window::frames()
-                    .map(|_| Message::Gis(gis::Event::Topology(crate::topology::Event::Frame)))
-            } else {
-                Subscription::none()
-            },
-            // İstatistik's summaries, a few fields a frame (statistics/, docs/adr/0227 §11).
-            if self.stats_counting() {
-                window::frames()
-                    .map(|_| Message::Gis(gis::Event::Statistics(crate::statistics::Event::Count)))
-            } else {
-                Subscription::none()
-            },
             // While the key tips show (or Alt is down alone): a click or the
             // window losing the focus sends them away (ribbon_keys.rs).
             if self.key_tips.is_some() || self.alt_armed {
@@ -198,21 +94,7 @@ impl App {
         // What the hooks after the message are told of the program before it (after.rs).
         let pass = crate::after::Pass::before(self, &message);
         let held = self.window_over();
-        // What an import brings into a CBS project goes into its tables (docs/adr/9196 §2): the layers its data would
-        // keep in the project file before and after an import window's message; without a place yet, the import asks
-        // for it once (docs/adr/9321 §3). A run's or a tool's output layers do not stop the work to ask: Kaydet's window
-        // lists them with the rest (9321's addendum).
-        let watch = matches!(message, Message::Exchange(_));
-        let in_file = watch.then(|| self.data_held_in_file());
         let task = self.handle(message);
-        if let Some(before) = in_file {
-            let new: Vec<(String, String)> = self
-                .data_held_in_file()
-                .into_iter()
-                .filter(|l| !before.contains(l))
-                .collect();
-            self.data_into_tables(new);
-        }
         // Every feature looks at what the message changed, in the order of the program's list (after_list.rs).
         let task = self.after(task, &pass);
         // A window that opens over the drawing has the keyboard: a text box under
@@ -256,10 +138,6 @@ impl App {
         let model = &doc.model;
         self.selection
             .retain(|slot| model.get(slot).is_some() && model.isolation_shown(slot));
-        // The slider's range follows the drawing (docs/adr/0210 §5).
-        self.time_refresh();
-        // A new object its layer's filter leaves out is said (docs/adr/0211 §3).
-        self.say_hidden_new();
         self.follow_map();
         // Kat görünümü with Etkin kat as the drawing has its levels now (docs/adr/0715).
         self.sync_level_view();
@@ -332,7 +210,7 @@ impl App {
             if module_closes
                 || matches!(
                     self.dialog,
-                    Some(Dialog::Gis(gis::GisDialogKind::AttributeValues))
+                    Some(Dialog::Cad(crate::cad::CadDialogKind::AttributeValues))
                 )
             {
                 self.close_dialog();
@@ -483,7 +361,6 @@ impl App {
                     return self.python_check();
                 }
             }
-            Message::Gis(inner) => return self.gis_event(inner),
             Message::Cad(inner) => return self.cad_event(inner),
 
             Message::QualityFormRows(rows) => self.quality_form_rows(rows),
@@ -499,33 +376,8 @@ impl App {
             Message::LogFrame => self.log_frame(Instant::now()),
             Message::LogScrolled(viewport) => self.log_scrolled(viewport),
             Message::LayoutSave => self.layout.write(Instant::now(), false),
-            Message::BandRead(read) => self.band_read(read),
             Message::WindowResized(size) => self.window_resized(size),
             Message::DeviceScale(scale) => kentos_ui::widget::brand::set_device_scale(scale),
-            // The next frame draws them; the bottom panel shows the pyramids' progress.
-            Message::RastersReady => {
-                // A raster's address changed: it is read again, said once (docs/adr/0642 §2).
-                for words in crate::rasters::tiles::service().notices() {
-                    self.say(Level::Info, words);
-                }
-            }
-            // The next frame draws them; the panel shows the indexes' progress.
-            Message::CloudsReady => {}
-            // The next frame draws them; a service that failed is said once.
-            Message::ServicesReady => {
-                for text in crate::services::hub().take_notices() {
-                    self.warn(text);
-                }
-            }
-            // The next frame draws them; a table that failed is said once.
-            Message::DataReady => {
-                for text in crate::data_view::service().take_notices() {
-                    self.warn(text);
-                }
-                self.sync_data_labels();
-            }
-            Message::Services(event) => return self.services_event(event),
-
             Message::CommandCancelled => {
                 self.line_focused = false;
                 return self.run("tool.cancel");
@@ -544,12 +396,6 @@ impl App {
             Message::PromptOption(key) => return self.prompt_option(key),
             Message::PromptChoice(key, typed) => return self.prompt_choice(key, &typed),
             Message::PointCalc(kind) => return self.start_point_calc(kind),
-
-            Message::MapCrsClose => {
-                if self.shows(&crate::map_crs::MAP_CRS) {
-                    self.dialog = None;
-                }
-            }
             Message::GridsLooked(looked) => self.grids_looked(looked),
             Message::Module(event) => return self.module_event(event),
             Message::Dialog(event) => return self.dialog_event(event),
@@ -564,6 +410,7 @@ impl App {
             Message::CursorValueSubmit(token) => return self.value_field_submit(token),
             Message::InputFocusLost => self.input_focus_lost(),
             Message::CapturedEscape => unreachable!("checked before dispatch"),
+            Message::FileDropped(path) => return self.drop_drawing(path),
             Message::ScopedReply { .. } | Message::ExchangeReply { .. } => {
                 unreachable!("checked before dispatch")
             }
@@ -608,7 +455,6 @@ impl App {
             Message::RibbonSearchRun(index) => return self.search_run(index),
             Message::RibbonSearchReveal(index) => return self.search_reveal(index),
             Message::RibbonFlashEnd(id) => self.search_flash_end(id),
-            Message::RibbonModelFlashEnd(id) => self.search_model_flash_end(&id),
 
             Message::DropLock(length) => self.drop_lock(length),
 
@@ -659,62 +505,24 @@ impl App {
                 if doc.disk.is_none() {
                     doc.disk = doc.path.as_deref().and_then(crate::document::disk_stamp);
                 }
-                // Bound GeoPackages moved with the project are found again (docs/adr/0506); a project kept in a
-                // GeoPackage finds its layers' files from that file (docs/adr/9107 §3).
-                let place = doc
-                    .path
-                    .clone()
-                    .or_else(|| doc.stored_source().and_then(|s| s.file()));
-                let located = match place {
-                    Some(path) if doc.cloud_source().is_none() => {
-                        kentos_native_application::source_places::relocate(&mut doc.model, &path)
-                    }
-                    _ => Default::default(),
-                };
-                // The grids it names found beside it too: a delivery package's izgaralar/ (docs/adr/3580).
-                let grids = match doc.path.clone() {
-                    Some(path) if doc.cloud_source().is_none() => {
-                        kentos_native_application::project_grids::find(&doc.model, &path)
-                    }
-                    _ => Vec::new(),
-                };
-                match doc.cloud_source() {
-                    Some(source) => self.say(
-                        Level::Success,
-                        format!(
-                            "“{}” bulut projesi açıldı ({}, {}): {} nesne.",
-                            doc.name(),
-                            source.workspace,
-                            cloud::words::storage_title(source.storage()),
-                            doc.entity_count()
-                        ),
-                    ),
-                    None => match doc.stored_source() {
-                        Some(s) => self.output(format!(
-                            "“{}” projesi açıldı ({}): {} katman.",
-                            s.name,
-                            s.place(),
-                            doc.layer_count()
-                        )),
-                        None => self.output(format!(
-                            "{} açıldı: {} nesne, {} katman.",
-                            doc.shown_name(),
-                            doc.entity_count(),
-                            doc.layer_count()
-                        )),
-                    },
-                }
+                // The grids it names found beside it: a delivery package's izgaralar/ (docs/adr/3580).
+                let grids = doc.path.clone().map_or_else(Vec::new, |path| {
+                    kentos_native_application::project_grids::find(&doc.model, &path)
+                });
+                self.output(format!(
+                    "{} açıldı: {} nesne, {} katman.",
+                    doc.shown_name(),
+                    doc.entity_count(),
+                    doc.layer_count()
+                ));
                 if doc.legacy {
                     self.output(
                         "Dosya eski biçimde (KCAD v1). Kaydet, yeni biçimde (v2) yazmak için yer sorar; eski dosyanın üzerine kendiliğinden yazmaz.",
                     );
                 }
-                // What its file left out given back from this device (docs/adr/9111 §3).
-                self.journal_opened(&mut doc);
                 self.show_document(*doc);
                 // The level and view the drawing was saved with (docs/adr/0720 §1).
                 self.say_level_state();
-                self.say_located(&located);
                 // Docs/adr/3580: the grids taken from beside the file, and any it names that are nowhere.
                 if let Some(words) = kentos_native_application::project_grids::said(&grids) {
                     let lost = grids
@@ -735,27 +543,6 @@ impl App {
             Message::Saved(Some(Ok(written))) => {
                 match &mut self.document {
                     Some(doc) if doc.session == written.session => {
-                        // “Yerel dosyaya kaydet” (cloud/file_follow.rs): the work is in the
-                        // file now, so a save of it kept for the project goes, and the
-                        // drawing leaves the project, which stays as it is.
-                        let detached = self
-                            .cloud
-                            .detaching
-                            .take()
-                            .filter(|(session, _)| {
-                                *session == doc.session && doc.cloud_source().is_some()
-                            })
-                            .map(|(_, name)| name);
-                        if detached.is_some()
-                            && let Some(held) = self
-                                .cloud
-                                .held
-                                .as_mut()
-                                .filter(|h| h.session == doc.session && h.kept_save)
-                            && held.replica.clear_save().is_ok()
-                        {
-                            held.kept_save = false;
-                        }
                         doc.saved(written.path.clone(), written.revision);
                         let later = if doc.dirty() {
                             " Kayıt sürerken yapılan değişiklikler kaydedilmedi."
@@ -763,10 +550,6 @@ impl App {
                             ""
                         };
                         self.output(format!("Kaydedildi: {}.{later}", written.path.display()));
-                        if let Some(name) = detached {
-                            self.cloud.file_conflict = None;
-                            self.output(crate::cloud::revisions::texts::detached(&name));
-                        }
                         self.recovery_saved();
                         self.remember_file();
                         // Its view, so a crash later still opens it where it was saved (last_views.rs).
@@ -814,7 +597,7 @@ impl App {
                     // word of 27 November 2026, docs/adr/9347), not said only in the history while the window stays.
                     self.dialog = Some(Dialog::Unsaved(Then::Close(window)));
                 } else {
-                    // Unsent cloud work to its draft first, else the question (cloud/leaving.rs).
+                    // The question when something would be lost (leaving.rs).
                     return self.leave(Then::Close(window));
                 }
             }
@@ -822,7 +605,6 @@ impl App {
                 Some(Dialog::Unsaved(then)) => {
                     // The unsaved changes are dropped on purpose: their recovery copy goes too.
                     self.recovery.discard();
-                    self.cloud.leave_failure = None;
                     return self.proceed(then);
                 }
                 Some(Dialog::Cad(kind)) => self.cad_dialog_confirmed(kind),
@@ -839,13 +621,11 @@ impl App {
                 if let Some(Dialog::Unsaved(then)) = self.dialog.take()
                     && let Some(session) = self.document.as_ref().map(|d| d.session)
                 {
-                    self.cloud.leave_failure = None;
                     self.save_then = Some((session, then));
                     return self.update(Message::Run("file.save"));
                 }
             }
             Message::DialogClosed => self.close_dialog(),
-            Message::Cloud(event) => return self.cloud_event(*event),
             Message::Exchange(event) => {
                 let task = self.exchange_event(*event);
                 return self.exchange_scoped(task);
@@ -860,7 +640,6 @@ impl App {
             Message::Opening(event) => return self.opening_event(event),
             Message::Saving(event) => return self.saving_event(event),
             Message::Recovery(event) => return self.recovery_event(event),
-            Message::ServerChecked(answer) => self.server_checked(answer),
             Message::OverlapLayer(id) => self.toggle_overlap_layer(id),
             Message::OverlapLayersMode => self.choose_overlap(kentos_interaction::Overlap::Layers),
             Message::OverlapLayersDone => {

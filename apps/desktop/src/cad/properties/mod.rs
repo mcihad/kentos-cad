@@ -46,7 +46,7 @@ use kentos_commands::{
 use kentos_domain::Slot;
 use kentos_interaction::elevation::{self, Change};
 use kentos_interaction::properties;
-use kentos_ui::icon::{Icon, icon};
+use kentos_ui::icon::icon;
 use kentos_ui::label;
 use kentos_ui::style;
 use kentos_ui::widget::property_grid::{self, PropertySheet};
@@ -65,8 +65,6 @@ pub enum Event {
     /// Only narrow the property inspector; preserve the actual scene selection.
     Kind(Option<String>),
     /// Browse one point inside the current selection without changing its other members.
-    SurveyPoint(Slot),
-    Query,
     /// A section's header: closes or opens it.
     Toggle(&'static str),
     /// A user-defined heading has an owned, definition-scoped key.
@@ -111,7 +109,6 @@ pub enum Event {
     /// project's library, the picture embedded (docs/adr/0192 §2).
     EmbedImage(Slot),
     /// Kaynak ▾'s Göm of a linked raster (docs/adr/0204 §8).
-    EmbedRaster(Slot),
     /// A wall's own field chosen (Hiza, Stil, Uçlar, Kat, Tadilat durumu): written through `cad.walls.edit` (docs/adr/0339 §6).
     Wall(Slot, kentos_commands::WallChange),
     /// A wall's joins (docs/adr/0340 §6).
@@ -305,7 +302,6 @@ pub enum Field {
     /// A point's Y (east) and X (north).
     PointX(Slot),
     PointY(Slot),
-    SurveyPoint(Slot, crate::points::edit::EditColumn),
     /// A line's end or a circle's centre coordinate, or a circle's radius, typed in the project's unit.
     Geometry(Slot, Coord),
     DimensionOffset(Slot),
@@ -328,9 +324,6 @@ pub enum Field {
     TextAngle(Slot),
     /// An attribute, by its key.
     Attribute(Slot, String),
-    /// A field of a data layer's row Bilgi shows and the drawing does not hold (its layer, its key, the field's name):
-    /// written by taking the row into the layer's edit session first, as the table's cell does.
-    DataRow(String, i64, String),
     /// A dynamic block's insert's typed value, by its parameter's name (docs/adr/0319 §3).
     Parameter(Slot, String),
     /// An attribute of several objects, by its key (Ortak öznitelikler, docs/adr/0286).
@@ -454,8 +447,6 @@ pub enum Field {
     DimensionTolerance(Vec<Slot>, bool),
     /// Kots' offset from their level, metres (docs/adr/0721 §2): Fark.
     DimensionLevelOffset(Vec<Slot>),
-    /// Topoloji's Gerekçe (docs/adr/4600): the words a finding's mark is written with, the tab's own; no drawing change.
-    TopologyReason,
 }
 
 /// What Öznitelikler's dimension rows ask of `cad.dimensions.edit` (docs/adr/0321 §4).
@@ -557,7 +548,6 @@ pub type PanelKey = (u64, u64, u64, u64);
 #[derive(Default)]
 pub(crate) struct InspectScope {
     kind: Option<(u64, u64, String)>,
-    survey_point: Option<(u64, u64, Slot)>,
     epoch: u64,
 }
 
@@ -705,150 +695,6 @@ pub fn survey_state_words(s: kentos_commands::SurveyState) -> &'static str {
         S::Stale => "Güncel değil",
         S::Missing => "Nesnesi yok",
     }
-}
-
-/// Kaynağı (docs/adr/1200 §4): the object's role in the map's work, its item, the source it was derived from, the
-/// source's revision then (its first 12 hex digits), the operation and whether it is up to date; none outside a map
-/// project's work structure.
-/// An accepted GNSS point's measurement (docs/adr/1340 §1, §6): its mark, record and revision, its state and why,
-/// its method and solutions with their roles, the mark's height, σ, the epoch it is given in, the coordinate chain and
-/// its older results; or the accepted points an object was made from. HDOP and a fix are not accuracies.
-fn survey_section(doc: &Document, slot: Slot) -> Option<rows::Section> {
-    let uid = doc.model.uid(slot)?.to_string();
-    let found = kentos_native_application::map_survey::object_of(&doc.model, &uid)?;
-    let mut out = Vec::new();
-    if let Some(p) = &found.point {
-        let r = &p.result;
-        out.push(rows::Row::text("İşaret", p.mark.clone()));
-        out.push(rows::Row::text(
-            "Kabul edilen nokta",
-            format!("{} · {}. revizyon", p.id, r.revision),
-        ));
-        out.push(rows::Row::text("Durum", survey_state_words(p.state)));
-        for why in &p.why {
-            out.push(rows::Row::note(why));
-        }
-        out.push(rows::Row::text("Yöntem", r.method.title()));
-        for s in &found.solutions {
-            let mut roles = Vec::new();
-            if s.latest {
-                roles.push("son ölçülen");
-            }
-            if s.accepted {
-                roles.push("kabul edilen");
-            }
-            if s.adjusted {
-                roles.push("dengelemede");
-            }
-            if s.excluded.is_some() {
-                roles.push("dışlandı");
-            }
-            out.push(rows::Row::text(
-                s.id.clone(),
-                format!("{} · {}", survey_kind_words(s.kind), roles.join(", ")),
-            ));
-        }
-        out.push(rows::Row::text(
-            "İşaret yüksekliği",
-            format!("{:.3} m (elipsoit)", r.height),
-        ));
-        if let Some(g) = r.sigma {
-            out.push(rows::Row::text(
-                "σ K/D/Y",
-                format!(
-                    "{:.1} / {:.1} / {:.1} mm",
-                    g[0] * 1000.0,
-                    g[1] * 1000.0,
-                    g[2] * 1000.0
-                ),
-            ));
-        }
-        out.push(rows::Row::text(
-            "Epok",
-            r.target_epoch
-                .map_or_else(|| "söylenmedi".to_owned(), |e| format!("{e:.2}")),
-        ));
-        out.push(rows::Row::text(
-            "Koordinat zinciri",
-            if r.chain == "complete" {
-                "Tam"
-            } else {
-                "Sınırlı: hassas dönüşüm sayılmaz"
-            },
-        ));
-        if p.history > 0 {
-            out.push(rows::Row::text(
-                "Eski sonuç",
-                format!("{} (raporları korunur)", p.history),
-            ));
-        }
-    }
-    if let Some(u) = &found.used {
-        out.push(rows::Row::text(
-            "Dayandığı kayıt",
-            format!("{} · {}", u.id, u.operation),
-        ));
-        out.push(rows::Row::text("Güncellik", survey_state_words(u.state)));
-        for why in &u.why {
-            out.push(rows::Row::note(why));
-        }
-    }
-    Some(rows::Section {
-        id: "mapSurvey".into(),
-        title: "GNSS ölçümü".into(),
-        rows: out,
-    })
-}
-
-fn map_work_section(doc: &Document, slot: Slot) -> Option<rows::Section> {
-    let uid = doc.model.uid(slot)?.to_string();
-    let found = kentos_native_application::map_work::source_of(&doc.model, &uid)?;
-    let work = doc.model.map_work()?;
-    let name = |id: &Option<String>| {
-        id.as_deref().map(|i| {
-            work.item(i)
-                .map_or_else(|| i.to_owned(), |w| format!("{} ({i})", w.name))
-        })
-    };
-    let role = match found.role {
-        kentos_commands::WorkObjectRole::Source => "Kaynak veri",
-        kentos_commands::WorkObjectRole::Derived => "Kaynaktan türetildi",
-        kentos_commands::WorkObjectRole::Free => "Bağımsız çizim",
-    };
-    let mut out = vec![rows::Row::text("Rol", role)];
-    if let Some(item) = name(&found.item) {
-        out.push(rows::Row::text("İş öğesi", item));
-    }
-    if found.role == kentos_commands::WorkObjectRole::Derived
-        && let Some(source) = name(&found.source)
-    {
-        out.push(rows::Row::text("Kaynağı", source));
-    }
-    if let Some(r) = &found.revision {
-        out.push(rows::Row::text(
-            "Kaynak revizyonu",
-            r.chars().take(12).collect::<String>(),
-        ));
-    }
-    if let Some(op) = &found.operation {
-        out.push(rows::Row::text("Üretim işlemi", op.clone()));
-    }
-    if let Some(current) = found.current {
-        out.push(rows::Row::text(
-            "Güncellik",
-            if current {
-                "Güncel"
-            } else {
-                "Güncel değil: kaynağı değişti"
-            },
-        ));
-    }
-    out.push(rows::Row::text("Kimlik", uid));
-    Some(rows::Section {
-        id: "mapWork".into(),
-        title: "Kaynağı".into(),
-        rows: out,
-    })
 }
 
 mod panel;

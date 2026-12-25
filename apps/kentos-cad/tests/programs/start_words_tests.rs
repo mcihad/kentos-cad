@@ -1,4 +1,4 @@
-//! Each module's program in its own words (plan/bakim.md BK-35): the start page reads what the program makes and
+//! The program in its own words: the start page reads what the program makes and
 //! opens from the module's profile; the shell names no module for them.
 
 use iced::Size;
@@ -19,8 +19,7 @@ fn started(module: Module, size: Size) -> App {
 #[test]
 fn a_module_s_start_page_says_its_own_words() {
     let size = Size::new(1280.0, 800.0);
-    let mut all = std::collections::BTreeSet::new();
-    for module in Module::ALL {
+    for module in [Module::Architecture] {
         let words = crate::module_profile::profile(module).program();
         let app = started(module, size);
         let mut snapshot = offscreen(size);
@@ -31,13 +30,10 @@ fn a_module_s_start_page_says_its_own_words() {
                 module.id()
             );
         }
-        all.insert(words.makes);
     }
-    // Each module's own, not the words of every module at once.
-    assert_eq!(all.len(), Module::ALL.len());
 }
 
-/// The four start pages, for a person to look at:
+/// The start page, for a person to look at:
 ///
 /// ```text
 /// cargo test -p kentos-cad start_words_tests::screens -- --ignored --nocapture
@@ -49,7 +45,7 @@ fn screens() {
         .join("../../.run/gui-evidence/modul-baslangic");
     std::fs::create_dir_all(&out).expect("a folder for the pictures");
     let size = Size::new(1100.0, 650.0);
-    for module in Module::ALL {
+    for module in [Module::Architecture] {
         let app = started(module, size);
         let mut snapshot = kentos_ui::snapshot::Snapshot::new(size).expect("a renderer");
         let file = out.join(format!("baslangic-{}.png", module.id()));

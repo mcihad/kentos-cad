@@ -32,9 +32,6 @@ pub struct Parked {
         crate::active_level::Chosen,
         kentos_interaction::level_view::LevelView,
     ),
-    /// Its Hesap windows' tables, solutions and names (UR2-049: one drawing's levelling went on in the next), its
-    /// window closed.
-    calc: crate::calc::Calc,
     /// Its Nokta name series, code and height (UR2-060).
     point: (
         kentos_interaction::Name,
@@ -88,7 +85,7 @@ impl DocTabs {
     pub fn unsaved(&self) -> Vec<String> {
         self.parked
             .iter()
-            .filter(|p| p.document.dirty() && !p.document.is_database())
+            .filter(|p| p.document.dirty())
             .map(|p| p.document.name().to_owned())
             .collect()
     }
@@ -110,18 +107,8 @@ impl App {
                 "{what} çalışıyor; bitince ya da Durdur'dan sonra çizim değiştirilebilir."
             ));
         }
-        if self.opening.is_some() || self.cloud.opening.is_some() {
+        if self.opening.is_some() {
             return Some("Bir çizim açılıyor; açılış bitince çizim değiştirilebilir.".into());
-        }
-        if self
-            .document
-            .as_ref()
-            .is_some_and(|d| d.cloud_source().is_some())
-        {
-            return Some(
-                "Bulut projesi sekmede bekletilemez: bağlantısı ekrandaki çizimi izler. Yeni çizimi bu sekmede açın ya da projeyi kapatın."
-                    .into(),
-            );
         }
         None
     }
@@ -150,7 +137,6 @@ impl App {
                 std::mem::take(&mut self.active_level),
                 std::mem::take(&mut self.level_view),
             ),
-            calc: std::mem::take(&mut self.gis.calc).set_aside(),
             point: self.memory.take_point(),
         };
         let at = self.doc_tabs.at.min(self.doc_tabs.parked.len());
@@ -184,13 +170,11 @@ impl App {
             selection,
             views,
             level,
-            calc,
             point,
         } = self.doc_tabs.parked.remove(index);
         self.doc_tabs.at = index;
         let name = document.display_name().into_owned();
         self.show_document(document);
-        self.gis.calc = calc;
         self.memory.give_point(point);
         self.viewport.put_camera(camera);
         self.selection = selection;
@@ -209,8 +193,8 @@ impl App {
                 return iced::Task::none();
             };
             let name = behind.display_name().into_owned();
-            // Nothing unsaved, not a cloud project's: it goes where it stands, the front drawing as it is.
-            if !behind.dirty() && behind.cloud_source().is_none() {
+            // Nothing unsaved: it goes where it stands, the front drawing as it is.
+            if !behind.dirty() {
                 self.doc_tabs.parked.remove(kp);
                 if kp < self.doc_tabs.at {
                     self.doc_tabs.at -= 1;
@@ -231,11 +215,7 @@ impl App {
                 return iced::Task::none();
             }
         }
-        if let Some(why) = self.tabs_held().filter(|_| {
-            self.document
-                .as_ref()
-                .is_none_or(|d| d.cloud_source().is_none())
-        }) {
+        if let Some(why) = self.tabs_held() {
             self.warn(why);
             return iced::Task::none();
         }
@@ -245,7 +225,6 @@ impl App {
     /// The drawing on screen goes; the tab after it (else before it) comes in front.
     pub(crate) fn close_tab_now(&mut self) {
         let name = self.document.as_ref().map(|d| d.name().to_owned());
-        self.close_cloud_project();
         self.leave_document_interaction();
         self.document = None;
         let next = if self.doc_tabs.at < self.doc_tabs.parked.len() {
@@ -261,12 +240,10 @@ impl App {
                     selection,
                     views,
                     level,
-                    calc,
                     point,
                 } = self.doc_tabs.parked.remove(index);
                 self.doc_tabs.at = index;
                 self.show_document(document);
-                self.gis.calc = calc;
                 self.memory.give_point(point);
                 self.viewport.put_camera(camera);
                 self.selection = selection;
@@ -478,9 +455,9 @@ fn canonical(p: &std::path::Path) -> std::path::PathBuf {
     std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf())
 }
 
-/// Whether the drawing's own file (not a cloud project's copy) is at the canonical place `want`.
+/// Whether the drawing's own file is at the canonical place `want`.
 fn is_file(d: &Document, want: &std::path::Path) -> bool {
-    d.path.as_deref().is_some_and(|p| canonical(p) == want) && d.cloud_source().is_none()
+    d.path.as_deref().is_some_and(|p| canonical(p) == want)
 }
 
 #[cfg(test)]
@@ -649,11 +626,11 @@ mod tests {
         app.show_document(crate::document::Document::new(snapshot, None).unwrap());
         let block = app.document.as_ref().unwrap().model.blocks()[0].id;
         app.open_attribute_values(block);
-        assert!(app.gis.attribute_values.is_some());
+        assert!(app.cad.attribute_values.is_some());
         let before = app.document.as_ref().unwrap().model.to_snapshot_v2();
         let _ = app.update(Message::CapturedEscape);
         assert!(
-            app.gis.attribute_values.is_none(),
+            app.cad.attribute_values.is_none(),
             "one Esc cancels even when a text field consumed it"
         );
         assert_eq!(
@@ -662,12 +639,9 @@ mod tests {
         );
         app.open_attribute_values(block);
         app.show_document(drawing(1));
-        assert!(app.gis.attribute_values.is_none());
+        assert!(app.cad.attribute_values.is_none());
         assert!(app.dialog.is_none());
         let before = app.document.as_ref().unwrap().model.to_snapshot_v2();
-        let _ = app.update(Message::Gis(crate::gis::Event::AttributeValues(
-            crate::attribute_values::Event::Place,
-        )));
         assert_eq!(
             app.document.as_ref().unwrap().model.to_snapshot_v2(),
             before
@@ -824,8 +798,6 @@ mod tests {
                 said.contains("başka bir sekmede açık") && said.contains("Parsel.kcad"),
                 "{said}"
             );
-            let _ = app.start_save(Target::Copy(over));
-            assert!(app.saving.is_none());
         }
         assert_eq!(
             std::fs::read_to_string(&theirs).expect("kept"),

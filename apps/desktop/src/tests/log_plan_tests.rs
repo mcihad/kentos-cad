@@ -5,7 +5,7 @@
 use kentos_interaction::Level;
 use serde_json::Value;
 
-use crate::cloud::local_time::Zone;
+use crate::local_time::Zone;
 use crate::log_plan::{self as plan, Listing, Log};
 
 fn fixture() -> Value {
@@ -42,14 +42,7 @@ fn the_panels_words_tabs_and_levels_are_the_webs() {
         [
             plan::TAB_HISTORY,
             plan::TAB_COORDS,
-            plan::TAB_POINTS,
-            plan::TAB_TABLE,
-            plan::TAB_STATISTICS,
-            plan::TAB_CHART,
             plan::TAB_SEARCH,
-            plan::TAB_ADDRESS,
-            plan::TAB_TOPOLOGY,
-            plan::TAB_SERVICE_INFO,
             plan::TAB_MESSAGES
         ]
     );

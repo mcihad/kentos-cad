@@ -153,34 +153,6 @@ fn link(app: &mut App) {
     )));
 }
 
-/// Bilgi kartı ve eylemler on Parsel, 101/5 selected for the preview.
-fn layer_card(app: &mut App) {
-    opened(app);
-    app.selection.set([Slot(1)]);
-    let _ = app.open_layer_info(Some("parsel".to_owned()));
-    app.photos_now();
-}
-
-/// Konumlu fotoğraflar over four EXIF fixtures: two placed (one dated by its
-/// GPS clock), one without GPS, one with a broken GPS.
-fn photo_import(app: &mut App) {
-    opened(app);
-    let folder = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/exif/v1");
-    let files = ["konum.jpg", "gps-saati.jpg", "gpssiz.jpg", "yarim-gps.jpg"]
-        .into_iter()
-        .map(|name| {
-            let path = folder.join(name);
-            let bytes = std::fs::read(&path).expect("the fixture reads");
-            crate::exchange::photo_import::PhotoFile {
-                name: name.to_owned(),
-                path,
-                bytes: bytes.into(),
-            }
-        })
-        .collect();
-    app.photo_import_now(files);
-}
-
 pub(crate) fn scenes() -> Vec<Scene> {
     vec![
         ("ekler-oznitelikler", properties),
@@ -192,8 +164,6 @@ pub(crate) fn scenes() -> Vec<Scene> {
         ("ekler-duzenle-kirp", photo_crop),
         ("ekler-duzenle-oran", photo_ratio),
         ("ekler-adres", link),
-        ("ekler-bilgi-karti", layer_card),
-        ("ekler-konumlu", photo_import),
     ]
 }
 

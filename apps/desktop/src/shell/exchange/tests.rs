@@ -7,7 +7,7 @@ use std::path::PathBuf;
 
 use kentos_commands::{Entity, LayerNodeType};
 
-use super::{Event, Window, coord_export, coord_import, drawing_import, dxf_export};
+use super::{Event, Window, drawing_import, dxf_export};
 use crate::app::{App, Dialog, Message, Picker};
 use crate::files_testing::{app_with_drawing, drive, last_said, scratch};
 
@@ -32,52 +32,6 @@ pub(super) fn said(app: &App, start: &str) -> bool {
     app.log
         .lines()
         .any(|l| l.level != kentos_interaction::Level::Command && l.text.starts_with(start))
-}
-
-/// A worker's answer is its own window's (docs/adr/9401 §5): a file still being written when its window was closed and
-/// another opened finishes without closing that other window, and says what it wrote.
-#[test]
-fn a_late_answer_does_not_close_another_window() {
-    let mut app = app_with_drawing();
-    let path = scratch("gec-yanit").join("nesneler.csv");
-    run(&mut app, "file.export.csv");
-    assert!(matches!(app.exchange, Some(Window::CsvExport(_))));
-    // Kaydet: the write starts on a thread of its own; its answer is held back here.
-    let writing = app.update(Message::Exchange(Box::new(Event::Csv(
-        super::csv_exchange::Event::SavePicked(Some(path.clone())),
-    ))));
-    // Meanwhile the window is closed and DXF dışa aktar opened.
-    app.close_exchange();
-    run(&mut app, "file.export.dxf");
-    assert!(matches!(app.exchange, Some(Window::DxfExport(_))));
-    drive(&mut app, writing);
-    assert!(path.exists(), "the file is written");
-    assert!(
-        matches!(app.exchange, Some(Window::DxfExport(_))) && app.shows(&crate::exchange::EXCHANGE),
-        "the other window stays open"
-    );
-    assert!(
-        said(&app, &format!("{} yazıldı", path.display())),
-        "{}",
-        last_said(&app)
-    );
-}
-
-/// A worker's failure is said when its window is gone (docs/adr/9401 §5): it was written on the window only, and a
-/// write that failed after its window was closed said nothing at all.
-#[test]
-fn a_late_failure_is_said() {
-    let mut app = app_with_drawing();
-    // A folder: no file can be written in its place.
-    let folder = scratch("gec-hata");
-    run(&mut app, "file.export.csv");
-    let writing = app.update(Message::Exchange(Box::new(Event::Csv(
-        super::csv_exchange::Event::SavePicked(Some(folder)),
-    ))));
-    app.close_exchange();
-    drive(&mut app, writing);
-    assert!(app.exchange.is_none());
-    assert!(said(&app, "CSV yazılamadı."), "{}", last_said(&app));
 }
 
 pub(super) fn count(app: &App) -> usize {
@@ -189,131 +143,6 @@ fn layers_left_out_bring_nothing_and_none_chosen_imports_nothing() {
             &crate::exchange::EXCHANGE
         )))
     );
-}
-
-#[test]
-fn a_coordinate_list_goes_to_a_new_point_layer_named_after_the_file() {
-    let mut app = app_with_drawing();
-    app.picker = Picker::File(fixture("aplikasyon.ncn"));
-    let before = count(&app);
-    run(&mut app, "file.import.ncn");
-    send(&mut app, Event::CoordImport(coord_import::Event::Run));
-    assert_eq!(app.dialog, None, "{:?}", app.exchange);
-    let model = &app.document.as_ref().expect("open").model;
-    assert_eq!(model.len() - before, 4);
-    let layer = model
-        .layers()
-        .leaves()
-        .into_iter()
-        .find(|l| l.name == "aplikasyon")
-        .expect("a layer named after the file")
-        .clone();
-    assert_eq!(layer.style.color, "ink");
-    assert!(layer.style.point.is_some() && layer.style.label.is_some());
-    // Coordinates exactly as written: Y is east (x), X north (y).
-    let first = model.by_layer(&layer.id).next().expect("a point").clone();
-    let Entity::Point(p) = first else {
-        panic!("a point")
-    };
-    assert_eq!(
-        (p.p.x, p.p.y, p.z),
-        (452_345.123, 4_412_345.678, Some(105.2))
-    );
-    assert_eq!(p.base.label.as_deref(), Some("1001"));
-    assert_eq!(
-        last_said(&app),
-        "“aplikasyon.ncn”: 4 nokta “aplikasyon” katmanına alındı (yeni katman). Tek adımda geri alınabilir."
-    );
-}
-
-/// A workbook is no coordinate list (docs/adr/0223 §6): the window reads
-/// nothing from it, says where its points come in and imports nothing.
-#[test]
-fn a_workbook_in_the_coordinate_list_window_points_to_tablodan_nokta() {
-    let mut app = app_with_drawing();
-    app.picker = Picker::File(
-        std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../../fixtures/processing/v1/nokta-wgs84.ods"),
-    );
-    let before = count(&app);
-    run(&mut app, "file.import.ncn");
-    let Some(Window::CoordImport(state)) = &app.exchange else {
-        panic!("the coordinate list window");
-    };
-    let read = state.last_read().expect("read");
-    assert_eq!((read.points, read.data_lines), (0, 0));
-    assert_eq!(
-        read.hints,
-        vec![kentos_formats::coords::NOT_TEXT.to_owned()]
-    );
-    send(&mut app, Event::CoordImport(coord_import::Event::Run));
-    assert_eq!(count(&app), before, "nothing is imported");
-}
-
-/// docs/adr/9329: Yeni katman always makes a new layer. A name a layer has (“çizim”, the sample's “Çizim” without
-/// regard to case or Turkish marks) is refused with the way to that layer; picked in Hedef katman, the points go onto
-/// it. A new layer keeps the file it came from.
-#[test]
-fn a_coordinate_list_takes_a_layer_of_the_drawing_only_when_it_is_picked() {
-    let mut app = app_with_drawing();
-    app.picker = Picker::File(fixture("aplikasyon.ncn"));
-    run(&mut app, "file.import.ncn");
-    let before = count(&app);
-    send(
-        &mut app,
-        Event::CoordImport(coord_import::Event::Name("çizim".into())),
-    );
-    send(&mut app, Event::CoordImport(coord_import::Event::Run));
-    assert_eq!(count(&app), before, "a name a layer has takes nothing");
-    let Some(Window::CoordImport(_)) = &app.exchange else {
-        panic!("the window stays open");
-    };
-    // Picked in Hedef katman: onto the drawing's “Çizim”.
-    let cizim = app
-        .document
-        .as_ref()
-        .expect("open")
-        .model
-        .layers()
-        .leaves()
-        .iter()
-        .find(|l| l.name == "Çizim")
-        .map(|l| l.id.clone())
-        .expect("the sample's Çizim");
-    send(
-        &mut app,
-        Event::CoordImport(coord_import::Event::Target(Some(cizim))),
-    );
-    send(&mut app, Event::CoordImport(coord_import::Event::Run));
-    assert!(count(&app) > before);
-    assert!(
-        last_said(&app).contains("“Çizim” katmanına alındı"),
-        "{}",
-        last_said(&app)
-    );
-    // The file's name offered next is free, and its new layer keeps where it came from.
-    app.picker = Picker::File(fixture("aplikasyon.ncn"));
-    run(&mut app, "file.import.ncn");
-    send(&mut app, Event::CoordImport(coord_import::Event::Run));
-    let model = &app.document.as_ref().expect("open").model;
-    let made = model
-        .layers()
-        .leaves()
-        .into_iter()
-        .find(|l| l.name == "aplikasyon")
-        .expect("a new layer “aplikasyon”");
-    let origin = model
-        .layers()
-        .info_of(&made.id)
-        .and_then(|i| i.origin)
-        .expect("its origin");
-    assert_eq!(origin.driver, "ncn");
-    assert!(
-        origin.address.ends_with("aplikasyon.ncn"),
-        "{}",
-        origin.address
-    );
-    assert_eq!(origin.sha256.as_deref().map(str::len), Some(64));
 }
 
 #[test]
@@ -446,47 +275,6 @@ fn a_dxfs_blocks_go_out_to_dxf_as_blocks() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-#[test]
-fn a_coordinate_list_export_writes_every_point_exactly() {
-    let mut app = app_with_drawing();
-    let dir = scratch("export-ncn");
-    let path = dir.join("noktalar.ncn");
-    app.picker = Picker::File(path.clone());
-    run(&mut app, "file.export.ncn");
-    send(
-        &mut app,
-        Event::CoordExport(coord_export::Event::Scope(coord_export::Pick::Of(
-            dxf_export::Scope::All,
-        ))),
-    );
-    send(&mut app, Event::CoordExport(coord_export::Event::Run));
-    let text = std::fs::read_to_string(&path).expect("written");
-    let model = &app.document.as_ref().expect("open").model;
-    let points: Vec<_> = model
-        .entities()
-        .filter_map(|e| match e {
-            Entity::Point(p) => Some(p),
-            _ => None,
-        })
-        .collect();
-    assert_eq!(text.lines().count(), points.len());
-    let back = kentos_formats::coords::read(
-        text.as_bytes(),
-        &kentos_commands::CoordReadOptions {
-            entities: true,
-            ..Default::default()
-        },
-    );
-    let result = back.result.expect("objects");
-    for (written, read) in points.iter().zip(&result.entities) {
-        let Entity::Point(read) = read else {
-            panic!("a point")
-        };
-        assert_eq!((written.p.x, written.p.y), (read.p.x, read.p.y));
-    }
-    assert!(last_said(&app).contains("nokta."), "{}", last_said(&app));
-}
-
 /// Pictures of the four windows for the owner, in the dark and the light
 /// theme, at 1440×900 and at the smallest window (1100×650), written to
 /// `.run/shots` (never committed); not run by default:
@@ -537,18 +325,8 @@ fn screens() {
             picture(&mut app, &format!("aktar-{mode}-2-dxf-baska-sistem"));
 
             let mut app = fresh();
-            app.picker = Picker::File(fixture("aplikasyon.ncn"));
-            run(&mut app, "file.import.ncn");
-            picture(&mut app, &format!("aktar-{mode}-3-koordinat"));
-            send(&mut app, Event::CoordImport(coord_import::Event::Run));
-            picture(&mut app, &format!("aktar-{mode}-4-koordinat-alindi"));
-
-            let mut app = fresh();
             run(&mut app, "file.export.dxf");
             picture(&mut app, &format!("aktar-{mode}-5-dxf-ver"));
-            let mut app = fresh();
-            run(&mut app, "file.export.ncn");
-            picture(&mut app, &format!("aktar-{mode}-6-koordinat-ver"));
 
             // A DXF with blocks, read a second time: its names are the drawing's now (docs/adr/0144 §5).
             let mut app = fresh();
@@ -1329,15 +1107,6 @@ fn an_ncz_goes_in_with_its_smart_objects_drawn_as_symbols_and_zoning_signs() {
     assert_eq!(attrs.get("OnCekme").map(String::as_str), Some("5"));
     assert!(
         app.log.lines().any(|l| l.text.contains("16 nesne")),
-        "{}",
-        last_said(&app)
-    );
-    // No decision layer: the signs read their own values, and the log says how to bind them.
-    assert!(
-        said(
-            &app,
-            "“07-akilli-nesneler.ncz” içindeki 10 imar işareti kendi değerlerini okuyor"
-        ),
         "{}",
         last_said(&app)
     );

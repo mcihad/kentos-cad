@@ -4,13 +4,12 @@
 //! Konumlu fotoğraflar over the EXIF fixtures. Bilgi's clicks are the shared
 //! trace's (fixtures/interaction/v1/identify.json). Test code only.
 
-use crate::gis;
 use std::path::PathBuf;
 
-use kentos_commands::{AttachmentKind, Entity};
+use kentos_commands::AttachmentKind;
 use kentos_domain::Slot;
 
-use crate::app::{App, Dialog, Message, Picker};
+use crate::app::{App, Message, Picker};
 use crate::attachment_scenes::opened;
 use crate::attachments::Event;
 use crate::files_testing::{app_with_drawing, drive, last_said, scratch};
@@ -278,55 +277,6 @@ fn a_target_that_is_no_address_and_no_file_is_not_opened() {
 }
 
 #[test]
-fn the_layer_card_window_writes_through_its_command() {
-    let mut app = scene();
-    app.selection.set([Slot(10)]);
-    let _ = app.open_layer_info(Some("foto".to_owned()));
-    assert_eq!(app.dialog, Some(Dialog::Gis(gis::GisDialogKind::LayerInfo)));
-    assert_eq!(
-        app.dialog_title().as_deref(),
-        Some(crate::layer_info::TITLE)
-    );
-    let fill = |app: &mut App, label: &'static str, words: &'static str| {
-        let message = app
-            .dialog_control(crate::traces::Control::Fill(label, words))
-            .expect("the field")
-            .expect("a message");
-        let _ = app.update(message);
-    };
-    // A broken template: Kaydet does nothing.
-    fill(&mut app, "Başlık", "{Ad");
-    assert!(
-        app.dialog_control(crate::traces::Control::Press("Kaydet"))
-            .expect("the button")
-            .is_none()
-    );
-    fill(&mut app, "Başlık", "Fotoğraf {Ad}");
-    fill(&mut app, "Alanlar", "Tarih, Kamera");
-    let save = app
-        .dialog_control(crate::traces::Control::Press("Kaydet"))
-        .expect("the button")
-        .expect("on");
-    let _ = app.update(save);
-    assert_eq!(app.dialog, None);
-    let card = app.slot_card(Slot(10)).expect("a card");
-    assert_eq!(card.title, "Fotoğraf IMG_0412");
-    assert_eq!(
-        card.rows,
-        vec![
-            ("Tarih".to_owned(), "2024-05-17T10:32:05+03:00".to_owned()),
-            ("Kamera".to_owned(), "Canon EOS R5".to_owned()),
-        ]
-    );
-    assert_eq!(
-        last_said(&app),
-        "“Fotoğraflar” katmanının bilgi kartı ve eylemleri yazıldı."
-    );
-    assert_eq!(undo(&mut app).as_deref(), Some("Bilgi kartı"));
-    assert_eq!(app.slot_card(Slot(10)).expect("a card").title, "IMG_0412");
-}
-
-#[test]
 fn the_drawing_menu_offers_the_layers_actions() {
     let mut app = scene();
     let hover = |app: &mut App, p: [f64; 2]| crate::tools_scenes::hover(app, p);
@@ -337,77 +287,6 @@ fn the_drawing_menu_offers_the_layers_actions() {
     hover(&mut app, [-14.0, 8.0]);
     assert_eq!(app.selection.hover(), Some(Slot(5)));
     assert!(app.menu_actions().is_none());
-}
-
-#[test]
-fn geotagged_photos_become_points_with_their_photos() {
-    let mut app = scene();
-    let files = ["konum.jpg", "gps-saati.jpg", "gpssiz.jpg", "yarim-gps.jpg"]
-        .into_iter()
-        .map(|name| {
-            let path = fixture(&format!("exif/v1/{name}"));
-            crate::exchange::photo_import::PhotoFile {
-                name: name.to_owned(),
-                bytes: std::fs::read(&path).expect("the fixture").into(),
-                path,
-            }
-        })
-        .collect();
-    app.photo_import_now(files);
-    let plan = app
-        .photo_import_state()
-        .and_then(|s| s.plan())
-        .expect("placed")
-        .clone();
-    assert_eq!(plan.placed.len(), 2);
-    assert_eq!(plan.skipped.len(), 2);
-    assert_eq!(
-        plan.skipped[0].message,
-        "gpssiz.jpg: Fotoğrafta GPS konumu yok. Eklenmedi."
-    );
-    // Linked by default: outside the drawing's folder, the whole path.
-    assert!(
-        plan.placed[0]
-            .attachment
-            .file
-            .as_deref()
-            .is_some_and(|f| f.ends_with("exif/v1/konum.jpg"))
-    );
-    // Gömülü: the photos' images instead, into the library when they are written.
-    let _ = app.update(Message::Exchange(Box::new(
-        crate::exchange::Event::PhotoImport(crate::exchange::photo_import::Event::Embed),
-    )));
-    let plan = app
-        .photo_import_state()
-        .and_then(|s| s.plan())
-        .expect("placed")
-        .clone();
-    let asset = plan.placed[0].attachment.asset.clone().expect("embedded");
-    let before = app
-        .document
-        .as_ref()
-        .map_or(0, |d| d.model.entities().count());
-    let _ = app.update(Message::Exchange(Box::new(
-        crate::exchange::Event::PhotoImport(crate::exchange::photo_import::Event::Run),
-    )));
-    let doc = app.document.as_ref().expect("open");
-    assert_eq!(doc.model.entities().count(), before + 2);
-    let made: Vec<&Entity> = doc.model.entities().skip(before).collect();
-    let Entity::Point(p) = made[0] else {
-        panic!("a point");
-    };
-    assert_eq!(p.base.label.as_deref(), Some("konum"));
-    assert_eq!(p.base.attrs.get("Yön").map(String::as_str), Some("135.25"));
-    assert_eq!(p.base.attachments[0].asset.as_deref(), Some(asset.as_str()));
-    assert!(
-        doc.model
-            .styles()
-            .items
-            .iter()
-            .any(|it| it.get("id").and_then(|v| v.as_str()) == Some(asset.as_str()))
-    );
-    assert!(app.exchange.is_none());
-    assert_eq!(undo(&mut app).as_deref(), Some("Konumlu fotoğraflar"));
 }
 
 /// One card opened: its title, rows and text, its actions and its attachments

@@ -418,21 +418,6 @@ impl App {
         }
     }
 
-    /// A revision or checkpoint downloaded to `path`: read, removed, and shown in the first view that is not active
-    /// (the catalog goes).
-    pub(crate) fn revision_from_download(&mut self, name: &str, path: &Path) {
-        let read = Document::read(path);
-        let _ = std::fs::remove_file(path);
-        match read {
-            Ok(doc) => {
-                self.cloud.catalog = None;
-                self.dialog = None;
-                self.show_revision(0, name.to_owned(), doc, Source::File);
-            }
-            Err(why) => self.warn(why),
-        }
-    }
-
     /// “Dosyadan…”: the file chosen asks the window, for the view `i`.
     pub(crate) fn pick_revision_file(&self, i: usize) -> Task<Message> {
         Task::perform(

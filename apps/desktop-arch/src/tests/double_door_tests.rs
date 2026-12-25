@@ -37,16 +37,12 @@ fn p(x: f64, y: f64) -> Value {
 
 /// The building with the Hol's outer door `width` wide in two leaves, the first leaf's share `split` (none: halves).
 fn building(width: f64, split: Option<f64>) -> App {
-    kentos_postgis::connections::keep_in_memory();
     let (mut app, _) = App::start_in(
         Some(Module::Architecture),
         None,
         Settings::memory(),
         Recovery::off(),
     );
-    app.db_store = Box::leak(Box::new(
-        kentos_postgis::connections::ConnectionStore::open(None),
-    ));
     app.hand_over = |m, _| Ok(m.program().to_owned());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);

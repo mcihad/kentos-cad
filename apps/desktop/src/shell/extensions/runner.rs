@@ -385,10 +385,6 @@ impl App {
         if kind == "audit" {
             return self.ext_audit_run(ext, local);
         }
-        // An İşlemler tool opens its window; it runs from there, as the built-in tools do (tools.rs).
-        if kind == "processing" {
-            return self.processing_command(&format!("processing.run.ext.{ext}.{local}"));
-        }
         let name = self.extension_name(ext);
         // A map tool draws first (capture.rs): its run comes with the shape drawn (`ext_capture_tasks`).
         if kind == "mapTool" && self.extensions.capture_shape.is_none() {

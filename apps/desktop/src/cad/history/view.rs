@@ -16,7 +16,7 @@ use kentos_ui::widget::{Tip, tip};
 use super::summary::{self, Names};
 use super::{Call, Entry, Event, text as words};
 use crate::app::{App, Message};
-use crate::cloud::local_time::Zone;
+use crate::local_time::Zone;
 use crate::log_plan::{self as plan, Line};
 
 /// What a row of the list is: a line of the log or a call.

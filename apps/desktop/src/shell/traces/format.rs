@@ -150,18 +150,12 @@ pub struct Step {
     pub(super) sort: Option<String>,
     /// Its n-th result row, pressed (1 first); `shift` and `ctrl` held.
     pub(super) row: Option<usize>,
-    /// Öznitelik tablosu's cell (docs/adr/0199 §4): the n-th row's value
-    /// under the header, double-clicked, typed over and written with Enter.
-    pub(super) edit: Option<CellEdit>,
     pub(super) ctrl: Option<bool>,
     /// Genel bakış's picture pressed where it shows this point of the
     /// drawing, east and north of `view.center` (docs/adr/0181).
     pub(super) overview: Option<[f64; 2]>,
     /// Büyüteç's zoom button, by its words (`8×`).
     pub(super) magnifier: Option<String>,
-    /// Zaman sürgüsü's bar (docs/adr/0210 §10): a button by its words (`Başa`, `Geri`, `Oynat`, `İleri`,
-    /// `Sona`, `Kapat`) or the window's (`Anlık`, `Aralık`).
-    pub(super) timebar: Option<String>,
     /// The bonds' refusal card over the drawing (docs/adr/0790 §2): its button by its words (“Bu iki bağı kaldır”,
     /// “Bağı kaldır: d1”) or `Kapat`.
     pub(super) bond_notice: Option<String>,
@@ -250,22 +244,6 @@ pub struct Expect {
     /// Arama's count line and rows (Katman, Tür, Alan, Değer joined by “ | ”),
     /// exact (docs/adr/0178).
     pub(super) search: Option<SearchExpect>,
-    /// Adres's status line (as `count`) and rows (Adres, Tür, Puan, Mahalle, İlçe joined by “ | ”), exact
-    /// (docs/adr/0229 §13).
-    pub(super) address: Option<SearchExpect>,
-    /// Öznitelik tablosu's count, headers (when given) and rows (the cells
-    /// after Sıra joined by “ | ”), exact (docs/adr/0199 §4).
-    #[serde(rename = "featureTable")]
-    pub(super) feature_table: Option<FeatureTableExpect>,
-    /// Grafik's kind, numbers (the cells joined by “ | ”) and the elements
-    /// the selection marks (1 first); the headers when given (docs/adr/0227).
-    pub(super) chart: Option<ChartExpect>,
-    /// İstatistik's count and summary rows (the cells joined by “ | ”),
-    /// exact, once every row is counted (docs/adr/0227 §3).
-    pub(super) statistics: Option<SearchExpect>,
-    /// Topoloji's count line and rows (Katman, Kural, Sorun, Nesneler, Ölçü
-    /// joined by “ | ”), exact (docs/adr/0202 §5).
-    pub(super) topology: Option<SearchExpect>,
     /// The place the data search's Git marked, east and north of
     /// `view.center`, within `clickTolerance`; `null` none, and absent differ.
     #[serde(default, deserialize_with = "present")]
@@ -308,10 +286,6 @@ pub struct Expect {
     /// The drawing's journal (docs/adr/0253 §3): edits made without a
     /// command, command rows done, and that it replays to the same drawing.
     pub(super) journal: Option<JournalExpect>,
-    /// Zaman sürgüsü (docs/adr/0210 §5): what its position shows, its position and its last, exact; `null`
-    /// when it is closed, and absent differ.
-    #[serde(default, deserialize_with = "present")]
-    pub(super) time: Option<Option<TimeExpect>>,
     /// The label pins of the objects named, by id (docs/adr/0212 §2): each pin's class (`null` the
     /// object's first label), place from the object's anchor (`clickTolerance`), turn (1e-9) and
     /// whether it hides the label; `[]` none.
@@ -377,14 +351,6 @@ pub struct PinExpect {
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct TimeExpect {
-    pub(super) label: String,
-    pub(super) position: i64,
-    pub(super) last: i64,
-}
-
-#[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct OverviewExpect {
     pub(super) extent: [f64; 4],
 }
@@ -397,43 +363,12 @@ pub struct MagnifierExpect {
     pub(super) center: Option<[f64; 2]>,
 }
 
-/// Grafik as a step sees it: its kind, the headers (when the step names
-/// them), every row of its numbers and the marked elements.
-#[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct ChartExpect {
-    pub(super) kind: String,
-    pub(super) columns: Option<Vec<String>>,
-    pub(super) rows: Vec<String>,
-    pub(super) marked: Vec<u32>,
-}
-
 /// Arama as a step sees it: the count line and every row.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SearchExpect {
     pub(super) count: String,
     pub(super) rows: Vec<String>,
-}
-
-/// Öznitelik tablosu as a step sees it: the count, the headers after Sıra
-/// (when the step names them) and every row.
-#[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct FeatureTableExpect {
-    pub(super) count: String,
-    pub(super) columns: Option<Vec<String>>,
-    pub(super) rows: Vec<String>,
-}
-
-/// A cell of Öznitelik tablosu edited: its row (1 first), its column's
-/// header and the text typed over its value.
-#[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct CellEdit {
-    pub(super) row: usize,
-    pub(super) column: String,
-    pub(super) text: String,
 }
 
 /// The expected lock: its point (within `clickTolerance`) and its lines in

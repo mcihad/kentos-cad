@@ -33,13 +33,6 @@ impl ModuleProfile for Architecture {
             | T::Works
             | T::Messages
             | T::Python => true,
-            T::Points
-            | T::Table
-            | T::Statistics
-            | T::Chart
-            | T::Address
-            | T::Topology
-            | T::ServiceInfo => false,
         }
     }
 
@@ -54,13 +47,6 @@ impl ModuleProfile for Architecture {
             | P::Assistant
             | P::Extension
             | P::Properties => true,
-            // Plan analizi is a zoning plan's: a site plan draws one parcel (docs/adr/9255 §15).
-            P::Processing
-            | P::Sources
-            | P::RoadProject
-            | P::MapWork
-            | P::MapSurvey
-            | P::PlanAnalysis => false,
         }
     }
 

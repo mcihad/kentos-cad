@@ -29,13 +29,11 @@ use kentos_ui::{label, style};
 
 use crate::app::{App, Message};
 use crate::dialogs::{DialogEvent, DialogWindow};
-use crate::exchange::words::{self, Kind};
+use crate::exchange::words;
 use crate::traces::Control;
 
 /// The window's title, which a trace names it by.
 pub const VIEWS_TITLE: &str = "Görünümler";
-/// Why the named views may not change here.
-pub const VIEWS_LOCKED: &str = "Bu projede adlı görünümleri değiştirme yetkiniz yok (project.edit); proje sahibinden ya da yöneticisinden isteyin.";
 const NAME: &str = "Ad";
 const SHOW: &str = "Göster";
 const UPDATE: &str = "Güncelle";
@@ -205,17 +203,8 @@ impl App {
             .map_or(&[], |d| d.model.settings().named_views.as_slice())
     }
 
-    /// Why the named views may not change in the open drawing, or none.
-    fn views_locked(&self) -> Option<&'static str> {
-        self.tree_locked().map(|_| VIEWS_LOCKED)
-    }
-
     /// `cad.views.edit` on the open drawing.
     pub fn edit_views(&mut self, edit: ViewsOp) -> Option<ViewsEdited> {
-        if let Some(locked) = self.views_locked() {
-            self.warn(locked);
-            return None;
-        }
         let doc = self.document.as_mut()?;
         let result = views_edit::execute(
             &mut ExecutionContext::new(&mut doc.model),
@@ -398,7 +387,6 @@ impl App {
         let Some(w) = &self.cad.views_window else {
             return iced::widget::text("").into();
         };
-        let locked = self.views_locked();
         let chosen = w.chosen.as_deref();
         let mut list = Column::new().spacing(1).padding(2);
         if self.named_views().is_empty() {
@@ -439,36 +427,23 @@ impl App {
         let list = container(iced::widget::scrollable(list).height(typography::scaled(200.0)))
             .style(style::container::field_box)
             .width(Fill);
-        let editable = locked.is_none();
         let actions = row![
             words::secondary(SHOW, chosen.map(|id| msg(Event::Show(id.to_owned())))),
-            words::secondary(
-                UPDATE,
-                chosen.filter(|_| editable).map(|_| msg(Event::Update))
-            ),
-            words::secondary(
-                REMOVE,
-                chosen.filter(|_| editable).map(|_| msg(Event::Remove))
-            ),
-            words::secondary(CROP, chosen.filter(|_| editable).map(|_| msg(Event::Crop))),
+            words::secondary(UPDATE, chosen.map(|_| msg(Event::Update))),
+            words::secondary(REMOVE, chosen.map(|_| msg(Event::Remove))),
+            words::secondary(CROP, chosen.map(|_| msg(Event::Crop))),
         ]
         .spacing(8);
         let name = kentos_ui::widget::text_field("Görünümün adı", &w.name)
             .on_input(|t| msg(Event::Name(t)))
             .on_submit(msg(Event::Save));
         let saving = row![
-            words::primary(SAVE, editable.then(|| msg(Event::Save))),
-            words::secondary(
-                RENAME,
-                chosen.filter(|_| editable).map(|_| msg(Event::Rename))
-            ),
+            words::primary(SAVE, Some(msg(Event::Save))),
+            words::secondary(RENAME, chosen.map(|_| msg(Event::Rename))),
         ]
         .spacing(8);
-        let mut body = Column::new().spacing(12);
-        if let Some(why) = locked {
-            body = body.push(words::summary(vec![words::text_line(Kind::Warn, why)]));
-        }
-        let body = body
+        let body = Column::new()
+            .spacing(12)
             .push(words::field(
                 "Kayıtlı görünümler",
                 list,
@@ -484,7 +459,7 @@ impl App {
         // height, so a row's first click does not move the list from under the second of a double click.
         let body = body
             .push(iced::widget::rule::horizontal(1))
-            .push(self.recipe_view(editable && chosen.is_some()));
+            .push(self.recipe_view(chosen.is_some()));
         Frame::new(VIEWS_TITLE)
             .scroll(body)
             .action(words::secondary(CLOSE, Some(msg(Event::Close))))
@@ -497,16 +472,15 @@ impl App {
         let Some(w) = &self.cad.views_window else {
             return Err(format!("{VIEWS_TITLE} penceresi açık değil"));
         };
-        let editable = self.views_locked().is_none();
         let chosen = w.chosen.clone();
         Ok(match control {
             Control::Fill(NAME, text) => Some(msg(Event::Name(text.to_owned()))),
             Control::Press(SHOW) => chosen.map(|id| msg(Event::Show(id))),
-            Control::Press(UPDATE) => chosen.filter(|_| editable).map(|_| msg(Event::Update)),
-            Control::Press(REMOVE) => chosen.filter(|_| editable).map(|_| msg(Event::Remove)),
-            Control::Press(CROP) => chosen.filter(|_| editable).map(|_| msg(Event::Crop)),
-            Control::Press(SAVE) => editable.then(|| msg(Event::Save)),
-            Control::Press(RENAME) => chosen.filter(|_| editable).map(|_| msg(Event::Rename)),
+            Control::Press(UPDATE) => chosen.map(|_| msg(Event::Update)),
+            Control::Press(REMOVE) => chosen.map(|_| msg(Event::Remove)),
+            Control::Press(CROP) => chosen.map(|_| msg(Event::Crop)),
+            Control::Press(SAVE) => Some(msg(Event::Save)),
+            Control::Press(RENAME) => chosen.map(|_| msg(Event::Rename)),
             Control::Press(CLOSE) => Some(msg(Event::Close)),
             Control::Press(words) => match self.named_views().iter().find(|v| v.name == words) {
                 Some(v) => Some(msg(Event::Choose(v.name.clone()))),

@@ -29,7 +29,6 @@ use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind};
 use crate::ribbon_panels::{DRAW_COLORS, LINE_TYPES};
 use crate::style::fields::{self as form_fields, labelled};
-use crate::style::manager::{KindFilter, Pick, PickTarget};
 use crate::style::thumbs::Look;
 
 /// The commands this file runs (command_rows.rs).
@@ -105,7 +104,6 @@ pub enum Event {
     LayerWeight(String),
     Color(String),
     Weight(String),
-    PickSymbol,
     ClearSymbol,
     AttrName(usize, String),
     AttrValue(usize, String),
@@ -191,16 +189,6 @@ const CIRCLE_METHODS: [(&str, &str); 5] = [
     ("TTY", "Teğet, teğet, yarıçap"),
     ("TTT", "Teğet, teğet, teğet"),
 ];
-
-/// The kind of symbol a tool's objects take: a mark, a line or a fill.
-fn kind_of(tool: &str) -> Option<KindFilter> {
-    match tool {
-        "point" | "blockInsert" => Some(KindFilter::Marker),
-        "line" | "polyline" => Some(KindFilter::Line),
-        "polygon" | "rectangle" | "rectangle3" | "circle" => Some(KindFilter::Fill),
-        _ => None,
-    }
-}
 
 impl App {
     /// Opens the window on `id`'s template (a system one as its copy), else
@@ -336,15 +324,6 @@ impl App {
             Event::LayerWeight(t) => f.layer_weight = t,
             Event::Color(c) => f.color = c,
             Event::Weight(t) => f.weight = t,
-            Event::PickSymbol => {
-                let pick = Pick {
-                    kind: kind_of(&f.tool),
-                    title: "Şablonun sembolünü seçin".into(),
-                    current: (!f.symbol.is_empty()).then(|| f.symbol.clone()),
-                    target: PickTarget::Template,
-                };
-                return self.open_style_manager(Some(pick), None);
-            }
             Event::ClearSymbol => f.symbol.clear(),
             Event::AttrName(i, t) => {
                 if let Some(row) = f.attrs.get_mut(i) {
@@ -400,18 +379,6 @@ impl App {
             Event::Close => self.close_template_editor(),
         }
         Task::none()
-    }
-
-    /// The symbol the Stil yöneticisi picked for the window, which comes back.
-    pub(crate) fn template_symbol_picked(&mut self, id: Option<String>) {
-        if let (Some(editor), Some(id)) = (&mut self.cad.template_work.template_editor, id) {
-            editor.form.symbol = id;
-        }
-        if self.cad.template_work.template_editor.is_some() {
-            self.dialog = Some(Dialog::Cad(crate::cad::CadDialogKind::TemplateWork(
-                crate::template_work::TemplateDialogKind::TemplateEditor,
-            )));
-        }
     }
 
     pub(crate) fn close_template_editor(&mut self) {
@@ -759,10 +726,6 @@ impl App {
         };
         let symbol = row![
             label::body(symbol_name).width(Length::Fill),
-            button(label::body("Seç…"))
-                .on_press(msg(Event::PickSymbol))
-                .padding(kentos_ui::theme::metrics::action())
-                .style(style::button::secondary),
             button(label::body("Kaldır"))
                 .on_press_maybe((!f.symbol.is_empty()).then(|| msg(Event::ClearSymbol)))
                 .padding(kentos_ui::theme::metrics::action())
@@ -1029,7 +992,7 @@ mod tests {
     use kentos_native_style::library::Source;
     use serde_json::json;
 
-    use super::{Event, Where};
+    use super::Event;
     use crate::app::{App, Dialog, Message};
     use crate::files_testing::app_with_drawing;
 
@@ -1244,44 +1207,6 @@ mod tests {
             .form;
         assert!(!form.layer_name.is_empty());
         assert!(!form.name.is_empty());
-    }
-
-    #[test]
-    fn the_symbol_is_picked_in_the_style_manager_and_the_window_comes_back() {
-        let mut app = app();
-        let _ = app.update(Message::Run("template.new"));
-        send(&mut app, Event::PickSymbol);
-        assert_eq!(
-            app.dialog,
-            Some(Dialog::Own(crate::dialogs::Shown(
-                &crate::style::manager::STYLE_MANAGER
-            )))
-        );
-        app.template_symbol_picked(Some("temel.alan.kenar-ici".into()));
-        assert_eq!(
-            app.dialog,
-            Some(Dialog::Cad(crate::cad::CadDialogKind::TemplateWork(
-                crate::template_work::TemplateDialogKind::TemplateEditor
-            )))
-        );
-        assert_eq!(
-            app.cad
-                .template_work
-                .template_editor
-                .as_ref()
-                .map(|e| e.form.symbol.clone())
-                .as_deref(),
-            Some("temel.alan.kenar-ici")
-        );
-        send(&mut app, Event::To(Where::Project));
-        send(&mut app, Event::Save);
-        let doc = &app.document.as_ref().expect("a drawing").model;
-        assert!(
-            doc.styles()
-                .items
-                .iter()
-                .any(|i| i["template"]["symbol"] == "temel.alan.kenar-ici")
-        );
     }
 
     /// Şablon düzenleyici on a template with a symbol, attributes and a label, light and dark at 1440 × 900 and dark at

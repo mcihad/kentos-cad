@@ -14,17 +14,14 @@
 //! drawing, so everyone who opens the project sees them). The web keeps the
 //! same three sources (`style/library.ts`).
 
-pub mod asset_picker;
+pub(crate) mod apply;
 #[cfg(test)]
 mod bohhbuy_screens;
-pub mod designer;
 pub mod fields;
 #[cfg(test)]
 mod general_screens;
 pub mod images;
-pub mod layer_style;
-pub mod legend;
-pub mod manager;
+pub(crate) mod item_symbol;
 #[cfg(test)]
 mod perf;
 pub mod scene;
@@ -34,7 +31,6 @@ mod scene_tests;
 mod screens;
 pub mod strip;
 pub mod svg;
-pub mod svgedit;
 pub mod thumbs;
 pub mod user_library;
 
@@ -111,16 +107,6 @@ pub struct Styles {
     pub images: Arc<images::Images>,
     /// The symbol pictures of the style windows.
     pub thumbs: thumbs::Thumbs,
-    /// The open Katman stili window.
-    pub layer_style: Option<layer_style::LayerStyleWindow>,
-    /// The open Stil yöneticisi window.
-    pub manager: Option<manager::Manager>,
-    /// The open Lejant window.
-    pub legend: Option<legend::LegendWindow>,
-    /// The open Sembol tasarımcısı.
-    pub designer: Option<designer::Designer>,
-    /// The open SVG çizim düzenleyicisi.
-    pub svg_editor: Option<svgedit::SvgEditor>,
     /// Where Kitaplığım is kept (nowhere until the program names its folder, and in tests).
     user_file: user_library::UserLibrary,
     /// The project styles last loaded, so an unchanged drawing is not read again.
@@ -159,11 +145,6 @@ impl Styles {
             library: kentos_native_style::system::library(),
             images: Arc::new(images::Images::new()),
             thumbs: thumbs::Thumbs::default(),
-            layer_style: None,
-            manager: None,
-            legend: None,
-            designer: None,
-            svg_editor: None,
             user_file: user_library::UserLibrary::default(),
             project: None,
             instancing: true,

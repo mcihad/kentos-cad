@@ -197,7 +197,7 @@ impl App {
             result: None,
         });
         self.show(&crate::block_editor::BLOCK_REVIEW);
-        crate::db_connections::off_thread(
+        crate::off_thread::off_thread(
             move || compute(model, input, &cancel),
             move |result| {
                 msg(Event::ReviewReady(

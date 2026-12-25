@@ -2842,26 +2842,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "kentos-cloud"
-version = "0.1.0"
-dependencies = [
- "bytes",
- "kentos-contracts",
- "kentos-domain",
- "kentos-imza-domain",
- "kentos-kcad",
- "kentos-num",
- "kentos-services",
- "kentos-sheet",
- "reqwest",
- "serde",
- "serde_json",
- "sha2",
- "tokio",
- "uuid",
-]
-
-[[package]]
 name = "kentos-codec"
 version = "0.1.0"
 
@@ -2920,7 +2900,6 @@ dependencies = [
  "iced",
  "iced_runtime",
  "kentos-agent",
- "kentos-cloud",
  "kentos-codec",
  "kentos-commands",
  "kentos-data",
@@ -3442,7 +3421,6 @@ dependencies = [
 name = "kentos-mcp"
 version = "0.1.0"
 dependencies = [
- "kentos-cloud",
  "kentos-commands",
  "kentos-data-gpkg",
  "kentos-data-postgis",

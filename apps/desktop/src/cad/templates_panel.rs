@@ -28,7 +28,7 @@ use serde_json::{Value, json};
 use crate::app::{App, Dialog, Message, Panel};
 use crate::command_rows::{CommandRow, command_row};
 use crate::keys::KeyPress;
-use crate::style::manager::details::symbol_of_item;
+use crate::style::item_symbol::symbol_of_item;
 use crate::style::thumbs::Look;
 
 /// The commands this file runs (command_rows.rs).
@@ -215,8 +215,6 @@ pub enum Event {
     Toggle(String),
     /// A template's row pressed: draws with it.
     Draw(String),
-    /// Stil yöneticisinde göster.
-    Show(String),
     /// Düzenle (a system template's copy): Şablon düzenleyici (template_editor.rs).
     Edit(String),
     Copy(String, Source),
@@ -411,7 +409,6 @@ impl App {
                 }
             }
             Event::Draw(id) => return self.template_pressed(&id),
-            Event::Show(id) => return self.open_style_manager(None, Some(id)),
             Event::Edit(id) => return self.open_template_editor(Some(&id), None),
             Event::Copy(id, to) => self.copy_template(&id, to),
             Event::Remove(id) => self.ask_remove_template(&id),
@@ -577,7 +574,7 @@ impl App {
         label::caption(meta).into()
     }
 
-    /// The panel's body: the search with Stil yöneticisi beside it, and the list.
+    /// The panel's body: the search with its buttons beside it, and the list.
     pub(crate) fn templates_panel_view(&self) -> Element<'_, Message> {
         let search = SearchBox::new(
             self.cad.template_work.templates_panel.query.clone(),
@@ -587,13 +584,12 @@ impl App {
         .id(SEARCH)
         .on_down(msg(Event::Down))
         .fill();
-        // Yeni şablon, Seçili nesneden şablon and Stil yöneticisi beside the search.
+        // Yeni şablon and Seçili nesneden şablon beside the search.
         let search = container(
             row![
                 search,
                 self.templates_button("template.new"),
                 self.templates_button("template.fromSelection"),
-                self.templates_button("style.manager"),
             ]
             .spacing(2)
             .align_y(Center),
@@ -610,7 +606,7 @@ impl App {
                 .trim()
                 .is_empty()
             {
-                "Kitaplıkta nesne şablonu yok. Şablonlar Stil yöneticisinde ya da bir .kstil dosyasıyla gelir."
+                "Kitaplıkta nesne şablonu yok. Yeni şablon ile ya da seçili nesneden bir şablon yapın."
             } else {
                 "Aramayla eşleşen şablon yok. Başka bir ad deneyin."
             };
@@ -818,8 +814,6 @@ impl App {
             menu = menu.detail("Sistem şablonu değişmez; kopyası Kitaplığım’a kaydedilir.");
         }
         menu = menu
-            .item("Stil yöneticisinde göster", msg(Event::Show(owned.clone())))
-            .icon(crate::icons::from_web(Some("styles")))
             .separator()
             .item(
                 "Kitaplığıma kopyala",

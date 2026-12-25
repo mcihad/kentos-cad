@@ -36,16 +36,12 @@ pub(crate) fn basement_with_annexes() -> App {
 /// over a basement holding `basement`'s rooms, each named and in its program group (`e1`, `e2`: the first two flats'
 /// annexes; `o`: the common area).
 fn building(basement: &[(&str, &str)], upper: usize) -> App {
-    kentos_postgis::connections::keep_in_memory();
     let (mut app, _) = App::start_in(
         Some(Module::Architecture),
         None,
         Settings::memory(),
         Recovery::off(),
     );
-    app.db_store = Box::leak(Box::new(
-        kentos_postgis::connections::ConnectionStore::open(None),
-    ));
     app.hand_over = |m, _| Ok(m.program().to_owned());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
@@ -416,16 +412,12 @@ fn an_expert_s_approval_of_a_package_finding_is_kept_until_the_finding_changes()
 /// north of it, the escape stair's room north of that; the room's door opening to `side` (left: out to the corridor),
 /// the stair's door declared `rating`.
 fn office_storey(side: &str, rating: &str) -> App {
-    kentos_postgis::connections::keep_in_memory();
     let (mut app, _) = App::start_in(
         Some(Module::Architecture),
         None,
         Settings::memory(),
         Recovery::off(),
     );
-    app.db_store = Box::leak(Box::new(
-        kentos_postgis::connections::ConnectionStore::open(None),
-    ));
     app.hand_over = |m, _| Ok(m.program().to_owned());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);

@@ -41,7 +41,6 @@ impl Viewport {
             passive: false,
             theme: None,
             themed: RefCell::new(None),
-            time: crate::split_view::ViewTime::Follow,
             wall_view: None,
         }
     }
@@ -653,27 +652,6 @@ impl Viewport {
         let nodes = themed
             .as_deref()
             .map_or(doc.model.layers().nodes(), |t| t.nodes());
-        // The data layers shown read what the view shows from their sources (docs/adr/9101 §6).
-        let data_nodes: Vec<&kentos_commands::LayerNode> = crate::style::scene::shown_layers(nodes)
-            .into_iter()
-            .filter(|n| n.data.is_some())
-            .collect();
-        if !data_nodes.is_empty() || crate::data_view::in_use() {
-            crate::data_view::service().text_from(s.styles.images.clone());
-            crate::data_view::service().want(
-                &data_nodes,
-                doc.model.settings(),
-                doc.model.styles(),
-                &self.camera.visible_bounds(),
-                self.camera.scale,
-                &look,
-                &s.styles.library,
-                self.settling().is_none(),
-                &|layer| doc.model.data_hidden(layer),
-                &|layer| doc.model.editing(layer),
-                &|layer| doc.model.data_written_on(layer),
-            );
-        }
         // The renderer met a part whose numbers were on the GPU only, in buffers it no longer had (plan/render.md
         // RM-19): it drew nothing for it, and the styled layers are built again, once for the frame that said so.
         let lost = {
@@ -719,12 +697,8 @@ impl Viewport {
             made.extend(part.pictures().iter().map(|p| p.key.as_str()));
         }
         s.styles.images.keep_made(&made);
-        // The pictures the scene draws, decoded once each (docs/adr/0192 §3); its rasters'
-        // files for the raster service (docs/adr/0204 §5).
+        // The pictures the scene draws, decoded once each (docs/adr/0192 §3).
         let folder = doc.path.as_deref().and_then(std::path::Path::parent);
-        let mut rasters = std::collections::HashSet::new();
-        // Its point clouds' files for the point cloud service (docs/adr/0207 §6).
-        let mut clouds = std::collections::HashSet::new();
         for part in &scene.layers {
             for b in part.batches() {
                 use kentos_native_style::batches::{BatchKind, FillPaintBatch};
@@ -735,55 +709,9 @@ impl Viewport {
                         let bitmap = crate::pictures::fetch(image, &doc.model, folder);
                         s.styles.images.put_bitmap(image.clone(), bitmap);
                     }
-                    BatchKind::Fill {
-                        paint: FillPaintBatch::Raster { raster, .. },
-                    } if rasters.insert(raster.clone()) => {
-                        crate::rasters::tiles::service().register(raster, || {
-                            crate::rasters::origin_of(raster, &doc.model, folder)
-                        });
-                    }
-                    BatchKind::Fill {
-                        paint: FillPaintBatch::PointCloud { cloud, .. },
-                    } => {
-                        clouds.insert(cloud.clone());
-                    }
                     _ => {}
                 }
             }
-        }
-        if crate::rasters::tiles::in_use() {
-            crate::rasters::tiles::service().keep_only(&rasters);
-        }
-        // The map services the scene shows (docs/adr/0208 §3): known to the hub
-        // with what they rest on; vector tiles built with the scene's colours.
-        let shown = crate::style::scene::shown_service_layers(nodes);
-        if !shown.is_empty() || crate::services::in_use() {
-            let settings = doc.model.settings();
-            let project =
-                std::sync::Arc::new(crate::services::systems::ProjectSystem::of_map(settings));
-            let hub = crate::services::hub();
-            let mut keys = std::collections::HashSet::new();
-            for service in shown {
-                let connection = service
-                    .connection
-                    .as_ref()
-                    .and_then(|c| settings.connections.iter().find(|k| &k.id == c));
-                let key = crate::services::key_of(service, connection);
-                hub.register(&key, service, connection, &project);
-                keys.insert(key);
-            }
-            hub.keep_only(&keys);
-            hub.set_look(crate::services::decode::VectorLook {
-                origin: kentos_geometry_core::Vec2 {
-                    x: look.origin.x,
-                    y: look.origin.y,
-                },
-                palette: look.palette.clone(),
-                view: look.view_colors,
-            });
-        }
-        if !clouds.is_empty() || crate::pointclouds::service::in_use() {
-            crate::pointclouds::register_scene(&clouds, &doc.model, folder);
         }
         scene
     }

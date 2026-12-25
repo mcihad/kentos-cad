@@ -193,7 +193,7 @@ impl App {
         let cancel = Arc::clone(&w.cancel);
         let input = w.input();
         let mut model = doc.model.clone();
-        crate::db_connections::off_thread(
+        crate::off_thread::off_thread(
             move || {
                 if cancel.load(Ordering::Relaxed) {
                     return None;

@@ -152,12 +152,6 @@ mod tests {
                 "{file}: {name} is not in the web's set"
             );
         }
-        for (file, name) in asked("svg_icon(\"") {
-            assert!(
-                crate::style::svgedit::known_icon(&name),
-                "{file}: {name} is not an icon"
-            );
-        }
         // A command's icon is the web's drawing.
         let save = catalog().get("file.save").expect("Kaydet");
         assert!(matches!(save.icon, Icon::Svg(_)), "{:?}", save.icon);

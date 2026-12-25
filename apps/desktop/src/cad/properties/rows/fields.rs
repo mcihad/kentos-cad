@@ -64,12 +64,8 @@ pub(crate) fn field_rows(
     subtypes: Option<&kentos_commands::LayerSubtypes>,
     groups: &[kentos_commands::FieldGroup],
     locked: bool,
-    labels: &[(String, std::collections::BTreeMap<String, String>)],
-    lists: &[(String, Vec<(String, String)>)],
 ) -> Vec<Row> {
-    use kentos_commands::{
-        LayerFieldKind, LayerSubtypes, MULTIPLE_JOIN, check_value, display_value,
-    };
+    use kentos_commands::{LayerFieldKind, LayerSubtypes, check_value, display_value};
     let mut rows = Vec::new();
     // The record's subtype (docs/adr/0422): a field it makes required is marked and, empty, said as one. The panel
     // read the layer's rule only: Vitrin's Okul made Kapasite required, the row showed neither the mark nor the
@@ -79,43 +75,22 @@ pub(crate) fn field_rows(
     for f in fields {
         let raw = base.attrs.get(&f.name).cloned().unwrap_or_default();
         let checked = check_value(f, &raw);
-        // A form's list from another layer (docs/adr/0404): shown by its labels, written through the form.
-        let lookup = labels
-            .iter()
-            .find(|(name, _)| *name == f.name)
-            .map(|(_, l)| l);
-        let (value, shown) = match (&checked, lookup) {
-            (Ok(v), Some(codes)) => (
-                v.clone(),
-                v.split(MULTIPLE_JOIN)
-                    .filter(|c| !c.is_empty())
-                    .map(|c| codes.get(c).map_or(c, String::as_str))
-                    .collect::<Vec<_>>()
-                    .join(MULTIPLE_JOIN),
-            ),
-            (Ok(v), None) => (v.clone(), display_value(f, v)),
-            (Err(_), _) => (raw.clone(), raw.clone()),
+        let (value, shown) = match &checked {
+            Ok(v) => (v.clone(), display_value(f, v)),
+            Err(_) => (raw.clone(), raw.clone()),
         };
         let field = field_of(&f.name);
-        // The record's list from another layer, as its form offers it (docs/adr/0404).
-        let offered = lists
-            .iter()
-            .find(|(name, _)| *name == f.name)
-            .map(|(_, l)| l);
-        let listed = offered.is_some()
-            || f.kind == LayerFieldKind::Boolean
-            || f.values.as_ref().is_some_and(|v| !v.is_empty());
-        // A value the bound table always makes itself is shown, not written (docs/adr/0754 §3); a list from another
-        // layer is written only from what the form offers for the record.
+        let listed =
+            f.kind == LayerFieldKind::Boolean || f.values.as_ref().is_some_and(|v| !v.is_empty());
+        // A value the bound table always makes itself is shown, not written (docs/adr/0754 §3).
         let made = f.made_always();
-        let editor = if locked || (lookup.is_some() && offered.is_none()) || made {
+        let editor = if locked || made {
             None
         } else if listed {
-            let pairs: Vec<(String, String)> = match (offered, &f.values) {
-                (Some(list), _) => list.clone(),
+            let pairs: Vec<(String, String)> = match &f.values {
                 // A retired value only for the record holding it (docs/adr/0418), narrowed to the
                 // record's subtype (docs/adr/0422).
-                (None, Some(list)) if !list.is_empty() => {
+                Some(list) if !list.is_empty() => {
                     kentos_commands::offered_on(subtypes, groups, fields, f, |n| {
                         base.attrs.get(n).cloned()
                     })
@@ -233,8 +208,6 @@ mod tests {
                 Some(&subtypes),
                 &[],
                 false,
-                &[],
-                &[],
             )
             .into_iter()
             .map(|r| {

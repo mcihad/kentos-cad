@@ -161,11 +161,6 @@ impl Objects {
         self.push(layer, fields)
     }
 
-    /// A record without a geometry (docs/adr/0410).
-    pub(crate) fn record(&mut self, layer: &str) -> u32 {
-        self.push(layer, json!({ "kind": "record" }))
-    }
-
     /// A NURBS curve (docs/adr/0259): its degree, control points and knots; `more` its other fields.
     pub(crate) fn nurbs(
         &mut self,
@@ -287,12 +282,6 @@ impl Objects {
                 e[key] = value;
             }
         }
-    }
-
-    /// An object's attributes and label.
-    /// The object's attachments (docs/adr/0225): its photos and documents.
-    pub(crate) fn attach(&mut self, id: u32, attachments: Value) {
-        self.0[id as usize - 1]["attachments"] = attachments;
     }
 
     pub(crate) fn data(&mut self, id: u32, attrs: &[(&str, &str)], label: Option<&str>) {

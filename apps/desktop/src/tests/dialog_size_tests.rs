@@ -4,12 +4,10 @@
 use std::path::PathBuf;
 
 use iced::{Event, Point, Size, mouse};
-use kentos_domain::Slot;
 use kentos_ui::snapshot::Snapshot;
 use kentos_ui::widget::sizable::{self, sizes};
 
 use crate::app::{App, Message};
-use crate::form_scenes::buildings;
 use crate::tools_scenes::run;
 
 fn at(x: f32, y: f32) -> Event {
@@ -33,7 +31,7 @@ fn last() -> (String, [f32; 4]) {
 
 #[test]
 #[ignore = "pictures for the owner, run by hand"]
-fn the_forms_windows_are_resized_made_full_screen_and_kept() {
+fn the_windows_are_resized_made_full_screen_and_kept() {
     let out = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.run/shots");
     std::fs::create_dir_all(&out).expect("a folder");
     let mut update = |app: &mut App, message: Message| {
@@ -41,16 +39,15 @@ fn the_forms_windows_are_resized_made_full_screen_and_kept() {
     };
     for (name, open) in [
         (
-            "formla-duzenle",
+            "proje-ayarlari",
             (|app: &mut App| {
-                buildings(app, true);
-                app.selection.set([Slot(1)]);
-                run(app, "data.formEdit");
+                *app = crate::files_testing::app_with_drawing();
+                run(app, "file.settings");
             }) as fn(&mut App),
         ),
-        ("formlar", |app: &mut App| {
-            buildings(app, true);
-            run(app, "data.forms");
+        ("katman-durumlari", |app: &mut App| {
+            *app = crate::files_testing::app_with_drawing();
+            run(app, "layer.states");
         }),
     ] {
         sizes::load(Default::default());

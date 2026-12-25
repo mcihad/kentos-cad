@@ -24,7 +24,7 @@ use kentos_native_application::geometry::{entity_of, shape};
 use kentos_native_application::{ExecutionContext, edit};
 use kentos_num::text::shortest;
 
-use crate::points::edit::{in_step, refusal};
+use crate::document::{in_step, refusal};
 
 /// The cells that are edited, in the order Tab takes them; a route's
 /// measure (M) only on a measured one (docs/adr/0224 §6).

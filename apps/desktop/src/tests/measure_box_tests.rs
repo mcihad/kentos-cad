@@ -194,7 +194,6 @@ fn the_box_follows_the_measurement_and_stays_after_its_tool_ends() {
     let mut app = project();
     let f = app.format();
     run(&mut app, "tool.measure");
-    assert!(app.measuring(), "Mesafe ölç measures: every shown data layer snaps");
     at(&mut app, A);
     at(&mut app, C);
     let live = app.measure_live().expect("going on");
@@ -208,7 +207,6 @@ fn the_box_follows_the_measurement_and_stays_after_its_tool_ends() {
     assert_eq!(app.session.tool_id(), "select");
     let shown = app.measure_shown().expect("the box stays");
     assert_eq!(shown.rows.iter().find(|(w, _)| w == "Toplam").map(|(_, v)| v.clone()), Some(f.length(70.0)));
-    assert!(!app.measuring());
     // Alan hesapla: its ring as it stands.
     run(&mut app, "tool.area");
     at(&mut app, A);

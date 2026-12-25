@@ -394,14 +394,6 @@ impl App {
         if let Some(earlier) = self.opening.take() {
             earlier.stop.store(true, Ordering::Relaxed);
         }
-        // A GeoPackage opens as a project (docs/adr/9116): the one it keeps, or a new one of its tables.
-        if file_unit.is_none() && kentos_native_application::project_store::is_geopackage(&path) {
-            let purpose = match purpose {
-                Purpose::Recovery { .. } => Purpose::File,
-                other => other,
-            };
-            return self.open_geopackage(path, purpose, None);
-        }
         let id = next_id();
         let stop = Arc::new(AtomicBool::new(false));
         let name = match &purpose {
@@ -686,18 +678,13 @@ impl App {
     /// window's own buttons work; everything else waits (the drawing is about
     /// to be replaced). None: the message goes on as usual.
     pub(crate) fn while_opening(&mut self, message: &Message) -> Option<Task<Message>> {
-        // A cloud project being opened holds the app the same way (cloud/opening.rs).
-        if self.opening.is_none() && self.cloud.opening.is_none() {
+        if self.opening.is_none() {
             return None;
         }
         match message {
             Message::Key(press) => {
                 if press.named() == Some(iced::keyboard::key::Named::Escape) {
-                    return Some(if self.opening.is_some() {
-                        self.opening_event(Event::Cancel)
-                    } else {
-                        self.cloud_event(crate::cloud::Event::OpenCancel)
-                    });
+                    return Some(self.opening_event(Event::Cancel));
                 }
                 Some(Task::none())
             }

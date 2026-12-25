@@ -115,6 +115,18 @@ fn shown(v: &Value<'_>) -> String {
     }
 }
 
+/// The `@` values of a project named `name` with these settings (a settings window's draft too), with this device's
+/// clock in its zone.
+pub(crate) fn variables_of(
+    name: &str,
+    settings: &kentos_commands::ProjectSettings,
+) -> Vec<Variable> {
+    let utc = crate::local_time::now_ms();
+    let offset = crate::local_time::Zone::system().offset_at(utc.div_euclid(1000));
+    let now = (utc + i64::from(offset) * 1000) as f64;
+    kentos_project::variables::expression_variables_of(name, settings, now, "", "")
+}
+
 /// The section: the rows, Değişken ekle, the built-in values (`builtins`,
 /// the project's own left out of them).
 pub(super) fn view<'a>(
@@ -395,10 +407,6 @@ mod tests {
                 ),
             ]
         );
-        // The expressions read them, the built-in values after.
-        let values = app.expression_variables();
-        assert_eq!(values[0].name, "katsayi");
-        assert!(values.iter().any(|v| v.name == "proje_adi"));
         // A built-in's name is refused; deleting and the reset leave none.
         let _ = app.update(Message::Run("file.settings"));
         send(&mut app, SettingsEvent::Section(Section::Variables));

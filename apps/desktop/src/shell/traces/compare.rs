@@ -276,65 +276,6 @@ pub fn compare(expect: &Expect, got: &Observation, trace: &Trace) -> Vec<String>
             format!("{:?}", (&want.count, &want.rows)),
         );
     }
-    if let Some(want) = &expect.address {
-        let have = got.address.clone();
-        check(
-            "address",
-            have.as_ref() == Some(&(want.count.clone(), want.rows.clone())),
-            format!("{have:?}"),
-            format!("{:?}", (&want.count, &want.rows)),
-        );
-    }
-    if let Some(want) = &expect.topology {
-        let have = got.topology.clone();
-        check(
-            "topology",
-            have.as_ref() == Some(&(want.count.clone(), want.rows.clone())),
-            format!("{have:?}"),
-            format!("{:?}", (&want.count, &want.rows)),
-        );
-    }
-    if let Some(want) = &expect.chart {
-        let have = got.chart.clone();
-        let same = have.as_ref().is_some_and(|c| {
-            c.kind == want.kind
-                && c.rows == want.rows
-                && c.marked == want.marked
-                && want.columns.as_ref().is_none_or(|w| *w == c.columns)
-        });
-        check(
-            "chart",
-            same,
-            format!("{have:?}"),
-            format!(
-                "{:?}",
-                (&want.kind, &want.columns, &want.rows, &want.marked)
-            ),
-        );
-    }
-    if let Some(want) = &expect.statistics {
-        let have = got.statistics.clone();
-        check(
-            "statistics",
-            have.as_ref() == Some(&(want.count.clone(), want.rows.clone())),
-            format!("{have:?}"),
-            format!("{:?}", (&want.count, &want.rows)),
-        );
-    }
-    if let Some(want) = &expect.feature_table {
-        let have = got.feature_table.clone();
-        let same = have.as_ref().is_some_and(|(count, columns, rows)| {
-            *count == want.count
-                && *rows == want.rows
-                && want.columns.as_ref().is_none_or(|c| c == columns)
-        });
-        check(
-            "featureTable",
-            same,
-            format!("{have:?}"),
-            format!("{:?}", (&want.count, &want.columns, &want.rows)),
-        );
-    }
     if let Some(want) = &expect.mark {
         let have = got
             .mark
@@ -396,17 +337,6 @@ pub fn compare(expect: &Expect, got: &Observation, trace: &Trace) -> Vec<String>
             format!("{have:?}"),
             format!("{want:?} (±{} m)", trace.click_tolerance),
         );
-    }
-    // Zaman sürgüsü's words, position and last (docs/adr/0210 §5), exact.
-    if let Some(want) = &expect.time {
-        let same = match (&got.time, want) {
-            (None, None) => true,
-            (Some((label, position, last)), Some(w)) => {
-                *label == w.label && *position == w.position && *last == w.last
-            }
-            _ => false,
-        };
-        check("time", same, format!("{:?}", got.time), format!("{want:?}"));
     }
     // Bilgi's card (docs/adr/0225 §5): only the fields written, each exactly.
     if let Some(want) = &expect.info_card {

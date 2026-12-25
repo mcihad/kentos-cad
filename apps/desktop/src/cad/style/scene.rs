@@ -141,7 +141,6 @@ pub struct StyledCache {
     scene: StyledScene,
     /// Each service layer's part (docs/adr/0208 §3): its service's key and
     /// opacity, and the one batch the service pass draws its tiles for.
-    services: HashMap<String, (String, u64, Arc<StyledLayerPart>)>,
     /// What the last rebuild cost, and how many layer parts it built.
     pub last_build: Option<(Duration, usize)>,
     /// The time slider's window when last built, and the objects the view left out (by the window or a layer's filter)
@@ -177,8 +176,6 @@ pub struct StyledCache {
     /// The store's filters calling an extension's function as worked out now (`Spatial::filters_version`) and as
     /// the layers were last built with: a layer such a filter filters is built again after (docs/adr/8057 §8).
     filters_now: u64,
-    /// The data layers' parts as last drawn (docs/adr/9101 §6): a part that came builds the scene again.
-    data_generation: u64,
     filters_built: u64,
 }
 
@@ -371,14 +368,6 @@ fn compositions(
     (out, labels)
 }
 
-/// The services of the layers drawn now (shown, with their groups), bottom first.
-pub(crate) fn shown_service_layers(nodes: &[LayerNode]) -> Vec<&kentos_commands::ServiceLayer> {
-    shown_layers(nodes)
-        .into_iter()
-        .filter_map(|n| n.service.as_ref())
-        .collect()
-}
-
 impl StyledCache {
     /// Builds only the objects `b` meets from the next scene on (a deep view's, plan/render.md RM-24); none: every
     /// object. The look's `View::deep` is the same box, so a new box builds every layer again.
@@ -498,11 +487,9 @@ impl StyledCache {
             && !self.view_built.values().any(|b| b.stale(view, q, settled))
             && self.answers == kentos_native_style::externals::answers_generation()
             && self.filters_built == self.filters_now
-            && self.data_generation == crate::data_view::service().generation()
         {
             return self.scene.clone();
         }
-        self.data_generation = crate::data_view::service().generation();
         let refiltered = self.filters_built != self.filters_now;
         self.filters_built = self.filters_now;
         // The extensions' answers grew (a background ask came back): the layers whose styles call their functions are
@@ -1108,38 +1095,9 @@ impl StyledCache {
         let mut parts: Vec<Arc<StyledLayerPart>> = Vec::new();
         let mut order: Vec<(u32, u32)> = Vec::new();
         let mut split_any = false;
-        let mut served = HashSet::new();
         // Each shown layer's scene layers (docs/adr/0226: a composed layer draws them into a picture of its own).
         let mut ranges: HashMap<&str, std::ops::Range<u32>> = HashMap::new();
         for node in &shown {
-            // A data layer's parts as its source's rows were read for the view (docs/adr/9101 §6).
-            if node.data.is_some() {
-                let base = parts.len();
-                let list = crate::data_view::service().parts(&node.id);
-                for (i, part) in list.iter().enumerate() {
-                    order.extend((0..part.batches().len()).map(|b| ((base + i) as u32, b as u32)));
-                }
-                parts.extend(list);
-                // Its unsaved rows over its table's (docs/adr/9103 §5): the layer's objects in the drawing.
-                if let Some(layer) = self.layers.get(&node.id) {
-                    for p in layer.parts.values() {
-                        let at = parts.len() as u32;
-                        order.extend((0..p.part.batches().len()).map(|b| (at, b as u32)));
-                        parts.push(p.part.clone());
-                    }
-                }
-                ranges.insert(node.id.as_str(), base as u32..parts.len() as u32);
-                continue;
-            }
-            if let Some(service) = &node.service {
-                let base = parts.len();
-                let part = self.service_part(doc, node, service);
-                served.insert(node.id.clone());
-                order.push((base as u32, 0));
-                parts.push(part);
-                ranges.insert(node.id.as_str(), base as u32..parts.len() as u32);
-                continue;
-            }
             let Some(layer) = self.layers.get(&node.id) else {
                 continue;
             };
@@ -1161,7 +1119,6 @@ impl StyledCache {
             parts.extend(list.into_iter().cloned());
             ranges.insert(node.id.as_str(), base as u32..parts.len() as u32);
         }
-        self.services.retain(|id, _| served.contains(id));
         let (compose, label_masks) = compositions(&shown, &ranges, look.view_colors.opaque);
         self.label_masks = label_masks;
         let same = self.scene.under == under
@@ -1225,70 +1182,6 @@ impl StyledCache {
                     .get(&slot)
                     .is_some_and(|(layer, part)| **layer == *layer_id && Some(*part) == now)
             })
-    }
-
-    /// A service layer's part: one batch the service pass draws its tiles
-    /// for, under the key the hub knows the service by; made again only when
-    /// the service, its connection or its opacity changes.
-    fn service_part(
-        &mut self,
-        doc: &kentos_domain::Document,
-        node: &LayerNode,
-        service: &kentos_commands::ServiceLayer,
-    ) -> Arc<StyledLayerPart> {
-        use kentos_native_style::batches::{BatchKind, FillPaintBatch, StyledBatch, Unit};
-        let connection = service
-            .connection
-            .as_ref()
-            .and_then(|c| doc.settings().connections.iter().find(|k| &k.id == c));
-        let key = crate::services::key_of(service, connection);
-        let opacity = service.opacity.unwrap_or(1.0);
-        if let Some((k, o, part)) = self.services.get(&node.id)
-            && *k == key
-            && *o == opacity.to_bits()
-        {
-            return part.clone();
-        }
-        let part = Arc::new(StyledLayerPart::new(
-            NEXT_LAYER.fetch_add(1, Ordering::Relaxed),
-            StyledLayer {
-                low: Vec::new(),
-                data: Vec::new(),
-                batches: vec![StyledBatch {
-                    range: 0..0,
-                    kind: BatchKind::Fill {
-                        paint: FillPaintBatch::Service {
-                            service: key.clone(),
-                            opacity,
-                        },
-                    },
-                    level: 0.0,
-                    key: 0,
-                    // Everywhere: the pass draws the tiles the view meets.
-                    bounds: [
-                        f64::NEG_INFINITY,
-                        f64::NEG_INFINITY,
-                        f64::INFINITY,
-                        f64::INFINITY,
-                    ],
-                    origin: [0.0, 0.0],
-                    reach: 0.0,
-                    reach_unit: Unit::World,
-                    min_scale: None,
-                    max_scale: None,
-                    group: 0,
-                    effect: None,
-                    weight_cap: 0.0,
-                    line_type_loss: None,
-                    lod: None,
-                    instances: None,
-                }],
-                ..StyledLayer::default()
-            },
-        ));
-        self.services
-            .insert(node.id.clone(), (key, opacity.to_bits(), part.clone()));
-        part
     }
 }
 

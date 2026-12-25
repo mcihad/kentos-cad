@@ -41,16 +41,12 @@ fn run(app: &mut App, name: &str, input: Value) -> Value {
 /// The house, declared a traditional cut stone masonry building, applied for on 2.7.2026; its walls by persistent id
 /// (the exterior ones of Zemin kat and 1. kat, then the interior one), none yet declared load-bearing.
 fn stone_house() -> (App, Vec<String>) {
-    kentos_postgis::connections::keep_in_memory();
     let (mut app, _) = App::start_in(
         Some(Module::Architecture),
         None,
         Settings::memory(),
         Recovery::off(),
     );
-    app.db_store = Box::leak(Box::new(
-        kentos_postgis::connections::ConnectionStore::open(None),
-    ));
     app.hand_over = |m, _| Ok(m.program().to_owned());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);

@@ -32,14 +32,6 @@ const WIDTH: f32 = 300.0;
 const ROWS_HIGH: f32 = 200.0;
 /// Its margin from the drawing area's lower left corner.
 const MARGIN: f32 = 12.0;
-/// The tools that measure: their measurement shows, and they snap to every shown data layer's rows.
-const MEASURING: [&str; 5] = [
-    kentos_interaction::path::MEASURE_ID,
-    kentos_interaction::path::AREA_ID,
-    kentos_interaction::angle::ID,
-    kentos_interaction::coordinate::ID,
-    kentos_interaction::coordinate::ELEVATION_ID,
-];
 
 #[derive(Debug, Clone)]
 pub enum Event {
@@ -85,11 +77,6 @@ fn ring_measures(ring: &[kentos_interaction::Vec2]) -> (f64, f64) {
 }
 
 impl App {
-    /// Whether a measuring tool runs.
-    pub(crate) fn measuring(&self) -> bool {
-        MEASURING.contains(&self.session.tool_id())
-    }
-
     /// The measurement as it stands while Mesafe ölç or Alan hesapla runs with a point given (docs/adr/9351): the
     /// tool's preview (its points and the cursor's, snapped) measured as the finished one is.
     pub(crate) fn measure_live(&self) -> Option<Measurement> {

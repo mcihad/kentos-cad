@@ -1,5 +1,4 @@
 //! The windows of their own (docs/adr/8060): the registry, which window an event belongs to and what is remembered.
-//! İşlemler's tool window taken out, brought back and closed is in gis/processing/apart_tests.rs.
 
 use iced::keyboard::key::{Code, Physical};
 use iced::keyboard::{self, Key, Modifiers};
@@ -20,39 +19,39 @@ fn the_registry_keeps_each_window_with_its_surface() {
         !w.is_main(other),
         "with a main window, an unknown one is not it"
     );
-    w.add(other, Surface::ProcessingTool);
-    assert_eq!(w.surface_of(other), Some(Surface::ProcessingTool));
+    w.add(other, Surface::IfcViewer);
+    assert_eq!(w.surface_of(other), Some(Surface::IfcViewer));
     assert_eq!(w.surface_of(main), None);
-    assert!(!w.of(Surface::ProcessingTool).expect("listed").opened);
+    assert!(!w.of(Surface::IfcViewer).expect("listed").opened);
     assert!(w.opened(other));
     assert!(!w.opened(window::Id::unique()), "not one of these");
-    assert!(w.of(Surface::ProcessingTool).expect("listed").opened);
+    assert!(w.of(Surface::IfcViewer).expect("listed").opened);
     // A second window for the same surface takes the first one's place.
     let again = window::Id::unique();
-    w.add(again, Surface::ProcessingTool);
+    w.add(again, Surface::IfcViewer);
     assert_eq!(w.surface_of(other), None);
-    assert_eq!(w.of(Surface::ProcessingTool).map(|s| s.id), Some(again));
+    assert_eq!(w.of(Surface::IfcViewer).map(|s| s.id), Some(again));
     // The keyboard goes to an opened window only; the main window always.
-    w.ask_focus(Focus::Surface(Surface::ProcessingTool));
+    w.ask_focus(Focus::Surface(Surface::IfcViewer));
     assert_eq!(
         w.take_focus(),
         None,
         "a window being made takes it by itself"
     );
     w.opened(again);
-    w.ask_focus(Focus::Surface(Surface::ProcessingTool));
+    w.ask_focus(Focus::Surface(Surface::IfcViewer));
     assert_eq!(w.take_focus(), Some(again));
     assert_eq!(w.take_focus(), None, "asked once");
     w.ask_focus(Focus::Main);
     assert_eq!(w.take_focus(), Some(main));
     // Away and back: said when it changes only.
-    assert!(w.set_away(Surface::ProcessingTool, true));
-    assert!(!w.set_away(Surface::ProcessingTool, true));
-    assert!(w.set_away(Surface::ProcessingTool, false));
+    assert!(w.set_away(Surface::IfcViewer, true));
+    assert!(!w.set_away(Surface::IfcViewer, true));
+    assert!(w.set_away(Surface::IfcViewer, false));
     // The main window closing takes every other window and opens none any more.
     assert_eq!(w.close_all(), [again]);
     assert!(w.closing());
-    assert_eq!(w.of(Surface::ProcessingTool), None);
+    assert_eq!(w.of(Surface::IfcViewer), None);
     assert_eq!(w.remove(again), None);
 }
 
@@ -62,7 +61,7 @@ fn without_a_daemon_every_window_but_a_secondary_one_is_the_main_one() {
     let any = window::Id::unique();
     assert!(w.is_main(any), "tests and snapshots: one window, as before");
     let other = window::Id::unique();
-    w.add(other, Surface::ProcessingTool);
+    w.add(other, Surface::IfcViewer);
     assert!(!w.is_main(other));
     assert!(w.is_main(any));
 }
@@ -156,34 +155,31 @@ fn a_secondary_window_s_events_are_its_own() {
 fn the_choice_and_the_size_are_kept_the_place_only_this_run() {
     let dir = crate::files_testing::scratch("ayri-pencereler");
     let mut memory = Memory::open(&dir);
-    assert!(
-        !memory.apart(Surface::ProcessingTool),
-        "over the drawing at first"
-    );
-    memory.set_apart(Surface::ProcessingTool, true);
-    memory.keep_size(Surface::ProcessingTool, Size::new(1000.0, 720.0));
-    memory.keep_place(Surface::ProcessingTool, Point::new(1500.0, 40.0));
+    assert!(memory.apart(Surface::IfcViewer), "beside the plan at first");
+    memory.set_apart(Surface::IfcViewer, false);
+    memory.keep_size(Surface::IfcViewer, Size::new(1000.0, 720.0));
+    memory.keep_place(Surface::IfcViewer, Point::new(1500.0, 40.0));
     memory.write();
     let again = Memory::open(&dir);
-    assert!(again.apart(Surface::ProcessingTool));
+    assert!(!again.apart(Surface::IfcViewer));
     assert_eq!(
-        again.size(Surface::ProcessingTool),
+        again.size(Surface::IfcViewer),
         Some(Size::new(1000.0, 720.0))
     );
     assert_eq!(
-        again.place(Surface::ProcessingTool),
+        again.place(Surface::IfcViewer),
         None,
         "a screen gone since would hide it"
     );
     // A broken file is no choices; what is not a choice is passed over.
     std::fs::write(dir.join(super::memory::FILE_NAME), "{ bozuk").expect("writes");
-    assert!(!Memory::open(&dir).apart(Surface::ProcessingTool));
+    assert!(Memory::open(&dir).apart(Surface::IfcViewer));
     let read = super::memory::read(Some(
-        r#"{"islem-araci": {"ownWindow": true, "width": "x"}, "b": 3}"#,
+        r#"{"ifc-modeli": {"ownWindow": true, "width": "x"}, "b": 3}"#,
     ));
     assert_eq!(read.len(), 1);
-    assert_eq!(read["islem-araci"].own_window, Some(true));
-    assert_eq!(read["islem-araci"].size, None);
+    assert_eq!(read["ifc-modeli"].own_window, Some(true));
+    assert_eq!(read["ifc-modeli"].size, None);
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -192,10 +188,6 @@ fn the_3d_view_opens_apart_until_the_user_chooses_otherwise() {
     let dir = crate::files_testing::scratch("ayri-pencereler-3b");
     let mut memory = Memory::open(&dir);
     assert!(memory.apart(Surface::Scene3d), "beside the plan at first");
-    assert!(
-        !memory.apart(Surface::ProcessingTool),
-        "a tool over the drawing at first"
-    );
     // Its window resized before any choice: the size is kept, the window still opens apart.
     memory.keep_size(Surface::Scene3d, Size::new(1300.0, 820.0));
     memory.write();
@@ -236,6 +228,6 @@ fn every_surface_fulfils_the_contract_with_a_name_of_its_own() {
         );
     }
     // The names released stay as they are: the users' choices on their disks are kept by them.
-    assert_eq!(Surface::ProcessingTool.key(), "islem-araci");
+    assert_eq!(Surface::IfcViewer.key(), "ifc-modeli");
     assert_eq!(Surface::Scene3d.key(), "3b-gorunum");
 }

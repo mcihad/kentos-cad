@@ -1,5 +1,5 @@
-//! Vertices with Zs and vertices without in one object (docs/adr/9407 §4, decision 12) in every module's program: KentOS
-//! Mimari, Harita, Yol and GIS each have Proje ayarları › Genel's Çalışma kotu; a call that would join such vertices
+//! Vertices with Zs and vertices without in one object (docs/adr/9407 §4, decision 12) in the program: KentOS
+//! Mimari has Proje ayarları › Genel's Çalışma kotu; a call that would join such vertices
 //! writes nothing and asks, the card over the drawing says so, and its buttons, clicked, run the same call again with
 //! the answer, one undo step each. The card's own rules are the core's test (mixed_notice_tests.rs).
 
@@ -97,8 +97,8 @@ fn zs(app: &App, uid: &str) -> (Option<f64>, Option<f64>) {
 }
 
 #[test]
-fn every_modules_program_asks_about_mixed_vertices_and_its_answers_write_one_step() {
-    for module in Module::ALL {
+fn the_program_asks_about_mixed_vertices_and_its_answers_write_one_step() {
+    for module in [Module::Architecture] {
         let (mut app, uid) = drawn(module);
         // Çalışma kotu, Proje ayarları › Genel.
         settle(&mut app, Message::Run("file.settings"));

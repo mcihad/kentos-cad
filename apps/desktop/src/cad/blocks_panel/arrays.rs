@@ -1007,7 +1007,7 @@ impl App {
         let input = review.input.clone();
         let model = doc.model.clone();
         let (token, cancel) = w.fresh_work();
-        crate::db_connections::off_thread(
+        crate::off_thread::off_thread(
             move || {
                 kentos_native_application::arrays_adopt::inspect(&model, &input, || {
                     cancel.load(Ordering::Relaxed)
@@ -1116,7 +1116,7 @@ impl App {
                 );
                 return Task::batch([
                     echo,
-                    crate::db_connections::off_thread(
+                    crate::off_thread::off_thread(
                         move || {
                             kentos_native_application::arrays_find::inspect(&model, &input, || {
                                 cancel.load(Ordering::Relaxed)

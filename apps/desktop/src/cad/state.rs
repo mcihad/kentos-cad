@@ -116,12 +116,14 @@ pub struct CadState {
     pub(crate) sheet_maps: crate::sheets::SheetMaps,
     /// The open project's book as the designer shows it (docs/adr/0251; sheets.rs `follow_sheets`).
     pub(crate) sheet_book: crate::sheet_book::BookLink,
-    /// The sheet templates' cloud library (sheet_library.rs, docs/sheet/design.md §13).
-    pub(crate) sheet_library: crate::sheet_library::SheetLibrary,
+    /// Blok ekle's Öznitelik değerleri, while it asks (attribute_values.rs).
+    pub(crate) attribute_values: Option<crate::attribute_values::Window>,
+    /// Katmanları birleştir's window (layer_merge.rs, docs/adr/0177 §3).
+    pub(crate) layer_merge: Option<crate::layer_merge::Window>,
+    /// Katmanları çevir's window (layer_translate.rs, docs/adr/0311 §5).
+    pub(crate) layer_translate: Option<crate::layer_translate::Window>,
     /// The disciplines' own windows and panels (docs/adr/8054 §6): each module keeps its state in its
     /// `state.rs`, so a new window of one leaves this struct as it is.
-    /// The terrain work Harita and Yol share (terrain_work.rs, docs/adr/9199 §4.4).
-    pub terrain_work: crate::terrain_work::TerrainWorkState,
     /// Şablonlar, every module's (template_work.rs, docs/adr/9199 §4.8).
     pub template_work: crate::template_work::TemplateWorkState,
 }
@@ -129,18 +131,23 @@ pub struct CadState {
 /// The CAD layer's windows that wait for an answer in the middle of the window: `Dialog::Cad`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CadDialogKind {
-    /// The terrain work Harita and Yol share (terrain_work.rs, docs/adr/9199 §4.4).
-    TerrainWork(crate::terrain_work::TerrainDialogKind),
     /// Şablonlar, every module's (template_work.rs, docs/adr/9199 §4.8).
     TemplateWork(crate::template_work::TemplateDialogKind),
+    /// Blok ekle's Öznitelik değerleri (attribute_values.rs).
+    AttributeValues,
+    /// Katmanları birleştir (layer_merge.rs, docs/adr/0177 §3).
+    LayerMerge,
+    /// Katmanları çevir (layer_translate.rs, docs/adr/0311 §5).
+    LayerTranslate,
 }
 
 /// The CAD layer's messages, each its window's or panel's own.
 #[derive(Debug, Clone)]
 #[allow(clippy::large_enum_variant)]
 pub enum Event {
-    /// The sheet templates' cloud library (sheet_library.rs).
-    SheetLibrary(crate::sheet_library::LibraryMsg),
+    AttributeValues(crate::attribute_values::Event),
+    LayerMerge(crate::layer_merge::Event),
+    LayerTranslate(crate::layer_translate::Event),
     /// A table written as a file (docs/adr/0223 §2): what was written, or why not.
     TableWritten(crate::table_write::Outcome),
     /// The Arama tab (search/, docs/adr/0178).
@@ -186,28 +193,12 @@ pub enum Event {
     TableUpdate(crate::tables::update::Event),
     /// Selected CAD table to CSV, XLSX or ODS.
     TableExport(crate::tables::export::Event),
-    /// Bağlı katmanlar (bound.rs, docs/adr/0503).
-    Bound(crate::bound::Event),
-    /// Katman stili (style/layer_style/).
-    LayerStyle(crate::style::layer_style::Event),
-    /// Stil yöneticisi (style/manager/).
-    StyleManager(Box<crate::style::manager::Event>),
-    /// Lejant (style/legend/).
-    Legend(crate::style::legend::Event),
-    /// Sembol tasarımcısı (style/designer/).
-    Designer(Box<crate::style::designer::Event>),
-    /// SVG çizim düzenleyicisi (style/svgedit/).
-    SvgEdit(Box<crate::style::svgedit::Event>),
     /// Süzgeç ▾ over the layer tree: a property turned over (docs/adr/0311 §4).
     LayerProps(crate::layer_tree::Prop),
     /// A split area's own controls: a view's theme, the comparison's divider (split_view.rs, docs/adr/0523).
     Split(crate::split_view::Event),
     /// The Kenet cell's menu: a Karelaj spacing, the settings (snap_menu.rs, docs/adr/0163 §6).
     Snap(crate::snap_menu::Event),
-    /// Harita sistemi chosen (map_crs.rs, docs/adr/0583 §3).
-    MapCrs(crate::map_crs::Choose),
-    /// The terrain work Harita and Yol share (terrain_work.rs, docs/adr/9199 §4.4).
-    TerrainWork(crate::terrain_work::Event),
     /// Şablonlar, every module's (template_work.rs, docs/adr/9199 §4.8).
     TemplateWork(crate::template_work::Event),
 }
@@ -216,7 +207,9 @@ impl App {
     /// A CAD window's title, as a usage trace names it.
     pub(crate) fn cad_dialog_title(&self, kind: CadDialogKind) -> String {
         match kind {
-            CadDialogKind::TerrainWork(kind) => self.terrain_dialog_title(kind),
+            CadDialogKind::AttributeValues => crate::attribute_values::VALUES_TITLE.to_owned(),
+            CadDialogKind::LayerMerge => crate::layer_merge::MERGE_TITLE.to_owned(),
+            CadDialogKind::LayerTranslate => crate::layer_translate::TRANSLATE_TITLE.to_owned(),
             CadDialogKind::TemplateWork(kind) => format!("TemplateWork({kind:?})"),
         }
     }
@@ -228,7 +221,9 @@ impl App {
         control: crate::traces::Control<'_>,
     ) -> Result<Option<Message>, String> {
         match kind {
-            CadDialogKind::TerrainWork(kind) => self.terrain_dialog_control(kind, control),
+            CadDialogKind::AttributeValues => self.attribute_values_control(control),
+            CadDialogKind::LayerMerge => self.layer_merge_control(control),
+            CadDialogKind::LayerTranslate => self.layer_translate_control(control),
             CadDialogKind::TemplateWork(kind) => Err(format!(
                 "TemplateWork({kind:?}) penceresi izden yanıtlanamıyor"
             )),
@@ -238,15 +233,20 @@ impl App {
     /// A CAD window, drawn.
     pub(crate) fn cad_dialog_view(&self, kind: CadDialogKind) -> iced::Element<'_, Message> {
         match kind {
-            CadDialogKind::TerrainWork(kind) => self.terrain_work_dialog_view(kind),
+            CadDialogKind::AttributeValues => self.attribute_values_view(),
+            CadDialogKind::LayerMerge => self.layer_merge_view(),
+            CadDialogKind::LayerTranslate => self.layer_translate_view(),
             CadDialogKind::TemplateWork(kind) => self.template_work_dialog_view(kind),
         }
     }
 
     /// A CAD window closed without its answer.
     pub(crate) fn cad_dialog_closed(&mut self, kind: CadDialogKind) {
-        if let CadDialogKind::TemplateWork(kind) = kind {
-            self.template_dialog_closed(kind);
+        match kind {
+            CadDialogKind::TemplateWork(kind) => self.template_dialog_closed(kind),
+            CadDialogKind::AttributeValues => self.attribute_values_closed(),
+            CadDialogKind::LayerMerge => self.cad.layer_merge = None,
+            CadDialogKind::LayerTranslate => self.cad.layer_translate = None,
         }
     }
 
@@ -273,7 +273,9 @@ impl App {
     /// A CAD layer's message, handed to its window or panel.
     pub(crate) fn cad_event(&mut self, event: Event) -> Task<Message> {
         match event {
-            Event::SheetLibrary(m) => return self.sheet_library_message(m),
+            Event::AttributeValues(event) => self.attribute_values_event(event),
+            Event::LayerMerge(event) => return self.layer_merge_event(event),
+            Event::LayerTranslate(event) => return self.layer_translate_event(event),
             Event::TableWritten(outcome) => match outcome {
                 crate::table_write::Outcome::Written { file, rows, notes } => {
                     self.say(Level::Success, format!("“{file}” yazıldı: {rows} satır."));
@@ -311,17 +313,9 @@ impl App {
             Event::DrawingExchange(event) => return self.drawing_exchange_event(event),
             Event::TableUpdate(event) => return self.table_update_event(event),
             Event::TableExport(event) => return self.table_export_event(event),
-            Event::Bound(event) => return self.bound_event(event),
-            Event::LayerStyle(event) => return self.layer_style_event(event),
-            Event::StyleManager(event) => return self.style_manager_event(*event),
-            Event::Legend(event) => return self.legend_event(event),
-            Event::Designer(event) => return self.designer_event(*event),
-            Event::SvgEdit(event) => return self.svgedit_event(*event),
             Event::LayerProps(prop) => self.layer_props(prop),
             Event::Split(event) => return self.split_event(event),
             Event::Snap(event) => self.snap_event(event),
-            Event::MapCrs(choose) => self.choose_map(choose),
-            Event::TerrainWork(inner) => return self.terrain_work_event(inner),
             Event::TemplateWork(inner) => return self.template_work_event(inner),
         }
         Task::none()

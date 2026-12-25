@@ -20,7 +20,7 @@ use kentos_ui::widget::command_line::Entry;
 
 use crate::app::{App, Message};
 use crate::bottom::BottomTab;
-use crate::cloud::local_time::Zone;
+use crate::local_time::Zone;
 use crate::log_plan::{self as plan, Line, Listing};
 
 /// The status bar's message fades in and out in this long (the web's
@@ -113,7 +113,7 @@ impl App {
     pub fn say(&mut self, level: Level, text: impl Into<String>) {
         // UR-002: the shortcuts a message names as this platform shows them (⌘S on macOS).
         let text = crate::keys::shown(&text.into());
-        self.log.push(level, text, crate::cloud::now_ms());
+        self.log.push(level, text, crate::local_time::now_ms());
         self.last_level = Some(level);
         if self.messages_on_screen() {
             self.log.look();
@@ -165,17 +165,10 @@ impl App {
             BottomTab::History => Some(Listing::History),
             BottomTab::Messages => Some(Listing::Messages),
             BottomTab::Coords
-            | BottomTab::Points
-            | BottomTab::Table
-            | BottomTab::Statistics
-            | BottomTab::Chart
             | BottomTab::Search
-            | BottomTab::Address
-            | BottomTab::Topology
             | BottomTab::CadInspection
             | BottomTab::Audit
             | BottomTab::ExtAudit
-            | BottomTab::ServiceInfo
             | BottomTab::Works
             | BottomTab::Python => None,
         }
@@ -299,18 +292,6 @@ impl App {
             .width(Fill)
             .height(Fill)
             .into()
-    }
-
-    /// The status bar's message: the newest line
-    /// the bar shows, with its level's icon, fading in and out; the text is
-    /// cut with “…” where the cell ends.
-    /// Whether the status bar shows a message now (the second system's
-    /// values leave it their room when both do not fit, docs/adr/0167 §2).
-    pub(crate) fn flashing(&self) -> bool {
-        self.follow
-            .flash
-            .as_ref()
-            .is_some_and(|flash| flash.alpha(Instant::now()) > 0.0)
     }
 
     pub(crate) fn flash_cell(&self) -> Element<'_, Message> {

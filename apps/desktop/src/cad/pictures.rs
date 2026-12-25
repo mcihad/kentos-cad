@@ -34,7 +34,7 @@ pub fn library_item(name: &str, bytes: &[u8]) -> Result<(String, Value), String>
             MOST_BYTES / (1024 * 1024)
         ));
     }
-    let item = match crate::style::manager::files::raster_asset(name, bytes) {
+    let item = match crate::raster_asset::raster_asset(name, bytes) {
         Some(Ok(item)) => item,
         Some(Err(why)) => return Err(why),
         None => {
@@ -107,23 +107,6 @@ pub fn asset_words(model: &Model, id: &str) -> String {
                 it.get("height").and_then(Value::as_f64).unwrap_or(0.0),
             );
             format!("Gömülü: {name} ({w}×{h} piksel)")
-        }
-        None => "Gömülü (kitaplıkta yok)".to_owned(),
-    }
-}
-
-/// Öznitelikler's Kaynak for an embedded point cloud (UR2-028): its name, its format and its points, never a picture's
-/// pixels (a LAZ asset has none).
-pub fn cloud_asset_words(model: &Model, id: &str, format: &str, points: u64) -> String {
-    let item = model.styles().items.iter().find(|it| {
-        it.get("kind").and_then(Value::as_str) == Some("asset")
-            && it.get("id").and_then(Value::as_str) == Some(id)
-    });
-    let count = crate::road_dialog::grouped(points as f64, 0);
-    match item {
-        Some(it) => {
-            let name = it.get("name").and_then(Value::as_str).unwrap_or(id);
-            format!("Gömülü: {name} ({format}, {count} nokta)")
         }
         None => "Gömülü (kitaplıkta yok)".to_owned(),
     }

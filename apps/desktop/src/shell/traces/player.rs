@@ -2,7 +2,6 @@
 //! step by step, and reads back what a step can see (the web runner's
 //! `act` and `observe`).
 
-use crate::gis;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::time::Duration;
@@ -460,24 +459,12 @@ pub struct Observation {
     pub panel: Option<String>,
     /// Arama's count line and rows, while its tab is open.
     pub search: Option<(String, Vec<String>)>,
-    /// Adres's status line and rows, while its tab is open (docs/adr/0229 §13).
-    pub address: Option<(String, Vec<String>)>,
-    /// Öznitelik tablosu's count, headers and rows, while its tab is open.
-    pub feature_table: Option<(String, Vec<String>, Vec<String>)>,
-    /// Grafik's kind, headers, rows and marked elements (1 first), while its tab is open.
-    pub chart: Option<crate::charts::ChartSeen>,
-    /// İstatistik's count and summary rows, while its tab is open.
-    pub statistics: Option<(String, Vec<String>)>,
-    /// Topoloji's count line and rows, while its tab is open.
-    pub topology: Option<(String, Vec<String>)>,
     /// The place the data search marked, absolute.
     pub mark: Option<[f64; 2]>,
     /// Genel bakış's extent, absolute, while it shows (docs/adr/0181).
     pub overview: Option<Option<[f64; 4]>>,
     /// Büyüteç's zoom, side and centre (absolute) while it shows.
     pub magnifier: Option<(u32, &'static str, Option<[f64; 2]>)>,
-    /// Zaman sürgüsü's words, position and last while it is open (docs/adr/0210 §5).
-    pub time: Option<(String, i64, i64)>,
     /// The digitizing locks' words (docs/adr/0166 §6).
     pub locks: Vec<String>,
     /// What rules the next point's place now (docs/adr/0268 §1); read only when a step expects it.
@@ -798,25 +785,6 @@ impl<'a> Player<'a> {
                 zoom,
             )));
         }
-        // Zaman sürgüsü's bar, a button by its words (docs/adr/0210 §10).
-        if let Some(words) = &step.timebar {
-            if !self.app.gis.time.slider.open {
-                return Err("Zaman sürgüsü açık değil".to_owned());
-            }
-            use crate::temporal::Event;
-            let event = match words.as_str() {
-                "Başa" => Event::First,
-                "Geri" => Event::Prev,
-                "Oynat" | "Durdur" => Event::PlayStop,
-                "İleri" => Event::Next,
-                "Sona" => Event::Last,
-                "Kapat" => Event::Close,
-                "Anlık" => Event::Ranged(false),
-                "Aralık" => Event::Ranged(true),
-                other => return Err(format!("Zaman sürgüsünde “{other}” düğmesi yok")),
-            };
-            return self.apply(Message::Gis(gis::Event::Time(event)));
-        }
         // The bonds' refusal card, a button by its words (docs/adr/0790 §2).
         if let Some(words) = &step.bond_notice {
             let Some(error) = &self.app.bonds_refused else {
@@ -911,23 +879,6 @@ impl<'a> Player<'a> {
         }
         if let Some(at) = step.click {
             return self.holding(step, |player| player.click(at, mouse::Button::Left));
-        }
-        // Grafik's element pressed, as a click on the chart publishes it (docs/adr/0227 §6).
-        if let Some(n) = step.chart_press {
-            if self.app.chart_seen().is_none() {
-                return Err("Grafik açık değil".to_owned());
-            }
-            let held = match (step.shift == Some(true), step.ctrl == Some(true)) {
-                (true, _) => Modifiers::SHIFT,
-                (_, true) => Modifiers::CTRL,
-                _ => Modifiers::empty(),
-            };
-            self.apply(Message::Modifiers(held))?;
-            let done = self.apply(Message::Gis(gis::Event::Charts(
-                crate::charts::Event::Press(n.checked_sub(1)),
-            )));
-            self.apply(Message::Modifiers(Modifiers::empty()))?;
-            return done;
         }
         if let Some([from, to]) = step.drag {
             return self.holding(step, |player| player.drag(from, to));
@@ -1288,10 +1239,7 @@ impl<'a> Player<'a> {
     /// header and a row pressed, a button pressed and a key sent to the box,
     /// each through the message the control sends (search/mod.rs).
     fn answer_panel(&mut self, title: &str, step: &Step) -> Result<(), String> {
-        let table = title == crate::log_plan::TAB_TABLE;
-        let topology = title == crate::log_plan::TAB_TOPOLOGY;
-        let address = title == crate::log_plan::TAB_ADDRESS;
-        if title != crate::log_plan::TAB_SEARCH && !table && !topology && !address {
+        if title != crate::log_plan::TAB_SEARCH {
             return Err(format!("“{title}” sekmesi izden yanıtlanamıyor"));
         }
         if self.app.bottom_tab_title() != Some(title) {
@@ -1323,22 +1271,8 @@ impl<'a> Player<'a> {
         controls.extend(step.row.map(Control::Row));
         controls.extend(step.press.as_deref().map(Control::Press));
         controls.extend(step.key.as_deref().map(Control::Key));
-        // Öznitelik tablosu's cell (docs/adr/0199 §4): double-clicked, typed over, Enter.
-        if let (true, Some(cell)) = (table, &step.edit) {
-            for message in self.app.features_edit(cell.row, &cell.column, &cell.text)? {
-                self.apply(message)?;
-            }
-        }
         for control in controls {
-            let answered = if table {
-                self.app.features_control(control)?
-            } else if topology {
-                self.app.topology_control(control)?
-            } else if address {
-                self.app.address_control(control)?
-            } else {
-                self.app.data_control(control)?
-            };
+            let answered = self.app.data_control(control)?;
             let Some(message) = answered else {
                 continue;
             };
@@ -1512,23 +1446,9 @@ impl<'a> Player<'a> {
             dialog: app.dialog_title(),
             panel: app.bottom_tab_title().map(str::to_owned),
             search: app.data_seen(),
-            address: app.address_seen(),
-            feature_table: app.features_seen(),
-            chart: app.chart_seen(),
-            statistics: app.statistics_seen(),
-            topology: app.topology_seen(),
-            // Adres's mark when it has one, else Koordinata git's (they give way to each other).
-            mark: app
-                .address_mark_label()
-                .map(|(p, _)| p)
-                .or_else(|| app.data_mark())
-                .map(|p| [p.x, p.y]),
+            mark: app.data_mark().map(|p| [p.x, p.y]),
             overview: app.overview_extent(),
             magnifier: app.magnifier_state(),
-            time: app.gis.time.slider.open.then(|| {
-                let s = &app.gis.time.slider;
-                (s.label(), s.position, s.last)
-            }),
             active_layer: doc.map_or_else(Vec::new, |d| {
                 let layers = d.model.layers();
                 let mut names = Vec::new();

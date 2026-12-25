@@ -129,7 +129,7 @@ impl App {
         let opening = &mut self.cad.cad_inspection.opening;
         opening.cancel = Arc::new(AtomicBool::new(false));
         let (token, cancel) = (opening.token, Arc::clone(&opening.cancel));
-        crate::db_connections::off_thread(
+        crate::off_thread::off_thread(
             move || {
                 let deadline = Instant::now() + BUDGET;
                 kentos_native_application::drawing_inspect::inspect_until(

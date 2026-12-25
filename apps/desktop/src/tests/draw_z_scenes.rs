@@ -14,13 +14,8 @@
 //!
 //! Test code only.
 
-use std::path::PathBuf;
 
 use kentos_commands::{CadWork, Workspace};
-use kentos_data::{
-    Coord, Curve, Driver, Field, FieldKind, Geometry, GeometryField, NewFeature, NewTable,
-    Presence, Value,
-};
 use serde_json::json;
 
 use crate::app::App;
@@ -165,85 +160,11 @@ fn continued(app: &mut App) {
     hover(app, POINTS[2].0);
 }
 
-/// A GeoPackage with a table of roads whose geometry has Z (a LINESTRING Z), one road in it.
-fn roads() -> PathBuf {
-    let dir = std::env::temp_dir().join("kentos-desktop-draw-z");
-    std::fs::create_dir_all(&dir).expect("a folder");
-    let path = dir.join(format!("yollar-{}.gpkg", std::process::id()));
-    let _ = std::fs::remove_file(&path);
-    kentos_geopackage::GeoPackage::create(&path).expect("a file");
-    let source = kentos_data_gpkg::Gpkg
-        .open(path.to_str().expect("utf-8"))
-        .expect("open");
-    let mut tx = source.begin().expect("begin");
-    tx.create_table(
-        &NewTable {
-            name: "yollar".into(),
-            title: None,
-            description: None,
-            key: "fid".into(),
-            fields: vec![Field::new("ad", FieldKind::Text { max: Some(20) })],
-            geometry: Some(GeometryField {
-                name: "geom".into(),
-                type_name: "LINESTRING".into(),
-                z: Presence::Mandatory,
-                m: false,
-                srid: Some(5256),
-            }),
-            spatial_index: true,
-            system: None,
-        },
-        true,
-    )
-    .expect("table");
-    let at = |x: f64, y: f64, z: f64| Coord {
-        x: E + x,
-        y: N + y,
-        z: Some(z),
-        m: None,
-    };
-    tx.insert(
-        "yollar",
-        &[NewFeature {
-            fid: None,
-            geometry: Some(Geometry::Curve(Curve::Line(vec![
-                at(-10.0, -6.0, 811.6),
-                at(44.0, -6.0, 812.8),
-            ]))),
-            values: vec![("ad".into(), Value::Text("Çevre yolu".into()))],
-        }],
-    )
-    .expect("a road");
-    tx.commit().expect("commit");
-    path
-}
-
-/// A CBS project with the points and the roads' table as a data layer, the layer active in its edit session; Çizgi
-/// from 101, the pointer on 102: the prompt says the layer gives the corners Zs.
-fn data_layer(app: &mut App) {
-    crate::data_layers::register();
-    open_edited(app, ground(), |d| {
-        d["settings"]["workspace"] = json!("gis");
-    });
-    let path = roads().display().to_string();
-    let roads = crate::data_layers::describe(&path, "yollar").expect("described");
-    let ids = app.add_data_layers(vec![roads]).expect("added");
-    app.layer_pressed(ids[0].clone());
-    let doc = app.document.as_mut().expect("a drawing");
-    doc.model.start_editing(&ids[0]).expect("editing");
-    app.tab = "home";
-    fitted(app);
-    run(app, "tool.line");
-    click(app, POINTS[0].0);
-    hover(app, POINTS[1].0);
-}
-
 pub(crate) fn scenes() -> Vec<Scene> {
     vec![
         ("cizgi-z", on),
         ("cizgi-z-kapali", off),
         ("cizgi-z-yazi", larger),
-        ("cizgi-z-katman", data_layer),
         ("daire-z", circle),
         ("nokta-z", point),
         ("izle-z", traced),

@@ -48,8 +48,6 @@ pub(crate) enum TipKey {
     /// A panel's corner (its seldom used tools and its settings, G30-44) and its folded button (by the panel's label).
     More(&'static str),
     Folded(&'static str),
-    /// One of the user's models in the Modeller panel (by its id).
-    Model(String),
     /// A button of an extension's tab: the tab, its panel and its place (docs/adr/8057 §3).
     ExtItem(&'static str, usize, usize),
 }
@@ -242,26 +240,6 @@ impl App {
             }
             for item in &panel.items {
                 self.item_controls(tab.id, item, &mut out);
-            }
-            // The user's models in the model library's panel (view.rs `user_model_buttons`).
-            if panel.items.iter().any(|item| {
-                matches!(
-                    item,
-                    Item::Command {
-                        id: "processing.newModel",
-                        ..
-                    }
-                )
-            }) {
-                for m in self.user_models() {
-                    out.push((
-                        TipKey::Model(m.id.clone()),
-                        format!("{}…", m.label),
-                        TipAction::Run(crate::processing::panel_message(
-                            crate::processing::panel::Event::RunModel(m.id.clone()),
-                        )),
-                    ));
-                }
             }
             // The corner: the panel's seldom used tools and its settings in one panel (G30-44).
             let settings = panel

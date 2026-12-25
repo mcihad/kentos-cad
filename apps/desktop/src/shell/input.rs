@@ -18,7 +18,6 @@
 //!
 //! Every change to the drawing is the session's, through the document.
 
-use crate::gis;
 use iced::Task;
 use iced::advanced::widget::operation;
 use iced::keyboard::key::Named;
@@ -255,7 +254,6 @@ impl App {
     pub(crate) fn leave_document_interaction(&mut self) {
         self.cad.scene_browse = None;
         self.session.leave_document();
-        self.gis.points.leave_document();
         self.field = None;
         // These editors hold object slots from the drawing being left. Do
         // not blur/commit them against the next drawing, even if ids match.
@@ -281,14 +279,14 @@ impl App {
         self.scale_field = None;
         self.command_input.clear();
         self.asked.clear();
-        self.gis.data_info.wanted.clear();
-        self.form_on_create = None;
-        self.gis.attribute_values = None;
+        self.cad.attribute_values = None;
         self.block_define_closed();
         if self.block_define_shown()
             || matches!(
                 self.dialog,
-                Some(crate::app::Dialog::Gis(gis::GisDialogKind::AttributeValues))
+                Some(crate::app::Dialog::Cad(
+                    crate::cad::CadDialogKind::AttributeValues
+                ))
             )
         {
             self.dialog = None;
@@ -320,7 +318,6 @@ impl App {
             .is_some_and(|run| !run.members.is_empty())
             .then(|| doc.model.begin_group(kentos_domain::labels::ADD));
         let from = doc.model.next_slot();
-        let tool = self.session.tool_id();
         // A question the tool's writes ask is the tool's: the card's answer ends it (mixed_notice.rs).
         let refused = crate::mixed_notice::last_refused(&doc.model);
         let mut log = Vec::new();
@@ -364,20 +361,6 @@ impl App {
             let on = serde_json::Value::Bool(self.memory.draw_z);
             let _ = self.settings.choose(&[("drafting.drawZ", on)]);
         }
-        // A drawing tool's one new object on a layer with a form: its form opens (docs/adr/0403 §4).
-        if crate::forms::DRAWING_TOOLS.contains(&tool) {
-            let made: Vec<Slot> = (from..doc.model.next_slot())
-                .filter_map(|s| u32::try_from(s).ok().map(Slot))
-                .filter(|s| doc.model.get(*s).is_some())
-                .collect();
-            if let [one] = made[..] {
-                self.form_on_create = Some(one);
-            }
-        }
-        // Geçici izleme noktası (docs/adr/0270 §3): the point given is a tracking point now.
-        if let Some(p) = self.session.take_track_point() {
-            self.tracking.acquire_point(p);
-        }
         if let Some(group) = group {
             // The objects the tool wrote: the slots given out meanwhile.
             let made: Vec<Slot> = (from..doc.model.next_slot())
@@ -406,83 +389,45 @@ impl App {
                 // Metin dosyası yerleştir's file: the dialog opens after the update (text_file.rs).
                 ViewChange::OpenTextFile => self.asked.push(Ask::TextFile),
                 ViewChange::OpenImageFile => self.asked.push(Ask::ImageFile),
-                // Koordinat oku: the rasters' values under the point, read off the thread (rasters/).
-                ViewChange::RasterValues(p) => self.asked.push(Ask::RasterValues(p)),
-                // XYZ sor: the clouds' nearest point, read off the thread (pointclouds/query.rs).
-                ViewChange::CloudQuery { at, reach } => self.asked.push(Ask::CloudQuery(at, reach)),
-                // Ağ analizi: a question to a network, asked on the network thread (networks/).
-                ViewChange::Network(ask) => self.asked.push(Ask::Network(ask)),
-                // A network analysis' run: İşlemler's history keeps it (processing/analyses.rs, docs/adr/9334).
-                ViewChange::Ran(run) => self.analysis_ran(*run),
+                // Of the parts the program no longer has: their tools go with them.
+                ViewChange::RasterValues(_)
+                | ViewChange::CloudQuery { .. }
+                | ViewChange::Network(_)
+                | ViewChange::Ran(_)
+                | ViewChange::DataInfo { .. }
+                | ViewChange::DataSelect(_)
+                | ViewChange::AddressAt(_) => {}
                 // A command the tool asks for (Ağlar from the network tools).
                 ViewChange::Command(id) => self.asked.push(Ask::Command(id)),
                 // Köşelere koordinat yaz's schedule hangs from the cursor (docs/adr/0185 §1).
                 ViewChange::PlaceTable(table, label) => self.place_table(*table, label),
                 // Bilgi's card moves to the object clicked, or closes (info_card.rs, docs/adr/0225 §5).
                 ViewChange::InfoCard(card) => {
-                    // The rasters under the object asked too, for the card to offer their value (docs/adr/9137), and
-                    // the shown data layers' rows, counted with the objects (docs/adr/9167).
-                    self.gis.data_info.rows.clear();
-                    if let Some((_, at)) = card {
-                        self.gis
-                            .data_info
-                            .beside
-                            .push((at, self.gis.data_info.reach));
-                    } else {
-                        self.gis.data_info.cells.clear();
-                        self.gis.data_info.showing_raster = false;
-                        self.gis.data_info.hits.clear();
+                    if card.is_none() {
+                        self.info_hits.clear();
                     }
                     self.info_card = card;
-                    self.gis.data_info.card = None;
                 }
                 // The objects under Bilgi's click: the card counts them and goes to the next (docs/adr/9145).
-                ViewChange::InfoHits(hits, reach) => {
-                    self.gis.data_info.hits = hits;
-                    self.gis.data_info.reach = reach;
-                }
-                // Bilgi's click on no object of the drawing: the data layers asked after the update (data_info.rs).
-                ViewChange::DataInfo { at, reach } => self.gis.data_info.wanted.push((at, reach)),
-                // Seç's click on no object, or its box: the data layers asked after the update (data_pick.rs).
-                ViewChange::DataSelect(region) => self.gis.data_pick.wanted.push(region),
-                // Konumdan adres's place: its address looked for after the update (address/).
-                ViewChange::AddressAt(p) => self.gis.address.wanted.push(p),
-                // Otomatik seçim off left other layers' objects out: a notice offers to turn it on (layer_types.rs).
+                ViewChange::InfoHits(hits, _) => self.info_hits = hits,
+                // Otomatik seçim off left other layers' objects out: a notice offers to turn it on (auto_select.rs).
                 ViewChange::LayerLeftOut => self.offer_auto_select(),
-                // Çizimden: the point goes to the window that asked, which opens again (calc/).
+                // Çizimden: the point goes to the window that asked, which opens again.
                 ViewChange::Picked(p) => {
-                    if !self.processing_picked(p)
-                        && !self.leader_tools_picked(p)
-                        && !self.blocks_picked(p)
-                        && !self.xrefs_picked(p)
-                        && !self.terrain_picked(p)
-                        && !self.grade_picked(p)
-                        && !self.pdf_import_picked(p)
-                        && !self.service_info_picked(p)
-                        && !self.module_picked(p)
-                        && !self.ext_panel_point_picked(p)
-                    {
-                        self.calc_picked(p);
-                    }
+                    let _ = self.leader_tools_picked(p)
+                        || self.blocks_picked(p)
+                        || self.xrefs_picked(p)
+                        || self.pdf_import_picked(p)
+                        || self.module_picked(p)
+                        || self.ext_panel_point_picked(p);
                 }
                 // An extension's map tool: what was drawn goes to its code after the update (extensions/runner.rs).
-                ViewChange::Captured(shape) => {
-                    // Farklı kaydet…'s box drawn (layer_export_extent.rs), else an extension's.
-                    if !self.layer_export_box_drawn(&shape) {
-                        self.extensions.captured = Some(shape);
-                    }
-                }
-                // Sahneden seç's objects: the processing window opens again (processing/).
+                ViewChange::Captured(shape) => self.extensions.captured = Some(shape),
+                // Sahneden seç's objects: the window that asked opens again.
                 ViewChange::PickedObjects(keep) => {
-                    if !self.window_picked(keep)
-                        && !self.processing_picked_objects(keep)
-                        && !self.edgematch_picked_objects(keep)
-                        && !self.table_insert_picked(keep)
-                        && !self.text_tools_picked(keep)
-                        && !self.form_entry_picked(keep)
-                    {
-                        let _ = self.builder_picked(keep);
-                    }
+                    let _ = self.window_picked(keep)
+                        || self.table_insert_picked(keep)
+                        || self.text_tools_picked(keep);
                 }
                 // Kaydır: the first step of a drag records the view it leaves; Pencere
                 // yakınlaştır's box is a navigation (navigation.rs, docs/adr/0141).
@@ -495,25 +440,8 @@ impl App {
                 change => self.navigating(|app| app.viewport.change(change)),
             }
         }
-        // A label tool's click found no drawing label: a data layer's there is said, with what to use (docs/adr/9341).
-        use kentos_interaction::label_tools::{HIDE_ID, MOVE_ID, PIN_ID, ROTATE_ID};
-        let missed = [MOVE_ID, ROTATE_ID, PIN_ID, HIDE_ID].contains(&tool)
-            && log.iter().any(|l| {
-                l.level == kentos_interaction::Level::Warn && l.text.contains("etikete tıklayın")
-            });
         for line in log {
             self.say(line.level, line.text);
-        }
-        if missed
-            && let Some(at) = self.viewport.cursor
-            && let Some(layer) = self.data_label_under(at, self.draft.pick_aperture)
-        {
-            let words = App::data_label_words(&layer);
-            self.say(kentos_interaction::Level::Warn, words.clone());
-            // Read whole with its ways on (the second round's T24), the tool going on.
-            if let Some(id) = self.data_label_layer_under(at, self.draft.pick_aperture) {
-                self.data_label_toast(&id, words);
-            }
         }
         Some(out)
     }
@@ -523,22 +451,6 @@ impl App {
     pub(crate) fn start_tool(&mut self, id: &str) -> Task<Message> {
         if self.document.is_none() {
             self.output("Açık çizim yok. Önce bir çizim açın (Ctrl+O).");
-            return Task::none();
-        }
-        // The typed active layer does not hold what the tool draws (layer_types.rs, docs/adr/0622 §5).
-        if let Some(why) = self.layer_misfit(&format!("tool.{id}")) {
-            self.warn(why.clone());
-            // A data layer whose edit session is closed (docs/adr/9128): the way to open it, one press away.
-            if let Some(layer) = self.closed_data_layer() {
-                self.toast(
-                    kentos_ui::widget::Toast::info("Katman düzenlemeye kapalı")
-                        .body(why)
-                        .action(
-                            "Düzenlemeyi başlat",
-                            crate::data_edits::event(crate::data_edits::Event::Start(layer)),
-                        ),
-                );
-            }
             return Task::none();
         }
         self.field = None;
@@ -565,13 +477,6 @@ impl App {
             self.say(Level::Command, name);
             // It may act at once: the erase tool deletes a selection and leaves.
             self.with_tool(|s, cx| s.activate(cx));
-            // A label tool with only data layers' labels on the map says so at once (the second round's T24).
-            {
-                use kentos_interaction::label_tools::{HIDE_ID, MOVE_ID, PIN_ID, ROTATE_ID};
-                if [MOVE_ID, ROTATE_ID, PIN_ID, HIDE_ID].contains(&id) {
-                    self.label_tool_note();
-                }
-            }
             if !self.session.settings(&self.format()).is_empty() {
                 self.docks.show(
                     crate::app::Panel::Properties,
@@ -590,7 +495,6 @@ impl App {
             // Koordinat oku and XYZ sor are menu commands, not `tool.<id>`.
             match id {
                 kentos_interaction::coordinate::ID => catalog().get("crs.query"),
-                kentos_interaction::cloud_query::ID => catalog().get("pointcloud.query"),
                 _ => None,
             }
         });
@@ -844,19 +748,8 @@ impl App {
             Some(doc) => {
                 self.spatial.sync(&doc.model);
                 let view = CameraView(&shown);
-                let own = self
-                    .session
-                    .snap(&self.spatial, raw, &view, &draft, &self.tracking);
-                // An edited data layer's rows snap too (data_labels.rs, docs/adr/9103 §5): the nearer of the two.
-                match (own, self.data_snap(raw, &view, &draft)) {
-                    (Some(a), Some(b)) => {
-                        let far = |h: &kentos_geometry_core::store::snap::SnapHit| {
-                            kentos_num::hypot(h.point.x - raw.x, h.point.y - raw.y)
-                        };
-                        Some(if far(&b) < far(&a) { b } else { a })
-                    }
-                    (a, b) => a.or(b),
-                }
+                self.session
+                    .snap(&self.spatial, raw, &view, &draft, &self.tracking)
             }
             None => None,
         };
@@ -920,21 +813,7 @@ impl App {
         if self.alt_tap(&press) {
             return Task::none();
         }
-        // Noktalar's cell editor: Tab and Shift+Tab write the cell and go right or left (points/).
-        if self.gis.points.editing() && press.named() == Some(Named::Tab) {
-            let walk = if press.modifiers.shift() {
-                crate::points::Walk::Left
-            } else {
-                crate::points::Walk::Right
-            };
-            return self.points_event(crate::points::Event::Finish(Some(walk)));
-        }
-        // Öznitelik tablosu's cell editor, the same way (features/).
-        if self.gis.features.editing() && press.named() == Some(Named::Tab) {
-            let walk = crate::features::walk(press.modifiers.shift());
-            return self.features_event(crate::features::Event::Finish(Some(walk)));
-        }
-        // Köşe tablosu's cell editor, the same way (vertices/).
+        // Köşe tablosu's cell editor: Tab and Shift+Tab write the cell and go right or left (vertices/).
         if self.cad.vertices.editing() && press.named() == Some(Named::Tab) {
             let walk = if press.modifiers.shift() {
                 crate::vertices::Walk::Left
@@ -968,10 +847,6 @@ impl App {
                 return Task::none();
             }
         }
-        // 0. İfade oluşturucu takes the keys its editor leaves (expression/).
-        if let Some(task) = self.builder_key(&press) {
-            return task;
-        }
         // 1. The application menu takes every key while it is open (app_menu.rs).
         if self.app_menu.is_some() {
             return self.app_menu_key(&press);
@@ -997,68 +872,10 @@ impl App {
             {
                 return task;
             }
-            // Model tasarımcısı: Ctrl+S, its undo and Delete (processing/designer/).
-            if self.dialog == Some(crate::app::Dialog::Gis(gis::GisDialogKind::ModelDesigner))
-                && press.named() != Some(Named::Escape)
-                && let Some(task) = self.model_designer_key(&press)
-            {
-                return task;
-            }
-            // Formlar: the designer's own undo and Kaydet (forms/designer.rs, docs/adr/0403 §1).
-            if self.dialog == Some(crate::app::Dialog::Gis(gis::GisDialogKind::Forms))
-                && press.named() != Some(Named::Escape)
-                && let Some(task) = self.forms_key(&press)
-            {
-                return task;
-            }
-            // Sembol tasarımcısı's undo and ↑ ↓ (style/designer/).
-            // SVG çizim düzenleyicisi takes every key, Esc too: it gives up what is half done first (style/svgedit/).
-            if self.shows(&crate::style::svgedit::SVG_EDITOR)
-                && let Some(task) = self.svgedit_key(&press)
-            {
-                return task;
-            }
-            if self.shows(&crate::style::designer::SYMBOL_DESIGNER)
-                && press.named() != Some(Named::Escape)
-                && let Some(task) = self.designer_key(&press)
-            {
-                return task;
-            }
             // Yeni proje's wizard: Enter goes on, ← → choose the type (project/wizard/).
             if self.shows(&crate::project::PROJECT)
                 && let Some(key) = press.named()
                 && let Some(task) = self.new_project_key(key)
-            {
-                return task;
-            }
-            // Katman özellikleri (the second round's T21): ↑ ↓ Home End its sections, Tab its ring, Enter what has the
-            // ring, Esc closes and gives the layer tree the keyboard.
-            if self.dialog == Some(crate::app::Dialog::Gis(gis::GisDialogKind::LayerProperties))
-                && !press.modifiers.control()
-                && !press.modifiers.alt()
-            {
-                use crate::layer_properties::Key;
-                let key = match press.named() {
-                    Some(Named::ArrowUp) => Some(Key::Up),
-                    Some(Named::ArrowDown) => Some(Key::Down),
-                    Some(Named::Home) => Some(Key::Home),
-                    Some(Named::End) => Some(Key::End),
-                    Some(Named::Tab) => Some(Key::Tab(press.modifiers.shift())),
-                    Some(Named::Enter) => Some(Key::Enter),
-                    _ => None,
-                };
-                if let Some(key) = key {
-                    return self.update(crate::layer_properties::key(key));
-                }
-                if press.named() == Some(Named::Escape) {
-                    return self.update(crate::layer_properties::close_by_key());
-                }
-            }
-            // The signing window over Portal dosyaları: Esc is its own Kapat, so the server's open request is given up
-            // (cloud/portal/esign.rs, docs/adr/9002 §7).
-            if self.dialog == Some(crate::app::Dialog::Portal)
-                && press.named() == Some(Named::Escape)
-                && let Some(task) = self.esign_escape()
             {
                 return task;
             }
@@ -1068,76 +885,9 @@ impl App {
                 Some(Named::Tab) if !press.modifiers.control() && !press.modifiers.alt() => {
                     return kentos_ui::focus::next(press.modifiers.shift());
                 }
-                // Projeyi paylaş: its question first, then the window; over
-                // the catalog, the catalog stays and reads its list again.
-                Some(Named::Escape) if self.cloud.share.is_some() => return self.share_escape(),
-                // What the window held goes with it (a password, a request).
+                // What the window held goes with it.
                 Some(Named::Escape) => self.close_dialog(),
-                // A question about the file project's revisions: Enter is its
-                // amber answer, or, without one, the answer that changes nothing.
-                Some(Named::Enter) if self.shows(&crate::cloud::file_follow::REVISION) => {
-                    let answer = self.cloud.question.as_ref().map(|q| {
-                        q.answers
-                            .iter()
-                            .find(|a| a.kind == Some(crate::cloud::revisions::AnswerKind::Primary))
-                            .map_or(q.cancel, |a| a.value)
-                    });
-                    if let Some(answer) = answer {
-                        return self.cloud_event(crate::cloud::Event::RevisionAnswer(answer));
-                    }
-                }
-                // Ctrl+Enter runs a processing tool from anywhere in its window.
-                Some(Named::Enter)
-                    if press.modifiers.control()
-                        && self.dialog
-                            == Some(crate::app::Dialog::Gis(gis::GisDialogKind::Processing)) =>
-                {
-                    return self.processing_event(crate::processing::Event::Run);
-                }
-                // The catalog's list keys: ↑ ↓ Home End move the
-                // selection, Enter does the main action; not under its question.
-                Some(key @ (Named::ArrowUp | Named::ArrowDown | Named::Home | Named::End))
-                    if self.shows(&crate::cloud::catalog::CATALOG)
-                        && self.cloud.share.is_none() =>
-                {
-                    use crate::cloud::catalog::Step;
-                    let step = match key {
-                        Named::ArrowUp => Step::Up,
-                        Named::ArrowDown => Step::Down,
-                        Named::Home => Step::Home,
-                        _ => Step::End,
-                    };
-                    return self.cloud_event(crate::cloud::Event::CatalogStep(step));
-                }
-                Some(Named::Enter)
-                    if self.shows(&crate::cloud::catalog::CATALOG)
-                        && self.cloud.share.is_none()
-                        && !self.cloud.catalog.as_ref().is_some_and(|c| c.busy()) =>
-                {
-                    return self.cloud_event(crate::cloud::Event::CatalogOpen);
-                }
-                // ← → change Katman stili's kind when no field has the keyboard (style/layer_style/).
-                Some(key @ (Named::ArrowLeft | Named::ArrowRight))
-                    if self.shows(&crate::style::layer_style::LAYER_STYLE) =>
-                {
-                    return self.layer_style_event(crate::style::layer_style::Event::Step(
-                        key == Named::ArrowRight,
-                    ));
-                }
-                // Stil yöneticisi: F2 renames the category, Delete asks to delete
-                // the item, Enter answers the question or picks (style/manager/).
-                Some(key @ (Named::F2 | Named::Delete | Named::Enter))
-                    if self.shows(&crate::style::manager::STYLE_MANAGER) =>
-                {
-                    return self.style_manager_key(key);
-                }
-                // ↑ ↓ in a Hesap window's table go to the row above or below (calc/grid.rs).
-                Some(key @ (Named::ArrowUp | Named::ArrowDown))
-                    if self.dialog == Some(crate::app::Dialog::Gis(gis::GisDialogKind::Calc)) =>
-                {
-                    return crate::calc::arrow(key == Named::ArrowUp);
-                }
-                // So in Blok öznitelikleri's table (block_attributes.rs).
+                // ↑ ↓ in Blok öznitelikleri's table go to the row above or below (block_attributes.rs).
                 Some(key @ (Named::ArrowUp | Named::ArrowDown))
                     if self.shows(&crate::block_attributes::WINDOW) =>
                 {

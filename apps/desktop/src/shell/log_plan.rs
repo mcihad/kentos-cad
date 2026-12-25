@@ -10,27 +10,13 @@ use std::collections::VecDeque;
 
 use kentos_interaction::Level;
 
-use crate::cloud::local_time::Zone;
+use crate::local_time::Zone;
 
 /// The panel's tabs, in order: their names.
 pub(crate) const TAB_HISTORY: &str = "Komut geçmişi";
 pub(crate) const TAB_COORDS: &str = "Koordinat listesi";
-/// Nokta editörü (points/, docs/adr/0153).
-pub(crate) const TAB_POINTS: &str = "Noktalar";
-/// Öznitelik tablosu (features/, docs/adr/0199 §4).
-pub(crate) const TAB_TABLE: &str = "Tablo";
-/// Alan istatistikleri (statistics/, docs/adr/0227 §3).
-pub(crate) const TAB_STATISTICS: &str = "İstatistik";
-/// Grafik (charts/, docs/adr/0227 §4).
-pub(crate) const TAB_CHART: &str = "Grafik";
 /// Veride ara (search/, docs/adr/0178).
 pub(crate) const TAB_SEARCH: &str = "Arama";
-/// Adres arama (address/, docs/adr/0229 §13).
-pub(crate) const TAB_ADDRESS: &str = "Adres";
-/// Topoloji kuralları (topology/, docs/adr/0202 §5).
-pub(crate) const TAB_TOPOLOGY: &str = "Topoloji";
-/// Servis bilgisi (services/info.rs, docs/adr/0208 §11).
-pub(crate) const TAB_SERVICE_INFO: &str = "Servis bilgisi";
 pub(crate) const TAB_MESSAGES: &str = "Uyarılar";
 
 /// The panel's words: its two buttons, the command line's button, the empty lists.

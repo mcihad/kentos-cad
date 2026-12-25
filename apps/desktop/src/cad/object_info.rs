@@ -79,6 +79,19 @@ pub struct ObjectCard {
     pub source: Option<(String, bool)>,
 }
 
+/// How a value never written shows (docs/adr/9188).
+pub(crate) const NULL: &str = "NULL";
+
+/// A code of a value list by its label (docs/adr/9188, 9194).
+fn shown_value(field: Option<&kentos_commands::LayerField>, raw: String) -> String {
+    match field {
+        Some(f) if f.values.as_ref().is_some_and(|v| !v.is_empty()) && !raw.is_empty() => {
+            kentos_commands::display_value(f, &raw)
+        }
+        _ => raw,
+    }
+}
+
 impl App {
     /// The object's label point in WGS 84 as (latitude, longitude); none
     /// without the project's own system or a point.
@@ -133,7 +146,9 @@ impl App {
                 &own
             }
         };
-        let unit = self.reading_unit();
+        let unit = self.document.as_ref().map_or(Unit::METRE, |d| {
+            kentos_native_style::reading_unit(d.model.settings())
+        });
         list.iter()
             .map(|a| match compiled(&a.target, unit) {
                 Err(why) => ObjectAction {
@@ -217,7 +232,9 @@ impl App {
     /// or the default card (its kind and label, every attribute).
     pub(crate) fn object_card(&self, e: &Entity, card: Option<&InfoCard>) -> ObjectCard {
         let mut error = None;
-        let unit = self.reading_unit();
+        let unit = self.document.as_ref().map_or(Unit::METRE, |d| {
+            kentos_native_style::reading_unit(d.model.settings())
+        });
         let mut text = |source: Option<&String>, what: &str| -> Option<String> {
             let source = source?;
             match compiled(source, unit) {
@@ -230,8 +247,6 @@ impl App {
         };
         let base = e.base();
         let kind = kind_label(e);
-        // A field the caller's role does not read is no empty row: it is left out and named (docs/adr/9150).
-        let withheld = self.withheld_fields(&base.layer_id);
         let title =
             text(card.and_then(|c| c.title.as_ref()), "Kartın başlığı").unwrap_or_else(|| {
                 let mut title = match &base.label {
@@ -239,7 +254,7 @@ impl App {
                     None => kind.to_owned(),
                 };
                 // The record's name after its kind (docs/adr/9160): the layer's display field's value.
-                if let Some((_, name)) = self.display_value(e, &withheld)
+                if let Some((_, name)) = self.display_value(e)
                     && base.label.as_deref() != Some(name.as_str())
                 {
                     title.push_str(" · ");
@@ -274,22 +289,16 @@ impl App {
                 .and_then(|d| d.model.layers().get(&base.layer_id))
                 .and_then(|n| n.fields.iter().find(|f| f.name == name))
         };
-        let mut rows: Vec<(String, String)> = fields
+        let rows: Vec<(String, String)> = fields
             .into_iter()
-            .filter(|f| !withheld.contains(f))
             .map(|f| {
                 let v = match base.attrs.get(&f) {
-                    Some(raw) => {
-                        crate::features::pending_rows::shown_value(field_of(&f), raw.clone())
-                    }
-                    None => crate::features::texts::NULL.to_owned(),
+                    Some(raw) => shown_value(field_of(&f), raw.clone()),
+                    None => NULL.to_owned(),
                 };
                 (f, v)
             })
             .collect();
-        if !withheld.is_empty() {
-            rows.push(("Rolünüz okumuyor".to_owned(), withheld.join(", ")));
-        }
         ObjectCard {
             title,
             rows,
@@ -307,7 +316,6 @@ impl App {
         &self,
         layer: &str,
         attrs: &kentos_forms::Attrs,
-        withheld: &[String],
     ) -> Option<String> {
         let node = self.document.as_ref()?.model.layers().get(layer);
         let declared: Vec<&str> = node
@@ -318,23 +326,14 @@ impl App {
         } else {
             declared
         };
-        kentos_commands::display_field(
-            names
-                .into_iter()
-                .filter(|n| !withheld.iter().any(|w| w == n)),
-        )
-        .map(str::to_owned)
+        kentos_commands::display_field(names.into_iter()).map(str::to_owned)
     }
 
     /// The record's name (docs/adr/9160): its layer's display field and the record's value of it; none when the layer
     /// has no field with a name in it or the record's value is empty.
-    pub(crate) fn display_value(
-        &self,
-        e: &Entity,
-        withheld: &[String],
-    ) -> Option<(String, String)> {
+    pub(crate) fn display_value(&self, e: &Entity) -> Option<(String, String)> {
         let base = e.base();
-        let field = self.display_field_of(&base.layer_id, &base.attrs, withheld)?;
+        let field = self.display_field_of(&base.layer_id, &base.attrs)?;
         let value = base.attrs.get(&field)?.trim();
         (!value.is_empty()).then(|| (field.clone(), value.to_owned()))
     }

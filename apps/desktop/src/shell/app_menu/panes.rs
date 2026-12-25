@@ -21,10 +21,6 @@ impl App {
             .width(780.0)
             .header(self.menu_header());
         for (i, nav) in NAV.iter().enumerate() {
-            // Veri kaynağı only where the program keeps projects in data sources (docs/adr/9107).
-            if nav.target == Target::Pane(Pane::Store) && !self.stores_projects() {
-                continue;
-            }
             let current = s.focus == Some(Focus::Nav(i));
             let entry = Entry::new(nav.icon, nav.label, self.nav_line(nav)).current(current);
             let entry = match nav.target {
@@ -62,8 +58,6 @@ impl App {
                 &EXPORTS,
                 focus,
             ),
-            Pane::Cloud => self.cloud_pane(s, focus),
-            Pane::Store => self.store_pane(focus),
         };
         let footer = [
             ("tools.options", "Uygulama ayarları", Icon::Properties),
@@ -125,13 +119,11 @@ impl App {
             "Aç" => ".kcad çizim dosyası".to_owned(),
             "Kaydet" => self.save_where(),
             "Farklı kaydet" => "Yeni bir .kcad dosyasına".to_owned(),
-            "Veri kaynağı" => "GeoPackage ya da PostgreSQL'de sakla, oradan aç".to_owned(),
             // The program's own formats (module_surfaces.rs): kentos-cad's line as it was.
             "İçe aktar" if self.program.is_some() => self.formats_line(&IMPORTS),
             "Dışa aktar" if self.program.is_some() => self.formats_line(&EXPORTS),
-            "İçe aktar" => "DXF, NCN, NCZ, PDF, SHP, GeoJSON, KML".to_owned(),
-            "Dışa aktar" => "DXF, NCN, GeoJSON, KML, GPX, PDF".to_owned(),
-            "Bulut" => self.cloud_line(),
+            "İçe aktar" => "DWG, DXF, NCZ, PDF".to_owned(),
+            "Dışa aktar" => "DWG, DXF, PDF".to_owned(),
             "Yazdır ve pafta" => "Pafta düzeni ve çıktı".to_owned(),
             _ => "Birimler, sistem, mod, yazı tipi".to_owned(),
         }
@@ -142,54 +134,12 @@ impl App {
         let Some(doc) = &self.document else {
             return "Açık çizim yok".to_owned();
         };
-        // A project kept in a data source (docs/adr/9107): Kaydet writes it there.
-        if let Some(s) = doc.stored_source() {
-            return format!("“{}” · {}", s.name, s.place());
-        }
-        // Made of a GeoPackage's tables (docs/adr/9122): Kaydet asks before it keeps the project there.
-        if let Some(s) = doc.offered_source() {
-            return format!(
-                "Kaydedilmedi · Kaydet “{}” içinde saklamayı önerir",
-                s.place()
-            );
-        }
-        match (doc.cloud_source(), &doc.path) {
-            (Some(_), _) if doc.is_database() => {
-                "Bulut projesi: kendiliğinden kaydediliyor".to_owned()
-            }
-            (Some(source), _) => format!(
-                "Bulut dosya projesi · {}",
-                source
-                    .revision
-                    .as_ref()
-                    .map_or("henüz revizyonu yok".to_owned(), |r| format!(
-                        "revizyon {}",
-                        r.number
-                    ))
-            ),
-            (None, Some(path)) => path.file_name().map_or_else(
+        match &doc.path {
+            Some(path) => path.file_name().map_or_else(
                 || path.display().to_string(),
                 |n| n.to_string_lossy().into_owned(),
             ),
-            (None, None) => "İlk kayıtta yer sorulur".to_owned(),
-        }
-    }
-
-    /// The cloud row's line.
-    pub(super) fn cloud_line(&self) -> String {
-        let Some(me) = &self.cloud.me else {
-            return "Giriş yapın, projelerinizi açın ve paylaşın".to_owned();
-        };
-        if self.cloud.link == crate::cloud::copy::Link::Offline {
-            return "Sunucuya ulaşılamıyor".to_owned();
-        }
-        match self
-            .document
-            .as_ref()
-            .and_then(|d| d.cloud_source().map(|s| (d, s)))
-        {
-            Some((doc, source)) => format!("{} › {}", source.workspace, doc.name()),
-            None => format!("{} olarak giriş yapıldı", me.user.display_name),
+            None => "İlk kayıtta yer sorulur".to_owned(),
         }
     }
 
@@ -240,32 +190,21 @@ impl App {
             return card(
                 column![
                     label::heading("Açık çizim yok"),
-                    label::caption(
-                        "Yeni proje açın, bir çizim dosyası seçin ya da bulut projelerinize bakın."
-                    ),
+                    label::caption("Yeni proje açın ya da bir çizim dosyası seçin."),
                 ]
                 .spacing(4),
             );
         };
         let s = doc.settings();
-        let place = match (doc.cloud_source(), &doc.path) {
-            (Some(source), _) => format!(
-                "Bulut · {}{}",
-                source.workspace,
-                match (&source.revision, doc.is_database()) {
-                    (_, true) => String::new(),
-                    (Some(r), false) => format!(" · dosya projesi, revizyon {}", r.number),
-                    (None, false) => " · dosya projesi, henüz revizyonu yok".to_owned(),
-                }
-            ),
-            (None, Some(path)) => format!(
+        let place = match &doc.path {
+            Some(path) => format!(
                 "Dosya · {}",
                 path.file_name().map_or_else(
                     || path.display().to_string(),
                     |n| n.to_string_lossy().into_owned()
                 )
             ),
-            (None, None) => "Bir dosyaya bağlı değil; ilk kayıtta yer sorulur".to_owned(),
+            None => "Bir dosyaya bağlı değil; ilk kayıtta yer sorulur".to_owned(),
         };
         let system = crate::crs::project_name(s);
         let mode = crate::catalog::mode_of(s.workspace);
@@ -287,7 +226,7 @@ impl App {
         ]
         .spacing(4)
         .align_y(Center);
-        let saved: Element<'_, Message> = if doc.dirty() && !doc.is_database() {
+        let saved: Element<'_, Message> = if doc.dirty() {
             row![
                 text("●").style(style::text::accent),
                 label::body("Kaydedilmemiş değişiklikler var").width(Fill),
@@ -303,9 +242,7 @@ impl App {
             .align_y(Center)
             .into()
         } else {
-            let words = if doc.is_database() {
-                "Değişiklikler buluta kendiliğinden kaydediliyor"
-            } else if doc.path.is_some() || doc.cloud_source().is_some() {
+            let words = if doc.path.is_some() {
                 "Tüm değişiklikler kaydedildi"
             } else {
                 "Kaydedilmemiş değişiklik yok"
@@ -374,48 +311,6 @@ impl App {
             },
         );
         column![head(title, Some(lead)), rows].spacing(12).into()
-    }
-}
-
-impl App {
-    /// Veri kaynağı (docs/adr/9107): save the project into a GeoPackage or a PostgreSQL schema, or open one kept there;
-    /// where the drawing is kept, when it is.
-    fn store_pane(&self, focus: Option<usize>) -> Element<'_, Message> {
-        let rows = column![
-            Item::new("Veri kaynağına kaydet…")
-                .subtitle("Projeyi bir GeoPackage dosyasına ya da PostgreSQL şemasına, verisinin yanına yazar")
-                .leading(icon(Icon::Save).size(18.0))
-                .on_press_maybe(self.document.is_some().then(|| event(Event::Store(true))))
-                .current(focus == Some(0)),
-            Item::new("Veri kaynağından aç…")
-                .subtitle("Bir GeoPackage dosyasında ya da PostgreSQL şemasında saklanan projeyi açar")
-                .leading(icon(Icon::Open).size(18.0))
-                .on_press(event(Event::Store(false)))
-                .current(focus == Some(1)),
-        ]
-        .spacing(1);
-        let mut c = column![
-            head(
-                "Veri kaynağı",
-                Some("Proje verisiyle aynı yerde saklanabilir; dosyaya kaydetmek her zaman olduğu gibi kalır."),
-            ),
-            rows
-        ]
-        .spacing(12);
-        if let Some(s) = self.document.as_ref().and_then(|d| d.stored_source()) {
-            c = c.push(label::caption(format!(
-                "Bu proje: “{}”, {} içinde. Kaydet oraya yazar.",
-                s.name,
-                s.place()
-            )));
-        } else if let Some(s) = self.document.as_ref().and_then(|d| d.offered_source()) {
-            c = c.push(label::caption(format!(
-                "Bu proje {} tablolarından açıldı ve henüz hiçbir yerde saklanmıyor; dosyaya bir şey yazılmadı. Kaydet, “{}” adıyla o dosyada saklamayı önerir.",
-                s.place(),
-                s.name
-            )));
-        }
-        c.into()
     }
 }
 

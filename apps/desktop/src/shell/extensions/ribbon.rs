@@ -22,6 +22,13 @@ use super::{Event, msg};
 use crate::app::{App, Message};
 use crate::catalog::catalog;
 
+/// Why an extension's button for a part this program has not is off.
+pub(super) const NO_SOURCES: &str =
+    "Mimari harita servisi ve veri tablosu açmaz; bu veri kaynağı burada kullanılmaz.";
+pub(super) const NO_FORMS: &str = "Mimari'de veri formu yok; bu form burada kullanılmaz.";
+pub(super) const NO_TOOLS: &str =
+    "Mimari'de İşlemler araç kutusu yok; eklentinin işlem aracı burada çalışmaz.";
+
 /// A string kept for the program's lifetime, once per distinct value: tab ids and command ids are `&'static str` in
 /// the ribbon's messages. The extensions' ids are few and kept as long as the program runs.
 pub(crate) fn intern(text: &str) -> &'static str {
@@ -43,10 +50,6 @@ pub(crate) fn intern(text: &str) -> &'static str {
 pub(crate) enum Action {
     /// A KentOS command.
     Builtin(&'static str),
-    /// The extension's data source: (extension, its local id).
-    Source(String, String),
-    /// The extension's form: (extension, its local id).
-    Form(String, String),
     /// The extension's panel, in the dock's Eklenti tab: (extension, its local id) (panels.rs).
     OpenPanel(String, String),
     /// The extension's Python, run in its own process: (extension, kind as the process is told, its local id)
@@ -156,26 +159,16 @@ fn item_of(
             .iter()
             .find(|s| s.id == *local)
             .map_or_else(|| local.clone(), |s| s.title.clone());
-        let action = if has(ContributionKind::DataSource, local) {
-            Action::Source(ext.to_owned(), local.clone())
-        } else {
-            not_granted()
-        };
         (
             title,
             crate::icons::from_web(Some("serviceSettings")),
-            action,
+            Action::Unavailable(NO_SOURCES.to_owned()),
         )
     } else if let Some(local) = &item.form {
-        let action = if has(ContributionKind::Form, local) {
-            Action::Form(ext.to_owned(), local.clone())
-        } else {
-            not_granted()
-        };
         (
             local.clone(),
             crate::icons::from_web(Some("featureTable")),
-            action,
+            Action::Unavailable(NO_FORMS.to_owned()),
         )
     } else {
         // The extension's code: a command, a map tool, an İşlemler tool, an audit or a panel.
@@ -251,9 +244,8 @@ fn item_of(
             (true, None) if kind == ContributionKind::Command => {
                 Action::Python(ext.to_owned(), "command".to_owned(), local.clone())
             }
-            // An İşlemler tool opens its window (tools.rs).
             (true, None) if kind == ContributionKind::Processing => {
-                Action::Python(ext.to_owned(), "processing".to_owned(), local.clone())
+                Action::Unavailable(NO_TOOLS.to_owned())
             }
             // A map tool draws the shape it asks for, then its code places it (runner.rs, capture.rs).
             (true, None) if kind == ContributionKind::MapTool => {
@@ -527,8 +519,6 @@ impl App {
     fn item_message(&self, action: &Action) -> Option<Message> {
         match action {
             Action::Builtin(id) => self.offers(id).then_some(Message::Run(id)),
-            Action::Source(ext, local) => Some(msg(Event::OpenSource(ext.clone(), local.clone()))),
-            Action::Form(ext, local) => Some(msg(Event::OpenForm(ext.clone(), local.clone()))),
             Action::OpenPanel(ext, local) => {
                 Some(msg(Event::OpenPanel(ext.clone(), local.clone())))
             }
@@ -576,14 +566,6 @@ impl App {
         }
     }
 
-    /// Whether this program shows what an extension of a manifest's module adds.
-    pub(crate) fn extension_module_here(
-        &self,
-        module: kentos_extensions::manifest::Module,
-    ) -> bool {
-        module_of(module).is_some_and(|m| self.extension_tab_here(m))
-    }
-
     /// The extensions' tabs this program shows.
     pub(crate) fn extension_tabs(&self) -> impl Iterator<Item = &ExtTab> {
         self.extensions
@@ -626,12 +608,6 @@ impl App {
                         _ if let Some(why) = self.item_when_why(item) => why,
                         Action::Builtin(id) => {
                             catalog().get(id).map_or_else(String::new, |c| c.description.to_owned())
-                        }
-                        Action::Source(..) => {
-                            "Eklentinin veri kaynağını haritaya ekler (Kaynaklar'ın servis yolundan).".to_owned()
-                        }
-                        Action::Form(..) => {
-                            "Eklentinin formunu projeye alır (Formu içe aktar gibi).".to_owned()
                         }
                         Action::OpenPanel(..) => "Eklentinin panelini sağdaki Eklenti sekmesinde açar; düğmeleri \
                                                   eklentinin komutlarını panelin değerleriyle çalıştırır."

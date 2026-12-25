@@ -163,10 +163,6 @@ impl App {
             self.output("Açık çizim yok.");
             return;
         }
-        if let Some(locked) = self.tree_locked() {
-            self.warn(locked);
-            return;
-        }
         let found = self.purge_found_now();
         let checked = PurgeKind::ALL
             .iter()
@@ -185,10 +181,6 @@ impl App {
     /// Removes the checked ones nothing staying uses, and says what went.
     /// Whether anything went.
     pub(crate) fn purge_unused(&mut self, checked: &PurgeIds) -> bool {
-        if let Some(locked) = self.tree_locked() {
-            self.warn(locked);
-            return false;
-        }
         let library = self.purge_library();
         let Some(doc) = self.document.as_ref() else {
             return false;

@@ -122,7 +122,7 @@ impl App {
             _ => (0, 0),
         };
         let after = self.log.last_id();
-        let at = crate::cloud::now_ms();
+        let at = crate::local_time::now_ms();
         let rows: Vec<CallRecord> = doc
             .model
             .journal()

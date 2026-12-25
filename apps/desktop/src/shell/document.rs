@@ -14,109 +14,16 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use kentos_commands::{
-    DocumentSnapshotV1, DocumentSnapshotV2, LayerNode, LayerNodeType, ProjectInfo,
-    ProjectPermission, ProjectSettings, ProjectState, ProjectStorage,
+    DocumentSnapshotV1, DocumentSnapshotV2, LayerNode, LayerNodeType, ProjectSettings,
 };
-use kentos_domain::Uuid;
-
-/// Where a drawing lives (docs/adr/0041).
-#[derive(Debug, Clone, Default)]
-pub enum Source {
-    /// On this computer: its file is [`Document::path`], if it has one.
-    #[default]
-    Local,
-    /// A cloud project; saving goes to the server.
-    Cloud(Box<CloudSource>),
-    /// A project kept in a data source with its data (docs/adr/9107); saving writes it there again.
-    Stored(Box<StoredSource>),
-    /// A project made of a GeoPackage's tables and kept nowhere yet (docs/adr/9122): opening wrote nothing into the
-    /// file. Kaydet offers to keep it there, under this name, and shows where before it writes.
-    Offered(Box<StoredSource>),
-}
-
-/// A project kept in a GeoPackage file or a PostgreSQL schema (docs/adr/9107).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct StoredSource {
-    /// The source: a GeoPackage's path, a database's `postgresql://user@host:port/db` (no password).
-    pub address: String,
-    /// A database's schema; none for a file.
-    pub schema: Option<String>,
-    /// The project's name there.
-    pub name: String,
-}
-
-impl StoredSource {
-    /// A GeoPackage's file: where its layers' relative paths start from; none for a database.
-    pub fn file(&self) -> Option<PathBuf> {
-        (!self.address.starts_with("postgres"))
-            .then(|| PathBuf::from(self.address.strip_prefix("gpkg:").unwrap_or(&self.address)))
-    }
-
-    /// Where it is kept, as the interface says it: “sivas.gpkg”, “kentos_veri › public”.
-    pub fn place(&self) -> String {
-        match self.file() {
-            Some(f) => f.file_name().map_or_else(
-                || self.address.clone(),
-                |n| n.to_string_lossy().into_owned(),
-            ),
-            None => {
-                let db = self.address.rsplit('/').next().unwrap_or(&self.address);
-                let db = db.split('?').next().unwrap_or(db);
-                format!("{db} › {}", self.schema.as_deref().unwrap_or("public"))
-            }
-        }
-    }
-}
-
-/// The cloud project a drawing is.
-#[derive(Debug, Clone)]
-pub struct CloudSource {
-    pub tenant: Uuid,
-    pub project: Uuid,
-    /// The project as the server gave it when it was opened: its name,
-    /// workspace, this account's access and how it is kept.
-    pub info: ProjectInfo,
-    /// Its workspace as the interface names it (an organisation, “Kişisel”).
-    pub workspace: String,
-    /// A file project's revision the drawing stands on: a save is based on
-    /// it. None for a database project and before a file project's first save.
-    pub revision: Option<kentos_cloud::Revision>,
-    /// The revision came cut for this account: fields the forms keep from copies and particulars it may not read
-    /// are out. It is read-only: a save from it would drop them from the project.
-    pub cut: bool,
-}
-
-impl CloudSource {
-    pub fn storage(&self) -> ProjectStorage {
-        self.info.storage
-    }
-
-    /// Archived: read-only until it is unarchived and opened again (docs/adr/0028).
-    pub fn archived(&self) -> bool {
-        self.info.state == ProjectState::Archived
-    }
-
-    /// Whether this account may change its objects (a file project: save revisions).
-    pub fn can_write(&self) -> bool {
-        !self.archived()
-            && !self.cut
-            && self
-                .info
-                .access
-                .permissions
-                .contains(&ProjectPermission::FeatureWrite)
-    }
-}
 
 /// A drawing and where it came from.
 #[derive(Debug, Clone)]
 pub struct Document {
     /// What the drawing holds and every change to it.
     pub model: kentos_domain::Document,
-    /// The local file it came from or was saved to; none for a cloud project.
+    /// The local file it came from or was saved to.
     pub path: Option<PathBuf>,
-    /// On this computer, or a cloud project.
-    pub source: Source,
     /// Which opened drawing this is, unique while the program runs: a save
     /// that finishes after another drawing was opened applies to its own
     /// drawing only (CLAUDE.md §21.2).
@@ -127,8 +34,6 @@ pub struct Document {
     /// Its file as this drawing last read or wrote it (its time and size): a save over a file that changed since
     /// (another tab, another program) is refused rather than losing that work.
     pub disk: Option<DiskStamp>,
-    /// Its project's pending data edits as kept on this device beside its place (data_journal.rs, docs/adr/9111 §3).
-    pub kept: Option<crate::data_journal::Kept>,
 }
 
 /// A file's last change and size.
@@ -154,10 +59,8 @@ impl Document {
             model: kentos_domain::Document::from_snapshot(snapshot)?,
             legacy: path.is_some(),
             path,
-            source: Source::Local,
             session: session(),
             disk: None,
-            kept: None,
         })
     }
 
@@ -167,10 +70,8 @@ impl Document {
             model: kentos_domain::Document::from_snapshot_v2(snapshot)?,
             legacy: false,
             path,
-            source: Source::Local,
             session: session(),
             disk: None,
-            kept: None,
         })
     }
 
@@ -187,63 +88,19 @@ impl Document {
         Self {
             model,
             path: None,
-            source: Source::Local,
             session: session(),
             legacy: false,
             disk: None,
-            kept: None,
-        }
-    }
-
-    /// A cloud project just read from the server (docs/adr/0041): clean,
-    /// without a file, a new opening.
-    pub fn cloud(model: kentos_domain::Document, source: CloudSource) -> Self {
-        Self {
-            model,
-            path: None,
-            source: Source::Cloud(Box::new(source)),
-            session: session(),
-            legacy: false,
-            disk: None,
-            kept: None,
         }
     }
 
     /// A save of `revision` to `path` finished: the drawing is clean unless it
-    /// changed meanwhile (CLAUDE.md §4.8), and it lives in a v2 file now: a
-    /// cloud project saved to a file is a local drawing from then on.
+    /// changed meanwhile (CLAUDE.md §4.8), and it lives in a v2 file now.
     pub fn saved(&mut self, path: PathBuf, revision: u64) {
         self.disk = disk_stamp(&path);
         self.path = Some(path);
         self.legacy = false;
-        self.source = Source::Local;
         self.model.mark_saved(revision);
-    }
-
-    /// Written into a data source (docs/adr/9107): it is that project now, and has no file of its own.
-    pub fn stored(&mut self, at: StoredSource, revision: u64) {
-        self.disk = None;
-        self.path = None;
-        self.legacy = false;
-        self.source = Source::Stored(Box::new(at));
-        self.model.mark_saved(revision);
-    }
-
-    /// The data source it is kept in, if it is kept in one.
-    pub fn stored_source(&self) -> Option<&StoredSource> {
-        match &self.source {
-            Source::Stored(s) => Some(s),
-            _ => None,
-        }
-    }
-
-    /// The GeoPackage it was made of and the name Kaydet offers to keep it under there (docs/adr/9122); none once it
-    /// is kept somewhere.
-    pub fn offered_source(&self) -> Option<&StoredSource> {
-        match &self.source {
-            Source::Offered(s) => Some(s),
-            _ => None,
-        }
     }
 
     /// Why saving over its own file would lose another's work: the file changed since this drawing read or wrote it.
@@ -258,27 +115,6 @@ impl Document {
                 path.display()
             )
         })
-    }
-
-    /// The cloud project this drawing is, if it is one.
-    pub fn cloud_source(&self) -> Option<&CloudSource> {
-        match &self.source {
-            Source::Cloud(c) => Some(c),
-            Source::Local | Source::Stored(_) | Source::Offered(_) => None,
-        }
-    }
-
-    pub fn cloud_source_mut(&mut self) -> Option<&mut CloudSource> {
-        match &mut self.source {
-            Source::Cloud(c) => Some(c),
-            Source::Local | Source::Stored(_) | Source::Offered(_) => None,
-        }
-    }
-
-    /// A cloud project kept object by object: its changes go as they happen.
-    pub fn is_database(&self) -> bool {
-        self.cloud_source()
-            .is_some_and(|c| c.storage() == ProjectStorage::Database)
     }
 
     pub fn name(&self) -> &str {

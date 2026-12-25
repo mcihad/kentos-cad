@@ -214,10 +214,6 @@ impl App {
                 }
             }
             Event::Install => {
-                if let Some(locked) = self.tree_locked() {
-                    self.warn(locked);
-                    return Task::none();
-                }
                 let Some(input) = self.standard_install.as_ref().map(Window::input) else {
                     return Task::none();
                 };

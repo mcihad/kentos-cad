@@ -32,11 +32,10 @@ impl App {
         // the running command's (line_commands).
         // The catalog's commands, then the user's models (borrowed from the library).
         // A module's program lists only its own commands (docs/adr/0802).
-        let mut commands: Vec<LineCommand<'_>> = all_line_commands(self.classic_names())
+        let commands: Vec<LineCommand<'_>> = all_line_commands(self.classic_names())
             .filter(|(id, _)| self.offers(id))
             .map(|(id, line)| self.module_line(id, line))
             .collect::<Vec<_>>();
-        commands.extend(self.model_line_commands());
         let line = line
             .commands(commands)
             .suggest_commands(!self.session.is_running() && !self.session.grip_active());
@@ -177,43 +176,31 @@ impl App {
                 .into();
         }
         container(iced::widget::responsive(move |size| {
-            let (fit, second) = self.status_fit(size.width);
-            self.status_bar_at(fit, second)
+            self.status_bar_at(self.status_fit(size.width))
         }))
         .height(kentos_ui::widget::status_bar::height())
         .into()
     }
 
-    /// The narrow-window steps the status bar takes at `width` (`status_bar`), and whether the second system's
-    /// values show.
-    pub fn status_fit(&self, width: f32) -> (u8, bool) {
+    /// The narrow-window steps the status bar takes at `width` (`status_bar`).
+    pub fn status_fit(&self, width: f32) -> u8 {
         // A short message: ten letters' room and more (what the bar left it before its
         // estimate counted the drafting aids' lamps right, docs/adr/0167 §2).
         let least = 10.0 * kentos_ui::theme::typography::body();
-        // The message's room holds the second system's values too (docs/adr/0167 §2): the
-        // cells give way until it is as wide as they are; they show while no message does,
-        // or there is room for both. The steps do not follow the message: the bar stays still.
-        // The map system's cell goes with the second system's (docs/adr/0583 §3).
-        let second_width = self.second_width() + self.map_width();
         // The widths are estimates: room for a few letters more keeps the bar's end in view.
-        let need = least.max(second_width + 4.0 * kentos_ui::theme::typography::body());
+        let need = least + 4.0 * kentos_ui::theme::typography::body();
         let last = if self.work_mode() == kentos_commands::Workspace::Cad {
             8
         } else {
             STATUS_STEPS
         };
-        let fit = (0..=last)
+        (0..=last)
             .find(|&level| self.status_width(level) + need <= width)
-            .unwrap_or(last);
-        let room = width - self.status_width(fit);
-        let second =
-            second_width > 0.0 && room >= second_width + if self.flashing() { least } else { 0.0 };
-        (fit, second)
+            .unwrap_or(last)
     }
 
-    /// The status bar with `fit` of its narrow-window steps taken, and the
-    /// second system's values when `second`.
-    pub(super) fn status_bar_at(&self, fit: u8, second: bool) -> Element<'_, Message> {
+    /// The status bar with `fit` of its narrow-window steps taken.
+    pub(super) fn status_bar_at(&self, fit: u8) -> Element<'_, Message> {
         // Where the tools take the cursor to be (a snap, Karelaj's node), as
         // the web shows it; the plain world point when the cursor moved since.
         let cursor = self.viewport.cursor.map(|raw| match self.cursor_point {
@@ -262,13 +249,6 @@ impl App {
                     )
                 }),
         );
-        // The second coordinate system's values, before the message (docs/adr/0167 §2).
-        if second && let Some(cell) = self.map_cell(cursor) {
-            bar = bar.separator().push(cell);
-        }
-        if second && let Some(cell) = self.second_cell(cursor) {
-            bar = bar.separator().push(cell);
-        }
         bar = bar.separator().push(self.flash_cell());
         if !self.selection.is_empty() {
             // The web's status cell: how many are selected, in the accent (DESIGN.md, durum çubuğu).
@@ -344,10 +324,6 @@ impl App {
                 };
                 bar = bar.separator().push(cell);
             }
-            // Senaryo (docs/adr/0210 §10): while the project has scenarios, which one the drawing shows.
-            if let Some(cell) = self.scenario_cell(fit < 5) {
-                bar = bar.separator().push(cell);
-            }
             // Kat (docs/adr/0713): while the project has levels, the one new architectural objects go on; its
             // words stay longer than the mode's: what new objects get is worth the room.
             if let Some(cell) = self.level_cell(fit < 7) {
@@ -380,14 +356,8 @@ impl App {
                         f.east_label(),
                         f.north_label()
                     )));
-                bar = bar
-                    .separator()
-                    .push(ContextMenu::new(cell, move |_| self.crs_cell_menu()));
+                bar = bar.separator().push(cell);
             }
-        }
-        // Katman değişiklikleri (docs/adr/9123): while a data layer holds rows its source does not have yet.
-        if let Some(cell) = self.data_pending_cell(fit) {
-            bar = bar.separator().push(cell);
         }
         // Çalışan işler (works/, docs/adr/8057 §102): while something runs in the background, whoever started it.
         if let Some(cell) = self.works_cell(fit >= 4) {
@@ -395,10 +365,6 @@ impl App {
         }
         // Eklenti hatası (docs/adr/8057 §4): while an extension is in trouble, drawing or none.
         if let Some(cell) = self.extension_trouble_cell() {
-            bar = bar.separator().push(cell);
-        }
-        // The cloud: the save cell and the server cell with its account menu (docs/adr/0113).
-        for cell in self.cloud_cells(fit < 4) {
             bar = bar.separator().push(cell);
         }
         let engine = if fit < 1 { "wgpu" } else { "" };
@@ -587,10 +553,6 @@ impl App {
                 crate::screen_scale::scale_words(self.view_scale())
             };
             width += SEPARATOR + cell(&scale, true);
-            if let Some(words) = self.scenario_words() {
-                // Its icon and its words; the icon alone once tight.
-                width += SEPARATOR + if fit < 5 { cell(&words, true) } else { 35.0 };
-            }
             // Kat (docs/adr/0713), as Senaryo, its words kept until the lamps fold.
             if let Some(words) = self.level_words() {
                 width += SEPARATOR + if fit < 7 { cell(&words, true) } else { 35.0 };
@@ -611,15 +573,10 @@ impl App {
                 width += SEPARATOR + cell(&crate::crs::project_name(doc.settings()), true);
             }
         }
-        // Katman değişiklikleri: its icon and its words, the count alone from the same step.
-        if let Some((words, _)) = self.data_pending_words(fit) {
-            width += SEPARATOR + cell(&words, true);
-        }
         // Çalışan işler: its icon and its words, the count alone from the step the cloud cells lose theirs.
         if let Some(words) = self.works_words(fit >= 4) {
             width += SEPARATOR + cell(&words, true);
         }
-        width += self.cloud_cells_width(fit < 4, size);
         width + SEPARATOR + if fit < 1 { cell("wgpu", true) } else { 35.0 }
     }
 

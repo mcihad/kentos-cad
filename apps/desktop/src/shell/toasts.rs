@@ -15,17 +15,6 @@ impl App {
         self.toasts.push(toast);
     }
 
-    /// A save done: “… kaydedildi.” with where it went.
-    pub(crate) fn toast_saved(&mut self, title: impl Into<String>, body: impl Into<String>) {
-        let body = crate::keys::shown(&body.into());
-        let toast = Toast::success(crate::keys::shown(&title.into()));
-        self.toast(if body.is_empty() {
-            toast
-        } else {
-            toast.body(body)
-        });
-    }
-
     /// What a window that closed on its Kaydet did: in the message log as before, and as a notice,
     /// since the window that would have said it is gone. A warning stays longer; an error waits.
     pub fn announce(&mut self, level: Level, text: impl Into<String>) {

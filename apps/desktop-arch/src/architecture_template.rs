@@ -102,10 +102,6 @@ impl ArchitectureTemplateApp for App {
                     self.warn("Şablon önizlemesi bu çizime ait değil; yeniden açın.");
                     return;
                 }
-                if let Some(why) = self.tree_locked() {
-                    self.warn(why);
-                    return;
-                }
                 let doc = self.document.as_mut().unwrap();
                 if input.expected_revision.as_deref()
                     != Some(doc.model.revision().to_string().as_str())
@@ -237,10 +233,6 @@ impl ArchitectureTemplateApp for App {
         if let Some(notice) = &w.notice {
             body = body.push(label::body(notice.as_str()));
         }
-        let locked = self.tree_locked();
-        if let Some(why) = locked {
-            body = body.push(label::body(why));
-        }
         Frame::new(TITLE)
             .push(label::muted(format!("Ofis paketi {}, {} kat ve {} A3 pafta içerir. Model geometrisi yeniden ölçeklenmez. Mevcut tanım, yazı tipi ve katman durumları korunur.", package.settings, package.levels, package.sheets)))
             .push(pick).scroll(body)
@@ -248,9 +240,9 @@ impl ArchitectureTemplateApp for App {
             .action(button(label::body("Vazgeç"))
 .padding(kentos_ui::theme::metrics::action()).style(style::button::secondary).on_press(Message::DialogClosed))
             .action(button(label::body("Uygula"))
-.padding(kentos_ui::theme::metrics::action()).style(style::button::primary).on_press_maybe(locked.is_none().then(|| {
+.padding(kentos_ui::theme::metrics::action()).style(style::button::primary).on_press(
                 Message::from(arch::Event::ArchTemplate(Event::Apply { session, input: w.input.clone() }))
-            })))
+            ))
             .width(650.).max_height(650.)
 .modal(Message::DialogClosed)
     }

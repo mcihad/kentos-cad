@@ -11,28 +11,6 @@ use crate::python_personal::Busy;
 use crate::python_setup::progress_words;
 
 impl App {
-    /// İşlemler' runs on their threads, a tool's or a model's: the user's (an agent's run is a job of its own).
-    pub(super) fn processing_works(&self) -> Vec<Work> {
-        self.gis
-            .processing
-            .running
-            .iter()
-            .map(|run| {
-                let what = match run.work {
-                    crate::processing::background::Work::Tool(_) => "İşlemler aracı",
-                    crate::processing::background::Work::Model(_) => "İşlemler modeli",
-                };
-                let mut work = Work::new(Key::Processing(run.id), what, run.work.label());
-                work.since = Some(run.started);
-                if let Some((share, step)) = &run.progress {
-                    work.share = Some(*share);
-                    work.state = (!step.trim().is_empty()).then(|| step.clone());
-                }
-                work
-            })
-            .collect()
-    }
-
     /// The extensions' commands in their processes, the audit rule and the trial running, and the environments being
     /// made.
     pub(super) fn extension_works(&self) -> Vec<Work> {

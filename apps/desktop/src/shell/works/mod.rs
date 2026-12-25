@@ -59,8 +59,6 @@ impl By {
 /// Which work, for its buttons.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Key {
-    /// A processing run, by its id.
-    Processing(u64),
     /// An extension's command, by the extension (one runs at a time in its process).
     Command(String),
     Audit,
@@ -175,8 +173,7 @@ pub enum Event {
 impl App {
     /// The works going on now, in the order they are read: the user's long work first, the agents' after.
     pub(crate) fn works(&self) -> Vec<Work> {
-        let mut all = self.processing_works();
-        all.extend(self.extension_works());
+        let mut all = self.extension_works();
         all.extend(self.console_work());
         all.extend(self.python_works());
         all.extend(self.assistant_work());
@@ -196,7 +193,6 @@ impl App {
         use crate::extensions::Event as Ext;
         use crate::python_setup::PythonEdit;
         match key {
-            Key::Processing(id) => self.processing_stop_run(id),
             Key::Command(ext) => return self.extensions_event(Ext::StopRun(ext)),
             Key::Audit => self.ext_audit_stop(),
             Key::Trial => self.ext_trial_stop(),
@@ -235,7 +231,7 @@ impl App {
                 self.extensions.part = crate::extensions::Part::Installed;
                 return self.extensions_event(crate::extensions::Event::Choose(ext));
             }
-            Key::Processing(_) | Key::Trial => {}
+            Key::Trial => {}
         }
         Task::none()
     }

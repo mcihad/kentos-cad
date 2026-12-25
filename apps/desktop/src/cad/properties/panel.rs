@@ -2,7 +2,6 @@
 //! sections, the view with its thumbnails and cells, and its events.
 
 use super::*;
-use crate::gis;
 
 impl App {
     pub(super) fn properties_key(&self, doc: &Document) -> PanelKey {
@@ -52,39 +51,9 @@ impl App {
         panel
     }
 
-    /// Bilgi's record while its card is open: an object's panel as when it is the selection, a data layer's row's
-    /// fields (the row's object once it is taken into the layer's session); none without a card, or while the card
-    /// shows a raster's value.
+    /// Bilgi's record while its card is open: the object's panel as when it is the selection; none without a card.
     fn info_record_panel(&self, doc: &Document) -> Option<Panel> {
-        if self.gis.data_info.showing_raster {
-            return None;
-        }
-        let slot = match (self.info_card, &self.gis.data_info.card) {
-            (Some((slot, _)), _) => slot,
-            (None, Some(found)) => {
-                match doc
-                    .model
-                    .taken_uid(&found.layer, found.key)
-                    .and_then(|u| doc.model.slot_of(u))
-                {
-                    Some(slot) => slot,
-                    None => {
-                        let node = doc.model.layers().get(&found.layer)?;
-                        let editing = doc.model.editing(&found.layer)
-                            && !doc.model.layers().is_locked(&found.layer);
-                        return Some(rows::data_row_panel(
-                            doc,
-                            node,
-                            found.key,
-                            &found.object,
-                            editing,
-                            &self.withheld_fields(&found.layer),
-                        ));
-                    }
-                }
-            }
-            (None, None) => return None,
-        };
+        let (slot, _) = self.info_card?;
         let kind = doc.model.get(slot)?.kind();
         let shown = rows::Shown {
             crs: self.shows_property_rows(crate::module_surfaces::PropertyRows::Crs),
@@ -207,23 +176,6 @@ impl App {
         );
         panel.types = types.into_iter().collect();
         panel.total = panel.types.iter().map(|(_, n)| n).sum();
-        if self.map_cad_project()
-            && selected
-                .iter()
-                .all(|s| matches!(doc.model.get(*s), Some(Entity::Point(_))))
-        {
-            let active = self
-                .cad
-                .properties_scope
-                .survey_point
-                .filter(|(session, selection, _)| {
-                    *session == doc.session && *selection == self.selection.version()
-                })
-                .map(|(_, _, slot)| slot);
-            if let Some(section) = rows::survey_identity_section(doc, &selected, active) {
-                panel.sections.insert(0, section);
-            }
-        }
         if self.properties_kind(doc).is_some() {
             panel.meta = Some(format!("{} / {} nesne", selected.len(), panel.total));
         }
@@ -256,24 +208,6 @@ impl App {
                 },
             );
         }
-        // One object of a map project's work: where it comes from (docs/adr/1200 §4); a map's programs'.
-        if let [slot] = selected.as_slice()
-            && self.shows_property_rows(crate::module_surfaces::PropertyRows::MapWork)
-            && let Some(section) = map_work_section(doc, *slot)
-        {
-            // Right under the object's own rows, where it is seen without scrolling.
-            let at = panel.sections.len().min(1);
-            panel.sections.insert(at, section);
-        }
-        // One accepted GNSS point, or an object made from accepted points: its measurement (docs/adr/1340 §1); read
-        // only, a map's and a GIS's.
-        if let [slot] = selected.as_slice()
-            && self.shows_property_rows(crate::module_surfaces::PropertyRows::Survey)
-            && let Some(section) = survey_section(doc, *slot)
-        {
-            let at = panel.sections.len().min(1);
-            panel.sections.insert(at, section);
-        }
         // Nothing selected: the view's scale beside the drawing's (docs/adr/9343), each by its name.
         if selected.is_empty()
             && let Some(section) = panel.sections.iter_mut().find(|s| s.id == "doc")
@@ -287,244 +221,17 @@ impl App {
                 ),
             );
         }
-        // Nothing selected, data layers in the project (docs/adr/9340): the drawing's own objects and the sources' rows
-        // said apart, the rows counted by their sources.
-        if selected.is_empty()
-            && let Some((total, layers, each)) = self.source_counts_said()
-            && let Some(section) = panel.sections.iter_mut().find(|s| s.id == "doc")
-        {
-            let rows = &mut section.rows;
-            let at = rows.iter().position(|r| r.label == "Nesne sayısı");
-            if let Some(i) = at {
-                rows[i].label = "Çizimdeki nesne".into();
-            }
-            let at = at.map_or(rows.len(), |i| i + 1);
-            // A figure once counted; the words while counting are not figures.
-            let counted = total.chars().next().is_some_and(|c| c.is_ascii_digit());
-            rows.insert(
-                at,
-                if counted {
-                    rows::Row::figure("Kaynaktaki satır", total)
-                } else {
-                    rows::Row::text("Kaynaktaki satır", total)
-                },
-            );
-            rows.insert(at + 1, rows::Row::text("Veri katmanları", layers));
-            for (i, (name, said)) in each.into_iter().enumerate() {
-                rows.insert(at + 2 + i, rows::Row::text(format!("  {name}"), said));
-            }
-        }
-        // Nothing selected in the drawing, rows of a data layer selected in its table (docs/adr/9326): the first row's
-        // values as its source holds them, by the layer and the key; read, not taken into the drawing.
-        if selected.is_empty()
-            && let Some((title, lines, note)) = self.source_row_lines()
-        {
-            let mut rows: Vec<rows::Row> = lines
-                .into_iter()
-                .map(|(label, value)| rows::Row::text(label, value))
-                .collect();
-            rows.push(rows::Row::note(&note));
-            panel.sections.insert(
-                0,
-                rows::Section {
-                    id: "source-row".into(),
-                    title: title.into(),
-                    rows,
-                },
-            );
-        }
-        // Nothing selected: the layer chosen in the tree (else the active one), when a service draws or fed it; a
-        // map's programs' (module_surfaces.rs).
-        if selected.is_empty()
-            && self.shows_property_rows(crate::module_surfaces::PropertyRows::Services)
-        {
-            let layers = doc.model.layers();
-            let id = self.selected_layer.as_deref().unwrap_or(layers.active());
-            if let Some(node) = layers.get(id)
-                && let Some(section) = rows::service_section(
-                    doc,
-                    node,
-                    node.service.as_ref().and_then(|s| self.service_failure(s)),
-                )
-            {
-                // The layer chosen is what the user is looking at: its section first.
-                panel.sections.insert(0, section);
-            }
-        }
         panel
     }
 
     pub(super) fn add_live_sections(&self, panel: &mut Panel) {
         // Attachment tasks may finish without editing geometry. Never freeze their actions in the cache.
-        // Several objects: their findings counted by state (docs/adr/4600), under Geometri as one object's are.
-        if let ids @ [_, _, ..] = self.selection.ids()
-            && self.shows_property_rows(crate::module_surfaces::PropertyRows::Topology)
-            && let Some(section) = self.topology_summary_section(ids)
-        {
-            let at = panel
-                .sections
-                .iter()
-                .position(|s| s.id == "geometry")
-                .map_or(panel.sections.len(), |i| i + 1);
-            panel.sections.insert(at, section);
-        }
         if let [slot] = self.selection.ids() {
             // The object's findings of the Topoloji tab's last check (docs/adr/3800): a check changes no drawing, so
-            // the section is not cached with the object's rows. Under Geometri.
-            if self.shows_property_rows(crate::module_surfaces::PropertyRows::Topology)
-                && let Some(section) = self.topology_section(*slot)
-            {
-                let at = panel
-                    .sections
-                    .iter()
-                    .position(|s| s.id == "geometry")
-                    .map_or(panel.sections.len(), |i| i + 1);
-                panel.sections.insert(at, section);
-            }
             panel
                 .sections
                 .extend(rows::attachments::sections(self, *slot));
         }
-    }
-
-    /// Topoloji (docs/adr/3800): each finding its problem, its state in a drop-down that marks it as the tab does
-    /// (Değerlendirilmedi, Hata, İstisna; docs/adr/4600) with Gerekçe's words (a row of its own, the tab's), its measure,
-    /// reason and rule in a quiet line under it, and a button that opens the Topoloji tab on it; a word when the drawing
-    /// was not checked, when the check found nothing of the object, or when the drawing changed since.
-    pub(super) fn topology_section(&self, slot: Slot) -> Option<rows::Section> {
-        use crate::topology::object::ObjectFindings;
-        use kentos_commands::{TopologyExceptionOperation as Op, TopologyFindingState as State};
-        let (rows, n) = match self.object_findings(slot)? {
-            ObjectFindings::NotChecked => (
-                vec![Row::note("Denetlenmedi: Topoloji sekmesinde Denetle.")],
-                0,
-            ),
-            ObjectFindings::Checked { findings, old } => {
-                let n = findings.len();
-                let mut rows = Vec::new();
-                if n > 0 {
-                    rows.push(Row {
-                        editor: Some(Editor::Text(Field::TopologyReason)),
-                        ..Row::text("Gerekçe", self.gis.topology.reason.clone())
-                    });
-                    rows.push(Row::note("Hata ve istisna bu gerekçeyle yazılır."));
-                }
-                for f in findings {
-                    let word = match f.status {
-                        State::Open => "Değerlendirilmedi",
-                        State::Error => "Hata",
-                        State::Exception => "İstisna",
-                        State::Lapsed => "Yeniden değerlendir",
-                    };
-                    let pick = |label: &str, state: State, op: Op| rows::Choice::Pick {
-                        label: label.to_owned(),
-                        swatch: None,
-                        icon: None,
-                        wide: false,
-                        chosen: f.status == state,
-                        enabled: true,
-                        message: Message::Gis(gis::Event::Topology(
-                            crate::topology::Event::Review(f.key.clone(), op),
-                        )),
-                    };
-                    let items = vec![
-                        pick("Değerlendirilmedi", State::Open, Op::Unmark),
-                        pick("Hata", State::Error, Op::Error),
-                        pick("İstisna", State::Exception, Op::Mark),
-                    ];
-                    // The quiet lines: the mark's reason, then the measure and the rule.
-                    let note = if f.measure.is_empty() {
-                        format!("Kural: {}", f.rule)
-                    } else {
-                        format!("{} · kural: {}", f.measure, f.rule)
-                    };
-                    rows.push(Row {
-                        editor: Some(Editor::Select {
-                            text: word.to_owned(),
-                            swatch: None,
-                            icon: None,
-                            items,
-                        }),
-                        thumb: Some(rows::Thumb {
-                            key: None,
-                            icon: "zoomSelection",
-                            title: "Topoloji sekmesinde göster".into(),
-                            open: Message::Gis(gis::Event::Topology(crate::topology::Event::Show(
-                                f.key.clone(),
-                            ))),
-                        }),
-                        ..Row::text(f.problem.clone(), word)
-                    });
-                    if let Some(why) = &f.reason {
-                        rows.push(Row::note(&format!("Gerekçe: {why}")));
-                    }
-                    rows.push(Row::note(&note));
-                }
-                if n == 0 {
-                    rows.push(Row::note("Son denetimde bulgusu yok."));
-                }
-                if old {
-                    let mut stale = Row::note(
-                        "Çizim denetimden sonra değişti; Topoloji sekmesinde Değişenleri denetle.",
-                    );
-                    stale.warn = true;
-                    rows.push(stale);
-                }
-                (rows, n)
-            }
-        };
-        Some(rows::Section {
-            id: "topology".into(),
-            title: if n > 0 {
-                format!("Topoloji ({n})").into()
-            } else {
-                "Topoloji".into()
-            },
-            rows,
-        })
-    }
-
-    /// Topoloji for several objects (docs/adr/4600): the findings naming any of them, counted by state, from the tab's
-    /// last check; a word when the drawing was not checked or changed since.
-    pub(super) fn topology_summary_section(&self, slots: &[Slot]) -> Option<rows::Section> {
-        let rows = match self.selection_findings(slots)? {
-            None => vec![Row::note("Denetlenmedi: Topoloji sekmesinde Denetle.")],
-            Some(s) => {
-                let figure = |label: &'static str, n: usize| Row {
-                    numeric: true,
-                    ..Row::text(label, n.to_string())
-                };
-                let mut rows = vec![figure("Bulgular", s.total())];
-                // Each state with findings, a row of its own (a long line would be cut in the panel).
-                for (n, word) in [
-                    (s.open, "Değerlendirilmedi"),
-                    (s.errors, "Hata"),
-                    (s.exceptions, "İstisna"),
-                    (s.lapsed, "Yeniden değerlendir"),
-                ] {
-                    if n > 0 {
-                        rows.push(figure(word, n));
-                    }
-                }
-                rows.push(Row::note(&format!(
-                    "Denetlenen {} nesnenin; ortak bulgu bir kez sayılır.",
-                    s.objects
-                )));
-                if s.old {
-                    let mut stale = Row::note(
-                        "Çizim denetimden sonra değişti; Topoloji sekmesinde Değişenleri denetle.",
-                    );
-                    stale.warn = true;
-                    rows.push(stale);
-                }
-                rows
-            }
-        };
-        Some(rows::Section {
-            id: "topology".into(),
-            title: "Topoloji".into(),
-            rows,
-        })
     }
 
     /// The header's meta: “#12”, “3 nesne”; none with nothing selected.
@@ -553,10 +260,7 @@ impl App {
         };
         let all = match panel.types.as_slice() {
             // Rows of a data layer selected in its table (docs/adr/9326): said as rows, not as nothing.
-            [] => match self.selected_source_rows() {
-                Some((_, rows)) => format!("Veri satırı ({})", rows.len()),
-                None => "Seçili nesne yok".to_owned(),
-            },
+            [] => "Seçili nesne yok".to_owned(),
             [(kind, n)] => format!("{} ({n})", crate::selecting::kind_title(kind)),
             _ => format!("Tümü ({total})"),
         };
@@ -610,12 +314,6 @@ impl App {
         } else {
             "view.isolateObjects"
         };
-        let query = compact_tool(
-            Icon::Filter,
-            "Özelliklerle seç…",
-            Some(Message::Cad(crate::cad::Event::Properties(Event::Query))),
-            false,
-        );
         let isolation = compact_tool(
             crate::icons::from_web(Some("layerIsolate")),
             if isolated {
@@ -628,7 +326,7 @@ impl App {
             isolated,
         );
         let selection_bar = boxed(
-            row![container(scope).width(Fill), query, isolation]
+            row![container(scope).width(Fill), isolation]
                 .spacing(4)
                 .align_y(Center),
             [6, 8],
@@ -827,23 +525,6 @@ impl App {
         match row.editor {
             None if row.warn => property_grid::warning(row.value),
             None => property_grid::value(row.value, row.numeric, unit.map(|u| u.into_owned())),
-            Some(Editor::SurveyNavigation { previous, next }) => {
-                use kentos_ui::widget::strip::icon_button;
-                let browse =
-                    |slot| Message::Cad(crate::cad::Event::Properties(Event::SurveyPoint(slot)));
-                row![
-                    icon_button(
-                        Icon::ChevronLeft,
-                        "Önceki seçili nokta",
-                        previous.map(browse)
-                    ),
-                    label::caption(row.value),
-                    icon_button(Icon::ChevronRight, "Sonraki seçili nokta", next.map(browse)),
-                ]
-                .spacing(5)
-                .align_y(Center)
-                .into()
-            }
             Some(Editor::Text(field) | Editor::Number(field)) => {
                 let cell = EditCell::new(row.value, move |text| {
                     Message::Cad(crate::cad::Event::Properties(Event::Commit(
@@ -940,64 +621,12 @@ impl App {
                 }
             }
         }
-        // A field of a row Bilgi shows: the row taken into its layer's edit session, then the value written.
-        if let Event::Commit(Field::DataRow(layer, key, name), text) = &event {
-            self.data_row_write(layer.clone(), *key, name.clone(), text);
-            return;
-        }
-        // Docs/adr/4600: Gerekçe typed in Öznitelikler › Topoloji is the tab's own words; the drawing does not change.
-        if let Event::Commit(Field::TopologyReason, text) = &event {
-            self.gis.topology.reason = text.trim().to_owned();
-            return;
-        }
-        if matches!(event, Event::Query) {
-            let scope = if self.selection.is_empty() {
-                "all"
-            } else {
-                "selection"
-            };
-            let mut input = serde_json::json!({"scope":scope});
-            if let Some(kind) = self
-                .document
-                .as_ref()
-                .and_then(|doc| self.properties_kind(doc))
-            {
-                input["kinds"] = serde_json::json!([kind]);
-            }
-            let path = self
-                .selection
-                .sub()
-                .map(|(_, sub)| {
-                    sub.path
-                        .iter()
-                        .map(u32::to_string)
-                        .collect::<Vec<_>>()
-                        .join("/")
-                })
-                .unwrap_or_default();
-            self.open_processing("selection.byExpression", Some(serde_json::from_value(serde_json::json!({
-                "input":input,"condition":"true","mode":"new","cadFilter":true,"blockPath":path
-            })).expect("fixed query values")));
-            return;
-        }
         if let Event::Kind(kind) = event {
             self.cad.properties_scope.kind = self
                 .document
                 .as_ref()
                 .and_then(|doc| kind.map(|kind| (doc.session, self.selection.version(), kind)));
             self.cad.properties_scope.epoch = self.cad.properties_scope.epoch.wrapping_add(1);
-            return;
-        }
-        if let Event::SurveyPoint(slot) = event {
-            if let Some(doc) = &self.document
-                && self.map_cad_project()
-                && self.selection.contains(slot)
-                && matches!(doc.model.get(slot), Some(Entity::Point(_)))
-            {
-                self.cad.properties_scope.survey_point =
-                    Some((doc.session, self.selection.version(), slot));
-                self.cad.properties_scope.epoch = self.cad.properties_scope.epoch.wrapping_add(1);
-            }
             return;
         }
         if let Event::Toggle(id) = event {
@@ -1095,12 +724,6 @@ impl App {
         let Some(doc) = self.document.as_mut() else {
             return;
         };
-        // A linked picture's file is relative to the drawing's folder (docs/adr/0192 §2).
-        let folder = doc
-            .path
-            .as_deref()
-            .and_then(std::path::Path::parent)
-            .map(std::path::Path::to_path_buf);
         let drawing = doc.path.clone();
         let model = &mut doc.model;
         let said = match event {
@@ -1108,8 +731,6 @@ impl App {
             | Event::ToggleGroup(_)
             | Event::SelectObject(_)
             | Event::Kind(_)
-            | Event::SurveyPoint(_)
-            | Event::Query
             | Event::Guarded(_, _)
             | Event::TextLayoutPreview(_, _)
             | Event::ElementType(_)
@@ -1211,7 +832,6 @@ impl App {
             },
             Event::InsertBlock(slot, block) => properties::replace_block(model, slot, block),
             Event::EmbedImage(slot) => crate::pictures::embed(model, slot, drawing.as_deref()),
-            Event::EmbedRaster(slot) => crate::rasters::embed(model, slot, folder.as_deref()),
             Event::Wall(slot, change) => {
                 properties::edit_wall_kept(model, slot, change, wall_parts::keep())
             }

@@ -91,7 +91,6 @@ members = [
     # The MCP server over the headless host (docs/adr/0133): tools for AI agents over stdio.
     "crates/native/mcp",
     # The desktop's cloud client (docs/adr/0040): the web's protocol through a native adapter.
-    "crates/native/cloud",
     "crates/native/agent",
     # The desktop's style engine page (docs/adr/0090): the style library and a layer's way to the GPU.
     "crates/native/style",
@@ -179,7 +178,6 @@ default-members = [
     "crates/native/data-postgis",
     "crates/native/headless",
     "crates/native/mcp",
-    "crates/native/cloud",
     "crates/native/style",
     "crates/native/style-library",
     "crates/native/launch",

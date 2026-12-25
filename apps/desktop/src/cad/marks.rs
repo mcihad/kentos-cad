@@ -105,10 +105,6 @@ pub struct Marks {
     pub found: Option<(Vec2, String)>,
     /// Kapsamı göster's frame (docs/adr/0599 §9): a table's declared box in the project's system, and its name.
     pub extent: Option<([f64; 4], String)>,
-    /// The Topoloji tab's finding (docs/adr/0202 §5).
-    pub problem: Option<crate::topology::ProblemMark>,
-    /// Senaryo ölçüleri's access left on the drawing (docs/adr/2260).
-    pub reach: Option<std::sync::Arc<crate::impact_reach_marks::ReachMarks>>,
     /// The modules' marks left on the drawing, in their order (docs/adr/9199 §3.3): Harita's road overlaps, baseline,
     /// pipe crossings and boundary graph.
     pub module: Vec<std::sync::Arc<dyn crate::module_parts::ModuleMarks>>,
@@ -236,8 +232,6 @@ impl Marks {
             && self.range.is_empty()
             && self.found.is_none()
             && self.extent.is_none()
-            && self.problem.is_none()
-            && self.reach.is_none()
             && self.module.is_empty()
             && self.broken.is_empty()
             && self.missing.is_empty()
@@ -313,21 +307,8 @@ impl<Message> canvas::Program<Message> for Marks {
             &self.colors,
             Tokens::of(theme).danger,
         );
-        if let Some(r) = &self.reach {
-            let tokens = Tokens::of(theme);
-            crate::impact_reach_marks::draw(&mut frame, r, &camera, &self.colors, &tokens);
-        }
         for m in &self.module {
             m.draw(&mut frame, &camera, &self.colors, &Tokens::of(theme));
-        }
-        if let Some(m) = &self.problem {
-            problem(
-                &mut frame,
-                m,
-                &camera,
-                &self.colors,
-                Tokens::of(theme).danger,
-            );
         }
         if let Some(b) = self.select {
             select_box(&mut frame, b, &camera, &self.colors);
@@ -755,67 +736,6 @@ pub fn edge_points(e: &kentos_geometry_core::geom::intersect::Edge, camera: &Cam
                 .collect()
         }
     }
-}
-
-/// The web's `drawProblemMark` (docs/adr/0202 §5): a topology finding's
-/// regions filled and outlined, its edges bold, in the danger colour on a
-/// halo; its place marked as Koordinata git marks one, its problem's name
-/// beside it.
-pub fn problem(
-    frame: &mut canvas::Frame,
-    m: &crate::topology::ProblemMark,
-    camera: &Camera,
-    colors: &MarkColors,
-    danger: iced::Color,
-) {
-    use kentos_geometry_core::geom::region::ring_edges;
-    let stroke =
-        |width: f32, color: iced::Color| Stroke::default().with_color(color).with_width(width);
-    if !m.regions.is_empty() {
-        let shape = Path::new(|b| {
-            for a in &m.regions {
-                for ring in std::iter::once(&a.outer).chain(&a.holes) {
-                    let mut first = true;
-                    for e in ring_edges(ring) {
-                        for (k, q) in edge_points(&e, camera).into_iter().enumerate() {
-                            if first {
-                                b.move_to(q);
-                                first = false;
-                            } else if k > 0 {
-                                b.line_to(q);
-                            }
-                        }
-                    }
-                    b.close();
-                }
-            }
-        });
-        frame.fill(
-            &shape,
-            canvas::Fill {
-                style: canvas::Style::Solid(danger.scale_alpha(0.3)),
-                rule: canvas::fill::Rule::EvenOdd,
-            },
-        );
-        frame.stroke(&shape, stroke(3.5, colors.halo));
-        frame.stroke(&shape, stroke(1.5, danger));
-    }
-    if !m.edges.is_empty() {
-        let shape = Path::new(|b| {
-            for e in &m.edges {
-                for (k, q) in edge_points(e, camera).into_iter().enumerate() {
-                    if k == 0 {
-                        b.move_to(q);
-                    } else {
-                        b.line_to(q);
-                    }
-                }
-            }
-        });
-        frame.stroke(&shape, stroke(6.0, colors.halo));
-        frame.stroke(&shape, stroke(3.0, danger));
-    }
-    found(frame, m.at, &m.label, camera, colors, danger);
 }
 
 /// What a selected associative dimension is bound to (docs/adr/0320 §4): the object's edges dashed in the accent

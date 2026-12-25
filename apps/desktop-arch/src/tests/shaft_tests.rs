@@ -41,16 +41,12 @@ fn p(x: f64, y: f64) -> Value {
 
 /// The office, nothing declared; applied for on 2.7.2026. Its walls' and doors' persistent ids, in the order drawn.
 fn office() -> (App, Vec<String>, Vec<String>) {
-    kentos_postgis::connections::keep_in_memory();
     let (mut app, _) = App::start_in(
         Some(Module::Architecture),
         None,
         Settings::memory(),
         Recovery::off(),
     );
-    app.db_store = Box::leak(Box::new(
-        kentos_postgis::connections::ConnectionStore::open(None),
-    ));
     app.hand_over = |m, _| Ok(m.program().to_owned());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
@@ -882,16 +878,12 @@ fn screens() {
 /// plan inside 20 cm walls, Depo (x 0–4), Koridor (4–8) and the lift's shaft Asansör (8–10), its sliding door in the
 /// wall at x = 8 onto Koridor. The wall at x = 4 separates Koridor from Depo, declared `between`. Its slot.
 fn basement(between: &str) -> (App, String) {
-    kentos_postgis::connections::keep_in_memory();
     let (mut app, _) = App::start_in(
         Some(Module::Architecture),
         None,
         Settings::memory(),
         Recovery::off(),
     );
-    app.db_store = Box::leak(Box::new(
-        kentos_postgis::connections::ConnectionStore::open(None),
-    ));
     app.hand_over = |m, _| Ok(m.program().to_owned());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);

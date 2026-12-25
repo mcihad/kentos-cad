@@ -98,15 +98,6 @@ impl App {
         }
     }
 
-    /// Whether the hand-over question is the window on top.
-    #[cfg(test)]
-    pub(crate) fn asking_hand_over(&self) -> Option<&[Module]> {
-        match &self.project {
-            Some(Window::Hand(s)) if self.shows(&crate::project::PROJECT) => Some(&s.targets),
-            _ => None,
-        }
-    }
-
     pub(super) fn project_hand_view<'a>(&'a self, s: &'a State) -> Element<'a, Message> {
         let here = self.program_title();
         let (lead, note) = match s.targets.as_slice() {

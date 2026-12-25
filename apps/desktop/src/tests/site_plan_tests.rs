@@ -61,16 +61,12 @@ fn bounds(pts: &[kentos_commands::Vec2]) -> [f64; 4] {
 
 #[test]
 fn a_parcel_s_garden_distances_draw_the_setback_line_and_follow_the_storeys() {
-    kentos_postgis::connections::keep_in_memory();
     let (mut app, _) = App::start_in(
         Some(Module::Architecture),
         None,
         Settings::memory(),
         Recovery::off(),
     );
-    app.db_store = Box::leak(Box::new(
-        kentos_postgis::connections::ConnectionStore::open(None),
-    ));
     app.hand_over = |m, _| Ok(m.program().to_owned());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);

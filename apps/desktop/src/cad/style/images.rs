@@ -332,71 +332,7 @@ impl kentos_native_style::picture::ImageSource for Images {
         read
     }
 }
-impl ImageSource for Images {
-    /// The raster pass's tiles from the app's raster service (docs/adr/0204 §5).
-    fn raster_tile(
-        &self,
-        raster: &str,
-        look: &str,
-        affine: &[f64; 6],
-        level: u32,
-        tx: u32,
-        ty: u32,
-    ) -> Option<Arc<Vec<u8>>> {
-        crate::rasters::tiles::service().tile(raster, look, affine, level, tx, ty)
-    }
-
-    fn raster_frame(&self) {
-        crate::rasters::tiles::service().frame();
-    }
-
-    /// The map services' views and tiles from the app's hub (docs/adr/0208 §3, §9).
-    fn service_view(&self, service: &str) -> Option<Arc<kentos_render_wgpu::styled::ServiceView>> {
-        crate::services::hub().view(service)
-    }
-
-    fn service_tile(
-        &self,
-        service: &str,
-        t: kentos_geometry_core::geom::tiles::TileRef,
-    ) -> Option<kentos_render_wgpu::styled::ServiceTile> {
-        crate::services::hub().tile(service, t)
-    }
-
-    fn service_vector(
-        &self,
-        service: &str,
-        t: kentos_geometry_core::geom::tiles::TileRef,
-        zoom: f64,
-    ) -> Option<Arc<kentos_render_wgpu::styled::VectorTile>> {
-        crate::services::hub().vector(service, t, zoom)
-    }
-
-    fn service_frame(&self) {
-        if crate::services::in_use() {
-            crate::services::hub().frame();
-        }
-    }
-
-    /// The points pass's clouds from the app's point cloud service (docs/adr/0207 §6).
-    fn cloud_trees(&self, cloud: &str) -> Option<Arc<kentos_render_wgpu::styled::CloudTrees>> {
-        crate::pointclouds::service::service().trees(cloud)
-    }
-
-    fn cloud_node(
-        &self,
-        cloud: &str,
-        member: u32,
-        node: u32,
-        look: &str,
-    ) -> Option<Arc<kentos_render_wgpu::styled::CloudNode>> {
-        crate::pointclouds::service::service().node(cloud, member, node, look)
-    }
-
-    fn cloud_frame(&self) {
-        crate::pointclouds::service::service().frame();
-    }
-}
+impl ImageSource for Images {}
 
 /// A 16 × 8 JPEG for the tests: the left half #E15759, the right #4E79A7
 /// (quality 95, no chroma subsampling; written with Pillow).

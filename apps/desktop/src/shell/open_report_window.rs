@@ -196,7 +196,7 @@ impl App {
                     format!(
                         "“{}” ayrı bir çizim olarak açıldı ({}); rapor bu açılışındır, kaynak dosya değişmedi.",
                         r.file,
-                        crate::cloud::local_time::stamp(r.opened, crate::cloud::local_time::Zone::system())
+                        crate::local_time::stamp(r.opened, crate::local_time::Zone::system())
                     ),
                 ));
                 if left > 0 {

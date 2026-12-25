@@ -13,11 +13,11 @@ use kentos_ui::style;
 use kentos_ui::widget::table::{Column as TableColumn, Row as TableLine, Table};
 use kentos_ui::widget::{Tip, tip};
 
+use super::cell;
 use super::edit::{At, Column, cell_editable, kind_of};
 use super::{Cell, Event, Shown, Target, Walk, ring_names, texts};
 use crate::app::{App, Message};
 use crate::icons::from_web;
-use crate::points::cell;
 
 fn msg(e: Event) -> Message {
     Message::Cad(crate::cad::Event::Vertices(e))

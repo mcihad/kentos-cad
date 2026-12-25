@@ -4,15 +4,6 @@
 //!
 //! - Komut geçmişi: every line of the log with its time and level
 //!   (message_log.rs, docs/adr/0114);
-//! - Noktalar (`point.editor` opens it on this tab): every point of the
-//!   drawing in a table, sorted, searched and filtered (points/, docs/adr/0153);
-//! - İstatistik and Grafik (`data.statistics`, `data.chart` open them): a
-//!   layer's fields summed up and its charts, linked to the selection
-//!   (statistics/, charts/, docs/adr/0227);
-//! - Arama (`data.search` opens it on this tab): the data search and the
-//!   place typed by its coordinates (search/, docs/adr/0178);
-//! - Topoloji (`topology.check` opens it on this tab): the topology rules'
-//!   findings, their fixes and exceptions (topology/, docs/adr/0202 §5);
 //! - Koordinat listesi (`view.coords` opens it on this tab): the selection's
 //!   points with Y, X, Z and layer; line work in Köşe tablosu (vertices/,
 //!   docs/adr/0172), which edits it; any other object's vertices with each
@@ -51,9 +42,6 @@ pub(crate) static ROWS: &[CommandRow] = &[
         .checked(|app, _id| app.command_expanded),
     command_row!("view.coords", |app, _id| app
         .show_bottom(crate::bottom::BottomTab::Coords)),
-    // Nokta editörü: the bottom panel's Noktalar tab (points/, docs/adr/0153).
-    command_row!("point.editor", |app, _id| app
-        .show_bottom(crate::bottom::BottomTab::Points)),
     command_row!(crate::catalog::PYTHON_CONSOLE, |app, _id| app
         .toggle_python())
     .checked(|app, _id| app.command_expanded && app.bottom_tab == BottomTab::Python),
@@ -65,27 +53,13 @@ pub enum BottomTab {
     #[default]
     History,
     Coords,
-    /// Nokta editörü (points/, docs/adr/0153).
-    Points,
-    /// Öznitelik tablosu (features/, docs/adr/0199 §4).
-    Table,
-    /// Alan istatistikleri (statistics/, docs/adr/0227 §3).
-    Statistics,
-    /// Grafik (charts/, docs/adr/0227 §4).
-    Chart,
     /// Veride ara (search/, docs/adr/0178).
     Search,
-    /// Adres arama (address/, docs/adr/0229 §13).
-    Address,
-    /// Topoloji kuralları' findings (topology/, docs/adr/0202 §5).
-    Topology,
     /// Mimari denetim's findings (arch_audit.rs, docs/adr/0703).
     Audit,
     /// An extension's audit rule's findings (extensions/audits.rs, docs/adr/8057 §17).
     ExtAudit,
     CadInspection,
-    /// Servis bilgisi's answers (services/info.rs, docs/adr/0208 §11).
-    ServiceInfo,
     /// Çalışan işler: the background work, whoever started it (works/, docs/adr/8057 §102).
     Works,
     Messages,
@@ -94,20 +68,13 @@ pub enum BottomTab {
 
 impl BottomTab {
     /// Every tab in the web's order; a module's program shows its own of them (module_surfaces.rs).
-    pub const ALL: [BottomTab; 16] = [
+    pub const ALL: [BottomTab; 9] = [
         BottomTab::History,
         BottomTab::Coords,
-        BottomTab::Points,
-        BottomTab::Table,
-        BottomTab::Statistics,
-        BottomTab::Chart,
         BottomTab::Search,
-        BottomTab::Address,
-        BottomTab::Topology,
         BottomTab::Audit,
         BottomTab::ExtAudit,
         BottomTab::CadInspection,
-        BottomTab::ServiceInfo,
         BottomTab::Works,
         BottomTab::Messages,
         BottomTab::Python,
@@ -118,17 +85,10 @@ impl BottomTab {
         match self {
             BottomTab::History => plan::TAB_HISTORY,
             BottomTab::Coords => plan::TAB_COORDS,
-            BottomTab::Points => plan::TAB_POINTS,
-            BottomTab::Table => plan::TAB_TABLE,
-            BottomTab::Statistics => plan::TAB_STATISTICS,
-            BottomTab::Chart => plan::TAB_CHART,
             BottomTab::Search => plan::TAB_SEARCH,
-            BottomTab::Address => plan::TAB_ADDRESS,
-            BottomTab::Topology => plan::TAB_TOPOLOGY,
             BottomTab::Audit => "Mimari denetim",
             BottomTab::ExtAudit => "Eklenti denetimi",
             BottomTab::CadInspection => crate::cad_inspection::TAB,
-            BottomTab::ServiceInfo => plan::TAB_SERVICE_INFO,
             BottomTab::Works => "Çalışan işler",
             BottomTab::Messages => plan::TAB_MESSAGES,
             BottomTab::Python => "Python",
@@ -140,17 +100,10 @@ impl BottomTab {
         match self {
             BottomTab::History => "history",
             BottomTab::Coords => "table",
-            BottomTab::Points => "pointEditor",
-            BottomTab::Table => "featureTable",
-            BottomTab::Statistics => "fieldStatistics",
-            BottomTab::Chart => "chart",
             BottomTab::Search => "dataSearch",
-            BottomTab::Address => "addressSearch",
-            BottomTab::Topology => "topologyCheck",
             BottomTab::Audit => "archAudit",
             BottomTab::ExtAudit => "standardsCheck",
             BottomTab::CadInspection => "audit",
-            BottomTab::ServiceInfo => "serviceInfo",
             BottomTab::Works => crate::works::GLYPH,
             BottomTab::Messages => "warning",
             BottomTab::Python => "terminal",
@@ -202,8 +155,6 @@ fn next_in(rings: &[Ring], i: usize) -> Option<usize> {
 }
 
 struct Point {
-    editable_slot: Option<kentos_domain::Slot>,
-    code: String,
     name: String,
     x: f64,
     y: f64,
@@ -250,18 +201,11 @@ impl App {
         let panel = match self.bottom_tab {
             BottomTab::History => self.log_list(LogListing::History),
             BottomTab::Coords => self.coordinate_list(),
-            BottomTab::Points => self.points_tab(),
-            BottomTab::Table => self.features_tab(),
-            BottomTab::Statistics => self.statistics_tab(),
-            BottomTab::Chart => self.chart_tab(),
             BottomTab::Search => self.data_tab(),
-            BottomTab::Address => self.address_tab(),
-            BottomTab::Topology => self.topology_tab(),
             // Denetim (Mimari denetimi): the module's tab (docs/adr/9199 §4.9).
             BottomTab::Audit => self.module_bottom_tab_view(BottomTab::Audit),
             BottomTab::ExtAudit => self.ext_audit_tab(),
             BottomTab::CadInspection => self.cad_inspection_tab(),
-            BottomTab::ServiceInfo => self.service_info_tab(),
             BottomTab::Messages => self.log_list(LogListing::Messages),
             BottomTab::Works => self.works_tab(),
             BottomTab::Python => self.python_tab(),
@@ -362,9 +306,6 @@ impl App {
         } else {
             BottomTab::History
         };
-        if self.bottom_tab != tab && self.gis.points.editing() {
-            let _ = self.finish_cell(None);
-        }
         self.bottom_tab = tab;
         self.command_expanded = true;
         if tab == BottomTab::Messages {
@@ -375,9 +316,6 @@ impl App {
     /// `view.bottomPanel` (F2): opens or closes the panel.
     pub fn toggle_bottom(&mut self) {
         if self.command_expanded {
-            if self.gis.points.editing() {
-                let _ = self.finish_cell(None);
-            }
             self.command_expanded = false;
         } else {
             self.show_bottom(self.bottom_tab);
@@ -409,31 +347,15 @@ impl App {
             return Listing::Empty;
         };
         let model = &doc.model;
-        let mut entities: Vec<&Entity> = self
+        let entities: Vec<&Entity> = self
             .selection
             .ids()
             .iter()
             .filter_map(|s| model.get(*s))
             .collect();
-        // Nothing selected in the drawing, rows of a data layer selected in its table (docs/adr/9326): their
-        // coordinates as their source holds them, read only, named by their key.
-        let source = entities.is_empty();
-        if source {
-            entities = self
-                .selected_source_rows()
-                .map(|(_, rows)| rows.iter().filter_map(|r| r.object.as_ref()).collect())
-                .unwrap_or_default();
-        }
         if entities.is_empty() {
             return Listing::Empty;
         }
-        let key_field = |e: &Entity| {
-            model
-                .layers()
-                .get(&e.base().layer_id)
-                .and_then(|n| n.data.as_ref())
-                .map_or("anahtar".to_owned(), |d| d.key.clone())
-        };
         let layer_name = |id: &str| {
             model
                 .layers()
@@ -442,7 +364,6 @@ impl App {
         };
         if entities.iter().all(|e| matches!(e, Entity::Point(_))) {
             // Every point of a multi-point object, its name followed by its place in it (docs/adr/0174 §6).
-            let map = self.map_cad_project();
             return Listing::Points(
                 entities
                     .iter()
@@ -451,24 +372,15 @@ impl App {
                         _ => None,
                     })
                     .flat_map(|p| {
-                        let name = if source {
-                            format!(
-                                "{} {} (kaynakta)",
-                                key_field(&Entity::Point(p.clone())),
-                                p.base.id
-                            )
-                        } else {
-                            crate::points::edit::point_name(p, map)
-                                .cloned()
-                                .unwrap_or_else(|| format!("#{}", p.base.id))
-                        };
+                        let name = p
+                            .base
+                            .label
+                            .clone()
+                            .unwrap_or_else(|| format!("#{}", p.base.id));
                         let layer = layer_name(&p.base.layer_id);
                         let others = p.parts.iter().flatten().map(|q| (q.p, q.z));
                         std::iter::once((p.p, p.z)).chain(others).enumerate().map(
                             move |(k, (at, z))| Point {
-                                editable_slot: (k == 0 && !source)
-                                    .then_some(kentos_domain::Slot(p.base.id)),
-                                code: p.base.attrs.get("Kod").cloned().unwrap_or_default(),
                                 name: if k == 0 {
                                     name.clone()
                                 } else {
@@ -547,7 +459,6 @@ impl App {
         };
         let base = e.base();
         let title = match &base.label {
-            _ if source => format!("{} {} (kaynakta, çizime alınmadı)", key_field(e), base.id),
             Some(label) => match base.attrs.get("Ada") {
                 Some(ada) if !ada.is_empty() => format!("{ada} ada {label}"),
                 _ => label.clone(),
@@ -572,18 +483,6 @@ impl App {
             footer
         };
         Listing::Vertices { pts, rings, footer }
-    }
-
-    /// Koordinat listesi's points as it lists them: each one's name and whether it is edited in place (a test's).
-    #[cfg(test)]
-    pub(crate) fn coordinate_points_for_test(&self) -> Vec<(String, bool)> {
-        match self.listing() {
-            Listing::Points(points) => points
-                .iter()
-                .map(|p| (p.name.clone(), p.editable_slot.is_some()))
-                .collect(),
-            _ => Vec::new(),
-        }
     }
 
     fn coordinate_list(&self) -> Element<'_, Message> {
@@ -634,66 +533,26 @@ impl App {
             }
             Listing::Points(points) => {
                 let count = points.len();
-                let map = self.map_cad_project();
-                let mut columns = vec![
-                    TableColumn::new(if map { "Ad" } else { "Nokta" })
-                        .width(Length::FillPortion(2)),
+                let table = Table::new([
+                    TableColumn::new("Nokta").width(Length::FillPortion(2)),
                     number(east),
                     number(north),
                     number("Z".to_owned()),
                     TableColumn::new("Katman").width(Length::FillPortion(2)),
-                ];
-                if map {
-                    columns.insert(1, TableColumn::new("Kod").width(Length::FillPortion(2)));
-                }
-                let column_count = columns.len();
-                let table = Table::new(columns).virtualized(count, move |i| {
-                    use crate::points::edit::EditColumn;
+                ])
+                .virtualized(count, move |i| {
                     let p = &points[i];
-                    let mut cells = Vec::with_capacity(column_count);
-                    if map {
-                        cells.push(self.coordinate_point_cell(
-                            p.editable_slot,
-                            EditColumn::Name,
-                            p.name.clone(),
-                            0,
-                            column_count,
-                        ));
-                        cells.push(self.coordinate_point_cell(
-                            p.editable_slot,
-                            EditColumn::Code,
-                            p.code.clone(),
-                            1,
-                            column_count,
-                        ));
-                    } else {
-                        cells.push(label::body(p.name.clone()).into());
-                    }
-                    cells.push(label::mono(format.coord(p.x)).into());
-                    cells.push(label::mono(format.coord(p.y)).into());
                     let z =
                         p.z.map_or_else(|| "—".to_owned(), |z| format.length_bare(z));
-                    cells.push(if map {
-                        self.coordinate_point_cell(
-                            p.editable_slot,
-                            EditColumn::Z,
-                            z,
-                            4,
-                            column_count,
-                        )
-                    } else {
-                        label::mono(z).into()
-                    });
-                    cells.push(label::body(p.layer.clone()).into());
-                    TableRow::new(cells)
+                    TableRow::new([
+                        label::body(p.name.clone()).into(),
+                        label::mono(format.coord(p.x)).into(),
+                        label::mono(format.coord(p.y)).into(),
+                        label::mono(z).into(),
+                        label::body(p.layer.clone()).into(),
+                    ])
                 });
-                let footer = if map {
-                    format!(
-                        "{count} nokta  ·  Düzenlemek için ad, kod veya kot hücresine tıklayın."
-                    )
-                } else {
-                    format!("{count} nokta")
-                };
+                let footer = format!("{count} nokta");
                 (table, footer)
             }
             Listing::Vertices { pts, rings, footer } => {
@@ -745,8 +604,6 @@ impl App {
 /// ellipse's major and minor axes' ends (and an elliptical arc's ends). None for any other kind.
 fn named_points(e: &Entity, layer: &str) -> Option<Vec<Point>> {
     let point = |name: &str, x: f64, y: f64| Point {
-        editable_slot: None,
-        code: String::new(),
         name: name.to_owned(),
         x,
         y,
@@ -947,11 +804,11 @@ mod tests {
         assert_eq!(app.log.unseen(), 0);
     }
 
-    /// UR2-006: left on Noktalar, Koordinat listesi or Tablo and closed, the panel opens on Komut geçmişi from the
+    /// UR2-006: left on another tab and closed, the panel opens on Komut geçmişi from the
     /// command line's Geçmiş; a second Geçmiş closes it, and F2 still brings back the last tab.
     #[test]
     fn the_command_lines_gecmis_opens_komut_gecmisi_whatever_tab_was_left() {
-        for left in [BottomTab::Points, BottomTab::Coords, BottomTab::Table] {
+        for left in [BottomTab::Coords, BottomTab::Search, BottomTab::Messages] {
             let mut app = app_with_drawing();
             let _ = app.update(Message::BottomTab(left));
             let left = app.bottom_tab;
@@ -972,7 +829,7 @@ mod tests {
             let mut app = app_with_drawing();
             let _ = app.update(Message::Run("tool.line"));
             let _ = app.update(Message::Run("tool.cancel"));
-            let _ = app.update(Message::BottomTab(BottomTab::Points));
+            let _ = app.update(Message::BottomTab(BottomTab::Coords));
             let _ = app.update(Message::CommandHistoryToggled);
             let _ = app.update(Message::CommandHistoryShown);
             let mut snapshot = kentos_ui::snapshot::Snapshot::new(iced::Size::new(1440.0, 900.0))

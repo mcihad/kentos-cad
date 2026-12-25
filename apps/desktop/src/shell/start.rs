@@ -158,19 +158,6 @@ impl App {
                 .width(Fill)
                 .style(style::button::list_item(false))
         };
-        let cloud_sub = match (&self.cloud.me, self.cloud.link) {
-            (Some(me), crate::cloud::copy::Link::Online) => {
-                format!("{} olarak giriş yapıldı", me.user.display_name)
-            }
-            (Some(_), crate::cloud::copy::Link::Offline) => {
-                "Sunucuya ulaşılamıyor; bu cihazdaki projeler açılır".to_owned()
-            }
-            // A module's program lists its own module's projects alone (docs/adr/0802).
-            (None, _) => match self.program {
-                Some(m) => format!("Kurumunuzun {} projeleri; önce giriş yapılır", m.title()),
-                None => "Kurumunuzun projeleri; önce giriş yapılır".to_owned(),
-            },
-        };
         // A module's program says what it makes and opens (docs/adr/0801).
         let words = crate::module_profile::program_profile(self.program).program();
         let (new_sub, open_sub) = (words.makes, words.opens);
@@ -187,12 +174,6 @@ impl App {
                 Icon::Open,
                 "Dosya aç",
                 open_sub.to_owned(),
-            ))
-            .push(action(
-                "cloud.open",
-                Icon::Globe,
-                "Bulut projesi aç",
-                cloud_sub,
             ))
             .push(action(
                 "file.import.dxf",
@@ -310,11 +291,7 @@ pub(crate) fn recent_row(
             icon(Icon::Open).size(16.0).tone(Tone::Muted),
             column![
                 label::body(name),
-                label::caption(format!(
-                    "{} · {}",
-                    r.info,
-                    crate::cloud::words::ago_ms(r.at)
-                )),
+                label::caption(format!("{} · {}", r.info, crate::local_time::ago_ms(r.at))),
             ]
             .spacing(1)
             .width(Fill),

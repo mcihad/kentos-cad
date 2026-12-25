@@ -120,13 +120,8 @@ const FADED: f32 = 0.3;
 /// The title row's left padding.
 const TITLE_LEFT: f32 = 8.0;
 
-/// A data layer's row's dot in the overview, logical pixels.
-const DATA_DOT: f64 = 3.0;
-
 /// What the overview says without a picture.
 const EMPTY: &str = "Çizimde gösterilecek nesne yok.";
-const READING: &str = "Veri katmanları kaynaklarından okunuyor…";
-const UNREAD: &str = "Veri katmanının kaynağı okunamadı.";
 const HIDDEN: &str = "Görünen katmanlarda nesne yok; gizli katmanlar gösterilmez.";
 
 impl Default for Navigation {
@@ -250,21 +245,17 @@ impl App {
         format!("{:?}", self.canvas()).hash(&mut key);
         // The time slider's window leaves its temporal layers' objects out (docs/adr/0210 §6).
         format!("{:?}", self.spatial.store().time_window()).hash(&mut key);
-        // A data layer's box or outline read from its source (docs/adr/9327).
-        self.data_extents_arrived().hash(&mut key);
         self.viewport.scale_factor().to_bits().hash(&mut key);
         Some(key.finish())
     }
 
-    /// The overview's picture from the store and the shown data layers' outlines, each layer in its colour on the
-    /// drawing's ground, over the box of both (docs/adr/9327).
+    /// The overview's picture from the store, each layer in its colour on the drawing's ground.
     fn draw_overview(&mut self) {
         let Some(doc) = &self.document else {
             self.navigation.picture = None;
             return;
         };
         self.spatial.sync(&doc.model);
-        let data = self.overview_data();
         let palette = crate::viewport::palette(self.canvas());
         let colors: HashMap<String, [u8; 3]> = doc
             .model
@@ -278,35 +269,9 @@ impl App {
             .collect();
         let dpr = self.viewport.scale_factor();
         let store = self.spatial.store();
-        let mut boxes = data.boxes.clone();
-        if let Some(e) = store.overview_extent() {
-            boxes.push([e.min_x, e.min_y, e.max_x, e.max_y]);
-        }
-        let extent = boxes.into_iter().reduce(|a, b| {
-            [
-                a[0].min(b[0]),
-                a[1].min(b[1]),
-                a[2].max(b[2]),
-                a[3].max(b[3]),
-            ]
-        });
-        let picture = extent.map(|[min_x, min_y, max_x, max_y]| {
-            let extent = Bounds {
-                min_x,
-                min_y,
-                max_x,
-                max_y,
-            };
-            // A data layer's rows as dots of a few pixels, as small as its symbols on the map; the drawing's by §3.
-            let mut stores: Vec<OverviewLayer<'_>> = data
-                .outlines
-                .iter()
-                .map(|s| OverviewLayer {
-                    store: s.as_ref(),
-                    dot: DATA_DOT,
-                })
-                .collect();
-            stores.push(OverviewLayer { store, dot: 1.0 });
+        let extent = store.overview_extent();
+        let picture = extent.map(|extent| {
+            let stores = [OverviewLayer { store, dot: 1.0 }];
             let request = OverviewRequest {
                 width: OVERVIEW.0,
                 height: OVERVIEW.1,
@@ -315,12 +280,8 @@ impl App {
             };
             (overview_picture_of(&stores, &extent, &request), extent)
         });
-        // Without a picture, why: read still, not readable, hidden, or nothing at all.
-        self.navigation.empty = if data.reading > 0 {
-            READING
-        } else if data.failed.is_some() {
-            UNREAD
-        } else if data.hidden > 0 || doc.model.entities().next().is_some() {
+        // Without a picture, why: hidden, or nothing at all.
+        self.navigation.empty = if doc.model.entities().next().is_some() {
             HIDDEN
         } else {
             EMPTY
@@ -512,32 +473,6 @@ impl App {
                 ]
             })
         })
-    }
-
-    /// What the overview says while it shows no picture.
-    #[cfg(test)]
-    pub(crate) fn overview_words(&self) -> Option<&'static str> {
-        (self.overview_shown() && self.navigation.picture.is_none())
-            .then_some(self.navigation.empty)
-    }
-
-    /// The overview's picture's pixel under a drawing point, RGBA; none outside it or without a picture.
-    #[cfg(test)]
-    pub(crate) fn overview_pixel(&self, world: Vec2) -> Option<[u8; 4]> {
-        let p = self.navigation.picture.as_ref()?;
-        let (u, v) = p.fit.to_card(OVERVIEW, world.x, world.y);
-        let (i, j) = ((u * p.dpr).floor(), (v * p.dpr).floor());
-        if i < 0.0 || j < 0.0 || i as usize >= p.width || j as usize >= p.height {
-            return None;
-        }
-        let at = (j as usize * p.width + i as usize) * 4;
-        p.pixels.get(at..at + 4).and_then(|px| px.try_into().ok())
-    }
-
-    /// Redraws the overview now, as the wait after a change would.
-    #[cfg(test)]
-    pub(crate) fn overview_now(&mut self) {
-        self.draw_overview();
     }
 
     /// Büyüteç's zoom, side and centre while it shows (the traces read it).

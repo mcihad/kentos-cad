@@ -1247,7 +1247,7 @@ impl App {
             // The built-in values as they are now: the draft's name, system and scale.
             Section::Variables => super::variables::view(
                 &s.variables,
-                self.variables_of(&s.name, &s.settings),
+                super::variables::variables_of(&s.name, &s.settings),
                 |i, e| event(Event::Variable(i, e)),
                 event(Event::AddVariable),
             ),
@@ -1641,7 +1641,7 @@ fn custom_context(
     custom_crs::Context {
         reference,
         choices: kentos_project::systems::choices(draft),
-        format: crate::calc::convert::ConvertFormat::of(draft, notation),
+        format: crate::survey_calc::convert::ConvertFormat::of(draft, notation),
     }
 }
 

@@ -13,7 +13,6 @@ use crate::app::{App, Message, Panel};
 use crate::bottom::BottomTab;
 use crate::layout::{FILE_NAME, Keeper};
 use crate::layout_plan::read_layout;
-use crate::processing::panel::Tab as ProcessingTab;
 
 fn scratch(name: &str) -> std::path::PathBuf {
     let dir = std::env::temp_dir().join(format!("kentos-yerlesim-{name}-{}", std::process::id()));
@@ -53,9 +52,7 @@ fn a_kept_layout_is_shown_at_start() {
             "bottomExpanded": true,
             "bottomHeight": 260,
             "bottomTab": "messages",
-            "dockTab": "processing",
-            "processingTab": "history",
-            "processingFolded": ["points"],
+            "dockTab": "blocks",
             "ribbonTab": "modify",
             "ribbonCollapsed": true
         })
@@ -71,12 +68,10 @@ fn a_kept_layout_is_shown_at_start() {
         .map(|s| s.weight)
         .collect();
     assert!((weights[0] - 0.35).abs() < 1e-6, "{weights:?}");
-    assert_eq!(in_front(&app), Some(Panel::Processing));
+    assert_eq!(in_front(&app), Some(Panel::Blocks));
     assert!(app.command_expanded);
     assert_eq!(app.bottom_tab, BottomTab::Messages);
     assert_eq!(app.bottom_log(), 260.0 - kentos_ui::widget::tabs::height());
-    assert_eq!(app.gis.processing.panel.tab, ProcessingTab::History);
-    assert!(app.gis.processing.panel.folded.contains("points"));
     assert_eq!(app.tab, "modify");
     assert!(app.ribbon_collapsed);
     assert!(app.right_panel_shown());
@@ -142,19 +137,6 @@ fn the_blocks_tab_in_front_is_kept_and_shown_again() {
     let due = app.layout.due().expect("a change waits");
     app.layout.write(due, false);
     assert_eq!(in_front(&opened(&dir)), Some(Panel::Blocks));
-}
-
-/// Kaynaklar in front (`data.sources`) is kept as the web keeps it (docs/adr/0199 §7).
-#[test]
-fn the_sources_tab_in_front_is_kept_and_shown_again() {
-    let dir = scratch("kaynaklar");
-    let mut app = opened(&dir);
-    let _ = app.update(Message::Run("data.sources"));
-    assert_eq!(in_front(&app), Some(Panel::Sources));
-    assert_eq!(app.layout.kept()["dockTab"], "sources");
-    let due = app.layout.due().expect("a change waits");
-    app.layout.write(due, false);
-    assert_eq!(in_front(&opened(&dir)), Some(Panel::Sources));
 }
 
 #[test]

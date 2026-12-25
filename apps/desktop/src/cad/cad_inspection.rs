@@ -247,7 +247,7 @@ impl App {
                 let cancel = Arc::clone(&p.cancel);
                 return Task::batch([
                     echo,
-                    crate::db_connections::off_thread(
+                    crate::off_thread::off_thread(
                         move || {
                             kentos_native_application::drawing_inspect::inspect(
                                 &model,

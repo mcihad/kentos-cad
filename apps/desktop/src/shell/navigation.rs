@@ -70,9 +70,10 @@ pub(crate) static ZOOM_ROWS: &[crate::command_rows::CommandRow] = &[
         .navigating(crate::app::App::zoom_extents)),
     crate::command_rows::command_row!("view.zoomSelection", |app, _id| app
         .navigating(crate::app::App::zoom_selection))
-    .enabled(|app, _id| !app.selection.is_empty() || app.data_rows_outlined())
+    .enabled(|app, _id| !app.selection.is_empty())
     .why(|app, _id| {
-        (app.selection.is_empty() && !app.data_rows_outlined())
+        app.selection
+            .is_empty()
             .then(|| "Seçili nesne yok: önce yakınlaşılacak nesneleri seçin.".to_owned())
     }),
 ];

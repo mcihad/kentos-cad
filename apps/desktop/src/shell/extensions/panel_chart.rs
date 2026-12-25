@@ -22,7 +22,7 @@ use serde_json::Value;
 
 use super::panels::OpenPanel;
 use crate::app::{App, Message};
-use crate::charts::canvas::{Painted, Still};
+use crate::chart::canvas::{Painted, Still};
 
 /// How tall a panel's chart is drawn.
 const HEIGHT: f32 = 220.0;

@@ -5,18 +5,12 @@
 #[cfg(any(test, feature = "testing"))]
 #[path = "tests/acceptance_flat_tests.rs"]
 pub mod acceptance_flat_tests;
-#[cfg(test)]
-#[path = "tests/acceptance_gis_tests.rs"]
-mod acceptance_gis_tests;
 #[cfg(any(test, feature = "testing"))]
 #[path = "tests/acceptance_tests.rs"]
 pub mod acceptance_tests;
 #[cfg(test)]
 #[path = "tests/measure_probe_tests.rs"]
 mod measure_probe_tests;
-#[cfg(test)]
-#[path = "tests/coordinate_chain_tests.rs"]
-mod coordinate_chain_tests;
 #[cfg(test)]
 #[path = "tests/semantic_tool_tests.rs"]
 mod semantic_tool_tests;
@@ -36,9 +30,6 @@ mod wall_detail_sheet_tests;
 #[path = "tests/text_outputs_tests.rs"]
 mod text_outputs_tests;
 #[cfg(test)]
-#[path = "tests/address_scenes.rs"]
-mod address_scenes;
-#[cfg(test)]
 #[path = "tests/option_contract_tests.rs"]
 mod option_contract_tests;
 #[cfg(test)]
@@ -50,9 +41,6 @@ mod keymap_tests;
 #[cfg(test)]
 #[path = "tests/import_decision_scenes.rs"]
 mod import_decision_scenes;
-#[cfg(test)]
-#[path = "tests/appearance_tokens_tests.rs"]
-mod appearance_tokens_tests;
 #[cfg(test)]
 #[path = "tests/assoc_array_scenes.rs"]
 mod assoc_array_scenes;
@@ -75,9 +63,6 @@ mod attachments_tests;
 #[path = "tests/audit_scenes.rs"]
 mod audit_scenes;
 #[cfg(test)]
-#[path = "tests/band_scenes.rs"]
-mod band_scenes;
-#[cfg(test)]
 #[path = "tests/block_attr_scenes.rs"]
 mod block_attr_scenes;
 #[cfg(test)]
@@ -99,23 +84,11 @@ mod block_scenes;
 #[path = "tests/centerline_scenes.rs"]
 mod centerline_scenes;
 #[cfg(test)]
-#[path = "tests/zoning_plan_scenes.rs"]
-mod zoning_plan_scenes;
-#[cfg(test)]
-#[path = "tests/source_relation_scenes.rs"]
-mod source_relation_scenes;
-#[cfg(any(test, feature = "testing"))]
-#[path = "tests/chart_scenes.rs"]
-pub mod chart_scenes;
-#[cfg(test)]
 #[path = "tests/cleanup_scenes.rs"]
 mod cleanup_scenes;
 #[cfg(test)]
 #[path = "tests/clipboard_scenes.rs"]
 mod clipboard_scenes;
-#[cfg(test)]
-#[path = "tests/cloud_scenes.rs"]
-mod cloud_scenes;
 #[cfg(test)]
 #[path = "tests/coordinate_scenes.rs"]
 mod coordinate_scenes;
@@ -192,9 +165,6 @@ mod arc_join_scenes;
 #[path = "tests/elevation_scenes.rs"]
 mod elevation_scenes;
 #[cfg(test)]
-#[path = "tests/cbs_storage_tests.rs"]
-mod cbs_storage_tests;
-#[cfg(test)]
 #[path = "tests/elevation_tests.rs"]
 mod elevation_tests;
 #[cfg(test)]
@@ -249,17 +219,8 @@ mod inspector_probe;
 #[path = "tests/inspector_screens.rs"]
 mod inspector_screens;
 #[cfg(test)]
-#[path = "tests/label_scenes.rs"]
-mod label_scenes;
-#[cfg(test)]
 #[path = "tests/dialog_size_tests.rs"]
 mod dialog_size_tests;
-#[cfg(test)]
-#[path = "tests/constraint_screens.rs"]
-mod constraint_screens;
-#[cfg(test)]
-#[path = "tests/form_fit_screens.rs"]
-mod form_fit_screens;
 #[cfg(test)]
 #[path = "tests/scene3d_window_tests.rs"]
 mod scene3d_window_tests;
@@ -273,23 +234,8 @@ mod zones_tests;
 #[path = "tests/zoning_parcel_tests.rs"]
 mod zoning_parcel_tests;
 #[cfg(test)]
-#[path = "tests/road_project_regional_tests.rs"]
-mod road_project_regional_tests;
-#[cfg(test)]
-#[path = "tests/catalog_carry_tests.rs"]
-mod catalog_carry_tests;
-#[cfg(test)]
-#[path = "tests/survey_heights_tests.rs"]
-mod survey_heights_tests;
-#[cfg(test)]
-#[path = "tests/features_reconcile_areas_tests.rs"]
-mod features_reconcile_areas_tests;
-#[cfg(test)]
 #[path = "tests/scale_summary_tests.rs"]
 mod scale_summary_tests;
-#[cfg(test)]
-#[path = "tests/map_drawing_tools_tests.rs"]
-mod map_drawing_tools_tests;
 #[cfg(test)]
 #[path = "tests/view_tab_tests.rs"]
 mod view_tab_tests;
@@ -318,119 +264,20 @@ mod hatch_pattern_personal_tests;
 #[path = "tests/plan_hatches_tests.rs"]
 mod plan_hatches_tests;
 #[cfg(test)]
-#[path = "tests/symbol_place_tests.rs"]
-mod symbol_place_tests;
-#[cfg(test)]
-#[path = "tests/features_window_tests.rs"]
-mod features_window_tests;
-#[cfg(test)]
-#[path = "tests/grade_reference_tests.rs"]
-mod grade_reference_tests;
-#[cfg(test)]
-#[path = "tests/grade_surface_tests.rs"]
-mod grade_surface_tests;
-#[cfg(test)]
-#[path = "tests/grade_surface_relative_tests.rs"]
-mod grade_surface_relative_tests;
-#[cfg(test)]
-#[path = "tests/grade_window_tests.rs"]
-mod grade_window_tests;
-#[cfg(test)]
-#[path = "tests/clean_report_window_tests.rs"]
-mod clean_report_window_tests;
-#[cfg(test)]
 #[path = "tests/exchange_check_window_tests.rs"]
 mod exchange_check_window_tests;
-#[cfg(test)]
-#[path = "tests/project_graph_window_tests.rs"]
-mod project_graph_window_tests;
-#[cfg(test)]
-#[path = "tests/recipe_layer_look_tests.rs"]
-mod recipe_layer_look_tests;
-#[cfg(test)]
-#[path = "tests/recipe_layer_fields_tests.rs"]
-mod recipe_layer_fields_tests;
-#[cfg(test)]
-#[path = "tests/recipe_layer_rules_tests.rs"]
-mod recipe_layer_rules_tests;
-#[cfg(test)]
-#[path = "tests/features_reconcile_window_tests.rs"]
-mod features_reconcile_window_tests;
-#[cfg(test)]
-#[path = "tests/features_reconcile_fill_tests.rs"]
-mod features_reconcile_fill_tests;
-#[cfg(test)]
-#[path = "tests/features_reconcile_reapply_tests.rs"]
-mod features_reconcile_reapply_tests;
-#[cfg(test)]
-#[path = "tests/impact_window_tests.rs"]
-mod impact_window_tests;
-#[cfg(test)]
-#[path = "tests/impact_slope_tests.rs"]
-mod impact_slope_tests;
-#[cfg(test)]
-#[path = "tests/impact_slope_classes_tests.rs"]
-mod impact_slope_classes_tests;
-#[cfg(test)]
-#[path = "tests/impact_network_record_tests.rs"]
-mod impact_network_record_tests;
 #[cfg(test)]
 #[path = "tests/brand_tests.rs"]
 mod brand_tests;
 #[cfg(test)]
-#[path = "tests/reproject_window_tests.rs"]
-mod reproject_window_tests;
-#[cfg(test)]
-#[path = "tests/catalog_report_window_tests.rs"]
-mod catalog_report_window_tests;
-#[cfg(test)]
-#[path = "tests/section_check_window_tests.rs"]
-mod section_check_window_tests;
-#[cfg(test)]
-#[path = "tests/sheet_contours_window_tests.rs"]
-mod sheet_contours_window_tests;
-#[cfg(test)]
-#[path = "tests/stockpile_window_tests.rs"]
-mod stockpile_window_tests;
-#[cfg(test)]
-#[path = "tests/map_menus_tests.rs"]
-mod map_menus_tests;
-#[cfg(test)]
-#[path = "tests/platform_window_tests.rs"]
-mod platform_window_tests;
-#[cfg(test)]
-#[path = "tests/terrain_cloud_window_tests.rs"]
-mod terrain_cloud_window_tests;
-#[cfg(test)]
-#[path = "tests/drainage_window_tests.rs"]
-mod drainage_window_tests;
-#[cfg(test)]
 #[path = "tests/extract_window_tests.rs"]
 mod extract_window_tests;
-#[cfg(test)]
-#[path = "tests/surface_analysis_window_tests.rs"]
-mod surface_analysis_window_tests;
-#[cfg(test)]
-#[path = "tests/material_zones_tests.rs"]
-mod material_zones_tests;
-#[cfg(test)]
-#[path = "tests/compare_sections_tests.rs"]
-mod compare_sections_tests;
 #[cfg(test)]
 #[path = "tests/dxf_attribute_names_tests.rs"]
 mod dxf_attribute_names_tests;
 #[cfg(test)]
 #[path = "tests/quality_form_tests.rs"]
 mod quality_form_tests;
-#[cfg(test)]
-#[path = "tests/terrain_window_tests.rs"]
-mod terrain_window_tests;
-#[cfg(test)]
-#[path = "tests/layer_type_scenes.rs"]
-mod layer_type_scenes;
-#[cfg(test)]
-#[path = "tests/new_layer_reveal_tests.rs"]
-mod new_layer_reveal_tests;
 #[cfg(test)]
 #[path = "tests/layout_plan_tests.rs"]
 mod layout_plan_tests;
@@ -474,17 +321,11 @@ mod open_report_tests;
 #[path = "tests/selection_fit_tests.rs"]
 mod selection_fit_tests;
 #[cfg(test)]
-#[path = "tests/module_screens.rs"]
-mod module_screens;
-#[cfg(test)]
 #[path = "tests/module_catalog_tests.rs"]
 mod module_catalog_tests;
 #[cfg(test)]
 #[path = "tests/scale_names_tests.rs"]
 mod scale_names_tests;
-#[cfg(test)]
-#[path = "tests/module_tests.rs"]
-mod module_tests;
 #[cfg(test)]
 #[path = "tests/multipart_scenes.rs"]
 mod multipart_scenes;
@@ -528,15 +369,6 @@ mod query_tests;
 #[path = "tests/measure_box_tests.rs"]
 mod measure_box_tests;
 #[cfg(test)]
-#[path = "gis/range_server.rs"]
-mod range_server;
-#[cfg(test)]
-#[path = "tests/raster_scenes.rs"]
-mod raster_scenes;
-#[cfg(test)]
-#[path = "tests/renderer_scenes.rs"]
-mod renderer_scenes;
-#[cfg(test)]
 #[path = "tests/button_kind_tests.rs"]
 mod button_kind_tests;
 #[cfg(test)]
@@ -570,18 +402,6 @@ mod settings_look_tests;
 #[path = "tests/tool_layer_settings_tests.rs"]
 mod tool_layer_settings_tests;
 #[cfg(test)]
-#[path = "tests/address_compare_scenes.rs"]
-mod address_compare_scenes;
-#[cfg(test)]
-#[path = "tests/data_profile_tests.rs"]
-mod data_profile_tests;
-#[cfg(test)]
-#[path = "tests/data_profile_names_tests.rs"]
-mod data_profile_names_tests;
-#[cfg(test)]
-#[path = "tests/profile_scenes.rs"]
-mod profile_scenes;
-#[cfg(test)]
 #[path = "tests/standard_scenes.rs"]
 mod standard_scenes;
 #[cfg(test)]
@@ -614,34 +434,9 @@ mod transform_scenes;
 #[cfg(test)]
 #[path = "tests/ucs_scenes.rs"]
 mod ucs_scenes;
-// Map services (docs/adr/0208): their tiles, connections' secrets and the device's cache.
-#[cfg(test)]
-#[path = "tests/distance_scenes.rs"]
-mod distance_scenes;
-#[cfg(test)]
-#[path = "tests/hydrology_scenes.rs"]
-mod hydrology_scenes;
-#[cfg(test)]
-#[path = "tests/interpolation_scenes.rs"]
-mod interpolation_scenes;
 #[cfg(test)]
 #[path = "tests/layer_style_scenes.rs"]
 mod layer_style_scenes;
-#[cfg(test)]
-#[path = "tests/multidim_scenes.rs"]
-mod multidim_scenes;
-#[cfg(test)]
-#[path = "tests/raster_ops_scenes.rs"]
-mod raster_ops_scenes;
-#[cfg(test)]
-#[path = "tests/raster_vector_scenes.rs"]
-mod raster_vector_scenes;
-#[cfg(test)]
-#[path = "tests/remote_scenes.rs"]
-mod remote_scenes;
-#[cfg(test)]
-#[path = "tests/service_scenes.rs"]
-mod service_scenes;
 #[cfg(test)]
 #[path = "tests/snap_commit_tests.rs"]
 mod snap_commit_tests;
@@ -651,64 +446,12 @@ mod typing_tests;
 #[cfg(test)]
 #[path = "tests/snap_tests.rs"]
 mod snap_tests;
-#[cfg(any(test, feature = "testing"))]
-#[path = "gis/data_layers_tests.rs"]
-pub mod data_layers_tests;
-// What the tests on a real PostgreSQL share: its address, a table of their own, a relay that cuts a COMMIT.
-#[cfg(test)]
-#[path = "gis/pg_testing.rs"]
-mod pg_testing;
-#[cfg(test)]
-#[path = "gis/data_edits_tests.rs"]
-mod data_edits_tests;
-#[cfg(test)]
-#[path = "gis/edit_commands_tests.rs"]
-mod edit_commands_tests;
-#[cfg(test)]
-#[path = "gis/data_journal_tests.rs"]
-mod data_journal_tests;
-#[cfg(test)]
-#[path = "gis/layer_export_memory_tests.rs"]
-mod layer_export_memory_tests;
-#[cfg(test)]
-#[path = "gis/query_layer_tests.rs"]
-mod query_layer_tests;
-#[cfg(test)]
-#[path = "gis/data_gone_tests.rs"]
-mod data_gone_tests;
-#[cfg(test)]
-#[path = "gis/gpkg_open_tests.rs"]
-mod gpkg_open_tests;
-#[cfg(test)]
-#[path = "gis/layer_migrate_tests.rs"]
-mod layer_migrate_tests;
-#[cfg(test)]
-#[path = "gis/layer_migrate_many_tests.rs"]
-mod layer_migrate_many_tests;
-#[cfg(test)]
-#[path = "gis/source_selection_tests.rs"]
-mod source_selection_tests;
-#[cfg(test)]
-#[path = "gis/project_store_tests.rs"]
-mod project_store_tests;
-#[cfg(test)]
-#[path = "gis/layer_export_tests.rs"]
-mod layer_export_tests;
-#[cfg(test)]
-#[path = "gis/layer_classes_tests.rs"]
-mod layer_classes_tests;
-#[cfg(test)]
-#[path = "gis/layer_classes_source_tests.rs"]
-mod layer_classes_source_tests;
 #[cfg(test)]
 #[path = "tests/split_scenes.rs"]
 mod split_scenes;
 #[cfg(test)]
 #[path = "tests/split_many_tests.rs"]
 mod split_many_tests;
-#[cfg(test)]
-#[path = "tests/review_panels_tests.rs"]
-mod review_panels_tests;
 #[cfg(test)]
 #[path = "tests/split_tests.rs"]
 mod split_tests;
@@ -719,26 +462,11 @@ mod split_wall_tests;
 #[path = "tests/stationing_scenes.rs"]
 mod stationing_scenes;
 #[cfg(test)]
-#[path = "tests/stats_scenes.rs"]
-mod stats_scenes;
-#[cfg(test)]
-#[path = "tests/style_exchange_scenes.rs"]
-mod style_exchange_scenes;
-#[cfg(test)]
 #[path = "tests/style_scenes.rs"]
 mod style_scenes;
 #[cfg(test)]
-#[path = "tests/suitability_scenes.rs"]
-mod suitability_scenes;
-#[cfg(test)]
-#[path = "tests/surface_scenes.rs"]
-mod surface_scenes;
-#[cfg(test)]
 #[path = "tests/table_scenes.rs"]
 mod table_scenes;
-#[cfg(test)]
-#[path = "tests/temporal_scenes.rs"]
-mod temporal_scenes;
 #[cfg(test)]
 #[path = "tests/text_scenes.rs"]
 mod text_scenes;
@@ -803,9 +531,6 @@ pub mod bim_permit_tests;
 #[path = "tests/wall_height_tests.rs"]
 mod wall_height_tests;
 #[cfg(test)]
-#[path = "tests/topology_scenes.rs"]
-mod topology_scenes;
-#[cfg(test)]
 #[path = "tests/large_scenes.rs"]
 mod large_scenes;
 #[cfg(test)]
@@ -815,9 +540,6 @@ mod topology_tests;
 #[path = "tests/transparent_tests.rs"]
 mod transparent_tests;
 #[cfg(test)]
-#[path = "tests/map_crs_tests.rs"]
-mod map_crs_tests;
-#[cfg(test)]
 #[path = "tests/ui_screens.rs"]
 mod ui_screens;
 #[cfg(test)]
@@ -826,12 +548,6 @@ mod ux_screens;
 #[cfg(test)]
 #[path = "tests/view_scenes.rs"]
 mod view_scenes;
-#[cfg(test)]
-#[path = "tests/form_scenes.rs"]
-mod form_scenes;
-#[cfg(test)]
-#[path = "tests/form_access_scenes.rs"]
-mod form_access_scenes;
 #[cfg(test)]
 #[path = "tests/window_layers_tests.rs"]
 mod window_layers_tests;
@@ -937,6 +653,3 @@ mod source_size_tests;
 #[cfg(test)]
 #[path = "tests/other_names_tests.rs"]
 mod other_names_tests;
-#[cfg(test)]
-#[path = "tests/shell_boundary_tests.rs"]
-mod shell_boundary_tests;

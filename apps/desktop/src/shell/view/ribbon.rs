@@ -186,12 +186,8 @@ impl App {
 
     pub(super) fn tab_row_end(&self) -> Element<'static, Message> {
         let title = self.document.as_ref().map(|doc| {
-            // A cloud project with its workspace (docs/adr/0041).
-            let place = doc
-                .cloud_source()
-                .map_or(String::new(), |s| format!("{} › ", s.workspace));
             (
-                format!("{place}{}", doc.display_name()),
+                doc.display_name().into_owned(),
                 doc.dirty(),
                 (
                     crate::crs::project_name(doc.settings()),
@@ -199,12 +195,6 @@ impl App {
                 ),
             )
         });
-        // The rows the data layers' sources do not have yet, beside the name (docs/adr/9123): the project's dot is not theirs.
-        let waiting: usize = self
-            .data_waiting()
-            .iter()
-            .map(crate::data_pending::Waiting::rows)
-            .sum();
         // Built now, as the ribbon's elements own what they show.
         let help = catalog()
             .menu("help")
@@ -217,8 +207,6 @@ impl App {
         let full = self.fullscreen;
         // The program's name in Yardım's tip (program.rs).
         let program = self.program_title();
-        // The coordinate system's right-click menu: Koordinat sistemi…, İkinci sistem ▸ (docs/adr/0167 §1).
-        let crs_menu = self.crs_cell_menu();
         // Komut ara between the name and the coordinate system (ribbon_search.rs).
         let query = self.ribbon_search.clone();
         let found = self.search_rows();
@@ -294,7 +282,7 @@ impl App {
             // A text field keeps the ribbon's menu away (docs/specs/ribbon.md §3).
             let search = iced::widget::mouse_area(search).on_right_press(Message::Swallowed);
             let mut row = row![
-                container(document_title(&name, title.as_ref().is_some_and(|t| t.1), waiting))
+                container(document_title(&name, title.as_ref().is_some_and(|t| t.1)))
                     .width(Fill)
                     .align_x(iced::alignment::Horizontal::Right)
                     .clip(true),
@@ -304,12 +292,7 @@ impl App {
             .spacing(4)
             .align_y(iced::Center);
             if let Some((crs_title, crs)) = crs {
-                // The second system on its right-click menu, as on the status bar's cell.
-                let menu = crs_menu.clone();
-                row = row.push(ContextMenu::new(
-                    crs_button(crs_title, crs, crs_named),
-                    move |_| menu.clone(),
-                ));
+                row = row.push(crs_button(crs_title, crs, crs_named));
             }
             // The area is the tab row's height: the row sits in its middle.
             container(
@@ -392,22 +375,6 @@ impl App {
                 any = true;
             }
         }
-        // The model library's panel lists the user's models after the built-in
-        // ones: each opens its window, as its command does.
-        if panel.items.iter().any(|item| {
-            matches!(
-                item,
-                Item::Command {
-                    id: "processing.newModel",
-                    ..
-                }
-            )
-        }) {
-            for button in self.user_model_buttons() {
-                group = group.tool(button);
-                any = true;
-            }
-        }
         if !panel.overflow.is_empty() {
             let ids = panel.overflow.clone();
             let checked = self.checks(&ids);
@@ -433,31 +400,6 @@ impl App {
         any.then_some(group)
     }
 
-    /// The user's models as the ribbon's buttons (each runs as `processing.model.<id>`, “<label>…”).
-    pub(crate) fn user_model_buttons(&self) -> Vec<Button<'static, Message>> {
-        use crate::ribbon_keys::TipKey;
-        self.user_models()
-            .map(|m| {
-                let title = format!("{}…", m.label);
-                let mut about = Tip::new(title.clone());
-                if !m.description.is_empty() {
-                    about = about.body(m.description.clone());
-                }
-                // As large as the built-in model beside it; the ribbon shrinks them in a narrow window.
-                Button::large(crate::icons::from_web(Some("processing")), title)
-                    .on_press(crate::processing::panel_message(
-                        crate::processing::panel::Event::RunModel(m.id.clone()),
-                    ))
-                    .tip(about)
-                    .flash(self.ribbon_flash_model.as_deref() == Some(m.id.as_str()))
-                    .key_tips(self.key_tip(&TipKey::Model(m.id.clone())), None)
-            })
-            .collect()
-    }
-
-    /// A ▾ list's headers (docs/adr/0221 §9): when its
-    /// commands are the tools of two İşlemler categories or more, each
-    /// category's name before its first tool there.
     /// The group's commands last run, first in its long corner and folded panels (usage review G30-45).
     fn with_recent(
         &self,
@@ -482,46 +424,7 @@ impl App {
         if panel.overflow_heads.iter().any(Option::is_some) {
             return panel.overflow_heads.clone();
         }
-        let ids = &panel.overflow;
-        let tools = self.gis.processing.registry.tools();
-        let category = |id: &str| {
-            let tool = id.strip_prefix("processing.run.")?;
-            tools
-                .iter()
-                .find(|t| t.id == tool)
-                .map(|t| t.category.as_str())
-        };
-        let kinds: Vec<Option<&str>> = ids.iter().map(|id| category(id)).collect();
-        let distinct: std::collections::BTreeSet<&str> = kinds.iter().flatten().copied().collect();
-        if distinct.len() < 2 {
-            return vec![None; ids.len()];
-        }
-        let mut last: Option<&str> = None;
-        kinds
-            .iter()
-            .map(|&c| {
-                let head = c.filter(|c| Some(*c) != last).and_then(|c| {
-                    kentos_processing::categories::CATEGORIES
-                        .iter()
-                        .find(|k| k.id == c)
-                        .map(|k| k.label)
-                });
-                last = c;
-                head
-            })
-            .collect()
-    }
-
-    /// The models the user made (not the built-in ones), in the library's order: where the program offers
-    /// them (İşlem araç kutusu's programs, docs/adr/0802). The ribbon's model buttons, the command line's
-    /// names and a model's typed name read them.
-    pub(crate) fn user_models(&self) -> impl Iterator<Item = &kentos_processing::Model> {
-        let registry = &self.gis.processing.registry;
-        registry
-            .models()
-            .iter()
-            .filter(|m| !registry.is_builtin_model(&m.id))
-            .filter(|m| self.offers_model(&m.id))
+        vec![None; panel.overflow.len()]
     }
 
     pub(crate) fn ribbon_button(&self, item: &Item) -> Option<Button<'static, Message>> {
@@ -535,11 +438,8 @@ impl App {
             move || rows_menu(&menu, folded)
         };
         let make = |command: &Command, size: Size| {
-            // The label is the short name without its “…”; the tip has the title. Düzenlemeyi
-            // başlat says Düzenlemeyi bitir while its layer is being edited (edit_commands.rs, docs/adr/9301).
-            let label = self
-                .edit_face(command.id)
-                .unwrap_or_else(|| command.short.strip_suffix('…').unwrap_or(command.short));
+            // The label is the short name without its “…”; the tip has the title.
+            let label = command.short.strip_suffix('…').unwrap_or(command.short);
             let button = sized(size, command.icon, label);
             #[cfg(target_os = "macos")]
             let button = match crate::accessibility::Tool::from_id(command.id) {
@@ -547,11 +447,9 @@ impl App {
                 None => button,
             };
             // An off command that says why has the reason in its tip.
-            // Düzenlemeyi başlat names its layer and the other sessions (edit_commands.rs, docs/adr/9347).
-            let tip_of = match (self.why_disabled(command.id), self.edit_tip(command.id)) {
-                (Some(why), _) => Tip::new(command.title).body(why),
-                (None, Some(body)) => Tip::new(command.title).body(body),
-                (None, None) => tip(command),
+            let tip_of = match self.why_disabled(command.id) {
+                Some(why) => Tip::new(command.title).body(why),
+                None => tip(command),
             };
             let button = button
                 .on_press_maybe(enabled(command).filter(|_| self.available(command.id)))

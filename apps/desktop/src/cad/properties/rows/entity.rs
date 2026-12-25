@@ -521,10 +521,7 @@ pub(super) fn entity_sections(
         Entity::Insert(_) => geo.extend(shapes::insert(&kit)),
         // A picture's source, place, size, turn, see-through share, clip and mirror (docs/adr/0192 §4).
         Entity::Image(_) => geo.extend(shapes::image(&kit)),
-        // Its file, size, bands, pixel, system, nodata and opacity (docs/adr/0204 §8).
-        Entity::Raster(r) => geo.extend(raster::rows(doc, slot, r, locked, &f)),
-        // Its files, points, bounds, density, system, index, look and opacity (docs/adr/0207 §9).
-        Entity::PointCloud(c) => geo.extend(cloud::rows(doc, slot, c, locked, &f)),
+        Entity::Raster(_) | Entity::PointCloud(_) => {}
         // A record has no geometry (docs/adr/0410): its attributes are its rows.
         Entity::Record(_) => {}
         // Its note, height, turn, arrowhead and mask, its corners and length (docs/adr/0146 §7).
@@ -720,23 +717,6 @@ pub(super) fn entity_sections(
         .unwrap_or_default();
     if !fields.is_empty() {
         let mut rows = form_rows(doc.model.settings(), &base.layer_id);
-        let labels = crate::features::lookup_labels(&doc.model, &base.layer_id, &fields);
-        // The record's lists from other layers, chosen here as in its form (docs/adr/0404).
-        let uid = doc
-            .model
-            .uid(slot)
-            .map(|u| u.to_string())
-            .unwrap_or_default();
-        let lists = if locked || labels.is_empty() {
-            Vec::new()
-        } else {
-            crate::features::record_lists(
-                &doc.model,
-                &base.layer_id,
-                &fields,
-                crate::features::ListsOf::Object(&uid),
-            )
-        };
         let subtypes = layers.get(&base.layer_id).and_then(|n| n.subtypes.clone());
         let groups = layers
             .get(&base.layer_id)
@@ -749,8 +729,6 @@ pub(super) fn entity_sections(
             subtypes.as_ref(),
             &groups,
             locked,
-            &labels,
-            &lists,
         ));
         sections.push(Section {
             id: "fields".into(),
@@ -758,20 +736,11 @@ pub(super) fn entity_sections(
             rows,
         });
     }
-    let survey_point = doc.settings().cad_work() == Some(kentos_commands::CadWork::Map)
-        && matches!(e, Entity::Point(_));
     let others: Vec<(&String, &String)> = base
         .attrs
         .iter()
         .filter(|(key, _)| !tags.iter().any(|(tag, _)| tag == *key))
         .filter(|(key, _)| !fields.iter().any(|f| f.name == **key))
-        // The point identity section owns the survey code and any attribute mirroring its name.
-        .filter(|(key, value)| {
-            !(survey_point
-                && (key.as_str() == "Kod"
-                    || (key.as_str() == "Ad"
-                        && base.label.as_ref().is_none_or(|name| name == *value))))
-        })
         // A run's data is its run's: its section edits it (docs/adr/0727 §5).
         .filter(|(key, _)| !(run_member && matches!(key.as_str(), "Modül" | "Tür" | "Açılma")))
         .collect();

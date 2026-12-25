@@ -32,7 +32,6 @@ kentos-headless = { path = "../headless", default-features = false }
 # STAC searches (docs/adr/0528 §2): the host registers the cloud client's HTTP fetcher with the commands.
 kentos-native-application = { path = "../application", default-features = false }
 # The server's commands (docs/adr/0134): the desktop's cloud client, on its own runtime.
-kentos-cloud = { path = "../cloud" }
 # The installed extensions an agent reads and hears about (kentos://extensions/installed, plan/eklenti.md ADIM 18): the
 # user's registry, read only; no extension code runs here.
 kentos-extension-host = { path = "../extension-host" }

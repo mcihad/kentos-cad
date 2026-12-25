@@ -24,10 +24,10 @@ use kentos_ui::widget::{Dialog as Frame, Select, Tip, select::Choice, tip};
 
 use crate::app::{App, Message};
 use crate::attribute_table::{self as table, COLUMNS, Extent, Row};
-use crate::calc::grid::{self, Owner, Table};
 use crate::command_rows::{CommandRow, command_row};
 use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words::{self, Kind};
+use crate::survey_calc::grid::{self, Owner, Table};
 use crate::traces::Control;
 
 /// The commands this file runs (command_rows.rs).

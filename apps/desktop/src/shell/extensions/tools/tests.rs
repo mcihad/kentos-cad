@@ -11,7 +11,6 @@ use serde_json::json;
 
 use kentos_launch::Module;
 
-use super::super::ribbon::Action;
 use super::super::{Event, Extensions};
 use crate::app::App;
 
@@ -93,54 +92,6 @@ pub(crate) fn with_imar(name: &str, bytes: Vec<u8>) -> App {
 }
 
 #[test]
-fn an_extensions_tool_is_listed_in_islemler_and_its_button_opens_its_window() {
-    let mut gis = with_imar("listelenir", imar(|_| {}));
-    let registry = &gis.gis.processing.registry;
-    let tool = registry.get(TAKS).expect("İmar's TAKS tool in İşlemler");
-    assert_eq!(tool.label, "Parsel TAKS hesabı");
-    assert_eq!(registry.category_path(&tool.category), "Eklentiler");
-    let names: Vec<&str> = tool.parameters.iter().map(|p| p.name.as_str()).collect();
-    assert_eq!(names, ["parseller", "yapilar", "taks_siniri", "cikti"]);
-    assert!(
-        tool.help
-            .as_deref()
-            .unwrap()
-            .contains("ayrı süreç bir korumalı alan değildir")
-    );
-    assert_eq!(registry.external().len(), 1);
-    // The toolbox's tree has it under Eklentiler.
-    let tree = registry.tree(&|_| true);
-    let extensions = tree
-        .iter()
-        .find(|n| n.category.id == kentos_processing::external::CATEGORY)
-        .expect("the Eklentiler branch");
-    assert_eq!(extensions.tools[0].id, TAKS);
-    // İmar's tab: its second button opens the tool's window.
-    let button = gis
-        .extension_tabs()
-        .find(|t| t.extension == IMAR)
-        .expect("İmar's tab")
-        .panels[0]
-        .items[1]
-        .clone();
-    assert_eq!(button.label, "TAKS");
-    assert!(
-        matches!(button.action, Action::Python(ref e, ref k, ref l) if e == IMAR && k == "processing" && l == "taks"),
-        "{:?}",
-        button.action
-    );
-    let _ = gis.extensions_event(Event::Run(IMAR.into(), "processing".into(), "taks".into()));
-    let window = gis.gis.processing.dialog.as_ref().expect("its window");
-    assert_eq!(window.tool.id, TAKS);
-    // Turned off: gone from İşlemler.
-    let _ = gis.extensions_event(Event::Disable(IMAR.into()));
-    assert!(
-        gis.gis.processing.registry.get(TAKS).is_none(),
-        "an extension turned off adds no tool"
-    );
-}
-
-#[test]
 fn a_descriptor_that_does_not_fit_is_refused_before_kur() {
     // The desktop's own tool check runs on reviewing (plan/eklenti.md ADIM 19, "tanımın kurulumda tam denetimi"): a
     // parameter type the tools do not take is said there, with the descriptor, instead of a log line after "kuruldu".
@@ -176,7 +127,7 @@ fn a_descriptor_that_does_not_fit_is_refused_before_kur() {
 }
 
 #[test]
-fn an_extensions_expression_function_is_known_to_islemler_by_name() {
+fn an_extensions_expression_function_is_known_by_name() {
     let mut gis = with_imar("ifade", imar(|_| {}));
     // The functions are the process's, as the window that changed its extensions last left them: another test's window
     // may have just written its own; this one writes İmar's again and reads them at once.
@@ -191,25 +142,6 @@ fn an_extensions_expression_function_is_known_to_islemler_by_name() {
         "{}",
         def.description
     );
-    // The window's check of an İşlemler expression knows it; an unknown one is refused.
-    let tool = gis
-        .gis
-        .processing
-        .registry
-        .get("attributes.calculate")
-        .unwrap();
-    let mut values = serde_json::Map::new();
-    values.insert("input".into(), json!({ "scope": "all" }));
-    values.insert("field".into(), json!("etiket"));
-    values.insert(
-        "value".into(),
-        json!("ext.tr.ornek.imar-denetim.ada-parsel(Ada, Parsel)"),
-    );
-    values.insert("empty".into(), json!("keep"));
-    values.insert("label".into(), json!(false));
-    let doc = gis.document.as_ref().unwrap();
-    let issues = kentos_processing::parameters::validate_values(&tool, &values, doc.model.layers());
-    assert!(issues.is_empty(), "{issues:?}");
 }
 
 #[test]

@@ -34,6 +34,7 @@ use kentos_geometry_core::ops::vertex_table::Kind;
 
 use crate::app::{App, Message};
 
+mod cell;
 pub mod edit;
 #[cfg(test)]
 mod tests;
@@ -298,7 +299,11 @@ pub fn ring_names(e: &Entity) -> Vec<String> {
 
 /// The keyboard to the editor's field, its text chosen.
 fn focus_field() -> Task<Message> {
-    crate::points::focus_field()
+    let id = iced::widget::Id::new(cell::FIELD);
+    Task::batch([
+        iced::widget::operation::focus(id.clone()),
+        iced::widget::operation::select_all(id),
+    ])
 }
 
 impl App {

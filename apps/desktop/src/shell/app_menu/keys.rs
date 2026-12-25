@@ -3,7 +3,7 @@
 
 use iced::Task;
 
-use super::{EXPORTS, Event, Focus, IMPORTS, NAV, Pane, Projects, RECENT, TILES, Target, event};
+use super::{EXPORTS, Event, Focus, IMPORTS, NAV, Pane, RECENT, TILES, Target, event};
 use crate::app::{App, Message};
 use crate::keys::KeyPress;
 
@@ -55,10 +55,8 @@ impl App {
                                 Target::Pane(p) => p,
                                 Target::Command(_) => Pane::Overview,
                             };
-                            return Task::batch([
-                                self.show_pane(pane, Some(Focus::Nav(next))),
-                                kentos_ui::widget::app_menu::reveal_navigation(next),
-                            ]);
+                            self.show_pane(pane, Some(Focus::Nav(next)));
+                            return kentos_ui::widget::app_menu::reveal_navigation(next);
                         }
                     }
                 }
@@ -134,31 +132,6 @@ impl App {
                         .take(RECENT)
                         .map(|r| (Some(event(Event::OpenRecent(r.path.clone()))), true)),
                 );
-                rows
-            }
-            Pane::Store => vec![
-                (Some(event(Event::Store(true))), self.document.is_some()),
-                (Some(event(Event::Store(false))), true),
-            ],
-            Pane::Cloud => {
-                let mut rows: Vec<(Option<Message>, bool)> = self
-                    .cloud_actions()
-                    .into_iter()
-                    .map(|(id, ..)| run(self, id))
-                    .collect();
-                if let Some(s) = &self.app_menu
-                    && let Projects::Loaded(projects) = &s.projects
-                {
-                    rows.extend(projects.iter().map(|p| {
-                        (
-                            Some(event(Event::OpenProject {
-                                tenant: p.tenant_id.clone(),
-                                project: p.id.clone(),
-                            })),
-                            true,
-                        )
-                    }));
-                }
                 rows
             }
         }

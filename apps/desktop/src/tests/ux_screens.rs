@@ -425,18 +425,6 @@ fn contextual_tabs() {
                 snapshot.settle(&mut app, App::view, &mut update);
                 save(&mut snapshot, &app, &out, &name);
             }
-            let name = format!("duzen-baglam-{kind}-bulut{suffix}");
-            if wanted(&name) {
-                let mut app = booted(theme, cad);
-                crate::cloud_scenes::opened(&mut app, [-40.0, -40.0, 260.0, 220.0]);
-                if cad {
-                    make_cad(&mut app);
-                }
-                select_kind(&mut app, "pointcloud");
-                let mut snapshot = Snapshot::new(size).expect("a renderer");
-                snapshot.settle(&mut app, App::view, &mut update);
-                save(&mut snapshot, &app, &out, &name);
-            }
         }
     }
 }

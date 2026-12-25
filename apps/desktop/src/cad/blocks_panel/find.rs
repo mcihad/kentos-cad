@@ -287,7 +287,7 @@ impl App {
         );
         Task::batch([
             echo,
-            crate::db_connections::off_thread(
+            crate::off_thread::off_thread(
                 move || {
                     kentos_native_application::blocks_find::inspect(&model, &input, || {
                         cancel.load(Ordering::Relaxed)
