@@ -1,6 +1,6 @@
 # ADR 8088: Yangın kompartımanı IFC'de — paketin kompartımanları `IfcZone` olarak
 
-- **Durum:** uygulandı (17 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-08 ("Gruplar: … yangın
+- **Durum:** uygulandı (17 Kasım 2026). Plan: bim-plan.md BIM-08 ("Gruplar: … yangın
   kompartımanı (BIM-13)"), BIM-13; ADR [8086](8086-compartments-across-storeys.md) §6 ("Kompartımanın IFC grubu").
 - **Bağlam:** ADR [8081](8081-fire-compartments.md) (kompartımanlar), [8086](8086-compartments-across-storeys.md) (katlar
   boyunca), [8069](8069-room-zone-far-model.md) (bölümlerin `IfcZone` grupları), [8047](8047-ifc-building-export.md)

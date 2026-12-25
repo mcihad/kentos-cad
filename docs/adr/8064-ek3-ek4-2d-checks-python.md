@@ -1,6 +1,6 @@
 # ADR 8064: EK-3 ve EK-4 denetimi — 2B kurallar Python'da, olgular Rust'ta, Mimari denetimin Mevzuat grubunda
 
-- **Durum:** uygulandı (16 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-03; uygulama sırasında B3. İlk kabul
+- **Durum:** uygulandı (16 Kasım 2026). Plan: bim-plan.md BIM-03; uygulama sırasında B3. İlk kabul
   sağlandı (§9). Eksik kalanlar §10'da.
 - **Bağlam:** ADR [8062](8062-digital-project-rule-catalog.md) (kural kataloğu; §14 denetim Python'dadır),
   [8063](8063-dated-digital-delivery-scope.md) (ilk standart kural paketi ve masaüstünün çağırıcısı),

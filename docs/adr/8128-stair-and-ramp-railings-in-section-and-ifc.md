@@ -1,7 +1,7 @@
 # ADR 8128: Merdiven ve rampa korkuluğu kesitte, görünüşte, 3B'de ve IFC'de
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) B9 (BIM-09'un kalanı: "rampa ve
-  merdiven korkuluğunun kesit gövdesi"), [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-03 (IfcRamp satırının kalanı
+- **Durum:** uygulandı (18 Kasım 2026). Plan: bim-plan.md B9 (BIM-09'un kalanı: "rampa ve
+  merdiven korkuluğunun kesit gövdesi"), ifc-uyum.md IFC-03 (IfcRamp satırının kalanı
   "korkulukları").
 - **Bağlam:** ADR [0705](0705-ramps-by-slope-and-railings.md) §2 (merdivenin ve rampanın korkuluk yanları; planda
   bandın kenarından 5 cm içeride çizgi), [8045](8045-balanced-stairs-and-special-elements.md) §3 (çizilen korkuluk:

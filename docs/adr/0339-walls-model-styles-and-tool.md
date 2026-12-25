@@ -1,6 +1,6 @@
 # ADR 0339: Duvar: kaynak modeli, stiller, katlar, görünüş ve araç
 
-- **Durum:** kabul edildi (2026-10-18). [plan/cad.md](../../plan/cad.md) §14 `CAD-ARCH-02`, `03`, `04`, `05`, `09`, `12`; `CAD-ARCH-01`'in
+- **Durum:** kabul edildi (2026-10-18). plan/cad.md §14 `CAD-ARCH-02`, `03`, `04`, `05`, `09`, `12`; `CAD-ARCH-01`'in
   duvar kısmı (sahibin sözü: “arch ile devam edelim”; yedi grubun ilki). Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0253 (komut protokolü), 0244 (işlem manifesti), 0264 (ileri CAD nesnelerinin kaynak modeli), 0265 (taşıma
   matrisi ve yeni şemanın altı adımı), 0228 (web'e ara), CLAUDE.md §9.2 (araç = komut).

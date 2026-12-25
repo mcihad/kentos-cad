@@ -1,7 +1,7 @@
 # ADR 8168: Birden çok kata uzanan eleman — IFC'de kat başvurusu
 
-- **Durum:** uygulandı (19 Kasım 2026). Plan: [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-04 ("Çok kata uzanan elemanın
-  öbür katlara başvurusu"), [bim-plan.md](../../plan/bim-plan.md) B21.
+- **Durum:** uygulandı (19 Kasım 2026). Plan: ifc-uyum.md IFC-04 ("Çok kata uzanan elemanın
+  öbür katlara başvurusu"), bim-plan.md B21.
 - **Bağlam:** ADR 8040 §2 (katın duvarları ve kolonları yapının üstünde, bitmiş döşemenin katmanları kadar altta durur),
   8047 (binanın IFC'si: her eleman katında, `IfcRelContainedInSpatialStructure`), 8073 (IFC modeli), 8123 ve 8143
   (bölgeler katlara başvuruyla bağlı), 8128 (merdivenin ve rampanın korkuluğu onların parçası), 8166 ve 8167 (katman

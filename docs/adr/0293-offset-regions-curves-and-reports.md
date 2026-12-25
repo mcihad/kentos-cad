@@ -1,6 +1,6 @@
 # ADR 0293: Ötele'de delikli alan, eğriler, yaklaşık sonuç ve raporlar
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §8 `CAD-EDIT-07`: “Offset; line/arc/polyline/ellipse/NURBS/region için
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §8 `CAD-EDIT-07`: “Offset; line/arc/polyline/ellipse/NURBS/region için
   destek ve yaklaşık sonuç politikası belli olsun; yarıçap çökmesi ve self-intersection raporlansın.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0246 (anlamsal Ötele komutu), 0047 (Ötele), 0143 (çok parçalı alan), 0149 §5.3 (eğrinin kirişleri, 0,1 mm),
   0259 (NURBS).

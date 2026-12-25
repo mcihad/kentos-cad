@@ -1,6 +1,6 @@
 # ADR 8087: Şaftlar, asansörler ve çatılar — BYKHY 25/3, 41/9, 62/2, 62/4, 62/6, 62/7; Ek-3/B 4 ve 12
 
-- **Durum:** uygulandı (17 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13; ADR
+- **Durum:** uygulandı (17 Kasım 2026). Plan: bim-plan.md BIM-13; ADR
   [8082](8082-fire-resistance-of-elements.md) §6 ("Çatılar: 4-a, 4-b, 4-c"; "Korunumlu şaftlar (REI 120) … asansör kat
   kapıları (E 30/60, yapı yüksekliği 51,50 m)").
 - **Bağlam:** ADR [8081](8081-fire-compartments.md) (ayrımlar: duvar, açıklık ve açık yer), [8082](8082-fire-resistance-of-elements.md)

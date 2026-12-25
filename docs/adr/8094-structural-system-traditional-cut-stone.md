@@ -1,6 +1,6 @@
 # ADR 8094: Taşıyıcı sistem beyanı — geleneksel kesme taş yığma bina, PAİY 22/1-m ve 28/1-d
 
-- **Durum:** uygulandı (17 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13; ADR
+- **Durum:** uygulandı (17 Kasım 2026). Plan: bim-plan.md BIM-13; ADR
   [8079](8079-emsal-article-22-limits.md) §6 ("22/1-m: kesme taş yığma geleneksel yapının balkon ve taşlıkları"), ADR
   [8085](8085-zone-storey-heights.md) §6 ("28/1-d taşıyıcı sistem beyanıyla").
 - **Bağlam:** ADR [8079](8079-emsal-article-22-limits.md) (22. maddenin sınırları tabloda, koşulları pakette, K66–K67),

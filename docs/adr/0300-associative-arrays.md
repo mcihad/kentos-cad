@@ -1,6 +1,6 @@
 # ADR 0300: İlişkili dizi modeli
 
-- **Durum:** kabul edildi (2026-10-15). [plan/cad.md](../../plan/cad.md) §8 `CAD-EDIT-14`: “İlişkili dikdörtgen/kutupsal/yol dizisi
+- **Durum:** kabul edildi (2026-10-15). plan/cad.md §8 `CAD-EDIT-14`: “İlişkili dikdörtgen/kutupsal/yol dizisi
   modeli ekle; kaynak, yerleşim ve instance override'ları kalıcı kalsın.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0047 (Dizi, Kutupsal dizi), 0140 (yol boyunca dizi), 0144 (blok ve yerleştirme), 0251 (veritabanı
   projesinin meta verisi olarak pafta kitabı), 0265 (yeni şemanın kuralı).

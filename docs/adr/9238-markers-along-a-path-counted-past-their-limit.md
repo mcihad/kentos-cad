@@ -1,6 +1,6 @@
 # ADR 9238: Bir çizgi boyunca işaretler: sınır 1 000 000, aşanı sayılır ve söylenir
 
-- **Durum:** kabul edildi (2026-11-25). Plan: [plan/render.md](../../plan/render.md) RM-11, asıl madde.
+- **Durum:** kabul edildi (2026-11-25). Plan: plan/render.md RM-11, asıl madde.
 - **İstek:**
   - planın RM-11 maddesi: “İşaret ve simgeler GPU'da örnekli çizilir; yol başına 50 000 işaret sınırı kalkar”;
   - kabul ölçütü: “Görüntüde sessizce düşen nesne: 0”;
@@ -54,7 +54,7 @@ tutar; iki sınır bellekte eşittir.
 
 ### §2.3 Söylenir, katman ve tür başına bir kez
 
-Sayı, Nokta yoğunluğunun sayısıyla ([ADR 0213](0213-additional-renderers.md) §2.4) aynı yoldan masaüstüne gider:
+Sayı, Nokta yoğunluğunun sayısıyla (ADR 0213 §2.4) aynı yoldan masaüstüne gider:
 
 1. `Batches`;
 2. `StyledLayer` (`markers_left`, `waves_left`);

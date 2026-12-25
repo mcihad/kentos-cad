@@ -1,6 +1,6 @@
 # ADR 0287: Çizim araçlarının yöntemleri: AutoCAD'le karşılaştırma ve eksiklerin tamamlanması
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §8 `CAD-EDIT-01`: “Her primitive'in bütün yöntemlerini
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §8 `CAD-EDIT-01`: “Her primitive'in bütün yöntemlerini
   envanterle karşılaştır; eksik yöntem/yöntem seçeneği için mevcut araç ailesini genişlet.” Kapsamı ben belirledim; öncelik haritacıların ve
   mimarların en çok kullandıkları.
 - **Bağlam belgesi:** ADR 0032 (nokta, daire, yay, dikdörtgen, düzgün çokgen), 0057 (elips, eğri, yardımcı çizgi, ışın, halka, revizyon

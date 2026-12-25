@@ -7,9 +7,9 @@ Tarih: 2026-11-12. plan/map-cad.md MAP-02, on birinci tur. Durum: taslak. MAP-02
 İlgili:
 - [ADR 4900](4900-crs-area-polygons-and-measured-refraction.md): sistemlerin EPSG çokgenleri;
 - [ADR 3700](3700-coordinate-transform-point-by-point-areas.md): noktanın kendi kararı;
-- [ADR 0169](0169-field-data.md) §3: karne indirgemesi, yer eğriliği ve kırılma;
-- [ADR 0203](0203-network-adjustment.md) §5: kot ağı, trigonometrik ağırlık;
-- [ADR 4100](4100-traverse-trigonometric-heights.md), [4500](4500-traverse-reciprocal-zenith-angles.md): poligonda
+- ADR 0169 §3: karne indirgemesi, yer eğriliği ve kırılma;
+- ADR 0203 §5: kot ağı, trigonometrik ağırlık;
+- ADR 4100, 4500: poligonda
   trigonometrik kotlar.
 
 ## Dayanak

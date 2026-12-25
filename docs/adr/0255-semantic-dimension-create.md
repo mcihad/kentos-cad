@@ -1,6 +1,6 @@
 # ADR 0255: Anlamsal ölçü oluşturma (`cad.dimensions.create`)
 
-- **Durum:** kabul edildi (2026-10-13). [plan/cad.md](../../plan/cad.md) §5 `CAD-CMD-05`, `06`. Kalıp
+- **Durum:** kabul edildi (2026-10-13). plan/cad.md §5 `CAD-CMD-05`, `06`. Kalıp
   [ADR 0254](0254-semantic-stretch-break-join-divide-boundary-hatch.md)'ünkidir; çağrıların ortak protokolü
   [ADR 0253](0253-command-protocol.md). Kapsamı ben belirledim (sahibin sözü: “CAD-CMD adımlarını tamamla”, “hepsini de
   bitirene kadar durma”).

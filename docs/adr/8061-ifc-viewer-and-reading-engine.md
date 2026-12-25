@@ -8,11 +8,11 @@
   lisansı uygunsa doğrudan kullanılabilir. Sonraki sözü karardır: görüntüleyici uygulamanın içinde olacak ama gevşek
   bağlı olacak; gerektiğinde hızlıca ayrı bir uygulama olabilecek ya da WASM ile web üzerinde çalıştırılabilecek.
 - **Bağlam:** ADR [8047](8047-ifc-building-export.md) (IFC yazımı; IFC'ye ait her şey `kentos-ifc`'te),
-  [0910](0910-preliminary-route-junction-and-3d.md) §3–§6 (3B sahne), [0800](0800-kentos-launcher.md)–
+  [0910](0910-preliminary-route-junction-and-3d.md) §3–§6 (3B sahne), 0800–
   [0802](0802-strict-module-separation.md) (Launcher, modüller: bir kitaplık, birden çok program),
   [8054](8054-phase-1-memory-and-build-bottlenecks.md) §8 ve §11 (ayrı görüntüleyici çekirdeği, disiplin bayrakları),
   0010 (bağımlılık yönü), 8060 (ayrı işletim sistemi pencereleri; `main`'de), [8055](8055-rust-1-100.md) (Rust 1.100).
-  Plan: [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-07, IFC-09, IFC-12; [bim-plan.md](../../plan/bim-plan.md) K4, K5, K7,
+  Plan: ifc-uyum.md IFC-07, IFC-09, IFC-12; bim-plan.md K4, K5, K7,
   K9, BIM-06, BIM-17, BIM-18.
 - **Araştırma:** [IFC görüntüleyici ve okuma motoru notu](../research/2026-11-15-ifc-goruntuleyici.md).
 - **Web:** şimdi yapılmaz (ADR 0228). Tarifi §6.2'de; dönüşte gerekenler TODOS.md §0.2'de.
@@ -34,7 +34,7 @@
    arkasında, sabit sürümle. Kabulü §7'deki denemeye bağlıdır.
 5. **Çizim mevcut 3B sahnedir** (`kentos-scene3d` ve wgpu çizicisi). İkinci bir 3B motoru kurulmaz; binanın 3B görünümü
    (BIM-06) aynı çekirdeği ve aynı pencere parçalarını kullanır.
-6. **Üçgen ağ gösterimdir:** ölçünün, alanın ve hacmin kaynağı değildir (kılavuz §23.3, [plan/3d.md](../../plan/3d.md)
+6. **Üçgen ağ gösterimdir:** ölçünün, alanın ve hacmin kaynağı değildir (kılavuz §23.3, plan/3d.md
    §1).
 7. **Plan K7 korunur:** motorun boole çekirdeği yalnız okunan dosyanın gösterimi içindir. KentOS'un yazdığı gövdeler
    kesit modelinden gelir; bu ADR genel bir katı modelleme çekirdeği almak değildir.
@@ -273,8 +273,8 @@ Açık örneklerin kullanım koşulu okunmadan hiçbiri depoya kopyalanmaz.
 ## §10. Sonuçlar ve açıklar
 
 - **Plan:** IFC-07 okuma yüzü ve motor denemesi olur; yeni paket IFC-12 görüntüleyicidir (sıra B12b); IFC-09 onun üstüne
-  kurulur. BIM-06 aynı çekirdeği ve pencere parçalarını kullanır. Ayrıntı [ifc-uyum.md](../../plan/ifc-uyum.md) §10 ve
-  [bim-plan.md](../../plan/bim-plan.md) §6.
+  kurulur. BIM-06 aynı çekirdeği ve pencere parçalarını kullanır. Ayrıntı ifc-uyum.md §10 ve
+  bim-plan.md §6.
 - **Kazanılan:** dosyadan doğrulama (plan K4) kendi yazdığımız dosyayı başka bir ekibin ayrıştırıcısıyla okur; eski
   sürümleri okuma (IFC-11) motorla birlikte gelir.
 - **Yük:** en az on yeni doğrudan paket (nalgebra, rayon, i_overlay ve öbürleri); derleme süresi ve ikili boyutu artar.

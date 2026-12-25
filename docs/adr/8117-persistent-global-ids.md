@@ -1,6 +1,6 @@
 # ADR 8117: IFC'de türetilen parçaların kalıcı GlobalId'si
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [ifc-uyum.md](../../plan/ifc-uyum.md) §7 "Kimlik" kuralı ve sınama tablosunun
+- **Durum:** uygulandı (18 Kasım 2026). Plan: ifc-uyum.md §7 "Kimlik" kuralı ve sınama tablosunun
   "Yeniden dışa aktarma, yeniden adlandırma, sil ve geri al, kopya, tip değişikliği" satırı; IFC-04 (ilişkiler) ve IFC-10
   (revizyon farkı).
 - **Bağlam:** ADR [8047](8047-ifc-building-export.md) (yazıcı ve GlobalId tohumu), [8103](8103-ifc-revisions-and-bcf.md)

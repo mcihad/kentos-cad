@@ -1,6 +1,6 @@
 # ADR 0269: Kenet türlerinin kapsamı, Ekleme noktası ve yayın çeyreği
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §7 `CAD-INPUT-05`: “Endpoint, midpoint, center, quadrant,
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §7 `CAD-INPUT-05`: “Endpoint, midpoint, center, quadrant,
   intersection, tangent, perpendicular, nearest, insertion, geometric center gibi snap türlerinin mevcut kapsamını tek tek doğrula.”
   Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0029 (kenet deposu), 0163 (kenet ekleri: Ağırlık merkezi, Uzantı, Paralel, Karelaj; katmanın kendi türleri),

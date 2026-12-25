@@ -4,11 +4,11 @@
   3 ve 9, P2). Sahibin sözü: “Gis eksik 27 11 dosyasındaki maddeleri tamamla”.
 - **İlgili:**
   - [ADR 0193](0193-drawing-exchange.md) (Seçilenleri kaydet) ve
-    [ADR 9339](9339-cbs-selection-copy-with-its-geopackage.md) (CBS'de kopyanın türü);
+    ADR 9339 (CBS'de kopyanın türü);
   - [ADR 0506](0506-relative-sources-and-package.md) ve
-    [ADR 9338](9338-export-and-package-data-layer-rows.md) (Paketle);
+    ADR 9338 (Paketle);
   - [ADR 0622](0622-interface-arrangement.md) §3 (şerit ve menüler);
-  - [ADR 0556](0556-geopackage-tiles.md) (GeoPackage karoları).
+  - ADR 0556 (GeoPackage karoları).
 
 ## Bağlam
 

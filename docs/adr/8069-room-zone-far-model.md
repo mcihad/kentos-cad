@@ -1,7 +1,7 @@
 # ADR 8069: Mahal, zon ve emsal modeli — balkonların %20 sınırı, emsal zonları, bölüm grupları
 
-- **Durum:** kısmen uygulandı (16 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-08,
-  [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-03; uygulama sırasında B8. İlk kabulün iki ölçütü sağlandı (balkon sınırı;
+- **Durum:** kısmen uygulandı (16 Kasım 2026). Plan: bim-plan.md BIM-08,
+  ifc-uyum.md IFC-03; uygulama sırasında B8. İlk kabulün iki ölçütü sağlandı (balkon sınırı;
   zonların emsale dahil alanı tablonunkine eşit); katlar arasında yer değiştiren alanın denetimi ve eğik çatı altındaki
   mahal hacmi kaldı (§4).
 - **Bağlam:** ADR [8030](8030-emsal-taks-zoning-badge-and-table.md) (emsal ve TAKS: mahal mahal sınıflama, %30 sınırı,

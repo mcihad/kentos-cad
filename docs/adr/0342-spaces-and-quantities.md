@@ -1,6 +1,6 @@
 # ADR 0342: Mahal ve metraj
 
-- **Durum:** kabul edildi (2026-10-18). [plan/cad.md](../../plan/cad.md) §14.3 `CAD-ARCH-23`–`30`, `CAD-ARCH-01`'in mahal kısmı ve
+- **Durum:** kabul edildi (2026-10-18). plan/cad.md §14.3 `CAD-ARCH-23`–`30`, `CAD-ARCH-01`'in mahal kısmı ve
   `CAD-ARCH-08`'in mahal kalanı (sahibin sözü: “arch ile devam edelim”, “Devam et”; yedi grubun dördüncüsü). Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0339 (duvar), 0340 (birleşimler), 0341 (açıklık), 0328 (çizgilerle kapanan yüz, `FaceIndex`), 0199 (katman
   alanları), 0227 (tablo çıktıları), 0228 (web'e ara), CLAUDE.md §9.2.

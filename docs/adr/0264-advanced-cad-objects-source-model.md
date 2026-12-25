@@ -1,6 +1,6 @@
 # ADR 0264: İleri CAD nesnelerinin kaynak modeli ve düzenleme anlamı
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §6 `CAD-DATA-20`: “dolu alan, bölge, wipeout, merkez işareti ve
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §6 `CAD-DATA-20`: “dolu alan, bölge, wipeout, merkez işareti ve
   eksen çizgisi, çok kollu kılavuz ve ileri nesneler için **önce** kaynak model ve düzenleme anlamı”. Kapsamı ben belirledim (sahibin
   sözleri: “CAD data bölümüne geç ve orayı tamamla”, “durmadan devam et”). Bu ADR modeli ve anlamı bağlar; araçları ve çizimleri
   planın kendi maddeleri yapar (`CAD-EDIT-23`, `CAD-HATCH-09`, `CAD-ANNO-11`, `CAD-ANNO-2x`).

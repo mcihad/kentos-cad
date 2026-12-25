@@ -1,7 +1,7 @@
 # ADR 8076: IFC'nin zorunlu alanları — saha, kat kotu ve yükseklikleri, posta kutusu, duvar kaplaması, gerçek kuzey
 
 - **Durum:** yapıldı (17 Kasım 2026); IFC-02'nin ilk kabulü tuttu, kalanlar §7'de. Plan:
-  [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-02, [bim-plan.md](../../plan/bim-plan.md) BIM-07/BIM-14.
+  ifc-uyum.md IFC-02, bim-plan.md BIM-07/BIM-14.
 - **Bağlam:** ADR [8047](8047-ifc-building-export.md) (binanın IFC'si), [8040](8040-vertical-model.md) (döşeme
   katmanları, kotlar), [8068](8068-fire-performance-material-declarations.md) (yangın ve performans beyanları, zorunlu
   satırların ölçüsü), [8070](8070-missing-building-elements.md) §6 (kaplama kalınlıkları, K44),

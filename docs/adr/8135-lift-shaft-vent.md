@@ -1,6 +1,6 @@
 # ADR 8135: Asansör kuyusunun havalandırması — BYKHY 62/4'ün ilk cümlesi
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13 (Kalan: "62/4'ün kuyu
+- **Durum:** uygulandı (18 Kasım 2026). Plan: bim-plan.md BIM-13 (Kalan: "62/4'ün kuyu
   havalandırması"), sıra B15.
 - **Bağlam:** ADR [8087](8087-shafts-elevators-roofs.md) (şaftlar ve asansörler: 25/3, 41/9, 62/2, 62/4'ün kapıları,
   62/6, 62/7), [8092](8092-basement-lift-protected-corridor.md) (62/4'ün ikinci cümlesi, bodrumdaki korunmuş koridor),

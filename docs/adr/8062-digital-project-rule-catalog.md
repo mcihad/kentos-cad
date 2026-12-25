@@ -1,7 +1,7 @@
 # ADR 8062: Dijital proje kural kataloğu — ekler sayfa sayfa veride, şemayla ve bağımsız dökümle karşılaştırılmış; başlangıç ölçümü
 
-- **Durum:** uygulandı (15 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-01 ve
-  [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-01; uygulama sırasında B1. İki paketin ilk kabulü sağlandı (§12). Eksik kalanlar
+- **Durum:** uygulandı (15 Kasım 2026). Plan: bim-plan.md BIM-01 ve
+  ifc-uyum.md IFC-01; uygulama sırasında B1. İki paketin ilk kabulü sağlandı (§12). Eksik kalanlar
   §13'te.
 - **Bağlam:** ADR [8047](8047-ifc-building-export.md) (IFC yazımı, EK-9 formu bellekteki modelden),
   [8061](8061-ifc-viewer-and-reading-engine.md) (okuma motoru denemesi bekliyor), [8008](8008-ek4-layer-key.md),

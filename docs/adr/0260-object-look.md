@@ -1,6 +1,6 @@
 # ADR 0260: Nesnenin görünüşü: kaynağı, çizgi tipi, saydamlık, yazdırma ve çizim sırası
 
-- **Durum:** kabul edildi (2026-10-13). [plan/cad.md](../../plan/cad.md) §6 `CAD-DATA-21`. Kapsamı ben belirledim (sahibin
+- **Durum:** kabul edildi (2026-10-13). plan/cad.md §6 `CAD-DATA-21`. Kapsamı ben belirledim (sahibin
   sözleri: “CAD data bölümüne geç ve orayı tamamla”; “Araç = komut” kuralı, 13 Ekim).
 - **Bağlam belgesi:** ADR 0089 (şeridin Özellikler'i), 0139 (nesnenin çizgi kalınlığı), 0144 (blok), 0009 (DXF), 0090 (stil
   motoru), 0226 (Katman çizimi), 0248 (katman ağacının komutları), 0253 (komut protokolü), 0025 ve `docs/specs/kcad-v2.md`.

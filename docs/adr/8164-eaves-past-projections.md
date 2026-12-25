@@ -1,6 +1,6 @@
 # ADR 8164: Çıkmadan saçak — PAİY 42/3
 
-- **Durum:** uygulandı (19 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13, sıra B15; ADR
+- **Durum:** uygulandı (19 Kasım 2026). Plan: bim-plan.md BIM-13, sıra B15; ADR
   [8161](8161-eaves-within-the-parcel.md) §6 ("42/3: çıkma varsa saçak çıkmadan en çok 0,50 m").
 - **Bağlam:** ADR 8152 (çıkmalar: zemin katın üstündeki katlarda mahallerin taban alanı dışındaki parçaları), 8159
   (çatı kuralları pakette, `roof_audit::measures`), 8160 (planın saçak notu), 8161 (saçağın parsel sınırı).

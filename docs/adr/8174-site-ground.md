@@ -4,7 +4,7 @@
   - 1. bölüm: vaziyetin tabii ve tesviye zemini, kesitte zemin çizgileri, dosyada Mimari verisi 43.
   - 2. bölüm: Zemin kotu işareti, "tzk/tsk" (§7).
   - 3. bölüm: Arazi zemini aracı, ±0.00 bina köşelerinden, bahçe hafriyatı. Zeminin yeri değişti (§3.1).
-- **Plan:** [plan/mimari-bim.md](../../plan/mimari-bim.md) MB-12. Karar: [ADR 8171](8171-mimari-3d-section-quality-and-missing-tools.md)
+- **Plan:** plan/mimari-bim.md MB-12. Karar: [ADR 8171](8171-mimari-3d-section-quality-and-missing-tools.md)
   §2.6.
 - **İstek** (sahip, 27 Kasım 2026): "mimari proje çizimlerinde birçok eksik aracımız var". Araştırma raporunun 5.
   bölümü: arazi, bina oturumu ve kazı-dolgu piyasadaki araçlarda var, KentOS Mimari'de yok.

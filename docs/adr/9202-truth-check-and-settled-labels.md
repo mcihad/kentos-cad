@@ -1,6 +1,6 @@
 # ADR 9202: Çizim alanının doğruluk denetçisi; görünüm durunca yazılar eski yerleşimde kalıyordu
 
-- **Durum:** kabul edildi (2026-11-23). Plan: [plan/render.md](../../plan/render.md) RM-02.
+- **Durum:** kabul edildi (2026-11-23). Plan: plan/render.md RM-02.
 - **İstek:** sahibin sözü (23 Kasım 2026): “zaman zaman özellikle büyük veri olan projelerde yakınlaştırma uzaklaştırma
   yaptığımızda bazı katmanlar ekrana yapışıyor ve bir sıkıntılara yol açıyor objeler ekranda sabit kalıyor yapışık
   kalıyor”. Bulgu: [ADR 9200](9200-render-engine-research.md) §1.2.

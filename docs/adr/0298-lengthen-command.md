@@ -1,6 +1,6 @@
 # ADR 0298: Uzat-kısalt'ın anlamsal komutu, elips yayı ve yayda açı
 
-- **Durum:** kabul edildi (2026-10-15). [plan/cad.md](../../plan/cad.md) §8 `CAD-EDIT-12`: “Lengthen; delta, yüzde, total ve
+- **Durum:** kabul edildi (2026-10-15). plan/cad.md §8 `CAD-EDIT-12`: “Lengthen; delta, yüzde, total ve
   dynamic yöntemlerini analitik path üzerinde desteklesin.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0047 (Uzat-kısalt aracı), 0142 (köşe kotu), 0224 (ölçü, M), 0258 (çoklu çizginin genişliği), 0174 (çok
   parçalı nesne), 0250 ve 0254 (araç = komut), 0253 (komut protokolü).

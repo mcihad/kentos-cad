@@ -1,6 +1,6 @@
 # ADR 0343: Aks, kolon, merdiven ve rampa
 
-- **Durum:** kabul edildi (2026-10-18). [plan/cad.md](../../plan/cad.md) §14.4 `CAD-ARCH-31`–`36` ve `CAD-ARCH-01`'in aks ve
+- **Durum:** kabul edildi (2026-10-18). plan/cad.md §14.4 `CAD-ARCH-31`–`36` ve `CAD-ARCH-01`'in aks ve
   merdiven kısmı (sahibin sözü: “Devam arch ile”; yedi grubun beşincisi). Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0339 (duvar), 0341 (açıklık), 0342 (mahal), 0249 ve 0320 (ilişkili ölçü), 0228 (web'e ara), CLAUDE.md §9.2.
 - **Web:** ertelendi (ADR 0228); gerekenler TODOS.md §0.2'de.

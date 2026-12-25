@@ -1,10 +1,10 @@
 # ADR 9402: Web uygulaması ve WASM kaldırıldı; TypeScript yalnız Bulut için
 
-- **Durum:** kabul edildi (2026-11-28). [plan/bakim.md](../../plan/bakim.md) Aşama 8, BK-80…BK-88.
+- **Durum:** kabul edildi (2026-11-28). plan/bakim.md Aşama 8, BK-80…BK-88.
 - **Kural:** CLAUDE.md “Çalışırken” (masaüstü ve bulut), §3 (portalın teknik kısıtları), §14 (tek hesaplama kaynağı),
   §23 (sayısal doğruluk).
 - **İlgili:** [ADR 0228](0228-web-pause-desktop-and-cloud-first.md) (web'in durdurulması), [ADR 0008](0008-shared-core-boundary.md)
-  (ortak çekirdek ve WASM), [ADR 9000](9000-cloud-portal.md) (bulut portalı), [ADR 9400](9400-maintenance-plan.md)
+  (ortak çekirdek ve WASM), ADR 9000 (bulut portalı), [ADR 9400](9400-maintenance-plan.md)
   (bakım planı).
 - **Ürün:** değişmedi. **`.kcad`:** değişmedi. **Sözleşme:** komut kataloğunun dosyası taşındı; konak listesinden
   `web` çıkar (BK-86).
@@ -84,7 +84,7 @@ silinen klasörlere yazan, birleşmemiş bir iş yok.
 
 Önce web'den bir şey alan her yer kendi kopyasına ya da yeni yerine bağlanır; klasör en son silinir. Her adım bir
 commit'tir ve sonunda derleme, ilgili sınamalar, portalın tür denetimi ve `make guard` koşar. Adımlar
-[plan/bakim.md](../../plan/bakim.md) BK-80…BK-88'dedir.
+plan/bakim.md BK-80…BK-88'dedir.
 
 ## Modül ve kanal tablosu
 

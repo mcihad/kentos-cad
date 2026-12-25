@@ -1,6 +1,6 @@
 # ADR 0247: Pafta komutlarının masaüstündeki yerleri ve Ad ver
 
-- **Durum:** kabul edildi (2026-10-12). [plan/cad.md](../../plan/cad.md) §24.1'in ikinci işi (TODOS.md `CADP-02`, plan
+- **Durum:** kabul edildi (2026-10-12). plan/cad.md §24.1'in ikinci işi (TODOS.md `CADP-02`, plan
   `CAD-AUD-08`). Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0164 (pafta düzeni), ADR 0228 (web'e ara, donmuş envanter), ADR 0244 (CAD işlem manifesti),
   `docs/inventory/README.md` (`apps/desktop/equivalents.json`).

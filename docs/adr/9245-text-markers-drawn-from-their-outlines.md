@@ -1,7 +1,7 @@
 # ADR 9245: Yere ölçülü yazı işareti büyüyünce dış hattından çizilir
 
 - **Durum:** kabul edildi (2026-11-25).
-- **Plan:** [plan/render.md](../../plan/render.md) RM-11'in açık maddesi (“yazı işaretleri”).
+- **Plan:** plan/render.md RM-11'in açık maddesi (“yazı işaretleri”).
 - **İstek:**
   - 23 Kasım: “SVG çizgileri, stil çizgileri çok zoom yapınca testere gibi”;
   - 24 Kasım: “kaliteden ödün verilmez”.

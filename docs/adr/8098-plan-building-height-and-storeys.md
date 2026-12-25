@@ -1,6 +1,6 @@
 # ADR 8098: Planın bina yüksekliği ve kat adedi — plan notu ve PAİY 5/11
 
-- **Durum:** uygulandı (17 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13 ("plan notlarının öbür
+- **Durum:** uygulandı (17 Kasım 2026). Plan: bim-plan.md BIM-13 ("plan notlarının öbür
   konuları"); ADR [8084](8084-plan-note-layer.md) §6 ("bina yüksekliği ve kat adedi").
 - **Bağlam:** ADR [8084](8084-plan-note-layer.md) (plan notu katmanı, K87–K92), [8085](8085-zone-storey-heights.md)
   (zemin ve normal katlar, asma kat), [8072](8072-buildings-shared-basement-location.md) §5 (CBS'in plan kararları: `Hmax`,

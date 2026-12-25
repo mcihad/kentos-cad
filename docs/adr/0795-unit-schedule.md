@@ -126,7 +126,7 @@
 ## Belgelere eklenecek satırlar
 
 - **CLAUDE.md §0** (ADR 0784'ün maddesinden sonra):
-  - **Bölüm çizelgesi (31 Ekim 2026; [ADR 0795](docs/adr/0795-unit-schedule.md), ADV-04c [~]).** Çizelgenin
+  - **Bölüm çizelgesi (31 Ekim 2026; [ADR 0795](0795-unit-schedule.md), ADV-04c [~]).** Çizelgenin
     `of: units`'i bina programının bölümlerini programın sırasıyla satır satır yazar (`members` mahalleri, `units`
     grupları; mahalsiz bölüm de satır): No, Ad, Bölüm türü, Bina, Kanat, Kat, Alan (odalar bir kez), Kayıtlı alan, Pay
     ağırlığı, Pay ve Brüt (`kentos.share/1`), hedefli odaların toplam hedefi ve farkı, Mahal sayısı; süzgeç kat, bina, kanat,

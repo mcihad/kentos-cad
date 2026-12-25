@@ -2,7 +2,7 @@
 
 - **Durum:** 1. bölüm kabul edildi ve uygulandı (28 Kasım 2026): Kullanım ve Bağımsız bölüm şemaları, canlı dolgu,
   lejant. Kalan: yangın kompartımanı şeması (2. bölüm).
-- **Plan:** [plan/mimari-bim.md](../../plan/mimari-bim.md) MB-14. Karar: [ADR 8171](8171-mimari-3d-section-quality-and-missing-tools.md)
+- **Plan:** plan/mimari-bim.md MB-14. Karar: [ADR 8171](8171-mimari-3d-section-quality-and-missing-tools.md)
   §2.6.
 - **İstek** (sahip, 27 Kasım 2026): "mimari proje çizimlerinde birçok eksik aracımız var". Araştırma raporunun 5.
   bölümü: mahallerin renk dolgusu piyasadaki araçlarda var.

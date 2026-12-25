@@ -1,6 +1,6 @@
 # ADR 8118: IFC modeli'nin yerleşimi: kesitin kartı, arama, sürüklenen bölmeler, okunur ölçüler
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-12 (görüntüleyici). Sahibin isteği:
+- **Durum:** uygulandı (18 Kasım 2026). Plan: ifc-uyum.md IFC-12 (görüntüleyici). Sahibin isteği:
   görüntüleyici daha iyi, estetik ve şık olsun.
 - **Bağlam:** ADR [8061](8061-ifc-viewer-and-reading-engine.md) §5, [8073](8073-ifc-viewer-first-slice.md) (ilk dilim),
   [8060](8060-secondary-os-windows.md) (ayrı pencere); DESIGN.md §7.20–7.21.

@@ -1,6 +1,6 @@
 # ADR 8084: Plan notu katmanı — ulusal, belediye, parsel
 
-- **Durum:** ilk dilim uygulandı (17 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13 ("plan notu katmanı
+- **Durum:** ilk dilim uygulandı (17 Kasım 2026). Plan: bim-plan.md BIM-13 ("plan notu katmanı
   (ulusal → belediye → parsel)"); W4 §2 ve §4/4 ("Katmanlar: ulusal → belediye → parsel plan notu").
 - **Bağlam:** ADR [8034](8034-regulation-stairs-shafts-elevators-local-rules.md) (belediye katmanı, çelişki),
   [8078](8078-regulation-rule-set-by-application-date.md) (kural seti), [8083](8083-dated-storey-height-and-doors.md)

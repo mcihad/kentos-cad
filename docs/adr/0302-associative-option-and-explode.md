@@ -1,6 +1,6 @@
 # ADR 0302: Dizi araçlarında İlişkili ve anlamsal Patlat
 
-- **Durum:** kabul edildi (2026-10-15). [plan/cad.md](../../plan/cad.md) §8 `CAD-EDIT-16`: “Mevcut bağımsız kopya dizileri korunmalı;
+- **Durum:** kabul edildi (2026-10-15). plan/cad.md §8 `CAD-EDIT-16`: “Mevcut bağımsız kopya dizileri korunmalı;
   ‘ilişkili’ açık seçenek olsun ve explode ilişkili diziyi bağımsız nesnelere dönüştürsün.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0300 (ilişkili dizi), 0301 (Diziyi düzenle), 0144 (bloğun patlatılması), 0047 (dizi araçları), CLAUDE.md
   §9.2 (araç = komut; dokunulan araç kurala getirilir).

@@ -1,6 +1,6 @@
 # ADR 9400: Bakım planı, biçim tabanı ve tek denetim komutu
 
-- **Durum:** kabul edildi (2026-11-28). [plan/bakim.md](../../plan/bakim.md) BK-01…BK-05.
+- **Durum:** kabul edildi (2026-11-28). plan/bakim.md BK-01…BK-05.
 - **Kural:** CLAUDE.md §8 (kod kuralları, 2 000 satır sınırı), §8.1 (tamamlanma), §25 kural 3 (bağımlılık denetimi).
 - **İlgili:** [ADR 8054](8054-phase-1-memory-and-build-bottlenecks.md) §7 (kaynak boyu), [ADR 9195](9195-module-separation.md) §6
   (bağımlılık tabanı), [ADR 9199](9199-desktop-packages.md) §5 (çekirdeğin katmanları bekliyor),
@@ -11,7 +11,7 @@
 
 Sahip 28 Kasım 2026'da projenin yönetilebilir ve sürdürülebilir kalması için kodun incelenmesini ve bir refactor
 planı istedi. İnceleme kodun okunmasıyla yapıldı; bulgular dosya ve satırlarıyla
-[plan/bakim.md](../../plan/bakim.md)'dedir. Bu ADR planın zeminini (Aşama 0) ve yöntemini karara bağlar.
+plan/bakim.md'dedir. Bu ADR planın zeminini (Aşama 0) ve yöntemini karara bağlar.
 
 Zemini ilgilendiren ölçümler (`main` `59d451456`):
 

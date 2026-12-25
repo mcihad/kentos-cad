@@ -4,7 +4,7 @@
   10, P2). Sahibin sözü: “dosyadaki maddeleri yapalım, bitene kadar durma”.
 - **İlgili:**
   - [ADR 0140](0140-new-drawing-and-editing-tools.md) (Mesafe ölç, Alan hesapla, Açı ölç, Koordinat oku);
-  - [ADR 1097](1097-geographic-project-measures-on-the-ellipsoid.md) (coğrafi projede elipsoit üstünde ölçü);
+  - ADR 1097 (coğrafi projede elipsoit üstünde ölçü);
   - [ADR 0167](0167-second-crs-and-converter.md) (ikinci koordinat sistemi);
   - [ADR 0622](0622-interface-arrangement.md) (şerit) ve [ADR 0802](0802-strict-module-separation.md) (modülün
     Ölçme sekmesi).

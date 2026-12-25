@@ -1,6 +1,6 @@
 # ADR 0284: Komut geçmişinde çağrılar, Python kodu ve tekrar oynatma girdisi
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §7 `CAD-INPUT-20`: “Komut geçmişi; kullanıcıya okunabilir
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §7 `CAD-INPUT-20`: “Komut geçmişi; kullanıcıya okunabilir
   işlem, seçenekler, hata ve uyarıyı taşısın; istenirse karşılık gelen Python kodu ve replay girdisi alınabilsin.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0114 (masaüstünün günlüğü ve alt paneli), 0131 (Python SDK'sı), 0132 (Python konsolu), 0253 (komut protokolü:
   `kentos.calls/1` kaydı, `kentos.replay/1`, tekrar oynatma).

@@ -1,6 +1,6 @@
 # ADR 8097: Emsal zonlarının cephe köşesi — ortak duvarın ekseninden bölünür
 
-- **Durum:** uygulandı (17 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13; ADR
+- **Durum:** uygulandı (17 Kasım 2026). Plan: bim-plan.md BIM-13; ADR
   [8079](8079-emsal-article-22-limits.md) §6 ("Emsal zonlarının cephe köşesi … köşeyi ara duvarın ekseninden bölmek
   kaldı").
 - **Bağlam:** ADR [8069](8069-room-zone-far-model.md) (emsal zonları mahallerin konturundan, K41: zonların alanı ve

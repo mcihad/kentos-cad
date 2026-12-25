@@ -1,6 +1,6 @@
 # ADR 8149: Sığınağın gerekli alanı — PAİY 22/1-g
 
-- **Durum:** uygulandı (19 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13, sıra B15; ADR
+- **Durum:** uygulandı (19 Kasım 2026). Plan: bim-plan.md BIM-13, sıra B15; ADR
   [8148](8148-basement-list-5-8.md) §6 ("22/1-g: gerekli alanı aşan sığınak emsale dahil olmalı").
 - **Bağlam:** ADR 8079 (22/1'in sınırları), [8036](8036-parking-and-shelter-provisions.md) (sığınak hesabı: Sığınak
   Yönetmeliği 7, 8/a; `shelter_report`), 8148 (5/8-b: bodrumda sığınağın asgari alanı %30 dışında).

@@ -1,7 +1,7 @@
 # ADR 8105: Duvar stili IFC'de tip — IfcWallType, katmanlı malzeme takımı ve duvarların tipe bağlanması
 
-- **Durum:** uygulandı (17 Kasım 2026), kısmen. Plan: [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-04 ("Tipler, katmanlı malzeme
-  ve ilişkiler"), [bim-plan.md](../../plan/bim-plan.md) B21. IFC-04'ün ilk kabulü sağlandı (§4); kolon, döşeme ve çatı
+- **Durum:** uygulandı (17 Kasım 2026), kısmen. Plan: ifc-uyum.md IFC-04 ("Tipler, katmanlı malzeme
+  ve ilişkiler"), bim-plan.md B21. IFC-04'ün ilk kabulü sağlandı (§4); kolon, döşeme ve çatı
   tipleri BIM-12'nin verisiyle (ADR 8106), katman takımının kullanımı ve çok kata uzanan eleman §6'da.
 - **Bağlam:** ADR [8071](8071-geometry-accuracy.md) §8 (çatının katman takımı), [8047](8047-ifc-building-export.md) (IFC
   yazımı), [8068](8068-fire-performance-material-declarations.md) (duvar stilinin yangın sınıfı), duvar stilleri ve bileşenleri

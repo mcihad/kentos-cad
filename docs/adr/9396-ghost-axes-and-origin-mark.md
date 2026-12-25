@@ -28,7 +28,7 @@ Bugünkü durum:
   - Durum çubuğu, koordinat girişi, Öznitelikler ve eksen simgesi bu adları kullanır. Eksen çizgilerinin adı da
     buradan gelir (`Format::east_label`, `north_label`): bir pencerede iki ayrı dil konuşulmaz.
   - Harita projeleri CAD türündedir; sahibin aynı günkü kararıyla ölçmeciliğin eksenlerini konuşur: sağa Y, yukarı
-    X ([ADR 9397](9397-harita-survey-axes.md)).
+    X (ADR 9397).
 - **Eksenin çizimi** (SketchUp, “Adjusting the Drawing Axes”,
   <https://help.sketchup.com/en/sketchup/adjusting-drawing-axes>): her eksen sıfır noktasında ikiye ayrılır, bir yanı
   düz, öbür yanı noktalıdır (kırmızı eksenin düz yanı doğu, noktalı yanı batı). Çizginin kendisi yönü söyler.

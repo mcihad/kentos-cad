@@ -1,6 +1,6 @@
 # ADR 8140: Plan kararının değerleri — bir onayla İmar durumu'na ve Plan notları'na
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-11 ve BIM-13, sıra B15; ADR
+- **Durum:** uygulandı (18 Kasım 2026). Plan: bim-plan.md BIM-11 ve BIM-13, sıra B15; ADR
   [8072](8072-buildings-shared-basement-location.md) §5 ("imar durumuna bir kararın değerlerini kaynağıyla almak, kaynağı
   imar durumunda saklamak"), [8084](8084-plan-note-layer.md) §6 ("Plan kararlarının değerleri … bir onayla alınsın"),
   [8098](8098-plan-building-height-and-storeys.md) §6 ("Planın değerleri CBS'ten").

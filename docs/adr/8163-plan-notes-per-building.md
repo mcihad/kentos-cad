@@ -1,6 +1,6 @@
 # ADR 8163: Binanın kendi plan notları — kademe hattıyla blok blok
 
-- **Durum:** uygulandı (19 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13, sıra B15; ADR
+- **Durum:** uygulandı (19 Kasım 2026). Plan: bim-plan.md BIM-13, sıra B15; ADR
   [8154](8154-rules-by-building-zero.md) §6, [8158](8158-plan-subasman-notes.md) §6,
   [8160](8160-plan-roof-notes.md) §6 ve [8162](8162-plan-projection-basement-notes.md) §6 ("Plan notunun binası: blok
   blok farklı plan notu okunmaz").

@@ -9,7 +9,7 @@ Tarih: 2026-11-06. Sahibinin istekleri (6 Kasım 2026 akşamı):
 - Görünüm'de taramalar gibi nokta adları ve kodları açılıp kapansın, ayar olarak da bulunsun.
 
 Durum: taslak. İlgili ADR'ler:
-- [ADR 0153](0153-point-editor.md): Nokta editörü, Çift noktaları ayıkla;
+- ADR 0153: Nokta editörü, Çift noktaları ayıkla;
 - [ADR 0212](0212-label-engine.md): etiket motoru;
 - [ADR 0077](0077-desktop-command-search.md): şerit araması.
 

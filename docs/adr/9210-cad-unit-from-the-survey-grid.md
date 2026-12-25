@@ -1,6 +1,6 @@
 # ADR 9210: Ölçme ızgarasındaki CAD çiziminin birimi
 
-- **Durum:** kabul edildi (2026-11-24). Plan: [plan/render.md](../../plan/render.md) RM-23.
+- **Durum:** kabul edildi (2026-11-24). Plan: plan/render.md RM-23.
 - **İstek:** sahibin sözü (23 Kasım 2026): “netcad ve dwg import işini de iyileştir ve kusursuz hale getir”. Bulgu:
   [ADR 9200](9200-render-engine-research.md) madde 10; ölçüm sırasında Suşehri DXF'i 88 px/m'de, 12 m genişliğinde
   açılıyordu.

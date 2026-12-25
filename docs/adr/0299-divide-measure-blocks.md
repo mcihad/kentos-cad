@@ -1,6 +1,6 @@
 # ADR 0299: Böl ve Ölç'te blok, hizalama, ilk uzaklık ve uçlar
 
-- **Durum:** kabul edildi (2026-10-15). [plan/cad.md](../../plan/cad.md) §8 `CAD-EDIT-13`: “Divide/measure boyunca nokta veya blok
+- **Durum:** kabul edildi (2026-10-15). plan/cad.md §8 `CAD-EDIT-13`: “Divide/measure boyunca nokta veya blok
   yerleştirme; aralık/sayı, başlangıç, hizalama ve son nokta politikasıyla açık komut olsun.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0057 (Böl aracı), 0144 (blok ve yerleştirme), 0254 §5 (anlamsal `cad.entities.divide`), 0298 (elips yayının
   uzunluğu).

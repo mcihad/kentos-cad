@@ -1,6 +1,6 @@
 # ADR 0278: Kilitli, gizli katman ve seçim süzgeci için tek kural
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §7 `CAD-INPUT-14`: “Selection filter, kilitli/gizli katman ve xref
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §7 `CAD-INPUT-14`: “Selection filter, kilitli/gizli katman ve xref
   filtreleri bütün araçlarda aynı kurala uysun; atlananlar sayısıyla raporlansın.” Kapsamı ben belirledim. ADR 0066'nın ve 0260 §5'in
   “biri kilitliyse hiçbiri yazılmaz” kuralını `cad.entities.set` ve `cad.entities.order` için değiştirir.
 - **Bağlam belgesi:** ADR 0037 ve 0047 (kilitli katman), 0187 §5 (seçim süzgeci), 0211 (katman süzgeci), 0275 (seçim sorgusu).

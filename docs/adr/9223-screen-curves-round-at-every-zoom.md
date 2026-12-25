@@ -1,6 +1,6 @@
 # ADR 9223: Ekranın eğrileri her yakınlıkta yuvarlak
 
-- **Durum:** kabul edildi (2026-11-24). Plan: [plan/render.md](../../plan/render.md) RM-09, 1. adım.
+- **Durum:** kabul edildi (2026-11-24). Plan: plan/render.md RM-09, 1. adım.
 - **İstek:**
   - sahibin 23 Kasım isteği (“yakında daire köşeli görünmez”, plan madde 4);
   - 24 Kasım'da “kaliteden ödün verilmez” ([ADR 9222](9222-quality-is-not-traded-for-speed.md));

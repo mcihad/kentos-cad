@@ -1,7 +1,7 @@
 # ADR 8121: Görüntüleyicide ölçme ve açılıp kapanan bölmeler
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-12 (görüntüleyici),
-  [bim-plan.md](../../plan/bim-plan.md) BIM-06. Sahibin isteği: ölçme özellikleri eklensin. Sahne fazla
+- **Durum:** uygulandı (18 Kasım 2026). Plan: ifc-uyum.md IFC-12 (görüntüleyici),
+  bim-plan.md BIM-06. Sahibin isteği: ölçme özellikleri eklensin. Sahne fazla
   daraltılmasın, estetik ve şık olsun. Ölçme araçları ve paneller açılıp kapanabilsin.
 - **Bağlam:** ADR [8073](8073-ifc-viewer-first-slice.md), [8118](8118-ifc-viewer-layout-refinement.md),
   [8119](8119-building-3d-in-the-model-viewer.md), [8120](8120-3d-render-quality.md); kılavuz §5 (eksen adları), §23

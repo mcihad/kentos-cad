@@ -110,7 +110,7 @@ KentOS'taki anlamı sahibin kararını ister; damgasız bir “değişti” söz
 ## Belgelere eklenecek satırlar
 
 - CLAUDE.md §0, ADR 0781 maddesinden sonra:
-  “- **Kırpma çerçevesi (31 Ekim 2026; [ADR 0789](docs/adr/0789-crop-frame-on-screen.md), ADV-06 [~]).** `cad.views.edit`'in
+  “- **Kırpma çerçevesi (31 Ekim 2026; [ADR 0789](0789-crop-frame-on-screen.md), ADV-06 [~]).** `cad.views.edit`'in
   `area`'sı adlı görünümün ortasını, enini, boyunu ve isteğe bağlı dönüşünü yazar; kimlik, ad, yer ve tarif kalır; tek geri alma
   adımı “Görünümün alanı” (`Op::ViewArea`, görünümün kalıcı anahtarıyla), öbür işlemler ayar düzenlemesi. Bağlı haritalar ve
   kırpan tarif aynı adımda izler. Kırpma çerçevesi aracı (`tool.viewCrop`): modelde görünümlerin çerçeveleri, seçilenin dokuz
@@ -125,7 +125,7 @@ KentOS'taki anlamı sahibin kararını ister; damgasız bir “değişti” söz
   …tools_screens::screens -- --ignored --nocapture; 1:20 PDF cargo test -p kentos-desktop --lib
   view_crop_scenes::tests::a_cropped_detail_at_1_20_on_paper -- --ignored --nocapture (ADR 0789)`
 - plan/architecture-advanced.md ADV-06 Durum'una: “Kırpma çerçevesinin ekranda düzenlenmesi ve 1:20 PDF incelemesi
-  ([ADR 0789](../docs/adr/0789-crop-frame-on-screen.md)).” Açık listesinden “kırpma çerçevesinin ekranda düzenlenmesi” ve
+  ([ADR 0789](0789-crop-frame-on-screen.md)).” Açık listesinden “kırpma çerçevesinin ekranda düzenlenmesi” ve
   “1:20 PDF incelemesi” çıkar; “yayın/revizyon birlikteliği (paftanın yayın kaydı ister)” kalır.
 - TODOS.md §0.2 (Web'e ertelenenler): “ADR 0789: `cad.views.edit`'in `area`'sı ve geri alma adımı web belgesinde; Kırpma
   çerçevesi aracı ve Görünümler'in Alanı düzenle'si; izlerin `namedViews` beklentisi web oynatıcısında.”

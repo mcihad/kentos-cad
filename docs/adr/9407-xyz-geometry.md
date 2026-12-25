@@ -19,7 +19,7 @@
   Z'li ve Z'siz köşe bir nesnede birleşirken komut sorar, çalışma kotu proje ayarıdır (GM-24, karar 12). Eski
   verinin eksik kotu çizim denetimiyle bulunur, Kot ver'in Yol boyunca doldur'uyla onarılır; Z'ye dayanan iş onu
   adıyla söyler (GM-28, kararlar 13–15). Yön
-  sahibin kararıdır; ayrıntılar bu ADR'nin varsayılanlarıdır. Plan: [plan/geometri.md](../../plan/geometri.md) GM-20 … GM-34.
+  sahibin kararıdır; ayrıntılar bu ADR'nin varsayılanlarıdır. Plan: plan/geometri.md GM-20 … GM-34.
 - **Değiştirdiği:** [ADR 0142](0142-vertex-elevation.md):
   - §1'in “kotsuz köşe `null`” kuralı;
   - §4'ün “çekirdeğin geometrisi kotsuz gelir, işleyici kotu sonradan verir” düzeni (`carry_elevations`);
@@ -32,9 +32,9 @@
   §15 (tek otorite), §23, §25 (modül ve istemci ayrımı); `.kcad` şeması donuk ([ADR 9404](9404-kcad-schema-frozen.md)).
 - **İlgili:** [ADR 9406](9406-linear-algebra-base.md) (ortak `Vec3`, `Affine3`, `hypot3`),
   [ADR 0625](0625-cad-block-xyz-placement.md) (DXF bloklarında XYZ yerleştirme),
-  [ADR 0224](0224-linear-referencing.md) (M değerleri; bu ADR'nin dışında),
-  [ADR 9100](9100-data-drivers.md) (veri sürücülerinin `Coord`'u), ADR 0519 / 0631 (dönüşümde yükseklik),
-  [ADR 9397](9397-harita-survey-axes.md) (Harita'da Y, X).
+  ADR 0224 (M değerleri; bu ADR'nin dışında),
+  ADR 9100 (veri sürücülerinin `Coord`'u), ADR 0519 / 0631 (dönüşümde yükseklik),
+  ADR 9397 (Harita'da Y, X).
 - **Ürün:** çizim ve veri, köşe başına X, Y, Z taşır. **`.kcad`:** şema numarası değişmez; öbür türlerin Z'si adlı
   zorunlu uzantıyla gelir (§5). **Sözleşme:** nokta `{x, y, z?}`; `zs`, `za`, `zb` okunur, yazılmaz (§5).
 
@@ -474,7 +474,7 @@ uygulamada (3 Aralık 2026) verildi.
       (eksene oturan kenarlar, tek çizgi, birbirine yakın nesneler, blok yok); üreteç bunu denetler.
 15. **Z'ye dayanan iş eksik kotu adıyla söyler** (GM-28, §6). §6'daki “reddeder” her işin kendi kuralıyla uygulanır.
     Bir kaynağı bırakabilen iş onu bırakır ve söyler. Sıfır yazacak iş reddeder. Değer uydurulmaz.
-    - **Arazi yüzeyi** (`road.terrains.*`, [ADR 0900](0900-road-terrain-surface.md) §10).
+    - **Arazi yüzeyi** (`road.terrains.*`, ADR 0900 §10).
       - Kırık hat her köşesinin Z'siyle girer.
       - Z'li ve Z'siz köşesi bir arada olan nesne bırakılır; nedeni `missing_z`'dir. Bu köşe yolun, deliğin ya da bir
         parçanın köşesi olabilir. Hiç Z'si olmayan nesnenin nedeni `no_height` kalır.
@@ -488,7 +488,7 @@ uygulamada (3 Aralık 2026) verildi.
       - Karışım kuralı paylaşılan sözleşmededir (`Entity::mixes_z`, `kentos-contracts`). Kaynakları okuyan `kentos-road`
         ve çizim denetimi aynı tanımı sorar.
       - Eşyükselti, hacim ve yüzeyin öbür işleri kaynağı değil yüzeyi okur. Bırakılan kaynak onlarda da yoktur.
-    - **XYZ yaz** (`file.export.xyz`, [ADR 0545](0545-gml-and-xyz.md)).
+    - **XYZ yaz** (`file.export.xyz`, ADR 0545).
       - `withoutZ: zero` ile Z'li ve Z'siz köşesi bir arada olan çizgi, çoklu çizgi ya da alan reddedilir (`missing_z`,
         yol `withoutZ`). Gerçek kotların arasına yazılan 0 kot değildir.
       - İleti nesne sayısını ve iki çözümü söyler: Yol boyunca doldur ya da `withoutZ: skip`. `skip` ile Z'li konumlar
@@ -510,7 +510,7 @@ uygulamada (3 Aralık 2026) verildi.
 
       | | Arazi kaynakları | XYZ yaz | Gerekçe |
       |---|---|---|---|
-      | CBS | yok | var | Arazi yüzeyi Harita ve Yol projelerinindir ([ADR 1520](1520-map-project-terrain-surfaces.md)); XYZ yaz CBS'nin profilindedir |
+      | CBS | yok | var | Arazi yüzeyi Harita ve Yol projelerinindir (ADR 1520); XYZ yaz CBS'nin profilindedir |
       | Harita | var | var | ikisi de profilindedir; kısmi kotlu ölçme verisi burada doğar |
       | Yol (CAD) | var | yok | XYZ yaz Yol'un profilinde yoktur (`catalog/v1/modules.json`) |
       | Mimari | yok | yok | ikisi de Mimari'nin profilinde yoktur |
@@ -573,8 +573,8 @@ uygulamada (3 Aralık 2026) verildi.
       - Yol çizimlerinin kaynak damgaları; türetme, görünüş ve pafta bağımlılık özetleri; blok yükseltmesinin kimlikleri.
       - Nesne özeti (`kentos.object-digest/1`, [ADR 1320](1320-sheet-sources-and-update-publication.md) §2) ve paftanın
         parça özetleri: yayının ve atlasın kaydettiği özetler eski yayınla karşılaştırılır.
-      - Harita işinin onayı: nesnelerin parça özetleri ([ADR 3280](3280-map-work-changed-object-parts.md)) ve onaylanan
-        değerlerin metni ([ADR 3680](3680-map-work-approved-values.md)); onaydan sonra Z'si değişmeyen nesne
+      - Harita işinin onayı: nesnelerin parça özetleri (ADR 3280) ve onaylanan
+        değerlerin metni (ADR 3680); onaydan sonra Z'si değişmeyen nesne
         değişmiş sayılmaz.
 
       Yazılıp yeniden okunan biçimler (dosya, sunucu, Python, MCP, eklenti) yeni biçimdedir; yalnız özeti ve kimliği
@@ -583,7 +583,7 @@ uygulamada (3 Aralık 2026) verildi.
 
       Kip yalnız açıldığı iş parçacığında, verilen işin süresince açıktır; çıkışta, panikte de, eski hâline döner. Paralel
       hesaplayan özet (katman özeti) kipi her iş parçacığında kendisi açar: `essence` onu sarar.
-    - **Bulut birleştirmesi** ([ADR 0553](0553-field-merge-groups-and-layers.md) §4) noktanın yerini ve Z'sini eskisi gibi ayrı alan
+    - **Bulut birleştirmesi** (ADR 0553 §4) noktanın yerini ve Z'sini eskisi gibi ayrı alan
       sayar (`p.z`, `a.z`, `b.z`, `pts.z`). Biri noktayı taşırken öbürü Z verirse ikisi de kazanır. Z'siz nokta alansız
       sayılır, birleşen liste kuralla yeniden yazılır. Bir yanın köşeleri öbür yanın Z'leriyle sayıca tutmazsa `pts` ve
       `pts.z` çatışmadır. Ortak durumlar `entity_merge_cases.py`'dedir (50 durum, 12'si Z'li).
@@ -630,7 +630,7 @@ uygulamada (3 Aralık 2026) verildi.
       altında kalıyordu. Ona basmak pencereyi kapatıyordu, kartın düğmesine ikinci basış gerekiyordu. Pencere açıkken
       kart pencerenin üstünde, pencerenin en üstünde ortalanır ve basış kartta kalır (`opaque`).
     - **Bağlı çizgiler izler, Z'siz nesneye Z getirmez.** Nokta düzenleyicinin (hücre ve toplu düzenleme) ve Ağ
-      dengelemesinin Kot ağının bağlı çizgileri noktanın Z'sini alır ([ADR 0153](0153-point-editor.md) §3). Z'siz
+      dengelemesinin Kot ağının bağlı çizgileri noktanın Z'sini alır (ADR 0153 §3). Z'siz
       parselin tek köşesine Z vermek nesneyi karıştırır ve her Z düzenlemesinde kartı açardı; `work` öbür köşelere
       çalışma kotunu verirdi, o da düzlemdeki parselde anlamsızdır. Artık Z yalnız Z'si olan nesneye gelir. Z'siz nesne
       düzlemdedir (karar 11), köşesi noktanın yalnız yerini izler (`ops::point_editor::follow_point`). Z'li nesnede Z
@@ -1646,7 +1646,7 @@ uygulamada (3 Aralık 2026) verildi.
       | MCP, yapay zekâ ajanı | var | `cad.processing.run` aynı aracı çalıştırır |
       | Python | var | aynı komut; kanal Z hesaplamaz |
       | eklenti | var | `ctx.run_tool` `cad.processing.run`'ı çağırır ([ADR 8057](8057-phase-3-extension-packages.md) §46), `document.write` izniyle |
-30. **Rota oluştur parçalarının Z'sini rotaya taşır** (GM-30, 4 Aralık 2026; §3, karar 29; [ADR 0224](0224-linear-referencing.md)).
+30. **Rota oluştur parçalarının Z'sini rotaya taşır** (GM-30, 4 Aralık 2026; §3, karar 29; ADR 0224).
     - **Kusur.** Çekirdeğin parçası (`lrs::Piece`) ve rotası düzlemde kuruluyordu (`Coords::plane`). Araç parçaların
       Z'lerini okumuyordu, rotayı Z'siz yazıyordu. GM-23'ün yedinci kısmı bunu buraya bırakmıştı.
     - **Karar.**
@@ -1774,7 +1774,7 @@ uygulamada (3 Aralık 2026) verildi.
 
 32. **Koordinat dönüşümünde Z: düşey datum aynıysa geçer, değişiyorsa sorulur** (GM-32, 4 Aralık 2026; §7;
     [ADR 0519](0519-vertical-crs-and-epoch.md) §1, [ADR 0631](0631-geoid-velocity-and-vertical-statements.md) §1,
-    [ADR 2500](2500-reproject-preview-shifts-and-reasons.md)).
+    ADR 2500).
     - **Kusur.** Katmanın koordinatlarını dönüştür (`cad.layers.reproject`) nesneleri düzlemde taşıyordu, Z'ler
       olduğu gibi kalıyordu. ED50'den TUREF'e taşımada datum ve elipsoit değişir; elipsoit yüksekliği de olduğu gibi
       kalıyordu. Ortak durumlardan ikisi bunu “kot kalır” diye bekliyordu. Bu, 2B sistemler arasında yüksekliği yolun
@@ -1982,7 +1982,7 @@ uygulamada (3 Aralık 2026) verildi.
       - Bağlı katman (`fresh`) satırlarını sonra satır satır taşıdığından Z'leri düzlemde kalır.
       - WGS 84'e dışa aktarımın Z'si: karar 33.
 33. **WGS 84'e dışa aktarımda Z: biçimin kotu kuralın hedefidir** (GM-32, 7 Aralık 2026; karar 32;
-    [ADR 0222](0222-kml-gpx-and-explicit-transformation.md) §5, §7, [ADR 0560](0560-maplibre-style-exchange.md)).
+    [ADR 0222](0222-kml-gpx-and-explicit-transformation.md) §5, §7, ADR 0560).
     - **Kusur.** Katmanı dışa aktar (`cad.layers.export`) GeoJSON'u ve KML'i WGS 84'e yazarken konumu taşıyor, Z'yi
       olduğu gibi yazıyordu. GeoJSON'un yüksekliği WGS 84 elipsoit yüksekliği, KML'inki EGM96 kotudur. Antalya
       kotundaki bir proje Z'sini elipsoit yüksekliği diye yazıyordu: örnek noktada 1043,25 m'lik kot elipsoit
@@ -2340,8 +2340,8 @@ uygulamada (3 Aralık 2026) verildi.
     34, 35).
     - **Bağlam.** Aşama B'nin dilimlerinde plana yazılmayan açıklar görüldü. Sahip önce hepsini madde olarak seçti,
       sonra değerlendirmeyle kararını değiştirdi: “Bence bunlar şimdilik kalsın yapmayalım not alalım işimiz
-      değdikçe yapalım”. Kalanlar [plan/geometri.md](../../plan/geometri.md)'nin ve
-      [plan/bakim.md](../../plan/bakim.md)'nin “Bekleyen notlar (dokunuldukça)” bölümlerindedir. İlgili işe
+      değdikçe yapalım”. Kalanlar plan/geometri.md'nin ve
+      plan/bakim.md'nin “Bekleyen notlar (dokunuldukça)” bölümlerindedir. İlgili işe
       dokunulunca yapılır; kararı o gün buraya, modül ve kanal tablosuyla yazılır.
     - **Yapılmayacaklar.**
       - **Başka sisteme dışa aktarımda Z sorusu.** Shapefile, GeoPackage, PostGIS ve CSV'nin projeninkinden başka
@@ -2364,7 +2364,7 @@ uygulamada (3 Aralık 2026) verildi.
       katmanının sütunu Z'liyse alınır (GM-42); sadeleştirmenin toleransı düzlemde ölçülür, kalan köşe Z'sini tutar
       (GM-49).
 38. **M de Z gibi: kayıt uydurmaz ve düşürmez, ölçülü katmanın dışa aktarımı M'yi yazar** (GM-37, 7 Aralık 2026;
-    karar 28, [ADR 0584](0584-commit-together-and-z-m-on-write.md) §2, [ADR 0224](0224-linear-referencing.md)).
+    karar 28, ADR 0584 §2, ADR 0224).
     - **Kusurlar.**
       - Veri katmanının kaydı M'yi tablonun sütununa uyduruyordu (`data_write::with_dims`): M isteyen tabloya eksik M
         0 olarak, M almayan tabloya ölçülü nesne ölçüleri düşürülerek yazılıyordu. ADR 0584 §2 “Z'nin üç kuralı M
@@ -2407,7 +2407,7 @@ uygulamada (3 Aralık 2026) verildi.
       | Python | var | aynı komutlar; kanal M hesaplamaz |
       | eklenti | var | aynı komutlar, `run` ile ve `document.write` izniyle |
 39. **Düşey kenar yinelenen köşe değildir; Onar iki Z'sini de tutar** (GM-46, 7 Aralık 2026; §3, GM-23'ün
-    Birleştir'i; [ADR 0201](0201-geometry-operations.md) §6).
+    Birleştir'i; ADR 0201 §6).
     - **Kusur.** Geçerliliği denetle aynı yerde iki kotta iki köşeyi (düşey kenar; Birleştir farklı Z'li uçları böyle
       tutar) “Yinelenen köşe” sayıyordu; Onar birini atıp bir Z'yi yitiriyordu. Başka sorunu olan alanın yeniden
       kurulması da (bindirme düzlemde çalışır, bir yerde bir köşe tutar) düşey kenarı tek köşeye indiriyordu.
@@ -2438,7 +2438,7 @@ uygulamada (3 Aralık 2026) verildi.
       | Python | var | aynı komut; kanal Z hesaplamaz |
       | eklenti | var | `ctx.run_tool` `cad.processing.run`'ı çağırır, `document.write` izniyle |
 40. **Olay rotanın Z'siyle; düşey kenarın yönü; düzlemde uzunluğu olmayan parça alınmaz** (GM-50, 7 Aralık 2026; §3,
-    karar 30; [ADR 0224](0224-linear-referencing.md)).
+    karar 30; ADR 0224).
     - **Kusurlar.**
       - Olayları rotada göster'in nokta olayı Z'siz yazılıyordu (`events.rs`, `z: None`); çizgi olayının köşeleri de
         (`lrs_events::polyline_of`, `zs: None`), oysa çekirdeğin parçası Z'leri taşıyordu. Olayları rotalarında tut ve
@@ -2484,7 +2484,7 @@ uygulamada (3 Aralık 2026) verildi.
       | Python | var | aynı komut; kanal Z hesaplamaz |
       | eklenti | var | `ctx.run_tool` `cad.processing.run`'ı çağırır, `document.write` izniyle |
 41. **Var olan tabloya ekleme tablonun geometri sütununa uyar** (GM-38, 7 Aralık 2026; karar 28 ve 38,
-    [ADR 9106](9106-layer-export.md) §4).
+    ADR 9106 §4).
     - **Kusur.** `cad.layers.export`'un `append`'i satırları katmanın türü, M'si ve sistemiyle yapıyordu; tablodan
       yalnız alanlarını ve (GM-32'den beri) Z'sini alıyordu.
       - Nokta tablosuna çizgi yazılıyordu (GeoPackage türü denetlemez).
@@ -2527,7 +2527,7 @@ uygulamada (3 Aralık 2026) verildi.
       | Python | var | `layers.export`; SDK yeniden üretildi, kanal satır yapmaz |
       | eklenti | var | aynı komut, `run` ile ve `document.write` izniyle |
 42. **GeoPackage sürücüsü satırın Z'sini ve M'sini sütunun bayrağına göre denetler** (GM-39, 7 Aralık 2026; karar 28 ve
-    38, [ADR 9100](9100-data-drivers.md) §5).
+    38, ADR 9100 §5).
     - **Açık.** `kentos-data-gpkg`'nin `insert` ve `update`'i geometriyi sütunun Z ve M bayrağına bakmadan yazıyordu.
       Bayraklar `gpkg_geometry_columns.z` ve `.m`'dedir: 0 yasak, 1 zorunlu, 2 isteğe bağlı. Uygulama yazmadan önce
       denetliyordu (`z_problem`, `m_problem`), sürücü denetlemiyordu. Sürücüyü doğrudan çağıran (Python, eklenti, yeni
@@ -2557,7 +2557,7 @@ uygulamada (3 Aralık 2026) verildi.
       | Mimari | yok | GeoPackage'a yazan bir yüzeyi yoktur |
       | MCP, yapay zekâ ajanı, Python, eklenti | var | aynı komutlar aynı sürücüyü çağırır; kanal geometriyi kendisi yazmaz |
 43. **Sunucu CAD nesnesinin izdüşümünü okumaz; PostGIS kataloğu eski boyut kısıtını okur** (GM-55, 7 Aralık 2026; karar
-    28, [ADR 0006](0006-cad-postgis-source.md), [ADR 9100](9100-data-drivers.md)).
+    28, [ADR 0006](0006-cad-postgis-source.md), ADR 9100).
     - **Sunucunun okuması.** Nesne satırının sütunları (`projects.rs` `FEATURE_COLUMNS`) her satırın geometrisini WKB
       olarak okuyordu. Tanımı kaynak olan satırda (`source_kind = 'cad'`) bu baytlar kullanılmaz: nesne tanımından
       yeniden kurulur (`cad.rs` `from_stored`). Bütün okumalar (`record`) bundan geçer.
@@ -2589,7 +2589,7 @@ uygulamada (3 Aralık 2026) verildi.
       | MCP, yapay zekâ ajanı, Python, eklenti | var | aynı sürücü ve aynı sunucu okuması; kanal okumayı kendisi yapmaz |
 
 44. **Dışa aktarımda “hedef var” Z sorusundan önce gelir; katman dönüşümünün önizlemesi geoit ızgarasını anar** (GM-52,
-    7 Aralık 2026; karar 28, 32 ve 33, [ADR 2500](2500-reproject-preview-shifts-and-reasons.md)).
+    7 Aralık 2026; karar 28, 32 ve 33, ADR 2500).
     - **Soru sırası.** `cad.layers.export` Z sorusunu (`mixed_elevations`, `unfit_elevations`, WGS 84 yazıcılarının
       soruları) hedefin var olduğunu söylemeden önce soruyordu. Kullanıcı önce Z'leri yanıtlıyor, sonra “dosya var”ı
       alıyordu.

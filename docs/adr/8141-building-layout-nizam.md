@@ -1,6 +1,6 @@
 # ADR 8141: Yapı nizamı — İmar durumu'nda; PAİY 5/6, BYKHY 26/4 ve 28/3 onunla
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13, sıra B15; ADR
+- **Durum:** uygulandı (18 Kasım 2026). Plan: bim-plan.md BIM-13, sıra B15; ADR
   [8140](8140-plan-decision-values-into-zoning.md) §6 ("Nizam"), [8139](8139-roof-seat-slab.md) §6 ("Bitişik nizam"),
   [8138](8138-room-finish-coverings.md) §6 ("26/4'ün nizamı"), [8134](8134-roof-covering-fire-class.md) (28/3-b'nin
   uzman incelemesi).

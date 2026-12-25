@@ -1,6 +1,6 @@
 # ADR 0288: Çoklu çizginin yay ikilileri, kenar genişlikleri ve kenar düzenlemeleri
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §8 `CAD-EDIT-02`: “Line/polyline üzerinde arc–line geçişi,
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §8 `CAD-EDIT-02`: “Line/polyline üzerinde arc–line geçişi,
   tangent devam, close/undo, width, eğri düzenleme ve segment conversion desteğini tamamla.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0021 ve 0027 (Çizgi ve Çoklu çizgi), 0258 (kapalı ve genişlikli çoklu çizgi), 0279 (tutamaç menüsü ve
   `cad.entities.vertex`), 0160 (topolojik düzenleme), CLAUDE.md §9.2.

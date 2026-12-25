@@ -1,7 +1,7 @@
 # ADR 8129: Giydirme cephede panel yerine kapı ve pencere
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) B9 (BIM-09'un kalanı: "giydirme
-  cephenin panel yerine kapısı ve penceresi"), [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-03 (IfcCurtainWall satırının
+- **Durum:** uygulandı (18 Kasım 2026). Plan: bim-plan.md B9 (BIM-09'un kalanı: "giydirme
+  cephenin panel yerine kapısı ve penceresi"), ifc-uyum.md IFC-03 (IfcCurtainWall satırının
   kalanı).
 - **Bağlam:** ADR [8070](8070-missing-building-elements.md) §7 (giydirme cephe: ızgara, K45; K19'da "giydirme cepheye
   açıklık konmaz, panelin yerine kapı ve pencere sonraki adımdır"), [0341](0341-openings-doors-and-windows.md) (açıklık duvarında),

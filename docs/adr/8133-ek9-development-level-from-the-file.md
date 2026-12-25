@@ -1,7 +1,7 @@
 # ADR 8133: EK-9'un 7. sorusu, gelişim seviyesi, yazılmış dosyadan
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-14 (Kalan: "7. sorunun gelişim
-  seviyesi ölçülmüyor"), R10 (Md. 14, EK-8); [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-06 (Kalan: "gelişim seviyesi
+- **Durum:** uygulandı (18 Kasım 2026). Plan: bim-plan.md BIM-14 (Kalan: "7. sorunun gelişim
+  seviyesi ölçülmüyor"), R10 (Md. 14, EK-8); ifc-uyum.md IFC-06 (Kalan: "gelişim seviyesi
   kanıtının müellif incelemesi kaydı"), IFC-08.
 - **Bağlam:** ADR [8074](8074-ek9-from-the-written-file.md) (formun 21 sorusu dosyanın olgularından; 7. soru incelemeye
   bırakılmıştı), [8075](8075-bim-permit-package.md) ve [8077](8077-ek9-author-answers-in-the-drawing.md) (paket ve

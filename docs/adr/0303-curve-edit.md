@@ -1,6 +1,6 @@
 # ADR 0303: Eğriyi düzenle
 
-- **Durum:** kabul edildi (2026-10-15). [plan/cad.md](../../plan/cad.md) §8 `CAD-EDIT-17`: “PEDIT/spline edit eşdeğeri; control/fit
+- **Durum:** kabul edildi (2026-10-15). plan/cad.md §8 `CAD-EDIT-17`: “PEDIT/spline edit eşdeğeri; control/fit
   point, knot, tangent, close/open, curve-to-polyline toleransını kapsasın.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0259 (NURBS eğrisi), 0258 (kapalı ve genişlikli çoklu çizgi), 0288 (yay ikilileri ve kenar düzenlemeleri),
   CLAUDE.md §9.2 (araç = komut).

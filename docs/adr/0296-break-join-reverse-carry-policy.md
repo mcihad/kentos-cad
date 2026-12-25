@@ -1,6 +1,6 @@
 # ADR 0296: Kır, Birleştir ve Yönü çevir'de nesnenin taşıdıkları ve ilişkileri; `cad.entities.reverse`
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §8 `CAD-EDIT-10`: “Break at point / iki nokta, join toleransı,
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §8 `CAD-EDIT-10`: “Break at point / iki nokta, join toleransı,
   polyline birleştirme ve direction reverse işlemleri metadata ve ilişki politikasını korusun.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0142 (köşe kotu), 0175 (nesneye bağlı yazı), 0186 §6 (ilişkili tarama), 0224 (köşede ölçü, M), 0249 ve 0263
   (ilişkili ölçü, `along`), 0254 §3–§4 (anlamsal Kır ve Birleştir), 0258 (genişlikli çoklu çizgi), 0260 (nesnenin görünüşü), 0278

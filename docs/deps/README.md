@@ -114,19 +114,6 @@ ui) ve `apps/imza-service`, `apps/imza-agent`.
 - Tek seçimli lisans `self_cell` 1.3.0'dır (“Apache-2.0 OR GPL-2.0-only”). Apache-2.0 ile kullanılır. Copyleft'e bağlı bir kullanım yoktur.
 - Kalan 35'i yalnız başka işletim sistemlerinde derlenen paketlerdir (macOS `core-foundation`, Android `jni` …) ve Linux'ta indirilmediği için taranmadı.
 
-## Web (`apps/web/package.json`)
-
-- **Runtime bağımlılığı yok.** Uygulamanın kendi kodu ve Rust'tan üretilen WASM paketleri dışında tarayıcıya kütüphane gitmez.
-- **Geliştirme araçları.** Aralıklar `package.json`'da, kilitli sürümler `pnpm-lock.yaml`'dadır:
-
-  | Paket | Aralık | Kilitli | Lisans |
-  |---|---|---|---|
-  | typescript | `~6.0.2` | 6.0.3 | Apache-2.0 |
-  | vite | `^8.3.0` | 8.3.0 | MIT |
-  | vitest | `^5.0.1` | 5.0.1 | MIT |
-
-- **Gömülü yazı tipleri** (`apps/web/src/assets/fonts/`): 13 aile. Architects Daughter, Arimo, Barlow, Courier Prime, IBM Plex Mono, IBM Plex Sans, Inter, Noto Sans, Overpass, Plus Jakarta Sans, Quicksand, Roboto ve Source Sans 3'ün hepsi SIL OFL 1.1'dir. Her ailenin `OFL.txt`'i yanındadır. CDN'den yazı tipi alınmaz (CLAUDE.md §8).
-
 ## Gömülü veri
 
 Kod değil, derlemeye giren dış veri. Satırı bağımlılık gibi yazılır: kaynak, sürüm, lisans, kullanan.
@@ -139,21 +126,17 @@ Kod değil, derlemeye giren dış veri. Satırı bağımlılık gibi yazılır: 
 
 | Araç | Sürüm | Kaynak |
 |---|---|---|
-| Rust | 1.100.0, `wasm32-unknown-unknown` hedefiyle (13 Kasım 2026; geçiş: [ADR 8055](../adr/8055-rust-1-100.md)) | `rust-toolchain.toml` |
-| wasm-bindgen-cli | 0.2.128 | crate sürümüyle aynı olmak zorunda (CLAUDE.md §2) |
+| Rust | 1.100.0 (13 Kasım 2026; geçiş: [ADR 8055](../adr/8055-rust-1-100.md)) | `rust-toolchain.toml` |
 | Node, pnpm | 24.16.0, 11.24.0 (referans makinede, 25 Eylül; depoda kilitli değil) | `docs/baseline/` |
 | Python 3 | yalnız standart kitaplık (`decimal`, `fractions`, `math`, `json`, `random`, `re`) | `scripts/fixtures/*.py` bağımsız referans üreticileri; `scripts/python/sdk.py` (Python SDK'sının üreticisi) |
 | CPython | 3.10 ve sonrası (kararlı ABI); SDK'nın çalışma zamanı yalnız standart kitaplık | `python/` paketi `kentos` (ADR 0131) |
 | maturin | 1.15.0 (`>=1.9.4,<2`; MIT OR Apache-2.0), `.run/py` ortamında | `python/pyproject.toml`'un derleme arka ucu; `scripts/python/test.sh` kurar (ADR 0131, sahibin onayı, 28 Eylül) |
-| PostgreSQL + PostGIS | `postgis/postgis:18-3.6` (yerel geliştirme kabı) | ADR 0006 |
 
 ## Aday: kurulmadı, ilgili fazda karar verilecek
 
 | Aday | Görev | Karar yeri |
 |---|---|---|
 | CBOR kodlayıcısı (ör. `ciborium`, `minicbor`), sıkıştırma kodeği | Binary `.kcad` | `FILE-01`, `FILE-07`, `FILE-11`; KCAD v2 ADR'si ([ADR 0011](../adr/0011-kcad-binary-snapshot.md)) |
-| sqlx TLS özelliği (`rustls`) | Üretim veritabanı bağlantısı | `OPS-03` |
-| S3 uyumlu nesne deposu istemcisi | Bulut dosya revizyonları | `SYNC-02`, `SYNC-03` |
 | PROJ, GDAL bağlayıcıları | Dönüşüm ve biçimler (native/sunucu) | `NUM-05`, `NUM-06`, `FMT-04` |
 | Masaüstüne gömülü CPython (konsol, betik paneli); Pyodide | Python | `PY-01`, `PY-02`, `PY-18` (PyO3'ün kendisi ADR 0131 ile kurulu) |
 | MCP uygulaması | AI yüzeyi | `AI-03`, `AI-04` |

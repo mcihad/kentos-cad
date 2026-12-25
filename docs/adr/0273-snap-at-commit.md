@@ -1,6 +1,6 @@
 # ADR 0273: Kenet basma anında yeniden alınır
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §7 `CAD-INPUT-09`: “Pointer commit anında yeniden snap hesaplama
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §7 `CAD-INPUT-09`: “Pointer commit anında yeniden snap hesaplama
   kuralını koru; büyük çizim ve hızlı fare hareketinde eski aday commit edilmesin.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0029 (kenet deposu; CLAUDE.md §4.7: “Kenet pointerdown/up'ta yeniden hesaplanır”), 0271 (Tab ile adaylar).
 - **Web:** ertelendi (ADR 0228); TODOS.md §0.2.

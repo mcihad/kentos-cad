@@ -1,6 +1,6 @@
 # ADR 9404: `.kcad` belge şeması 257'de donar; yeni alan adlı zorunlu uzantıyla, modül verisi modül sürümüyle gelir
 
-- **Durum:** kabul (2026-11-29). [plan/bakim.md](../../plan/bakim.md) BK-60; sahibin onayladığı bakım planının kararı
+- **Durum:** kabul (2026-11-29). plan/bakim.md BK-60; sahibin onayladığı bakım planının kararı
   (“`.kcad`: şema zinciri dondurulur; yeni alanlar modül sürümüne ya da adlı zorunlu uzantıya yazılır”, 28 Kasım 2026).
 - **Kural:** CLAUDE.md §13 (depolama sınırı), §23 (veri doğruluğu); [docs/specs/kcad-v2.md](../specs/kcad-v2.md) §3.6,
   §6.1, §11.

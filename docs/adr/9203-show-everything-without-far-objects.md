@@ -1,6 +1,6 @@
 # ADR 9203: “Tümünü göster” çizimin geri kalanından çok uzaktaki nesneleri saymaz ve söyler
 
-- **Durum:** kabul edildi (2026-11-23). Plan: [plan/render.md](../../plan/render.md) RM-03.
+- **Durum:** kabul edildi (2026-11-23). Plan: plan/render.md RM-03.
 - **İstek:** sahibin sözü (23 Kasım 2026): “veri kaybolmaları var … sahne tam bir CAD gibi gözükmüyor”. Bulgu:
   [ADR 9200](9200-render-engine-research.md) §1.3, ölçü [ADR 9201](9201-render-measurement.md) §3.
 - **Sözleşmeler:**

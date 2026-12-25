@@ -1,6 +1,6 @@
 # ADR 8075: BIM ruhsat paketi — tek yayında PDF/A, IFC ve kontrol formu, dosyadan denetim
 
-- **Durum:** ilk dilim yapıldı (16 Kasım 2026); açık işler §8'de. Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-14; sıra B14.
+- **Durum:** ilk dilim yapıldı (16 Kasım 2026); açık işler §8'de. Plan: bim-plan.md BIM-14; sıra B14.
 - **Bağlam:** ADR [1090](1090-general-2d-sheet-set-and-publication-flow.md) (yayın: hazırlık klasörü, sabitlenen çizim,
   tek adımda yerine taşıma, `yayin.json`), [8037](8037-turkish-title-block-sheet-sets-pdfa.md) (Ruhsat takımı, PDF/A-2b),
   [8065](8065-sheets-from-the-model-gate.md) (paftalar modelden), [8066](8066-2d-permit-package-pdfa.md) (2B paket kuralı,

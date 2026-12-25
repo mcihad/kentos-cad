@@ -5,7 +5,7 @@
   - 2. bölüm: Cephe silmesi ve Duvar harpuştası araçları, şeritte Baca ▾'in altında (§5).
   - Adlar (sahibin isteği, 27 Kasım 2026: "mühendislik terminolojisi isimleri olmalı"): araçlar mimarlıktaki tam
     adlarıyla anılır. "Silme" tek başına bir programda silme işlemi (delete) gibi okunuyordu.
-- **Plan:** [plan/mimari-bim.md](../../plan/mimari-bim.md) MB-11. Karar: [ADR 8171](8171-mimari-3d-section-quality-and-missing-tools.md)
+- **Plan:** plan/mimari-bim.md MB-11. Karar: [ADR 8171](8171-mimari-3d-section-quality-and-missing-tools.md)
   §2.6.
 - **İstek** (sahip, 27 Kasım 2026): "mimari proje çizimlerinde birçok eksik aracımız var". Araştırma raporu (§5): duvar
   profili (silme, oyuk) piyasadaki BIM araçlarında var, KentOS'ta yok.

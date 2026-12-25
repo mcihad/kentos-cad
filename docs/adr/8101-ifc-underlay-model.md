@@ -1,11 +1,11 @@
 # ADR 8101: Altlık model — başka disiplinin IFC modeli projede salt okunur, planda katında kesilmiş, 3B'de gövdesiyle
 
-- **Durum:** uygulandı (17 Kasım 2026), kısmen. Plan: [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-09, [bim-plan.md](../../plan/bim-plan.md)
+- **Durum:** uygulandı (17 Kasım 2026), kısmen. Plan: ifc-uyum.md IFC-09, bim-plan.md
   B18 ("Statik model planda ve 3B'de altlık"). İlk kabulün dört adımı sağlandı (§4); kalanlar §6'da.
 - **Bağlam:** ADR [8061](8061-ifc-viewer-and-reading-engine.md) (okuma motoru, görüntüleyici, §4'ün "altlık olarak ekle"
   isteği), [8073](8073-ifc-viewer-first-slice.md) (görüntüleyicinin ilk dilimi), [8072](8072-buildings-shared-basement-location.md)
   §3 (projenin yerel sistemi ve IFC'nin harita dönüşümü), [8067](8067-building-3d-view-and-room-overlaps.md) (binanın 3B görünümü),
-  [8012](8012-plan-cut-and-overhead.md) (planın kesme yüksekliği), [0207](0207-point-clouds-and-large-data.md) (dış dosyaya
+  [8012](8012-plan-cut-and-overhead.md) (planın kesme yüksekliği), 0207 (dış dosyaya
   başvuran büyük veri), kılavuz §5 (sessiz dönüşüm yok).
 - **Web:** dokunulmadı (ADR 0228); TS türleri üretildi (`ModelUnderlay`, `UnderlayPlacement`, `UnderlayChange`,
   `UnderlayEdit`, `UnderlayEdited`, `ArchSettings`); pencere, plan örtüsü ve Mimari verisi 18'in okuyucusu TODOS.md §0.2'de.

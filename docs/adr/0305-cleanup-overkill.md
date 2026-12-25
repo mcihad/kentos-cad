@@ -1,6 +1,6 @@
 # ADR 0305: Çizimi temizle'de tolerans, eş doğrultulu çizgiler ve rapor
 
-- **Durum:** kabul edildi (2026-10-15). [plan/cad.md](../../plan/cad.md) §8 `CAD-EDIT-19`: “Overkill/cleanup; yinelenen, üst üste,
+- **Durum:** kabul edildi (2026-10-15). plan/cad.md §8 `CAD-EDIT-19`: “Overkill/cleanup; yinelenen, üst üste,
   sıfır uzunluk ve birleşebilir geometriyi öneri/plan olarak sunsun; toleransla düzeltme kaybı raporlansın.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0140 (Çizimi temizle), CLAUDE.md §9.2 (araç = komut; dokunulan araç kurala getirilir), §23.3 (gizli tolerans
   yok).

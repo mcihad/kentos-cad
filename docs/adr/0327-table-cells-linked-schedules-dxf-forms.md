@@ -1,6 +1,6 @@
 # ADR 0327: Tablonun biçimi, formülleri ve alanları; dosyaya bağlı çizelge; açıklamaların DXF biçimleri
 
-- **Durum:** kabul edildi (2026-10-17). [plan/cad.md](../../plan/cad.md) §11 `CAD-ANNO-28`, `29`, `30` (sahibin sözü: “Bitir o
+- **Durum:** kabul edildi (2026-10-17). plan/cad.md §11 `CAD-ANNO-28`, `29`, `30` (sahibin sözü: “Bitir o
   zaman”; 3–4 maddelik gruplar). Kapsamı ben belirledim. Bu grupla plan/cad.md §11 (CAD-ANNO) biter.
 - **Bağlam belgesi:** ADR 0184 (tablo), 0223 (tablo dosyaları), 0325 (yazının alanları), 0317 (blok çizelgesi), 0147 ve 0205
   (ölçünün DXF'i), 0146 ve 0326 (kılavuz), 0253 (komut protokolü).

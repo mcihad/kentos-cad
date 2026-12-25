@@ -178,7 +178,7 @@ Release, Apple M5, `cargo test --release -p kentos-headless --test headless flat
 
 ### CLAUDE.md §0
 
-- **Oda modüllerinin ikinci dilimi: üye ekle ve çıkar, elle değişen, daire ve kat tekrarı (31 Ekim 2026; [ADR 0779](docs/adr/0779-room-modules-members-drift-and-flats.md), ADV-05 [~]).**
+- **Oda modüllerinin ikinci dilimi: üye ekle ve çıkar, elle değişen, daire ve kat tekrarı (31 Ekim 2026; [ADR 0779](0779-room-modules-members-drift-and-flats.md), ADV-05 [~]).**
   `cad.modules.edit`'in `addMembers`'ı (örnekte çizilen nesneler tanıma katılır, öbür bağlı örneklere kendi matrisleriyle
   gelir; kilitli örnek atlanır, sonraki güncellemede eksiklerini alır: geride kalan örnek bütünüyle eşitlenir),
   `removeMembers`'ı (anahtar tanımdan çıkar, verilen nesne kalır, öbür karşılıklar silinir, istisna ya da kilitli olan
@@ -206,7 +206,7 @@ python3 scripts/fixtures/module_flats_cases.py --check; KENTOS_CASES_ONLY=cad.mo
 
 ### plan/architecture-advanced.md ADV-05 (Durum)
 
-_Durum (31 Ekim 2026, [ADR 0775](../docs/adr/0775-room-modules-and-controlled-reuse.md), [ADR 0779](../docs/adr/0779-room-modules-members-drift-and-flats.md)):_
+_Durum (31 Ekim 2026, [ADR 0775](0775-room-modules-and-controlled-reuse.md), [ADR 0779](0779-room-modules-members-drift-and-flats.md)):_
 tek kat, düz duvarlı oda ve bütün daire modülü; tanım ve örnek ayrı, yerleştirme (taban, açı, ayna, kat, evre, numara,
 bina programının bölümü), planlı kaynak güncelleme (geride kalan örnek bütünüyle eşitlenir), yerel istisna,
 bağımsızlaştırma, kaynağı silme; tanımdan sonra üye ekleme ve çıkarma; elle değişen örnek nesnesinin işaretlenmesi ve

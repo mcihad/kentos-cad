@@ -1,6 +1,6 @@
 # ADR 0334: Kısıt modeli ve çözücü
 
-- **Durum:** kabul edildi (2026-10-17). [plan/cad.md](../../plan/cad.md) §13 `CAD-PARAM-01`, `05`, `06` (sahibin sözü: “cad param
+- **Durum:** kabul edildi (2026-10-17). plan/cad.md §13 `CAD-PARAM-01`, `05`, `06` (sahibin sözü: “cad param
   ile devam et ve bitene kadar durma”; beş grubun ilki). Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0249 ve 0263 (ilişkili ölçünün alt nesne başvurusu, `SubPlace`), 0253 (komut protokolü), 0265
   (yeni şemanın altı adımı), 0149 ve [numeric-policy](../specs/numeric-policy.md) (sayısal doğruluk), 0214 (projenin

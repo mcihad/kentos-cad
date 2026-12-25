@@ -2,7 +2,7 @@
 
 - **Durum:** kabul edildi (2026-10-12). Sahibin kararı: “Plan/CAD.md dosyası ile devam edelim”. Bu, planın §24.1'deki ilk iştir
   (TODOS.md `CADP-01`; plan `CAD-AUD-01`–`06`, `11`, `12`). Kapsamı ben belirledim.
-- **Bağlam belgesi:** [plan/cad.md](../../plan/cad.md) §2.3, §3, §4, §5; ADR 0013 ve 0022 (ürün komutları), ADR 0131 (Python SDK),
+- **Bağlam belgesi:** plan/cad.md §2.3, §3, §4, §5; ADR 0013 ve 0022 (ürün komutları), ADR 0131 (Python SDK),
   ADR 0133 (MCP), ADR 0228 (web'e ara, `catalog/v1/additions.json`), `docs/inventory/README.md`.
 - **Web:** gerekmez. Manifest web'in donmuş envanterini okur; web'e dönüşte envanter yeniden üretilince manifest de yeniden yazılır.
 

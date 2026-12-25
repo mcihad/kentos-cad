@@ -1,6 +1,6 @@
 # ADR 0294: Buda ve Uzat'ta AutoCAD'in seçenekleri: Uzantılar, hızlı kipin silmesi, Çit ve Kesişen komutta
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §8 `CAD-EDIT-08`: “Trim/extend; seçili sınırlarla ve hızlı
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §8 `CAD-EDIT-08`: “Trim/extend; seçili sınırlarla ve hızlı
   tüm-sınırlar moduyla, fence/crossing ve edge extension seçenekleriyle çalışsın.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0047 (değiştirme araçları), 0140 (Çit), 0250 (anlamsal Buda ve Uzat), 0278 (kilitli katman), 0291 (projenin
   açı düzeni).

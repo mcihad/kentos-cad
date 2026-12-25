@@ -1,6 +1,6 @@
 # ADR 0326: Çok kollu kılavuz: kollar, blok içerik, bağlı uçlar ve kılavuz stilleri
 
-- **Durum:** kabul edildi (2026-10-17). [plan/cad.md](../../plan/cad.md) §11 `CAD-ANNO-25`, `26`, `27` (sahibin sözü: “Bitir o
+- **Durum:** kabul edildi (2026-10-17). plan/cad.md §11 `CAD-ANNO-25`, `26`, `27` (sahibin sözü: “Bitir o
   zaman”; 3–4 maddelik gruplar). Kapsamı ben belirledim; kaynak modeli ADR 0264 §5'tedir.
 - **Bağlam belgesi:** ADR 0146 (kılavuz), 0205 §7 (ok uçları), 0264 §5 (çok kollu kılavuzun kaynak modeli), 0249 ve 0263 (alt
   nesne başvurusu), 0175 (bağlı yazı), 0183 ve 0322 (stiller), 0323 (ölçekli açıklamalar).

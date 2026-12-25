@@ -2,7 +2,7 @@
 
 - **Durum:** kabul edildi (2026-11-30). Kaynak: kullanım incelemesi, 30 Kasım 2026, dördüncü tur (Harita CAD çizim
   araçları; `gis-eksik-30-11-2026.md`, G30-15 P2, G30-16 P2, G30-17 P2).
-- **İlgili:** [ADR 9315](9315-harita-point-layer-balastro.md) (Harita'nın Nokta katmanı), [ADR 0117](0117-desktop-ribbon-bar-and-menus.md)
+- **İlgili:** ADR 9315 (Harita'nın Nokta katmanı), [ADR 0117](0117-desktop-ribbon-bar-and-menus.md)
   (bölünmüş düğmede son seçilen üstte), [ADR 0152](0152-survey-points.md) (Nokta aracı), ADR 0017 (tek tuşlar).
 
 ## Bağlam

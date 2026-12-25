@@ -4,8 +4,8 @@
   P1).
 - **Değişiklik (2026-12-01):** TAKS ve KAKS tek işarettir (TAKS/KAKS) ([ADR 9399](9399-taks-kaks-one-sign.md)).
 - **İlgili:** [ADR 9377](9377-place-a-library-symbol.md) (nesnenin kendi sembol boyu ve dönüşü),
-  [ADR 9376](9376-mpyy-symbols-read-the-zoning-profile-fields.md) (MPYY işaretleri profilin alan adlarını okur),
-  [ADR 4240](4240-zoning-symbol-from-decision.md) (Sembolü karardan ver), [ADR 1420](1420-zoning-plan-typed-check.md)
+  ADR 9376 (MPYY işaretleri profilin alan adlarını okur),
+  ADR 4240 (Sembolü karardan ver), ADR 1420
   (İmar planı denetimi), [ADR 0175](0175-labels-to-text.md) §4 (bağlı yazı nesnesini izler),
   [ADR 9404](9404-kcad-schema-frozen.md) (adlı zorunlu uzantı).
 

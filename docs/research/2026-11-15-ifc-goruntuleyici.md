@@ -3,7 +3,7 @@
 *KentOS CAD · `kentos-ifc` ve masaüstü için · Kaynaklara erişim: 15 Kasım 2026 · Plan dalı `0ea04d0f6`; 3B sahne,
 pencere ve modül olguları `main` `8dba344ba`*
 
-Bu not [ADR 8061](../adr/8061-ifc-viewer-and-reading-engine.md)'in ve [plan/ifc-uyum.md](../../plan/ifc-uyum.md)'deki
+Bu not [ADR 8061](../adr/8061-ifc-viewer-and-reading-engine.md)'in ve plan/ifc-uyum.md'deki
 IFC-07, IFC-09 ve IFC-12'nin dayanağıdır. Yönetmelik tarafı [öbür notta](2026-11-15-bim-ifc-yonetmelik.md) durur.
 
 ## 0. Soru, yöntem ve işaretler
@@ -102,7 +102,7 @@ Kaynak: GitHub'ın lisans alanı ve crates.io araması (15 Kasım 2026).
 | 3B çizici | [`crates/render/wgpu/src/scene3d`](../../crates/render/wgpu/src/scene3d/mod.rs) | Derinlik tamponu, saydam geçiş, bellek bütçesi; yüz ayıklaması kapalı, yani iki yüz de çizilir (`main`'de `cull_mode: None`) |
 | 3B görünüm penceresi | [`scene3d_window.rs`](../../apps/desktop/src/shell/scene3d_window.rs) | Bugün Yol'un arazisini ve koridorunu gösterir: yörünge, kaydırma, yaklaşma, hazır bakışlar |
 | Ayrı işletim sistemi penceresi | `apps/desktop/src/shell/windows/` (`main`'de, ADR 8060) | Bir yüzeyin ikinci ekrana alınması; tek uygulama durumu |
-| Modüller ve Launcher | [`crates/native/launch`](../../crates/native/launch/src/module.rs), ADR [0800](../adr/0800-kentos-launcher.md), [0801](../adr/0801-kentos-modules-and-their-programs.md), [0802](../adr/0802-strict-module-separation.md) | Tek program dosyası adına göre Mimari, Harita, GIS ya da Yol olur; her biri ayrı uygulama |
+| Modüller ve Launcher | [`crates/native/launch`](../../crates/native/launch/src/module.rs), ADR 0800, [0801](../adr/0801-kentos-modules-and-their-programs.md), [0802](../adr/0802-strict-module-separation.md) | Tek program dosyası adına göre Mimari, Harita, GIS ya da Yol olur; her biri ayrı uygulama |
 | IFC çekirdeği | [`crates/shared/ifc`](../../crates/shared/ifc/src/lib.rs) | Yazıcı, adlar, koordinat sistemi, kontrol formu; okuyucu yok |
 | Bağımsız başvuru | [`arch_ifc_check.py`](../../scripts/fixtures/arch_ifc_check.py) | IfcOpenShell ile şema denetimi; ürünle dağıtılmaz |
 | Bağımlılık yönü denetimi | [`scripts/arch/deps.mjs`](../../scripts/arch/deps.mjs) (ADR 0010) | `crates/shared/` altındaki her paket yerel hedef ve wasm32 için denetlenir; Iced, wgpu, tarayıcı bağlamaları ve sunucu çalışma zamanları yasaktır. Yeni bir paket bir gruba bilerek yerleştirilmeden denetim geçmez |

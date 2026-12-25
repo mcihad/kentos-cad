@@ -1,7 +1,7 @@
 # 1261 — Topolojik düzenleme: kilitli komşuda durdur
 
 Tarih: 2026-11-06. plan/map-cad.md MAP-07 (“kilitli/yetkisiz komşuda kısmi tutarsız veri yerine açıklanabilir ret”).
-Durum: taslak. İlgili: [ADR 0160](0160-topological-editing.md) §2 (kilitli komşu ayrılır), [ADR 1260](1260-topology-quality-review-and-repair-recipe.md).
+Durum: taslak. İlgili: [ADR 0160](0160-topological-editing.md) §2 (kilitli komşu ayrılır), ADR 1260.
 
 ## Dayanak
 

@@ -1,7 +1,7 @@
 # ADR 8115: IFC model eşlemesi pencerenin iş parçacığından çıkar; büyük modelde süresi ve bütçesi
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-08'in kalanı ("model eşlemesinin
-  bütçesi"), [bim-plan.md](../../plan/bim-plan.md) B13 ve §7'nin "Büyük modelde (100 daire) dışa aktarma süresi ve belleği"
+- **Durum:** uygulandı (18 Kasım 2026). Plan: ifc-uyum.md IFC-08'in kalanı ("model eşlemesinin
+  bütçesi"), bim-plan.md B13 ve §7'nin "Büyük modelde (100 daire) dışa aktarma süresi ve belleği"
   satırı ("Bütçe sıradaki iş; eşleme pencerenin iş parçacığından çıkar").
 - **Bağlam:** ADR [8074](8074-ek9-from-the-written-file.md) §3 (Denetim'in EK-9 formu: modelin eşlemesi pencerenin iş
   parçacığında, dosyanın yazılıp okunması ve kural öbüründe) ve §6 (100 dairede taban: eşleme 3,1 s); ADR

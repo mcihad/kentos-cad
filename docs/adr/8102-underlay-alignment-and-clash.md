@@ -1,7 +1,7 @@
 # ADR 8102: Altlık modeli denetle — katlar, akslar, aynı yerde duran ve çakışan elemanlar; başka datum geometriden önce durdurur
 
-- **Durum:** uygulandı (17 Kasım 2026), kısmen. Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-17, B19 ("Dış disiplin ve
-  çakışma"); [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-10'un hizalama maddesi. BIM-17'nin ilk kabulü sağlandı (§4); bulgunun
+- **Durum:** uygulandı (17 Kasım 2026), kısmen. Plan: bim-plan.md BIM-17, B19 ("Dış disiplin ve
+  çakışma"); ifc-uyum.md IFC-10'un hizalama maddesi. BIM-17'nin ilk kabulü sağlandı (§4); bulgunun
   açık sorun biçimiyle (BCF) dışa verilmesi IFC-10'un işidir (§6).
 - **Bağlam:** ADR [8101](8101-ifc-underlay-model.md) (altlık model, yerleştirme K157–K158), [8061](8061-ifc-viewer-and-reading-engine.md)
   §5 (gövdeler float64 köken etrafında float32 köşeler), [8076](8076-ifc-mandatory-fields-complete.md) (bölüm binasının IFC'si,

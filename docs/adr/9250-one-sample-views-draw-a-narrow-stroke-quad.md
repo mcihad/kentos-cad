@@ -1,7 +1,7 @@
 # ADR 9250: Tek örnekli görünüm çizgiyi dar dörtgenle çizer
 
 - **Durum:** kabul edildi (2026-11-25).
-- **Plan:** [plan/render.md](../../plan/render.md) RM-10, resmi değiştirmeyen hız.
+- **Plan:** plan/render.md RM-10, resmi değiştirmeyen hız.
 - **İstek:**
   - kabul ölçütü: “Kamera değişikliğinden onu gösteren kareye ≤ 16 ms”;
   - 24 Kasım: “kaliteden ödün verilmez”.

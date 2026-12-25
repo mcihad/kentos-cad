@@ -1,7 +1,7 @@
 # ADR 8114: EK-9 Tablo 9.2 — öbür disiplinlerin modelleri için kalite kontrol formu, paket incelemesinde
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-08'in kalanı ("EK-9 Tablo 9.2"),
-  [bim-plan.md](../../plan/bim-plan.md) B13; idare incelemesi B20 (ADR [8104](8104-administration-package-review.md)).
+- **Durum:** uygulandı (18 Kasım 2026). Plan: ifc-uyum.md IFC-08'in kalanı ("EK-9 Tablo 9.2"),
+  bim-plan.md B13; idare incelemesi B20 (ADR [8104](8104-administration-package-review.md)).
 - **Bağlam:** ADR [8074](8074-ek9-from-the-written-file.md) (formun 21 sorusu yazılmış dosyanın olgularından; §8: "EK-9
   Tablo 9.2 … disiplin modelleri geldiğinde"), [8104](8104-administration-package-review.md) (gelen paketin incelemesi), [8101](8101-ifc-underlay-model.md)
   (statik altlık modeller).

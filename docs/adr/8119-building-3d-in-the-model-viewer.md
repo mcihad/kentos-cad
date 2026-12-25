@@ -1,7 +1,7 @@
 # ADR 8119: Binanın 3B görünümü görüntüleyicinin içinde: ağaç, özellikler, kesit; model çizimden canlı
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-06 (3B görünüm),
-  [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-12 (görüntüleyici). Sahibin bildirimi: 3B görünümde sağdaki ve soldaki
+- **Durum:** uygulandı (18 Kasım 2026). Plan: bim-plan.md BIM-06 (3B görünüm),
+  ifc-uyum.md IFC-12 (görüntüleyici). Sahibin bildirimi: 3B görünümde sağdaki ve soldaki
   bölmeler yoktu. Sahibin seçimi: “3B görünüm'e paneller”. Mimari çizimde 3B görünüm görüntüleyicinin bileşeniyle açılır;
   model çizimden canlı kurulur. Yol çizimlerinin 3B görünümü değişmez.
 - **Bağlam:** ADR [8067](8067-building-3d-view-and-room-overlaps.md) §9 (binanın 3B görünümü),

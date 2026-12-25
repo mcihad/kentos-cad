@@ -15,7 +15,7 @@ Live-3'ün yalnız aşağıda listelenen akışları doğrulanır. Tamamlanmamı
 kapılara başarı yazılmaz.
 
 Karar ve veri modeli [ADR0695](../../adr/0695-associative-wall-dimension-sets.md),
-açık plan [architecture.md](../../../plan/architecture.md) içindedir. Çalışma
+açık plan architecture.md içindedir. Çalışma
 `main` üzerinde, dondurulmuş GUI kayıtlarının tabanı
 `b793dd770c85d7357b0e7f2ad6277600df79f81d` ve o anda kaydedilmiş kaynak
 karmalarıyla tanımlanır. Bu taban tek başına yeni üretim değişikliklerini

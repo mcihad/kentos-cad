@@ -1,6 +1,6 @@
 # ADR 9199: Masaüstünü paketlere bölme: çekirdek ve modül paketleri
 
-- **Durum:** kabul edildi (2026-11-23); plan [plan/ayrim.md](../../plan/ayrim.md) AY-07. [ADR 9195](9195-module-separation.md)
+- **Durum:** kabul edildi (2026-11-23); plan plan/ayrim.md AY-07. [ADR 9195](9195-module-separation.md)
   §6'nın kalanını (kabuğun modüllere bağı, taban) uygular.
 - **İstek:** sahibin planı (23 Kasım 2026): modüller ayrı programlara bölünebilecek kadar gevşek bağlı olsun; hepsi bir
   arada program bütün paketleri, modül programı yalnız kendininkini taşısın.

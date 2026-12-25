@@ -1,6 +1,6 @@
 # ADR 8145: Binanın kendi taşıyıcı sistemi — 28/1-d, 22/1-m, 5/8 ve 20/8-j blok blok
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13, sıra B15; ADR
+- **Durum:** uygulandı (18 Kasım 2026). Plan: bim-plan.md BIM-13, sıra B15; ADR
   [8094](8094-structural-system-traditional-cut-stone.md) §6 ("Blok başına taşıyıcı sistem: bina programının binasında;
   bugün projenin bütün binalarının").
 - **Bağlam:** ADR 8094 (taşıyıcı sistem, geleneksel kesme taş yığma; 22/1-m ve 28/1-d), [8095](8095-thick-stone-walls-out-of-emsal.md)

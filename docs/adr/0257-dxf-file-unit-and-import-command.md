@@ -1,6 +1,6 @@
 # ADR 0257: DXF'te dosyanın birimi, blok birimi ve içe almanın komutu
 
-- **Durum:** kabul edildi (2026-10-13). [plan/cad.md](../../plan/cad.md) §6 `CAD-DATA-07`; §16 `CAD-IO-25` ve `CAD-IO-26`'nın DXF içe
+- **Durum:** kabul edildi (2026-10-13). plan/cad.md §6 `CAD-DATA-07`; §16 `CAD-IO-25` ve `CAD-IO-26`'nın DXF içe
   alma kısmı. Kapsamı ben belirledim (sahibin sözleri: “CAD data bölümüne geç ve orayı tamamla”; “Araç = komut” kuralı, 13 Ekim:
   dokunulan araç komuta getirilir).
 - **Bağlam belgesi:** ADR 0165 §2 (çizim birimi; DXF ve birim), 0256 §1 (birim kuralı `kentos_contracts::units`), 0144 §5 (DXF

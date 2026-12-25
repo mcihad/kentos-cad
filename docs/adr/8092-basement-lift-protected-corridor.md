@@ -1,6 +1,6 @@
 # ADR 8092: Bodruma inen asansör — korunmuş koridor ya da yangın güvenlik holü (BYKHY 62/4)
 
-- **Durum:** uygulandı (17 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13; ADR
+- **Durum:** uygulandı (17 Kasım 2026). Plan: bim-plan.md BIM-13; ADR
   [8087](8087-shafts-elevators-roofs.md) §6 ("62/4'ün öbür cümleleri: … bodruma inen asansörün korunmuş koridor ya da
   yangın güvenlik holünden ulaşılması").
 - **Bağlam:** ADR [8087](8087-shafts-elevators-roofs.md) (asansör kapısı, geçit, 62/4'ün ilk cümlesi),

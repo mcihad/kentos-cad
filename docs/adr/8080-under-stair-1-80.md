@@ -1,7 +1,7 @@
 # ADR 8080: Merdiven altı 1,80 m — net alandan düşülmesi ve kapatılması
 
-- **Durum:** uygulandı (17 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13 ("merdiven altı 1,80 m");
-  [architecture-advanced.md](../../plan/architecture-advanced.md) ADV-22'nin kalanı; ADR
+- **Durum:** uygulandı (17 Kasım 2026). Plan: bim-plan.md BIM-13 ("merdiven altı 1,80 m");
+  architecture-advanced.md ADV-22'nin kalanı; ADR
   [8029](8029-regulation-areas-of-independent-units.md)'un "Merdiven altında 1,80 m'den alçak yerin net alandan
   düşülmesi (merdivenin kesitinden)" sonraki adımı.
 - **Bağlam:** ADR [8029](8029-regulation-areas-of-independent-units.md) (bağımsız bölüm alanları), [8042](8042-section-derived-from-a-section-mark.md)

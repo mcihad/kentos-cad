@@ -1,6 +1,6 @@
 # ADR 0258: Kapalı ve genişlikli çoklu çizgi
 
-- **Durum:** kabul edildi (2026-10-13). [plan/cad.md](../../plan/cad.md) §6 `CAD-DATA-18` ve `CAD-DATA-19`. Kapsamı ben belirledim
+- **Durum:** kabul edildi (2026-10-13). plan/cad.md §6 `CAD-DATA-18` ve `CAD-DATA-19`. Kapsamı ben belirledim
   (sahibin sözleri: “CAD data bölümüne geç ve orayı tamamla”; “Araç = komut” kuralı, 13 Ekim).
 - **Bağlam belgesi:** ADR 0142 (köşe kotu ve düzenlemelerde taşınması), 0174 (çok parçalı çizgi), 0139 (nesnenin çizgi kalınlığı),
   0257 (DXF içe almanın komutu), 0025 ve `docs/specs/kcad-v2.md` (KCAD v2), 0090 (stil motoru), 0256 (birimler).

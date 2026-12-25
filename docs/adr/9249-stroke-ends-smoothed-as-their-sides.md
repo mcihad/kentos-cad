@@ -1,7 +1,7 @@
 # ADR 9249: Çizginin uçları yanları gibi yumuşar
 
 - **Durum:** kabul edildi (2026-11-25).
-- **Plan:** [plan/render.md](../../plan/render.md) RM-15'in açık maddesi: uçların yarım basamağı
+- **Plan:** plan/render.md RM-15'in açık maddesi: uçların yarım basamağı
   ([ADR 9247](9247-stroke-quads-as-strips-with-a-narrower-margin.md)'de bulundu).
 - **İstek:** 24 Kasım, “kaliteden ödün verilmez”.
 - **Sözleşmeler:**

@@ -1,6 +1,6 @@
 # ADR 9224: Görsel uygunluk: düzenleme ve duvar ayrıntısı, baştan çizilenle aynı
 
-- **Durum:** kabul edildi (2026-11-25). Plan: [plan/render.md](../../plan/render.md) RM-16, 2. adım.
+- **Durum:** kabul edildi (2026-11-25). Plan: plan/render.md RM-16, 2. adım.
 - **İstek:**
   - sahibin 24 Kasım bildirimi: pencere ve kapı ancak yakınlaştırınca görünüyordu ([ADR 9221](9221-objects-the-store-draws-anew.md));
   - “Bu yazılımlar kaliteden ödün verilmemesi gereken yazılımlar” ([ADR 9222](9222-quality-is-not-traded-for-speed.md));

@@ -1,6 +1,6 @@
 # ADR 8157: Bina yüksekliği ile kat adedinin tahvili — PAİY 9/1-c
 
-- **Durum:** uygulandı (19 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13, sıra B15; ADR
+- **Durum:** uygulandı (19 Kasım 2026). Plan: bim-plan.md BIM-13, sıra B15; ADR
   [8098](8098-plan-building-height-and-storeys.md) §6, [8153](8153-plinth-level-4-1-yyy.md) §6,
   [8154](8154-rules-by-building-zero.md) §6 ("Tahvil (9/1-c): planın yalnız birini verdiği durumda bina yüksekliği ile
   kat adedinin birbirine çevrilmesi").

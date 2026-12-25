@@ -1,6 +1,6 @@
 # ADR 0282: AutoCAD takma adları profili
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §7 `CAD-INPUT-18`: “İngilizce AutoCAD alışkanlıkları için
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §7 `CAD-INPUT-18`: “İngilizce AutoCAD alışkanlıkları için
   desteklenen alias profili sun; KentOS'un Türkçe adları ve klavye sözleşmesi korunmalı.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0017 ve 0018 (komut satırı, tek tuş kısayolları, yazılan ad), 0023 (tipli ayarlar), 0147 §7 (yöntemin takma
   adı), 0228 §4 (yeni arayüz kayıtları `catalog/v1`'de), CLAUDE.md §4.5–§4.6.

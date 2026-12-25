@@ -1,6 +1,6 @@
 # ADR 8083: Kat yüksekliği ve kapılar başvuru gününün hâliyle — PAİY 28/1-c, 39/1
 
-- **Durum:** uygulandı (17 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13 ("28/1-c ve 39/1'in tarihli
+- **Durum:** uygulandı (17 Kasım 2026). Plan: bim-plan.md BIM-13 ("28/1-c ve 39/1'in tarihli
   hâlleri"); ADR [8078](8078-regulation-rule-set-by-application-date.md)'in sıradaki adımı ("Öbür tarihli maddeler:
   28/1-c (12.8.2023) ve 39/1 (13.8.2025) Rust'ta tek hâlle okunuyor; geçiş hükümleri okunmadan hâlleri ayrılmaz").
 - **Bağlam:** ADR [8033](8033-regulation-rules-rooms-storeys-doors.md) (Rust'taki ilk kurallar), [8034](8034-regulation-stairs-shafts-elevators-local-rules.md)

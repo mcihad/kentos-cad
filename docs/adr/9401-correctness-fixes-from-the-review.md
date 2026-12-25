@@ -1,18 +1,18 @@
 # ADR 9401: İncelemenin doğruluk düzeltmeleri
 
-- **Durum:** kabul edildi (2026-11-28). [plan/bakim.md](../../plan/bakim.md) Aşama 1, BK-10…BK-19.
+- **Durum:** kabul edildi (2026-11-28). plan/bakim.md Aşama 1, BK-10…BK-19.
 - **Kural:** CLAUDE.md §7 (belge değişikliği geri alınabilir; düzenleme bütün yazılır ya da hiç), §8 (hata iletisi),
   §20.2 (geç kalan sonuç başka belgenin üstüne uygulanmaz), §23 (sayısal doğruluk), §25 kural 6 (veri yalnız komutla
   değişir).
 - **İlgili:** [ADR 9400](9400-maintenance-plan.md) (bakım planı), [ADR 0253](0253-command-protocol.md)
-  (komut adımı ve kayıt), [ADR 0560](0560-maplibre-style-exchange.md) (MapLibre stilinin okuma kuralı),
-  [ADR 9113](9113-query-layers.md) (sorgu katmanı).
+  (komut adımı ve kayıt), ADR 0560 (MapLibre stilinin okuma kuralı),
+  ADR 9113 (sorgu katmanı).
 - **Ürün:** hata düzeltmeleri; her biri aşağıda. **`.kcad`:** değişmedi. **Sözleşme:** madde madde yazılı.
 - **Bağımlılık:** yeni dış bağımlılık yok. `kentos-maplibre` artık `kentos-svg-core`'a bağlı (§3.5).
 
 ## Bağlam
 
-28 Kasım 2026 incelemesi ([plan/bakim.md](../../plan/bakim.md) “A. Doğruluk”) on bir doğruluk bulgusu çıkardı. Her
+28 Kasım 2026 incelemesi (plan/bakim.md “A. Doğruluk”) on bir doğruluk bulgusu çıkardı. Her
 düzeltme ayrı commit'tir ve düzeltmeden önce kırmızı olan bir sınamayla gelir. Bu ADR her birinin kararını tutar.
 
 ## Kararlar
@@ -163,7 +163,7 @@ Bugünkü açık, metnin tek deyim olmasıyla kapanıyor; yetkilendirici ayrı b
 
 #### 3.5 MapLibre: her CSS renk adı okunur, renk olmayan değer söylenir
 
-**Bulgu.** [ADR 0560](0560-maplibre-style-exchange.md) §7 stilin renklerini CSS renkleri olarak tanımlar (“adlı
+**Bulgu.** ADR 0560 §7 stilin renklerini CSS renkleri olarak tanımlar (“adlı
 renkler” dahil) ve “renk okunamazsa katman alınmaz” der. Kod ikisini de tutmuyordu:
 
 - Okuyucu 15 renk adı biliyordu. MapLibre'nin belirtimi CSS'in bütün adlarına izin verir.

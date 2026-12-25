@@ -1,7 +1,7 @@
 # ADR 8169: Eğrisel aks ağı IFC'de RADIAL ızgara; aksların eğrisi
 
-- **Durum:** uygulandı (19 Kasım 2026). Plan: [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-03 ("Kalan: RADIAL aks"),
-  [bim-plan.md](../../plan/bim-plan.md) B9.
+- **Durum:** uygulandı (19 Kasım 2026). Plan: ifc-uyum.md IFC-03 ("Kalan: RADIAL aks"),
+  bim-plan.md B9.
 - **Bağlam:** ADR 0725 (eğrisel aks ağı: merkez, ilk açı, dönüşler, ilk yarıçap, halkalar, uzatma; ışınsal aks
   merkezi geçmez), 8070 §4 (aks ızgarası: ilk düz aksa paralel olanlar U, öbürleri V; RECTANGULAR ya da IRREGULAR;
   tek yönlü akslar dışarıda), 8071 §1 (yaylar gerçek yay), 8072 §2 (bina dosyasında akslar binanın), 8102 (altlık

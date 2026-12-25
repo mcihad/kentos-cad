@@ -1,7 +1,7 @@
 # ADR 9242: Düz çizginin parçaları ve köşeleri bir kez boyanır
 
 - **Durum:** kabul edildi (2026-11-25).
-- **Plan:** [plan/render.md](../../plan/render.md) RM-15'in açık maddesi. RM-08'in gerçek pencere doğrulamasında bulundu
+- **Plan:** plan/render.md RM-15'in açık maddesi. RM-08'in gerçek pencere doğrulamasında bulundu
   ([ADR 9241](9241-batches-drawn-by-the-cells-a-view-meets.md) §3).
 - **İstek:** 24 Kasım: “kaliteden ödün verilmez”.
 - **Sözleşmeler:**

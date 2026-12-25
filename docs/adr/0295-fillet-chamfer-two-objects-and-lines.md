@@ -1,6 +1,6 @@
 # ADR 0295: Köşe yuvarla ve Pah'ta iki nesnenin düz kenarları ve çizgilerin tüm köşeleri
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §8 `CAD-EDIT-09`: “Fillet/chamfer; iki nesne, polyline, all corners,
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §8 `CAD-EDIT-09`: “Fillet/chamfer; iki nesne, polyline, all corners,
   radius 0, no-trim ve geçersiz köşe durumlarını kapsasın.” Kapsamı ben belirledim. Sahibin bildirimi (14 Ekim): Tüm köşeleri yuvarla
   ayrı çizgilerle (doğrularla) çizilmiş şekilde çalışmıyordu.
 - **Bağlam belgesi:** ADR 0250 (anlamsal Köşe yuvarla ve Pah), 0047, 0258 (kapalı çoklu çizgi).

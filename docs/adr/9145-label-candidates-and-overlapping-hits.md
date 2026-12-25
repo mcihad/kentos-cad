@@ -1,6 +1,6 @@
 # ADR 9145: Etiket denetimi adayları ve nedenleri söyler; Bilgi örtüşen nesneleri sayar
 
-- **Durum:** kabul edildi (2026-11-22); adım VY-44. Plan: [plan/veri.md](../../plan/veri.md) VY-44.
+- **Durum:** kabul edildi (2026-11-22); adım VY-44. Plan: plan/veri.md VY-44.
 - **İstek:** sahibin sözü (22 Kasım 2026): “gis-finish dosyasındaki maddeleri yap”. Belediye kullanım değerlendirmesinin
   13. maddesi (P1):
   - yol ekseninin tamponla örtüştüğü yerde Bilgi kartı “Çoklu çizgi · durum planlı” dedi; nesnenin hangi katmana ya da

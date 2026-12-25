@@ -1,6 +1,6 @@
 # ADR 0251: Pafta kitabı projenin dosyasında; cihazdaki kitaplardan göç
 
-- **Durum:** kabul edildi (2026-10-13). [plan/cad.md](../../plan/cad.md) §24.1'in dokuzuncu işi (TODOS.md `CADP-09`; plan
+- **Durum:** kabul edildi (2026-10-13). plan/cad.md §24.1'in dokuzuncu işi (TODOS.md `CADP-09`; plan
   `CAD-SHEET-01`–`04`, `05`'in sahiplik ve geri alma kısmı). Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0164 (pafta düzeni), [docs/sheet/integration.md](../sheet/integration.md) §6.1–6.2, ADR 0025
   (KCAD v2), ADR 0031 ve 0038 (dosya projeleri), ADR 0043 (masaüstünün bulut eşitlemesi), ADR 0092 (projenin stil kitaplığı:

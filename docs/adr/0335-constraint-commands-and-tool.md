@@ -1,6 +1,6 @@
 # ADR 0335: Kısıt komutları ve aracı
 
-- **Durum:** kabul edildi (2026-10-17). [plan/cad.md](../../plan/cad.md) §13 `CAD-PARAM-02`, `03`, `07` (sahibin sözü: “cad param
+- **Durum:** kabul edildi (2026-10-17). plan/cad.md §13 `CAD-PARAM-02`, `03`, `07` (sahibin sözü: “cad param
   ile devam et ve bitene kadar durma”; beş grubun ikincisi). Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0334 (kısıt modeli ve çözücü), 0253 (komut protokolü), 0249 ve 0276 (parça seçimi), 0244 (işlem
   manifesti), CLAUDE.md §9.2 (araç = komut).

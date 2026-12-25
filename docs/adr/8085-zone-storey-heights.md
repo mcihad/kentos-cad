@@ -1,6 +1,6 @@
 # ADR 8085: Bölge — kat yükseklikleri planın kullanımına göre (PAİY 28/1-a, b, c, ç)
 
-- **Durum:** uygulandı (17 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13 ("bölge türü"); ADR
+- **Durum:** uygulandı (17 Kasım 2026). Plan: bim-plan.md BIM-13 ("bölge türü"); ADR
   [8033](8033-regulation-rules-rooms-storeys-doors.md) Sonraki adımlar ("Projede … bölge türü (ticaret, karma, konut)"),
   [8034](8034-regulation-stairs-shafts-elevators-local-rules.md) §Sonraki ("Sivas 28/1-a, b, ç ticaret ve karma bölge kat
   yükseklikleri"), [8083](8083-dated-storey-height-and-doors.md) §6.

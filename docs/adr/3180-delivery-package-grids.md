@@ -5,7 +5,7 @@ kaynaklar + kullanılan profil/ızgara bilgisi + kayıp/kalite raporu taşısın
 bilgisi bu ADR'de yoktur.”
 
 İlgili:
-- [ADR 0506](0506-relative-sources-and-package.md), [0558](0558-institution-profile-import-migration-mapping.md),
+- [ADR 0506](0506-relative-sources-and-package.md), 0558,
   [2780](2780-delivery-package-open-files.md): Paketle, profiller, devir dosyaları;
 - [ADR 0168](0168-custom-crs-and-datum-transforms.md) §3: datum seçimi ve NTv2 ızgarası (`GridChoice`);
 - [ADR 0519](0519-vertical-crs-and-epoch.md), [ADR 0631](0631-geoid-velocity-and-vertical-statements.md): yüksekliklerin geoit modeli, cihazın

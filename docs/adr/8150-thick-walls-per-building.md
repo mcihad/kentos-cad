@@ -1,6 +1,6 @@
 # ADR 8150: Kalın taş duvarlar bina bina — 5/8 ve 20/8-j her binanın kendi katlarıyla
 
-- **Durum:** uygulandı (19 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13, sıra B15; ADR
+- **Durum:** uygulandı (19 Kasım 2026). Plan: bim-plan.md BIM-13, sıra B15; ADR
   [8145](8145-structure-per-building.md) §6 ("Kalın taş duvarların bina bina toplamı (olgularda binaya göre): birden çok
   geleneksel bina uzman incelemesinden çıkar").
 - **Bağlam:** ADR [8095](8095-thick-stone-walls-out-of-emsal.md) (kalın taş duvarlar 5/8, 20/8-j), 8145 (binanın kendi

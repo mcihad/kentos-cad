@@ -1,6 +1,6 @@
 # Mimari araştırması — 7 Kasım 2026
 
-[plan/architecture-advanced.md](../../../plan/architecture-advanced.md)'nin ikinci turunun ham notları. Kod tabanı
+plan/architecture-advanced.md'nin ikinci turunun ham notları. Kod tabanı
 `e40e6dae0`, dal `arch-adv-ileri`. Plan bu notlardan derlendi; plana giren kritik iddialar ayrıca kodda ya da resmî
 metinde doğrulandı (planda ✓).
 

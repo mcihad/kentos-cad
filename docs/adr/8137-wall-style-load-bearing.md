@@ -1,6 +1,6 @@
 # ADR 8137: Duvar stilinin taşıyıcılığı
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13 (Kalan: "duvar stilinin
+- **Durum:** uygulandı (18 Kasım 2026). Plan: bim-plan.md BIM-13 (Kalan: "duvar stilinin
   taşıyıcılığı"), sıra B15; ADR [8090](8090-declared-load-bearing-and-escape-roof.md) §6 ("stil işleminin 'alan yoksa
   sil' anlamını 'alan yoksa kalır'a çevirmek bir sözleşme kararıdır").
 - **Bağlam:** ADR [8068](8068-fire-performance-material-declarations.md) (duvar stilinin yangın sınıfı, duvarlar

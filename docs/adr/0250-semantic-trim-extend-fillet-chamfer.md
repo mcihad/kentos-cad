@@ -1,6 +1,6 @@
 # ADR 0250: Anlamsal Buda, Uzat, Köşe yuvarla ve Pah; yerleriyle ilişkili ölçü
 
-- **Durum:** kabul edildi (2026-10-13). [plan/cad.md](../../plan/cad.md) §24.1'in beşinci işi (TODOS.md `CADP-05`; plan
+- **Durum:** kabul edildi (2026-10-13). plan/cad.md §24.1'in beşinci işi (TODOS.md `CADP-05`; plan
   `CAD-CMD-03`, `04`, `06`). Kalıp Ötele'ninkidir ([ADR 0246](0246-semantic-offset-command.md)). Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0047 (değiştirme araçları), ADR 0140 (Çit, tüm köşeler), ADR 0249 (alt nesne başvuruları ve ilişkili ölçü).
 - **Web:** ertelendi (ADR 0228); gerekenler TODOS.md §0.2'de.

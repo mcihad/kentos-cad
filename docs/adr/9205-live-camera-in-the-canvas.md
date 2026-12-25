@@ -1,6 +1,6 @@
 # ADR 9205: Kamera ve jestler tuvalde; arayüz her tekerlek çentiğinde yeniden kurulmaz
 
-- **Durum:** kabul edildi (2026-11-23). Plan: [plan/render.md](../../plan/render.md) RM-05.
+- **Durum:** kabul edildi (2026-11-23). Plan: plan/render.md RM-05.
 - **İstek:** sahibin sözü (23 Kasım 2026): “arayüz ve çizim tuvali tamamen birbirinden bağımsız olacak şu anda mesela
   sahnede obje seçtiğimde bazen arayüzün de yenilendiği fark ediyorum”. Bulgu: [ADR 9200](9200-render-engine-research.md)
   §1.1, ölçü [ADR 9201](9201-render-measurement.md) §3.

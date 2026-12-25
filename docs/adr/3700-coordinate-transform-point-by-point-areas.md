@@ -7,7 +7,7 @@ kendisinde nokta başına karar (ADR 1230 §7'nin öbür yarısı)”.
 - [ADR 0167](0167-second-crs-and-converter.md) §4: Koordinat dönüştür penceresi;
 - [ADR 0519](0519-vertical-crs-and-epoch.md): `cad.crs.transform`;
 - [ADR 1230](1230-coordinate-chain-epoch-grids-and-budget.md) §3 ve §7: koordinat zinciri ve kalan işleri;
-- [ADR 2500](2500-reproject-preview-shifts-and-reasons.md) §3: katmanın dönüştürülmesinde nesne başına notlar.
+- ADR 2500 §3: katmanın dönüştürülmesinde nesne başına notlar.
 
 ## Dayanak
 
@@ -78,6 +78,6 @@ kendisinde nokta başına karar (ADR 1230 §7'nin öbür yarısı)”.
 ## Sonra
 
 - Zamana bağlı Helmert (ITRF çerçeveleri arası): resmî parametre kaynağı ve kullanım hakkı bekleniyor.
-- ~~Poligon'da trigonometrik kotla bacakların kendi yüksekliği (ADR 3300 Sonra)~~: [ADR 4100](4100-traverse-trigonometric-heights.md).
+- ~~Poligon'da trigonometrik kotla bacakların kendi yüksekliği (ADR 3300 Sonra)~~: ADR 4100.
 - EPSG'nin çokgen kullanım alanları (bugün kutu; ADR 2500 Sonra).
 - Web (TODOS §0.2).

@@ -1,6 +1,6 @@
 # ADR 9228: Dolgu, alanını boşluksuz doldurur: köprüler, değen delikler, kesişen halkalar
 
-- **Durum:** kabul edildi (2026-11-25). Plan: [plan/render.md](../../plan/render.md) RM-22, 2. adım.
+- **Durum:** kabul edildi (2026-11-25). Plan: plan/render.md RM-22, 2. adım.
 - **İstek:**
   - planın RM-22 maddesi: “tarama sınırları … ele alınır”;
   - sahibin 23 Kasım isteği: “veri kaybolmasın, CAD gibi görünsün”;

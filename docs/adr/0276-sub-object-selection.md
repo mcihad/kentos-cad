@@ -1,6 +1,6 @@
 # ADR 0276: Üst üste nesnelerde dolaşma ve alt nesne seçimi
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §7 `CAD-INPUT-12`: “Üst üste nesnede seçim cycling ve subentity
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §7 `CAD-INPUT-12`: “Üst üste nesnede seçim cycling ve subentity
   selection; UUID/alt nesne kimliğine dönüştürülebilsin.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0187 §1 (Sıradakini seç), 0249 ve 0263 (alt nesne yerleri, blok yolu), 0272 (kenetin başvurusu), 0275 (seçim
   sorgusu).

@@ -1,6 +1,12 @@
 # KentOS CAD kılavuzu — §0 Güncel karar özeti: Genel: kabuk, mimari kararlar, bakım, kurulum, eklentiler, kataloglar
 
-> §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
+> §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
+
+- **Yalnız Mimari kaldı (sahibin kararı, 25 Aralık 2026).** Harita, CBS ve Yol programları, bulut (sunucu, portal,
+  tenant, paylaşım, eşitleme), KentOS Launcher ve `plan/` klasörü sistemden kaldırıldı. Kalan ürün KentOS Mimari ve
+  dayandığı ortak CAD çekirdeğidir; Python, eklentiler, MCP ve ajan, NCZ, DXF ve DWG kalır. Kaldırılan parçalara ait
+  ADR'ler ve belgeler de silindi; `git show d52e280d4:docs/adr/<dosya>` ile okunur. Aşağıdaki eski kararlar yazıldıkları
+  gündeki gibidir: andıkları kaldırılmış modül, bulut ve plan maddeleri artık yoktur.
 
 - **Öznitelikler iki kısımdır: değişenler üstte kendi bölümlerinde, salt okunanlar altta katlanan Bilgiler'de. Değeri
   başka yerden gelen satır yerinde durur ve nereden geldiğini yazar (“Stilden”, “Kattan”); kilitli katman ve
@@ -22,22 +28,10 @@
   `.run/gui-evidence/isleme/`'dedir (8 Aralık 2026; [ADR 9400](../adr/9400-maintenance-plan.md) BK-104,
   plan/bakim.md BK-104).**
 
-- **İşlem penceresinde en çok üç seçenekli seçim, etiketleri kesilmeden ayarlar sütununa sığıyorsa düğmedir, değilse
-  açılır listedir; ölçü harf sayısıyla değil geçerli yazı tipi ve boyutuyla yapılır (8 Aralık 2026;
-  [ADR 9400](../adr/9400-maintenance-plan.md) BK-103, plan/bakim.md BK-103).**
-
-- **GeoJSON, KML/KMZ, GPX dışa aktar ve Farklı kaydet pencereleri kullanım izinden gösterdikleri sözlerle yanıtlar,
-  Z'ler sorusu dahil; tıklamanın kuralı geçer: zaten öyle olan ya da kapalı denetim bir şey göndermez (8 Aralık 2026;
-  [ADR 9400](../adr/9400-maintenance-plan.md) BK-102, plan/bakim.md BK-102).**
-
 - **NCZ alımı anlamsal komuttur (`file.import.ncz`): Python, MCP ve ajan pencereyle aynı komutla alır. DXF'in
   girdisini ve kurallarını kullanır; NCZ'de olmayan seçenekler reddedilir, başka sistemdeki dosya `reproject`'siz
   alınmaz, `srid` dosyanın sistemini söyler (8 Aralık 2026; [ADR 9400](../adr/9400-maintenance-plan.md) BK-101,
   plan/bakim.md BK-101).**
-
-- **İşlem araçlarının belgesi (`docs/PROCESSING.md`) bugünkü Rust altyapısını anlatır; işlem penceresinin ortak
-  dosyası (`dialog.json`) yalnız sınamaların okuduğu tabloları tutar, komutların README'si durum saymaz (8 Aralık 2026;
-  [ADR 9400](../adr/9400-maintenance-plan.md) BK-99, plan/bakim.md BK-99).**
 
 - **Masaüstünün clippy borcu temizlendi (`make test-desktop`'un clippy'si yeşil); ağ sorusu kutulanır, sayı alanının
   hatası `NotANumber`'dır. Clippy'nin commit'ten önce koşulması sahibe sorulur (8 Aralık 2026;
@@ -48,10 +42,6 @@
   başka sınamanın şeridini katlıyordu (8 Aralık 2026; [ADR 9400](../adr/9400-maintenance-plan.md) BK-97,
   plan/bakim.md BK-97).**
 
-- **Tablonun Z ya da M iletisi noktada ve yazıda köşe demez (“noktaya kot verin”, çok parçalıda “her noktada”);
-  taşımanın raporu türü dışa aktarım gibi her satırda Z varsa Z'siyle anar (`POINT Z`) (8 Aralık 2026;
-  [ADR 9407](../adr/9407-xyz-geometry.md) karar 54, plan/geometri.md GM-54).**
-
 - **Noktanın parçaya uzaklığı çekirdeğin tek işlevidir (`geometry::dist_to_segment`, `make guard` kopyalarını sayar);
   nesnenin Z'si olup olmadığı sözleşmenin tek yanıtıdır (`Entity::has_z`); sunucunun izdüşümü her eğriyi tek
   örneklemeyle yazar, Z'siz eğri masaüstünün kirişleriyle aynı yerlere düşer (8 Aralık 2026;
@@ -61,27 +51,6 @@
   geçiyorsa bağlanır, çevrilecekse ya da kotlar bilinmiyorsa nedeniyle reddedilir; Alan komutunun deliğindeki Z'siz
   köşe kendi iletisiyle ve yoluyla reddedilir (8 Aralık 2026; [ADR 9407](../adr/9407-xyz-geometry.md) karar 52,
   plan/geometri.md GM-47).**
-
-- **Üretme, dönüştürme ve genelleştirme araçları Z'yi yerine göre taşır: sonucun köşesi girdinin köşesinin, düz
-  kenarının ya da girdiler tek kottaysa o kotun Z'sini alır; bir köşesi bulamayan sonuç Z'siz yazılır ve söylenir
-  (8 Aralık 2026; [ADR 9407](../adr/9407-xyz-geometry.md) karar 51, plan/geometri.md GM-49).**
-
-- **Çakışma ve Topoloji Z'li alanda çalışır: kesimin köşesi komşunun kenarının Z'sini alır (komşu Z'sizse alanın
-  kenarınınkini), Z'siz komşunun köşesi Z uydurulmadan reddedilir; Topoloji'de alan komşunun köşesini o köşenin
-  Z'siyle alır (8 Aralık 2026; [ADR 9407](../adr/9407-xyz-geometry.md) karar 50, plan/geometri.md GM-45).**
-
-- **Z ile çiz kişinin ayarıdır (`drafting.drawZ`, Uygulama ayarları › Kenetleme › Kot; Harita ve Yol'da): araçtaki
-  seçenek ayarı çevirir, program kapanınca da kalır; imleç etiketi üste geçince kenet adının üstüne binmez, yer yoksa
-  imlecin soluna geçer (8 Aralık 2026; [ADR 9407](../adr/9407-xyz-geometry.md) karar 49, plan/geometri.md GM-41).**
-
-- **İzlenen köşe, çizgiye oturtulan tık ve Akış'ın çizgi üstündeki köşesi çizginin oradaki Z'sini alır; Sürdür ve
-  Biçim değiştir Z'li nesnede Z ile çiz'e uyar (açıkken yeni köşe sorulmadan Z alır), Z'siz nesneyi Z'siz bırakır;
-  `cad.shapes.edit`'in noktaları `z` alır (8 Aralık 2026; [ADR 9407](../adr/9407-xyz-geometry.md) karar 48,
-  plan/geometri.md GM-44).**
-
-- **Dikdörtgen, Düzgün çokgen, Daire ve Yay Z ile çiz'i sunar, şekil ilk kenetin ya da çalışma kotunun düzlemine
-  yazılır (dört komut `z` alır); Nokta seçime uyar: kenetin Z'si, yoksa Kot, yoksa çalışma kotu (8 Aralık 2026;
-  [ADR 9407](../adr/9407-xyz-geometry.md) karar 47, plan/geometri.md GM-40).**
 
 - **Yazılan noktanın üçüncü sayısı Z'dir (Harita `Y,X,Z`, Yol `X,Y,Z`; CBS'de Z'li veri sütununda); Z'yi almayan
   yerde (göreli giriş, Z ile çiz kapalı, Mimari) nokta verilmez, neden söylenir (7 Aralık 2026;
@@ -100,7 +69,7 @@
   plan/bakim.md BK-95).**
 
 - **Geometri motorunda XYZ; kot alanın kavramıdır, motorun değil (sahibin kararı).** Uygulanıyor (3 Aralık 2026;
-  [ADR 9407](../adr/9407-xyz-geometry.md), [plan/geometri.md](../../plan/geometri.md) GM-20 … GM-34): köşelerin tek
+  [ADR 9407](../adr/9407-xyz-geometry.md), plan/geometri.md GM-20 … GM-34): köşelerin tek
   türü `Coords` (yer ve Z sütunu: yok, düz kot, köşe başına, eksik) ve başarım tabanı yapıldı (GM-20). Çekirdeğin
   yolları, alanları, halkaları, parçaları, spline'ı ve NURBS'ü `Coords` taşır; nokta ve çizgi Z'yi kendi alanlarında
   tutar. Sözleşme sınırda `Coords::read_or_plane`'le okunur (GM-21). Çekirdeğin işlemleri köşeye Z'sini kendisi
@@ -247,8 +216,8 @@
   “Z (başlangıç)”, “Z (bitiş)”, “Z”; tutamaç etiketi, üzerine gelme kartı, Koordinat oku, köşe tablosu ve nokta
   tabloları da Z der. Bazı köşesi Z'siz nesnenin Z'sinin altında “(eksik kot)” yazar. Kot alanın sözcüğü olarak
   kalır: Kot ver, Kot oku, kot ölçüsü, kat kotu, ölçü noktasının “Kot (Z)”'si (GM-34, 7 Aralık 2026; ADR 9407 karar
-  36). Planın dışında kalan açıklar madde değil nottur: [plan/geometri.md](../../plan/geometri.md) ve
-  [plan/bakim.md](../../plan/bakim.md)'nin “Bekleyen notlar (dokunuldukça)” bölümlerinde durur, ilgili işe dokunulunca
+  36). Planın dışında kalan açıklar madde değil nottur: plan/geometri.md ve
+  plan/bakim.md'nin “Bekleyen notlar (dokunuldukça)” bölümlerinde durur, ilgili işe dokunulunca
   yapılır. Yapılmayacaklar: başka sisteme dışa aktarımda Z sorusu, KML için EGM96 ızgarası, ilk kenetin Z'siyle
   nesnenin Z'li olması, Taşı ve Kopyala'da dZ'nin öbür yolları, işlem araçlarında karışık Z için `work`/`drop`
   (7 Aralık 2026; ADR 9407 karar 37).
@@ -259,7 +228,7 @@
   - Sözleşmede nokta `{x, y, z?}`'dir. `.kcad` şeması değişmez; öbür türlerin Z'si `kentos.xyz` uzantısıyla gelir.
 
 - **Tek lineer cebir temeli: `kentos-linalg` (sahibin kararı).** Yapıldı (3 Aralık 2026;
-  [ADR 9406](../adr/9406-linear-algebra-base.md), [plan/geometri.md](../../plan/geometri.md) GM-01 … GM-09): `hypot3`
+  [ADR 9406](../adr/9406-linear-algebra-base.md), plan/geometri.md GM-01 … GM-09): `hypot3`
   (GM-01), crate ve `Vec2`/`Vec3` (GM-02), matrisler ve afin dönüşümler (GM-03), küçük sistemler ve özdeğerler (GM-04),
   yoğun (GM-05) ve seyrek sistemler (GM-06), yerel yardımcıların bağlanması ve bekçisi (GM-07), tek hücre ızgarası
   (GM-08) ve doğruluk düzeltmeleri (GM-09).
@@ -301,17 +270,9 @@
   (uygulanmamış ölçü, sonlu olmayan sayı, seçilmemiş katman, projenin sisteminde olmayan koordinatlar) (1 Aralık 2026;
   [ADR 9405](../adr/9405-import-approximation-accepted-by-its-button.md)).**
 
-- **İmar sembolünde TAKS/KAKS tek işarettir (sahibin sözü): bölünmüş dairede üstte TAKS, altta KAKS, en az değerle
-  aralık; tür `taksKaks`, eski `taks`/`kaks` girdisi onu koyar, eski işaretler okunmaya devam eder; NCZ'nin dairesi tek
-  işaret olur (1 Aralık 2026; [ADR 9399](../adr/9399-taks-kaks-one-sign.md)).**
-
 - **Bloğun parçaları kutularıyla aranır: imleç altındaki nesneyi bulurken ve kenetlerken yalnız kutusu erişime giren
   parçaları dener (sorgu kutusunda yayın ve yaylı kenarın merkezi de var); büyük bloklu DWG'de imleç karesi 48 ms'den
   10 ms'ye (hata ayıklama derlemesi); tanı `perf::hover` (1 Aralık 2026; [ADR 9398](../adr/9398-block-pieces-found-by-their-boxes.md)).**
-
-- **Harita projesi ölçmeciliğin eksenlerini konuşur (sahibin kararı): sağa Y, yukarı X, semt, dönmeler saat yönünde,
-  yeni proje grad; Mimari ve Yol X sağa; CAD sahnesi (eksen simgesi) Harita'da kalır; kaynak `CadWork::survey_axes`,
-  `Axes::Gis` → `Axes::Survey` (1 Aralık 2026; [ADR 9397](../adr/9397-harita-survey-axes.md)).**
 
 - **Hayalet eksenler: sıfır noktasından (kullanıcı koordinat sisteminin başlangıcından) geçen soluk eksenler, artı
   yönü düz, eksi yönü kesikli, adları artı uçlarında (Mimari ve Yol X/Y, CBS ve Harita Y/X; ADR 0165 §4, 9397), ızgaranın üstünde, çizimin
@@ -395,7 +356,7 @@
     hata kodu tablosu altı dosyada.
 
 - **Bakım planı: kod incelemesi, biçim tabanı, tek denetim komutu (28 Kasım 2026;
-  [ADR 9400](../adr/9400-maintenance-plan.md), [plan/bakim.md](../../plan/bakim.md)).**
+  [ADR 9400](../adr/9400-maintenance-plan.md), plan/bakim.md).**
   - İnceleme kodun okunmasından çıkar: bulgu dosyası ve satırıyla yazılır, alt ajanın bulgusu kodda doğrulanmadan plana
     girmez.
   - Biçim rustfmt'ın varsayılanıdır; `cargo fmt --all -- --check` denetimin parçasıdır. Boy sınırı biçimlenmiş kodu
@@ -418,7 +379,7 @@
   - Üç yer: `<program>`, `<kaynak>` (depoda `paket/`), `<kullanıcı>`. Yerleri tek modül söyler: `kentos_launch::install`.
 
 - **Render motoru (23 Kasım 2026, sahibin isteği; [ADR 9200](../adr/9200-render-engine-research.md),
-  [plan/render.md](../../plan/render.md), dal `render-motoru`).**
+  plan/render.md, dal `render-motoru`).**
   - Çizim alanı arayüzden bağımsız bir motor olur: kamera, jestler ve bütün çizim içeriği motorda; kamera olayı
     `App::view`'ı çağırmaz; tuval kendi iş parçacığında kendi dokularına çizer, iced yalnız son dokuyu koyar.
   - Geçici resim tek kurala iner (kamera damgalı doku, dönüşümle gösterilir); bugünkü beş yeniden kullanma yolu kalkar.
@@ -428,7 +389,7 @@
     canlı kamerayı her karede okur; ölçü etiketi ve değer alanı noktasıyla kayar; kartlar durana kadar gizli.
 
 - **Modül ve istemci ayrımı, saklama modeli (23 Kasım 2026, sahibin isteği; [ADR 9195](../adr/9195-module-separation.md),
-  [ADR 9196](../adr/9196-storage-by-project-kind.md), [plan/ayrim.md](../../plan/ayrim.md), CLAUDE.md §25).**
+  [ADR 9196](../adr/9196-storage-by-project-kind.md), plan/ayrim.md, CLAUDE.md §25).**
   - Ekranı (şerit, paneller, alt sekmeler, katman menüsü, ayarlar, biçimler, sihirbaz) açık projenin modülü belirler;
     hepsi bir arada program da öyle. Her yüzey her modül için açıkça yerleşir; katman menüsü katmanın türüne de bakar.
   - Modüller ve istemciler (masaüstü, mobil görüntüleyici ve düzenleyici, web) ayrı yazılımlara bölünebilecek kadar
@@ -481,14 +442,6 @@
   Sahibin sözleri: “girdi bileşenlerden tamamını yüksekliği ayrı olmamalı aynı olmalı, combo ile input aynı olmalı”, “arkaplanındaki ızgara hücresini şık bir şekilde doldurması gerekli”, “kapatma düğmesi isteğe bağlı”, “boyutlandırma indikatörü çok sıradan”, “tüm bileşenleri kısacası gözden geçir”.
   Bütün girdiler ve eylem düğmeleri `metrics::control` (28), satırlar `metrics::row` (aynısı); ikinci girdi boyu yok (`.inline()`, `borderless`, `SearchBox::height`, `metrics::BUTTON` kalktı). Uygulamalar `text_input` kurmaz: `widget::text_field`, `bare_field`; düğmeler `metrics::action`, `action_small`, `icon`, `icon_small` (218 ham giriş, ~430 düğme geçti). Izgara hücresi `widget::Cell`: düzenleyici çizgiden çizgiye doldurur, yazılabilir gömük zeminde, salt okunur düz, durumları tek yerde, yazı kaymaz; `InputField`, `Select`, `NumberInput`, `DatePicker`, `TimePicker`, `ColorPicker`, `Segmented`'in `.cell()`'i. `PropertyGrid`, `PropertySheet`, `Inspector` tek satır (`sheet_row::SheetRow`, tam piksel) ve tek başlık. `Dialog::on_close`, `modal`, `no_close`; köşe tutamacı çerçevenin kendisi (`sizable::frame_mark`, yüzen pencereler de). Üzerine gelme `border_strong`, odak `accent_line`, hale yok (`focus_ring` kalktı). Seçili satır yumuşak zemin. Küçük yazı `Tokens::soft` (AA). Sözcükler mono değil. Kilit: `crates/ui/tests/control_heights.rs`. Elle gerçek pencerede denenmedi.
 
-- **Launcher'ın görünüşü: masa, pafta ve levhalar (30 Ekim 2026; [ADR 0803](../../docs/adr/0803-launcher-sheet-and-plates.md), dal `launcher-zarif`).**
-  Sahibin isteği: “daha estetik ve zarif”, “tüm uygulamalarımızın paneli”, “daha şık ve kaliteli”. Kenar çubuğu masada, sayfa üstünde yatan
-  paftada; kart kutuları kalktı: resim (özgün 16:9, 800 × 450, `pictures.py`) ve altında yazı, zemin yalnız imleç üstündeyken, pencerede en çok bir
-  dolu Başlat. Sayfa: çıkmış uygulamalar, Son dosyalar ile Güncelleme merkezi, Yakında (küçük ve soluk). Özet şeridi başlığın altında cümle, Uygulama
-  ekle başlıkta, Tümünü güncelle Güncellemeler sayfasında. Üç uygulama her pencerede tek satırda (`cards::columns`), artan pikseller aralıklara
-  (`Plan::gap_before`). Masada imar planı çizimi (`scripts/launcher/art.py`, `assets/art/imar.svg`). Kurallar DESIGN.md §7.18. Fare ve yazı olayları
-  gerçek pencere ağacında sınanır (`view/interaction_tests.rs`); gerçek pencerede el ile denenmedi. Yeni bağımlılık yok.
-
 - **Modüllerin sıkı ayrımı (30 Ekim 2026; [ADR 0802](../../docs/adr/0802-strict-module-separation.md)).**
   Sahibin sözleri: “her biri ayrı uygulama olarak çalışacak”, “bizde iki tür cad var mimari ve harita”, “arama kısmında
   ilgili modülde olmayan özellik aramada çıkmasın”, “blok gis içinde olmasa da olur, adres mimari içinde olmasa da olur”.
@@ -507,7 +460,7 @@
   GIS'in, çizim standardı Mimari'nin; Mimari'de Ölçme sekmesi yok (sorgu Görünüm'de). `kentos-cad` açık projenin
   modülünü sunar (ADR 9195).
 
-- **KentOS Launcher ve ayrı modül programları (30 Ekim 2026; [ADR 0800](../../docs/adr/0800-kentos-launcher.md), [ADR 0801](../../docs/adr/0801-kentos-modules-and-their-programs.md)).**
+- **KentOS Launcher ve ayrı modül programları (30 Ekim 2026; ADR 0800, [ADR 0801](../../docs/adr/0801-kentos-modules-and-their-programs.md)).**
   Sahibin isteği: görseldeki gibi bir launcher, Mimari CAD, Harita CAD ve GIS ayrı programlar, ileride Rust olmayan
   yazılımlar da. `kentos-launcher` (`apps/launcher`) uygulamaları `kentos.launcher-app/1` manifestlerinden okur (gömülüler,
   `uygulamalar/` klasörleri; herhangi bir program ya da web adresi), ayrı süreçte başlatır, Son dosyalar'ı gösterir;

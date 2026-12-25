@@ -1,6 +1,6 @@
 # ADR 9212: Çizim yazıları GPU'da (tasarım)
 
-- **Durum:** önerildi, aşama aşama uygulanıyor (2026-11-24). Plan: [plan/render.md](../../plan/render.md) RM-13.
+- **Durum:** önerildi, aşama aşama uygulanıyor (2026-11-24). Plan: plan/render.md RM-13.
 - **İstek:** sahibin seçimi (24 Kasım 2026): “Çizim yazıları GPU'da”. İlk istekteki hedef: “çizim alanı saf wgpu
   olmalı”.
 - **Bağımlılık:** ADR 0055 (masaüstünde çizim yazısı), 0182 (paragraf), 0196 (eğri boyunca yazı), 0212 (etiket

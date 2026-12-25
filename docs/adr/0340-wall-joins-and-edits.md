@@ -1,6 +1,6 @@
 # ADR 0340: Duvar birleşimleri ve düzenlemeleri
 
-- **Durum:** kabul edildi (2026-10-18). [plan/cad.md](../../plan/cad.md) §14 `CAD-ARCH-06`, `07`, `08`, `10`, `11` (sahibin sözü:
+- **Durum:** kabul edildi (2026-10-18). plan/cad.md §14 `CAD-ARCH-06`, `07`, `08`, `10`, `11` (sahibin sözü:
   “devam”; yedi grubun ikincisi). Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0339 (duvarın kaynak modeli), 0249 ve 0263 (alt nesne yerleri), 0328 (taramanın yüz bağı), 0253 (komut
   protokolü), 0265 (yeni şemanın altı adımı), 0228 (web'e ara), CLAUDE.md §9.2 (araç = komut).

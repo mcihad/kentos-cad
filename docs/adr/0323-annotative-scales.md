@@ -1,6 +1,6 @@
 # ADR 0323: Ölçekli açıklamalar
 
-- **Durum:** kabul edildi (2026-10-16). [plan/cad.md](../../plan/cad.md) §11 `CAD-ANNO-12`, `13`, `14`, `15` (sahibin sözü: “Pull yap
+- **Durum:** kabul edildi (2026-10-16). plan/cad.md §11 `CAD-ANNO-12`, `13`, `14`, `15` (sahibin sözü: “Pull yap
   anno bitene kadar durma”; 3–4 maddelik gruplar). Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0205 (açıklamaların yükseklikleri ve çizim ölçeğinin izlenmesi), 0164 ve 0252 (pafta ve haritaları, PDF), 0183
   ve 0322 (stiller ve stilden ayrılan alanlar), 0253 (komut protokolü).

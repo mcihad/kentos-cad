@@ -1,6 +1,6 @@
 # ADR 0289: Daire, Yay ve Elips yöntemlerinin doğrulanması ve `cad.curves.construct`
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §8 `CAD-EDIT-03`: “Daire/yay/elips araçlarında iki/üç nokta,
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §8 `CAD-EDIT-03`: “Daire/yay/elips araçlarında iki/üç nokta,
   merkez, açı/uzunluk, tangent ve radius/diameter yöntemlerini doğrula.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0032 (Daire, Yay), 0057 (Elips), 0270 (`cad.points.construct`, salt okunur yapım komutu), 0287 (yöntemlerin
   AutoCAD'le karşılaştırılması), 0244 (işlem manifesti), 0253 (komut protokolü), CLAUDE.md §9.2.

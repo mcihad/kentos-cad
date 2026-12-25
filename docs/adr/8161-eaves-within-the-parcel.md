@@ -1,6 +1,6 @@
 # ADR 8161: Saçağın parsel sınırı — PAİY 42/2
 
-- **Durum:** uygulandı (19 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13, sıra B15; ADR
+- **Durum:** uygulandı (19 Kasım 2026). Plan: bim-plan.md BIM-13, sıra B15; ADR
   [8159](8159-roof-rules-in-the-package.md) §6 ("42/2–3 (saçak parsel sınırı, çıkmadan 0,50 m)").
 - **Bağlam:** ADR 8032 (vaziyet planı: parsel, kenarlar), 8152 (çıkmaların parsel kenarlarına uzaklığı), 8159 (çatı
   kuralları pakette, `roof_audit::measures`).

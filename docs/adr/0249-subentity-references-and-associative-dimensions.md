@@ -1,6 +1,6 @@
 # ADR 0249: Alt nesne başvuruları ve ilişkili ölçü
 
-- **Durum:** kabul edildi (2026-10-12). [plan/cad.md](../../plan/cad.md) §24.1'in altıncı ve yedinci işleri birlikte (TODOS.md `CADP-06`,
+- **Durum:** kabul edildi (2026-10-12). plan/cad.md §24.1'in altıncı ve yedinci işleri birlikte (TODOS.md `CADP-06`,
   `CADP-07`; plan `CAD-DATA-13`, `14`, `DEC-03`, `CAD-ANNO-01`–`06`). Sahibin isteğiyle (12 Ekim: “Muhakkak çalıştığını doğrula hem
   arayüz hem de testler ile”) iki iş tek parçada yapılır: başvurunun kuralı arayüzde ilişkili ölçüyle doğrulanır. Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0061 ve 0147 (ölçü türleri), ADR 0186 §6 (ilişkili tarama: kayıttan önce izleme), ADR 0175 §4 (bağlı yazı),

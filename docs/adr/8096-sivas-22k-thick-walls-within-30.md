@@ -1,6 +1,6 @@
 # ADR 8096: Sivas 22/k — kalın taş duvarlar %30'un içinde; olgulara emsalin %30'u
 
-- **Durum:** uygulandı (17 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13; ADR
+- **Durum:** uygulandı (17 Kasım 2026). Plan: bim-plan.md BIM-13; ADR
   [8094](8094-structural-system-traditional-cut-stone.md) §6 ("Sivas 22/k"), [8095](8095-thick-stone-walls-out-of-emsal.md) §6.
 - **Bağlam:** ADR [8095](8095-thick-stone-walls-out-of-emsal.md) (taş duvarların kalın kısmı, tablo %30 dışında sayar),
   [8034](8034-regulation-stairs-shafts-elevators-local-rules.md) (yerel yönetmelik katmanı: sıkı olan bağlar),

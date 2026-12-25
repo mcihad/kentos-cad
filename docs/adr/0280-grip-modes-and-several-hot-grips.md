@@ -1,6 +1,6 @@
 # ADR 0280: Tutamaç kipleri ve birden çok sıcak tutamaç
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §7 `CAD-INPUT-16`: “Birden çok tutamacı etkinleştirme, referansla
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §7 `CAD-INPUT-16`: “Birden çok tutamacı etkinleştirme, referansla
   ölçek/döndürme, base point değiştirme ve copy modu desteklensin.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0068 (tutamaçlar, sıcak tutamaç), 0074 ve 0279 (tutamaç menüsü), 0037 (dönüşümler), 0160 (topolojik düzenleme).
 - **Web:** ertelendi (ADR 0228); TODOS.md §0.2.

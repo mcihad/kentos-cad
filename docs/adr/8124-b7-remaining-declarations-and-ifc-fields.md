@@ -1,7 +1,7 @@
 # ADR 8124: B7'nin kalanları — pencerelerde beyan, türetilenin gerekçesi, acil çıkış önerisi, IFC-02'nin son alanları
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) B7 (BIM-07),
-  [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-02. Önceki dilimler: ADR [8068](8068-fire-performance-material-declarations.md)
+- **Durum:** uygulandı (18 Kasım 2026). Plan: bim-plan.md B7 (BIM-07),
+  ifc-uyum.md IFC-02. Önceki dilimler: ADR [8068](8068-fire-performance-material-declarations.md)
   §8 (pencerelerde alan yok, dayanak seçilmiyor, türetilenin açıklaması yok), [8076](8076-ifc-mandatory-fields-complete.md)
   §7 (Tag politikası, ad ve soyad, ölçüm anotasyonu, baskın kotu olmayan kat, çatı altındaki kat, duvar kaplaması).
 - **Bağlam:** [8035](8035-fire-escape-routes-distances-load-exits.md) (kaçış yolları), [8090](8090-declared-load-bearing-and-escape-roof.md)

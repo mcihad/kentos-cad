@@ -1,6 +1,6 @@
 # ADR 8147: Bodrumdaki ortak mekânlar — PAİY 22/1-j
 
-- **Durum:** uygulandı (19 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13, sıra B15; ADR
+- **Durum:** uygulandı (19 Kasım 2026). Plan: bim-plan.md BIM-13, sıra B15; ADR
   [8079](8079-emsal-article-22-limits.md) §6 ("22/1-j: bodrumdaki yönetim, toplantı, spor ve sosyal mekânlar") ve
   [8094](8094-structural-system-traditional-cut-stone.md) §6 ("%5'in tabanı kaynak bekliyor").
 - **Bağlam:** ADR 8079 (22/1'in sınırları: 22/1-l, -k, -ç, -f; toprak altındaki kat), [8069](8069-room-zone-far-model.md)

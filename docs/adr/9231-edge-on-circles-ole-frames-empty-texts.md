@@ -1,6 +1,6 @@
 # ADR 9231: Yandan görülen çember çizgi, OLE nesnesi çerçeve, boş yazı bilgi notu olur
 
-- **Durum:** kabul edildi (2026-11-25). Plan: [plan/render.md](../../plan/render.md) RM-22, 5. ve 6. adım.
+- **Durum:** kabul edildi (2026-11-25). Plan: plan/render.md RM-22, 5. ve 6. adım.
 - **İstek:**
   - planın RM-22 maddesi: alınmayanlar ele alınır;
   - kabul ölçütleri: “alımda düşen her nesnenin raporda bir nedeni var”, “görüntüde sessizce düşen nesne 0”;

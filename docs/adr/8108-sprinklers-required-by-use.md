@@ -1,6 +1,6 @@
 # ADR 8108: Yağmurlama zorunluluğu — kullanıma, yüksekliğe ve alana göre (BYKHY 96/2)
 
-- **Durum:** uygulandı (17 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) B22 ("Konut dışı kullanımlar", BIM-13),
+- **Durum:** uygulandı (17 Kasım 2026). Plan: bim-plan.md B22 ("Konut dışı kullanımlar", BIM-13),
   ikinci dilim. Her bent için geçen ve kalan bağımsız durum, gerçek çizimde Denetim (§4).
 - **Bağlam:** ADR [8107](8107-use-class-escape-articles.md) (kullanım sınıfının okunması), [8035](8035-fire-escape-routes-distances-load-exits.md)
   (projenin yağmurlama beyanı `settings.arch.sprinklers`; Ek-5/B'nin yağmurlamalı sütunları), [8081](8081-fire-compartments.md)

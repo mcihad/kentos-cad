@@ -1,6 +1,6 @@
 # ADR 0301: Diziyi düzenle
 
-- **Durum:** kabul edildi (2026-10-15). [plan/cad.md](../../plan/cad.md) §8 `CAD-EDIT-15`: “Dizi satır/sütun/sayı/aralık/yol değişikliği
+- **Durum:** kabul edildi (2026-10-15). plan/cad.md §8 `CAD-EDIT-15`: “Dizi satır/sütun/sayı/aralık/yol değişikliği
   bütün elemanları yenilesin; tek eleman değiştirme/silme ve reset desteklensin.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0300 (ilişkili dizi modeli), 0047 (dizi komutu ve yerleşimin denetimleri), 0254 (araç = komut).
 - **Sonraki madde:** araçlarda “İlişkili” seçeneği ve Patlat'ın diziyi çözmesi `CAD-EDIT-16`.

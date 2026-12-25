@@ -1,6 +1,6 @@
 # ADR 8138: Mahal kaplamalarının malzemesi — BYKHY 20/3, 26/2, 26/4
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13 (Kalan: "mahal kaplamalarının
+- **Durum:** uygulandı (18 Kasım 2026). Plan: bim-plan.md BIM-13 (Kalan: "mahal kaplamalarının
   malzemesi"), sıra B15; ADR [8091](8091-material-reaction-to-fire.md) §6 ("Duvar ve tavan kaplamaları: mahal
   kaplamasının malzemesi modelde yok").
 - **Bağlam:** ADR [8091](8091-material-reaction-to-fire.md) (malzemenin TS EN 13501-1 sınıfı, Ek-2/Ç, kaplama nesneleri

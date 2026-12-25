@@ -1,6 +1,6 @@
 # ADR 9229: Okunmayan DGN çizgi stilleri, çizimde neyi etkilediğiyle söylenir
 
-- **Durum:** kabul edildi (2026-11-25). Plan: [plan/render.md](../../plan/render.md) RM-22, 3. adım.
+- **Durum:** kabul edildi (2026-11-25). Plan: plan/render.md RM-22, 3. adım.
 - **İstek:**
   - planın RM-22 maddesi: “… vekil grafikler ele alınır”;
   - sahibin 23 Kasım isteği: “veri kaybolmasın”;

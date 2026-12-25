@@ -5,7 +5,7 @@ paketinin matrisi ve kayıp raporunu taşıması”; planın satırı: “Teslim
 profil/ızgara bilgisi + kayıp/kalite raporu taşısın.”
 
 İlgili:
-- [ADR 0506](0506-relative-sources-and-package.md), [0596](0596-package-sources-offline.md), [1111](1111-package-resource-report.md):
+- [ADR 0506](0506-relative-sources-and-package.md), 0596, [1111](1111-package-resource-report.md):
   Paketle (`file.package`), kaynakların yolu, yazı tipi ve stil raporu;
 - [ADR 1660](1660-exchange-round-trip-check.md), [1880](1880-exchange-support-matrix.md),
   [2380](2380-exchange-blocks-tables-relations.md): gidiş-dönüş denetimi, destek matrisi, bloklar, tablolar, ilişkiler.

@@ -1,6 +1,6 @@
 # ADR 9209: NCZ alımında alınmayan kayıtların nedeni ve yeri
 
-- **Durum:** kabul edildi (2026-11-24). Plan: [plan/render.md](../../plan/render.md) RM-17.
+- **Durum:** kabul edildi (2026-11-24). Plan: plan/render.md RM-17.
 - **İstek:** sahibin sözü (23 Kasım 2026): “netcad ve dwg import işini de iyileştir ve kusursuz hale getir”. Bulgu:
   [ADR 9200](9200-render-engine-research.md); imar planı NCZ'sinde 18 öğe alınmıyordu.
 - **Sözleşmeler:**

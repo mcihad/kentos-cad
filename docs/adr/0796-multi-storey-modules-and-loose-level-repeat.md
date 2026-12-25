@@ -158,7 +158,7 @@ on dubleks ve holleri zemin katta, dört kata modülsüz nesnelerle tekrar (40 �
 
 ### CLAUDE.md §0
 
-- **Çok katlı oda modülü ve kattaki modülsüz nesnelerin tekrarı (31 Ekim 2026; [ADR 0796](docs/adr/0796-multi-storey-modules-and-loose-level-repeat.md), ADV-05 [~]).**
+- **Çok katlı oda modülü ve kattaki modülsüz nesnelerin tekrarı (31 Ekim 2026; [ADR 0796](0796-multi-storey-modules-and-loose-level-repeat.md), ADV-05 [~]).**
   Birden çok kattaki nesneler tek modül olur: taban en alçak kat, duvar, mahal ve donatının `storey`'i taban üstündeki yeri
   (katlar kotlarına göre, `modules_edit::storey_order`; `.kcad` şema 152, opt-in); `place` ve `repeat` üst katları
   hedefin üstündeki katlara yazar, yetmeyen kat `module_storey_missing`; katlı ve katsız nesne birlikte `module_levels`;
@@ -184,7 +184,7 @@ python3 scripts/fixtures/module_storeys_cases.py --check; KENTOS_CASES_ONLY=cad.
 
 ### plan/architecture-advanced.md ADV-05 (Durum)
 
-_Durum (31 Ekim 2026, [ADR 0775](../docs/adr/0775-room-modules-and-controlled-reuse.md), [ADR 0779](../docs/adr/0779-room-modules-members-drift-and-flats.md), ADR 0788, [ADR 0796](../docs/adr/0796-multi-storey-modules-and-loose-level-repeat.md)):_
+_Durum (31 Ekim 2026, [ADR 0775](0775-room-modules-and-controlled-reuse.md), [ADR 0779](0779-room-modules-members-drift-and-flats.md), ADR 0788, [ADR 0796](0796-multi-storey-modules-and-loose-level-repeat.md)):_
 tek kat, düz duvarlı oda, bütün daire ve çok katlı modül (dubleks, çekirdek; katlar kotlarına göre eşlenir, sığmayan kat
 reddedilir); tanım ve örnek ayrı, yerleştirme (taban, açı, ayna, kat, evre, numara, bina programının bölümü), planlı kaynak
 güncelleme, yerel istisna, bağımsızlaştırma, kaynağı silme; tanımdan sonra üye ekleme ve çıkarma; elle değişen örnek

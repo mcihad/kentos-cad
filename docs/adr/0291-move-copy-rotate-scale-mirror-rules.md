@@ -1,6 +1,6 @@
 # ADR 0291: Taşı, Kopyala, Döndür, Ölçekle ve Aynala: AutoCAD'in kuralları ve her türün doğrulanması
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §8 `CAD-EDIT-05`: “Move/copy/rotate/scale/mirror; numeric input,
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §8 `CAD-EDIT-05`: “Move/copy/rotate/scale/mirror; numeric input,
   reference, multiple copy ve başlangıç noktası kuralları bütün nesne türlerinde çalışsın.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0037 (taşı, kopyala, döndür, ölçekle, aynala), 0047 (diziler), 0156 (Oturt), 0165 §4 (projenin eksen ve açı
   düzeni), 0249 (ilişkili ölçü), 0280 (tutamaç kipleri), CLAUDE.md §9.2. Yazının aynadaki kuralı (MIRRTEXT) `CAD-EDIT-06`'nındır.

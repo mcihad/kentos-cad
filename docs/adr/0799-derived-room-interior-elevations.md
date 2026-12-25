@@ -119,7 +119,7 @@ yeniden üretilmesi (bilerek yok: §Araştırma), paftaya yerleştirme ve görü
 
 - **CLAUDE.md §0** (Kırpma çerçevesi satırının ardına):
 
-  - **Türetilmiş çizim: oda iç görünüşü (31 Ekim 2026; [ADR 0799](docs/adr/0799-derived-room-interior-elevations.md), ADV-06 [~]).**
+  - **Türetilmiş çizim: oda iç görünüşü (31 Ekim 2026; [ADR 0799](0799-derived-room-interior-elevations.md), ADV-06 [~]).**
     Bir mahalin her düz yanı odanın içinden, yalnız modelin bildiğiyle 2B çizilir: yüzü o yanda olan duvarlar, yükseklik (mahalin,
     yoksa duvarların en alçağı), açıklıklar denizlik ve lentolarıyla (lentosuz kesikli), numaralar, başlık ve iki ölçü; kendi
     katmanında (İç görünüşler grubu), tek adım “Oda iç görünüşü”. Kayıt katmanın türetim kaydında (ADR 0633; mahal, yanlar, rol →
@@ -139,6 +139,6 @@ yeniden üretilmesi (bilerek yok: §Araştırma), paftaya yerleştirme ve görü
   iç görünüşü aracı, Öznitelikler'in İç görünüş bölümü; ortak durumlar `fixtures/commands/v1/cad.elevations.*.json`.”
 
 - **plan/architecture-advanced.md ADV-06** `_Durum_` paragrafında “Açık: türetilmiş çizim, yayın/revizyon birlikteliği …”
-  yerine: “Oda iç görünüşü türetilmiş çizim olarak ([ADR 0799](../docs/adr/0799-derived-room-interior-elevations.md)): modelin
+  yerine: “Oda iç görünüşü türetilmiş çizim olarak ([ADR 0799](0799-derived-room-interior-elevations.md)): modelin
   bildiği duvar, yükseklik ve açıklıklarla, eskiliği ve yeniden üretimi; bilinmeyenler listelenir. Açık: kanat çizimi, döşeme/tavan
   kesiti, sınırlı 2,5B kesit, yayın/revizyon birlikteliği (paftanın yayın kaydı ister), gerçek pencerede elle kabul.”

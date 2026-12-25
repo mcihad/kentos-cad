@@ -1,6 +1,6 @@
 # ADR 0271: Kenet adayları arasında dolaşma, ipucu ve belirlenim
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §7 `CAD-INPUT-07`: “Kalabalık çizimde snap adayına cycling,
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §7 `CAD-INPUT-07`: “Kalabalık çizimde snap adayına cycling,
   tür/geometri ipucu, öncelik ve piksel aperture davranışını deterministik yap.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0029 (kenet deposu, ağırlıklar), 0163 (kenet ekleri), 0187 (seçimde Sıradakini seç), 0269 (kenet kapsamı),
   0023 (HiDPI).

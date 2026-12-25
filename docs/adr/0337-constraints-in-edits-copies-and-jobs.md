@@ -1,6 +1,6 @@
 # ADR 0337: Düzenlemelerde kısıtlar, kayıp ve kopya, iş olarak çözüm
 
-- **Durum:** kabul edildi (2026-10-18). [plan/cad.md](../../plan/cad.md) §13 `CAD-PARAM-08`, `09`, `13` (sahibin sözü: “cad param
+- **Durum:** kabul edildi (2026-10-18). plan/cad.md §13 `CAD-PARAM-08`, `09`, `13` (sahibin sözü: “cad param
   ile devam et ve bitene kadar durma”; beş grubun dördüncüsü). Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0334 (model ve çözücü), 0335 (kısıt komutları ve aracı), 0336 (parametreler, tek işlem, taşınma), 0253
   (komut protokolü, işler), 0297 (Esnet'in izleyenleri), 0300 (ilişkili dizi).

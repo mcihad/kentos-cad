@@ -3,7 +3,7 @@
 Tarih: 2026-11-20. usage-reporting-2.md UR2-052. Durum: ilk aşama.
 
 İlgili: [ADR 0191](0191-parallel-shift.md) (Paralel kaydır, hedef alan), [ADR 0065](0065-desktop-area-tools.md) (Alan böl),
-[ADR 4220](4220-parcel-register-documents-and-boundaries.md) ve [ADR 4620](4620-subdivision-splits-neighbour-boundary.md)
+ADR 4220 ve ADR 4620
 (parsel kaydı ve ifraz belgesi).
 
 ## Ad

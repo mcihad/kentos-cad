@@ -1,6 +1,6 @@
 # ADR 8111: Otel yatak odasının içindeki kaçış uzaklığı (BYKHY 50/3) ve mahalin kendi kapısına yürüyüşü
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) B22 ("Konut dışı kullanımlar", BIM-13),
+- **Durum:** uygulandı (18 Kasım 2026). Plan: bim-plan.md B22 ("Konut dışı kullanımlar", BIM-13),
   dördüncü dilim. Her durum için bağımsız durumlar ve gerçek çizimde Denetim (§4).
 - **Bağlam:** ADR [8035](8035-fire-escape-routes-distances-load-exits.md) (kaçış yolları: en uzak nokta duvarlardan 0,40 m
   önde, 32/6; iç köşelerden 0,40 m'den dönülür; konut dairesinde daire kapısına yürüyüş, 48/2), [8107](8107-use-class-escape-articles.md)

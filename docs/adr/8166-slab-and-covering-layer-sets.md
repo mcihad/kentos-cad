@@ -1,6 +1,6 @@
 # ADR 8166: Döşemenin ve kaplamanın katman takımı ve kullanımı — IFC
 
-- **Durum:** uygulandı (19 Kasım 2026). Plan: [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-03 ("Kalan: kaplamanın katman
+- **Durum:** uygulandı (19 Kasım 2026). Plan: ifc-uyum.md IFC-03 ("Kalan: kaplamanın katman
   takımı") ve IFC-04 ("Katmanlı malzeme takımı ve kullanımı (duvar, döşeme, çatı, kaplama)"; ADR
   [8105](8105-wall-style-types-and-layer-sets.md) §6, [8106](8106-element-types-and-their-exceptions.md) §6).
 - **Bağlam:** ADR 8040 §2 (döşemenin katmanları: üstündekiler ve altındakiler, üstten), 8070 §10 (kaplama: döşeme

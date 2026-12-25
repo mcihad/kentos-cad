@@ -1,6 +1,6 @@
 # ADR 9215: DWG açılışında köprü metni 2,3 kat hızlı yazılıyor
 
-- **Durum:** kabul edildi (2026-11-24). Plan: [plan/render.md](../../plan/render.md) RM-21 (ön adım).
+- **Durum:** kabul edildi (2026-11-24). Plan: plan/render.md RM-21 (ön adım).
 - **İstek:** sahibin 23 Kasım isteği: “NCZ ve DWG/DXF içe aktarımını kusursuz hâle getir”. Toplu ölçümde (ADR 9212 §6)
   SİVAS AVM DWG'si (32 MB, 601 619 nesne) 24 saniyede açılıyordu.
 - **Sözleşmeler:** değişmedi. Köprü metni bayt bayt aynı.

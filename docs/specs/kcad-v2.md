@@ -121,7 +121,7 @@ ya da bir eklentinin yeni verisi kendi **modül sürümünü** yükseltir (§6.1
 | `kentos.hatch-pattern-categories` | projenin deseninin kategorisi, `category` ([ADR 9389](../adr/9389-hatch-pattern-categories-and-personal-library.md)) | KentOS, 1 Aralık 2026 |
 | `kentos.working-elevation` | projenin çalışma kotu, `settings.workingElevation` ([ADR 9407](../adr/9407-xyz-geometry.md) §4) | KentOS, 3 Aralık 2026 |
 | `kentos.xyz` | dokuz türün düzlem kotu `z`; spline'ın noktalarının, NURBS eğrisinin denetim ve uydurma noktalarının kotları `zs`, `fitZs` ([ADR 9407](../adr/9407-xyz-geometry.md) karar 18) | KentOS, 4 Aralık 2026 |
-| `kentos.plan-parts` | nesnenin imar planındaki yeri, nesnenin `planPart`'ı ([ADR 9255](../adr/9255-zoning-plan-drawn-from-its-roads.md)) | KentOS, 16 Aralık 2026 |
+| `kentos.plan-parts` | nesnenin imar planındaki yeri, nesnenin `planPart`'ı (ADR 9255) | KentOS, 16 Aralık 2026 |
 
 **`kentos.pens`:** ayarların `pens`'i projenin kalem kalınlıklarıdır: 1 ile 64 arası kalem, her biri `name` (1–64
 karakter, başında ve sonunda boşluk yok; harf büyüklüğü dışında, Türkçe I ile, tek) ve `weight` (kâğıtta mm,
@@ -321,7 +321,7 @@ Yük, üç (şema 254'ten beri en çok dört) anahtarlı bir haritadır (anahtar
 - Değerler 1–65535 arası tam sayılardır; sürümünü yükseltmemiş modül yazılmaz (`0`: `bad_value`, `broken/modules-zero.kcad`); `modules` ve `ext` boş olamaz (`bad_value`, `broken/modules-empty.kcad`).
 - Okuyucu bildiğinden yeni bir modül sürümünü, tanımadığı bir modülü ve bir eklentinin verisini **reddeder** ve bunu bozukluk değil daha yeni bir sürümle yazılmış dosya olarak söyler (`schema_version`; `broken/modules-road-newer.kcad`, `modules-unknown-module.kcad`, `modules-extension.kcad`): ileti modülün ya da eklentinin adını verir.
 - **CBS verisi sürüm 1** ([ADR 8057 §15](../adr/8057-phase-3-extension-packages.md)), yükseltilen ilk modül sürümü: katmanın türetim kaydının (şema 106) `extension`'ı (`{extension, version, digest}`: katmanı yapan eklenti aracının eklentisi, sürümü ve paketinin içerik özeti; araç o eklentinin aracı olmalı) ve `environment`'ı (kodun çalıştığı ortam, en çok 200 karakterlik tek satır). Yazıcı bu alanlardan birini taşıyan türetim varken `modules`'e `gis: 1` yazar (şema en az 254); `modules`'süz yükte iki alan bilinmeyen alandır (`unknown_field`, `broken/derivation-extension-without-gis.kcad`), başka bir eklentinin sabitlemesi bozuktur (`bad_value`, `broken/derivation-extension-other-tool.kcad`). Şema 254'ün ilk geçerli örneği `extension-derivation.kcad`. Öbür modüllerin sürümleri `0`'dır: onları yazan `modules` reddedilir.
-- **CBS verisi sürüm 2** ([ADR 9101 §3](../adr/9101-data-layers.md)): katman düğümünün `data`'sı, veri katmanının tablosudur.
+- **CBS verisi sürüm 2** (ADR 9101 §3): katman düğümünün `data`'sı, veri katmanının tablosudur.
   JSON'uyla, yalnız katmanda yazılır; satırları dosyada değil kaynağındadır. Alanları:
   - `driver`: `gpkg` ya da `postgis`;
   - `address`: GeoPackage'ın mutlak yolu ya da `postgresql://kullanıcı@sunucu:port/veritabanı`; parola taşımaz;
@@ -340,28 +340,28 @@ Yük, üç (şema 254'ten beri en çok dört) anahtarlı bir haritadır (anahtar
   - servisi de olan katman (`broken/data-layer-and-service.kcad`);
   - tanınmayan geometri türü (`broken/data-layer-type.kcad`);
   - ters çevrilmiş kutu (`broken/data-layer-extent.kcad`).
-- **CBS verisi sürüm 3** ([ADR 9104 §2](../adr/9104-transactions.md)): ayarların `editGrouping`'i, veri katmanlarının
+- **CBS verisi sürüm 3** (ADR 9104 §2): ayarların `editGrouping`'i, veri katmanlarının
   düzenleme oturumlarının nasıl birlikte gittiğidir: `layer` (her katman ayrı), `source` (aynı kaynaktakiler birlikte) ya
   da `all` (bütün katmanlar birlikte). Yalnız proje seçtiyse yazılır; yazıcı o zaman `modules`'e `gis: 3` yazar. CBS
   verisi sürüm 2'nin yükünde anahtar bilinmeyen alandır (`unknown_field`, `broken/edit-grouping-in-gis-2.kcad`),
   bilinmeyen değer `bad_value`'dur (`broken/edit-grouping-unknown.kcad`). Örnek dosya `edit-grouping.kcad`.
-- **CBS verisi sürüm 4** ([ADR 9105 §4](../adr/9105-layer-classes.md)): katman düğümünün `classCounts`'u (Nesne sayısını
+- **CBS verisi sürüm 4** (ADR 9105 §4): katman düğümünün `classCounts`'u (Nesne sayısını
   göster): katman ağacı katmanın ve stilindeki her sınıfın kaç nesne tuttuğunu söyler. Yalnız `true` yazılır, yalnız
   katmanın olur; bir katmanda varsa yazıcı `modules`'e `gis: 4` yazar. CBS verisi sürüm 3'ün yükünde anahtar bilinmeyen
   alandır (`unknown_field`, `broken/class-counts-in-gis-3.kcad`); yazılmış `false` (`broken/class-counts-false.kcad`) ve
   grupta olması (`broken/class-counts-on-group.kcad`) `bad_value`'dur. Örnek dosya `class-counts.kcad`. Sınıfların açık
   ya da kapalı olması stilin opak işleyicisindedir (`enabled`, `otherEnabled`); dosya biçimi onu yorumlamaz.
-- **CBS verisi sürüm 5** ([ADR 9114 §1](../adr/9114-text-tables.md)): veri katmanının `text`'i, satırları yazı olan
+- **CBS verisi sürüm 5** (ADR 9114 §1): veri katmanının `text`'i, satırları yazı olan
   tablonun hangi sütunlarının yazının metnini, yüksekliğini, açısını, hizasını ve genişlik çarpanını tuttuğu. Yazıcı
   `gis: 5` yazar; CBS verisi sürüm 4'ün yükünde bilinmeyen alandır (`broken/text-table-in-gis-4.kcad`). Örnek dosya
   `text-tables.kcad`.
-- **CBS verisi sürüm 6** ([ADR 9135](../adr/9135-relation-parent-keys.md)): ilişkinin `parentKey`'i, alt alanın tuttuğu
+- **CBS verisi sürüm 6** (ADR 9135): ilişkinin `parentKey`'i, alt alanın tuttuğu
   değerin üst katmanın hangi alanı olduğu (kurumun kendi kodu, örneğin mahalle kodu); yoksa alt alan üst nesnenin kalıcı
   kimliğini tutar ve anahtar yazılmaz. Okuyucu yalnız biçimini denetler: boş olamaz, en çok 64 karakterdir. Bir
   ilişkide varsa yazıcı `modules`'e `gis: 6` yazar. CBS verisi sürüm 5'in yükünde bilinmeyen alandır (`unknown_field`,
   `broken/relation-key-in-gis-5.kcad`); boş anahtar `bad_value`'dur (`broken/relation-key-blank.kcad`). Örnek dosya
   `relation-keys.kcad`.
-- **CBS verisi sürüm 7** ([ADR 9192](../adr/9192-one-source-catalog.md)): katman düğümünün `origin`'i, katmanın
+- **CBS verisi sürüm 7** (ADR 9192): katman düğümünün `origin`'i, katmanın
   nesnelerinin kopyalandığı kaynak: biçim (`driver`: `gpkg`, `shp`, `postgis`…), dosyanın tam yolu ya da veritabanının
   parolasız adresi (`address`), okunan tablo (`table`, tek tablolu dosyada yazılmaz), dosyanın okunduğundaki SHA-256'sı
   (`sha256`, veritabanında yazılmaz) ve okunduğu zaman (`at`, UTC, saniyesiyle). Kaynak bağlı değildir, ona bir şey

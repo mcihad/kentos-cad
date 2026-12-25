@@ -11,7 +11,7 @@
 >
 > Koddaki “CLAUDE.md §4.N” atıflarının gösterdiği davranışlar (durum kapsamları §4.4, komutlar §4.5, klavye ve odak
 > §4.6, araçlar §4.7, belge ve kayıt §4.8, çizim hattı §4.9) masaüstünün de uyduğu kurallardır; onlar için bu metin
-> hâlâ başvurudur. Bulut portalı (`apps/portal`) ayrı bir programdır ve kendi dosyalarını kullanır.
+> hâlâ başvurudur. Bulut, CBS ve İşlemler'i anlatan cümleleri de tarihtir: 25 Aralık 2026'da kaldırıldılar.
 
 ### 4.1 Katmanlar
 

@@ -1,6 +1,6 @@
 # ADR 9213: Milimetre bildirip metre çizilmiş çizimin birimi, yazı boyundan
 
-- **Durum:** kabul edildi (2026-11-24). Plan: [plan/render.md](../../plan/render.md) RM-23 (ikinci adım) ve RM-24.
+- **Durum:** kabul edildi (2026-11-24). Plan: plan/render.md RM-23 (ikinci adım) ve RM-24.
 - **İstek:** sahibin sözleri (24 Kasım 2026):
   - “Tekerlekten değil bu proje bu kadar büyütülüyor ve çok saçma anlamsız, ölçü sistemi ile mi alakalı”;
   - “Ama Autocad kusursuz büyütebiliyor”.

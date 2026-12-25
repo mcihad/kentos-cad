@@ -1,6 +1,6 @@
 # ADR 9195: Ekranı açık projenin modülü belirler; modüller ve istemciler gevşek bağlı
 
-- **Durum:** kabul edildi (2026-11-23); plan [plan/ayrim.md](../../plan/ayrim.md) AY-01 (karar), AY-02…AY-04 ve AY-07
+- **Durum:** kabul edildi (2026-11-23); plan plan/ayrim.md AY-01 (karar), AY-02…AY-04 ve AY-07
   (uygulama). ADR 0801 ve 0802'nin “her modül ayrı program” kararını korur. Yüzeyleri programa bağlayan kuralını
   değiştirir: yüzeyleri artık açık projenin modülü belirler.
 - **İstek:** sahibin sözleri (23 Kasım 2026), sırasıyla:
@@ -101,7 +101,7 @@ izler. Modüller, ileride ayrı yazılımlara bölünebilecek kadar gevşek bağ
 
 ## §3 Uygulama sırası
 
-Ayrıntı [plan/ayrim.md](../../plan/ayrim.md)'de:
+Ayrıntı plan/ayrim.md'de:
 
 - **AY-02:** etkin modül; yerleşim modül başına; Yeni proje'nin bütün menüleri getirmesi.
 - **AY-03:** yüzey matrisi; katman menüsü modül ve katman türüyle. Matris bu ADR'nin §5'idir.

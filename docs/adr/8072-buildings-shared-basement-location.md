@@ -1,7 +1,7 @@
 # ADR 8072: Çok bina, ortak bodrum, konum ve kot
 
-- **Durum:** uygulandı (16 Kasım 2026; §1–§5); iyileştirmeler "Sıradaki adımlar"da. Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-11,
-  [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-05; uygulama sırasında B11. Bu ADR maddenin bütün adımlarını tutar; koddaki
+- **Durum:** uygulandı (16 Kasım 2026; §1–§5); iyileştirmeler "Sıradaki adımlar"da. Plan: bim-plan.md BIM-11,
+  ifc-uyum.md IFC-05; uygulama sırasında B11. Bu ADR maddenin bütün adımlarını tutar; koddaki
   "docs/adr/8072 §N" atıfları bölümleri gösterir: §1 binalar (kod, kullanım, ±0.00, ortak kat), §2 bina başına model, §3 konum
   (yerel sistem, harita dönüşümü, kot, yerleşim zinciri), §4 alanlar ve bina başına çıktılar, §5 parselin plan kararları.
   Kararların numarası

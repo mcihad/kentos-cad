@@ -1,6 +1,6 @@
 # ADR 8095: Taşıyıcı taş duvarların kalın kısmı — PAİY 5/8 ve 20/8-j
 
-- **Durum:** uygulandı (17 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13; ADR
+- **Durum:** uygulandı (17 Kasım 2026). Plan: bim-plan.md BIM-13; ADR
   [8094](8094-structural-system-traditional-cut-stone.md) §6 ("kalın taş duvarların payı", K133).
 - **Bağlam:** ADR [8094](8094-structural-system-traditional-cut-stone.md) (taşıyıcı sistem beyanı, 22/1-m'nin iki hâli),
   [8090](8090-declared-load-bearing-and-escape-roof.md) (duvarın taşıyıcılık beyanı), [8082](8082-fire-resistance-of-elements.md)

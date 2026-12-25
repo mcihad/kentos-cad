@@ -1,6 +1,6 @@
 # ADR 9225: Altın görüntüler; ızgaranın sınırı; çizimden çok uzağa uzanan nesne
 
-- **Durum:** kabul edildi (2026-11-25). Plan: [plan/render.md](../../plan/render.md) RM-16, 3. adım.
+- **Durum:** kabul edildi (2026-11-25). Plan: plan/render.md RM-16, 3. adım.
 - **İstek:**
   - planın RM-16 maddesi: “Küçük fikstürler sabit kameralarda çizilip altın görüntülerle karşılaştırılır”;
   - sahibin “kaliteden ödün verilmez” sözü ([ADR 9222](9222-quality-is-not-traded-for-speed.md));

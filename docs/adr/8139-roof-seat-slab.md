@@ -1,6 +1,6 @@
 # ADR 8139: Çatının oturduğu döşeme — BYKHY 28/3-a
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13, sıra B15; ADR
+- **Durum:** uygulandı (18 Kasım 2026). Plan: bim-plan.md BIM-13, sıra B15; ADR
   [8134](8134-roof-covering-fire-class.md) §6 ("kalan 28/3-a").
 - **Bağlam:** ADR [8134](8134-roof-covering-fire-class.md) (28/2, 28/3-b, `catilar`), [8136](8136-protected-shafts-and-fire-stops.md)
   (yangın kesici, Ek-3/B 10 EI 30), [8082](8082-fire-resistance-of-elements.md) (döşemenin Ek-3/B 3 dayanımı, `dayanim`),

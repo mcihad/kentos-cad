@@ -1,6 +1,6 @@
 # ADR 0262: Ayak, inç ve mimari kesirli uzunluk
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §6.1 `CAD-DATA-12`. Kapsamı ben belirledim (sahibin sözleri:
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §6.1 `CAD-DATA-12`. Kapsamı ben belirledim (sahibin sözleri:
   “CAD data bölümüne geç ve orayı tamamla”, “durmadan devam et”; planın “uluslararası uyumluluk için ayrı genişletme; metrik ilk kabulü
   geciktirmesin” notu).
 - **Bağlam belgesi:** ADR 0165 §2 (yerel projenin çizim birimi), 0245 (Python ve MCP'de birim), 0256 (birim değiştirme, şemalarda

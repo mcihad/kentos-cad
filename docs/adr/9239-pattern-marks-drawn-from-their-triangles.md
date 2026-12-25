@@ -1,6 +1,6 @@
 # ADR 9239: Desen dolgusunun SVG işaretleri büyüyünce üçgenlerinden çizilir
 
-- **Durum:** kabul edildi (2026-11-25). Plan: [plan/render.md](../../plan/render.md) RM-11 (desen dolguları); RM-15'teki
+- **Durum:** kabul edildi (2026-11-25). Plan: plan/render.md RM-11 (desen dolguları); RM-15'teki
   aynı madde.
 - **İstek:**
   - sahibin 23 Kasım sözü: “SVG çizgileri, stil çizgileri çok zoom yapınca testere gibi”;

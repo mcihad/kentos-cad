@@ -1,6 +1,6 @@
 # ADR 0320: Her türün ilişkili ölçüsü, Buda'da bağlar, bağ vurgusu, Zincir ve Baz komutu
 
-- **Durum:** kabul edildi (2026-10-16). [plan/cad.md](../../plan/cad.md) §11.1 `CAD-ANNO-03`, `04`, `07` (sahibin sözleri: “Pull yap
+- **Durum:** kabul edildi (2026-10-16). plan/cad.md §11.1 `CAD-ANNO-03`, `04`, `07` (sahibin sözleri: “Pull yap
   anno bitene kadar durma”; CAD-ANNO 3–4 maddelik gruplarla). Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0249 (alt nesne başvuruları ve ilişkili ölçü), 0255 (`cad.dimensions.create`), 0263 (`along` yeri, blok
   yolu), 0296 (Kır ve Birleştir'de bağların taşınması), 0140 (Zincir ve Baz ölçü).

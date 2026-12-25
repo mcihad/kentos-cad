@@ -1,6 +1,6 @@
 # ADR 0324: Çok satırlı yazının düzeni, kesirler, yazı tipleri ve yazının çıktıları
 
-- **Durum:** kabul edildi (2026-10-16). [plan/cad.md](../../plan/cad.md) §11 `CAD-ANNO-18`, `19`, `20`, `21` (sahibin sözü: “Anno
+- **Durum:** kabul edildi (2026-10-16). plan/cad.md §11 `CAD-ANNO-18`, `19`, `20`, `21` (sahibin sözü: “Anno
   bitene kadar devam et”; 3–4 maddelik gruplar). Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0182 (çok satırlı yazı), 0183 (yazı ve ölçü stilleri), 0145 (yazı ekleri), 0164 ve 0252 (pafta ve PDF).
 - **Web:** ertelendi (ADR 0228); gerekenler TODOS.md §0.2'de.

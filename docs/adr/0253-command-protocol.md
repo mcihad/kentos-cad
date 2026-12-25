@@ -1,6 +1,6 @@
 # ADR 0253: Komutların ortak protokolü — keşif, özet, durum damgaları, idempotency, kayıt, değişiklik kümesi ve uzun işler
 
-- **Durum:** kabul edildi (2026-10-13). [plan/cad.md](../../plan/cad.md) §5 `CAD-CMD-07`–`14`, `16`–`20` (`08`'in belge, dosya ve
+- **Durum:** kabul edildi (2026-10-13). plan/cad.md §5 `CAD-CMD-07`–`14`, `16`–`20` (`08`'in belge, dosya ve
   uzun iş kısmı). Kapsamı ben belirledim (sahibin sözü: “CAD-CMD adımlarını tamamla”, “bunu iyi yap”).
 - **Bağlam belgesi:** ADR 0013 (ürün komutları kataloğu), 0022 (masaüstü işleyicileri), 0003 (işlem ve geri alma), 0026 (bulutta
   kimlik ve idempotency), 0124 (işlemlerin ayrı iş parçacığında hesabı), 0130 (başsız sunucu), 0137 (ajan bağlantısı), 0244

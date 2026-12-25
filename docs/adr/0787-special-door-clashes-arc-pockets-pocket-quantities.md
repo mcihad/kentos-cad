@@ -112,7 +112,7 @@ denetiminde, kapının kendi alanlarından ve düzeltmesiyle yapar; ikinci bir d
 
 ## Belgelere eklenecek satırlar
 
-- **CLAUDE.md §0:** “**Özel kapıların çarpışması, yaylı duvarda cep, cebin metrajı (31 Ekim 2026; [ADR 0787](docs/adr/0787-special-door-clashes-arc-pockets-pocket-quantities.md), ADV-03c [~]).**
+- **CLAUDE.md §0:** “**Özel kapıların çarpışması, yaylı duvarda cep, cebin metrajı (31 Ekim 2026; [ADR 0787](0787-special-door-clashes-arc-pockets-pocket-quantities.md), ADV-03c [~]).**
   `geom::opening::door_zones` (kanat dilimi, döner tambur, katlanır panellerin alanı, raylı sürmenin yolu); `cad.arch.audit`'in
   Kapılar grubu hepsini sınar (`arch_door_swing_clash`, ileti neyin çarptığını söyler), düzeltmesi Çevir'in ilk temiz
   çevirmesi (öbür yüz, menteşe yanı, ikisi; döner kapıda ve kilitli katmanda yok). Cebe giren kapı yaylı duvarda: cep ve
@@ -122,7 +122,7 @@ denetiminde, kapının kendi alanlarından ve düzeltmesiyle yapar; ikinci bir d
   sürme, nişin hacmi ve gerçek pencere kabulü açık.”
 - **CLAUDE.md §2 (komutlar):** `python3 scripts/fixtures/door_clash_cases.py --check; python3 scripts/fixtures/arc_pocket_cases.py --check; cargo test -p kentos-geometry-core --test all openings; KENTOS_CASES_ONLY=doors.special,arcpocket,quantities.pockets,cad.arch.audit.doors cargo test -p kentos-native-application --test all every_command_case; KENTOS_SHOTS_ONLY=kapi-carpisma,kapi-carpisma-secili,kapi-carpisma-duzeltildi,yayli-cep,yayli-cep-arac,cep-metraj cargo test -p kentos-desktop --lib tools_screens::screens -- --ignored --nocapture   # ADR 0787`
 - **plan/architecture-advanced.md ADV-03 durum satırı:** “… döner/katlanır/raylı sürme kapının çarpışma denetimi düzeltmesiyle,
-  yaylı duvarda cep ve cebin metrajdan düşülmesi ([ADR 0787](../docs/adr/0787-special-door-clashes-arc-pockets-pocket-quantities.md)).
+  yaylı duvarda cep ve cebin metrajdan düşülmesi ([ADR 0787](0787-special-door-clashes-arc-pockets-pocket-quantities.md)).
   Açık: üç-dört kanatlı sürme, PDF metninin okunması, gerçek pencerede elle kabul.”
 - **TODOS.md §0.2 (Web'e ertelenenler):** “ADR 0787: Kapılar denetiminde özel kapıların alanları ve düzeltmesi, yaylı duvarda
   kavisli cep kanadı, Metraj'da Cep hacmi sütunu.”

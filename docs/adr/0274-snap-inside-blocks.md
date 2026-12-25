@@ -1,6 +1,6 @@
 # ADR 0274: Blokların içine kenet
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §7 `CAD-INPUT-10`: “Blok, xref ve mimari nesnelerin
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §7 `CAD-INPUT-10`: “Blok, xref ve mimari nesnelerin
   içeriklerine snap; görünürlük, kilit ve nested transform kurallarına uysun.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0029 (kenet deposu), 0144 (blok), 0163 (kenet ekleri, katmanın kendi türleri), 0260 §1 (parçanın kendi
   katmanı), 0263 §3 (blok içi parçanın yolu), 0269 (türlerin kapsamı), 0272 (komut olarak kenet).

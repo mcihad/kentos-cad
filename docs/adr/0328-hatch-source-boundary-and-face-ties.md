@@ -1,6 +1,6 @@
 # ADR 0328: Taramanın kaynak sınırı ve yüzün bağı
 
-- **Durum:** kabul edildi (2026-10-17). [plan/cad.md](../../plan/cad.md) §12 `CAD-HATCH-01`, `02` (sahibin sözü: “CAD-HATCH
+- **Durum:** kabul edildi (2026-10-17). plan/cad.md §12 `CAD-HATCH-01`, `02` (sahibin sözü: “CAD-HATCH
   kısmına geç”; 2–3 maddelik gruplar). Kapsamı ben belirledim. `CAD-HATCH-05` (sınırı yeniden oluştur, yeniden seç, ada ekle ve
   çıkar) kendi anlamsal komutuyla sonraki grubundadır.
 - **Bağlam belgesi:** ADR 0062 ve 0186 (tarama, ilişkili tarama), 0254 (`cad.entities.hatch`), 0264 (ileri CAD nesnelerinin

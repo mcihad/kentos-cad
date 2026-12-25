@@ -152,7 +152,7 @@ iki pencere).
 **CLAUDE.md §0** (en üstteki mimari maddelerin arasına):
 
 ```
-- **Malzeme kimliği ve doğramaya kadar dönüş (31 Ekim 2026; [ADR 0785](docs/adr/0785-material-identity-and-wrap-to-frame.md), ADV-02b [~]).**
+- **Malzeme kimliği ve doğramaya kadar dönüş (31 Ekim 2026; [ADR 0785](0785-material-identity-and-wrap-to-frame.md), ADV-02b [~]).**
   Projenin malzemeleri `settings.arch.materials` (kimlik, ad, kategori Taşıyıcı/Yalıtım/Kaplama/Membran/Diğer, metraj alan ya
   da hacim, kesitin taraması ve kalemi; en çok 256); duvar bileşeni ve döşeme `materialId` ile bağlanır, bağlının metni,
   taraması ve kalemi malzemenindir. `cad.materials.edit` (define, update, remove: bağlıysa `material_in_use` ve `uids`;

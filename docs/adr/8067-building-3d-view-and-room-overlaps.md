@@ -1,6 +1,6 @@
 # ADR 8067: Binanın 3B görünümü — IFC'nin gövdeleri ortak sahnede, tıkla ve planda seç; örtüşen mahal Python'da
 
-- **Durum:** uygulandı (16 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-06; uygulama sırasında B6. İlk
+- **Durum:** uygulandı (16 Kasım 2026). Plan: bim-plan.md BIM-06; uygulama sırasında B6. İlk
   kabulün dört ölçütü sağlandı; gerçek pencerede (işletim sisteminin faresiyle) kabul bu Mac'te koşturulmadı (§6, §8).
 - **Bağlam:** ADR [0910](0910-preliminary-route-junction-and-3d.md) (yolun 3B görünümü: ortak sahne çekirdeği `kentos-scene3d`, çizici
   `kentos_render_wgpu::scene3d`), [8047](8047-ifc-building-export.md) (binanın IFC'si: `kentos_ifc::building::Building`),

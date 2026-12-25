@@ -1,7 +1,7 @@
 # ADR 8126: Emsal zonları dosyada kat kat ve durum durum emsal tablosuyla (EK-9/10)
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-08'in son kalanı ("katlar arasında
-  yer değiştiren alanın denetimi, teslim edilen dosyada"), [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-03, IFC-08.
+- **Durum:** uygulandı (18 Kasım 2026). Plan: bim-plan.md BIM-08'in son kalanı ("katlar arasında
+  yer değiştiren alanın denetimi, teslim edilen dosyada"), ifc-uyum.md IFC-03, IFC-08.
 - **Bağlam:** ADR [8069](8069-room-zone-far-model.md) (emsal zonları), [8074](8074-ek9-from-the-written-file.md) (form
   yazılmış dosyadan), [8116](8116-ek9-from-the-delivered-model.md) (form teslim edilen modelden),
   [8125](8125-room-emsal-state-type-and-storey.md) (DİĞER).

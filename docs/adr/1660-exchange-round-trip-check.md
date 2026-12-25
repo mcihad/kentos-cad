@@ -4,7 +4,7 @@ Tarih: 2026-11-07. plan/map-cad.md MAP-17, ilk dilim. Kabul satırı: “KentOS�
 Sayısal hata ve semantik kayıplar ayrı raporlansın”. Durum: taslak. İlgili ADR'ler:
 - [ADR 0179](0179-data-compare.md): veri karşılaştırma kuralı;
 - [ADR 0253](0253-command-protocol.md) §10: dosya yazan komutlar;
-- [ADR 0627](0627-geopackage-tiles-coverages-links-and-profiles.md): GeoPackage dışa aktarma.
+- ADR 0627: GeoPackage dışa aktarma.
 
 **Ad (7 Kasım 2026):** önce “Devir denetimi” adıyla yazıldı (plandaki “veri devri”). Sahibi adın ne anlama geldiğini
 sordu; “devir” Türkçede dönme ve dönem anlamına da gelir. Pencerenin ve komutun başlığı **Dışa aktarma kaybı

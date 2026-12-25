@@ -3,7 +3,7 @@
 - **Durum:** **taslak, kullanıcı onayı bekliyor.** Ölçümden önce yazıldı (CLAUDE.md §19.0, §20.4). Değerler ölçüm sonucuna göre değiştirilmez; değişiklik ancak gerekçeli yeni bir ADR sürümüyle yapılır.
 - **Tarih:** 2026-09-23
 - **Bağlam belgesi:** CLAUDE.md §6.1, §17, §18, §19.0, §20, §21
-- **Sonraki kararlar (2026-09-25):** tile satırları ve Martin karşılaştırması tarihsel/gelecek yayın başvurusudur, bugünkü proje bulutunun kabul kapısı değildir ([ADR 0012](0012-server-scope-project-cloud.md), TODOS.md §20.1). Proje kataloğu, büyük binary aç/kaydet, paylaşım ve yetki iptalinin bütçeleri ölçülüp ayrıca yazılacak (TODOS.md `CLOUD-28`). ADR yine taslaktır ve onay bekler.
+- **Sonraki kararlar (2026-09-25):** tile satırları ve Martin karşılaştırması tarihsel/gelecek yayın başvurusudur, bugünkü proje bulutunun kabul kapısı değildir (ADR 0012, TODOS.md §20.1). Proje kataloğu, büyük binary aç/kaydet, paylaşım ve yetki iptalinin bütçeleri ölçülüp ayrıca yazılacak (TODOS.md `CLOUD-28`). ADR yine taslaktır ve onay bekler.
 
 ## Referans ortam
 
@@ -57,7 +57,7 @@ Günlük 2D çizim, demo katalogu olmadan açılır.
 | Job kabul yanıtı (`202 + job_id`) | 20 ms | 50 ms | 150 ms |
 | Worker'ın kuyruktan iş alması (boşken) | 250 ms | 1 s | 2 s |
 
-- İki “Tile” satırı **2026-09-25'ten beri kabul kapısı değildir** ([ADR 0012](0012-server-scope-project-cloud.md)); yayın kapsamı ileride açılırsa yeniden değerlendirilir.
+- İki “Tile” satırı **2026-09-25'ten beri kabul kapısı değildir** (ADR 0012); yayın kapsamı ileride açılırsa yeniden değerlendirilir.
 - ~~Martin karşılaştırması (§17) aynı veri, indeks ve donanımla iki rapor olarak yapılır: saf Martin ve KentOS gateway dahil.~~ (2026-09-25: Martin rolü kapsam dışı, ADR 0012.)
 - "Daha hızlı" iddiası yalnızca bu koşullarda geçen ölçümle yapılır.
 
@@ -89,7 +89,7 @@ Faz B–D yük testlerinde tek tenant'ta 25 eşzamanlı editör ve 200 görünt�
 
 - **2026-09-24, başlangıç WASM 350 → 400 KB gzip (sahibinin kararı).** Stil derleyicisi Rust'a taşınınca (ADR 0008 “Stil derleyicisi”) paket 350 KB'ı aşacaktı. Sahibe üç seçenek sunuldu: sınırı yükseltmek, işlev adları bölümünü üretim paketinden atmak (~24 KB gzip; bedeli, bir tuzağın yığın izinde adlar yerine numaralar), stil motorunu ayrı pakete koymak (çizim açılışta stil motorunu istediği için ilk yükü azaltmaz). Sahip sınırı 400 KB'a yükseltmeyi seçti; adlar pakette kalır. Stil derleyicisiyle paket 394,9 KB gzip oldu. Öbür hedefler değişmedi.
 
-- **2026-09-24, SVG düzenleyicisinin geometrisi kendi paketinde (ADR 0008 “SVG düzenleyicisi”).** Düzenleyici başlangıçta yüklenmediği için geometrisi (yol işlemleri, düğümler, kenet, izleme, SVG okuma ve yazma) başlangıç paketine girmedi: ayrı paket 860 890 bayt, gzip -9 315 799; düzenleyici ilk açılışta indirir ve derler. Başlangıç paketi değişmedi (394,9 KB gzip). Ağır modülün ilk açılışı hedefi (≤ 400 ms) bu paketi de kapsar. Üç ağır modülün açılışı ilk kez ölçüldü (`apps/web/scripts/perf/modules.mjs`, [modules-y4-2026-09-24.md](../perf/modules-y4-2026-09-24.md); üretim derlemesi, bulut, 3 ölçümün ortancası): ilk / ikinci açılış stil yöneticisi 220 / 107 ms, model tasarımcısı 125 / 36 ms, SVG düzenleyicisi 163 / 42 ms. Üçü de hedefin içinde.
+- **2026-09-24, SVG düzenleyicisinin geometrisi kendi paketinde (ADR 0008 “SVG düzenleyicisi”).** Düzenleyici başlangıçta yüklenmediği için geometrisi (yol işlemleri, düğümler, kenet, izleme, SVG okuma ve yazma) başlangıç paketine girmedi: ayrı paket 860 890 bayt, gzip -9 315 799; düzenleyici ilk açılışta indirir ve derler. Başlangıç paketi değişmedi (394,9 KB gzip). Ağır modülün ilk açılışı hedefi (≤ 400 ms) bu paketi de kapsar. Üç ağır modülün açılışı ilk kez ölçüldü (`apps/web/scripts/perf/modules.mjs`, modules-y4-2026-09-24.md; üretim derlemesi, bulut, 3 ölçümün ortancası): ilk / ikinci açılış stil yöneticisi 220 / 107 ms, model tasarımcısı 125 / 36 ms, SVG düzenleyicisi 163 / 42 ms. Üçü de hedefin içinde.
 
 - **2026-09-24, başlangıç WASM sınırı kaldırıldı (sahibinin kararı).** Sahip: “WASM boyutu önemli değil, artabilir.” Başlangıç paketinin boyutu artık bir hedef değildir. Boyut her çekirdek diliminden sonra yine ölçülüp ADR 0008'e yazılır, değişimi görünür kalsın diye. Açılış süresi hedefleri (etkileşime hazır, script süresi) ve ağır modüllerin açılış hedefleri sürer; paketin indirilmesi ve derlenmesi onlara girer. Ağır modüllerin isteğe bağlı yüklenmesi (CLAUDE.md §20) boyut için değil ilk yük için sürer: SVG düzenleyicisinin paketi ayrı kalır.
 

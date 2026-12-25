@@ -1,6 +1,6 @@
 # ADR 0333: Taramanın PDF'te degradesi ve DXF'te ilişkili gidiş-dönüşü
 
-- **Durum:** kabul edildi (2026-10-17). [plan/cad.md](../../plan/cad.md) §12 `CAD-HATCH-12`, `13` (sahibin sözü: “Hatch
+- **Durum:** kabul edildi (2026-10-17). plan/cad.md §12 `CAD-HATCH-12`, `13` (sahibin sözü: “Hatch
   bitene kadar durma … tüm maddeler bitecek”; 2–3 maddelik grupların sonuncusu). Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0186 (desenler, degrade, ilişkili tarama), 0328 (kaynak sınır, yüzün bağı), 0329 (bölgeler),
   0331 (desenler, başlangıç), 0332 (bütçe, ekranın tonu), 0252 (başsız kitap PDF'i), 0258 (kapalı çoklu çizgi), 0144 (DXF

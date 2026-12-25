@@ -4,7 +4,7 @@
   P2'nin ADR 9379'da kalan parçaları).
 - **İlgili:** [ADR 9379](9379-ncz-smart-objects-as-zoning-signs.md) (NCZ'nin yerleşim ve yapılaşma nesneleri),
   [ADR 9383](9383-zoning-road-note-and-name-signs-and-plan-calculations.md) (yol genişliği, plan notu ve fonksiyon adı
-  işaretleri), [ADR 0558](0558-institution-profile-import-migration-mapping.md) (profilin uygulanması eksik alanları
+  işaretleri), ADR 0558 (profilin uygulanması eksik alanları
   ekler).
 
 ## Bağlam

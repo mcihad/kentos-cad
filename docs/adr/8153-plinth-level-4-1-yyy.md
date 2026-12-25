@@ -1,6 +1,6 @@
 # ADR 8153: Subasman kotu — PAİY 4/1-yyy
 
-- **Durum:** uygulandı (19 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13, sıra B15; ADR
+- **Durum:** uygulandı (19 Kasım 2026). Plan: bim-plan.md BIM-13, sıra B15; ADR
   [8098](8098-plan-building-height-and-storeys.md) §6 ("Tahvil (9/1-c): … subasman +1,20").
 - **Bağlam:** ADR 8098 (bina yüksekliği ve kat adedi; bina yüksekliği binanın kot aldığı noktadan), 8072 (bina
   programının binası ve kendi ±0,00'ı, `ProgramBuilding.zero`), 8083 ve 8085 (kat yükseklikleri).

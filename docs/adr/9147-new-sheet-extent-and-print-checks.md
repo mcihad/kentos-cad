@@ -1,6 +1,6 @@
 # ADR 9147: Yeni pafta kapsamı önce seçilir, ölçeği söylenir; baskı denetimine belediye senaryoları
 
-- **Durum:** kabul edildi (2026-11-23); adım VY-46. Plan: [plan/veri.md](../../plan/veri.md) VY-46.
+- **Durum:** kabul edildi (2026-11-23); adım VY-46. Plan: plan/veri.md VY-46.
 - **İstek:** sahibin sözü (22 Kasım 2026): “gis-finish dosyasındaki maddeleri yap”. Belediye kullanım değerlendirmesinin
   15. maddesi (P1):
   - yeni paftanın ilk 1:1000 görünümü parseli ve yolu kesti; ön denetim nedenini doğru söyledi, “Çizimin tamamını

@@ -1,6 +1,6 @@
 # ADR 0281: Yazılan adlar, kısaltmalar ve seçenekler
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §7 `CAD-INPUT-17`: “Araç seçenekleri fare, klavye ve yazılı komut
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §7 `CAD-INPUT-17`: “Araç seçenekleri fare, klavye ve yazılı komut
   yoluyla erişilebilir olsun; belirsiz kısaltmalar ve alias çakışmaları yakalansın.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0017 (komut satırı), 0147 §7 (yöntemlerin adları), 0164 (pafta kipinin komutları), 0280 (tutamaç kipleri).
 - **Web:** ertelendi (ADR 0228); TODOS.md §0.2.

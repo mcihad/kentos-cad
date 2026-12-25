@@ -1,6 +1,6 @@
 # ADR 9198: Katmanın mobildeki davranışı: göster, düzenle, gösterme
 
-- **Durum:** kabul edildi (2026-11-23); plan [plan/ayrim.md](../../plan/ayrim.md) AY-08. [ADR 9197](9197-mobile-clients.md)
+- **Durum:** kabul edildi (2026-11-23); plan plan/ayrim.md AY-08. [ADR 9197](9197-mobile-clients.md)
   §2.5'i uygular: mobilde katmanın davranışını masaüstündeki proje belirler.
 - **İstek:** sahibin sözü (23 Kasım 2026): “Mobil görüntüleyici ve uygulama da geliştireceğiz ileride ona göre de ayrım
   yap”.

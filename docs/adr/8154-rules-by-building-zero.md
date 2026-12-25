@@ -1,6 +1,6 @@
 # ADR 8154: Kurallarda binanın kendi ±0,00'ı ve bina bina kat adedi
 
-- **Durum:** uygulandı (19 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13, sıra B15; ADR
+- **Durum:** uygulandı (19 Kasım 2026). Plan: bim-plan.md BIM-13, sıra B15; ADR
   [8153](8153-plinth-level-4-1-yyy.md) §6 ("Öbür kurallar katların kotunu bugün projenin ±0,00'ından okur").
 - **Bağlam:** ADR 8072 (bina programının binası, kendi ±0,00'ı `zero`), 8153 (olguların katlarında `zero`), 8098
   (bina yüksekliği ve kat adedi), 8085 ve 8083 (kat yükseklikleri), 8078 ve 8092 (asansör), 8087 (kuyular).

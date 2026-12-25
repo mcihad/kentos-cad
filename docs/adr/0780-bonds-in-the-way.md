@@ -179,7 +179,7 @@ problem yalnız yok edilir (en az değişiklik ve yazma yok); 400 duvarda 36,8 �
 
 **CLAUDE.md §0** (ADR 0770'in maddesinin hemen altına):
 
-> - **Yoldaki bağlar ve Bağı göster/kaldır (31 Ekim 2026; [ADR 0780](docs/adr/0780-bonds-in-the-way.md), ADV-01 [~]).**
+> - **Yoldaki bağlar ve Bağı göster/kaldır (31 Ekim 2026; [ADR 0780](0780-bonds-in-the-way.md), ADV-01 [~]).**
 >   `constraint_conflict`'in yeni `bonds`'u (`CommandError.bonds`, `BondInTheWay`): çelişen her mimari bağın parçaları,
 >   tuttuğu (`kept`) ve yazmanın bıraktığı (`measured`) değer, tek başına kaldırılınca yazmayı geçirip geçirmediği
 >   (`frees`); ileti geçirenleri adlandırır. `cad.walls.edit`'in planı yürütmeyle aynı adımı (`run_step`) açar: bağlar
@@ -196,7 +196,7 @@ problem yalnız yok edilir (en az değişiklik ve yazma yok); 400 duvarda 36,8 �
 
 **plan/architecture-advanced.md ADV-01** (Durum satırı):
 
-> _Durum (31 Ekim 2026, ADR 0770, [ADR 0780](../docs/adr/0780-bonds-in-the-way.md)):_ … Çelişen bağ reddin `bonds`'unda
+> _Durum (31 Ekim 2026, ADR 0770, [ADR 0780](0780-bonds-in-the-way.md)):_ … Çelişen bağ reddin `bonds`'unda
 > (parçalar, değerler, `frees`) ve Duvarın mesafesi'nde yerinde vurgulu; Bağı göster/kaldır Python ve MCP'de
 > (`cad.constraints.query` `ids`/`architectural`, `cad.constraints.edit` `remove`); 20 ms bütçesi ölçüldü (200/50: 2,4 ms,
 > 400/100: 6,9 ms). Açık: tutamaçla sürüklemede ve Kaydır aracında yerinde vurgu, iki bağın birlikte kaldırılmasının

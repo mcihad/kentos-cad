@@ -1,7 +1,7 @@
 # ADR 9246: Uzun çizgi ve işaret koşuları tek örnekli çizilip bindirilir
 
 - **Durum:** kabul edildi (2026-11-25).
-- **Plan:** [plan/render.md](../../plan/render.md) RM-10, resmi değiştirmeyen hız.
+- **Plan:** plan/render.md RM-10, resmi değiştirmeyen hız.
 - **İstek:**
   - kabul ölçütü: “Kamera değişikliğinden onu gösteren kareye ≤ 16 ms”;
   - 24 Kasım: “kaliteden ödün verilmez”.
@@ -13,7 +13,7 @@
 
 ## §1 Bulgu
 
-Uzak karenin bedeli 4× MSAA ([plan](../../plan/render.md) RM-10, `tests/gpu/far_cost.rs`, UHD 770):
+Uzak karenin bedeli 4× MSAA (plan RM-10, `tests/gpu/far_cost.rs`, UHD 770):
 
 | 1 M piksel altı çizgi | Kare |
 |---|---|

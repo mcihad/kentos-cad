@@ -1,6 +1,6 @@
 # ADR 0270: Nokta yapımları, anlamsal API'leri ve geçici izleme noktası
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §7 `CAD-INPUT-06`: “Extension, parallel, iki noktanın ortası ve
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §7 `CAD-INPUT-06`: “Extension, parallel, iki noktanın ortası ve
   tracking acquire gibi ek snap yöntemlerini mevcut destek üzerinden tamamla; eksik yöntemleri semantik API'ye ekle.” Kapsamı ben
   belirledim.
 - **Bağlam belgesi:** ADR 0083 (nokta hesaplayıcı), 0085 (nesne izleme), 0163 (Uzantı, Paralel), 0166 §5 (Referans noktası), 0249 ve

@@ -1,6 +1,6 @@
 # ADR 8156: Otel ve yurt yatak odasının kapısından kaçış uzaklığı — BYKHY 50/4, 50/5
 
-- **Durum:** uygulandı (19 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13, sıra B22 ("50/4–50/5 odanın
+- **Durum:** uygulandı (19 Kasım 2026). Plan: bim-plan.md BIM-13, sıra B22 ("50/4–50/5 odanın
   kapısından merdivene"); ADR [8111](8111-hotel-room-distance-to-its-door.md) §6.
 - **Bağlam:** ADR 8035 (yangın kaçışı: mahalin en uzak noktasından en yakın kat çıkışına yürüyüş, Ek-5/B; Kaçış yolları
   çizimi), 8107 (kullanım sınıfı: bina programının kullanımından, yoksa mahal adlarından), 8111 (otel odasının içinde

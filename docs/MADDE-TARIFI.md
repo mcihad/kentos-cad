@@ -1,29 +1,27 @@
 # Madde tarifi: bir TODOS maddesi baştan sona
 
-Bu belge bir TODOS.md maddesinin hangi sırayla ve nasıl yapıldığını anlatır. Örnekler GIS-10 (ADR 0208, harita servisleri) ve
-öncekilerden alınmıştır. Amaç, aynı işi başka bir ajanın da aynı sırayla, aynı denetimlerle ve aynı kaliteyle yapabilmesidir.
+Bu belge bir TODOS.md maddesinin hangi sırayla ve nasıl yapıldığını anlatır. Amaç, aynı işi başka bir ajanın da aynı sırayla, aynı denetimlerle ve aynı kaliteyle yapabilmesidir.
 
 Kuralların kaynağı CLAUDE.md'dir. Bu belge onları iş sırasına koyar ve sık atlanan ayrıntıları yineler. Çelişki olursa CLAUDE.md ve
 sahibin son kararı geçerlidir.
 
-> **Masaüstü ve bulut (sahibin sözü, 28 Kasım 2026; [ADR 9402](adr/9402-web-and-wasm-removed.md)).** Web uygulaması ve
-> WASM desteği sistemden kaldırıldı. Maddeler masaüstünde ve gerektiğinde bulutta, Python'da ve MCP'de yapılır; web'e ya
-> da WASM'a ait adım yazılmaz. Tarayıcıda çalışan tek program bulut portalıdır (`apps/portal`).
+> **Yalnız Mimari (sahibin kararı, 25 Aralık 2026).** Web uygulaması ([ADR 9402](adr/9402-web-and-wasm-removed.md)), bulut,
+> Harita, CBS ve Yol sistemden kaldırıldı. Maddeler masaüstünde, Python'da ve MCP'de yapılır; kaldırılan parçalara ait adım
+> yazılmaz.
 
 ## 0. Değişmeyen ilkeler
 
 - **Bir madde tek parçadır:** bir ADR, bir commit (ADR içinde), bir tam takım, bir push ve bir rapor. Madde alt adımlara bölünüp ayrı
   ayrı commit'lenmez.
-- **Masaüstü (ADR 9402):** madde masaüstünde (Rust/Iced, `apps/desktop` ve modül paketleri, `crates/native/*`) yapılır.
-  Gerekiyorsa bulut (`kentosd`, portal) ve otomasyon (Python, MCP) da eklenir. Sahip aksini söylemedikçe platform sorulmaz.
-- **Modüler düzen (başka istemciler için):** kod, mobil (önce görüntüleme) yarın eklenecekmiş gibi yazılır (CLAUDE.md §25).
+- **Masaüstü (ADR 9402):** madde masaüstünde (Rust/Iced, `apps/desktop` ve `apps/desktop-arch`, `crates/native/*`) yapılır.
+  Gerekiyorsa otomasyon (Python, MCP) da eklenir. Sahip aksini söylemedikçe platform sorulmaz.
+- **Modüler düzen:** sunum olmayan iş arayüzden ayrı durur (CLAUDE.md §25).
   - Hesap ve kurallar `crates/shared/*`'tadır.
   - Belge, komutlar, araç oturumu, işlemler, proje ve stil `crates/native/*`'tadır; bunlar Iced, wgpu ve pencere bilmez (`make guard`).
   - Çizim hattı `crates/render/wgpu`'dadır.
   - Iced yalnız `crates/ui`'da ve kabuklardadır. `apps/desktop/src`'ye yalnız sunum yazılır; kural, hesap, durum makinesi ve
     biçimlendirme alttaki crate'lere yazılır.
-- **Hesap tek yerdedir:** ortak Rust çekirdeği (`crates/shared/*`). Masaüstü ve sunucu onu doğrudan çağırır; portalda
-  (TypeScript) geometri ya da sayı algoritması yazılmaz.
+- **Hesap tek yerdedir:** ortak Rust çekirdeği (`crates/shared/*`). Masaüstü, Python ve MCP onu doğrudan çağırır.
 - **Bağımsız doğrulama:** her kural ve hesap, KentOS kodu kullanmadan yazılmış bir Python başvurusuyla denetlenir (`--check`).
   - Beklenen değer KentOS'un kendi çıktısından üretilmez.
   - Tolerans büyütülmez.
@@ -42,8 +40,8 @@ sahibin son kararı geçerlidir.
 - **Fare önce:** her seçenek tıklanabilir, gizli açılır menü olmaz. Nokta ya da nesne isteyen her alanda “Sahneden seç” bulunur.
 - **Sahibe ne sorulur:** yalnız gerçekten onun kararı olanlar (yeni bağımlılık, ürün yönünde bir çatallanma). Gerisine ajan karar
   verir, kararı ADR'ye yazar ve raporda söyler.
-- **Sıranın dışında kalanlar:** mevzuatla düzenlenen maddeler (GIS-06, GIS-07 …) yol haritasının sonuna kalır. Sahip “ertelendi”
-  dediği maddeleri (HYB-24 …) atla.
+- **Sıranın dışında kalanlar:** mevzuatla düzenlenen maddeler yol haritasının sonuna kalır. Sahibin “ertelendi” dediği
+  maddeleri atla.
 
 ## 1. Başlamadan
 
@@ -59,7 +57,7 @@ sahibin son kararı geçerlidir.
      üstüne yazılmıştı.
    - Paralel çalışmada §14'teki kurallara uy.
 3. **Kapsamı kararlaştır:**
-   - Profesyonel karşılıklarına bak (ArcGIS, QGIS, Netcad, AutoCAD).
+   - Profesyonel karşılıklarına bak (AutoCAD, Revit, ArchiCAD, Netcad).
    - Sık kullanılan işleri al; kapsam dışını da yaz.
    - Maddeyi ADR adımlarına böl, ama tek parçada bitir.
 
@@ -97,14 +95,12 @@ Kullanıcının sorunu, profesyonel araçların karşılığı, KentOS'ta bugün
 - **Nereye:** verinin modeli (nesne, katman, proje ayarı, form gövdesi, `.kcad`'in taşıdığı her şey) `kentos-contracts`'ta;
   ürün komutlarının girdi, çıktı ve plan türleri (`cad_*.rs`), katalog (`catalog()`) ve yetenekler `kentos-commands`'ta (ADR 0540).
   Alt crate'lerin (belge, biçimler, `kcad`, formlar) kullandığı tür, komutun türü olsa da `kentos-contracts`'ta kalır.
-- **Türler:** `serde` (`rename_all = "camelCase"`), `ts-rs` (`#[cfg_attr(feature = "ts", ts(export))]`) ve `schemars` ile tanımlanır.
+- **Türler:** `serde` (`rename_all = "camelCase"`) ve `schemars` ile tanımlanır.
 - **Kurallar:** kuralları `problem()` ve listeler için `..._problem()` biçiminde, Türkçe iletilerle yaz. Aynı kurallar okuyucuda,
-  komutta ve sunucuda kullanılır. Projede saklanan ayar için bir de `sanitized` yaz.
+  ve komutta kullanılır. Projede saklanan ayar için bir de `sanitized` yaz.
 - **Modül kaydı:** crate'in `src/lib.rs`'ine `pub mod …; pub use …::*;` ekle.
 - **Proje ayarına yeni alan:** `ProjectSettings` struct'ı açıkça yazan her yere alanı ekle:
   `grep -rn --include='*.rs' "connections: Vec::new()," crates apps`.
-- **TypeScript türleri:** yalnız bulut portalı için üretilir (ADR 9402). Portalın kullanacağı tür `derive(TS)` alır; portalın adını andığı tür ayrıca `ts(export)` alır (`apps/portal/src/api/types.ts`). `cargo test -p kentos-contracts` çıktıyı `apps/portal/src/api/generated/`'a yazar. Bu
-  klasör elle düzenlenmez.
 - **Komut kataloğu:** `KENTOS_WRITE_CATALOG=1 cargo test -p kentos-commands catalog`. Yeni komut için kataloğun konusuna
   uyan dosyasına (`commands/src/catalog/…`) komutun adını taşıyan bir işlev yaz
   (`fn cad_x_y() -> CommandDescriptor`: başlık, özet, örnekler) ve adını o parçanın `descriptors` listesine,
@@ -193,7 +189,7 @@ manifestte `semantic` düzeyindedir.
 
 ## 7. Masaüstü arayüzü
 
-Davranış ortak fixture'larla ve izlerle tutulur; her modülün programı kendi profilinden kurulur (CLAUDE.md §25).
+Davranış ortak fixture'larla ve izlerle tutulur; programın yüzeyi modülün profilinden kurulur (CLAUDE.md §25).
 
 - **Yeni komutun arayüz kaydı:** komutun adı, kısa adı, ikonu, açıklaması, takma adları, kısayolları, kategorisi ve durumu
   (`implemented` ya da notuyla `pending`) arayüz kataloğuna yazılır (`catalog/v1/desktop.json`, `commands`; yeni ikon aynı
@@ -214,8 +210,7 @@ Davranış ortak fixture'larla ve izlerle tutulur; her modülün programı kendi
 | İletiden sonra yapılan iş | `apps/desktop/src/after_list.rs`'te bir satır (kılavuz §9.7c) |
 | Öznitelikler | `apps/desktop/src/cad/properties/` |
 | Alt panelin sekmesi | `shell/bottom.rs`, `layout_plan.rs`, `log_plan.rs`; ortak `fixtures/shell/v1/layout.json`, `log.json` (`scripts/fixtures/layout_cases.py`, `log_cases.py`) |
-| İşlemler aracı | `crates/native/processing/src/builtin/` |
-| Modülün kendi işi | modülün paketi (`apps/desktop-arch`, `-cbs`, `-map`, `-road`), parçaları ve profiliyle (kılavuz §9.9) |
+| Mimari'nin kendi işi | `apps/desktop-arch`, parçaları ve profiliyle (kılavuz §9.9) |
 
 - **Masaüstünde araç:** araç kamerayı kendisi değiştirmez; `ViewChange` ister, kabuk uygular. Uzun iş için kabuktan sonuç bekler
   (soru ve cevap biçimi), kendi iş parçacığını açmaz.
@@ -235,14 +230,8 @@ Davranış ortak fixture'larla ve izlerle tutulur; her modülün programı kendi
   - masaüstü `cargo test -p kentos-desktop traces` (pencere açmadan); programlar arası izler `cargo test -p kentos-cad`'dedir.
 - **Kullanım senaryosu** (isteğe bağlı): `./target/debug/kentos-cad kullan <ad>`.
 
-## 9. Bulut, Python ve MCP, gerekiyorsa
+## 9. Python ve MCP, gerekiyorsa
 
-- **Sunucu:** `crates/server/application`, `apps/api`. Projenin ayarlarına ya da katmanlarına giren yeni alanın kuralları
-  `project.changes`'te de denetlenir (`changes.rs`, `projects.rs`).
-- **Veritabanı:**
-  - Testler yalnız geçici veritabanında koşar (`KENTOS_E2E_DB=scratch pnpm e2e:cloud`).
-  - `kentos` veritabanına ve 5432'deki `database-postgis-1` konteynerine dokunulmaz.
-  - `kentos_cad`'e migration uygulanacaksa önce yedek alınır.
 - **Python:** `python/kentos/<konu>.py`; yerel bağlar `crates/native/python/src/<konu>.rs` (`lib.rs`'e `pymodule_export`), tür
   imzaları `python/kentos/_native.pyi`, testler `python/tests/test_<konu>.py`. Takım: `pnpm py:test`.
 - **MCP:** katalog komutu MCP'de kendiliğinden görünmez; `tools.rs`'e eklenir.
@@ -276,7 +265,7 @@ Davranış ortak fixture'larla ve izlerle tutulur; her modülün programı kendi
 
 - **Arayüz kataloğu:** `catalog/v1/desktop.json` elle düzenlenir (ADR 9400); web'in envanteri ve onu üreten betik kaldırıldı.
   Değişiklikten sonra `python3 scripts/cad/manifest.py` CAD manifestini yeniden yazar.
-- **ADR'nin Uygulama'sı:** dosyalar ve modüller, katman katman (sözleşme, çekirdek, masaüstü, sunucu, otomasyon). Seçilen
+- **ADR'nin Uygulama'sı:** dosyalar ve modüller, katman katman (sözleşme, çekirdek, masaüstü, otomasyon). Seçilen
   ikonlar adlarıyla, ayrılan ya da sonraya kalanlar nedenleriyle.
 - **ADR'nin Doğrulama'sı:**
   - bağımsız başvurular ve kapsamları,
@@ -325,7 +314,7 @@ Davranış ortak fixture'larla ve izlerle tutulur; her modülün programı kendi
    ```
 
    Commit'ten önce `make guard` yeşildir (bağımlılık yönü, kaynak boyu, modül bağları, CAD manifesti, kaldırılanlar, platform
-   matematiği, biçim). Portala dokunulduysa `pnpm portal:test` ve `pnpm portal:build`.
+   matematiği, biçim).
 
    - Denetim komutu `&&` zincirinde `| tail`'e verilmez (çıkış kodu kaybolur): önce çıkış koduna bakılır, sonra commit'lenir.
    - Düşen test düzeltilir; atlanan ya da koşmayan denetim raporda söylenir.
@@ -374,7 +363,6 @@ Birden çok ajan aynı makinede çalışırken:
   - Elle birleştirilir:
     - `CLAUDE.md` (§0'ın uzun satırı, §2 ve §10.1),
     - `TODOS.md`,
-    - `app/ribbon.ts`, `app/menus.ts`, `ui/icons.ts`,
     - `tools/kcad/kcad.py`, `scripts/fixtures/kcad_v2_reference.py`.
   - Birleştirildikten sonra yeniden üretilir, elle birleştirilmez:
     - `docs/cad/manifest.{json,md}` (`python3 scripts/cad/manifest.py`),
@@ -394,23 +382,21 @@ Birden çok ajan aynı makinede çalışırken:
     - masaüstü derlemesi.
   - Ardından `gh pr merge N --merge` ile birleştirir.
 - **Ortak kaynaklar:**
-  - Veritabanı yalnız geçici olandır.
-  - Geliştirme sunucularının kapıları çakışmasın; e2e betikleri kendi sunucularını açar.
   - Sahibin kullanıcı verisi (`~/.config/kentos-cad`, `~/.local/share/kentos-cad`) silinmez; testler kendi geçici klasörlerini kullanır.
 
 ## 15. Kontrol listesi
 
 - [ ] TODOS maddesi, ilgili ADR'ler ve önceki benzer commit okundu; numaralar ve adlar ayrıldı
 - [ ] ADR: Bağlam, Karar (kapsam, veri modeli, kesin kurallar, arayüz, otomasyon, performans)
-- [ ] Sözleşme ve kuralları; TS türleri ve katalog üretildi
+- [ ] Sözleşme ve kuralları; katalog üretildi
 - [ ] `.kcad` (gerekiyorsa): kodek, spesifikasyon, Python okuyucusu ve yazıcısı, örnek ve bozuk dosyalar, `FORMATS_VERSION`
 - [ ] Çekirdek hesap ve testleri; bağımsız başvuru (`--check`) ve `fixtures/<konu>/v1`
 - [ ] Ürün komutu (gerekiyorsa): masaüstü işleyicisi, ortak durumlar, masaüstü ve Python oynatıcıları, SDK, MCP
-- [ ] Masaüstü arayüzü: araçlar, pencereler, şerit, menü, ikonlar, Öznitelikler, alt panel, İşlemler; yeni komutların kaydı
+- [ ] Masaüstü arayüzü: araçlar, pencereler, şerit, menü, ikonlar, Öznitelikler, alt panel; yeni komutların kaydı
       `catalog/v1/desktop.json`'da, yerleri `ribbon.json`'da
-- [ ] Sunum olmayan iş `crates/native`'te ya da `crates/shared`'te (başka istemciler için modüler düzen)
+- [ ] Sunum olmayan iş `crates/native`'te ya da `crates/shared`'te
 - [ ] Ortak etkileşim izleri, masaüstü oynatıcısında
-- [ ] Bulut, Python, MCP (gerekiyorsa)
+- [ ] Python, MCP (gerekiyorsa)
 - [ ] Release süreleri, ADR'de bütçeyle
 - [ ] Resimler: masaüstü, 1440×900 ve 1100×650, açık ve koyu tema; incelendi, sahibe gönderildi
 - [ ] ADR'nin Uygulama'sı ve Doğrulama'sı, TODOS.md `[x]`, CLAUDE.md §0, §2, §10.1

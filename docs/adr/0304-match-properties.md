@@ -1,6 +1,6 @@
 # ADR 0304: Özellik kopyala'da seçilen özellikler
 
-- **Durum:** kabul edildi (2026-10-15). [plan/cad.md](../../plan/cad.md) §8 `CAD-EDIT-18`: “Match properties; aktarılacak katman,
+- **Durum:** kabul edildi (2026-10-15). plan/cad.md §8 `CAD-EDIT-18`: “Match properties; aktarılacak katman,
   renk, linetype, kalınlık, stil ve annotation özelliklerini seçebilsin.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0140 (Özellik kopyala), 0260 (nesnenin görünüşü), 0183 (yazı ve ölçü stilleri), 0186 (tarama ekleri),
   0146 (kılavuz), CLAUDE.md §9.2 (araç = komut; dokunulan araç kurala getirilir).

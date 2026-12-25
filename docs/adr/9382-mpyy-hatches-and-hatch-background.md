@@ -4,7 +4,7 @@
   P2, ADR 9372'de kalan iki parça).
 - **İlgili:** [ADR 9372](9372-hatch-pattern-groups-user-defined-lines-and-the-patterns-window.md) (gruplu Desen menüsü,
   Renk), [ADR 0186](0186-hatch-extras.md) (desenler), [ADR 9404](9404-kcad-schema-frozen.md) (adlı uzantılar),
-  [ADR 9376](9376-mpyy-symbols-read-the-zoning-profile-fields.md) (MPYY kitaplığı).
+  ADR 9376 (MPYY kitaplığı).
 
 ## Bağlam
 

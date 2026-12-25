@@ -1,7 +1,7 @@
 # ADR 9251: Aracın önizlemesi görünüm hareket ederken de her karede çizilir
 
 - **Durum:** kabul edildi (2026-11-26).
-- **Plan:** [plan/render.md](../../plan/render.md) RM-05'in ve RM-14'ün kalanı (F1, F4).
+- **Plan:** plan/render.md RM-05'in ve RM-14'ün kalanı (F1, F4).
 - **İstek:** sahibin sözleri (26 Kasım 2026):
   - “bu çok ciddi bir sorun, bunu düzeltelim”;
   - “zoom bitince geri geliyor onda sorun yok ama zoom esnasında gidiyor, zoom esnasında görmeden ben çalışamam”.

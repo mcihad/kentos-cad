@@ -1,6 +1,6 @@
 # ADR 8091: Malzemenin yanıcılık sınıfı — kaplamalar BYKHY 26/2, 26/4 ve Ek-2/Ç ile
 
-- **Durum:** uygulandı (17 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13, BIM-07; ADR
+- **Durum:** uygulandı (17 Kasım 2026). Plan: bim-plan.md BIM-13, BIM-07; ADR
   [8089](8089-suspended-ceiling-fire-resistance.md) §6 ("26/4: malzemenin yanıcılık sınıfı beyanı gelince tavan
   kaplaması ve asma tavan en az zor alevlenici"); ADR [8068](8068-fire-performance-material-declarations.md) Kalan
   ("malzeme … için pencere alanları").

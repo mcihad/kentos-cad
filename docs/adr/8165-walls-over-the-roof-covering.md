@@ -1,6 +1,6 @@
 # ADR 8165: Çatı örtüsünü aşan duvarlar — PAİY 40/5'in merdiven evi, ışıklık, alın ve kalkan duvarı
 
-- **Durum:** uygulandı (19 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13, sıra B15; ADR
+- **Durum:** uygulandı (19 Kasım 2026). Plan: bim-plan.md BIM-13, sıra B15; ADR
   [8161](8161-eaves-within-the-parcel.md) §6 ve [8164](8164-eaves-past-projections.md) §6 ("40/5'in öbür çıkıntıları:
   merdiven evi, ışıklık, alın ve kalkan duvarları").
 - **Bağlam:** ADR 8044 §6 (çatının parçaları: hava bacası), 8159 (çatı kuralları pakette; 40/5'in hava bacası), 8040

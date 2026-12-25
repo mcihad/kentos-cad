@@ -1,6 +1,6 @@
 # ADR 8112: Mimari denetimin koridor kuralları en dar yerden (PAİY 29/3, BYKHY 33/1, 33/2)
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13 (B15'in kalanı); ADR
+- **Durum:** uygulandı (18 Kasım 2026). Plan: bim-plan.md BIM-13 (B15'in kalanı); ADR
   [8110](8110-health-buildings-sleeping-floors-corridors.md) §6'nın ilk sıradaki işi.
 - **Bağlam:** ADR [8033](8033-regulation-rules-rooms-storeys-doors.md) (29/3: hol ve koridor net eni 1,20 m; "L biçimli
   koridorda iç daire köşede biraz büyür, ilk sürümde böyle kabul edildi"), [8035](8035-fire-escape-routes-distances-load-exits.md)

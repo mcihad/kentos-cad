@@ -3,7 +3,7 @@
 - **Durum:** kabul edildi
 - **Tarih:** 2026-09-23
 - **Bağlam belgesi:** CLAUDE.md §14, §20 Faz A
-- **Sonraki kararlar (2026-09-25):** masaüstü native Iced + `kentos-ui` + saf wgpu çizim alanıdır ([ADR 0010](0010-platform-boundaries.md)); planlı `crates/tiles` kapsamdan çıktı ([ADR 0012](0012-server-scope-project-cloud.md)). Aşağıdaki tarihsel metin korunur, değişen yerler işaretlidir.
+- **Sonraki kararlar (2026-09-25):** masaüstü native Iced + `kentos-ui` + saf wgpu çizim alanıdır ([ADR 0010](0010-platform-boundaries.md)); planlı `crates/tiles` kapsamdan çıktı (ADR 0012). Aşağıdaki tarihsel metin korunur, değişen yerler işaretlidir.
 
 ## Bağlam
 
@@ -47,7 +47,7 @@ Sunucu yığını kesindir: Axum, Tokio, SQLx (PostgreSQL + PostGIS) ve Tower. F
   - `apps/worker`;
   - `crates/server/application` (ortak kullanım durumları, yetki, iş sözleşmesi);
   - `crates/server/postgres` (SQLx, PostGIS SQL, migration);
-  - ~~`crates/tiles` (Martin arkasında TileJSON/MVT, önbellek geçersizleştirme);~~ **2026-09-25'te kapsamdan çıktı ([ADR 0012](0012-server-scope-project-cloud.md)):** sunucunun görevi proje bulutudur, Martin rolü ve tile crate'i şimdiki kapsamda yoktur;
+  - ~~`crates/tiles` (Martin arkasında TileJSON/MVT, önbellek geçersizleştirme);~~ **2026-09-25'te kapsamdan çıktı (ADR 0012):** sunucunun görevi proje bulutudur, Martin rolü ve tile crate'i şimdiki kapsamda yoktur;
   - `crates/style-core`.
 - SQLx ve Tower Faz B'de PostgreSQL ile birlikte girer. Faz A'da veritabanı yoktur.
 

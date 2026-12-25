@@ -1,7 +1,7 @@
 # ADR 9240: Büyüyen glif dış hattından çizilir
 
 - **Durum:** kabul edildi (2026-11-25).
-- **Plan:** [plan/render.md](../../plan/render.md) RM-13'ün eksik kalan maddesi ([ADR 9212](9212-drawing-text-on-the-gpu.md)
+- **Plan:** plan/render.md RM-13'ün eksik kalan maddesi ([ADR 9212](9212-drawing-text-on-the-gpu.md)
   §3: “glif ekranda ~512 px'i geçince vektör olarak çizilir”) ve RM-11'in yazı işaretlerine giden yolu.
 - **İstek:**
   - sahibin 23 Kasım sözü: “SVG çizgileri, stil çizgileri çok zoom yapınca testere gibi”;

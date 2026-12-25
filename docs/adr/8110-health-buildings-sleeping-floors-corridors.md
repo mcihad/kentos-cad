@@ -1,6 +1,6 @@
 # ADR 8110: Sağlık yapıları — büyük yatılan katın kompartımanları (BYKHY 49/1-b), hastane koridoru (49/2) ve koridorun en dar yeri
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) B22 ("Konut dışı kullanımlar", BIM-13),
+- **Durum:** uygulandı (18 Kasım 2026). Plan: bim-plan.md B22 ("Konut dışı kullanımlar", BIM-13),
   üçüncü dilim. Her madde için geçen, kalan, eksik veri ve uzman incelemesi durumları bağımsız durumlarla; koridorun en
   dar yeri bağımsız bir geometri referansıyla; gerçek çizimde Denetim (§5).
 - **Bağlam:** ADR [8107](8107-use-class-escape-articles.md) (kullanım sınıfının okunması, 49/1-a), [8081](8081-fire-compartments.md)

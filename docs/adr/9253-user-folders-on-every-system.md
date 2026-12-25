@@ -3,7 +3,7 @@
 Tarih: 16 Aralık 2026. Durum: kabul edildi.
 
 İlgili: [ADR 9312](9312-install-layout.md) (kurulumun klasörleri), [ADR 0023](0023-typed-settings.md) (ayarlar),
-[ADR 0800](0800-kentos-launcher.md) (başlatıcı). Kural: CLAUDE.md §26.
+ADR 0800 (başlatıcı). Kural: CLAUDE.md §26.
 
 ## Sorun
 

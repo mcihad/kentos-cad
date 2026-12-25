@@ -7,7 +7,7 @@
   - [ADR 0165](0165-project-types-cad-gis.md) §5 ve [ADR 0626](0626-units-scale-and-true-size-texts.md) §3 (ölçek seçici, tek ölçek hücresi);
   - [ADR 0637](0637-up-to-four-views.md) (bölünmüş görünüm ve rozetleri);
   - [ADR 0141](0141-netcad-hand-navigation-query-selection.md) (gezinme);
-  - [ADR 9101](9101-data-layers.md) §5 (veri katmanının kapsamı), [ADR 9203](9203-show-everything-without-far-objects.md) (Tümünü göster ve açılıştaki görünüm).
+  - ADR 9101 §5 (veri katmanının kapsamı), [ADR 9203](9203-show-everything-without-far-objects.md) (Tümünü göster ve açılıştaki görünüm).
 
 ## Bağlam
 

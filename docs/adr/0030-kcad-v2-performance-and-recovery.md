@@ -6,7 +6,7 @@
 
 ## Bağlam
 
-- ADR 0025'te web kaydı çizimi biçim işçisine JSON olarak veriyor, açılış çözülen çizimi yapılandırılmış kopyayla alıyordu. Bu dilimin başında tarayıcıda ölçüldü (`82dcbb9`, Chrome 154, i5-11300H; [kcad-web-before](../perf/kcad-web-before-2026-09-26.md)): 200 000 parsellik, 96,6 MB'lık çizimde Kaydet 14,4 s sürdü, sayfa 1,2 s kesintisiz dondu, Chrome 2,2 GB daha aldı; Aç 10,9 s, en uzun donma 3,3 s, +1,7 GB.
+- ADR 0025'te web kaydı çizimi biçim işçisine JSON olarak veriyor, açılış çözülen çizimi yapılandırılmış kopyayla alıyordu. Bu dilimin başında tarayıcıda ölçüldü (`82dcbb9`, Chrome 154, i5-11300H; kcad-web-before): 200 000 parsellik, 96,6 MB'lık çizimde Kaydet 14,4 s sürdü, sayfa 1,2 s kesintisiz dondu, Chrome 2,2 GB daha aldı; Aç 10,9 s, en uzun donma 3,3 s, +1,7 GB.
 - Açılış iki platformda da tek parçaydı: ilerleme ve Vazgeç yoktu; açılış sürerken yapılan düzenleme dosya gelince sorusuz gidiyordu. Masaüstünde önce başlayıp sonra biten açılış yenisinin üstüne gelebiliyordu.
 - Kayıt hatalarının çoğu tek bir “yazılamadı: …” iletisiydi; izni unutulmuş dosyada izin yazmadan önce yeniden istenmiyordu. Masaüstünde kayıt durdurulamıyordu ve anlık görüntü arayüz iş parçacığında alınıyordu (200 000 parselde 176 ms).
 - Yerel çizimin kaydedilmemiş işinin kopyası yoktu; yalnız bulut projelerinin cihaz taslağı vardı (ADR 0026).
@@ -99,7 +99,7 @@ Nesneler altı tipli dizide geçer. Nesneler dışındaki her şey (ad, ayarlar,
 | Masaüstü açma (aşamalı, durdurulabilir) | 635 ms | 627 ms |
 | Masaüstü açışta bellek artışı | 448 MB | 367 MB |
 
-- Bütün boylar: [kcad-web-before](../perf/kcad-web-before-2026-09-26.md), [kcad-web-after](../perf/kcad-web-after-2026-09-26.md), [kcad-desktop-before](../perf/kcad-desktop-before-2026-09-26.md), [kcad-desktop-after](../perf/kcad-desktop-after-2026-09-26.md).
+- Bütün boylar: kcad-web-before, kcad-web-after, [kcad-desktop-before](../perf/kcad-desktop-before-2026-09-26.md), [kcad-desktop-after](../perf/kcad-desktop-after-2026-09-26.md).
 - **Tarayıcıda 200 000 parselin aşamaları** (tek koşu, yaklaşık). Kayıt: sayfada paketleme 0,37 s (tek görev; dosya bir anın çizimidir), işçide sütunlardan çizim 0,25 s, kodlama 0,64 s, özet 0,37 s, doğrulamanın çözmesi 0,52 s. Açılış: işçinin başlaması 0,45 s, özet 0,39 s, çözme ve sütunlar 0,77 s, sayfada denetim 0,74 s (dilimli), belgenin değişmesi 0,22 s, ilk kare ~0,7 s. Açıştaki en uzun donma artık çizicinin ilk karesidir.
 - Sıkıştırma maliyeti ölçülmedi: v2.0'da kodek yoktur (`FILE-10/11`).
 - **Denetim koşusu** (`9f018d7`, aynı makine, 1 koşu, 200 000 parsel): web Kaydet 2 188 ms (en uzun görev 360 ms, +731 MB), Aç çizildi 3 782 ms (en uzun görev 827 ms, +947 MB); yerel kodek 100 000 parselde doğrulamalı yazma 376 ms, 200 000 parselde `encode_columns` 907 ms. Tablodaki ortancalarla aynı düzeyde; tek koşu olduğu için tabloya girmedi.

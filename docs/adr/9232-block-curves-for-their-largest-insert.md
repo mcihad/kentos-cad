@@ -1,6 +1,6 @@
 # ADR 9232: Blok tanımının eğrileri en büyük yerleştirmesine göre çizilir
 
-- **Durum:** kabul edildi (2026-11-25). Plan: [plan/render.md](../../plan/render.md) RM-09, 2. adım.
+- **Durum:** kabul edildi (2026-11-25). Plan: plan/render.md RM-09, 2. adım.
 - **İstek:**
   - planın RM-09 maddesi: “Bloklardaki eğriler (tanımın toleransı en büyük örneğin ölçeğinden)”;
   - sahibin “yakında daire köşeli görünmez” ve “kaliteden ödün verilmez” sözleri

@@ -1,6 +1,6 @@
 # ADR 0268: Çizim yardımlarının önceliği ve geçici geçersiz kılma
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §7 `CAD-INPUT-04`: “Ortho/polar tracking ve geçici override
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §7 `CAD-INPUT-04`: “Ortho/polar tracking ve geçici override
   önceliğini tanımla; geçici kapatma aracın diğer ayarlarını kaybettirmesin.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0029 (kenet, Shift ile orto), 0085 (nesne izleme), 0166 (sayısallaştırma kilitleri, Dik açı), 0261 (UCS),
   0267 (koordinat kilitleri).

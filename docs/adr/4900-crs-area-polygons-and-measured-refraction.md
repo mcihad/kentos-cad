@@ -4,9 +4,9 @@ Tarih: 2026-11-10. plan/map-cad.md MAP-02, onuncu tur. Durum: taslak. MAP-02'nin
 alanları; ölçülen k'nın projeye önerilmesi (ADR 4500'ün “Sonra”sı).
 
 İlgili:
-- [ADR 2500](2500-reproject-preview-shifts-and-reasons.md) §3, [ADR 3700](3700-coordinate-transform-point-by-point-areas.md): kayıttaki sistemlerin kullanım
+- ADR 2500 §3, [ADR 3700](3700-coordinate-transform-point-by-point-areas.md): kayıttaki sistemlerin kullanım
   alanı (PROJ'un veritabanından kutu), noktanın notları (`outside_*`, kenardan 10⁻⁹° içi kenarda);
-- [ADR 0169](0169-field-data.md) §3: projenin k'sı (öntanımlı 0,13); [ADR 4500](4500-traverse-reciprocal-zenith-angles.md):
+- ADR 0169 §3: projenin k'sı (öntanımlı 0,13); ADR 4500:
   karşılıklı başucu açılarından çiftin k'sı.
 
 ## Dayanak

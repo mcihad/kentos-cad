@@ -1,6 +1,6 @@
 # ADR 0014: Kalıcı nesne kimliği, çalışma yuvası ve eski dosya göçü
 
-- **Durum:** kabul edildi (yön, 2026-09-25). Uygulama dilimleri aşağıdadır. Dilim 1 (web belgesi) ve dilim 2 (v1 göçü) 25 Eylül'de, dilim 3 (bulut eşitlemesi) 26 Eylül'de uygulandı; sonda uygulama notları vardır, dilim 3'ün kararları [ADR 0026](0026-cloud-sync-persistent-ids.md)'dadır. Dilim 4 (sözleşme ve `.kcad` v2) de 26 Eylül'de uygulandı; kararları [ADR 0025](0025-kcad-v2-encoding.md)'tedir.
+- **Durum:** kabul edildi (yön, 2026-09-25). Uygulama dilimleri aşağıdadır. Dilim 1 (web belgesi) ve dilim 2 (v1 göçü) 25 Eylül'de, dilim 3 (bulut eşitlemesi) 26 Eylül'de uygulandı; sonda uygulama notları vardır, dilim 3'ün kararları ADR 0026'dadır. Dilim 4 (sözleşme ve `.kcad` v2) de 26 Eylül'de uygulandı; kararları [ADR 0025](0025-kcad-v2-encoding.md)'tedir.
 - **Tarih:** 2026-09-25
 - **Bağlam belgesi:** TODOS.md `DOM-03`, `DOM-04`, `DOM-05`, `FILE-05`, `SYNC-06/07`, `PY-11`, `AI-06`; ADR 0002, 0003, 0011, 0012
 
@@ -154,7 +154,7 @@ v1 dosyasında kalıcı kimlik yoktur. Göç **belirlenimlidir**: aynı dosya ka
 
 ## Uygulama notu: dilim 3, bulut eşitlemesi (26 Eylül 2026)
 
-Kararlar ve gerekçeleri [ADR 0026](0026-cloud-sync-persistent-ids.md)'dadır; kısaca:
+Kararlar ve gerekçeleri ADR 0026'dadır; kısaca:
 
 - Nesnenin `uid`'i sunucudaki `feature.id`'dir. İzleyicinin ayrı eşlemesi ve v4 üretimi kalktı (`app/cloud/tracker.ts`).
 - Buluttan açılışta her nesne sunucunun kimliğini `uid` olarak alır (`readProject`). `applyExternal` yeni nesneye getirdiği kimliği verir, geçmişi kalıcı kimliğe göre de temizler.

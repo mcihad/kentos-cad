@@ -1,8 +1,8 @@
 # ADR 8071: Geometri doğruluğu — gerçek yay, kaynaktan miktar, kapalı gövde
 
 - **Durum:** uygulandı (16 Kasım 2026): BIM-10'un bütün maddeleri ve ilk kabulü; IFC-06'nın kalanı ve ayrıntılar "Sıradaki
-  adımlar"da. Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-10,
-  [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-06'nın gövde kısmı (§8 "Gövdeler"); uygulama sırasında B10. Bu ADR maddenin
+  adımlar"da. Plan: bim-plan.md BIM-10,
+  ifc-uyum.md IFC-06'nın gövde kısmı (§8 "Gövdeler"); uygulama sırasında B10. Bu ADR maddenin
   bütün adımlarını tutar; koddaki "docs/adr/8071 §N" atıfları bölümleri gösterir: §1 gerçek yay, §2 kaynaktan miktar,
   §3 kapalı gövde ve ilk kabul, §4 açıklığı kesilmiş gövde ve iki çıktı (IFC-06), §5 döşemede boşluk ve şaft, §6 eğimli
   döşeme, §7 kapalı mahal hacmi, §8 çatının katmanları, §9 döner merdiven gerçek yayla, §10 içe dönen saçak, §11 çatı

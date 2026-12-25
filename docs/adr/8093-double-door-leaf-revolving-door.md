@@ -1,6 +1,6 @@
 # ADR 8093: Çift kanatlı bina girişi ve döner kapı — PAİY 39/1-b'nin bir kanadı, 39/1-ç
 
-- **Durum:** uygulandı (17 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13; ADR
+- **Durum:** uygulandı (17 Kasım 2026). Plan: bim-plan.md BIM-13; ADR
   [8083](8083-dated-storey-height-and-doors.md) §6 ("39/1-b'nin bir kanadı … 39/1-ç döner kapının yanındaki normal kapı").
 - **Bağlam:** ADR [8083](8083-dated-storey-height-and-doors.md) (kapı ölçüleri pakette, tarihli; `leaf: 1.0` anahtarı
   hâllerde vardı ama okunmuyordu), [0777](0777-revolving-pocket-folding-doors.md) (döner kapı).

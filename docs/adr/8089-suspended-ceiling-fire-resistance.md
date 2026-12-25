@@ -1,6 +1,6 @@
 # ADR 8089: Asma tavan — Ek-3/B 11, alt taraftan EI 30
 
-- **Durum:** uygulandı (17 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13; ADR
+- **Durum:** uygulandı (17 Kasım 2026). Plan: bim-plan.md BIM-13; ADR
   [8082](8082-fire-resistance-of-elements.md) §6 ("asma tavan ve yangın kesici (EI 30)").
 - **Bağlam:** ADR [8082](8082-fire-resistance-of-elements.md) (Ek-3, beyan edilen sınıf),
   [8087](8087-shafts-elevators-roofs.md) (çatılar), [8070](8070-missing-building-elements.md) §10 (kaplama: döşemenin

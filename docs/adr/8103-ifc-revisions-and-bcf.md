@@ -1,7 +1,7 @@
 # ADR 8103: IFC revizyonlarını karşılaştır ve sorunları BCF ile değiş tokuş et
 
-- **Durum:** uygulandı (17 Kasım 2026), kısmen. Plan: [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-10 ("Federasyon,
-  karşılaştırma ve sorun değişimi"), [bim-plan.md](../../plan/bim-plan.md) B19 ve BIM-17'nin "bulgu açık sorun biçimiyle
+- **Durum:** uygulandı (17 Kasım 2026), kısmen. Plan: ifc-uyum.md IFC-10 ("Federasyon,
+  karşılaştırma ve sorun değişimi"), bim-plan.md B19 ve BIM-17'nin "bulgu açık sorun biçimiyle
   dışa verilir" maddesi. İlk kabul bağımsız okuyucuyla sağlandı (§4); bir masaüstü BCF görüntüleyicisinde elle açılış
   ve çakışmanın BCF'si §6'da.
 - **Bağlam:** ADR [8102](8102-underlay-alignment-and-clash.md) (hizalama ve çakışma; IFC-10'un hizalama maddesi),

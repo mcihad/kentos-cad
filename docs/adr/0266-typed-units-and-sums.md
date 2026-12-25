@@ -1,6 +1,6 @@
 # ADR 0266: Yazılan uzunlukta birim ve parantezli hesap
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §7 `CAD-INPUT-01`: mutlak ve göreli koordinat, mesafe<açı,
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §7 `CAD-INPUT-01`: mutlak ve göreli koordinat, mesafe<açı,
   doğrudan mesafe, açı kilidi, **birimli giriş ve hesap ifadesi** bütün çizim ve düzenleme araçlarında tutarlı. Kapsamı ben belirledim
   (sahibin sözü: “durmadan devam et”; CAD-DATA'dan sonra CAD-INPUT).
 - **Bağlam belgesi:** ADR 0018 ve 0021 (yazılan noktanın dilbilgisi, `fixtures/point-input/v1`), 0165 §2 (yerel projenin çizim birimi),

@@ -1,14 +1,14 @@
 # ADR 8099: Teslim kaydı — paketin idareye teslimi, iadenin nesneye bağlı gerekçesi ve öncekiyle karşılaştırma
 
-- **Durum:** uygulandı (17 Kasım 2026), kısmen. Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-15 (uygulama sırasında
+- **Durum:** uygulandı (17 Kasım 2026), kısmen. Plan: bim-plan.md BIM-15 (uygulama sırasında
   B16). İlk kabulün dört adımı sağlandı (§4); "yetkisiz kullanıcı künyeyi göremez" ADR
-  [8100](8100-kunye-personal-particulars-by-role.md)'de.
+  8100'de.
 - **Bağlam:** ADR [0617](0617-complete-drawing-set-delivery.md) (yayının `yayin.json`'u ve SHA-256'sı),
   [1320](1320-sheet-sources-and-update-publication.md) (yayının kaynakları, `kaynaklar/cizim.kcad`),
   [1000](1000-review-notes-and-taking-revision-differences.md) (inceleme notları, nesneye bağlı, eskime),
   [0576](0576-per-view-time-scale-link-and-revisions.md) ve [0179](0179-data-compare.md) (kalıcı kimlikle karşılaştırma),
   [8066](8066-2d-permit-package-pdfa.md) ve [8075](8075-bim-permit-package.md) (ruhsat paketi),
-  [0031](0031-cloud-file-projects.md) (bulut dosya projesinin revizyonu).
+  0031 (bulut dosya projesinin revizyonu).
 - **Dayanak:** e-PYS Yönetmeliği (RG 5.8.2026/33331) Md. 4–7; Dijital Proje Hazırlama Yönetmeliği Md. 4/4 ve EK-2
   (dosya adının revizyon numarası); TS EN ISO 19650-1/2'nin ortak veri ortamı.
 - **Web:** dokunulmadı (ADR 0228); TS türleri üretildi (`Delivery*.ts`, `ArchSettings.ts`); pencere ve Mimari verisi 17'nin
@@ -101,7 +101,7 @@ iletim kaydı aşağıdaki kaynaklardan.
 
 ## §6. Sıradaki adımlar
 
-- ~~**Künyenin görünürlüğü**~~ (ilk kabulün son cümlesi): yapıldı, ADR [8100](8100-kunye-personal-particulars-by-role.md).
+- ~~**Künyenin görünürlüğü**~~ (ilk kabulün son cümlesi): yapıldı, ADR 8100.
 - **Ortak veri ortamının durumları:** çalışma, paylaşım, yayın, arşiv; kabul edilen teslimin paketinin arşive geçmesi.
 - **Salt okuyan komut** `cad.delivery.compare`: K150'nin cevabı Python ve MCP için.
 - **e-PYS pilotu:** Bakanlığın arayüzü, imza yöntemi ve deneme ortamı yayımlanınca (e-PYS 4/4, 5/4, 5/6).

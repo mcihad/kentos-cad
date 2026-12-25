@@ -1,6 +1,6 @@
 # ADR 9187: Yeni paftanın resimli kapsamı, sorusuz şablon, erişilemeyen katmanla yeniden basım ve çok sayfalı atlas
 
-- **Durum:** kabul edildi (2026-11-23); adım VY-86. Plan: [plan/veri.md](../../plan/veri.md) VY-86.
+- **Durum:** kabul edildi (2026-11-23); adım VY-86. Plan: plan/veri.md VY-86.
 - **İstek:** sahibin sözü (23 Kasım 2026): “büyük arayüz işi (3, 12, 13, 15) ile devam”. Değerlendirmenin 15. maddesinin
   kalanı (ADR 9147 §4):
   - resimli önizleme;

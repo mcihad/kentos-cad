@@ -1,6 +1,6 @@
 # ADR 0336: Parametreler, tek işlem ve kısıtların taşınması
 
-- **Durum:** kabul edildi (2026-10-18). [plan/cad.md](../../plan/cad.md) §13 `CAD-PARAM-04`, `10`, `12` (sahibin sözü: “cad param
+- **Durum:** kabul edildi (2026-10-18). plan/cad.md §13 `CAD-PARAM-04`, `10`, `12` (sahibin sözü: “cad param
   ile devam et ve bitene kadar durma”; beş grubun üçüncüsü). Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0334 (model ve çözücü), 0335 (kısıt komutları ve aracı), 0253 (komut protokolü, damgalar), 0300 (ilişkili
   dizilerin veritabanı projesinde taşınması), 0251 (pafta kitabının projede taşınması).

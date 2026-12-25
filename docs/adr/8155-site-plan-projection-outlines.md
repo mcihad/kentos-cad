@@ -1,6 +1,6 @@
 # ADR 8155: Vaziyet planında çıkma izdüşümleri — PAİY 57/3
 
-- **Durum:** uygulandı (19 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13, sıra B15; ADR
+- **Durum:** uygulandı (19 Kasım 2026). Plan: bim-plan.md BIM-13, sıra B15; ADR
   [8152](8152-projections-paiy-41.md) §6 ("Çıkmanın vaziyet planında izdüşümüyle gösterilmesi (57/3)"),
   [8032](8032-site-plan-parcel-setbacks-and-datum.md) §6.
 - **Bağlam:** ADR 8032 (Parsel aracı: parsel, kenarlar, yapı yaklaşma sınırı ve vaziyet planının ölçüleri; ölçüler

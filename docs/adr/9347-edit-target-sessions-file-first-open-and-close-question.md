@@ -4,10 +4,10 @@
   (`gis-eksik-27-11-2026.md`, T9 P3 ve T10 P2) ve sahibin sözü: “aynı anda bir kaç sekme açıkken çizimde uygulama
   kapatılamıyor ve hiç bir mesaj da vermiyor”.
 - **İlgili:**
-  - [ADR 9301](9301-edit-session-on-the-ribbon.md) (Düzenle şeridinde düzenleme oturumu);
-  - [ADR 9128](9128-layer-target-and-data-layer-drawing.md) (veri katmanına çizim);
+  - ADR 9301 (Düzenle şeridinde düzenleme oturumu);
+  - ADR 9128 (veri katmanına çizim);
   - [ADR 0351](0351-documents-clipping-and-pdf-underlays.md) (çizim sekmeleri);
-  - [ADR 0041](0041-desktop-cloud-interface.md) (çizimden çıkarken).
+  - ADR 0041 (çizimden çıkarken).
 
 ## Bağlam
 

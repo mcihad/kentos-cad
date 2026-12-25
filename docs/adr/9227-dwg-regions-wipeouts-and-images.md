@@ -1,6 +1,6 @@
 # ADR 9227: DWG'nin bölgeleri delikleriyle alan, maskeleri maske, görüntüleri çerçeve olur
 
-- **Durum:** kabul edildi (2026-11-25). Plan: [plan/render.md](../../plan/render.md) RM-22, 1. adım.
+- **Durum:** kabul edildi (2026-11-25). Plan: plan/render.md RM-22, 1. adım.
 - **İstek:**
   - planın RM-22 maddesi: “WIPEOUT, IMAGE, REGION, tarama sınırları, boş ATTRIB ve vekil grafikler ele alınır”;
   - sahibin 23 Kasım isteği: “NCZ ve DWG alımı kusursuz olsun, veri kaybolmasın”;

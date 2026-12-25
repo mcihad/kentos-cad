@@ -6,7 +6,7 @@
   olur”.
 - **İlgili:**
   - [ADR 9328](9328-quick-measure-box.md) (Ölçü kutusu);
-  - [ADR 9103](9103-edit-session.md) §5 (düzenlenen veri katmanına yakalama);
+  - ADR 9103 §5 (düzenlenen veri katmanına yakalama);
   - kitin vitrinindeki Ölçüm bölmesi (`apps/ui-showcase/src/view/panes.rs` `measure_pane`).
 
 ## Bağlam

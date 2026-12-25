@@ -4,15 +4,17 @@
 
 ## 0. Güncel karar özeti
 
-§0 alan başına dosyalara bölündü (29 Kasım 2026, plan/bakim.md BK-70; önce 5 101 satırlık tek dosyaydı). Bir modüle ya da
+§0 alan başına dosyalara bölündü (29 Kasım 2026, önce 5 101 satırlık tek dosyaydı). Bir modüle ya da
 özelliğe dokunmadan önce o alanın dosyası okunur; yeni karar alanının dosyasının başına yazılır. Birden çok alanı
 ilgilendiren karar Genel'e yazılır, öbür alanlar ona bir satırla bağlanır.
 
 | Alan | Dosya | Ne vardır |
 |---|---|---|
-| Genel | [00-karar-genel.md](00-karar-genel.md) | Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. (47 karar) |
-| CBS | [00-karar-cbs.md](00-karar-cbs.md) | CBS modülünün ve ortak CBS çekirdeğinin kararları: veri katmanları, tablolar, formlar, stiller ve etiketler, analiz ve işlem araçları. (72 karar) |
-| Harita | [00-karar-harita.md](00-karar-harita.md) | Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. (206 karar) |
-| Mimari | [00-karar-mimari.md](00-karar-mimari.md) | Mimari modülünün kararları: yapı öğeleri, mahaller, ileri mimari (ADV), BIM ve IFC, 3B görünüm ve kesit (MB). (140 karar) |
-| Yol | [00-karar-yol.md](00-karar-yol.md) | Yol modülünün kararları; ayrıntılı plan plan/road.md'dedir. (2 karar) |
-| Bulut | [00-karar-bulut.md](00-karar-bulut.md) | Bulutun ve sunucunun kararları: roller, paylaşım, portal, imza. (4 karar) |
+| Genel | [00-karar-genel.md](00-karar-genel.md) | Program genelinin kararları: modül ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. (42 karar) |
+| CAD çekirdeği | [00-karar-cad.md](00-karar-cad.md) | Ortak CAD çekirdeğinin kararları: çizim ve düzenleme, tarama, blok, ölçek ve kalınlık, görünümler, DXF ve teslim paketi. (48 karar) |
+| Mimari | [00-karar-mimari.md](00-karar-mimari.md) | Mimari modülünün kararları: yapı öğeleri, mahaller, ileri mimari (ADV), BIM ve IFC, 3B görünüm ve kesit (MB). (154 karar) |
+
+25 Aralık 2026'da Harita, CBS, Yol, bulut, web ve KentOS Launcher'a ait kararlar kaldırıldı: bu alanların §0 dosyaları ve
+yalnız onlara ait ADR'ler silindi. Silinen bir ADR `git show d52e280d4:docs/adr/<dosya>` ile okunur (adını
+`git ls-tree --name-only d52e280d4 docs/adr/` verir). `plan/` klasörü de kaldırıldı; ADR'lerdeki “plan/…” sözleri düz
+metindir, son hâli `git show 80b5ddd4e:plan/<dosya>` ile okunur.

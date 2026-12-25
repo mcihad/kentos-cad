@@ -1,6 +1,6 @@
 # ADR 0331: Projenin tarama desenleri, desenin başlangıcı ve ölçekli tarama
 
-- **Durum:** kabul edildi (2026-10-17). [plan/cad.md](../../plan/cad.md) §12 `CAD-HATCH-06`, `07`, `08` (sahibin sözü: “Hatch
+- **Durum:** kabul edildi (2026-10-17). plan/cad.md §12 `CAD-HATCH-06`, `07`, `08` (sahibin sözü: “Hatch
   bitene kadar durma”; 2–3 maddelik gruplar). Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0186 (tarama desenleri ve kitaplık), 0254 (`cad.entities.hatch`), 0313 (çizgi tipleri ve LIN: aynı
   biçimin PAT'ı), 0323 (ölçekli açıklamalar), 0329 (`cad.hatches.edit`), 0265 (yeni şemanın altı adımı).

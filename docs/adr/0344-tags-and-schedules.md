@@ -1,6 +1,6 @@
 # ADR 0344: Etiketler ve çizelgeler
 
-- **Durum:** kabul edildi (2026-10-18). [plan/cad.md](../../plan/cad.md) §14 `CAD-ARCH-20`, `21`, `22` ve `CAD-ARCH-39`'un mahal
+- **Durum:** kabul edildi (2026-10-18). plan/cad.md §14 `CAD-ARCH-20`, `21`, `22` ve `CAD-ARCH-39`'un mahal
   etiketi; `CAD-ARCH-01`'in etiket ve çizelge kısmı (sahibin sözü: “Devam arch ile”; yedi grubun altıncısının ilk yarısı, 6a). Kapsamı
   ben belirledim. Kesit, görünüş ve detay göstergeleri, görünümler ve döşeme, tavan, mobilya yerleşimi 6b'dir (ADR 0345).
 - **Bağlam belgesi:** ADR 0341 (açıklık), 0342 (mahal), 0343 (aks, kolon), 0184 ve 0327 (tablo, blok çizelgesi), 0325 (alanlar),

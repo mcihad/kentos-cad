@@ -1,8 +1,8 @@
 # ADR 8167: Kolon ve kiriş tipinin kesiti — IFC profil takımı
 
-- **Durum:** uygulandı (19 Kasım 2026). Plan: [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-04 ("Kalan: kolon ve kiriş
+- **Durum:** uygulandı (19 Kasım 2026). Plan: ifc-uyum.md IFC-04 ("Kalan: kolon ve kiriş
   tipinin profil takımı (`IfcMaterialProfileSet` ve kullanımı)"; ADR [8106](8106-element-types-and-their-exceptions.md)
-  §6), [bim-plan.md](../../plan/bim-plan.md) B21 ("profil takımı").
+  §6), bim-plan.md B21 ("profil takımı").
 - **Bağlam:** ADR 0725 (kolon: dikdörtgen, daire, L; bacakları), 8041 (kiriş: genişlik, yükseklik, rol), 8106 (eleman
   tipleri: proje tipi IFC tipi, elemanları ona bağlı; takım üyeleri paylaşınca tipin), 8124 (kolonun taşıyıcılık beyanı),
   8166 (döşemenin katman takımı; görüntüleyicinin ayrıntısı).

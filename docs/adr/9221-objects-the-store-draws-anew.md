@@ -1,6 +1,6 @@
 # ADR 9221: Deponun kendiliğinden yeniden çizdiği nesneler: düzenleme hemen görünür
 
-- **Durum:** kabul edildi (2026-11-24). Plan: [plan/render.md](../../plan/render.md) RM-25.
+- **Durum:** kabul edildi (2026-11-24). Plan: plan/render.md RM-25.
 - **İstek:** sahibin 24 Kasım bildirimi: “mimari çizerken pencere koyuyoruz ama görünmüyor, zoom yapınca ancak
   gözüküyor; kapılar da aynı şekilde, duvar bir tuhaf gözüküyor; tekerleği çevirmeden veya hareket ettirmeden göremiyoruz
   değişikliği”. Ardından: “Bu yazılımlar kaliteden ödün verilmemesi gereken yazılımlar.”

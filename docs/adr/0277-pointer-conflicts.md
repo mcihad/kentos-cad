@@ -1,6 +1,6 @@
 # ADR 0277: Fareyle çakışmalar: kutu, tutamaç ve kaydırma
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §7 `CAD-INPUT-13`: “Sürükleyerek seçim ile tutamaç hareketi ve
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §7 `CAD-INPUT-13`: “Sürükleyerek seçim ile tutamaç hareketi ve
   kamera pan davranışının çakışmalarını gerçek fare izleriyle test et.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0018 ve 0021 (etkileşim izleri), 0029 (seçim kutusu), 0068 (tutamaçlar), 0273 (kenet basma anında).
 - **Web:** ertelendi (ADR 0228); TODOS.md §0.2.

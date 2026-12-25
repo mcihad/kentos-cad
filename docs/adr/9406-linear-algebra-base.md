@@ -1,11 +1,11 @@
 # ADR 9406: Tek lineer cebir temeli (`kentos-linalg`)
 
 - **Durum:** kabul edildi (2026-12-02), uygulandı (GM-01 … GM-09, 3 Aralık 2026). Yön sahibin kararıdır;
-  ayrıntılar bu ADR'nin varsayılanlarıdır. Plan: [plan/geometri.md](../../plan/geometri.md) GM-01 … GM-09.
+  ayrıntılar bu ADR'nin varsayılanlarıdır. Plan: plan/geometri.md GM-01 … GM-09.
 - **Kural:** CLAUDE.md §14 (tek hesaplama kaynağı, uzunluk `kentos_num::hypot`, platform matematiği yok), §23 (sayısal
   doğruluk), §3 (yeni bağımlılık gerekçe ister), §6.2 (sıcak yol).
 - **İlgili:** [ADR 9403](9403-numeric-base.md) (sayısal temel; `hypot`, adlı toleranslar),
-  [ADR 9401](9401-correctness-fixes-from-the-review.md) §9 (iki `Vec2`), [plan/bakim.md](../../plan/bakim.md) BK-51
+  [ADR 9401](9401-correctness-fixes-from-the-review.md) §9 (iki `Vec2`), plan/bakim.md BK-51
   (düzlemin aritmetiği bir kez), [ADR 9407](9407-xyz-geometry.md) (XYZ geometri; bu temelin `Vec3`'ünü kullanır).
 - **Ürün:** göç davranışı değiştirmez. Bu ADR'nin §5'inde adı geçen doğruluk düzeltmeleri ayrıdır: her biri kendi
   commit'inde, önce kırmızı olan bir sınamayla gelir. **`.kcad`:** değişmez. **Sözleşme:** değişmez.

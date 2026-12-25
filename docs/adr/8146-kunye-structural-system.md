@@ -1,6 +1,6 @@
 # ADR 8146: Künyenin taşıyıcı sistemi beyandan
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13, sıra B15; ADR
+- **Durum:** uygulandı (18 Kasım 2026). Plan: bim-plan.md BIM-13, sıra B15; ADR
   [8094](8094-structural-system-traditional-cut-stone.md) §6 ("Künye: ruhsat takımının `tasiyici_sistem` metni boşsa
   beyanın adıyla dolabilir").
 - **Bağlam:** ADR [8037](8037-turkish-title-block-sheet-sets-pdfa.md) (ruhsat takımı, künye değişkenleri), 8094 (taşıyıcı sistem beyanı),

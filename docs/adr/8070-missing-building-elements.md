@@ -1,7 +1,7 @@
 # ADR 8070: Eksik yapı elemanları — rampa, merdiven ve rampa tipleri, baca ve niş, aks ızgarası, kitaplık blokları, kaplama, giydirme cephe, dikme ve kayıt, kaplama nesnesi
 
-- **Durum:** kısmen uygulandı (16 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-09,
-  [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-03; uygulama sırasında B9. Bu ADR maddenin bütün adımlarını tutar; her adım
+- **Durum:** kısmen uygulandı (16 Kasım 2026). Plan: bim-plan.md BIM-09,
+  ifc-uyum.md IFC-03; uygulama sırasında B9. Bu ADR maddenin bütün adımlarını tutar; her adım
   kendi bölümüdür ve koddaki "docs/adr/8070 §N" atıfları bu bölümleri gösterir: §1 rampanın gövdesi, §2 merdiven ve
   rampanın tipi ve malzemesi, §3 baca ve niş, §4 aks ızgarası, §5 kitaplık blokları, §6 kaplama, §7 giydirme cephe,
   §8 dikme ve kayıt, §9 çizelgeler, dışa aktarmanın sayıları ve ilk kabul, §10 kaplama ve asma tavan nesnesi, §11 kiriş

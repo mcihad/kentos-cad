@@ -1,6 +1,6 @@
 # Mimari: 3B görünüm, kesit ve eksik araçlar — araştırma raporu
 
-27 Kasım 2026. Dal `mimari-bim` (main `82b6c8ef1`'den). Plan: [plan/mimari-bim.md](../../plan/mimari-bim.md). Karar:
+27 Kasım 2026. Dal `mimari-bim` (main `82b6c8ef1`'den). Plan: plan/mimari-bim.md. Karar:
 [ADR 8171](../adr/8171-mimari-3d-section-quality-and-missing-tools.md).
 
 ## 1. İstek
@@ -168,7 +168,7 @@ Kaynaklar: üreticilerin 2026 sürüm notları ve yardım sayfaları:
 
 ## 7. Öneri
 
-Plan [plan/mimari-bim.md](../../plan/mimari-bim.md):
+Plan plan/mimari-bim.md:
 
 - **Faz A: 3B ve kesit, sahibin bildirdikleri.**
   - MB-01: birleşim kuralı.

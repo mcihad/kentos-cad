@@ -1,6 +1,6 @@
 # ADR 0306: Denetle: bozuk ilişkiler, kayıp stiller ve kullanılmayan kaynaklar
 
-- **Durum:** kabul edildi (2026-10-15). [plan/cad.md](../../plan/cad.md) §8 `CAD-EDIT-20`: “Audit/recover/purge; bozuk ilişki, kayıp
+- **Durum:** kabul edildi (2026-10-15). plan/cad.md §8 `CAD-EDIT-20`: “Audit/recover/purge; bozuk ilişki, kayıp
   tanım ve kullanılmayan named resource bulsun; kullanılan içerik temizlenmesin.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0175 (bağlı yazı), 0177 (Kullanılmayanları temizle), 0183 (yazı ve ölçü stilleri), 0186 (ilişkili tarama),
   0249 (ilişkili ölçü), CLAUDE.md §9.2 (araç = komut).

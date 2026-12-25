@@ -1,6 +1,6 @@
 # ADR 0321: Ölçü aralığı, kırma, değerin yazımı ve elle yazılan değer
 
-- **Durum:** kabul edildi (2026-10-16). [plan/cad.md](../../plan/cad.md) §11.1 `CAD-ANNO-08`, `09`, `10` (sahibin sözü: “anno bitene kadar
+- **Durum:** kabul edildi (2026-10-16). plan/cad.md §11.1 `CAD-ANNO-08`, `09`, `10` (sahibin sözü: “anno bitene kadar
   durma”; 3–4 maddelik gruplar). Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0183 (ölçü stilleri ve görünüşü), 0205 (ölçünün çizgileri), 0262 (ayak ve inç), 0149 (gösterim kuralı), 0255
   (`cad.dimensions.create`), 0320 (her türün ilişkili ölçüsü).

@@ -1,6 +1,6 @@
 # ADR 0259: NURBS ve eğriler
 
-- **Durum:** kabul edildi (2026-10-13). [plan/cad.md](../../plan/cad.md) §6 `CAD-DATA-15`, `CAD-DATA-16`, `CAD-DATA-17`. Sahibin
+- **Durum:** kabul edildi (2026-10-13). plan/cad.md §6 `CAD-DATA-15`, `CAD-DATA-16`, `CAD-DATA-17`. Sahibin
   sözleri: “Nurbs ve eğrileri”, “Başla o zaman”; doğrulama OpenCASCADE'le (“opencascade … kullanarak doğrula”); NVIDIA'nın usd-brep'i
   (SMLib, Apache 2.0) algoritma başvurusu olarak okundu, kodu alınmadı.
 - **Bağlam belgesi:** ADR 0057 (Eğri: Catmull–Rom), 0149 (ölçü doğruluğu, `curve_outline`), 0250 ve 0254 (anlamsal Buda, Kır),

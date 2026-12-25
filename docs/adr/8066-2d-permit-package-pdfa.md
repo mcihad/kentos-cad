@@ -1,6 +1,6 @@
 # ADR 8066: 2B ruhsat paketi — paket kuralı Python'da, teslim listesi, bağımsız doğrulama
 
-- **Durum:** uygulandı (16 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-05; uygulama sırasında B5. İlk kabul
+- **Durum:** uygulandı (16 Kasım 2026). Plan: bim-plan.md BIM-05; uygulama sırasında B5. İlk kabul
   sağlandı (§7). Eksik kalanlar §8'de.
 - **Bağlam:** ADR [8037](8037-turkish-title-block-sheet-sets-pdfa.md) (Ruhsat takımı, PDF/A-2b, pafta başına dosya, EK-2
   adı, yazıcının kendi PDF/A denetimi), [1090](1090-general-2d-sheet-set-and-publication-flow.md) (yayın, `yayin.json`,

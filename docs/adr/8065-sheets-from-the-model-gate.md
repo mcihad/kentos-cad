@@ -1,6 +1,6 @@
 # ADR 8065: Paftalar modelden — türevin durumu olguda, kural Python'da, ruhsat yayınının kapısı
 
-- **Durum:** uygulandı (16 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-04; uygulama sırasında B4. İlk kabul
+- **Durum:** uygulandı (16 Kasım 2026). Plan: bim-plan.md BIM-04; uygulama sırasında B4. İlk kabul
   sağlandı (§8). Eksik kalanlar §9'da.
 - **Bağlam:** ADR [8042](8042-section-derived-from-a-section-mark.md) ve [8043](8043-elevation-derived-from-an-elevation-mark.md)
   (kesit ve görünüşün eskimesi), [8038](8038-room-list-and-graphic-joinery-list.md) (listeler), [8037](8037-turkish-title-block-sheet-sets-pdfa.md)

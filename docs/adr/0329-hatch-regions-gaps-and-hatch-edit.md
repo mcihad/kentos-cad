@@ -1,6 +1,6 @@
 # ADR 0329: Taramanın bölgeleri, boşluk toleransı ve taramayı düzenleme
 
-- **Durum:** kabul edildi (2026-10-17). [plan/cad.md](../../plan/cad.md) §12 `CAD-HATCH-03`, `04`, `05` (sahibin sözü: “Hatch
+- **Durum:** kabul edildi (2026-10-17). plan/cad.md §12 `CAD-HATCH-03`, `04`, `05` (sahibin sözü: “Hatch
   bitene kadar durma”; 2–3 maddelik gruplar). Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0062 ve 0186 (tarama, ilişkili tarama), 0254 (`cad.entities.hatch`), 0328 (kaynak sınır, yüzün bağı),
   0253 (komut protokolü), 0265 (yeni şemanın altı adımı), 0244 (işlem manifesti).

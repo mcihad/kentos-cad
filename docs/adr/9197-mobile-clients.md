@@ -1,6 +1,6 @@
 # ADR 9197: Mobil görüntüleyici ve mobil uygulama: istemcilerin ayrımı
 
-- **Durum:** kabul edildi (2026-11-23); plan [plan/ayrim.md](../../plan/ayrim.md) AY-08. ADR 9195'in istemci kuralını
+- **Durum:** kabul edildi (2026-11-23); plan plan/ayrim.md AY-08. ADR 9195'in istemci kuralını
   (§2.6) ve ADR 9196'nın saklama modelini istemcilere uygular.
 - **İstek:** sahibin sözleri (23 Kasım 2026), sırasıyla:
   - “İleride mobil görüntüleyiciler düzenleyiciler de geliştireceğiz, başka modüller de, ayrımı netleştirdikten sonra

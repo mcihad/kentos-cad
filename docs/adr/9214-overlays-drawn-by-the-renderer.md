@@ -1,6 +1,6 @@
 # ADR 9214: Çizim alanının katmanları çizicide
 
-- **Durum:** kabul edildi (2026-11-24). Plan: [plan/render.md](../../plan/render.md) RM-14.
+- **Durum:** kabul edildi (2026-11-24). Plan: plan/render.md RM-14.
 - **İstek:** sahibin 23 Kasım isteği: “çizim alanı saf wgpu olmalı, arayüz ile tuval birbirinden tamamen bağımsız
   olmalı”.
 - **Bağımlılık:** [9212](9212-drawing-text-on-the-gpu.md) (glif katmanı, aynı karede yayın), 9205 (canlı kamera),

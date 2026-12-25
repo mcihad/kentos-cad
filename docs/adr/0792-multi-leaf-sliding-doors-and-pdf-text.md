@@ -143,7 +143,7 @@ bilir.
 
 ## Belgelere eklenecek satırlar
 
-- **CLAUDE.md §0:** “**Üç ve dört kanatlı sürme, paftanın PDF metni (31 Ekim 2026; [ADR 0792](docs/adr/0792-multi-leaf-sliding-doors-and-pdf-text.md), ADV-03d [~]).**
+- **CLAUDE.md §0:** “**Üç ve dört kanatlı sürme, paftanın PDF metni (31 Ekim 2026; [ADR 0792](0792-multi-leaf-sliding-doors-and-pdf-text.md), ADV-03d [~]).**
   Sürme kapı ve pencere 1–4 kanat; yapının `tracks`'i (2/3, yalnız 3–4 kanatta) ve dört kanatta `bothSides` (ortadan iki
   yana). Kanatlar toplandıkları pervazdan k'ıncı rayda, raylardan sonrakiler sabit (`slide_panels`, `geom::opening::slide_leaves`):
   OXO, OXX, OXOO, OXXO; komşu raylar `overlap` kadar biner, net geçiş toplanınca kalan en geniş boşluk. Planda kanat bantları,
@@ -154,8 +154,8 @@ bilir.
   `special_doors_command_cases.py`). XOX, eşit olmayan kanat ve gerçek pencere kabulü açık.”
 - **CLAUDE.md §2 (komutlar):** `python3 scripts/fixtures/special_doors_cases.py --check; python3 scripts/fixtures/special_doors_command_cases.py --check; cargo test -p kentos-geometry-core --test all openings; KENTOS_CASES_ONLY=multislide,special cargo test -p kentos-native-application --test all every_command_case; cargo test -p kentos-headless --test headless multi_slide; cargo test -p kentos-interaction --test all opening_special; KENTOS_SHOTS_ONLY=surme-cok-plan,surme-cok-yakin,surme-cok-arac,surme-cok-oznitelikler,surme-cok-tipler cargo test -p kentos-desktop --lib tools_screens::screens -- --ignored --nocapture   # ADR 0792`
 - **plan/architecture-advanced.md ADV-03 durum satırı:** “… yaylı duvarda cep ve cebin metrajdan düşülmesi
-  ([ADR 0787](../docs/adr/0787-special-door-clashes-arc-pockets-pocket-quantities.md)); üç ve dört kanatlı sürme ve
-  paftanın PDF metninin okunması ([ADR 0792](../docs/adr/0792-multi-leaf-sliding-doors-and-pdf-text.md)). Açık: bağımsız
+  ([ADR 0787](0787-special-door-clashes-arc-pockets-pocket-quantities.md)); üç ve dört kanatlı sürme ve
+  paftanın PDF metninin okunması ([ADR 0792](0792-multi-leaf-sliding-doors-and-pdf-text.md)). Açık: bağımsız
   bölüm kapsamı (ADV-04), XOX ve eşit olmayan sürme kanatları, gerçek pencerede elle kabul.”
 - **TODOS.md §0.2 (Web'e ertelenenler):** “ADR 0792: sürmenin 3–4 kanadı, `tracks` ve `bothSides`'ı, kanat bantları ve
   oklar, çizelgenin Ray sayısı ve Kanat düzeni sütunları, Kapı aracının V ve İ seçenekleri; `.kcad` şema 150'nin web

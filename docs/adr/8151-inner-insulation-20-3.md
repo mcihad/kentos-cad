@@ -1,6 +1,6 @@
 # ADR 8151: Duvarların içte uygulanan yalıtımı — BYKHY 20/3
 
-- **Durum:** uygulandı (19 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13, sıra B15 ("mahal
+- **Durum:** uygulandı (19 Kasım 2026). Plan: bim-plan.md BIM-13, sıra B15 ("mahal
   kaplamalarının içte uygulanan yalıtımı"); ADR [8138](8138-room-finish-coverings.md) §6 ("İçte uygulanan ısı ve ses
   yalıtımı (20/3): duvar stilinin iç yüzdeki yalıtım bileşeni katman katman okunabilir").
 - **Bağlam:** ADR 8091 (malzemenin yanıcılık sınıfı, Ek-2/Ç), 8138 (mahallerin duvar kaplaması 20/3), 0785 ve 0791

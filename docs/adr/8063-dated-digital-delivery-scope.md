@@ -1,6 +1,6 @@
 # ADR 8063: Dijital teslim kapsamı — tarihli kapsam kararı Python kuralı, tarih ve eşikler veri, girdiler künyeden
 
-- **Durum:** uygulandı (15 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-02; uygulama sırasında B2. İlk
+- **Durum:** uygulandı (15 Kasım 2026). Plan: bim-plan.md BIM-02; uygulama sırasında B2. İlk
   kabul sağlandı (§10). Eksik kalanlar §11'de.
 - **Bağlam:** ADR [8062](8062-digital-project-rule-catalog.md) (kural kataloğu, §14: denetim Python'dadır),
   [8057](8057-phase-3-extension-packages.md) §36 (çizimin olguları, `facts.project`), [8037](8037-turkish-title-block-sheet-sets-pdfa.md)

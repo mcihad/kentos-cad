@@ -1,7 +1,7 @@
 # ADR 8106: Eleman tipleri — kolon, kiriş, döşeme, çatı, korkuluk ve merdiven tipi; örneğin istisnası ve değerin kaynağı
 
-- **Durum:** uygulandı (17 Kasım 2026), kısmen. Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-12 ("Tipler ve katmanlı
-  yapı"), B21; [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-04'ün ikinci parçası. BIM-12'nin ilk kabulü sağlandı (§4);
+- **Durum:** uygulandı (17 Kasım 2026), kısmen. Plan: bim-plan.md BIM-12 ("Tipler ve katmanlı
+  yapı"), B21; ifc-uyum.md IFC-04'ün ikinci parçası. BIM-12'nin ilk kabulü sağlandı (§4);
   giydirme cephe tipi, profil takımı, ofis kitaplığı ve eski sürüm denetimi §6'da.
 - **Bağlam:** ADR [0772](0772-door-window-types-instances-clear-width.md) (kapı ve pencere tipleri: tip, sürüm, istisna,
   takip raporu; bu ADR aynı düzeni öbür elemanlara genişletir), [8105](8105-wall-style-types-and-layer-sets.md) (duvar

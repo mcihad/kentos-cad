@@ -1,9 +1,9 @@
 # ADR 9196: Saklama modeli proje türündendir: CBS verisi veritabanında, CAD projesi proje dosyasında
 
-- **Durum:** kabul edildi (2026-11-23); plan [plan/ayrim.md](../../plan/ayrim.md) AY-01 (karar), AY-05 ve AY-06
+- **Durum:** kabul edildi (2026-11-23); plan plan/ayrim.md AY-01 (karar), AY-05 ve AY-06
   (uygulama). ADR 9107'nin “CBS'de veri her hâlükârda veritabanında” sözünü kural yapar. ADR 9184'ün saklama
   kartlarını ve ADR 0031'in iki bulut biçiminin her türe açık olmasını değiştirir.
-- **Güncelleme (2026-11-24, [ADR 9302](9302-cbs-new-project-simple.md)):** sihirbaz veri yerini ve proje dosyasının
+- **Güncelleme (2026-11-24, ADR 9302):** sihirbaz veri yerini ve proje dosyasının
   yerini sormaz, tablo kurmaz; CBS projesi boş açılır (yalnız Açıklama). Tablolar Veri ▸ Yeni katman ile kurulur
   (yeri sorulur), var olanlar Harita ▸ Veri ekle ile eklenir; proje dosyasının yeri ilk Kaydet'te sorulur. §2'nin
   sihirbazdan söz eden yerleri ve `kentos_project::cbs_tables` geçmiştir.
@@ -26,11 +26,11 @@
 
 **Bugün olanlar:**
 
-- [ADR 9107](9107-project-in-a-source.md):
+- ADR 9107:
   - proje bir GeoPackage'ta ya da PostgreSQL şemasında saklanabilir (`kentos_data::ProjectStore`);
   - CBS'de yeni katman bir tablodur (`cad.layers.create`);
   - eski çizim katmanı kaynağa taşınabilir (`cad.layers.migrate`).
-- [ADR 9129](9129-data-layers-in-source-status-and-table-picker.md): veri katmanının satırları kaynağındadır.
+- ADR 9129: veri katmanının satırları kaynağındadır.
 
 **Kurala uymayan yollar:**
 
@@ -38,9 +38,9 @@
   (`crates/native/project/src/new_project.rs`).
 - Sihirbazın “Dosya (.kcad)” kartı ve notu, içe alınan verinin projeye kopyalandığını söyler (ADR 9184).
 - CBS'de içe alma nesneleri projeye kopyalar (ADR 9192'nin “alınmış kopya”sı).
-- CBS'de bağlı katman nesnelerini projede tutar ve kaynağa yazar ([ADR 0543](0543-source-status-and-way-out.md)).
+- CBS'de bağlı katman nesnelerini projede tutar ve kaynağa yazar (ADR 0543).
 - Bulutta CBS projesi dosya biçiminde (revizyon), CAD projesi canlı veritabanı biçiminde olabilir
-  ([ADR 0031](0031-cloud-file-projects.md); dönüşüm [ADR 0039](0039-storage-conversion.md)).
+  (ADR 0031; dönüşüm ADR 0039).
 
 **Araştırma** (23 Kasım 2026'da okundu):
 
@@ -283,7 +283,7 @@ bağlamada ve bulutta uygular.
 ## §6 Kalan
 
 - Python ve MCP'de yeni CBS projesi artık masaüstündeki gibi boş açılır (30 Kasım 2026,
-  [ADR 9302](9302-cbs-new-project-simple.md) §4).
+  ADR 9302 §4).
 - Bağlı katmanın taşınması bağını kaldırır (30 Kasım 2026, §7).
 - CBS projesinde bir işlemin (İşlemler) yeni çıktı katmanı proje dosyasına yazılır; kayıt onu sorar. Çıktı bugün de
   bir tabloya yazılabilir (çıktının yeri); içe almadaki gibi kendiliğinden veri yerine gitmesi ayrı bir dilimdir.

@@ -1,6 +1,6 @@
 # ADR 8160: Planın çatı notları — mahya, çatı eğimi, saçak
 
-- **Durum:** uygulandı (19 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13, sıra B15; ADR
+- **Durum:** uygulandı (19 Kasım 2026). Plan: bim-plan.md BIM-13, sıra B15; ADR
   [8159](8159-roof-rules-in-the-package.md) §6 ("Planın çatı notları"), [8084](8084-plan-note-layer.md) §6.
 - **Bağlam:** ADR 8084 (plan notu katmanı), 8098 ve 8158 (plan notunun konuları, Mimari verisi 16 ve 32), 8159 (çatı
   kuralları pakette: `cati_olculeri`).

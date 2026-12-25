@@ -4,7 +4,7 @@
   - 1. bölüm: tekil ve sürekli temel modelde, kesitte, 3B'de, IFC'de ve dosyada.
   - 2. bölüm: Tekil temel ve Sürekli temel araçları, şeritte Kiriş ▾'in altında (§5).
   - 3. bölüm: radye, döşemenin bir türü (§6).
-- **Plan:** [plan/mimari-bim.md](../../plan/mimari-bim.md) MB-10. Karar: [ADR 8171](8171-mimari-3d-section-quality-and-missing-tools.md)
+- **Plan:** plan/mimari-bim.md MB-10. Karar: [ADR 8171](8171-mimari-3d-section-quality-and-missing-tools.md)
   §2.6.
 - **İstek** (sahip, 27 Kasım 2026): "mimari proje çizimlerinde birçok eksik aracımız var". Araştırma raporu (§5):
   temel piyasadaki araçların hepsinde var, KentOS'ta yok.

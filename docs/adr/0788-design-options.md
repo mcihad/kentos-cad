@@ -185,7 +185,7 @@ planından.
 
 ### CLAUDE.md §0
 
-- **Tasarım seçenekleri (31 Ekim 2026; [ADR 0788](docs/adr/0788-design-options.md), ADV-05 [~]).**
+- **Tasarım seçenekleri (31 Ekim 2026; [ADR 0788](0788-design-options.md), ADV-05 [~]).**
   Planın bir parçası için sınırlı alternatifler: `settings.arch.options` (küme, birincil, seçenekler, üyeler kalıcı
   kimlikle; `.kcad` şema 149, opt-in), hiçbir seçenekte olmayan nesne ana model. `cad.options.edit` (define,
   copy: bağımsız kopya aynı yerde, bağlar kopyalara; addMembers, removeMembers, primary, accept: seçenek ana model olur,
@@ -215,7 +215,7 @@ python3 scripts/fixtures/option_cases.py --check; KENTOS_CASES_ONLY=cad.options 
 
 ### plan/architecture-advanced.md ADV-05 (Durum)
 
-_Durum (31 Ekim 2026, [ADR 0775](../docs/adr/0775-room-modules-and-controlled-reuse.md), [ADR 0779](../docs/adr/0779-room-modules-members-drift-and-flats.md), [ADR 0788](../docs/adr/0788-design-options.md)):_
+_Durum (31 Ekim 2026, [ADR 0775](0775-room-modules-and-controlled-reuse.md), [ADR 0779](0779-room-modules-members-drift-and-flats.md), [ADR 0788](0788-design-options.md)):_
 tek kat, düz duvarlı oda ve bütün daire modülü; tanım ve örnek ayrı, yerleştirme, planlı kaynak güncelleme, yerel
 istisna, bağımsızlaştırma, kaynağı silme; üye ekleme ve çıkarma; elle değişen örnek nesnesi; katları tekrarlama.
 Tasarım seçenekleri: küme ve birincil seçenek, bağımsız kopya, birincili değiştirme, iki seçeneğin karşılaştırması

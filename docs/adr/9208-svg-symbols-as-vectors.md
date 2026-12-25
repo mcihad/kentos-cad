@@ -1,6 +1,6 @@
 # ADR 9208: Model ekranında SVG simgeleri vektör olarak
 
-- **Durum:** kabul edildi (2026-11-23). Plan: [plan/render.md](../../plan/render.md) RM-11 (ilk adım).
+- **Durum:** kabul edildi (2026-11-23). Plan: plan/render.md RM-11 (ilk adım).
 - **İstek:** sahibin sözü (23 Kasım 2026): “Çapraz çizgileri çok zoom yaptığımda testere gibi gözüküyordu, bu neden”,
   ardından “Svg çizgileri / Stil çizgilerini”.
 - **Sözleşmeler:**

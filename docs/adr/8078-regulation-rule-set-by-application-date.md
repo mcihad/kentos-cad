@@ -1,7 +1,7 @@
 # ADR 8078: Mevzuat denetimi başvuru tarihine göre kural setiyle — asansör (PAİY 34/1, 34/8), bulgu durumları
 
-- **Durum:** ilk dilim yapıldı (17 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13 (B15), dayanak Z9;
-  [architecture-advanced.md](../../plan/architecture-advanced.md) ADV-23'ün kalanı "başvuru tarihi".
+- **Durum:** ilk dilim yapıldı (17 Kasım 2026). Plan: bim-plan.md BIM-13 (B15), dayanak Z9;
+  architecture-advanced.md ADV-23'ün kalanı "başvuru tarihi".
 - **Bağlam:** ADR [8033](8033-regulation-rules-rooms-storeys-doors.md) ve [8034](8034-regulation-stairs-shafts-elevators-local-rules.md)
   (Mevzuat grubu Rust'ta; `RULE_SET` PAİY'nin yalnız son değişikliğini okuyordu), [8035](8035-fire-escape-routes-distances-load-exits.md)
   (yangın kaçışı, yağmurlama ayarı), [8063](8063-dated-digital-delivery-scope.md) (künyenin `basvuru_tarihi`'si ve

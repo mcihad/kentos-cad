@@ -1,6 +1,6 @@
 # ADR 0338: Kısıt işaretleri, Parametreler penceresi, otorite ve DXF sınırı
 
-- **Durum:** kabul edildi (2026-10-18). [plan/cad.md](../../plan/cad.md) §13 `CAD-PARAM-11`, `14`, `15` (sahibin sözü: “cad param
+- **Durum:** kabul edildi (2026-10-18). plan/cad.md §13 `CAD-PARAM-11`, `14`, `15` (sahibin sözü: “cad param
   ile devam et ve bitene kadar durma”; beş grubun beşincisi ve sonuncusu). Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0334 (model ve çözücü), 0335 (kısıt komutları ve aracı), 0336 (parametreler), 0337 (düzenlemelerde
   kısıtlar), 0249 ve 0320 (ilişkili ölçü ve bağ vurgusu), 0300 (ilişkili dizi), 0186 ve 0328 (ilişkili tarama), 0175 (bağlı yazı).

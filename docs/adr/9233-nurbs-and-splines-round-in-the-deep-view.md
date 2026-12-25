@@ -1,6 +1,6 @@
 # ADR 9233: NURBS ve spline, derin görünümde ve ekranda toleransla çizilir
 
-- **Durum:** kabul edildi (2026-11-25). Plan: [plan/render.md](../../plan/render.md) RM-09, 3. adım.
+- **Durum:** kabul edildi (2026-11-25). Plan: plan/render.md RM-09, 3. adım.
 - **İstek:**
   - planın RM-09 maddesi: “Spline ve NURBS kutuda ve ekranda toleransla”;
   - sahibin derin yakınlaşma isteği ([ADR 9220](9220-deep-view-scene.md));

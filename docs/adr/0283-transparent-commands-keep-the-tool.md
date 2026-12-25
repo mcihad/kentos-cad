@@ -1,6 +1,6 @@
 # ADR 0283: Şeffaf komutlardan dönünce araç korunur
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §7 `CAD-INPUT-19`: “Şeffaf pan/zoom/ölçme ve nokta
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §7 `CAD-INPUT-19`: “Şeffaf pan/zoom/ölçme ve nokta
   hesaplayıcıdan dönünce aktif aracın parametreleri ve preview'ı korunsun.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0018 (araç oturumunun durumları), 0056 (Kaydır ve Pencere yakınlaştır), 0067 (Mesafe ölç), 0083 (nokta
   hesaplayıcı, `Session::nest`), 0140 (Açı ölç, Koordinat oku), 0141 (görünüm geçmişi), 0166 (kilitler, referans, Yapım kipi).

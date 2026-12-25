@@ -1,6 +1,6 @@
 # ADR 0252: İlk uçtan uca kabul çizimi; pafta işlemleri katalogda, DXF ve PDF başsız sunucuda
 
-- **Durum:** kabul edildi (2026-10-13). [plan/cad.md](../../plan/cad.md) §24.1'in on ikinci işi (TODOS.md `CADP-12`; plan §23.1
+- **Durum:** kabul edildi (2026-10-13). plan/cad.md §24.1'in on ikinci işi (TODOS.md `CADP-12`; plan §23.1
   `K01`–`K04`, `K11`, `K12`; `CAD-SHEET-06` ve `07`'nin ilk dilimi). Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0130 (başsız komut sunucusu), 0133 (MCP), 0137 (ajan bağlantısı), 0164 (pafta düzeni), 0245 (Python ve
   MCP'de çizimin birimi), 0249 (ilişkili ölçü), 0250 (anlamsal Buda, Uzat, Köşe yuvarla, Pah), 0251 (pafta kitabı projenin dosyasında).

@@ -1,6 +1,6 @@
 # ADR 9217: NCZ'de numarası yalnız etiketinde olan parsellere numara
 
-- **Durum:** kabul edildi (2026-11-24). Plan: [plan/render.md](../../plan/render.md) RM-18. Bulgu:
+- **Durum:** kabul edildi (2026-11-24). Plan: plan/render.md RM-18. Bulgu:
   [ADR 9216](9216-ncz-and-its-dxf-compared.md) §4.
 - **Sahibin kararı** (24 Kasım 2026): “Yalnız eksiklere”. Numarası ayrı bir yazıyla zaten görünen parsele dokunulmaz,
   Netcad'deki gibi çift numara olmaz.

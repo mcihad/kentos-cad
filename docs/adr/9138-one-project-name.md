@@ -1,6 +1,6 @@
 # ADR 9138: Proje tek adla görünür; yeni proje adını dosyasından alır
 
-- **Durum:** kabul edildi (2026-11-22); adım VY-37. Plan: [plan/veri.md](../../plan/veri.md) VY-37.
+- **Durum:** kabul edildi (2026-11-22); adım VY-37. Plan: plan/veri.md VY-37.
 - **İstek:** sahibin sözü (22 Kasım 2026): “gis-finish dosyasındaki maddeleri yap”. Belediye kullanım değerlendirmesinin
   3. maddesi (P1):
   - CBS › Ankara › yeni proje sihirbazı “Yeni proje” adıyla bitti, proje Ankara-Mahalle-Hizmetleri.kcad diye

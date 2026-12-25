@@ -2,7 +2,7 @@
 
 - **Durum:** kabul edildi ve uygulandı (28 Kasım 2026). 1. bölüm: güneşin konumu, plandaki gölge, Gölge aracı (GL).
   2. bölüm: 3B görünümde güneş ışığı ve gölge haritası, Güneş düğmesi.
-- **Plan:** [plan/mimari-bim.md](../../plan/mimari-bim.md) MB-15. Karar: [ADR 8171](8171-mimari-3d-section-quality-and-missing-tools.md)
+- **Plan:** plan/mimari-bim.md MB-15. Karar: [ADR 8171](8171-mimari-3d-section-quality-and-missing-tools.md)
   §2.6.
 - **İstek** (sahip, 27 Kasım 2026): "mimari proje çizimlerinde birçok eksik aracımız var". Araştırma raporunun 5.
   bölümü ([2026-11-27](../research/2026-11-27-mimari-3b-kesit-ve-araclar.md)): konum ve tarihle güneş ve gölge

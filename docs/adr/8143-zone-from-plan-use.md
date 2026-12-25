@@ -1,6 +1,6 @@
 # ADR 8143: Bölge plan kararının kullanımından — Değerlerini al
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13, sıra B15; ADR
+- **Durum:** uygulandı (18 Kasım 2026). Plan: bim-plan.md BIM-13, sıra B15; ADR
   [8085](8085-zone-storey-heights.md) §6 ("CBS kararından öneri: parselin tek kararının kullanımı bölgeyi önersin, onayla
   yazılsın").
 - **Bağlam:** ADR 8085 (Bölge: parselin plandaki kullanımı, PAİY 28/1'in bentleri), [8140](8140-plan-decision-values-into-zoning.md)
@@ -27,7 +27,7 @@ Bölge (8085) elle seçiliyordu; planın kararı kullanımını (`Kullanim`) yaz
   katlaması) Bölge'ye: konut Konut alanı, ticaret Ticaret alanı, ticaret-konut Ticaret + konut alanı, listenin öbür
   kodları Öbür kullanım. Başka yazım ("konut+ticaret", "ticari") okunmaz, çevrilmez. Zemin katında ticaret yapılabilen
   konut alanı (28/1-ç) planda yazılmaz: müellif seçer.
-  - 16 Aralık 2026 ([ADR 9255](9255-zoning-plan-drawn-from-its-roads.md) §12): liste MPYY'nin lejantına genişledi ve
+  - 16 Aralık 2026 (ADR 9255 §12): liste MPYY'nin lejantına genişledi ve
     artık profilden okunur (listeye eklenen kullanım burada değişiklik istemez). Gelişme ve Yerleşik konut alanı
     Konut alanıdır; karma alanın adı “Ticaret-konut alanı” oldu, eski “Ticaret + konut alanı” yazımı da okunur; öbür
     yeni kullanımlar (Ticaret-turizm dahil) Öbür kullanımdır.

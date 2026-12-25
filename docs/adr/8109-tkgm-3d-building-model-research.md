@@ -1,6 +1,6 @@
 # ADR 8109: Kat irtifakı için TKGM'nin üç boyutlu sayısal yapı modeli — araştırma ve karar: biçim standardı okunana kadar ertelenir
 
-- **Durum:** karar (17 Kasım 2026): **ertelendi.** Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-19 ("Kat irtifakı için
+- **Durum:** karar (17 Kasım 2026): **ertelendi.** Plan: bim-plan.md BIM-19 ("Kat irtifakı için
   3B yapı modeli (araştırma önce)"), B23. Araştırma yapıldı (§1); kod yazılmadı ("kaynak okunmadan kod yazılmaz"). Yeniden
   açılma koşulu §3'te.
 - **Bağlam:** araştırma notu [2026-11-15-bim-ifc-yonetmelik.md](../research/2026-11-15-bim-ifc-yonetmelik.md) §9; bina

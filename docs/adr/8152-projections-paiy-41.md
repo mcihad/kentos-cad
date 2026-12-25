@@ -1,6 +1,6 @@
 # ADR 8152: Çıkmalar — PAİY 41/1 ve 41/2
 
-- **Durum:** uygulandı (19 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13, sıra B15 ("kalan PAİY 41,
+- **Durum:** uygulandı (19 Kasım 2026). Plan: bim-plan.md BIM-13, sıra B15 ("kalan PAİY 41,
   6"); ADR [8032](8032-site-plan-parcel-setbacks-and-datum.md) §6 ("Açık çıkmaların bahçe mesafesine taşma kuralları"),
   [8142](8142-party-edge-and-fire-wall.md) §6.
 - **Bağlam:** ADR 8032 (vaziyet planı: parsel, kenarların bahçe mesafeleri, yapı yaklaşma sınırı, taban alanının izi),

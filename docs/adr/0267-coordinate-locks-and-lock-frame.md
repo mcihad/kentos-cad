@@ -1,6 +1,6 @@
 # ADR 0267: Koordinat kilitleri ve kilidin çerçevesi
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §7 `CAD-INPUT-03`: dinamik girişte mesafe, açı, **X ve Y** alanları
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §7 `CAD-INPUT-03`: dinamik girişte mesafe, açı, **X ve Y** alanları
   ayrı kilitlenebilsin; kilidin hangi eksene ya da UCS'e göre çalıştığı **görünsün**. Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0166 (sayısallaştırma kilitleri: uzunluk, açı, sapma, paralel, dik, kalıcı, referans), 0261 (UCS), 0266
   (birimli ve toplamlı yazım), 0165 §4 (projenin eksen adları: CAD'de X doğu, CBS'de Y doğu).

@@ -183,7 +183,7 @@ her deneme bütün bir çözümdü; ADR 0797 ölçtü (400 duvarda 366 ms) ve de
 
 **CLAUDE.md §0** (ADR 0780'in maddesinin hemen altına):
 
-> - **Sürüklerken yoldaki bağlar ve birlikte kaldırılınca geçen bağlar (31 Ekim 2026; [ADR 0790](docs/adr/0790-bonds-while-dragging-and-together.md), ADV-01 [~]).**
+> - **Sürüklerken yoldaki bağlar ve birlikte kaldırılınca geçen bağlar (31 Ekim 2026; [ADR 0790](0790-bonds-while-dragging-and-together.md), ADV-01 [~]).**
 >   `cad.entities.edit` ve `cad.openings.edit`'in planı, bağın andığı nesneyi değiştirdiğinde komutu okuma kopyasında yürütür
 >   ve bağların reddini execute gibi verir (`constraint_follow::bonds_refusal`). Tutamaçla sürüklemede, yeni Duvarı kaydır
 >   aracında (`tool.wallShift`, `cad.walls.edit` `shift`; Mimari › Düzenle ▾), Boy'da, açıklığın mesafesinde ve Açıklığı
@@ -201,7 +201,7 @@ her deneme bütün bir çözümdü; ADR 0797 ölçtü (400 duvarda 366 ms) ve de
 
 **plan/architecture-advanced.md ADV-01** (Durum satırının “Açık:”ı):
 
-> _Durum (31 Ekim 2026, ADR 0770, 0780, [ADR 0790](../docs/adr/0790-bonds-while-dragging-and-together.md)):_ … Tutamaçla
+> _Durum (31 Ekim 2026, ADR 0770, 0780, [ADR 0790](0790-bonds-while-dragging-and-together.md)):_ … Tutamaçla
 > sürüklemede, Duvarı kaydır'da, Boy'da ve açıklığın taşınmasında yoldaki bağlar yerinde işaretli; hiçbir bağ tek başına
 > geçirmiyorsa birlikte kaldırılınca geçen en küçük küme (`freesWith`) önerilir ve kartın düğmesiyle tek adımda kaldırılır.
 > Açık: gerçek pencerede elle kabul, geç çelişkide 48 denemenin en kötü süresi, özellikler panelinden yazılan değerin kartı.

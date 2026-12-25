@@ -1,6 +1,6 @@
 # QGIS eklenti sistemi: `.kek` için inceleme ve dersler
 
-Tarih: 13 Kasım 2026. Konu: Sahip, KentOS'un `.kek` eklenti sisteminin QGIS'inki kadar güçlü ve sağlıklı olmasını istiyor ("örneğimiz orası"). Bu belge QGIS'in eklenti sistemini resmî belgelerden, kaynak kodundan, eklenti sitesinin kodundan, QEP'lerden ve geliştirici listelerinden inceler; ekosistemi neyin büyüttüğünü ve neyin yıprattığını ayırır; her alan için [`plan/eklenti.md`](../../plan/eklenti.md)'nin karşılığını ve somut bir öneri yazar. Plan değiştirilmedi; öneriler sahibin kararına sunulur.
+Tarih: 13 Kasım 2026. Konu: Sahip, KentOS'un `.kek` eklenti sisteminin QGIS'inki kadar güçlü ve sağlıklı olmasını istiyor ("örneğimiz orası"). Bu belge QGIS'in eklenti sistemini resmî belgelerden, kaynak kodundan, eklenti sitesinin kodundan, QEP'lerden ve geliştirici listelerinden inceler; ekosistemi neyin büyüttüğünü ve neyin yıprattığını ayırır; her alan için `plan/eklenti.md`'nin karşılığını ve somut bir öneri yazar. Plan değiştirilmedi; öneriler sahibin kararına sunulur.
 
 ## Yöntem ve sınırlar
 

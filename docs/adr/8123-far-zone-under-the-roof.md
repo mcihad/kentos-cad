@@ -1,7 +1,7 @@
 # ADR 8123: Emsal zonu çatının altında; zonlar görüntüleyicide ayrı ve kendiliğinden kapalı
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-08 (emsal zonları), BIM-06;
-  [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-12. Sahibin bildirimi: kendi “Yeni proje” çiziminin 3B görünümünde çatıda
+- **Durum:** uygulandı (18 Kasım 2026). Plan: bim-plan.md BIM-08 (emsal zonları), BIM-06;
+  ifc-uyum.md IFC-12. Sahibin bildirimi: kendi “Yeni proje” çiziminin 3B görünümünde çatıda
   projede olmayan, yarı saydam kocaman bir küp vardı. Kesit alınınca köşelerden çapraz yarı saydam yüzeyler görünüyordu.
 - **Bağlam:** ADR [8069](8069-room-zone-far-model.md) §2 karar 6: emsal zonunun yüksekliği katın en yüksek mahalinin
   tepesidir. ADR [8071](8071-geometry-accuracy.md) §11 karar 34: tavanı başka yoldan bilinmeyen mahal kendi katındaki

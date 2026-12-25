@@ -1,6 +1,6 @@
 # ADR 0325: Alanlar (yazıdaki bağlı değerler) ve yazının komutları
 
-- **Durum:** kabul edildi (2026-10-17). [plan/cad.md](../../plan/cad.md) §11 `CAD-ANNO-22`, `23`, `24` (sahibin sözü: “Anno
+- **Durum:** kabul edildi (2026-10-17). plan/cad.md §11 `CAD-ANNO-22`, `23`, `24` (sahibin sözü: “Anno
   bitene kadar devam et”, “Bitir o zaman”; 3–4 maddelik gruplar). Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0175 (nesneye bağlı yazı), 0182 (çok satırlı yazı), 0145 (Bul ve değiştir, Artır), 0214 (`@` değerleri),
   0317 (blok öznitelikleri), 0324 (yazının düzeni).

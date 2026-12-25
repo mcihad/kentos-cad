@@ -1,6 +1,6 @@
 # ADR 9201: Render motoru — gerçek dosyalarla ölçüm ve taban çizgisi
 
-- **Durum:** kabul edildi (2026-11-23). Plan: [plan/render.md](../../plan/render.md) RM-01.
+- **Durum:** kabul edildi (2026-11-23). Plan: plan/render.md RM-01.
 - **İstek:** [ADR 9200](9200-render-engine-research.md). Sahibin sözü: “performans iyileştirmeleri optimizasyonlar
   sağlamamız gerekiyor”.
 - **Sözleşmeler:** yok. Yalnız ölçüm kodu (`#[ignore]` sınamaları) ve gerçek pencere sürücüsü değişti.

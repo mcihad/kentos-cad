@@ -1,6 +1,6 @@
 # ADR 8081: Yangın kompartımanları — ayrımlar, tehlikeli alanlar, Ek-4 alanı ve açıklıklar
 
-- **Durum:** kısmen uygulandı (17 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13 ("yangın
+- **Durum:** kısmen uygulandı (17 Kasım 2026). Plan: bim-plan.md BIM-13 ("yangın
   kompartımanı": kompartıman sınırı ve üstündeki açıklık). Katlar arası açıklıklar, 24/4 ve kompartımanın IFC grubu kaldı
   (§6).
 - **Bağlam:** ADR [8068](8068-fire-performance-material-declarations.md) (beyan edilen yangın sınıfları: nesnenin

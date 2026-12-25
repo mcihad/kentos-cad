@@ -151,7 +151,7 @@ katmanı kurmaz: deponun damgası (`Item::stamp`) ölçülür bir maliyet ekleme
 
 ## Belgelere eklenecek satırlar
 
-- CLAUDE.md §0 (ADR 0782'nin maddesinin altına): “**Yazı katmanı nesne nesne (31 Ekim 2026; [ADR 0786](docs/adr/0786-text-layer-object-by-object.md), ADV-07 [~]).**
+- CLAUDE.md §0 (ADR 0782'nin maddesinin altına): “**Yazı katmanı nesne nesne (31 Ekim 2026; [ADR 0786](0786-text-layer-object-by-object.md), ADV-07 [~]).**
   Gerçek boy ve kâğıt kuralında görünümün yazısı nesne nesne parçalardır (`Store::labels_shown_parts`); `LabelMemo`
   (deponun `Item::stamp`'i, blok parçaları, tablonun hücre kutusu) değişmeyen nesnenin parçasını yeniden okumaz, çizelge
   64 satırlık öbeklerle (`TableGeom::cells_near`, `cells_near_in`) ve görünümün yakınında okunur; masaüstünde

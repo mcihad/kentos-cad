@@ -121,7 +121,7 @@ Bulgular (ADR 0776 §5'in sürdürülmesi):
 
 CLAUDE.md §0:
 
-- **Tasarım değişikliği yalnız ulaştığını okur (31 Ekim 2026; [ADR 0782](docs/adr/0782-design-change-reads-only-what-it-reaches.md), ADV-07 [~]).**
+- **Tasarım değişikliği yalnız ulaştığını okur (31 Ekim 2026; [ADR 0782](0782-design-change-reads-only-what-it-reaches.md), ADV-07 [~]).**
   Bağlı döşemenin sınırı katın bütün duvarlarından değil, tohumu çevreleyen duvar parçalarından (erim kutuları 1 m'den
   yakın duvarlar bir parça; tohumu tutan, onlara değen ve ilk duvarın parçası) bulunur, bindirmenin başlangıcı aynı
   kaldığından sonuç bit bit aynı (`kentos_domain::wall_pieces`, `slab_from_every_wall`); yerleri dışında aynı çizelgeler

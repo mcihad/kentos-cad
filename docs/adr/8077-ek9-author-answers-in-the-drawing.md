@@ -1,7 +1,7 @@
 # ADR 8077: EK-9'un müellif cevapları çizimde — basılan form ve yayın aynı cevabı okur
 
-- **Durum:** yapıldı (17 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-14 (B14'ün kalanı: "formun paftası
-  müellifin cevabını göstermiyor"), [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-08.
+- **Durum:** yapıldı (17 Kasım 2026). Plan: bim-plan.md BIM-14 (B14'ün kalanı: "formun paftası
+  müellifin cevabını göstermiyor"), ifc-uyum.md IFC-08.
 - **Bağlam:** ADR [8074](8074-ek9-from-the-written-file.md) (EK-9 yazılmış dosyadan; 1, 7, 10. sorular ve bellekteki
   dosyada 18. soru müellifin incelemesine kalır), [8075](8075-bim-permit-package.md) (BIM ruhsat paketi: cevaplar yalnız
   yayının girdisindeydi), [8068](8068-fire-performance-material-declarations.md) (beyanlar çizimde, kendi geri alma

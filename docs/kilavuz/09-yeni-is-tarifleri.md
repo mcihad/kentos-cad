@@ -34,15 +34,14 @@ eksikse araç bitmiş sayılmaz:
 - **Ortak durumlar:** `fixtures/commands/v1/<komut>.json`, en az 20 durum, KentOS kodu olmadan yazılmış bağımsız başvurudan
   (`scripts/fixtures/<konu>_cases.py --check`); yetenek testi (`capabilities.rs`: her kod bir durumda ya da gerekçesiyle, tür
   denemeleri) geçer.
-- **Modüller** (CLAUDE.md'nin modül ve otomasyon kuralı, 24 Kasım 2026): komut her modülün profilinde ve komut kümesinde
-  ayrı ayrı var ya da yoktur (`apps/desktop-*/src/profile.rs`, `catalog/v1/modules.json`:
+- **Modül** (CLAUDE.md'nin modül ve otomasyon kuralı, 24 Kasım 2026): komut Mimari'nin profilinde ve komut kümesinde
+  var ya da yoktur (`apps/desktop-arch/src/profile.rs`, `catalog/v1/modules.json`:
   `KENTOS_WRITE_MODULES=1 cargo test -p kentos-desktop --lib module_catalog`); matris sınaması `cargo test -p kentos-cad`
   geçer. Komutun modülü kayıttaki bölümüdür (`kentos_native_application::registry::discipline_of`).
 - **Python:** `python3 scripts/python/sdk.py` ile `kentos.cad` yeniden üretilir ve `pnpm py:test` geçer (ortak durumlar
   tipli katmandan da).
 - **MCP ve yapay zekâ ajanı:** ikisi aynı araç katmanından çalışır (`kentos_headless::agent_tools`, ADR 8056 §2, §4); araç
-  katalogdan gelir, komut modülünün kapısından çalışır: `cad.run` her modülün çekirdeği; `arch.run`, `map.run`,
-  `gis.run`, `road.run`. Var olanı değiştiren komut `agent_tools.rs`'in `DESTRUCTIVE` listesine yazılır; yazan komut
+  katalogdan gelir, komut modülünün kapısından çalışır: `cad.run` ortak çekirdek, `arch.run` Mimari. Var olanı değiştiren komut `agent_tools.rs`'in `DESTRUCTIVE` listesine yazılır; yazan komut
   önce `plan`, sonra aynı girdiyle `execute` edilir.
 - **Eklenti:** eklentinin kodu komutu `run` ya da `call` ile çalıştırır; okuyan komut `document.read`, yazan
   `document.write` izni ister (ADR 8057; `apps/desktop/src/shell/extensions/runner.rs`). Başsız konakta yalnız
@@ -52,7 +51,7 @@ eksikse araç bitmiş sayılmaz:
   (ADR 0244). Yeni araç `geometry` ya da `none` düzeyinde gelmez.
 - **Kanıt:** izler değişmeden geçer; araç komutla çalışırken resimlenir (`kentos-cad kullan …`); aracın yazması kayıtta komutun
   adıyla görünür.
-- **Karar tablosu:** işin ADR'si iki tablo taşır: modüller (Mimari, Harita, Yol, CBS: var ya da yok) ve kanallar (Python,
+- **Karar tablosu:** işin ADR'si Mimari'de var ya da yok kararını ve bir tablo taşır: kanallar (Python,
   MCP, yapay zekâ ajanı, eklenti: var ya da yok). Var satırı nasıl ulaşıldığını yazar (`kentos.cad.<ad>`, `<kapı>.run`,
   `run` ve izin); yok satırı gerekçesini. Var olan bir işe dokunan iş, o işin tablosunu da tamamlar.
 
@@ -68,13 +67,9 @@ kalıcılık ve live-apply davranışını birlikte ekleyin. Ayar
 
 ### 9.4 Test
 
-- Portal (`apps/portal`) davranışında `pnpm -C apps/portal typecheck` ve `pnpm portal:test` (`make test-portal`).
 - Rust/hesap değişiminde ilgili native testler, clippy, fixture'lar ve bağımsız
-  referanslar; sözleşme değişiminde Rust → TS üretimi ve drift denetimi.
-  Sözleşme tipi ürün komutu kataloğunun şemasını da değiştirir:
+  referanslar. Sözleşme tipi ürün komutu kataloğunun şemasını da değiştirir:
   `KENTOS_WRITE_CATALOG=1 cargo test -p kentos-commands catalog` (ADR 0013).
-- DB/cloud değişiminde gerçek PostGIS entegrasyonu ve `KENTOS_TEST_DB=required`;
-  offline/retry/conflict/tenant/permission senaryoları. Atlananları açıklayın.
 - Golden/visual fixture güncellemesi otomatik onay değildir; farkı okuyun,
   algoritmanın kendi çıktısını tek doğruluk kanıtı saymayın. Toleransı büyütmeyin.
 - Yalnız doküman değişiminde bağlantı, komut, durum ve tutarlılık kontrolü
@@ -88,8 +83,8 @@ sonuçları gerçek GPU benchmark'ı değildir.
 
 ### 9.6 Processing aracı
 
-`processing/builtin/` içinde bildirim ve katalog kaydı; pure hesap testi ve
-runner üzerinden belge testi ekleyin. Ayrıntı `docs/PROCESSING.md`'dedir.
+İşlemler (analiz ve toplu işlem araçları) kaldırıldı (25 Aralık 2026). Eklentinin yazdığı Python işlem aracının tanımı
+CLAUDE.md §26'da ve ADR 9310'dadır.
 
 ### 9.7 Dosya biçimi
 
@@ -99,9 +94,7 @@ NCZ okuyucusu GPL-2.0-or-later bir kaynaktan türetildi: yazarın izni gelene de
 derleme dağıtılmaz (TODOS.md `NCZ-01`).
 Bozuk/kötücül girdide panic yok; boyut, nesting/karmaşıklık ve iptal sınırı vardır.
 CRS sorulur, kayıp raporlanır, import tek undo olur; okuyucu fixture'larla ve
-bağımsız başvuruyla sınanır. Ayrıntı ADR 0009. GeoJSON (okuma/yazma) ve Shapefile (okuma) aynı yoldadır (ADR 0046):
-kurallar ADR'de, bağımsız okuyucu `tools/formats/gis.py`, fixture'lar `fixtures/formats/v1/gis`;
-dosyanın dediği koordinat sistemi gösterilir, projeninkinden başkaysa içe aktarma kapalıdır,
+bağımsız başvuruyla sınanır. Ayrıntı ADR 0009. Dosyanın dediği koordinat sistemi gösterilir, projeninkinden başkaysa içe aktarma kapalıdır,
 dönüşüm yoktur. Proje dosyası değişim biçimi değildir: kodek `crates/shared/kcad`,
 spesifikasyon `docs/specs/kcad-v2.md`, karar ADR 0025; değişiklik spesifikasyon,
 `fixtures/kcad/v2` (bağımsız Python yazıcısıyla), Rust kodeği ve `tools/kcad/kcad.py`
@@ -119,7 +112,7 @@ bir `DialogWindow`'dur (`shell/dialogs.rs`); örneği `cad/flatten_window.rs`.
 2. **Durum ve ileti:** durum `app.dialogs.get::<State>()` ve `get_mut` ile okunur; pencerenin iletisi
    `Message::Dialog(DialogEvent::new(&WINDOW, olay))`'dır; pencere `app.show(&WINDOW)` ile açılır.
 3. **Kayıt:** `apps/desktop/src/dialog_list.rs`'teki listeye bir satır. Kabuk pencereyi adıyla anmaz; liste crate'in
-   kökündedir, çünkü kabuk bir katmanın (cad, gis) dosyasına bağlanamaz (`module_deps.py`).
+   kökündedir, çünkü kabuk bir katmanın (cad) dosyasına bağlanamaz (`module_deps.py`).
 4. **Sınama:** pencere komutuyla açılır, izin okuduğu başlığı ve bastığı düğmeleri yanıtlar, yazar ve kapanır
    (örnek `tests/flatten_scenes.rs`); `dialogs::tests` adların, durum türlerinin ve komutların tekliğini kendiliğinden
    denetler. Resmi `screens` sınamasıyla çekilir ve bakılır.
@@ -128,7 +121,7 @@ Modülün penceresi modülün parçalarından geçer (§9.9); eski pencereler ö
 
 `DialogWindow` olmayan bir panel ya da penceresinin durumu bir katmanınsa kendi katmanının parçasına yazılır, `App`'e
 değil (BK-31): CAD katmanınınki `cad/state.rs`'e (`App::cad`, ileti `Message::Cad(Event::…)`, soru
-`Dialog::Cad(CadDialogKind::…)`), CBS katmanınınki `gis/state.rs`'e (`App::gis`, `Message::Gis`, `Dialog::Gis`).
+`Dialog::Cad(CadDialogKind::…)`).
 
 ### 9.7b Arayüz komutunun işleyicisi (masaüstü)
 
@@ -189,67 +182,21 @@ Bir pencereyi katmak:
 5. **Durum:** pencere ayrıyken ana pencere serbesttir. Pencerenin gösterdiği şey çizimle birlikte değişiyorsa her
    mesajdan sonra izlenir (örnek: `App::follow_scene3d`).
 6. **Sınama:** pencerenin ayrılması ve geri gelmesi sınanır. Başka bir pencere açıkken geri gelmenin reddi, ayrı
-   penceredeki Esc ve kapatma düğmesi, izin yanıtı ve seçimin hatırlanması da sınanır. Örnekler
-   `gis/processing/apart_tests.rs` ve `tests/scene3d_window_tests.rs`'tedir. Sözleşmenin kendi sınaması
+   penceredeki Esc ve kapatma düğmesi, izin yanıtı ve seçimin hatırlanması da sınanır. Örneği
+   `tests/scene3d_window_tests.rs`'tedir. Sözleşmenin kendi sınaması
    (`windows::tests::every_surface_fulfils_the_contract_with_a_name_of_its_own`) yeni pencereyi kendiliğinden kapsar.
 
 ### 9.9 Yeni modül ve yeni istemci
 
-CLAUDE.md §25'in sekizinci kuralının tarifidir. Kararın gerekçesi [ADR 9195](../adr/9195-module-separation.md) ve
-[ADR 9196](../adr/9196-storage-by-project-kind.md), işin sırası [plan/ayrim.md](../../plan/ayrim.md)'dedir.
-Kayıt `apps/desktop/src/shell/module_profile.rs`'tedir (`ModuleProfile`, `profile`); kendi paketindeki modül profilini
-ve kabuğun ona dokunduğu her yeri modül arayüzüyle verir (`apps/desktop/src/shell/module_parts.rs`, `ModuleParts`, ADR
-9199). Bağımlılık denetimi `scripts/dev/module_deps.py --check`, ortak katalog `catalog/v1/modules.json`'dur; ikisini de
-masaüstü sınamaları koşar (`module_catalog_tests`).
+CLAUDE.md §25'in sekizinci kuralının tarifidir. Bugün tek modül Mimari'dir (`apps/desktop-arch`); yeni modül ya da
+istemci sahibin kararını ister. Gerekçe [ADR 9195](../adr/9195-module-separation.md) ve
+[ADR 9199](../adr/9199-desktop-packages.md)'dadır; dört modül ve üç istemci için yazılmış ayrıntılı tarif
+`git show d52e280d4:docs/kilavuz/09-yeni-is-tarifleri.md` ile okunur.
 
-**Yeni yüzey** (panel, alt sekme, durum hücresi, ayar bölümü, katman menüsü öğesi):
-
-1. Türün enum'una değer eklenir; program dört modülün profilinde ve `NoProject`'te yerleşmeden derlenmez.
-2. Katman menüsünün öğesi ayrıca katman türleriyle yerleşir (`LayerEntry::kinds`, `apps/desktop/src/shell/layer_entries.rs`)
-   ve matris sınamasının tablosuna yazılır (`layer_menu_tests`).
-3. Şeritte karşılığı olan öğe modülün komut kümesini izler; sınama bunu denetler.
-
-**Yeni modül** (ör. altyapı, kentsel dönüşüm):
-
-1. **Modül tanımı:** `crates/native/launch/src/module.rs`'e modül, proje türleri, CAD işi, program adı, saklama türü
-   (`Module::storage`) ve katman türleri (`Module::layer_kinds`).
-   - Saklama türü ya **CBS** (`Storage::Database`: veri veritabanında, proje dosyası yapı, stil, ayar ve açıklama
-     tutar) ya da **CAD** (`Storage::File`: projenin tamamı proje dosyasında) olur; üçüncüsü ADR ister.
-   - Sunucu proje türünün saklama kuralını buradan alır.
-   - Ortak katalog yeniden yazılır: `KENTOS_WRITE_MODULES=1 cargo test -p kentos-desktop --lib module_catalog`.
-2. **Profil:** modülün kendi klasöründe (`apps/desktop/src/<modül>/profile.rs`), `ModuleProfile`'ı uygulayan tek bir
-   tür; kayda (`module_profile.rs`'in `profile`'ı) bir satır.
-   - Paneller, alt sekmeler, durum hücreleri, proje ve uygulama ayarları, katman menüsü, Kaynaklar ve Öznitelikler
-     satırları joker kolsuz eşleşmedir: her değer için var ya da yok.
-   - Biçimler, pafta ve bulut türleri, araç seçenekleri, tematik çiziciler ve kitaplık dalları da profildedir.
-   - Kabuğa modülün adı yazılmaz.
-3. **Sihirbaz:** modülün yeni projesi neyi sorar, neyle açılır; modülün programı yalnız kendi türünü sunar.
-4. **Komut kümesi:** şeridin verisinde (`scripts/ui/ribbon.py`) komutların `works`'ü; modüle özgü komutların
-   çekirdekteki disiplini (`kentos_native_application::registry::discipline_of`).
-5. **Bulut:** proje türleri ve saklama biçimi. CBS türü veritabanı, CAD türü dosya revizyonudur.
-6. **Matris sınaması:** `apps/kentos-cad/tests/programs/module_surface_tests.rs`'in matrisi yeni modülün her yüzeyini
-   sınar. Hepsi bir arada programda o türün yüzeyleri modülün programındakiyle aynıdır.
-7. **Bağımlılık:** modül yalnız ortak çekirdeğe ve sözleşmeye bağlanır. `scripts/dev/module_deps.py`'nin `FOLDERS` ve
-   `TRACKED` listelerine modülün klasörü girer; `--check` yeşil kalır, taban yalnız azalır.
-   - **Kendi paketi** (ADR 9199, örneği `apps/desktop-map`): `apps/desktop-<modül>` (`kentos-desktop-<modül>`) yalnız
-     çekirdeğe bağlanır; `ModuleParts`'ı uygular, `register()`'ı programların `main`'inde çağrılır, sınamalarında
-     `ctor` ile çağrılır. Durumu `App.modules`'te, iletisi `Message::Module`, penceresi `Dialog::Module`'dür;
-     `impl App`'leri uzantı trait'idir (`ext.rs`). `module_deps.py`'nin `PACKAGES`'ına girer. Programlar arası
-     sınamalar `apps/kentos-cad/tests/programs`'tadır. Sınamaları çekirdeğin sınama kitini kullanır
-     (`kentos-desktop`'un `testing` özelliği: `files_testing`, `tools_scenes`, `tools_screens::take` …); modülün
-     resimleri kendi `screens` toplayıcısındadır (örneği `apps/desktop-arch/src/tests/arch_screens.rs`).
-8. **Resim:** modülün penceresi, her katman türünün menüsü ve sihirbazı.
-
-**Yeni istemci** (ör. mobil görüntüleyici ya da düzenleyici; karar [ADR 9197](../adr/9197-mobile-clients.md)):
-
-1. Modülleri, proje türlerini, saklama türünü, katman türlerini ve komut kümesini ortak katalogdan
-   (`catalog/v1/modules.json`) okur; modül mantığını kendi içinde yeniden yazmaz.
-   - İstemci ortak tanıma girer (`kentos_launch::Client`): neyi yazdığını saklama türüne göre söyler (`writes`).
-   - Hangi katmanı yazdığı katman türünden çıkar (`LayerKind::written_by`); istemci bunu yeniden yazmaz.
-   - Katalog yeniden üretilir; masaüstünün `module_catalog_tests`'i istemcileri ortak tanımla karşılaştırır.
-2. Projeyi sözleşmeyle açar: bulut API'si ya da `.kcad`. CBS verisini veri katmanının kaynağından, rolün okuduğu
-   biçimde alır (sunucuda `form_guard`, istemcide `kentos_forms::reach`).
-3. **Görüntüleyici** yalnız okur. Rolün okumadığı alanı göstermez, adını söyler.
-4. **Düzenleyici** her değişikliği komutla yazar: CBS verisini düzenleme oturumuyla ya da sunucu komutuyla (formun
-   kuralları ve kapsamı), CAD projesini proje dosyasının revizyonuyla. Kuralı atlayan doğrudan yazma yoktur.
-5. Ekranı açık projenin modülü belirler; istemci bir modülün yüzeyini başka modülün projesinde göstermez.
+- Kayıt `apps/desktop/src/shell/module_profile.rs`'tedir (`ModuleProfile`, `profile`); modülün paketi kabuğa yalnız modül
+  arayüzüyle dokunur (`apps/desktop/src/shell/module_parts.rs`, `ModuleParts`).
+- **Yeni yüzey** (panel, alt sekme, durum hücresi, ayar bölümü, katman menüsü öğesi): türün enum'una değer eklenir;
+  program Mimari'nin profilinde ve `NoProject`'te yerleşmeden derlenmez. Katman menüsünün öğesi ayrıca katman
+  türleriyle yerleşir ve matris sınamasının tablosuna yazılır.
+- Bağımlılık denetimi `scripts/dev/module_deps.py --check`, ortak katalog `catalog/v1/modules.json`'dur; ikisini de
+  masaüstü sınamaları koşar.

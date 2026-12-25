@@ -7,7 +7,7 @@
   - [ADR 0622](0622-interface-arrangement.md): masaüstünün şeridi, `catalog/v1/ribbon.json`.
   - [ADR 0802](0802-strict-module-separation.md): modül programının komutları şeridinden gelir.
   - [ADR 8005](8005-narrow-tabs-and-building-first.md): dar sekme satırı.
-  - [ADR 9300](9300-ribbon-main-tools-large.md), [ADR 9301](9301-edit-session-on-the-ribbon.md): ana araçlar büyük,
+  - [ADR 9300](9300-ribbon-main-tools-large.md), ADR 9301: ana araçlar büyük,
     CBS'nin Düzenle'si.
   - [ADR 8057](8057-phase-3-extension-packages.md) §3: eklentilerin sekmeleri.
   - [ADR 9368](9368-ribbon-more-button-view-settings-and-same-choices.md): grubun Diğer düğmesi; bu ADR onu köşeye taşır.

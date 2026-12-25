@@ -1,7 +1,7 @@
 # ADR 8170: Dikme ve kayıt tipinin kesiti — IFC profil takımı
 
-- **Durum:** uygulandı (19 Kasım 2026). Plan: [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-04 ("Kalan: dikme ve kaydın
-  kesiti"; ADR [8167](8167-column-and-beam-type-profile-sets.md) §6), [bim-plan.md](../../plan/bim-plan.md) B21.
+- **Durum:** uygulandı (19 Kasım 2026). Plan: ifc-uyum.md IFC-04 ("Kalan: dikme ve kaydın
+  kesiti"; ADR [8167](8167-column-and-beam-type-profile-sets.md) §6), bim-plan.md B21.
 - **Bağlam:** ADR 8070 §8 (dikme kolonun, kayıt kirişin eleman rolüyle `IfcMember`; dikme çizimin bildiği bir
   taşıyıcılık söylemez), 8106 (eleman tipleri: dikmenin ve kaydın tipi `IfcMemberType`), 8130 (eğimli eleman), 8167
   (kolon ve kiriş tipinin kesiti profil takımında; örnekler `IfcMaterial`'larını korur; kullanım yazılmaz).

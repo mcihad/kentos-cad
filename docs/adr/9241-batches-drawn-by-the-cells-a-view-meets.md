@@ -1,6 +1,6 @@
 # ADR 9241: Toplu çizim, görünümün değdiği gözlerden çizilir
 
-- **Durum:** kabul edildi (2026-11-25). Plan: [plan/render.md](../../plan/render.md) RM-08 (dünya döşemeleri ve görünüm
+- **Durum:** kabul edildi (2026-11-25). Plan: plan/render.md RM-08 (dünya döşemeleri ve görünüm
   ayıklaması).
 - **İstek:**
   - planın RM-08 maddesi: “Dünya döşemeleri, ayıklama ve çizim sırasının korunması”;

@@ -1,6 +1,6 @@
 # ADR 9226: Çizginin köşeleri bir kez çizilir: yarı saydam çizgide düğüm yok
 
-- **Durum:** kabul edildi (2026-11-25). Plan: [plan/render.md](../../plan/render.md) RM-15, 1. adım.
+- **Durum:** kabul edildi (2026-11-25). Plan: plan/render.md RM-15, 1. adım.
 - **İstek:**
   - planın RM-15 maddesi: “Çizgi kalınlığı ekranda çizilir: en az 1 piksel, kenar yumuşatmalı”;
   - sahibin “kaliteden ödün verilmez” sözü ([ADR 9222](9222-quality-is-not-traded-for-speed.md));

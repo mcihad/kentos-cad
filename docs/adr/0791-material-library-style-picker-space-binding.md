@@ -131,7 +131,7 @@ stilleri”dir (stilin duvarları izler). Malzemesi olmayan projede hücre eskis
 **CLAUDE.md §0** (en üstteki mimari maddelerin arasına):
 
 ```
-- **Malzeme kitaplığı, Duvar stilleri'nde malzeme seçicisi, döşemenin mahale bağlanması (31 Ekim 2026; [ADR 0791](docs/adr/0791-material-library-style-picker-space-binding.md), ADV-02c [~]).**
+- **Malzeme kitaplığı, Duvar stilleri'nde malzeme seçicisi, döşemenin mahale bağlanması (31 Ekim 2026; [ADR 0791](0791-material-library-style-picker-space-binding.md), ADV-02c [~]).**
   Çizimin dışında malzeme kitaplığı `kentos.materials` 1 (`.kmalzeme`; KentOS'un `catalog/v1/materials/kentos-temel.json`,
   21 yaygın yapı malzemesi). `cad.materials.edit`'in `import`'u (library ya da name `kentos-temel`, materials, onConflict
   refuse/keep/replace; değiştirilen malzemenin bağlıları aynı adımda izler; `report.taken`, `replaced`, `kept`, uyarı

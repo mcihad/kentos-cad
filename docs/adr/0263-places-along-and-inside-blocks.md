@@ -1,6 +1,6 @@
 # ADR 0263: Eğri üzerindeki yer, eğri aralığı ve blok içi alt nesne başvurusu
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §6.1 `CAD-DATA-13`'ün kalanı: ADR 0249 köşe, kenar ortası, uç, merkez
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §6.1 `CAD-DATA-13`'ün kalanı: ADR 0249 köşe, kenar ortası, uç, merkez
   ve düğümü anıyordu; eğri aralığı ve blok içi alt nesne açık kalmıştı. Kapsamı ben belirledim (sahibin sözleri: “CAD data bölümüne geç ve
   orayı tamamla”, “durmadan devam et”).
 - **Bağlam belgesi:** ADR 0249 (alt nesne başvuruları ve ilişkili ölçü), 0144 (blok), 0255 (`cad.dimensions.create`), 0261 (UCS).

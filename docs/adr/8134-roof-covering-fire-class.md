@@ -1,6 +1,6 @@
 # ADR 8134: Çatının yanıcılığı — BYKHY 28/2 (BROOF) ve 28/3
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13 (Kalan: "çatının Broof sınıfı"),
+- **Durum:** uygulandı (18 Kasım 2026). Plan: bim-plan.md BIM-13 (Kalan: "çatının Broof sınıfı"),
   sıra B15; ADR [8091](8091-material-reaction-to-fire.md) §6 ("Broof (TS EN 13501-5): çatı kaplamasının dış alev
   yayılımı sınıfı ve çatıyla ilgili maddeler").
 - **Bağlam:** ADR [8091](8091-material-reaction-to-fire.md) (malzemenin yanıcılık sınıfı, Ek-2/Ç, `cad.arch.performance`'ın

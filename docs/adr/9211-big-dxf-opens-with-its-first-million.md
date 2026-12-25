@@ -1,6 +1,6 @@
 # ADR 9211: Büyük DXF ilk bir milyon nesnesiyle açılır
 
-- **Durum:** kabul edildi (2026-11-24). Plan: [plan/render.md](../../plan/render.md) RM-20 (ilk adım).
+- **Durum:** kabul edildi (2026-11-24). Plan: plan/render.md RM-20 (ilk adım).
 - **İstek:** sahibin kararı (24 Kasım 2026): 657 MB'lık imar planı DXF'i için sunulan seçeneklerden “İlk 1 milyonla
   raporlu aç” seçildi. Diğerleri reddetmeyi sürdürmek ve bölge seçerek açmaktı.
 - **Sözleşmeler:**

@@ -1,6 +1,6 @@
 # ADR 0261: Kullanıcı koordinat sistemi (2B UCS)
 
-- **Durum:** kabul edildi (2026-10-13). [plan/cad.md](../../plan/cad.md) §6.1 `CAD-DATA-09`, `CAD-DATA-10`, `CAD-DATA-11`. Kapsamı
+- **Durum:** kabul edildi (2026-10-13). plan/cad.md §6.1 `CAD-DATA-09`, `CAD-DATA-10`, `CAD-DATA-11`. Kapsamı
   ben belirledim (sahibin sözleri: “CAD data bölümüne geç ve orayı tamamla”, “durmadan devam et”; “Araç = komut” kuralı, 13 Ekim).
 - **Bağlam belgesi:** ADR 0165 (proje türleri; eksen ve açı düzeni, koordinat ekseni simgesi), 0166 (sayısallaştırma kilitleri),
   0163 (kenet ekleri: karelaj), 0256 §4–§5 (ölçünün `frame`'i, `conventions`), 0253 (komut protokolü), 0248 (ayar komutları),

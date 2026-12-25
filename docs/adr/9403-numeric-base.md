@@ -1,6 +1,6 @@
 # ADR 9403: Sayısal temel: JavaScript'in sayı davranışından CAD'in kendi kurallarına
 
-- **Durum:** yürüyor (2026-11-28). [plan/bakim.md](../../plan/bakim.md) BK-88. Yapılan: §6. §3'teki dış bağımlılık
+- **Durum:** yürüyor (2026-11-28). plan/bakim.md BK-88. Yapılan: §6. §3'teki dış bağımlılık
   sahibin onayını bekler; onaydan bağımsız adımlar (§5, sıra 1–4) yürür.
 - **Kural:** CLAUDE.md §14 (tek hesaplama kaynağı), §23 (sayısal ve kadastral doğruluk), §3 (yeni bağımlılık gerekçe
   ister).

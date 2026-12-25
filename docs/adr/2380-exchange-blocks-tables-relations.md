@@ -8,7 +8,7 @@ ve özellik düzeyinde olsun: eğri, Z/M, metin/blok, stil, ilişki, kimlik, kal
   nesnelerinin aynı denetimle sınanması” maddesini bu ADR kapatır;
 - [ADR 1880](1880-exchange-support-matrix.md), destek matrisi. “Sonra”sındaki “blok, ilişki ve tablo nesnelerinin
   örnek çizime eklenip satırlarının bağımsız sınanması” maddesini de bu ADR kapatır;
-- [ADR 0405](0405-relations.md) projenin ilişkileri, [ADR 0627](0627-geopackage-tiles-coverages-links-and-profiles.md) §6
+- ADR 0405 projenin ilişkileri, ADR 0627 §6
   GeoPackage'ın ilişkili tabloları (OGC 18-000).
 
 ## Dayanak

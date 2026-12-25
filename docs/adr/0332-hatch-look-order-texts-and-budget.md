@@ -1,6 +1,6 @@
 # ADR 0332: Taramanın saydamlığı ve sırası, boş bıraktığı yazılar, bütçe ve iptal
 
-- **Durum:** kabul edildi (2026-10-17). [plan/cad.md](../../plan/cad.md) §12 `CAD-HATCH-09`, `10`, `11` (sahibin sözü: “Hatch
+- **Durum:** kabul edildi (2026-10-17). plan/cad.md §12 `CAD-HATCH-09`, `10`, `11` (sahibin sözü: “Hatch
   bitene kadar durma”; 2–3 maddelik gruplar). Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0186 (ilişkili tarama, Yazılar), 0175 (bağlı yazı), 0260 (nesnenin görünüşü: saydamlık, katman içi
   sıra), 0310 (çizim sırası ve maske), 0145 (yazının zemini), 0306 (Denetle), 0253 §9 (uzun işler), 0062 (yoğun desenin reddi),

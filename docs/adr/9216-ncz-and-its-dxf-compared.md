@@ -1,6 +1,6 @@
 # ADR 9216: İmar planının NCZ'si ile DXF'i, katman katman
 
-- **Durum:** kabul edildi, bulgular (2026-11-24). Plan: [plan/render.md](../../plan/render.md) RM-18.
+- **Durum:** kabul edildi, bulgular (2026-11-24). Plan: plan/render.md RM-18.
 - **İstek:** sahibin 23 Kasım isteği: “NCZ ve DWG/DXF içe aktarımını kusursuz hâle getir”.
 - **Örnek:** USB'deki `SIVAS_UIP_2025_06_HAZIRAN`. NCZ'si 72 MB, DXF'i 657 MB. DXF'i Netcad aynı plandan aktarmış.
 - **Yöntem:** iki okuyucunun sonucu bir sondayla karşılaştırıldı (geçici, commit'lenmedi). Karşılaştırılanlar:

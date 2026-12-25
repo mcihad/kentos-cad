@@ -3,8 +3,8 @@
 - **Durum:** kabul edildi (2026-11-24). todos-new.md A1.
 - **Kural:** CLAUDE.md §23.4 (bağımsız, yeniden üretilebilir başvuru; beklenen örnek hataya göre yenilenmez, tolerans
   büyütülmez), §14 (ortak çekirdek ve `libm`, [ADR 0008](0008-shared-core-boundary.md)).
-- **İlgili:** [ADR 0171](0171-ground-ellipsoid-plane.md) (geographiclib'in `libm` kopyası),
-  [ADR 0548](0548-coverage-matrix-and-run-equivalence.md) (kapsam matrisi), [ADR 0131](0131-python-sdk.md) (Python SDK).
+- **İlgili:** ADR 0171 (geographiclib'in `libm` kopyası),
+  ADR 0548 (kapsam matrisi), [ADR 0131](0131-python-sdk.md) (Python SDK).
 - **Ürün:** değişmedi. Bu ortam ürünün çalışma bağımlılığı değildir; yalnız başvuruları yazan ve `--check`'lerini koşan
   geliştirme aracıdır. **`.kcad`:** değişmedi. **Sözleşme:** değişmedi.
 

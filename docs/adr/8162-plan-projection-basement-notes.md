@@ -1,6 +1,6 @@
 # ADR 8162: Planın çıkma ve bodrum notları
 
-- **Durum:** uygulandı (19 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13, sıra B15 ("plan notlarının
+- **Durum:** uygulandı (19 Kasım 2026). Plan: bim-plan.md BIM-13, sıra B15 ("plan notlarının
   öbür konuları (çatı, bodrum, çıkmalar: ADR 8084 §6)"); çatı ADR [8160](8160-plan-roof-notes.md)'ta yapıldı.
 - **Bağlam:** ADR 8084 (plan notu katmanı), 8098 (planın bina yüksekliği ve kat adedi), 8152 (çıkmalar, 41/1), 8154
   (binanın kendi ±0,00'ı), 8160 (çatı notları; 69/2'nin okunuşu).

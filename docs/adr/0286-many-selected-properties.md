@@ -1,6 +1,6 @@
 # ADR 0286: Büyük seçimde Öznitelikler
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §7 `CAD-INPUT-22`: “Büyük seçimde property paneli “çeşitli”
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §7 `CAD-INPUT-22`: “Büyük seçimde property paneli “çeşitli”
   değerleri, toplu değişikliği ve kilitli nesne sonuçlarını gecikmeden ve açık biçimde sunsun.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0063 ve 0066 (Öznitelikler), 0120 (değişmeyen karede panel yeniden kurulmaz), 0278 (kilitli katman kuralı).
 - **Web:** ertelendi (ADR 0228); TODOS.md §0.2.

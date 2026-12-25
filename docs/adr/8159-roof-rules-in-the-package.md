@@ -1,6 +1,6 @@
 # ADR 8159: Çatı kuralları pakette — PAİY 40/4, 40/5, 42/1, BYKHY 58/2, Sivas 40/5, 42/5
 
-- **Durum:** uygulandı (19 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13, sıra B15 (K10: "bugünkü Rust
+- **Durum:** uygulandı (19 Kasım 2026). Plan: bim-plan.md BIM-13, sıra B15 (K10: "bugünkü Rust
   kuralları dokunuldukça betiğe taşınır"); ADR [8084](8084-plan-note-layer.md) §6 ("çatı eğimi, mahya ve saçak (40, 42;
   Rust'taki kurallar taşınınca)").
 - **Bağlam:** ADR 8044 §9 (çatının mevzuat denetimi, Rust'ta; düzeltmeleri `cad.arch.edit`'in çatı işlemi), 8078 (paket,

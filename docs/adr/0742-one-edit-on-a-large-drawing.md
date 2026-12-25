@@ -2,7 +2,7 @@
 
 - Durum: Kabul edildi (29 Ekim 2026)
 - Madde: plan/gis.md CBS-42'nin dilimi
-- İlgili: [ADR 0597](0597-budgets-on-large-data.md) (büyük veride bütçeler), [ADR 0121](0121-desktop-layer-parts.md)
+- İlgili: ADR 0597 (büyük veride bütçeler), [ADR 0121](0121-desktop-layer-parts.md)
   (büyük katman parça parça), [ADR 0120](0120-desktop-frame-cost.md) (tutulan resim), [ADR 0260](0260-object-look.md)
   (nesnenin çizim sırası), [ADR 0351](0351-documents-clipping-and-pdf-underlays.md) (Kırp), [ADR 0144](0144-blocks.md)
   (Bloklar paneli)

@@ -1,6 +1,6 @@
 # ADR 8142: Bitişik kenar — komşu binaya bitişik duvar; PAİY 39/4, BYKHY 25/1 ve 25/2
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13, sıra B15; ADR
+- **Durum:** uygulandı (18 Kasım 2026). Plan: bim-plan.md BIM-13, sıra B15; ADR
   [8141](8141-building-layout-nizam.md) §6 ("PAİY 39/4 … bir sonraki dilim").
 - **Bağlam:** ADR [8032](8032-site-plan-parcel-setbacks-and-datum.md) (vaziyet planı, kenar türleri, bahçe mesafeleri),
   8141 (yapı nizamı), [8081](8081-fire-compartments.md) (mahaller arası ayrımın okunması),

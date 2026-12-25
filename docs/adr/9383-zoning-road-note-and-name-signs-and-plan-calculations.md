@@ -2,8 +2,8 @@
 
 - **Durum:** kabul edildi (2026-12-01). Kaynak: kullanım incelemesi, 30 Kasım 2026 (`gis-eksik-30-11-2026.md`, G30-41
   P1'in ADR 9378'de kalan parçaları).
-- **İlgili:** [ADR 9378](9378-zoning-signs-bound-to-decision-areas.md) (İmar sembolü), [ADR 9376](9376-mpyy-symbols-read-the-zoning-profile-fields.md),
-  [ADR 1420](1420-zoning-plan-typed-check.md) (İmar planı denetimi), [ADR 1440](1440-design-alternative-impact.md) (Senaryo
+- **İlgili:** [ADR 9378](9378-zoning-signs-bound-to-decision-areas.md) (İmar sembolü), ADR 9376,
+  ADR 1420 (İmar planı denetimi), ADR 1440 (Senaryo
   ölçüleri), [ADR 8140](8140-plan-decision-values-into-zoning.md) ve [ADR 8157](8157-height-storeys-conversion-9-1-c.md)
   (Mimari'nin imar durumu ve tahvili).
 

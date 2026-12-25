@@ -6,21 +6,17 @@
 
 ### 24.1 Veri/provider
 
-Typed schema, domain/ilişki/form, provider ve PostGIS kapsamı TODOS.md §3/§11/§16'dadır.
-Mevcut string özniteliği tipli model tamamlandı diye sunmayın.
+Kaldırıldı (25 Aralık 2026): veri sürücüleri, formlar ve PostGIS yoktur.
 
 ### 24.2 Workflow ve otomasyon
 
-Stil, form, processing, pafta, Python ve AI aynı veri/komut sözleşmesine
-bağlanır; ayrıntıları TODOS.md §13–16'dan izleyin.
+Pafta, Python, eklenti, MCP ve yapay zekâ ajanı aynı veri/komut sözleşmesine
+bağlanır; açık işler TODOS.md'den izlenir.
 
 ### 24.3 Paylaşım
 
-Proje paylaşımı ile harita yayını ayrı özelliklerdir. Şimdiki hedef kişisel/
-kurumsal projelerin yetkili saklama/erişim/senkronizasyonudur; TODOS.md §12.
+Kaldırıldı (25 Aralık 2026): proje paylaşımı ve harita yayını yoktur.
 
 ### 24.4 Operasyon
 
-TLS, sır yönetimi, kotalar, backup/PITR + object restore, audit ve dağıtım
-TODOS.md §21'de izlenir. Restore denemesi olmadan backup çalışıyor denmez.
-Yerel geliştirme kolaylıklarını production güvenlik ayarı gibi kullanmayın.
+Sunucu işletimi kaldırıldı (25 Aralık 2026). Kurulum paketi CLAUDE.md §26'dadır.

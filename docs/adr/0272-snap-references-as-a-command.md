@@ -1,6 +1,6 @@
 # ADR 0272: Kenetin başvurusu: komut olarak kenet ve ilişkili ölçüye bağlama
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §7 `CAD-INPUT-08`: “Snap sonucu; nesne/alt nesne referansı,
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §7 `CAD-INPUT-08`: “Snap sonucu; nesne/alt nesne referansı,
   kaynak noktası, türü ve revision bilgisiyle okunabilsin; ilişkili ölçü oluşturmak için referans kullanılabilsin.” Kapsamı ben
   belirledim.
 - **Bağlam belgesi:** ADR 0249 ve 0263 (nesnenin yerleri, ilişkili ölçü), 0253 (komut protokolü, sürüm), 0269 (Ekleme noktası), 0271

@@ -1,7 +1,7 @@
 # ADR 8116: Denetim EK-9 formunu son teslim edilen modelden okuyabilir; çizimin teslimden bu yana farkı
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-08'in kalanı ("son yazılan dosyanın
-  denetimi"), [bim-plan.md](../../plan/bim-plan.md) B13 ve K4 ("Formun cevabı bellekteki modelden değil, diske yazılan IFC
+- **Durum:** uygulandı (18 Kasım 2026). Plan: ifc-uyum.md IFC-08'in kalanı ("son yazılan dosyanın
+  denetimi"), bim-plan.md B13 ve K4 ("Formun cevabı bellekteki modelden değil, diske yazılan IFC
   ve PDF/A'dan okunur").
 - **Bağlam:** ADR [8074](8074-ek9-from-the-written-file.md) §8 ("Son yazılan dosya"), [8075](8075-bim-permit-package.md)
   (BIM ruhsat paketi: model, form kaydı, `yayin.json`'un BIM bölümü), [8099](8099-delivery-record.md) (teslim kaydı ve

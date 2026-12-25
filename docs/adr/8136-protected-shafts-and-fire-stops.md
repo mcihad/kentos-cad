@@ -1,6 +1,6 @@
 # ADR 8136: Korunumlu şaft ve yangın kesici — BYKHY Ek-3/B 8 ve 10
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13 (Kalan: "Ek-3'te korunumlu
+- **Durum:** uygulandı (18 Kasım 2026). Plan: bim-plan.md BIM-13 (Kalan: "Ek-3'te korunumlu
   şaft beyanı ve yangın kesici"), sıra B15; ADR [8082](8082-fire-resistance-of-elements.md) §6, [8087](8087-shafts-elevators-roofs.md)
   §6, [8090](8090-declared-load-bearing-and-escape-roof.md) §6.
 - **Bağlam:** ADR [8082](8082-fire-resistance-of-elements.md) (Ek-3/B ve Ek-3/C, `dayanim`), [8087](8087-shafts-elevators-roofs.md)

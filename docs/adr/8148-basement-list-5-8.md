@@ -1,6 +1,6 @@
 # ADR 8148: 5/8'in bodrum listesi — bodrumda %30 hesabının dışındakiler
 
-- **Durum:** uygulandı (19 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13, sıra B15; ADR
+- **Durum:** uygulandı (19 Kasım 2026). Plan: bim-plan.md BIM-13, sıra B15; ADR
   [8079](8079-emsal-article-22-limits.md) §6 ("5/8'in bodrum listesi: bodrumda merdivenlerin, sığınağın ve tesisat
   alanlarının asgari alanı %30'un dışındadır"), [8147](8147-basement-common-rooms-22-1-j.md) §6 (5/8-d ve 22/1-j).
 - **Bağlam:** ADR 8030 (Emsal ve TAKS tablosu, %30), 8079 (22/1'in sınırları, toprak altındaki kat), 8147 (bodrumdaki

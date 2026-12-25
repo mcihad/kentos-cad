@@ -1,6 +1,6 @@
 # ADR 8068: Yangın, performans ve malzeme bilgisi — beyan, dayanak, modelin zorunlu alanları
 
-- **Durum:** uygulandı (16 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-07, [ifc-uyum.md](../../plan/ifc-uyum.md)
+- **Durum:** uygulandı (16 Kasım 2026). Plan: bim-plan.md BIM-07, ifc-uyum.md
   IFC-02; uygulama sırasında B7. İlk kabulün ikisi sağlandı; formun 9. sorusu artık modelden cevaplanıyor ama kesit
   binasında IFC-02'nin öbür satırları eksik olduğu için "hayır" (§6, §8).
 - **Bağlam:** ADR [8047](8047-ifc-building-export.md) (binanın IFC'si), [8062](8062-digital-project-rule-catalog.md) (kural

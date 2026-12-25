@@ -1,6 +1,6 @@
 # ADR 8073: IFC görüntüleyicinin ilk dilimi — çekirdek, bileşen, bağdaştırıcı, kesit ve `cad.ifc.inspect`
 
-- **Durum:** uygulandı (16 Kasım 2026). Plan: [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-12; [bim-plan.md](../../plan/bim-plan.md)
+- **Durum:** uygulandı (16 Kasım 2026). Plan: ifc-uyum.md IFC-12; bim-plan.md
   sırası B12b. İlk kabulün maddeleri §8'de tek tek; gerçek pencerede, işletim sisteminin faresiyle kabul bu Mac'te
   koşturulmadı.
 - **Bağlam:** ADR [8061](8061-ifc-viewer-and-reading-engine.md) (gevşek bağ: katmanlar §3, bağlantı yüzü §4, ilk kapsam §5;

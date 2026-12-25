@@ -1,6 +1,6 @@
 # ADR 0341: Açıklık, kapı ve pencere
 
-- **Durum:** kabul edildi (2026-10-18). [plan/cad.md](../../plan/cad.md) §14.2 `CAD-ARCH-13`–`19`, `CAD-ARCH-01`'in açıklık kısmı ve
+- **Durum:** kabul edildi (2026-10-18). plan/cad.md §14.2 `CAD-ARCH-13`–`19`, `CAD-ARCH-01`'in açıklık kısmı ve
   `CAD-ARCH-08`'in açıklık kalanı (sahibin sözü: “arch ile devam edelim”; yedi grubun üçüncüsü). Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0339 (duvar), 0340 (birleşimler ve düzenlemeler), 0338 §3 (başka ilişkinin taşıdığı nesneye kısıt konmaz),
   0265 (yeni şemanın altı adımı), 0253 (komut protokolü), 0228 (web'e ara), CLAUDE.md §9.2 (araç = komut).

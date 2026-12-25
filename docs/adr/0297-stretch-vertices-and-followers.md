@@ -1,6 +1,6 @@
 # ADR 0297: Esnet'te yalnız penceredeki köşeler, yayın kiriş yüksekliği ve izleyenlerin önizlemesi
 
-- **Durum:** kabul edildi (2026-10-15). [plan/cad.md](../../plan/cad.md) §8 `CAD-EDIT-11`: “Stretch seçim penceresinin yalnız
+- **Durum:** kabul edildi (2026-10-15). plan/cad.md §8 `CAD-EDIT-11`: “Stretch seçim penceresinin yalnız
   kapsadığı köşeleri düzenlesin; bağlı ölçü, açıklık, tarama ve dizi etkileri önizlemede görülsün.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0047 (Esnet aracı), 0160 §3 (topolojik düzenleme), 0175 §4 (bağlı yazı), 0186 §6 (ilişkili tarama), 0249
   ve 0263 (ilişkili ölçü), 0254 §2 (anlamsal `cad.entities.stretch`), 0296 (taşınanlar ve ilişki politikası).

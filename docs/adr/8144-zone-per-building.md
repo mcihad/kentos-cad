@@ -1,6 +1,6 @@
 # ADR 8144: Binanın kendi bölgesi — blok blok PAİY 28/1
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13, sıra B15; ADR
+- **Durum:** uygulandı (18 Kasım 2026). Plan: bim-plan.md BIM-13, sıra B15; ADR
   [8085](8085-zone-storey-heights.md) §6 ("Blok başına bölge: birden çok bloklu parsel, ADR 8072").
 - **Bağlam:** ADR 8085 (Bölge, 28/1'in bentleri), [8072](8072-buildings-shared-basement-location.md) (bina programının
   binaları, katları, ortak katın sayıldığı bina), [8143](8143-zone-from-plan-use.md) (bölge kararın kullanımından).

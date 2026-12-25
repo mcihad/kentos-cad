@@ -1,7 +1,7 @@
 # ADR 8175: 3B görünüm paftada: aksonometri, perspektif, kesit perspektifi
 
 - **Durum:** kabul edildi ve uygulandı (27 Kasım 2026).
-- **Plan:** [plan/mimari-bim.md](../../plan/mimari-bim.md) MB-13. Karar: [ADR 8171](8171-mimari-3d-section-quality-and-missing-tools.md)
+- **Plan:** plan/mimari-bim.md MB-13. Karar: [ADR 8171](8171-mimari-3d-section-quality-and-missing-tools.md)
   §2.6.
 - **İstek** (sahip, 27 Kasım 2026): "mimari proje çizimlerinde birçok eksik aracımız var". Araştırma raporunun 5.
   bölümü: 3B görünümü paftaya koymak piyasadaki bütün araçlarda var.

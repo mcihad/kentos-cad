@@ -1,6 +1,6 @@
 # ADR 0265: Modelin bütün katmanlara taşınması ve şema değişikliğinin kuralı
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §6 `CAD-DATA-22` (nesne, alt nesne ve ilişki modelinin `.kcad`'e,
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §6 `CAD-DATA-22` (nesne, alt nesne ve ilişki modelinin `.kcad`'e,
   tipli sütunlara, WASM'a, bulutun kaynak tanımına ve Python tiplerine **birlikte** taşınması) ve `CAD-DATA-23` (yeni şemada eski
   okuyucunun açık reddi, yeni okuyucunun eski dosyayı açması, bağımsız doğrulama ve geri dönüş yolu). Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0025 ve `docs/specs/kcad-v2.md` (KCAD v2), 0030 (tipli sütunlar), 0006 ve CLAUDE.md §15 (bulutta CAD kaynağı),

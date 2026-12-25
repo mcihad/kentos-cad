@@ -1,7 +1,7 @@
 # 0656 — Ölçüsü açık dikdörtgen mimari duvar
 
 24 Ekim 2026. Dal: `codex/architecture-2d-workflows`.
-Kapsam: [mimari planın](../../plan/architecture.md) `ARCH-DRAW-01` ilk dilimi.
+Kapsam: mimari planın `ARCH-DRAW-01` ilk dilimi.
 Durum: ARCH-DRAW-01 işlevsel kabulü tamam; ortak GUI tabanının ve mimari yol
 haritasının kalan kabulleri açıktır.
 

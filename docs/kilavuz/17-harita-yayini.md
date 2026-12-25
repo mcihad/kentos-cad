@@ -4,12 +4,6 @@
 
 ## 17. Harita yayını: olası gelecek kapsamı
 
-Martin entegrasyonu veya Martin eşdeğeri şu an görev değildir; cloud
-saklama/açma/paylaşım için MVT/TileJSON servisi zorunlu tutulmaz.
-Mevcut outbox/event güncelliği sync için korunur; gelecekte yayın için de
-kullanılabilir. Ayrı yayın kararı gerekirse TODOS.md §12.5 izlenir.
-
-### 17.1 Gelecek değerlendirmesi
-
-Somut ihtiyaç olmadan tile crate'i, compatibility endpoint'i veya yayın fazı
-başlatmayın. Olası yayın türevleri `.kcad` ya da CAD kaynak modelinin yerine geçmez.
+Bu bölümün konusu kaldırıldı (25 Aralık 2026): bulutla birlikte harita yayını da kapsam dışıdır. Bölüm numarası, eski
+ADR'lerdeki “CLAUDE.md §17” atıfları için korunur. Eski metin
+`git show d52e280d4:docs/kilavuz/17-harita-yayini.md` ile okunur.

@@ -1,6 +1,6 @@
 # ADR 0279: Tutamaç menüleri ve köşe komutu
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §7 `CAD-INPUT-15`: “Tutamaç menüleri nesneye göre
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §7 `CAD-INPUT-15`: “Tutamaç menüleri nesneye göre
   move/stretch/rotate/scale/mirror, vertex add/remove ve ilgili semantik işlemleri sunsun.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0068 ve 0074 (tutamaçlar ve tutamaç menüsü), 0047 (Köşe ekle/sil), 0160 (topolojik düzenleme), 0249 ve 0263
   (alt nesne yerleri), 0254 (Esnet'in komutu), CLAUDE.md §9.2 (araç = komut).

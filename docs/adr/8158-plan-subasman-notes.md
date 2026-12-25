@@ -1,6 +1,6 @@
 # ADR 8158: Planın subasman kotu hükmü — PAİY 4/1-yyy'nin aksine hükmü
 
-- **Durum:** uygulandı (19 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13, sıra B15; ADR
+- **Durum:** uygulandı (19 Kasım 2026). Plan: bim-plan.md BIM-13, sıra B15; ADR
   [8153](8153-plinth-level-4-1-yyy.md) §6 ("İmar planının subasman hükmü (plan notunun konusu olarak)"),
   [8084](8084-plan-note-layer.md) §6 (plan notlarının öbür konuları).
 - **Bağlam:** ADR 8084 (plan notu katmanı: planın değeri yönetmeliklerin önüne geçer, 69/3), 8098 (planın bina yüksekliği

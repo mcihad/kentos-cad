@@ -1,7 +1,7 @@
 # ADR 8079: Emsalin 22. madde sınırları — kapıcı dairesi, depo eklentisi, kütüphane ve merdiven evi
 
-- **Durum:** kısmen uygulandı (17 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13 (B15'in "emsalin 22.
-  madde sınırları" kalanı); [architecture-advanced.md](../../plan/architecture-advanced.md) ADV-22'nin "22. maddenin
+- **Durum:** kısmen uygulandı (17 Kasım 2026). Plan: bim-plan.md BIM-13 (B15'in "emsalin 22.
+  madde sınırları" kalanı); architecture-advanced.md ADV-22'nin "22. maddenin
   %20/%50/70 m² sınırları" ve "kat ara toplamı" kalanları. 22/1-j, 22/1-m ve 5/8'in bodrum listesi kaldı (§6).
 - **Bağlam:** ADR [8030](8030-emsal-taks-zoning-badge-and-table.md) (emsal ve TAKS, mahal mahal sınıflama, %30),
   [8069](8069-room-zone-far-model.md) (balkonların %20'si, emsal zonları, K40, K41),

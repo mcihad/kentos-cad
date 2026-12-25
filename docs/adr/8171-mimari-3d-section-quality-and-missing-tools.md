@@ -1,6 +1,6 @@
 # ADR 8171: Mimari'nin 3B görünümü, kesiti ve eksik araçları
 
-- **Durum:** kabul edildi (2026-11-27). Plan: [plan/mimari-bim.md](../../plan/mimari-bim.md). Araştırma:
+- **Durum:** kabul edildi (2026-11-27). Plan: plan/mimari-bim.md. Araştırma:
   [docs/research/2026-11-27-mimari-3b-kesit-ve-araclar.md](../research/2026-11-27-mimari-3b-kesit-ve-araclar.md).
 - **İstek** (sahip, 27 Kasım 2026):
   - "3d bina çizimlerde ciddi problemler var … kolon kirişler düzgün render edilmiyorlar. Kesit esnasında ciddi

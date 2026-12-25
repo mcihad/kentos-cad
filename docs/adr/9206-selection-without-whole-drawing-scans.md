@@ -1,6 +1,6 @@
 # ADR 9206: Nesne seçmek arayüzü yeniden kurmanın bedelini taşımaz
 
-- **Durum:** kabul edildi (2026-11-23). Plan: [plan/render.md](../../plan/render.md) RM-06.
+- **Durum:** kabul edildi (2026-11-23). Plan: plan/render.md RM-06.
 - **İstek:** sahibin sözü (23 Kasım 2026): “sahnede obje seçtiğimde bazen arayüzün de yenilendiği fark ediyorum”. Ölçü:
   [ADR 9201](9201-render-measurement.md) §3, DWG'de bir tık 106 ms UI, bunun 65 ms'i `App::view`.
 - **Sözleşmeler:** yok.

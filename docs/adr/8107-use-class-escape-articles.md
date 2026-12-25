@@ -1,6 +1,6 @@
 # ADR 8107: Kullanım sınıfına özel kaçış hükümleri — hasta odası, otel ve tek merdivenli konut dışı bina (BYKHY 49, 50, 52)
 
-- **Durum:** uygulandı (17 Kasım 2026), kısmen. Plan: [bim-plan.md](../../plan/bim-plan.md) B22 ("Konut dışı kullanımlar",
+- **Durum:** uygulandı (17 Kasım 2026), kısmen. Plan: bim-plan.md B22 ("Konut dışı kullanımlar",
   BIM-13; yasal en geç 1.9.2033), ilk dilim. Her yeni kural için geçen ve kalan bağımsız durum, gerçek çizimde Denetim
   (§4); öbür kullanım sınıflarının hükümleri §6'da.
 - **Bağlam:** ADR [8078](8078-regulation-rule-set-by-application-date.md) (kural seti başvuru gününe göre; §8 kaçış yolu

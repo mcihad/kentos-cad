@@ -17,7 +17,7 @@ Tarih: 2026-11-06. plan/map-cad.md MAP-02 (ikinci dilim: “ölçek anlatımın�
   TBC'de birleşik çarpanı görmek için kullanıcılar nokta tablosuna sütun ekliyor (topluluk forumu; resmî değil).
 - **KentOS'ta bugün:** durum çubuğunda tek ölçek vardır: CAD projesinde çizim ölçeği, CBS'de görünümün ölçeği
   ([ADR 0626](0626-units-scale-and-true-size-texts.md) §3). Projeksiyon ölçeği ve yükseklik çarpanı yalnız Mesafe ölç ile
-  Alan hesapla'nın satırlarında ve ölçme pencerelerinde görünür (`crs::ground`, [ADR 0171](0171-ground-ellipsoid-plane.md)).
+  Alan hesapla'nın satırlarında ve ölçme pencerelerinde görünür (`crs::ground`, ADR 0171).
   Kullanıcı “1:1000 çizim”, “ekranda 1:3780” ve “k = 1,0000308” sayılarının hangisinin neyi değiştirdiğini tek yerde
   göremiyordu; Python ve MCP'nin bu çarpanları soracağı bir komut yoktu.
 
@@ -74,4 +74,4 @@ MCP: `{"tool": "cad.crs.factors", "arguments": {"points": [[550000, 4540000]]}}`
 - İçe aktarmada birimin bir kez uygulandığının kot (Z) ve iç içe blok için ayrıca sınanması (DXF'in 64 ortak durumu metin
   boyu ve blok ölçeğini zaten sınıyor, `file.import.dxf.json`).
 - Ölçme pencerelerinin “ölçek çarpanı” satırının bu komuttan okunması; kot farkıyla değişen yükseklik (nokta başına h). Yapıldı:
-  [ADR 2900](2900-survey-factors-at-each-line-s-own-height.md) (Kutupsal alım; Poligon ve Aplikasyon Sonra).
+  ADR 2900 (Kutupsal alım; Poligon ve Aplikasyon Sonra).

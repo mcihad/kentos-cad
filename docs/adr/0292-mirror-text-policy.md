@@ -1,6 +1,6 @@
 # ADR 0292: Aynada yazıların politikası (MIRRTEXT): Okunur ya da Aynalı
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §8 `CAD-EDIT-06`: “Mirror text/attribute politikasını ayrı
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §8 `CAD-EDIT-06`: “Mirror text/attribute politikasını ayrı
   seçenek yap; kapı yönü, metin okunurluğu ve blok attribute değerleri rastlantısal değişmesin.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0037 (Aynala), 0144 §3 ve §7 (blok, öznitelikler), 0145 §3 (Okunur yap), 0146 §4 (kılavuz), 0182 (çok satırlı
   yazı), 0184 §2 (tablo), 0196 §3 (eğri boyunca yazı), 0280 (tutamaç kipleri), 0291 (dönüşümlerin her türde doğrulanması).

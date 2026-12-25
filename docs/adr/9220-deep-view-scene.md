@@ -1,6 +1,6 @@
 # ADR 9220: Derin görünümün sahnesi: yollar görünüm kutusunda bölünür
 
-- **Durum:** kabul edildi (2026-11-24). Plan: [plan/render.md](../../plan/render.md) RM-24, 1.–4. adım (bitti).
+- **Durum:** kabul edildi (2026-11-24). Plan: plan/render.md RM-24, 1.–4. adım (bitti).
 - **İstek:** sahibin 23 Kasım isteği (“AutoCAD kusursuz büyütebiliyor”, “çapraz çizgiler çok yakında testere gibi”).
 - **Sözleşmeler:** değişmedi.
 

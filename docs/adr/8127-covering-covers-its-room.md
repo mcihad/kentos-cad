@@ -1,6 +1,6 @@
 # ADR 8127: Kaplama mahalini örter (`IfcRelCoversSpaces`)
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) B9 (BIM-09'un kalanı: "kaplamanın mahale
+- **Durum:** uygulandı (18 Kasım 2026). Plan: bim-plan.md B9 (BIM-09'un kalanı: "kaplamanın mahale
   bağı"). Bağlam: ADR [8070](8070-missing-building-elements.md) §10 (K47: kaplama döşemenin bir rolüdür, mahalden türer
   ya da elle çizilir; "mahale bağ sonraki adım").
 - **Dosya, komut, `.kcad`:** değişmedi. IFC dosyasına `IfcRelCoversSpaces` eklendi.

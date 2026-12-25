@@ -104,7 +104,7 @@ tek başına kopyalanan etiket aynı nesnenin ikinci etiketidir. Kalem kâğıtt
 
 **CLAUDE.md §0 (ADV-07 maddesinin altına ya da yeni madde):**
 
-- **Model alanında kalem kalınlığı ve birlikte kopyalanan bağlar (31 Ekim 2026; [ADR 0793](docs/adr/0793-model-pen-widths-and-copied-links.md), ADV-07 [~]).**
+- **Model alanında kalem kalınlığı ve birlikte kopyalanan bağlar (31 Ekim 2026; [ADR 0793](0793-model-pen-widths-and-copied-links.md), ADV-07 [~]).**
   Çizim alanında kâğıt kalemi (çizgi ve tarama genişliği, mm) çizim ölçeğinden derine yakınlaşınca kâğıttaki genişliğini
   korur, dünyayla şişmez; uzaklaşınca incelir (en az 1 px): stil bloğunun `origin.z`'si, WGSL `weightK`, düzen sözleşmesi 9;
   `Look::hold_weights` yalnız çizim alanında; sembolün yere ölçülen genişliği (`m`) tutulmaz (`Batches::ground`, stilin
@@ -119,7 +119,7 @@ python3 scripts/fixtures/copy_links_cases.py --check; KENTOS_CASES_ONLY=links ca
 ```
 
 **plan/architecture-advanced.md, ADV-07 durumu:** “Açık: model alanı kalem kalınlığı” kalkar; yerine “Model alanında kalem
-kâğıttaki genişliğinde tutulur ve kopyalanan etiket kopyayı adlar ([ADR 0793](../docs/adr/0793-model-pen-widths-and-copied-links.md)).”
+kâğıttaki genişliğinde tutulur ve kopyalanan etiket kopyayı adlar ([ADR 0793](0793-model-pen-widths-and-copied-links.md)).”
 ADR 0776'nın B8'i kapandı.
 
 **TODOS.md §0.2 (Web'e ertelenenler):** ADR 0793: web'in WebGPU ve WebGL2 stilli çizicisi stil bloğunun `origin.z`'sine

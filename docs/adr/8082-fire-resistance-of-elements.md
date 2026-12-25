@@ -1,6 +1,6 @@
 # ADR 8082: Yapı elemanlarının yangına dayanım süreleri — Ek-3/B ve Ek-3/C
 
-- **Durum:** kısmen uygulandı (17 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13 ("beyan edilen
+- **Durum:** kısmen uygulandı (17 Kasım 2026). Plan: bim-plan.md BIM-13 ("beyan edilen
   dayanımın öbür elemanlarda karşılaştırılması (Ek-3/B, Ek-3/C)"). Çatılar, korunumlu şaftlar, asma tavan, yangın
   kesici, asansör kat kapıları ve taşıyıcı duvar kaldı (§6).
 - **Bağlam:** ADR [8068](8068-fire-performance-material-declarations.md) (beyan edilen sınıflar), [8035](8035-fire-escape-routes-distances-load-exits.md)

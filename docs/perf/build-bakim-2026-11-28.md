@@ -2,7 +2,7 @@
 
 Apple M5, 10 çekirdek, 32 GB; macOS 27.2.1; rustc 1.100.0; hata ayıklama profili (`debug = "line-tables-only"`,
 bağımlılıklarda hata ayıklama bilgisi yok); `-j 10`. Her ölçüm bir kez; tek satır değişikliği iki kez (yaz ve geri al).
-Plan: [plan/bakim.md](../../plan/bakim.md) BK-05; karar: [ADR 9400](../adr/9400-maintenance-plan.md).
+Plan: plan/bakim.md BK-05; karar: [ADR 9400](../adr/9400-maintenance-plan.md).
 
 ## Derleme: `cargo build -p kentos-cad`
 

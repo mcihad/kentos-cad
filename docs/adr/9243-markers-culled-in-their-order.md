@@ -1,7 +1,7 @@
 # ADR 9243: İşaretler sıralarını koruyarak ayıklanır
 
 - **Durum:** kabul edildi (2026-11-25).
-- **Plan:** [plan/render.md](../../plan/render.md) RM-08'in açık maddesi
+- **Plan:** plan/render.md RM-08'in açık maddesi
   ([ADR 9241](9241-batches-drawn-by-the-cells-a-view-meets.md) “Kalan”).
 - **İstek:**
   - kabul ölçütü: “Kamera değişikliğinden onu gösteren kareye ≤ 16 ms”;

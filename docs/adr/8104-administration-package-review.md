@@ -1,6 +1,6 @@
 # ADR 8104: Gelen paketi incele — idarenin inceleyeni paketi müellifin çizimi olmadan katman katman denetler
 
-- **Durum:** uygulandı (17 Kasım 2026), kısmen. Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-18 ("İdare inceleme
+- **Durum:** uygulandı (17 Kasım 2026), kısmen. Plan: bim-plan.md BIM-18 ("İdare inceleme
   çalışma alanı"), B20. İlk kabul sağlandı (§4); imar denetimi, e-PYS aktarımı ve erişim kaydı §6'da.
 - **Bağlam:** ADR [8075](8075-bim-permit-package.md)–[8077](8077-ek9-author-answers-in-the-drawing.md) (BIM ruhsat paketi,
   `yayin.json`, kontrol formunun kaydı), [8074](8074-ek9-from-the-written-file.md) (formun 21 sorusu yazılmış dosyadan,

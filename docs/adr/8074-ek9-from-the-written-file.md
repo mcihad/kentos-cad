@@ -1,7 +1,7 @@
 # ADR 8074: EK-9'un cevapları yazılmış dosyadan — dosya olguları, Python formu ve katalogdan IDS
 
 - **Durum:** yapıldı (16 Kasım 2026); kalan işler §8'de (son yazılan dosya, beş sonucun raporu, eşlemenin bütçesi,
-  Tablo 9.2). Plan: [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-08; [bim-plan.md](../../plan/bim-plan.md)
+  Tablo 9.2). Plan: ifc-uyum.md IFC-08; bim-plan.md
   sırası B13.
 - **Bağlam:** ADR [8047](8047-ifc-building-export.md) §9–§10 (EK-9 formu bugün bellekteki modelden, `kentos_ifc::quality`;
   Mimari denetimin Dijital proje bulguları `digital_audit.rs`), [8062](8062-digital-project-rule-catalog.md) (kural

@@ -1,6 +1,6 @@
 # ADR 0254: Anlamsal Esnet, Kır, Birleştir, Böl, Alan oluştur ve Tarama
 
-- **Durum:** kabul edildi (2026-10-13). [plan/cad.md](../../plan/cad.md) §5 `CAD-CMD-01`, `05`, `06`. Kalıp Buda'nınkidir
+- **Durum:** kabul edildi (2026-10-13). plan/cad.md §5 `CAD-CMD-01`, `05`, `06`. Kalıp Buda'nınkidir
   ([ADR 0250](0250-semantic-trim-extend-fillet-chamfer.md)); çağrıların ortak protokolü [ADR 0253](0253-command-protocol.md).
   Kapsamı ben belirledim (sahibin sözü: “CAD-CMD adımlarını tamamla”, “bunu iyi yap”).
 - **Bağlam belgesi:** ADR 0047 (değiştirme araçları), 0057 (Böl), 0062 ve 0186 (Tarama), 0065 ve 0069 (İçine tıklayarak

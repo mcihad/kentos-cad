@@ -1,7 +1,7 @@
 # ADR 9222: Kalite hıza feda edilmez: uzak düzeyler ve hareketteki tek örnek kalktı
 
 - **Durum:** kabul edildi (2026-11-24). [ADR 9207](9207-far-levels-of-strokes-and-fills.md)'nin §1–§8'ini geri alır. Plan:
-  [plan/render.md](../../plan/render.md) RM-10.
+  plan/render.md RM-10.
 - **İstek:** sahibin sözleri (24 Kasım 2026):
   - “Performansı arttırırken kaliteden ödün veriyorsun.”
   - “Bu yazılımlar kaliteden ödün verilmemesi gereken yazılımlar.”

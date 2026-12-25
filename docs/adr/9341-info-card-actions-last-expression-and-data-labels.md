@@ -3,12 +3,12 @@
 - **Durum:** kabul edildi (2026-11-27). Kaynak: CBS kullanım incelemesi, 27 Kasım 2026 (`gis-eksik-27-11-2026.md`, madde
   6, 7 ve 10, P2). Sahibin sözü: “Gis eksik 27 11 dosyasındaki maddeleri tamamla”.
 - **İlgili:**
-  - [ADR 9101](9101-data-layers.md) §6 (Bilgi veri katmanında);
-  - [ADR 9145](9145-label-candidates-and-overlapping-hits.md) ve [ADR 9167](9167-objects-and-data-rows-counted-together.md) (üst üste nesneler,
+  - ADR 9101 §6 (Bilgi veri katmanında);
+  - [ADR 9145](9145-label-candidates-and-overlapping-hits.md) ve ADR 9167 (üst üste nesneler,
     Sonraki);
-  - [ADR 9133](9133-select-by-expression-on-data-layers.md) (İfadeyle seç);
+  - ADR 9133 (İfadeyle seç);
   - [ADR 0212](0212-label-engine.md) §4 (etiket araçları);
-  - [ADR 9186](9186-label-example-and-data-layer-labelling.md) (veri katmanının etiketleri).
+  - ADR 9186 (veri katmanının etiketleri).
 
 ## Bağlam
 

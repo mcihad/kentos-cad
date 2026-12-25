@@ -1,7 +1,7 @@
 # ADR 9244: Örnekli toplu çizimin yerleştirmeleri sıralarını koruyarak ayıklanır
 
 - **Durum:** kabul edildi (2026-11-25).
-- **Plan:** [plan/render.md](../../plan/render.md) RM-08'in açık maddesi
+- **Plan:** plan/render.md RM-08'in açık maddesi
   ([ADR 9243](9243-markers-culled-in-their-order.md) “Kalan”).
 - **İstek:** 24 Kasım: “kaliteden ödün verilmez”.
 - **Sözleşmeler:** değişmedi. Gölgelendiriciler ve sayılar aynı.

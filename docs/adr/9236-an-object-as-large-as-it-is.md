@@ -1,6 +1,6 @@
 # ADR 9236: Belgedeki nesne kendi boyu kadar yer tutar
 
-- **Durum:** kabul edildi (2026-11-25). Plan: [plan/render.md](../../plan/render.md) RM-19, 2. adım.
+- **Durum:** kabul edildi (2026-11-25). Plan: plan/render.md RM-19, 2. adım.
 - **İstek:**
   - planın RM-19 maddesi: “Büyük NCZ açılırken en yüksek kullanım 3,8 GB; 1,5 GB'ın altına inecek”;
   - 25 Kasım: “Devam et, asla durma, bitene kadar tüm maddeler.”

@@ -1,6 +1,6 @@
 # ADR 0307: Delikli ve çok parçalı nesnelerde düzenlemeler
 
-- **Durum:** kabul edildi (2026-10-15). [plan/cad.md](../../plan/cad.md) §8 `CAD-EDIT-21`: “Holes ve multipart üzerinde mevcut açık
+- **Durum:** kabul edildi (2026-10-15). plan/cad.md §8 `CAD-EDIT-21`: “Holes ve multipart üzerinde mevcut açık
   redleri incele; destek genişlerken boşluklar, attribute, Z/M ve kalıcı ID kaybedilmesin.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0143 (çok parçalı alan), 0174 (çok parçalı çizgi ve çok noktalı nesne), 0142 (köşe kotu), 0224 (ölçü),
   0250 (anlamsal Buda ve Uzat), 0296 (Kır'da taşınanlar).

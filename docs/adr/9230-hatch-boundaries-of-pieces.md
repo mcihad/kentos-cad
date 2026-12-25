@@ -1,6 +1,6 @@
 # ADR 9230: Parçalardan oluşan tarama sınırı birleştirilip alınır
 
-- **Durum:** kabul edildi (2026-11-25). Plan: [plan/render.md](../../plan/render.md) RM-22, 4. adım.
+- **Durum:** kabul edildi (2026-11-25). Plan: plan/render.md RM-22, 4. adım.
 - **İstek:**
   - planın RM-22 maddesi: “okunamayan tarama sınırları … ele alınır”;
   - sahibin 23 Kasım isteği: “veri kaybolmasın”;

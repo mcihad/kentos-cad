@@ -1,6 +1,6 @@
 # ADR 9219: NCZ'nin bindirme katmanları yönetmelik lejantının sembolüyle; nesnenin saydamlığı kendi sembolünde
 
-- **Durum:** kabul edildi (2026-11-24). Plan: [plan/render.md](../../plan/render.md) RM-18. Bulgu:
+- **Durum:** kabul edildi (2026-11-24). Plan: plan/render.md RM-18. Bulgu:
   [ADR 9216](9216-ncz-and-its-dxf-compared.md) §4, §4½.
 - **Sahibin kararları** (24 Kasım 2026):
   - “Evet, çöz”: NCZ'nin çizgi tipi ve desen kayıtları çözülür.

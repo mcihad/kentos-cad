@@ -4,7 +4,7 @@
   işlem aracının, eklentilerin ve Python betiklerinin hangi dizinde olacağı belirlensin; paketlerken bir şey
   kaçırılmasın diye kurulum paketine girecek dizinler standarda bağlansın ve CLAUDE.md'ye yazılsın. Yazı tipleri de
   paketin `fonts` dizinindedir.
-- **İlgili:** [ADR 0800](0800-kentos-launcher.md) (başlatıcı, programlar yan yana), [ADR 8057](8057-phase-3-extension-packages.md)
+- **İlgili:** ADR 0800 (başlatıcı, programlar yan yana), [ADR 8057](8057-phase-3-extension-packages.md)
   (eklenti klasörü, ilke dosyası), [ADR 9310](9310-processing-tools-by-module.md) (örnek araç),
   [ADR 9311](9311-arial-times-point-names-labels-off.md) (yazı tipleri), [ADR 9313](9313-fonts-folder-listing-upright-texts.md)
   (bütün yazı tipleri `fonts`'ta, listeler oradan).

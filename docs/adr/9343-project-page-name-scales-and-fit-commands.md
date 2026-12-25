@@ -3,7 +3,7 @@
 - **Durum:** kabul edildi (2026-11-27). Kaynak: CBS kullanım incelemesi, 27 Kasım 2026 (`gis-eksik-27-11-2026.md`, madde
   4 ve 8, P3, ve simge maddesi). Sahibin sözü: “Gis eksik 27 11 dosyasındaki maddeleri tamamla”.
 - **İlgili:**
-  - [ADR 9302](9302-cbs-new-project-simple.md) (CBS'de tek sayfalık yeni proje);
+  - ADR 9302 (CBS'de tek sayfalık yeni proje);
   - [ADR 9196](9196-storage-by-project-kind.md) (CBS verisi tablolardadır);
   - [ADR 0165](0165-project-types-cad-gis.md) §5 (görünüm ölçeği) ve
     [ADR 0626](0626-units-scale-and-true-size-texts.md) §3 (durum çubuğunda tek ölçek);

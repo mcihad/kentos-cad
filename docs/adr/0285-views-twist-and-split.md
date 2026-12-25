@@ -1,6 +1,6 @@
 # ADR 0285: Adlı görünümler, döndürülmüş görünüm ve bölünmüş görünüm
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §7 `CAD-INPUT-21`: “Zoom extent/window/previous/selection, named
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §7 `CAD-INPUT-21`: “Zoom extent/window/previous/selection, named
   view, döndürülmüş görünüm ve birden çok model viewport iş akışlarını tamamla.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0056 (Pencere yakınlaştır, Seçime yakınlaştır), 0141 (Önceki ve Sonraki görünüm, Katmana ve Gruba
   yakınlaştır), 0181 (Genel bakış ve Büyüteç), 0261 (UCS), 0265 (yeni şemanın kuralı), 0283 (şeffaf komutlar).

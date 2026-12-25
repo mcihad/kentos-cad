@@ -1,6 +1,6 @@
 # ADR 0290: Dikdörtgen ve düzgün çokgen komutları
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §8 `CAD-EDIT-04`: “Rectangle üzerinde boyut/alan/rotation/fillet/chamfer
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §8 `CAD-EDIT-04`: “Rectangle üzerinde boyut/alan/rotation/fillet/chamfer
   seçenekleri; polygon üzerinde inscribed/circumscribed ve kenar yöntemlerini tamamla.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0032 (dikdörtgen ve düzgün çokgen araçları), 0287 (yöntemleri: Boyutlarla, Alanla, çember içinde, dışında,
   kenardan), 0162 (Çakışma ve Topoloji'nin yeni alanı), CLAUDE.md §9.2 (araç = komut).

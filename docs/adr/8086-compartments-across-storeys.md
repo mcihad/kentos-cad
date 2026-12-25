@@ -1,6 +1,6 @@
 # ADR 8086: Katlar arası açıklıklar — kompartıman katlar boyunca, BYKHY 24/4 ve 24/5
 
-- **Durum:** uygulandı (17 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13; ADR
+- **Durum:** uygulandı (17 Kasım 2026). Plan: bim-plan.md BIM-13; ADR
   [8081](8081-fire-compartments.md) §6 ("Katlar arası açıklıklar: galeri, atrium (24/5) ve açık merdivenle birleşen
   katlar; 24/4"). Kompartımanın IFC grubu [ADR 8088](8088-fire-compartments-as-ifc-zones.md)'de yapıldı.
 - **Bağlam:** ADR [8081](8081-fire-compartments.md) (kompartımanlar, ayrımlar), [8082](8082-fire-resistance-of-elements.md)

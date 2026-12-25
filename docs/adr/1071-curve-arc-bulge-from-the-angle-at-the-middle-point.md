@@ -2,7 +2,7 @@
 
 Tarih: 2026-11-20. gis-usage-report.md GIS-005 (GIS-043 aynı okuyucudan geçer). Durum: kabul edildi.
 
-İlgili: [ADR 0502](0502-geopackage.md) (GeoPackage alışverişi).
+İlgili: ADR 0502 (GeoPackage alışverişi).
 
 ## Sorun
 

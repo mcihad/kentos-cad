@@ -1,6 +1,6 @@
 # ADR 0345: Görünüm işaretleri, başvurular ve mahalin kaplamaları
 
-- **Durum:** kabul edildi (2026-10-18). [plan/cad.md](../../plan/cad.md) §14 `CAD-ARCH-37`, `38`, `40` ve `CAD-ARCH-39`'un kalanı
+- **Durum:** kabul edildi (2026-10-18). plan/cad.md §14 `CAD-ARCH-37`, `38`, `40` ve `CAD-ARCH-39`'un kalanı
   (döşeme deseni, tavan ızgarası, mobilya); `CAD-ARCH-01`'in işaret kısmı (sahibin sözü: “Devam arch ile”; yedi grubun altıncısının
   ikinci yarısı, 6b). Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0285 (adlı görünümler), 0251 ve 0252 (pafta kitabı), 0342 (mahal), 0344 (etiket), 0328 ve 0329 (tarama

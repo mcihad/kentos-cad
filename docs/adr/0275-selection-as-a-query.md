@@ -1,6 +1,6 @@
 # ADR 0275: Seçim tek açık sorgu
 
-- **Durum:** kabul edildi (2026-10-14). [plan/cad.md](../../plan/cad.md) §7 `CAD-INPUT-11`: “Selection window/crossing, fence, polygon,
+- **Durum:** kabul edildi (2026-10-14). plan/cad.md §7 `CAD-INPUT-11`: “Selection window/crossing, fence, polygon,
   circle, önceki seçim, benzerini seç ve filtre davranışlarını aynı açık sorgu modeline bağla.” Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0029 (seçim ve depo), 0141 (Çitle, Daireyle ve İçeren alanı seç), 0187 (seçim ekleri: Sıradakini seç, Çokgenle
   seç, Önceki seçim, Benzerini seç, Seçim süzgeci), 0210 (zaman penceresi), 0211 §1 (katman süzgeci), 0253 (komut protokolü).

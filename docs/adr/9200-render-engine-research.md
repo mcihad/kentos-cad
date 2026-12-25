@@ -1,6 +1,6 @@
 # ADR 9200: Render motoru — araştırma, ölçülen kusurlar ve hedef mimari
 
-- **Durum:** kabul edildi (2026-11-23). Plan: [plan/render.md](../../plan/render.md).
+- **Durum:** kabul edildi (2026-11-23). Plan: plan/render.md.
 - **İstek:** sahibin sözü (23 Kasım 2026):
 
   > render motorunda çok ciddi problemler var … çizim alanı saf wgpu olacak … sahne tam bir CAD gibi gözükmüyor …
@@ -189,7 +189,7 @@ altında kalır.
 
 Bu ADR araştırmanın ve kararın kaydıdır. Her madde kendi ADR'sini (9201'den başlayarak) ve kendi ölçümünü getirir.
 
-Kabul ölçütleri [plan/render.md](../../plan/render.md)'dedir. Başlıcaları:
+Kabul ölçütleri plan/render.md'dedir. Başlıcaları:
 
 - gerçek GPU'da kamera değişikliğinden onu gösteren kareye p95 ≤ 16 ms;
 - kamera olayı başına arayüzün yeniden kurulması 0;

@@ -12,4 +12,4 @@ aynı Rust çekirdeğiyle çalışır.
 | [piricad-review.md](piricad-review.md) | PiriCAD'in çıktı yerleşimi incelemesi |
 | [qgis-review.md](qgis-review.md) | QGIS 4.2 yerleşim tasarımcısı incelemesi |
 | [tasks-rust.md](tasks-rust.md) | Rust ajanının görevi: çekirdek, WASM, sunucu, masaüstü |
-| [tasks-web.md](tasks-web.md) | web ajanının görevi: pafta kipi, tasarımcı, galeri, bulut |
+| tasks-web.md | web ajanının görevi: pafta kipi, tasarımcı, galeri, bulut |

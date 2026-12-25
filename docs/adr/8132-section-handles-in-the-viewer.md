@@ -1,7 +1,7 @@
 # ADR 8132: Görüntüleyicide kesitin tutamakları ve yüzden kesit
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-12 (Kalanlar: "kesit düzlemini
-  yüze tıklayarak kurmak ve sürüklemek, kutunun tutamakları"), [bim-plan.md](../../plan/bim-plan.md) B12b.
+- **Durum:** uygulandı (18 Kasım 2026). Plan: ifc-uyum.md IFC-12 (Kalanlar: "kesit düzlemini
+  yüze tıklayarak kurmak ve sürüklemek, kutunun tutamakları"), bim-plan.md B12b.
 - **Bağlam:** ADR [8073](8073-ifc-viewer-first-slice.md) §3 (üç düzlem ve seçimin çevresinde kutu, kartın kaydırıcısı),
   [8121](8121-viewer-measuring-and-folding-panes.md) (sahnenin işaret katmanı, ölçerken tıklama),
   [8131](8131-section-caps-in-the-viewer.md) (kesit yüzü; sürüklerken beklemesi).

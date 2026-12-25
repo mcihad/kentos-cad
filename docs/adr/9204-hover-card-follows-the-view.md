@@ -1,6 +1,6 @@
 # ADR 9204: Görünüm kımıldayınca gezinme vurgusu ve kartı gider
 
-- **Durum:** kabul edildi (2026-11-23). Plan: [plan/render.md](../../plan/render.md) RM-04.
+- **Durum:** kabul edildi (2026-11-23). Plan: plan/render.md RM-04.
 - **İstek:** sahibin sözü (23 Kasım 2026): “objeler ekranda sabit kalıyor yapışık kalıyor”. Bulgu:
   [ADR 9200](9200-render-engine-research.md) §1.2.
 - **Sözleşmeler:** yok.

@@ -1,6 +1,6 @@
 # ADR 8090: Beyan edilen roller — taşıyıcı duvar (Ek-3/B 2) ve kaçış yolu olan çatı (4-a)
 
-- **Durum:** uygulandı (17 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13, BIM-07; ADR
+- **Durum:** uygulandı (17 Kasım 2026). Plan: bim-plan.md BIM-13, BIM-07; ADR
   [8082](8082-fire-resistance-of-elements.md) §6 ("Taşıyıcı duvar (Ek-3/B 2): duvarın taşıyıcı olduğu beyanı modelde
   yok; not (3)'ün uzman incelemesini de kapatır"; "Çatılar: 4-a kaçış yolu olan bölüm REI 30").
 - **Bağlam:** ADR [8068](8068-fire-performance-material-declarations.md) (beyanlar: sınıf ve acil çıkış,

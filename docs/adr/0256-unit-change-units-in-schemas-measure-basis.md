@@ -1,6 +1,6 @@
 # ADR 0256: Birim değiştirme, şemada birimler, ölçünün dayanağı ve eksen düzeni
 
-- **Durum:** kabul edildi (2026-10-13). [plan/cad.md](../../plan/cad.md) §6 `CAD-DATA-04`, `05`, `06`, `08`. Kapsamı ben belirledim
+- **Durum:** kabul edildi (2026-10-13). plan/cad.md §6 `CAD-DATA-04`, `05`, `06`, `08`. Kapsamı ben belirledim
   (sahibin sözü: “CAD data bölümüne geç ve orayı tamamla”).
 - **Bağlam belgesi:** ADR 0165 §2 ve §4 (çizim birimi; eksen ve açı düzeni), 0245 (Python ve MCP'de birim), 0248 §5
   (`cad.settings.set`), 0253 (komut protokolü), 0171 (düzlem, elipsoit ve zemin), 0049 (proje ayarları).

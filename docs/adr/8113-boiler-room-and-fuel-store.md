@@ -1,6 +1,6 @@
 # ADR 8113: Kazan dairesi ve yakıt deposu (BYKHY 54/2, 54/4, 54/5, 56/1)
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) BIM-13 (B15'in yangın kuralları; konut
+- **Durum:** uygulandı (18 Kasım 2026). Plan: bim-plan.md BIM-13 (B15'in yangın kuralları; konut
   binalarında da). Her madde için bağımsız durumlar ve gerçek çizimde Denetim (§4).
 - **Bağlam:** ADR [8081](8081-fire-compartments.md) (mahaller arası ayrımlar, beyan edilen sınıflar; 24/2 kazan dairesinin
   kompartıman duvarı, EI 60), [8078](8078-regulation-rule-set-by-application-date.md) §8 (kapıların sınıfının okunması:

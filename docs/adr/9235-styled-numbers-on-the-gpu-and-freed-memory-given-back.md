@@ -1,6 +1,6 @@
 # ADR 9235: Stilli katmanların sayıları GPU'da yaşar, açılışın bıraktığı bellek geri verilir
 
-- **Durum:** kabul edildi (2026-11-25). Plan: [plan/render.md](../../plan/render.md) RM-19, 1. adım.
+- **Durum:** kabul edildi (2026-11-25). Plan: plan/render.md RM-19, 1. adım.
 - **İstek:**
   - planın RM-19 maddesi: “Büyük NCZ açılırken en yüksek kullanım 3,8 GB; 1,5 GB'ın altına inecek”;
   - sahibin “LOD ve performans” isteği;

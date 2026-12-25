@@ -1,6 +1,6 @@
 # ADR 0322: Merkez işareti, eksen çizgisi ve kot; stil dosyaları; stilden ayrılan alanlar
 
-- **Durum:** kabul edildi (2026-10-16). [plan/cad.md](../../plan/cad.md) §11 `CAD-ANNO-11`, `16`, `17` (sahibin sözü: “Pull yap anno
+- **Durum:** kabul edildi (2026-10-16). plan/cad.md §11 `CAD-ANNO-11`, `16`, `17` (sahibin sözü: “Pull yap anno
   bitene kadar durma”; 3–4 maddelik gruplar). Kapsamı ben belirledim.
 - **Bağlam belgesi:** ADR 0264 §4 (merkez işareti ve eksen çizgisinin kaynak modeli), 0320 (her türün ilişkili ölçüsü), 0321 (değerin
   yazımı), 0183 (yazı ve ölçü stilleri), 0248 §4 (`cad.styles.edit`), 0142 (köşe kotu), 0296 (Yönü çevir'de bağlar).

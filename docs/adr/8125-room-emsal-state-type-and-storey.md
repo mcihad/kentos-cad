@@ -1,7 +1,7 @@
 # ADR 8125: Mahalin kendi emsal durumu ve emsal artışı (DİĞER), mahalin türü, doğru katta mahal
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) B8 (BIM-08: "elle düzeltilir",
-  mahalin türü, kot aralığı denetimi), [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-03 (DIGER durumu).
+- **Durum:** uygulandı (18 Kasım 2026). Plan: bim-plan.md B8 (BIM-08: "elle düzeltilir",
+  mahalin türü, kot aralığı denetimi), ifc-uyum.md IFC-03 (DIGER durumu).
 - **Bağlam:** ADR [8030](8030-emsal-taks-zoning-badge-and-table.md) (emsal sınıflaması), [8069](8069-room-zone-far-model.md) (emsal
   zonları), [8079](8079-emsal-article-22-limits.md) (sınırlı kullanımlar), [8067](8067-building-3d-view-and-room-overlaps.md)
   (EK-9/13 örtüşme), [8124](8124-b7-remaining-declarations-and-ifc-fields.md) (B7).

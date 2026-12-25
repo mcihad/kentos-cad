@@ -1,6 +1,6 @@
 # ADR 9234: Tıklamanın isabeti en yakından aranır
 
-- **Durum:** kabul edildi (2026-11-25). Plan: [plan/render.md](../../plan/render.md) RM-08, 1. adım.
+- **Durum:** kabul edildi (2026-11-25). Plan: plan/render.md RM-08, 1. adım.
 - **İstek:**
   - planın RM-08 maddesi: “En uzak görünümde tıklamanın isabet sorgusu en yakını önce arayacak”;
   - sahibin “LOD ve performans” isteği;

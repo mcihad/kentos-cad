@@ -1,7 +1,7 @@
 # ADR 8130: Eğimli eleman (mertek, payanda)
 
-- **Durum:** uygulandı (18 Kasım 2026). Plan: [bim-plan.md](../../plan/bim-plan.md) B9 (BIM-09'un son kalanı: "eğimli
-  eleman"), [ifc-uyum.md](../../plan/ifc-uyum.md) IFC-03 (IfcMember satırının kalanı).
+- **Durum:** uygulandı (18 Kasım 2026). Plan: bim-plan.md B9 (BIM-09'un son kalanı: "eğimli
+  eleman"), ifc-uyum.md IFC-03 (IfcMember satırının kalanı).
 - **Bağlam:** ADR [8070](8070-missing-building-elements.md) §8 (K46: eleman kolonun ve kirişin rolüdür; "Eğimli eleman
   (mertek, payanda): kirişin ekseni düzlemde; eğik gövde sonraki adım"), [8041](8041-beams-lintels-column-wall-joins.md) (kiriş),
   [8071](8071-geometry-accuracy.md) §6 (eğimli döşemenin `PitchAngle`'ı).
