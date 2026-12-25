@@ -222,15 +222,14 @@ fn array_non_finite_distances_are_refused_before_writing() {
 }
 
 #[test]
-fn existing_layer_locks_and_readonly_object_policy_guard_the_whole_array() {
-    for policy in ["locked", "hidden", "attributesOnly"] {
+fn existing_layer_locks_guard_the_whole_array() {
+    for policy in ["locked", "hidden"] {
         let (mut doc, uid, _) = setup(false, 1.0, OpeningAnchor::Center);
         match policy {
             "locked" => {
                 doc.set_layer_locked("duvar", true);
             }
-            "hidden" => doc.set_layer_visible("duvar", false),
-            _ => doc.set_object_policy(kentos_domain::ObjectPolicy::AttributesOnly),
+            _ => doc.set_layer_visible("duvar", false),
         }
         let before = doc.to_snapshot_v2();
         let revision = doc.revision();

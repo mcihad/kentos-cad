@@ -1,13 +1,8 @@
 //! What a tool asked the host to do once the update is over (plan/bakim.md BK-33): a file dialog, values read off the
-//! thread, a question to a network, a command to run. One queue, in the order asked: six fields of `App` held these
-//! apart (`text_file_wanted`, `image_file_wanted`, `raster_values_wanted`, `cloud_query_wanted`, `network_wanted`,
-//! `command_wanted`), each cleared by hand when the drawing was left.
+//! thread, a command to run. One queue, in the order asked.
 //!
 //! The update's own hooks take what is theirs ([`Asked::take`]); the rest waits for its hook. Leaving the drawing
 //! drops what was asked of it and has not been done ([`Asked::clear`]): a late answer must not reach the next one.
-
-use kentos_interaction::Vec2;
-use kentos_interaction::network::NetworkAsk;
 
 /// One thing asked.
 #[derive(Debug)]
@@ -16,14 +11,7 @@ pub enum Ask {
     TextFile,
     /// Resim ekle's file dialog (docs/adr/0192 §5).
     ImageFile,
-    /// Koordinat oku's point: its rasters' values are read (docs/adr/0204 §8).
-    RasterValues(Vec2),
-    /// XYZ sor's place and reach: its clouds are read (docs/adr/0207 §7).
-    CloudQuery(Vec2, f64),
-    /// A network tool's question (networks/, docs/adr/0209 §12), boxed: it is the largest by far and every ask that
-    /// waits for its hook moves through `take` (plan/bakim.md BK-98).
-    Network(Box<NetworkAsk>),
-    /// A command a tool asked the host to run (Ağlar from the network tools).
+    /// A command a tool asked the host to run.
     Command(&'static str),
 }
 
@@ -75,7 +63,6 @@ mod tests {
         asked.push(Ask::Command("layer.list"));
         asked.push(Ask::TextFile);
         asked.push(Ask::Command("view.zoomExtents"));
-        asked.push(Ask::RasterValues(Vec2 { x: 1.0, y: 2.0 }));
         let commands = asked.take(|ask| match ask {
             Ask::Command(id) => Ok(id),
             other => Err(other),
@@ -85,6 +72,7 @@ mod tests {
         assert!(!asked.took(|a| matches!(a, Ask::TextFile)), "taken once");
         assert!(!asked.took(|a| matches!(a, Ask::ImageFile)));
         // What no hook took yet is still there, until the drawing is left.
+        asked.push(Ask::ImageFile);
         assert_eq!(asked.0.len(), 1);
         asked.clear();
         assert!(asked.0.is_empty());

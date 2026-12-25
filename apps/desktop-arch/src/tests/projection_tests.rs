@@ -171,7 +171,7 @@ fn a_balcony_past_the_setback_line_by_more_than_1_50_m_fails_41() {
         "{front:?}"
     );
     // The facts carry it; Denetim: 41/1 fails, 41/2 lacks the underside.
-    let facts = kentos_processing::audit_facts::building::measure(doc).normalized();
+    let facts = kentos_standards::audit_facts::building::measure(doc).normalized();
     assert_eq!(facts.projections.len(), 1);
     checked(&mut app);
     assert_eq!(rows(&app), [O::Failed, O::MissingData]);

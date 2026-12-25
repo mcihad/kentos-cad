@@ -1,7 +1,7 @@
 //! A data layer (docs/adr/9101 §2): a layer drawn from a table of a GeoPackage or a database as it is now, its rows
 //! never copied into the drawing. The layer keeps where the table is (the driver, the source's address, the table),
 //! its key, and its geometry column's type and system as last read; the rows are asked of the source as the view, the
-//! table or a tool needs them (plan/veri.md VY-02, VY-03). No password is kept: a database's address names its user,
+//! table or a tool needs them. No password is kept: a database's address names its user,
 //! the device keeps the password.
 
 use serde::{Deserialize, Serialize};

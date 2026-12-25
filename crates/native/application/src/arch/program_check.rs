@@ -1,4 +1,4 @@
-//! `cad.program.check` v1 (read-only, docs/adr/0773; plan/architecture-advanced.md ADV-04): the building program read
+//! `cad.program.check` v1 (read-only, docs/adr/0773): the building program read
 //! against the drawing. Each group's totals sum each space once (a space is in one group or none; common and outdoor
 //! areas never go into a unit's); a space's area is its own rings' by its own method (the space engine's: open
 //! kitchens by room separators, shafts as voids, columns, niches and the finished or the core face all come from it);

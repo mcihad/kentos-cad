@@ -1,0 +1,232 @@
+{
+  "description": "Proje türlerinin profilleri (design §11a): araçların durumu, adları ve hazır biçimleri; şablon galerisinin sırası. Beklenenler tasarımın tablosundan elle yazıldı.",
+  "profiles": [
+    {
+      "description": "CAD, koordinat sistemi yok: kuzey oku ve karelaj görünmez; harita “Görünüm penceresi”",
+      "workspace": "cad",
+      "capabilities": {
+        "georeferenced": false,
+        "attributeLayers": false
+      },
+      "expect": {
+        "profile": "cad",
+        "defaultTemplate": "sys:cad-teknik",
+        "tools": {
+          "map": {
+            "state": "enabled",
+            "label": "Görünüm penceresi",
+            "presets": [
+              "viewport"
+            ]
+          },
+          "northArrow": {
+            "state": "hidden"
+          },
+          "grid": {
+            "state": "hidden"
+          },
+          "border": {
+            "state": "enabled",
+            "presets": [
+              "zones",
+              "neat"
+            ]
+          },
+          "table": {
+            "state": "enabled",
+            "presets": [
+              "revisions",
+              "drawings"
+            ]
+          },
+          "titleBlock": {
+            "state": "enabled"
+          },
+          "shape": {
+            "state": "enabled",
+            "presets": [
+              "rect",
+              "rounded",
+              "ellipse",
+              "arc",
+              "bezier",
+              "triangle"
+            ]
+          },
+          "scaleBar": {
+            "state": "enabled",
+            "presets": [
+              "bar",
+              "numeric"
+            ]
+          }
+        },
+        "absent": []
+      }
+    },
+    {
+      "description": "CAD, koordinat sistemli: kuzey oku ve karelaj açık",
+      "workspace": "cad",
+      "capabilities": {
+        "georeferenced": true,
+        "attributeLayers": true,
+        "plotScale": 500
+      },
+      "expect": {
+        "profile": "cad",
+        "defaultTemplate": "sys:cad-teknik",
+        "tools": {
+          "northArrow": {
+            "state": "enabled"
+          },
+          "grid": {
+            "state": "enabled"
+          }
+        },
+        "absent": []
+      }
+    },
+    {
+      "description": "Eski CBS projesi: ortak profil",
+      "workspace": "gis",
+      "capabilities": {
+        "georeferenced": true,
+        "attributeLayers": true
+      },
+      "expect": {
+        "profile": "common",
+        "defaultTemplate": "sys:genel-a3-yatay",
+        "tools": {
+          "map": {
+            "state": "enabled",
+            "label": "Harita"
+          },
+          "border": {
+            "state": "enabled",
+            "presets": [
+              "neat"
+            ]
+          }
+        },
+        "absent": [
+          "northArrow",
+          "grid"
+        ]
+      }
+    },
+    {
+      "description": "Profili olmayan kip (3B plan): ortak profil",
+      "workspace": "plan3d",
+      "capabilities": {
+        "georeferenced": true,
+        "attributeLayers": true
+      },
+      "expect": {
+        "profile": "common",
+        "defaultTemplate": "sys:genel-a3-yatay",
+        "tools": {
+          "map": {
+            "state": "enabled",
+            "label": "Harita"
+          },
+          "border": {
+            "state": "enabled",
+            "presets": [
+              "neat"
+            ]
+          }
+        },
+        "absent": [
+          "northArrow",
+          "grid"
+        ]
+      }
+    }
+  ],
+  "ranking": [
+    {
+      "description": "CAD, mimari proje: önce türüne uyanlar, sonra CAD'inkiler, sonra ortaklar",
+      "workspace": "cad",
+      "projectType": "architecture",
+      "expect": [
+        {
+          "id": "sys:cad-mimari",
+          "fit": "projectType",
+          "matches": true
+        },
+        {
+          "id": "sys:mimari-ruhsat",
+          "fit": "projectType",
+          "matches": true
+        },
+        {
+          "id": "sys:baski-kalibrasyonu",
+          "fit": "projectType",
+          "matches": true
+        },
+        {
+          "id": "sys:cad-teknik",
+          "fit": "workspace",
+          "matches": true
+        },
+        {
+          "id": "sys:genel-a3-yatay",
+          "fit": "common",
+          "matches": true
+        },
+        {
+          "id": "sys:genel-a4-dikey",
+          "fit": "common",
+          "matches": true
+        },
+        {
+          "id": "sys:rapor-sayfasi",
+          "fit": "common",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "description": "Profili olmayan kip, türü yok: bütün şablonlar ortak profilin sırasıyla",
+      "workspace": "disaster",
+      "projectType": null,
+      "expect": [
+        {
+          "id": "sys:genel-a3-yatay",
+          "fit": "common",
+          "matches": true
+        },
+        {
+          "id": "sys:genel-a4-dikey",
+          "fit": "common",
+          "matches": true
+        },
+        {
+          "id": "sys:rapor-sayfasi",
+          "fit": "common",
+          "matches": true
+        },
+        {
+          "id": "sys:cad-teknik",
+          "fit": "common",
+          "matches": true
+        },
+        {
+          "id": "sys:cad-mimari",
+          "fit": "common",
+          "matches": true
+        },
+        {
+          "id": "sys:mimari-ruhsat",
+          "fit": "common",
+          "matches": true
+        },
+        {
+          "id": "sys:baski-kalibrasyonu",
+          "fit": "common",
+          "matches": true
+        }
+      ]
+    }
+  ]
+}

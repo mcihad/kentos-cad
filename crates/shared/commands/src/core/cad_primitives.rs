@@ -54,7 +54,7 @@ pub struct PointCreate {
     /// Colour override (`EntityBase.color`). Absent: the layer's colour (katmana göre).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
-    /// GIS attributes, text in v1. Absent: none.
+    /// Attributes, text in v1. Absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attrs: Option<BTreeMap<String, String>>,
     /// Its own symbol, a library item's id (`EntityBase.symbol`), drawn
@@ -82,7 +82,7 @@ pub struct PointCreate {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct PointCreated {
-    /// Its persistent id (UUIDv7, docs/adr/0014): the name files, the cloud, Python and AI use.
+    /// Its persistent id (UUIDv7, docs/adr/0014): the name files, Python and AI use.
     pub uid: String,
     /// Its slot in the open document (`Entity.id`); it means nothing once the document is closed.
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "id")))]
@@ -165,7 +165,7 @@ pub struct CircleCreate {
     /// from the current line type. Absent: its layer's (katmana göre).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line_type: Option<crate::layer::LineType>,
-    /// GIS attributes, text in v1. Absent: none.
+    /// Attributes, text in v1. Absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attrs: Option<BTreeMap<String, String>>,
     /// The text shown beside it (`EntityBase.label`). Absent: none.
@@ -190,7 +190,7 @@ pub struct CircleCreate {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct CircleCreated {
-    /// Its persistent id (UUIDv7, docs/adr/0014): the name files, the cloud, Python and AI use.
+    /// Its persistent id (UUIDv7, docs/adr/0014): the name files, Python and AI use.
     pub uid: String,
     /// Its slot in the open document (`Entity.id`); it means nothing once the document is closed.
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "id")))]
@@ -272,7 +272,7 @@ pub struct ArcCreate {
     /// from the current line type. Absent: its layer's (katmana göre).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line_type: Option<crate::layer::LineType>,
-    /// GIS attributes, text in v1. Absent: none.
+    /// Attributes, text in v1. Absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attrs: Option<BTreeMap<String, String>>,
     /// The text shown beside it (`EntityBase.label`). Absent: none.
@@ -297,7 +297,7 @@ pub struct ArcCreate {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct ArcCreated {
-    /// Its persistent id (UUIDv7, docs/adr/0014): the name files, the cloud, Python and AI use.
+    /// Its persistent id (UUIDv7, docs/adr/0014): the name files, Python and AI use.
     pub uid: String,
     /// Its slot in the open document (`Entity.id`); it means nothing once the document is closed.
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "id")))]

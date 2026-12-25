@@ -1,5 +1,3 @@
-//! What the project's windows share for coordinates: the typed table (`grid`) and a point carried from one system to
-//! another (`convert`).
+//! The typed table of block attributes and of an object's attributes.
 
-pub(crate) mod convert;
 pub(crate) mod grid;

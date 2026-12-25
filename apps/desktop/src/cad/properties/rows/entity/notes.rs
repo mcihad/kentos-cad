@@ -81,9 +81,9 @@ pub(super) fn dimension(kit: &Kit) -> Vec<Row> {
         }
         Some(l) if l.unit == "coordinate" => geo.push(metres(
             if l.prefix == "Y=" {
-                "Ölçülen Y"
-            } else {
                 "Ölçülen X"
+            } else {
+                "Ölçülen Y"
             },
             l.value,
         )),
@@ -240,7 +240,7 @@ pub(super) fn text(kit: &Kit) -> Vec<Row> {
             "Bağlı değil: yazının kendi kopyası".to_owned(),
         ));
     }
-    geo.extend([len("Konum Y", t.p.x), len("Konum X", t.p.y)]);
+    geo.extend([len("Konum X", t.p.x), len("Konum Y", t.p.y)]);
     geo
 }
 
@@ -276,8 +276,8 @@ pub(super) fn table(kit: &Kit) -> Vec<Row> {
         metres("Genişlik", t.columns.iter().sum()),
         metres("Derinlik", t.rows.iter().sum()),
         Row::text("Kaynak", crate::tables::source_words(t)),
-        len("Konum Y", t.p.x),
-        len("Konum X", t.p.y),
+        len("Konum X", t.p.x),
+        len("Konum Y", t.p.y),
     ]);
     // Its plane's Z after its place (docs/adr/9407 decision 20).
     geo.extend(kit.plane_elevation());

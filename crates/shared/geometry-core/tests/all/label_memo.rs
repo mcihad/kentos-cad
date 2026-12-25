@@ -9,7 +9,6 @@ use kentos_geometry_core::store::Store;
 use kentos_geometry_core::store::label_memo::LabelMemo;
 use kentos_geometry_core::store::labels::{LABEL_CELL, LABEL_STRIDE};
 use kentos_geometry_core::store::legible::{LABEL_SHOWN_STRIDE, LabelSize};
-use kentos_geometry_core::store::placing::PlaceOptions;
 use kentos_num::maximum;
 
 /// Knuth's MMIX generator: the same draws everywhere.
@@ -173,21 +172,12 @@ fn ask(
     scale: f64,
     cells: Option<&Bounds>,
     memo: Option<&mut LabelMemo>,
-) -> (Vec<u64>, Vec<String>) {
-    let (shown, _) = store
-        .labels_shown_parts(
-            view,
-            scale,
-            None,
-            LabelSize::Print,
-            PlaceOptions::default(),
-            None,
-            None,
-            cells,
-            memo,
-        )
-        .flat();
-    (bits(&shown.records), shown.texts)
+) -> Vec<u64> {
+    store
+        .labels_shown_parts(view, scale, None, LabelSize::Print, None, cells, memo)
+        .iter()
+        .flat_map(|(_, part)| bits(&part.records))
+        .collect()
 }
 
 /// Random changes (tables and texts put, put again as they were, moved, taken away, new ones; another view, another
@@ -287,7 +277,7 @@ fn the_memos_records_are_a_fresh_reads() {
         assert_eq!(kept, fresh, "step {step}");
         // The whole read, its cells that start in the box and each table's first: the near read.
         if let Some(near) = &cells {
-            let (whole, texts) = ask(&store, &view, scale, None, None);
+            let whole = ask(&store, &view, scale, None, None);
             let mut seen = std::collections::HashSet::new();
             let mut want = Vec::new();
             for r in whole.as_chunks::<LABEL_SHOWN_STRIDE>().0.iter() {
@@ -304,7 +294,7 @@ fn the_memos_records_are_a_fresh_reads() {
                 }
                 want.extend_from_slice(r);
             }
-            assert_eq!((want, texts), fresh, "step {step}");
+            assert_eq!(want, fresh, "step {step}");
             assert_eq!(LABEL_SHOWN_STRIDE, LABEL_STRIDE + 3);
         }
     }

@@ -536,17 +536,6 @@ fn cad_wall_and_opening_lengths_use_explicit_units_and_one_undo() {
             app.document.as_ref().unwrap().model.to_snapshot_v2(),
             before
         );
-        // GIS keeps its legacy number-prefix interpretation and unit selection.
-        let doc = &mut app.document.as_mut().unwrap().model;
-        let mut settings = doc.settings().clone();
-        settings.workspace = Some(Workspace::Gis);
-        doc.set_settings(settings);
-        let f = kentos_interaction::Format::of(app.document.as_ref().unwrap().model.settings());
-        event(&mut app, Event::Commit(Field::WallWidth(w), "25 cm".into()));
-        let Entity::Wall(e) = entity(&app, wall) else {
-            panic!()
-        };
-        assert_eq!(e.wall.width, f.to_metres(25.));
     }
 }
 

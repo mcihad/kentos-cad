@@ -24,9 +24,6 @@ use crate::entity::{Entity, Vec2};
 /// Writes one NURBS curve on a named layer.
 pub const CAD_NURBS_CREATE: &str = "cad.nurbs.create";
 pub const CAD_NURBS_CREATE_VERSION: u32 = 1;
-/// The most fit points a closed curve is built through (its system is solved whole).
-pub const MAX_CLOSED_FIT_POINTS: usize = 1000;
-
 /// How the curve is given.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -117,7 +114,7 @@ pub struct NurbsCreate {
     /// from the current line type. Absent: its layer's (katmana göre).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line_type: Option<crate::layer::LineType>,
-    /// GIS attributes, text in v1. Absent: none.
+    /// Attributes, text in v1. Absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attrs: Option<BTreeMap<String, String>>,
     /// The text shown beside it (`EntityBase.label`). Absent: none.

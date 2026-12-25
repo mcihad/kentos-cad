@@ -1,5 +1,5 @@
 //! Painting the drawing's text: which labels may show in the view, a piece and a line of a text, the
-//! texts themselves, grid north and the scale bar or the axes.
+//! texts themselves, the axes.
 
 use super::*;
 
@@ -10,7 +10,7 @@ impl Labels<'_> {
     pub(super) fn near_view(&self, spot: &LabelSpot) -> bool {
         let area = Size::new(self.view.width as f32, self.view.height as f32);
         let margin = self.margin.get();
-        let scale = self.view.map_px() as f32;
+        let scale = self.view.scale as f32;
         let letters = |text: &str, height: f64| {
             (text.chars().count() as f32 * 0.8 + 2.0) * height as f32 * scale
         };
@@ -49,11 +49,7 @@ impl Labels<'_> {
                 *at,
                 area.width.max(area.height) / 4.0 + *height as f32 * scale * 4.0,
             ),
-            LabelSpot::Placed { at, .. }
-            | LabelSpot::PlacedLine { at, .. }
-            | LabelSpot::PlacedLetter { at, .. }
-            | LabelSpot::Cell { at, .. } => (*at, area.width.max(area.height) / 4.0),
-            LabelSpot::PlacedCallout { .. } => return true,
+            LabelSpot::Cell { at, .. } => (*at, area.width.max(area.height) / 4.0),
         };
         let [x, y] = self.view.world_to_screen(at);
         let (x, y) = (x as f32, y as f32);
@@ -266,51 +262,45 @@ impl Labels<'_> {
         }
     }
 
-    /// The texts, then grid north and the scale bar or the axes.
+    /// The texts, then the axes.
     pub(super) fn paint(&self, frame: &mut impl Ink) {
         self.paint_texts(frame, 0.0);
         self.paint_marks(frame);
     }
 
-    /// Grid north and the scale bar over the text, or a CAD project's coordinate axes, as the web's overlay
-    /// (map_marks.rs); a sheet's map has its own, a twisted view draws them on its own camera.
+    /// The coordinate axes over the text (map_marks.rs); a sheet's map has its own, a twisted view draws them on its
+    /// own camera.
     pub(super) fn paint_marks(&self, frame: &mut impl Ink) {
         if self.fence.is_none() && self.turned.is_none() {
             self.marks_of(frame, &self.view);
         }
     }
 
-    /// Grid north and the scale bar or the axes of `camera`: through the drawing area's renderer when its labels go
+    /// The axes of `camera`: through the drawing area's renderer when its labels go
     /// there (`marks`, docs/adr/9214), else on `frame`. Without them the renderer's are taken away.
     pub(super) fn marks_of(&self, frame: &mut impl Ink, camera: &Camera) {
-        let Some(lift) = self.map_marks else {
+        if !self.screen_marks {
             if let Some(slot) = &self.marks {
                 slot.clear();
             }
             return;
-        };
-        // The scene's marks by the project's type, the axes' names by its axes (a Harita project's are the
-        // surveyor's in a CAD scene, docs/adr/9397).
+        }
         let marks = crate::map_marks::Marks {
-            map: self.doc.settings().project_type() != Some(kentos_commands::Workspace::Cad),
-            axes: self.format.axes,
             ucs: self.format.ucs,
             ghost: self.ghost_axes,
-            lift,
-            per_unit: crate::map_marks::metres_per_unit(self.doc.settings(), camera),
         };
         match &self.marks {
             Some(slot) => {
                 let mut gpu = crate::gpu_frame::GpuFrame::on_screen(frame.size());
                 crate::map_marks::paint(&mut gpu, camera, &self.colors, &marks);
-                slot.put(gpu.finish(), camera.map_px());
+                slot.put(gpu.finish(), camera.scale);
             }
             None => frame.marks(camera, &self.colors, &marks),
         }
     }
 
     /// What the screen's marks depend on (labels/layer.rs draws them again when it changes): the view, the area's
-    /// size, the lift and the look.
+    /// size and the look.
     pub(super) fn marks_key(&self, size: Size) -> u64 {
         use std::hash::{Hash, Hasher};
         let mut key = std::collections::hash_map::DefaultHasher::new();
@@ -327,11 +317,8 @@ impl Labels<'_> {
             c.twist.to_bits(),
             size.width.to_bits(),
             size.height.to_bits(),
-            self.map_marks.map(f32::to_bits),
+            self.screen_marks,
         )
-            .hash(&mut key);
-        crate::map_marks::metres_per_unit(self.doc.settings(), c)
-            .to_bits()
             .hash(&mut key);
         format!("{:?}{:?}", self.colors, self.format).hash(&mut key);
         key.finish()
@@ -347,8 +334,6 @@ impl Labels<'_> {
         };
         let _ = size;
         let layers = self.doc.layers();
-        // The label engine's label being drawn: its frame's look (docs/adr/0212 §3.8).
-        let mut current: Option<Placed> = None;
         // The tables whose cells' fills are drawn this frame (docs/adr/0327 §1): under their words, once.
         let mut filled: std::collections::HashSet<Slot> = std::collections::HashSet::new();
         // The last table's shape as its table style draws it (docs/adr/1127 §1): its cells come one after another.
@@ -362,9 +347,8 @@ impl Labels<'_> {
         let frame = &mut Counted { ink: frame, ops: 0 };
         // A table's look besides its words, once a painting (`cells_print`).
         let tables: RefCell<HashMap<usize, u64>> = RefCell::default();
-        let parts = self.spots.parts.iter().map(|p| (p, true));
-        for (part, own) in parts.chain(std::iter::once((&self.spots.placed, false))) {
-            let mut kept = memo.as_deref_mut().filter(|_| own);
+        for part in &self.spots.parts {
+            let mut kept = memo.as_deref_mut();
             let of = part.first().map(|(spot, _)| slot_of(spot));
             let made = (self.bands.borrow().len(), frame.ops);
             if let (Some(m), Some(slot)) = (kept.as_deref_mut(), of)
@@ -392,10 +376,6 @@ impl Labels<'_> {
                 let slot = match spot {
                     LabelSpot::Dimension { slot, .. }
                     | LabelSpot::Text { slot, .. }
-                    | LabelSpot::Placed { slot, .. }
-                    | LabelSpot::PlacedLine { slot, .. }
-                    | LabelSpot::PlacedLetter { slot, .. }
-                    | LabelSpot::PlacedCallout { slot, .. }
                     | LabelSpot::PieceText { slot, .. }
                     | LabelSpot::PieceDimension { slot, .. }
                     | LabelSpot::Line { slot, .. }
@@ -920,88 +900,6 @@ impl Labels<'_> {
                             &face,
                             default,
                         );
-                    }
-                    (
-                        LabelSpot::Placed {
-                            at,
-                            angle,
-                            width,
-                            height,
-                            class,
-                            state,
-                            ..
-                        },
-                        entity,
-                    ) => {
-                        current = self.placed_frame(entity, layer, *class, *state, slot);
-                        if let Some(c) = &current {
-                            self.placed_backdrop(
-                                frame,
-                                c,
-                                *at,
-                                *angle,
-                                *width as f32,
-                                *height as f32,
-                                false,
-                            );
-                        }
-                    }
-                    (
-                        LabelSpot::PlacedLine {
-                            at,
-                            angle,
-                            size,
-                            text,
-                            ..
-                        },
-                        _,
-                    ) => {
-                        if let Some(c) = current.as_ref().filter(|c| c.slot == slot) {
-                            self.placed_text(frame, c, text, *at, *angle, *size as f32);
-                        }
-                    }
-                    (
-                        LabelSpot::PlacedLetter {
-                            at,
-                            angle,
-                            size,
-                            letter,
-                            advance,
-                            ..
-                        },
-                        _,
-                    ) => {
-                        if let Some(c) = current.as_ref().filter(|c| c.slot == slot) {
-                            self.placed_backdrop(
-                                frame,
-                                c,
-                                *at,
-                                *angle,
-                                *advance as f32,
-                                *size as f32,
-                                true,
-                            );
-                            let mut buf = [0u8; 4];
-                            self.placed_text(
-                                frame,
-                                c,
-                                letter.encode_utf8(&mut buf),
-                                *at,
-                                *angle,
-                                *size as f32,
-                            );
-                        }
-                    }
-                    (LabelSpot::PlacedCallout { from, to, .. }, _) => {
-                        if let Some(c) = current.as_ref().filter(|c| c.slot == slot) {
-                            let (a, b) = (self.screen(*from), self.screen(*to));
-                            let pts = if c.manhattan {
-                                vec![a, Point::new(b.x, a.y), b]
-                            } else {
-                                vec![a, b]
-                            };
-                            frame.stroke_line(&pts, false, c.callout, Some(c.slot));
-                        }
                     }
                     (LabelSpot::Dimension { .. } | LabelSpot::Text { .. }, _) => {}
                     _ => {}

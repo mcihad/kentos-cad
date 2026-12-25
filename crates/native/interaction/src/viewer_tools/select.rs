@@ -50,10 +50,9 @@ mod opening;
 #[path = "select_tag.rs"]
 mod tag;
 use crate::log::Level;
-use crate::neighbours;
 use crate::points;
 use crate::prompt::Prompt;
-use crate::tool::{Context, DataRegion, Pointer, Preview, Stroke, Tag, Tone, ViewChange};
+use crate::tool::{Context, Pointer, Preview, Stroke, Tag, Tone};
 
 /// How far the pointer must move with the button down to draw a box, logical pixels.
 const DRAG_THRESHOLD: f64 = 4.0;
@@ -134,8 +133,7 @@ pub struct Select {
     tracking: Option<Tracking>,
     /// The object as the grip would leave it, for the preview.
     moved: Option<Shape>,
-    /// The neighbours as the grip would leave them (Topolojik düzenleme,
-    /// docs/adr/0160), for the preview.
+    /// The other objects as their grips would leave them, for the preview.
     follow: Vec<Shape>,
     /// What follows the grip's objects (a dimension set's members added, changed and removed; an opening, a space):
     /// drawn with the preview, nothing written (docs/adr/0695, 0729).
@@ -177,7 +175,6 @@ struct GripTag {
     /// Where the pointer is.
     at: Vec2,
     z: Option<f64>,
-    shared: Option<usize>,
 }
 
 impl Select {
@@ -430,13 +427,6 @@ impl Select {
                 } else {
                     cx.selection.set(ids);
                 }
-                // The data layers' rows in the box are the host's to read (docs/adr/9103 §5).
-                cx.view_changes
-                    .push(ViewChange::DataSelect(DataRegion::Box {
-                        a: start.world,
-                        b: current.world,
-                        crossing,
-                    }));
             }
             _ => {
                 // Every object the click could mean, the most specific first (docs/adr/0187 §1):
@@ -447,7 +437,6 @@ impl Select {
                     pick_sub(p.raw, candidates, cx);
                     return;
                 }
-                let missed = candidates.is_empty();
                 match candidates.first().copied() {
                     Some(hit) if p.shift => {
                         cx.selection.toggle(hit);
@@ -461,14 +450,6 @@ impl Select {
                     }
                     None if !p.shift => cx.selection.clear(),
                     None => {}
-                }
-                // No object of the drawing: the row of a data layer under the click, the host's to read (docs/adr/9103 §5).
-                if missed {
-                    cx.view_changes
-                        .push(ViewChange::DataSelect(DataRegion::Point {
-                            at: p.raw,
-                            reach: cx.pick_tolerance(),
-                        }));
                 }
             }
         }
@@ -661,7 +642,7 @@ impl Select {
     }
 
     /// A grip mode's letter or value (docs/adr/0280), else a typed point:
-    /// the grip goes there, relative to the base point (`@dY,dX`).
+    /// the grip goes there, relative to the base point (`@dX,dY`).
     pub fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
         // A parameter's grip takes its value, or a point (docs/adr/0319 §1).
         if let Some(mut g) = self.param.take() {
@@ -838,24 +819,13 @@ impl Select {
             );
             return;
         }
-        if let Some((input, follow)) = grip_input(&moved, copy, &grips, dx, dy, cx) {
-            // Kilitli komşuda durdur (docs/adr/1261): the boundary is not split; the grip stays where it was.
-            if let Some(n) = follow
-                .as_ref()
-                .filter(|n| cx.draft.topology_stop_on_locked && n.locked > 0)
-            {
-                cx.say(Level::Warn, neighbours::stopped(n.locked));
-                return;
-            }
+        if let Some(input) = grip_input(&moved, copy, &grips, dx, dy, cx) {
             let result = edit::execute(&mut ExecutionContext::new(cx.doc), input);
-            if points::written(result, cx).is_some() {
-                neighbours::say(follow.as_ref(), cx);
-                if copy {
-                    cx.say(
-                        Level::Success,
-                        format!("{} nesne kopyalandı (Esnet).", moved.len()),
-                    );
-                }
+            if points::written(result, cx).is_some() && copy {
+                cx.say(
+                    Level::Success,
+                    format!("{} nesne kopyalandı (Esnet).", moved.len()),
+                );
             }
         }
         if let Some(mut g) = keep {
@@ -886,7 +856,7 @@ impl Select {
         }
     }
 
-    /// What the grip would do at `point`: Esnet's objects and their neighbours, a transform's ghosts and tag.
+    /// What the grip would do at `point`: Esnet's objects, a transform's ghosts and tag.
     fn see_grip(&mut self, point: Vec2, cx: &Context<'_>) {
         let Some(g) = &self.grip else {
             return;
@@ -929,7 +899,7 @@ impl Select {
             let mut settled = false;
             // The bonds refuse a drag as they refuse its write: they are marked as the grip moves (docs/adr/0790 §1).
             if !g.modes.copy
-                && let Some((input, _)) = grip_input(&moved, false, &grips, dx, dy, cx)
+                && let Some(input) = grip_input(&moved, false, &grips, dx, dy, cx)
             {
                 settled = kentos_native_application::edit::updates_need_settlement(cx.doc, &input);
                 let (planned, followers) = if settled {
@@ -1015,13 +985,6 @@ impl Select {
                 .map(|(slot, before, after)| (*slot, shape(before), shape(after)))
                 .collect();
             if !g.modes.copy {
-                self.follow = if settled {
-                    Vec::new()
-                } else {
-                    neighbours::neighbours_of(cx, &edits)
-                        .map(|n| n.shapes)
-                        .unwrap_or_default()
-                };
                 // A wall's dimension rows, openings and spaces follow it in the same step: shown before it is written.
                 let updates: Vec<(Slot, kentos_commands::Entity)> = moved
                     .iter()
@@ -1043,7 +1006,7 @@ impl Select {
                 };
                 crate::wall_dimensions::append_followers(&mut self.followers, &followers, cx);
             }
-            // The first object as `moved`, the others with the neighbours: all alike, dashed.
+            // The first object as `moved`, the others beside it: all alike, dashed.
             let mut shapes = edits.into_iter().map(|(_, _, after)| after);
             self.moved = shapes.next();
             self.follow.extend(shapes);
@@ -1113,7 +1076,7 @@ impl Select {
                     ..Preview::default()
                 });
             }
-            // Resting on the grip of a vertex: its elevation and its shared corner (docs/adr/0142, 0160).
+            // Resting on the grip of a vertex: its elevation (docs/adr/0142).
             let Some(tag) = self.hover_grip else {
                 // The selected opening's or wall's temporary dimensions (docs/adr/0701, 0710).
                 if self.start.is_some() {
@@ -1128,19 +1091,18 @@ impl Select {
                 return (!self.column_temporary.sides.is_empty())
                     .then(|| self.column_temporary.preview.clone());
             };
-            let mut lines: Vec<String> = tag
+            let lines: Vec<String> = tag
                 .z
                 .map(|z| elevation_line(z, format))
                 .into_iter()
                 .collect();
-            lines.extend(tag.shared.map(|n| format!("{n} nesnenin köşesi")));
             return Some(Preview {
                 tag: Some(Tag { at: tag.at, lines }),
                 ..Preview::default()
             });
         };
         let mut strokes = Vec::new();
-        // The objects and the neighbours that follow them (docs/adr/0160 §5), alike.
+        // The objects, alike.
         for shape in self.moved.iter().chain(&self.follow) {
             strokes.extend(Outline::of(shape, Some([4.0, 3.0]), 1.5, Tone::Accent).strokes);
         }
@@ -1220,25 +1182,19 @@ fn grip_tag_at(p: &Pointer, cx: &Context<'_>) -> Option<GripTag> {
     let ids = cx.selection.ids();
     // A selection past the grips' limit has none to rest on, and is not looked through.
     if ids.len() > GRIP_LIMIT
-        || (!cx.draft.topology
-            && !ids
-                .iter()
-                .any(|slot| doc.get(*slot).is_some_and(elevation::has_any)))
+        || !ids
+            .iter()
+            .any(|slot| doc.get(*slot).is_some_and(elevation::has_any))
     {
         return None;
     }
-    let (slot, index, at) = grip_at(p.screen, cx)?;
+    let (slot, index, _) = grip_at(p.screen, cx)?;
     let e = doc.get(slot)?;
     if mid_grip_segment(&shape(e), index).is_some() {
         return None;
     }
     let z = grip_z(slot, index, cx);
-    let shared = neighbours::corner_count(cx, slot, at);
-    (z.is_some() || shared.is_some()).then_some(GripTag {
-        at: p.world,
-        z,
-        shared,
-    })
+    z.is_some().then_some(GripTag { at: p.world, z })
 }
 
 /// The elevation of the vertex the grip `index` of the object at `slot`
@@ -1303,8 +1259,8 @@ pub fn sub_line(doc: &kentos_domain::Document, selection: &crate::Selection) -> 
     ))
 }
 
-/// Esnet's write of the objects a grip moved (`stretched`): each one's new geometry (a copy with Kopya), and the
-/// neighbours sharing what moved in the same step (docs/adr/0160 §6); a copy has none. What the commit writes and the
+/// Esnet's write of the objects a grip moved (`stretched`): each one's new geometry (a copy with Kopya). What the
+/// commit writes and the
 /// drag plans (docs/adr/0790 §1).
 fn grip_input(
     moved: &[(Slot, kentos_commands::Entity, kentos_commands::Entity)],
@@ -1313,7 +1269,7 @@ fn grip_input(
     dx: f64,
     dy: f64,
     cx: &Context<'_>,
-) -> Option<(EntitiesEdit, Option<neighbours::Neighbours>)> {
+) -> Option<EntitiesEdit> {
     let mut changes = Vec::with_capacity(moved.len());
     for (slot, before, after) in moved {
         let (Some(uid), Some(geometry)) = (cx.doc.uid(*slot), edit_geometry(shape(after))) else {
@@ -1350,23 +1306,10 @@ fn grip_input(
     if changes.is_empty() {
         return None;
     }
-    let edits: Vec<(Slot, Shape, Shape)> = moved
-        .iter()
-        .map(|(slot, before, after)| (*slot, shape(before), shape(after)))
-        .collect();
-    let follow = if copy {
-        None
-    } else {
-        neighbours::neighbours_of(cx, &edits)
-    };
-    changes.extend(follow.iter().flat_map(|n| n.changes.iter().cloned()));
-    Some((
-        EntitiesEdit {
-            operation: EditOperation::Grip,
-            changes,
-            mixed_dimensions: None,
-            expected_revision: None,
-        },
-        follow,
-    ))
+    Some(EntitiesEdit {
+        operation: EditOperation::Grip,
+        changes,
+        mixed_dimensions: None,
+        expected_revision: None,
+    })
 }

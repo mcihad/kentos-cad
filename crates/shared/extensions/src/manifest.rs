@@ -1,4 +1,4 @@
-//! The manifest v1, `manifest.json` (plan/eklenti.md §3.2, docs/adr/8057 §1): who the extension is, what it adds and
+//! The manifest v1, `manifest.json` (docs/adr/8057 §1): who the extension is, what it adds and
 //! what it asks to do. Read strictly: an unknown field is refused, since an agent that invents a key must hear so at the
 //! place it wrote it; that is why discovery, links, dependencies, the preview channel and retirement are optional fields
 //! of v1 from the first day (D9). Every broken rule is a [`Problem`] with a stable code, the JSON pointer and the fix in
@@ -399,9 +399,6 @@ pub struct ExpressionExample {
     pub expect: serde_json::Value,
 }
 
-/// The most examples an expression function gives, and the most arguments one call has.
-pub const MOST_EXPRESSION_EXAMPLES: usize = 10;
-
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -618,19 +615,6 @@ pub enum DataSourceKind {
     Geopackage,
 }
 
-impl DataSourceKind {
-    /// Its layers must be named (a service's layers or collections).
-    fn names_layers(self) -> bool {
-        matches!(
-            self,
-            DataSourceKind::Wms
-                | DataSourceKind::Wmts
-                | DataSourceKind::Wfs
-                | DataSourceKind::OgcapiFeatures
-        )
-    }
-}
-
 /// The capability vocabulary v1, fixed in ADIM 16; widening it is a new version.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -764,6 +748,17 @@ impl Capability {
         }
     }
 
+    /// Whether this KentOS runs what it lets the extension do: a capability only a contribution of
+    /// [`Manifest::left_out`] needs is read and not given.
+    pub fn is_supported(self) -> bool {
+        !matches!(
+            self,
+            Capability::ProcessingProvider
+                | Capability::ExpressionProvider
+                | Capability::DataSource
+        )
+    }
+
     /// Asked for by what the manifest adds (a ribbon tab, a panel …), not by what the code may do.
     fn is_contribution(self) -> bool {
         matches!(
@@ -838,10 +833,7 @@ pub enum FileRole {
     Translation,
     PythonProject,
     PythonLock,
-    ToolDescriptor,
     PanelDefinition,
-    Form,
-    GeoPackage,
     /// An audit rule's examples (`kentos.auditExamples` 1).
     AuditExamples,
 }
@@ -1427,51 +1419,6 @@ impl Checker<'_> {
     }
 }
 
-/// An expression function's examples (docs/adr/8057 §78): at most ten; each call's arguments at most ten, every one and
-/// the value expected a plain value (text, number, true/false or null), as an expression gives and takes.
-fn expression_examples(c: &mut Checker<'_>, at: &str, examples: &[ExpressionExample]) {
-    let plain = |v: &serde_json::Value| !(v.is_array() || v.is_object());
-    if examples.len() > MOST_EXPRESSION_EXAMPLES {
-        c.add(
-            "manifest_expression_example",
-            format!("{at}/examples"),
-            format!(
-                "En çok {MOST_EXPRESSION_EXAMPLES} örnek ({} var).",
-                examples.len()
-            ),
-        );
-    }
-    for (j, example) in examples.iter().enumerate() {
-        let here = format!("{at}/examples/{j}");
-        if let Some(title) = &example.title {
-            c.line(&format!("{here}/title"), "Örneğin adı", title, 80);
-        }
-        if example.args.len() > MOST_EXPRESSION_EXAMPLES {
-            c.add(
-                "manifest_expression_example",
-                format!("{here}/args"),
-                format!("Bir çağrı en çok {MOST_EXPRESSION_EXAMPLES} argüman alır."),
-            );
-        }
-        for (k, arg) in example.args.iter().enumerate() {
-            if !plain(arg) {
-                c.add(
-                    "manifest_expression_example",
-                    format!("{here}/args/{k}"),
-                    "Argüman düz bir değer olmalı: metin, sayı, true/false ya da null.".to_owned(),
-                );
-            }
-        }
-        if !plain(&example.expect) {
-            c.add(
-                "manifest_expression_example",
-                format!("{here}/expect"),
-                "Beklenen düz bir değer olmalı: metin, sayı, true/false ya da null.".to_owned(),
-            );
-        }
-    }
-}
-
 impl Manifest {
     /// Reads `manifest.json` and checks it: every rule's problem at once, or the one that keeps it from being read.
     pub fn parse(text: &str) -> Result<Manifest, Vec<Problem>> {
@@ -1561,7 +1508,35 @@ impl Manifest {
         })
     }
 
-    /// The handlers: (JSON pointer, `module.path:function`).
+    /// What it adds that this KentOS does not run, each with its JSON pointer and what it is: a package written for an
+    /// older KentOS opens, and these are left out.
+    pub fn left_out(&self) -> Vec<(String, &'static str)> {
+        let e = &self.entrypoints;
+        let mut out = Vec::new();
+        for (list, count, what) in [
+            (
+                "entrypoints/processing",
+                e.processing.len(),
+                "İşlemler aracı",
+            ),
+            (
+                "entrypoints/expressions",
+                e.expressions.len(),
+                "ifade işlevi",
+            ),
+            ("entrypoints/forms", e.forms.len(), "form"),
+            (
+                "contributions/dataSources",
+                self.contributions.data_sources.len(),
+                "veri kaynağı",
+            ),
+        ] {
+            out.extend((0..count).map(|i| (format!("/{list}/{i}"), what)));
+        }
+        out
+    }
+
+    /// The handlers of what KentOS runs: (JSON pointer, `module.path:function`).
     pub fn handlers(&self) -> Vec<(String, &str)> {
         let e = &self.entrypoints;
         let mut out = Vec::new();
@@ -1577,28 +1552,17 @@ impl Manifest {
                 x.handler.as_str(),
             )
         }));
-        out.extend(e.processing.iter().enumerate().map(|(i, x)| {
-            (
-                format!("/entrypoints/processing/{i}/handler"),
-                x.handler.as_str(),
-            )
-        }));
         out.extend(e.audits.iter().enumerate().map(|(i, x)| {
             (
                 format!("/entrypoints/audits/{i}/handler"),
                 x.handler.as_str(),
             )
         }));
-        out.extend(e.expressions.iter().enumerate().map(|(i, x)| {
-            (
-                format!("/entrypoints/expressions/{i}/handler"),
-                x.handler.as_str(),
-            )
-        }));
         out
     }
 
-    /// Every file the manifest names, where and what (icons by name are built in, not files).
+    /// Every file the manifest names, where and what (icons by name are built in, not files; what
+    /// [`Manifest::left_out`] names is not read).
     pub fn references(&self) -> Vec<Reference> {
         let mut out = Vec::new();
         let mut add = |at: String, path: &str, role: FileRole| {
@@ -1663,13 +1627,6 @@ impl Manifest {
                 );
             }
         }
-        for (i, x) in e.processing.iter().enumerate() {
-            add(
-                format!("/entrypoints/processing/{i}/descriptor"),
-                &x.descriptor,
-                FileRole::ToolDescriptor,
-            );
-        }
         for (i, x) in e.panels.iter().enumerate() {
             add(
                 format!("/entrypoints/panels/{i}/definition"),
@@ -1685,13 +1642,6 @@ impl Manifest {
                     FileRole::AuditExamples,
                 );
             }
-        }
-        for (i, x) in e.forms.iter().enumerate() {
-            add(
-                format!("/entrypoints/forms/{i}/definition"),
-                &x.definition,
-                FileRole::Form,
-            );
         }
         let k = &self.contributions;
         for (i, tab) in k.ribbon_tabs.iter().enumerate() {
@@ -1713,15 +1663,6 @@ impl Manifest {
                     format!("/contributions/contextMenus/{i}/icon"),
                     icon,
                     FileRole::Icon,
-                );
-            }
-        }
-        for (i, source) in k.data_sources.iter().enumerate() {
-            if let Some(file) = &source.file {
-                add(
-                    format!("/contributions/dataSources/{i}/file"),
-                    file,
-                    FileRole::GeoPackage,
                 );
             }
         }
@@ -1817,5 +1758,5 @@ mod reach;
 #[cfg(test)]
 mod tests;
 
-// The type's methods by topic (plan/bakim.md BK-40).
+// The type's methods by topic.
 mod checks;

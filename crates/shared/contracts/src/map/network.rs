@@ -5,7 +5,7 @@
 //! drawing's objects make each time it is asked (the shared core's
 //! `ops::network`), never a copy of them; a road's design alignment is
 //! another kind of data (docs/adr/0209 Bağlam). Here are the kinds, the
-//! limits and the rules a file, a command and the server check alike.
+//! limits and the rules a file and a command check alike.
 
 use serde::{Deserialize, Serialize};
 
@@ -532,7 +532,7 @@ fn expression_problem(e: &Option<String>, what: &str) -> Option<String> {
 }
 
 impl NetworkDef {
-    /// What is wrong with the network, in the words a file, a command and the server say it; none when it holds.
+    /// What is wrong with the network, in the words a file and a command say it; none when it holds.
     pub fn problem(&self) -> Option<String> {
         if !network_id_holds(&self.id) {
             return Some(format!(
@@ -1012,59 +1012,6 @@ impl NetworkDef {
             || self.closures.as_ref().is_some_and(|c| c.hours.is_some())
     }
 
-    /// The names of its costs in the tools' order: the length first.
-    pub fn cost_names(&self) -> Vec<&str> {
-        std::iter::once(LENGTH_COST)
-            .chain(self.costs.iter().map(|c| c.name.as_str()))
-            .collect()
-    }
-
-    /// The short name of cost `c`'s unit in a result's column (docs/adr/9355): “m” for the length (written in metres),
-    /// “sn” for a speed's time (written in seconds), a field's own; none for a field without one.
-    pub fn column_unit(&self, c: usize) -> Option<&str> {
-        match c {
-            0 => Some("m"),
-            c => match self.costs.get(c - 1) {
-                Some(k) if k.kind == NetworkCostKind::Speed => Some("sn"),
-                Some(k) if !k.unit.is_empty() => Some(k.unit.as_str()),
-                _ => None,
-            },
-        }
-    }
-
-    /// A result's column for cost `c` (docs/adr/9355): its name with its unit, “Uzunluk (m)”, “Süre (sn)”.
-    pub fn cost_column(&self, c: usize) -> String {
-        let name = self
-            .cost_names()
-            .get(c)
-            .copied()
-            .unwrap_or_default()
-            .to_owned();
-        self.column_unit(c)
-            .map_or_else(|| name.clone(), |u| format!("{name} ({u})"))
-    }
-
-    /// A value of cost `c` in its column's unit (docs/adr/9355): a speed's minutes as seconds, the others as they are.
-    pub fn column_value(&self, c: usize, v: f64) -> f64 {
-        match self.costs.get(c.wrapping_sub(1)) {
-            Some(k) if c > 0 && k.kind == NetworkCostKind::Speed => v * 60.0,
-            _ => v,
-        }
-    }
-
-    /// The unit of the breaks of a service area over cost `c`, as its columns name it (docs/adr/9355): metres for the
-    /// length, minutes for a speed (as the breaks are given), a field's own; none for a field without one.
-    pub fn breaks_unit(&self, c: usize) -> Option<&str> {
-        match c {
-            0 => Some("m"),
-            c => match self.costs.get(c - 1) {
-                Some(k) if k.kind == NetworkCostKind::Speed => Some("dk"),
-                Some(k) if !k.unit.is_empty() => Some(k.unit.as_str()),
-                _ => None,
-            },
-        }
-    }
-
     /// The layers it reads (edges, then junctions, then turns), each once in its first place.
     pub fn layers(&self) -> Vec<&str> {
         let mut out: Vec<&str> = Vec::new();
@@ -1274,14 +1221,6 @@ pub fn sanitized_networks(networks: Vec<NetworkDef>) -> Vec<NetworkDef> {
     kept
 }
 
-/// The id a new network takes: the first free `ag-N`.
-pub fn next_network_id(networks: &[NetworkDef]) -> String {
-    (1..)
-        .map(|n| format!("ag-{n}"))
-        .find(|id| !networks.iter().any(|o| o.id == *id))
-        .unwrap_or_else(|| "ag".to_owned())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1323,12 +1262,10 @@ mod tests {
     }
 
     #[test]
-    fn a_road_network_holds_and_its_costs_start_with_the_length() {
+    fn a_road_network_holds() {
         let n = road();
         assert_eq!(n.problem(), None);
-        assert_eq!(n.cost_names(), vec!["Uzunluk", "Süre"]);
         assert_eq!(networks_problem(std::slice::from_ref(&n)), None);
-        assert_eq!(next_network_id(&[n]), "ag-2");
     }
 
     #[test]

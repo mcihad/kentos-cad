@@ -19,7 +19,6 @@ use crate::store::labels::{
     LABEL_CELL, LABEL_PARAGRAPH_MASK, LABEL_PIECE_DIMENSION, LABEL_PIECE_LEADER, LABEL_PIECE_LINE,
     LABEL_PIECE_TEXT, LABEL_STRIDE,
 };
-use crate::store::placing::{PlaceOptions, Shown};
 use crate::text::width_em;
 use crate::vec2::Vec2;
 use kentos_num::{PI, cos, maximum, minimum, sin};
@@ -39,23 +38,13 @@ pub enum LabelSize {
 }
 
 impl LabelSize {
-    /// The setting's value (`graphics.annotationSize`): `legible`, `true`, `screen`; `type`, the
-    /// project's type's own, is Kaybolmasın here ([`LabelSize::for_project`] knows the type). Gerçek boy
-    /// is the paper's rule (docs/adr/0626 §6).
+    /// The setting's value (`graphics.annotationSize`): `legible`, `screen`, else Gerçek boy, the paper's rule
+    /// (docs/adr/0626 §6).
     pub fn of(name: &str, plot_scale: f64) -> LabelSize {
         match name {
-            "true" => LabelSize::Print,
+            "legible" => LabelSize::Legible,
             "screen" => LabelSize::Screen { plot_scale },
-            _ => LabelSize::Legible,
-        }
-    }
-
-    /// [`LabelSize::of`] for a project of its type (docs/adr/0626 §6): `type` is Gerçek boy in a
-    /// CAD project, Kaybolmasın in a CBS one.
-    pub fn for_project(name: &str, plot_scale: f64, cad: bool) -> LabelSize {
-        match name {
-            "type" if cad => LabelSize::Print,
-            _ => LabelSize::of(name, plot_scale),
+            _ => LabelSize::Print,
         }
     }
 }
@@ -96,52 +85,16 @@ impl Store {
         scale: f64,
         editing: Option<f64>,
         size: LabelSize,
-        options: PlaceOptions,
-    ) -> Shown {
-        self.labels_shown_in(view, scale, editing, size, options, None)
+    ) -> Vec<f64> {
+        flat(&self.labels_shown_parts(view, scale, editing, size, None, None, None))
     }
 
-    /// [`Store::labels_shown`] with the layers a view of its own shows (docs/adr/0523 §2: a split area's
-    /// view with a theme): `shown` says of each layer id whether its labels are placed, in place of the
-    /// layer table's visibility; none is the table's.
-    pub fn labels_shown_in(
-        &self,
-        view: &Bounds,
-        scale: f64,
-        editing: Option<f64>,
-        size: LabelSize,
-        options: PlaceOptions,
-        shown: Option<&dyn Fn(&str) -> bool>,
-    ) -> Shown {
-        self.labels_shown_after(view, scale, editing, size, options, shown, None)
-            .0
-    }
-
-    /// [`Store::labels_shown_in`] for a view that moved a little since `prior` (docs/adr/0533 §3), with where
-    /// these labels went.
-    #[allow(clippy::too_many_arguments)]
-    pub fn labels_shown_after(
-        &self,
-        view: &Bounds,
-        scale: f64,
-        editing: Option<f64>,
-        size: LabelSize,
-        options: PlaceOptions,
-        shown: Option<&dyn Fn(&str) -> bool>,
-        prior: Option<&super::placing::Prior>,
-    ) -> (Shown, super::placing::Prior) {
-        self.labels_shown_parts(
-            view, scale, editing, size, options, shown, prior, None, None,
-        )
-        .flat()
-    }
-
-    /// [`Store::labels_shown_after`] in parts (docs/adr/0786 §1): under true sizes and the paper's, where no text
-    /// keeps apart from another, object by object (each its records, as grown, and the boxes its texts hold against
-    /// the labels), taken from `memo` while the object and what it is read with stay; under a rule whose texts keep
-    /// apart, one part of them all. A table's cells start inside `cells` (but its first, §2), when given. The label
-    /// engine places the objects' labels after them, as before. Put together ([`ShownParts::flat`]) the parts are
-    /// the records the whole read gives, to the bit.
+    /// [`Store::labels_shown`] in parts, in the document's order, each with its object's id (docs/adr/0786 §1): under
+    /// true sizes and the paper's, where no text keeps apart from another, object by object (each its records, as
+    /// grown), taken from `memo` while the object and what it is read with stay; under a rule whose texts keep apart,
+    /// one part of them all, its id NaN. A table's cells start inside `cells` (but its first, §2), when given. `shown`
+    /// says of each layer id whether a view of its own shows it (docs/adr/0523 §2), in place of the layer table's
+    /// visibility; none is the table's. Put together the parts are the records the whole read gives, to the bit.
     #[allow(clippy::too_many_arguments)]
     pub fn labels_shown_parts(
         &self,
@@ -149,12 +102,10 @@ impl Store {
         scale: f64,
         editing: Option<f64>,
         size: LabelSize,
-        options: PlaceOptions,
         shown: Option<&dyn Fn(&str) -> bool>,
-        prior: Option<&super::placing::Prior>,
         cells: Option<&Bounds>,
         memo: Option<&mut super::label_memo::LabelMemo>,
-    ) -> ShownParts {
+    ) -> Vec<(f64, Part)> {
         let mask: Option<Vec<bool>> =
             shown.map(|f| self.layer_names().into_iter().map(f).collect());
         // Kaybolmasın never drops a text for being large: zooming in made every text past 240 px vanish under the
@@ -169,7 +120,7 @@ impl Store {
             0.0
         };
         let px = (min_px, max_px);
-        let parts: Vec<(f64, Part)> = if matches!(size, LabelSize::True | LabelSize::Print) {
+        if matches!(size, LabelSize::True | LabelSize::Print) {
             // Object by object: a text's group is its object's (`group_key`), and none keeps apart.
             let items = self.label_items(view, editing, mask.as_deref());
             let make = |it: &super::Item, old: Option<&TableKept>| {
@@ -210,25 +161,13 @@ impl Store {
             let groups = self.groups(&records, scale, size);
             let kept = keep_apart(&groups, view, scale);
             vec![(f64::NAN, part(&records, &groups, &kept))]
-        };
-        // The texts as shown keep the objects' labels off them (docs/adr/0212 §3.5).
-        let fixed: Vec<Vec<Vec2>> = parts
-            .iter()
-            .flat_map(|(_, p)| p.outlines.iter().cloned())
-            .collect();
-        let (placed, prior) =
-            self.place_labels_after_in(view, scale, &fixed, options, prior, mask.as_deref());
-        ShownParts {
-            parts,
-            placed,
-            prior,
         }
     }
 
     /// A table's parts by its blocks of rows (docs/adr/0786 §2), its cells near `near`, with what they were made of:
     /// a block whose words stay in a table that stays but for its words (`old`) is its part as it was, the other
     /// blocks are laid out alone, their records as the whole read gives them (each cell's place, its factor and the
-    /// table's first cell as the point it grows about, the table's box held on its first part); else the whole read.
+    /// table's first cell as the point it grows about); else the whole read.
     fn table_parts(
         &self,
         it: &super::Item,
@@ -317,15 +256,7 @@ impl Store {
             }
             let parts: Vec<(usize, Part)> = made
                 .into_iter()
-                .enumerate()
-                .map(|(i, (b, records))| {
-                    let outlines = if i == 0 {
-                        head.outlines.clone()
-                    } else {
-                        Vec::new().into()
-                    };
-                    (b, Part { records, outlines })
-                })
+                .map(|(b, records)| (b, Part { records }))
                 .collect();
             let out = parts.iter().map(|(_, p)| p.clone()).collect();
             return (
@@ -511,47 +442,16 @@ impl Store {
     }
 }
 
-/// A view's text in parts (`Store::labels_shown_parts`, docs/adr/0786 §1): the objects' parts in the document's
-/// order (each its object's id; one part of every object, id NaN, under a rule whose texts keep apart), then the
-/// label engine's labels and where they went.
-#[derive(Clone, Debug, Default)]
-pub struct ShownParts {
-    pub parts: Vec<(f64, Part)>,
-    /// The label engine's records (`LABEL_STRIDE` numbers each) and texts.
-    pub placed: Shown,
-    pub prior: super::placing::Prior,
-}
-
-impl ShownParts {
-    /// The parts put together: the records `Store::labels_shown_after` gives (`LABEL_SHOWN_STRIDE` numbers each,
-    /// the label engine's after the objects' as grown 1 about their place), and where the labels went.
-    pub fn flat(self) -> (Shown, super::placing::Prior) {
-        let n: usize = self
-            .parts
-            .iter()
-            .map(|(_, p)| p.records.len())
-            .sum::<usize>()
-            + self.placed.records.len() / LABEL_STRIDE * LABEL_SHOWN_STRIDE;
-        let mut out = Vec::with_capacity(n);
-        for (_, p) in &self.parts {
-            out.extend_from_slice(&p.records);
-        }
-        for r in self.placed.records.as_chunks::<LABEL_STRIDE>().0.iter() {
-            out.extend_from_slice(r);
-            out.extend([1.0, r[2], r[3]]);
-        }
-        (
-            Shown {
-                records: out,
-                ..self.placed
-            },
-            self.prior,
-        )
+/// The parts put together: their records one after another, `LABEL_SHOWN_STRIDE` numbers each.
+fn flat(parts: &[(f64, Part)]) -> Vec<f64> {
+    let mut out = Vec::with_capacity(parts.iter().map(|(_, p)| p.records.len()).sum());
+    for (_, p) in parts {
+        out.extend_from_slice(&p.records);
     }
+    out
 }
 
-/// The part of `records` whose `groups` are `kept`: each record followed by its group's factor and anchor, and the
-/// boxes the groups hold against the labels, grown with them.
+/// The part of `records` whose `groups` are `kept`: each record followed by its group's factor and anchor.
 fn part(records: &[f64], groups: &[Group], kept: &[bool]) -> Part {
     let rec = |i: usize| &records[i * LABEL_STRIDE..(i + 1) * LABEL_STRIDE];
     let n: usize = groups
@@ -561,7 +461,6 @@ fn part(records: &[f64], groups: &[Group], kept: &[bool]) -> Part {
         .map(|(g, _)| (g.to - g.from) * LABEL_SHOWN_STRIDE)
         .sum();
     let mut out = Vec::with_capacity(n);
-    let mut outlines = Vec::new();
     for (g, keep) in groups.iter().zip(kept) {
         if !keep {
             continue;
@@ -570,23 +469,9 @@ fn part(records: &[f64], groups: &[Group], kept: &[bool]) -> Part {
             out.extend_from_slice(rec(i));
             out.extend([g.k, g.anchor.x, g.anchor.y]);
         }
-        if !g.outline.is_empty() {
-            outlines.push(
-                g.outline
-                    .iter()
-                    .map(|p| {
-                        Vec2::new(
-                            g.anchor.x + (p.x - g.anchor.x) * g.k,
-                            g.anchor.y + (p.y - g.anchor.y) * g.k,
-                        )
-                    })
-                    .collect(),
-            );
-        }
     }
     Part {
         records: out.into(),
-        outlines: outlines.into(),
     }
 }
 
@@ -594,7 +479,7 @@ fn part(records: &[f64], groups: &[Group], kept: &[bool]) -> Part {
 /// a change of a few of them making those parts alone again.
 pub const BLOCK_ROWS: usize = 64;
 
-/// An object's part as parts of [`BLOCK_ROWS`] rows of a table's cells (the boxes it holds in the first); the part
+/// An object's part as parts of [`BLOCK_ROWS`] rows of a table's cells; the part
 /// itself for any other object's.
 fn blocks(p: Part) -> Vec<Part> {
     let block = |r: &[f64]| (r[1] == LABEL_CELL).then(|| r[5] as usize / BLOCK_ROWS);
@@ -621,11 +506,6 @@ fn blocks(p: Part) -> Vec<Part> {
             .collect();
         out.push(Part {
             records: numbers.into(),
-            outlines: if out.is_empty() {
-                p.outlines.clone()
-            } else {
-                Vec::new().into()
-            },
         });
         from = i;
     }
@@ -753,8 +633,7 @@ mod tests {
 
     /// The records as (id, kind, k, anchor x, anchor y).
     fn shown(s: &Store, scale: f64, size: LabelSize) -> Vec<(f64, f64, f64, f64, f64)> {
-        s.labels_shown(&view(), scale, None, size, PlaceOptions::default())
-            .records
+        s.labels_shown(&view(), scale, None, size)
             .as_chunks::<LABEL_SHOWN_STRIDE>()
             .0
             .iter()
@@ -788,7 +667,7 @@ mod tests {
     }
 
     /// The view's text as it was read before it came in parts (docs/adr/0786 §1): every object's records at once,
-    /// grouped, kept apart under a rule whose texts keep apart, then the label engine's.
+    /// grouped, kept apart under a rule whose texts keep apart.
     fn whole(s: &Store, view: &Bounds, scale: f64, size: LabelSize) -> Vec<u64> {
         // Kaybolmasın never drops a text for being large: zooming in made every text past 240 px vanish under the
         // setting named for not vanishing (14 November 2026, the owner: "zoom yaparken bazen kayboluyor").
@@ -809,18 +688,10 @@ mod tests {
             keep_apart(&groups, view, scale)
         };
         let p = part(&records, &groups, &kept);
-        let fixed: Vec<Vec<Vec2>> = p.outlines.to_vec();
-        let (placed, _) =
-            s.place_labels_after_in(view, scale, &fixed, PlaceOptions::default(), None, None);
-        let mut out: Vec<f64> = p.records.to_vec();
-        for r in placed.records.as_chunks::<LABEL_STRIDE>().0.iter() {
-            out.extend_from_slice(r);
-            out.extend([1.0, r[2], r[3]]);
-        }
-        out.iter().map(|x| x.to_bits()).collect()
+        p.records.iter().map(|x| x.to_bits()).collect()
     }
 
-    /// One random-ish object of the view: a text (one line, several, turned), a table or a labelled parcel.
+    /// One random-ish object of the view: a text (one line, several, turned), a table or a parcel.
     fn object(i: i32) -> String {
         let (x, y) = (
             f64::from(i % 6) * 30.0 - 90.0,
@@ -858,20 +729,7 @@ mod tests {
     #[test]
     fn the_parts_put_together_are_the_whole_read() {
         let objects: Vec<String> = (0..30).map(object).collect();
-        let mut s = store(&format!("[{}]", objects.join(",")));
-        s.set_label_layers_json(
-            r#"[{"id":"p","rank":0,"label":{"placement":"center","size":10}}]"#,
-        )
-        .unwrap();
-        for i in (3..30).step_by(5) {
-            s.set_object_labels(
-                f64::from(i + 1),
-                crate::store::placing::ObjectLabels {
-                    texts: vec![(0, format!("{i}"))],
-                    z: f64::NAN,
-                },
-            );
-        }
+        let s = store(&format!("[{}]", objects.join(",")));
         let mut memo = crate::store::label_memo::LabelMemo::default();
         let small = Bounds {
             min_x: -40.0,
@@ -892,20 +750,9 @@ mod tests {
                     let want = whole(&s, &view, scale, size);
                     placed += want.len();
                     for memo in [None, Some(&mut memo)] {
-                        let (got, _) = s
-                            .labels_shown_parts(
-                                &view,
-                                scale,
-                                None,
-                                size,
-                                PlaceOptions::default(),
-                                None,
-                                None,
-                                None,
-                                memo,
-                            )
-                            .flat();
-                        let got: Vec<u64> = got.records.iter().map(|x| x.to_bits()).collect();
+                        let parts =
+                            s.labels_shown_parts(&view, scale, None, size, None, None, memo);
+                        let got: Vec<u64> = flat(&parts).iter().map(|x| x.to_bits()).collect();
                         assert_eq!(got, want, "{size:?} at {scale}");
                     }
                 }
@@ -939,29 +786,17 @@ mod tests {
         );
     }
 
-    /// The setting's values (docs/adr/0626 §6): Türe göre is Gerçek boy in a CAD project, Kaybolmasın in a CBS one.
+    /// The setting's values (docs/adr/0626 §6); a value of an older KentOS (`type`) is Gerçek boy.
     #[test]
     fn the_settings_values_are_their_rules() {
-        assert_eq!(
-            LabelSize::for_project("type", 1000.0, true),
-            LabelSize::Print
-        );
-        assert_eq!(
-            LabelSize::for_project("type", 1000.0, false),
-            LabelSize::Legible
-        );
-        assert_eq!(
-            LabelSize::for_project("true", 1000.0, false),
-            LabelSize::Print
-        );
-        assert_eq!(
-            LabelSize::for_project("legible", 1000.0, true),
-            LabelSize::Legible
-        );
-        assert_eq!(
-            LabelSize::for_project("screen", 500.0, true),
-            LabelSize::Screen { plot_scale: 500.0 }
-        );
+        for (name, rule) in [
+            ("true", LabelSize::Print),
+            ("type", LabelSize::Print),
+            ("legible", LabelSize::Legible),
+            ("screen", LabelSize::Screen { plot_scale: 500.0 }),
+        ] {
+            assert_eq!(LabelSize::of(name, 500.0), rule, "{name}");
+        }
     }
 
     #[test]
@@ -1057,14 +892,7 @@ mod tests {
                 max_y: 250.0 + oy,
             };
             let mut ids: Vec<u64> = s
-                .labels_shown(
-                    &view,
-                    scale,
-                    None,
-                    LabelSize::Legible,
-                    PlaceOptions::default(),
-                )
-                .records
+                .labels_shown(&view, scale, None, LabelSize::Legible)
                 .as_chunks::<LABEL_SHOWN_STRIDE>()
                 .0
                 .iter()

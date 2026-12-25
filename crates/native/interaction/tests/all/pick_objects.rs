@@ -73,7 +73,7 @@ fn a_pick_on_a_layer_takes_one_object_of_it() {
     ));
 }
 
-/// The test drawing with Otomatik seçim off (a CBS project's own): the active layer is Çizim, the parcel is on Parsel.
+/// The test drawing with Otomatik seçim off: the active layer is Çizim, the parcel is on Parsel.
 fn auto_select_off() -> Bench {
     let mut b = Bench::on(OBJECTS);
     b.draft.snap = false;

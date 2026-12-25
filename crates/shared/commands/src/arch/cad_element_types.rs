@@ -1,4 +1,4 @@
-//! The element type command (docs/adr/8106; plan/bim-plan.md BIM-12): the project's column, beam, slab, roof, railing
+//! The element type command (docs/adr/8106): the project's column, beam, slab, roof, railing
 //! and stair types made (from scratch, as a copy or from a drawn element), changed, renamed and removed, and elements
 //! tied to a type, freed from it, taken back to it, pushed into it or brought to its latest version
 //! (`cad.elementtypes.edit`). A type's change goes to every element following it in the same undo step; one keeping its

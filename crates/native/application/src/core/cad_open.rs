@@ -1,9 +1,7 @@
 //! Open a source CAD drawing, without an existing project and without writing its source.
 //! Model lengths are normalised once to metres; paper geometry stays in paper units.
 use crate::import_apply::{self, ImportPlan, LayerTarget, Styles};
-use kentos_commands::{
-    DrawingFont, DrawingUnit, DxfReadOptions, ImportReport, LayerStyle, Workspace,
-};
+use kentos_commands::{DrawingFont, DrawingUnit, DxfReadOptions, ImportReport, LayerStyle};
 use kentos_domain::Document;
 use kentos_formats::watch::Watch;
 use std::path::Path;
@@ -138,7 +136,7 @@ pub fn read_in(
     if let Some(e) = import_apply::unusable_block(&result.blocks) {
         return Err(refused("import_unreadable", e));
     }
-    // A survey grid's metres, whatever the file declares or not (plan/render.md RM-23, docs/adr/9210): read in the
+    // A survey grid's metres, whatever the file declares or not (docs/adr/9210): read in the
     // millimetres a template declares (or the fallback's), they put a town into a few metres. The Suşehri DXF
     // declares millimetres and opened 12 m wide; so did four more of the samples. Read again in metres, said, and the
     // unit asked (`UnitSource::Grid`).
@@ -262,13 +260,9 @@ pub fn read_in(
             name,
             srid,
             plot_scale,
-            workspace: Workspace::Cad,
             drawing_font: DrawingFont::Barlow,
-            province: None,
             drawing_unit: Some(unit),
-            annotation: None,
-            cad_work: None,
-            heights: None,
+            building: false,
         })?;
     // Keep the CAD zero layer, then reproduce the source layer tree without an import group.
     snapshot.layers.truncate(1);
@@ -350,7 +344,7 @@ pub fn read_in(
     })
 }
 
-/// Where a file's numbers lie when they are a national survey grid's metres (plan/render.md RM-23): the
+/// Where a file's numbers lie when they are a national survey grid's metres: the
 /// middle of `bounds` (metres as read, `factor` metres a file unit) taken back to the file's numbers is a transverse
 /// Mercator easting and a northing of Turkey's latitudes (UTM and the 3° zones: 36–42° N is 3.98–4.66 M), and the
 /// drawing fits in a zone. None elsewhere: a drawing near its origin, as buildings are drawn, keeps the template's
@@ -477,7 +471,10 @@ mod tests {
                 "{}",
                 case["name"]
             );
-            assert_eq!(doc.settings().workspace, Some(Workspace::Cad));
+            assert_eq!(
+                doc.settings().workspace,
+                Some(kentos_commands::Workspace::Cad)
+            );
             assert_eq!(
                 opened.unit.expect("decision").assumed,
                 case["assumed"].as_bool().expect("assumed")
@@ -521,7 +518,7 @@ mod tests {
     }
 
     /// A file whose numbers lie in the survey grid opens in metres, undeclared or declaring millimetres, and its unit
-    /// is asked; one near its origin keeps the template's millimetres (plan/render.md RM-23, docs/adr/9210).
+    /// is asked; one near its origin keeps the template's millimetres (docs/adr/9210).
     #[test]
     fn an_undeclared_file_in_the_survey_grid_opens_in_metres() {
         let dxf = |x: f64, y: f64| {

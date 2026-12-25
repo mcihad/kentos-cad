@@ -217,7 +217,7 @@
       ]
     },
     {
-      "name": "Koordinat sistemli (CBS) projeye, sistemi bildirmeyen dosya: sayılar olduğu gibi",
+      "name": "Koordinat sistemli projeye, sistemi bildirmeyen dosya: sayılar olduğu gibi",
       "steps": [
         {
           "op": "execute",
@@ -328,7 +328,7 @@
           "areaUnit": "m2",
           "angleUnit": "deg",
           "plotScale": 100,
-          "workspace": "gis"
+          "workspace": "cad"
         },
         "origin": {
           "x": 0,
@@ -1713,7 +1713,7 @@
           "areaUnit": "m2",
           "angleUnit": "deg",
           "plotScale": 100,
-          "workspace": "gis"
+          "workspace": "cad"
         },
         "origin": {
           "x": 0,
@@ -2026,7 +2026,7 @@
           "areaUnit": "m2",
           "angleUnit": "deg",
           "plotScale": 100,
-          "workspace": "gis"
+          "workspace": "cad"
         },
         "origin": {
           "x": 0,
@@ -2160,7 +2160,7 @@
           "areaUnit": "m2",
           "angleUnit": "deg",
           "plotScale": 100,
-          "workspace": "gis"
+          "workspace": "cad"
         },
         "origin": {
           "x": 0,
@@ -2294,7 +2294,7 @@
           "areaUnit": "m2",
           "angleUnit": "deg",
           "plotScale": 100,
-          "workspace": "gis"
+          "workspace": "cad"
         },
         "origin": {
           "x": 0,
@@ -2505,7 +2505,7 @@
           "areaUnit": "m2",
           "angleUnit": "deg",
           "plotScale": 100,
-          "workspace": "gis"
+          "workspace": "cad"
         },
         "origin": {
           "x": 0,
@@ -2640,7 +2640,7 @@
           "areaUnit": "m2",
           "angleUnit": "deg",
           "plotScale": 100,
-          "workspace": "gis"
+          "workspace": "cad"
         },
         "origin": {
           "x": 0,
@@ -2802,7 +2802,7 @@
           "areaUnit": "m2",
           "angleUnit": "deg",
           "plotScale": 100,
-          "workspace": "gis"
+          "workspace": "cad"
         },
         "origin": {
           "x": 0,

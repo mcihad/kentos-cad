@@ -3,7 +3,7 @@
 use super::*;
 
 /// A polyline's or a polygon's rows: its measures, widths, closing and what it separates.
-pub(super) fn polyline(kit: &Kit, shown: Shown) -> Vec<Row> {
+pub(super) fn polyline(kit: &Kit) -> Vec<Row> {
     let (Entity::Polyline(p) | Entity::Polygon(p)) = kit.e else {
         return Vec::new();
     };
@@ -20,10 +20,7 @@ pub(super) fn polyline(kit: &Kit, shown: Shown) -> Vec<Row> {
     let number = |field: Field| kit.number(field);
     let mut geo = Vec::new();
     let polygon = matches!(e, Entity::Polygon(_));
-    if !polygon
-        && ((shown.separators && doc.settings().workspace == Some(kentos_commands::Workspace::Cad))
-            || p.space_separator.is_some())
-    {
+    if !polygon {
         geo.extend(arch::separator_rows(doc, slot, p, locked));
     }
     // A multi-part area's corners, parts and holes are every part's (docs/adr/0143).
@@ -84,8 +81,7 @@ pub(super) fn polyline(kit: &Kit, shown: Shown) -> Vec<Row> {
                 .collect(),
         };
         geo.push(Row::text("Kapalı", yes_no(line.closed)).editor(edit(closings)));
-        // Its widths where the program has a polyline's widths (docs/adr/0802).
-        if shown.widths {
+        {
             let width = match constant_width(line) {
                 Some(w) => metres("Genişlik", w),
                 None => Row::text("Genişlik", "Değişken"),
@@ -231,8 +227,8 @@ pub(super) fn insert(kit: &Kit) -> Vec<Row> {
     }
     geo.extend([
         Row::text("Blok", name).editor(edit(blocks)),
-        len("Konum Y", i.p.x).editor(number(Field::InsertX(slot))),
-        len("Konum X", i.p.y).editor(number(Field::InsertY(slot))),
+        len("Konum X", i.p.x).editor(number(Field::InsertX(slot))),
+        len("Konum Y", i.p.y).editor(number(Field::InsertY(slot))),
     ]);
     // Its plane's Z after its place: its pieces' base (docs/adr/9407 decisions 19 and 20).
     geo.extend(kit.plane_elevation());
@@ -345,8 +341,8 @@ pub(super) fn image(kit: &Kit) -> Vec<Row> {
     let yes_no = |m: bool| if m { "Evet" } else { "Hayır" };
     geo.extend([
         Row::text("Kaynak", source).editor(embed),
-        len("Konum Y", i.p.x).editor(number(Field::ImageX(slot))),
-        len("Konum X", i.p.y).editor(number(Field::ImageY(slot))),
+        len("Konum X", i.p.x).editor(number(Field::ImageX(slot))),
+        len("Konum Y", i.p.y).editor(number(Field::ImageY(slot))),
     ]);
     // Its plane's Z after its place (docs/adr/9407 decision 20).
     geo.extend(kit.plane_elevation());

@@ -1,12 +1,10 @@
-//! An insert's clipping (docs/adr/0351 §1; plan/cad.md `CAD-REF-12`): a block's, an external
+//! An insert's clipping (docs/adr/0351 §1): a block's, an external
 //! reference's or a PDF underlay's insert draws only the part of its content inside a boundary, or outside it; its
 //! frame is hidden, shown on the screen only, or drawn and plotted. The boundary is kept in the definition's
 //! coordinates, so moving, turning or scaling the insert takes it along. `cad.inserts.clip` sets, changes and removes
 //! it, each one undo step.
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 use crate::Vec2;
 #[cfg(feature = "schema")]
@@ -20,7 +18,6 @@ pub const MAX_CLIPPING_CORNERS: usize = 10_000;
 
 /// How a clipping boundary's frame shows.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum ClipFrame {
@@ -39,7 +36,6 @@ fn is_hide(f: &ClipFrame) -> bool {
 
 /// An insert's clipping boundary (docs/adr/0351 §1).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct InsertClip {
@@ -49,10 +45,8 @@ pub struct InsertClip {
     pub boundary: Vec<Vec2>,
     /// The content outside the boundary is drawn, the inside left out.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(optional, as = "Option<bool>"))]
     pub inverted: bool,
     #[serde(default, skip_serializing_if = "is_hide")]
-    #[cfg_attr(feature = "ts", ts(optional, as = "Option<ClipFrame>"))]
     pub frame: ClipFrame,
 }
 

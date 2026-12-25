@@ -400,7 +400,7 @@ fn two_distances_offer_both_meetings_and_a_click_chooses() {
     assert!(near2(newest_point(&b), [3.0, -4.0]));
     assert_eq!(
         b.last_text(),
-        Some("Kesişim noktası kondu: Y 487003.000  X 4419996.000")
+        Some("Kesişim noktası kondu: X 487003.000  Y 4419996.000")
     );
     assert_eq!(b.last_level(), Some(Level::Success));
     assert_eq!(b.doc.undo().as_deref(), Some("Kesişim noktası"));
@@ -493,7 +493,7 @@ fn two_bearings_meet_ahead_of_both_points() {
     assert!(near2(newest_point(&b), [10.0, 0.0]));
     assert_eq!(
         b.last_text(),
-        Some("Kesişim noktası kondu: Y 487010.000  X 4420000.000")
+        Some("Kesişim noktası kondu: X 487010.000  Y 4420000.000")
     );
 
     // The direction can be clicked along: east from A, north from B.
@@ -706,9 +706,9 @@ fn every_click_reads_its_point_and_esc_ends() {
     );
     b.click(12.0, 3.5);
     assert_eq!(b.last_level(), Some(Level::Info));
-    assert_eq!(b.last_text(), Some("Y=487012.000, X=4420003.500"));
+    assert_eq!(b.last_text(), Some("X=487012.000, Y=4420003.500"));
     b.click(-2.0, 0.0);
-    assert_eq!(b.last_text(), Some("Y=486998.000, X=4420000.000"));
+    assert_eq!(b.last_text(), Some("X=486998.000, Y=4420000.000"));
     assert_eq!(b.doc.len(), 0, "it writes nothing");
     assert!(b.session.is_running(), "it stays for the next click");
     // The cursor carries the numbers, and a ring stays where the last was read.
@@ -716,7 +716,7 @@ fn every_click_reads_its_point_and_esc_ends() {
     let p = preview(&b);
     assert_eq!(
         p.tag.expect("a tag").lines,
-        ["Y 487001.000", "X 4420002.000"]
+        ["X 487001.000", "Y 4420002.000"]
     );
     assert_eq!(p.markers.len(), 1);
     assert!(!b.run(|s, cx| s.cancel(cx)));
@@ -731,52 +731,12 @@ fn a_snapped_point_with_an_elevation_says_it() {
     b.start("crsQuery");
     // Near the first: the snap is on it, its Z follows.
     b.click(5.02, 5.02);
-    assert_eq!(b.last_text(), Some("Y=487005.000, X=4420005.000, Z=12.500"));
+    assert_eq!(b.last_text(), Some("X=487005.000, Y=4420005.000, Z=12.500"));
     b.click(9.02, 9.02);
-    assert_eq!(b.last_text(), Some("Y=487009.000, X=4420009.000"));
+    assert_eq!(b.last_text(), Some("X=487009.000, Y=4420009.000"));
     // Enter leaves.
     b.confirm();
     assert_eq!(b.session.tool_id(), "select");
-}
-
-/// Kot oku (docs/adr/9335): the elevation of the point clicked first, beside its place; where nothing with an
-/// elevation is, why; nothing is written; the rasters under the click are asked as Koordinat oku asks them.
-#[test]
-fn kot_oku_says_a_points_elevation_first_and_writes_nothing() {
-    let mut b = Bench::on(EMPTY);
-    with_point(&mut b, [5.0, 5.0], Some(12.5));
-    b.start("readElevation");
-    assert_eq!(
-        b.session.prompt().text(),
-        "Kot oku: kotu okunacak noktaya ya da köşeye tıklayın [Esc: bitir]"
-    );
-    let count = b.doc.len();
-    let before = b.log.len();
-    b.click(5.02, 5.02);
-    let said = b.said(before);
-    assert!(
-        said.contains(&(
-            Level::Success,
-            "Kot oku: Z=12.500 (Y=487005.000, X=4420005.000)"
-        )),
-        "{said:?}"
-    );
-    assert!(matches!(
-        b.views.last(),
-        Some(kentos_interaction::ViewChange::RasterValues(_))
-    ));
-    // A place without an elevation: why, and what to do.
-    let before = b.log.len();
-    b.click(30.0, 30.0);
-    let said = b.said(before);
-    assert!(
-        said.iter().any(|(level, t)| *level == Level::Warn
-            && t.starts_with("Kot oku: tıklanan yerin kotu yok (Y=487030.000, X=4420030.000).")
-            && t.contains("Kotlu bir noktaya ya da köşeye kenetleyin")),
-        "{said:?}"
-    );
-    assert_eq!(b.doc.len(), count, "nothing written");
-    assert!(b.session.is_running(), "it stays for the next click");
 }
 
 // ── A locked layer ──────────────────────────────────────────────────────────

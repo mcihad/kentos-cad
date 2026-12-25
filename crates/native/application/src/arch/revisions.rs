@@ -31,7 +31,7 @@ pub const MAX_SIZE: f64 = 100.0;
 
 /// What may be written.
 struct Checked {
-    cloud: crate::polygon::Ruled,
+    cloud: crate::polygon::Checked,
     tag: Entity,
     block: Option<BlockDefinition>,
 }
@@ -65,14 +65,12 @@ fn cloud_input(input: &RevisionsMark) -> RevcloudCreate {
         attrs: Some(attrs),
         label: None,
         symbol: None,
-        rules: None,
         expected_revision: input.expected_revision.clone(),
     }
 }
 
 fn check(
     doc: &Document,
-    store: Option<&kentos_geometry_core::store::Store>,
     input: &RevisionsMark,
     fresh: impl FnOnce() -> BlockId,
 ) -> Result<Checked, Stop> {
@@ -129,11 +127,7 @@ fn check(
         east = east.max(p.x);
         north = north.max(p.y);
     }
-    let cloud = crate::polygon::ruled(
-        doc,
-        store,
-        &crate::shapes::revcloud_polygon(&cloud_in, ring),
-    )?;
+    let cloud = crate::polygon::checked(doc, &crate::shapes::revcloud_polygon(&cloud_in, ring))?;
     let Some(symbol) = library_symbols::symbol(doc, REVISION_BLOCK, fresh) else {
         return Err(Stop::failed(error(
             codes::UNKNOWN_BLOCK,
@@ -195,7 +189,7 @@ fn warnings_of(c: &Checked) -> Vec<CommandWarning> {
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &RevisionsMark) -> CommandResult<()> {
-    match check(cx.doc, cx.store, input, || BlockId([0; 16])) {
+    match check(cx.doc, input, || BlockId([0; 16])) {
         Ok(c) => CommandResult::Completed {
             output: (),
             warnings: warnings_of(&c),
@@ -206,16 +200,12 @@ pub fn validate(cx: &ExecutionContext<'_>, input: &RevisionsMark) -> CommandResu
 
 /// What execute would write now; writes nothing.
 pub fn plan(cx: &ExecutionContext<'_>, input: &RevisionsMark) -> CommandResult<RevisionPlan> {
-    plan_in(cx.doc, cx.store, input)
+    plan_in(cx.doc, input)
 }
 
 /// [`plan`] over a document (Revizyon işaretle's ghost).
-pub fn plan_in(
-    doc: &Document,
-    store: Option<&kentos_geometry_core::store::Store>,
-    input: &RevisionsMark,
-) -> CommandResult<RevisionPlan> {
-    match check(doc, store, input, || BlockId([0; 16])) {
+pub fn plan_in(doc: &Document, input: &RevisionsMark) -> CommandResult<RevisionPlan> {
+    match check(doc, input, || BlockId([0; 16])) {
         Ok(c) => CommandResult::Completed {
             warnings: warnings_of(&c),
             output: RevisionPlan {
@@ -286,9 +276,7 @@ fn write_execute(
     cx: &mut ExecutionContext<'_>,
     input: RevisionsMark,
 ) -> CommandResult<RevisionMarked> {
-    let c = match check(cx.doc, cx.store, &input, || {
-        BlockId(*Uuid::now_v7().as_bytes())
-    }) {
+    let c = match check(cx.doc, &input, || BlockId(*Uuid::now_v7().as_bytes())) {
         Ok(c) => c,
         Err(stop) => return stop.into(),
     };
@@ -303,7 +291,7 @@ fn write_execute(
         unreachable!("the delta is an insert");
     };
     let block = i.block;
-    let (cloud, cloud_id, warnings) = match crate::polygon::write_ruled(cx, c.cloud) {
+    let (cloud, cloud_id, warnings) = match crate::polygon::write_checked(cx, c.cloud) {
         CommandResult::Completed { output, warnings } => (output.uid, output.id, warnings),
         CommandResult::Failed { error } => return CommandResult::Failed { error },
         CommandResult::Conflict { error } => return CommandResult::Conflict { error },

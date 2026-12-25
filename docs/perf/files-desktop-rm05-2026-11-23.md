@@ -1,10 +1,10 @@
 # Canlı kamera, önce ve sonra (RM-05, 23 Kasım 2026)
 
 **Ortam:** Intel Core i5-13500, UHD Graphics 770 (Mesa 26.0.8, Vulkan), `--release`, pencere 1440×900. Ölçüm
-`perf::files` ([ADR 9201](../adr/9201-render-measurement.md)); donanım 5a5d99dc9'dan beri görünümü çalışma zamanı gibi
+`perf::files` ([ADR 9201](../adr/render.md)); donanım 5a5d99dc9'dan beri görünümü çalışma zamanı gibi
 yalnız bir iletiden sonra kurar.
 
-**Karşılaştırılan sürümler:** önce 5a5d99dc9, sonra canlı kamera ([ADR 9205](../adr/9205-live-camera-in-the-canvas.md)).
+**Karşılaştırılan sürümler:** önce 5a5d99dc9, sonra canlı kamera ([ADR 9205](../adr/render.md)).
 Ham sonuçlar: `files-desktop-rm05-{once,sonra}-2026-11-23.json`.
 
 **Sütunların anlamı:**

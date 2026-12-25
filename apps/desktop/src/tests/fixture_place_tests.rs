@@ -2,7 +2,6 @@
 //! alone, its back on the wall's face, its front toward the room. Three actions, ADV-12's first acceptance (before:
 //! Donatı ▾, Kitaplık, the panel's search, a double click, H, a click).
 
-use kentos_launch::Module;
 use serde_json::{Value, json};
 
 use crate::app::{App, Message};
@@ -11,13 +10,10 @@ use crate::recovery::Recovery;
 use crate::settings::Settings;
 
 pub(super) fn fresh_mimari() -> App {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
+    let (mut app, _) = App::start_with(None,
         Settings::memory(),
         Recovery::off(),
     );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     app
@@ -169,7 +165,7 @@ fn a_reflected_plan_shares_one_persisted_range_and_hides_lower_furniture() {
 
 #[test]
 fn the_other_programs_keep_duvara_hizala_off() {
-    let (app, _) = App::start_in(None, None, Settings::memory(), Recovery::off());
+    let (app, _) = App::start_with(None, Settings::memory(), Recovery::off());
     assert!(!app.memory.block_to_wall);
 }
 

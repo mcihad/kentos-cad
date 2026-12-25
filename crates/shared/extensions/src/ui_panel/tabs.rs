@@ -1,4 +1,4 @@
-//! A panel's tabs (plan/eklenti.md ADIM 22, the component inventory's layout; docs/adr/8057 §43): a component's `tab`
+//! A panel's tabs (the component inventory's layout; docs/adr/8057 §43): a component's `tab`
 //! key puts it on a page. The components with the same tab share it; the tab bar lists the tabs in the order they first
 //! appear and stands where the first component with a tab is. A component without one is on every page, in its place:
 //! a button at the body's end stays under the pages, with no end mark to write.

@@ -1,5 +1,5 @@
 //! The semantic offset command of the product command catalog
-//! (docs/adr/0246; plan/cad.md CAD-CMD-01, 02): parallel copies of objects
+//! (docs/adr/0246): parallel copies of objects
 //! named by their persistent ids, at a distance or through a point, to the
 //! side of a point, on one side or both, with the sources deleted or kept,
 //! as one undo step named “Ötele”.

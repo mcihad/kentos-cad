@@ -7,7 +7,7 @@
 macro_rules! arch_commands {
     ($command:expr, $then:ident, $else:expr) => {
         $crate::command_rows!(
-            arch_arm, $command, $then, $else;
+            $command, $then, $else;
             CAD_ARCH_IFC => arch_ifc;
             CAD_IFC_INSPECT => ifc_inspect;
             CAD_IFC_COMPARE => ifc_compare;
@@ -48,7 +48,6 @@ macro_rules! arch_commands {
             CAD_DELIVERY_EDIT => delivery_edit;
             CAD_UNDERLAY_EDIT => underlay_edit;
             CAD_UNDERLAY_CHECK => underlay_check;
-            CAD_ZONING_PARCEL => zoning_parcel;
             CAD_NORTH_CREATE => north;
             CAD_REVISIONS_MARK => revisions;
             CAD_LEGENDS_MATERIALS => legends;
@@ -93,24 +92,5 @@ macro_rules! arch_commands {
             CAD_RAILINGS_CREATE => railings_create;
             CAD_MASSES_CREATE => masses_create;
         )
-    };
-}
-
-/// One arm: the handler with `mod-arch` (docs/adr/8054 §11), else the answer that this build leaves architecture's commands
-/// out. The handler's module is never named in a build without it.
-#[cfg(feature = "mod-arch")]
-#[doc(hidden)]
-#[macro_export]
-macro_rules! arch_arm {
-    ($then:ident, $handler:tt, $input:ty) => {
-        $crate::built_arm!($then, $handler, $input)
-    };
-}
-#[cfg(not(feature = "mod-arch"))]
-#[doc(hidden)]
-#[macro_export]
-macro_rules! arch_arm {
-    ($then:ident, $handler:tt, $input:ty) => {
-        $then!(@left_out "mimari")
     };
 }

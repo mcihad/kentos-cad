@@ -33,8 +33,7 @@ pub(crate) static ROWS: [crate::command_rows::CommandRow; COMMANDS.len()] =
         },
     );
 
-/// The side panels F4 hides and shows together: the program's own of them
-/// (module_surfaces.rs). Kaynaklar shares Katmanlar' slot and goes with them too.
+/// The side panels F4 hides and shows together.
 const SIDE_PANELS: [Panel; Panel::ALL.len()] = Panel::ALL;
 
 impl App {
@@ -58,8 +57,7 @@ impl App {
     pub fn toggle_right_panel(&mut self) {
         // Katman paneli (UR-019): open with another tab in front (Bloklar, İşlemler…), it brings the layer list forward
         // where it is docked rather than closing; with the list in front it closes as before.
-        let layers = self.shows_panel(Panel::Layers);
-        if layers && self.right_panel_shown() && self.layers_hidden_by_another() {
+        if self.right_panel_shown() && self.layers_hidden_by_another() {
             if !self.docks.contains(Panel::Layers) {
                 self.docks.show(Panel::Layers, Side::Right);
             }
@@ -77,7 +75,7 @@ impl App {
                 // As it was, the layer list in front (UR-019).
                 Some(docks) => {
                     self.docks = docks;
-                    if layers && self.layers_hidden_by_another() {
+                    if self.layers_hidden_by_another() {
                         self.docks
                             .update(kentos_ui::widget::docking::Event::Selected(Panel::Layers));
                     }
@@ -85,9 +83,7 @@ impl App {
                 // Folded to their titles: opened where they are; Katmanlar in front of its slot, as at start.
                 None => {
                     for panel in SIDE_PANELS {
-                        if self.shows_panel(panel) {
-                            self.docks.show(panel, Side::Right);
-                        }
+                        self.docks.show(panel, Side::Right);
                     }
                     self.docks
                         .update(kentos_ui::widget::docking::Event::Selected(Panel::Layers));
@@ -113,9 +109,7 @@ impl App {
 
     /// Whether either side panel is on screen (the command's check mark).
     pub fn right_panel_shown(&self) -> bool {
-        SIDE_PANELS
-            .iter()
-            .any(|p| self.shows_panel(*p) && self.docks.is_shown(*p))
+        SIDE_PANELS.iter().any(|p| self.docks.is_shown(*p))
     }
 
     /// `view.fullscreen`: the window over the whole screen, or back.

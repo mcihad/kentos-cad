@@ -16,8 +16,6 @@
 //!   the eaves (Sivas İmar Yönetmeliği 42/5: "saçak uçlarında kar siperliklerinin yapılması mecburidir").
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 use crate::ArchInfo;
 use crate::entity::{EntityBase, Vec2};
@@ -43,7 +41,6 @@ pub const MAX_ROOF_LAYER: f64 = 1.0;
 /// EK-2 Tablo 2.3 element: its covering (Çatı Kaplama), its battens (lata: the covering's), its waterproofing (Su
 /// Yalıtımı), its boarding (Çatı Kaplama Tahtası), its insulation (Isı Yalıtımı), its rafters (Çatı Taşıyıcı).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum RoofLayerKind {
@@ -92,7 +89,6 @@ impl RoofLayerKind {
 /// A roof's layer (docs/adr/8071 §8): what it is, how thick across the roof's face (metres: a board's, a rafter's own
 /// depth; upright on a face sloping g it is × √(1 + g²)), what of.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct RoofLayer {
@@ -100,7 +96,6 @@ pub struct RoofLayer {
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub thickness: f64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub material: Option<String>,
 }
 /// The most parts a roof holds.
@@ -126,7 +121,6 @@ pub const DEFAULT_SNOW_GUARD: f64 = 0.3;
 
 /// What a roof's part is (docs/adr/8044 §6).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum RoofPartKind {
@@ -165,7 +159,6 @@ impl RoofPartKind {
 
 /// A part of a roof (docs/adr/8044 §6): a chimney, a vent or a roof window.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct RoofPart {
@@ -182,13 +175,11 @@ pub struct RoofPart {
     pub depth: f64,
     /// A chimney's or a vent's turn in plan, radians counter-clockwise; absent: 0. A window takes its face's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "rad")))]
     pub rotation: Option<f64>,
     /// A chimney's top over the roof's ridge, a vent's over the roof at its highest corner, metres; absent: 0.80, 0.60.
     /// A window has none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub rise: Option<f64>,
 }
@@ -210,7 +201,6 @@ fn is_zero(v: &f64) -> bool {
 
 /// A roof's own fields (docs/adr/8044 §1).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct RoofFields {
@@ -223,45 +213,36 @@ pub struct RoofFields {
     pub slopes: Vec<Option<f64>>,
     /// Its eaves' height over its storey's top (the next storey's floor), else over ±0.00, metres; absent: 0.
     #[serde(default, skip_serializing_if = "is_zero")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<f64>", optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
     pub offset: f64,
     /// Its build-up's thickness (kaplama, çıta, tahta, mertek), metres, measured upright; absent: 0.25.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub thickness: Option<f64>,
     /// How far its eaves were drawn past the walls' outer faces (saçak), metres.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub overhang: Option<f64>,
     /// Its covering (çatı kaplaması); absent: Kiremit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub material: Option<String>,
     /// Its gutter (oluk, docs/adr/8044 §8): its width outside every sloping eaves edge, metres; absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub gutter: Option<f64>,
     /// Its snow guard (kar siperliği, docs/adr/8044 §8): its distance in from every sloping eaves edge, metres; absent:
     /// none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub snow_guard: Option<f64>,
     /// Its chimneys, vents and roof windows (docs/adr/8044 §6).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(optional, as = "Option<Vec<RoofPart>>"))]
     pub parts: Vec<RoofPart>,
     #[serde(default, skip_serializing_if = "ArchInfo::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<ArchInfo>", optional))]
     pub arch: ArchInfo,
     /// Its layers top down (docs/adr/8071 §8), each kind once in [`RoofLayerKind`]'s order, each thick across the
     /// roof's face; its thickness is theirs together. Absent: one build-up of its thickness, upright.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(optional, as = "Option<Vec<RoofLayer>>"))]
     pub layers: Vec<RoofLayer>,
 }
 
@@ -531,15 +512,12 @@ pub fn needs_roof_edges(e: &crate::Entity) -> bool {
 
 /// A roof (docs/adr/8044 §1).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct RoofEntity {
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub base: EntityBase,
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub roof: Box<RoofFields>,
 }
 

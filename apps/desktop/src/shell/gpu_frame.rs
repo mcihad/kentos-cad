@@ -39,7 +39,7 @@ pub fn publish(
     }
     let mut frame = GpuFrame::on_map(view, size);
     paint(&mut frame);
-    slot.put_keyed(key, frame.finish(), view.map_px());
+    slot.put_keyed(key, frame.finish(), view.scale);
 }
 
 /// How far a curve strays from the chords it is drawn with, pixels.
@@ -217,7 +217,7 @@ impl GpuFrame {
             // The frame's points are the area's own (its transform applied, a twisted view's turn among it): they do
             // not turn again.
             Anchor::Map(view) => {
-                let m = view.screen_to_map(f64::from(p.x), f64::from(p.y));
+                let m = view.screen_to_world(f64::from(p.x), f64::from(p.y));
                 ([m.x, m.y], GlyphUnit::Px { turns: false })
             }
             Anchor::Screen => ([f64::from(p.x), f64::from(p.y)], GlyphUnit::Screen),

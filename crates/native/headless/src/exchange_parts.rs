@@ -1,5 +1,5 @@
-//! What a round trip did to the blocks, the tables and the project's relations (`file.exchange.check`, plan/map-cad.md
-//! MAP-17, docs/adr/2380). The reader reads into a copy with no block definitions and no relations, so what comes back is
+//! What a round trip did to the blocks, the tables and the project's relations (`file.exchange.check`, docs/adr/2380).
+//! The reader reads into a copy with no block definitions and no relations, so what comes back is
 //! its own:
 //!
 //! - a block read back is changed when its definition is another (its name, its base, its objects' kinds and places
@@ -177,8 +177,8 @@ mod tests {
         }
     }
 
-    /// DXF keeps the block (its definition read back the same) and the table (its cells and sizes), every other format
-    /// writes neither; only GeoPackage keeps the relation (its related tables read back, the keys reaching the parcel).
+    /// DXF keeps the block (its definition read back the same) and the table (its cells and sizes) and has no place for
+    /// the project's relation.
     #[test]
     fn the_blocks_tables_and_relations_rows_by_format() {
         let m = matrix(&drawing());
@@ -190,27 +190,12 @@ mod tests {
                 .cloned()
                 .expect("a cell")
         };
-        for f in ExchangeFormat::ALL {
-            let (dxf, gpkg) = (f == ExchangeFormat::Dxf, f == ExchangeFormat::Gpkg);
-            let kept_if = |yes: bool| {
-                if yes {
-                    ExchangeState::Kept
-                } else {
-                    ExchangeState::Lost
-                }
-            };
-            assert_eq!(cell("blocks", f).state, kept_if(dxf), "{f:?}");
-            assert_eq!(cell("tables", f).state, kept_if(dxf), "{f:?}");
-            let relations = cell("relations", f);
-            assert_eq!(relations.state, kept_if(gpkg), "{f:?}");
-            if !gpkg {
-                assert_eq!(
-                    relations.detail.as_deref(),
-                    Some("Parselin malikleri"),
-                    "{f:?}"
-                );
-            }
-        }
+        let f = ExchangeFormat::Dxf;
+        assert_eq!(cell("blocks", f).state, ExchangeState::Kept);
+        assert_eq!(cell("tables", f).state, ExchangeState::Kept);
+        let relations = cell("relations", f);
+        assert_eq!(relations.state, ExchangeState::Lost);
+        assert_eq!(relations.detail.as_deref(), Some("Parselin malikleri"));
         let rows: Vec<&str> = m.rows.iter().map(|r| r.aspect.as_str()).collect();
         assert_eq!(rows, kentos_commands::EXCHANGE_ASPECTS);
     }

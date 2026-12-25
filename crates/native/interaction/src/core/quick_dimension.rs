@@ -93,11 +93,7 @@ impl QuickDimension {
                 distance: typed,
                 style: {
                     let settings = cx.doc.settings();
-                    styles::shown(settings)
-                        .then(|| {
-                            styles::dimension_style(cx.memory, settings).map(|d| d.name.clone())
-                        })
-                        .flatten()
+                    styles::dimension_style(cx.memory, settings).map(|d| d.name.clone())
                 },
                 mask: cx.memory.dimension_mask,
             },
@@ -199,13 +195,13 @@ impl Stages for QuickDimension {
             );
         }
         Prompt::new(LABEL, "ölçülerin yerini gösterin ya da uzaklık yazın")
-            .option_if(self.styles.shown, "Stil", "S", self.styles.chosen.clone())
+            .option_with("Stil", "S", self.styles.chosen.clone())
             .option_with("Zemin", "Z", if self.mask { "açık" } else { "kapalı" })
     }
 
     /// Stil's menu: Standart, the project's dimension styles and their window (docs/adr/0183 §4).
     fn option_choices(&self, key: &str) -> Vec<OptionChoice> {
-        if key == "S" && self.styles.shown {
+        if key == "S" {
             return self
                 .styles
                 .choices(styles::DIMENSION_STYLES_ENTRY, styles::DIMENSION_STYLES);
@@ -214,7 +210,7 @@ impl Stages for QuickDimension {
     }
 
     fn choose_option(&mut self, key: &str, typed: &str, cx: &mut Context<'_>) -> bool {
-        if key != "S" || !styles::shown(cx.doc.settings()) {
+        if key != "S" {
             return false;
         }
         if styles::take_dimension(typed, cx) {
@@ -248,7 +244,7 @@ impl Stages for QuickDimension {
             cx.memory.dimension_mask = !cx.memory.dimension_mask;
             return Some(Flow::Stay);
         }
-        if upper_tr(trim_white(text)) == "S" && styles::shown(cx.doc.settings()) {
+        if upper_tr(trim_white(text)) == "S" {
             self.asking_style = true;
             return Some(Flow::Stay);
         }

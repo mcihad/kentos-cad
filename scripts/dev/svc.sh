@@ -3,8 +3,8 @@
 #
 # A service runs in its own session and process group (setsid), with its PID
 # in .run/<name>.pid and its output in .run/<name>.log. `stop` ends the whole
-# group (pnpm → node → vite → esbuild, or kentosd): INT as Ctrl+C would, TERM
-# after 3 s, KILL after 10 s, so nothing is left listening on a port.
+# group (cargo and the program it started): INT as Ctrl+C would, TERM
+# after 3 s, KILL after 10 s, so nothing is left behind.
 #
 # `heavy` runs a build, test or measurement under the shared lock
 # /tmp/kentos-heavy.lock, one at a time on this machine (CLAUDE.md §2): a
@@ -25,7 +25,7 @@ mkdir -p "$RUN"
 
 pid_of() { cat "$RUN/$1.pid" 2>/dev/null; }
 
-# The group outlives its leader (vite may still be closing), so ask for the group.
+# The group outlives its leader (a child may still be closing), so ask for the group.
 running() {
   local pid
   pid=$(pid_of "$1") || return 1
@@ -63,8 +63,7 @@ stop_one() {
     echo "• $name çalışmıyordu"
     return 0
   fi
-  # INT first, as Ctrl+C would: Vite's dev server leaves at once on INT but
-  # hangs in its graceful close on TERM. TERM after 3 s, KILL after 10 s.
+  # INT first, as Ctrl+C would. TERM after 3 s, KILL after 10 s.
   kill -INT -- "-$pid" 2>/dev/null || true
   for i in $(seq 1 50); do
     pgrep -g "$pid" >/dev/null 2>&1 || break

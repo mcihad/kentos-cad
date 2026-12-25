@@ -1,4 +1,4 @@
-//! The delivery package's grids through a real AI host (plan/map-cad.md MAP-17, docs/adr/3180): the open-files sample
+//! The delivery package's grids through a real AI host (docs/adr/3180): the open-files sample
 //! (fixtures/exchange/v1/devir.json) with its heights resting on a geoid model and a datum choice shifting by an NTv2
 //! grid, opened as a .kcad file over MCP and packed with the device's grid library in a scratch folder. The package
 //! holds both grids under their SHA-256 in `izgaralar/`, as the answer and `paket.json` list them; a velocity grid the

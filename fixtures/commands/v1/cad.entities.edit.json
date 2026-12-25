@@ -602,58 +602,6 @@
       ]
     },
     {
-      "name": "Kavşak temizle ve Refüj kapat: birleşik ve yuvarlanmış alan ilk alanın yerinde, öbürü silinir; refüj ilk çizginin yerinde verisiyle; adımlar adlarıyla (ADR 0198 §3, §4)",
-      "steps": [
-        {"op": "captureUid", "id": 1, "as": "cizgi"},
-        {"op": "captureUid", "id": 2, "as": "yol"},
-        {"op": "captureUid", "id": 8, "as": "daire"},
-        {"op": "execute", "input": {"operation": "roadJunctions", "changes": [{"kind": "update", "uid": "$uidOf:3", "geometry": {"kind": "polygon", "pts": [{"x": 487030, "y": 4420000}, {"x": 487050, "y": 4420000}, {"x": 487050, "y": 4420015}, {"x": 487045, "y": 4420020}, {"x": 487030, "y": 4420020}], "bulges": [0, 0, -0.41421356237309503, 0, 0]}}, {"kind": "remove", "uid": "$uidOf:8"}]}, "result": {"status": "completed", "output": {"changed": ["$uidOf:3"], "created": [], "removed": ["$uid:daire"], "revision": "$current"}, "warnings": []}, "expect": {"ids": [1, 2, 3, 4, 5, 6, 7], "entities": {"3": {"id": 3, "layerId": "yapi", "attrs": {"Ada": "101"}, "kind": "polygon", "pts": [{"x": 487030, "y": 4420000}, {"x": 487050, "y": 4420000}, {"x": 487050, "y": 4420015}, {"x": 487045, "y": 4420020}, {"x": 487030, "y": 4420020}], "bulges": [0, 0, -0.41421356237309503, 0, 0]}}, "revision": "changed"}},
-        {"op": "undo", "returns": "Kavşak temizle", "expect": {"ids": [1, 2, 3, 4, 5, 6, 7, 8], "entities": {"3": {"kind": "polygon", "id": 3, "layerId": "yapi", "attrs": {"Ada": "101"}, "pts": [{"x": 487030, "y": 4420000}, {"x": 487050, "y": 4420000}, {"x": 487050, "y": 4420020}, {"x": 487030, "y": 4420020}], "holes": [{"pts": [{"x": 487038, "y": 4420008}, {"x": 487042, "y": 4420008}, {"x": 487042, "y": 4420012}, {"x": 487038, "y": 4420012}]}]}, "8": {"kind": "circle", "id": 8, "layerId": "yapi", "attrs": {}, "c": {"x": 487070, "y": 4420010}, "r": 3}}, "uids": {"8": "daire"}}},
-        {"op": "execute", "input": {"operation": "medianClose", "changes": [{"kind": "replace", "uid": "$uidOf:2", "geometry": {"kind": "polygon", "pts": [{"x": 487000, "y": 4420000}, {"x": 487020, "y": 4420000}, {"x": 487020, "y": 4420004}, {"x": 487000, "y": 4420004}], "bulges": [0, 1, 0, 1]}, "keepData": true}, {"kind": "remove", "uid": "$uidOf:1"}]}, "result": {"status": "completed", "output": {"changed": ["$uid:yol"], "created": [], "removed": ["$uid:cizgi"], "revision": "$current"}, "warnings": []}, "expect": {"ids": [2, 3, 4, 5, 6, 7, 8], "entities": {"2": {"kind": "polygon", "pts": [{"x": 487000, "y": 4420000}, {"x": 487020, "y": 4420000}, {"x": 487020, "y": 4420004}, {"x": 487000, "y": 4420004}], "bulges": [0, 1, 0, 1], "id": 2, "layerId": "yapi", "attrs": {"Ad": "Yol"}, "label": "Y1"}}, "uids": {"2": "yol"}, "revision": "changed"}},
-        {"op": "undo", "returns": "Refüj kapat", "expect": {"ids": [1, 2, 3, 4, 5, 6, 7, 8], "entities": {"1": {"kind": "line", "id": 1, "layerId": "yapi", "color": "#E5484D", "attrs": {"Tür": "Duvar"}, "label": "D1", "symbol": "cit", "a": {"x": 487000, "y": 4420000}, "b": {"x": 487020, "y": 4420000}}, "2": {"kind": "polyline", "id": 2, "layerId": "yapi", "attrs": {"Ad": "Yol"}, "label": "Y1", "pts": [{"x": 487000, "y": 4420010}, {"x": 487010, "y": 4420010}, {"x": 487010, "y": 4420020}]}}, "uids": {"1": "cizgi", "2": "yol"}}}
-      ]
-    },
-    {
-      "name": "Topoloji düzelt: düzeltmenin şekli nesnenin yerinde yazılır, sildiği silinir; adım “Topoloji düzelt” (ADR 0202 §4)",
-      "steps": [
-        {"op": "captureUid", "id": 8, "as": "daire"},
-        {"op": "execute", "input": {"operation": "topologyFix", "changes": [{"kind": "update", "uid": "$uidOf:3", "geometry": {"kind": "polygon", "pts": [{"x": 487030, "y": 4420000}, {"x": 487040, "y": 4420000}, {"x": 487040, "y": 4420020}, {"x": 487030, "y": 4420020}]}}, {"kind": "remove", "uid": "$uidOf:8"}]}, "result": {"status": "completed", "output": {"changed": ["$uidOf:3"], "created": [], "removed": ["$uid:daire"], "revision": "$current"}, "warnings": []}, "expect": {"ids": [1, 2, 3, 4, 5, 6, 7], "entities": {"3": {"id": 3, "layerId": "yapi", "attrs": {"Ada": "101"}, "kind": "polygon", "pts": [{"x": 487030, "y": 4420000}, {"x": 487040, "y": 4420000}, {"x": 487040, "y": 4420020}, {"x": 487030, "y": 4420020}]}}, "revision": "changed"}},
-        {"op": "undo", "returns": "Topoloji düzelt", "expect": {"ids": [1, 2, 3, 4, 5, 6, 7, 8], "entities": {"3": {"kind": "polygon", "id": 3, "layerId": "yapi", "attrs": {"Ada": "101"}, "pts": [{"x": 487030, "y": 4420000}, {"x": 487050, "y": 4420000}, {"x": 487050, "y": 4420020}, {"x": 487030, "y": 4420020}], "holes": [{"pts": [{"x": 487038, "y": 4420008}, {"x": 487042, "y": 4420008}, {"x": 487042, "y": 4420012}, {"x": 487038, "y": 4420012}]}]}, "8": {"kind": "circle", "id": 8, "layerId": "yapi", "attrs": {}, "c": {"x": 487070, "y": 4420010}, "r": 3}}, "uids": {"8": "daire"}}}
-      ]
-    },
-    {
-      "name": "Yatay ağ ve Kot ağı dengelemesi: noktanın dengelenmiş yeri, sonra kotu; öznitelikleri ve etiketi kalır; adımlar pencerelerin adıyla (ADR 0203 §8)",
-      "setup": {
-        "format": "kentos.document",
-        "version": 1,
-        "name": "Ürün komutu",
-        "settings": {"srid": 5256, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "grad", "plotScale": 1000, "workspace": "gis", "drawingFont": "barlow"},
-        "origin": {"x": 487000, "y": 4420000},
-        "layers": [
-          {"id": "yapi", "name": "Yapı", "type": "layer", "visible": true, "locked": false, "expanded": true, "style": {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}, "children": []},
-          {"id": "kilitli", "name": "Kilitli katman", "type": "layer", "visible": true, "locked": true, "expanded": true, "style": {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}, "children": []},
-          {"id": "gizli", "name": "Gizli katman", "type": "layer", "visible": false, "locked": false, "expanded": true, "style": {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}, "children": []},
-          {"id": "arsiv", "name": "Arşiv", "type": "group", "visible": true, "locked": true, "expanded": true, "style": {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}, "children": [{"id": "eski", "name": "Eski", "type": "layer", "visible": true, "locked": false, "expanded": true, "style": {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}, "children": []}]}
-        ],
-        "activeLayer": "yapi",
-        "entities": [
-          {"kind": "point", "id": 1, "layerId": "yapi", "attrs": {"Ad": "P1"}, "label": "P1", "p": {"x": 487080, "y": 4420000, "z": 12.5}},
-          {"kind": "text", "id": 2, "layerId": "yapi", "color": "#E5484D", "attrs": {}, "p": {"x": 487080, "y": 4420010}, "text": "Park", "height": 2.5, "rotation": 0},
-          {"kind": "dimension", "id": 3, "layerId": "yapi", "attrs": {}, "a": {"x": 487000, "y": 4420050}, "b": {"x": 487020, "y": 4420050}, "offset": 3, "height": 0.5, "text": "20 m", "style": "linear", "angle": 0},
-          {"kind": "hatch", "id": 4, "layerId": "yapi", "attrs": {"Tür": "Yeşil"}, "symbol": "cim", "ring": [{"x": 487030, "y": 4420060}, {"x": 487050, "y": 4420060}, {"x": 487050, "y": 4420080}, {"x": 487030, "y": 4420080}], "pattern": {"type": "lines", "angle": 45, "spacing": 1.5}},
-          {"kind": "text", "id": 5, "layerId": "kilitli", "attrs": {}, "p": {"x": 487080, "y": 4420030}, "text": "Kilit", "height": 2.5, "rotation": 0}
-        ],
-        "styles": {"items": [], "categories": []}
-      },
-      "steps": [
-        {"op": "captureUid", "id": 1, "as": "nokta"},
-        {"op": "execute", "input": {"operation": "networkAdjust", "changes": [{"kind": "update", "uid": "$uidOf:1", "geometry": {"kind": "point", "p": {"x": 487080.0123, "y": 4419999.9876, "z": 12.5}}}]}, "result": {"status": "completed", "output": {"changed": ["$uidOf:1"], "created": [], "removed": [], "revision": "$current"}, "warnings": []}, "expect": {"entities": {"1": {"id": 1, "layerId": "yapi", "attrs": {"Ad": "P1"}, "label": "P1", "kind": "point", "p": {"x": 487080.0123, "y": 4419999.9876, "z": 12.5}}}, "uids": {"1": "nokta"}, "revision": "changed"}},
-        {"op": "execute", "input": {"operation": "levelAdjust", "changes": [{"kind": "update", "uid": "$uidOf:1", "geometry": {"kind": "point", "p": {"x": 487080.0123, "y": 4419999.9876, "z": 12.5143}}}]}, "result": {"status": "completed", "output": {"changed": ["$uidOf:1"], "created": [], "removed": [], "revision": "$current"}, "warnings": []}, "expect": {"entities": {"1": {"id": 1, "layerId": "yapi", "attrs": {"Ad": "P1"}, "label": "P1", "kind": "point", "p": {"x": 487080.0123, "y": 4419999.9876, "z": 12.5143}}}, "uids": {"1": "nokta"}, "revision": "changed"}},
-        {"op": "undo", "returns": "Kot ağı dengelemesi", "expect": {"entities": {"1": {"id": 1, "layerId": "yapi", "attrs": {"Ad": "P1"}, "label": "P1", "kind": "point", "p": {"x": 487080.0123, "y": 4419999.9876, "z": 12.5}}}}},
-        {"op": "undo", "returns": "Yatay ağ dengelemesi", "expect": {"entities": {"1": {"kind": "point", "id": 1, "layerId": "yapi", "attrs": {"Ad": "P1"}, "label": "P1", "p": {"x": 487080, "y": 4420000, "z": 12.5}}}, "canUndo": false}}
-      ]
-    },
-    {
       "name": "Yazı yüksekliklerini uydur: yazının, kılavuzun, ölçünün ve tablonun yeni yükseklikleri tek adımda; kılavuzun ok boyu notun katı olarak kalır, ölçünün çizgileri ve tablonun satırları yazıldığı gibi (ADR 0205 §3)",
       "setup": {
         "format": "kentos.document",
@@ -1239,59 +1187,6 @@
       ]
     },
     {
-      "name": "Topolojik temizlik: nesneler yerinde değişir, kotları yazıldığı gibi; tek adım, adı işlemin",
-      "setup": {
-        "format": "kentos.document",
-        "version": 1,
-        "name": "Ürün komutu",
-        "settings": {"srid": 5256, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "grad", "plotScale": 1000, "workspace": "gis", "drawingFont": "barlow"},
-        "origin": {"x": 487000, "y": 4420000},
-        "layers": [
-          {"id": "yapi", "name": "Yapı", "type": "layer", "visible": true, "locked": false, "expanded": true, "style": {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}, "children": []},
-          {"id": "kilitli", "name": "Kilitli katman", "type": "layer", "visible": true, "locked": true, "expanded": true, "style": {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}, "children": []},
-          {"id": "gizli", "name": "Gizli katman", "type": "layer", "visible": false, "locked": false, "expanded": true, "style": {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}, "children": []},
-          {"id": "arsiv", "name": "Arşiv", "type": "group", "visible": true, "locked": true, "expanded": true, "style": {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}, "children": [{"id": "eski", "name": "Eski", "type": "layer", "visible": true, "locked": false, "expanded": true, "style": {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}, "children": []}]}
-        ],
-        "activeLayer": "yapi",
-        "entities": [
-          {"kind": "line", "id": 1, "layerId": "yapi", "attrs": {}, "a": {"x": 487000, "y": 4420050, "z": 10}, "b": {"x": 487020, "y": 4420050, "z": 20}},
-          {"kind": "polyline", "id": 2, "layerId": "yapi", "attrs": {}, "pts": [{"x": 487000, "y": 4420060, "z": 1}, {"x": 487010, "y": 4420060, "z": 2}, {"x": 487010, "y": 4420070, "z": null}]}
-        ],
-        "styles": {"items": [], "categories": []}
-      },
-      "steps": [
-        {"op": "execute", "input": {"operation": "topology", "changes": [{"kind": "update", "uid": "$uidOf:1", "geometry": {"kind": "line", "a": {"x": 487000, "y": 4420050, "z": 10}, "b": {"x": 487020.03, "y": 4420050, "z": 20.03}}}, {"kind": "update", "uid": "$uidOf:2", "geometry": {"kind": "polyline", "pts": [{"x": 487000, "y": 4420060, "z": 1}, {"x": 487010, "y": 4420060, "z": 2}, {"x": 487010, "y": 4420070.02, "z": null}]}}]}, "result": {"status": "completed", "output": {"changed": ["$uidOf:1", "$uidOf:2"], "created": [], "removed": [], "revision": "$current"}, "warnings": []}, "expect": {"entities": {"1": {"id": 1, "layerId": "yapi", "attrs": {}, "kind": "line", "a": {"x": 487000, "y": 4420050, "z": 10}, "b": {"x": 487020.03, "y": 4420050, "z": 20.03}}, "2": {"id": 2, "layerId": "yapi", "attrs": {}, "kind": "polyline", "pts": [{"x": 487000, "y": 4420060, "z": 1}, {"x": 487010, "y": 4420060, "z": 2}, {"x": 487010, "y": 4420070.02, "z": null}]}}, "canUndo": true, "revision": "changed"}},
-        {"op": "undo", "returns": "Topolojik temizlik", "expect": {"entities": {"1": {"kind": "line", "id": 1, "layerId": "yapi", "attrs": {}, "a": {"x": 487000, "y": 4420050, "z": 10}, "b": {"x": 487020, "y": 4420050, "z": 20}}, "2": {"kind": "polyline", "id": 2, "layerId": "yapi", "attrs": {}, "pts": [{"x": 487000, "y": 4420060, "z": 1}, {"x": 487010, "y": 4420060, "z": 2}, {"x": 487010, "y": 4420070, "z": null}]}}, "canUndo": false}}
-      ]
-    },
-    {
-      "name": "Kenar eşle: Parça ekle çizgiyi yerinde çoklu çizgi yapar (kimliği ve verisi kalır), öbür nesnenin ucu taşınır; kotlar yazıldığı gibi; tek adım, adı Kenar eşle",
-      "setup": {
-        "format": "kentos.document",
-        "version": 1,
-        "name": "Ürün komutu",
-        "settings": {"srid": 5256, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "grad", "plotScale": 1000, "workspace": "gis", "drawingFont": "barlow"},
-        "origin": {"x": 487000, "y": 4420000},
-        "layers": [
-          {"id": "yapi", "name": "Yapı", "type": "layer", "visible": true, "locked": false, "expanded": true, "style": {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}, "children": []},
-          {"id": "kilitli", "name": "Kilitli katman", "type": "layer", "visible": true, "locked": true, "expanded": true, "style": {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}, "children": []},
-          {"id": "gizli", "name": "Gizli katman", "type": "layer", "visible": false, "locked": false, "expanded": true, "style": {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}, "children": []},
-          {"id": "arsiv", "name": "Arşiv", "type": "group", "visible": true, "locked": true, "expanded": true, "style": {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}, "children": [{"id": "eski", "name": "Eski", "type": "layer", "visible": true, "locked": false, "expanded": true, "style": {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}, "children": []}]}
-        ],
-        "activeLayer": "yapi",
-        "entities": [
-          {"kind": "line", "id": 1, "layerId": "yapi", "attrs": {}, "a": {"x": 487000, "y": 4420050, "z": 10}, "b": {"x": 487020, "y": 4420050, "z": 20}},
-          {"kind": "polyline", "id": 2, "layerId": "yapi", "attrs": {}, "pts": [{"x": 487000, "y": 4420060, "z": 1}, {"x": 487010, "y": 4420060, "z": 2}, {"x": 487010, "y": 4420070, "z": null}]}
-        ],
-        "styles": {"items": [], "categories": []}
-      },
-      "steps": [
-        {"op": "captureUid", "id": 1, "as": "cizgi"},
-        {"op": "execute", "input": {"operation": "edgematch", "changes": [{"kind": "update", "uid": "$uidOf:1", "geometry": {"kind": "polyline", "pts": [{"x": 487000, "y": 4420050, "z": 10}, {"x": 487020, "y": 4420050, "z": 20}, {"x": 487020.04, "y": 4420050.01, "z": 20}], "bulges": [0, 0]}}, {"kind": "update", "uid": "$uidOf:2", "geometry": {"kind": "polyline", "pts": [{"x": 487000, "y": 4420060, "z": 1}, {"x": 487010, "y": 4420060, "z": 2}, {"x": 487010.02, "y": 4420070.03, "z": null}]}}]}, "result": {"status": "completed", "output": {"changed": ["$uidOf:1", "$uidOf:2"], "created": [], "removed": [], "revision": "$current"}, "warnings": []}, "expect": {"entities": {"1": {"id": 1, "layerId": "yapi", "attrs": {}, "kind": "polyline", "pts": [{"x": 487000, "y": 4420050, "z": 10}, {"x": 487020, "y": 4420050, "z": 20}, {"x": 487020.04, "y": 4420050.01, "z": 20}], "bulges": [0, 0]}, "2": {"id": 2, "layerId": "yapi", "attrs": {}, "kind": "polyline", "pts": [{"x": 487000, "y": 4420060, "z": 1}, {"x": 487010, "y": 4420060, "z": 2}, {"x": 487010.02, "y": 4420070.03, "z": null}]}}, "uids": {"1": "cizgi"}, "canUndo": true, "revision": "changed"}},
-        {"op": "undo", "returns": "Kenar eşle", "expect": {"entities": {"1": {"kind": "line", "id": 1, "layerId": "yapi", "attrs": {}, "a": {"x": 487000, "y": 4420050, "z": 10}, "b": {"x": 487020, "y": 4420050, "z": 20}}, "2": {"kind": "polyline", "id": 2, "layerId": "yapi", "attrs": {}, "pts": [{"x": 487000, "y": 4420060, "z": 1}, {"x": 487010, "y": 4420060, "z": 2}, {"x": 487010, "y": 4420070, "z": null}]}}, "canUndo": false}}
-      ]
-    },
-    {
       "name": "Paralel kaydır: kenar yerinde kayar, her köşe kendi kotunu korur (taşınan köşeler de); tek adım, adı Paralel kaydır (ADR 0191)",
       "setup": {
         "format": "kentos.document",
@@ -1372,69 +1267,6 @@
         {"op": "execute", "input": {"operation": "imageClip", "changes": [{"kind": "update", "uid": "$uidOf:1", "geometry": {"kind": "image", "p": {"x": 487000, "y": 4420010}, "width": 8, "height": 6, "rotation": 0, "asset": "resim-0011223344556677", "opacity": 1.5}}]}, "result": {"status": "failed", "error": {"code": "invalid_image", "message": "Resmin donukluğu 0.1 ile 1 arasında olmalı; 1.5 verildi.", "path": "changes[0].geometry"}}, "expect": {"ids": [1, 2], "canUndo": false, "canRedo": false, "dirty": false, "revision": "same"}},
         {"op": "execute", "input": {"operation": "imageClip", "changes": [{"kind": "update", "uid": "$uidOf:1", "geometry": {"kind": "image", "p": {"x": 487000, "y": 4420010}, "width": 8, "height": 6, "rotation": 0, "asset": "resim-ffffffffffffffff"}}]}, "result": {"status": "failed", "error": {"code": "unknown_asset", "message": "“resim-ffffffffffffffff” kimlikli görüntü projenin kitaplığında yok: silinmiş ya da başka bir çizimin olabilir. Projenin kitaplığındaki bir PNG ya da JPEG görüntünün kimliğini verin.", "path": "changes[0].geometry.asset"}}, "expect": {"ids": [1, 2], "canUndo": false, "canRedo": false, "dirty": false, "revision": "same"}},
         {"op": "execute", "input": {"operation": "imageClip", "changes": [{"kind": "update", "uid": "$uidOf:2", "geometry": {"kind": "image", "p": {"x": 487000, "y": 4420010}, "width": 8, "height": 6, "rotation": 0, "asset": "resim-0011223344556677", "clip": [{"x": 0, "y": 0}, {"x": 0.5, "y": 0}, {"x": 0.5, "y": 1}, {"x": 0, "y": 1}]}}]}, "result": {"status": "failed", "error": {"code": "layer_locked", "message": "“Kilitli katman” katmanı kilitli; üzerindeki nesne düzenlenemez. Kilidi Katmanlar panelinden açın.", "path": "changes[0].uid"}}, "expect": {"ids": [1, 2], "canUndo": false, "canRedo": false, "dirty": false, "revision": "same"}}
-      ]
-    },
-    {
-      "name": "Raster stili ve Raster oturt: raster yerinde yazılır, kimliği ve öznitelikleri kalır; görünüşün varsayılanları alan değildir; oturtulan raster yeniden örneklenmiş dosyasını gösterir; adları Raster stili, Raster oturt (ADR 0204 §9)",
-      "setup": {
-        "format": "kentos.document",
-        "version": 1,
-        "name": "Ürün komutu",
-        "settings": {"srid": 5256, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "grad", "plotScale": 1000, "workspace": "gis", "drawingFont": "barlow"},
-        "origin": {"x": 487000, "y": 4420000},
-        "layers": [
-          {"id": "yapi", "name": "Yapı", "type": "layer", "visible": true, "locked": false, "expanded": true, "style": {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}, "children": []},
-          {"id": "kilitli", "name": "Kilitli katman", "type": "layer", "visible": true, "locked": true, "expanded": true, "style": {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}, "children": []},
-          {"id": "gizli", "name": "Gizli katman", "type": "layer", "visible": false, "locked": false, "expanded": true, "style": {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}, "children": []},
-          {"id": "arsiv", "name": "Arşiv", "type": "group", "visible": true, "locked": true, "expanded": true, "style": {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}, "children": [{"id": "eski", "name": "Eski", "type": "layer", "visible": true, "locked": false, "expanded": true, "style": {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}, "children": []}]}
-        ],
-        "activeLayer": "yapi",
-        "entities": [
-          {"kind": "raster", "affine": [487000, 0.5, 0, 4420800, 0, -0.5], "width": 2000, "height": 1500, "bands": 3, "sample": "u8", "file": "tarama/pafta-12.tif", "srid": 0, "style": {"render": "rgb", "bands": [1, 2, 3]}, "id": 1, "layerId": "yapi", "attrs": {"Pafta": "12"}},
-          {"kind": "raster", "affine": [487000, 0.5, 0, 4420800, 0, -0.5], "width": 2000, "height": 1500, "bands": 3, "sample": "u8", "file": "tarama/pafta-12.tif", "srid": 0, "style": {"render": "rgb", "bands": [1, 2, 3]}, "id": 2, "layerId": "kilitli", "attrs": {}}
-        ],
-        "styles": {"items": [{"kind": "asset", "id": "raster-0011223344556677", "name": "dem", "path": ["Rasterler"], "format": "tiff", "data": "data:image/tiff;base64,SUkqAA==", "width": 50, "height": 40}], "categories": []}
-      },
-      "steps": [
-        {"op": "captureUid", "id": 1, "as": "pafta"},
-        {"op": "execute", "input": {"operation": "rasterStyle", "changes": [{"kind": "update", "uid": "$uidOf:1", "geometry": {"kind": "raster", "affine": [487000, 0.5, 0, 4420800, 0, -0.5], "width": 2000, "height": 1500, "bands": 1, "sample": "f32", "file": "tarama/pafta-12.tif", "srid": 0, "style": {"render": "rampShade", "bands": [1], "stretch": "percent", "ramp": "Viridis", "invert": true, "azimuth": 270, "altitude": 30, "zFactor": 3, "nodata": -9999, "resampling": "nearest"}, "opacity": 0.6}}]}, "result": {"status": "completed", "output": {"changed": ["$uidOf:1"], "created": [], "removed": [], "revision": "$current"}, "warnings": []}, "expect": {"entities": {"1": {"kind": "raster", "id": 1, "layerId": "yapi", "attrs": {"Pafta": "12"}, "affine": [487000, 0.5, 0, 4420800, 0, -0.5], "width": 2000, "height": 1500, "bands": 1, "sample": "f32", "file": "tarama/pafta-12.tif", "srid": 0, "style": {"render": "rampShade", "bands": [1], "stretch": "percent", "ramp": "Viridis", "invert": true, "azimuth": 270, "altitude": 30, "zFactor": 3, "nodata": -9999, "resampling": "nearest"}, "opacity": 0.6}}, "uids": {"1": "pafta"}, "canUndo": true, "revision": "changed"}},
-        {"op": "execute", "input": {"operation": "rasterStyle", "changes": [{"kind": "update", "uid": "$uidOf:1", "geometry": {"kind": "raster", "affine": [487000, 0.5, 0, 4420800, 0, -0.5], "width": 2000, "height": 1500, "bands": 3, "sample": "u8", "file": "tarama/pafta-12.tif", "srid": 0, "style": {"render": "gray", "bands": [3], "stretch": "none", "invert": false, "resampling": "bilinear"}}}]}, "result": {"status": "completed", "output": {"changed": ["$uidOf:1"], "created": [], "removed": [], "revision": "$current"}, "warnings": []}, "expect": {"entities": {"1": {"kind": "raster", "id": 1, "layerId": "yapi", "attrs": {"Pafta": "12"}, "affine": [487000, 0.5, 0, 4420800, 0, -0.5], "width": 2000, "height": 1500, "bands": 3, "sample": "u8", "file": "tarama/pafta-12.tif", "srid": 0, "style": {"render": "gray", "bands": [3]}}}, "revision": "changed"}},
-        {"op": "execute", "input": {"operation": "rasterGeoref", "changes": [{"kind": "update", "uid": "$uidOf:1", "geometry": {"kind": "raster", "affine": [487100.25, 0.4998, 0.0123, 4420750.5, 0.0123, -0.4998], "width": 2000, "height": 1500, "bands": 3, "sample": "u8", "file": "tarama/pafta-12.tif", "srid": 0, "style": {"render": "rgb", "bands": [1, 2, 3]}}}]}, "result": {"status": "completed", "output": {"changed": ["$uidOf:1"], "created": [], "removed": [], "revision": "$current"}, "warnings": []}, "expect": {"entities": {"1": {"kind": "raster", "id": 1, "layerId": "yapi", "attrs": {"Pafta": "12"}, "affine": [487100.25, 0.4998, 0.0123, 4420750.5, 0.0123, -0.4998], "width": 2000, "height": 1500, "bands": 3, "sample": "u8", "file": "tarama/pafta-12.tif", "srid": 0, "style": {"render": "rgb", "bands": [1, 2, 3]}}}, "uids": {"1": "pafta"}}},
-        {"op": "execute", "input": {"operation": "rasterGeoref", "changes": [{"kind": "update", "uid": "$uidOf:1", "geometry": {"kind": "raster", "affine": [487095, 0.5, 0, 4420760, 0, -0.5], "width": 2100, "height": 1620, "bands": 4, "sample": "u8", "file": "tarama/pafta-12-oturtulmus.tif", "srid": 0, "style": {"render": "rgb", "bands": [1, 2, 3, 4]}}}]}, "result": {"status": "completed", "output": {"changed": ["$uidOf:1"], "created": [], "removed": [], "revision": "$current"}, "warnings": []}, "expect": {"entities": {"1": {"kind": "raster", "id": 1, "layerId": "yapi", "attrs": {"Pafta": "12"}, "affine": [487095, 0.5, 0, 4420760, 0, -0.5], "width": 2100, "height": 1620, "bands": 4, "sample": "u8", "file": "tarama/pafta-12-oturtulmus.tif", "srid": 0, "style": {"render": "rgb", "bands": [1, 2, 3, 4]}}}}},
-        {"op": "undo", "returns": "Raster oturt", "expect": {"entities": {"1": {"kind": "raster", "id": 1, "layerId": "yapi", "attrs": {"Pafta": "12"}, "affine": [487100.25, 0.4998, 0.0123, 4420750.5, 0.0123, -0.4998], "width": 2000, "height": 1500, "bands": 3, "sample": "u8", "file": "tarama/pafta-12.tif", "srid": 0, "style": {"render": "rgb", "bands": [1, 2, 3]}}}}},
-        {"op": "undo", "returns": "Raster oturt", "expect": {"entities": {"1": {"kind": "raster", "id": 1, "layerId": "yapi", "attrs": {"Pafta": "12"}, "affine": [487000, 0.5, 0, 4420800, 0, -0.5], "width": 2000, "height": 1500, "bands": 3, "sample": "u8", "file": "tarama/pafta-12.tif", "srid": 0, "style": {"render": "gray", "bands": [3]}}}}},
-        {"op": "undo", "returns": "Raster stili", "expect": {"entities": {"1": {"kind": "raster", "id": 1, "layerId": "yapi", "attrs": {"Pafta": "12"}, "affine": [487000, 0.5, 0, 4420800, 0, -0.5], "width": 2000, "height": 1500, "bands": 1, "sample": "f32", "file": "tarama/pafta-12.tif", "srid": 0, "style": {"render": "rampShade", "bands": [1], "stretch": "percent", "ramp": "Viridis", "invert": true, "azimuth": 270, "altitude": 30, "zFactor": 3, "nodata": -9999, "resampling": "nearest"}, "opacity": 0.6}}}},
-        {"op": "undo", "returns": "Raster stili", "expect": {"entities": {"1": {"kind": "raster", "affine": [487000, 0.5, 0, 4420800, 0, -0.5], "width": 2000, "height": 1500, "bands": 3, "sample": "u8", "file": "tarama/pafta-12.tif", "srid": 0, "style": {"render": "rgb", "bands": [1, 2, 3]}, "id": 1, "layerId": "yapi", "attrs": {"Pafta": "12"}}}, "canUndo": false}}
-      ]
-    },
-    {
-      "name": "Raster stili ve oturt, ret: rasterin kuralları (dönüşüm, görünüşün bantları, donukluk), gömülü dosya kitaplıkta, kilitli katmandaki raster; hiçbir şey yazılmaz (ADR 0204 §9)",
-      "setup": {
-        "format": "kentos.document",
-        "version": 1,
-        "name": "Ürün komutu",
-        "settings": {"srid": 5256, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "grad", "plotScale": 1000, "workspace": "gis", "drawingFont": "barlow"},
-        "origin": {"x": 487000, "y": 4420000},
-        "layers": [
-          {"id": "yapi", "name": "Yapı", "type": "layer", "visible": true, "locked": false, "expanded": true, "style": {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}, "children": []},
-          {"id": "kilitli", "name": "Kilitli katman", "type": "layer", "visible": true, "locked": true, "expanded": true, "style": {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}, "children": []},
-          {"id": "gizli", "name": "Gizli katman", "type": "layer", "visible": false, "locked": false, "expanded": true, "style": {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}, "children": []},
-          {"id": "arsiv", "name": "Arşiv", "type": "group", "visible": true, "locked": true, "expanded": true, "style": {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}, "children": [{"id": "eski", "name": "Eski", "type": "layer", "visible": true, "locked": false, "expanded": true, "style": {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}, "children": []}]}
-        ],
-        "activeLayer": "yapi",
-        "entities": [
-          {"kind": "raster", "affine": [487000, 0.5, 0, 4420800, 0, -0.5], "width": 2000, "height": 1500, "bands": 3, "sample": "u8", "file": "tarama/pafta-12.tif", "srid": 0, "style": {"render": "rgb", "bands": [1, 2, 3]}, "id": 1, "layerId": "yapi", "attrs": {"Pafta": "12"}},
-          {"kind": "raster", "affine": [487000, 0.5, 0, 4420800, 0, -0.5], "width": 2000, "height": 1500, "bands": 3, "sample": "u8", "file": "tarama/pafta-12.tif", "srid": 0, "style": {"render": "rgb", "bands": [1, 2, 3]}, "id": 2, "layerId": "kilitli", "attrs": {}}
-        ],
-        "styles": {"items": [{"kind": "asset", "id": "raster-0011223344556677", "name": "dem", "path": ["Rasterler"], "format": "tiff", "data": "data:image/tiff;base64,SUkqAA==", "width": 50, "height": 40}], "categories": []}
-      },
-      "steps": [
-        {"op": "execute", "input": {"operation": "rasterGeoref", "changes": [{"kind": "update", "uid": "$uidOf:1", "geometry": {"kind": "raster", "affine": [487000, 0, 0, 4420800, 0, 0], "width": 2000, "height": 1500, "bands": 3, "sample": "u8", "file": "tarama/pafta-12.tif", "srid": 0, "style": {"render": "rgb", "bands": [1, 2, 3]}}}]}, "result": {"status": "failed", "error": {"code": "invalid_raster", "message": "Rasterin dönüşümü tersinmiyor: pikselin iki kenarı aynı doğrultuda ya da sıfır.", "path": "changes[0].geometry"}}, "expect": {"ids": [1, 2], "canUndo": false, "canRedo": false, "dirty": false, "revision": "same"}},
-        {"op": "execute", "input": {"operation": "rasterStyle", "changes": [{"kind": "update", "uid": "$uidOf:1", "geometry": {"kind": "raster", "affine": [487000, 0.5, 0, 4420800, 0, -0.5], "width": 2000, "height": 1500, "bands": 3, "sample": "u8", "file": "tarama/pafta-12.tif", "srid": 0, "style": {"render": "ramp", "bands": [4]}}}]}, "result": {"status": "failed", "error": {"code": "invalid_raster", "message": "Rasterin 3 bandı var; 4. bant gösterilemez.", "path": "changes[0].geometry"}}, "expect": {"ids": [1, 2], "canUndo": false, "canRedo": false, "dirty": false, "revision": "same"}},
-        {"op": "execute", "input": {"operation": "rasterStyle", "changes": [{"kind": "update", "uid": "$uidOf:1", "geometry": {"kind": "raster", "affine": [487000, 0.5, 0, 4420800, 0, -0.5], "width": 2000, "height": 1500, "bands": 3, "sample": "u8", "file": "tarama/pafta-12.tif", "srid": 0, "style": {"render": "rgb", "bands": [1, 2, 3]}, "opacity": 0}}]}, "result": {"status": "failed", "error": {"code": "invalid_raster", "message": "Rasterin donukluğu 0.1 ile 1 arasında olmalı; 0 verildi.", "path": "changes[0].geometry"}}, "expect": {"ids": [1, 2], "canUndo": false, "canRedo": false, "dirty": false, "revision": "same"}},
-        {"op": "execute", "input": {"operation": "rasterGeoref", "changes": [{"kind": "update", "uid": "$uidOf:1", "geometry": {"kind": "raster", "affine": [487000, 0.5, 0, 4420800, 0, -0.5], "width": 2000, "height": 1500, "bands": 3, "sample": "u8", "srid": 0, "style": {"render": "rgb", "bands": [1, 2, 3]}, "asset": "raster-ffffffffffffffff"}}]}, "result": {"status": "failed", "error": {"code": "unknown_asset", "message": "“raster-ffffffffffffffff” kimlikli raster projenin kitaplığında yok: silinmiş ya da başka bir çizimin olabilir. Projenin kitaplığındaki bir GeoTIFF, PNG, JPEG ya da NetCDF'in kimliğini verin.", "path": "changes[0].geometry.asset"}}, "expect": {"ids": [1, 2], "canUndo": false, "canRedo": false, "dirty": false, "revision": "same"}},
-        {"op": "execute", "input": {"operation": "rasterGeoref", "changes": [{"kind": "update", "uid": "$uidOf:1", "geometry": {"kind": "raster", "affine": [487100.25, 0.4998, 0.0123, 4420750.5, 0.0123, -0.4998], "width": 2000, "height": 1500, "bands": 3, "sample": "u8", "file": "tarama/pafta-12.tif", "srid": 0, "style": {"render": "rgb", "bands": [1, 2, 3]}}}]}, "nonFinite": {"changes[0].geometry.affine[2]": "NaN"}, "result": {"status": "failed", "error": {"code": "not_finite", "message": "1. değişikliğin geometrisinde sonlu olmayan bir değer var (NaN ya da sonsuz). Geometriyi sonlu sayılarla verin.", "path": "changes[0].geometry"}}, "expect": {"ids": [1, 2], "canUndo": false, "canRedo": false, "dirty": false, "revision": "same"}},
-        {"op": "execute", "input": {"operation": "rasterStyle", "changes": [{"kind": "update", "uid": "$uidOf:2", "geometry": {"kind": "raster", "affine": [487000, 0.5, 0, 4420800, 0, -0.5], "width": 2000, "height": 1500, "bands": 1, "sample": "f32", "file": "tarama/pafta-12.tif", "srid": 0, "style": {"render": "rampShade", "bands": [1], "stretch": "percent", "ramp": "Viridis", "invert": true, "azimuth": 270, "altitude": 30, "zFactor": 3, "nodata": -9999, "resampling": "nearest"}, "opacity": 0.6}}]}, "result": {"status": "failed", "error": {"code": "layer_locked", "message": "“Kilitli katman” katmanı kilitli; üzerindeki nesne düzenlenemez. Kilidi Katmanlar panelinden açın.", "path": "changes[0].uid"}}, "expect": {"ids": [1, 2], "canUndo": false, "canRedo": false, "dirty": false, "revision": "same"}}
       ]
     },
     {

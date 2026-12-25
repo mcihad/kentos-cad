@@ -1,8 +1,8 @@
-//! Leases and what an active extension adds (plan/eklenti.md ADIM 17; PY-RUN-09, 10).
+//! Leases and what an active extension adds.
 //!
 //! Every activation takes an [`ExtensionLease`]: the extension, its version and a generation no other activation in
 //! this process shares. Everything it adds (a ribbon tab, a menu item, a data source, a form, a command, a map tool, an
-//! İşlemler tool, an audit, an expression function, a panel) is registered under the lease, so revoking the lease
+//! audit, a panel) is registered under the lease, so revoking the lease
 //! removes all of it at once and leaves nothing. A late callback that comes with an older generation is not applied.
 
 use std::collections::BTreeMap;
@@ -32,9 +32,7 @@ pub enum ContributionKind {
     Form,
     Command,
     MapTool,
-    Processing,
     Audit,
-    Expression,
     Panel,
 }
 
@@ -57,11 +55,16 @@ pub struct Registered {
 pub struct Skipped {
     pub id: String,
     pub reason: String,
+    /// A part KentOS does not run (a processing tool, an expression function), whatever is granted.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub unsupported: bool,
 }
 
 /// What an extension's manifest adds under `lease`, given what the user granted: the registered contributions, and
-/// the ones left out (a capability not granted, Python not chosen). `titles` are the words of what the manifest names
-/// only by a file, by its path in the package ([`file_titles`]): without them an İşlemler tool and a form are
+/// the ones left out (a capability not granted, Python not chosen, a part KentOS does not run: a processing tool, a menu
+/// item that opens one, an expression function; the extension's other parts work). `titles` are the words of what the
+/// manifest names
+/// only by a file, by its path in the package ([`file_titles`]): without them a processing tool and a form are
 /// titled by their ids.
 pub fn contributions(
     manifest: &Manifest,
@@ -85,11 +88,13 @@ pub fn contributions(
                 skipped.push(Skipped {
                     id,
                     reason: format!("Verilmeyen yetenek: {}.", missing.join(", ")),
+                    unsupported: false,
                 });
             } else if python && !grant.python {
                 skipped.push(Skipped {
                     id,
                     reason: "Python katkıları kurulumda seçilmedi.".to_owned(),
+                    unsupported: false,
                 });
             } else {
                 out.push(Registered {
@@ -130,7 +135,22 @@ pub fn contributions(
             false,
         );
     }
+    // What KentOS does not run: said after the rest.
+    let mut unsupported = Vec::new();
     for (i, item) in k.context_menus.iter().enumerate() {
+        let id = name(&format!("menu.{i}"));
+        if let Some(p) = &item.processing {
+            let tool = e.processing.iter().find(|x| x.id == *p);
+            let title = tool.map_or(p, |t| titles.get(&t.descriptor).unwrap_or(&t.id));
+            unsupported.push(Skipped {
+                id,
+                reason: format!(
+                    "Menüde gösterilmez: açtığı “{title}” bir işlem aracıdır ve KentOS işlem araçlarını çalıştırmaz."
+                ),
+                unsupported: true,
+            });
+            continue;
+        }
         // Its own words, else those of what it shows: a menu item of a command read empty (kek dump, the MCP).
         let shown = || -> Option<String> {
             if let Some(c) = &item.command {
@@ -146,10 +166,6 @@ pub fn contributions(
                     .iter()
                     .find(|x| x.id == *t)
                     .map(|x| x.title.clone());
-            }
-            if let Some(p) = &item.processing {
-                let tool = e.processing.iter().find(|x| x.id == *p)?;
-                return Some(titles.get(&tool.descriptor).unwrap_or(&tool.id).clone());
             }
             if let Some(a) = &item.audit {
                 return e
@@ -178,7 +194,7 @@ pub fn contributions(
         let title = item.label.as_deref().unwrap_or(&fallback);
         add(
             ContributionKind::ContextMenuItem,
-            name(&format!("menu.{i}")),
+            id,
             title,
             &[Capability::UiContextMenu],
             false,
@@ -212,13 +228,14 @@ pub fn contributions(
         );
     }
     for tool in &e.processing {
-        add(
-            ContributionKind::Processing,
-            name(&tool.id),
-            titles.get(&tool.descriptor).unwrap_or(&tool.id),
-            &[Capability::ProcessingProvider],
-            true,
-        );
+        let title = titles.get(&tool.descriptor).unwrap_or(&tool.id);
+        unsupported.push(Skipped {
+            id: name(&tool.id),
+            reason: format!(
+                "“{title}” bir işlem aracıdır; KentOS işlem araçlarını çalıştırmaz. Eklentinin öbür parçaları çalışır."
+            ),
+            unsupported: true,
+        });
     }
     for audit in &e.audits {
         add(
@@ -231,18 +248,20 @@ pub fn contributions(
     }
     for expression in &e.expressions {
         let title = expression.title.as_deref().unwrap_or(&expression.id);
-        add(
-            ContributionKind::Expression,
-            name(&expression.id),
-            title,
-            &[Capability::ExpressionProvider],
-            true,
-        );
+        unsupported.push(Skipped {
+            id: name(&expression.id),
+            reason: format!(
+                "“{title}” bir ifade işlevidir; KentOS eklentilerin ifade işlevlerini çalıştırmaz. Eklentinin öbür \
+                 parçaları çalışır."
+            ),
+            unsupported: true,
+        });
     }
+    skipped.append(&mut unsupported);
     (out, skipped)
 }
 
-/// The words of the contributions a manifest names only by a file (docs/adr/8057 §24): an İşlemler tool's descriptor
+/// The words of the contributions a manifest names only by a file (docs/adr/8057 §24): a processing tool's descriptor
 /// `label`, a form package's `name`, read from the package folder `dir` (its files checked when it was installed), by
 /// their paths. The desktop's ribbon, `kek dump` and the MCP then say the same; a file that does not read is left out
 /// (its id stands).

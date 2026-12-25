@@ -4,8 +4,7 @@ Each call carries its command's version and the host refuses one it does not run
 (``unknown_version``, :class:`NotRunHere`); :func:`compatibility` tells it before any call:
 the commands this SDK was generated for against the ones the native host runs. A
 command whose version changes is a new version: the old one keeps its meaning until it
-is retired (docs/adr/0443 §3), and the form profile a form is written to
-(:data:`FORM_PROFILE`) does not change under it.
+is retired (docs/adr/0443 §3).
 """
 
 from __future__ import annotations
@@ -14,17 +13,12 @@ from dataclasses import dataclass, field
 
 from .. import _native
 from ._index import COMMANDS
-from ._runtime import LocalCommand
 from .errors import NotRunHere
-
-#: The form profile this SDK writes and reads (docs/specs/forms-v1.md): a form keeps its
-#: meaning under it; a later profile is a new name, never this one changed.
-FORM_PROFILE = "kentos.forms/1"
 
 
 @dataclass(frozen=True)
 class Compatibility:
-    """The SDK's local commands against the host's: ``missing`` the host does not run,
+    """The SDK's commands against the host's: ``missing`` the host does not run,
     ``older`` it runs at a lower version, ``newer`` at a higher one, ``extra`` this SDK
     does not know."""
 
@@ -40,9 +34,9 @@ class Compatibility:
 
 
 def compatibility(host: list[tuple[str, int]] | None = None) -> Compatibility:
-    """The SDK's local commands against ``host`` (``(id, version)`` pairs; none: the native host's)."""
+    """The SDK's commands against ``host`` (``(id, version)`` pairs; none: the native host's)."""
     have = dict(_native.local_commands() if host is None else host)
-    ours = {w.id: w.version for w in COMMANDS.values() if isinstance(w, LocalCommand)}
+    ours = {w.id: w.version for w in COMMANDS.values()}
     out = Compatibility(extra=sorted(set(have) - set(ours)))
     for cid, v in sorted(ours.items()):
         if cid not in have:
@@ -76,4 +70,4 @@ def require(*ids: str, host: list[tuple[str, int]] | None = None) -> None:
         )
 
 
-__all__ = ["FORM_PROFILE", "Compatibility", "compatibility", "require"]
+__all__ = ["Compatibility", "compatibility", "require"]

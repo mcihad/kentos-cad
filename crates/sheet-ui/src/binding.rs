@@ -1,17 +1,11 @@
-//! ƒ: a property's value from an expression (docs/sheet/design.md §7; the
-//! web's `ui/sheet/ExpressionDialog.ts`, word for word): what may be bound
+//! ƒ: a property's value from an expression (docs/sheet/design.md §7): what may be bound
 //! and its unit are the core's (`bindable_properties`), the expression is
-//! compiled by the core as it is typed (`kentos_sheet::expr::check`, the
-//! same as the web's `checkExpression`: kentos-expression, no language of
-//! its own here), and the names it may read are listed to put in with a
+//! compiled by the core as it is typed (`kentos_sheet::expr::check`),
+//! and the names it may read are listed to put in with a
 //! click: the ready ones (@pafta_adi, @olcek, @tarih …), the sheet's and the
-//! project's variables, and an atlas object's fields. Kaydet is one
+//! project's variables. Kaydet is one
 //! `SetItemProps` of the item's bindings; “Bağı kaldır” takes the binding
 //! off and the property keeps its own value.
-//!
-//! The desktop's İfade oluşturucu (apps/desktop/src/expression) is not
-//! used: its names are a layer's fields and the expression library's own
-//! variables, and its check would call a sheet's `@pafta_adi` unknown.
 
 use iced::widget::{button, column, container, row};
 use iced::{Center, Element, Fill};
@@ -27,9 +21,9 @@ use serde_json::json;
 use crate::designer::{Designer, Dialog as Window, Effect};
 use crate::message::Message;
 
-/// The ready names every expression of a sheet may read; the coordinate facts (docs/adr/1680), the map's north
-/// (docs/adr/1900) and the survey quality (docs/adr/2400) last.
-pub const READY: [&str; 24] = [
+/// The ready names every expression of a sheet may read; the coordinate facts (docs/adr/1680) and the map's
+/// north (docs/adr/1900) last.
+pub const READY: [&str; 20] = [
     "@proje_adi",
     "@pafta_adi",
     "@sayfa",
@@ -50,10 +44,6 @@ pub const READY: [&str; 24] = [
     "@yakinsama",
     "@manyetik_sapma",
     "@grid_manyetik",
-    "@konum_dogrulugu",
-    "@yukseklik_dogrulugu",
-    "@ag_dengelemesi",
-    "@olcme_kalitesi",
 ];
 
 #[derive(Clone, Debug, PartialEq)]
@@ -244,14 +234,6 @@ impl Designer {
             body = body
                 .push(label::strong("Paftanın ve projenin değişkenleri"))
                 .push(list.wrap());
-        }
-        if let Some(layer) = sheet
-            .and_then(|s| s.atlas.as_ref())
-            .map(|a| a.layer.clone())
-        {
-            body = body.push(label::caption(format!(
-                "Atlas sayfasında “{layer}” katmanının nesnesinin alanları da okunur: alan adını yalın ya da köşeli parantezle yazın ([Ada])."
-            )).style(style::text::muted));
         }
         let mut w = Dialog::new(format!("ƒ {}{unit}: {}", d.property.label, d.item_name))
             .on_close(crate::Message::CloseDialog)

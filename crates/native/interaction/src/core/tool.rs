@@ -85,15 +85,6 @@ impl Pointer {
 /// The view a tool works through (docs/adr/8054 §8: the viewer core's, re-exported).
 pub use kentos_scene_query::view::View;
 
-/// Where Seç asks the data layers for rows ([`ViewChange::DataSelect`]), in the drawing's units.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub enum DataRegion {
-    /// A click: the row under `at` within `reach`.
-    Point { at: Vec2, reach: f64 },
-    /// A box between two corners: every row wholly inside it, or every row meeting it (`crossing`).
-    Box { a: Vec2, b: Vec2, crossing: bool },
-}
-
 /// A change of the view a tool asks for (docs/adr/0056): Kaydır drags it,
 /// Pencere yakınlaştır fits a box. The host's camera takes the changes, in order, right
 /// after the call that made them.
@@ -136,21 +127,6 @@ pub enum ViewChange {
     /// Tablo ekle's placement ([`crate::table_place::TablePlace`]) with it
     /// under this name.
     PlaceTable(Box<kentos_commands::EntityGeometry>, &'static str),
-    /// Koordinat oku's point (docs/adr/0204 §8): the host reads the values
-    /// of the shown rasters under it and says them once read.
-    RasterValues(Vec2),
-    /// Nokta bulutu XYZ sor's place (docs/adr/0207 §7): the host reads the
-    /// shown clouds' nearest point within `reach` (world units) of `at` at
-    /// full resolution, says it and gives it back with [`Tool::cloud_found`].
-    CloudQuery { at: Vec2, reach: f64 },
-    /// A question to one of the project's networks (Ağ analizi's tools,
-    /// docs/adr/0209 §12): the host's network thread builds the network when
-    /// it must and answers off the interface's thread, with
-    /// [`Tool::network_answered`].
-    Network(Box<crate::network::NetworkAsk>),
-    /// A network analysis that wrote or chose its result (docs/adr/9334): the host keeps it in İşlemler's history, as a
-    /// processing tool's run.
-    Ran(Box<crate::network::AnalysisRun>),
     /// A command the host runs for the tool, as a click on its button would
     /// (Ağ analizi's tools open Ağlar with G, docs/adr/0209 §10).
     Command(&'static str),
@@ -158,27 +134,14 @@ pub enum ViewChange {
     /// point it was clicked at, or none (closed).
     InfoCard(Option<(kentos_domain::Slot, Vec2)>),
     /// The objects under Bilgi's click, the card's first (docs/adr/9145), and the click's reach (world units): the card
-    /// says how many and goes to the next with [`Tool::info_shown`]; the host asks the shown data layers' rows under the
-    /// same click within the reach, counted with them (docs/adr/9167). Pushed before the click's
+    /// says how many and goes to the next with [`Tool::info_shown`]; with the click's reach. Pushed before the click's
     /// [`ViewChange::InfoCard`].
     InfoHits(Vec<kentos_domain::Slot>, f64),
-    /// Bilgi's click on no object of the drawing (docs/adr/9101 §6): the host
-    /// asks the shown data layers' tables for the row under `at` within
-    /// `reach` (world units), shows its card and gives the row back with
-    /// [`Tool::data_found`].
-    DataInfo { at: Vec2, reach: f64 },
-    /// Seç's click on no object of the drawing, or its box (docs/adr/9103 §5): the host takes the rows of the data
-    /// layers being edited under it into the drawing and adds their objects to the selection; a data layer that is not
-    /// being edited (the active one) selects its rows in its table. The selection the tool left stays.
-    DataSelect(DataRegion),
-    /// Konumdan adres's place (docs/adr/0229 §13): the host looks for its
-    /// address in the Adres tab's source and shows it there.
-    AddressAt(Vec2),
     /// The view's twist (Görünümü döndür, docs/adr/0285 §2): the angle of the
     /// screen's x axis from the world's x, counter-clockwise, radians; the
     /// view turns about its middle.
     Twist(f64),
-    /// The shape an extension's map tool asked for ([`crate::capture::Capture`], plan/eklenti.md ADIM 19), or none
+    /// The shape an extension's map tool asked for ([`crate::capture::Capture`]), or none
     /// when the user left without one.
     Captured(Option<crate::capture::Shape>),
     /// A selecting step left objects of other layers out while Otomatik seçim is off (docs/adr/0622 §5): the host
@@ -293,18 +256,6 @@ pub struct Draft {
     pub pick_aperture: f64,
     /// Object tracking is on (Shift+F3, `drafting.tracking`, docs/adr/0085).
     pub tracking: bool,
-    /// Topological editing is on (`drafting.topology`, docs/adr/0160): a
-    /// grip puts the shared corners and edges of the objects around it right
-    /// with the object it edits.
-    pub topology: bool,
-    /// Points count as shared corners too (Noktalar da, `drafting.topologyPoints`).
-    pub topology_points: bool,
-    /// A neighbour on a locked layer stops the edit (Kilitli komşuda durdur, `drafting.topologyStopOnLocked`,
-    /// docs/adr/1261) instead of the shared boundary splitting.
-    pub topology_stop_on_locked: bool,
-    /// The overlap control (`drafting.overlap`, docs/adr/0162 §1): a new
-    /// area drawn by its outline loses what overlaps its neighbours.
-    pub overlap: Overlap,
     /// The colour new objects take (the ribbon's Renk): one of the drawing colours (`ink`, `#E5484D`
     /// …) or an object template's (docs/adr/0176 §3), explicit in the
     /// product command's input (CMD-07); `None`: the layer's (“Katmana göre”).
@@ -316,87 +267,10 @@ pub struct Draft {
     /// The line type new objects drawn with lines take (the ribbon's Çizgi
     /// tipi; docs/adr/0260 §2); `None`: the layer's (“Katmana göre”).
     pub line_type: Option<kentos_commands::LineType>,
-    /// How a geographic second system's values are written
-    /// (`display.geographic`, docs/adr/0167 §1).
-    pub geographic: crate::second::Notation,
     /// Seçim süzgeci (`drafting.selectFilter`, docs/adr/0187 §5): the kinds
     /// that may be selected, as [`crate::selectable::bit`]s; `None` while the
     /// filter is off.
     pub select_kinds: Option<u32>,
-    /// Yerleşmeyen etiketleri göster (`graphics.unplacedLabels`, docs/adr/0212
-    /// §4): the label tools take the unplaced labels it draws.
-    pub unplaced_labels: bool,
-    /// The tools' options the program running them offers (docs/adr/0802): a
-    /// module's program leaves out what is not its work; every one here.
-    pub offers: Offers,
-}
-
-/// A tool option only some programs offer (docs/adr/0802): KentOS Mimari, a
-/// building on its own coordinates, has no survey's; KentOS GIS no blocks'
-/// and no polyline widths'; neither has Z ile çiz (docs/adr/9407 decision
-/// 35). The desktop leaves its program's out of
-/// [`Draft::offers`] (module_surfaces.rs); kentos-cad, the headless server,
-/// Python, MCP and the shared traces offer every one.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ToolOption {
-    /// Ölçülendirme's Semt (T, docs/adr/0147).
-    Bearing,
-    /// Nokta's Ad (A) and Kod (K), and its question where a point already is
-    /// (docs/adr/0152): a building's points have neither.
-    PointNames,
-    /// Çizgi's recorded measurements: a polar point typed writes Kayıtlı
-    /// uzunluk and Kayıtlı semt (docs/adr/0180).
-    Recorded,
-    /// Blocks: Böl's Blok (B), with its Nokta (N) and Hizala (H) (docs/adr/0299).
-    Blocks,
-    /// A polyline's widths: Çoklu çizgi's Genişlik (E, docs/adr/0258) and the
-    /// grip menu's Kenar genişliği… (docs/adr/0288).
-    Widths,
-    /// Çizgi's, Çoklu çizgi's and Kapalı alan's Z ile çiz (Z, docs/adr/9407 §4, decision 35): the new object's
-    /// dimension is the user's choice. A building's elements take their Zs from the storey; a data layer's objects
-    /// take theirs from its geometry column, whatever the program.
-    DrawZ,
-}
-
-impl ToolOption {
-    pub const ALL: [ToolOption; 6] = [
-        ToolOption::Bearing,
-        ToolOption::PointNames,
-        ToolOption::Recorded,
-        ToolOption::Blocks,
-        ToolOption::Widths,
-        ToolOption::DrawZ,
-    ];
-
-    const fn bit(self) -> u8 {
-        1 << self as u8
-    }
-}
-
-/// The tool options a program offers (docs/adr/0802): every one but those
-/// left out.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Offers(u8);
-
-impl Offers {
-    /// Every option: kentos-cad's and every host's but a module's program.
-    pub const ALL: Offers = Offers((1 << ToolOption::ALL.len()) - 1);
-
-    /// Every option but `left_out`.
-    pub fn without(left_out: &[ToolOption]) -> Offers {
-        Offers(left_out.iter().fold(Self::ALL.0, |bits, o| bits & !o.bit()))
-    }
-
-    /// Whether `option` is offered.
-    pub fn has(self, option: ToolOption) -> bool {
-        self.0 & option.bit() != 0
-    }
-}
-
-impl Default for Offers {
-    fn default() -> Self {
-        Self::ALL
-    }
 }
 
 impl Default for Draft {
@@ -420,48 +294,10 @@ impl Default for Draft {
             snap_scale: [0.0, 0.0],
             pick_aperture: 5.0,
             tracking: true,
-            topology: false,
-            topology_points: false,
-            topology_stop_on_locked: false,
-            overlap: Overlap::Allow,
             color: None,
             line_type: None,
             line_weight: None,
-            geographic: crate::second::Notation::Dms,
             select_kinds: None,
-            unplaced_labels: false,
-            offers: Offers::ALL,
-        }
-    }
-}
-
-/// The overlap control's modes (`drafting.overlap`, docs/adr/0162 §1).
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum Overlap {
-    /// Serbest: a new area is written as drawn.
-    #[default]
-    Allow,
-    /// Kendi katmanında önle: the visible areas of its own layer.
-    Layer,
-    /// Seçili katmanlarda önle: those of the chosen layers ([`Context::overlap_layers`]).
-    Layers,
-}
-
-impl Overlap {
-    /// The setting's value: `allow`, `layer` or `layers` (anything else: Serbest).
-    pub fn parse(value: &str) -> Overlap {
-        match value {
-            "layer" => Overlap::Layer,
-            "layers" => Overlap::Layers,
-            _ => Overlap::Allow,
-        }
-    }
-
-    pub fn key(self) -> &'static str {
-        match self {
-            Overlap::Allow => "allow",
-            Overlap::Layer => "layer",
-            Overlap::Layers => "layers",
         }
     }
 }
@@ -609,11 +445,10 @@ pub enum DimensionMode {
     Angular,
     Radius,
     Diameter,
-    /// Koordinat, Yay uzunluğu, Kırıklı yarıçap, Semt and Eğim (docs/adr/0147 §7).
+    /// Koordinat, Yay uzunluğu, Kırıklı yarıçap and Eğim (docs/adr/0147 §7).
     Ordinate,
     ArcLength,
     Jogged,
-    Azimuth,
     Slope,
 }
 
@@ -632,7 +467,7 @@ pub struct ImageFile {
 }
 
 // The short texts and number lists [`Memory`] keeps (kept.rs).
-pub use crate::kept::{Name, Values};
+pub use crate::kept::Values;
 // What the tools keep from one run to the next (tool_memory.rs).
 pub use crate::tool_memory::Memory;
 
@@ -673,9 +508,6 @@ pub struct Context<'a> {
     /// selection instead of replacing it (docs/adr/0141). A pointer event
     /// carries it too ([`Pointer::shift`]); this is for Enter and the like.
     pub shift: bool,
-    /// Seçili katmanlarda önle's layers, by id (docs/adr/0162 §1): the
-    /// session's, not a setting (settings hold no lists).
-    pub overlap_layers: &'a [String],
     /// The digitizing locks (docs/adr/0166): what holds the next point. The
     /// session lets one-shot locks go when the tool's reference moves; the
     /// tools read them through [`crate::points`]'s cursor rule.
@@ -1212,14 +1044,8 @@ pub trait Tool {
     /// The picture it asked for ([`ViewChange::OpenImageFile`]), read; none
     /// when the picker was cancelled or the file could not be read (said).
     fn image_given(&mut self, _file: Option<ImageFile>, _cx: &mut Context<'_>) {}
-    /// The point XYZ sor's place found ([`ViewChange::CloudQuery`]), or none.
-    fn cloud_found(&mut self, _found: Option<[f64; 3]>, _cx: &mut Context<'_>) {}
-    /// The data layer's row found under Bilgi's click ([`ViewChange::DataInfo`]), as an object of no drawing, or none.
-    fn data_found(&mut self, _found: Option<&kentos_commands::Entity>, _cx: &mut Context<'_>) {}
     /// The object Bilgi's card went to among the click's hits ([`ViewChange::InfoHits`], docs/adr/9145).
     fn info_shown(&mut self, _slot: kentos_domain::Slot, _cx: &mut Context<'_>) {}
-    /// A network's answer to a question the tool asked ([`ViewChange::Network`]).
-    fn network_answered(&mut self, _reply: crate::network::NetworkReply, _cx: &mut Context<'_>) {}
     /// The answer of the values it asked for ([`ViewChange::AttributeValues`]):
     /// the attributes to write (Yerleştir), or none (Vazgeç, Esc).
     fn values_given(

@@ -169,7 +169,7 @@ fn check(doc: &Document, input: &BlocksReplace) -> Result<Checked, Stop> {
     } else {
         checks::skip_locked(doc, named)?
     };
-    let fields = crate::blocks_sync::fields_of(doc, &new.attributes, &|_| "to".to_owned())?;
+    let fields = crate::blocks_sync::fields_of(&new.attributes, &|_| "to".to_owned())?;
     let kept: HashSet<&str> = new
         .attributes
         .iter()
@@ -212,24 +212,13 @@ fn check(doc: &Document, input: &BlocksReplace) -> Result<Checked, Stop> {
     }
     // The new block's fields, with the values the inserts keep.
     let mut filled = 0u32;
-    if !fields.is_empty() && !replaced.is_empty() {
-        let entities: Vec<Entity> = replaced
-            .iter()
-            .map(|(_, i)| Entity::Insert(i.clone()))
-            .collect();
-        let shapes: Vec<_> = entities.iter().map(crate::geometry::shape).collect();
-        let list: Vec<&Entity> = entities.iter().collect();
-        let layer_name = |id: &str| {
-            doc.layers()
-                .get(id)
-                .map_or_else(|| id.to_owned(), |n| n.name.clone())
-        };
-        for (tag, template) in &fields {
-            let texts = template.texts(&list, &layer_name, &|k| shapes.get(k), &|_| None);
-            for ((_, i), text) in replaced.iter_mut().zip(texts) {
-                i.base.attrs.insert(tag.clone(), text);
-                filled += 1;
-            }
+    let per_metre = doc.settings().unit().per_metre();
+    for (_, i) in &mut replaced {
+        // Every field reads the insert's values as they were before any of them was filled.
+        let texts: Vec<String> = fields.iter().map(|(_, f)| f.fill(i, per_metre)).collect();
+        for ((tag, _), text) in fields.iter().zip(texts) {
+            i.base.attrs.insert(tag.clone(), text);
+            filled += 1;
         }
     }
     let uids_out: Vec<String> = replaced

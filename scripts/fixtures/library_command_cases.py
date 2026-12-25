@@ -8,7 +8,7 @@ symbols, its templates last), without KentOS code:
 - the library is a project part outside the undo steps: writing it makes the drawing dirty, no undo step;
 - an item something uses (an object's own symbol, a layer's renderer, a symbol drawing an asset, a template) is not
   removed, the users counted;
-- giving a symbol is one undo step through `cad.entities.set` (“Sembol ata”) or `cad.layers.renderer` (“Katman stili”);
+- giving a symbol is one undo step through `cad.entities.set` (“Sembol ata”);
 - an export's text is the canonical JSON of a `.kstil` file without its time (checked by the Rust tests: `$any` here).
 
     python3 scripts/fixtures/library_command_cases.py           # writes the file
@@ -85,13 +85,11 @@ def listed(items):
     return [{"id": i["id"], "kind": i["kind"], "name": i["name"], "path": i.get("path", [])} for i in items]
 
 
-def done(changed=False, added=(), replaced=(), skipped=(), removed=(), kstil=None, objects=(), layer=None):
+def done(changed=False, added=(), replaced=(), skipped=(), removed=(), kstil=None, objects=()):
     out = {"changed": changed, "added": list(added), "replaced": list(replaced), "skipped": list(skipped), "removed": list(removed),
            "objects": list(objects)}
     if kstil is not None:
         out["kstil"] = kstil
-    if layer is not None:
-        out["layer"] = layer
     out["revision"] = "$current"
     return {"status": "completed", "output": out, "warnings": []}
 
@@ -179,20 +177,6 @@ def cases():
                  {"ids": IDS, "canUndo": True, "dirty": True, "library": listed(ITEMS),
                   "entities": {"2": {**copy.deepcopy(ENTITIES[1]), "symbol": "p-alan"}}}),
         ]},
-        {"name": "Ver: sembol katmanın tek sembollü işleyicisine, türünün yuvasına (Katman stili)", "steps": [
-            step("execute", {"operation": "assign", "id": "p-alan", "layer": "park"}, done(True, layer="park"),
-                 {"ids": IDS, "canUndo": True, "dirty": True,
-                  "layers": [node("park", "Park", {**STYLE, "renderer": {"type": "single", "symbols": {"fill": {"ref": "p-alan"}}}}),
-                             copy.deepcopy(LAYERS[1]), copy.deepcopy(LAYERS[2])]}),
-        ]},
-        {"name": "Ver: tek sembollü işleyicinin öbür yuvaları kalır", "steps": [
-            step("execute", {"operation": "assign", "id": "p-alan", "layer": "agaclar"}, done(True, layer="agaclar"),
-                 {"ids": IDS, "canUndo": True,
-                  "layers": [copy.deepcopy(LAYERS[0]),
-                             node("agaclar", "Ağaçlar", {**STYLE, "renderer": {"type": "single", "symbols": {
-                                 "marker": {"ref": "p-agac"}, "fill": {"ref": "p-alan"}}}}),
-                             copy.deepcopy(LAYERS[2])]}),
-        ]},
         {"name": "Doğrula: yazmaz", "steps": [step("validate", {"operation": "remove", "id": "p-bos"},
                                                    {"status": "completed", "output": None, "warnings": []}, unchanged())]},
         refused("Ret: oluşturulacak öğe yok", {"operation": "create"}, "no_item",
@@ -201,7 +185,7 @@ def cases():
         refused("Ret: içe alınacak metin yok", {"operation": "import", "kstil": "  "}, "no_kstil",
                 "Alınacak .kstil dosyasının metnini verin (kstil).", "kstil"),
         refused("Ret: sembol hiçbir şeye verilmiyor", {"operation": "assign", "id": "p-alan", "uids": []}, "no_targets",
-                "Sembolün verileceği nesneleri (uids) ya da katmanı (layer) verin.", "uids"),
+                "Sembolün verileceği nesneleri verin (uids).", "uids"),
         refused("Ret: öğenin adı yok", {"operation": "create", "item": {"kind": "symbol", "id": "p-x", "path": [], "symbol": ALAN["symbol"]}},
                 "invalid_library_item", "Kitaplık öğesi kurallara uymuyor: öğe 1: ad yok.", "item"),
         refused("Ret: .kstil değil", {"operation": "import", "kstil": json.dumps({"format": "baska", "version": 1, "items": []})},
@@ -217,10 +201,7 @@ def cases():
         refused("Ret: dışa aktarılacak öğe yok", {"operation": "export", "ids": ["p-agac", "p-yok"]}, "library_item_not_found",
                 "“p-yok” kimlikli öğe projenin kitaplığında yok.", "ids[1]"),
         refused("Ret: nesnenin sembolü silinmez", {"operation": "remove", "id": "p-alan"}, "library_item_in_use", in_use("p-alan", 1, 0, 0), "id"),
-        refused("Ret: katmanın sembolü silinmez", {"operation": "remove", "id": "p-agac"}, "library_item_in_use", in_use("p-agac", 0, 1, 0), "id"),
         refused("Ret: sembolün çizimi silinmez", {"operation": "remove", "id": "p-cizim"}, "library_item_in_use", in_use("p-cizim", 0, 0, 1), "id"),
-        refused("Ret: sembolün verileceği katman yok (cad.layers.renderer'ın reddi)", {"operation": "assign", "id": "p-alan", "layer": "yok"},
-                "layer_not_found", "“yok” kimlikli katman çizimde yok. Var olan bir katmanın kimliğini verin.", "layer"),
         {"name": "Ret: hazırlandığı sürümden sonra çizim değişmiş", "steps": [
             {"op": "captureRevision", "as": "once"},
             step("execute", {"operation": "rename", "id": "p-bos", "name": "Bir"}, done(True, replaced=["p-bos"]), {"revision": "changed"}),
@@ -228,7 +209,7 @@ def cases():
                  {"status": "conflict", "error": {"code": "revision_conflict", "message": CONFLICT, "path": "expectedRevision", "revision": "$current"}},
                  {"revision": "same", "library": listed(with_(ITEMS, "p-bos", name="Bir"))}),
         ]},
-        # replace: the project's library as a whole, what a style window writes after its edits (plan/bakim.md BK-19)
+        # replace: the project's library as a whole, what a style window writes after its edits
         wrote("Hepsini yaz: yeni öğe ve yeni sıra", {"operation": "replace", "items": [AGAC, CIZIM, ALAN, BOS, yeni], "categories": CATEGORIES},
               done(True, added=["p-yeni"]), [AGAC, CIZIM, ALAN, BOS, yeni]),
         wrote("Hepsini yaz: değişen öğe", {"operation": "replace", "items": with_(ITEMS, "p-alan", name="Çimen"), "categories": CATEGORIES},

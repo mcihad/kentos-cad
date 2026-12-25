@@ -1,5 +1,5 @@
 # M6: 1100×650 ekranda Mimari şeridi, seçili duvarın bağlam sekmesi ve Öznitelikler'in sırası (plan S17, S18).
-# Oynatma: KENTOS_REAL_SIZE=1100x650 scripts/usage/real/session.sh fixtures/interaction/real/dar-ekran-duvar.txt .run/gui-evidence/mimari-m6/once --modul mimari
+# Oynatma: KENTOS_REAL_SIZE=1100x650 scripts/usage/real/session.sh fixtures/interaction/real/dar-ekran-duvar.txt .run/gui-evidence/mimari-m6/once
 fit KentOS Mimari
 wait 1500
 click 183 218   # Başlangıç: Yeni proje

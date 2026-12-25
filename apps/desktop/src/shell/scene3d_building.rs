@@ -604,15 +604,8 @@ impl App {
             underlays: Vec::new(),
             sun: None,
         };
-        let mut window = Window::new(
-            crate::scene3d_window::Scene::of(Vec::new(), 0),
-            Vec::new(),
-            Some(b),
-            (0, 0),
-        );
         // The scene drawn is the viewer's: its frames are the window's.
-        window.seen = seen;
-        self.scene3d_window = Some(Box::new(window));
+        self.scene3d_window = Some(Box::new(Window { building: b, seen }));
         self.show_surface(crate::windows::Surface::Scene3d);
         self.building3d_make()
     }
@@ -624,11 +617,7 @@ impl App {
         };
         let now = (doc.model.generation(), doc.model.revision());
         let shown = self.building3d_shown();
-        let Some(b) = self
-            .scene3d_window
-            .as_mut()
-            .and_then(|w| w.building.as_mut())
-        else {
+        let Some(b) = self.scene3d_window.as_mut().map(|w| &mut w.building) else {
             return Task::none();
         };
         if b.making.is_some() {
@@ -675,11 +664,7 @@ impl App {
         id: u64,
         result: Result<Arc<Made>, String>,
     ) -> Task<Message> {
-        let Some(b) = self
-            .scene3d_window
-            .as_mut()
-            .and_then(|w| w.building.as_mut())
-        else {
+        let Some(b) = self.scene3d_window.as_mut().map(|w| &mut w.building) else {
             return Task::none();
         };
         if b.making.as_ref().is_none_or(|(now, _)| *now != id) {
@@ -715,7 +700,7 @@ impl App {
         let again = self
             .scene3d_window
             .as_mut()
-            .and_then(|w| w.building.as_mut())
+            .map(|w| &mut w.building)
             .is_some_and(|b| std::mem::take(&mut b.again));
         if again {
             self.building3d_make()
@@ -727,11 +712,7 @@ impl App {
     /// A viewer's message: what it answers handled (a choice: the details read and the plan's object selected; İptal
     /// and Kapat: the window closes).
     pub(crate) fn building3d_viewer(&mut self, m: kentos_model_view_ui::Message) {
-        let Some(b) = self
-            .scene3d_window
-            .as_mut()
-            .and_then(|w| w.building.as_mut())
-        else {
+        let Some(b) = self.scene3d_window.as_mut().map(|w| &mut w.building) else {
             return;
         };
         match b.viewer.update(m) {
@@ -748,11 +729,7 @@ impl App {
             self.building3d_select(None);
             return;
         };
-        let Some(b) = self
-            .scene3d_window
-            .as_mut()
-            .and_then(|w| w.building.as_mut())
-        else {
+        let Some(b) = self.scene3d_window.as_mut().map(|w| &mut w.building) else {
             return;
         };
         let unread = b.read_details();
@@ -790,11 +767,7 @@ impl App {
             uid.and_then(|u| doc.model.slot_of(u)).into_iter().collect();
         self.selection.set(slots);
         let version = self.selection.version();
-        if let Some(b) = self
-            .scene3d_window
-            .as_mut()
-            .and_then(|w| w.building.as_mut())
-        {
+        if let Some(b) = self.scene3d_window.as_mut().map(|w| &mut w.building) {
             // Taken now: following the plan does not choose it again.
             b.taken = version;
             if let Some(u) = uid {
@@ -814,7 +787,7 @@ impl App {
         let stale = self
             .scene3d_window
             .as_ref()
-            .and_then(|w| w.building.as_ref())
+            .map(|w| &w.building)
             .is_some_and(|b| b.made != now || b.made_with != with);
         let task = if stale {
             self.building3d_make()
@@ -833,7 +806,7 @@ impl App {
         let Some(b) = self
             .scene3d_window
             .as_ref()
-            .and_then(|w| w.building.as_ref())
+            .map(|w| &w.building)
             .filter(|b| b.viewer.stage == Stage::Shown)
         else {
             return;
@@ -856,11 +829,7 @@ impl App {
         } else {
             Vec::new()
         };
-        let Some(b) = self
-            .scene3d_window
-            .as_mut()
-            .and_then(|w| w.building.as_mut())
-        else {
+        let Some(b) = self.scene3d_window.as_mut().map(|w| &mut w.building) else {
             return;
         };
         if paint {

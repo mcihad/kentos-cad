@@ -1,4 +1,4 @@
-"""Koordinat dönüştür's decision point by point (`cad.crs.transform`'s `flagged`, docs/adr/3700; plan/map-cad.md MAP-02),
+"""Koordinat dönüştür's decision point by point (`cad.crs.transform`'s `flagged`, docs/adr/3700),
 held by an independent reading: which areas of use a point lies beyond is worked out here from the places' own
 latitudes and longitudes and EPSG's boxes (fixtures/crs/v1/areas.json, PROJ's database), with Python's own box test.
 

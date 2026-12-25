@@ -2,7 +2,7 @@
 
 2026-11-02. Yerel masaüstü, Python ve MCP aynı `cad.constraints.edit`,
 `cad.parameters.edit` ve `cad.constraints.query` komutlarını kullanır.
-Elips eğrisi poliline çevrilmez. [Destek sınırı ve kanıt](../adr/0829-native-ellipse-point-constraints.md).
+Elips eğrisi poliline çevrilmez. [Destek sınırı ve kanıt](../adr/kisit-parametre.md).
 
 Bir elipsin `source` kalıcı kimliği biliniyorsa, merkezini tutup mevcut
 başlangıç noktasına uzaklığı parametreyle yönetmek için:
@@ -60,4 +60,4 @@ kullanıcının açık seçimidir; komut eski bağı sessizce silmez. Aynı elip
 merkez–uç yönü en yakın eşdeğer doğrultuya döner; yataydan düşeye çeyrek
 dönüş de pozitif eksenler çökertilmeden çözülür. Tam çeyrek dönüşte eşit
 uzaklıktaki iki dal arasından deterministik olan seçilir.
-[Çözüm sınırı ve regresyon kanıtı](../adr/0831-ellipse-ray-direction-without-axis-collapse.md).
+[Çözüm sınırı ve regresyon kanıtı](../adr/kisit-parametre.md).

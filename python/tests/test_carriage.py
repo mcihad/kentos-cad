@@ -1,4 +1,4 @@
-"""Every object of the project file's samples reaches Python as it is (plan/cad.md ``CAD-DATA-22``, docs/adr/0265):
+"""Every object of the project file's samples reaches Python as it is (docs/adr/0265):
 each valid sample of ``fixtures/kcad/v2`` (the drawings ``expected.json`` names, with the kinds and fields every schema
 added) is opened by the native module, each object is read into the typed layer (``kentos.cad``'s ``Entity``) and
 written back, and must equal the sample's object, with its persistent id. The samples write an object's Zs beside its
@@ -71,36 +71,12 @@ class CarriageTests(unittest.TestCase):
                     continue
                 doc = cad.Document.open(DIR / case["file"])
                 path = Path(tmp) / "kopya.kcad"
-                try:
-                    doc.save(path)
-                    again = cad.Document.open(path)
-                except cad.FileError as held:
-                    # A CBS project's file keeps no drawing layer's objects (docs/adr/9196 §2): such a sample's save is
-                    # refused and its bytes carry it whole.
-                    self.assertEqual((held.code, doc.settings.to_json().get("workspace")), ("data_held_in_file", "gis"))
-                    again = cad.Document.from_bytes(doc.to_bytes())
+                doc.save(path)
+                again = cad.Document.open(path)
                 with self.subTest(file=case["file"]):
                     self.assertTrue(same(self.held(again), self.held(doc)))
                 saved += 1
         self.assertGreaterEqual(saved, 100)
-
-    def test_the_profile_projects_are_saved_and_opened_again(self) -> None:
-        """fixtures/profiles/v1: a municipality's project (value lists, linked fields, relations), another institution's
-        names for it and the park project: saved to a file and opened, as the desktop's Save does."""
-        folder = DIR.parents[1] / "profiles" / "v1"
-        with tempfile.TemporaryDirectory() as tmp:
-            for name in ("belediye", "sivas", "park-r1"):
-                doc = cad.Document.from_bytes((folder / f"{name}.json").read_bytes())
-                path = Path(tmp) / f"{name}.kcad"
-                # A CBS project's file keeps no drawing layer's objects (docs/adr/9196 §2): these projects' objects are
-                # on drawing layers, so their save is refused and their bytes carry them whole.
-                with self.assertRaises(cad.FileError) as held:
-                    doc.save(path)
-                self.assertEqual(held.exception.code, "data_held_in_file")
-                again = cad.Document.from_bytes(doc.to_bytes())
-                with self.subTest(project=name):
-                    self.assertTrue(same(self.held(again), self.held(doc)))
-                    self.assertFalse(again.info().dirty)
 
     @staticmethod
     def held(doc: cad.Document) -> dict[str, object]:

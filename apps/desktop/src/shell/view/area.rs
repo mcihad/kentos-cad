@@ -168,15 +168,12 @@ impl App {
                     self.paragraph_preview(),
                     self.color_mode(),
                     self.label_size(),
-                    0.0,
                     // The drawing's text through the area's renderer where it can (docs/adr/9212 §4, stage 2).
                     crate::labels::Engine { gpu: crate::glyph_layer::on(), ..self.label_engine() },
                     None,
                 );
                 // `KENTOS_DIAG_SKIP=labels`: a measurement's frame without the drawing's texts (plan/render.md F3).
                 let skip_labels = std::env::var("KENTOS_DIAG_SKIP").is_ok_and(|s| s.contains("labels"));
-                // This frame's placed labels: the masks' shapes (docs/adr/0226 §3).
-                let spots = self.cad.label_spots.last();
                 // What the overlays below send the area's renderer, in their stack's order (gpu_frame.rs,
                 // docs/adr/9214): drawn over the picture, under the marks, grips and cards left on the canvas.
                 let layers = &self.gpu_layers;
@@ -193,7 +190,6 @@ impl App {
                     accent,
                     self.session.cursor(),
                     Some(crate::viewport::Styling {
-                        labels: spots.as_deref(),
                         // The texts and shapes the overlays' painting sends it (labels/gpu.rs, gpu_frame.rs).
                         glyphs: &glyphs,
                         ..self.cad.styles.styling(&self.spatial, &self.settings)
@@ -211,8 +207,8 @@ impl App {
                 // editors hidden until the view settles.
                 let (built, live) = (self.viewport.camera, &self.viewport.live);
                 let drawn = iced::widget::Stack::new()
-                    // The modules' layers over the drawing.
-                    .extend(crate::module_parts::all().iter().flat_map(|parts| parts.area_layers(self)))
+                    // The package's layers over the drawing.
+                    .extend(crate::module_parts::parts().iter().flat_map(|parts| parts.area_layers(self)))
                     // `KENTOS_DIAG_SKIP=labels`: a measurement's frame without the drawing's texts (plan/render.md F3).
                     .extend((!skip_labels).then_some(labels));
                 let still = |e| following(built, live, Follows::Still, e);
@@ -391,7 +387,6 @@ impl App {
                 } else {
                     "Aramayla eşleşen katman yok."
                 };
-                // A filtered layer's count is “geçen / bütün” (docs/adr/0211 §4): the column takes the widest.
                 let count_width = self.layer_count_width(doc);
                 let tree = TreeView::new([
                     TreeColumn::new("Ad").width(Fill),
@@ -439,18 +434,8 @@ impl App {
         parent_visible: bool,
     ) -> Node<'a, Message> {
         let active = doc.model.layers().active() == node.id;
-        let (shown, total, filtered) = self.layer_counted(doc, node);
-        let count: Element<'_, Message> = if filtered {
-            kentos_ui::widget::tip(
-                label::caption(format!("{shown} / {total}")),
-                kentos_ui::widget::Tip::new(format!(
-                    "Süzgeçten {shown} nesne geçiyor; katmanda {total} nesne var."
-                )),
-                iced::widget::tooltip::Position::Top,
-            )
-        } else {
-            label::caption(total.to_string()).into()
-        };
+        let count: Element<'_, Message> =
+            label::caption(self.layer_counted(doc, node).to_string()).into();
         let mut badges: Vec<Element<'_, Message>> = Vec::new();
         // Dondurulmuş (docs/adr/0311 §1): its own freeze marked; under a frozen group it is faint.
         if node.frozen == Some(true) {
@@ -513,7 +498,8 @@ impl App {
                 )),
             ));
         }
-        let built = match node.kind {
+
+        match node.kind {
             LayerNodeType::Group => row
                 .folder()
                 .icon(kentos_ui::icon::icon(Icon::Folder).size(14.0))
@@ -526,7 +512,6 @@ impl App {
                 let face: Element<'_, Message> = swatch(color);
                 row.icon(MenuButton::new(face, move || self.layer_colors(node)))
             }
-        };
-        built
+        }
     }
 }

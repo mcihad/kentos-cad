@@ -1,4 +1,4 @@
-//! The space commands of the product command catalog (docs/adr/0342 §4, plan/cad.md `CAD-ARCH-23`…`29`): spaces made
+//! The space commands of the product command catalog (docs/adr/0342 §4): spaces made
 //! from the walls round a point or from a drawn boundary (`cad.spaces.create`), changed, merged, split and found again
 //! (`cad.spaces.edit`), and the drawing's quantities (`cad.spaces.quantities`, read-only). Lengths are metres on the
 //! wire, whatever unit the project shows (docs/adr/0165 §2).

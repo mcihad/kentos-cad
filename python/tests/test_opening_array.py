@@ -8,7 +8,7 @@ from kentos import cad
 
 class OpeningArray(unittest.TestCase):
     def setup_drawing(self, unit='m', x=0., y=0., arc=False):
-        doc = cad.Document.new('Dağıtım kabulü', workspace='cad', drawing_unit=unit, plot_scale=100)
+        doc = cad.Document.new('Dağıtım kabulü', drawing_unit=unit, plot_scale=100)
         host = cad.walls.create(doc, layer_id=doc.active_layer, walls=[
             cad.NewWall(pts=[(x, y), (x+20, y)], width=.2, closed=False,
                         **({'bulges': [1.]} if arc else {}))]).uids[0]

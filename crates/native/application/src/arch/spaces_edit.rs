@@ -1,4 +1,4 @@
-//! `cad.spaces.edit` v1 (docs/adr/0342 §4, plan/cad.md `CAD-ARCH-25`, `27`): spaces named by their persistent ids
+//! `cad.spaces.edit` v1 (docs/adr/0342 §4, `27`): spaces named by their persistent ids
 //! changed as one undo step “Mahali düzenle”, all or none. Değiştir sets their own fields (Öznitelikler writes through
 //! it); Birleştir makes them one, the first's id kept; Böl cuts each along a line, its largest part keeping its id;
 //! Duvarlardan bul finds a space's boundary again from the walls. The answer says the ids kept, added and removed.

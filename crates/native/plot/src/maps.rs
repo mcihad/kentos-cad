@@ -17,7 +17,7 @@ use kentos_sheet::kinds::MapLayers;
 use kentos_sheet::pdf::{MapContent, MapLayerContent, MapPath, MapText, TextAnchor, VectorMap};
 
 use crate::fonts::sheet_font;
-use crate::layers::{Look, build_whole, in_order, names};
+use crate::layers::{Look, build_whole, in_order};
 use crate::vectors::{VectorScale, layer_paths};
 
 /// A CSS pixel on the paper, millimetres: the unit the maps' labels are laid out in (the web's
@@ -294,9 +294,6 @@ pub struct MapSource<'a> {
     pub store: &'a Store,
     pub library: &'a StyleLibrary,
     pub origin: Vec2,
-    /// The paper's system when it is not the project's (docs/adr/0638 §1): the map's ground, its extent and its
-    /// origin are in it, the drawing is moved there as it is built. None: the project's.
-    pub map: Option<&'static kentos_geometry_core::crs::map::MapProjection>,
     /// The level the map draws (docs/adr/0716): the other levels' objects left out, the one under it faint with
     /// `below`. None: every level.
     pub level: Option<&'a kentos_sheet::kinds::MapLevel>,
@@ -309,19 +306,6 @@ pub struct MapSource<'a> {
     pub mono: bool,
     /// A linked view's design options (docs/adr/0788 §3); empty: each set's primary.
     pub options: &'a [kentos_contracts::OptionChoice],
-}
-
-/// A box of the paper's system as a box of the project's (docs/adr/0638 §1): the store is searched in the project's.
-pub(crate) fn project_box(
-    map: Option<&'static kentos_geometry_core::crs::map::MapProjection>,
-    b: [f64; 4],
-) -> Option<[f64; 4]> {
-    match map {
-        None => Some(b),
-        Some(m) => {
-            kentos_geometry_core::crs::transform_bounds(&m.map, &m.project, b, 21, &m.choices)
-        }
-    }
 }
 
 /// Styled layers shared by vector PDF and the headless/desktop CPU painter.
@@ -573,11 +557,6 @@ fn built_layers_profile_unchecked(
         extent[2] + pad,
         extent[3] + pad,
     ];
-    // The objects are searched in the project's system; the map's box moved there.
-    let (Some(searched), Some(shown)) = (project_box(src.map, reach), project_box(src.map, extent))
-    else {
-        return Ok(Vec::new());
-    };
     let origin = src.origin;
     // A level's plan (docs/adr/0716): the other levels' objects out, the one under it faint.
     let (left_out, faint) = src
@@ -607,13 +586,11 @@ fn built_layers_profile_unchecked(
         origin,
         view_build: kentos_native_style::View {
             plot_precision: true,
-            map: src.map,
             // CAD line types along the source curve, as the screen (docs/adr/1122).
             cad_phase: true,
             ..Default::default()
         },
         view_colors: Default::default(),
-        reading_unit: kentos_native_style::reading_unit(doc.settings()),
         line_types: std::sync::Arc::new(
             kentos_native_style::line_types::LineTypes::at_scale_with_resources(
                 doc.settings(),
@@ -624,21 +601,19 @@ fn built_layers_profile_unchecked(
         phasing: std::sync::Arc::new(phasing),
     };
     let clip = Bounds {
-        min_x: searched[0],
-        min_y: searched[1],
-        max_x: searched[2],
-        max_y: searched[3],
+        min_x: reach[0],
+        min_y: reach[1],
+        max_x: reach[2],
+        max_y: reach[3],
     };
-    let mut layer_names = HashMap::new();
-    names(doc.layers().nodes(), &mut layer_names);
     let only = match layers {
         MapLayers::List(l) => Some(&l.layers),
         _ => None,
     };
     let mut layer_styles = HashMap::new();
     crate::layers::styles(doc.layers().nodes(), &mut layer_styles);
-    // What the box reaches, by layer in the document's order, through the store's tree: a page of an atlas over a
-    // large layer reads its own objects, not the layer's every one (docs/adr/0638 §4).
+    // What the box reaches, by layer in the document's order, through the store's tree: a page over a large layer
+    // reads its own objects, not the layer's every one.
     let mut reaching: HashMap<&str, Vec<&kentos_contracts::Entity>> = HashMap::new();
     for id in src.store.reaching(&clip) {
         if !src.store.view_shown(id) || left_out.contains(&(id as u32)) {
@@ -678,10 +653,10 @@ fn built_layers_profile_unchecked(
                 e,
                 kentos_contracts::Entity::Raster(_) | kentos_contracts::Entity::PointCloud(_)
             ) && src.store.get(f64::from(e.base().id)).is_none_or(|v| {
-                v.bounds.max_x >= shown[0]
-                    && v.bounds.min_x <= shown[2]
-                    && v.bounds.max_y >= shown[1]
-                    && v.bounds.min_y <= shown[3]
+                v.bounds.max_x >= extent[0]
+                    && v.bounds.min_x <= extent[2]
+                    && v.bounds.max_y >= extent[1]
+                    && v.bounds.min_y <= extent[3]
             })
         }) {
             return Err(format!(
@@ -703,7 +678,6 @@ fn built_layers_profile_unchecked(
             &look,
             clip,
             crate::layers::LayerTables {
-                names: &layer_names,
                 styles: &layer_styles,
                 text: None,
             },

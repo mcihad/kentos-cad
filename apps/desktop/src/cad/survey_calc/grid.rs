@@ -18,7 +18,7 @@ use kentos_interaction::{is_white, trim_white};
 use kentos_ui::icon::{Icon, icon};
 use kentos_ui::label;
 use kentos_ui::style;
-use kentos_ui::theme::{Tokens, typography};
+use kentos_ui::theme::typography;
 use kentos_ui::widget::horizontal_divider;
 use kentos_ui::widget::tree_view::{Check, check_box};
 use kentos_ui::widget::{Tip, tip};
@@ -59,8 +59,6 @@ pub struct Col {
 pub enum Mark {
     /// Left out (a pair not used): the row reads faded.
     Off,
-    /// The worst residual of the pairs used: its fixed cells in the warning colour.
-    Worst,
 }
 
 /// What a table's rows are and what may be done to them.
@@ -443,9 +441,6 @@ fn fixed<'a>(value: &str, numeric: bool, mark: Option<Mark>) -> Element<'a, Mess
         typography::ui_strong()
     });
     let words = match mark {
-        Some(Mark::Worst) => words.style(|theme: &Theme| text::Style {
-            color: Some(Tokens::of(theme).warning),
-        }),
         Some(Mark::Off) => words.style(faded(style::text::muted)),
         None => words.style(style::text::muted),
     };

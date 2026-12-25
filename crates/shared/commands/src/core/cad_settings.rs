@@ -1,6 +1,6 @@
 //! The project settings' command of the product command catalog
 //! (docs/adr/0248 §5): `cad.settings.set` changes a few of the project's own
-//! settings by their keys: its name and type, its coordinate systems
+//! settings by their keys: its name, its coordinate systems
 //! (assigned, never a transformation of the coordinates), a local project's
 //! unit, the shown decimals and units, the plot scale and the drawing's
 //! typeface. A user's and a device's settings are not the drawing's and
@@ -10,9 +10,7 @@ use serde::{Deserialize, Serialize};
 
 #[cfg(feature = "schema")]
 use crate::cad::REVISION_TEXT;
-use crate::document::{
-    AngleUnit, AreaUnit, CadWork, DrawingFont, DrawingUnit, LengthStyle, Workspace,
-};
+use crate::document::{AngleUnit, AreaUnit, DrawingFont, DrawingUnit, LengthStyle};
 
 /// Changes project settings by key.
 pub const CAD_SETTINGS_SET: &str = "cad.settings.set";
@@ -28,11 +26,6 @@ pub const MAX_PLOT_SCALE: f64 = 1_000_000.0;
 /// a theme, a key of another command): they are not the project's.
 ///
 /// - `name`: the drawing's name, trimmed;
-/// - `projectType`: `cad` or `gis` (`plan3d` and `disaster` cannot be chosen
-///   yet); a project without a type chooses once; an existing type cannot change (ADR 0622);
-/// - `cadWork`: what a CAD project is drawn for (docs/adr/0801), `architecture`, `map` or `detail`: its KentOS
-///   program and its ribbon. Only a CAD project has one (with `projectType: cad` a project without a type takes
-///   both); a CAD project without a work chooses once, an existing work cannot change;
 /// - `srid`: the project's coordinate system, an EPSG code of the registry,
 ///   or 0 for a local project without one; it is assigned, the coordinates
 ///   stay as they are (CLAUDE.md §5). It takes the place of a defined system
@@ -94,16 +87,13 @@ pub const MAX_PLOT_SCALE: f64 = 1_000_000.0;
 /// Settings are an edit of the project, no undo step (docs/adr/0049).
 ///
 /// Refusals (`CommandError.code`), checked in this order: `nothing_to_set`
-/// (no key), `empty_name`, `invalid_project_type`, `invalid_decimals`
+/// (no key), `empty_name`, `invalid_decimals`
 /// (`lengthDecimals`, then `areaDecimals`), `invalid_scale`, `unknown_srid`
 /// (`srid`, then `secondSrid`: not 0 and not in the registry), `invalid_arch`
 /// (two levels of one id or name, a level's elevation or height, an `activeLevel` the levels lack, an active level or
 /// view without levels), `invalid_heights`, `invalid_epoch`, `invalid_refraction`, `invalid_tool_layers` (a tool twice,
 /// a layer the drawing has not or a group), `invalid_pens` (`pens_problem`), `not_finite` (`workingElevation`); then
 /// `invalid_revision`, `revision_conflict` (status `conflict`);
-/// `project_type_locked` (an existing project type changed),
-/// `cad_work_needs_cad` (a work for a project that is not a CAD project), `cad_work_locked` (an existing work
-/// changed),
 /// `second_needs_system` (a second system for a project without one),
 /// `second_is_own` (the second system the project's own), `unit_needs_local`
 /// (a unit other than metres for a project with a system),
@@ -121,11 +111,6 @@ pub struct SettingsSet {
     pub standard_docs: Option<Vec<crate::ProjectStandardDocument>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub project_type: Option<Workspace>,
-    /// What a CAD project is drawn for (docs/adr/0801): its KentOS program and its ribbon.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub cad_work: Option<CadWork>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "epsg")))]
     pub srid: Option<u32>,

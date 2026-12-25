@@ -121,13 +121,13 @@ impl App {
         cols.extend([
             col(
                 Key::Value(Column::East),
-                format.axes_text("Y (sağa)"),
+                "X (sağa)".into(),
                 true,
                 Length::FillPortion(3),
             ),
             col(
                 Key::Value(Column::North),
-                format.axes_text("X (yukarı)"),
+                "Y (yukarı)".into(),
                 true,
                 Length::FillPortion(3),
             ),

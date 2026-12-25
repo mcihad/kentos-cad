@@ -1,9 +1,8 @@
-//! Property refinement of the existing selection query. No second geometry or expression engine.
+//! Property refinement of the existing selection query. No second geometry engine.
 use crate::checks::{Stop, error};
-use crate::{codes, layer_filter};
-use kentos_commands::{Entity, LayerFilter, SelectProperties};
+use crate::codes;
+use kentos_commands::{Entity, SelectProperties};
 use kentos_domain::{Document, Slot};
-use kentos_geometry_core::store::Store;
 
 fn fail(message: &str, field: &str) -> Stop {
     Stop::failed(error(
@@ -13,17 +12,6 @@ fn fail(message: &str, field: &str) -> Stop {
     ))
 }
 
-fn expression(doc: &Document, q: &SelectProperties) -> Result<layer_filter::CompiledFilter, Stop> {
-    layer_filter::compile_filter(
-        &LayerFilter {
-            expression: q.expression.clone(),
-            objects: Vec::new(),
-        },
-        crate::expression_unit::reading_unit(doc.settings()),
-    )
-    .map_err(|why| fail(&why, "expression"))
-}
-
 pub(super) fn check(doc: &Document, q: &SelectProperties) -> Result<(), Stop> {
     if q.block_path.len() > kentos_commands::SUBREF_PATH_DEPTH {
         return Err(fail(
@@ -31,9 +19,7 @@ pub(super) fn check(doc: &Document, q: &SelectProperties) -> Result<(), Stop> {
             "blockPath",
         ));
     }
-    if !q.block_path.is_empty()
-        && (q.text_height_min.is_some() || q.text_height_max.is_some() || q.expression.is_some())
-    {
+    if !q.block_path.is_empty() && (q.text_height_min.is_some() || q.text_height_max.is_some()) {
         return Err(fail(
             "Blok parçası yolu yalnız renk sorgularında kullanılır; sonuç tanım değil yerleştirme kimliğidir.",
             "blockPath",
@@ -73,12 +59,6 @@ pub(super) fn check(doc: &Document, q: &SelectProperties) -> Result<(), Stop> {
             ));
         }
     }
-    if q.expression.as_ref().is_some_and(|s| s.len() > 32768) {
-        return Err(fail(
-            "Seçim ifadesi en çok 32768 bayt olabilir.",
-            "expression",
-        ));
-    }
     // A thematic symbol may paint different parts in different colours. Never call the layer's fallback its displayed colour.
     if q.displayed_color.is_some()
         && doc
@@ -92,16 +72,10 @@ pub(super) fn check(doc: &Document, q: &SelectProperties) -> Result<(), Stop> {
             "displayedColor",
         ));
     }
-    expression(doc, q)?;
     Ok(())
 }
 
-pub(super) fn filter(
-    doc: &Document,
-    store: &Store,
-    ids: Vec<Slot>,
-    q: &SelectProperties,
-) -> Vec<Slot> {
+pub(super) fn filter(doc: &Document, ids: Vec<Slot>, q: &SelectProperties) -> Vec<Slot> {
     let layers = doc.layers();
     let blocks = (!q.block_path.is_empty()).then(|| crate::blocks::drawing_blocks(doc));
     let ids: Vec<_> = ids
@@ -151,22 +125,7 @@ pub(super) fn filter(
             true
         })
         .collect();
-    let Ok(compiled) = expression(doc, q) else {
-        return Vec::new();
-    };
-    if !compiled.has_condition() {
-        return ids;
-    }
-    let entities: Vec<_> = ids.iter().filter_map(|s| doc.get(*s)).collect();
-    let passing = compiled.condition(
-        &entities,
-        &|id| layers.get(id).map_or_else(|| id.into(), |l| l.name.clone()),
-        |i| store.get(f64::from(ids[i].0)).map(|item| &item.shape),
-    );
-    ids.into_iter()
-        .zip(passing)
-        .filter_map(|(id, pass)| pass.then_some(id))
-        .collect()
+    ids
 }
 
 /// Resolve every placement in order; flattened colours cannot reveal whether a leaf was ByBlock or explicit.
@@ -269,13 +228,12 @@ mod tests {
         let answer = ask(
             &mut doc,
             &uids,
-            json!({"textHeightMin":0.3,"textHeightMax":0.3,"expression":"Cat = 'target'","assignedColor":"byLayer"}),
+            json!({"textHeightMin":0.3,"textHeightMax":0.3,"assignedColor":"byLayer"}),
         );
         assert_eq!(answer["output"]["uids"], json!([uids[2]]), "{answer}");
         for query in [
             json!({"textHeightMin":0.5,"textHeightMax":0.3}),
             json!({"textHeightMax":0}),
-            json!({"expression":"("}),
         ] {
             let answer = ask(&mut doc, &uids, query);
             assert_eq!(answer["status"], "failed", "{answer}");

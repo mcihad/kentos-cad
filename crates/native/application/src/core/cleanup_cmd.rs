@@ -1,4 +1,4 @@
-//! `cad.entities.cleanup` v1 (docs/adr/0305; AutoCAD's OVERKILL, Çizimi temizle): empty objects and duplicates within
+//! `cad.entities.cleanup` v1 (docs/adr/0305): empty objects and duplicates within
 //! a tolerance removed, lines on one line merged, a path's needless vertices dropped, as one undo step “Çizimi
 //! temizle”, with a report of what went and the farthest a point that went lies from what stays. The geometry is the
 //! shared core's (`ops::overkill`); the writes go through `cad.entities.edit`'s `cleanup` operation. The shared cases

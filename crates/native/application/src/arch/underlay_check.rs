@@ -1,4 +1,4 @@
-//! `cad.underlay.check` v1 (“Altlık modeli denetle”, docs/adr/8102; plan/bim-plan.md BIM-17, B19): an underlay model
+//! `cad.underlay.check` v1 (“Altlık modeli denetle”, docs/adr/8102): an underlay model
 //! set beside the drawing's own. It reads; it writes nothing.
 //!
 //! - **Before any geometry:** the file is the revision the drawing names (its SHA-256) and is placed as the drawing says

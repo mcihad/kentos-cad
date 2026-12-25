@@ -24,7 +24,7 @@ fn tool(server: &mut Server, name: &str, args: Value) -> Value {
 #[test]
 fn inspection_through_mcp_keeps_uuid_geometry_and_reports_physical_gap() {
     let mut server = Server::new();
-    let new = tool(&mut server, "drawing.new", json!({"workspace":"cad"}));
+    let new = tool(&mut server, "drawing.new", json!({}));
     let drawing = &new["drawing"];
     let layer = &new["summary"]["activeLayer"];
     for (a, b) in [(500000., 500001.), (500001.004, 500002.)] {
@@ -65,7 +65,7 @@ fn inspection_through_mcp_keeps_uuid_geometry_and_reports_physical_gap() {
 #[test]
 fn hatch_origin_edit_through_mcp_keeps_all_other_hatch_data_and_undoes_once() {
     let mut server = Server::new();
-    let new = tool(&mut server, "drawing.new", json!({"workspace":"cad"}));
+    let new = tool(&mut server, "drawing.new", json!({}));
     let drawing = &new["drawing"];
     let layer = &new["summary"]["activeLayer"];
     let circle = tool(
@@ -128,7 +128,7 @@ fn hatch_origin_edit_through_mcp_keeps_all_other_hatch_data_and_undoes_once() {
 #[test]
 fn annotation_inspection_through_mcp_reports_true_measure_separately_from_written_text() {
     let mut server = Server::new();
-    let new = tool(&mut server, "drawing.new", json!({"workspace":"cad"}));
+    let new = tool(&mut server, "drawing.new", json!({}));
     let drawing = &new["drawing"];
     let layer = &new["summary"]["activeLayer"];
     let made = tool(
@@ -172,7 +172,7 @@ fn annotation_inspection_through_mcp_reports_true_measure_separately_from_writte
 #[test]
 fn source_snap_query_preserves_coincident_owner_uuids_without_changing_default_cycle() {
     let mut server = Server::new();
-    let new = tool(&mut server, "drawing.new", json!({"workspace":"cad"}));
+    let new = tool(&mut server, "drawing.new", json!({}));
     let drawing = &new["drawing"];
     let layer = &new["summary"]["activeLayer"];
     for (a, b) in [([0., 0.], [2., 0.]), ([2., 0.], [2., 2.])] {
@@ -199,7 +199,7 @@ fn source_snap_query_preserves_coincident_owner_uuids_without_changing_default_c
 #[test]
 fn unicode_profile_creation_and_diagnostics_use_the_same_public_mcp_contract() {
     let mut server = Server::new();
-    let new = tool(&mut server, "drawing.new", json!({"workspace":"cad"}));
+    let new = tool(&mut server, "drawing.new", json!({}));
     let drawing = &new["drawing"];
     let layer = &new["summary"]["activeLayer"];
     let words = "Ög\u{306}ç ⌀32 — العربية עברית";
@@ -349,7 +349,7 @@ fn nested_block_fields_through_mcp_keep_the_real_owner_and_placed_location() {
 #[test]
 fn explicit_text_profile_edit_through_mcp_keeps_curve_and_undoes_once() {
     let mut server = Server::new();
-    let new = tool(&mut server, "drawing.new", json!({"workspace":"cad"}));
+    let new = tool(&mut server, "drawing.new", json!({}));
     let drawing = &new["drawing"];
     let layer = &new["summary"]["activeLayer"];
     let mut geometry = json!({"kind":"text","p":{"x":5000000.,"y":4400000.},"height":0.18,"rotation":17.,
@@ -386,7 +386,7 @@ fn explicit_text_profile_edit_through_mcp_keeps_curve_and_undoes_once() {
 #[test]
 fn unicode_readable_through_mcp_preserves_metadata_and_undoes_once() {
     let mut server = Server::new();
-    let new = tool(&mut server, "drawing.new", json!({"workspace":"cad"}));
+    let new = tool(&mut server, "drawing.new", json!({}));
     let drawing = &new["drawing"];
     let made = tool(
         &mut server,
@@ -425,7 +425,7 @@ fn unicode_readable_through_mcp_preserves_metadata_and_undoes_once() {
 #[test]
 fn unicode_mirror_through_mcp_keeps_an_inherited_font_and_logical_text() {
     let mut server = Server::new();
-    let new = tool(&mut server, "drawing.new", json!({"workspace":"cad"}));
+    let new = tool(&mut server, "drawing.new", json!({}));
     let drawing = &new["drawing"];
     let made = tool(
         &mut server,
@@ -464,7 +464,7 @@ fn unicode_mirror_through_mcp_keeps_an_inherited_font_and_logical_text() {
 #[test]
 fn unicode_bulk_replace_through_mcp_is_atomic_and_preserves_the_profile() {
     let mut server = Server::new();
-    let new = tool(&mut server, "drawing.new", json!({"workspace":"cad"}));
+    let new = tool(&mut server, "drawing.new", json!({}));
     let drawing = &new["drawing"];
     let layer = &new["summary"]["activeLayer"];
     let made = tool(

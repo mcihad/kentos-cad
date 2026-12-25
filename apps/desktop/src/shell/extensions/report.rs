@@ -77,9 +77,9 @@ impl App {
             registry.journal().file(Some(id)).display()
         ));
         out.push_str("\n## Ortam\n\n");
-        let program = self.program.map_or("KentOS", |m| m.title());
         out.push_str(&format!(
-            "- {program} {} · {} {}\n",
+            "- {} {} · {} {}\n",
+            crate::program::TITLE,
             env!("CARGO_PKG_VERSION"),
             std::env::consts::OS,
             std::env::consts::ARCH

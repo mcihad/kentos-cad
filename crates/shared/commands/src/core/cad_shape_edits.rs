@@ -102,13 +102,8 @@ pub enum ShapeWork {
     },
     /// Paralel kaydır: the straight edge nearest `at` moved parallel to itself by `distance` (along its outward
     /// normal; an area's outward is away from the area), or until the area is `area` square metres; its neighbours
-    /// lengthen or shorten to meet it. With `topology` (Topolojik düzenleme, docs/adr/0160, 1960) the shown objects
-    /// sharing the edge's moved corners and edges move with them in the same step: a neighbour parcel gives up what
-    /// the edited one takes; one on a locked layer stays, the boundary split and said (`neighbour_locked`), or with
-    /// `stopOnLocked` nothing is written (`shared_boundary_locked`); `points`: the points at the corners too. The
-    /// neighbours' vertices inside the shared edge (a T junction, a neighbour's own vertex) go with it square to it
-    /// (docs/adr/2600), refused when the shortened edge no longer reaches one or the edge is an arc with one inside. With
-    /// `reference` (docs/adr/2580) `distance` is the distance from the reference's line, and `keep` writes it as a bond.
+    /// lengthen or shorten to meet it. With `reference` (docs/adr/2580) `distance` is the distance from the
+    /// reference's line, and `keep` writes it as a bond.
     EdgeShift {
         id: String,
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
@@ -119,8 +114,6 @@ pub enum ShapeWork {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
         area: Option<f64>,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        topology: Option<crate::StretchTopology>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         reference: Option<ShiftReference>,
     },
@@ -206,34 +199,9 @@ pub struct ShapesEdited {
     /// Parçala: the new objects, the pieces after each object's first, in order.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub created: Vec<String>,
-    /// Paralel kaydır with `topology` (docs/adr/1960): the neighbours that moved with the edge, in the drawing's order,
-    /// each with its size before and after (as `before` and `after`: an area's net area, a path's length, a point 0).
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub neighbours: Vec<ShapeNeighbour>,
     /// Paralel kaydır with a kept reference (docs/adr/2580): the bonds written (constraint ids).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub bonds: Vec<String>,
-    /// Paralel kaydır with `topology` (docs/adr/2600): the places inside the shared edge where a neighbour had a vertex
-    /// (a third object's corner on it, a neighbour's own vertex along it), carried with the edge.
-    #[serde(default, skip_serializing_if = "is_zero")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
-    pub carried: u32,
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub revision: String,
-}
-
-fn is_zero(n: &u32) -> bool {
-    *n == 0
-}
-
-/// A neighbour that moved with Paralel kaydır's edge (docs/adr/1960): its id and its size before and after.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase")]
-pub struct ShapeNeighbour {
-    pub uid: String,
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
-    pub before: f64,
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
-    pub after: f64,
 }

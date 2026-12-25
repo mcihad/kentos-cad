@@ -1,16 +1,14 @@
 """The errors and warnings of ``kentos.cad`` (docs/adr/0131).
 
-Three families, as the answers come:
+Two families, as the answers come:
 
 - :class:`CommandError`: a command's own refusal, its ``CommandResult``
   (``failed``, ``needs_input``, ``conflict``, ``cancelled``). Nothing was
   written. ``code`` is the catalog's stable code (``layer_locked``), ``path``
   the input field it is about (``pts[2].y``).
-- :class:`HostError`: the local host could not do what it was asked: an
-  unknown or server-only command, input that is not the command's type, a
-  file that cannot be read or written.
-- :class:`ServerError`: the KentOS server's refusal (its ``ApiError``), with
-  the HTTP status; :class:`Unreachable` when no answer came.
+- :class:`HostError`: the host could not do what it was asked: an unknown
+  command, input that is not the command's type, a file that cannot be read
+  or written.
 
 Every one is a :class:`KentosError` with a stable ``code`` for programs and a
 Turkish ``message`` for people. Programs branch on the code, never on the
@@ -152,11 +150,11 @@ class CommandCancelled(CommandError):
     status = "cancelled"
 
 
-# ---------------------------------------------------------------- the local host
+# ---------------------------------------------------------------- the host
 
 
 class HostError(KentosError):
-    """The local host could not do what it was asked."""
+    """The host could not do what it was asked."""
 
 
 class InvalidInput(HostError):
@@ -171,15 +169,12 @@ class UnknownObject(HostError):
 class FileError(HostError):
     """A file that cannot be read or written (``file_unreadable``,
     ``file_unwritable``), an old v1 file a save would write over
-    (``legacy_file``), a save with nowhere to go (``no_path``), a CBS
-    project whose file would hold a drawing layer's objects
-    (``data_held_in_file``: its data is its tables, docs/adr/9196 §2)."""
+    (``legacy_file``), a save with nowhere to go (``no_path``)."""
 
 
 class NotRunHere(HostError):
-    """Not done here: the server's command (``server_command``; call it
-    through :class:`kentos.cad.Connection`), an unknown one
-    (``unknown_command``), another version (``unknown_version``); in the
+    """Not done here: an unknown command (``unknown_command``) or another
+    version of one (``unknown_version``); in the
     desktop's console what the desktop does itself (``not_in_console``: undo,
     save), no drawing open (``no_document``); outside it, the desktop's
     drawing (``no_desktop``)."""
@@ -201,8 +196,6 @@ _HOST: dict[str, type[HostError]] = {
     "file_unwritable": FileError,
     "legacy_file": FileError,
     "no_path": FileError,
-    "data_held_in_file": FileError,
-    "server_command": NotRunHere,
     "not_in_console": NotRunHere,
     "no_desktop": NotRunHere,
     "no_document": NotRunHere,
@@ -219,97 +212,8 @@ def host_error(code: str, message: str) -> HostError:
 
 
 class DecodeError(KentosError):
-    """An answer that is not of the type it should be: a server or a native
-    module newer than this package (``decode``). Update the package."""
-
-
-# ---------------------------------------------------------------- the server
-
-
-class ServerError(KentosError):
-    """The server refused (its ``ApiError``).
-
-    ``retryable`` says the same request may be sent again unchanged, after
-    ``retry_after`` seconds when given; otherwise something must change first.
-    """
-
-    def __init__(
-        self,
-        status: int,
-        code: str,
-        message: str,
-        *,
-        path: str | None = None,
-        revision: str | None = None,
-        retryable: bool = False,
-        retry_after: int | None = None,
-        request_id: str | None = None,
-        conflicts: list[dict[str, Any]] | None = None,
-    ) -> None:
-        super().__init__(code, message)
-        self.status = status
-        self.path = path
-        self.revision = revision
-        self.retryable = retryable
-        self.retry_after = retry_after
-        self.request_id = request_id
-        self.conflicts = conflicts or []
-
-    def __str__(self) -> str:
-        where = f", {self.path}" if self.path else ""
-        return f"{self.message} ({self.status} {self.code}{where})"
-
-
-class NotSignedIn(ServerError):
-    """401: no session, or it ended. Sign in again (``Connection.login``)."""
-
-
-class Forbidden(ServerError):
-    """403: the account may not do this in this project."""
-
-
-class NotFound(ServerError):
-    """404: no such project, or one this account cannot see."""
-
-
-class ServerConflict(ServerError):
-    """409: the project changed since the versions the request rests on;
-    ``revision`` is where it is now."""
-
-
-class Gone(ServerError):
-    """410: the project is in the trash."""
-
-
-_STATUS: dict[int, type[ServerError]] = {
-    401: NotSignedIn,
-    403: Forbidden,
-    404: NotFound,
-    409: ServerConflict,
-    410: Gone,
-}
-
-
-def server_error(status: int, body: dict[str, Any]) -> ServerError:
-    """The typed error of a server's answer."""
-    cls = _STATUS.get(status, ServerError)
-    return cls(
-        status,
-        str(body.get("error") or "http"),
-        str(body.get("message") or f"Sunucu {status} ile yanıt verdi."),
-        path=body.get("path"),
-        revision=body.get("revision"),
-        retryable=bool(body.get("retryable", False)),
-        retry_after=body.get("retryAfter"),
-        request_id=body.get("requestId"),
-        conflicts=body.get("conflicts"),
-    )
-
-
-class Unreachable(KentosError):
-    """No answer from the server: not running, no network, or too slow
-    (``unreachable``). The request may or may not have reached it; retrying
-    with the same idempotency key is safe."""
+    """An answer that is not of the type it should be: a native module newer
+    than this package (``decode``). Update the package."""
 
 
 # ---------------------------------------------------------------- warnings
@@ -330,8 +234,7 @@ class CommandWarning(UserWarning):
 for _error in (
     KentosError, CommandError, CommandFailed, NeedsInput, RevisionConflict, CommandCancelled,
     HostError, InvalidInput, UnknownObject, FileError, NotRunHere, Busy, UnknownSystem,
-    DecodeError, ServerError, NotSignedIn, Forbidden, NotFound, ServerConflict, Gone,
-    Unreachable, CommandWarning,
+    DecodeError, CommandWarning,
 ):
     _error.__module__ = "kentos.cad"
 
@@ -344,19 +247,12 @@ __all__ = [
     "CommandWarning",
     "DecodeError",
     "FileError",
-    "Forbidden",
-    "Gone",
     "HostError",
     "InvalidInput",
     "KentosError",
     "NeedsInput",
-    "NotFound",
     "NotRunHere",
-    "NotSignedIn",
     "RevisionConflict",
-    "ServerConflict",
-    "ServerError",
     "UnknownObject",
     "UnknownSystem",
-    "Unreachable",
 ]

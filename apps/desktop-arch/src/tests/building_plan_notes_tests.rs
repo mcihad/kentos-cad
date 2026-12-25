@@ -161,7 +161,7 @@ fn a_building_s_own_plan_note_comes_before_the_project_s_on_its_storeys() {
             .collect()
     };
     assert_eq!((on("k01"), on("m02")), (vec![7.0], vec![9.5]));
-    let facts = kentos_processing::audit_facts::building::measure(doc).normalized();
+    let facts = kentos_standards::audit_facts::building::measure(doc).normalized();
     let storey = |id: &str| {
         facts
             .storeys

@@ -1,4 +1,4 @@
-//! Dışa aktarma kaybı denetimi (plan/map-cad.md MAP-17, docs/adr/1660): the drawing written to an exchange format and read back by
+//! Dışa aktarma kaybı denetimi (docs/adr/1660): the drawing written to an exchange format and read back by
 //! KentOS's own reader of that format, into an empty copy of the drawing (its settings and layers; no objects, block
 //! definitions or relations, so those read back are the reader's own, docs/adr/2380), then compared object by object. What the trip changed is said in two kinds apart (the plan's acceptance: “sayısal hata ve
 //! semantik kayıplar ayrı raporlansın”):
@@ -48,32 +48,15 @@ pub const EXCHANGE_LOSSES: [&str; 15] = [
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum ExchangeFormat {
-    Gpkg,
-    Parquet,
-    Fgb,
-    Gml,
-    Shp,
     Dxf,
 }
 
 impl ExchangeFormat {
-    pub const ALL: [ExchangeFormat; 6] = [
-        Self::Gpkg,
-        Self::Parquet,
-        Self::Fgb,
-        Self::Gml,
-        Self::Shp,
-        Self::Dxf,
-    ];
+    pub const ALL: [ExchangeFormat; 1] = [Self::Dxf];
 
     /// The file's extension.
     pub fn extension(self) -> &'static str {
         match self {
-            Self::Gpkg => "gpkg",
-            Self::Parquet => "parquet",
-            Self::Fgb => "fgb",
-            Self::Gml => "gml",
-            Self::Shp => "zip",
             Self::Dxf => "dxf",
         }
     }
@@ -81,11 +64,6 @@ impl ExchangeFormat {
     /// Its name as the windows say it.
     pub fn title(self) -> &'static str {
         match self {
-            Self::Gpkg => "GeoPackage",
-            Self::Parquet => "GeoParquet",
-            Self::Fgb => "FlatGeobuf",
-            Self::Gml => "GML",
-            Self::Shp => "Shapefile",
             Self::Dxf => "DXF",
         }
     }
@@ -93,11 +71,6 @@ impl ExchangeFormat {
     /// The commands that write and read it.
     pub fn commands(self) -> (&'static str, &'static str) {
         match self {
-            Self::Gpkg => (crate::FILE_EXPORT_GPKG, "file.import.gpkg"),
-            Self::Parquet => (crate::FILE_EXPORT_PARQUET, "file.import.parquet"),
-            Self::Fgb => (crate::FILE_EXPORT_FGB, "file.import.fgb"),
-            Self::Gml => (crate::FILE_EXPORT_GML, "file.import.gml"),
-            Self::Shp => (crate::FILE_EXPORT_SHP, "file.import.shp"),
             Self::Dxf => (crate::FILE_EXPORT_DXF, "file.import.dxf"),
         }
     }
@@ -245,8 +218,8 @@ pub const EXCHANGE_ASPECTS: [&str; 16] = [
     "relations",
 ];
 
-/// Input of `file.exchange.matrix` v1 (Destek matrisi; plan/map-cad.md MAP-17, docs/adr/1880): the drawing's round trip
-/// through each of `formats` (empty: all six, in [`ExchangeFormat::ALL`]'s order; one asked twice is tried once) as
+/// Input of `file.exchange.matrix` v1 (Destek matrisi, docs/adr/1880): the drawing's round trip
+/// through each of `formats` (empty: every one, in [`ExchangeFormat::ALL`]'s order; one asked twice is tried once) as
 /// `file.exchange.check` makes it, with its `layers` and `tolerance`, and what each kept, approximated, converted, added
 /// or lost, aspect by aspect.
 ///

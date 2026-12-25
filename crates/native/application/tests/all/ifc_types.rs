@@ -1,4 +1,4 @@
-//! IFC-04's first acceptance (docs/adr/8105; plan/ifc-uyum.md IFC-04): the declared section building's wall styles
+//! IFC-04's first acceptance (docs/adr/8105): the declared section building's wall styles
 //! written each as one `IfcWallType`, every wall of a style typed by it, its layers in order with their thickness. The
 //! file is kept (fixtures/arch/v1/ifc/kesit-binasi-tipli.ifc) with the styles as the drawing says them
 //! (kesit-binasi-tipli.json), for the independent reader (scripts/fixtures/ifc_types_check.py). `KENTOS_WRITE_IFC_TYPES=1`

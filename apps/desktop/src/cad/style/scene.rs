@@ -28,7 +28,6 @@ use std::time::{Duration, Instant};
 use kentos_commands::{BlockDefinition, BlockId, Entity, LayerNode, LayerStyle};
 use kentos_domain::{ChangeMark, Changes, Slot, SlotMap};
 use kentos_geometry_core::store::Store;
-use kentos_geometry_core::store::quick::QuickSet;
 use kentos_native_style::batches::{DecodeOptions, StyledLayer, decode, merged_order};
 use kentos_native_style::library::StyleLibrary;
 use kentos_native_style::program::{BuildOptions, build_layer};
@@ -38,7 +37,7 @@ use kentos_render_wgpu::styled::{StyledLayerPart, StyledScene};
 // How a layer is built for the drawing and for a sheet's map is the plotter's: the headless host's
 // PDF builds the same (docs/adr/0252).
 pub use kentos_plot::layers::Look;
-pub(crate) use kentos_plot::layers::{build_whole, names, shown_layers};
+pub(crate) use kentos_plot::layers::{build_whole, shown_layers};
 
 static NEXT_LAYER: AtomicU64 = AtomicU64::new(1);
 
@@ -68,19 +67,13 @@ struct Layer {
     /// Its parts by run of places (`place / run`), in document
     /// order; a layer built whole has one, at 0.
     parts: BTreeMap<u64, Part>,
-    /// Built in parts: large, and nothing of it reads `$sıra`.
+    /// Built in parts: a large one.
     split: bool,
     /// Its places per part, which its parts' keys count in: [`PART_PLACES`] or, for a smaller layer whose objects lie
     /// close, [`SMALL_PART_PLACES`] (docs/adr/8051 §4).
     run: u64,
-    /// An expression of it reads `$sıra`: it is built whole, as one run.
-    reads_index: bool,
     /// Its objects changed while it was hidden.
     stale: bool,
-    /// Its time setting when built (docs/adr/0210 §6): another one gives its objects other times.
-    time: Option<kentos_commands::LayerTime>,
-    /// Its filter when built (docs/adr/0211 §3): another one lets other objects through.
-    filter: Option<kentos_commands::LayerFilter>,
     /// The parts (by run of places) holding an object with a drawing order or a mask of its own: such a layer is
     /// drawn whole, in that order (docs/adr/0260 §5). Kept by part so an edit asks only its parts (docs/adr/0742).
     ordered: std::collections::BTreeSet<u64>,
@@ -99,8 +92,6 @@ const GIVE_BACK_AFTER: Duration = Duration::from_millis(250);
 /// What a layer's build left out over a limit, said once a layer and kind (docs/adr/0213 §2.4, plan/render.md RM-11).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum LeftOut {
-    /// Dots of Nokta yoğunluğu over the layer's 1 000 000.
-    Dots,
     /// Markers over a path's `MAX_MARKERS_PER_PATH`.
     Markers,
     /// Waves over a path's `MAX_WAVES_PER_PATH`.
@@ -110,7 +101,6 @@ pub enum LeftOut {
 impl LeftOut {
     fn of(self, part: &StyledLayerPart) -> u64 {
         match self {
-            LeftOut::Dots => part.dropped(),
             LeftOut::Markers => part.markers_left(),
             LeftOut::Waves => part.waves_left(),
         }
@@ -139,30 +129,17 @@ pub struct StyledCache {
     /// definition's `Arc`, so a changed one is found by pointer.
     blocks: Vec<Arc<BlockDefinition>>,
     scene: StyledScene,
-    /// Each service layer's part (docs/adr/0208 §3): its service's key and
-    /// opacity, and the one batch the service pass draws its tiles for.
     /// What the last rebuild cost, and how many layer parts it built.
     pub last_build: Option<(Duration, usize)>,
-    /// The time slider's window when last built, and the objects the view left out (by the window or a layer's filter)
-    /// (docs/adr/0210 §6): a part whose objects came or went is built again.
-    window: Option<kentos_geometry_core::time::Window>,
-    time_hidden: SlotSet,
     /// A deep view's box (plan/render.md RM-24): only the objects it meets are built, their paths split at its edge
     /// by the look's `View::deep`. None: every object.
     only: Option<Bounds>,
-    /// Layers whose renderer depends on the view (docs/adr/0213 §3): the view's scale and the box they were built for.
-    view_built: HashMap<String, ViewBuilt>,
-    /// A count that keeps every heat map picture's key new.
-    made: u64,
     /// The faces text markers are drawn as vectors with on the model screen (docs/adr/9245); none keeps them bitmaps.
     text: Option<Arc<dyn kentos_native_style::picture::ImageSource + Send + Sync>>,
     /// Layers already said to have left something out, by what, and those to say (docs/adr/0213 §2.4, plan/render.md
     /// RM-11).
     dropped_said: HashSet<(String, LeftOut)>,
     dropped: Vec<(String, LeftOut, u64)>,
-    /// The masks that cut with their source's placed labels (docs/adr/0226 §3): the
-    /// composition's place in the scene, the mask's place in it and the source layer's id.
-    label_masks: Vec<(usize, usize, String)>,
     /// The view the walls were drawn at (docs/adr/0339 §4): when the view's changes (the store's, or the drawing
     /// area's own, docs/adr/0696's 29 October addendum), their parts again.
     wall_view: Option<kentos_geometry_core::geom::wall::View>,
@@ -170,22 +147,9 @@ pub struct StyledCache {
     theme: Option<kentos_commands::LayerState>,
     /// Each table's [`drawn_print`] when its part was last built (docs/adr/8051 §4).
     table_prints: SlotMap<u64>,
-    /// How many times the extensions' answers had grown when the layers were last built
-    /// (`kentos_native_style::externals`, docs/adr/8057 §8): a layer whose style calls one is built again after.
-    answers: u64,
-    /// The store's filters calling an extension's function as worked out now (`Spatial::filters_version`) and as
-    /// the layers were last built with: a layer such a filter filters is built again after (docs/adr/8057 §8).
-    filters_now: u64,
-    filters_built: u64,
 }
 
 impl StyledCache {
-    /// The store's filters calling an extension's function were worked out again (`Spatial::filters_version`): the
-    /// layers they filter are built again at the next scene.
-    pub fn filters_at(&mut self, version: u64) {
-        self.filters_now = version;
-    }
-
     /// The styled layers' numbers held now, bytes: their vertex data, its float32 residuals, their batches (a
     /// measurement's, `perf::memory`).
     #[cfg(test)]
@@ -207,49 +171,6 @@ impl StyledCache {
         self.layers.values().map(|l| l.parts.len()).sum()
     }
 }
-
-/// What a view-dependent layer was built for.
-#[derive(Clone, Copy, Debug)]
-struct ViewBuilt {
-    needs: kentos_native_style::renderer::ViewNeeds,
-    scale: f64,
-    frame: Option<Bounds>,
-}
-
-/// The view's logical px per metre in quarter octaves: a view-dependent build is made for it (docs/adr/0213 §3).
-pub fn quarter_scale(px_per_m: f64) -> f64 {
-    kentos_num::exp2(kentos_num::round_half_up(kentos_num::log2(px_per_m.max(1e-12)) * 4.0) / 4.0)
-}
-
-/// A heat map's box: the view and half of it on every side.
-pub fn heat_box(view: &Bounds) -> Bounds {
-    let (w, h) = (
-        (view.max_x - view.min_x) / 2.0,
-        (view.max_y - view.min_y) / 2.0,
-    );
-    Bounds {
-        min_x: view.min_x - w,
-        min_y: view.min_y - h,
-        max_x: view.max_x + w,
-        max_y: view.max_y + h,
-    }
-}
-
-impl ViewBuilt {
-    /// Built for another view: a box the view left now, another scale step once the zoom settled.
-    fn stale(&self, view: &Bounds, scale: f64, settled: bool) -> bool {
-        (settled && self.needs.scale && self.scale != scale)
-            || self.frame.is_some_and(|b| {
-                view.min_x < b.min_x
-                    || view.max_x > b.max_x
-                    || view.min_y < b.min_y
-                    || view.max_y > b.max_y
-            })
-    }
-}
-
-/// Slots with the quick hash (a temporal layer's hundred thousand objects are asked each step).
-type SlotSet = QuickSet<u32>;
 
 /// The definitions made, changed or removed between two lists of the
 /// document's (an unchanged definition keeps its `Arc`).
@@ -301,24 +222,19 @@ fn clip_stale(view: &Bounds, clip: &Bounds) -> bool {
 const PX_PER_MM: f32 = 96.0 / 25.4;
 
 /// The scene's compositions (docs/adr/0226 §3, §4): each shown layer with its own
-/// opacity or mode, or that a shown layer's mask cuts into, with its scene layers;
-/// and the masks to be given their source's placed labels. Saydamlık off
+/// opacity or mode, or that a shown layer's mask cuts into, with its scene layers. Saydamlık off
 /// (`opaque`, docs/adr/0195) draws every layer opaque.
 #[allow(clippy::type_complexity)]
 fn compositions(
     shown: &[&LayerNode],
     ranges: &HashMap<&str, std::ops::Range<u32>>,
     opaque: bool,
-) -> (
-    Vec<(
-        std::ops::Range<u32>,
-        Arc<kentos_render_wgpu::compose::LayerComposeDraw>,
-    )>,
-    Vec<(usize, usize, String)>,
-) {
+) -> Vec<(
+    std::ops::Range<u32>,
+    Arc<kentos_render_wgpu::compose::LayerComposeDraw>,
+)> {
     use kentos_render_wgpu::compose::{LayerComposeDraw, MaskSource};
     let mut out = Vec::new();
-    let mut labels = Vec::new();
     for node in shown {
         let Some(range) = ranges.get(node.id.as_str()) else {
             continue;
@@ -331,16 +247,12 @@ fn compositions(
         };
         let blend = own.and_then(|c| c.blend).map_or(0, |b| b.index());
         let mut masks = Vec::new();
-        let mut asks = Vec::new();
         for source in shown {
             let Some(mask) = source.compose.as_ref().and_then(|c| c.mask.as_ref()) else {
                 continue;
             };
             if source.id == node.id || !mask.targets.contains(&node.id) {
                 continue;
-            }
-            if mask.labels {
-                asks.push((masks.len(), source.id.clone()));
             }
             masks.push(MaskSource {
                 markers: mask
@@ -354,8 +266,6 @@ fn compositions(
         if opacity >= 1.0 && blend == 0 && masks.is_empty() {
             continue;
         }
-        let at = out.len();
-        labels.extend(asks.into_iter().map(|(m, id)| (at, m, id)));
         out.push((
             range.clone(),
             Arc::new(LayerComposeDraw {
@@ -365,7 +275,7 @@ fn compositions(
             }),
         ));
     }
-    (out, labels)
+    out
 }
 
 impl StyledCache {
@@ -388,17 +298,6 @@ impl StyledCache {
         self.look.as_ref().map(|l| (l.symbol_scale, l.screen))
     }
 
-    /// A shown layer's renderer is built for the view's scale (docs/adr/0213 §3): the wheel's zoom settles for it.
-    pub fn scales_with_view(&self) -> bool {
-        self.view_built.values().any(|b| b.needs.scale)
-    }
-
-    /// The masks that cut with their source's placed labels (docs/adr/0226 §3): the
-    /// composition's place in the scene, the mask's and the source layer's id.
-    pub fn label_masks(&self) -> &[(usize, usize, String)] {
-        &self.label_masks
-    }
-
     /// The layers that left something out over a limit since last asked, each once a kind (docs/adr/0213 §2.4,
     /// plan/render.md RM-11): name, what and how many.
     pub fn take_dropped(&mut self) -> Vec<(String, LeftOut, u64)> {
@@ -416,8 +315,6 @@ impl StyledCache {
         library: &StyleLibrary,
         look: &Look,
         view: &Bounds,
-        px_per_m: f64,
-        settled: bool,
         under: usize,
     ) -> StyledScene {
         self.scene_themed(
@@ -430,8 +327,6 @@ impl StyledCache {
             library,
             look,
             view,
-            px_per_m,
-            settled,
             under,
         )
     }
@@ -451,13 +346,10 @@ impl StyledCache {
         library: &StyleLibrary,
         look: &Look,
         view: &Bounds,
-        px_per_m: f64,
-        settled: bool,
         under: usize,
     ) -> StyledScene {
         // Nothing it depends on changed: the frame costs a comparison (a pan, a zoom within a step).
         let generation = doc.generation();
-        let q = quarter_scale(px_per_m);
         let walls = walls.unwrap_or_else(|| store.wall_view());
         // The construction lines' box left behind with none built: only the box follows (a zoom past 20 views'
         // width rebuilt a 10⁶ drawing's scene for nothing, docs/adr/1068 §5).
@@ -481,22 +373,11 @@ impl StyledCache {
             && self.library == library.version()
             && self.scene.under == under
             && clipped
-            && self.window == store.time_window()
             && self.wall_view == Some(walls)
             && self.theme.as_ref() == theme
-            && !self.view_built.values().any(|b| b.stale(view, q, settled))
-            && self.answers == kentos_native_style::externals::answers_generation()
-            && self.filters_built == self.filters_now
         {
             return self.scene.clone();
         }
-        let refiltered = self.filters_built != self.filters_now;
-        self.filters_built = self.filters_now;
-        // The extensions' answers grew (a background ask came back): the layers whose styles call their functions are
-        // built again, now with the answers (docs/adr/8057 §8).
-        let answers = kentos_native_style::externals::answers_generation();
-        let answered = self.answers != answers;
-        self.answers = answers;
         let started = Instant::now();
         let mut all = false;
         if self.theme.as_ref() != theme {
@@ -507,7 +388,6 @@ impl StyledCache {
             self.layers.clear();
             self.slot_part.clear();
             self.table_prints.clear();
-            self.time_hidden.clear();
             self.mark = None;
             self.redraw = None;
             self.drawing = Some(drawing);
@@ -605,46 +485,6 @@ impl StyledCache {
             }
             self.wall_view = Some(walls);
         }
-        // Zaman sürgüsü (docs/adr/0210 §6): a temporal layer shows the objects the slider's window
-        // shows; when the window moves, the parts whose objects come or go are built again.
-        let window = store.time_window();
-        if window != self.window {
-            self.window = window;
-            // A raster following the slider shows another step (docs/adr/0243 §7): its part again.
-            if !all {
-                for e in doc.entities() {
-                    if let Entity::Raster(r) = e
-                        && r.raster.dataset.as_ref().is_some_and(|d| d.follow_time)
-                        && let Some(l) = self.layers.get(e.base().layer_id.as_str())
-                        && let Some(place) = doc.place(Slot(e.base().id))
-                    {
-                        dirty_part(&mut dirty, &e.base().layer_id, place / l.run);
-                    }
-                }
-            }
-            if !all {
-                for node in doc.layers().leaves() {
-                    let Some(run) = self.layers.get(node.id.as_str()).map(|l| l.run) else {
-                        continue;
-                    };
-                    if node.time.is_none() {
-                        continue;
-                    }
-                    // Who is where is enough: the objects themselves are not read. An object
-                    // shown now and noted hidden (or the reverse) came or went.
-                    let mut last = None;
-                    for (place, Slot(id)) in doc.layer_slots(&node.id) {
-                        let key = place / run;
-                        if last != Some(key)
-                            && store.view_shown(f64::from(id)) == self.time_hidden.contains(&id)
-                        {
-                            dirty_part(&mut dirty, &node.id, key);
-                            last = Some(key);
-                        }
-                    }
-                }
-            }
-        }
         let clip = match self.clip {
             Some(c) if !clip_stale(view, &c) => c,
             _ => {
@@ -666,8 +506,6 @@ impl StyledCache {
             }
         }
         let shown = shown_layers(nodes);
-        let mut layer_names = HashMap::new();
-        names(nodes, &mut layer_names);
         let mut layer_styles = HashMap::new();
         kentos_plot::layers::styles(nodes, &mut layer_styles);
         let shown_ids: HashSet<&str> = shown.iter().map(|n| n.id.as_str()).collect();
@@ -691,10 +529,6 @@ impl StyledCache {
         }
         let mut plans: Vec<Plan> = Vec::new();
         for node in &shown {
-            // A service layer holds no objects: its tiles are the service pass's.
-            if node.service.is_some() {
-                continue;
-            }
             let cached = self.layers.get(&node.id);
             let count = doc.count(&node.id);
             // Whether it is large enough to build in parts, and how long its runs are (docs/adr/0121, 8051 §4).
@@ -724,83 +558,37 @@ impl StyledCache {
                     .map(|(place, _)| place / run)
                     .collect(),
             };
-            let reads_index = cached.is_some_and(|l| l.reads_index && l.style == node.style);
-            // A renderer drawing the layer's objects together builds it whole (docs/adr/0213 §3).
-            let needs = kentos_native_style::renderer::needs_of(node.style.renderer.as_ref());
-            let split = !reads_index
-                && !needs.whole
-                && sized
-                // A layer with a drawing order of its own is drawn in that order, whole (docs/adr/0260 §5).
-                && ordered.is_empty();
-            // A view-dependent one built for another view is built again.
-            let for_view = needs.scale
-                || needs.frame == Some(kentos_native_style::renderer::ViewFrameKind::Heat);
-            let view_stale = for_view
-                && self
-                    .view_built
-                    .get(&node.id)
-                    .is_none_or(|b| b.stale(view, q, settled));
-            let calls_ext = (answered
-                && node.style.renderer.as_ref().is_some_and(|r| {
-                    kentos_native_style::externals::mentions_externals(&r.to_string())
-                }))
-                || (refiltered
-                    && node
-                        .filter
-                        .as_ref()
-                        .and_then(|f| f.expression.as_deref())
-                        .is_some_and(kentos_native_style::externals::mentions_externals));
+            // A layer with a drawing order of its own is drawn in that order, whole (docs/adr/0260 §5).
+            let split = sized && ordered.is_empty();
             let reset = all
-                || view_stale
-                || calls_ext
                 || cached.is_none_or(|l| {
                     l.stale
                         || l.style != node.style
                         || l.name != node.name
                         || l.split != split
                         || l.run != run
-                        || l.time != node.time
-                        || l.filter != node.filter
                 });
             let changed = dirty.get(&node.id);
             if !reset && changed.is_none() {
                 continue;
             }
-            // The slider's window over a temporal layer: the objects it shows, the others noted.
-            // The view's filter over a layer: its own filter, or the slider's window over a temporal layer.
-            let timed = node.filter.is_some() || (node.time.is_some() && window.is_some());
             let only = self.only;
-            let hidden = &mut self.time_hidden;
-            let mut keep = |e: &&Entity| {
-                let id = e.base().id;
-                // A deep view's scene: the objects its box meets; the others neither built nor noted as the window's
-                // (an object the store has no box for is kept).
-                if let Some(b) = &only
-                    && store
-                        .get(f64::from(id))
-                        .is_some_and(|item| !meets(&item.bounds, b))
-                {
-                    return false;
-                }
-                let shown = !timed || store.view_shown(f64::from(id));
-                if shown {
-                    hidden.remove(&id);
-                } else {
-                    hidden.insert(id);
-                }
-                shown
+            // A deep view's scene: the objects its box meets (an object the store has no box for is kept).
+            let keep = |e: &&Entity| {
+                only.is_none_or(|b| {
+                    store
+                        .get(f64::from(e.base().id))
+                        .is_none_or(|item| meets(&item.bounds, &b))
+                })
             };
             let parts = if !split {
-                vec![(
-                    0,
-                    in_order(doc.by_layer(&node.id).filter(&mut keep).collect()),
-                )]
+                vec![(0, in_order(doc.by_layer(&node.id).filter(keep).collect()))]
             } else if reset {
                 // Every part: the layer's objects by run of places.
                 let mut parts: Vec<(u64, Vec<&Entity>)> = Vec::new();
                 for (place, e) in doc.by_layer_placed(&node.id, 0..u64::MAX) {
                     let key = place / run;
-                    // A part all of whose objects the window leaves out is still a part (an empty one).
+                    // A part none of whose objects the box meets is still a part (an empty one).
                     let shown = keep(&e);
                     match parts.last_mut() {
                         Some((k, list)) if *k == key => {
@@ -823,7 +611,7 @@ impl StyledCache {
                             key,
                             doc.by_layer_placed(&node.id, places)
                                 .map(|(_, e)| e)
-                                .filter(&mut keep)
+                                .filter(keep)
                                 .collect(),
                         )
                     })
@@ -838,35 +626,9 @@ impl StyledCache {
                 ordered,
             });
         }
-        // The view-dependent layers' builds (docs/adr/0213 §3): the view's scale step, a heat map's box and its
-        // picture's key, made before the builds run side by side.
-        let mut frames: HashMap<String, (Bounds, (f64, String))> = HashMap::new();
-        for plan in &plans {
-            let needs = kentos_native_style::renderer::needs_of(plan.node.style.renderer.as_ref());
-            let heat = needs.frame == Some(kentos_native_style::renderer::ViewFrameKind::Heat);
-            if needs.scale || heat {
-                self.made += 1;
-                let b = if heat { heat_box(view) } else { clip };
-                frames.insert(
-                    plan.node.id.clone(),
-                    (b, (q, format!("heat:{}:{}", plan.node.id, self.made))),
-                );
-                self.view_built.insert(
-                    plan.node.id.clone(),
-                    ViewBuilt {
-                        needs,
-                        scale: q,
-                        frame: heat.then_some(b),
-                    },
-                );
-            } else {
-                self.view_built.remove(&plan.node.id);
-            }
-        }
         // Text markers drawn as vectors (docs/adr/9245): the faces, for every part built side by side.
         let text = self.text.clone();
-        let build = |node: &LayerNode, entities: &[&Entity]| -> (StyledLayer, bool) {
-            let framed = frames.get(&node.id);
+        let build = |node: &LayerNode, entities: &[&Entity]| -> StyledLayer {
             let opts = BuildOptions {
                 line_types: Some(&look.line_types),
                 layer_styles: Some(&layer_styles),
@@ -877,28 +639,19 @@ impl StyledCache {
                 // A data layer's rows taken into the drawing (its edit session) draw as its read rows do: their lines
                 // keep their paper width on the model screen at every scale (docs/adr/9115).
                 screen_widths: look.hold_weights && node.data.is_some(),
-                clip: Some(framed.map_or(clip, |f| f.0)),
+                clip: Some(clip),
                 library,
-                layer_name: &|id: &str| {
-                    layer_names
-                        .get(id)
-                        .cloned()
-                        .unwrap_or_else(|| id.to_owned())
-                },
                 // A view's own walls when the store draws them otherwise (docs/adr/0696's 29 October addendum).
                 view: kentos_native_style::View {
                     walls: (walls != store.wall_view()).then_some(walls),
                     ..look.view_build
                 },
-                frame: framed.map(|f| f.1.clone()),
-                // A renderer's classes were made from the values in the project's unit (docs/adr/0165 §2).
-                reading_unit: look.reading_unit,
             };
             // The phase view's looks (docs/adr/0346 §2).
             let phased = kentos_native_style::phases::phased(entities, &look.phasing);
             let entities: Vec<&Entity> = phased.iter().map(|e| e.as_ref()).collect();
             build_layer(store, &node.style, &entities, &opts)
-                .and_then(|(call, batches)| {
+                .and_then(|(_, batches)| {
                     decode(
                         batches,
                         &DecodeOptions {
@@ -914,7 +667,6 @@ impl StyledCache {
                                 .map(|t| t as &dyn kentos_native_style::picture::ImageSource),
                         },
                     )
-                    .map(|layer| (layer, call.reads_index))
                 })
                 .unwrap_or_default()
         };
@@ -931,7 +683,7 @@ impl StyledCache {
             .map_or(1, |n| n.get())
             .clamp(1, 8)
             .min(jobs.len());
-        let mut built: HashMap<(usize, usize), (StyledLayer, bool)> = HashMap::new();
+        let mut built: HashMap<(usize, usize), StyledLayer> = HashMap::new();
         if threads <= 1 {
             built.extend(jobs.iter().map(|j| (*j, run(j))));
         } else {
@@ -957,92 +709,40 @@ impl StyledCache {
         let count = jobs.len();
         for (p, plan) in plans.iter().enumerate() {
             let id = &plan.node.id;
-            // Ters alan's frame is the construction lines' box: built again with it.
-            let framed = kentos_native_style::renderer::needs_of(plan.node.style.renderer.as_ref())
-                .frame
-                == Some(kentos_native_style::renderer::ViewFrameKind::Construction);
-            let mut results: Vec<(u64, &[&Entity], StyledLayer, bool)> = plan
+            let results: Vec<(u64, &[&Entity], StyledLayer)> = plan
                 .parts
                 .iter()
                 .enumerate()
                 .map(|(k, (key, entities))| {
-                    let (layer, reads) = built.remove(&(p, k)).unwrap_or_default();
-                    (*key, entities.as_slice(), layer, reads)
+                    let layer = built.remove(&(p, k)).unwrap_or_default();
+                    (*key, entities.as_slice(), layer)
                 })
                 .collect();
-            let mut split = plan.split;
-            let mut reset = plan.reset;
-            // A part reads `$sıra`: the layer is one run, built whole again.
-            if split && results.iter().any(|r| r.3) {
-                let timed =
-                    plan.node.filter.is_some() || (plan.node.time.is_some() && window.is_some());
-                let entities: Vec<&Entity> = in_order(
-                    doc.by_layer(id)
-                        .filter(|e| !timed || store.view_shown(f64::from(e.base().id)))
-                        .collect(),
-                );
-                let (layer, _) = build(plan.node, &entities);
-                split = false;
-                reset = true;
-                results = Vec::new();
-                let shared: Arc<str> = Arc::from(id.as_str());
-                self.slot_part.reserve(entities.len());
-                for e in &entities {
-                    self.slot_part
-                        .insert(Slot(e.base().id), (Arc::clone(&shared), 0));
-                    note_print(&mut self.table_prints, e);
-                }
-                let entry = self.layers.entry(id.clone()).or_insert_with(|| Layer {
-                    style: plan.node.style.clone(),
-                    name: plan.node.name.clone(),
-                    parts: BTreeMap::new(),
-                    split: false,
-                    run: plan.run,
-                    reads_index: true,
-                    stale: false,
-                    time: plan.node.time.clone(),
-                    filter: plan.node.filter.clone(),
-                    ordered: plan.ordered.clone(),
-                });
-                entry.parts.clear();
-                entry.parts.insert(
-                    0,
-                    new_part(layer, &entities, framed, masks_by_markers(plan.node)),
-                );
-                entry.reads_index = true;
-                entry.run = plan.run;
-            }
-            let reads_index = results.iter().any(|r| r.3);
+            let split = plan.split;
             let entry = self.layers.entry(id.clone()).or_insert_with(|| Layer {
                 style: plan.node.style.clone(),
                 name: plan.node.name.clone(),
                 parts: BTreeMap::new(),
                 split,
                 run: plan.run,
-                reads_index,
                 stale: false,
-                time: plan.node.time.clone(),
-                filter: plan.node.filter.clone(),
                 ordered: plan.ordered.clone(),
             });
             entry.ordered = plan.ordered.clone();
-            if reset {
+            if plan.reset {
                 entry.style = plan.node.style.clone();
                 entry.name = plan.node.name.clone();
                 entry.split = split;
                 entry.run = plan.run;
                 entry.stale = false;
-                entry.time = plan.node.time.clone();
-                entry.filter = plan.node.filter.clone();
                 if !results.is_empty() {
                     entry.parts.clear();
-                    entry.reads_index = reads_index;
                 }
             }
             let shared: Arc<str> = Arc::from(id.as_str());
             self.slot_part
                 .reserve(results.iter().map(|r| r.1.len()).sum());
-            for (key, entities, layer, _) in results {
+            for (key, entities, layer) in results {
                 for e in entities {
                     // Most objects of a part built again were there before: their entry stays.
                     match self.slot_part.get_mut(&Slot(e.base().id)) {
@@ -1059,21 +759,20 @@ impl StyledCache {
                 if entities.is_empty() && split {
                     entry.parts.remove(&key);
                 } else {
-                    entry.parts.insert(
-                        key,
-                        new_part(layer, entities, framed, masks_by_markers(plan.node)),
-                    );
+                    entry
+                        .parts
+                        .insert(key, new_part(layer, entities, masks_by_markers(plan.node)));
                 }
             }
         }
-        // What a layer left out over a limit is said once a kind: dots (docs/adr/0213 §2.4), a path's markers and
+        // What a layer left out over a limit is said once a kind: a path's markers and
         // waves (plan/render.md RM-11).
         for plan in &plans {
             let id = &plan.node.id;
             let Some(layer) = self.layers.get(id) else {
                 continue;
             };
-            for kind in [LeftOut::Dots, LeftOut::Markers, LeftOut::Waves] {
+            for kind in [LeftOut::Markers, LeftOut::Waves] {
                 let left = layer
                     .parts
                     .values()
@@ -1085,11 +784,7 @@ impl StyledCache {
             }
         }
         // Layers gone from the tree go with their buffers.
-        let known: HashSet<&str> = layer_names.keys().map(String::as_str).collect();
-        self.layers.retain(|id, _| known.contains(id.as_str()));
-        // A view-dependent layer hidden or gone is built again when it shows.
-        self.view_built
-            .retain(|id, _| shown_ids.contains(id.as_str()));
+        self.layers.retain(|id, _| layer_styles.contains_key(id));
         // The scene: the shown layers' parts, bottom first, and when a layer
         // comes in parts, the order of the layer built whole.
         let mut parts: Vec<Arc<StyledLayerPart>> = Vec::new();
@@ -1119,8 +814,7 @@ impl StyledCache {
             parts.extend(list.into_iter().cloned());
             ranges.insert(node.id.as_str(), base as u32..parts.len() as u32);
         }
-        let (compose, label_masks) = compositions(&shown, &ranges, look.view_colors.opaque);
-        self.label_masks = label_masks;
+        let compose = compositions(&shown, &ranges, look.view_colors.opaque);
         let same = self.scene.under == under
             && self.scene.layers.len() == parts.len()
             && self
@@ -1298,9 +992,8 @@ fn dirty_part(dirty: &mut HashMap<String, Dirty>, layer: &str, part: u64) {
     }
 }
 
-/// A built part of a layer, under a new id (the GPU uploads what it has not seen); `framed`: its
-/// renderer is drawn over the construction lines' box (Ters alan, docs/adr/0213 §3).
-fn new_part(layer: StyledLayer, entities: &[&Entity], framed: bool, mask: bool) -> Part {
+/// A built part of a layer, under a new id (the GPU uploads what it has not seen).
+fn new_part(layer: StyledLayer, entities: &[&Entity], mask: bool) -> Part {
     let id = NEXT_LAYER.fetch_add(1, Ordering::Relaxed);
     Part {
         // A mask's source keeps its numbers: the mask reads its markers' boxes on the CPU (docs/adr/0226 §3); every
@@ -1310,7 +1003,7 @@ fn new_part(layer: StyledLayer, entities: &[&Entity], framed: bool, mask: bool) 
         } else {
             StyledLayerPart::on_gpu(id, layer)
         }),
-        construction: framed || entities.iter().any(|e| construction(e)),
+        construction: entities.iter().any(|e| construction(e)),
     }
 }
 

@@ -1,4 +1,4 @@
-//! Issues exchanged as BCF (plan/ifc-uyum.md IFC-10, docs/adr/8103): `cad.bcf.write` writes topics as a BCF 3.0 file,
+//! Issues exchanged as BCF (docs/adr/8103): `cad.bcf.write` writes topics as a BCF 3.0 file,
 //! each topic's viewpoint selecting its objects by their IFC GlobalIds and looking at them from a camera made from their
 //! bodies in the IFC file named; `cad.bcf.read` reads a BCF 3.0 or 2.1 file's topics, and leads each selected object
 //! to the IFC file named and to the drawing's object a KentOS GlobalId stands for. The BCF is `kentos-ifc`'s

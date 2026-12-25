@@ -1,6 +1,6 @@
 # Parametre ifadelerinde uzunluk, açı ve sayı
 
-CAD-ADV-05 / [ADR 0840](../adr/0840-parameter-dimensions-without-legacy-reinterpretation.md).
+CAD-ADV-05 / [ADR 0840](../adr/kisit-parametre.md).
 Uzunluk ifadeleri proje uzunluk biriminde, açı ifadeleri proje açı
 birimindedir. `cad.*` geometri koordinatları ise metre olarak kalır.
 

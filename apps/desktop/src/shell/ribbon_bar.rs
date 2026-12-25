@@ -18,18 +18,13 @@ use crate::ribbon_plan::{self as plan, Row, SplitEntry};
 
 impl App {
     /// The quick access bar: the fixed three, then what the user added
-    /// that this app has, in the order added. The layout is every program's
-    /// (yerlesim.json): a command another module's program put there is not
-    /// on this one's bar (docs/adr/0802), and comes back where it is offered.
+    /// that this app has, in the order added.
     pub(crate) fn quick_bar(&self) -> Vec<String> {
-        quick_access_of(&self.layout.quick_access(), |id| {
-            catalog().get(id).is_some() && self.offers(id)
-        })
+        quick_access_of(&self.layout.quick_access(), |id| self.offers(id))
     }
 
     /// A command put on the bar (at its end) or taken off; the fixed three
-    /// stay, and a module's program
-    /// puts on it only its own commands (docs/adr/0802).
+    /// stay.
     pub(crate) fn quick_access_changed(&mut self, id: &str, on: bool) {
         if catalog().quick().contains(&id) || (on && !self.offers(id)) {
             return;
@@ -287,9 +282,8 @@ mod tests {
     fn architecture_split_follows_the_tool_started_from_the_command_line() {
         let mut app = app_with_drawing();
         crate::files_testing::make_cad(&mut app);
-        app.program = Some(kentos_launch::Module::Architecture);
         let entries = catalog()
-            .tabs_in(kentos_commands::Workspace::Cad)
+            .tabs()
             .flat_map(|tab| &tab.panels)
             .flat_map(|panel| &panel.items)
             .find_map(|item| match item {
@@ -321,7 +315,7 @@ mod tests {
         let mut app = app_with_drawing();
         crate::files_testing::make_cad(&mut app);
         let (tab, key, entries) = catalog()
-            .tabs_in(kentos_commands::Workspace::Cad)
+            .tabs()
             .flat_map(|tab| tab.panels.iter().map(move |panel| (tab, panel)))
             .flat_map(|(tab, panel)| panel.items.iter().map(move |item| (tab, item)))
             .find_map(|(tab, item)| match item {

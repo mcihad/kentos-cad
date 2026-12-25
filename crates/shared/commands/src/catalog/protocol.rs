@@ -12,22 +12,14 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
         cad_polygon_regular(),
         cad_sector_create(),
         cad_revcloud_create(),
-        cad_entities_adjoin(),
-        cad_parcels_create(),
         cad_shapes_edit(),
-        cad_survey_points(),
-        cad_survey_adjust(),
-        cad_images_clip(),
-        cad_time_version(),
-        cad_roads_edit(),
-        cad_objects_derive(),
         cad_annotations_write(),
+        cad_images_clip(),
         cad_areas_edit(),
         cad_constructions_create(),
         cad_entities_vertex(),
         cad_entities_pick(),
         cad_crs_transform(),
-        cad_entities_relate(),
         cad_entities_isolate(),
         cad_entities_select(),
         cad_snap_find(),
@@ -48,7 +40,6 @@ fn cad_changeset_apply() -> CommandDescriptor {
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Interactive,
         capabilities: None,
@@ -77,7 +68,7 @@ fn cad_donut_create() -> CommandDescriptor {
         summary: "Merkez (center), iç ve dış çap (inner, outer; metre) ile verilen katmana tek dolu halka taraması ekler. İç çap sıfırsa disk olur. Dış çap iç çaptan büyük olmalı. Sınırlar iki yarım daire yayıyla kesin olarak saklanır; Python, MCP ve Halka aracı aynı hesabı kullanır. Tek geri alma adımı.".into(),
         aliases: vec!["halka".into(), "donut".into()], effect: CommandEffect::Document,
         headless: true, requires: vec![CommandRequirement::Document],
-        permissions: vec![], undo: CommandUndo::Step, cost: CommandCost::Instant,
+        undo: CommandUndo::Step, cost: CommandCost::Instant,
         capabilities: None,
         examples: vec![CommandExample {title: "İç çapı 1 m, dış çapı 2 m halka".into(),
             input: json!({"layerId":"0", "center":{"x":0.0,"y":0.0}, "inner":1.0,"outer":2.0}), output:None}],
@@ -96,7 +87,6 @@ fn cad_rectangle_create() -> CommandDescriptor {
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -122,7 +112,6 @@ fn cad_polygon_regular() -> CommandDescriptor {
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -150,7 +139,6 @@ fn cad_sector_create() -> CommandDescriptor {
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -178,7 +166,6 @@ fn cad_revcloud_create() -> CommandDescriptor {
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -193,64 +180,6 @@ fn cad_revcloud_create() -> CommandDescriptor {
     }
 }
 
-fn cad_entities_adjoin() -> CommandDescriptor {
-    CommandDescriptor {
-        title: "Bitişik alan".into(),
-        summary: "Yalnız yeni sınır verilir: komşu bir alanın içinden ya da sınırından başka birine giden açık bir yol (pts, \
-                  kenar başına bulges). Yolun neighbours katmanlarının (yoksa layerId'nin) görünen alanlarıyla kapattığı bölge \
-                  yeni alandır; komşuların sınırı onun sınırı olur, parçaları ve delikleri olduğu gibi tek nesne olarak \
-                  cad.polygon.create gibi yazılır, rules ile Çakışma ve Topoloji. within komşuları bir kutuya değenlerle \
-                  sınırlar (aracın görünümü). Kapanmayan yol no_region ile reddedilir. Bitişik alan aracı, Python ve ajan \
-                  aynı girdiye aynı alanı alır; tek geri alma adımı “Bitişik alan”."
-            .into(),
-        aliases: vec!["bitişik".into(), "bitisikalan".into(), "adjoin".into()],
-        effect: CommandEffect::Document,
-        headless: true,
-        requires: vec![CommandRequirement::Document],
-        permissions: vec![],
-        undo: CommandUndo::Step,
-        cost: CommandCost::Instant,
-        capabilities: None,
-        examples: vec![CommandExample {
-            title: "İki parselin arasını kapatan yol".into(),
-            input: json!({ "layerId": "parsel",
-                           "pts": [ { "x": 423510.0, "y": 4512305.0 }, { "x": 423510.0, "y": 4512330.0 },
-                                    { "x": 423530.0, "y": 4512330.0 }, { "x": 423530.0, "y": 4512305.0 } ] }),
-            output: None,
-        }],
-        ..types::of(crate::CAD_ENTITIES_ADJOIN)
-    }
-}
-
-fn cad_parcels_create() -> CommandDescriptor {
-    CommandDescriptor {
-        title: "Parsel oluştur".into(),
-        summary: "Etkin katman ne olursa olsun parsel katmanına (parsel) kapalı bir alan ekler ve numarasını komut verir: number \
-                  verilirse o (başka parselde de varsa parcel_number_taken uyarısıyla), verilmezse parsellerin Parsel değerlerinin \
-                  başındaki en büyük tam sayının bir fazlası. Öznitelikleri Ada, Parsel, Mahalle, Nitelik “Arsa”, Tapu alanı (m²), \
-                  Pafta; attrs onların üstüne, etiketi numara; tapu alanı boş kalır (tapunundur). Çizimde parsel katmanı yoksa \
-                  yeni projedeki gibi aynı adımda açılır. Alan cad.polygon.create gibi, rules ile Çakışma ve Topoloji. Parsel \
-                  oluştur aracı, Python ve ajan aynı girdiye aynı parseli alır; tek geri alma adımı."
-            .into(),
-        aliases: vec!["parsel".into(), "parcel".into()],
-        effect: CommandEffect::Document,
-        headless: true,
-        requires: vec![CommandRequirement::Document],
-        permissions: vec![],
-        undo: CommandUndo::Step,
-        cost: CommandCost::Instant,
-        capabilities: None,
-        examples: vec![CommandExample {
-            title: "Sıradaki numarayla 20 × 15 m'lik parsel".into(),
-            input: json!({ "pts": [ { "x": 423500.0, "y": 4512300.0 }, { "x": 423520.0, "y": 4512300.0 },
-                                    { "x": 423520.0, "y": 4512315.0 }, { "x": 423500.0, "y": 4512315.0 } ],
-                           "attrs": { "Ada": "101" } }),
-            output: None,
-        }],
-        ..types::of(crate::CAD_PARCELS_CREATE)
-    }
-}
-
 fn cad_shapes_edit() -> CommandDescriptor {
     CommandDescriptor {
         title: "Biçim işlemleri".into(),
@@ -258,10 +187,7 @@ fn cad_shapes_edit() -> CommandDescriptor {
                   değiştir (reshape: alanı ya da çizgiyi çizilen hatla keser ya da büyütür; çizgi çoklu çizgi olur), \
                   Sürdür (continue: çizgiyi ya da çoklu çizgiyi ucundan ya da başından noktalarla ve bükümlerle uzatır, \
                   köşeler kotlarını korur), Paralel kaydır (edgeShift: at'a en yakın düz kenarı distance kadar ya da \
-                  area m²'lik alana ulaşana dek kaydırır; alanda dışarı, çoklu çizgide yürüme yönünün sağı artı; topology ile \
-                  ortak köşeleri ve kenarları paylaşan görünen nesneler aynı adımda birlikte kayar, komşu parsel \
-                  edinilen alanı verir, neighbours her komşunun önceki ve sonraki boyunu söyler; kilitli komşu ayrılır \
-                  ve neighbour_locked ile söylenir ya da stopOnLocked ile shared_boundary_locked reddi gelir; \
+                  area m²'lik alana ulaşana dek kaydırır; alanda dışarı, çoklu çizgide yürüme yönünün sağı artı; \
                   reference ile distance kenarın referans kenarın doğrusuna uzaklığıdır, kenar ve referans 0,001° \
                   içinde paralel olmalı; keep (Bu uzaklığı koru) uzaklığı aynı adımda kalıcı bağ olarak yazar, \
                   referans değişince kenar izler, bonds yeni bağların kimlikleri), \
@@ -280,7 +206,6 @@ fn cad_shapes_edit() -> CommandDescriptor {
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -310,267 +235,36 @@ fn cad_shapes_edit() -> CommandDescriptor {
     }
 }
 
-fn cad_survey_points() -> CommandDescriptor {
-    CommandDescriptor {
-        title: "Ölçme hesabı".into(),
-        summary: "Ölçme pencerelerinin noktalarını hesaplayıp verilen katmana adlı noktalar olarak yazar; hesabı komut \
-                  ortak çekirdekle yapar: Poligon hesabı (traverse: bağlı, kapalı ya da açık; kırılma açıları ve kenar \
-                  uzunlukları, kapanma hataları dağıtılır; heights ile trigonometrik kotlar; heights.back ile karşılıklı \
-                  başucu açıları: geri nişanlı kenarın kot farkı iki yönün ortalaması, k düşer, aynı iki uç arasındaki çiftin \
-                  kırılma katsayısı refractions'ta), Kutupsal alım (polar: bakılan noktaya yöneltilmiş okumalar, \
-                  başucu açısıyla kot), Önden kestirme (forward) ve Geriden kestirme (resection). Bilinen noktalar \
-                  adıyla (named) ya da koordinatıyla (at); açılar unit'te, yoksa projenin açı biriminde. Noktalar Ad, \
-                  Tür ve kotuyla yazılır. Tek geri alma adımı, pencerenin adıyla."
-            .into(),
-        aliases: vec!["olcme-hesabi".into(), "survey".into()],
-        effect: CommandEffect::Document,
-        headless: true,
-        requires: vec![CommandRequirement::Document],
-        permissions: vec![],
-        undo: CommandUndo::Step,
-        cost: CommandCost::Instant,
-        capabilities: None,
-        examples: vec![
-            CommandExample {
-                title: "A ve B'den önden kestirme".into(),
-                input: json!({ "layerId": "nokta", "work": { "kind": "forward",
-                    "a": { "kind": "named", "name": "A" }, "b": { "kind": "named", "name": "B" },
-                    "alpha": 48.25, "beta": 51.75, "name": "P1" } }),
-                output: None,
-            },
-        ],
-        ..types::of(crate::CAD_SURVEY_POINTS)
-    }
-}
-
-fn cad_survey_adjust() -> CommandDescriptor {
-    CommandDescriptor {
-        title: "Ağ dengelemesi".into(),
-        summary: "Yatay ağı (horizontal: bilinen noktalar, doğrultu ve kenar ölçüleri) ya da kot ağını (level: bilinen \
-                  kotlar, kot farkları; geometrik ya da trigonometrik) ortak çekirdekle, projenin önsel doğrulukları \
-                  ve ızgarasıyla dengeler ve yeni noktaları yazar; bilinenler yazılmaz. Yalnız adı verilen bilinen \
-                  nokta ya da kot çizimin aynı adlı noktasınındır. Yatay ağ çizimin aynı adlı noktalarını, \
-                  üzerlerindeki çizgi, çoklu çizgi ve alan köşeleriyle dengelenmiş yerlerine taşır, olmayanları \
-                  layerId'ye Ağ noktası olarak ekler; kot ağı aynı adlı noktalara kotlarını, köşelerine ve Z (m)'lerine \
-                  de yazar, çizimde olmayanları söyler. Çıktı yeni noktaların yerleri ya da kotları ve standart \
-                  sapmaları, serbestlik, m0 ve model testi. Tek geri alma adımı, pencerenin adıyla. \
-                  Kot ağında leapfrog (atlamalı trigonometrik nivelman, yalnız method trigonometric): alet iki noktanın \
-                  arasında; her kurulumun geri ve ileri nişanı (eğik uzunluk, başucu açısı, işaret yüksekliği); kot farkı \
-                  ileri nişanın S·cos z + (1 − k)·D²/2R − t'sinden geri nişanınki (projenin k'sı, alet yüksekliği düşer), \
-                  uzunluğu iki yatay uzunluğun toplamı; kot farklarının ardından dengelenir, çıktının leapfrog'u."
-            .into(),
-        aliases: vec!["ag-dengelemesi".into(), "adjust".into()],
-        effect: CommandEffect::Document,
-        headless: true,
-        requires: vec![CommandRequirement::Document],
-        permissions: vec![],
-        undo: CommandUndo::Step,
-        cost: CommandCost::Instant,
-        capabilities: None,
-        examples: vec![
-            CommandExample {
-                title: "K1 ve K2'den kenarlarla bir nokta".into(),
-                input: json!({ "layerId": "nokta", "work": { "kind": "horizontal",
-                    "known": [{ "name": "K1" }, { "name": "K2" }],
-                    "rows": [{ "station": "K1", "target": "Y1", "distance": 351.2847 },
-                             { "station": "K2", "target": "Y1", "distance": 492.0591 },
-                             { "station": "K1", "target": "K2", "distance": 400.4979 }] } }),
-                output: None,
-            },
-            CommandExample {
-                title: "İki reperden nivelman".into(),
-                input: json!({ "work": { "kind": "level", "known": [{ "name": "R1", "h": 102.4567 }, { "name": "R2" }],
-                    "rows": [{ "from": "R1", "to": "N1", "dh": 2.54398, "length": 820.0 },
-                             { "from": "N1", "to": "R2", "dh": -6.87731, "length": 1550.0 }] } }),
-                output: None,
-            },
-        ],
-        ..types::of(crate::CAD_SURVEY_ADJUST)
-    }
-}
-
-fn cad_images_clip() -> CommandDescriptor {
-    CommandDescriptor {
-        title: "Resmi kırp".into(),
-        summary: "Resmin gösterilen kısmını sınırlar; kırpmayı komut ortak çekirdekle hesaplar: çizimde verilen sınır \
-                  (rectangle: a ve b köşeleriyle eksenlere paralel dikdörtgen; polygon: en az üç köşe) resmin kendi \
-                  kesirlerine çevrilip resme kesilir; remove kırpmayı kaldırır. Sınır resimle alan paylaşmıyorsa \
-                  clip_outside. Resmin zaten gösterdiği kırpma hiçbir şey yazmaz. Tek geri alma adımı, Resmi kırp."
-            .into(),
-        aliases: vec!["resmi-kirp".into(), "imageclip".into()],
-        effect: CommandEffect::Document,
-        headless: true,
-        requires: vec![CommandRequirement::Document],
-        permissions: vec![],
-        undo: CommandUndo::Step,
-        cost: CommandCost::Instant,
-        capabilities: None,
-        examples: vec![
-            CommandExample {
-                title: "Resmin sol alt çeyreği".into(),
-                input: json!({ "uid": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4001",
-                    "clip": { "kind": "rectangle", "a": { "x": 0.0, "y": 0.0 }, "b": { "x": 2.0, "y": 1.5 } } }),
-                output: None,
-            },
-            CommandExample {
-                title: "Kırpmayı kaldır".into(),
-                input: json!({ "uid": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4001", "clip": { "kind": "remove" } }),
-                output: None,
-            },
-        ],
-        ..types::of(crate::CAD_IMAGES_CLIP)
-    }
-}
-
-fn cad_time_version() -> CommandDescriptor {
-    CommandDescriptor {
-        title: "Yeni sürüm oluştur".into(),
-        summary: "Aralıklı zamansal katmanlardaki nesneleri bir tarihte sona erdirir; version (varsayılan) yanlarına \
-                  geometrisi, rengi, kalınlığı, öznitelikleri, etiketi ve sembolüyle, at tarihinde başlayıp nesnenin \
-                  bittiği yerde biten yeni sürümlerini de yazar, end yalnız sona erdirir. Her nesnenin katmanı \
-                  başlangıç ve bitiş alanlı (not_ranged), kilitsiz (layer_locked), tarihleri okunur (time_unreadable), \
-                  yeni sürümde kopyalanabilir (not_versionable: kayıt ve mimari nesneler) ve zamanı tarihi içermeli \
-                  (not_within: başlangıcı önce, bitişi sonra); tipli alan tarihi almalı (invalid_attribute). Tarih \
-                  alanı tarih türündeki katmanda gün yazılır. Tek geri alma adımı, aracın adıyla (Yeni sürüm oluştur \
-                  ya da Sona erdir)."
-            .into(),
-        aliases: vec!["yeni-surum".into(), "sona-erdir".into(), "timeversion".into()],
-        effect: CommandEffect::Document,
-        headless: true,
-        requires: vec![CommandRequirement::Document],
-        permissions: vec![],
-        undo: CommandUndo::Step,
-        cost: CommandCost::Instant,
-        capabilities: None,
-        examples: vec![
-            CommandExample {
-                title: "Parselin 2024'ten sonraki sürümü".into(),
-                input: json!({ "uids": ["0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4001"], "at": "2024-03-05" }),
-                output: None,
-            },
-            CommandExample {
-                title: "Binayı sona erdir".into(),
-                input: json!({ "uids": ["0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4002"], "at": "05.03.2024",
-                    "kind": "end" }),
-                output: None,
-            },
-        ],
-        ..types::of(crate::CAD_TIME_VERSION)
-    }
-}
-
-fn cad_roads_edit() -> CommandDescriptor {
-    CommandDescriptor {
-        title: "Plan yolu çizimi".into(),
-        summary: "Plan yollarını çizer ve düzenler; geometriyi komut ortak çekirdekle hesaplar: Plan yolu (plan: \
-                  eksenin iki yanında width genişliğinde yol alanı Tür ve Genişlik öznitelikleriyle; Yol'da kerb \
-                  kaldırımlarıyla taşıt yolu, median refüjü yarım daire uçlu; axisLine ekseni de yazar; layerId'ye), \
-                  Kavşak temizle (junctions: ids'in alanları Refüj ve Yol ekseni dışında türlerine göre birleşir, iç \
-                  köşeleri taşıt yolunda kerbRadius, öbürlerinde blockRadius ile yuvarlanır) ve Refüj kapat (median: \
-                  first ve second çizgileri refüj alanı olur, uçları yarım daire ya da round false ile düz; first alan \
-                  olur, second silinir). Tek geri alma adımı, aracın adıyla."
-            .into(),
-        aliases: vec!["plan-yolu".into(), "roads".into()],
-        effect: CommandEffect::Document,
-        headless: true,
-        requires: vec![CommandRequirement::Document],
-        permissions: vec![],
-        undo: CommandUndo::Step,
-        cost: CommandCost::Instant,
-        capabilities: None,
-        examples: vec![
-            CommandExample {
-                title: "15 m'lik, 3 m kaldırımlı yol".into(),
-                input: json!({ "layerId": "yol", "work": { "kind": "plan", "road": "road",
-                    "axis": [ { "x": 423500.0, "y": 4512300.0 }, { "x": 423560.0, "y": 4512310.0 } ],
-                    "width": 15.0, "kerb": 3.0 } }),
-                output: None,
-            },
-            CommandExample {
-                title: "İki yolun kavşağı, ada köşeleri 6 m".into(),
-                input: json!({ "work": { "kind": "junctions",
-                    "ids": [ "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4001", "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4002" ],
-                    "blockRadius": 6.0, "kerbRadius": 3.0 } }),
-                output: None,
-            },
-        ],
-        ..types::of(crate::CAD_ROADS_EDIT)
-    }
-}
-
-fn cad_objects_derive() -> CommandDescriptor {
-    CommandDescriptor {
-        title: "Nesneden türet".into(),
-        summary: "Kalıcı kimlikleriyle verilen nesnelerden yeni nesneler türetip verilen katmana ekler; hesabı komut \
-                  ortak çekirdekle yapar: Köşelere nokta (vertexPoints: çizgi, çoklu çizgi ve alanların köşelerine \
-                  adlı, kodlu, kotlu nokta; paylaşılan ve noktası olan köşe atlanır), Orta hat (centerline: iki \
-                  kenarın ekseni, kenar bir nesne ya da uç uca birleşen zincir; eşleşen kenarlarda kesin, öbürlerinde \
-                  step aralıkla) ve Toplu alan (polygonize: çizgilerin kapattığı her bölge bir alan, içindeki tek \
-                  etiket attribute özniteliği). Cevap yeni nesneleri, atlananları ve sıradaki adı verir. Tek geri \
-                  alma adımı, aracın adıyla."
-            .into(),
-        aliases: vec!["turet".into(), "derive".into()],
-        effect: CommandEffect::Document,
-        headless: true,
-        requires: vec![CommandRequirement::Document],
-        permissions: vec![],
-        undo: CommandUndo::Step,
-        cost: CommandCost::Instant,
-        capabilities: None,
-        examples: vec![
-            CommandExample {
-                title: "Parselin köşelerine N1'den başlayan noktalar".into(),
-                input: json!({ "layerId": "nokta", "work": { "kind": "vertexPoints",
-                    "ids": [ "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4001" ], "name": "N1", "code": "KS" } }),
-                output: None,
-            },
-            CommandExample {
-                title: "İki yol kenarının ekseni, 1 m adımla".into(),
-                input: json!({ "layerId": "eksen", "work": { "kind": "centerline",
-                    "first": [ "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4001" ],
-                    "second": [ "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4002" ], "step": 1.0 } }),
-                output: None,
-            },
-        ],
-        ..types::of(crate::CAD_OBJECTS_DERIVE)
-    }
-}
-
 fn cad_annotations_write() -> CommandDescriptor {
     CommandDescriptor {
         title: "Açıklama yaz".into(),
-        summary: "Koordinat ve km yazılarını verilen katmana ekler; yerleşimi komut ortak çekirdekle yapar: Koordinat \
-                  yaz ve Köşelere koordinat yaz (coordinates: at yerlerine ya da ids nesnelerinin köşelerine; şablon \
-                  {Y}, {X}, {Z}, {ad}, basamak, kol, yön; yerin kotu ve adı oradaki görünen nesnelerden) ve Km yaz \
-                  (stations: güzergâhın aralıkla km'si, başlangıç, ters, ölçü, uçlar; yazı, işaret, enkesit, nokta) ve \
+        summary: "Yazı ve ölçüleri verilen katmana ekler; yerleşimi komut ortak çekirdekle yapar: \
                   Eğri boyunca yazı (along: yazı eğrinin tıklanan yere en yakın yolunda, harflerinin kapladığı \
-                  parçada, hizanın payıyla, okunur yönde), Hızlı ölçü (dimensions: ids'in düz kenarlarına hizalı, \
-                  yaylarına yay uzunluğu ölçüsü, at'ın uzaklığında ya da distance'ta; style, mask) ve Etiketleri \
-                  yazıya çevir (labels: ids'in ya da görünen \
-                  bütün nesnelerin etiketleri etiket motorunun 1:scale'de yerleştirdiği yerde yazı, çağrı çizgileri \
-                  çizgi; every, mask, linked). Yazının kâğıt yüksekliği mm, çizimde ölçekle çarpılır. Çizimde \
+                  parçada, hizanın payıyla, okunur yönde) ve Hızlı ölçü (dimensions: ids'in düz kenarlarına hizalı, \
+                  yaylarına yay uzunluğu ölçüsü, at'ın uzaklığında ya da distance'ta; style, mask). \
+                  Yazının kâğıt yüksekliği mm, çizimde ölçekle çarpılır. Çizimde \
                   olmayan standart katman (yazi …) aynı adımda açılır. Tek geri alma adımı, aracın adıyla."
             .into(),
         aliases: vec!["aciklama-yaz".into(), "annotate".into()],
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
         examples: vec![
             CommandExample {
-                title: "Bir noktaya kollu koordinat yazısı".into(),
-                input: json!({ "layerId": "yazi", "height": 2.5, "work": { "kind": "coordinates",
-                    "at": [ { "x": 423500.0, "y": 4512300.0 } ], "leader": true, "lean": "northEast" } }),
+                title: "Bir yayın üstüne yazı".into(),
+                input: json!({ "layerId": "yazi", "height": 2.5, "work": { "kind": "along",
+                    "id": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4001", "at": { "x": 423500.0, "y": 4512300.0 },
+                    "text": "Giriş holü" } }),
                 output: None,
             },
             CommandExample {
-                title: "Yol ekseninde 20 m'de bir km".into(),
-                input: json!({ "layerId": "km", "work": { "kind": "stations",
-                    "id": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4001", "interval": 20.0, "ends": true,
-                    "text": "left", "tick": true } }),
+                title: "Bir odanın kenarlarına ölçü".into(),
+                input: json!({ "layerId": "olcu", "work": { "kind": "dimensions",
+                    "ids": [ "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4001" ],
+                    "at": { "x": 423500.0, "y": 4512298.0 } } }),
                 output: None,
             },
         ],
@@ -595,7 +289,6 @@ fn cad_areas_edit() -> CommandDescriptor {
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -623,7 +316,7 @@ fn cad_constructions_create() -> CommandDescriptor {
         summary: "Yapım araçlarının nesnelerini verilen katmana ekler; geometriyi komut hesaplar: Paralel çizgi (eksenin iki \
                   yanı, isteğe bağlı eksen ya da koridor alanı), Dik in (noktalardan çizgiye ya da daireye dikler), Dik çık \
                   (dik ayak ve dik boyla), İki daireye teğet (tıklamalara en yakın ortak teğet), Dördüncü köşe (nokta ya da \
-                  paralelkenar alanı), Menzil halkaları (aralık, sayı, ışın), Ara nokta (eşit parçalar, uzaklıklar ya da \
+                  paralelkenar alanı), Ara nokta (eşit parçalar, uzaklıklar ya da \
                   oranlar), Kesişim noktası (iki uzaklık, iki doğrultu ya da iki doğru), yardımcı çizginin Açıortay'ı ve \
                   Paralel'i. Uzaklıklar çizim biriminde, doğrultular kuzeyden saat yönünde radyan. Teğeti ya da kesişimi \
                   olmayan yapım no_intersection, çakışan ya da aynı doğrudaki noktalar degenerate_shape ile reddedilir. \
@@ -633,7 +326,6 @@ fn cad_constructions_create() -> CommandDescriptor {
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -667,7 +359,6 @@ fn cad_entities_vertex() -> CommandDescriptor {
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -706,7 +397,6 @@ fn cad_entities_pick() -> CommandDescriptor {
         effect: CommandEffect::Query,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::None,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -736,7 +426,6 @@ fn cad_crs_transform() -> CommandDescriptor {
         effect: CommandEffect::Query,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::None,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -761,30 +450,6 @@ fn cad_crs_transform() -> CommandDescriptor {
     }
 }
 
-fn cad_entities_relate() -> CommandDescriptor {
-    CommandDescriptor {
-        title: "Standart ilişkiler".into(),
-        summary: "a'nın her nesnesinin b'nin her nesnesiyle DE-9IM matrisini standart profille verir: kayan noktaya kadar kesin, Konuma göre seç'in 1 mm'lik toleransı yok (OGC SFA, PostGIS ST_Relate gibi). \
-                  predicate (intersects, disjoint, contains, within, covers, coveredBy, touches, crosses, overlaps, equals) ya da pattern (dokuz harf: T, F, *, 0, 1, 2) verilirse yalnız tutan çiftler; ikisi de yoksa bütün çiftler matrisleriyle. \
-                  Sınırdaki nokta covers'ta tutar, contains'te tutmaz. Nesne alanları ve delikleriyle (yaylar kesin), açık yollarıyla ya da noktalarıyla okunur; Z okunmaz; yardımcı çizgi ve ışın okunmaz (unread). Kimlikler verildiği için gizli ve kilitli nesneler de okunur. Çizimi değiştirmez; plan aynı cevabı verir."
-            .into(),
-        aliases: vec!["iliski".into(), "relate".into(), "de9im".into()],
-        effect: CommandEffect::Query,
-        headless: true,
-        requires: vec![CommandRequirement::Document],
-        permissions: vec![],
-        undo: CommandUndo::None,
-        cost: CommandCost::Instant,
-        capabilities: None,
-        examples: vec![CommandExample {
-            title: "Parselin sınırındaki nokta: kapsar ama içermez".into(),
-            input: json!({ "a": ["0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3001"], "b": ["0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3002"], "predicate": "covers" }),
-            output: None,
-        }],
-        ..types::of(crate::CAD_ENTITIES_RELATE)
-    }
-}
-
 fn cad_entities_isolate() -> CommandDescriptor {
     CommandDescriptor {
         title: "Geçici nesne yalıtımı".into(),
@@ -793,7 +458,6 @@ fn cad_entities_isolate() -> CommandDescriptor {
         effect: CommandEffect::View,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::None,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -813,7 +477,6 @@ fn cad_entities_select() -> CommandDescriptor {
         effect: CommandEffect::Query,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::None,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -847,7 +510,6 @@ fn cad_snap_find() -> CommandDescriptor {
         effect: CommandEffect::Query,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::None,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -870,7 +532,6 @@ fn cad_points_construct() -> CommandDescriptor {
         effect: CommandEffect::Query,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::None,
         cost: CommandCost::Interactive,
         capabilities: None,
@@ -896,7 +557,6 @@ fn cad_curves_construct() -> CommandDescriptor {
         effect: CommandEffect::Query,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::None,
         cost: CommandCost::Interactive,
         capabilities: None,
@@ -925,5 +585,37 @@ fn cad_curves_construct() -> CommandDescriptor {
             },
         ],
         ..types::of(crate::CAD_CURVES_CONSTRUCT)
+    }
+}
+
+fn cad_images_clip() -> CommandDescriptor {
+    CommandDescriptor {
+        title: "Resmi kırp".into(),
+        summary: "Resmin gösterilen kısmını sınırlar; kırpmayı komut ortak çekirdekle hesaplar: çizimde verilen sınır \
+                  (rectangle: a ve b köşeleriyle eksenlere paralel dikdörtgen; polygon: en az üç köşe) resmin kendi \
+                  kesirlerine çevrilip resme kesilir; remove kırpmayı kaldırır. Sınır resimle alan paylaşmıyorsa \
+                  clip_outside. Resmin zaten gösterdiği kırpma hiçbir şey yazmaz. Tek geri alma adımı, Resmi kırp."
+            .into(),
+        aliases: vec!["resmi-kirp".into(), "imageclip".into()],
+        effect: CommandEffect::Document,
+        headless: true,
+        requires: vec![CommandRequirement::Document],
+        undo: CommandUndo::Step,
+        cost: CommandCost::Instant,
+        capabilities: None,
+        examples: vec![
+            CommandExample {
+                title: "Resmin sol alt çeyreği".into(),
+                input: json!({ "uid": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4001",
+                    "clip": { "kind": "rectangle", "a": { "x": 0.0, "y": 0.0 }, "b": { "x": 2.0, "y": 1.5 } } }),
+                output: None,
+            },
+            CommandExample {
+                title: "Kırpmayı kaldır".into(),
+                input: json!({ "uid": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4001", "clip": { "kind": "remove" } }),
+                output: None,
+            },
+        ],
+        ..types::of(crate::CAD_IMAGES_CLIP)
     }
 }

@@ -118,25 +118,6 @@ pub enum Shown {
 /// The open drawing (its session), its changes and the object.
 type Key = (u64, u64, Slot);
 
-/// Topoloji's state for a write: on or off, and Noktalar da.
-#[derive(Clone, Copy)]
-struct TopologyOn {
-    on: bool,
-    points: bool,
-    stop_on_locked: bool,
-}
-
-impl TopologyOn {
-    /// The topology a write takes, with the store (in step with the drawing).
-    fn of(self, spatial: &kentos_interaction::spatial::Spatial) -> Option<edit::Topology<'_>> {
-        self.on.then_some(edit::Topology {
-            spatial,
-            points: self.points,
-            stop_on_locked: self.stop_on_locked,
-        })
-    }
-}
-
 /// The tab's state, kept for as long as the app lives.
 #[derive(Default)]
 pub struct VertexPanel {
@@ -548,46 +529,20 @@ impl App {
                 if !target.writes || at.is_empty() {
                     return Task::none();
                 }
-                let Some(topology) = self.vertex_topology() else {
-                    return Task::none();
-                };
                 let Some(doc) = self.document.as_mut() else {
                     return Task::none();
                 };
-                // Arcs of one circle stay one arc within Topolojik temizlik's tolerance (docs/adr/5000 §8).
-                let join = Some(self.memory.topology_tolerance);
-                let out = edit::remove(
-                    &mut doc.model,
-                    target.slot,
-                    &at,
-                    topology.of(&self.spatial),
-                    join,
-                );
+                // Arcs of one circle stay one arc within a centimetre (docs/adr/5000 §8).
+                let join = Some(kentos_interaction::vertex::JOIN_ARCS);
+                let out = edit::remove(&mut doc.model, target.slot, &at, join);
                 self.say_vertex(out);
             }
         }
         Task::none()
     }
 
-    /// Whether the table's writes take the neighbours along (Topoloji, docs/adr/0172 §6), the
-    /// geometry store brought in step with the drawing first; none without a drawing.
-    fn vertex_topology(&mut self) -> Option<TopologyOn> {
-        let doc = self.document.as_ref()?;
-        if self.draft.topology {
-            self.spatial.sync(&doc.model);
-        }
-        Some(TopologyOn {
-            on: self.draft.topology,
-            points: self.draft.topology_points,
-            stop_on_locked: self.draft.topology_stop_on_locked,
-        })
-    }
-
-    /// Says what came of a write: its warnings, and the neighbours that changed with it.
+    /// Says what came of a write: its warnings.
     fn say_vertex(&mut self, out: edit::Outcome) {
-        for line in out.told {
-            self.output(line);
-        }
         for line in out.said {
             self.warn(line);
         }
@@ -654,20 +609,10 @@ impl App {
             .iter()
             .position(|r| r.path == at.path && r.index == at.index);
         let next = walk.and_then(|w| place.and_then(|i| next_cell(kind, rows, i, col, w)));
-        let Some(topology) = self.vertex_topology() else {
-            return Task::none();
-        };
         let Some(doc) = self.document.as_mut() else {
             return Task::none();
         };
-        let out = edit::write_cell(
-            &mut doc.model,
-            slot,
-            at,
-            col,
-            &text,
-            topology.of(&self.spatial),
-        );
+        let out = edit::write_cell(&mut doc.model, slot, at, col, &text);
         let stay = out.stay;
         self.say_vertex(out);
         if stay && walk.is_some() {
@@ -725,14 +670,10 @@ impl App {
             Some(Walk::Right) => self.edit_draft(cells[(c + 1) % cells.len()]),
             Some(Walk::Left) => self.edit_draft(cells[(c + cells.len() - 1) % cells.len()]),
             Some(Walk::Down) => {
-                let Some(topology) = self.vertex_topology() else {
-                    return Task::none();
-                };
                 let Some(doc) = self.document.as_mut() else {
                     return Task::none();
                 };
-                let (out, next) =
-                    edit::write_draft(&mut doc.model, slot, after, &d, topology.of(&self.spatial));
+                let (out, next) = edit::write_draft(&mut doc.model, slot, after, &d);
                 self.say_vertex(out);
                 match next {
                     Some(next) => {

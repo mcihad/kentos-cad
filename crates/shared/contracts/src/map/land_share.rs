@@ -13,9 +13,6 @@
 use crate::program_share::{SHARE_STEPS, WEIGHT_SCALE, steps_of, weight_units};
 use crate::{BuildingProgram, UnitKind};
 
-/// The rule's name and version.
-pub const LAND_RULE: &str = "kentos.land/1";
-
 /// The land shares: the whole and each independent unit's part of it, in the program's order.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct LandShares {

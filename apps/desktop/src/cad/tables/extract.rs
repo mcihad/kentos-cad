@@ -38,7 +38,7 @@ use kentos_ui::{label, style};
 
 use crate::app::{App, Message};
 use crate::dialogs::{DialogEvent, DialogWindow};
-use crate::road_dialog::{self, RoadDialog, col, num};
+use crate::form_dialog::{self, FormDialog, col, num};
 
 /// The window's title, which a trace names it by.
 pub const TITLE: &str = "Veri çıkarımı";
@@ -868,7 +868,7 @@ impl App {
             .field("Parça derinliği (m)", field(&x.depth, "bölme yok", Event::Depth))
             .field("Parça aralığı (m)", field(&x.gap, "0", Event::Gap))
             .help("Derinlik verilirse tablo parçalara bölünür; başlık her parçada yinelenir.");
-        let mut d = RoadDialog::new(TITLE, form, msg(Event::Close))
+        let mut d = FormDialog::new(TITLE, form, msg(Event::Close))
             .form_width(380.0)
             .width(1180.0)
             .empty("Tarifi yazınca satırlar burada görünür; çizim değişmez.")
@@ -882,13 +882,13 @@ impl App {
             let words = if done >= total {
                 format!(
                     "Önizleme: {} nesnenin hepsi okundu, satırlar toplanıyor. Çizim değişmez.",
-                    road_dialog::grouped(total as f64, 0)
+                    form_dialog::grouped(total as f64, 0)
                 )
             } else {
                 format!(
                     "Önizleme okunuyor: {} / {} nesne (%{}). Çizim değişmez.",
-                    road_dialog::grouped(done as f64, 0),
-                    road_dialog::grouped(total as f64, 0),
+                    form_dialog::grouped(done as f64, 0),
+                    form_dialog::grouped(total as f64, 0),
                     done * 100 / total
                 )
             };
@@ -899,7 +899,7 @@ impl App {
         } else if let Some(t) = x.took {
             d = d.status(format!(
                 "Önizleme {} ms sürdü.",
-                road_dialog::grouped(t.as_secs_f64() * 1000.0, 1)
+                form_dialog::grouped(t.as_secs_f64() * 1000.0, 1)
             ));
         }
         match &x.result {
@@ -937,7 +937,7 @@ impl App {
                 if let Some(t) = &out.total {
                     rows.push(t.clone());
                 }
-                d = d.detail(road_dialog::table(cols, rows, "Tarif hiçbir nesne bulmadı"));
+                d = d.detail(form_dialog::table(cols, rows, "Tarif hiçbir nesne bulmadı"));
             }
             None => {}
         }

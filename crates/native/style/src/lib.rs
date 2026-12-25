@@ -1,32 +1,24 @@
-//! The desktop's half of the style engine (docs/STYLE.md; the web's page:
-//! `render/styledLayer.ts`, `render/styledBatches.ts`, `style/library.ts`,
-//! `style/fromLayer.ts`). The shared style core (`kentos-style-core`)
-//! compiles symbols on the geometry store's shapes and packs GPU batches;
-//! this crate gives it what the page gives it on the web and reads its answer:
+//! The desktop's half of the style engine (docs/STYLE.md). The shared style
+//! core (`kentos-style-core`) compiles symbols on the geometry store's shapes
+//! and packs GPU batches; this crate gives it the drawing's symbols and reads
+//! its answer:
 //!
 //! - [`library`]: symbols and assets from three sources (the system library
 //!   that ships with KentOS, the user's, the project's), read-only for the
-//!   system one; [`system`] holds the shipped library, generated from the
-//!   web's TypeScript.
+//!   system one; [`system`] holds the shipped library.
 //! - [`simple`]: a layer's simple look (colour, line type, weight, fill,
 //!   point symbol) and a hatch object's own pattern as symbols, so every layer
-//!   goes through the same drawing path.
-//! - [`program`]: one layer's build: how each object is drawn, the program
-//!   the core reads, the objects' values for its expressions ([`table`]).
+//!   goes through the same drawing path; [`renderer`]: a layer's own symbols.
+//! - [`program`]: one layer's build: how each object is drawn and the program
+//!   the core reads.
 //! - [`batches`]: the core's batches with their colours from the theme, their
 //!   atlas images and how far they reach: what the renderer draws.
 //! - [`file`]: the .kstil style file (read, checked, cleaned, exported, taken in).
-//! - [`legend`]: the drawing's legend, layer by layer, and the picture Lejant saves.
-//! - [`designer`]: the symbol designer's model: layer types, new layers,
-//!   summaries, form patches and the layer list's edits.
+//! - [`legend`]: the drawing's legend, layer by layer.
 //! - [`preview`]: a symbol on a sample object, built as a styled layer for its picture.
-//! - [`renderer`]: a layer's renderer as the layer style window edits it,
-//!   [`classify`]: the classes the window makes of the objects' values, and
-//!   [`tally`]: what each category, class and rule takes, as the core draws it.
 //!
-//! Both platforms are held to `fixtures/style/v1/batches.json` (a layer's
-//! way to the GPU), `classify.json` (the window's classes) and `cases.json`
-//! (the core's answers).
+//! It is held to `fixtures/style/v1/batches.json` (a layer's way to the GPU);
+//! the core to `cases.json`.
 #![forbid(unsafe_code)]
 #![cfg_attr(
     not(test),
@@ -38,12 +30,8 @@ pub use kentos_style_library::{file, library, object_template, shapes, svg, syst
 pub mod batches;
 pub mod bitmap;
 pub mod cells;
-pub mod classify;
 pub mod color;
 pub mod cpu;
-pub mod designer;
-// Far levels of plain strokes and solid fills on the model screen (plan/render.md RM-10).
-// SVG symbols as vectors on the model screen (plan/render.md RM-11).
 pub mod legend;
 pub mod line_types;
 pub mod phases;
@@ -55,11 +43,9 @@ pub mod renderer;
 #[cfg(test)]
 mod shapes_tests;
 pub mod simple;
+// SVG symbols as vectors on the model screen (plan/render.md RM-11).
 pub mod svg_marks;
-pub mod table;
-pub mod tally;
 pub mod template_form;
-pub mod thematic;
 pub mod uniform;
 pub mod vector_tiles;
 
@@ -69,12 +55,9 @@ pub use batches::{
 pub use color::StylePalette;
 /// An object's geometry as the core takes it (the application's typed turn, docs/adr/0339 §1).
 pub use kentos_scene_query::geometry::shape as entity_shape;
-/// The limits over which a layer build counts what it left out, to be said (docs/adr/0213 §2.4, plan/render.md RM-11).
-pub use kentos_style_core::style::build::MOST_DOTS;
 /// What Görünüm kipleri leave out of a layer build (docs/adr/0195).
-pub use kentos_style_core::style::build::{Deep, View, raster_key};
-/// The extensions' functions a style may call (docs/adr/8057 §8): what the host registers.
-pub use kentos_style_core::style::externals;
+pub use kentos_style_core::style::build::{Deep, View};
+/// The limits over which a layer build counts what it left out, to be said (plan/render.md RM-11).
 pub use kentos_style_core::style::place::{MAX_MARKERS_PER_PATH, MAX_WAVES_PER_PATH};
 pub use library::{Item, ItemKind, Source, StyleLibrary};
-pub use program::{BuildOptions, LayerCall, ReadingUnit, reading_unit, symbol_scale_of};
+pub use program::{BuildOptions, LayerCall, symbol_scale_of};

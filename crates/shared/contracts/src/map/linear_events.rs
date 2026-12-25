@@ -9,9 +9,6 @@ use serde::{Deserialize, Serialize};
 /// The most links a project holds, and the most route layers a link names.
 pub const MOST_EVENT_LINKS: usize = 50;
 pub const MOST_EVENT_ROUTE_LAYERS: usize = 16;
-/// How far (m) an event may lie from the place its route gives it before a write moves it.
-pub const DEFAULT_EVENT_TOLERANCE: f64 = 0.001;
-
 /// What an event object is: a point at a measure, or a line between two.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -80,11 +77,6 @@ pub struct EventLink {
 }
 
 impl EventLink {
-    /// The link's tolerance in metres.
-    pub fn tolerance_m(&self) -> f64 {
-        self.tolerance.unwrap_or(DEFAULT_EVENT_TOLERANCE)
-    }
-
     /// Every layer the link reads or writes: the event layer, then the routes'.
     pub fn layers(&self) -> impl Iterator<Item = &str> {
         std::iter::once(self.events.as_str()).chain(self.routes.iter().map(String::as_str))

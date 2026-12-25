@@ -5,7 +5,7 @@ Yerel masaüstü, Python ve MCP mevcut `cad.constraints.edit`,
 Destek: açık, periyodik olmayan, iki ucu clamped NURBS'in gerçek Start/End
 noktaları. Yalnız iki uç değişir; iç kontrol noktaları, derece, düğümler
 ve ağırlıklar korunur. Serbestlik hesabı bu uç modeline aittir.
-[Kesin sınır ve kanıt](../adr/0832-bounded-nurbs-endpoint-constraints.md).
+[Kesin sınır ve kanıt](../adr/kisit-parametre.md).
 
 ```python
 from kentos import cad

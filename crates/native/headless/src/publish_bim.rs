@@ -1,4 +1,4 @@
-//! A BIM permit package (docs/adr/8075; plan/bim-plan.md BIM-14; Dijital Proje Yön. Md. 9/1, 15): beside the PDF/A
+//! A BIM permit package (docs/adr/8075; Dijital Proje Yön. Md. 9/1, 15): beside the PDF/A
 //! sheets, in the same stage and from the same pinned drawing, the building's IFC model (EK-2's name) and the model
 //! quality control form's record. The model is read back from the stage — the delivered file, not the drawing — and the
 //! standards package's rule (`dijital_proje.bim`) decides on it, on the drawing's facts with the package's files, and on
@@ -111,7 +111,7 @@ pub(crate) fn package(
         Err(why) => return stop(issues, "bim_unreadable", why, "Çizimi bildirin."),
     };
     let cizim = json!({
-        "cad": serde_json::to_value(kentos_processing::audit_facts::cad::measure(doc)).unwrap_or(Value::Null),
+        "cad": serde_json::to_value(kentos_standards::audit_facts::cad::measure(doc)).unwrap_or(Value::Null),
         "package": {
             "pdfa": input.pdfa,
             "mode": "separate",

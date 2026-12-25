@@ -15,7 +15,7 @@ use kentos_native_style::svg_marks::VECTORS_FROM_PX;
 use kentos_render_wgpu::styled::{StyledLayerPart, StyledScene};
 use kentos_render_wgpu::{Camera, RenderSettings, Rgba8, Vec2};
 
-use super::{Gpu, RedTiles};
+use super::{Gpu, RedPictures};
 
 /// The letters' size the test's faces give, px.
 const SIZE: f64 = 50.0;
@@ -178,7 +178,7 @@ fn layer(text: &str) -> StyledLayer {
         batches: vec![batch],
         ..Default::default()
     };
-    kentos_native_style::svg_marks::add(&mut layer, Some(&RedTiles));
+    kentos_native_style::svg_marks::add(&mut layer, Some(&RedPictures));
     layer
 }
 

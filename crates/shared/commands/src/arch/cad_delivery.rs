@@ -1,4 +1,4 @@
-//! `cad.delivery.edit` v1 (“Teslim kaydı”, docs/adr/8099; plan/bim-plan.md BIM-15): the drawing's delivery record
+//! `cad.delivery.edit` v1 (“Teslim kaydı”, docs/adr/8099): the drawing's delivery record
 //! (`settings.arch.deliveries`). A package's delivery is added (its EK-2 revision, its publication's manifest, the
 //! authority, the channel, the day), the authority's answer given (accepted, or returned with its reason and the review
 //! notes that bind the reasons to objects), or a mistaken record taken away. One undo step “Teslim kaydı”; the

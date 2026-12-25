@@ -1,16 +1,14 @@
-//! The page's half of a styled layer (the web's `render/styledBatches.ts`,
-//! docs/STYLE.md §6): the style core merges equal styles, packs the geometry
+//! This crate's half of a styled layer (docs/STYLE.md §6): the style core merges equal styles, packs the geometry
 //! origin-relative into float32 and orders the batches by symbol level; here
 //! each batch gets its colours from the theme palette, its images atlas keys
 //! (SVG and raster markers, text, pattern tiles), and how far it reaches past
 //! its geometry, so a frame can skip it when it is out of view. The renderer
-//! draws what this gives it; `fixtures/style/v1/batches.json` holds both
-//! platforms to the same batches.
+//! draws what this gives it; `fixtures/style/v1/batches.json` holds its batches.
 
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::ops::Range;
 
-use kentos_style_core::js::number;
+use kentos_formula::number;
 use kentos_style_core::style::batch::{Batches, TEXT_BOX};
 use serde_json::{Value, json};
 
@@ -300,38 +298,6 @@ pub enum FillPaintBatch {
         angle: f64,
         mirror: bool,
         opacity: f64,
-        /// On a map of another system (docs/adr/0630 §2): the batch's numbers are the picture's small triangles
-        /// on the map, x, y, u, v, drawn as a raster's tiles are; the frame above is the project's.
-        warped: bool,
-    },
-    /// A raster over its frame (docs/adr/0204 §5): `raster` names its file
-    /// (`asset:<id>`, `file:<path>`), `look` its style's JSON; its affine
-    /// (x₀ and y₀ from the batch's tile once folded), its size in pixels,
-    /// nearest or bilinear. The raster pass draws its tiles.
-    Raster {
-        raster: String,
-        look: String,
-        affine: [f64; 6],
-        size: [f64; 2],
-        nearest: bool,
-        opacity: f64,
-    },
-    /// A point cloud's picture over its plan (docs/adr/0207 §6): `cloud`
-    /// names its files (`cloud:<hash>`), `look` its style's JSON, `color` the
-    /// object's colour. The points pass draws its nodes in view.
-    PointCloud {
-        cloud: String,
-        look: String,
-        color: String,
-        opacity: f64,
-    },
-    /// A layer drawn from a map service (docs/adr/0208 §3, §9): `service`
-    /// names it (the host's key), `opacity` its donukluk. The service pass
-    /// draws its tiles in view: pictures through the raster atlas, vector
-    /// tiles as styled layers of their own.
-    Service {
-        service: String,
-        opacity: f64,
     },
 }
 
@@ -483,8 +449,6 @@ pub struct Proxy {
 
 /// The most logical pixels a definition's strokes span for its proxy to be drawn (the core's, docs/adr/1065 §2).
 pub use kentos_style_core::style::batch::BLOCK_PROXY_PX;
-/// A picture a build made (a heat map's, docs/adr/0213 §2.6): what `StyledLayer::pictures` holds.
-pub use kentos_style_core::style::batch::Picture;
 
 impl Instances {
     /// Whether a view at `px_per_m` logical px a metre draws the proxy instead of the definition.
@@ -584,11 +548,6 @@ pub struct StyledLayer {
     /// Float32 residual companion stream, indexed exactly like data; absent means zero.
     pub low: Vec<f32>,
     pub batches: Vec<StyledBatch>,
-    /// Pictures the build made (a heat map's, docs/adr/0213 §2.6): RGBA,
-    /// straight alpha, rows from the top, drawn by the batches naming them.
-    pub pictures: Vec<kentos_style_core::style::batch::Picture>,
-    /// Dots of Nokta yoğunluğu left out over the layer's limit (docs/adr/0213 §2.4).
-    pub dropped: u64,
     /// Markers and waves left out over a path's limit (`MAX_MARKERS_PER_PATH`, `MAX_WAVES_PER_PATH`; plan/render.md
     /// RM-11).
     pub markers_left: u64,

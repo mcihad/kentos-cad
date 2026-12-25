@@ -137,7 +137,7 @@ fn the_coordinates_cell_shows_the_snapped_point() {
     };
     snapshot.settle(&mut app, App::view, &mut update);
     assert!(
-        find_text(&mut snapshot, &app, "Y 487005.000   X 4420008.000").is_some(),
+        find_text(&mut snapshot, &app, "X 487005.000   Y 4420008.000  m").is_some(),
         "the node's coordinates"
     );
 }
@@ -179,7 +179,9 @@ fn screens() {
             }
             // Kenetleme's settings: the kinds, Karelaj and Kenedin kapsamı (scrolled to).
             let mut app = opened(size, mode);
-            let _ = app.update(Message::Cad(crate::cad::Event::Snap(crate::snap_menu::Event::Settings)));
+            let _ = app.update(Message::Cad(crate::cad::Event::Snap(
+                crate::snap_menu::Event::Settings,
+            )));
             let mut snapshot = pictured(&mut app, size);
             save(&mut snapshot, &app, "ayar-kenet");
             if let Some(at) = find_text(&mut snapshot, &app, "Kenet türleri") {

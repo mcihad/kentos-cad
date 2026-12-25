@@ -1,19 +1,15 @@
 //! KentOS Mimari's start (docs/adr/8007): its wall tools begin on Dış duvar 25, a new project opens on Mimari on its
 //! ground floor, and the first wall is written with its style and level, poşeli at 1:100.
 
-use kentos_launch::Module;
-
 use super::FIRST_WALL_STYLE;
 use crate::app::{App, Message};
 use crate::files_testing::drive;
 use crate::recovery::Recovery;
 use crate::settings::Settings;
 
-/// A program as main.rs starts it (none: kentos-cad), its settings and connections in memory.
-fn started(module: Option<Module>) -> App {
-    let (mut app, _) = App::start_in(module, None, Settings::memory(), Recovery::off());
-    app.hand_over = |m, _| Ok(m.program().to_owned());
-    app
+/// The program as main.rs starts it, its settings in memory.
+fn started() -> App {
+    App::start_with(None, Settings::memory(), Recovery::off()).0
 }
 
 /// The wall written last.
@@ -32,23 +28,18 @@ fn newest_wall(app: &App) -> kentos_commands::WallFields {
 }
 
 #[test]
-fn kentos_mimari_s_wall_tools_start_on_dis_duvar_25_and_the_other_programs_on_yok() {
-    let mimari = started(Some(Module::Architecture));
+fn the_wall_tools_start_on_dis_duvar_25() {
+    let mimari = started();
     assert_eq!(
         mimari.memory.wall_style,
         Some(kentos_interaction::wall::style_key(FIRST_WALL_STYLE))
     );
     assert_eq!(mimari.memory.wall_width, 0.25, "the style's thickness");
-    for other in [None, Some(Module::Map), Some(Module::Gis)] {
-        let app = started(other);
-        assert_eq!(app.memory.wall_style, None, "{other:?}: Yok");
-        assert_eq!(app.memory.wall_width, kentos_commands::DEFAULT_WALL_WIDTH);
-    }
 }
 
 #[test]
 fn a_new_mimari_project_opens_on_mimari_on_zemin_kat_and_its_first_wall_is_hatched() {
-    let mut app = started(Some(Module::Architecture));
+    let mut app = started();
     // A layout kept on Giriş: the new project still opens where Duvar is.
     app.tab = "home";
     let task = app.update(Message::Run("file.new"));
@@ -91,15 +82,6 @@ fn a_new_mimari_project_opens_on_mimari_on_zemin_kat_and_its_first_wall_is_hatch
     assert_eq!(doc.settings().plot_scale, 100.0);
 }
 
-#[test]
-fn a_file_opened_and_the_other_programs_keep_the_tab() {
-    // kentos-cad's new project keeps the tab it had (its wizard is another story: docs/adr/0802).
-    let mut app = started(None);
-    app.tab = "home";
-    app.open_new_project_on_program_tab();
-    assert_eq!(app.tab, "home");
-}
-
 /// The layer id of the wall written last.
 fn newest_wall_layer(app: &App) -> String {
     let doc = &app.document.as_ref().expect("a drawing").model;
@@ -117,7 +99,7 @@ fn newest_wall_layer(app: &App) -> String {
 
 /// A new Mimari project, Dikdörtgen duvar running.
 fn rectangle_tool() -> App {
-    let mut app = started(Some(Module::Architecture));
+    let mut app = started();
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     let _ = app.update(Message::Run("tool.wallRectangle"));
@@ -183,10 +165,4 @@ fn katman_set_to_etkin_katman_writes_on_the_active_layer() {
     // Back on: the next wall goes on its kind's layer.
     let _ = app.update(Message::LayerKeys(true));
     assert_eq!(app.session.layer_shown(), Some("MM-DUVA-TUGLA"));
-}
-
-#[test]
-fn kentos_cad_keeps_the_active_layer() {
-    let app = started(None);
-    assert!(!app.memory.layer_keys, "the key is KentOS Mimari's");
 }

@@ -14,7 +14,7 @@ const VITRIN: &str = "tr.ornek.vitrin";
 #[test]
 fn an_installed_extension_is_in_the_agents_catalog() {
     let root = temp("katalog-vitrin");
-    let mut gis = app(&root, Some(Module::Gis));
+    let mut gis = app(&root);
     install(&mut gis, "vitrin.kek", vitrin_package());
     let listed = gis.ext_catalog();
     let vitrin = listed["extensions"]
@@ -62,13 +62,9 @@ fn an_installed_extension_is_in_the_agents_catalog() {
             .find(|p| p["id"] == id)
             .map(|p| (p["kind"].clone(), p["use"].clone()))
     };
-    let (kind, used) = kind_of("ext.tr.ornek.vitrin.cekme").expect("Çekme");
-    assert_eq!(kind, "tool");
-    assert!(used.as_str().is_some_and(|u| u.contains("processing.run")));
-    assert_eq!(
-        kind_of("ext.tr.ornek.vitrin.yapi-no").map(|k| k.0),
-        Some(json!("rule"))
-    );
+    let (kind, used) = kind_of("ext.tr.ornek.vitrin.yapi-no").expect("Yapı numarası");
+    assert_eq!(kind, "rule");
+    assert!(used.as_str().is_some_and(|u| !u.is_empty()));
     assert!(parts.iter().any(|p| p["kind"] == "panel"));
     assert!(parts.iter().all(|p| p["kind"] != "ribbonTab"));
     // Through Asistan's door: found by its words, described by its id.

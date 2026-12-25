@@ -7,8 +7,6 @@
 //! them again).
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 use crate::{EntityBase, EntityId, TextFace, Vec2};
 
@@ -29,12 +27,10 @@ pub const MAX_SCHEDULE_DATA: usize = 10;
 
 /// A table (docs/adr/0184 §1).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct TableEntity {
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub base: EntityBase,
     /// Its top left corner.
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
@@ -56,59 +52,46 @@ pub struct TableEntity {
     pub cells: Vec<Vec<String>>,
     /// Merged ranges: each range's words in its top left cell, its others empty.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<CellRange>>", optional))]
     pub merges: Vec<CellRange>,
     /// Each column's alignment, as many as there are columns; absent: all left.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub aligns: Option<Vec<TableAlign>>,
     /// The first row is its heading: bold, centred.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub header: bool,
     /// Which of its lines are drawn; absent: all.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub grid: Option<TableGrid>,
     /// Its frame's width, metres: the outline drawn as a band that wide
     /// inside it (Kalın çerçeve); absent: a line as the others.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub frame: Option<f64>,
     /// Its cells' style and face (docs/adr/0183 §2).
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub face: TextFace,
     /// Where its rows came from (Tabloyu güncelle); absent: written by hand.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub source: Option<TableSource>,
     /// Its cells' styles, a later over an earlier (docs/adr/0327 §1).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<crate::CellStyle>>", optional))]
     pub styles: Vec<crate::CellStyle>,
     /// Its formulas: their cells' words are their results (docs/adr/0327 §2).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<crate::CellFormula>>", optional))]
     pub formulas: Vec<crate::CellFormula>,
     /// Its cells bound to a source: their words are its value (docs/adr/0327 §3).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<crate::CellField>>", optional))]
     pub fields: Vec<crate::CellField>,
     /// Its parts (Tabloyu böl, docs/adr/1030 §7, `.kcad` schema 182); absent: one part.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub breaks: Option<TableBreaks>,
     /// Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
     pub z: Option<f64>,
     /// The project's table style it follows, by its id (docs/adr/1126 §3, `.kcad` schema 185): what the table does
     /// not set itself the style gives its drawing (`styled`); absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub table_style: Option<String>,
 }
 
@@ -116,7 +99,6 @@ pub struct TableEntity {
 /// at least one, the first the heading row and one more, never cutting a merged range), the next `gap` metres along
 /// its rows from the one before, the heading row drawn again at the top of each unless `once`.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct TableBreaks {
@@ -126,7 +108,6 @@ pub struct TableBreaks {
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub gap: f64,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub once: bool,
 }
 
@@ -151,7 +132,6 @@ impl TableBreaks {
 
 /// A merged range: `rows` × `cols` cells from row `row`, column `col`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct CellRange {
@@ -175,7 +155,6 @@ impl CellRange {
 
 /// A column's alignment; its cells sit in the middle of their rows.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum TableAlign {
@@ -203,7 +182,6 @@ impl TableAlign {
 
 /// Which of a table's lines are drawn, when not all.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum TableGrid {
@@ -233,7 +211,6 @@ impl TableGrid {
 
 /// Where a table's rows came from (docs/adr/0184 §5).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum TableSource {
@@ -251,23 +228,17 @@ pub enum TableSource {
     File {
         name: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(feature = "ts", ts(optional))]
         sheet: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(feature = "ts", ts(optional))]
         path: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(feature = "ts", ts(optional))]
         digest: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(feature = "ts", ts(optional))]
         copy: Option<Vec<Vec<String>>>,
         #[serde(default, skip_serializing_if = "crate::SourceOverrides::is_keep")]
-        #[cfg_attr(feature = "ts", ts(as = "Option<crate::SourceOverrides>", optional))]
         overrides: crate::SourceOverrides,
         /// Zero-based column whose nonempty values identify rows across file revisions.
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(feature = "ts", ts(optional))]
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "index")))]
         key_column: Option<u32>,
     },
@@ -278,13 +249,10 @@ pub enum TableSource {
     /// Blok column, every row of which would read the same. At most [`MAX_SCHEDULE_DATA`].
     Blocks {
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
-        #[cfg_attr(feature = "ts", ts(as = "Option<Vec<String>>", optional))]
         names: Vec<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(feature = "ts", ts(optional))]
         by: Option<String>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
-        #[cfg_attr(feature = "ts", ts(as = "Option<Vec<String>>", optional))]
         columns: Vec<String>,
     },
     /// Kapı ve pencere, mahal, kolon ya da duvar çizelgesi (docs/adr/0344 §3): the objects of `of` that the filter
@@ -295,29 +263,22 @@ pub enum TableSource {
         of: crate::ScheduleOf,
         columns: Vec<crate::ScheduleColumn>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(feature = "ts", ts(optional))]
         filter: Option<crate::ScheduleFilter>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
-        #[cfg_attr(feature = "ts", ts(as = "Option<Vec<crate::ScheduleSort>>", optional))]
         sort: Vec<crate::ScheduleSort>,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-        #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
         group: bool,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-        #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
         total: bool,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
-        #[cfg_attr(feature = "ts", ts(as = "Option<Vec<Vec<String>>>", optional))]
         members: Vec<Vec<String>>,
         /// A units schedule's (docs/adr/0795): each row's program groups by their ids, beside `members` (a unit without
         /// spaces is still a data row); a heading's and a subtotal's none. Written by the document; absent elsewhere.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
-        #[cfg_attr(feature = "ts", ts(as = "Option<Vec<Vec<String>>>", optional))]
         units: Vec<Vec<String>>,
         /// Kat kat (docs/adr/8029; `.kcad` schema 221): a units schedule's row for each group on each storey it has
         /// rooms on, storey by storey, its areas the storey's part (the metrekare cetveli's rows).
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-        #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
         by_level: bool,
     },
     /// Veri çıkarımı (docs/adr/1030): a recipe's rows from the open drawing and other drawings read only, with what

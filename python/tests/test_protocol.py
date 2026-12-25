@@ -10,11 +10,11 @@ import unittest
 from pathlib import Path
 
 import kentos.cad as cad
-from kentos.cad import Document, Expected, RevisionConflict
+from kentos.cad import Document, Expected, RevisionConflict, Stamps, Summary
 
 
 def drawing() -> tuple[Document, str]:
-    doc = Document.new("Protokol", workspace="cad", coords="local", drawing_unit="m")
+    doc = Document.new("Protokol", drawing_unit="m")
     layer = doc.active_layer
     return doc, layer
 
@@ -141,6 +141,19 @@ class Protocol(unittest.TestCase):
             self.assertEqual(e.exception.code, "file_exists")
             rows = doc.journal()["calls"]
             self.assertEqual(rows[-1]["effects"][0]["sha256"], written.sha256)
+
+    def test_dimension_recipe_stamps_and_changes_survive_manual_protocol_helpers(self):
+        self.assertEqual(Expected().to_json(), {})
+        self.assertEqual(Expected(dimension_sets="0123456789abcdef", plan="plan-id").to_json(),
+                         {"dimensionSets": "0123456789abcdef", "plan": "plan-id"})
+        self.assertIsNone(Stamps.from_json({}).dimension_sets)
+        self.assertEqual(Stamps.from_json({"dimensionSets": "0123456789abcdef"}).dimension_sets, "0123456789abcdef")
+        summary = Summary.from_json({"dimensionSets": {"added": ["set-1"], "changed": [], "removed": []},
+                                     "sources": {"dimensionSets": "before"}, "stamps": {"dimensionSets": "after"}})
+        self.assertEqual(summary.dimension_sets["added"], ["set-1"])
+        self.assertEqual(summary.sources.dimension_sets, "before")
+        self.assertEqual(summary.stamps.dimension_sets, "after")
+        self.assertEqual(Summary.from_json({}).dimension_sets, {})
 
 
 if __name__ == "__main__":

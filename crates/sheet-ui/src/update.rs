@@ -390,10 +390,7 @@ impl Designer {
             }
 
             Message::Gallery(g) => return self.gallery_update(g),
-            Message::Share(m) => return self.share_update(m),
-            Message::Publish(m) => return self.publish_update(m),
             Message::North(m) => return self.north_update(m),
-            Message::Library(e) => return self.library_event(e),
             Message::SaveTemplate(s) => return self.save_template_update(s),
             Message::Variables(v) => return self.variables_update(v),
             Message::Questions(q) => return self.questions_update(q),
@@ -418,7 +415,6 @@ impl Designer {
             }
             Message::NativePreflight => return vec![Effect::HostAction("sheet.preflight".into())],
             Message::Print => self.open_pdf(true),
-            Message::Atlas => return vec![Effect::HostAction("sheet.atlas".to_owned())],
             Message::Pdf(m) => return self.pdf_update(m),
             Message::ViewportClip(m) => self.viewport_clip_update(m),
             Message::MapConfigure(input) => {
@@ -1043,11 +1039,20 @@ impl Designer {
             map.insert(i.id.clone(), id);
         }
         let offset = 5_000;
+        // An item's name is its own on the sheet: a second copy of the same item is “(kopya 2)”.
+        let mut taken: std::collections::BTreeSet<String> =
+            self.items().iter().map(|i| i.name.clone()).collect();
         let copies: Vec<kentos_sheet::model::Item> = all
             .into_iter()
             .map(|mut i| {
                 i.id = map[&i.id].clone();
-                i.name = format!("{} (kopya)", i.name);
+                let mut name = format!("{} (kopya)", i.name);
+                let mut n = 2;
+                while !taken.insert(name.clone()) {
+                    name = format!("{} (kopya {n})", i.name);
+                    n += 1;
+                }
+                i.name = name;
                 i.group = i.group.and_then(|g| map.get(&g).cloned());
                 i.frame = i.frame.translate(i64::from(offset), i64::from(offset));
                 i.locked = false;

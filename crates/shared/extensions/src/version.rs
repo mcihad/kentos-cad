@@ -1,7 +1,6 @@
 //! Semantic versions (semver.org 2.0.0) and the ranges a dependency or a host is given in (docs/adr/8057 §1).
 //!
-//! A version is `MAJOR.MINOR.PATCH`, with a pre-release after `-` (`1.2.0-beta.1`: the preview channel, plan/eklenti.md
-//! §3.2) and build metadata after `+` (ignored in comparing). A range is comparators joined by commas, every one holding:
+//! A version is `MAJOR.MINOR.PATCH`, with a pre-release after `-` (`1.2.0-beta.1`: the preview channel) and build metadata after `+` (ignored in comparing). A range is comparators joined by commas, every one holding:
 //! `>=1.2, <2`, `^1.2` (the same major, or the same minor below 1.0), `~1.2.3` (the same minor), `=1.2.3`, `>`, `<`,
 //! `<=`; a bare version is `^`, as in Cargo. A pre-release version satisfies a range only when one of its comparators
 //! names a pre-release of the same `MAJOR.MINOR.PATCH`: a preview is never taken unasked.

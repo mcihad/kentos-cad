@@ -1,4 +1,4 @@
-//! Edits and constructions, dimensions, units, time and scenarios, filters and labels, the layer tree, styles and
+//! Edits and constructions, dimensions, units, names, filters, the layer tree, styles and
 //! settings, heights and transformations.
 //!
 //! A part of the codes' table (`codes.rs`), in the table's order.
@@ -35,12 +35,6 @@ codes! {
     FOLLOWS_OBJECT = "follows_object", Warning, false, "Nesne bağlı olduğu nesneyi izler; kendisi esnemez.";
     /// No object left to stretch (Esnet).
     NOTHING_TO_STRETCH = "nothing_to_stretch", Failed, false, "Pencerede köşesi olan düzenlenebilir nesne yok.";
-    /// A neighbour on a locked layer that could not follow (Topolojik düzenleme).
-    NEIGHBOUR_LOCKED = "neighbour_locked", Warning, false, "Kilitli katmandaki komşu nesne değişmedi; ortak sınır ayrıldı.";
-    /// Topological editing that stops at a locked neighbour (docs/adr/1261): the shared boundary would split.
-    SHARED_BOUNDARY_LOCKED = "shared_boundary_locked", Failed, false, "Ortak sınır kilitli katmandaki bir komşu nesneyle paylaşılıyor; hiçbir şey yazılmadı. Kilidi açın ya da Topolojik düzenleme › Kilitli komşuda durdur seçeneğini kapatın.";
-    /// A neighbour that following would leave invalid (Topolojik düzenleme).
-    NEIGHBOUR_INVALID = "neighbour_invalid", Warning, false, "Komşu nesne geçersiz kalacağı için değişmedi.";
     /// Köşeyi sil's two arcs not joined into one (docs/adr/5000): not of one circle within the tolerance, turning
     /// opposite ways or a whole turn together; the joined edge is straight.
     ARCS_NOT_JOINED = "arcs_not_joined", Warning, false, "Köşenin iki yanındaki yaylar tek yay olmadı; birleşen kenar düz.";
@@ -221,92 +215,16 @@ codes! {
     /// The sheet book is the paper's: a unit change does not scale its maps.
     SHEETS_KEPT = "sheets_kept", Warning, false, "Pafta kitabı ölçeklenmedi; paftaların haritalarını yeni boylara göre ayarlayın.";
     /// The project's tolerances are its precision: a unit change keeps them.
-    TOLERANCES_KEPT = "tolerances_kept", Warning, false, "Projenin toleransları (topoloji, ağlar) değişmedi.";
+    TOLERANCES_KEPT = "tolerances_kept", Warning, false, "Projenin toleransları değişmedi.";
 
-    // ── Time and scenarios (docs/adr/0210 §11) ──────────────────────────
-    /// A time setting against its rules.
-    INVALID_TIME = "invalid_time", Failed, false, "Zaman ayarı kurallarına uymuyor.";
+    // ── Names ───────────────────────────────────────────────────────────
     /// A name longer than 80 characters.
     INVALID_NAME = "invalid_name", Failed, false, "Ad 80 karakterden uzun.";
-    /// A scenario's note against its rules.
-    INVALID_NOTE = "invalid_note", Failed, false, "Senaryonun notu kurallarına uymuyor.";
-    /// A layer listed twice.
-    DUPLICATE_LAYER = "duplicate_layer", Failed, false, "Bir katman iki kez listelendi.";
-    /// `apply` without a scenario.
-    NO_SCENARIO = "no_scenario", Failed, false, "Uygulamak için senaryo verilmedi.";
-    /// A layer to copy that is not a base layer.
-    NOT_A_BASE_LAYER = "not_a_base_layer", Failed, false, "Kopyalanacak katman ana katman değil: grup, senaryo katmanı ya da servisten çizilen katman.";
-    /// `apply` of a node that is not a scenario group.
-    SCENARIO_NOT_FOUND = "scenario_not_found", Failed, false, "Verilen düğüm bir senaryo grubu değil.";
 
     // ── Filters, cards, composition, labels ─────────────────────────────
-    /// A filter against its rules (docs/adr/0211 §5).
-    INVALID_FILTER = "invalid_filter", Failed, false, "Süzgeç kurallarına uymuyor.";
-    /// A filter's condition that does not compile, or reads `$sıra` or `$ölçek`.
-    INVALID_EXPRESSION = "invalid_expression", Failed, false, "Süzgecin koşulu derlenmiyor ya da $sıra veya $ölçek okuyor.";
-    /// A layer's actions against their rules (docs/adr/0225).
-    INVALID_ACTIONS = "invalid_actions", Failed, false, "Katmanın eylemleri kurallarına uymuyor.";
-    INVALID_DATASET = "invalid_dataset", Failed, false, "Katmanın veri kümesi bilgisi kurallarına uymuyor.";
-    /// A layer's information card against its rules.
-    INVALID_CARD = "invalid_card", Failed, false, "Katmanın bilgi kartı kurallarına uymuyor.";
     /// A field the input names that is not there: a layer's by its name (docs/adr/0413 §2) or a text's by its number
     /// (docs/adr/0325).
     FIELD_NOT_FOUND = "field_not_found", Failed, false, "Verilen alan yok: katmanda bu adla ya da yazıda bu sırada alan bulunmuyor.";
-    /// A field a form keeps unique left empty in a copy (Kaydı çoğalt, docs/adr/0415 §1).
-    UNIQUE_CLEARED = "unique_cleared", Warning, false, "Formun ya da katmanın tekil tuttuğu alan kopyada boş bırakıldı.";
-    /// A record keeps values its subtype does not allow (docs/adr/0422 §2).
-    SUBTYPE_MISFIT = "subtype_misfit", Warning, false, "Kaydın alt türüne uymayan değerleri var.";
-    /// A record's values that no row of a restrictive value group allows (docs/adr/0423 §2).
-    INVALID_COMBINATION = "invalid_combination", Failed, false, "Bu değer bileşimi katmanın değer grubunda yok.";
-    /// A record's values that no row of an advisory value group allows (docs/adr/0423 §2).
-    COMBINATION_UNMET = "combination_unmet", Warning, false, "Bu değer bileşimi katmanın değer grubunda yok.";
-    /// A write that breaks a record rule of its layer (docs/adr/0438 §1).
-    RULE_BROKEN = "rule_broken", Failed, false, "Yazma katmanın bir kayıt kuralını bozuyor.";
-    /// A write that breaks a warning rule of its layer (docs/adr/0438 §1).
-    RULE_UNMET = "rule_unmet", Warning, false, "Yazma katmanın bir uyarı kuralına uymuyor.";
-    /// A layer's record rules that do not fit it or do not compile (docs/adr/0438 §1).
-    INVALID_RULES = "invalid_rules", Failed, false, "Kayıt kuralları katmana uymuyor ya da ifadesi derlenmiyor.";
-    /// A layer's indexes that do not fit its fields (docs/adr/0758 §2).
-    INVALID_INDEXES = "invalid_indexes", Failed, false, "Dizinler katmanın alanlarına uymuyor.";
-    /// A unique index the layer's records already break (docs/adr/0758 §2).
-    INDEX_NOT_UNIQUE = "index_not_unique", Failed, false, "Tekil dizin kurulamıyor: katmanın kayıtlarında aynı değerler var.";
-    /// An index of a bound layer, kept by KentOS and not by its table (docs/adr/0758 §2).
-    INDEX_NOT_IN_SOURCE = "index_not_in_source", Warning, false, "Katman bir tabloya bağlı: dizini KentOS denetler, tabloda kurulmaz.";
-    /// A value of a unique field another record of the layer holds (docs/adr/0438 §3).
-    NOT_UNIQUE = "not_unique", Failed, false, "Tekil alanın bu değeri katmanın başka bir kaydında var.";
-    /// The form was published anew since it was opened (docs/adr/0438 §6).
-    FORM_RELEASE_CHANGED = "form_release_changed", Conflict, true, "Form açıldıktan sonra yeniden yayınlandı; formu yeniden açın.";
-    /// The record changed since the form opened it (docs/adr/0438 §7).
-    RECORD_CHANGED = "record_changed", Conflict, true, "Kayıt form açıldıktan sonra değişti; yeniden yükleyin ya da üzerine yazın.";
-    /// A layer's value groups that do not fit its fields (docs/adr/0423 §3).
-    INVALID_CONTINGENTS = "invalid_contingents", Failed, false, "Değer grupları katmanın alanlarına uymuyor.";
-    /// A value list that does not hold (docs/adr/0430).
-    INVALID_DOMAIN = "invalid_domain", Failed, false, "Değer listesi kurallarına uymuyor (ad, kodlar, aralık).";
-    /// No value list of the id given (docs/adr/0430).
-    UNKNOWN_DOMAIN = "unknown_domain", Failed, false, "Projede bu kimlikli bir değer listesi yok.";
-    /// A value list's id already taken (docs/adr/0430).
-    DOMAIN_EXISTS = "domain_exists", Failed, false, "Bu kimlikli bir değer listesi zaten var.";
-    /// A field that cannot take a value list (docs/adr/0430).
-    DOMAIN_MISMATCH = "domain_mismatch", Failed, false, "Alan değer listesine uymuyor (başka tür ya da alanın kuralları).";
-    /// A recode that names a code the lists lack (docs/adr/0430).
-    INVALID_RECODE = "invalid_recode", Failed, false, "Kod eşlemesi listede olmayan bir kodu anıyor.";
-    /// Codes records hold that a list's change would drop (docs/adr/0430).
-    DOMAIN_CODE_IN_USE = "domain_code_in_use", Failed, false, "Kayıtların tuttuğu kodlar listeden çıkıyor; eşleyin ya da kullanımdan kaldırın.";
-    /// A value list fields link (docs/adr/0430).
-    DOMAIN_IN_USE = "domain_in_use", Failed, false, "Değer listesine bağlı alanlar var.";
-    /// Records outside a range a list's change set (docs/adr/0430).
-    DOMAIN_VALUES_OUTSIDE = "domain_values_outside", Warning, false, "Bazı kayıtların değeri listenin aralığı dışında kaldı.";
-    /// Values a field migration kept as written since they do not fit (docs/adr/0439 §8).
-    VALUES_UNFIT = "values_unfit", Warning, false, "Bazı değerler alanlarına uymuyor; yazıldıkları gibi bırakıldı.";
-    /// A layer's subtypes that do not fit its fields (docs/adr/0422 §3).
-    INVALID_SUBTYPES = "invalid_subtypes", Failed, false, "Alt türler katmanın alanlarına uymuyor.";
-    /// Records a form's recomputation left as they were (docs/adr/0421).
-    FORM_CALC_FAILED = "form_calc_failed", Warning, false, "Formun hesabı bazı kayıtlarda alanına sığmadı; onlar olduğu gibi kaldı.";
-    /// A layer's table rules against their rules (Koşullu biçim, docs/adr/0413 §1).
-    INVALID_TABLE_STYLES = "invalid_table_styles", Failed, false, "Katmanın koşullu biçim kuralları kurallarına uymuyor: boş koşul, #RRGGBB olmayan renk, hiçbir şey vermeyen kural ya da 50'den çok kural.";
-    /// A template whose braces do not close, are empty, or whose expression
-    /// does not compile, reads `$sıra` or `$ölçek`, or looks at other layers.
-    INVALID_TEMPLATE = "invalid_template", Failed, false, "Şablonun parantezleri kapanmıyor ya da boş; ya da ifadesi derlenmiyor, $sıra veya $ölçek okuyor ya da başka katmanlara bakıyor.";
     /// An object's attachments against their rules.
     INVALID_ATTACHMENTS = "invalid_attachments", Failed, false, "Nesnenin ekleri kurallarına uymuyor.";
     /// An attachment's place the object has none at (`cad.photos.edit`, docs/adr/0887).
@@ -318,20 +236,6 @@ codes! {
     /// A photo edit that cannot be made: a crop outside, a turn, a brightness or a contrast out of range, a quality
     /// outside 1–100, a photo too large.
     INVALID_PHOTO_EDIT = "invalid_photo_edit", Failed, false, "Fotoğraf düzenlemesi yapılamıyor: kırpılan alan fotoğrafın dışında ya da bir değer aralığının dışında.";
-    /// An opacity outside 0–1, or a mask against its rule (docs/adr/0226).
-    INVALID_COMPOSE = "invalid_compose", Failed, false, "Saydamlık 0–1 aralığında değil ya da maske kuralına uymuyor.";
-    /// A mask cutting into its own layer.
-    MASK_TARGET_SELF = "mask_target_self", Failed, false, "Maske kendi katmanını kesiyor.";
-    /// A mask's target the drawing does not have.
-    MASK_TARGET_NOT_FOUND = "mask_target_not_found", Failed, false, "Maskenin hedefi çizimde yok.";
-    /// A mask's target that is a group.
-    MASK_TARGET_NOT_A_LAYER = "mask_target_not_a_layer", Failed, false, "Maskenin hedefi bir grup.";
-    /// A label style or a layer's labelling against its rules (docs/adr/0212 §5).
-    INVALID_LABELS = "invalid_labels", Failed, false, "Etiket stili ya da katmanın etiketlemesi kurallarına uymuyor.";
-    /// A pin against its rules, its class not its change's, a label changed twice.
-    INVALID_PIN = "invalid_pin", Failed, false, "İğne kurallarına uymuyor, sınıfı değişikliğinin değil ya da bir etiket iki kez değişiyor.";
-    /// A class the object's layer does not label with.
-    UNKNOWN_CLASS = "unknown_class", Failed, false, "Nesnenin katmanı bu sınıfla etiketlemiyor.";
 
     // ── The layer tree, styles, settings (docs/adr/0248) ────────────────
     /// No layer named where one is needed.
@@ -412,8 +316,6 @@ codes! {
     FIELD_BROKEN = "field_broken", Warning, false, "Alanın değeri okunamadı; harfleri ####.";
     /// A text Satırlara ayır cannot split: one paragraph, columns or a curve.
     NOT_SPLITTABLE = "not_splittable", Failed, false, "Yazı satırlara ayrılamaz: tek paragraf, sütunlu ya da eğri boyunca.";
-    POINT_NOT_FOUND = "point_not_found", Failed, false, "Adı verilen nokta çizimde yok: adını denetleyin ya da koordinatlarını verin.";
-    SURVEY_REFUSED = "survey_refused", Failed, false, "Ölçülerle hesap kurulmuyor: eksik ya da uyumsuz ölçü, aynı yerdeki noktalar, üçgen kurmayan açılar.";
     TEXT_NOT_TAKEN = "text_not_taken", Failed, false, "Verilen yazıların hiçbiri bu işi almaz: eğriye yalnız tek satırlık yazı oturur, eğri boyunca yazı döndürülmez, düz yazı düzleşmez.";
     /// A text Bul ve değiştir would leave blank, left as it was.
     TEXT_LEFT_BLANK = "text_left_blank", Warning, false, "Değiştirince boş kalacak yazı olduğu gibi bırakıldı.";
@@ -493,14 +395,6 @@ codes! {
     STYLE_NOT_FOUND = "style_not_found", Failed, false, "Projenin tablosunda bu stil yok.";
     /// A style created with an id the table has.
     DUPLICATE_STYLE = "duplicate_style", Failed, false, "Tabloda bu kimlikte stil zaten var.";
-    /// A project type that cannot be chosen.
-    INVALID_PROJECT_TYPE = "invalid_project_type", Failed, false, "Bu proje türü seçilemez.";
-    /// A project already has another type; conversion is a separate operation.
-    PROJECT_TYPE_LOCKED = "project_type_locked", Failed, false, "Projenin türü değiştirilemez; dönüştürme gerekir.";
-    /// A work given to a project that is not a CAD project (docs/adr/0801).
-    CAD_WORK_NEEDS_CAD = "cad_work_needs_cad", Failed, false, "İş yalnız CAD projesinin ayarıdır.";
-    /// A project already has another work; conversion is a separate operation (docs/adr/0801).
-    CAD_WORK_LOCKED = "cad_work_locked", Failed, false, "Projenin işi değiştirilemez; dönüştürme gerekir.";
     /// Shown decimals out of 0–4.
     INVALID_DECIMALS = "invalid_decimals", Failed, false, "Gösterilen basamak 0–4 aralığında olmalı.";
     /// A coordinate system the registry does not have.
@@ -523,10 +417,6 @@ codes! {
     NOTHING_TO_TRANSFORM = "nothing_to_transform", Failed, false, "Dönüştürülecek nokta yok ya da 100 000'den çok.";
     /// A side is the project's system and the project has none.
     NO_SYSTEM = "no_system", Failed, false, "Projenin koordinat sistemi yok; tarafın sistemini EPSG koduyla verin.";
-    /// A system without one scale at a point (geographic, Pseudo-Mercator, affine local plane; docs/adr/1231).
-    NO_POINT_SCALE = "no_point_scale", Failed, false, "Projenin sisteminde bir noktanın tek ölçeği yok (coğrafi sistem, Pseudo-Mercator ya da afinle bağlı yerel sistem); ölçek çarpanı verilemez.";
-    /// A point the project's system does not reach: its factors are not given (docs/adr/1231).
-    POINT_BEYOND_SYSTEM = "point_beyond_system", Warning, false, "Bir nokta projenin sisteminin ulaştığı yerin dışında; çarpanları verilmedi.";
     /// A side is the project's system and its stored EPSG code is not one the registry resolves (docs/adr/1230 §1).
     UNSUPPORTED_SRID = "unsupported_srid", Failed, false, "Projenin kayıtlı EPSG kodu KentOS'un çözdüğü sistemler arasında yok; projeye kayıttaki bir sistemi atayın ya da tarafın sistemini EPSG koduyla verin.";
     /// A source uncertainty not 0 or more.

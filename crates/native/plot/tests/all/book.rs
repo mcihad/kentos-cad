@@ -3,7 +3,7 @@
 //! scenario's 5000 mm line, read back without KentOS code: A3 pages, the line
 //! 100 mm long at 1:50 and 50 mm at 1:100, where its map puts it.
 
-use kentos_contracts::{DocumentSnapshotV1, DrawingFont, DrawingUnit, Entity, Workspace};
+use kentos_contracts::{DocumentSnapshotV1, DrawingFont, DrawingUnit, Entity};
 use kentos_domain::Document;
 use kentos_plot::book::book_pdf;
 use kentos_project::new_project::{NewProject, new_project};
@@ -29,13 +29,9 @@ fn drawing(scenario: &Value) -> Document {
         name: "Oda".into(),
         srid: 0,
         plot_scale: 50.0,
-        workspace: Workspace::Cad,
         drawing_font: DrawingFont::Barlow,
-        province: None,
         drawing_unit: Some(DrawingUnit::Mm),
-        annotation: None,
-        cad_work: None,
-        heights: None,
+        building: false,
     })
     .expect("a new project");
     let k11 = &step(scenario, |s| s["as"] == "k11")["input"];

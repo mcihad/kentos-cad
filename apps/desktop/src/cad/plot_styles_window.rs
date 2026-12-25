@@ -26,7 +26,7 @@ use kentos_ui::{label, style};
 use crate::app::{App, Message};
 use crate::command_rows::{CommandRow, command_row};
 use crate::dialogs::{DialogEvent, DialogWindow};
-use crate::road_dialog::{self, RoadDialog, col, num};
+use crate::form_dialog::{self, FormDialog, col, num};
 
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] =
@@ -173,7 +173,7 @@ fn style_cells(style: &serde_json::Value) -> [String; 4] {
     let screening = format!("%{}", style["screening"].as_u64().unwrap_or(100));
     let width = style["lineWeight"].as_i64().map_or_else(
         || "Nesnenin".to_owned(),
-        |um| road_dialog::grouped(um as f64 / 1000.0, 2),
+        |um| form_dialog::grouped(um as f64 / 1000.0, 2),
     );
     let ends = |k: &str, names: [(&'static str, &'static str); 3]| -> &'static str {
         style[k]
@@ -442,7 +442,7 @@ impl App {
                 let o = options.clone();
                 form = form.field(
                     path.clone(),
-                    road_dialog::pick(o, Some(k.map_or(0, |k| k + 1)), move |c| {
+                    form_dialog::pick(o, Some(k.map_or(0, |k| k + 1)), move |c| {
                         msg(Event::Pen(i, c))
                     }),
                 );
@@ -459,7 +459,7 @@ impl App {
                 Switch::new(*on, move |v| msg(Event::Sheet(i, v))).label("Uygula"),
             );
         }
-        let mut d = RoadDialog::new(TITLE, form, msg(Event::Close))
+        let mut d = FormDialog::new(TITLE, form, msg(Event::Close))
             .form_width(400.0)
             .width(1180.0)
             .empty("Bir .ctb ya da .stb seçilince kalemleri KentOS'un basacağı gibi ve aynı basılmayan her alanı burada görürsünüz; çizim değişmez.");
@@ -550,7 +550,7 @@ impl App {
                             .collect()
                     })
                     .unwrap_or_default();
-                let styles = road_dialog::table(
+                let styles = form_dialog::table(
                     vec![
                         col("Stil", 96.0),
                         col("Renk", 84.0),
@@ -563,7 +563,7 @@ impl App {
                     "Tabloda stil yok",
                 );
                 let shown = match w.view {
-                    View::Report => road_dialog::table(
+                    View::Report => form_dialog::table(
                         vec![
                             col("Ağırlık", 72.0),
                             col("Konu", 130.0),
@@ -576,7 +576,7 @@ impl App {
                     ),
                     View::Styles => styles,
                 };
-                d = d.detail(road_dialog::detail_choice(
+                d = d.detail(form_dialog::detail_choice(
                     [View::Report, View::Styles],
                     w.view,
                     |v| msg(Event::View(v)),

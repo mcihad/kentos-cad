@@ -1053,78 +1053,6 @@ fn an_agent_reads_and_writes_the_open_drawing_each_write_its_own_step() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
-/// docs/adr/8056 §1: an agent on a module's program runs the core's commands, the module's own and another
-/// discipline's its interface goes through, not the rest, and is told which programs have it; kentos-cad runs every
-/// one.
-#[cfg(unix)]
-#[test]
-fn an_agent_on_a_module_program_runs_what_the_program_offers() {
-    let mut app = app_with_drawing();
-    let dir = crate::files_testing::scratch("ajan-modul");
-    let (open, _task) = super::link::Link::open(&dir.join("m.sock"), |heard| {
-        Message::Python(Event::Agent(heard))
-    })
-    .expect("the link");
-    app.python.link = Some(open);
-    let (answerer, answers) = super::link::Answerer::testing();
-    let _ = app.update(Message::Python(Event::Agent(
-        super::link::Heard::Connected(7, answerer),
-    )));
-    app.program = Some(kentos_launch::Module::Map);
-
-    let wall = ask_agent(
-        &mut app,
-        &answers,
-        "run",
-        json!({ "command": "cad.walls.create", "op": "plan", "input": {} }),
-    );
-    assert_eq!(
-        (wall["ok"].clone(), wall["code"].clone()),
-        (json!(false), json!("not_offered"))
-    );
-    assert_eq!(
-        wall["message"],
-        "“cad.walls.create” KentOS Harita'da yok; KentOS Mimari'de var."
-    );
-    // A journal with such a row is refused whole, before any row runs.
-    let replay = ask_agent(
-        &mut app,
-        &answers,
-        "replay",
-        json!({ "journal": { "calls": [{ "command": "cad.walls.create" }] } }),
-    );
-    assert_eq!(replay["code"], "not_offered");
-    // So is a change set with such a step, though the set itself is the core's (docs/adr/8056 §2).
-    let set = ask_agent(
-        &mut app,
-        &answers,
-        "run",
-        json!({ "command": "cad.changeset.apply", "op": "plan", "input": { "steps": [{ "command": "cad.walls.create", "input": {} }] } }),
-    );
-    assert_eq!(set["code"], "not_offered");
-    // The core's command, Harita's own and CBS's that Harita's ribbon goes through (Katman koordinat sistemi):
-    // their answers are the commands', not the program's refusal.
-    for command in ["cad.polygon.create", "cad.parcels.create", "cad.layers.crs"] {
-        let asked = ask_agent(
-            &mut app,
-            &answers,
-            "run",
-            json!({ "command": command, "op": "validate", "input": {} }),
-        );
-        assert_ne!(asked["code"], "not_offered", "{command}");
-    }
-    // kentos-cad: every command.
-    app.program = None;
-    let wall = ask_agent(
-        &mut app,
-        &answers,
-        "run",
-        json!({ "command": "cad.walls.create", "op": "validate", "input": {} }),
-    );
-    assert_ne!(wall["code"], "not_offered");
-    let _ = std::fs::remove_dir_all(dir);
-}
-
 /// docs/adr/0738 §1: an agent on the desktop's link reads no value of a field the drawing withholds; the
 /// console's Python, the drawing's owner, reads it.
 #[cfg(unix)]
@@ -1454,92 +1382,28 @@ fn an_agent_stays_on_its_drawing_when_another_comes_in_front() {
     assert_eq!(objects(&app), front);
 }
 
-/// docs/adr/0802: every program opens a link of its own, so kentos-cad and the modules' programs keep theirs at once
-/// and an agent names the one it wants; a second window of the same program is refused; the console says how an
-/// agent reaches it.
+/// The link is one socket in the user's runtime folder; a second window finds it in use and says so; closing the link
+/// takes the socket away.
 #[cfg(unix)]
 #[test]
-fn every_program_opens_a_link_of_its_own() {
-    use kentos_launch::Module;
-    // A short folder: a socket's path is at most 104 bytes on macOS, and the system's temporary folder there is long
-    // (`/var/folders/…/T/`); “ajan-programlar” made the modules' links 108 bytes and they did not open.
+fn a_second_window_finds_the_link_in_use() {
+    // A short folder: a socket's path is at most 104 bytes on macOS, and the system's temporary folder there is long.
     let dir = crate::files_testing::scratch("ajan");
-    let link = super::link::path_in;
-    assert_eq!(link(&dir, None), dir.join("masaustu.sock"));
+    let path = super::link::path_in(&dir);
+    assert_eq!(path, dir.join("masaustu.sock"));
+    let mut app = app_with_drawing();
+    app.python.link_folder = Some(dir.clone());
+    let _ = app.update(Message::Python(Event::Link));
     assert_eq!(
-        link(&dir, Some(Module::Architecture)),
-        dir.join("masaustu-mimari.sock")
+        app.python.link.as_ref().map(|l| l.path.clone()),
+        Some(path.clone())
     );
-    assert_eq!(
-        link(&dir, Some(Module::Map)),
-        dir.join("masaustu-harita.sock")
-    );
-    assert_eq!(link(&dir, Some(Module::Gis)), dir.join("masaustu-cbs.sock"));
-    // In the user's runtime folder, beside one another.
-    for program in [None, Some(Module::Map)] {
-        assert_eq!(
-            super::link::default_path(program),
-            link(&super::link::folder(), program)
-        );
-    }
-
-    let programs = [
-        None,
-        Some(Module::Architecture),
-        Some(Module::Map),
-        Some(Module::Gis),
-        Some(Module::Road),
-    ];
-    let mut open: Vec<App> = programs
-        .into_iter()
-        .map(|program| {
-            let mut app = app_with_drawing();
-            app.program = program;
-            app.python.link_folder = Some(dir.clone());
-            assert_eq!(app.agents_path(), link(&dir, program));
-            let _ = app.update(Message::Python(Event::Link));
-            app
-        })
-        .collect();
-    for (app, program) in open.iter().zip(programs) {
-        let path = link(&dir, program);
-        assert_eq!(
-            app.python.link.as_ref().map(|l| l.path.clone()),
-            Some(path.clone()),
-            "{program:?} opens its own while the others keep theirs"
-        );
-        assert!(path.exists(), "{}", path.display());
-        let (_, note) = entries(app).pop().expect("a note");
-        assert!(
-            note.starts_with(&format!("Ajan bağlantısı açık: {}.", path.display())),
-            "{note}"
-        );
-        match program {
-            None => assert!(
-                note.contains("(MCP'de desktop.attach) açık çizimi"),
-                "{note}"
-            ),
-            Some(m) => assert!(
-                note.contains(&format!(
-                    "(MCP'de desktop.attach, program: \"{}\") {} açık çizimi",
-                    m.id(),
-                    crate::program::in_program(m)
-                )),
-                "{note}"
-            ),
-        }
-    }
+    let (_, note) = entries(&app).pop().expect("a note");
     assert!(
-        entries(&open[2])
-            .last()
-            .is_some_and(|(_, n)| n.contains("program: \"harita\") KentOS Harita'da açık çizimi")),
-        "{:?}",
-        entries(&open[2]).last()
+        note.starts_with(&format!("Ajan bağlantısı açık: {}.", path.display())),
+        "{note}"
     );
-
-    // A second KentOS Harita window finds the link in use: refused, and said.
     let mut second = app_with_drawing();
-    second.program = Some(Module::Map);
     second.python.link_folder = Some(dir.clone());
     let _ = second.update(Message::Python(Event::Link));
     assert!(second.python.link.is_none());
@@ -1549,12 +1413,9 @@ fn every_program_opens_a_link_of_its_own() {
         said.contains("başka bir KentOS penceresinin bağlantısı"),
         "{said}"
     );
-
-    // Closing each takes its own socket only.
-    let _ = open[2].update(Message::Python(Event::Link));
-    assert!(!link(&dir, Some(Module::Map)).exists());
-    assert!(link(&dir, None).exists() && link(&dir, Some(Module::Gis)).exists());
-    drop(open);
+    let _ = app.update(Message::Python(Event::Link));
+    assert!(!path.exists());
+    drop(app);
     let _ = std::fs::remove_dir_all(dir);
 }
 
@@ -1619,173 +1480,6 @@ fn an_agents_job_is_said_in_the_log_when_it_writes() {
     assert_eq!(said(&app), 1);
 }
 
-/// A processing run an agent executes chooses its tool's chosen objects on the screen, as the İşlemler window keeps
-/// them, a run that only chooses too; its plan chooses nothing. A call's from its answer, a job's once it is done
-/// (docs/adr/8057 §27: Vitrin's TAKS chose the parcels over the limit and the window showed none).
-#[test]
-fn an_agents_processing_run_chooses_its_tools_objects() {
-    kentos_processing::command::register_as("desktop");
-    let mut app = app_with_drawing();
-    let input = json!({ "tool": "selection.byExpression",
-                        "parameters": { "input": { "scope": "all" }, "condition": "$alan > 0" } });
-    let ask = |app: &mut App, method: &str, params: Value| {
-        app.agent_request(&json!({ "method": method, "params": params }), "Ajan")
-            .unwrap_or_else(|e| panic!("{method}: {e:?}"))
-    };
-    let call = |op: &str| json!({ "command": "cad.processing.run", "op": op, "input": input });
-    let chosen = |app: &App, answer: &Value| {
-        let doc = &app.document.as_ref().expect("a drawing").model;
-        let uids = answer
-            .pointer("/output/selected")
-            .and_then(Value::as_array)
-            .unwrap_or_else(|| panic!("its chosen objects: {answer:#}"));
-        let slots: Vec<_> = uids
-            .iter()
-            .filter_map(Value::as_str)
-            .filter_map(|u| kentos_domain::Uuid::parse_str(u).ok())
-            .filter_map(|u| doc.slot_of(u))
-            .collect();
-        assert!(!slots.is_empty(), "{answer:#}");
-        slots
-    };
-    let planned = ask(&mut app, "call", call("plan"));
-    assert_eq!(planned["status"], "completed", "{planned:#}");
-    assert!(app.selection.is_empty(), "a plan chooses nothing");
-    let ran = ask(&mut app, "call", call("execute"));
-    assert_eq!(app.selection.ids(), chosen(&app, &ran).as_slice());
-    // As jobs: the plan's chooses nothing, the execution's chooses once it is done.
-    for op in ["plan", "execute"] {
-        app.selection.clear();
-        let started = ask(&mut app, "start", call(op));
-        let id = started["id"].as_str().expect("its id").to_owned();
-        let began = Instant::now();
-        let status = loop {
-            let status = ask(&mut app, "job", json!({ "id": id }));
-            if status["phase"] == "done" {
-                break status;
-            }
-            assert!(began.elapsed() < Duration::from_secs(30), "{status:#}");
-            std::thread::sleep(Duration::from_millis(5));
-        };
-        if op == "plan" {
-            assert!(app.selection.is_empty(), "a plan's job chooses nothing");
-        } else {
-            let answer = &status["answer"];
-            assert_eq!(app.selection.ids(), chosen(&app, answer).as_slice());
-        }
-    }
-    assert!(app.python.executing.is_empty(), "an ended job is forgotten");
-}
-
-/// docs/adr/8057 §27, the MCP side: a real `kentos-mcp` attached to the desktop runs an extension's Python tool as a
-/// job, its own thread asking after it over the link while the app answers (the window never computes it). İmar's
-/// TAKS here reaches its extension's bridge on the job's thread and fails to start (no KentOS Python library in
-/// tests): the agent gets the job's answer. `cargo build -p kentos-mcp` first.
-#[cfg(unix)]
-#[test]
-#[ignore = "needs the kentos-mcp program (cargo build -p kentos-mcp)"]
-fn a_real_agents_extension_tool_runs_as_a_job_through_mcp() {
-    use crate::extensions::tools::tests::{TAKS, imar, with_imar};
-    use iced::futures::StreamExt as _;
-    use std::io::{BufRead, BufReader, Write};
-    use std::process::{Command, Stdio};
-    let mcp = std::env::current_exe()
-        .expect("this test")
-        .ancestors()
-        .skip(1)
-        // target/<profile>/deps/…, or cargo's build directory: target/<profile>/build/<crate>/<hash>/out/….
-        .take(6)
-        .map(|d| d.join("kentos-mcp"))
-        // A file: cargo's build directory has a folder of that name (target/<profile>/build/kentos-mcp/…), and
-        // running it failed with "Permission denied" before the agent ever connected (the test then waited forever).
-        .find(|p| p.is_file())
-        .expect("target/<profile>/kentos-mcp: cargo build -p kentos-mcp");
-    kentos_processing::command::register_as("desktop");
-    let dir = crate::files_testing::scratch("ajan-mcp-is");
-    let path = dir.join("m.sock");
-    let mut app = with_imar("ajan-mcp-is", imar(|_| {}));
-    let (open, task) = super::link::Link::open(&path, |heard| Message::Python(Event::Agent(heard)))
-        .expect("the link");
-    app.python.link = Some(open);
-    let agent = std::thread::spawn(move || {
-        let mut child = Command::new(mcp)
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .spawn()
-            .expect("kentos-mcp");
-        let mut stdin = child.stdin.take().expect("its input");
-        let mut lines = BufReader::new(child.stdout.take().expect("its output")).lines();
-        let meta = json!({
-            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
-            "io.modelcontextprotocol/clientCapabilities": {}
-        });
-        let mut call = |id: u64, name: &str, arguments: Value| -> Value {
-            let request = json!({ "jsonrpc": "2.0", "id": id, "method": "tools/call",
-                "params": { "_meta": meta, "name": name, "arguments": arguments } });
-            writeln!(stdin, "{request}").expect("asked");
-            stdin.flush().expect("sent");
-            let answer: Value =
-                serde_json::from_str(&lines.next().expect("a line").expect("read")).expect("JSON");
-            answer["result"].clone()
-        };
-        let attached = call(1, "desktop.attach", json!({ "path": path }));
-        let handle = attached["structuredContent"]["drawing"]
-            .as_str()
-            .expect("a handle")
-            .to_owned();
-        let planned = call(
-            2,
-            "processing.run",
-            json!({ "drawing": handle, "mode": "plan", "input": { "tool": TAKS, "parameters": {
-                "parseller": { "scope": "all" }, "yapilar": { "scope": "layer", "layerId": "cizim" } } } }),
-        );
-        let _ = child.kill();
-        let _ = child.wait();
-        planned
-    });
-    let mut stream = iced_runtime::task::into_stream(task).expect("the link's messages");
-    loop {
-        match iced::futures::executor::block_on(stream.next()) {
-            Some(iced_runtime::Action::Output(message)) => {
-                let closed = matches!(
-                    message,
-                    Message::Python(Event::Agent(super::link::Heard::Closed(_)))
-                );
-                let _ = app.update(message);
-                if closed {
-                    break;
-                }
-            }
-            Some(_) => {}
-            None => break,
-        }
-    }
-    let planned = agent.join().expect("the agent");
-    let answer = &planned["structuredContent"];
-    assert_eq!(answer["status"], "failed", "{planned:#}");
-    assert_eq!(answer["error"]["code"], "tool_failed", "{planned:#}");
-    assert!(
-        answer["error"]["message"]
-            .as_str()
-            .is_some_and(|m| m.starts_with("“Parsel TAKS hesabı”")),
-        "{planned:#}"
-    );
-    // It went as the desktop's job, asked after until it ended.
-    let job = app
-        .agent_request(
-            &json!({ "method": "job", "params": { "id": "is-1" } }),
-            "Deneme",
-        )
-        .expect("the job");
-    assert_eq!(
-        (job["command"].as_str(), job["phase"].as_str()),
-        (Some("cad.processing.run"), Some("failed")),
-        "{job:#}"
-    );
-    let _ = app.update(Message::Python(Event::Link));
-    let _ = std::fs::remove_dir_all(dir);
-}
-
 /// GIS-018 (docs/adr/1083): the console never says ready before the chosen Python opened KentOS's session; a Python
 /// that closes before that did not start, and one message says which Python, where to choose another and how to try
 /// again (no developer's command).
@@ -1821,27 +1515,10 @@ fn the_console_is_ready_only_once_its_python_says_so() {
     );
 }
 
-/// GIS-021 (docs/adr/1083): a CBS project's console offers an example that reads its layers and changes nothing; a CAD
-/// project's one that draws.
+/// The console offers an example that draws.
 #[test]
-fn the_consoles_first_example_fits_the_project() {
-    let mut app = app_with_drawing();
-    let cad = app.python_example();
-    assert!(cad.starts_with("cad.polygon.create"), "{cad}");
-    let doc = app.document.as_mut().expect("open");
-    let mut settings = doc.settings().clone();
-    settings.workspace = Some(kentos_commands::Workspace::Gis);
-    doc.model.set_settings(settings);
-    assert_eq!(
-        app.python_example(),
-        "print([k.name for k in doc.layers()])"
-    );
-    if std::env::var_os("KENTOS_SHOTS").is_some() {
-        let _ = app.update(Message::Run(crate::catalog::PYTHON_CONSOLE));
-        let mut shot = crate::files_testing::pictured(iced::Size::new(1440., 900.));
-        shot.settle(&mut app, App::view, &mut |app: &mut App, m| {
-            drop(app.update(m))
-        });
-        crate::files_testing::evidence(&mut shot, &app, "gis-018-021", "cbs-python-konsolu");
-    }
+fn the_consoles_first_example_draws() {
+    let app = app_with_drawing();
+    let example = app.python_example();
+    assert!(example.starts_with("cad.polygon.create"), "{example}");
 }

@@ -1,4 +1,5 @@
-//! Whole buildings in IFC: rafters, ramps, curtain walls, ceilings, schedules, curved and sloped bodies, shafts, several blocks, declared readings (arch_ifc.rs holds their helpers; plan/bakim.md BK-40.)
+//! Whole buildings in IFC: rafters, ramps, curtain walls, ceilings, schedules, curved and sloped bodies, shafts,
+//! several blocks, declared readings (arch_ifc.rs holds their helpers.)
 
 use super::*;
 
@@ -123,7 +124,7 @@ fn a_sloped_rafter_rises_along_its_axis_and_says_its_slope() {
     assert_eq!(beam.beam.rise, None);
 }
 
-/// B9's first acceptance (plan/bim-plan.md BIM-09; docs/adr/8070 §9, §11): the section building with a ramp, a curtain
+/// B9's first acceptance (docs/adr/8070 §9, §11): the section building with a ramp, a curtain
 /// wall, the library's lift, a post, a rail and an asma tavan. Its IFC model leaves nothing out; each new element has its
 /// body in the section model (so the section, the elevation and the 3D view draw it) and its object in the file; the
 /// curtain wall is a row of the doors and windows' schedule, the lift of the fixtures', the post of the columns', the
@@ -550,7 +551,7 @@ fn beam_and_covering_schedules_list_their_own_and_round_trip_under_arch_data_6()
     );
 }
 
-/// Geometri doğruluğu (docs/adr/8071; plan/bim-plan.md BIM-10's first acceptance) on the curved building
+/// Geometri doğruluğu (docs/adr/8071) on the curved building
 /// (fixtures/arch/v1/curved-building.kcad, scripts/fixtures/curved_building.py): its north wall an arc, two storeys of
 /// different heights at different levels. Against the closed forms the fixture works out without KentOS code
 /// (curved-building.json): every wall's and slab's base quantities, its body's bottom and top over ±0.00, each room's
@@ -1247,7 +1248,7 @@ fn two_blocks_are_two_models_with_their_own_zero_and_the_basement_once() {
     }
 }
 
-/// The same drawing written on two days keeps every GlobalId (docs/adr/8117; plan/ifc-uyum.md §7 "Kimlik"; IFC 4.3,
+/// The same drawing written on two days keeps every GlobalId (docs/adr/8117; IFC 4.3,
 /// Software Identity: the IFC-GUID has to be persistent): the storeys, the openings, the zones, the units' groups, the
 /// property sets and the relationships too, not only the objects with a KentOS id; none twice. A door added elsewhere
 /// leaves every GlobalId the file had.

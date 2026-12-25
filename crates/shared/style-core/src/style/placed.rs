@@ -5,12 +5,14 @@
 //! A marker's size is its largest layer's (`natural_size`): Ağaç's 3.6 mm picture is 3.6, a sign of a 10 mm square
 //! and a 3.8 mm text 10. A placement of `size` scales every layer by `size / natural`: its size and height, its offset,
 //! its line and halo widths; a size on the ground writes the layers in metres (`"unit": "m"`), so the drawing scale
-//! never changes it. Its turn is added to each layer's own (an expression's too).
+//! never changes it. Its turn is added to each layer's own.
 
 use kentos_geometry_core::api::json::Json;
 
+use super::fixed;
+
 /// The largest numeric size (or a shape's height) among `symbol`'s layers, in their unit; none for a symbol that is
-/// not a marker or whose layers are all sized by expressions.
+/// not a marker or whose layers have no size.
 pub fn natural_size(symbol: &Json) -> Option<f64> {
     if symbol.get("type") != &Json::Str("marker".into()) {
         return None;
@@ -24,11 +26,8 @@ pub fn natural_size(symbol: &Json) -> Option<f64> {
             continue;
         }
         for key in ["size", "height"] {
-            if let Json::Num(v) = layer.get(key)
-                && v.is_finite()
-                && *v > 0.0
-            {
-                most = Some(most.map_or(*v, |m| kentos_num::maximum(m, *v)));
+            if let Some(v) = fixed::number(layer.get(key)).filter(|v| v.is_finite() && *v > 0.0) {
+                most = Some(most.map_or(v, |m| kentos_num::maximum(m, v)));
             }
         }
     }
@@ -62,7 +61,11 @@ fn place_layer(layer: &mut Json, k: f64, world: bool, angle: f64) {
     let Json::Obj(fields) = layer else { return };
     for (key, value) in fields.iter_mut() {
         match (key.as_str(), value) {
-            ("size" | "height" | "strokeWidth", Json::Num(v)) => *v *= k,
+            ("size" | "height" | "strokeWidth", v) => {
+                if let Some(x) = fixed::number(v) {
+                    *v = Json::Num(x * k);
+                }
+            }
             ("offset", Json::Arr(xy)) => {
                 for v in xy {
                     if let Json::Num(n) = v {
@@ -79,27 +82,11 @@ fn place_layer(layer: &mut Json, k: f64, world: bool, angle: f64) {
         }
     }
     if angle != 0.0 {
-        let turned = match fields
+        let own = fields
             .iter()
             .find(|(key, _)| key == "rotation")
-            .map(|(_, v)| v)
-        {
-            None | Some(Json::Null) => Json::Num(angle),
-            Some(Json::Num(r)) => Json::Num(r + angle),
-            // An expression's turn, its fallback too.
-            Some(Json::Obj(dd)) => {
-                let mut dd = dd.clone();
-                for (key, v) in dd.iter_mut() {
-                    match (key.as_str(), &*v) {
-                        ("expr", Json::Str(e)) => *v = Json::Str(format!("({e}) + {angle}")),
-                        ("fallback", Json::Num(f)) => *v = Json::Num(f + angle),
-                        _ => {}
-                    }
-                }
-                Json::Obj(dd)
-            }
-            Some(other) => other.clone(),
-        };
+            .and_then(|(_, v)| fixed::number(v));
+        let turned = Json::Num(own.unwrap_or(0.0) + angle);
         match fields.iter_mut().find(|(key, _)| key == "rotation") {
             Some((_, v)) => *v = turned,
             None => fields.push(("rotation".to_owned(), turned)),
@@ -122,7 +109,7 @@ mod tests {
     const SIGN: &str = r##"{"type":"marker","layers":[
         {"type":"shape","shape":"square","size":10,"strokeWidth":0.3,"offset":[1,-2]},
         {"type":"text","text":"DKK","size":3.8,"rotation":15,"halo":{"color":"#fff","width":0.5}},
-        {"type":"text","text":"x","size":2,"rotation":{"expr":"\"Yön\"","fallback":10}}]}"##;
+        {"type":"text","text":"x","size":2,"rotation":{"expr":"[Yön]","fallback":10}}]}"##;
 
     fn layer(s: &Json, i: usize) -> &Json {
         let Json::Arr(layers) = s.get("layers") else {
@@ -163,11 +150,7 @@ mod tests {
         assert!((num(layer(&big, 1).get("size")) - 7.6).abs() < 1e-12);
         assert_eq!(num(layer(&big, 1).get("rotation")), 45.0);
         assert_eq!(num(layer(&big, 1).get("halo").get("width")), 1.0);
-        assert_eq!(
-            layer(&big, 2).get("rotation").get("expr"),
-            &Json::Str("(\"Yön\") + 30".into())
-        );
-        assert_eq!(num(layer(&big, 2).get("rotation").get("fallback")), 40.0);
+        assert_eq!(num(layer(&big, 2).get("rotation")), 40.0);
         assert_eq!(layer(&big, 0).get("unit"), &Json::Null);
         // The library's symbol is not changed.
         assert_eq!(num(layer(&sign, 0).get("size")), 10.0);

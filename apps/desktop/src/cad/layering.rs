@@ -24,7 +24,6 @@ use kentos_ui::widget::tree_view::RENAME;
 use kentos_ui::widget::{Menu, MenuButton, Tip, tip};
 
 use crate::app::{App, Message};
-use crate::module_surfaces::LayerEntry;
 
 /// Two presses on one row closer than this are a double click (KentOS UI's sash's).
 pub(crate) const DOUBLE_CLICK: Duration = Duration::from_millis(400);
@@ -94,8 +93,6 @@ pub enum Event {
     Move(usize, usize, kentos_ui::widget::tree_view::Place),
     /// Sıra ▸ (layer_order.rs).
     Order(String, crate::layer_order::Step),
-    /// Görünürlük ▸ Mobilde ▸ (layer_commands.rs, docs/adr/9198): the node on the mobile clients.
-    Mobile(String, kentos_commands::LayerMobile),
 }
 
 impl App {
@@ -148,19 +145,7 @@ impl App {
             .is_some_and(|(last, at)| *last == id && now.duration_since(*at) <= DOUBLE_CLICK);
         self.last_layer_press = (!double).then(|| (id.clone(), now));
         self.row_chosen(&id);
-        // In a CBS project one press on a layer makes it the layer drawn on and edited (docs/adr/9128), as a map's
-        // programs do; a CAD drawing keeps the double click, its layers being chosen far more often than drawn on.
-        let gis_layer = self.document.as_ref().is_some_and(|d| {
-            d.settings().project_type() == Some(kentos_commands::Workspace::Gis)
-                && d.model.layers().get(&id).is_some_and(|n| {
-                    n.kind == kentos_commands::LayerNodeType::Layer && n.service.is_none()
-                })
-        });
-        let active = self
-            .document
-            .as_ref()
-            .is_some_and(|d| d.model.layers().active() == id);
-        if double || (gis_layer && !active) {
+        if double {
             self.activate_row(&id);
         }
     }
@@ -189,10 +174,6 @@ impl App {
         }
         if let Event::Move(from, to, place) = event {
             self.layer_dropped(from, to, place);
-            return Task::none();
-        }
-        if let Event::Mobile(id, mobile) = event {
-            self.set_layer_mobile(&id, mobile);
             return Task::none();
         }
         if let Event::Order(id, step) = event {
@@ -305,11 +286,7 @@ impl App {
             | Event::RenameDone
             | Event::AddBeside(_) => {}
             // Handled above, before the drawing is borrowed.
-            Event::Duplicate(_)
-            | Event::Mobile(..)
-            | Event::Move(..)
-            | Event::Order(..)
-            | Event::MergeInto(_) => {}
+            Event::Duplicate(_) | Event::Move(..) | Event::Order(..) | Event::MergeInto(_) => {}
             Event::Snap(id, snap) => model.set_layer_snap(&id, snap),
             Event::SelectObjects(id) => {
                 let Some(node) = model.layers().get(&id) else {
@@ -465,70 +442,34 @@ impl App {
         })
     }
 
-    /// A node's count as the tree shows it (docs/adr/0211 §4): the objects that show and all of them, and
-    /// whether a filter leaves some out (a group: one of its layers'); a group sums its layers.
-    pub(crate) fn layer_counted(
-        &self,
-        doc: &crate::document::Document,
-        node: &LayerNode,
-    ) -> (usize, usize, bool) {
+    /// A node's count as the tree shows it: a layer's objects; a group sums its layers.
+    pub(crate) fn layer_counted(&self, doc: &crate::document::Document, node: &LayerNode) -> usize {
         match node.kind {
-            LayerNodeType::Layer => {
-                let total = doc.count(&node.id);
-                match node
-                    .filter
-                    .as_ref()
-                    .filter(|_| node.service.is_none())
-                    .and_then(|_| self.spatial.filter_counts(&node.id))
-                {
-                    Some((passed, _)) => (passed, total, true),
-                    None => (total, total, false),
-                }
-            }
-            LayerNodeType::Group => node.children.iter().fold((0, 0, false), |(s, t, f), c| {
-                let (cs, ct, cf) = self.layer_counted(doc, c);
-                (s + cs, t + ct, f || cf)
-            }),
+            LayerNodeType::Layer => doc.count(&node.id),
+            LayerNodeType::Group => node
+                .children
+                .iter()
+                .map(|c| self.layer_counted(doc, c))
+                .sum(),
         }
     }
 
-    /// The tree's count column: its usual width, or the widest “geçen / bütün” a filter makes (docs/adr/0211 §4).
+    /// The tree's count column: the widest count the drawing's objects can make, and room for the snowflake of a frozen
+    /// layer when one is.
     pub(crate) fn layer_count_width(&self, doc: &crate::document::Document) -> iced::Length {
-        // The badges a row puts before its count (funnel, snowflake, clock, link; `layer_node`), the most one row
-        // has, and whether a count reads “geçen / bütün”: a bound layer's “50000” was cut at the edge once.
-        fn walk(
-            nodes: &[LayerNode],
-            linked: &dyn Fn(&str) -> bool,
-            badges: &mut usize,
-            filtered: &mut bool,
-        ) {
-            for n in nodes {
-                let layer = n.kind == LayerNodeType::Layer;
-                let funnel = layer && n.filter.is_some() && n.service.is_none();
-                *filtered |= funnel;
-                let here = usize::from(funnel)
-                    + usize::from(n.frozen == Some(true))
-                    + usize::from(layer && n.time.is_some())
-                    + usize::from(linked(&n.id));
-                *badges = (*badges).max(here);
-                walk(&n.children, linked, badges, filtered);
-            }
+        fn frozen(nodes: &[LayerNode]) -> bool {
+            nodes
+                .iter()
+                .any(|n| n.frozen == Some(true) || frozen(&n.children))
         }
-        let sources = &doc.model.settings().sources;
-        let linked = |id: &str| sources.iter().any(|s| s.layer == id);
-        let (mut badges, mut filtered) = (0, false);
-        walk(
-            doc.model.layers().nodes(),
-            &linked,
-            &mut badges,
-            &mut filtered,
-        );
-        // The widest count the drawing's objects can make.
+        let badge = if frozen(doc.model.layers().nodes()) {
+            16.0
+        } else {
+            0.0
+        };
         let digits = doc.model.len().to_string().len();
-        let chars = if filtered { 2 * digits + 3 } else { digits };
         iced::Length::Fixed(
-            kentos_ui::theme::typography::scaled(4.0 + 16.0 * badges as f32 + 6.4 * chars as f32)
-                .max(44.0),
+            kentos_ui::theme::typography::scaled(4.0 + badge + 6.4 * digits as f32).max(44.0),
         )
     }
 

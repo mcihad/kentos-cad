@@ -18,8 +18,6 @@ use crate::arch::ArchState;
 use crate::arch_ext::*;
 use std::path::PathBuf;
 
-use kentos_launch::Module;
-
 use crate::app::{App, Message, Picker};
 use crate::files_testing::drive;
 use crate::recovery::Recovery;
@@ -43,13 +41,7 @@ fn send(app: &mut App, e: Event) {
 
 /// The shared cases' drawing with no underlay, opened in Mimari.
 fn opened() -> App {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
-        Settings::memory(),
-        Recovery::off(),
-    );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
+    let (mut app, _) = App::start_with(None, Settings::memory(), Recovery::off());
     let cases: serde_json::Value = serde_json::from_str(CASES).expect("the cases read");
     let mut setup = cases["setup"].clone();
     setup["settings"]["arch"]

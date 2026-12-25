@@ -1,4 +1,4 @@
-//! İki revizyonu karşılaştır (docs/adr/0576 §3; plan/gis.md `CBS-19`): what changed between a drawing as it is and
+//! İki revizyonu karşılaştır (docs/adr/0576 §3): what changed between a drawing as it is and
 //! the same drawing as it was.
 //!
 //! `cad.drawing.compare` pairs the objects of the drawing and of another state of it by their persistent ids and

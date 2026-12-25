@@ -62,35 +62,6 @@ pub(crate) fn after(delay: Duration, message: Message) -> iced::Task<Message> {
     iced::Task::perform(wait, |message| message.ok()).and_then(iced::Task::done)
 }
 
-/// The registered (tapu) area as the card shows it (the web's
-/// `deedAreaText`): the attribute as written, not parsed, rounded or
-/// converted, since it is the deed's value (CLAUDE.md §7, §23.1), with “m²”
-/// after a plain decimal number (a point or a comma); none when empty.
-pub(crate) fn deed_area_text(text: Option<&str>) -> Option<(String, bool)> {
-    let text = kentos_interaction::trim_white(text.unwrap_or(""));
-    if text.is_empty() {
-        return None;
-    }
-    let plain = plain_decimal(text);
-    Some((
-        if plain {
-            format!("{text} m²")
-        } else {
-            text.to_owned()
-        },
-        plain,
-    ))
-}
-
-/// Digits, then at most one point or comma and more digits (the web's `^\d+([.,]\d+)?$`).
-fn plain_decimal(text: &str) -> bool {
-    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
-    match text.split_once(['.', ',']) {
-        Some((whole, fraction)) => digits(whole) && digits(fraction),
-        None => digits(text),
-    }
-}
-
 /// A route's first and last measure in walked order (docs/adr/0224 §6); none without one.
 fn measure_span(e: &Entity) -> Option<(f64, f64)> {
     let paths = kentos_native_application::elevation::measure_paths(e);
@@ -108,63 +79,28 @@ pub struct Card {
     pub rows: Vec<(&'static str, String, bool)>,
 }
 
-/// The web's `content`: the card for `e`, its parcel rows too.
-#[cfg(test)]
+/// The web's `content`: the card for `e`.
 pub(crate) fn card(
     e: &Entity,
     model: &Model,
     format: &Format,
     color: impl Fn(&str) -> Color,
 ) -> Card {
-    card_with(e, model, format, color, true)
-}
-
-/// The card for `e`, its parcel rows with `parcels` (Ada, Mahalle, Nitelik, the deed's area and the parcel's number
-/// in the title: a map's programs and kentos-cad, module_surfaces.rs).
-pub fn card_with(
-    e: &Entity,
-    model: &Model,
-    format: &Format,
-    color: impl Fn(&str) -> Color,
-    parcels: bool,
-) -> Card {
     let base = e.base();
-    let attr = |key: &str| {
-        base.attrs
-            .get(key)
-            .filter(|v| !v.is_empty())
-            .map(String::as_str)
-    };
-    let parcel = |key: &str| if parcels { attr(key) } else { None };
     // An opening is named by its form (Kapı, Pencere, Niş …), as the drawing calls it.
     let kind = match e {
         Entity::Opening(o) => o.opening.form.label(),
         _ => kind_title(e.kind()),
     };
-    let title = match (
-        parcel("Parsel"),
-        base.label.as_deref().filter(|l| !l.is_empty()),
-    ) {
-        (Some(number), _) => format!("Parsel {number}"),
-        (None, Some(label)) => format!("{kind} {label}"),
-        (None, None) => kind.to_owned(),
+    let title = match base.label.as_deref().filter(|l| !l.is_empty()) {
+        Some(label) => format!("{kind} {label}"),
+        None => kind.to_owned(),
     };
     let layer = model.layers().get(&base.layer_id).map(|node| {
         let own = base.color.as_deref().unwrap_or(&node.style.color);
         (node.name.clone(), color(own))
     });
     let mut rows: Vec<(&'static str, String, bool)> = Vec::new();
-    for key in ["Ada", "Mahalle", "Nitelik"] {
-        if let Some(value) = parcel(key) {
-            rows.push((key, value.to_owned(), false));
-        }
-    }
-    // The registered (deed) area as written, beside the computed one.
-    let deed = deed_area_text(parcel("Tapu alanı (m²)"));
-    let has_deed = deed.is_some();
-    if let Some((text, plain)) = deed {
-        rows.push(("Tapu alanı", text, plain));
-    }
     rows.extend(building_rows(e, model, format));
     let (area, length) = measures(e);
     // A closed polyline's enclosed area is shown, while it has none of its own (docs/adr/0258 §1). A wall's
@@ -177,8 +113,7 @@ pub fn card_with(
         })
         .filter(|_| !matches!(e, Entity::Wall(_) | Entity::Space(_)));
     if let Some(area) = area {
-        let name = if has_deed { "Hesaplanan alan" } else { "Alan" };
-        rows.push((name, format.area(area), true));
+        rows.push(("Alan", format.area(area), true));
     }
     if let Entity::Polygon(p) = e {
         // A multi-part area's parts, and every part's holes (docs/adr/0143).
@@ -389,13 +324,7 @@ impl App {
         let at = self.viewport.cursor?;
         let [x, y] = self.viewport.camera.world_to_screen(at);
         let format = Format::of(doc.settings());
-        let card = card_with(
-            e,
-            &doc.model,
-            &format,
-            |value| self.drawing_color(value),
-            self.shows_parcel_rows(),
-        );
+        let card = card(e, &doc.model, &format, |value| self.drawing_color(value));
         let pointer = Point::new(x.round() as f32, y.round() as f32);
         // The first photo the store has decoded (attachments.rs).
         let photo = self
@@ -425,7 +354,7 @@ mod tests {
     use crate::app::Message;
     use crate::files_testing::app_with_drawing;
 
-    /// The demo drawing's parcel 4 (Ada 101, Parsel 7, one hole, on Parsel)
+    /// The demo drawing's area 4 (Ada 101, Parsel 7, one hole, on Parsel)
     /// and circle 5 (radius 3.25 m, on Bina).
     #[test]
     fn the_rows_are_the_webs_in_its_order() {
@@ -435,34 +364,10 @@ mod tests {
         let black = |_: &str| Color::BLACK;
         let parcel = doc.model.get(Slot(4)).expect("the parcel");
         let c = card(parcel, &doc.model, &format, black);
-        assert_eq!(c.title, "Parsel 7");
+        assert_eq!(c.title, "Kapalı alan 101/7");
         assert_eq!(c.layer.as_ref().map(|(n, _)| n.as_str()), Some("Parsel"));
         let names: Vec<&str> = c.rows.iter().map(|r| r.0).collect();
-        assert_eq!(names, ["Ada", "Alan", "Ada (delik)", "Çevre"]);
-        assert_eq!(c.rows[0].1, "101");
-        // The deed area as the deed says it (“118,5”, a decimal comma kept), beside the computed one.
-        let mut deed = parcel.clone();
-        deed.base_mut()
-            .attrs
-            .insert("Tapu alanı (m²)".into(), " 118,5 ".into());
-        let c = card(&deed, &doc.model, &format, black);
-        let rows: Vec<(&str, &str)> = c.rows.iter().map(|r| (r.0, r.1.as_str())).take(3).collect();
-        assert_eq!(rows[1], ("Tapu alanı", "118,5 m²"));
-        assert_eq!(rows[2].0, "Hesaplanan alan");
-        // Text that is not a plain number is shown as it is.
-        assert_eq!(
-            super::deed_area_text(Some("tapuda yok")),
-            Some(("tapuda yok".to_owned(), false))
-        );
-        assert_eq!(
-            super::deed_area_text(Some("723.525")),
-            Some(("723.525 m²".to_owned(), true))
-        );
-        assert_eq!(
-            super::deed_area_text(Some("723abc")),
-            Some(("723abc".to_owned(), false))
-        );
-        assert_eq!(super::deed_area_text(Some("  ")), None);
+        assert_eq!(names, ["Alan", "Ada (delik)", "Çevre"]);
         // A multi-part area: its parts, and every part's holes (docs/adr/0143).
         let Entity::Polygon(mut two) = parcel.clone() else {
             panic!("an area");
@@ -478,9 +383,9 @@ mod tests {
         let rows: Vec<(&str, &str)> = c.rows.iter().map(|r| (r.0, r.1.as_str())).collect();
         assert_eq!(
             rows.iter().map(|r| r.0).collect::<Vec<_>>(),
-            ["Ada", "Alan", "Parça", "Ada (delik)", "Çevre"]
+            ["Alan", "Parça", "Ada (delik)", "Çevre"]
         );
-        assert_eq!((rows[2].1, rows[3].1), ("2", "2"));
+        assert_eq!((rows[1].1, rows[2].1), ("2", "2"));
         let circle = doc.model.get(Slot(5)).expect("the circle");
         let c = card(circle, &doc.model, &format, black);
         assert_eq!(c.title, "Daire");

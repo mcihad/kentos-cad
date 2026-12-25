@@ -1,6 +1,6 @@
 //! An extension's panel, `ui/<id>.panel.json` (docs/adr/8057 §24): what a dock shows of it, declared in the package,
 //! drawn by KentOS with its own components. The extension's code never gets a widget or a toolkit type (a plugin
-//! ecosystem's lesson in plan/eklenti.md: 58 % of its plugins were left behind when its toolkit changed).
+//! ecosystem's lesson: 58 % of its plugins were left behind when its toolkit changed).
 //!
 //! A button runs one of the extension's commands (`entrypoints.commands`) with the panel's values as its parameters
 //! (`ctx.params`, by each input's id); the rows the command answers fill the panel's table. The command runs as any
@@ -209,7 +209,7 @@ pub enum Component {
         #[serde(default, rename = "onChange")]
         on_change: Option<String>,
     },
-    /// A point of the drawing (docs/adr/8057 §57): typed as `x, y` or picked on the map with "Haritadan seç" (snaps
+    /// A point of the drawing (docs/adr/8057 §57): typed as `x, y` or picked on the map with "Çizimden seç" (snaps
     /// apply); its value `[x, y]` in the drawing's plane, metres, none when empty.
     PointPicker {
         id: String,
@@ -222,7 +222,7 @@ pub enum Component {
         #[serde(default, rename = "onChange")]
         on_change: Option<String>,
     },
-    /// A line or an area drawn on the map (docs/adr/8057 §62): "Haritada çiz" draws it with KentOS's capture (snaps
+    /// A line or an area drawn on the map (docs/adr/8057 §62): "Çizimde çiz" draws it with KentOS's capture (snaps
     /// apply, Esc leaves the field as it was), its ✕ empties it; its value the shape as GeoJSON in the drawing's plane
     /// (a rectangle a Polygon of its corners, a circle a Polygon of 64 chords with `circle`), none when empty.
     ShapePicker {

@@ -1,13 +1,8 @@
-//! The drawing's text over the scene (docs/adr/0055): text objects,
-//! dimension values and object labels, as the web's overlay draws them
-//! (`drawLabels`). Which of them a view
+//! The drawing's text over the scene (docs/adr/0055): text objects and
+//! dimension values. Which of them a view
 //! shows and where comes from the shared geometry store
-//! ([`Spatial::labels`]: visible layer, box in view, size on screen, the
-//! label style's scale range and smallest feature); strings, sizes and
-//! colours from the object and its layer's label style, or the web's
-//! default for its kind. Labels are thinned where they would cover one
-//! another (8 px cells, as on the web); text objects and dimension values
-//! always draw. Everything is in the project's typeface
+//! ([`Spatial::labels`]: visible layer, box in view, size on screen);
+//! strings, sizes and colours from the object and its layer. Everything is in the project's typeface
 //! (drawing_fonts.rs) with a halo of the drawing area's colour.
 //!
 //! The picture is kept while the view, the drawing and the colours stay;
@@ -26,13 +21,12 @@ use iced::widget::canvas::{self, Frame, LineJoin, Path, Stroke};
 use iced::{
     Color, Element, Fill, Font, Pixels, Point, Rectangle, Renderer, Size, Theme, Vector, mouse,
 };
-use kentos_commands::{DrawingFont, Entity, LabelInk};
+use kentos_commands::{DrawingFont, Entity};
 use kentos_domain::{Document, Slot};
-use kentos_geometry_core::labels::engine::{HIDDEN, MASKED, PINNED, UNPLACED};
 use kentos_geometry_core::store::quick::QuickHasher;
 use kentos_geometry_core::text::paragraph::{self, Run, Script, advance};
 use kentos_interaction::spatial::LabelParts;
-use kentos_interaction::spatial::{Grow, LabelSize, default_label};
+use kentos_interaction::spatial::{Grow, LabelSize};
 use kentos_interaction::{Format, LabelSpot, Spatial, Vec2};
 use kentos_native_application::geometry::core_runs;
 use kentos_render_wgpu::Camera;
@@ -144,11 +138,7 @@ impl Spots {
                 (spots.clone(), *at, *placing)
             }
             Some((_, same, spots, asked, at, placing))
-                if moving
-                    && *same == content
-                    && inside(asked)
-                    && near(*at)
-                    && (!spots.survey_names || *at == scale) =>
+                if moving && *same == content && inside(asked) && near(*at) =>
             {
                 (spots.clone(), *at, *placing)
             }
@@ -177,53 +167,19 @@ pub fn layer<'a>(
     preview: Option<Preview>,
     mode: ColorMode,
     size: LabelSize,
-    lift: f32,
     engine: Engine,
     shows: Option<&kentos_domain::LayerTree>,
 ) -> Element<'a, Message> {
     build(
-        doc,
-        drawing,
-        spatial,
-        kept,
-        camera,
-        canvas,
-        palette,
-        format,
-        hidden,
-        preview,
-        Some(lift),
-        mode,
-        size,
-        engine,
-        shows,
+        doc, drawing, spatial, kept, camera, canvas, palette, format, hidden, preview, true, mode,
+        size, engine, shows,
     )
 }
 
-/// The bound layers' sources, by what they were when the layer last matched them (docs/adr/0533 §4): their id,
-/// revision and the area a part holds. A label cache that did not hold them would show a placing made against a
-/// source's other revision until the next unrelated change.
-pub fn sources_key(doc: &Document) -> Vec<(String, String, Option<[u64; 4]>)> {
-    doc.settings()
-        .sources
-        .iter()
-        .map(|s| {
-            (
-                s.id.clone(),
-                s.revision.clone(),
-                s.extent.map(|e| e.map(f64::to_bits)),
-            )
-        })
-        .collect()
-}
-
-/// What the label engine is asked besides the labels (docs/adr/0212 §4):
-/// the unplaced and the hidden too, pinned ones outlined; the main view's
-/// labels are kept for the tools' hit test.
+/// How the texts are asked for and drawn.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Engine {
-    pub options: kentos_geometry_core::store::placing::PlaceOptions,
-    pub pinned: bool,
+    /// The main view's: an unchanged object's texts are not read again (docs/adr/0786 §1).
     pub keep: bool,
     /// The view is moving (a pan, the wheel): the last placing is kept until it settles (docs/adr/0597).
     pub moving: bool,
@@ -263,7 +219,7 @@ pub fn lens_layer<'a>(
         format,
         hidden,
         preview,
-        None,
+        false,
         mode,
         size,
         Engine {
@@ -273,28 +229,6 @@ pub fn lens_layer<'a>(
             ..engine
         },
         None,
-    )
-}
-
-/// A data layer's labels (docs/adr/9101 §6): its read's objects in a document of their own, placed as the drawing's
-/// are, without the area's grid north, scale bar or axes; `read` tells one read from another.
-#[allow(clippy::too_many_arguments)]
-pub fn data_layer<'a>(
-    doc: &'a Document,
-    read: u64,
-    spatial: &Spatial,
-    kept: &Spots,
-    camera: &Camera,
-    canvas: Canvas,
-    palette: &Palette,
-    format: &Format,
-    mode: ColorMode,
-    size: LabelSize,
-    engine: Engine,
-) -> Element<'a, Message> {
-    build(
-        doc, read, spatial, kept, camera, canvas, palette, format, None, None, None, mode, size,
-        engine, None,
     )
 }
 
@@ -325,7 +259,7 @@ fn build<'a>(
     format: &Format,
     hidden: Option<Slot>,
     preview: Option<Preview>,
-    map_marks: Option<f32>,
+    screen_marks: bool,
     mode: ColorMode,
     size: LabelSize,
     engine: Engine,
@@ -340,25 +274,12 @@ fn build<'a>(
         hidden.map(|s| s.0),
     )
         .hash(&mut key);
-    // How the text is sized on screen, the output scale a plot size reads (docs/adr/0205 §5); what the label
-    // engine is asked (docs/adr/0212 §4).
+    // How the text is sized on screen, the output scale a plot size reads (docs/adr/0205 §5).
     let asked = Engine {
         moving: false,
         ..engine
     };
     format!("{size:?}{asked:?}").hash(&mut key);
-    // The bound layers' sources as the layers last matched them, and the part they hold (docs/adr/0533 §4): a
-    // read that changes a label's text or place counts, whatever the change's counter says.
-    sources_key(doc).hash(&mut key);
-    // The time slider's window: its temporal layers' labels come and go (docs/adr/0210 §6).
-    format!("{:?}", spatial.store().time_window()).hash(&mut key);
-    // Nokta adları and Nokta kodları: points' texts (docs/adr/1540).
-    spatial.point_texts().hash(&mut key);
-    // The texts worked out again without a drawing change (an extension's answers, docs/adr/8057 §8): before, the
-    // labels kept their old place and words until the next pan, zoom or edit.
-    spatial.texts_version().hash(&mut key);
-    // The rows round a part that hold room for its labels (docs/adr/0578 §1): they arrive after the layer.
-    spatial.store().ghost_count(None).hash(&mut key);
     // A twisted view lays its text out upright and turns it as a picture (docs/adr/0285 §2).
     camera.twist.to_bits().hash(&mut key);
     // Kat görünümü (docs/adr/0715): what it hides, and what it draws otherwise (a roof its eaves alone, docs/adr/8044 §3),
@@ -420,7 +341,6 @@ fn build<'a>(
                 Vec2::new(view.max_x, view.max_y),
                 camera.scale,
                 size,
-                engine.options,
                 engine.keep,
                 shows,
                 true_size.then(|| cells_near(&view)),
@@ -442,10 +362,6 @@ fn build<'a>(
     // typed; the colours, the typeface and the number formats (a dimension's text).
     let mut look = DefaultHasher::new();
     content.hash(&mut look);
-    if spots.survey_names {
-        // A cached picture scaled during a wheel gesture would scale the marker-to-name gap as well.
-        camera.scale.to_bits().hash(&mut look);
-    }
     if let Some(p) = &preview {
         p.text.hash(&mut look);
         format!("{:?}", p.runs).hash(&mut look);
@@ -464,7 +380,7 @@ fn build<'a>(
     level_version.hash(&mut look);
     let faded: Rc<std::collections::HashSet<u32>> =
         Rc::new(level_looks.faded.iter().copied().collect());
-    map_marks.map(f32::to_bits).hash(&mut look);
+    screen_marks.hash(&mut look);
     format!("{format:?}").hash(&mut look);
     let look = look.finish();
     look.hash(&mut key);
@@ -491,7 +407,7 @@ fn build<'a>(
     let labels = Labels {
         doc,
         map_layer_colors: None,
-        own_colors: own_colors(doc),
+        own_colors: true,
         spots,
         view: *camera,
         camera: Cell::new(*camera),
@@ -502,11 +418,9 @@ fn build<'a>(
         fence: None,
         current: Cell::new(None),
         faded,
-        map_marks,
-        ghost_axes: engine.ghost_axes
-            && kentos_interaction::ground::geographic_system(doc.settings()).is_none(),
+        screen_marks,
+        ghost_axes: engine.ghost_axes,
         preview: preview.map(Rc::new),
-        pinned: engine.pinned,
         turned,
         true_size,
         bands: RefCell::new(Vec::new()),
@@ -540,9 +454,7 @@ fn build<'a>(
 /// Labels as one part (a sheet's map's, a measurement's).
 pub(crate) fn parts_of(spots: Vec<(LabelSpot, Grow)>) -> Shown {
     Rc::new(LabelParts {
-        survey_names: false,
         parts: vec![spots.into()],
-        placed: Rc::new([]),
     })
 }
 
@@ -606,11 +518,6 @@ impl Colors {
         }
     }
 
-    /// The canvas's accent: a pinned label's outline (docs/adr/0212 §4).
-    fn accent(&self) -> Color {
-        Color::from_rgb8(0xf2, 0xb6, 0x32)
-    }
-
     /// A colour the drawing names (a layer's, an object's, a run's) as the mode shows it.
     fn named(&self, name: &str) -> Option<Color> {
         self.palette.resolve(name).map(|c| self.shown(color(c)))
@@ -663,30 +570,6 @@ pub fn colors(canvas: Canvas, palette: &Palette) -> Colors {
     }
 }
 
-/// The look of the label engine's label being drawn (docs/adr/0212 §3.8).
-struct Placed {
-    slot: Slot,
-    color: Color,
-    /// Its halo's width (px) and colour; none with a filled background.
-    halo: Option<(f32, Color)>,
-    font: Font,
-    /// Its shadow's offset on screen (px) and colour.
-    shadow: Option<(f32, f32, Color)>,
-    background: Option<Backdrop>,
-    callout: Color,
-    manhattan: bool,
-    /// Outlined: pinned, with Sabit etiketleri vurgula on.
-    pinned: bool,
-}
-
-/// A shape behind a placed label.
-struct Backdrop {
-    shape: kentos_commands::LabelShape,
-    fill: Option<Color>,
-    stroke: Option<Color>,
-    pad: f32,
-}
-
 struct Labels<'a> {
     doc: &'a Document,
     map_layer_colors: Option<&'a HashMap<String, String>>,
@@ -710,15 +593,12 @@ struct Labels<'a> {
     current: Cell<Option<Slot>>,
     /// The objects of the level drawn faint under the active one (docs/adr/0715 §2): their words faint as their lines.
     faded: Rc<std::collections::HashSet<u32>>,
-    /// Grid north and the scale bar, or the axes, over the text (not in Büyüteç's window):
-    /// how far the scale bar is lifted over the map services' credits.
-    map_marks: Option<f32>,
+    /// The axes' icon and 0,0's mark over the text (not in Büyüteç's window).
+    screen_marks: bool,
     /// The ghost axes' names and 0,0's mark are drawn with the marks (docs/adr/9396): asked, and not on a map of degrees.
     ghost_axes: bool,
     /// A multi-line text being written or edited, over the rest (docs/adr/0182 §4).
     preview: Option<Rc<Preview>>,
-    /// Sabit etiketleri vurgula (docs/adr/0212 §4): pinned labels outlined.
-    pinned: bool,
     /// A twisted view (docs/adr/0285 §2): the text is laid out on `view`, the same view with the
     /// north up over the box round the turned area, and drawn turned by the twist as a picture;
     /// the area's own camera draws the marks. None with the north up.
@@ -814,10 +694,9 @@ pub fn paint_in_map(
         fence: Some(fence),
         current: Cell::new(None),
         faded,
-        map_marks: None,
+        screen_marks: false,
         ghost_axes: false,
         preview: None,
-        pinned: false,
         turned: None,
         true_size: false,
         bands: RefCell::new(Vec::new()),
@@ -870,13 +749,8 @@ pub fn texts_on_screen(
         DrawingFont::Barlow,
         Format::default(),
         None,
-        own_colors(doc),
+        true,
     )
-}
-
-/// Whether the drawing area paints a drawing's texts in their own colours: a CAD drawing's (docs/adr/8053 §14).
-fn own_colors(doc: &Document) -> bool {
-    doc.settings().workspace == Some(kentos_commands::Workspace::Cad)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -910,10 +784,9 @@ fn collect(
         fence,
         current: Cell::new(None),
         faded: Rc::default(),
-        map_marks: None,
+        screen_marks: false,
         ghost_axes: false,
         preview: None,
-        pinned: false,
         turned: None,
         true_size: false,
         bands: RefCell::new(Vec::new()),
@@ -1023,7 +896,7 @@ impl canvas::Program<Message> for Labels<'_> {
                     view: &self.view,
                 });
                 if let Some(sink) = sink {
-                    sink.publish(self.view.map_px());
+                    sink.publish(self.view.scale);
                 }
                 return;
             };
@@ -1045,7 +918,7 @@ impl canvas::Program<Message> for Labels<'_> {
                 });
             });
             if let Some(sink) = sink {
-                sink.publish(self.view.map_px());
+                sink.publish(self.view.scale);
             }
             self.marks_of(frame, &area);
         })]
@@ -1059,8 +932,6 @@ enum Anchor {
     LeftBaseline,
     /// Middle, on the baseline (dimension values).
     CenterBaseline,
-    /// Middle, halfway up (the label engine's lines and letters, docs/adr/0212 §3.8).
-    CenterMiddle,
 }
 
 /// One text to draw: at a point on screen, turned by `angle` radians
@@ -1448,19 +1319,16 @@ impl<I: Ink> Ink for Counted<'_, I> {
 }
 
 /// The band of a text too small to read: `length` long and 0.6 of its size thick (a pixel at least, in eighths of
-/// one so that bands of a colour stroke together), over its baseline or about its middle as its anchor puts it,
+/// one so that bands of a colour stroke together), over its baseline as its anchor puts it,
 /// turned as it is; its colour faint.
 fn band(piece: &Piece<'_>, length: f32) -> Band {
     let length = length.max(1.0);
     let thick = ((piece.size * 0.6).max(1.0) * 8.0).round() / 8.0;
     let x0 = match piece.anchor {
         Anchor::LeftBaseline => 0.0,
-        Anchor::CenterBaseline | Anchor::CenterMiddle => -length / 2.0,
+        Anchor::CenterBaseline => -length / 2.0,
     };
-    let y = match piece.anchor {
-        Anchor::LeftBaseline | Anchor::CenterBaseline => -thick / 2.0,
-        Anchor::CenterMiddle => 0.0,
-    };
+    let y = -thick / 2.0;
     let (sin, cos) = piece.angle.sin_cos();
     let at = |x: f32, y: f32| {
         Point::new(
@@ -1723,11 +1591,7 @@ mod tests;
 
 mod paint;
 
-mod placed;
-
-/// A label as its style draws it, for the Etiketler window (docs/adr/9186).
-mod example;
-pub use example::example;
+mod bands;
 
 mod ink;
 use ink::*;

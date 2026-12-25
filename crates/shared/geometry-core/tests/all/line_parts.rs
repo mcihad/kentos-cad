@@ -278,24 +278,3 @@ fn edits_that_run_along_one_path_refuse_a_multi_part_polyline() {
     assert_eq!(joined.groups.len(), 1);
     assert_eq!(joined.skipped.len(), 1);
 }
-
-#[test]
-fn toplu_alan_takes_a_part_as_a_path_of_its_own() {
-    use kentos_geometry_core::ops::polygonize::polygonize;
-    // Two strips meeting end to end close nothing, and where they meet is no free end.
-    let corner = Shape::Polyline {
-        pts: Coords::plane(vec![v(0.0, 0.0), v(10.0, 0.0)]),
-        bulges: None,
-        holes: None,
-        parts: Some(vec![Part {
-            pts: Coords::plane(vec![v(10.0, 0.0), v(10.0, 10.0)]),
-            bulges: None,
-            holes: None,
-        }]),
-        closed: false,
-        widths: None,
-    };
-    let found = polygonize(&[Entity::new(corner)], &[], false);
-    assert!(found.regions.is_empty());
-    assert_eq!(found.free_ends, vec![v(0.0, 0.0), v(10.0, 10.0)]);
-}

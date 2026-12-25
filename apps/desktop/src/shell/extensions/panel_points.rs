@@ -1,5 +1,5 @@
-//! A panel's point picker (docs/adr/8057 §57, plan/eklenti.md ADIM 22's "panelden harita seçimi"): its field takes a
-//! point typed as `x, y`, or Haritadan seç picks one on the map as the processing window's point parameters do
+//! A panel's point picker (docs/adr/8057 §57, plan/eklenti.md ADIM 22's "panelden nokta seçimi"): its field takes a
+//! point typed as `x, y`, or Çizimden seç picks one on the map as the processing window's point parameters do
 //! (`PickPoint`: snaps apply, the command line says for which field, Esc leaves the field as it was). The point
 //! picked is the field's words to the millimetre and a change: its `onChange` command runs.
 //!
@@ -26,7 +26,7 @@ pub(crate) struct PointPick {
     pub(crate) field: String,
 }
 
-/// A point picker's field and its Haritadan seç, as the form draws them: the processing window's pick (its target
+/// A point picker's field and its Çizimden seç, as the form draws them: the processing window's pick (its target
 /// icon), the words on hover. A captioned button left the field a few pixels in a narrow dock (real window, 16 November
 /// 2026: "x, y" cut to its first letter in a 300-pixel dock).
 pub(super) fn point_field<'a>(
@@ -54,7 +54,7 @@ pub(super) fn point_field<'a>(
     let pick = super::panel_view::keyed(
         tip(
             pick,
-            Tip::new("Haritadan seç").body("Noktayı haritada gösterin (kenetlenir); Esc vazgeçer."),
+            Tip::new("Çizimden seç").body("Noktayı çizimde gösterin (kenetlenir); Esc vazgeçer."),
             iced::widget::tooltip::Position::Top,
         ),
         press,
@@ -65,7 +65,7 @@ pub(super) fn point_field<'a>(
         .into()
 }
 
-/// A shape picker's field (docs/adr/8057 §62): what was drawn in words, Haritada çiz and ✕.
+/// A shape picker's field (docs/adr/8057 §62): what was drawn in words, Çizimde çiz and ✕.
 pub(super) fn shape_field<'a>(
     p: &'a OpenPanel,
     id: &'a str,
@@ -93,8 +93,8 @@ pub(super) fn shape_field<'a>(
     let draw = super::panel_view::keyed(
         tip(
             draw,
-            Tip::new("Haritada çiz").body(
-                "Şekli haritada çizin (kenetlenir); Enter ya da çift tık bitirir, Esc vazgeçer.",
+            Tip::new("Çizimde çiz").body(
+                "Şekli çizimde çizin (kenetlenir); Enter ya da çift tık bitirir, Esc vazgeçer.",
             ),
             iced::widget::tooltip::Position::Top,
         ),
@@ -153,7 +153,7 @@ pub(crate) fn shape_words(shape: &serde_json::Value) -> String {
 }
 
 impl App {
-    /// Haritadan seç on panel `at`'s point picker `id`: a point is picked on the map, snaps applying; the command line
+    /// Çizimden seç on panel `at`'s point picker `id`: a point is picked on the map, snaps applying; the command line
     /// names the panel and the field.
     pub(super) fn ext_panel_pick_point(&mut self, at: usize, id: &str) -> Task<Message> {
         let Some(panel) = self.extensions.panels.get(at) else {
@@ -183,7 +183,7 @@ impl App {
         Task::none()
     }
 
-    /// Haritada çiz on panel `at`'s shape picker `id`: the shape its definition asks for drawn on the map with KentOS's
+    /// Çizimde çiz on panel `at`'s shape picker `id`: the shape its definition asks for drawn on the map with KentOS's
     /// capture (a map tool's), snaps applying; the command line names the panel and the field.
     pub(super) fn ext_panel_draw_shape(&mut self, at: usize, id: &str) -> Task<Message> {
         use kentos_extensions::ui_panel::PickShape;
@@ -481,7 +481,7 @@ mod tests {
         assert_eq!(p.invalid.as_ref().map(|(id, _)| id.as_str()), Some("alan"));
     }
 
-    /// Haritadan seç: the pick is the window's tool; the point picked is the field's words, Esc leaves them.
+    /// Çizimden seç: the pick is the window's tool; the point picked is the field's words, Esc leaves them.
     #[test]
     fn a_point_picked_on_the_map_is_the_fields() {
         let mut app = crate::files_testing::app_with_drawing();

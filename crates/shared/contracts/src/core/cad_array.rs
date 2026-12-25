@@ -1,8 +1,8 @@
 //! The array command of the product command catalog (docs/adr/0047): copies
 //! of objects named by their persistent ids laid out in rows and columns, or
 //! around a centre, as one undo step. The Dizi and Kutupsal dizi tools write
-//! through `cad.entities.array` on the web and on
-//! the desktop (`crates/native/application`); both pass the shared cases in
+//! through `cad.entities.array` on
+//! the desktop (`crates/native/application`); it passes the shared cases in
 //! `fixtures/commands/v1`.
 //!
 //! The array is typed by what the tools ask for (rows, columns and their

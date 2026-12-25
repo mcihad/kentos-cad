@@ -1,4 +1,4 @@
-//! The curve constructions of the product command catalog (docs/adr/0289; plan/cad.md CAD-EDIT-03): Daire's,
+//! The curve constructions of the product command catalog (docs/adr/0289): Daire's,
 //! Yay's and Elips's methods asked for by what they are made of (two or three points, tangent objects, a start,
 //! a centre, an angle, a chord, a radius, a direction, an object's end to continue from, axis ends), so that
 //! Python and an agent take the same circle, arc or ellipse the tools take without working the geometry out

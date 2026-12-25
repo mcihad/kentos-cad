@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The geometry's own copies of the linear algebra base only become rarer (docs/adr/9406 §4, plan/geometri.md GM-07).
+"""The geometry's own copies of the linear algebra base only become rarer (docs/adr/9406 §4).
 
 Three things are counted in the computing crates, outside test code; a count never grows:
 

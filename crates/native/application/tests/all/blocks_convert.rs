@@ -264,11 +264,6 @@ fn root_links_expressions_and_layer_schema_are_not_a_narrow_copy_links_count() {
     let mut doc = open(raw);
     let r = input(&doc);
     refused(&mut doc, r, "geometry");
-    let mut raw = fixture();
-    raw["settings"]["workspace"] = json!("gis");
-    let mut doc = open(raw);
-    let r = input(&doc);
-    refused(&mut doc, r, "CBS");
 }
 
 #[test]

@@ -1,4 +1,4 @@
-//! `cad.constraints.query` v1 (docs/adr/0335 §1; AutoCAD's constraint bar and parameter manager, read only): the
+//! `cad.constraints.query` v1 (docs/adr/0335 §1): the
 //! drawing's constraints with their Turkish names, what each dimension measures now and whether each holds, the
 //! parameters and the solver's diagnosis of the drawing as it is; optionally only the constraints naming some objects,
 //! only some constraints by id or only the architectural bonds, each with the value it keeps (docs/adr/0780 §2).

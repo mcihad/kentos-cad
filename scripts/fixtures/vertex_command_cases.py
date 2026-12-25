@@ -164,10 +164,6 @@ WRONG_EDGE = ("Köşe eklemenin yeri bir kenarın ortası (mid) ya da kenar üze
               "dönüştürmenin yeri kenarın ortasıdır.")
 HOLE_EDIT = "Deliğin köşe ve kenarları bu işlemle değişmez; deliği tutamacıyla sürükleyin ya da Patlat'la düzenleyin."
 NO_PLACE = "Nesnede verilen yer yok: parça, köşe ya da kenar sırası nesnenin dışında."
-NEIGHBOUR_LOCKED = "Kilitli katmandaki {} komşu nesne değişmedi; ortak sınır ayrıldı."
-# ADR 1261: with topology.stopOnLocked a locked neighbour refuses the whole edit.
-SHARED_LOCKED = "Ortak sınır kilitli katmandaki {} komşu nesneyle paylaşılıyor; hiçbir şey yazılmadı. Kilidi açın ya da Topolojik düzenleme › Kilitli komşuda durdur seçeneğini kapatın."
-NEIGHBOUR_INVALID = "{} komşu nesne geçersiz kalacağı için değişmedi (açık yolda 2'den, halkada 3'ten az köşe)."
 LABELS = {"remove": "Köşe sil", "insert": "Köşe ekle", "straighten": "Düz kenar yap", "arc": "Yaya dönüştür",
           "width": "Kenar genişliği"}
 ARC_ONLY_POINT = "Yayın geçeceği nokta yalnız Yaya dönüştür'de (arc) verilir."
@@ -305,55 +301,10 @@ def bent(p, k, bulge):
 
 # ── Topolojik düzenleme ───────────────────────────────────────────────────────────────────────────────────────────
 
-def follow(edited_id, change):
-    """The shown neighbours put right by one change, in the drawing's order; how many are locked, how many would be
-    left invalid (a ring of fewer than three vertices, an open path of fewer than two)."""
-    out, locked, invalid = [], 0, 0
-    for e in ENTITIES:
-        if e["id"] == edited_id or e["kind"] not in ("line", "polyline", "polygon"):
-            continue
-        p = path_of(e)
-        n = len(p.pts)
-        count = n if p.closed else n - 1
-        new = None
-        if change[0] == "insert":
-            _, a, b, at = change
-            for k in reversed(range(count)):
-                u, w = p.pts[k], p.pts[(k + 1) % n]
-                if {u, w} == {a, b} and p.bulges[k] == 0:
-                    new = inserted(new or p, k, at, [0, 0])
-        elif change[0] == "bulge":
-            _, a, b, was, to = change
-            for k in range(count):
-                u, w = p.pts[k], p.pts[(k + 1) % n]
-                if (u, w) == (a, b) and p.bulges[k] == was:
-                    new = bent(new or p, k, to)
-                elif (u, w) == (b, a) and p.bulges[k] == -was:
-                    new = bent(new or p, k, -to if to else 0)
-        else:
-            _, at, before, after = change
-            for k in range(n):
-                if p.pts[k] != at or (not p.closed and k in (0, n - 1)):
-                    continue
-                around = (p.pts[(k - 1) % n], p.pts[(k + 1) % n])
-                if around in ((before, after), (after, before)):
-                    new = "invalid" if n - 1 < (3 if p.closed else 2) else removed(p, k)
-                    break
-        if new is None:
-            continue
-        if e["layerId"] in LOCKED_LAYERS:
-            locked += 1
-        elif new == "invalid":
-            invalid += 1
-        else:
-            out.append(new.entity(e, per_edge=True))
-    return out, locked, invalid
-
-
 # ── The command ───────────────────────────────────────────────────────────────────────────────────────────────────
 
-def edited(i, action, index, part=0, topology=False, t=None):
-    """The object after the action and the neighbours following it; None when nothing changes. `t`: Köşe ekle at
+def edited(i, action, index, part=0, t=None):
+    """The object after the action; None when nothing changes. `t`: Köşe ekle at
     that fraction of a straight edge's chord, not at its middle."""
     e = BY_ID[i]
     whole = path_of(e)
@@ -361,7 +312,6 @@ def edited(i, action, index, part=0, topology=False, t=None):
     n = len(p.pts)
     if action == "remove":
         new = removed(p, index)
-        change = ("remove", p.pts[index], p.pts[(index - 1) % n], p.pts[(index + 1) % n])
     elif action == "insert":
         a, b, bulge = p.pts[index], p.pts[(index + 1) % n], p.bulges[index]
         if t is None:
@@ -373,7 +323,6 @@ def edited(i, action, index, part=0, topology=False, t=None):
         assert bulge in (0, 1)
         half = tan_(math.pi / 2 / 4) if bulge == 1 else 0
         new = inserted(p, index, at, [half, half])
-        change = ("insert", a, b, at)
     else:
         was = p.bulges[index]
         if action == "straighten":
@@ -383,13 +332,11 @@ def edited(i, action, index, part=0, topology=False, t=None):
         if (action == "straighten") == (was == 0):
             return None
         new = bent(p, index, to)
-        change = ("bulge", p.pts[index], p.pts[(index + 1) % n], was, to)
     if part:
         out = {**e, "parts": [{"pts": [P(*q) for q in new.pts]} if k == part - 1 else q for k, q in enumerate(e["parts"])]}
     else:
         out = new.entity(e)
-    follows, locked, invalid = follow(i, change) if topology else ([], 0, 0)
-    return [out] + follows, locked, invalid
+    return [out]
 
 
 # ── docs/adr/0288 ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -423,7 +370,7 @@ def bulge_of_radius(a, b, r):
     return -k if r < 0 else k
 
 
-def bent_case(name, i, index, through=None, radius=None, topology=False, undo=False):
+def bent_case(name, i, index, through=None, radius=None, undo=False):
     """Yaya dönüştür through a point or with a radius: the edge's bulge as the arc's."""
     e = BY_ID[i]
     p = path_of(e)
@@ -436,17 +383,12 @@ def bent_case(name, i, index, through=None, radius=None, topology=False, undo=Fa
         inp["through"] = P(*through)
     if radius is not None:
         inp["radius"] = num(radius)
-    if topology:
-        inp["topology"] = {}
     if to == was:
         return {"name": name, "steps": [{"op": "execute", "input": inp,
                                           "result": completed({"changed": [], "ids": [], "revision": "$current"}),
                                           "expect": UNCHANGED}]}
     new = bent(p, index, to)
     changed = [new.entity(e)]
-    if topology:
-        follows, _, _ = follow(i, ("bulge", a, b, was, to))
-        changed += follows
     ids = [c["id"] for c in changed]
     steps = [{"op": "execute", "input": inp,
               "result": completed({"changed": [UID(k) for k in ids], "ids": ids, "revision": "$current"}),
@@ -536,37 +478,16 @@ def joined(p, k):
     return bulge, None
 
 
-def join_case(name, i, index, topology=False, tol=JOIN_TOL, undo=False):
+def join_case(name, i, index, tol=JOIN_TOL, undo=False):
     p = path_of(BY_ID[i])
     inp = {"uid": UID(i), "action": "remove", "place": vertex(index)}
     if tol is not None:
         inp["joinArcs"] = tol
-    if topology:
-        inp["topology"] = {}
     bulge, why = joined(p, index) if tol is not None else (None, None)
     new = removed(p, index)
     if bulge is not None:
         new.bulges[(index - 1) % len(new.pts)] = float(bulge)
     changed = [new.entity(BY_ID[i])]
-    if topology:
-        prev, nxt, at = p.pts[index - 1], p.pts[index + 1], p.pts[index]
-        for e in ENTITIES:
-            if e["id"] == i or e["kind"] not in ("polyline", "polygon"):
-                continue
-            q = path_of(e)
-            m = len(q.pts)
-            for k in range(m):
-                if q.pts[k] != at or (not q.closed and k in (0, m - 1)):
-                    continue
-                around = (q.pts[(k - 1) % m], q.pts[(k + 1) % m])
-                if around not in ((prev, nxt), (nxt, prev)):
-                    continue
-                arcs = q.bulges[(k - 1) % m] != 0 and q.bulges[k] != 0
-                follow_ = removed(q, k)
-                if bulge is not None and arcs:
-                    follow_.bulges[(k - 1) % (m - 1)] = float(bulge if around[0] == prev else -bulge)
-                changed.append(follow_.entity(e, per_edge=True))
-                break
     warnings = [{**warning("arcs_not_joined", why), "path": "joinArcs"}] if why else []
     ids = [c["id"] for c in changed]
     steps = [{"op": "execute", "input": inp,
@@ -588,7 +509,6 @@ def adr_5000_cases():
         join_case("Yayları birleştir: merkezleri ayrık yaylar birleşmez, kenar düz; arcs_not_joined uyarısı ayrımı söyler", 20, 1),
         join_case("Yayları birleştir: ters yönlere dönen yaylar birleşmez", 21, 1),
         join_case("Yayları birleştir: birlikte tam daireyi aşan yaylar birleşmez", 22, 1),
-        join_case("Topoloji: aynı iki yayı ters yönde paylaşan komşu da tek yay alır (−6/7); ortak sınır bozulmaz", 19, 1, topology=True),
         refused("Yayları birleştirme toleransı yalnız Köşeyi sil'de", {"uid": UID(19), "action": "insert", "place": mid(0), "joinArcs": 0.001},
                 "invalid_arc_edge", JOIN_ONLY, "joinArcs"),
         refused("Yayları birleştirme toleransı eksi olamaz", {**one, "joinArcs": -0.001}, "invalid_arc_edge", JOIN_BAD, "joinArcs"),
@@ -608,7 +528,6 @@ def adr_0288_cases():
         bent_case("Yaya dönüştür noktadan: kirişin ortasında olmayan nokta, Thales'le yarım çember (+1)", 3, 1, through=(13, 21)),
         bent_case("Yaya dönüştür noktadan: yay kenar yeniden biçimlenir (1 → 0,5)", 4, 0, through=(5, F(75, 2))),
         bent_case("Yaya dönüştür noktadan: yay zaten o noktadan geçiyorsa hiçbir şey yazılmaz", 4, 0, through=(5, 35)),
-        bent_case("Topoloji: noktadan yayın büküm komşuya da, ters yönde eksi işaretle", 1, 1, through=(F(25, 2), 5), topology=True),
         bent_case("Yaya dönüştür yarıçapla: kirişin yarısı yarıçap, yarım çember (+1)", 1, 0, radius=5),
         bent_case("Yaya dönüştür yarıçapla: 6,25 m, kısa yay (+0,5)", 1, 2, radius=F(25, 4), undo=True),
         bent_case("Yaya dönüştür yarıçapla: eksi yarıçap kenarın soluna (−0,25)", 3, 0, radius=F(-85, 8)),
@@ -658,19 +577,13 @@ def adr_0288_cases():
     return out
 
 
-def case(name, i, action, place, index=None, part=0, topology=False, extra=(), undo=False, stop=False):
+def case(name, i, action, place, index=None, part=0, extra=(), undo=False):
     t = place.get("t")
     inp = {"uid": UID(i), "action": action, "place": place}
-    if topology:
-        inp["topology"] = {"stopOnLocked": True} if stop else {}
-    changed, locked, invalid = edited(i, action, place["index"] if index is None else index, part, topology, t)
-    if stop and locked:
-        return refused(name, inp, "shared_boundary_locked", SHARED_LOCKED.format(locked), "topology")
-    warnings = [warning("neighbour_locked", NEIGHBOUR_LOCKED.format(locked))] if locked else []
-    warnings += [warning("neighbour_invalid", NEIGHBOUR_INVALID.format(invalid))] if invalid else []
+    changed = edited(i, action, place["index"] if index is None else index, part, t)
     ids = [c["id"] for c in changed]
     steps = [{"op": "execute", "input": inp,
-              "result": completed({"changed": [UID(k) for k in ids], "ids": ids, "revision": "$current"}, warnings),
+              "result": completed({"changed": [UID(k) for k in ids], "ids": ids, "revision": "$current"}),
               "expect": {"ids": IDS, "entities": {str(c["id"]): c for c in changed}, "revision": "changed",
                          "canUndo": True, "canRedo": False, "dirty": True}}]
     if undo:
@@ -691,15 +604,12 @@ def cases():
         case("Köşeyi sil: alanın köşesi gider, iki kenarı düz bir kenar olur; renk ve öznitelikler kalır", 1, "remove", vertex(2)),
         case("Köşeyi sil: kapalı çoklu çizginin ilk köşesi gider, kapanan kenar düz", 13, "remove", vertex(0)),
         case("Köşeyi sil: yayın ucu silinince yay düzleşir (öbür kenar düzdü)", 4, "remove", vertex(1)),
-        case("Topoloji: silinen köşe aynı iki köşe arasındaysa komşudan da gider; ortak köşesi başka zincirde olan komşu kalır",
-             1, "remove", vertex(1), topology=True),
         case("Ortasına köşe ekle: alanın düz kenarının ortasına; adım “Köşe ekle”", 1, "insert", mid(0), undo=True),
         case("Ortasına köşe ekle: çizgi iki kenarlı çoklu çizgi olur, kimliği ve öznitelikleri kalır", 5, "insert", mid(0)),
         case("Ortasına köşe ekle: yarım çember çemberinde ikiye bölünür, iki çeyrek yay", 4, "insert", mid(0)),
         case("Ortasına köşe ekle: kapalı çoklu çizginin kapanan kenarına", 13, "insert", mid(3)),
         case("Ortasına köşe ekle: delikli alanın dış kenarına; delik kalır", 9, "insert", mid(1)),
         case("Ortasına köşe ekle: çok parçalı alanın ikinci parçasına; ilk parça kalır", 12, "insert", mid(2, part=1), part=1),
-        case("Topoloji: ortak düz kenarı olan komşular eklenen köşeyi alır, ters yönde giden de", 1, "insert", mid(1), topology=True),
         case("Köşe ekle kenar üzerindeki yere (along): kirişin dörtte birinde", 1, "insert", along(0, F(1, 4))),
         case("Köşe ekle çizginin üzerindeki yere: çoklu çizgi olur", 5, "insert", along(0, F(3, 4))),
         case("Köşe ekle kapalı çoklu çizginin kapanan kenarındaki yere", 13, "insert", along(3, F(5, 8))),
@@ -707,12 +617,6 @@ def cases():
         case("Yaya dönüştür: saat yönünün tersindeki alanın kenarı dışarı (+0,5); adım “Yaya dönüştür”", 1, "arc", mid(0), undo=True),
         case("Yaya dönüştür: saat yönündeki alanın kenarı yine dışarı (−0,5)", 6, "arc", mid(1)),
         case("Yaya dönüştür: açık yolun kenarı yolun sağına (+0,5)", 3, "arc", mid(1)),
-        case("Topoloji: ortak kenarın yayı komşuya da; ters yönde giden komşuda eksi işaretle", 1, "arc", mid(1), topology=True),
-        case("Topoloji: kilitli komşu değişmez, neighbour_locked uyarısıyla sayılır; öbür komşu izler", 1, "arc", mid(2), topology=True),
-        case("Topoloji, kilitli komşuda durdur: kilitli komşu ortak kenarı paylaştığı için hiçbir şey yazılmaz", 1, "arc", mid(2),
-             topology=True, stop=True),
-        case("Topoloji: köşesi silinince geçersiz kalacak üçgen komşu değişmez, neighbour_invalid uyarısıyla sayılır", 15, "remove", vertex(1),
-             topology=True),
     ]
     out.append({"name": "Zaten düz kenara Düz kenar yap: hiçbir şey yazılmaz, listeler boş", "steps": [
         {"op": "execute", "input": {"uid": UID(1), "action": "straighten", "place": mid(0)},
@@ -720,7 +624,7 @@ def cases():
     out.append({"name": "Zaten yay olan kenara Yaya dönüştür: hiçbir şey yazılmaz", "steps": [
         {"op": "execute", "input": {"uid": UID(4), "action": "arc", "place": mid(0)},
          "result": completed({"changed": [], "ids": [], "revision": "$current"}), "expect": UNCHANGED}]})
-    changed, _, _ = edited(1, "insert", 0)
+    changed = edited(1, "insert", 0)
     out.append({"name": "Plan: nesne olacağı gibi; hiçbir şey yazılmaz", "steps": [
         {"op": "plan", "input": {"uid": UID(1), "action": "insert", "place": mid(0)},
          "result": completed({"changed": changed, "revision": "$current"}), "expect": UNCHANGED}]})

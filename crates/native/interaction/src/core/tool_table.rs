@@ -1,4 +1,4 @@
-//! The tools the session runs, in one table (plan/bakim.md BK-24): a tool's id, which is the interface command
+//! The tools the session runs, in one table: a tool's id, which is the interface command
 //! `tool.<id>`, and how a new one is made. The list of ids ([`TOOLS`]) and the function that makes a tool by its id
 //! ([`make`]) are both this table: a new tool adds its row, and an id written twice is an unreachable row the
 //! compiler says.
@@ -34,14 +34,13 @@ use crate::trim::{self, Boundary};
 use crate::vertex::{self, Vertex};
 use crate::wall_rectangle;
 use crate::{
-    adjoin, angle, arch_tools, area, between, block_define, block_insert, boundary, cleanup,
-    cloud_query, construction, continuation, coordinate, coordinate_labels, copy_base, dimension,
-    dimension_chain, divide, donut, draw_order, ellipse, hatch, hatch_selected, holes,
-    labels_to_text, layer_move, layer_tools, leader, match_properties, meeting, opening_tools,
-    paragraph, parallel, polygonize, quick_dimension, reshape_by, revcloud, sector, select_circle,
+    angle, arch_tools, area, between, block_define, block_insert, boundary, cleanup, construction,
+    continuation, copy_base, dimension, dimension_chain, divide, donut, draw_order, ellipse, hatch,
+    hatch_selected, layer_move, layer_tools, leader, match_properties, meeting, opening_tools,
+    paragraph, parallel, quick_dimension, reshape_by, revcloud, sector, select_circle,
     select_containing, select_fence, select_polygon, select_similar, set_elevation, space_tools,
-    spline, split, station_offset, tag_tools, text, text_file, topology, vertex_points,
-    viewmark_tools, wall, wall_edit_tools, wall_from_lines,
+    spline, split, tag_tools, text, text_file, viewmark_tools, wall, wall_edit_tools,
+    wall_from_lines,
 };
 
 macro_rules! tools {
@@ -175,12 +174,9 @@ tools! {
     viewmark_tools::CEILING_ID => viewmark_tools::FinishTool::new(kentos_commands::FinishSurface::Ceiling),
     line::ID => Line::new(),
     path::POLYLINE_ID => Path::polyline(),
-    // Mesafe ölç, Alan hesapla and Parsel oluştur: the path tool's other shapes (docs/adr/0067).
+    // Mesafe ölç and Alan hesapla: the path tool's other shapes (docs/adr/0067).
     path::MEASURE_ID => Path::new(path::Shape::MeasureLength),
     path::AREA_ID => Path::new(path::Shape::MeasureArea),
-    path::PARCEL_ID => Path::new(path::Shape::Parcel),
-    // Bitişik alan: the path tool's shape that closes on the neighbouring areas (docs/adr/0162 §3).
-    adjoin::ID => Path::new(path::Shape::Adjoin),
     erase::ID => Erase::new(),
     point::ID => Point::new(),
     circle::ID => Circle::new(),
@@ -230,28 +226,11 @@ tools! {
     // Çizim ekleri (docs/adr/0197).
     crate::drawing_extras::TANGENT_ID => crate::drawing_extras::TangentLine::new(),
     crate::drawing_extras::FOURTH_ID => crate::drawing_extras::FourthCorner::new(),
-    crate::drawing_extras::RINGS_ID => crate::drawing_extras::RangeRings::new(),
-    // Plan yolu çizimi (docs/adr/0198).
-    crate::plan_road::ROAD_ID => crate::plan_road::PlanRoad::new(),
-    crate::plan_road::JUNCTIONS_ID => crate::plan_road::RoadJunctions::tool(),
-    crate::plan_road::MEDIAN_ID => crate::plan_road::MedianClose::new(),
     parallel::ID => crate::parallel::Parallel::new(),
     perpendicular::IN_ID => Perpendicular::perpendicular_in(),
     perpendicular::OUT_ID => Perpendicular::perpendicular_out(),
     donut::ID => crate::donut::Donut::new(),
     crate::symbol_place::ID => crate::symbol_place::SymbolPlace::new(),
-    crate::zoning_sign::ID => crate::zoning_sign::ZoningSign::new(),
-    crate::plan_road_axis::ID => crate::plan_road_axis::PlanRoadAxis::new(),
-    crate::plan_road_grid::ID => crate::plan_road_grid::PlanRoadGrid::new(),
-    crate::plan_parcels::ID => crate::plan_parcels::PlanParcels::new(),
-    crate::plan_setbacks::ID => crate::plan_setbacks::PlanSetbacks::new(),
-    crate::plan_legend::ID => crate::plan_legend::PlanLegend::new(),
-    crate::plan_block::ID => crate::plan_block::PlanBlock::new(),
-    crate::plan_road_edit::ID => crate::plan_road_edit::PlanRoadEdit::new(),
-    crate::plan_road_parallel::ID => crate::plan_road_parallel::PlanRoadParallel::new(),
-    crate::plan_part::ID => crate::plan_part::PlanPartTool::new(),
-    crate::plan_use::ID => crate::plan_use::PlanUseTool::new(),
-    crate::plan_conditions::ID => crate::plan_conditions::PlanConditionsTool::new(),
     revcloud::ID => crate::revcloud::RevCloud::new(),
     point::SPOT_ID => Point::spot(),
     divide::ID => crate::divide::Divide::new(),
@@ -295,10 +274,6 @@ tools! {
     between::ID => crate::between::PointsBetween::new(),
     meeting::ID => crate::meeting::IntersectPoint::new(),
     angle::ID => crate::angle::MeasureAngle::new(),
-    coordinate::ID => crate::coordinate::CrsQuery::new(),
-    coordinate::ELEVATION_ID => crate::coordinate::CrsQuery::elevation(),
-    // docs/adr/0207 §7: Nokta bulutu XYZ sor.
-    cloud_query::ID => crate::cloud_query::CloudQuery::new(),
     dimension_chain::CONTINUE_ID => crate::dimension_chain::DimensionChain::continued(),
     dimension_chain::BASELINE_ID => crate::dimension_chain::DimensionChain::baseline(),
     // docs/adr/0322: Merkez işareti, Eksen çizgisi and Kot.
@@ -314,8 +289,6 @@ tools! {
     quick_dimension::ID => crate::quick_dimension::QuickDimension::tool(),
     // Phase 3: the array along a path (Çit, İki yana and Kaynağı sil are options of existing tools).
     array_path::ID => crate::array_path::ArrayPath::tool(),
-    // docs/adr/0141: Dik ayak ölç, then the selecting tools that go back to Seç.
-    station_offset::ID => station_offset::StationOffset::new(),
     select_fence::ID => select_fence::SelectFence::new(),
     select_circle::ID => select_circle::SelectCircle::new(),
     select_containing::ID => select_containing::SelectContaining::new(),
@@ -324,21 +297,11 @@ tools! {
     select_similar::ID => select_similar::SelectSimilar::new(),
     // docs/adr/0142: Kot ver.
     set_elevation::ID => set_elevation::SetElevation::tool(),
-    // Yeni sürüm oluştur and Sona erdir (docs/adr/0210 §7).
-    crate::time_version::VERSION_ID => crate::time_version::TimeVersion::tool(true),
-    crate::time_version::END_ID => crate::time_version::TimeVersion::tool(false),
-    // docs/adr/0148: Topolojik temizlik.
-    topology::ID => crate::topology::Topology::new(),
-    // docs/adr/0151: Toplu alan.
-    polygonize::ID => crate::polygonize::Polygonize::new(),
-    // docs/adr/0152: Köşelere nokta.
-    vertex_points::ID => crate::vertex_points::VertexPoints::tool(),
-    // docs/adr/0175 §3: Etiketleri yazıya çevir.
-    labels_to_text::ID => crate::labels_to_text::LabelsToText::new(),
-    // docs/adr/0173 §5: Delik ekle, Deliği sil, Deliği doldur.
-    holes::ADD_ID => Path::new(path::Shape::Hole),
-    holes::REMOVE_ID => crate::holes::HoleClick::remove(),
-    holes::FILL_ID => crate::holes::HoleClick::fill(),
+    crate::coordinate::ID => crate::coordinate::CrsQuery::new(),
+    // docs/adr/0173 §5: Delik ekle, sil, doldur.
+    crate::holes::ADD_ID => Path::new(path::Shape::Hole),
+    crate::holes::REMOVE_ID => crate::holes::HoleClick::remove(),
+    crate::holes::FILL_ID => crate::holes::HoleClick::fill(),
     // docs/adr/0173 §4: Sürdür, the path tool's shape that continues a line or a polyline.
     continuation::ID => Path::new(path::Shape::Continue),
     // docs/adr/0173 §2–§3: Biçim değiştir, the path tool's shape that reshapes an area or a path.
@@ -351,23 +314,9 @@ tools! {
     layer_tools::FREEZE_ID => layer_tools::LayerTool::freeze(),
     // Bilgi (docs/adr/0225 §5): an object's card.
     crate::identify::ID => crate::identify::IdentifyTool::default(),
-    // Konumdan adres (docs/adr/0229 §13).
-    crate::address_reverse::ID => crate::address_reverse::AddressReverse::new(),
     // docs/adr/0177 §2: Katmanı eşle and Katmana kopyala.
     layer_move::MATCH_ID => layer_move::LayerMove::layer_match(),
     layer_move::COPY_ID => layer_move::LayerMove::copy_to_layer(),
-    // docs/adr/0212 §4: the label tools.
-    crate::label_tools::MOVE_ID => crate::label_tools::LabelTool::move_label(),
-    crate::label_tools::ROTATE_ID => crate::label_tools::LabelTool::rotate_label(),
-    crate::label_tools::PIN_ID => crate::label_tools::LabelTool::pin_label(),
-    crate::label_tools::HIDE_ID => crate::label_tools::LabelTool::hide_label(),
-    // docs/adr/0185: Koordinat yaz and Köşelere koordinat yaz.
-    coordinate_labels::ID => coordinate_labels::CoordinateLabel::new(),
-    coordinate_labels::VERTICES_ID => coordinate_labels::CoordinateVertices::tool(),
-    // docs/adr/0189: Km yaz.
-    crate::station_labels::ID => crate::station_labels::StationLabels::new(),
-    // docs/adr/0190: Orta hat.
-    crate::centerline::ID => crate::centerline::Centerline::new(),
     // docs/adr/0191: Paralel kaydır.
     crate::edge_shift::ID => crate::edge_shift::EdgeShift::new(),
     // docs/adr/0249 §3: Yeniden bağla.
@@ -385,10 +334,6 @@ tools! {
     crate::image_clip::ID => crate::image_clip::ImageClip::new(),
     // docs/adr/0351 §1: Kırp.
     crate::insert_clip::ID => crate::insert_clip::InsertClip::new(),
-    // docs/adr/0209: En kısa yol, Hizmet alanı and Şebeke izleme.
-    crate::network::route::ID => crate::network::route::NetRoute::new(),
-    crate::network::area::ID => crate::network::area::NetArea::new(),
-    crate::network::trace::ID => crate::network::trace::NetTrace::new(),
 }
 
 #[cfg(test)]

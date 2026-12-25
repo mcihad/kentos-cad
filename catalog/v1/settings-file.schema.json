@@ -136,7 +136,7 @@
           "const": "device"
         },
         {
-          "description": "Saved with the project (`.kcad`, cloud revision); no preference overrides it.",
+          "description": "Saved with the project (`.kcad`); no preference overrides it.",
           "type": "string",
           "const": "project"
         },

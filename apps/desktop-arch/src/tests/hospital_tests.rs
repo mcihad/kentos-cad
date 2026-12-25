@@ -82,7 +82,7 @@ fn findings(app: &App) -> Vec<(String, String)> {
 /// The building facts' corridor: its least width, and its largest circle as the architecture facts measure it.
 fn corridor_widths(app: &App) -> (f64, f64) {
     let doc = &app.document.as_ref().expect("a drawing").model;
-    let facts = kentos_processing::audit_facts::building::measure(doc).normalized();
+    let facts = kentos_standards::audit_facts::building::measure(doc).normalized();
     let corridor = facts
         .spaces
         .iter()

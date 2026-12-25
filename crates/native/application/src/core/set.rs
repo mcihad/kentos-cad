@@ -195,7 +195,6 @@ fn changed(
     input: &EntitiesSetProperties,
     attrs: Option<&BTreeMap<String, Option<String>>>,
     nearest: &kentos_commands::LineType,
-    map: bool,
 ) -> Option<Entity> {
     let mut next = e.clone();
     let mut unlinked = false;
@@ -252,16 +251,6 @@ fn changed(
     }
     if let Some(label) = &input.label {
         base.label.clone_from(label);
-    } else if map
-        && matches!(e, Entity::Point(_))
-        && let Some(name) = attrs.and_then(|fields| fields.get("Ad"))
-        && base
-            .attrs
-            .get("Ad")
-            .is_some_and(|old| base.label.as_ref().is_none_or(|label| label == old))
-    {
-        // The imported name may also appear as a typed or shared attribute in the Inspector.
-        base.label.clone_from(name);
     }
     if let Some(list) = &input.attachments {
         base.attachments.clone_from(list);
@@ -478,12 +467,11 @@ fn check(doc: &Document, input: &EntitiesSetProperties) -> Result<Checked, Stop>
                 .find(|t| kentos_commands::same_line_type_name(&t.name, name))
         })
         .map_or(kentos_commands::LineType::Continuous, |t| t.nearest());
-    let map = doc.settings().cad_work() == Some(kentos_commands::CadWork::Map);
     let changes: Vec<Change> = found
         .iter()
         .zip(&given)
         .filter_map(|(&(_, slot, e, uid), attrs)| {
-            let entity = changed(e, input, attrs.as_ref(), &nearest, map)?;
+            let entity = changed(e, input, attrs.as_ref(), &nearest)?;
             Some(Change {
                 slot,
                 uid: uid.clone(),
@@ -492,56 +480,8 @@ fn check(doc: &Document, input: &EntitiesSetProperties) -> Result<Checked, Stop>
             })
         })
         .collect();
-    // A layer's enforcing forms are its write profile (docs/adr/0401 §8): an attribute change that
-    // breaks one is refused.
-    let mut misfits: Vec<CommandWarning> = Vec::new();
-    let mut rules = checks::LayerRules::new(doc);
-    let mut writes: Vec<checks::UniqueWrite<'_>> = Vec::new();
-    for c in &changes {
-        if let Some(old) = doc.get(c.slot) {
-            let after = c.entity.base();
-            crate::forms::enforced(doc, c.slot, old, &after.layer_id, &after.attrs, "attrs")?;
-            // The record against its subtype (docs/adr/0422 §2); one warning for all of them.
-            let before = (old.base().layer_id == after.layer_id).then_some(&old.base().attrs);
-            // A value the bound table always makes itself stays the table's (docs/adr/0754 §3).
-            checks::made_fit(doc, &after.layer_id, before, &after.attrs, "attrs")?;
-            if let Some(w) =
-                checks::subtype_fit(doc, &after.layer_id, before, &after.attrs, "attrs")?
-                && !misfits.iter().any(|m| m.code == w.code)
-            {
-                misfits.push(w);
-            }
-            for w in checks::combination_fit(doc, &after.layer_id, before, &after.attrs, "attrs")? {
-                if !misfits.iter().any(|m| m.code == w.code) {
-                    misfits.push(w);
-                }
-            }
-            // The layer's record rules and unique fields (docs/adr/0438 §1, §3).
-            let object = crate::forms::object(doc, c.slot, &c.entity);
-            for w in rules.fit(
-                &after.layer_id,
-                before,
-                &after.attrs,
-                Some(&object),
-                "attrs",
-            )? {
-                if !misfits.iter().any(|m| m.code == w.code && m.path == w.path) {
-                    misfits.push(w);
-                }
-            }
-            writes.push(checks::UniqueWrite {
-                slot: Some(c.slot),
-                layer: &after.layer_id,
-                before,
-                after: &after.attrs,
-                at: "attrs".to_owned(),
-            });
-        }
-    }
-    checks::unique_fit(doc, &writes)?;
     // On a hidden layer they vanish from the drawing: said when at least one moves there.
     let mut warnings: Vec<CommandWarning> = locked.into_iter().collect();
-    warnings.extend(misfits);
     if let Some((id, name)) = target
         && !layers.is_visible(id)
         && changes.iter().any(|c| c.moves)

@@ -7,7 +7,7 @@ build-backend = "maturin"
 
 [project]
 name = "kentos"
-description = "KentOS CAD'in Python kitaplığı: çizim, ürün komutları ve proje bulutu (kentos.cad)"
+description = "KentOS CAD'in Python kitaplığı: çizim, ürün komutları ve eklentiler (kentos.cad, kentos.ext)"
 requires-python = ">=3.10"
 dynamic = ["version"]
 classifiers = [
@@ -19,7 +19,7 @@ classifiers = [
 
 [project.optional-dependencies]
 # The tests' own: never required by the shipped SDK. ezdxf the independent CAD interoperability acceptance reader;
-# mpmath the independent references' high precision (scripts/fixtures); pypdf reads the pages an atlas wrote.
+# mpmath the independent references' high precision (scripts/fixtures); pypdf reads the PDFs written.
 test = ["ezdxf==1.4.5", "mpmath==1.4.1", "pypdf==7.1.1"]
 
 [tool.maturin]

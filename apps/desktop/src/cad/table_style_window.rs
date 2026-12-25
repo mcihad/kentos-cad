@@ -23,7 +23,7 @@ use kentos_ui::widget::segmented::Segmented;
 
 use crate::app::{App, Message};
 use crate::command_rows::{CommandRow, command_row};
-use crate::road_dialog::{self, RoadDialog, col, num};
+use crate::form_dialog::{self, FormDialog, col, num};
 
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] = &[
@@ -449,7 +449,7 @@ impl App {
             .iter()
             .map(|s| (s.name.clone(), w.usage.get(&s.id).copied().unwrap_or(0)))
             .collect();
-        let list = road_dialog::edit_table(
+        let list = form_dialog::edit_table(
             vec![col("Ad", 170.0), num("Tablo", 56.0)],
             names.len(),
             move |i, k| {
@@ -480,7 +480,7 @@ impl App {
                     .chain(texts.iter().cloned())
                     .collect();
                 let texts = texts.clone();
-                road_dialog::pick(options, Some(text_at.map_or(0, |i| i + 1)), move |i| {
+                form_dialog::pick(options, Some(text_at.map_or(0, |i| i + 1)), move |i| {
                     msg(Event::TextStyle(
                         i.checked_sub(1).and_then(|i| texts.get(i).cloned()),
                     ))
@@ -494,7 +494,7 @@ impl App {
             ];
             let align_at = aligns.iter().position(|a| *a == cell.and_then(|c| c.align));
             let align_pick =
-                road_dialog::pick(["Tablonun", "Sol", "Orta", "Sağ"], align_at, move |i| {
+                form_dialog::pick(["Tablonun", "Sol", "Orta", "Sağ"], align_at, move |i| {
                     msg(Event::Align(aligns.get(i).copied().flatten()))
                 });
             form = form
@@ -530,7 +530,7 @@ impl App {
         let problem = w.problem();
         let saved = self.saved_table_styles();
         let changed = w.styles != saved;
-        let mut d = RoadDialog::new(TITLE, form, msg(Event::Close))
+        let mut d = FormDialog::new(TITLE, form, msg(Event::Close))
             .head(list)
             .form_width(330.0);
         match w.chosen() {
@@ -556,7 +556,7 @@ impl App {
                         "Örnek tablo, kâğıtta basıldığı gibi: başlık, sütun başı ve veri satırları",
                     );
                 let mm = |v: Option<f64>| {
-                    v.map_or_else(|| "—".to_owned(), |v| road_dialog::grouped(v, 2))
+                    v.map_or_else(|| "—".to_owned(), |v| form_dialog::grouped(v, 2))
                 };
                 let rows = CELLS
                     .iter()
@@ -576,7 +576,7 @@ impl App {
                         ]
                     })
                     .collect();
-                d = d.detail(road_dialog::table(
+                d = d.detail(form_dialog::table(
                     vec![
                         col("Hücre", 90.0),
                         col("Yazı stili", 100.0),

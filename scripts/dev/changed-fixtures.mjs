@@ -6,8 +6,6 @@
 //   the commands whose registry arm names it.
 // - A change the map cannot place on commands (a shared check, the registry, the runner, another crate) runs every
 //   case: guessing there would let a broken case through.
-// - When every changed handler is one discipline's, the application is built with that module only
-//   (`--no-default-features --features mod-…`, the tests' own CBS with it), else whole.
 //
 //   node scripts/dev/changed-fixtures.mjs [--dry-run]     BASE=origin/main by default; FILES=a,b names the changed
 //                                                         files instead of git
@@ -19,7 +17,6 @@ const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: '
 const dry = process.argv.includes('--dry-run');
 const base = process.env.BASE || 'origin/main';
 const APP = 'crates/native/application/src';
-const DISCIPLINES = ['arch', 'map', 'gis', 'road'];
 
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -68,9 +65,9 @@ const walk = (dir) =>
 for (const f of walk('crates/shared/commands/src')) {
   for (const m of read(f).matchAll(/pub const ([A-Z_0-9]+): &str = "([a-z0-9_.]+)";/g)) ids.set(m[1], m[2]);
 }
-// The commands each module answers: the arms of the five dispatchers.
+// The commands each module answers: the arms of the two dispatchers.
 const commandsOf = new Map(); // module name → command ids
-for (const d of ['core', ...DISCIPLINES]) {
+for (const d of ['core', 'arch']) {
   const text = read(`${APP}/${d}/dispatch.rs`);
   const arms = [...text.matchAll(/^\s+(kentos_commands::[A-Z_0-9]+(?:\s*\|\s*kentos_commands::[A-Z_0-9]+)*)\s*=>/gm)];
   arms.forEach((arm, i) => {
@@ -88,7 +85,6 @@ for (const d of ['core', ...DISCIPLINES]) {
 
 // Each changed file placed: a case file, a handler's commands, or a change that asks for every case.
 const words = new Set();
-const disciplines = new Set();
 const broad = [];
 for (const f of changed) {
   if (/^fixtures\/commands\/v1\/(?:desktop\/)?[^/]+\.json$/.test(f)) {
@@ -100,19 +96,13 @@ for (const f of changed) {
     // A module's own file, or a file of a module with a folder of its own (`core/corner/mod.rs`, its children).
     const module = [...fileOf].find(([, p]) => p === rel || (p.endsWith('/mod.rs') && rel.startsWith(p.slice(0, -6))))?.[0];
     const commands = module && commandsOf.get(module);
-    if (commands) {
-      commands.forEach((c) => words.add(c));
-      disciplines.add(rel.split('/')[0]);
-    } else {
-      broad.push(f);
-    }
+    if (commands) commands.forEach((c) => words.add(c));
+    else broad.push(f);
     continue;
   }
   if (f.startsWith('crates/') || f.startsWith('fixtures/') || f === 'Cargo.toml' || f === 'Cargo.lock') broad.push(f);
 }
 
-const one = [...disciplines].filter((d) => d !== 'core');
-const features = broad.length === 0 && one.length === 1 ? ['--no-default-features', '--features', `mod-${one[0]}`] : [];
 console.log(`• Temel: ${base} (${since.slice(0, 9)}), değişen dosya: ${changed.length}`);
 if (broad.length) {
   console.log(`• Komutlara eşlenemeyen değişiklik var; bütün durumlar koşulacak:`);
@@ -124,10 +114,9 @@ if (broad.length) {
 } else {
   console.log(`• Koşulacak komut ve durum dosyaları (${words.size}): ${[...words].sort().join(', ')}`);
 }
-console.log(`• Derleme: ${features.length ? `yalnız ${features[2]} (testler CBS'yi kendileri açar)` : 'bütün modüller'}`);
 const env = { ...process.env };
 if (broad.length === 0) env.KENTOS_CASES_ONLY = [...words].sort().join(',');
-const args = ['test', '-p', 'kentos-native-application', ...features, '--test', 'all', 'fixtures::'];
+const args = ['test', '-p', 'kentos-native-application', '--test', 'all', 'fixtures::'];
 console.log(`• ${broad.length === 0 ? `KENTOS_CASES_ONLY=${env.KENTOS_CASES_ONLY} ` : ''}cargo ${args.join(' ')}`);
 if (dry) process.exit(0);
 const run = spawnSync('cargo', args, { cwd: root, env, stdio: 'inherit' });

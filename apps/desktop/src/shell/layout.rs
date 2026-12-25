@@ -4,9 +4,8 @@
 //! written 250 ms after the last change, all fields together.
 //!
 //! What it keeps: whether the side panels are shown (F4), the dock's width,
-//! the layer tree's share of it, which of Katmanlar and İşlemler is in
-//! front, the bottom panel (open, its height, its tab), İşlemler's tab and
-//! folded categories, the ribbon's tab, whether it is folded, the commands
+//! the layer tree's share of it, which panel is in front, the bottom
+//! panel (open, its height, its tab), the ribbon's tab, whether it is folded, the commands
 //! put on its quick access bar and each split button's choice. A kept size
 //! is the user's wish: the window shows it within what it allows now, and a
 //! narrower window does not change what is kept. The fields the desktop has
@@ -28,17 +27,8 @@ use crate::bottom::BottomTab;
 use crate::catalog::catalog;
 use crate::layout_plan::{self as plan, BOTTOM_HEIGHT, DOCK_WIDTH, LAYERS_FRACTION};
 
-/// The layout's file, beside `ayarlar.json`: kentos-cad's.
+/// The layout's file, beside `ayarlar.json`.
 pub const FILE_NAME: &str = "yerlesim.json";
-
-/// The layout file of `program` (docs/adr/0802): kentos-cad's `yerlesim.json`, a module's
-/// `yerlesim-mimari.json`, `yerlesim-harita.json`, `yerlesim-cbs.json`.
-pub fn file_name(program: Option<kentos_launch::Module>) -> String {
-    program.map_or_else(
-        || FILE_NAME.to_owned(),
-        |m| format!("yerlesim-{}.json", m.id()),
-    )
-}
 
 /// The kept layout and when it is to be written.
 #[derive(Debug)]
@@ -58,20 +48,10 @@ impl Keeper {
         }
     }
 
-    /// The layout kept in `folder`: what the file holds and its rules take (kentos-cad's file; the tests').
-    #[cfg(any(test, feature = "testing"))]
+    /// The layout kept in `folder`: what the file holds and its rules take.
     pub fn open(folder: &Path) -> Self {
-        Self::open_for(folder, None)
-    }
-
-    /// The layout `program` keeps in `folder` (docs/adr/0802: each module's program is an application of its
-    /// own): kentos-cad's in `yerlesim.json`, a module's in `yerlesim-<modül>.json`. A module's program run for
-    /// the first time starts from kentos-cad's sizes; it writes only its own file.
-    pub fn open_for(folder: &Path, program: Option<kentos_launch::Module>) -> Self {
-        let path = folder.join(file_name(program));
-        let text = std::fs::read_to_string(&path)
-            .ok()
-            .or_else(|| program.and_then(|_| std::fs::read_to_string(folder.join(FILE_NAME)).ok()));
+        let path = folder.join(FILE_NAME);
+        let text = std::fs::read_to_string(&path).ok();
         Self {
             kept: plan::read_layout(text.as_deref()),
             path: Some(path),
@@ -116,16 +96,6 @@ impl Keeper {
 
     /// The commands the user put on the quick access bar
     /// (`ribbonQuickAccess`), in the order added.
-    /// The bottom tab the layout keeps in front (another module's when this one does not show it, docs/adr/0802 §5).
-    pub(crate) fn kept_bottom_tab(&self) -> BottomTab {
-        tab_of_key(self.text("bottomTab"))
-    }
-
-    /// The panel the layout keeps in front of Katmanlar' slot.
-    pub(crate) fn kept_dock_tab(&self) -> Panel {
-        panel_of_key(self.text("dockTab"))
-    }
-
     pub(crate) fn quick_access(&self) -> Vec<String> {
         self.texts("ribbonQuickAccess").map(str::to_owned).collect()
     }
@@ -252,32 +222,15 @@ impl App {
     pub fn apply_layout(&mut self) {
         let keeper = &self.layout;
         let ribbon_tab = keeper.text("ribbonTab").to_owned();
-        // A tab of either type's ribbon: the drawing's type, once open, keeps it or gives Giriş.
-        let tabs: Vec<(&str, bool)> = catalog()
-            .every_tab()
-            .map(|t| (t.id, t.contextual))
-            .collect();
+        let tabs: Vec<(&str, bool)> = catalog().tabs().map(|t| (t.id, t.contextual)).collect();
         let start = plan::start_tab(&ribbon_tab, &tabs);
-        if let Some(tab) = catalog().every_tab().find(|t| t.id == start) {
+        if let Some(tab) = catalog().tabs().find(|t| t.id == start) {
             self.tab = tab.id;
         }
         self.ribbon_collapsed = keeper.flag("ribbonCollapsed");
         self.command_expanded = keeper.flag("bottomExpanded");
-        // A kept tab this program has not (kentos-cad's layout, read at a module's first run) is Komut geçmişi
-        // here (docs/adr/0802 §5).
-        let kept = tab_of_key(keeper.text("bottomTab"));
-        self.bottom_tab = if self.shows_bottom_tab(kept) {
-            kept
-        } else {
-            BottomTab::History
-        };
-        // As the tab: a panel this program has not leaves Katmanlar in front.
-        let kept = panel_of_key(keeper.text("dockTab"));
-        let in_front = if self.shows_panel(kept) {
-            kept
-        } else {
-            Panel::Layers
-        };
+        self.bottom_tab = tab_of_key(keeper.text("bottomTab"));
+        let in_front = panel_of_key(keeper.text("dockTab"));
         let fraction = keeper.number("layersFraction");
         let visible = keeper.flag("rightVisible");
         let docks = self.hidden_docks.as_mut().unwrap_or(&mut self.docks);
@@ -360,15 +313,9 @@ impl App {
     /// (a change is written 250 ms later). Sizes are kept where they are
     /// dragged, not read back: a narrower window shows less but keeps them.
     pub(crate) fn follow_layout(&mut self, now: Instant) {
-        // What this program does not show is never on screen, whichever way it came (module_surfaces.rs).
-        self.keep_own_surfaces();
-        // A tab or panel another program left in front stays kept for it while this one shows its own in its
-        // place, Komut geçmişi or Katmanlar (docs/adr/0802 §5).
-        let others_tab = !self.shows_bottom_tab(tab_of_key(self.layout.text("bottomTab")));
-        let others_panel = !self.shows_panel(panel_of_key(self.layout.text("dockTab")));
         let visible = self.right_panel_shown();
         let docks = self.hidden_docks.as_ref().unwrap_or(&self.docks);
-        // The tab in front in Katmanlar' slot: Katmanlar, İşlemler or Bloklar.
+        // The tab in front in Katmanlar' slot: Katmanlar, Bloklar ….
         let in_front = docks.slot(Panel::Layers).and_then(|slot| {
             docks
                 .stacks(Side::Right)
@@ -387,13 +334,9 @@ impl App {
             Some(Panel::Extension) => "extension",
             _ => "layers",
         };
-        if !(others_panel && front == "layers") {
-            keeper.keep("dockTab", Value::from(front), now);
-        }
+        keeper.keep("dockTab", Value::from(front), now);
         keeper.keep("bottomExpanded", Value::from(self.command_expanded), now);
-        if !(others_tab && self.bottom_tab == BottomTab::History) {
-            keeper.keep("bottomTab", Value::from(tab_key(self.bottom_tab)), now);
-        }
+        keeper.keep("bottomTab", Value::from(tab_key(self.bottom_tab)), now);
         keeper.keep("ribbonTab", Value::from(self.tab), now);
         keeper.keep("ribbonCollapsed", Value::from(self.ribbon_collapsed), now);
     }

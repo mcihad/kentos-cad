@@ -8,7 +8,7 @@ use kentos_domain::Document;
 use kentos_ifc::building::{Class, Value};
 use kentos_native_application::arch_ifc;
 
-// The tests by topic (plan/bakim.md BK-40).
+// The tests by topic.
 mod buildings;
 mod elements;
 

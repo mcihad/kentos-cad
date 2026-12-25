@@ -49,11 +49,11 @@ fn points_are_written_one_by_one_and_enter_leaves() {
     // Without a name, a code or an elevation (docs/adr/0152 §2): plain points.
     assert_eq!(
         b.session.prompt().text(),
-        "Nokta: nokta konumunu belirtin [Ad (A): — / Kod (K): — / Kot (Z): yok]"
+        "Nokta: nokta konumunu belirtin [Kot (Z): yok]"
     );
     b.click(1.0, 2.0);
     b.click(3.0, 4.0);
-    assert!(b.type_text("487005,4420006"), "a typed Y,X");
+    assert!(b.type_text("487005,4420006"), "a typed X,Y");
     assert_eq!(b.doc.len(), 3);
     let Entity::Point(p) = b.newest() else {
         panic!("a point");
@@ -76,7 +76,7 @@ fn the_circle_s_prompts_are_the_web_s() {
     let mut b = Bench::new("circle");
     assert_eq!(
         b.session.prompt().text(),
-        "Daire: merkez noktasını belirtin [2 nokta (2N) / 3 nokta (3N) / Teğet-teğet-yarıçap (TTY) / Teğet-teğet-teğet (TTT) / Z ile çiz (Z)]"
+        "Daire: merkez noktasını belirtin [2 nokta (2N) / 3 nokta (3N) / Teğet-teğet-yarıçap (TTY) / Teğet-teğet-teğet (TTT)]"
     );
     b.click(0.0, 0.0);
     assert_eq!(
@@ -115,18 +115,12 @@ fn centre_and_radius_clicked_typed_or_as_a_diameter() {
 fn two_and_three_points() {
     let mut b = Bench::new("circle");
     assert!(b.type_text("2n"));
-    assert_eq!(
-        b.session.prompt().text(),
-        "Daire: çapın ilk ucunu belirtin [Z ile çiz (Z)]"
-    );
+    assert_eq!(b.session.prompt().text(), "Daire: çapın ilk ucunu belirtin");
     b.click(0.0, 0.0);
     b.click(10.0, 0.0);
     assert_eq!(circle(&b), ([5.0, 0.0], 5.0));
     // 2N stays for the next circle until another method is chosen, before its first point.
-    assert_eq!(
-        b.session.prompt().text(),
-        "Daire: çapın ilk ucunu belirtin [Z ile çiz (Z)]"
-    );
+    assert_eq!(b.session.prompt().text(), "Daire: çapın ilk ucunu belirtin");
     b.click(0.0, 0.0);
     assert!(!b.type_text("3N"), "not after a point");
     b.confirm();
@@ -171,7 +165,7 @@ fn tangent_tangent_radius_picks_two_objects_then_a_radius() {
     b.draft.snap = false;
     assert_eq!(
         b.session.prompt().text(),
-        "Daire: ilk teğet çizgi, yay ya da daireyi seçin [Z ile çiz (Z)]"
+        "Daire: ilk teğet çizgi, yay ya da daireyi seçin"
     );
     // Nothing under the pointer: a warning, no pick.
     b.click(20.0, 18.0);
@@ -224,7 +218,7 @@ fn three_points_and_the_web_s_message() {
     let mut b = Bench::new("arc");
     assert_eq!(
         b.session.prompt().text(),
-        "Yay: başlangıç noktasını belirtin [Merkez (M) / Devam (D) / Z ile çiz (Z)]"
+        "Yay: başlangıç noktasını belirtin [Merkez (M) / Devam (D)]"
     );
     b.click(10.0, 0.0);
     assert_eq!(
@@ -260,7 +254,7 @@ fn start_centre_then_an_angle_or_a_chord() {
     assert_eq!(c, [0.0, 0.0]);
     assert!(near(r, 10.0) && near(a0, 0.0) && near(a1, std::f64::consts::FRAC_PI_2));
     // The mode resets after an arc.
-    assert_eq!(b.options(), ["M", "D", "Z"]);
+    assert_eq!(b.options(), ["M", "D"]);
 }
 
 #[test]
@@ -348,7 +342,7 @@ fn two_corners_with_the_options_values_in_the_prompt() {
     let mut b = Bench::new("rectangle");
     assert_eq!(
         b.session.prompt().text(),
-        "Dikdörtgen: ilk köşeyi belirtin [Köşe yuvarla (Y): kapalı / Pah (P): kapalı / Z ile çiz (Z)]"
+        "Dikdörtgen: ilk köşeyi belirtin [Köşe yuvarla (Y): kapalı / Pah (P): kapalı]"
     );
     b.click(0.0, 0.0);
     assert_eq!(
@@ -374,7 +368,7 @@ fn rounded_and_cut_corners_stay_for_the_next_rectangles() {
     assert_eq!(b.memory.rect_corners, Corners::Fillet(2.0));
     assert_eq!(
         b.session.prompt().text(),
-        "Dikdörtgen: ilk köşeyi belirtin [Köşe yuvarla (Y): 2.000 m / Pah (P): kapalı / Z ile çiz (Z)]"
+        "Dikdörtgen: ilk köşeyi belirtin [Köşe yuvarla (Y): 2.000 m / Pah (P): kapalı]"
     );
     b.click(0.0, 0.0);
     b.click(20.0, 10.0);
@@ -449,7 +443,7 @@ fn a_regular_polygon_by_its_side_count_centre_and_corner() {
     let mut b = Bench::new("regularPolygon");
     assert_eq!(
         b.session.prompt().text(),
-        "Düzgün çokgen: merkezi belirtin ya da kenar sayısını yazın [Kenar sayısı (S): 6 / Çember (Ç): köşeler üzerinde / Kenardan (K) / Z ile çiz (Z)]"
+        "Düzgün çokgen: merkezi belirtin ya da kenar sayısını yazın [Kenar sayısı (S): 6 / Çember (Ç): köşeler üzerinde / Kenardan (K)]"
     );
     assert!(b.type_text("4"), "a bare number first is the side count");
     assert!(b.type_text("2"), "out of range, but taken as an answer");

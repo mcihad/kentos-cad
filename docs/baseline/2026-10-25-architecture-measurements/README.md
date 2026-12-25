@@ -1,7 +1,7 @@
 # CAD ölçü okunurluğu ve mahal yüksekliği — kabul
 
 25 Ekim 2026; başlangıç `08fb20708`, dal `codex/architecture-2d-workflows`.
-[ADR 0675](../../adr/0675-readable-cad-measurements.md). Bu dar dilim doğrulandı;
+[ADR 0675](../../adr/arayuz.md). Bu dar dilim doğrulandı;
 tüm mimari planın veya bütün Öznitelikler panelinin kabulü değildir.
 
 ## Değişiklik ve bağımsız veri

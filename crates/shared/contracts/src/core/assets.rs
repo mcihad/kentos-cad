@@ -1,4 +1,4 @@
-//! `cad.assets.check` v1 (docs/adr/0349 §2; plan/cad.md `CAD-REF-19`): every file the drawing links to — external
+//! `cad.assets.check` v1 (docs/adr/0349 §2): every file the drawing links to — external
 //! references, linked images, rasters, point clouds, linked tables, attachments, bound layers' sources and a map's
 //! work items' files (docs/adr/1201 §2) — with where
 //! it was found and whether it changed since it was read, in one structured answer for the desktop, Python and an AI

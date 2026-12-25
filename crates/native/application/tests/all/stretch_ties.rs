@@ -72,7 +72,6 @@ fn input(min: (f64, f64), max: (f64, f64), dx: f64, dy: f64) -> EntitiesStretch 
         dx,
         dy,
         uids: None,
-        topology: None,
         expected_revision: None,
     }
 }

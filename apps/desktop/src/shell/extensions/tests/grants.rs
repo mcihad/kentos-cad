@@ -7,7 +7,7 @@ use super::*;
 #[test]
 fn what_the_person_left_out_stays_out_at_the_next_version() {
     let root = temp("izinler");
-    let mut gis = app(&root, Some(Module::Gis));
+    let mut gis = app(&root);
     gis.open_extensions();
     // The first version without the network.
     let _ = gis.extensions_event(Event::Picked(Some((
@@ -62,7 +62,7 @@ fn what_the_person_left_out_stays_out_at_the_next_version() {
 #[test]
 fn declined_python_contributions_stay_declined_at_the_next_version() {
     let root = temp("izinler-python");
-    let mut gis = app(&root, Some(Module::Gis));
+    let mut gis = app(&root);
     gis.open_extensions();
     let _ = gis.extensions_event(Event::Picked(Some((
         "imar.kek".into(),
@@ -88,7 +88,7 @@ fn declined_python_contributions_stay_declined_at_the_next_version() {
 #[test]
 fn an_update_from_another_publisher_waits_for_the_persons_word() {
     let root = temp("yayimci");
-    let mut gis = app(&root, Some(Module::Gis));
+    let mut gis = app(&root);
     install(&mut gis, "kent-rehberi.kek", package("ornek-kent", |_| {}));
     let other = package("ornek-kent", |m| {
         m["version"] = "1.1.0".into();

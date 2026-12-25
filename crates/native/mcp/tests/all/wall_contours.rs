@@ -30,7 +30,7 @@ fn contour_schema_plan_holes_one_undo_and_duplicate_refusal_use_the_real_host() 
             .iter()
             .any(|v| v["const"] == "contours")
     );
-    let new = call(&mut server, "drawing.new", json!({"workspace":"cad"}));
+    let new = call(&mut server, "drawing.new", json!({}));
     let drawing = new["structuredContent"]["drawing"].clone();
     let layer = new["structuredContent"]["summary"]["activeLayer"].clone();
     let made = call(
@@ -84,7 +84,7 @@ fn contour_schema_plan_holes_one_undo_and_duplicate_refusal_use_the_real_host() 
 #[test]
 fn shared_axes_use_the_same_headless_plan_and_one_undo() {
     let mut server = Server::new();
-    let new = call(&mut server, "drawing.new", json!({"workspace":"cad"}));
+    let new = call(&mut server, "drawing.new", json!({}));
     let drawing = new["structuredContent"]["drawing"].clone();
     let layer = new["structuredContent"]["summary"]["activeLayer"].clone();
     let mut uids = Vec::new();
@@ -138,7 +138,7 @@ fn shared_axes_use_the_same_headless_plan_and_one_undo() {
 #[test]
 fn explicit_conversion_levels_share_the_native_schema_validation_and_duplicate_scope() {
     let mut server = Server::new();
-    let new = call(&mut server, "drawing.new", json!({"workspace":"cad"}));
+    let new = call(&mut server, "drawing.new", json!({}));
     let drawing = new["structuredContent"]["drawing"].clone();
     let layer = new["structuredContent"]["summary"]["activeLayer"].clone();
     let settings = call(

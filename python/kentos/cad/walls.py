@@ -931,7 +931,7 @@ class _WallsPartition(LocalCommand[WallsPartition, WallsCreated, WallPartitionPl
             distance: Unit: length.
             wall: Same layer/style/appearance/attributes/revision rules as `cad.walls.create`.
             extent:
-            keep: Bu ölçüyü koru (docs/adr/8049 §1, plan/architecture-advanced.md M49): the distance kept in the same step as a
+            keep: Bu ölçüyü koru (docs/adr/8049 §1): the distance kept in the same step as a
                 permanent bond (docs/adr/0770 §4): from the source's face on `side` (`clear`) or its axis (`axis`) to the
                 partition's face towards it or its axis, its value a parameter of `distance`. A straight source only: an arc
                 source is refused (`invalid_constraint`).

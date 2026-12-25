@@ -51,32 +51,16 @@ pub const COLUMNS: [Col; 7] = [
         numeric: true,
     },
     Col {
-        label: "Y",
-        unit: Some("m"),
-        numeric: true,
-    },
-    Col {
         label: "X",
         unit: Some("m"),
         numeric: true,
     },
+    Col {
+        label: "Y",
+        unit: Some("m"),
+        numeric: true,
+    },
 ];
-
-/// The columns in a CAD project, its east X and its north Y (docs/adr/0165 §4).
-pub const CAD_COLUMNS: [Col; 7] = {
-    let mut cols = COLUMNS;
-    cols[EAST].label = "X";
-    cols[NORTH].label = "Y";
-    cols
-};
-
-/// The table's columns in the project's axes.
-pub fn columns(format: &kentos_interaction::Format) -> &'static [Col; 7] {
-    match format.axes {
-        kentos_interaction::Axes::Cad => &CAD_COLUMNS,
-        kentos_interaction::Axes::Survey => &COLUMNS,
-    }
-}
 
 /// The exact values a row's numbers were shown from, and what the row has no cells for.
 #[derive(Clone, Copy, Debug, PartialEq)]

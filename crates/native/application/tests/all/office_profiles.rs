@@ -1,9 +1,10 @@
-//! CAD-ADV-12's acceptance (plan/cad-advanced.md; docs/adr/1100 §7): two office profiles, each a versioned standard
+//! CAD-ADV-12's acceptance (docs/adr/1100 §7): two office profiles, each a versioned standard
 //! package with a layer, a line type, a text style, a table style (docs/adr/1126–1128), a block publication and a
 //! sheet template, taken in turn by one
 //! drawing through the commands alone (`cad.settings.set`, `cad.standards.resolve`, `.apply`, `.install`). The same
 //! named block, line type and table style differ between the offices; the preview equals the result; an object's
-//! own colour, a table's own cell style and two viewports' different layer overrides survive the second office; undo takes the install back whole; and the
+//! own colour, a table's own cell style and two viewports' different layer overrides survive the second office; undo
+//! takes the install back whole; and the
 //! same recipe gives the same drawing on a new project and on a project saved and opened again.
 
 use kentos_commands::CommandResult;

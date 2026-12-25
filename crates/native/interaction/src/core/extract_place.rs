@@ -168,7 +168,7 @@ impl Tool for ExtractPlace {
     }
 
     fn prompt(&self) -> Prompt {
-        Prompt::new(LABEL, "tablonun sol üst köşesine tıklayın ya da Y,X yazın")
+        Prompt::new(LABEL, "tablonun sol üst köşesine tıklayın ya da X,Y yazın")
     }
 
     fn pointer_move(&mut self, p: &Pointer, cx: &mut Context<'_>) {

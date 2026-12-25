@@ -265,14 +265,8 @@ pub enum Message {
 
     // ── Windows ──
     Gallery(GalleryMessage),
-    /// Şablonu paylaş.
-    Share(crate::share_template::ShareMessage),
-    /// Kuruma yayımla.
-    Publish(crate::publish_template::PublishMessage),
     /// The chosen north arrows' declination (the inspector's “Manyetik sapma” part).
     North(NorthMessage),
-    /// The host's word on the cloud library.
-    Library(crate::library::LibraryEvent),
     SaveTemplate(SaveMessage),
     Variables(crate::variables::VariablesMessage),
     /// The template's questions, asked before its sheet is made.
@@ -280,8 +274,6 @@ pub enum Message {
     Export(ExportKind),
     /// Yazdır…: the export window for a PDF, Yazdır first.
     Print,
-    /// Atlas: the host's atlas window (docs/adr/0534): the preview and the PDF with a page for each object.
-    Atlas,
     Pdf(PdfMessage),
     /// “Resim seç…”: the host asks which picture file the chosen picture frames show.
     ChoosePicture,

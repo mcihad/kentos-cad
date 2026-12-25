@@ -138,8 +138,8 @@ mod tests {
     fn a_start_names_one_command_or_several() {
         assert!(matches!(named("ci", false), Named::Several(_)));
         assert!(named("12", false).is_none());
-        match named("orta ha", false) {
-            Named::One(c, true) => assert_eq!(c.title, "Orta hat"),
+        match named("paralel k", false) {
+            Named::One(c, true) => assert_eq!(c.title, "Paralel kaydır"),
             other => panic!("one by its start: {other:?}"),
         }
     }

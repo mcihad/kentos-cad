@@ -4,7 +4,7 @@
 //! zero-length dash) is the band's cross-section there: a line across the
 //! width at the object's line weight (ADR 1121).
 use super::{
-    compile::{Env, Values, dd_bool, emit_line_layer_on, stroke_style, to_world},
+    compile::{Env, emit_line_layer_on, stroke_style, to_world},
     model::{Layer, Symbol},
     prim::{FillPaint, MarkerStyle, Sink, StrokeStyle},
 };
@@ -317,7 +317,6 @@ impl Sink for MarksOnly<'_> {
 pub(super) fn compile(
     shape: &Shape,
     symbol: &Symbol,
-    values: &dyn Values,
     env: &Env,
     sink: &mut dyn Sink,
     level: f64,
@@ -347,10 +346,10 @@ pub(super) fn compile(
     if l.offset.is_some() || l.shift.is_some() || l.wave.is_some() || l.base.effects.is_some() {
         return false;
     }
-    if !dd_bool(&l.base.enabled, values) {
+    if l.base.enabled == Some(false) {
         return true;
     }
-    let Some(mut style) = stroke_style(l, level, values, env) else {
+    let Some(mut style) = stroke_style(l, level, env) else {
         return true;
     };
     let dash: Vec<f64> = l
@@ -430,7 +429,6 @@ pub(super) fn compile(
                 &Layer::SimpleLine(l.clone()),
                 (pts, *closed),
                 level,
-                values,
                 env,
                 &mut MarksOnly(sink),
                 Some(&route),

@@ -6,7 +6,7 @@ use kentos_commands::audit_job::{Finding, findings_of};
 use kentos_extension_host::Registry;
 use kentos_extensions::audit_examples::{self, AuditExample, ExpectedFinding};
 use kentos_extensions::manifest::AuditEntry;
-use kentos_processing::audit_job;
+use kentos_standards::audit_job;
 use serde_json::{Value, json};
 
 use crate::synthetic::{TRIAL_SRID, synthetic_on};

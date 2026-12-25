@@ -159,7 +159,6 @@ fn label_probe() {
             kentos_interaction::Vec2::new(view.max_x, view.max_y),
             camera.scale,
             app.label_size(),
-            app.label_engine().options,
             false,
             None,
         );

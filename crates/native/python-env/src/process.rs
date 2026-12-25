@@ -1,4 +1,4 @@
-//! An extension version's process for the work that does not wait on the window (plan/eklenti.md ADIM 19; docs/adr/8057
+//! An extension version's process for the work that does not wait on the window (docs/adr/8057
 //! §7): İşlemler' tools, run from any thread (the window's run thread, a job's, a command's), each extension version in
 //! a process of its own, kept between runs and closed when idle.
 //!

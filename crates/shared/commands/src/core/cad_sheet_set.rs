@@ -1,4 +1,4 @@
-//! Pafta seti (docs/adr/0347 §1; plan/cad.md `CAD-ARCH-43`): the project's sheet book as a drawing set — its sheets by
+//! Pafta seti (docs/adr/0347 §1): the project's sheet book as a drawing set — its sheets by
 //! series from their names' numbers, each map frame's ground box and the view marks that point at it — and, given objects,
 //! the sheets their change affects. `cad.sheets.set` reads; it writes nothing.
 

@@ -253,7 +253,7 @@ pub fn load_json(
         })
         .collect();
     // Styles by name: theirs mapped to ours of the same name; a missing one dropped from the object (the reference
-    // draws with the drawing's styles, as AutoCAD's binds its own only on Bind).
+    // draws with the drawing's styles).
     let styles: HashMap<String, Option<String>> = {
         let mut out = HashMap::new();
         for key in ["textStyles", "dimensionStyles"] {

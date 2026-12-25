@@ -16,14 +16,7 @@
     deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)
 )]
 
-mod address;
-mod network;
-mod remote;
-mod services;
-mod temporal;
-
 use std::path::PathBuf;
-use std::sync::Mutex;
 
 use kentos_commands::Bounds;
 use kentos_headless::{HeadlessError, Op, Session, new_drawing};
@@ -44,64 +37,6 @@ fn host(e: HeadlessError) -> PyErr {
     HostError::new_err((e.code, e.message))
 }
 
-/// The user's installed extensions' İşlemler tools that declare `headless-python` (docs/adr/8057 §70) and the
-/// expression functions of those that run headless (§80): offered at a drawing's opening (`command` none) and read
-/// again when the registry changed: before a processing command always, before any other at most every two seconds
-/// (a label, a style's rule or a form's calculation may call a function). So `cad.processing.tools` lists the tools,
-/// `.run` runs them in their own processes, and an expression's call is answered. What a run notes goes to the
-/// extension's log and is said through Python's logging when the call returns ([`say_notes`], §73). Not in an
-/// extension's own process (`kentos.ext_host` says it is one).
-fn extension_tools(command: Option<&str>) {
-    match command {
-        None => {
-            let _ =
-                kentos_extension_tools::headless::offer_installed(std::sync::Arc::new(keep_note));
-        }
-        Some(c) if c.starts_with("cad.processing.") => kentos_extension_tools::headless::refresh(),
-        Some(_) => kentos_extension_tools::headless::refresh_now_and_then(),
-    }
-}
-
-/// What the extensions' tools' runs noted since Python last looked: kept while the run holds no interpreter lock (it
-/// runs on another thread), said when a call returns. The newest [`MOST_NOTES`].
-static NOTES: Mutex<Vec<kentos_extension_tools::Note>> = Mutex::new(Vec::new());
-
-/// The most notes kept between two calls (a job's runs, a long batch).
-const MOST_NOTES: usize = 200;
-
-fn keep_note(note: kentos_extension_tools::Note) {
-    if let Ok(mut notes) = NOTES.lock() {
-        if notes.len() >= MOST_NOTES {
-            notes.remove(0);
-        }
-        notes.push(note);
-    }
-}
-
-/// The notes kept, said through Python's logging, logger `kentos.ext` (docs/adr/8057 §73): a failure as a warning with
-/// its traceback and what the code printed, which Python shows on standard error when the script configured nothing;
-/// a start and an ending as information. Not a window: the script asked and holds the answer; its own logging decides
-/// the rest.
-fn say_notes(py: Python<'_>) {
-    let notes: Vec<kentos_extension_tools::Note> = NOTES
-        .lock()
-        .map(|mut n| std::mem::take(&mut *n))
-        .unwrap_or_default();
-    if notes.is_empty() {
-        return;
-    }
-    let Ok(logger) = py
-        .import("logging")
-        .and_then(|logging| logging.call_method1("getLogger", ("kentos.ext",)))
-    else {
-        return;
-    };
-    for note in notes {
-        let level = if note.failed() { "warning" } else { "info" };
-        let _ = logger.call_method1(level, (note.said(),));
-    }
-}
-
 fn text<T: serde::Serialize + ?Sized>(value: &T) -> PyResult<String> {
     serde_json::to_string(value).map_err(|e| {
         host(HeadlessError::new(
@@ -119,10 +54,9 @@ struct PySession {
 
 #[pymethods]
 impl PySession {
-    /// A new project as the Yeni proje wizard makes it (docs/adr/0245):
-    /// `choices` is JSON text with `name`, `workspace`, `coords`, `srid`,
-    /// `province`, `drawingUnit`, `plotScale`, `drawingFont`; refusals are
-    /// the wizard's words.
+    /// A new project as the new-drawing window makes it (docs/adr/0245):
+    /// `choices` is JSON text with `name`, `srid`, `drawingUnit`,
+    /// `plotScale`, `drawingFont`; refusals are the request's words.
     #[staticmethod]
     fn new_project(py: Python<'_>, choices: &str) -> PyResult<Self> {
         let input: Value = serde_json::from_str(choices).map_err(|e| {
@@ -132,12 +66,9 @@ impl PySession {
             ))
         })?;
         let choices = new_drawing(&input).map_err(host)?;
-        py.detach(|| {
-            extension_tools(None);
-            Session::new(&choices)
-        })
-        .map(|inner| Self { inner })
-        .map_err(host)
+        py.detach(|| Session::new(&choices))
+            .map(|inner| Self { inner })
+            .map_err(host)
     }
 
     /// A `.kcad` file (v2, or v1 JSON).
@@ -150,47 +81,9 @@ impl PySession {
             })
             .transpose()
             .map_err(|e| host(HeadlessError::new("invalid_input", e.to_string())))?;
-        py.detach(|| {
-            extension_tools(None);
-            Session::open_in(&path, unit)
-        })
-        .map(|inner| Self { inner })
-        .map_err(host)
-    }
-
-    /// A project kept in a GeoPackage or a PostgreSQL schema (docs/adr/9107), opened.
-    #[staticmethod]
-    #[pyo3(signature = (address, name, schema = None))]
-    fn open_from_source(
-        py: Python<'_>,
-        address: &str,
-        name: &str,
-        schema: Option<String>,
-    ) -> PyResult<Self> {
-        let (address, name) = (address.to_owned(), name.to_owned());
-        py.detach(|| {
-            extension_tools(None);
-            Session::open_from_source(&address, schema.as_deref(), &name)
-        })
-        .map(|inner| Self { inner })
-        .map_err(host)
-    }
-
-    /// Saves as a project kept in a GeoPackage or a PostgreSQL schema (docs/adr/9107); the answer (`address`,
-    /// `schema`, `name`, `bytes`, `revision`) as JSON text.
-    #[pyo3(signature = (address, name, schema = None))]
-    fn save_to_source(
-        &mut self,
-        py: Python<'_>,
-        address: &str,
-        name: &str,
-        schema: Option<String>,
-    ) -> PyResult<String> {
-        let inner = &mut self.inner;
-        let saved = py
-            .detach(|| inner.save_to_source(address, schema.as_deref(), name))
-            .map_err(host)?;
-        text(&saved)
+        py.detach(|| Session::open_in(&path, unit))
+            .map(|inner| Self { inner })
+            .map_err(host)
     }
 
     /// A drawing from a `.kcad` file's bytes (copied once: Python's buffer
@@ -198,12 +91,9 @@ impl PySession {
     #[staticmethod]
     fn from_bytes(py: Python<'_>, data: &[u8]) -> PyResult<Self> {
         let data = data.to_vec();
-        py.detach(|| {
-            extension_tools(None);
-            Session::from_bytes(&data)
-        })
-        .map(|inner| Self { inner })
-        .map_err(host)
+        py.detach(|| Session::from_bytes(&data))
+            .map(|inner| Self { inner })
+            .map_err(host)
     }
 
     /// Runs a catalog command: `op` is `validate`, `plan` or `execute`;
@@ -225,11 +115,7 @@ impl PySession {
             ))
         })?;
         let inner = &mut self.inner;
-        let answer = py.detach(|| {
-            extension_tools(Some(command));
-            inner.run(command, version, op, input)
-        });
-        say_notes(py);
+        let answer = py.detach(|| inner.run(command, version, op, input));
         text(&answer.map_err(host)?)
     }
 
@@ -278,11 +164,7 @@ impl PySession {
             ))
         })?;
         let inner = &mut self.inner;
-        let answer = py.detach(|| {
-            extension_tools(envelope["command"].as_str());
-            inner.call(envelope)
-        });
-        say_notes(py);
+        let answer = py.detach(|| inner.call(envelope));
         text(&answer.map_err(host)?)
     }
 
@@ -294,14 +176,12 @@ impl PySession {
                 format!("çağrı JSON olarak okunamadı: {e}"),
             ))
         })?;
-        extension_tools(envelope["command"].as_str());
         text(&self.inner.start(envelope).map_err(host)?)
     }
 
     /// A job's status as JSON text; once computed, its write is in the drawing.
-    fn job(&mut self, py: Python<'_>, id: &str) -> PyResult<String> {
+    fn job(&mut self, id: &str) -> PyResult<String> {
         let status = self.inner.job(id);
-        say_notes(py);
         text(&status.map_err(host)?)
     }
 
@@ -309,7 +189,6 @@ impl PySession {
     fn wait(&mut self, py: Python<'_>, id: &str) -> PyResult<String> {
         let inner = &mut self.inner;
         let status = py.detach(|| inner.wait(id));
-        say_notes(py);
         text(&status.map_err(host)?)
     }
 
@@ -333,7 +212,6 @@ impl PySession {
         })?;
         let inner = &mut self.inner;
         let report = py.detach(|| inner.replay(journal));
-        say_notes(py);
         text(&report.map_err(host)?)
     }
 
@@ -479,56 +357,16 @@ fn local_commands() -> Vec<(&'static str, u32)> {
     kentos_headless::commands()
 }
 
-/// The projects kept in a GeoPackage or a PostgreSQL schema (docs/adr/9107), as JSON text.
-#[pyfunction]
-#[pyo3(signature = (address, schema = None))]
-fn projects_in(py: Python<'_>, address: &str, schema: Option<String>) -> PyResult<String> {
-    let list = py
-        .detach(|| kentos_headless::Session::projects_in(address, schema.as_deref()))
-        .map_err(host)?;
-    text(&list)
-}
-
 #[pymodule(name = "_native")]
 mod native {
     #[pymodule_export]
-    use super::{PySession, catalog, local_commands, projects_in};
-    // kentos.address (docs/adr/0229 §14).
-    #[pymodule_export]
-    use super::address::{PyLocator, address_parse};
-    // kentos.network (docs/adr/0209 §11).
-    #[pymodule_export]
-    use super::network::PyNetwork;
-    // Addressed files read with Python's own HTTP (docs/adr/0645 §5).
-    #[pymodule_export]
-    use super::remote::set_remote;
-    // kentos.services (docs/adr/0208 §15).
-    #[pymodule_export]
-    use super::services::{
-        PyFeedReading, PyFeedTaking, PyServiceReading, services_auth_apply, services_auth_missing,
-        services_box_in, services_infer_fields, services_layer_colors, services_new_objects,
-        services_preset_layer, services_presets, services_read_token, services_same_system,
-        services_taken_words, services_to_project, services_token_request,
-    };
-    // kentos.temporal (docs/adr/0210 §11).
-    #[pymodule_export]
-    use super::temporal::{
-        temporal_layer, temporal_layers, temporal_shown, time_auto_step, time_floor, time_of,
-        time_position, time_positions, time_read, time_show, time_shows, time_values, time_write,
-    };
+    use super::{PySession, catalog, local_commands};
     use pyo3::prelude::*;
 
     #[pymodule_init]
     fn init(m: &Bound<'_, PyModule>) -> PyResult<()> {
-        // The PostGIS provider for bound layers (docs/adr/0505), once per process.
-        kentos_postgis::register();
         // The fonts folders' faces before the first text is laid out (docs/adr/9313), as every program reads them.
         kentos_headless::load_fonts();
-        // The data drivers a data layer's rows are read and written through (docs/adr/9100, 9103 §3).
-        kentos_data_gpkg::register();
-        kentos_data_postgis::register();
-        // The device's saved passwords for the data drivers too, as the desktop finds them.
-        kentos_postgis::connections::register_secrets();
         // EK-9's form answered by the standards package where a command writes it again (Ruhsat takımı).
         kentos_headless::quality_form::register();
         m.add("HostError", m.py().get_type::<super::HostError>())?;

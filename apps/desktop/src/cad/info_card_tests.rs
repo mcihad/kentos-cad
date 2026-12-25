@@ -31,27 +31,6 @@ fn shown(app: &App) -> Option<kentos_domain::Slot> {
 }
 
 #[test]
-fn bilgis_card_names_the_layer_and_the_key_under_its_title() {
-    let app = app_with_drawing();
-    let doc = app.document.as_ref().expect("open");
-    let slot = doc
-        .model
-        .by_layer("parsel")
-        .next()
-        .map(|e| kentos_domain::Slot(e.base().id))
-        .expect("a parcel");
-    let uid = doc.model.uid(slot).expect("a uid").to_string();
-    let card = app.slot_card(slot).expect("its card");
-    assert_eq!(
-        card.source.map(|(l, _)| l),
-        Some(format!(
-            "Parsel katmanı · kimlik …{}",
-            &uid[uid.len() - 8..]
-        ))
-    );
-}
-
-#[test]
 fn a_click_over_overlapping_objects_counts_them_and_goes_to_the_next() {
     let mut app = identifying();
     click(&mut app, between());
@@ -92,56 +71,6 @@ fn a_click_over_overlapping_objects_counts_them_and_goes_to_the_next() {
     assert!(app.info_hits.is_empty());
 }
 
-/// `slot` named “Kent Kitaplığı” with its storeys.
-fn name(app: &mut App, slot: kentos_domain::Slot) {
-    let doc = app.document.as_mut().expect("open");
-    let mut e = doc.model.get(slot).cloned().expect("it");
-    e.base_mut().attrs = [
-        ("Kat".to_owned(), "3".to_owned()),
-        ("Ad".to_owned(), "Kent Kitaplığı".to_owned()),
-    ]
-    .into();
-    assert!(doc.model.update(slot, e));
-}
-
-/// The first building of the sample drawing, named.
-fn named_building(app: &mut App) -> kentos_domain::Slot {
-    let doc = app.document.as_ref().expect("open");
-    let slot = doc
-        .model
-        .by_layer("bina")
-        .next()
-        .map(|e| kentos_domain::Slot(e.base().id))
-        .expect("a building");
-    name(app, slot);
-    slot
-}
-
-/// The 13th item's display field (docs/adr/9160): the record's name follows its kind in the card's title, from the
-/// layer's field with a name in it; a label saying the same is not said twice.
-#[test]
-fn the_cards_title_names_the_record_by_its_display_field() {
-    let mut app = app_with_drawing();
-    let slot = named_building(&mut app);
-    let card = app.slot_card(slot).expect("its card");
-    assert!(card.title.ends_with(" · Kent Kitaplığı"), "{}", card.title);
-    // P1's label is its name already.
-    let doc = app.document.as_ref().expect("open");
-    let p1 = doc
-        .model
-        .by_layer("cizim")
-        .find(|e| e.base().label.as_deref() == Some("P1"))
-        .map(|e| kentos_domain::Slot(e.base().id))
-        .expect("P1");
-    let title = app.slot_card(p1).expect("its card").title;
-    assert!(title.ends_with("P1") && !title.contains(" · P1"), "{title}");
-    let e = doc.model.get(slot).expect("it");
-    assert_eq!(
-        app.display_value(e),
-        Some(("Ad".to_owned(), "Kent Kitaplığı".to_owned()))
-    );
-}
-
 /// Bilgi's card over the circle and the arc (`.run/gui-evidence/kullanim-9145/`): the layer and key line, how many
 /// objects are under the click and Sonraki.
 #[test]
@@ -150,19 +79,6 @@ fn screens() {
     crate::files_testing::usage_shots("9145", "03-bilgi-ortusen", || {
         let mut app = identifying();
         click(&mut app, between());
-        app
-    });
-}
-
-/// Bilgi's card on a named building object (`.run/gui-evidence/kullanim-9160/`): its name after its kind in the title.
-#[test]
-#[ignore = "pictures for the owner"]
-fn named_screens() {
-    crate::files_testing::usage_shots("9160", "01-bilgi-gorunen-ad", || {
-        let mut app = identifying();
-        click(&mut app, between());
-        let first = shown(&app).expect("the click's first");
-        name(&mut app, first);
         app
     });
 }

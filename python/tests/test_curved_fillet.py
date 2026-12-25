@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def drawing():
     raw = json.loads((ROOT / 'fixtures/interaction/v1/objects.kcad').read_text())
-    raw['settings'].update(workspace='cad', srid=0, drawingUnit='m')
+    raw['settings'].update(srid=0, drawingUnit='m')
     raw['origin'] = dict(x=0, y=0)
     raw['entities'] = [
         dict(kind='line', id=1, layerId='cizim', attrs={'QA': 'line'},
@@ -62,7 +62,7 @@ class CurvedFillet(unittest.TestCase):
 
     def test_associative_hatch_uses_the_connector_and_undo_restores_its_original_ring(self):
         raw = json.loads((ROOT / 'fixtures/interaction/v1/objects.kcad').read_text())
-        raw['settings'].update(workspace='cad', srid=0, drawingUnit='m')
+        raw['settings'].update(srid=0, drawingUnit='m')
         raw['origin'] = dict(x=0, y=0)
         raw['entities'] = [
             dict(kind='line', id=1, layerId='cizim', attrs={}, a=dict(x=-5, y=3), b=dict(x=2, y=3)),

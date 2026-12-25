@@ -1,4 +1,4 @@
-//! Mahal and Mahali böl (docs/adr/0342 §5, plan/cad.md `CAD-ARCH-23`, `24`, `25`). The tools say what was clicked and
+//! Mahal and Mahali böl (docs/adr/0342 §5, `24`, `25`). The tools say what was clicked and
 //! chosen; `cad.spaces.create` and `cad.spaces.edit` compute and write, one undo step each, and the plan is the preview.
 //!
 //! - Mahal: with the pointer inside walls, the space the command would find there is drawn with its area; a click

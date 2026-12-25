@@ -5,7 +5,7 @@ Dördüncü köşe, Menzil halkaları, Ara nokta, Kesişim noktası, Yardımcı 
     python3 scripts/fixtures/construction_cases.py --check   # writes nothing; compares
 
 Writes fixtures/commands/v1/cad.constructions.create.json. The rules are written here from the ADRs, without KentOS
-code; the tangents and the rings are drawing_extras_cases.py's (ADR 0197). In the order of their arithmetic:
+code; the tangents are drawing_extras_cases.py's (ADR 0197). In the order of their arithmetic:
 
 - Paralel çizgi: repeated axis points dropped; each leg offset by d along its left normal (−dy/l, dx/l)·d (the left
   side d = left, the right side d = −right); joined at the meeting of the neighbouring offset legs (a miter);
@@ -32,7 +32,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from drawing_extras_cases import chosen, rings, tangents  # noqa: E402
+from drawing_extras_cases import chosen, tangents  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/commands/v1"
@@ -207,7 +207,7 @@ def bearings_meet(a, ta, b, tb):
 # ── The cases ────────────────────────────────────────────────────────────────────────────────────────────────────
 
 OPERATIONS = {"parallel": "Paralel çizgi", "perpendicularIn": "Dik in", "perpendicularOut": "Dik çık",
-              "tangentLine": "İki daireye teğet", "fourthCorner": "Dördüncü köşe", "rangeRings": "Menzil halkaları",
+              "tangentLine": "İki daireye teğet", "fourthCorner": "Dördüncü köşe",
               "pointsBetween": "Ara nokta", "intersection": "Kesişim noktası", "bisector": "Ekle", "xlineOffset": "Ekle"}
 
 
@@ -304,14 +304,6 @@ def cases():
         written("Dördüncü köşe: paralelkenar alanı", {"kind": "fourthCorner", "a": W(a), "b": W(b), "c": W(c), "area": True},
                 [{"kind": "polygon", "pts": [W(a), W(b), W(c), W(d)]}]),
     ]
-    rr = rings(at(0, 0), 5, 3, 4)
-    out.append(written("Menzil halkaları: üç halka, dört ışın", {"kind": "rangeRings", "centre": W(at(0, 0)), "spacing": 5,
-                                                                  "count": 3, "rays": 4},
-                       [{"kind": "circle", "c": W(at(0, 0)), "r": num(r)} for r in rr["radii"]]
-                       + [line(at(0, 0), (e["x"], e["y"])) for e in rr["rays"]], within=W3))
-    rr = rings(at(0, 0), 2.5, 2, 0)
-    out.append(written("Menzil halkaları: ışınsız", {"kind": "rangeRings", "centre": W(at(0, 0)), "spacing": 2.5, "count": 2},
-                       [{"kind": "circle", "c": W(at(0, 0)), "r": num(r)} for r in rr["radii"]]))
     a, b = at(0, 0), at(12, 0)
     lerp = lambda t: (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)  # noqa: E731
     l = hypot(b[0] - a[0], b[1] - a[1])
@@ -390,10 +382,6 @@ def cases():
         refused("Dördüncü köşe: üç köşe bir doğruda", {"kind": "fourthCorner", "a": W(at(0, 0)), "b": W(at(5, 0)),
                                                        "c": W(at(10, 0))}, "degenerate_shape",
                 "Üç köşe bir doğru üzerinde: paralelkenar olmaz. Başka bir köşe verin.", "construction.c"),
-        refused("Menzil halkaları: 101 halka", {"kind": "rangeRings", "centre": W(at(0, 0)), "spacing": 5, "count": 101},
-                "invalid_count", "Halka sayısı 1 ile 100 arasında olmalı.", "construction.count"),
-        refused("Menzil halkaları: aralık sıfır", {"kind": "rangeRings", "centre": W(at(0, 0)), "spacing": 0, "count": 3},
-                "invalid_distance", "Halkaların aralığı sıfırdan büyük olmalı.", "construction.spacing"),
         refused("Ara nokta: iki yöntem birden", {"kind": "pointsBetween", "a": W(a), "b": W(b), "parts": 3, "ratios": [0.5]},
                 "invalid_count", "Parça sayısı (parts), uzaklıklar (distances) ya da oranlardan (ratios) yalnız birini verin.",
                 "construction.parts"),

@@ -169,8 +169,6 @@ pub fn decode(out: Batches, o: &DecodeOptions) -> Result<StyledLayer, String> {
         data: out.data,
         low: out.low,
         batches,
-        pictures: out.pictures,
-        dropped: out.dropped,
         markers_left: out.markers_left,
         waves_left: out.waves_left,
         cells: Vec::new(),
@@ -305,22 +303,6 @@ pub(super) fn fold(paint: FillPaintBatch, o: [f64; 2]) -> FillPaintBatch {
                 radius,
             }
         }
-        // A raster's first pixel's corner from the tile (docs/adr/0204 §5).
-        FillPaintBatch::Raster {
-            raster,
-            look,
-            affine: [x0, a, b, y0, c, d],
-            size,
-            nearest,
-            opacity,
-        } => FillPaintBatch::Raster {
-            raster,
-            look,
-            affine: [x0 - o[0], a, b, y0 - o[1], c, d],
-            size,
-            nearest,
-            opacity,
-        },
         // A picture's frame from the tile (docs/adr/0192 §3).
         FillPaintBatch::Image {
             image,
@@ -329,7 +311,6 @@ pub(super) fn fold(paint: FillPaintBatch, o: [f64; 2]) -> FillPaintBatch {
             angle,
             mirror,
             opacity,
-            warped,
         } => FillPaintBatch::Image {
             image,
             corner: [corner[0] - o[0], corner[1] - o[1]],
@@ -337,7 +318,6 @@ pub(super) fn fold(paint: FillPaintBatch, o: [f64; 2]) -> FillPaintBatch {
             angle,
             mirror,
             opacity,
-            warped,
         },
         FillPaintBatch::Tile {
             image,
@@ -742,39 +722,6 @@ pub(super) fn paint_json(p: &FillPaintBatch) -> Value {
             "centre": centre,
             "radius": radius,
         }),
-        FillPaintBatch::Service { service, opacity } => json!({
-            "kind": "service",
-            "service": service,
-            "opacity": opacity,
-        }),
-        FillPaintBatch::PointCloud {
-            cloud,
-            look,
-            color,
-            opacity,
-        } => json!({
-            "kind": "pointcloud",
-            "cloud": cloud,
-            "look": look,
-            "color": color,
-            "opacity": opacity,
-        }),
-        FillPaintBatch::Raster {
-            raster,
-            look,
-            affine,
-            size,
-            nearest,
-            opacity,
-        } => json!({
-            "kind": "raster",
-            "raster": raster,
-            "look": look,
-            "affine": affine,
-            "size": size,
-            "nearest": nearest,
-            "opacity": opacity,
-        }),
         FillPaintBatch::Image {
             image,
             corner,
@@ -782,23 +729,15 @@ pub(super) fn paint_json(p: &FillPaintBatch) -> Value {
             angle,
             mirror,
             opacity,
-            warped,
-        } => {
-            let mut v = json!({
-                "kind": "image",
-                "image": image,
-                "corner": corner,
-                "size": size,
-                "angle": angle,
-                "mirror": mirror,
-                "opacity": opacity,
-            });
-            // Said only on a map of another system: the web's batches have no such pictures.
-            if *warped {
-                v["warped"] = json!(true);
-            }
-            v
-        }
+        } => json!({
+            "kind": "image",
+            "image": image,
+            "corner": corner,
+            "size": size,
+            "angle": angle,
+            "mirror": mirror,
+            "opacity": opacity,
+        }),
         FillPaintBatch::Pattern {
             shape,
             fill,

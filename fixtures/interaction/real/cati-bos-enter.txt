@@ -1,4 +1,4 @@
-# M44 5. bölüm (docs/adr/8044 §9), on fixtures/arch/v1/facade-building.kcad (--modul mimari): Çatı, K (Kar siperliği:
+# M44 5. bölüm (docs/adr/8044 §9), on fixtures/arch/v1/facade-building.kcad: Çatı, K (Kar siperliği:
 # "boş: yok"), then Enter alone: Kar siperliği Yok and Çatı still runs (before the fix Enter ended the tool).
 fit KentOS Mimari — Görünüş binası
 wait 4000

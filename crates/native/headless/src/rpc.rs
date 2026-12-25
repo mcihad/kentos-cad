@@ -48,8 +48,8 @@ impl Jobs {
         self.start_without(doc, envelope, Vec::new())
     }
 
-    /// [`Jobs::start`] for an agent (docs/adr/0743): refused when the call names a field the drawing hides or
-    /// sends a processing result to a file; a file is made without the hidden fields.
+    /// [`Jobs::start`] for an agent (docs/adr/0743): refused when the call names a field the drawing hides; a
+    /// file is made without the hidden fields.
     pub fn start_for_agent(
         &mut self,
         doc: &Document,
@@ -69,7 +69,7 @@ impl Jobs {
         let Some(veil) = veil else {
             return Ok(self.start(doc, envelope));
         };
-        if let Some(e) = crate::dispatch::agent_refusal(veil, &envelope.command, &envelope.input) {
+        if let Some(e) = crate::dispatch::agent_refusal(veil, &envelope.input) {
             return Err(HeadlessError::new(
                 kentos_commands::codes::info(&e.code).map_or("invalid_input", |c| c.code),
                 e.message,
@@ -215,7 +215,7 @@ pub fn call_for_agent_with(
             let command = text(params, "command")?;
             let mut input = params.get("input").cloned().unwrap_or(Value::Null);
             crate::dispatch::with_own_file(command, &mut input, drawing);
-            match crate::dispatch::agent_refusal(&veil, command, &input) {
+            match crate::dispatch::agent_refusal(&veil, &input) {
                 Some(e) => Err(HeadlessError::new(
                     kentos_commands::codes::info(&e.code).map_or("invalid_input", |c| c.code),
                     e.message,

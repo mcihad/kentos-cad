@@ -11,8 +11,6 @@
 use crate::arch::ArchState;
 use std::path::PathBuf;
 
-use kentos_launch::Module;
-
 use crate::app::{App, Message, Picker};
 use crate::bcf_window::Event as Bcf;
 use crate::files_testing::{drive, scratch};
@@ -44,13 +42,7 @@ fn bcf(app: &mut App, e: Bcf) {
 
 /// The BCF cases' drawing: one wall, whose persistent id KentOS writes as the moved wall's GlobalId.
 fn opened() -> App {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
-        Settings::memory(),
-        Recovery::off(),
-    );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
+    let (mut app, _) = App::start_with(None, Settings::memory(), Recovery::off());
     let cases: serde_json::Value = serde_json::from_str(CASES).expect("the cases read");
     let snapshot: kentos_commands::DocumentSnapshotV2 =
         serde_json::from_value(cases["setup"].clone()).expect("the drawing");

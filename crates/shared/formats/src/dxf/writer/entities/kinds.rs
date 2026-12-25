@@ -3,7 +3,7 @@
 
 use kentos_contracts::{Entity, Vec2};
 
-use crate::gis::Zs;
+use super::Zs;
 
 /// How the report names a kind (Turkish, as the app's ENTITY_KIND_LABEL).
 pub(super) fn kind_label(e: &Entity) -> &'static str {

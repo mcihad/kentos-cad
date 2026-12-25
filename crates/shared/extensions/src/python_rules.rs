@@ -1,5 +1,4 @@
-//! What a package's Python must not do, read as text when it is packed and when it is installed (plan/eklenti.md
-//! ADIM 21, "AST kuralları"; docs/adr/8057 §72):
+//! What a package's Python must not do, read as text when it is packed and when it is installed (docs/adr/8057 §72):
 //!
 //! - **Refused:** installing packages while it runs (`pip`, `ensurepip`): its packages are its `pyproject.toml` and
 //!   `uv.lock`, prepared before the user turns it on, where the user sees them; changing where Python finds modules

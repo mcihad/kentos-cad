@@ -1,4 +1,4 @@
-//! Yeniden bağla (docs/adr/0249 §3; AutoCAD's DIMREASSOCIATE): an
+//! Yeniden bağla (docs/adr/0249 §3): an
 //! associative dimension's points bound to places on objects again. A
 //! dimension is clicked; then each of its measured points in turn (Hizalı,
 //! Doğrusal, Semt and Eğim: the first, then the second; Koordinat: its

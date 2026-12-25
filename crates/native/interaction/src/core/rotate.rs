@@ -1,20 +1,14 @@
-//! Döndür: the web's `RotateTool` on
-//! its `SelectionFirstTool` base ([`crate::modify`]), step for step
-//! (docs/adr/0037):
+//! Döndür (docs/adr/0037):
 //!
-//! - the objects, the centre, then the angle: typed in the project's way
-//!   (docs/adr/0291: a CAD project's degrees counter-clockwise, a CBS
-//!   project's grads clockwise, its angle unit either way), or shown with a
-//!   point (the direction from the centre);
-//! - Referans (R): the current direction shown with two points or typed as
-//!   a direction (a CBS project's a semt), then the new direction shown from
-//!   the centre, typed, or with Noktalar (N) shown with two points; the
-//!   selection turns by the difference (a building onto a road);
+//! - the objects, the centre, then the angle: typed in the drawing's angle unit, counter-clockwise (docs/adr/0291), or
+//!   shown with a point (the direction from the centre);
+//! - Referans (R): the current direction shown with two points or typed as a direction from east, then the new
+//!   direction shown from the centre, typed, or with Noktalar (N) shown with two points; the selection turns by the
+//!   difference (a building onto a road);
 //! - Kopya (K): the originals stay and turned copies are added.
 //!
-//! Written through `cad.entities.transform` (a rotation about the centre),
-//! one undo step, “Döndür”; says “2 nesne 90.0000° döndürüldü (kopya).” in
-//! the project's way and leaves. The ghosts are the web's.
+//! Written through `cad.entities.transform` (a rotation about the centre), one undo step, “Döndür”; says “2 nesne
+//! 90.0000° döndürüldü (kopya).” and leaves.
 
 use kentos_commands::Transform;
 use kentos_geometry_core::geom::affine::{Affine, rotation};
@@ -217,13 +211,13 @@ impl Stages for Rotate {
         // The project's way (docs/adr/0291): a turn in its unit and direction; Referans's are directions.
         let f = cx.format();
         if self.ref_mode && self.ref_angle.is_none() {
-            self.ref_angle = Some(f.direction_from_typed(n));
+            self.ref_angle = Some(f.angle_from_typed(n));
             self.ref_from = None;
             return Some(Flow::Stay);
         }
         let turn = match self.ref_angle {
-            Some(reference) => f.direction_from_typed(n) - reference,
-            None => f.turn_from_typed(n),
+            Some(reference) => f.angle_from_typed(n) - reference,
+            None => f.angle_from_typed(n),
         };
         Some(self.rotate(turn, cx))
     }

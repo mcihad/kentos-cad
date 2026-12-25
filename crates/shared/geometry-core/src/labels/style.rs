@@ -1,5 +1,5 @@
 //! A label class as the engine reads it (docs/adr/0212 §2): the contract's
-//! `LabelStyle` (and a layer's `LayerLabels`) from their JSON, every value
+//! `LabelStyle` from its JSON, every value
 //! the engine places by resolved to its default. Colours, the halo's and
 //! the shadow's look stay with the hosts (they draw); the engine keeps what
 //! decides where a label goes and how much room it takes.
@@ -166,17 +166,6 @@ impl Class {
         };
         around + SPACING
     }
-}
-
-/// How a layer is labelled, as the engine reads it.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Labelling {
-    /// Off: no labels (the obstacle may stay).
-    pub off: bool,
-    /// The classes in order: one for a single label (none: the kinds' defaults), the rules' for rules.
-    pub classes: Vec<Class>,
-    /// Its objects as obstacles: weight 1–10 and whether only an area's outline is.
-    pub obstacle: Option<(u8, bool)>,
 }
 
 fn num(v: &Json, k: &str) -> Result<Option<f64>, String> {
@@ -399,53 +388,6 @@ impl Class {
     }
 }
 
-/// A layer's labelling from `{ label?, labels? }` (its style's two fields).
-pub fn read_labelling(v: &Json) -> Result<Labelling, String> {
-    let labels = v.get("labels");
-    let mode = match labels {
-        // No labelling and no label style labels nothing (docs/adr/9311): the layer's labels come on when it turns them on.
-        Json::Null if matches!(v.get("label"), Json::Null) => "off",
-        Json::Null => "single",
-        l => name(l, "mode")?.ok_or("labels.mode gerekli")?,
-    };
-    let obstacle = match labels.get("obstacle") {
-        Json::Null => None,
-        o => Some((
-            num(o, "weight")?
-                .ok_or("obstacle.weight gerekli")?
-                .clamp(1.0, 10.0) as u8,
-            name(o, "kind")? == Some("boundary"),
-        )),
-    };
-    let classes = match mode {
-        "off" => Vec::new(),
-        "single" => match v.get("label") {
-            Json::Null => Vec::new(),
-            s => vec![read_class(s, None).map_err(|e| format!("label: {e}"))?],
-        },
-        "rules" => {
-            let Json::Arr(list) = labels.get("classes") else {
-                return Err("labels.classes dizi olmalı".into());
-            };
-            let mut out = Vec::with_capacity(list.len());
-            for (i, c) in list.iter().enumerate() {
-                let rule = name(c, "name")?.unwrap_or_default().to_owned();
-                out.push(
-                    read_class(c.get("style"), Some(rule))
-                        .map_err(|e| format!("classes[{i}]: {e}"))?,
-                );
-            }
-            out
-        }
-        m => return Err(format!("labels.mode: “{m}” bilinmiyor")),
-    };
-    Ok(Labelling {
-        off: mode == "off",
-        classes,
-        obstacle,
-    })
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -493,8 +435,5 @@ mod tests {
         .unwrap();
         assert_eq!(c.repeat, Some(CONTOUR_REPEAT));
         assert!(c.mask && c.inside);
-        let l = read_labelling(&Json::parse(r#"{"labels":{"mode":"rules","classes":[{"name":"Ada","when":"x = 1","style":{"placement":"center","size":12,"priority":8}}],"obstacle":{"weight":7,"kind":"boundary"}}}"#).unwrap()).unwrap();
-        assert_eq!(l.classes[0].name.as_deref(), Some("Ada"));
-        assert_eq!((l.classes[0].priority, l.obstacle), (8, Some((7, true))));
     }
 }

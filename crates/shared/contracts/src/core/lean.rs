@@ -1,4 +1,4 @@
-//! A value most objects leave at its default, held apart from them (plan/render.md RM-19, docs/adr/9236).
+//! A value most objects leave at its default, held apart from them (docs/adr/9236).
 //!
 //! An object's fields lie inside it: a field most objects never set still costs every object its whole size, and an
 //! enum of objects is as large as its largest kind. A block reference's `ArchInfo` is 512 bytes and empty on nearly
@@ -103,49 +103,6 @@ impl<T: LeanDefault + schemars::JsonSchema> schemars::JsonSchema for Lean<T> {
 
     fn json_schema(generator: &mut schemars::SchemaGenerator) -> schemars::Schema {
         T::json_schema(generator)
-    }
-}
-
-// Its TypeScript is the value's own, as a `Box`'s is (ts-rs's wrappers): a field of it, flattened or not, writes what a
-// field of the value wrote.
-#[cfg(feature = "ts")]
-impl<T: LeanDefault + ts_rs::TS> ts_rs::TS for Lean<T> {
-    type WithoutGenerics = Self;
-    type OptionInnerType = Self;
-
-    fn name(cfg: &ts_rs::Config) -> String {
-        T::name(cfg)
-    }
-
-    fn inline(cfg: &ts_rs::Config) -> String {
-        T::inline(cfg)
-    }
-
-    fn inline_flattened(cfg: &ts_rs::Config) -> String {
-        T::inline_flattened(cfg)
-    }
-
-    fn visit_dependencies(v: &mut impl ts_rs::TypeVisitor)
-    where
-        Self: 'static,
-    {
-        T::visit_dependencies(v);
-    }
-
-    fn visit_generics(v: &mut impl ts_rs::TypeVisitor)
-    where
-        Self: 'static,
-    {
-        T::visit_generics(v);
-        v.visit::<T>();
-    }
-
-    fn decl(_: &ts_rs::Config) -> String {
-        panic!("a wrapper is not declared")
-    }
-
-    fn decl_concrete(_: &ts_rs::Config) -> String {
-        panic!("a wrapper is not declared")
     }
 }
 

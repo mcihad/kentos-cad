@@ -1,10 +1,10 @@
 //! The properties command of the product command catalog, `cad.entities.set`:
 //! what objects are drawn with and what they carry — their layer, colour,
-//! line weight, symbol, GIS attributes and label — set for objects named by their
+//! line weight, symbol, attributes and label — set for objects named by their
 //! persistent ids, as one undo step. Öznitelikler's Katman, Renk, Kalınlık and Sembol
 //! rows and its attribute rows, Sembol ver and Sembolü kaldır write through
-//! it on the web and on the desktop
-//! (`crates/native/application`); both pass the shared cases in
+//! it on the desktop
+//! (`crates/native/application`); it passes the shared cases in
 //! `fixtures/commands/v1`.
 //!
 //! A geometry is not a property: Öznitelikler's geometry rows and the

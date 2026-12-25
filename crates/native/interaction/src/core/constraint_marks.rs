@@ -1,4 +1,4 @@
-//! The constraints over the drawing (docs/adr/0338 §1, plan/cad.md `CAD-PARAM-11`): a mark
+//! The constraints over the drawing (docs/adr/0338 §1): a mark
 //! by each part a constraint names, its kind's icon, a dimension's name and value beside it, a constraint the drawing
 //! does not meet marked as such; and the parts one constraint names, for the drawing to show when the pointer is on
 //! its mark. Read from the document; nothing is written.

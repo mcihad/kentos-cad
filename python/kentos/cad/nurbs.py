@@ -86,7 +86,7 @@ class _NurbsCreate(LocalCommand[NurbsCreate, NurbsCreated, NurbsPlan]):
             doc: The drawing it works on.
             layer_id: The layer it goes on: a layer's id (`LayerNode.id`), not a group's.
             by: The curve: by control points or through points.
-            attrs: GIS attributes, text in v1. Absent: none.
+            attrs: Attributes, text in v1. Absent: none.
             closed: Kapalı: the curve closes on itself, smoothly. Absent: open.
             color: Colour override (`EntityBase.color`). Absent: the layer's colour.
             expected_revision: The document revision the input was prepared against, as decimal text.

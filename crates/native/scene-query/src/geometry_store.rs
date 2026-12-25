@@ -2,9 +2,7 @@
 //! objects are shown where (Buda's and Uzat's boundaries, docs/adr/0250)
 //! on a host that keeps none: the headless server, Python and MCP. It holds
 //! what the desktop's store holds for the question: every object with its
-//! layer, the blocks' definitions, the layers' visibility and lock, and the
-//! layer filters' marks (docs/adr/0211). A time slice is a host's session
-//! (docs/adr/0210): without one every time is shown. The desktop gives its
+//! layer, the blocks' definitions, the layers' visibility and lock. The desktop gives its
 //! own store, kept in step with the document (`ExecutionContext::with_store`).
 
 use kentos_commands::{Entity, LayerNode};
@@ -13,7 +11,6 @@ use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::store::{LayerFlags, Store};
 
 use crate::geometry::{drawing_font, shape};
-use crate::layer_filter::left_out;
 
 /// An object as the store takes it: its slot, its layer, whether it has a
 /// label of its own, and its shape (the desktop's `Spatial` puts the same).
@@ -125,13 +122,6 @@ pub fn store_for_viewport(
         }
     }
     store.set_layers(rows.iter().map(|(id, flags)| (id.as_str(), *flags)));
-    let out = left_out(doc)
-        .into_iter()
-        .map(|s| f64::from(s.0))
-        .collect::<Vec<_>>();
-    if !out.is_empty() {
-        store.set_filtered(out.into_iter().map(|s| (s, true)));
-    }
     // The design options not shown (docs/adr/0788 §4): neither drawn, picked nor snapped to; their walls join
     // nothing and their openings cut nothing. A paper map's phase view hides walls and openings so too
     // (docs/adr/8039 §2).

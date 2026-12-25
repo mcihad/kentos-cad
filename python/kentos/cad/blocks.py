@@ -278,8 +278,7 @@ class _BlocksDefine(LocalCommand[BlocksDefine, BlockDefined, BlocksDefinePlan]):
     ama silinmez, böyle bir nesne varsa replace reddedilir. Blok oluştur aracı bu
     komutla yazar; blok cad.entities.create'in insert geometrisiyle yerleştirilir,
     Patlat onu cad.entities.edit ile açar. expectedRevision verilmişse ve çizim o
-    sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur. Yerel çizim izin istemez;
-    bulut projesine değişiklik project.changes ile gider.
+    sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
     """
     __slots__ = ()
     id = "cad.blocks.define"
@@ -316,8 +315,7 @@ class _BlocksDefine(LocalCommand[BlocksDefine, BlockDefined, BlocksDefinePlan]):
         varsa replace reddedilir. Blok oluştur aracı bu komutla yazar; blok
         cad.entities.create'in insert geometrisiyle yerleştirilir, Patlat onu
         cad.entities.edit ile açar. expectedRevision verilmişse ve çizim o sürümde değilse
-        hiçbir şey yazılmaz, sonuç conflict olur. Yerel çizim izin istemez; bulut projesine
-        değişiklik project.changes ile gider.
+        hiçbir şey yazılmaz, sonuç conflict olur.
 
         Args:
             doc: The drawing it works on.
@@ -466,8 +464,7 @@ class _BlocksEdit(LocalCommand[BlocksEdit, BlocksEdited, BlocksEditPlan]):
     redefine'da replace ile nesneler silinir, yerine tanımın bir yerleştirmesi konur.
     Bir şey değiştirmeyen istek hiçbir şey yazmaz. Bloklar paneli bu komutla yazar.
     expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç
-    conflict olur. Yerel çizim izin istemez; bulut projesine değişiklik project.changes
-    ile gider.
+    conflict olur.
     """
     __slots__ = ()
     id = "cad.blocks.edit"
@@ -528,8 +525,7 @@ class _BlocksEdit(LocalCommand[BlocksEdit, BlocksEdited, BlocksEditPlan]):
         kendini içeremez, en çok 16 düzey iç içe olabilir. redefine'da replace ile nesneler
         silinir, yerine tanımın bir yerleştirmesi konur. Bir şey değiştirmeyen istek hiçbir
         şey yazmaz. Bloklar paneli bu komutla yazar. expectedRevision verilmişse ve çizim o
-        sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur. Yerel çizim izin istemez;
-        bulut projesine değişiklik project.changes ile gider.
+        sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
 
         Args:
             doc: The drawing it works on.
@@ -552,7 +548,7 @@ class _BlocksEdit(LocalCommand[BlocksEdit, BlocksEdited, BlocksEditPlan]):
             layer_id: `redefine` with `replace`: the layer the insert goes on.
             library: `import`: a `kentos.blocks` file's text.
             name: `rename`: the new name; `import`: the name of a library KentOS gives instead of `library`: `kentos-temel`
-                (furniture and fixtures), `kentos-ofis`, `kentos-harita` (map signs at their size on paper).
+                (furniture and fixtures), `kentos-ofis`.
             publication: `card`: publisher-assigned family/type/release; absent keeps it.
             remove_tags: `sync`: tags whose values are taken off the inserts though no attribute has them.
             rename_nested: `attributes`, `update`, `sync`: explicitly carry the rename map through inserts owned by other
@@ -1176,8 +1172,7 @@ class _BlocksInsert(LocalCommand[BlocksInsert, BlockInserted, BlocksInsertPlan])
     söylenir (insert_units_differ). attributes öznitelik değerlerini etiketleriyle
     verir; verilmeyen öznitelik varsayılanını gösterir, blokta olmayan etiket
     reddedilir. Blok ekle aracı bu komutla yazar. expectedRevision verilmişse ve çizim o
-    sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur. Yerel çizim izin istemez;
-    bulut projesine değişiklik project.changes ile gider.
+    sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
     """
     __slots__ = ()
     id = "cad.blocks.insert"
@@ -1222,8 +1217,7 @@ class _BlocksInsert(LocalCommand[BlocksInsert, BlockInserted, BlocksInsertPlan])
         (insert_units_differ). attributes öznitelik değerlerini etiketleriyle verir;
         verilmeyen öznitelik varsayılanını gösterir, blokta olmayan etiket reddedilir. Blok
         ekle aracı bu komutla yazar. expectedRevision verilmişse ve çizim o sürümde değilse
-        hiçbir şey yazılmaz, sonuç conflict olur. Yerel çizim izin istemez; bulut projesine
-        değişiklik project.changes ile gider.
+        hiçbir şey yazılmaz, sonuç conflict olur.
 
         Args:
             doc: The drawing it works on.

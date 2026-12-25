@@ -1,8 +1,9 @@
-//! `cad.openings.edit` v1 (docs/adr/0341 §4, plan/cad.md `CAD-ARCH-15`, `19`): openings named by their persistent ids
+//! `cad.openings.edit` v1 (docs/adr/0341 §4, `19`): openings named by their persistent ids
 //! changed as one undo step “Açıklığı düzenle”, all or none. Değiştir sets their own fields (Öznitelikler writes
 //! through it); Taşı moves them along their walls; Çevir turns the side they open to or their hinge; Başka duvara puts
 //! them in another wall; Türü değiştir gives them another type's values; Numarala marks them in their walls' order;
-//! Kopyala copies them along their walls; Dağıt plans new copies from count/spacing or jamb margins. The shared cases are `fixtures/commands/v1/cad.openings.edit.json`.
+//! Kopyala copies them along their walls; Dağıt plans new copies from count/spacing or jamb margins. The shared cases
+//! are `fixtures/commands/v1/cad.openings.edit.json`.
 //!
 //! An opening that would run off its wall or into another, a field that makes none, a wall that is gone where one is
 //! needed: nothing is written. Their jambs follow from their walls in the same step (`kentos_domain::opening_follow`).

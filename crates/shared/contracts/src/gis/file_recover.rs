@@ -1,4 +1,4 @@
-//! Kurtar (docs/adr/1013; plan/cad-advanced.md CAD-ADV-18): a `.kcad` the reader refuses, taken apart by the recovery
+//! Kurtar (docs/adr/1013): a `.kcad` the reader refuses, taken apart by the recovery
 //! (`kentos_kcad::salvage`) and written as a separate copy beside it; the source is never written over. What came
 //! back passed the strict reader; every part left out is listed with the reader's own words, and what the container
 //! lacked (a checksum, a cut) is said. A file that reads whole needs no copy: none is written.

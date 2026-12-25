@@ -495,7 +495,7 @@ pub(crate) fn turn_about(f: &mut Frame, size: Size, rotation: Mdeg) {
     f.translate(Vector::new(-c.x, -c.y));
 }
 
-/// The light box of a map with no content: the web's and the SVG's “harita”.
+/// The light box of a map with no content: the SVG's “harita”.
 pub fn placeholder(frame: &mut Frame, rect: Rectangle, alpha: f32) {
     placeholder_shaped(frame, rect, alpha, &kentos_sheet::clip::Clip::Frame);
 }
@@ -1540,7 +1540,6 @@ mod tests {
             level: None,
             crs: None,
             extent: None,
-            clip_feature: None,
         });
         let list = DisplayList {
             sheet: "s".into(),

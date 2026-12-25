@@ -36,7 +36,8 @@ pub(crate) static ROWS: &[CommandRow] = &[command_row!("block.attributes", |app,
 .enabled(|app, _id| {
     let doc = app.document.as_ref().map(|doc| &doc.model);
     doc.is_some_and(|d| kentos_interaction::blocks::selected_block(d, &app.selection).is_some())
-})];
+})
+.why(|_app, _id| Some("Önce çizimde bir blok seçin.".to_owned()))];
 
 /// The window's title, which a trace names it by.
 pub const ATTRIBUTES_TITLE: &str = "Blok öznitelikleri";
@@ -567,7 +568,7 @@ impl App {
         let can_pick = w.via.is_ok();
         let sheet = grid::view_with(
             Sheet,
-            table::columns(&self.format()),
+            &table::COLUMNS,
             w,
             |_, _| String::new(),
             1,
@@ -904,8 +905,8 @@ mod tests {
         for (label, text) in [
             ("1. satır Etiket", "NO"),
             ("1. satır Yükseklik", "0,5"),
-            ("1. satır Y", "0.9"),
-            ("1. satır X", "0.15"),
+            ("1. satır X", "0.9"),
+            ("1. satır Y", "0.15"),
         ] {
             let m = app
                 .dialog_control(Control::Fill(label, text))

@@ -3,31 +3,12 @@
 
 use std::sync::Arc;
 
-use kentos_contracts::{
-    AssocArray, BlockDefinition, Entity, FeatureFeed, LayerField, LayerNode, LayerStyle,
-    ServiceLayer,
-};
+use kentos_contracts::{AssocArray, BlockDefinition, Entity, LayerField, LayerNode, LayerStyle};
 
-use super::{ArchOp, GisOp, MapOp, RoadOp};
+use super::ArchOp;
 use crate::identity::Uuid;
 use crate::store::Stored;
 use crate::units::UnitState;
-
-/// The bound layers' links and their bases, as the settings keep them.
-pub type SourceLinks = (
-    Vec<kentos_contracts::SourceLink>,
-    Vec<kentos_contracts::SourceBase>,
-);
-
-/// What a layer is drawn from or took its objects from (docs/adr/0208):
-/// none, a map service, a source, or a table read as
-/// it is now (a data layer, docs/adr/9101 §2).
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct ServedBy {
-    pub service: Option<ServiceLayer>,
-    pub feed: Option<FeatureFeed>,
-    pub data: Option<kentos_contracts::DataLayer>,
-}
 
 /// A node's time setting, scenario and base layer (docs/adr/0210 §2), as
 /// their undo step keeps them.
@@ -48,20 +29,6 @@ pub struct LayerInfo {
     pub derivation: Option<kentos_contracts::LayerDerivation>,
     /// Where its objects were copied from (docs/adr/9192).
     pub origin: Option<kentos_contracts::LayerOrigin>,
-}
-
-/// A binding as its undo step keeps it (docs/adr/0636 §5): the link and the base it was last reconciled from.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub(crate) struct SourceState {
-    pub link: Option<kentos_contracts::SourceLink>,
-    pub base: Option<kentos_contracts::SourceBase>,
-}
-
-/// A service layer as its undo step keeps it: its name too.
-#[derive(Clone, Debug, PartialEq)]
-pub(crate) struct Served {
-    pub name: String,
-    pub by: ServedBy,
 }
 
 #[derive(Clone, Debug)]
@@ -90,12 +57,6 @@ pub(crate) enum Op {
         before: Vec<LayerField>,
         after: Vec<LayerField>,
     },
-    /// A layer's name, map service and source (docs/adr/0208 §2, §10), before and after.
-    LayerService {
-        layer: String,
-        before: Box<Served>,
-        after: Box<Served>,
-    },
     /// A node's time setting, scenario and base layer (docs/adr/0210 §2), before and after.
     LayerTemporal {
         layer: String,
@@ -114,23 +75,11 @@ pub(crate) enum Op {
         before: Box<LayerInfo>,
         after: Box<LayerInfo>,
     },
-    /// A layer's source system record (docs/adr/0583 §1), before and after.
-    LayerSourceCrs {
-        layer: String,
-        before: Option<Box<kentos_contracts::LayerSourceCrs>>,
-        after: Option<Box<kentos_contracts::LayerSourceCrs>>,
-    },
     /// A layer's type (docs/adr/0622 §5), before and after.
     LayerGeometry {
         layer: String,
         before: Option<kentos_contracts::LayerGeometry>,
         after: Option<kentos_contracts::LayerGeometry>,
-    },
-    /// A layer's composition (docs/adr/0226 §3, §4), before and after.
-    LayerCompose {
-        layer: String,
-        before: Option<Box<kentos_contracts::LayerCompose>>,
-        after: Option<Box<kentos_contracts::LayerCompose>>,
     },
     /// A layer's table rules (Koşullu biçim, docs/adr/0413 §2), before and after.
     LayerTableStyles {
@@ -269,12 +218,6 @@ pub(crate) enum Op {
         before: std::sync::Arc<Vec<kentos_contracts::ReviewNote>>,
         after: std::sync::Arc<Vec<kentos_contracts::ReviewNote>>,
     },
-    /// The bound layers' links and their bases (docs/adr/9196 §6), before and after: a bind a layer's move into a data
-    /// source dropped comes back with the layer on undo.
-    SourceLinks {
-        before: std::sync::Arc<SourceLinks>,
-        after: std::sync::Arc<SourceLinks>,
-    },
     TemplateSettings {
         before: Box<crate::template_settings::TemplateSettings>,
         after: Box<crate::template_settings::TemplateSettings>,
@@ -304,14 +247,8 @@ pub(crate) enum Op {
         before: Arc<kentos_contracts::ConstraintSet>,
         after: Arc<kentos_contracts::ConstraintSet>,
     },
-    /// A road project's settings (history/road.rs, docs/adr/8054 §3).
-    Road(RoadOp),
-    /// A map project's settings (history/map.rs).
-    Map(MapOp),
     /// An architectural project's settings (history/arch.rs).
     Arch(ArchOp),
-    /// A GIS project's settings (history/gis.rs).
-    Gis(GisOp),
 }
 
 /// A tree node as a step keeps it (children, flags, style), and where it
@@ -377,15 +314,6 @@ impl Op {
                 before: after.clone(),
                 after: before.clone(),
             },
-            Op::LayerService {
-                layer,
-                before,
-                after,
-            } => Op::LayerService {
-                layer: layer.clone(),
-                before: after.clone(),
-                after: before.clone(),
-            },
             Op::LayerTemporal {
                 layer,
                 before,
@@ -413,15 +341,6 @@ impl Op {
                 before: after.clone(),
                 after: before.clone(),
             },
-            Op::LayerSourceCrs {
-                layer,
-                before,
-                after,
-            } => Op::LayerSourceCrs {
-                layer: layer.clone(),
-                before: after.clone(),
-                after: before.clone(),
-            },
             Op::LayerGeometry {
                 layer,
                 before,
@@ -430,15 +349,6 @@ impl Op {
                 layer: layer.clone(),
                 before: *after,
                 after: *before,
-            },
-            Op::LayerCompose {
-                layer,
-                before,
-                after,
-            } => Op::LayerCompose {
-                layer: layer.clone(),
-                before: after.clone(),
-                after: before.clone(),
             },
             Op::LayerTableStyles {
                 layer,
@@ -566,10 +476,6 @@ impl Op {
                 before: after.clone(),
                 after: before.clone(),
             },
-            Op::SourceLinks { before, after } => Op::SourceLinks {
-                before: after.clone(),
-                after: before.clone(),
-            },
             Op::PatternTables { before, after } => Op::PatternTables {
                 before: after.clone(),
                 after: before.clone(),
@@ -598,10 +504,7 @@ impl Op {
                 before: after.clone(),
                 after: before.clone(),
             },
-            Op::Road(op) => Op::Road(op.inverse()),
-            Op::Map(op) => Op::Map(op.inverse()),
             Op::Arch(op) => Op::Arch(op.inverse()),
-            Op::Gis(op) => Op::Gis(op.inverse()),
         }
     }
 }

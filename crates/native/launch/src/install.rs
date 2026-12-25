@@ -83,7 +83,7 @@ pub fn fonts() -> Option<PathBuf> {
     resource(FONTS)
 }
 
-/// The extensions KentOS brings, each a folder (the sample Python processing tool, `ornek-isleme`).
+/// The extensions KentOS brings, each a folder (none today).
 pub fn bundled_extensions() -> Option<PathBuf> {
     resource(EXTENSIONS)
 }
@@ -235,11 +235,7 @@ mod tests {
         for folder in [FONTS, EXTENSIONS, SCRIPTS] {
             assert!(paket.join(folder).is_dir(), "paket/{folder}");
         }
-        assert!(
-            paket
-                .join("eklentiler/ornek-isleme/manifest.json")
-                .is_file()
-        );
+        assert!(paket.join("eklentiler/README.md").is_file());
     }
 
     /// Every font KentOS brings is under `paket/fonts`, in its three folders (docs/adr/9313).

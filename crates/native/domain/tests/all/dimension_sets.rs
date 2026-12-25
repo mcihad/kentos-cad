@@ -4,7 +4,7 @@ use kentos_domain::contracts::{
     DimensionSet, DimensionSetBreak, DimensionSetFace, DimensionSetId, DimensionSetOpenings,
     DimensionSetRow, DocumentSnapshotV1, Entity, EntityId, TextShift, Vec2,
 };
-use kentos_domain::{Document, ObjectPolicy, Slot, Uuid};
+use kentos_domain::{Document, Slot, Uuid};
 use serde_json::json;
 
 const SET: DimensionSetId = DimensionSetId([81; 16]);
@@ -321,10 +321,6 @@ fn owned_geometry_is_refused_atomically_but_broken_hosts_keep_last_geometry() {
     );
     doc.undo();
     assert_eq!(doc.to_snapshot_v2(), snapshot);
-    doc.set_object_policy(ObjectPolicy::AttributesOnly);
-    let set = doc.dimension_set(SET).unwrap().clone();
-    assert!(doc.update_dimension_set(set).is_err());
-    assert!(doc.remove_dimension_set(SET).is_err());
 }
 
 #[test]

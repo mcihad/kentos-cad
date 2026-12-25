@@ -14,7 +14,6 @@
 use crate::arch::ArchState;
 use crate::arch_ext::*;
 use kentos_commands::ArchAuditOutcome as O;
-use kentos_launch::Module;
 use serde_json::{Value, json};
 
 use crate::app::{App, Message};
@@ -41,13 +40,7 @@ fn p(x: f64, y: f64) -> Value {
 
 /// The office, nothing declared; applied for on 2.7.2026. Its walls' and doors' persistent ids, in the order drawn.
 fn office() -> (App, Vec<String>, Vec<String>) {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
-        Settings::memory(),
-        Recovery::off(),
-    );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
+    let (mut app, _) = App::start_with(None, Settings::memory(), Recovery::off());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     let levels: Vec<Value> = (0..8)
@@ -250,7 +243,7 @@ fn codes(app: &App) -> Vec<String> {
 fn the_facts_carry_the_shafts_and_the_elevator_s_door() {
     let (app, walls, doors) = office();
     let doc = &app.document.as_ref().expect("a drawing").model;
-    let facts = kentos_processing::audit_facts::building::measure(doc).normalized();
+    let facts = kentos_standards::audit_facts::building::measure(doc).normalized();
     assert!(
         (facts.height - 24.0).abs() < 1e-9 && (facts.structure_height - 24.0).abs() < 1e-9,
         "{}",
@@ -395,7 +388,7 @@ fn a_lift_shaft_s_vent_is_declared_once_for_the_shaft_in_oznitelikler() {
     let (one, two) = (lift_room(&mut app, "k01"), lift_room(&mut app, "k02"));
     let ground = room(&app, "Asansör", "k00");
     let doc = &app.document.as_ref().expect("a drawing").model;
-    let facts = kentos_processing::audit_facts::building::measure(doc).normalized();
+    let facts = kentos_standards::audit_facts::building::measure(doc).normalized();
     let lifts: Vec<_> = facts
         .shafts
         .iter()
@@ -562,7 +555,7 @@ fn a_protected_shaft_and_a_fire_stop_are_declared_in_oznitelikler() {
         )
     );
     let doc = &app.document.as_ref().expect("a drawing").model;
-    let facts = kentos_processing::audit_facts::building::measure(doc).normalized();
+    let facts = kentos_standards::audit_facts::building::measure(doc).normalized();
     let measured = facts
         .shafts
         .iter()
@@ -878,13 +871,7 @@ fn screens() {
 /// plan inside 20 cm walls, Depo (x 0–4), Koridor (4–8) and the lift's shaft Asansör (8–10), its sliding door in the
 /// wall at x = 8 onto Koridor. The wall at x = 4 separates Koridor from Depo, declared `between`. Its slot.
 fn basement(between: &str) -> (App, String) {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
-        Settings::memory(),
-        Recovery::off(),
-    );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
+    let (mut app, _) = App::start_with(None, Settings::memory(), Recovery::off());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     run(

@@ -1,25 +1,13 @@
-//! The style engine on the desktop (docs/STYLE.md, docs/adr/0090): the
-//! style library the drawing and the style windows read, the drawing's
-//! styled layers for the drawing area (`scene.rs`), the pictures the GPU
-//! atlas draws its images from (`images.rs`, `svg.rs`), symbol pictures for
-//! the windows (`thumbs.rs`), the Katman stili window (`layer_style/`,
-//! docs/adr/0091), Stil yöneticisi (`manager/`, docs/adr/0092), Lejant
-//! (`legend/`, docs/adr/0093), Sembol tasarımcısı (`designer/`, its form
-//! controls in `fields.rs`, docs/adr/0094) and SVG çizim düzenleyicisi
-//! (`svgedit/`, docs/adr/0095).
+//! How the drawing's symbols and lines are drawn on the desktop (docs/adr/0090): the symbol library the drawing reads,
+//! the drawing's layers for the drawing area (`scene.rs`), the pictures the GPU atlas draws its images from
+//! (`images.rs`, `svg.rs`), symbol pictures for the windows (`thumbs.rs`) and their form controls (`fields.rs`).
 //!
-//! The library holds the system symbols that ship with KentOS, the user's
-//! own (Kitaplığım, kept in a .kstil file of the user's data folder,
-//! `user_library.rs`) and the open project's (`ProjectStyles` in the
-//! drawing, so everyone who opens the project sees them). The web keeps the
-//! same three sources (`style/library.ts`).
+//! The library holds the system symbols that ship with KentOS, the user's own (Kitaplığım, kept in a .kstil file of the
+//! user's data folder, `user_library.rs`) and the open project's (`ProjectStyles` in the drawing, so everyone who opens
+//! the project sees them).
 
 pub(crate) mod apply;
-#[cfg(test)]
-mod bohhbuy_screens;
 pub mod fields;
-#[cfg(test)]
-mod general_screens;
 pub mod images;
 pub(crate) mod item_symbol;
 #[cfg(test)]
@@ -27,8 +15,6 @@ mod perf;
 pub mod scene;
 #[cfg(test)]
 mod scene_tests;
-#[cfg(test)]
-mod screens;
 pub mod strip;
 pub mod svg;
 pub mod thumbs;
@@ -56,10 +42,7 @@ pub(crate) static ROWS: &[CommandRow] = &[
         app.choose_color_mode(id);
     })
     .checked(|app, _id| app.settings.text("graphics.colorMode") == "gray"),
-    // Yazıların boyu (docs/adr/0205 §5): the setting's four values, as Uygulama ayarları lists them (docs/adr/9368).
-    command_row!("view.annotationSize.type", |app, id| app
-        .choose_annotation_size(id))
-    .checked(|app, _id| app.settings.text("graphics.annotationSize") == "type"),
+    // Yazıların boyu (docs/adr/0205 §5): the setting's three values, as Uygulama ayarları lists them (docs/adr/9368).
     command_row!("view.annotationSize.legible", |app, id| app
         .choose_annotation_size(id))
     .checked(|app, _id| app.settings.text("graphics.annotationSize") == "legible"),
@@ -198,7 +181,6 @@ impl Styles {
                     conflict: kentos_commands::LibraryConflict::Skip,
                     ids: None,
                     uids: None,
-                    layer: None,
                     expected_revision: None,
                 };
                 let result = kentos_native_application::library_edit::execute(
@@ -246,8 +228,6 @@ impl Styles {
                 plot_precision: false,
                 fills: settings.bool("graphics.fills"),
                 area_edges: settings.bool("graphics.areaEdges"),
-                // The drawing area puts its map's system in (docs/adr/0583 §3).
-                map: None,
                 // A view of a split area puts its own walls in (docs/adr/0696's 29 October addendum).
                 walls: None,
                 instancing: self.instancing,
@@ -267,7 +247,6 @@ impl Styles {
                 ),
                 opaque: !settings.bool("graphics.transparency"),
             },
-            labels: None,
         }
     }
 
@@ -348,7 +327,6 @@ impl crate::app::App {
     /// the screen, a preference kept.
     pub(crate) fn choose_annotation_size(&mut self, id: &str) {
         let (value, words) = match id {
-            "view.annotationSize.type" => ("type", "Türe göre"),
             "view.annotationSize.true" => ("true", "Gerçek boy"),
             "view.annotationSize.screen" => ("screen", "Ekranda sabit"),
             _ => ("legible", "Kaybolmasın"),

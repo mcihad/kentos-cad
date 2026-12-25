@@ -27,9 +27,22 @@ ROOT = Path(__file__).resolve().parents[2]
 BASELINE = Path(__file__).with_suffix(".baseline.json")
 
 # Folders that must not exist.
-GONE = ["apps/web", "crates/wasm"]
+GONE = [
+    "apps/web",
+    "crates/wasm",
+    "apps/api",
+    "apps/portal",
+    "apps/desktop-map",
+    "apps/desktop-road",
+    "apps/desktop-cbs",
+    "apps/imza-agent",
+    "apps/imza-service",
+    "apps/jobrun",
+    "apps/launcher",
+    "plan",
+]
 
-# What is counted, in tracked source outside the documents (docs/, plan/, *.md keep the history as it was written).
+# What is counted, in tracked source outside the documents (docs/ and *.md keep the history as it was written).
 MENTIONS = {
     "apps/web": re.compile(r"apps/web\b"),
     "wasm": re.compile(r"wasm", re.IGNORECASE),
@@ -46,9 +59,9 @@ def tracked() -> list[str]:
         f
         for f in out.splitlines()
         if f.endswith(SOURCE)
-        and not f.startswith(("docs/", "plan/", "crates/vendor/", "node_modules/"))
-        # Lock files list other people's packages (Tailwind's optional wasm32 build in pnpm's), not this repository's.
-        and f not in ("Cargo.lock", "pnpm-lock.yaml")
+        and not f.startswith(("docs/", "crates/vendor/", "node_modules/"))
+        # The lock file lists other people's packages, not this repository's.
+        and f != "Cargo.lock"
         and f not in OWN
     ]
 
@@ -70,7 +83,7 @@ def counts() -> dict[str, int]:
 def main() -> int:
     back = [p for p in GONE if (ROOT / p).exists()]
     for p in back:
-        print(f"{p} geri gelmiş: bu klasör 28 Kasım 2026'da kaldırıldı (ADR 9402). İçindekini silin ya da yeni yerine taşıyın.")
+        print(f"{p} geri gelmiş: bu klasör kaldırıldı (ADR 9402, 9500). İçindekini silin ya da yeni yerine taşıyın.")
     now = counts()
     base = json.loads(BASELINE.read_text(encoding="utf-8")) if BASELINE.exists() else {}
     if "--write" in sys.argv[1:]:

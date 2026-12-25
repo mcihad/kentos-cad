@@ -30,24 +30,20 @@ class _ShapesEdit(LocalCommand[ShapesEdit, ShapesEdited, EntitiesEditPlan]):
     Sürdür (continue: çizgiyi ya da çoklu çizgiyi ucundan ya da başından noktalarla ve
     bükümlerle uzatır, köşeler kotlarını korur), Paralel kaydır (edgeShift: at'a en
     yakın düz kenarı distance kadar ya da area m²'lik alana ulaşana dek kaydırır; alanda
-    dışarı, çoklu çizgide yürüme yönünün sağı artı; topology ile ortak köşeleri ve
-    kenarları paylaşan görünen nesneler aynı adımda birlikte kayar, komşu parsel
-    edinilen alanı verir, neighbours her komşunun önceki ve sonraki boyunu söyler;
-    kilitli komşu ayrılır ve neighbour_locked ile söylenir ya da stopOnLocked ile
-    shared_boundary_locked reddi gelir; reference ile distance kenarın referans kenarın
-    doğrusuna uzaklığıdır, kenar ve referans 0,001° içinde paralel olmalı; keep (Bu
-    uzaklığı koru) uzaklığı aynı adımda kalıcı bağ olarak yazar, referans değişince
-    kenar izler, bonds yeni bağların kimlikleri), Sadeleştir (simplify: toleranstaki
-    köşeleri atar), Kot ver (elevation: Sabit, Artır, Sıfırla ve Yol boyunca doldur;
-    noktanın, çizginin, yolun, alanın, spline'ın ve NURBS'ün köşelerine, düzlemdeki
-    türün (daire, yay, elips, yazı, tarama, blok, kılavuz, tablo, resim) düzlemine; Yol
-    boyunca doldur spline'ın noktalarını eğrinin kendi boyunca, NURBS'ün denetim ve
-    uydurma noktalarını içlerinden geçen yol boyunca doldurur) ve Okunur yap (readable:
-    baş aşağı okunan yazıları yarım tur döndürür) ve Parçala (split: çizgi, açık çoklu
-    çizgi, yay ve daireyi kesişimlerinden, eşit parçalara ya da uzunluktan ayrı
-    nesnelere böler; ilk parça nesnenin yerini ve kimliğini korur, yeniler created'da).
-    Cevap ölçüleri (önce ve sonra alan ya da uzunluk, eklenen ya da atılan köşe,
-    kaydırma, parça) verir. Tek geri alma adımı, aracın adıyla.
+    dışarı, çoklu çizgide yürüme yönünün sağı artı; reference ile distance kenarın
+    referans kenarın doğrusuna uzaklığıdır, kenar ve referans 0,001° içinde paralel
+    olmalı; keep (Bu uzaklığı koru) uzaklığı aynı adımda kalıcı bağ olarak yazar,
+    referans değişince kenar izler, bonds yeni bağların kimlikleri), Sadeleştir
+    (simplify: toleranstaki köşeleri atar), Kot ver (elevation: Sabit, Artır, Sıfırla ve
+    Yol boyunca doldur; noktanın, çizginin, yolun, alanın, spline'ın ve NURBS'ün
+    köşelerine, düzlemdeki türün (daire, yay, elips, yazı, tarama, blok, kılavuz, tablo,
+    resim) düzlemine; Yol boyunca doldur spline'ın noktalarını eğrinin kendi boyunca,
+    NURBS'ün denetim ve uydurma noktalarını içlerinden geçen yol boyunca doldurur) ve
+    Okunur yap (readable: baş aşağı okunan yazıları yarım tur döndürür) ve Parçala
+    (split: çizgi, açık çoklu çizgi, yay ve daireyi kesişimlerinden, eşit parçalara ya
+    da uzunluktan ayrı nesnelere böler; ilk parça nesnenin yerini ve kimliğini korur,
+    yeniler created'da). Cevap ölçüleri (önce ve sonra alan ya da uzunluk, eklenen ya da
+    atılan köşe, kaydırma, parça) verir. Tek geri alma adımı, aracın adıyla.
     """
     __slots__ = ()
     id = "cad.shapes.edit"
@@ -75,24 +71,20 @@ class _ShapesEdit(LocalCommand[ShapesEdit, ShapesEdited, EntitiesEditPlan]):
         çizgiyi ya da çoklu çizgiyi ucundan ya da başından noktalarla ve bükümlerle uzatır,
         köşeler kotlarını korur), Paralel kaydır (edgeShift: at'a en yakın düz kenarı
         distance kadar ya da area m²'lik alana ulaşana dek kaydırır; alanda dışarı, çoklu
-        çizgide yürüme yönünün sağı artı; topology ile ortak köşeleri ve kenarları paylaşan
-        görünen nesneler aynı adımda birlikte kayar, komşu parsel edinilen alanı verir,
-        neighbours her komşunun önceki ve sonraki boyunu söyler; kilitli komşu ayrılır ve
-        neighbour_locked ile söylenir ya da stopOnLocked ile shared_boundary_locked reddi
-        gelir; reference ile distance kenarın referans kenarın doğrusuna uzaklığıdır, kenar
-        ve referans 0,001° içinde paralel olmalı; keep (Bu uzaklığı koru) uzaklığı aynı
-        adımda kalıcı bağ olarak yazar, referans değişince kenar izler, bonds yeni bağların
-        kimlikleri), Sadeleştir (simplify: toleranstaki köşeleri atar), Kot ver (elevation:
-        Sabit, Artır, Sıfırla ve Yol boyunca doldur; noktanın, çizginin, yolun, alanın,
-        spline'ın ve NURBS'ün köşelerine, düzlemdeki türün (daire, yay, elips, yazı, tarama,
-        blok, kılavuz, tablo, resim) düzlemine; Yol boyunca doldur spline'ın noktalarını
-        eğrinin kendi boyunca, NURBS'ün denetim ve uydurma noktalarını içlerinden geçen yol
-        boyunca doldurur) ve Okunur yap (readable: baş aşağı okunan yazıları yarım tur
-        döndürür) ve Parçala (split: çizgi, açık çoklu çizgi, yay ve daireyi
-        kesişimlerinden, eşit parçalara ya da uzunluktan ayrı nesnelere böler; ilk parça
-        nesnenin yerini ve kimliğini korur, yeniler created'da). Cevap ölçüleri (önce ve
-        sonra alan ya da uzunluk, eklenen ya da atılan köşe, kaydırma, parça) verir. Tek
-        geri alma adımı, aracın adıyla.
+        çizgide yürüme yönünün sağı artı; reference ile distance kenarın referans kenarın
+        doğrusuna uzaklığıdır, kenar ve referans 0,001° içinde paralel olmalı; keep (Bu
+        uzaklığı koru) uzaklığı aynı adımda kalıcı bağ olarak yazar, referans değişince
+        kenar izler, bonds yeni bağların kimlikleri), Sadeleştir (simplify: toleranstaki
+        köşeleri atar), Kot ver (elevation: Sabit, Artır, Sıfırla ve Yol boyunca doldur;
+        noktanın, çizginin, yolun, alanın, spline'ın ve NURBS'ün köşelerine, düzlemdeki
+        türün (daire, yay, elips, yazı, tarama, blok, kılavuz, tablo, resim) düzlemine; Yol
+        boyunca doldur spline'ın noktalarını eğrinin kendi boyunca, NURBS'ün denetim ve
+        uydurma noktalarını içlerinden geçen yol boyunca doldurur) ve Okunur yap (readable:
+        baş aşağı okunan yazıları yarım tur döndürür) ve Parçala (split: çizgi, açık çoklu
+        çizgi, yay ve daireyi kesişimlerinden, eşit parçalara ya da uzunluktan ayrı
+        nesnelere böler; ilk parça nesnenin yerini ve kimliğini korur, yeniler created'da).
+        Cevap ölçüleri (önce ve sonra alan ya da uzunluk, eklenen ya da atılan köşe,
+        kaydırma, parça) verir. Tek geri alma adımı, aracın adıyla.
 
         Args:
             doc: The drawing it works on.

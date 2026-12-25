@@ -1,7 +1,7 @@
-//! The SDK pack as one plain text file (plan/eklenti.md ADIM 21, "düz metin SDK belgesi (`llms.txt`)"; docs/adr/8057
+//! The SDK pack as one plain text file ("düz metin SDK belgesi (`llms.txt`)"; docs/adr/8057
 //! §77): what an agent or a person reads in one go where JSON is not the reader's form, a coding agent in an editor,
 //! a model's context, a search over documents. Made from the pack (`sdk_pack`), never written by hand: the guide, the
-//! steps, the capabilities, the contributions, the tool descriptor's vocabulary, how each part is asked for and
+//! steps, the capabilities, the contributions, how each part is asked for and
 //! `kentos.ext`'s signatures. Committed beside the stub (`sdk/llms.txt`): its test fails when the pack changed and the
 //! file was not written again (`KENTOS_WRITE_SDK=1`).
 //!
@@ -20,7 +20,7 @@ pub fn llms_txt() -> String {
     let _ = writeln!(
         out,
         "> KentOS'un `.kek` eklentilerini yazmak için gereken her şey tek dosyada: rehber, adımlar, yetenekler, \
-         katkılar, İşlemler aracı tanımı ve `kentos.ext` imzaları. Bu metin `kentos://sdk/ai-kek-pack`'in (MCP), \
+         katkılar ve `kentos.ext` imzaları. Bu metin `kentos://sdk/ai-kek-pack`'in (MCP), \
          `extension.sdk`'nın (ajan aracı) ve `kentos kek sdk --json`'un düz metin hâlidir ve onlardan üretilir; \
          şemalar ve uzun listeler kendi bölümlerinden alınır (\"Bölümler\").\n"
     );
@@ -71,7 +71,7 @@ pub fn llms_txt() -> String {
         if let Some(mark) = c["decorator"].as_str() {
             let _ = write!(said, ", işareti `{mark}`");
         }
-        for key in ["descriptor", "file", "examples"] {
+        for key in ["file", "examples"] {
             if let Some(path) = c[key].as_str() {
                 let _ = write!(said, ", `{key}`: `{path}`");
             }
@@ -85,25 +85,6 @@ pub fn llms_txt() -> String {
         }
         let _ = writeln!(out, "{said}");
     }
-    let tool = &pack["toolDescriptor"];
-    let _ = writeln!(
-        out,
-        "\n## İşlemler aracı tanımı (`{}` {})\n",
-        text(&tool["format"]),
-        tool["schemaVersion"]
-    );
-    let _ = writeln!(out, "- Alanlar: {}", text(&tool["fields"]));
-    for (title, key) in [
-        ("Parametre türleri", "parameterTypes"),
-        ("Çıktı türleri", "outputTypes"),
-    ] {
-        let kinds: Vec<String> = list(&tool[key])
-            .iter()
-            .map(|k| format!("`{}`", text(k)))
-            .collect();
-        let _ = writeln!(out, "- {title}: {}", kinds.join(", "));
-    }
-    let _ = writeln!(out, "- Notlar: {}", text(&tool["notes"]));
     let _ = writeln!(out, "\n## Bölümler\n");
     let _ = writeln!(
         out,

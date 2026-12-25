@@ -1,11 +1,9 @@
-//! A dimension's options past its style's look (docs/adr/0321; plan/cad.md CAD-ANNO-08, CAD-ANNO-09): where its value
+//! A dimension's options past its style's look (docs/adr/0321): where its value
 //! goes when it does not fit, how its number is written (an increment, zeros, feet and inches, an alternate unit, a
 //! tolerance) and how wide its breaks are; and the dimension's own moved value and breaks. A style keeps the options as
 //! a dimension does; the value's writing is `Format::dimension_value`, the layout's the core's.
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 use crate::{DrawingUnit, LengthStyle};
 
@@ -19,7 +17,6 @@ pub const MAX_OPTION_LENGTH: f64 = 1.0e6;
 /// Where the value goes when it does not fit between the extension lines: absent,
 /// always between them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum DimensionFit {
@@ -31,7 +28,6 @@ pub enum DimensionFit {
 
 /// Which zeros the number leaves out.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum DimensionZeros {
@@ -54,21 +50,18 @@ impl DimensionZeros {
 
 /// An alternate unit written after the value in brackets: `2.500 [2500]`.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AltUnits {
     pub unit: DrawingUnit,
     /// Its decimals; absent: the project's length decimals.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub decimals: Option<u32>,
 }
 
 /// How a tolerance is written.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum ToleranceKind {
@@ -82,7 +75,6 @@ pub enum ToleranceKind {
 
 /// A tolerance, metres; lengths and coordinates only.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct DimensionTolerance {
@@ -92,47 +84,37 @@ pub struct DimensionTolerance {
     pub upper: f64,
     /// Below the value, 0 or more; a deviation's and limits' (absent: 0).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub lower: Option<f64>,
     /// Its decimals; absent: the value's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub decimals: Option<u32>,
 }
 
 /// A dimension's options (docs/adr/0321 §1, §2): all absent, the dimension as it always was.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct DimensionOptions {
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub fit: Option<DimensionFit>,
     /// Lengths and coordinates rounded to this increment, metres, over 0.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub round: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub zeros: Option<DimensionZeros>,
     /// Feet and inches in an inch or foot unit; absent: the project's, unless
     /// the dimension names its own unit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub length_style: Option<LengthStyle>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub alt: Option<AltUnits>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub tolerance: Option<DimensionTolerance>,
     /// A break's width, times the value's height, over 0; absent: 1.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub break_size: Option<f64>,
 }
@@ -143,7 +125,6 @@ pub const DEFAULT_BREAK_SIZE: f64 = 1.0;
 /// The value moved from its place: metres along the value's own direction and
 /// across it (left positive).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct TextShift {
@@ -159,7 +140,6 @@ pub const MAX_LEVEL_OFFSET: f64 = 1000.0;
 /// A Kot (an elevation mark) bound to a level of the project (docs/adr/0721 §2): its value is the level's floor
 /// elevation plus `offset` (a wet room's −0.02), written again whenever the level's elevation changes.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct DimensionLevel {
@@ -167,7 +147,6 @@ pub struct DimensionLevel {
     pub id: String,
     /// Metres added to the level's elevation; absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
     pub offset: Option<f64>,
 }
@@ -203,7 +182,6 @@ impl DimensionLevel {
 
 /// Which of a dimension's lines a break is on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum BreakLine {
@@ -218,7 +196,6 @@ pub enum BreakLine {
 /// A gap in one of a dimension's lines where another object crosses it, at the fraction `t` of
 /// the line; its width the options' `breakSize`.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct DimensionBreak {

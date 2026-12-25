@@ -19,17 +19,11 @@
 mod apply;
 mod arch;
 mod forget;
-mod gis;
-mod map;
 mod op;
-mod road;
 
 pub(crate) use arch::ArchOp;
-pub(crate) use gis::GisOp;
-pub(crate) use map::MapOp;
-pub use op::{LayerInfo, ServedBy, Temporal};
-pub(crate) use op::{LayerPlace, Op, Served, SourceState};
-pub(crate) use road::RoadOp;
+pub use op::{LayerInfo, Temporal};
+pub(crate) use op::{LayerPlace, Op};
 
 use std::collections::VecDeque;
 
@@ -346,13 +340,6 @@ impl Document {
         Some((copy, label))
     }
 
-    /// What the step `undo` would revert changed, without reverting it (docs/adr/0598 §4): its objects as they are
-    /// now (`after`) and as undo would leave them (`before`). None: no step to undo.
-    pub fn undo_report(&self) -> Option<crate::StepReport> {
-        let step = self.history.undo.back()?;
-        Some(crate::step::report_of(&step.ops))
-    }
-
     pub fn can_redo(&self) -> bool {
         !self.history.redo.is_empty()
     }
@@ -485,10 +472,6 @@ impl Document {
     /// whose form enforces its rules complete (form_follow.rs, docs/adr/0402
     /// §4) after `ops`, applied and joined to them.
     pub(crate) fn follow_into(&mut self, ops: &mut Vec<Op>) {
-        // First: the children of the parents the step deletes (docs/adr/0405 §2), so the follows
-        // below see them gone or unlinked.
-        let related = self.follow_relations(ops);
-        ops.extend(related);
         // Then: the openings with their walls (docs/adr/0341 §3), before the texts linked to them.
         let openings = self.follow_openings(ops);
         ops.extend(openings);
@@ -518,21 +501,11 @@ impl Document {
         // Then: the view marks with their targets (docs/adr/0345 §2).
         let marks = self.follow_viewmarks(ops);
         ops.extend(marks);
-        // Then: the zoning plan's blocks and edges with its roads (docs/adr/9255 §8), before the texts, signs, hatches
-        // and dimensions that follow a block.
-        let plan = self.follow_plan(ops);
-        ops.extend(plan);
-        // Then: the road areas drawn from the roads and the blocks just worked out (docs/adr/9255 §50).
-        let areas = self.follow_road_areas(ops);
-        ops.extend(areas);
         // Then: a hatch's ring drawn from its exact boundary, or the boundary dropped (docs/adr/0328 §1).
         let settled = self.settle_boundaries(ops);
         ops.extend(settled);
         let follow = self.follow_links(ops);
         ops.extend(follow);
-        // The bound zoning signs with their decision areas (docs/adr/9378): their values, or gone with the area.
-        let symbols = self.follow_symbols(ops);
-        ops.extend(symbols);
         // After the linked texts: a text a hatch leaves open may have moved with its object.
         let mut ties = self.follow_hatches(ops);
         ops.extend(ties.iter().cloned());
@@ -584,10 +557,6 @@ impl Document {
         // Then: the style fields the step set apart by hand (docs/adr/0322 §5).
         let marks = self.mark_overrides(ops);
         ops.extend(marks);
-        // Last: the records the step left on a layer whose form enforces its rules, their geometry
-        // settled (docs/adr/0402 §4).
-        let forms = self.follow_forms(ops);
-        ops.extend(forms);
         // After everything: the constraints of the objects the step deleted go with them (docs/adr/0334 §1).
         let constraints = self.follow_constraints(ops);
         ops.extend(constraints);

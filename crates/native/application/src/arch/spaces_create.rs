@@ -1,4 +1,4 @@
-//! `cad.spaces.create` v1 (docs/adr/0342 §4, plan/cad.md `CAD-ARCH-23`, `24`, `25`): spaces on a named layer, each
+//! `cad.spaces.create` v1 (docs/adr/0342 §4, `24`, `25`): spaces on a named layer, each
 //! found from the walls round its seed or with its boundary drawn, one undo step “Mahal”. The space tool previews the
 //! plan's space and writes through `execute`; Python and an agent give the same seed and get the same space. The shared
 //! cases are `fixtures/commands/v1/cad.spaces.create.json`.

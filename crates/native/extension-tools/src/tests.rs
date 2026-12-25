@@ -1,34 +1,30 @@
-//! The extensions' tools in a headless host (docs/adr/8057 §70) against the SDK's own blueprint installed in a registry
-//! of the tests' own, its environment's Python a stand-in for `kentos.ext_host` (the system's Python 3 running a small
-//! script that speaks its lines): listed only when the descriptor declares `headless-python`, run through İşlemler'
-//! command as the desktop runs it, a built-in tool its code asks for answered, a desktop-only tool refused before any
-//! process starts, the package's files checked before its code runs. Without a Python 3 the tests say so and pass.
+//! An extension's audit rule run in its version's process (docs/adr/8057 §7, §75) against the SDK's own blueprint
+//! installed in a registry of the tests' own, its environment's Python a stand-in for `kentos.ext_host` (the system's
+//! Python 3 running a small script that speaks its lines): the rule's examples run as the desktop and `kentos kek test`
+//! run them, the package's files checked before its code runs. Without a Python 3 the tests say so and pass.
 
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
-use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use kentos_extension_host::{Choice, Grant, Options, Registry};
+use kentos_extensions::audit_examples::AuditExample;
 use kentos_extensions::blueprint::{Ask, Contribution, blueprint};
 use kentos_extensions::manifest::Module;
 use kentos_extensions::version::Version;
-use kentos_processing::Feedback;
-use kentos_processing::external::{self, Failure, Provider};
 use kentos_python_env::extension::{self, Ready};
+use kentos_python_env::process::Pool;
 use kentos_python_env::python::Interpreter;
 use serde_json::{Value, json};
 
-use crate::headless::{Headless, Hook, find_python};
-use crate::note::Note;
-use crate::plan::Python;
+use crate::examples::{self, Examples, Rule};
+use crate::plan::{Library, Plan, Python, start_of};
+use crate::run::run_in_pool;
 
-const EXT: &str = "tr.ornek.basiz";
-const TOOL: &str = "ext.tr.ornek.basiz.alan-ozeti";
-const DESKTOP_ONLY: &str = "ext.tr.ornek.basiz.alan-ozeti-masaustu";
+const EXT: &str = "tr.ornek.denetim";
 
-/// Speaks `kentos.ext_host`'s lines for the blueprint's tool: says how far it is, logs and prints, asks KentOS for a
-/// buffer of its inputs (§47), measures them and answers with its descriptor's outputs. What it was asked to run is
-/// written beside it.
+/// Speaks `kentos.ext_host`'s lines for an audit rule: a finding for the first object of each layer.
 const STAND_IN: &str = include_str!("tests/stand_in.py");
 
 /// A folder removed when dropped.
@@ -40,7 +36,7 @@ impl Temp {
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |d| d.as_nanos());
         let dir = std::env::temp_dir().join(format!(
-            "kentos-eklenti-basiz-{name}-{}-{nanos}",
+            "kentos-eklenti-denetim-{name}-{}-{nanos}",
             std::process::id()
         ));
         std::fs::create_dir_all(&dir).expect("a folder");
@@ -67,83 +63,36 @@ fn python3() -> Option<PathBuf> {
     })
 }
 
-/// What a host was told and what İşlemler heard.
-#[derive(Default)]
-struct Heard {
-    notes: Vec<Note>,
-    lines: Vec<String>,
-    progress: Vec<(f64, String)>,
-}
-
-struct Listener(Arc<Mutex<Heard>>);
-
-impl Feedback for Listener {
-    fn progress(&mut self, fraction: f64, label: &str) {
-        self.0
-            .lock()
-            .unwrap()
-            .progress
-            .push((fraction, label.to_owned()));
-    }
-    fn info(&mut self, message: String) {
-        self.0.lock().unwrap().lines.push(message);
-    }
-    fn warn(&mut self, message: String) {
-        self.0.lock().unwrap().lines.push(message);
-    }
-    fn canceled(&self) -> bool {
-        false
-    }
-}
-
-/// The blueprint of an extension with one İşlemler tool, and a copy of it that declares the desktop alone: installed
-/// (everything granted, Python chosen) in `root`'s registry, its environment in `python_root` with the stand-in as its
-/// Python. The extension's package folder.
-fn install(root: &Path, python_root: &Path, python: &Path) -> PathBuf {
-    let mut files = blueprint(&Ask {
+/// The blueprint of an extension with one audit rule, installed: its registry and the rule's plan.
+fn install(root: &Path, python_root: &Path, python: &Path) -> (Registry, Plan) {
+    let files = blueprint(&Ask {
         id: EXT.into(),
-        name: "Başsız".into(),
-        summary: "Başsız konakta çalışan bir İşlemler aracı.".into(),
+        name: "Denetim".into(),
+        summary: "Bir denetim kuralı.".into(),
         vertical: false,
-        module: Module::Cbs,
-        contributions: vec![Contribution::Processing],
+        module: Module::Mimari,
+        contributions: vec![Contribution::Audit],
     })
     .expect("a blueprint");
-    let mut descriptor: Value = serde_json::from_str(&files["tools/alan-ozeti.tool.json"]).unwrap();
-    assert_eq!(
-        descriptor["capabilities"]["runtimes"],
-        json!(["desktop-python", "headless-python"]),
-        "a new extension's tool runs headless too"
-    );
-    descriptor["id"] = json!("alan-ozeti-masaustu");
-    descriptor["capabilities"]["runtimes"] = json!(["desktop-python"]);
-    files.insert(
-        "tools/alan-ozeti-masaustu.tool.json".into(),
-        serde_json::to_string_pretty(&descriptor).unwrap(),
-    );
-    let mut manifest: Value = serde_json::from_str(&files["manifest.json"]).unwrap();
-    let mut second = manifest["entrypoints"]["processing"][0].clone();
-    second["id"] = json!("alan-ozeti-masaustu");
-    second["descriptor"] = json!("tools/alan-ozeti-masaustu.tool.json");
-    manifest["entrypoints"]["processing"]
-        .as_array_mut()
-        .unwrap()
-        .push(second);
-    files.insert(
-        "manifest.json".into(),
-        serde_json::to_string_pretty(&manifest).unwrap(),
-    );
-    install_files(root, python_root, python, &files)
+    let registry = install_files(root, python_root, python, &files);
+    let audit = registry
+        .manifest(EXT)
+        .expect("installed")
+        .entrypoints
+        .audits[0]
+        .clone();
+    let plan = Plan::of(&registry, EXT, &audit.id, &audit.handler).expect("a plan");
+    (registry, plan)
 }
 
 /// `files` (a working folder's, path → text) installed (everything granted, Python chosen) in `root`'s registry, its
-/// environment in `python_root` with the stand-in as its Python. The extension's package folder.
+/// environment in `python_root` with the stand-in as its Python. The registry.
 fn install_files(
     root: &Path,
     python_root: &Path,
     python: &Path,
     files: &std::collections::BTreeMap<String, String>,
-) -> PathBuf {
+) -> Registry {
     let folder = root.with_extension("kaynak");
     for (path, text) in files {
         let at = folder.join(path);
@@ -207,7 +156,7 @@ fn install_files(
         serde_json::to_string(&ready).unwrap(),
     )
     .unwrap();
-    package
+    registry
 }
 
 /// KentOS's Python as the tests give it: no uv runs.
@@ -222,394 +171,61 @@ fn given(python_root: &Path) -> Python {
     }
 }
 
-fn hook(heard: &Arc<Mutex<Heard>>) -> Hook {
-    let heard = Arc::clone(heard);
-    Arc::new(move |note| heard.lock().unwrap().notes.push(note))
-}
-
-fn square(x: f64, side: f64) -> Value {
-    json!({ "type": "Polygon",
-            "coordinates": [[[x, 0.0], [x + side, 0.0], [x + side, side], [x, side], [x, 0.0]]] })
-}
-
-/// The stand-in's inputs as İşlemler gives a tool's: two parcels, each with its persistent id and shape.
-fn input() -> Value {
-    let feature = |n: u32, g: Value| {
-        json!({ "uid": format!("00000000-0000-0000-0000-00000000000{n}"), "layer": "Parsel", "geometry": g,
-                "entity": { "kind": "polygon", "attrs": { "no": n.to_string() } } })
+/// The rule run as its host runs it: the package's files checked, its process started when the pool has none.
+fn run_rule(
+    pool: &Arc<Pool>,
+    plan: &Plan,
+    python: &Python,
+    invoke: Value,
+) -> Result<Value, String> {
+    let start = || {
+        kentos_extension_host::verify_installed(&plan.source, &plan.digest)?;
+        start_of(plan, python, Library::IfFound)
     };
-    json!({ "params": {}, "layers": {}, "srid": 5256,
-            "inputs": { "alanlar": { "description": "2 alan",
-                                      "features": [feature(1, square(0.0, 10.0)), feature(2, square(50.0, 20.0))] } } })
+    run_in_pool(
+        pool,
+        &plan.key(),
+        plan,
+        &start,
+        invoke,
+        Duration::from_secs(60),
+        &|| false,
+    )
 }
 
-/// A headless host lists the tool that declares `headless-python` and runs it in its version's process as the desktop
-/// does: what the code says reaches İşlemler' feedback, the built-in tool its code asks for runs on the code's own
-/// objects (§47), its outputs come back whole; the desktop-only tool is not listed and says what its descriptor needs.
+/// A rule's examples run in its version's process, kept between them: each is given its drawing's measured facts, the
+/// one whose finding is expected passes and the other says what came.
 #[test]
-fn a_headless_host_runs_the_tools_that_declare_it() {
+fn a_rules_examples_run_in_its_versions_process() {
     let Some(python) = python3() else {
         eprintln!("Python 3 yok: sınama atlandı.");
         return;
     };
-    kentos_processing::command::register();
     let temp = Temp::new("calisir");
     let (root, python_root) = (temp.0.join("eklentiler"), temp.0.join("python"));
-    install(&root, &python_root, &python);
-    let heard = Arc::new(Mutex::new(Heard::default()));
-    let headless = Headless::new(Some(root.clone()), Some(python_root.clone()), hook(&heard))
-        .with_python(given(&python_root));
-    assert!(headless.read(), "the registry is read");
-    assert!(!headless.read(), "not again while nothing changed");
-    let tools = headless.tools();
-    let ids: Vec<&str> = tools.iter().map(|t| t.tool.id.as_str()).collect();
-    assert_eq!(ids, [TOOL], "only the tool that declares headless-python");
-    assert!(tools[0].headless);
-    assert!(
-        tools[0].digest.starts_with("sha256:"),
-        "a model's step pins it"
-    );
-    assert!(tools[0].environment.starts_with("Python 3.12.13 · "));
-    let unavailable = headless.unavailable();
-    let why = unavailable
-        .get(DESKTOP_ONLY)
-        .expect("the desktop-only tool");
-    assert!(
-        why.contains("yalnız KentOS masaüstünde")
-            && why.contains("tools/alan-ozeti-masaustu.tool.json")
-            && why.contains("headless-python"),
-        "{why}"
-    );
-    // A test runner's host (`kentos kek test`, §74) lists the desktop-only tool too: its code runs the same way.
-    let every = Headless::new(Some(root.clone()), Some(python_root.clone()), hook(&heard))
-        .with_python(given(&python_root))
-        .every_runtime();
-    assert!(every.read());
-    let ids: Vec<String> = every.tools().into_iter().map(|t| t.tool.id).collect();
-    assert_eq!(ids, [TOOL, DESKTOP_ONLY]);
-    assert!(every.unavailable().is_empty());
-    let mut listener = Listener(Arc::clone(&heard));
-    let answer = headless
-        .run(&tools[0], input(), &mut listener)
-        .unwrap_or_else(|f| panic!("{f:?}"));
-    assert_eq!(answer["outputs"]["toplam"], json!(500.0), "{answer}");
-    assert_eq!(answer["outputs"]["tablo"]["rows"][1], json!([2, 400.0]));
-    assert_eq!(
-        answer["summary"], "2 alan; tampon 2",
-        "the buffer it asked for ran on its own objects"
-    );
-    let heard = heard.lock().unwrap();
-    assert!(
-        heard
-            .progress
-            .iter()
-            .any(|(f, t)| *f == 0.5 && t == "ölçülüyor"),
-        "{:?}",
-        heard.progress
-    );
-    assert!(heard.lines.iter().any(|l| l == "eklenti: tr.ornek.basiz"));
-    assert!(heard.lines.iter().any(|l| l == "yazdırılan satır"));
-    assert!(
-        matches!(&heard.notes[0], Note::Started { part, .. } if part == "processing:alan-ozeti")
-    );
-    assert!(
-        matches!(
-            &heard.notes[1],
-            Note::Worked {
-                code: "run_finished",
-                ..
-            }
-        ),
-        "{:?}",
-        heard.notes
-    );
-    drop(heard);
-    // The extension's log keeps the run as the desktop writes it (docs/adr/8057 §73): Ayrıntı reads it there.
-    let log = |n: usize| kentos_extension_host::Journal::new(&root).tail(Some(EXT), n);
-    let kept: Vec<(String, Option<String>)> =
-        log(2).into_iter().map(|r| (r.code, r.version)).collect();
-    let version = Some("0.1.0".to_owned());
-    assert_eq!(
-        kept,
-        [
-            ("run_started".to_owned(), version.clone()),
-            ("run_finished".to_owned(), version)
-        ]
-    );
-    // Its code fails: the caller gets the sentence, the log the traceback and what it printed.
-    let mut failing = input();
-    failing["params"] = json!({ "hata": true });
-    let mut listener = Listener(Arc::new(Mutex::new(Heard::default())));
-    let Err(Failure::Failed(why)) = headless.run(&tools[0], failing, &mut listener) else {
-        panic!("it failed");
-    };
-    assert_eq!(why, "“Alan özeti” hata verdi: ValueError: istenen hata");
-    let failed = log(1).remove(0);
-    assert_eq!(
-        (failed.level, failed.code.as_str()),
-        (kentos_extension_host::Level::Error, "run_failed")
-    );
-    let detail = failed.detail.unwrap_or_default();
-    assert!(
-        detail.starts_with("ara çıktı") && detail.contains("ValueError: istenen hata"),
-        "{detail}"
-    );
-    assert!(!failed.program.is_empty(), "which program wrote it");
-    headless.close();
-}
-
-/// The package's files are checked against their digest before its code starts, as the desktop's activation checks
-/// them: a file changed after installing refuses the run, naming it; nothing runs without KentOS's Python on.
-#[test]
-fn a_package_changed_after_installing_does_not_run() {
-    let Some(python) = python3() else {
-        eprintln!("Python 3 yok: sınama atlandı.");
-        return;
-    };
-    let temp = Temp::new("degisti");
-    let (root, python_root) = (temp.0.join("eklentiler"), temp.0.join("python"));
-    let package = install(&root, &python_root, &python);
-    let changed = package.join("src/basiz/logic.py");
-    let mut permissions = std::fs::metadata(&changed).unwrap().permissions();
-    #[allow(clippy::permissions_set_readonly_false)]
-    permissions.set_readonly(false);
-    std::fs::set_permissions(&changed, permissions).unwrap();
-    std::fs::write(&changed, "print('başka kod')\n").unwrap();
-    let heard = Arc::new(Mutex::new(Heard::default()));
-    let headless = Headless::new(Some(root), Some(python_root.clone()), hook(&heard))
-        .with_python(given(&python_root));
-    headless.read();
-    let tool = headless.tools().remove(0);
-    let mut listener = Listener(Arc::clone(&heard));
-    let Err(Failure::Failed(why)) = headless.run(&tool, input(), &mut listener) else {
-        panic!("refused");
-    };
-    assert!(
-        why.contains("kurulduğu hâlinden farklı") && why.contains("src/basiz/logic.py"),
-        "{why}"
-    );
-    assert_eq!(headless.running(), 0, "no process started");
-    // Python off (the user's choice), or no data folder: said where it is turned on.
-    let off = find_python(Some(&python_root)).unwrap_err();
-    assert!(off.starts_with("Python kapalı"), "{off}");
-    assert!(find_python(None).unwrap_err().contains("veri klasörü yok"));
-}
-
-/// An extension's expression function in a headless host (docs/adr/8057 §80): known to the expressions either way; run
-/// only when the manifest says the extension runs headless (the blueprint does; a test runner's host runs it anyway),
-/// otherwise refused where it is called with the reason and nothing started. A batch is answered in the version's
-/// process, a row the code fails empty and the batch's failure noted once, in the extension's log too.
-#[test]
-fn an_expression_function_runs_headless_when_its_extension_says_so() {
-    use kentos_expression::external::Arg;
-    const FUNCTION: &str = "ext.tr.ornek.basiz.buyuk-harf";
-    let Some(python) = python3() else {
-        eprintln!("Python 3 yok: sınama atlandı.");
-        return;
-    };
-    let text = |t: &str| Arg::Text(t.to_owned());
-    let rows = [vec![text("istanbul")], vec![text("ılık")], vec![Arg::Null]];
-    for headless_too in [false, true] {
-        let temp = Temp::new(if headless_too {
-            "ifade"
-        } else {
-            "ifade-masaustu"
-        });
-        let (root, python_root) = (temp.0.join("eklentiler"), temp.0.join("python"));
-        let mut files = blueprint(&Ask {
-            id: EXT.into(),
-            name: "Başsız".into(),
-            summary: "Başsız konakta çalışan bir ifade işlevi.".into(),
-            vertical: false,
-            module: Module::Cbs,
-            contributions: vec![Contribution::Expression],
-        })
-        .expect("a blueprint");
-        let mut manifest: Value = serde_json::from_str(&files["manifest.json"]).unwrap();
-        assert_eq!(
-            manifest["runtimes"],
-            json!(["desktop", "headless"]),
-            "a new extension's function runs headless too"
-        );
-        if !headless_too {
-            manifest["runtimes"] = json!(["desktop"]);
-            files.insert(
-                "manifest.json".into(),
-                serde_json::to_string_pretty(&manifest).unwrap(),
-            );
-        }
-        install_files(&root, &python_root, &python, &files);
-        let heard = Arc::new(Mutex::new(Heard::default()));
-        let make = || {
-            Headless::new(Some(root.clone()), Some(python_root.clone()), hook(&heard))
-                .with_python(given(&python_root))
-        };
-        let headless = make();
-        assert!(headless.read());
-        let defs = headless.functions();
-        let names: Vec<&str> = defs.iter().map(|d| d.name.as_str()).collect();
-        assert_eq!(names, [FUNCTION]);
-        let schema = kentos_expression::Schema {
-            externals: defs.clone(),
-            ..Default::default()
-        };
-        let compiled = kentos_expression::compile_with(&format!("{FUNCTION}(ad) || '!'"), &schema);
-        if !headless_too {
-            let why = compiled.expect_err("refused where it is called").message;
-            assert!(
-                why.starts_with(&format!("{FUNCTION}() burada çalışmaz: “Başsız” eklentisi"))
-                    && why.contains("`headless`"),
-                "{why}"
-            );
-            assert_eq!(headless.answer(FUNCTION, &rows), vec![Arg::Null; 3]);
-            assert_eq!(headless.running(), 0, "nothing started");
-            // A test runner's host (`kentos kek test`) runs it the same way.
-            let every = make().every_runtime();
-            assert!(every.read());
-            assert!(every.functions()[0].refused.is_none());
-            assert_eq!(every.answer(FUNCTION, &rows[..1]), [text("İSTANBUL")]);
-            every.close();
-            continue;
-        }
-        assert!(compiled.is_ok(), "{compiled:?}");
-        assert_eq!(
-            headless.answer(FUNCTION, &rows),
-            [text("İSTANBUL"), text("ILIK"), Arg::Null]
-        );
-        assert_eq!(headless.running(), 1, "its version's process, kept");
-        // A row the code fails: that row empty, the other answered, the batch's failure noted once.
-        assert_eq!(
-            headless.answer(FUNCTION, &[vec![text("hata")], vec![text("sivas")]]),
-            [Arg::Null, text("SİVAS")]
-        );
-        let failed: Vec<String> = heard
-            .lock()
-            .unwrap()
-            .notes
-            .iter()
-            .filter_map(|n| match n {
-                Note::Failed { code, message, .. } if *code == "expression_failed" => {
-                    Some(message.clone())
-                }
-                _ => None,
-            })
-            .collect();
-        assert_eq!(
-            failed,
-            [format!(
-                "“{FUNCTION}”: 1 satır hata verdi: ValueError: istenen hata"
-            )]
-        );
-        let logged = kentos_extension_host::Journal::new(&root)
-            .tail(Some(EXT), 1)
-            .remove(0);
-        assert_eq!(
-            (logged.code.as_str(), logged.version.as_deref()),
-            ("expression_failed", Some("0.1.0"))
-        );
-        headless.close();
-    }
-}
-
-/// Offered to the process, the tool is what `cad.processing.run` runs on a drawing, as on the desktop; a desktop-only
-/// tool is refused there before any process starts; an extension turned off leaves the list and its process closes.
-/// The process's lists are this test's alone: no other test here offers.
-#[test]
-fn offered_tools_run_through_the_commands_and_follow_the_registry() {
-    let Some(python) = python3() else {
-        eprintln!("Python 3 yok: sınama atlandı.");
-        return;
-    };
-    kentos_processing::command::register();
-    let temp = Temp::new("sunulur");
-    let (root, python_root) = (temp.0.join("eklentiler"), temp.0.join("python"));
-    install(&root, &python_root, &python);
-    let heard = Arc::new(Mutex::new(Heard::default()));
-    let note = hook(&heard);
-    let (made_root, made_python) = (root.clone(), python_root.clone());
-    assert!(crate::headless::offer_with(move || {
-        Headless::new(Some(made_root), Some(made_python.clone()), note)
-            .with_python(given(&made_python))
-    }));
-    let listed: Vec<String> = external::tools().into_iter().map(|t| t.id).collect();
-    assert_eq!(listed, [TOOL]);
-    let made = crate::synthetic::synthetic_on(
-        &[
-            json!({ "layer": "parsel", "geometry": square(0.0, 10.0), "attrs": { "no": "1" } }),
-            json!({ "layer": "parsel", "geometry": square(50.0, 20.0), "attrs": { "no": "2" } }),
-        ],
-        5256,
-    )
-    .expect("a drawing");
-    let mut doc = made.doc;
-    let run = |doc: &mut kentos_domain::Document, tool: &str| {
-        let envelope = serde_json::from_value::<kentos_commands::CallEnvelope>(json!({
-            "command": "cad.processing.run", "op": "execute",
-            "input": { "tool": tool, "parameters": { "alanlar": { "scope": "layer", "layerId": "parsel" } } }
+    let (_registry, plan) = install(&root, &python_root, &python);
+    let pool = Arc::new(Pool::default());
+    let example = |title: &str, count: u64| -> AuditExample {
+        serde_json::from_value(json!({
+            "title": title,
+            "features": [{ "layer": "duvar-izi", "geometry": { "type": "Polygon",
+                "coordinates": [[[0.0, 0.0], [4.0, 0.0], [4.0, 3.0], [0.0, 3.0], [0.0, 0.0]]] } }],
+            "expect": { "count": count, "has": [{ "severity": "warning", "message": "12", "feature": 0 }] }
         }))
-        .unwrap();
-        serde_json::to_value(kentos_headless::call_envelope(doc, None, envelope)).unwrap()
+        .expect("an example")
     };
-    // The desktop-only tool first: refused with what its descriptor must say, and nothing started.
-    let refused = run(&mut doc, DESKTOP_ONLY);
-    assert_eq!(refused["status"], "failed", "{refused}");
-    assert_eq!(refused["error"]["code"], "unknown_tool");
-    let words = refused["error"]["message"].as_str().unwrap();
-    assert!(
-        words.contains("yalnız KentOS masaüstünde") && words.contains("headless-python"),
-        "{words}"
-    );
-    let calls = |python_root: &Path| -> Vec<String> {
-        let found: Vec<PathBuf> = std::fs::read_dir(python_root.join("ortamlar"))
-            .unwrap()
-            .flatten()
-            .map(|e| e.path().join("cagrilar.txt"))
-            .filter(|p| p.exists())
-            .collect();
-        found
-            .iter()
-            .flat_map(|p| {
-                std::fs::read_to_string(p)
-                    .unwrap()
-                    .lines()
-                    .map(str::to_owned)
-                    .collect::<Vec<_>>()
-            })
-            .collect()
+    let (own_pool, own_plan) = (Arc::clone(&pool), plan.clone());
+    let given_python = given(&python_root);
+    let rule = Rule {
+        id: format!("ext.{EXT}.{}", plan.local),
+        title: "Kural".into(),
+        examples: vec![example("Bir alan", 1), example("İki bulgu", 2)],
+        run: Box::new(move |invoke| run_rule(&own_pool, &own_plan, &given_python, invoke)),
     };
-    assert!(calls(&python_root).is_empty(), "no process asked");
-    // The headless tool: run as the desktop runs it, its outputs İşlemler's; on a thread of a job's stack, the default
-    // 2 MiB, as an agent's run goes. The overflow the agents' plan-and-execute had there in the debug MCP (the built-in
-    // tool the code asks for, a whole command inside the tool's) was measured by hand (docs/adr/8057 §70); this
-    // shorter path keeps the thread's size.
-    let ran = std::thread::scope(|scope| {
-        std::thread::Builder::new()
-            .stack_size(2 << 20)
-            .spawn_scoped(scope, || run(&mut doc, TOOL))
-            .unwrap()
-            .join()
-            .unwrap()
-    });
-    assert_eq!(ran["status"], "completed", "{ran}");
-    let text = ran.to_string();
-    assert!(text.contains("2 alan; tampon 2"), "{text}");
-    assert!(text.contains("500"), "{text}");
-    assert_eq!(calls(&python_root), ["alan-ozeti"]);
-    // Its examples (§48), as the desktop and `kentos kek test` run them: each on a drawing of its own; the one that
-    // expects what the tool gives passes, the other says what it expected and what came.
-    let mut tool = external::find(TOOL).expect("listed");
-    let example = |title: &str, total: f64| {
-        json!({ "title": title,
-                "features": [{ "layer": "parsel", "geometry": square(0.0, 10.0) },
-                             { "layer": "parsel", "geometry": square(50.0, 20.0) }],
-                "params": { "alanlar": { "scope": "layer", "layerId": "parsel" } },
-                "expect": { "outputs": { "toplam": total }, "summary": "2 alan" } })
-    };
-    tool.examples = vec![example("İki alan", 500.0), example("Yanlış toplam", 499.0)];
-    let report = crate::examples::run(
-        &crate::examples::Examples {
-            tools: vec![tool],
-            ..Default::default()
+    let report = examples::run(
+        &Examples {
+            rules: vec![rule],
+            ..Examples::default()
         },
         json!({ "kind": "examples" }),
         &AtomicBool::new(false),
@@ -619,42 +235,42 @@ fn offered_tools_run_through_the_commands_and_follow_the_registry() {
         "{report}"
     );
     assert_eq!(report["examples"][0]["status"], "passed", "{report}");
-    let why = report["examples"][1]["problems"][0].as_str().unwrap();
-    assert!(
-        why.contains("“toplam”: 499") && why.contains("500"),
-        "{why}"
+    assert_eq!(
+        report["examples"][1]["problems"][0], "2 bulgu beklendi, 1 geldi",
+        "{report}"
     );
-    // Turned off on the desktop: gone from the list at the next look, its process closed.
-    let host = kentos_extensions::Host::this(Version::parse(env!("CARGO_PKG_VERSION")).unwrap());
-    let mut registry = Registry::open(&root, host, Options::default()).unwrap();
-    registry.disable(EXT).unwrap();
-    crate::headless::refresh();
-    assert!(external::tools().is_empty(), "turned off, not listed");
-    assert!(external::unavailable(DESKTOP_ONLY).is_none());
-    let gone = run(&mut doc, TOOL);
-    assert_eq!(gone["error"]["code"], "unknown_tool", "{gone}");
-    let offered = crate::headless::offered().expect("offered");
-    assert_eq!(offered.running(), 0, "its process closed");
-    crate::headless::close();
+    assert_eq!(pool.running().len(), 1, "one process for both, kept");
+    pool.close_all();
 }
 
-/// The Python library's look at the registry before a command that is not İşlemler' (docs/adr/8057 §80): the first
-/// is due, the next ones not within two seconds, the one after them is.
+/// The package's files are checked against their digest before its code starts, as the desktop's activation checks
+/// them: a file changed after installing refuses the run, naming it.
 #[test]
-fn the_registry_is_read_at_most_every_two_seconds_between_commands() {
-    let start = std::time::Instant::now();
-    let mut last = None;
-    assert!(crate::headless::due(&mut last, start));
-    assert!(!crate::headless::due(
-        &mut last,
-        start + std::time::Duration::from_millis(1999)
-    ));
-    assert!(crate::headless::due(
-        &mut last,
-        start + std::time::Duration::from_secs(2)
-    ));
-    assert!(!crate::headless::due(
-        &mut last,
-        start + std::time::Duration::from_secs(3)
-    ));
+fn a_package_changed_after_installing_does_not_run() {
+    let Some(python) = python3() else {
+        eprintln!("Python 3 yok: sınama atlandı.");
+        return;
+    };
+    let temp = Temp::new("degisti");
+    let (root, python_root) = (temp.0.join("eklentiler"), temp.0.join("python"));
+    let (_registry, plan) = install(&root, &python_root, &python);
+    let changed = plan.source.join("src/denetim/logic.py");
+    let mut permissions = std::fs::metadata(&changed).unwrap().permissions();
+    #[allow(clippy::permissions_set_readonly_false)]
+    permissions.set_readonly(false);
+    std::fs::set_permissions(&changed, permissions).unwrap();
+    std::fs::write(&changed, "print('başka kod')\n").unwrap();
+    let pool = Arc::new(Pool::default());
+    let why = run_rule(
+        &pool,
+        &plan,
+        &given(&python_root),
+        json!({ "kind": "audit", "facts": {} }),
+    )
+    .expect_err("refused");
+    assert!(
+        why.contains("kurulduğu hâlinden farklı") && why.contains("src/denetim/logic.py"),
+        "{why}"
+    );
+    assert_eq!(pool.running().len(), 0, "no process started");
 }

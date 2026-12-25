@@ -1,4 +1,4 @@
-//! `cad.arrays.edit` v1 (docs/adr/0301; AutoCAD's ARRAYEDIT, Diziyi düzenle): an associative array's layout,
+//! `cad.arrays.edit` v1 (docs/adr/0301): an associative array's layout,
 //! first placement or items edited by its id, as one undo step “Diziyi düzenle”. The places are the array's own
 //! (`kentos_domain::arrays::placements`, the core's `item_placements`), the inserts made the way the array command
 //! makes them (`item_insert`); the step changes the array itself, so the document's follow rule (docs/adr/0300 §3)

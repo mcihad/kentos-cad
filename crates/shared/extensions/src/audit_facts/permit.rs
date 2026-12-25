@@ -1,7 +1,7 @@
 //! A drawing's permit facts: the `permit` section of `kentos.auditFacts` 1 (docs/adr/8063). The particulars the dated
 //! scope decision asks (Dijital Hazırlama Yönetmeliği Md. 1, Geçici 1–2; e-PYS Md. 1, 4/4), as the drawing's variables
 //! hold them, and what the drawing measures for it: the building's yapı inşaat alanı (Planlı Alanlar İmar Yönetmeliği
-//! 4/oooo) and its storeys above and below ±0.00. The decision is a Python rule's (plan/bim-plan.md K10): the facts say
+//! 4/oooo) and its storeys above and below ±0.00. The decision is a Python rule's: the facts say
 //! what is written and measured, never what it means.
 //!
 //! An optional section of version 1, as [`super::architecture`]: absent when none of the particulars has a value, so the

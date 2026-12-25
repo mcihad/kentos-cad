@@ -1,8 +1,8 @@
 {
- "sin": 27,
- "cos": 26,
+ "sin": 25,
+ "cos": 24,
  "tan": 2,
- "sin_cos": 7,
+ "sin_cos": 5,
  "asin": 0,
  "acos": 0,
  "atan": 0,
@@ -21,9 +21,9 @@
  "log10": 1,
  "log2": 0,
  "powf": 2,
- "powi": 3,
+ "powi": 1,
  "cbrt": 0,
  "hypot": 1,
  "mul_add": 0,
- "js_": 195
+ "js_": 57
 }

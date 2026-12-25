@@ -18,13 +18,11 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use kentos_geometry_core::Vec2;
-use kentos_geometry_core::geometry::signed_area;
 use kentos_geometry_core::triangulate::fill_into;
 use kentos_num::{atan2, cos, hypot, maximum, round_half_up, sin};
 
 use super::prim::{EffectSpec, FillPaint, Look, MarkerStyle, Sink, StrokeStyle, group_key, num};
-use super::resolve::Scale;
-use crate::js::number;
+use kentos_formula::number;
 
 /// An instance's outline: its main coordinates, its levels' coordinates, its far proxy's, and its own extent.
 type InstanceParts<'a> = (&'a [f64], &'a [Vec<f64>], &'a [f64], Option<&'a [f64]>);
@@ -61,7 +59,6 @@ struct Entry {
     base: Vec2,
     /// The first style's JSON (the page builds the batch's look from it).
     style: String,
-    scale: Scale,
     level: f64,
     /// The draw order band of its objects (docs/adr/0260 §3): bands draw one
     /// after another, each with its own fills under its own strokes.
@@ -187,15 +184,12 @@ fn grow_box(b: &mut [f64; 4], x: f64, y: f64) {
 }
 
 pub struct BatchSink {
-    /// The map's system (docs/adr/0583 §3): what comes in is moved there first.
-    map: Option<&'static kentos_geometry_core::crs::map::MapProjection>,
     origin: Vec2,
     position_low: bool,
     entries: Vec<Entry>,
     index: HashMap<String, usize>,
-    scale: Scale,
-    /// Fills waiting for the triangulation: the entry, the rings and whether a fan (`fan`).
-    fills: Vec<(usize, Vec<Vec<Vec2>>, bool)>,
+    /// Fills waiting for the triangulation: the entry and the rings.
+    fills: Vec<(usize, Vec<Vec<Vec2>>)>,
     /// Aggregate CAD glyph workload across the layer, before triangulation.
     cad_points: usize,
     /// The latest styles of each kind and their batches: the objects of a
@@ -209,8 +203,6 @@ pub struct BatchSink {
     /// strokes of the object being drawn are left out.
     hide_fills: bool,
     hide_strokes: bool,
-    pictures: Vec<Picture>,
-    dropped: u64,
     /// Markers and waves the paths' limits left out (plan/render.md RM-11).
     markers_left: u64,
     waves_left: u64,
@@ -235,10 +227,10 @@ pub struct BatchSink {
 /// How many styles of a kind are remembered.
 const RECENT: usize = 16;
 
-/// The latest styles seen (with their scale range, tile and effect group)
+/// The latest styles seen (with their tile and effect group)
 /// and their batches, newest replacing the oldest.
 struct Recent<T> {
-    list: Vec<(T, Scale, [f64; 2], u32, usize)>,
+    list: Vec<(T, [f64; 2], u32, usize)>,
     next: usize,
 }
 
@@ -250,15 +242,15 @@ impl<T: PartialEq + Clone> Recent<T> {
         }
     }
 
-    fn find(&self, style: &T, scale: Scale, tile: [f64; 2], group: u32) -> Option<usize> {
+    fn find(&self, style: &T, tile: [f64; 2], group: u32) -> Option<usize> {
         self.list
             .iter()
-            .find(|(s, sc, t, g, _)| *sc == scale && *t == tile && *g == group && s == style)
-            .map(|&(_, _, _, _, e)| e)
+            .find(|(s, t, g, _)| *t == tile && *g == group && s == style)
+            .map(|&(_, _, _, e)| e)
     }
 
-    fn remember(&mut self, style: &T, scale: Scale, tile: [f64; 2], group: u32, e: usize) {
-        let item = (style.clone(), scale, tile, group, e);
+    fn remember(&mut self, style: &T, tile: [f64; 2], group: u32, e: usize) {
+        let item = (style.clone(), tile, group, e);
         if self.list.len() < RECENT {
             self.list.push(item);
         } else {
@@ -269,35 +261,17 @@ impl<T: PartialEq + Clone> Recent<T> {
 }
 
 /// The batches of a layer: a JSON array describing them and their numbers
-/// one after another (`from`, `len` in each description); the pictures the
-/// build made (a heat map's, docs/adr/0213 §2.6), the dots left out
-/// over the layer's limit (§2.4) and the markers and waves left out over a path's (plan/render.md RM-11).
+/// one after another (`from`, `len` in each description); the markers and waves left out over a path's (plan/render.md RM-11).
 pub struct Batches {
     pub json: String,
     pub data: Vec<f32>,
     /// Residual of each packed value after its float32 high part. Legacy data/layout is unchanged.
     pub low: Vec<f32>,
-    pub pictures: Vec<Picture>,
-    pub dropped: u64,
     pub markers_left: u64,
     pub waves_left: u64,
     /// The batches (by their place in `json`) whose stroke or hatch width is measured on the ground, not paper mm
     /// (docs/adr/0793 §1): the model screen never holds it to its paper width.
     pub ground: Vec<u32>,
-}
-
-/// A picture a build made: the key a batch draws it by, its size, its
-/// pixels (RGBA, straight alpha, rows from the top).
-#[derive(Clone, Debug, PartialEq)]
-pub struct Picture {
-    pub key: String,
-    pub width: u32,
-    pub height: u32,
-    pub rgba: Vec<u8>,
-}
-
-fn scale_key(x: Option<f64>) -> String {
-    x.map_or_else(String::new, number::to_string)
 }
 
 impl BatchSink {
@@ -307,7 +281,6 @@ impl BatchSink {
             position_low: false,
             entries: Vec::new(),
             index: HashMap::new(),
-            scale: Scale::default(),
             fills: Vec::new(),
             cad_points: 0,
             recent_strokes: Recent::new(),
@@ -315,15 +288,12 @@ impl BatchSink {
             recent_markers: Recent::new(),
             hide_fills: false,
             hide_strokes: false,
-            pictures: Vec::new(),
-            dropped: 0,
             markers_left: 0,
             waves_left: 0,
             group: 0,
             group_json: String::new(),
             groups: HashMap::new(),
             band: 0,
-            map: None,
             recording: false,
             refused: false,
             lod: None,
@@ -375,11 +345,7 @@ impl BatchSink {
             if e.data.len() + lods < 6 {
                 continue;
             }
-            if e.tile != [0.0, 0.0]
-                || e.kind == Kind::Marker
-                || e.group != 0
-                || e.scale != Scale::default()
-            {
+            if e.tile != [0.0, 0.0] || e.kind == Kind::Marker || e.group != 0 {
                 return None;
             }
             // A far proxy for strokes that draw many segments even at their coarsest level (docs/adr/1065 §2).
@@ -420,16 +386,12 @@ impl BatchSink {
     /// An insert of a recorded definition, placed by the similarity `m` of uniform scale `k` (docs/adr/1063 §2):
     /// each of the definition's batches gets an instance in the batch instanced from it, which draws right after the
     /// batch of its style (where the insert's pieces would have gone).
-    /// False, and nothing drawn, inside an effect group or on a map of another system (the insert is then drawn
-    /// piece by piece).
+    /// False, and nothing drawn, inside an effect group (the insert is then drawn piece by piece).
     pub fn instance(&mut self, def: &Arc<Def>, m: &[f64; 6], k: f64) -> bool {
-        if self.group != 0 || self.map.is_some() || self.recording {
+        if self.group != 0 || self.recording {
             return false;
         }
-        // Its batches have no scale range, as the definition's had none.
-        let scale = std::mem::take(&mut self.scale);
         self.place(def, m, k);
-        self.scale = scale;
         true
     }
 
@@ -456,7 +418,6 @@ impl BatchSink {
                         tile,
                         base,
                         style: b.style.clone(),
-                        scale: Scale::default(),
                         level: b.level,
                         band: self.band,
                         order,
@@ -504,11 +465,6 @@ impl BatchSink {
         }
     }
 
-    /// The map's system what follows is drawn in (docs/adr/0583 §3); none: the project's.
-    pub fn set_map(&mut self, map: Option<&'static kentos_geometry_core::crs::map::MapProjection>) {
-        self.map = map;
-    }
-
     /// The draw order band of what follows (docs/adr/0260 §3), until changed:
     /// an object brought to the front draws over the strokes of those behind
     /// it, its fill too. The styles remembered are forgotten on a change, so
@@ -527,26 +483,11 @@ impl BatchSink {
         self.position_low = enabled;
     }
 
-    /// A picture the build made, drawn by its key.
-    pub fn picture(&mut self, picture: Picture) {
-        self.pictures.push(picture);
-    }
-
-    /// Dots left out over the layer's limit.
-    pub fn drop_dots(&mut self, n: u64) {
-        self.dropped += n;
-    }
-
     /// What of the next object is left out (Görünüm kipleri, docs/adr/0195):
     /// its fills but pictures, its strokes; until changed.
     pub fn hide(&mut self, fills: bool, strokes: bool) {
         self.hide_fills = fills;
         self.hide_strokes = strokes;
-    }
-
-    /// Scale range of what follows (a rule's range), until changed.
-    pub fn set_scale(&mut self, scale: Scale) {
-        self.scale = scale;
     }
 
     /// The tile of a primitive whose first point is `p`: whole tiles from
@@ -577,9 +518,7 @@ impl BatchSink {
             key.to_owned()
         };
         let k = format!(
-            "{key}|{}|{}|{}|{}|{}",
-            scale_key(self.scale.min),
-            scale_key(self.scale.max),
+            "{key}|{}|{}|{}",
             number::to_string(tile[0]),
             number::to_string(tile[1]),
             self.group
@@ -600,7 +539,6 @@ impl BatchSink {
                 self.origin.y + tile[1] * TILE,
             ),
             style: style(),
-            scale: self.scale,
             level,
             band: self.band,
             order: self.entries.len(),
@@ -627,8 +565,7 @@ impl BatchSink {
     }
 
     /// Triangulates the queued fills, appending each fill's triangles (x, y
-    /// relative to its tile) to its batch in queue order; a fan's triangles
-    /// are its first point's, counter-clockwise as the ear clipper's are. A
+    /// relative to its tile) to its batch in queue order. A
     /// fill whose rings cross is resolved where they cross (`fill_into`,
     /// docs/adr/9228).
     fn triangulate(&mut self) {
@@ -639,29 +576,9 @@ impl BatchSink {
         let mut pts = Vec::new();
         let mut ranges = Vec::new();
         let mut corners = Vec::new();
-        for (entry, rings, fan) in &fills {
+        for (entry, rings) in &fills {
             let (ox, oy) = (self.entries[*entry].base.x, self.entries[*entry].base.y);
             let data = &mut self.entries[*entry].data;
-            if *fan {
-                let r = &rings[0];
-                let ccw = signed_area(r) >= 0.0;
-                for k in 1..r.len() - 1 {
-                    let (b, c) = if ccw {
-                        (r[k], r[k + 1])
-                    } else {
-                        (r[k + 1], r[k])
-                    };
-                    data.extend([
-                        r[0].x - ox,
-                        r[0].y - oy,
-                        b.x - ox,
-                        b.y - oy,
-                        c.x - ox,
-                        c.y - oy,
-                    ]);
-                }
-                continue;
-            }
             pts.clear();
             ranges.clear();
             for r in rings {
@@ -726,14 +643,6 @@ impl BatchSink {
             json.push_str(e.kind.name());
             json.push_str("\",\"style\":");
             json.push_str(&e.style);
-            if let Some(min) = e.scale.min {
-                json.push_str(",\"minScale\":");
-                num(&mut json, min);
-            }
-            if let Some(max) = e.scale.max {
-                json.push_str(",\"maxScale\":");
-                num(&mut json, max);
-            }
             // An instanced batch's numbers are its definition's (its own levels with them), then its instances.
             // Its definition's far proxy after the levels (docs/adr/1065 §2), and its extent.
             let empty: &[Vec<f64>] = &[];
@@ -846,8 +755,6 @@ impl BatchSink {
             json,
             data,
             low,
-            pictures: self.pictures,
-            dropped: self.dropped,
             markers_left: self.markers_left,
             waves_left: self.waves_left,
             ground,
@@ -951,29 +858,12 @@ impl Sink for BatchSink {
         if self.hide_strokes {
             return;
         }
-        if self.recording
-            && (style.dash.is_some()
-                || style.line_type_loss.is_some()
-                || self.scale != Scale::default())
-        {
+        if self.recording && (style.dash.is_some() || style.line_type_loss.is_some()) {
             self.refused = true;
-        }
-        // On a map of another system the path is moved there, its edges split as they bend (docs/adr/0583 §3).
-        if let Some(m) = self.map {
-            let Some(moved) = m.path(path, closed) else {
-                return;
-            };
-            self.map = None;
-            self.stroke(style, &moved, closed);
-            self.map = Some(m);
-            return;
         }
         // An empty path still makes its batch, as before tiles (the batches' order).
         let tile = path.first().map_or([0.0, 0.0], |&p| self.tile_of(p));
-        let e = match self
-            .recent_strokes
-            .find(style, self.scale, tile, self.group)
-        {
+        let e = match self.recent_strokes.find(style, tile, self.group) {
             Some(e) => e,
             None => {
                 let mut key = String::from("s|");
@@ -986,8 +876,7 @@ impl Sink for BatchSink {
                     style.ground && style.width > 0.0,
                     || key[2..].to_string(),
                 );
-                self.recent_strokes
-                    .remember(style, self.scale, tile, self.group, e);
+                self.recent_strokes.remember(style, tile, self.group, e);
                 e
             }
         };
@@ -1088,34 +977,11 @@ impl Sink for BatchSink {
         if self.lod.is_some_and(|l| l > 0) {
             return;
         }
-        if self.recording
-            && (!matches!(paint, FillPaint::Solid { .. }) || self.scale != Scale::default())
-        {
+        if self.recording && !matches!(paint, FillPaint::Solid { .. }) {
             self.refused = true;
         }
-        if let Some(m) = self.map {
-            // A picture on a map of another system is a mesh moved node by node (docs/adr/0630 §2).
-            if matches!(paint, FillPaint::Image { .. }) {
-                self.warp_picture(m, paint, rings);
-                return;
-            }
-            let Some(moved) = rings
-                .iter()
-                .map(|r| m.path(r, true))
-                .collect::<Option<Vec<_>>>()
-            else {
-                return;
-            };
-            // A raster's frame only bounds its batch, its affine stays the project's: the raster pass meshes its
-            // tiles onto the map (docs/adr/0630 §1). A cloud's plan is an area as any other, its picture the
-            // points pass draws on the map (§3).
-            self.map = None;
-            self.fill(paint, &moved);
-            self.map = Some(m);
-            return;
-        }
         if let Some(e) = rings.first().and_then(|outer| self.queue(paint, outer)) {
-            self.fills.push((e, rings.to_vec(), false));
+            self.fills.push((e, rings.to_vec()));
         }
     }
 
@@ -1151,9 +1017,7 @@ impl Sink for BatchSink {
         if self.recording {
             self.refused = true;
         }
-        // A projection can densify/nonlinearly warp the boundary. Keep its
-        // existing mapped-ring triangulation, not the source mesh connectivity.
-        if self.map.is_some() || !matches!(paint, FillPaint::Solid { .. }) {
+        if !matches!(paint, FillPaint::Solid { .. }) {
             self.cad_mark(paint, rings);
             return;
         }
@@ -1182,13 +1046,6 @@ impl Sink for BatchSink {
         if self.recording {
             self.refused = true;
         }
-        let at = match self.map {
-            None => at,
-            Some(m) => match m.forward(at) {
-                Some(p) => p,
-                None => return,
-            },
-        };
         self.place_marker(style, at, angle);
     }
 
@@ -1220,118 +1077,9 @@ impl Sink for BatchSink {
 }
 
 impl BatchSink {
-    /// An area whose ring is star-shaped from its first point (a pie's slice, docs/adr/0213 §2.5): its
-    /// triangles are the fan from that point, made without the ear clipper's scans.
-    pub fn fan(&mut self, paint: &FillPaint, ring: &[Vec2]) {
-        if self.lod.is_some_and(|l| l > 0) {
-            return;
-        }
-        if self.recording {
-            self.refused = true;
-        }
-        if let Some(m) = self.map {
-            let Some(moved) = m.path(ring, true) else {
-                return;
-            };
-            self.map = None;
-            self.fan(paint, &moved);
-            self.map = Some(m);
-            return;
-        }
-        if let Some(e) = self.queue(paint, ring) {
-            self.fills.push((e, vec![ring.to_vec()], true));
-        }
-    }
-
-    /// A picture on a map of another system (docs/adr/0630 §2): its frame (clipped as it is) triangulated in the
-    /// project's system, each triangle halved as the map's bend asks and moved node by node; its batch holds the
-    /// small triangles' corners on the map with their picture coordinates, x, y, u, v (`"warped":true`), drawn as a
-    /// raster's tiles are.
-    fn warp_picture(
-        &mut self,
-        m: &kentos_geometry_core::crs::map::MapProjection,
-        paint: &FillPaint,
-        rings: &[Vec<Vec2>],
-    ) {
-        /// The small triangles a picture is drawn with at most.
-        const MOST: usize = 200_000;
-        let FillPaint::Image {
-            corner,
-            size,
-            angle,
-            mirror,
-            ..
-        } = paint
-        else {
-            return;
-        };
-        if rings.first().is_none_or(|r| r.len() < 3) || !(size[0] > 0.0 && size[1] > 0.0) {
-            return;
-        }
-        let mut pts = Vec::new();
-        let mut ranges = Vec::with_capacity(rings.len());
-        for r in rings {
-            ranges.push(pts.len()..pts.len() + r.len());
-            pts.extend_from_slice(r);
-        }
-        let mut corners = Vec::new();
-        fill_into(&pts, &ranges, &mut corners);
-        let tris: Vec<[Vec2; 3]> = corners.as_chunks::<3>().0.to_vec();
-        if tris.is_empty() {
-            return;
-        }
-        // As many halvings as the bend asks, while the triangles stay under the bound.
-        let mut most = 0;
-        while most < 8 && tris.len() << (2 * (most + 1)) <= MOST {
-            most += 1;
-        }
-        let level = m.mesh_level(&tris, m.tolerance, most);
-        let mut nodes = Vec::with_capacity((tris.len() * 3) << (2 * level));
-        for t in &tris {
-            m.mesh(*t, level, &mut nodes);
-        }
-        let Some(first) = nodes.first() else {
-            return;
-        };
-        // The picture's coordinates of a point of the project's system, as `imageFs` takes them.
-        let (c, s) = (cos(*angle), sin(*angle));
-        let uv = |p: Vec2| {
-            let (dx, dy) = (p.x - corner[0], p.y - corner[1]);
-            let u = (dx * c + dy * s) / size[0];
-            let t = (dy * c - dx * s) / size[1];
-            let t = if *mirror { 1.0 - t } else { t };
-            [u, 1.0 - t]
-        };
-        let mut key = String::from("w|");
-        paint.write_json(&mut key);
-        let tile = self.tile_of(first[1]);
-        let e = self.entry(&key, Kind::Fill, paint.level(), tile, false, || {
-            let mut style = key[2..].to_string();
-            style.pop();
-            style.push_str(",\"warped\":true}");
-            style
-        });
-        let (ox, oy) = (self.origin.x, self.origin.y);
-        let e = &mut self.entries[e];
-        let (bx, by) = (e.base.x, e.base.y);
-        for [p, q] in nodes {
-            let [u, v] = uv(p);
-            e.data.extend([q.x - bx, q.y - by, u, v]);
-            e.grow(q.x - ox, q.y - oy);
-        }
-    }
-
     /// The batch of a fill whose outer ring is `outer`, grown by it; none where nothing is drawn.
     fn queue(&mut self, paint: &FillPaint, outer: &[Vec2]) -> Option<usize> {
-        if outer.len() < 3
-            || (self.hide_fills
-                && !matches!(
-                    paint,
-                    FillPaint::Image { .. }
-                        | FillPaint::Raster { .. }
-                        | FillPaint::PointCloud { .. }
-                ))
-        {
+        if outer.len() < 3 || (self.hide_fills && !matches!(paint, FillPaint::Image { .. })) {
             return None;
         }
         // A gradient's frame is its area's (docs/adr/0186 §3): from the anchor, as the positions
@@ -1388,32 +1136,10 @@ impl BatchSink {
                 };
                 &anchored
             }
-            // A raster's affine likewise: its first pixel's corner from the anchor (docs/adr/0204 §5).
-            FillPaint::Raster {
-                raster,
-                look,
-                affine,
-                size,
-                nearest,
-                opacity,
-                level,
-            } => {
-                let [x0, a, b, y0, c, d] = *affine;
-                anchored = FillPaint::Raster {
-                    raster: raster.clone(),
-                    look: look.clone(),
-                    affine: [x0 - self.origin.x, a, b, y0 - self.origin.y, c, d],
-                    size: *size,
-                    nearest: *nearest,
-                    opacity: *opacity,
-                    level: *level,
-                };
-                &anchored
-            }
             _ => paint,
         };
         let tile = self.tile_of(outer[0]);
-        let e = match self.recent_fills.find(paint, self.scale, tile, self.group) {
+        let e = match self.recent_fills.find(paint, tile, self.group) {
             Some(e) => e,
             None => {
                 let mut key = String::from("f|");
@@ -1426,8 +1152,7 @@ impl BatchSink {
                     paint.ground(),
                     || key[2..].to_string(),
                 );
-                self.recent_fills
-                    .remember(paint, self.scale, tile, self.group, e);
+                self.recent_fills.remember(paint, tile, self.group, e);
                 e
             }
         };
@@ -1440,10 +1165,7 @@ impl BatchSink {
 
     fn place_marker(&mut self, style: &MarkerStyle, at: Vec2, angle: f64) {
         let tile = self.tile_of(at);
-        let e = match self
-            .recent_markers
-            .find(style, self.scale, tile, self.group)
-        {
+        let e = match self.recent_markers.find(style, tile, self.group) {
             Some(e) => e,
             None => {
                 let key = style.key();
@@ -1452,8 +1174,7 @@ impl BatchSink {
                     style.write_json(&mut s);
                     s
                 });
-                self.recent_markers
-                    .remember(style, self.scale, tile, self.group, e);
+                self.recent_markers.remember(style, tile, self.group, e);
                 e
             }
         };
@@ -1641,104 +1362,5 @@ mod tests {
         assert_eq!(at(-98_304.1, 0.0), [-2.0, 0.0]);
         // A coordinate that is no number stays with the anchor.
         assert_eq!(sink.tile_of(Vec2::new(f64::NAN, f64::INFINITY)), [0.0, 0.0]);
-    }
-
-    #[test]
-    fn cad_mark_mesh_uses_mapped_contours_for_nonlinear_projection() {
-        use kentos_geometry_core::crs::map::{MapProjection, interned};
-        use kentos_geometry_core::crs::{Datum, System};
-        let source = System::Tm {
-            datum: Datum::Turef,
-            central_meridian: 36.,
-            scale_factor: 1.,
-            false_easting: 500_000.,
-            false_northing: 0.,
-            latitude_of_origin: None,
-        };
-        let projection = interned(MapProjection::new(source, System::Mercator {}, Vec::new()));
-        let anchor = projection.forward(ANCHOR).unwrap();
-        let rings = vec![vec![
-            ANCHOR,
-            Vec2::new(ANCHOR.x + 6000., ANCHOR.y),
-            Vec2::new(ANCHOR.x + 6000., ANCHOR.y + 4000.),
-            Vec2::new(ANCHOR.x, ANCHOR.y + 4000.),
-        ]];
-        let paint = FillPaint::Solid {
-            color: "#884422".into(),
-            opacity: 0.5,
-            level: 0.,
-        };
-        let mut expected = BatchSink::new(anchor);
-        expected.set_map(Some(projection));
-        expected.cad_mark(&paint, &rings);
-        let mut actual = BatchSink::new(anchor);
-        actual.set_map(Some(projection));
-        actual.cad_mark_mesh(&paint, &rings, &[0, 1, 2, 0, 2, 3]);
-        let (expected, actual) = (expected.finish(), actual.finish());
-        assert!(!actual.data.is_empty());
-        assert_eq!(actual.json, expected.json);
-        assert_eq!(actual.data, expected.data);
-        assert_eq!(actual.low, expected.low);
-    }
-
-    /// A picture on a map of another system (docs/adr/0630 §2): its batch holds its small triangles on the map with
-    /// the picture's coordinates, x, y, u, v; the frame's corners are the picture's own corners on the map.
-    #[test]
-    fn a_picture_on_another_map_is_a_mesh_with_its_coordinates() {
-        use kentos_geometry_core::crs::map::{MapProjection, interned};
-        use kentos_geometry_core::crs::{Datum, System};
-        let tm = |cm: f64| System::Tm {
-            datum: Datum::Turef,
-            central_meridian: cm,
-            scale_factor: 1.0,
-            false_easting: 500_000.0,
-            false_northing: 0.0,
-            latitude_of_origin: None,
-        };
-        let m = interned(MapProjection::new(
-            tm(36.0),
-            System::Mercator {},
-            Vec::new(),
-        ));
-        let anchor = m.forward(ANCHOR).expect("on the map");
-        let mut sink = BatchSink::new(anchor);
-        sink.set_map(Some(m));
-        let (x0, y0, w, h) = (ANCHOR.x, ANCHOR.y, 6_000.0, 4_000.0);
-        let paint = FillPaint::Image {
-            image: "asset:pafta".into(),
-            corner: [x0, y0],
-            size: [w, h],
-            angle: 0.0,
-            mirror: false,
-            opacity: 1.0,
-            level: 0.0,
-        };
-        let ring = vec![
-            Vec2::new(x0, y0),
-            Vec2::new(x0 + w, y0),
-            Vec2::new(x0 + w, y0 + h),
-            Vec2::new(x0, y0 + h),
-        ];
-        sink.fill(&paint, &[ring]);
-        let out = sink.finish();
-        let batches: serde_json::Value = serde_json::from_str(&out.json).expect("JSON");
-        assert_eq!(batches[0]["style"]["warped"], serde_json::json!(true));
-        let data = &out.data;
-        assert_eq!(data.len() % 12, 0);
-        // A 6 km sheet in Web Mercator is halved (map_warp_cases.py: level 3, 128 triangles).
-        assert_eq!(data.len() / 12, 128);
-        // Each vertex: the picture's coordinates of its project point land on the map where PROJ puts it.
-        for v in data.as_chunks::<4>().0.iter() {
-            let (u, t) = (f64::from(v[2]), 1.0 - f64::from(v[3]));
-            assert!((-1e-6..=1.0 + 1e-6).contains(&u) && (-1e-6..=1.0 + 1e-6).contains(&t));
-            let q = m
-                .forward(Vec2::new(x0 + u * w, y0 + t * h))
-                .expect("on the map");
-            let got = (f64::from(v[0]) + anchor.x, f64::from(v[1]) + anchor.y);
-            assert!(
-                (got.0 - q.x).abs() < 0.01 && (got.1 - q.y).abs() < 0.01,
-                "{got:?} {q:?}"
-            );
-        }
     }
 }

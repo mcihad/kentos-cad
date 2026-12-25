@@ -486,13 +486,32 @@ pub const RENAMED: &[(&str, &str)] = &[
 /// dropped as they are read, without a report (a key from a newer version is
 /// kept and reported). The interface's shell, since the ribbon is the only one
 /// (docs/adr/0155); the drawing back end of the web app, since that app is
-/// removed (docs/adr/9402).
-pub const RETIRED: &[&str] = &["appearance.shell", "graphics.backend"];
-
-/// Values earlier versions kept that no longer mean anything: dropped as they
-/// are read, without a report, so the default applies. The former Hibrit
-/// mode, since projects are CAD or CBS (docs/adr/0165).
-pub const RETIRED_VALUES: &[(&str, &str)] = &[("newProjects.workspace", "hybrid")];
+/// removed (docs/adr/9402); the map, label, cloud and new-project choices, since the program is
+/// KentOS Mimari alone (docs/adr/9500).
+pub const RETIRED: &[&str] = &[
+    "appearance.shell",
+    "graphics.backend",
+    "drafting.drawZ",
+    "drafting.formOnCreate",
+    "drafting.topology",
+    "drafting.topologyPoints",
+    "drafting.topologyStopOnLocked",
+    "drafting.overlap",
+    "display.geographic",
+    "newProjects.srid",
+    "newProjects.workspace",
+    "newProjects.drawingUnit",
+    "newProjects.drawingFont",
+    "newProjects.startScale",
+    "newProjects.startEast",
+    "newProjects.startNorth",
+    "graphics.pointLabels",
+    "graphics.pointCodes",
+    "graphics.pinnedLabels",
+    "graphics.unplacedLabels",
+    "cloud.server",
+    "cloud.account",
+];
 
 /// An older key's value under today's key: `None` when `key` is not an
 /// older key; an error when its value has no reading today.
@@ -558,11 +577,6 @@ fn renamed_layer(
 ) -> Map<String, Value> {
     for key in RETIRED {
         values.remove(*key);
-    }
-    for (key, value) in RETIRED_VALUES {
-        if values.get(*key).and_then(Value::as_str) == Some(*value) {
-            values.remove(*key);
-        }
     }
     for (from, _) in RENAMED {
         let Some(value) = values.remove(*from) else {

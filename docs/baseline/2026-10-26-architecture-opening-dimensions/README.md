@@ -2,7 +2,7 @@
 
 Durum: mevcut açıklık noktaları ve ilişkili ölçü dilimi kabul edildi.
 ARCH-DIM-01 ve mimarinin tamamı bitmiş sayılmaz. Taban `ea7d1baeeb2e949062eb3aec6d900d4b697c7983`, aynı
-`codex/architecture-2d-workflows` dalı; karar [ADR0694](../../adr/0694-opening-dimension-places.md).
+`codex/architecture-2d-workflows` dalı; karar [ADR0694](../../adr/yazi-olcu.md).
 
 ## Düzeltmenin sınırı
 
@@ -144,15 +144,15 @@ sınar; harici bir stdio/ağ oturumu açıldığı iddiası değildir.
 
 Genişlik 1→2 m değişirken bağlı ölçü:
 
-![Gerçek pencere genişliği değişimi](11-width-follow.jpg)
+Gerçek pencere genişliği değişimi (`11-width-follow.jpg`)
 
 Kaynak duvarı silince açık kopuk bağ:
 
-![Gerçek host silme ve kopuk ölçü](20-host-deleted.jpg)
+Gerçek host silme ve kopuk ölçü (`20-host-deleted.jpg`)
 
 Koyu16 px, dar pencerede Bağlı (2/2) ve tam birimli değer:
 
-![Gerçek dar pencere ölçü paneli](36-dark16-compact-bound.jpg)
+Gerçek dar pencere ölçü paneli (`36-dark16-compact-bound.jpg`)
 
 ## Son tamamlanan kapılar
 

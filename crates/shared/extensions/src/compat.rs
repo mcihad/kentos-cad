@@ -1,7 +1,7 @@
-//! Whether a package runs on a host (plan/eklenti.md §3.2 "Uyumluluk", docs/adr/8057 §1): one function, used alike by
+//! Whether a package runs on a host (docs/adr/8057 §1): one function, used alike by
 //! the inspector, the installer, the catalog and the updater.
 //!
-//! A plugin ecosystem's lesson (plan/eklenti.md, docs/adr/8057): a missing upper bound read as "the same major version"
+//! A plugin ecosystem's lesson (docs/adr/8057): a missing upper bound read as "the same major version"
 //! made every plugin be republished for the host's next major version though most ran unchanged. Here **an upper
 //! bound not written is no upper bound**; the meaning is not implicit and changing it takes an ADR. A catalog that
 //! learns of a breakage narrows the range from outside the package (a narrower [`Compatibility`] handed to

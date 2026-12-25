@@ -1,9 +1,8 @@
-//! The delivery package's open files (docs/adr/2780): the exchange sample drawing (fixtures/exchange/v1/devir.json, the
-//! one ADR 1660's and 1880's tables are of) packed with all six formats. Every open file is in `devir/` (the GML's
-//! schema too) with the manifest's size and SHA-256, its `from` the writer; the matrix the package carries is the one `file.exchange.matrix`
-//! gives for the package's own project opened from the folder; the report says each cell in the window's words; what
-//! the files lose is warned once. A left-out link's objects stay out of the open files too, and the question's refusals
-//! come under `exchange.`.
+//! The delivery package's open file (docs/adr/2780): the exchange sample drawing (fixtures/exchange/v1/devir.json, the
+//! one ADR 1660's and 1880's tables are of) packed with its DXF. The file and the report are in `devir/` with the
+//! manifest's size and SHA-256, their `from` the writer; the matrix the package carries is the one
+//! `file.exchange.matrix` gives for the package's own project opened from the folder; the report says each cell in the
+//! window's words. Another format is refused, and the question's refusals come under `exchange.`.
 
 use std::path::Path;
 
@@ -40,7 +39,7 @@ fn the_package_delivers_the_open_files_with_their_matrix() {
     let r = call(&mut s, "file.package", "execute", input);
     assert_eq!(r["status"], "completed", "{r}");
     let o = &r["output"];
-    // Every format's file, then the report, each in the folder with the manifest's size and digest.
+    // The DXF, then the report, each in the folder with the manifest's size and digest.
     let made: Vec<(&str, &str)> = o["files"]
         .as_array()
         .expect("files")
@@ -56,13 +55,6 @@ fn the_package_delivers_the_open_files_with_their_matrix() {
     assert_eq!(
         made,
         [
-            ("devir/ada.gpkg", "file.export.gpkg"),
-            ("devir/ada.parquet", "file.export.parquet"),
-            ("devir/ada.fgb", "file.export.fgb"),
-            ("devir/ada.gml", "file.export.gml"),
-            // The GML's application schema beside it.
-            ("devir/ada.xsd", "file.export.gml"),
-            ("devir/ada.zip", "file.export.shp"),
             ("devir/ada.dxf", "file.export.dxf"),
             ("devir/devir-raporu.csv", "file.exchange.matrix"),
         ]
@@ -100,33 +92,15 @@ fn the_package_delivers_the_open_files_with_their_matrix() {
     let m = call(&mut packed, "file.exchange.matrix", "execute", json!({}));
     assert_eq!(m["status"], "completed", "{m}");
     assert_eq!(m["output"]["rows"], o["exchange"]["rows"]);
-    // ADR 1660's table: text is lost outside DXF, the circle turns into another kind everywhere.
     let objects = &o["exchange"]["rows"][0];
     assert_eq!(objects["aspect"], "objects");
-    assert_eq!(objects["cells"][5]["state"], "kept", "DXF keeps the text");
-    assert!(
-        objects["cells"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .take(5)
-            .all(|c| c["state"] == "lost"),
-        "{objects}"
-    );
-    // The report: a head of the formats and a row for each aspect, in the window's words.
+    assert_eq!(objects["cells"][0]["state"], "kept", "DXF keeps the text");
+    // The report: a head of the format and a row for each aspect, in the window's words.
     let report = std::fs::read_to_string(out.join("devir/devir-raporu.csv")).expect("the report");
     let lines: Vec<&str> = report.lines().collect();
-    assert_eq!(
-        lines[0],
-        "Özellik;GeoPackage;GeoParquet;FlatGeobuf;GML;Shapefile;DXF"
-    );
+    assert_eq!(lines[0], "Özellik;DXF");
     assert_eq!(lines.len(), 1 + kentos_commands::EXCHANGE_ASPECTS.len());
-    assert!(
-        lines[1].starts_with("Nesneler;Kaybolur: yazı"),
-        "{}",
-        lines[1]
-    );
-    assert!(lines[1].ends_with(";Korunur"), "{}", lines[1]);
+    assert_eq!(lines[1], "Nesneler;Korunur");
     // What the files lose, said once.
     let losses: Vec<&Value> = r["warnings"]
         .as_array()
@@ -139,7 +113,7 @@ fn the_package_delivers_the_open_files_with_their_matrix() {
         losses[0]["message"]
             .as_str()
             .unwrap_or("")
-            .contains("GeoPackage: nesneler"),
+            .contains("DXF: "),
         "{}",
         losses[0]
     );

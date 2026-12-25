@@ -5,8 +5,6 @@
 //! findings say the brief's own version and the rule they were measured by.
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 /// The rule the program's numbers come from: areas from the spaces' own rings by their own method, net width the
 /// diameter of the largest circle inside a space, net passage the widest a path between its doors stays.
@@ -26,7 +24,6 @@ pub const OPEN_GAP: f64 = 0.001;
 
 /// A group of spaces' kind.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum UnitKind {

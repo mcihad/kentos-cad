@@ -23,7 +23,7 @@ def fixture_drawing() -> cad.Document:
 
 def new() -> cad.Document:
     # A CAD project's file keeps its objects; a CBS project's data is its tables (docs/adr/9196 §2).
-    return cad.Document.new("Ada 101", srid=5256, workspace="cad")
+    return cad.Document.new("Ada 101", srid=5256)
 
 
 def other_layer(doc: cad.Document) -> cad.LayerNode:
@@ -161,8 +161,7 @@ class Refusals(unittest.TestCase):
         self.assertEqual(doc.revision, before)
 
     def test_an_old_file_is_read_and_saved_only_to_a_new_path(self) -> None:
-        # A CAD project's file keeps its objects; a CBS project's data is its tables (docs/adr/9196 §2).
-        setup = {**FIXTURE["setup"], "settings": {**FIXTURE["setup"]["settings"], "workspace": "cad"}}
+        setup = FIXTURE["setup"]
         with tempfile.TemporaryDirectory() as tmp:
             old = Path(tmp) / "eski.kcad"
             old.write_text(json.dumps(setup), encoding="utf-8")
@@ -171,12 +170,6 @@ class Refusals(unittest.TestCase):
             with self.assertRaises(cad.FileError) as caught:
                 doc.save()
             self.assertEqual(caught.exception.code, "legacy_file")
-            # The same file as a CBS project keeps its objects out of its file.
-            cbs = cad.Document.from_bytes(json.dumps(FIXTURE["setup"]).encode())
-            with self.assertRaises(cad.FileError) as held:
-                cbs.save(Path(tmp) / "cbs.kcad")
-            self.assertEqual(held.exception.code, "data_held_in_file")
-            self.assertFalse((Path(tmp) / "cbs.kcad").exists())
             saved = doc.save(Path(tmp) / "yeni.kcad")
             self.assertFalse(doc.info().legacy)
             self.assertEqual(doc.save().path, saved.path, "then it saves where it went")
@@ -184,11 +177,9 @@ class Refusals(unittest.TestCase):
 
     def test_the_hosts_refusals_are_typed(self) -> None:
         doc = new()
-        with self.assertRaises(cad.NotRunHere) as server:
-            doc.run("project.rename", {"name": "x"})
-        self.assertEqual(server.exception.code, "server_command")
-        with self.assertRaises(cad.NotRunHere):
+        with self.assertRaises(cad.NotRunHere) as unknown:
             doc.run("cad.yok", {})
+        self.assertEqual(unknown.exception.code, "unknown_command")
         with self.assertRaises(cad.InvalidInput):
             doc.run("cad.polygon.create", {"layerId": 3})
         with self.assertRaises(cad.InvalidInput) as nan:

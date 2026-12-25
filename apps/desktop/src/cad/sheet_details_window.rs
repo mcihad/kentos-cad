@@ -30,7 +30,7 @@ use kentos_ui::{label, style};
 use crate::app::{App, Message};
 use crate::command_rows::{CommandRow, command_row};
 use crate::dialogs::{DialogEvent, DialogWindow};
-use crate::road_dialog::{self, RoadDialog, col, num};
+use crate::form_dialog::{self, FormDialog, col, num};
 
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] = &[
@@ -134,8 +134,8 @@ impl Detail {
         match &self.scope {
             Scope::Bounds(b) => format!(
                 "{} × {} m",
-                road_dialog::grouped(b[2] - b[0], 2),
-                road_dialog::grouped(b[3] - b[1], 2)
+                form_dialog::grouped(b[2] - b[0], 2),
+                form_dialog::grouped(b[3] - b[1], 2)
             ),
             Scope::Table { part, parts, .. } => format!("Tablo, parça {}/{parts}", part + 1),
         }
@@ -622,7 +622,7 @@ impl App {
             .style(style::button::secondary)
             .on_press(msg(e))
         };
-        let list = road_dialog::edit_table(
+        let list = form_dialog::edit_table(
             vec![
                 col("Ad", 120.0),
                 col("Kaynak", 118.0),
@@ -635,13 +635,13 @@ impl App {
                 let words = words.clone();
                 move |i, k| match k {
                     0 => {
-                        road_dialog::edit(&details[i].name, false, move |t| msg(Event::Name(i, t)))
+                        form_dialog::edit(&details[i].name, false, move |t| msg(Event::Name(i, t)))
                     }
                     1 => kentos_ui::widget::table::text(details[i].source_words()).into(),
-                    2 => road_dialog::pick(words.clone(), Some(details[i].ratio), move |r| {
+                    2 => form_dialog::pick(words.clone(), Some(details[i].ratio), move |r| {
                         msg(Event::Ratio(i, r))
                     }),
-                    _ => road_dialog::drop_cell(msg(Event::Remove(i))),
+                    _ => form_dialog::drop_cell(msg(Event::Remove(i))),
                 }
             },
             set.chosen,
@@ -675,13 +675,13 @@ impl App {
                 let options: Vec<String> = (1..=*parts).map(|p| format!("{p}. parça")).collect();
                 form = form.field(
                     "Tablo parçası",
-                    road_dialog::pick(options, Some(*part as usize), |p| msg(Event::Part(p))),
+                    form_dialog::pick(options, Some(*part as usize), |p| msg(Event::Part(p))),
                 );
             }
             form = form
                 .field(
                     "Katmanlar",
-                    road_dialog::pick(state_words, Some(state_at), |i| msg(Event::State(i))),
+                    form_dialog::pick(state_words, Some(state_at), |i| msg(Event::State(i))),
                 )
                 .help(
                     "Katman durumu bağlı pencere, başka kullanıcının katman aç/kapasıyla değişmez.",
@@ -689,7 +689,7 @@ impl App {
             let names: Vec<String> = layers.iter().map(|(_, p)| p.clone()).collect();
             form = form.field(
                 "Dondur",
-                road_dialog::pick(names, None, |i| msg(Event::Freeze(i))),
+                form_dialog::pick(names, None, |i| msg(Event::Freeze(i))),
             );
             for id in &d.frozen {
                 let path = layers
@@ -712,7 +712,7 @@ impl App {
             form = form
                 .field(
                     "Açıklama",
-                    road_dialog::pick(annotation_words, Some(annotation_at), |i| {
+                    form_dialog::pick(annotation_words, Some(annotation_at), |i| {
                         msg(Event::Annotation(i))
                     }),
                 )
@@ -734,7 +734,7 @@ impl App {
                 kentos_ui::widget::text_field("Detaylar", &set.title)
                     .on_input(|t| msg(Event::Title(t))),
             );
-        let mut d = RoadDialog::new(TITLE, form, msg(Event::Close))
+        let mut d = FormDialog::new(TITLE, form, msg(Event::Close))
             .form_width(420.0)
             .width(1180.0)
             .empty("Detay eklenince paftaları ve her detayın kâğıttaki yeri burada görünür; çizim değişmez.");
@@ -790,8 +790,8 @@ impl App {
                         ratio,
                         format!(
                             "{} × {}",
-                            road_dialog::grouped(mm("width"), 1),
-                            road_dialog::grouped(mm("height"), 1)
+                            form_dialog::grouped(mm("width"), 1),
+                            form_dialog::grouped(mm("height"), 1)
                         ),
                     ]);
                 }
@@ -818,7 +818,7 @@ impl App {
                 for w in &set.warnings {
                     d = d.note(Banner::warning(w.clone()));
                 }
-                d = d.detail(road_dialog::table(
+                d = d.detail(form_dialog::table(
                     vec![
                         col("Detay", 120.0),
                         col("Pafta", 70.0),

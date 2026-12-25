@@ -2,14 +2,14 @@
 //! `@` values, a row each (Ad, Etiket, Tür, Değer; up, down, delete;
 //! Değişken ekle), typed as `kentos_project::variable_form` reads them,
 //! what does not hold under its row (Kaydet waits); then the built-in values
-//! with what they hold now. The web's is `variablesSection` in
-//! `ui/settings/ProjectSettingsDialog.ts`.
+//! with what they hold now.
 
 use iced::widget::{Column, Id, button, column, container, row, text_input};
 use iced::{Center, Element, Fill, Length};
 use kentos_commands::VariableKind;
-use kentos_expression::{Value, Variable};
+use kentos_formula::Value;
 use kentos_project::variable_form::{self, FALSE, Row, TRUE};
+use kentos_project::variables::Variable;
 use kentos_ui::icon::icon;
 use kentos_ui::theme::typography;
 use kentos_ui::widget::select::{Choice, Select};
@@ -105,7 +105,7 @@ fn small(glyph: &'static str, enabled: bool, on: Message) -> Element<'static, Me
 }
 
 /// A built-in value as its row shows it.
-fn shown(v: &Value<'_>) -> String {
+fn shown(v: &Value) -> String {
     match v {
         Value::Null => "yok".to_owned(),
         Value::Bool(true) => TRUE.to_owned(),
@@ -233,7 +233,7 @@ pub(super) fn view<'a>(
     .style(style::button::secondary);
     let own: Element<'a, Message> = if rows.is_empty() {
         Banner::info(
-            "Projenin değişkeni yok. İş numarası, idare, katsayı gibi her ifadede aynı olan değerler için ekleyin.",
+            "Projenin değişkeni yok. İş numarası, idare, katsayı gibi her paftada aynı olan değerler için ekleyin.",
         )
         .into()
     } else {
@@ -251,17 +251,12 @@ pub(super) fn view<'a>(
             shown(&v.value),
         ));
     }
-    built = built.push(builtin_row(
-        "@katman_adi, @katman".to_owned(),
-        "Değerlendirilen nesnenin katmanının adı ($katman ile aynı); her yerde okunur.".to_owned(),
-        "nesneye göre".to_owned(),
-    ));
     column![
         group(
             "Projenin değişkenleri",
             column![
                 label::caption(
-                    "İfadelerde @ad olarak okunur: İşlemler'de, İfade oluşturucu'da, Öznitelik tablosunun süzgecinde ve paftada (paftanın kendi değişkenlerinden sonra). Stil, etiket, katman süzgeci ve ağ maliyetleri yalnız @katman_adi'yi okur."
+                    "Pafta yazılarında @ad olarak okunur; paftanın kendi değişkenleri önce gelir."
                 ),
                 own,
                 add,
@@ -271,9 +266,7 @@ pub(super) fn view<'a>(
         group(
             "Hazır değişkenler",
             column![
-                label::caption(
-                    "Kendiliğinden dolar; tarih ve saat bu cihazın saatindendir, ifade boyunca aynıdır."
-                ),
+                label::caption("Kendiliğinden dolar; tarih ve saat bu cihazın saatindendir."),
                 built,
             ]
             .spacing(10)

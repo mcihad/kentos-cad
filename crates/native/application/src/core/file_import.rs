@@ -21,7 +21,7 @@ use kentos_commands::encoding::sha256_hex;
 use kentos_commands::{
     ClosedPolylines, CommandResult, CommandWarning, DxfImported, DxfReadOptions, FileUnit,
     HeightReference, ImportDxf, ImportLayer, ImportResult, ImportedLayer, LayerNodeType,
-    LayerStyle, RenamedBlock, UnitDecision, UnitSource, Workspace, ZMove, ZsMoved,
+    LayerStyle, RenamedBlock, UnitDecision, UnitSource, ZMove, ZsMoved,
 };
 use kentos_domain::Document;
 use serde_json::Value;
@@ -111,16 +111,7 @@ pub fn read_options(
         file_unit,
         scale: Some(settings.plot_scale),
         drawing_font: settings.drawing_font,
-        closed_polylines: closed.unwrap_or_else(|| closed_by_type(doc)),
-    }
-}
-
-/// What a project's type makes of a file's closed polylines (docs/adr/0258 §1): a CAD
-/// drawing's stay lines, any other project takes them as areas.
-pub fn closed_by_type(doc: &Document) -> ClosedPolylines {
-    match doc.settings().project_type() {
-        Some(Workspace::Cad) => ClosedPolylines::Line,
-        _ => ClosedPolylines::Area,
+        closed_polylines: closed.unwrap_or(ClosedPolylines::Line),
     }
 }
 
@@ -655,9 +646,7 @@ fn write(
     // An NCZ's closed runs are areas whatever the project (docs/adr/0138); a DXF's as chosen or by the project's type.
     let closed_polylines = match format {
         CadFormat::Ncz => ClosedPolylines::Area,
-        _ => input
-            .closed_polylines
-            .unwrap_or_else(|| closed_by_type(doc)),
+        _ => input.closed_polylines.unwrap_or(ClosedPolylines::Line),
     };
     let plan = match plan_of(
         doc,
@@ -733,7 +722,7 @@ fn write(
 }
 
 /// Every check, the file read and made ready as execute writes it ([`prepared`]): what plan and execute stop with,
-/// the question of the Zs too (plan/geometri.md GM-51).
+/// the question of the Zs too.
 fn check(
     doc: &Document,
     input: &ImportDxf,

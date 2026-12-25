@@ -10,7 +10,7 @@ use crate::common;
 
 use common::{Bench, E, N};
 use kentos_commands::Entity;
-use kentos_interaction::{Format, Level, MarkerShape, measures};
+use kentos_interaction::{Format, Level, measures};
 
 const AREAS: &str = include_str!("../../../../../fixtures/interaction/v1/areas.kcad");
 
@@ -19,11 +19,6 @@ fn bench(tool: &str) -> Bench {
     b.draft.snap = false;
     b.start(tool);
     b
-}
-
-/// A bench on the empty drawing: Dik ayak ölç reads against a line of its own.
-fn empty(tool: &str) -> Bench {
-    Bench::new(tool)
 }
 
 fn clicks(b: &mut Bench, pts: &[[f64; 2]]) {
@@ -45,7 +40,7 @@ fn said(b: &Bench, before: usize) -> Vec<String> {
     b.said(before)
         .into_iter()
         .map(|(_, text)| text.to_owned())
-        .filter(|text| !text.starts_with("  Y "))
+        .filter(|text| !text.starts_with("  X "))
         .collect()
 }
 
@@ -68,22 +63,22 @@ fn a_fixed_first_point_measures_every_point_from_it() {
     );
     let before = b.log.len();
     b.click(-14.0, 10.0);
-    // 6 m due north of the first point: semt 0.
-    assert_eq!(said(&b, before), ["1: 6.000 m, semt 0.0000 g"]);
+    // 6 m due north of the first point: 100 grads from east.
+    assert_eq!(said(&b, before), ["1: 6.000 m, açı 100.0000 g"]);
     assert_eq!(b.last_level(), Some(Level::Info));
     let before = b.log.len();
     b.click(-8.0, 4.0);
     // Not from the point before (that would be 8.485 m): from the first, 6 m due east.
-    assert_eq!(said(&b, before), ["2: 6.000 m, semt 100.0000 g"]);
+    assert_eq!(said(&b, before), ["2: 6.000 m, açı 0.0000 g"]);
     let before = b.log.len();
     b.click(-6.0, 12.0);
-    // 8 east, 8 north: √128, semt 50 g.
-    assert_eq!(said(&b, before), ["3: 11.314 m, semt 50.0000 g"]);
+    // 8 east, 8 north: √128, 50 g.
+    assert_eq!(said(&b, before), ["3: 11.314 m, açı 50.0000 g"]);
     assert_eq!(b.points(), 4);
     assert_eq!(b.options(), ["S", "G", "Enter"]);
-    // Beside the cursor: the distance and semt from the first point, no total.
+    // Beside the cursor: the distance and angle from the first point, no total.
     b.move_to(-14.0, 16.0);
-    assert_eq!(tag(&b), ["12.000 m", "Semt 0.0000 g"]);
+    assert_eq!(tag(&b), ["12.000 m", "Açı 90.0000°"]);
     // The preview is rays from the first point, not a chain.
     let p = preview(&b);
     assert!(p.path.is_empty() && p.ring.is_none());
@@ -136,7 +131,7 @@ fn a_fixed_first_point_takes_typed_points_from_the_first_and_has_no_arcs() {
     assert!(b.type_text("@3,4"));
     assert_eq!(
         said(&b, before),
-        ["1: 5.000 m, semt 40.9666 g", "2: 5.000 m, semt 40.9666 g"]
+        ["1: 5.000 m, açı 59.0334 g", "2: 5.000 m, açı 59.0334 g"]
     );
     // Geri takes the last ray back.
     assert!(b.type_text("g"));
@@ -308,253 +303,3 @@ fn a_ring_drawn_by_its_corners_can_be_drawn_too_until_the_next_starts() {
 }
 
 // ── Dik ayak ölç ────────────────────────────────────────────────────────────
-
-/// The reference line of the ADR's worked example: A (0, 0) to B (100, 0), east.
-fn line(b: &mut Bench) {
-    clicks(b, &[[0.0, 0.0], [100.0, 0.0]]);
-}
-
-#[test]
-fn a_point_is_read_against_the_line_as_the_adr_works_it() {
-    let mut b = empty("stationOffset");
-    assert_eq!(
-        b.session.prompt().text(),
-        "Dik ayak ölç: hattın başına tıklayın (A)"
-    );
-    b.click(0.0, 0.0);
-    assert_eq!(
-        b.session.prompt().text(),
-        "Dik ayak ölç: hattın sonuna tıklayın (B)"
-    );
-    b.click(100.0, 0.0);
-    assert_eq!(
-        b.session.prompt().text(),
-        "Dik ayak ölç: ölçülecek noktaya tıklayın [Başka hat (H) / Bitir (Enter)]"
-    );
-    assert_eq!(b.options(), ["H", "Enter"]);
-    // P (30, 5): 30 m along, 5 m to the left of A→B.
-    b.move_to(30.0, 5.0);
-    assert_eq!(tag(&b), ["Ayak 30.000 m", "Boy \u{2212}5.000 m"]);
-    let before = b.log.len();
-    b.click(30.0, 5.0);
-    assert_eq!(
-        said(&b, before),
-        ["Dik ayak 30.000 m, dik boy 5.000 m (solda)"]
-    );
-    assert_eq!(b.last_level(), Some(Level::Info));
-    // The right of the line is positive.
-    b.move_to(70.0, -2.5);
-    assert_eq!(tag(&b), ["Ayak 70.000 m", "Boy +2.500 m"]);
-    let before = b.log.len();
-    b.click(70.0, -2.5);
-    assert_eq!(
-        said(&b, before),
-        ["Dik ayak 70.000 m, dik boy 2.500 m (sağda)"]
-    );
-    // Behind A the foot is negative; on the line there is no side and no sign.
-    let before = b.log.len();
-    b.click(-12.4, 3.1);
-    assert_eq!(
-        said(&b, before),
-        ["Dik ayak -12.400 m, dik boy 3.100 m (solda)"]
-    );
-    // Only the boy's minus is a true minus (U+2212); an ayak's is the formatter's.
-    b.move_to(-12.4, 3.1);
-    assert_eq!(tag(&b), ["Ayak -12.400 m", "Boy \u{2212}3.100 m"]);
-    // A hair behind A is no foot at all: never “-0.000”.
-    b.move_to(-0.0002, 3.0);
-    assert_eq!(tag(&b), ["Ayak 0.000 m", "Boy \u{2212}3.000 m"]);
-    let before = b.log.len();
-    b.click(-0.0002, 3.0);
-    assert_eq!(
-        said(&b, before),
-        ["Dik ayak 0.000 m, dik boy 3.000 m (solda)"]
-    );
-    b.move_to(50.0, 0.0002);
-    assert_eq!(tag(&b), ["Ayak 50.000 m", "Boy 0.000 m"]);
-    let before = b.log.len();
-    b.click(50.0, 0.0002);
-    assert_eq!(
-        said(&b, before),
-        ["Dik ayak 50.000 m, dik boy 0.000 m (hat üzerinde)"]
-    );
-    // Nothing is written, however many points are read.
-    assert!(!b.doc.can_undo());
-    assert!(b.session.is_running());
-}
-
-#[test]
-fn a_slanted_line_has_its_own_axes() {
-    let mut b = empty("stationOffset");
-    // A (10, 10) to B (10, 60), north: the right is east.
-    clicks(&mut b, &[[10.0, 10.0], [10.0, 60.0]]);
-    let before = b.log.len();
-    b.click(14.0, 30.0);
-    assert_eq!(
-        said(&b, before),
-        ["Dik ayak 20.000 m, dik boy 4.000 m (sağda)"]
-    );
-    // A 3-4-5 slope: B is 30 m east and 40 m north of A. P on the far side at 3 m.
-    let mut b = empty("stationOffset");
-    clicks(&mut b, &[[0.0, 0.0], [30.0, 40.0]]);
-    let before = b.log.len();
-    // P = A + 25·u + 3·left(u), u = (0.6, 0.8), left(u) = (−0.8, 0.6): (12.6, 21.8).
-    b.click(12.6, 21.8);
-    assert_eq!(
-        said(&b, before),
-        ["Dik ayak 25.000 m, dik boy 3.000 m (solda)"]
-    );
-}
-
-#[test]
-fn the_preview_shows_the_line_its_extension_the_foot_and_the_perpendicular() {
-    let mut b = empty("stationOffset");
-    // While B is asked for: the line as far as the cursor.
-    b.click(0.0, 0.0);
-    b.move_to(40.0, 0.0);
-    let p = preview(&b);
-    assert_eq!(p.strokes.len(), 1);
-    assert_eq!(
-        p.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
-        ["A"]
-    );
-    assert_eq!(
-        p.tag.as_ref().map(|t| t.lines.clone()),
-        Some(vec!["40.000 m".to_owned(), "Semt 100.0000 g".to_owned()])
-    );
-    b.click(100.0, 0.0);
-    b.move_to(30.0, 5.0);
-    let p = preview(&b);
-    // The dashed extension reaches past both ends; the solid line is A–B.
-    let dashed: Vec<_> = p.strokes.iter().filter(|s| s.dash.is_some()).collect();
-    let solid: Vec<_> = p.strokes.iter().filter(|s| s.dash.is_none()).collect();
-    assert_eq!(dashed.len(), 2, "the extension and the perpendicular");
-    assert!(dashed[0].pts[0].x < E && dashed[0].pts[1].x > E + 100.0);
-    assert_eq!((solid.len(), solid[0].pts.len()), (1, 2));
-    // The perpendicular runs from the foot (30, 0) to the cursor (30, 5).
-    assert_eq!(dashed[1].pts, [rel_pt(30.0, 0.0), rel_pt(30.0, 5.0)]);
-    // The right-angle mark stands at the foot.
-    let corner = p
-        .markers
-        .iter()
-        .find(|m| matches!(m.shape, MarkerShape::RightAngle { .. }))
-        .expect("a right angle");
-    assert_eq!(corner.at, rel_pt(30.0, 0.0));
-    assert_eq!(
-        p.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
-        ["A", "B"]
-    );
-    // A point already read stays marked: its foot, the perpendicular from it, the corner.
-    b.click(30.0, 5.0);
-    b.move_to(60.0, -4.0);
-    let p = preview(&b);
-    let read = rel_pt(30.0, 5.0);
-    assert!(
-        p.markers
-            .iter()
-            .any(|m| m.at == read && matches!(m.shape, MarkerShape::Ring(_))),
-        "the point is ringed"
-    );
-    let dashed = p.strokes.iter().filter(|s| s.dash.is_some()).count();
-    assert_eq!(
-        dashed, 3,
-        "the extension, the read point's perpendicular and the cursor's"
-    );
-    let corners = p
-        .markers
-        .iter()
-        .filter(|m| matches!(m.shape, MarkerShape::RightAngle { .. }))
-        .count();
-    assert_eq!(corners, 2);
-}
-
-#[test]
-fn escape_steps_back_and_enter_ends() {
-    let mut b = empty("stationOffset");
-    let cancel = |b: &mut Bench| b.run(|s, cx| s.cancel(cx));
-    // From B to A.
-    b.click(0.0, 0.0);
-    assert_eq!(b.points(), 1);
-    assert!(cancel(&mut b));
-    assert_eq!(b.points(), 0);
-    assert_eq!(
-        b.session.prompt().text(),
-        "Dik ayak ölç: hattın başına tıklayın (A)"
-    );
-    // From the points to A: a new line.
-    line(&mut b);
-    b.click(30.0, 5.0);
-    assert!(cancel(&mut b));
-    assert_eq!(b.points(), 0);
-    assert_eq!(
-        b.session.prompt().text(),
-        "Dik ayak ölç: hattın başına tıklayın (A)"
-    );
-    // From A it leaves.
-    assert!(!cancel(&mut b));
-    assert!(!b.session.is_running());
-    // Enter ends; so does a quick right click, which is the same confirm.
-    b.start("stationOffset");
-    line(&mut b);
-    b.confirm();
-    assert!(!b.session.is_running());
-}
-
-#[test]
-fn another_line_asks_for_a_new_start() {
-    let mut b = empty("stationOffset");
-    line(&mut b);
-    b.click(30.0, 5.0);
-    assert!(b.type_text("h"), "Başka hat");
-    assert_eq!(b.points(), 0);
-    // A new line: this one runs north from (0, 0).
-    clicks(&mut b, &[[0.0, 0.0], [0.0, 50.0]]);
-    let before = b.log.len();
-    b.click(4.0, 20.0);
-    assert_eq!(
-        said(&b, before),
-        ["Dik ayak 20.000 m, dik boy 4.000 m (sağda)"]
-    );
-}
-
-#[test]
-fn a_second_point_on_the_first_is_no_line() {
-    let mut b = empty("stationOffset");
-    b.click(5.0, 5.0);
-    b.click(5.0, 5.0);
-    assert_eq!(b.points(), 1, "B was not taken");
-    assert_eq!(b.last_level(), Some(Level::Warn));
-    assert_eq!(
-        b.last_text(),
-        Some("B noktası A ile çakışıyor; hattın sonu için başka bir nokta gösterin.")
-    );
-    // Ctrl+Z steps back as Esc does; at A the drawing's undo is the user's.
-    assert!(b.undo_step());
-    assert!(!b.undo_step());
-}
-
-#[test]
-fn snaps_apply_and_typed_points_are_taken() {
-    // The corners of parcel 1 are the line's ends.
-    let mut b = Bench::on(AREAS);
-    b.start("stationOffset");
-    b.draft.snap = true;
-    clicks(&mut b, &[[0.2, 0.1], [9.9, -0.1]]);
-    // A (0, 0), B (10, 0): the click on the corner of parcel 2, 4 m along, 4 m up.
-    let before = b.log.len();
-    b.click(6.05, 3.95);
-    assert_eq!(
-        said(&b, before),
-        ["Dik ayak 6.000 m, dik boy 4.000 m (solda)"]
-    );
-    // A typed relative point is read too.
-    let before = b.log.len();
-    assert!(b.type_text("@-3,2"));
-    assert_eq!(said(&b, before).len(), 1);
-    assert!(!b.doc.can_undo());
-}
-
-#[test]
-fn the_tool_is_in_the_session() {
-    assert!(kentos_interaction::Session::tools().contains(&"stationOffset"));
-}

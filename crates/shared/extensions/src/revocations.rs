@@ -1,11 +1,9 @@
-//! The revocation list, `kentos.extension-revocations` v1 (plan/eklenti.md ADIM 17 and 22A; D15): the versions taken
-//! back for a reason (malware, a dangerous bug). The catalog writes it from its releases
-//! ([`crate::release::revocation_list`]); the extension host reads it and stops what it names, never deleting the
-//! user's data. One format in one place, so the writer and the reader cannot drift apart.
+//! The revocation list, `kentos.extension-revocations` v1 (docs/adr/8057): the versions taken
+//! back for a reason (malware, a dangerous bug). The organisation keeps the
+//! file; the extension host reads it and stops what it names, never deleting the user's data.
 //!
 //! Unknown fields are refused, so a field added to the list is a new format version: every installed KentOS would
-//! refuse a list that carried one. The list's signature is not a field either: the catalog's trust root checks it
-//! before the list is read (ADIM 22A).
+//! refuse a list that carried one.
 
 use serde::{Deserialize, Serialize};
 

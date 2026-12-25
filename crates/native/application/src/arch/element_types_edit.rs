@@ -1,4 +1,4 @@
-//! `cad.elementtypes.edit` v1 (docs/adr/8106 §2–§4; plan/bim-plan.md BIM-12): the project's column, beam, slab, roof,
+//! `cad.elementtypes.edit` v1 (docs/adr/8106 §2–§4): the project's column, beam, slab, roof,
 //! railing and stair types made (from scratch, as a copy or from a drawn element), changed, renamed and removed, and
 //! elements tied to a type, freed, taken back, pushed into it or brought to its latest version, as one undo step
 //! “Eleman tipi” with every element following a changed type. Its plan is the preview: the table and every element's

@@ -1,4 +1,4 @@
-//! `kentos kek docs <klasör>` (plan/eklenti.md ADIM 21, EKL-06: "sürümlü Python API referansı … çevrimdışı belge
+//! `kentos kek docs <klasör>` (EKL-06: "sürümlü Python API referansı … çevrimdışı belge
 //! paketi"; docs/adr/8057 §101): this KentOS's extension SDK written as files, for a person to read and an agent to
 //! take without a network: the guide and the Python API (`llms.txt`, `kentos_ext.pyi`), every schema, the verification
 //! codes, the capabilities and contributions, the workflow, the icons, a whole example extension, and a page that says
@@ -28,16 +28,6 @@ const FILES: &[(&str, &str, &str)] = &[
         "panel tanımının şeması (kentos.ui.panel)",
     ),
     (
-        "layerSchema",
-        "semalar/katman-semasi.schema.json",
-        "katman şeması (kentos.layerSchema)",
-    ),
-    (
-        "toolSchema",
-        "semalar/islem-araci.schema.json",
-        "İşlemler aracı tanımı (kentos.processingTool)",
-    ),
-    (
         "factsSchema",
         "semalar/olgular.schema.json",
         "denetim kurallarının okuduğu olgular",
@@ -55,17 +45,12 @@ const FILES: &[(&str, &str, &str)] = &[
     (
         "modules",
         "programlar.json",
-        "KentOS programları (cbs, harita, mimari, yol)",
+        "manifestin KentOS programları",
     ),
     (
         "contributions",
         "katkilar.json",
         "katkı türleri ve giriş noktaları",
-    ),
-    (
-        "toolDescriptor",
-        "islem-araci.json",
-        "İşlemler aracı tanımının kısa anlatımı",
     ),
     (
         "verifyCodes",

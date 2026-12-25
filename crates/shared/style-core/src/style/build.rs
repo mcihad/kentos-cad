@@ -1,13 +1,12 @@
 //! A layer through the style engine in one call (formerly the TypeScript
 //! `render/styledLayer.ts`, which now builds the program; docs/STYLE.md
-//! §6): each object gets its own symbol, else its layer's renderer, else
+//! §6): each object gets its own symbol, else its layer's symbols, else
 //! the layer's simple look; the symbols are compiled and packed into
 //! batches. A symbol missing from the library (or none for the object's
 //! kind of geometry) falls back to the simple look, so an object never
 //! silently disappears; an area without a fill symbol draws its edges with
 //! the line symbol. Dimensions keep their hairlines. The geometry comes from the geometry store (curves
-//! tessellated, rings oriented), and so do the values `$alan`, `$uzunluk`,
-//! `$y`, `$x` read; the page gives the objects' other values as a table.
+//! tessellated, rings oriented).
 
 use std::collections::HashMap;
 
@@ -17,27 +16,15 @@ use kentos_geometry_core::entity::{Shape, is_closed_outline};
 use kentos_geometry_core::geometry::Bounds;
 use kentos_geometry_core::store::Store;
 use kentos_geometry_core::store::draw::{
-    FILL, FILLS, LINE, MARKER, MARKERS, MIXED, REVERSED, SOURCE, drawn, measure_record,
+    FILL, FILLS, LINE, MARKER, MARKERS, MIXED, REVERSED, SOURCE, drawn,
 };
 use kentos_num::maximum;
 
-use super::batch::{BatchSink, Batches, Picture};
-use super::compile::{
-    Env, Geom, MM_PER_PX, Values, compile_symbol, read_number, read_text, read_truth, to_drawn,
-    to_world,
-};
-use super::model::{
-    ChartKind, Dd, Exprs, Field, Layer, Placement, Reader, Renderer, Symbol, SymbolRef, SymbolSet,
-    SymbolType, Symbols, Unit, ViewNeeds,
-};
-use super::place::{interior_point, line_middle};
-use super::prim::{
-    Common, FillPaint, Look, MarkerStyle, PrimUnit, PrimitiveList, Sink, StrokeStyle,
-};
-use super::resolve::{Patch, Resolved, Scale, resolve_renderer};
-use super::{charts, dots, groups, heat, inverted, thematic};
-use crate::expr::rows::{Layout, RowsInput, Table};
-use crate::expr::{Expr, Measured, Needs, Scope, Unit as ReadingUnit, Value};
+use super::batch::{BatchSink, Batches};
+use super::changed::{with_color, with_size};
+use super::compile::{Env, Geom, compile_symbol};
+use super::model::{self, Symbol, SymbolRef, SymbolSet, SymbolType, Symbols, Unit};
+use super::prim::{FillPaint, PrimUnit, PrimitiveList, Sink, StrokeStyle};
 
 /// A border look (its weight's bits, its colour) and its rings, each with whether it is closed.
 type BorderLook = ((Option<u64>, Option<String>), Vec<(Vec<Vec2>, bool)>);
@@ -72,6 +59,14 @@ fn slot(set: &SymbolSet, kind: SymbolType) -> Option<&SymbolRef> {
         SymbolType::Marker => set.marker.as_ref(),
         SymbolType::Line => set.line.as_ref(),
         SymbolType::Fill => set.fill.as_ref(),
+    }
+}
+
+fn slot_mut(set: &mut SymbolSet, kind: SymbolType) -> &mut Option<SymbolRef> {
+    match kind {
+        SymbolType::Marker => &mut set.marker,
+        SymbolType::Line => &mut set.line,
+        SymbolType::Fill => &mut set.fill,
     }
 }
 
@@ -240,7 +235,7 @@ fn parts_of_record(s: &Shape, buf: &[f64]) -> Vec<Geom> {
     one.into_iter().collect()
 }
 
-// ── The program: a layer's symbols and expressions ─────────────────────
+// ── The program: a layer's symbols ─────────────────────
 
 /// How the page says each object is drawn (the first of its four numbers).
 pub const MODE_SKIP: i32 = 0;
@@ -250,27 +245,22 @@ pub const MODE_DIMENSION: i32 = 1;
 pub const MODE_SET: i32 = 2;
 /// The object's own library symbol (by its index in `refs`).
 pub const MODE_OWN: i32 = 3;
-/// The layer's renderer.
+/// The layer's symbols (`renderer`).
 pub const MODE_RENDERER: i32 = 4;
 /// A picture: its own bytes over its frame and its frame as a hairline
 /// (docs/adr/0192 §3); never a symbol.
 pub const MODE_IMAGE: i32 = 5;
-/// A raster: its tiles over its frame, drawn by the raster pass, and its
-/// frame as a hairline (docs/adr/0204 §5); never a symbol.
-pub const MODE_RASTER: i32 = 6;
-/// A point cloud: its picture over its plan, drawn by the points pass, and
-/// its plan as a hairline (docs/adr/0207 §6); never a symbol.
-pub const MODE_POINTCLOUD: i32 = 7;
+/// An object KentOS keeps but does not draw (a raster, a point cloud of an older file): its frame as a hairline;
+/// never a symbol.
+pub const MODE_FRAME: i32 = 6;
 
-/// Everything one layer build draws with: the renderer, the symbol sets
-/// (the layer's simple look for each colour, hatches' own patterns), the
-/// library symbols they and the objects refer to, and the expressions,
-/// compiled once. The page builds its table of values from `fields` and
-/// `needs`.
+/// Everything one layer build draws with: the layer's symbols, the symbol
+/// sets (the layer's simple look for each colour, hatches' own patterns)
+/// and the library symbols they and the objects refer to.
 pub struct Program {
-    exprs: Exprs,
     symbols: Symbols,
-    renderer: Option<Renderer>,
+    /// The symbols the layer draws every object with; none: its simple look.
+    renderer: Option<SymbolSet>,
     sets: Vec<SymbolSet>,
     refs: Vec<SymbolRef>,
     colors: Vec<String>,
@@ -280,15 +270,6 @@ pub struct Program {
     hairlines: bool,
     /// A data layer's line widths on the model screen, in px (docs/adr/9115).
     screen_widths: bool,
-    /// The fields any expression reads, in order of first use.
-    pub fields: Vec<String>,
-    /// Each expression's fields as slots of `fields`.
-    slots: Vec<Vec<usize>>,
-    pub needs: Needs,
-}
-
-fn union(a: Needs, b: Needs) -> Needs {
-    a.union(b)
 }
 
 /// Image assets' proportions (height over width) from their sizes, `{id: [width, height]}`.
@@ -307,37 +288,21 @@ fn aspects_of(v: &Json) -> HashMap<String, f64> {
 }
 
 impl Program {
-    /// `{ symbols: {id: Symbol}, renderer?, sets: [SymbolSet], refs: [id], colors: [Color], assets: {asset: [width, height]} }`,
-    /// its renderer's readings in metres (`read_in`).
+    /// `{ symbols: {id: Symbol}, renderer?, sets: [SymbolSet], refs: [id], colors: [Color], assets: {asset: [width, height]} }`.
     pub fn read(text: &str) -> Result<Program, String> {
-        Program::read_in(text, ReadingUnit::METRE)
-    }
-
-    /// [`Program::read`] with the renderer's expressions reading geometry
-    /// (`$alan`, `$uzunluk`, `$y` …) in `unit`, the project's drawing unit
-    /// (docs/adr/0165 §2, the 13 Ekim addendum): a category, a class, a
-    /// rule's condition and a thematic renderer's value compare with what
-    /// Öznitelikler shows. A symbol's own expressions stay in metres. In
-    /// metres the program is the same as `read`'s, bit for bit.
-    pub fn read_in(text: &str, unit: ReadingUnit) -> Result<Program, String> {
         let v = Json::parse(text)?;
-        let mut exprs = Exprs::reading_in(unit);
         let mut symbols = Symbols::default();
-        let mut r = Reader {
-            exprs: &mut exprs,
-            symbols: &mut symbols,
-        };
-        r.library(v.get("symbols"));
-        let renderer = r.renderer(v.get("renderer"));
+        symbols.read_library(v.get("symbols"));
+        let renderer = symbols.read_renderer(v.get("renderer"));
         let sets = match v.get("sets") {
-            Json::Arr(items) => items.iter().map(|s| r.set(s)).collect(),
+            Json::Arr(items) => items.iter().map(|s| symbols.read_set(s)).collect(),
             _ => Vec::new(),
         };
         let refs = match v.get("refs") {
             Json::Arr(items) => items
                 .iter()
                 .map(|id| match id {
-                    Json::Str(id) => r.library_ref(id),
+                    Json::Str(id) => symbols.library_ref(id),
                     _ => SymbolRef::Library(None),
                 })
                 .collect(),
@@ -357,26 +322,7 @@ impl Program {
         let hairlines = matches!(v.get("hairlines"), Json::Bool(true));
         // A data layer's line widths on the model screen (docs/adr/9115).
         let screen_widths = matches!(v.get("screenWidths"), Json::Bool(true));
-        let mut fields: Vec<String> = Vec::new();
-        let mut index: HashMap<String, usize> = HashMap::new();
-        let mut needs = Needs::default();
-        let mut slots = Vec::with_capacity(exprs.list.len());
-        for e in &exprs.list {
-            let mut s = Vec::new();
-            if let Some(e) = e {
-                for f in &e.fields {
-                    let k = *index.entry(f.clone()).or_insert_with(|| {
-                        fields.push(f.clone());
-                        fields.len() - 1
-                    });
-                    s.push(k);
-                }
-                needs = union(needs, e.needs);
-            }
-            slots.push(s);
-        }
         Ok(Program {
-            exprs,
             symbols,
             renderer,
             sets,
@@ -385,85 +331,25 @@ impl Program {
             aspects,
             hairlines,
             screen_widths,
-            fields,
-            slots,
-            needs,
         })
     }
 
     fn symbol(&self, r: Option<&SymbolRef>) -> Option<&Symbol> {
         self.symbols.get(r?)
     }
-
-    /// What a build of it depends on beyond the objects (docs/adr/0213 §3).
-    pub fn view_needs(&self) -> ViewNeeds {
-        self.renderer
-            .as_ref()
-            .map_or_else(ViewNeeds::default, Renderer::view_needs)
-    }
-
-    /// Whether its layer is built whole (its objects drawn together).
-    pub fn whole(&self) -> bool {
-        self.renderer.as_ref().is_some_and(Renderer::whole)
-    }
 }
 
-/// An object's values from the page's table.
-struct RowValues<'a, 'b> {
-    program: &'b Program,
-    table: &'b Table<'a>,
-    i: usize,
-}
-
-impl RowValues<'_, '_> {
-    fn eval<R>(&self, expr: usize, read: impl FnOnce(Value<'_>) -> Option<R>) -> Option<R> {
-        let e = self.program.exprs.list.get(expr)?.as_ref()?;
-        let row = self
-            .table
-            .row(self.i, self.program.slots.get(expr).map(Vec::as_slice));
-        // An extension's function is answered by the host, never waiting (`externals`, docs/adr/8057 §8).
-        if !e.externals().is_empty()
-            && let Some(calls) = super::externals::calls()
-        {
-            let calling = super::externals::Calling {
-                inner: &row,
-                calls: &*calls,
-            };
-            return read(e.evaluate(&calling));
-        }
-        read(e.evaluate(&row))
-    }
-}
-
-impl Values for RowValues<'_, '_> {
-    fn number(&self, expr: usize) -> Option<f64> {
-        self.eval(expr, read_number)
-    }
-
-    fn text(&self, expr: usize) -> Option<String> {
-        self.eval(expr, read_text)
-    }
-
-    fn truth(&self, expr: usize) -> Option<bool> {
-        self.eval(expr, read_truth)
-    }
-}
-
-/// The page's part of a layer build: the objects (four numbers each: how
-/// it is drawn, the set or symbol, the simple look's set, the colour) and
-/// their values for the program's expressions (`expr::rows` layout).
+/// The page's part of a layer build: the objects, four numbers each: how
+/// it is drawn, the set or symbol, the simple look's set, the colour.
 pub struct LayerObjects<'a> {
     pub ids: &'a [f64],
     pub objects: &'a [i32],
-    pub texts: &'a str,
-    pub text_lens: &'a [i32],
-    pub numbers: &'a [f64],
     /// A block's inserts (docs/adr/0144): for every insert among `ids`, in
     /// their order, one set per piece of its block (`Store::block_pieces_json`):
     /// the set its simple look draws that piece with (its own colour and line
     /// weight, else the insert's, else the layer's; a hatch piece its
     /// pattern). An insert is drawn piece by piece, each with the object's
-    /// symbols and values; the simple look (and the fallback) by its piece's set.
+    /// symbols; the simple look (and the fallback) by its piece's set.
     pub pieces: &'a [i32],
     /// Each object's draw order band (docs/adr/0260 §3), as `ids`; empty when
     /// none has its own order. Bands draw in turn, each fills under strokes.
@@ -471,8 +357,7 @@ pub struct LayerObjects<'a> {
 }
 
 /// What Görünüm kipleri leave out of a layer (docs/adr/0195 §1): the fills
-/// and hatches of closed objects (pictures stay), the edges of areas; the
-/// map's system the layer is drawn in (docs/adr/0583 §3), none: the project's;
+/// and hatches of closed objects (pictures stay), the edges of areas;
 /// and the walls' view it is drawn at, none: the store's.
 #[derive(Clone, Copy, Debug)]
 pub struct View {
@@ -482,7 +367,6 @@ pub struct View {
     pub plot_precision: bool,
     pub fills: bool,
     pub area_edges: bool,
-    pub map: Option<&'static kentos_geometry_core::crs::map::MapProjection>,
     /// A view of a split drawing area that draws the walls at a detail of its own (docs/adr/0696's 29 October
     /// addendum): the walls' and the architectural objects' pieces at it; none, the store's.
     pub walls: Option<kentos_geometry_core::geom::wall::View>,
@@ -507,15 +391,11 @@ pub struct View {
     /// The screen's curves round to this world tolerance at every point (plan/render.md RM-09): circles, arcs, ellipses
     /// and bulged edges drawn with as many chords as keep them within it, where a deep view does not draw them (its own
     /// box and tolerance). The drawing area gives the quarter pixel at the deep view's threshold, so they stay round
-    /// at every zoom short of it. Not in a map's view, a plot or a block's definition. None: 72 chords a turn.
+    /// at every zoom short of it. Not in a plot or a block's definition. None: 72 chords a turn.
     pub curve_tolerance: Option<f64>,
 }
 
 pub use kentos_geometry_core::geom::deep::Deep;
-
-// Parts of this file in their own files (plan/bakim.md BK-40), at their old paths.
-mod renderers;
-use renderers::*;
 
 impl PartialEq for View {
     fn eq(&self, o: &Self) -> bool {
@@ -531,11 +411,6 @@ impl PartialEq for View {
             && self.block_proxy == o.block_proxy
             && self.deep == o.deep
             && self.curve_tolerance == o.curve_tolerance
-            && match (self.map, o.map) {
-                (None, None) => true,
-                (Some(a), Some(b)) => std::ptr::eq(a, b),
-                _ => false,
-            }
     }
 }
 
@@ -548,7 +423,6 @@ impl Default for View {
             plot_precision: false,
             fills: true,
             area_edges: true,
-            map: None,
             walls: None,
             instancing: false,
             curve_lod: false,
@@ -606,6 +480,19 @@ pub fn build_layer(
     )
 }
 
+/// A build's own state.
+struct Cx {
+    /// Curves' strokes come with their coarser detail levels (docs/adr/1063 §3).
+    curve_lod: bool,
+    /// The deep view (`View::deep`): every path and ring split at its box's edge, circles and arcs round in it.
+    deep: Option<Deep>,
+    /// The screen's curves round to this world tolerance outside a deep view (`View::curve_tolerance`); none while a
+    /// block's definition is recorded (its units are not the drawing's).
+    curve_tolerance: Option<f64>,
+    plot_precision: bool,
+    precision_error: Option<String>,
+}
+
 /// [`build_layer`] as Görünüm kipleri show it (docs/adr/0195).
 #[allow(clippy::too_many_arguments)]
 pub fn build_layer_with(
@@ -618,85 +505,6 @@ pub fn build_layer_with(
     screen: bool,
     view: View,
 ) -> Result<Batches, String> {
-    build_layer_in(
-        store, program, o, clip, origin, plot_scale, screen, view, None,
-    )
-}
-
-/// A view-dependent build's view (docs/adr/0213 §3): the view's pixels per
-/// metre (rounded to quarter octaves by the page), and the key the page
-/// keeps a heat map's picture by.
-#[derive(Clone, Copy, Debug)]
-pub struct ViewFrame<'a> {
-    pub px_per_m: f64,
-    pub picture: &'a str,
-}
-
-/// The most dots a layer draws (docs/adr/0213 §2.4).
-pub const MOST_DOTS: u64 = 1_000_000;
-
-/// The thematic renderers' changed symbols (docs/adr/0213 §2.10), each made once a build.
-#[derive(Default)]
-struct Patches {
-    made: HashMap<(usize, u64), Symbol>,
-}
-
-impl Patches {
-    fn of<'s>(&'s mut self, symbol: &'s Symbol, patch: Patch) -> &'s Symbol {
-        let key = match patch {
-            Patch::None => return symbol,
-            Patch::Color(c) => (1u64 << 40) | u64::from(c),
-            Patch::Size { step, unit, .. } => (2u64 << 40) | ((unit as u64) << 8) | u64::from(step),
-        };
-        let id = std::ptr::from_ref(symbol) as usize;
-        self.made.entry((id, key)).or_insert_with(|| match patch {
-            Patch::Color(c) => thematic::with_color(symbol, &format!("#{c:06X}")),
-            Patch::Size { size, unit, .. } => thematic::with_size(symbol, size, unit),
-            Patch::None => symbol.clone(),
-        })
-    }
-}
-
-/// A build's own state: the changed symbols, the dots still allowed, the view's scale.
-struct Cx {
-    /// Curves' strokes come with their coarser detail levels (docs/adr/1063 §3).
-    curve_lod: bool,
-    /// The deep view (`View::deep`): every path and ring split at its box's edge, circles and arcs round in it.
-    deep: Option<Deep>,
-    /// The screen's curves round to this world tolerance outside a deep view (`View::curve_tolerance`); none while a
-    /// block's definition is recorded (its units are not the drawing's).
-    curve_tolerance: Option<f64>,
-    plot_precision: bool,
-    precision_error: Option<String>,
-    patches: Patches,
-    dots_left: u64,
-    px_per_m: Option<f64>,
-}
-
-impl Cx {
-    /// A screen length as metres: by the view's scale, else as paper at the plot scale.
-    fn px_world(&self, v: f64, env: &Env<'_>) -> f64 {
-        match self.px_per_m {
-            Some(p) if p > 0.0 => v / p,
-            _ => to_world(v, Unit::Px, env),
-        }
-    }
-}
-
-/// [`build_layer_with`] for a view (docs/adr/0213 §3): a heat map's, a
-/// cluster's or a displacement's scale and the heat map's picture.
-#[allow(clippy::too_many_arguments)]
-pub fn build_layer_in(
-    store: &Store,
-    program: &Program,
-    o: &LayerObjects,
-    clip: Option<&Bounds>,
-    origin: Vec2,
-    plot_scale: f64,
-    screen: bool,
-    view: View,
-    frame: Option<ViewFrame<'_>>,
-) -> Result<Batches, String> {
     let n = o.ids.len();
     if o.objects.len() != 4 * n {
         return Err(format!(
@@ -704,65 +512,30 @@ pub fn build_layer_in(
             o.objects.len()
         ));
     }
-    // `$alan`, `$uzunluk`, `$y`, `$x` from the store, for the whole layer, only when read.
-    let measures = if program.needs.measured {
-        store.measures(o.ids)
-    } else {
-        Vec::new()
-    };
-    let table = Table::new(
-        RowsInput {
-            n,
-            texts: o.texts,
-            text_lens: o.text_lens,
-            numbers: o.numbers,
-            measures: &measures,
-            scale: plot_scale,
-        },
-        Layout::new(program.fields.len(), program.needs),
-    )?;
     let env = Env {
         plot_scale,
         aspects: &program.aspects,
         screen,
         screen_widths: program.screen_widths,
         cad_phase: view.cad_phase,
-        moment: store.time_window().map(|w| match w {
-            kentos_geometry_core::time::Window::Instant(a) => a,
-            kentos_geometry_core::time::Window::Range(_, b) => b - 1.0,
-        }),
     };
     let mut sink = BatchSink::new(origin);
     sink.set_position_low(view.position_low);
-    sink.set_line_lod(
-        view.line_lod && view.map.is_none() && !view.plot_precision && view.deep.is_none(),
-    );
-    sink.set_map(view.map);
+    sink.set_line_lod(view.line_lod && !view.plot_precision && view.deep.is_none());
     let mut buf = Vec::new();
     let mut piece_at = 0usize;
     let mut cx = Cx {
-        curve_lod: view.curve_lod
-            && view.map.is_none()
-            && !view.plot_precision
-            && view.deep.is_none(),
+        curve_lod: view.curve_lod && !view.plot_precision && view.deep.is_none(),
         deep: view.deep,
-        curve_tolerance: view.curve_tolerance.filter(|t| {
-            *t > 0.0 && view.deep.is_none() && view.map.is_none() && !view.plot_precision
-        }),
+        curve_tolerance: view
+            .curve_tolerance
+            .filter(|t| *t > 0.0 && view.deep.is_none() && !view.plot_precision),
         plot_precision: view.plot_precision,
         precision_error: None,
-        patches: Patches::default(),
-        dots_left: MOST_DOTS,
-        px_per_m: frame.map(|f| f.px_per_m),
     };
-    let whole = program.renderer.as_ref().filter(|r| r.whole());
-    let mut taken = Taken::default();
-    let mut instancer = (view.instancing
-        && view.map.is_none()
-        && view.walls.is_none()
-        && !view.plot_precision
-        && view.deep.is_none())
-    .then(|| instances::Instancer::new(store, o));
+    let mut instancer =
+        (view.instancing && view.walls.is_none() && !view.plot_precision && view.deep.is_none())
+            .then(|| instances::Instancer::new(store, o));
     for (i, &id) in o.ids.iter().enumerate() {
         let [mode, a, simple, color] = [
             o.objects[4 * i],
@@ -791,34 +564,6 @@ pub fn build_layer_in(
             continue;
         }
         sink.set_band(o.bands.get(i).copied().unwrap_or(0));
-        let values = RowValues {
-            program,
-            table: &table,
-            i,
-        };
-        // A whole-layer renderer takes the objects it draws together; the rest are drawn as they are.
-        if let Some(r) = whole
-            && mode == MODE_RENDERER
-            && pieces.is_none()
-        {
-            let (fills, strokes) = view.hides(&item.shape);
-            sink.hide(fills, strokes);
-            take(
-                r,
-                &item.shape,
-                [a, simple, color],
-                i,
-                program,
-                &values,
-                &env,
-                clip,
-                &mut buf,
-                &mut sink,
-                &mut cx,
-                &mut taken,
-            );
-            continue;
-        }
         // A block's insert by its placement from its definition drawn once (docs/adr/1063 §2).
         if let (Some(inst), Some((x, sets))) = (instancer.as_mut(), pieces)
             && inst.draw(
@@ -828,7 +573,6 @@ pub fn build_layer_in(
                 sets,
                 [mode, simple, color, o.bands.get(i).copied().unwrap_or(0)],
                 program,
-                &values,
                 &env,
                 view,
                 &mut buf,
@@ -845,7 +589,6 @@ pub fn build_layer_in(
                 shape,
                 [mode, a, simple, color],
                 program,
-                &values,
                 &env,
                 clip,
                 &mut buf,
@@ -871,13 +614,6 @@ pub fn build_layer_in(
             }
             None => one(&item.shape, a, simple, &mut sink),
         }
-    }
-    if let Some(r) = whole {
-        sink.hide(false, false);
-        sink.set_band(0);
-        draw_whole(
-            r, &taken, program, &table, &env, clip, frame, &mut sink, &mut cx,
-        );
     }
     if let Some(error) = cx.precision_error {
         return Err(error);
@@ -925,7 +661,6 @@ fn draw_object(
     shape: &Shape,
     [mode, a, simple, color]: [i32; 4],
     program: &Program,
-    values: &RowValues<'_, '_>,
     env: &Env<'_>,
     clip: Option<&Bounds>,
     buf: &mut Vec<f64>,
@@ -935,7 +670,7 @@ fn draw_object(
     if mode == MODE_SET
         && let Some(set) = usize::try_from(a).ok().and_then(|k| program.sets.get(k))
         && let Some(symbol) = program.symbol(set.line.as_ref())
-        && super::cad_band::compile(shape, symbol, values, env, sink, LEVEL_LINE)
+        && super::cad_band::compile(shape, symbol, env, sink, LEVEL_LINE)
     {
         return;
     }
@@ -943,7 +678,7 @@ fn draw_object(
     if mode == MODE_SET
         && let Some(set) = usize::try_from(a).ok().and_then(|k| program.sets.get(k))
         && let Some(symbol) = program.symbol(set.line.as_ref())
-        && super::cad_marks::compile_curved(shape, &parts, symbol, values, env, sink, LEVEL_LINE)
+        && super::cad_marks::compile_curved(shape, &parts, symbol, env, sink, LEVEL_LINE)
     {
         return;
     }
@@ -952,19 +687,18 @@ fn draw_object(
         draw_image(shape, &parts, color, program, sink);
         return;
     }
-    if mode == MODE_RASTER {
-        draw_raster(shape, &parts, color, program, env.moment, sink);
-        return;
-    }
-    if mode == MODE_POINTCLOUD {
-        draw_pointcloud(shape, &parts, color, program, sink);
+    if mode == MODE_FRAME {
+        for part in &parts {
+            if let Geom::Line(paths) = part {
+                frame_line(paths, color, program, sink);
+            }
+        }
         return;
     }
     if mode == MODE_DIMENSION {
         // Dimensions keep their own look: their layout lines, hairlines in the dimension's
         // colour unless its look names the dimension line's or the extension lines' colour,
-        // weight and type (docs/adr/0205 §6). Drawn at every scale (the TypeScript kept the
-        // previous object's rule range here).
+        // weight and type (docs/adr/0205 §6).
         let ink = usize::try_from(color)
             .ok()
             .and_then(|c| program.colors.get(c))
@@ -992,7 +726,6 @@ fn draw_object(
                 .and_then(|g| kentos_geometry_core::geom::dimension::layout_dimension(&g))
                 .map(|l| l.ext)
                 .unwrap_or_default();
-            sink.set_scale(Scale::default());
             for (i, (pts, _)) in paths.iter().enumerate() {
                 sink.stroke(if exts.contains(&i) { &ext } else { &line }, pts, false);
             }
@@ -1022,62 +755,23 @@ fn draw_object(
         Some(r) => {
             sink.set_lod(Some(0));
             for geom in &parts {
-                draw_part(geom, [mode, a, simple], program, values, env, sink, cx);
+                draw_part(geom, [mode, a, simple], program, env, sink);
             }
             for (l, geom) in instances::levels(shape, r).iter().enumerate() {
                 sink.set_lod(Some(l + 1));
-                draw_part(geom, [mode, a, simple], program, values, env, sink, cx);
+                draw_part(geom, [mode, a, simple], program, env, sink);
             }
             sink.set_lod(None);
         }
         None => {
             for geom in &parts {
-                draw_part(geom, [mode, a, simple], program, values, env, sink, cx);
+                draw_part(geom, [mode, a, simple], program, env, sink);
             }
         }
     }
     // A table's borders in their cell style's weight and colour (docs/adr/1127 §1).
     if matches!(shape, Shape::Table { .. }) {
-        table_borders(shape, [mode, a, simple], program, values, env, sink);
-    }
-    // Nokta yoğunluğu's dots and Grafik's chart over what the object draws (docs/adr/0213 §2.4, §2.5).
-    if mode == MODE_RENDERER {
-        match program.renderer.as_ref() {
-            Some(Renderer::DotDensity {
-                fields,
-                dot_value,
-                dot_size,
-                unit,
-                seed,
-                ..
-            }) => draw_dots(
-                &parts, fields, *dot_value, *dot_size, *unit, *seed, values, env, sink, cx,
-            ),
-            Some(Renderer::Chart {
-                kind,
-                fields,
-                size,
-                unit,
-                size_by,
-                max_value,
-                bar_width,
-                outline,
-                ..
-            }) => {
-                let chart = Chart {
-                    kind: *kind,
-                    fields,
-                    size: *size,
-                    unit: *unit,
-                    size_by: *size_by,
-                    max_value: *max_value,
-                    bar_width: *bar_width,
-                    outline: outline.as_ref(),
-                };
-                draw_chart(&parts, &chart, values, env, sink, cx);
-            }
-            _ => {}
-        }
+        table_borders(shape, [mode, a, simple], program, env, sink);
     }
 }
 
@@ -1088,7 +782,6 @@ fn table_borders(
     shape: &Shape,
     [mode, a, simple]: [i32; 3],
     program: &Program,
-    values: &RowValues<'_, '_>,
     env: &Env<'_>,
     sink: &mut BatchSink,
 ) {
@@ -1124,12 +817,12 @@ fn table_borders(
     for ((weight, color), paths) in looks {
         let mut drawn = symbol.clone();
         if let Some(c) = &color {
-            drawn = thematic::with_color(&drawn, c);
+            drawn = with_color(&drawn, c);
         }
         if let Some(w) = weight.map(f64::from_bits).filter(|_| !program.hairlines) {
-            drawn = thematic::with_size(&drawn, w, Unit::Mm);
+            drawn = with_size(&drawn, w, Unit::Mm);
         }
-        compile_symbol(&drawn, &Geom::Line(paths), values, env, sink, LEVEL_LINE);
+        compile_symbol(&drawn, &Geom::Line(paths), env, sink, LEVEL_LINE);
     }
 }
 
@@ -1208,7 +901,6 @@ fn draw_image(shape: &Shape, parts: &[Geom], color: i32, program: &Program, sink
         (None, Some(f)) => format!("file:{f}"),
         (None, None) => return,
     };
-    sink.set_scale(Scale::default());
     for part in parts {
         match part {
             Geom::Fill(rings) => sink.fill(
@@ -1223,285 +915,35 @@ fn draw_image(shape: &Shape, parts: &[Geom], color: i32, program: &Program, sink
                 },
                 rings,
             ),
-            Geom::Line(paths) => {
-                let ink = usize::try_from(color)
-                    .ok()
-                    .and_then(|c| program.colors.get(c))
-                    .cloned()
-                    .unwrap_or_default();
-                let hair = StrokeStyle {
-                    color: ink,
-                    opacity: 1.0,
-                    width: 0.0,
-                    unit: PrimUnit::Px,
-                    dash: None,
-                    dash_offset: 0.0,
-                    line_type_loss: None,
-                    cap: "butt".into(),
-                    join: "miter".into(),
-                    blur: 0.0,
-                    level: LEVEL_LINE,
-                    ground: false,
-                };
-                for (pts, closed) in paths {
-                    sink.stroke(&hair, pts, *closed);
-                }
-            }
+            Geom::Line(paths) => frame_line(paths, color, program, sink),
             _ => {}
         }
     }
 }
 
-/// A point cloud (docs/adr/0207 §6): its plan filled with the points paint,
-/// which the points pass draws as the cloud's own picture (its points with
-/// their depth), in the order of the drawing; its plan as a hairline in the
-/// object's colour. The paint names its files (`geom::pointcloud::cloud_key`)
-/// and look; equal files share their nodes.
-fn draw_pointcloud(
-    shape: &Shape,
-    parts: &[Geom],
-    color: i32,
-    program: &Program,
-    sink: &mut BatchSink,
-) {
-    let Shape::PointCloud {
-        sources,
-        style,
-        opacity,
-        ..
-    } = shape
-    else {
-        return;
-    };
-    let cloud = kentos_geometry_core::geom::pointcloud::cloud_key(sources);
-    let look = kentos_geometry_core::api::json::to_string(style);
+/// A frame's lines as hairlines in the object's colour.
+fn frame_line(paths: &[(Vec<Vec2>, bool)], color: i32, program: &Program, sink: &mut BatchSink) {
     let ink = usize::try_from(color)
         .ok()
         .and_then(|c| program.colors.get(c))
         .cloned()
         .unwrap_or_default();
-    sink.set_scale(Scale::default());
-    for part in parts {
-        match part {
-            Geom::Fill(rings) => sink.fill(
-                &FillPaint::PointCloud {
-                    cloud: cloud.clone(),
-                    look: look.clone(),
-                    color: ink.clone(),
-                    opacity: opacity.unwrap_or(1.0),
-                    level: LEVEL_FILL,
-                },
-                rings,
-            ),
-            Geom::Line(paths) => {
-                let ink = ink.clone();
-                let hair = StrokeStyle {
-                    color: ink,
-                    opacity: 1.0,
-                    width: 0.0,
-                    unit: PrimUnit::Px,
-                    dash: None,
-                    dash_offset: 0.0,
-                    line_type_loss: None,
-                    cap: "butt".into(),
-                    join: "miter".into(),
-                    blur: 0.0,
-                    level: LEVEL_LINE,
-                    ground: false,
-                };
-                for (pts, closed) in paths {
-                    sink.stroke(&hair, pts, *closed);
-                }
-            }
-            _ => {}
-        }
-    }
-}
-
-/// The name a raster's tiles go by (docs/adr/0204 §5, 0243 §5): its file
-/// (`asset:<id>`, `file:<path>` or `url:<address>`; a GeoPackage tile table's `gpkg:<path>#` and the JSON of what
-/// the host opens it by, its table, zoom and window and the raster's size, bands and sample, docs/adr/0627 §3) and,
-/// for a NetCDF variable,
-/// `#` and the JSON of what the host opens: the variable, vector and mesh, the
-/// slice shown at the slider's `moment`, a mesh's sanal grid (its affine and
-/// size). None without a file, or before a followed time dimension's first step.
-pub fn raster_key(shape: &Shape, moment: Option<f64>) -> Option<String> {
-    let Shape::Raster {
-        affine,
-        width,
-        height,
-        bands,
-        sample,
-        asset,
-        file,
-        url,
-        dataset,
-        tiles,
-        ..
-    } = shape
-    else {
-        return None;
+    let hair = StrokeStyle {
+        color: ink,
+        opacity: 1.0,
+        width: 0.0,
+        unit: PrimUnit::Px,
+        dash: None,
+        dash_offset: 0.0,
+        line_type_loss: None,
+        cap: "butt".into(),
+        join: "miter".into(),
+        blur: 0.0,
+        level: LEVEL_LINE,
+        ground: false,
     };
-    // A GeoPackage tile table read from its file (docs/adr/0627 §3): its own key, what opens it after `#` (two
-    // rasters of one table and window but of other sizes read apart).
-    if let (Some(Json::Obj(t)), Some(f)) = (tiles.as_deref(), file) {
-        let mut open = t.clone();
-        open.extend([
-            ("width".to_owned(), Json::Num(*width)),
-            ("height".to_owned(), Json::Num(*height)),
-            ("bands".to_owned(), Json::Num(*bands)),
-            ("sample".to_owned(), Json::Str(sample.clone())),
-        ]);
-        return Some(format!(
-            "gpkg:{f}#{}",
-            kentos_geometry_core::api::json::to_string(&Json::Obj(open))
-        ));
-    }
-    let base = match (asset, file, url) {
-        (Some(a), _, _) => format!("asset:{a}"),
-        (None, Some(f), _) => format!("file:{f}"),
-        (None, None, Some(u)) => format!("url:{u}"),
-        (None, None, None) => return None,
-    };
-    match dataset {
-        None => Some(base),
-        Some(d) => {
-            let grid = matches!(d.get("mesh"), Json::Str(_)).then_some((affine, [*width, *height]));
-            dataset_key(d, moment, grid).map(|part| format!("{base}#{part}"))
-        }
-    }
-}
-
-/// A raster's dataset as its key's part (docs/adr/0243 §5, §7): the JSON of its
-/// variable, vector, mesh and the slice shown at the slider's `moment` (a time
-/// dimension followed: its last step at or before the moment; none before the first).
-fn dataset_key(
-    d: &Json,
-    moment: Option<f64>,
-    grid: Option<(&[f64; 6], [f64; 2])>,
-) -> Option<String> {
-    let dims: &[Json] = match d.get("dims") {
-        Json::Arr(a) => a,
-        _ => &[],
-    };
-    let follow = matches!(d.get("followTime"), Json::Bool(true));
-    let mut slice = Vec::with_capacity(dims.len());
-    for dim in dims {
-        let mut index = match dim.get("index") {
-            Json::Num(n) => *n,
-            _ => 0.0,
-        };
-        if let (true, Json::Bool(true), Some(t)) = (follow, dim.get("time"), moment) {
-            let values: &[Json] = match dim.get("values") {
-                Json::Arr(a) => a,
-                _ => &[],
-            };
-            let at = values
-                .iter()
-                .take_while(|v| matches!(v, Json::Num(x) if *x <= t))
-                .count();
-            index = at.checked_sub(1)? as f64;
-        }
-        slice.push(Json::Num(index));
-    }
-    let mut part = vec![("variable".to_owned(), d.get("variable").clone())];
-    for key in ["vector", "mesh"] {
-        if let s @ Json::Str(_) = d.get(key) {
-            part.push((key.to_owned(), s.clone()));
-        }
-    }
-    part.push(("slice".to_owned(), Json::Arr(slice)));
-    if let Some((affine, size)) = grid {
-        part.push((
-            "affine".to_owned(),
-            Json::Arr(affine.iter().map(|&v| Json::Num(v)).collect()),
-        ));
-        part.push((
-            "size".to_owned(),
-            Json::Arr(size.iter().map(|&v| Json::Num(v)).collect()),
-        ));
-    }
-    Some(kentos_geometry_core::api::json::to_string(&Json::Obj(part)))
-}
-
-/// A raster (docs/adr/0204 §5): its frame filled with the raster paint,
-/// which the raster pass draws as the tiles in view, in the order of the
-/// drawing; its frame as a hairline in the object's colour. The paint names
-/// its file (`asset:`, `file:` or `url:`) and look; equal ones share their tiles.
-fn draw_raster(
-    shape: &Shape,
-    parts: &[Geom],
-    color: i32,
-    program: &Program,
-    moment: Option<f64>,
-    sink: &mut BatchSink,
-) {
-    let Shape::Raster {
-        affine,
-        width,
-        height,
-        asset,
-        file,
-        url,
-        style,
-        opacity,
-        ..
-    } = shape
-    else {
-        return;
-    };
-    if asset.is_none() && file.is_none() && url.is_none() {
-        return;
-    }
-    // Before its first step the slider shows nothing of a dataset but its frame.
-    let raster = raster_key(shape, moment);
-    let look = kentos_geometry_core::api::json::to_string(style);
-    let nearest = matches!(style.get("resampling"), Json::Str(r) if r == "nearest");
-    sink.set_scale(Scale::default());
-    for part in parts {
-        match part {
-            Geom::Fill(rings) => {
-                if let Some(raster) = &raster {
-                    sink.fill(
-                        &FillPaint::Raster {
-                            raster: raster.clone(),
-                            look: look.clone(),
-                            affine: *affine,
-                            size: [*width, *height],
-                            nearest,
-                            opacity: opacity.unwrap_or(1.0),
-                            level: LEVEL_FILL,
-                        },
-                        rings,
-                    )
-                }
-            }
-            Geom::Line(paths) => {
-                let ink = usize::try_from(color)
-                    .ok()
-                    .and_then(|c| program.colors.get(c))
-                    .cloned()
-                    .unwrap_or_default();
-                let hair = StrokeStyle {
-                    color: ink,
-                    opacity: 1.0,
-                    width: 0.0,
-                    unit: PrimUnit::Px,
-                    dash: None,
-                    dash_offset: 0.0,
-                    line_type_loss: None,
-                    cap: "butt".into(),
-                    join: "miter".into(),
-                    blur: 0.0,
-                    level: LEVEL_LINE,
-                    ground: false,
-                };
-                for (pts, closed) in paths {
-                    sink.stroke(&hair, pts, *closed);
-                }
-            }
-            _ => {}
-        }
+    for (pts, closed) in paths {
+        sink.stroke(&hair, pts, *closed);
     }
 }
 
@@ -1510,210 +952,50 @@ fn draw_part(
     geom: &Geom,
     [mode, a, simple]: [i32; 3],
     program: &Program,
-    values: &RowValues<'_, '_>,
     env: &Env<'_>,
     sink: &mut BatchSink,
-    cx: &mut Cx,
 ) {
     let cls = class_of(geom);
     let set_at = |k: i32| usize::try_from(k).ok().and_then(|k| program.sets.get(k));
     let own;
-    let plain = |symbols| Resolved {
-        symbols,
-        scale: Scale::default(),
-        patch: Patch::None,
-    };
-    let sets: Vec<Resolved> = match mode {
-        MODE_SET => set_at(a).map(plain).into_iter().collect(),
+    let set = match mode {
+        MODE_SET => set_at(a),
         MODE_OWN => {
             let r = usize::try_from(a)
                 .ok()
                 .and_then(|k| program.refs.get(k))
                 .cloned();
-            own = match cls {
-                SymbolType::Marker => SymbolSet {
-                    marker: r,
-                    ..SymbolSet::default()
-                },
-                SymbolType::Line => SymbolSet {
-                    line: r,
-                    ..SymbolSet::default()
-                },
-                SymbolType::Fill => SymbolSet {
-                    fill: r,
-                    ..SymbolSet::default()
-                },
-            };
-            vec![plain(&own)]
+            let mut one = SymbolSet::default();
+            *slot_mut(&mut one, cls) = r;
+            own = one;
+            Some(&own)
         }
-        MODE_RENDERER => match program.renderer.as_ref() {
-            // A cluster or a displacement without a renderer of its own: the layer's simple look.
-            Some(
-                Renderer::Cluster { inner: None, .. } | Renderer::Displacement { inner: None, .. },
-            ) => set_at(simple).map(plain).into_iter().collect(),
-            Some(r) => resolve_renderer(r, values),
-            None => Vec::new(),
-        },
-        _ => Vec::new(),
+        // A layer without symbols of its own: its simple look.
+        MODE_RENDERER => program.renderer.as_ref().or_else(|| set_at(simple)),
+        _ => None,
     };
-    // No matching rule or category: the renderer leaves the object out.
-    let mut drew = false;
-    for r in &sets {
-        sink.set_scale(r.scale);
-        // Orantılı sembol on an area: its fill as it is, its marker symbol sized at its inside point (docs/adr/0213 §2.2).
-        if matches!(r.patch, Patch::Size { .. }) && cls == SymbolType::Fill {
-            if let Some(fill) = program.symbol(r.symbols.fill.as_ref()) {
-                compile_symbol(fill, geom, values, env, sink, LEVEL_FILL);
-                drew = true;
-            }
-            if let Some(mark) = program.symbol(r.symbols.marker.as_ref()) {
-                let mark = cx.patches.of(mark, r.patch);
-                compile_symbol(mark, geom, values, env, sink, LEVEL_MARKER);
-                drew = true;
-            }
-            continue;
-        }
-        if let Some(symbol) = program.symbol(slot(r.symbols, cls)) {
-            let symbol = cx.patches.of(symbol, r.patch);
-            compile_symbol(symbol, geom, values, env, sink, level_base(symbol.kind));
-            drew = true;
-        } else if cls == SymbolType::Fill {
-            // An area without a fill symbol takes the line symbol on its edges.
-            let Some(edge) = program.symbol(r.symbols.line.as_ref()) else {
-                continue;
-            };
-            let edge = cx.patches.of(edge, r.patch);
-            compile_symbol(edge, geom, values, env, sink, LEVEL_LINE);
-            drew = true;
-        }
-    }
-    // Matched, but nothing for this kind of geometry (or the symbol is gone): the simple look, never nothing.
-    if let Some(first) = sets.first()
-        && !drew
+    let Some(set) = set else { return };
+    if let Some(symbol) = program.symbol(slot(set, cls)) {
+        compile_symbol(symbol, geom, env, sink, level_base(symbol.kind));
+    } else if cls == SymbolType::Fill
+        && let Some(edge) = program.symbol(set.line.as_ref())
     {
-        sink.set_scale(first.scale);
-        if let Some(fallback) = set_at(simple).and_then(|s| program.symbol(slot(s, cls))) {
-            compile_symbol(fallback, geom, values, env, sink, level_base(cls));
-        }
+        // An area without a fill symbol takes the line symbol on its edges.
+        compile_symbol(edge, geom, env, sink, LEVEL_LINE);
+    } else if let Some(fallback) = set_at(simple).and_then(|s| program.symbol(slot(s, cls))) {
+        // Nothing for this kind of geometry (or the symbol is gone): the simple look, never nothing.
+        compile_symbol(fallback, geom, env, sink, level_base(cls));
     }
 }
 
 // ── One symbol on one object (previews, legends, tests) ────────────────
 
-/// An object's values from its own attributes (previews).
-struct ObjectScope<'a> {
-    expr: &'a Expr,
-    attrs: &'a Json,
-    label: Option<&'a str>,
-    layer: &'a str,
-    kind: &'a str,
-    id: f64,
-    vertices: Option<f64>,
-    measured: Measured,
-    scale: f64,
-}
-
-impl Scope for ObjectScope<'_> {
-    fn field(&self, i: usize) -> Option<&str> {
-        match self.attrs.get(self.expr.fields.get(i)?) {
-            Json::Str(s) => Some(s),
-            _ => None,
-        }
-    }
-
-    fn measured(&self) -> Measured {
-        self.measured
-    }
-
-    fn vertices(&self) -> Option<f64> {
-        self.vertices
-    }
-
-    fn kind(&self) -> &str {
-        self.kind
-    }
-
-    fn layer(&self) -> &str {
-        self.layer
-    }
-
-    fn label(&self) -> Option<&str> {
-        self.label
-    }
-
-    fn index(&self) -> f64 {
-        1.0
-    }
-
-    fn id(&self) -> f64 {
-        self.id
-    }
-
-    fn scale(&self) -> Option<f64> {
-        Some(self.scale)
-    }
-}
-
-struct ObjectValues<'a> {
-    exprs: &'a Exprs,
-    attrs: &'a Json,
-    label: Option<&'a str>,
-    layer: &'a str,
-    kind: &'a str,
-    id: f64,
-    vertices: Option<f64>,
-    measured: Measured,
-    scale: f64,
-}
-
-impl ObjectValues<'_> {
-    fn eval<R>(&self, expr: usize, read: impl FnOnce(Value<'_>) -> Option<R>) -> Option<R> {
-        let e = self.exprs.list.get(expr)?.as_ref()?;
-        let scope = ObjectScope {
-            expr: e,
-            attrs: self.attrs,
-            label: self.label,
-            layer: self.layer,
-            kind: self.kind,
-            id: self.id,
-            vertices: self.vertices,
-            measured: self.measured,
-            scale: self.scale,
-        };
-        if !e.externals().is_empty()
-            && let Some(calls) = super::externals::calls()
-        {
-            let calling = super::externals::Calling {
-                inner: &scope,
-                calls: &*calls,
-            };
-            return read(e.evaluate(&calling));
-        }
-        read(e.evaluate(&scope))
-    }
-}
-
-impl Values for ObjectValues<'_> {
-    fn number(&self, expr: usize) -> Option<f64> {
-        self.eval(expr, read_number)
-    }
-
-    fn text(&self, expr: usize) -> Option<String> {
-        self.eval(expr, read_text)
-    }
-
-    fn truth(&self, expr: usize) -> Option<bool> {
-        self.eval(expr, read_truth)
-    }
-}
-
 /// `styleCompile`: one symbol on one object, as primitives (JSON). Input:
-/// `{ symbol, entity, layerName, kindLabel, vertices, plotScale, assets }`.
+/// `{ symbol, entity, plotScale, assets }`.
 pub fn compile_one(v: &Json) -> Result<String, String> {
     use kentos_geometry_core::api::json::FromJson;
     use kentos_geometry_core::entity::Entity;
-    let mut exprs = Exprs::default();
-    let Some(symbol) = exprs.symbol(v.get("symbol")) else {
+    let Some(symbol) = model::symbol(v.get("symbol")) else {
         return Err("Sembol okunamadı.".into());
     };
     let entity = Entity::from_json(v.get("entity"))?;
@@ -1727,76 +1009,31 @@ pub fn compile_one(v: &Json) -> Result<String, String> {
     let Some(geom) = geom else {
         return Ok(out.json());
     };
-    let rest = |k: &str| {
-        entity
-            .rest
-            .iter()
-            .find(|(name, _)| name == k)
-            .map(|(_, v)| v)
-    };
-    let mut m = Vec::new();
-    measure_record(Some(&entity.shape), &mut m);
-    let flags = m[0] as u32;
-    fn str_of(v: &Json) -> &str {
-        match v {
-            Json::Str(s) => s.as_str(),
-            _ => "",
-        }
-    }
-    let values = ObjectValues {
-        exprs: &exprs,
-        attrs: rest("attrs").unwrap_or(&Json::Null),
-        label: rest("label").and_then(|l| match l {
-            Json::Str(s) => Some(s.as_str()),
-            _ => None,
-        }),
-        layer: str_of(v.get("layerName")),
-        kind: str_of(v.get("kindLabel")),
-        id: match rest("id") {
-            Some(Json::Num(x)) => *x,
-            _ => f64::NAN,
-        },
-        vertices: match v.get("vertices") {
-            Json::Num(x) => Some(*x),
-            _ => None,
-        },
-        measured: Measured {
-            length: (flags & 1 != 0).then_some(m[1]),
-            area: (flags & 2 != 0).then_some(m[2]),
-            anchor: (flags & 4 != 0).then_some((m[3], m[4])),
-        },
-        scale: match v.get("plotScale") {
-            Json::Num(x) => *x,
-            _ => 1000.0,
-        },
-    };
     let aspects = aspects_of(v.get("assets"));
     // A single symbol (previews, legend) is drawn at its paper size.
     let env = Env {
-        plot_scale: values.scale,
+        plot_scale: match v.get("plotScale") {
+            Json::Num(x) => *x,
+            _ => 1000.0,
+        },
         aspects: &aspects,
         screen: false,
         screen_widths: false,
         // A preview may ask for the drawing's CAD dash (`"cadPhase": true`, docs/adr/1122).
         cad_phase: matches!(v.get("cadPhase"), Json::Bool(true)),
-        moment: None,
     };
     let sink: &mut dyn Sink = &mut out;
-    if !super::cad_band::compile(&entity.shape, &symbol, &values, &env, sink, 0.)
+    if !super::cad_band::compile(&entity.shape, &symbol, &env, sink, 0.)
         && !super::cad_marks::compile_curved(
             &entity.shape,
             std::slice::from_ref(&geom),
             &symbol,
-            &values,
             &env,
             sink,
             0.,
         )
     {
-        compile_symbol(&symbol, &geom, &values, &env, sink, 0.0);
+        compile_symbol(&symbol, &geom, &env, sink, 0.0);
     }
     Ok(out.json())
 }
-
-#[cfg(test)]
-mod raster_key_tests;

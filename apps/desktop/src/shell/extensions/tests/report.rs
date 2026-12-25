@@ -13,7 +13,7 @@ const VITRIN: &str = "tr.ornek.vitrin";
 #[test]
 fn the_report_says_the_environment_and_hides_the_keys() {
     let root = temp("rapor-vitrin");
-    let mut gis = app(&root, Some(Module::Gis));
+    let mut gis = app(&root);
     install(&mut gis, "vitrin.kek", vitrin_package());
     // A failure whose words carry a key and whose traceback the user's home folder, as a request's may.
     let key = format!("{}{}", "sk-p", "roj-") + &"aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1x".repeat(2);

@@ -67,7 +67,7 @@ pub enum BottomTab {
 }
 
 impl BottomTab {
-    /// Every tab in the web's order; a module's program shows its own of them (module_surfaces.rs).
+    /// Every tab in the web's order (Eklenti denetimi only when there is one, [`App::bottom_tabs`]).
     pub const ALL: [BottomTab; 9] = [
         BottomTab::History,
         BottomTab::Coords,
@@ -163,12 +163,25 @@ struct Point {
 }
 
 impl App {
+    /// Whether the bottom panel has `tab`: Eklenti denetimi only while an extension offers an audit rule or a rule's
+    /// run is on it, an agent's too (docs/adr/9195 §5).
+    pub fn shows_bottom_tab(&self, tab: BottomTab) -> bool {
+        tab != BottomTab::ExtAudit || self.extensions.audit.is_some() || self.offers_ext_audits()
+    }
+
+    /// The bottom panel's tabs, in their order.
+    pub fn bottom_tabs(&self) -> Vec<BottomTab> {
+        BottomTab::ALL
+            .into_iter()
+            .filter(|t| self.shows_bottom_tab(*t))
+            .collect()
+    }
+
     /// The command line, and the panel over it while it is open.
     pub(crate) fn bottom(&self) -> Element<'_, Message> {
         if !self.command_expanded {
             return self.command_line();
         }
-        // The program's own tabs (module_surfaces.rs, docs/adr/0802 §5): kentos-cad's are every one.
         let shown = self.bottom_tabs();
         let faces: Vec<Tab<'_>> = shown
             .iter()
@@ -297,9 +310,7 @@ impl App {
     }
 
     /// Opens the panel on a tab (`view.coords`, a tab clicked); Uyarılar on
-    /// screen has its lines seen. A tab this program does not have opens
-    /// Komut geçmişi instead (module_surfaces.rs; F2 on a tab another program
-    /// left in the shared layout).
+    /// screen has its lines seen. Eklenti denetimi without one opens Komut geçmişi instead.
     pub fn show_bottom(&mut self, tab: BottomTab) {
         let tab = if self.shows_bottom_tab(tab) {
             tab
@@ -677,34 +688,23 @@ mod tests {
         assert_eq!(app.bottom_tab, BottomTab::Coords);
     }
 
-    /// The Otomasyon panel's Python konsolu (a CAD project's Yönet, a CBS
-    /// project's Analiz; docs/adr/0622 §3) opens the panel on the Python tab,
+    /// The Otomasyon panel's Python konsolu (Yönet; docs/adr/0622 §3) opens the panel on the Python tab,
     /// from any other tab, and closes it from there.
     #[test]
     fn python_konsolu_is_in_the_ribbon_and_opens_the_python_tab() {
         use crate::catalog::{Item, PYTHON_CONSOLE, catalog};
-        // Yönet › Otomasyon ve eklentiler in both project types (usage review G30-48).
-        for mode in [
-            kentos_commands::Workspace::Cad,
-            kentos_commands::Workspace::Gis,
-        ] {
-            let komut = catalog()
-                .tabs_in(mode)
-                .find(|t| t.id == "manage")
-                .and_then(|t| {
-                    t.panels
-                        .iter()
-                        .find(|p| p.label == "Otomasyon ve eklentiler")
-                })
-                .unwrap_or_else(|| panic!("{mode:?}: Yönet › Otomasyon ve eklentiler"));
-            assert!(
-                komut
-                    .items
+        let komut = catalog()
+            .tabs()
+            .find(|t| t.id == "manage")
+            .and_then(|t| {
+                t.panels
                     .iter()
-                    .any(|i| matches!(i, Item::Command { id, size: crate::catalog::Size::Large } if *id == PYTHON_CONSOLE)),
-                "{mode:?}"
-            );
-        }
+                    .find(|p| p.label == "Otomasyon ve eklentiler")
+            })
+            .expect("Yönet › Otomasyon ve eklentiler");
+        assert!(komut.items.iter().any(
+            |i| matches!(i, Item::Command { id, size: crate::catalog::Size::Large } if *id == PYTHON_CONSOLE)
+        ));
 
         let mut app = app_with_drawing();
         run(&mut app, "view.coords");

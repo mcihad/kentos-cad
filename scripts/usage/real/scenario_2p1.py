@@ -86,6 +86,6 @@ a("key Escape"); a("key Home"); a("wait 800"); a("shot r11-cizelgeler")
 if __name__ == "__main__":
     path = pathlib.Path(__file__).resolve().parents[3] / "fixtures/interaction/real/daire-2p1.txt"
     head = ["# 2+1 daire gerçek pencerede (docs/adr/8000; üretici scripts/usage/real/scenario_2p1.py).",
-            "# Oynatma: scripts/usage/real/session.sh fixtures/interaction/real/daire-2p1.txt .run/gui-evidence/gercek-2p1 --modul mimari"]
+            "# Oynatma: scripts/usage/real/session.sh fixtures/interaction/real/daire-2p1.txt .run/gui-evidence/gercek-2p1"]
     path.write_text("\n".join(head + L) + "\n", encoding="utf-8")
     print(path, len(L), "satır")

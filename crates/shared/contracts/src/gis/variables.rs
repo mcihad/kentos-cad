@@ -3,7 +3,7 @@
 //! a coefficient), beside the built-in ones every host gives (the project's
 //! name, its coordinate system, its scale, the date, the user). Their shape
 //! is the sheet's variables' (docs/adr/0164); the rules here are the
-//! readers', the settings windows' and the server's.
+//! readers' and the settings windows'.
 
 use serde::{Deserialize, Serialize};
 

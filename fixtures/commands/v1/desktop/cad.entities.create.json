@@ -3,8 +3,8 @@
  "version": 1,
  "command": "cad.entities.create",
  "commandVersion": 1,
- "title": "Nokta bulutu ekle (masaüstü)",
- "note": "Yalnız masaüstünün durumları (ADR 0207 §10): nokta bulutunu şimdilik masaüstü ekler, çizer ve işler; web'in koşucusu bu klasörü okumaz.",
+ "title": "Nokta bulutu nesnesi",
+ "note": "Nokta bulutu nesnesinin denetimi (ADR 0207 §3, §5): eski çizimlerin nesnesi okunur ve yazılır; onu ekleyen araç yoktur.",
  "setup": {
   "format": "kentos.document",
   "version": 1,
@@ -211,13 +211,12 @@
  },
  "cases": [
   {
-   "name": "Nokta bulutu ekle: bağlı, adresten okunan ve gömülü dosyalı sanal bulut tek adımda yazılır, adı “Nokta bulutu ekle”; görünüşün varsayılanları alan değildir (ADR 0207 §3, §10)",
+   "name": "Nokta bulutu: bağlı, adresten okunan ve gömülü dosyalı sanal bulut tek adımda yazılır; görünüşün varsayılanları alan değildir (ADR 0207 §3, §10)",
    "steps": [
     {
      "op": "execute",
      "input": {
       "layerId": "bulut",
-      "operation": "pointCloud",
       "objects": [
        {
         "geometry": {
@@ -522,7 +521,7 @@
     },
     {
      "op": "undo",
-     "returns": "Nokta bulutu ekle",
+     "returns": "Ekle",
      "expect": {
       "ids": [
        1,
@@ -536,7 +535,7 @@
     },
     {
      "op": "redo",
-     "returns": "Nokta bulutu ekle",
+     "returns": "Ekle",
      "expect": {
       "ids": [
        1,
@@ -602,7 +601,6 @@
      "op": "execute",
      "input": {
       "layerId": "gizli",
-      "operation": "pointCloud",
       "objects": [
        {
         "geometry": {
@@ -709,7 +707,7 @@
     },
     {
      "op": "undo",
-     "returns": "Nokta bulutu ekle",
+     "returns": "Ekle",
      "expect": {
       "ids": [
        1,
@@ -723,7 +721,6 @@
      "op": "execute",
      "input": {
       "layerId": "kilitli",
-      "operation": "pointCloud",
       "objects": [
        {
         "geometry": {
@@ -788,7 +785,6 @@
      "op": "execute",
      "input": {
       "layerId": "bulut",
-      "operation": "pointCloud",
       "objects": [
        {
         "geometry": {
@@ -837,7 +833,6 @@
      "op": "execute",
      "input": {
       "layerId": "bulut",
-      "operation": "pointCloud",
       "objects": [
        {
         "geometry": {
@@ -935,7 +930,6 @@
      "op": "execute",
      "input": {
       "layerId": "bulut",
-      "operation": "pointCloud",
       "objects": [
        {
         "geometry": {
@@ -997,7 +991,6 @@
      "op": "execute",
      "input": {
       "layerId": "bulut",
-      "operation": "pointCloud",
       "objects": [
        {
         "geometry": {
@@ -1060,7 +1053,6 @@
      "op": "execute",
      "input": {
       "layerId": "bulut",
-      "operation": "pointCloud",
       "objects": [
        {
         "geometry": {
@@ -1123,7 +1115,6 @@
      "op": "execute",
      "input": {
       "layerId": "bulut",
-      "operation": "pointCloud",
       "objects": [
        {
         "geometry": {
@@ -1186,7 +1177,6 @@
      "op": "execute",
      "input": {
       "layerId": "bulut",
-      "operation": "pointCloud",
       "objects": [
        {
         "geometry": {
@@ -1249,7 +1239,6 @@
      "op": "execute",
      "input": {
       "layerId": "bulut",
-      "operation": "pointCloud",
       "objects": [
        {
         "geometry": {
@@ -1317,7 +1306,6 @@
      "op": "execute",
      "input": {
       "layerId": "bulut",
-      "operation": "pointCloud",
       "objects": [
        {
         "geometry": {
@@ -1381,7 +1369,6 @@
      "op": "execute",
      "input": {
       "layerId": "bulut",
-      "operation": "pointCloud",
       "objects": [
        {
         "geometry": {
@@ -1445,7 +1432,6 @@
      "op": "execute",
      "input": {
       "layerId": "bulut",
-      "operation": "pointCloud",
       "objects": [
        {
         "geometry": {
@@ -1510,7 +1496,6 @@
      "op": "execute",
      "input": {
       "layerId": "bulut",
-      "operation": "pointCloud",
       "objects": [
        {
         "geometry": {
@@ -1573,7 +1558,6 @@
      "op": "execute",
      "input": {
       "layerId": "bulut",
-      "operation": "pointCloud",
       "objects": [
        {
         "geometry": {
@@ -1636,7 +1620,6 @@
      "op": "execute",
      "input": {
       "layerId": "bulut",
-      "operation": "pointCloud",
       "objects": [
        {
         "geometry": {
@@ -1699,7 +1682,6 @@
      "op": "execute",
      "input": {
       "layerId": "bulut",
-      "operation": "pointCloud",
       "objects": [
        {
         "geometry": {
@@ -1766,7 +1748,6 @@
      "op": "execute",
      "input": {
       "layerId": "bulut",
-      "operation": "pointCloud",
       "objects": [
        {
         "geometry": {
@@ -1833,7 +1814,6 @@
      "op": "execute",
      "input": {
       "layerId": "bulut",
-      "operation": "pointCloud",
       "objects": [
        {
         "geometry": {
@@ -1897,7 +1877,6 @@
      "op": "execute",
      "input": {
       "layerId": "bulut",
-      "operation": "pointCloud",
       "objects": [
        {
         "geometry": {
@@ -1966,7 +1945,6 @@
      "op": "execute",
      "input": {
       "layerId": "bulut",
-      "operation": "pointCloud",
       "objects": [
        {
         "geometry": {
@@ -2032,7 +2010,6 @@
      "op": "execute",
      "input": {
       "layerId": "bulut",
-      "operation": "pointCloud",
       "objects": [
        {
         "geometry": {
@@ -2132,7 +2109,6 @@
      "op": "execute",
      "input": {
       "layerId": "bulut",
-      "operation": "pointCloud",
       "objects": [
        {
         "geometry": {
@@ -2198,7 +2174,6 @@
      "op": "execute",
      "input": {
       "layerId": "bulut",
-      "operation": "pointCloud",
       "objects": [
        {
         "geometry": {
@@ -2265,7 +2240,6 @@
      "op": "execute",
      "input": {
       "layerId": "bulut",
-      "operation": "pointCloud",
       "objects": [
        {
         "geometry": {
@@ -2383,7 +2357,6 @@
      "op": "execute",
      "input": {
       "layerId": "bulut",
-      "operation": "pointCloud",
       "objects": [
        {
         "geometry": {
@@ -2446,7 +2419,6 @@
      "op": "execute",
      "input": {
       "layerId": "kilitli",
-      "operation": "pointCloud",
       "objects": [
        {
         "geometry": {

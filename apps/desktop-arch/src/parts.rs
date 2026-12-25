@@ -9,7 +9,6 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use iced::{Element, Task};
-use kentos_launch::Module;
 
 use crate::app::{App, Message};
 use crate::arch::{ArchDialogKind as K, ArchState, ArchUiState, Event, dialog};
@@ -22,14 +21,6 @@ use crate::unsaved_close::Answer;
 pub struct Architecture;
 
 impl ModuleParts for Architecture {
-    fn module(&self) -> Module {
-        Module::Architecture
-    }
-
-    fn profile(&self) -> &'static dyn crate::module_profile::ModuleProfile {
-        &crate::arch_profile::Architecture
-    }
-
     fn state(&self) -> Box<dyn Any> {
         Box::new(ArchUiState::default())
     }

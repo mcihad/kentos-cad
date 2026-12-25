@@ -12,12 +12,9 @@ pub(super) fn draw(frame: &mut Frame, piece: &Piece<'_>, halo: Color) {
     let m = || measure(piece.text, piece.font);
     let dx = match piece.anchor {
         Anchor::LeftBaseline => 0.0,
-        Anchor::CenterBaseline | Anchor::CenterMiddle => -m().width * k / 2.0,
+        Anchor::CenterBaseline => -m().width * k / 2.0,
     };
-    let dy = match piece.anchor {
-        Anchor::LeftBaseline | Anchor::CenterBaseline => -m().baseline * k,
-        Anchor::CenterMiddle => -piece.size / 2.0,
-    };
+    let dy = -m().baseline * k;
     let text = |position: Point, color: Color| canvas::Text {
         content: piece.text.to_owned(),
         position,
@@ -264,10 +261,6 @@ pub fn slot_of(spot: &LabelSpot) -> Slot {
     match spot {
         LabelSpot::Dimension { slot, .. }
         | LabelSpot::Text { slot, .. }
-        | LabelSpot::Placed { slot, .. }
-        | LabelSpot::PlacedLine { slot, .. }
-        | LabelSpot::PlacedLetter { slot, .. }
-        | LabelSpot::PlacedCallout { slot, .. }
         | LabelSpot::PieceText { slot, .. }
         | LabelSpot::PieceDimension { slot, .. }
         | LabelSpot::Line { slot, .. }

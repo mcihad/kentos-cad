@@ -120,15 +120,6 @@ pub(crate) fn rest(app: &mut App, at: [f64; 2]) {
     app.hover_card_due(app.selection.hover_version());
 }
 
-/// The GeoJSON window over the sample drawing (TUREF / TM36, like the file), the file read.
-fn geojson_window(app: &mut App) {
-    let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../fixtures/formats/v1/gis/kotlu.geojson");
-    app.picker = crate::app::Picker::File(path);
-    let task = app.run("file.import.geojson");
-    crate::files_testing::drive(app, task);
-}
-
 /// Geometri denetimi with its health check alone over the ground (docs/adr/9407 decision 14): the footpath's
 /// Eksik kot chosen, its two vertices without Zs ringed.
 fn missing_check(app: &mut App) {
@@ -263,7 +254,6 @@ pub(crate) fn scenes() -> Vec<Scene> {
             open(app, elevation_ground());
             rest(app, [52.0, 10.0]);
         }),
-        ("geojson-kotlu", geojson_window),
         ("kot-denetim-bulgu", missing_check),
         // Its button: the missing Zs filled along the path, the check run again.
         ("kot-denetim-onarildi", |app| {

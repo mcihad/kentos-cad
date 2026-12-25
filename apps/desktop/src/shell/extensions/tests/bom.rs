@@ -6,7 +6,7 @@ use super::*;
 #[test]
 fn an_installed_extensions_bill_of_materials_lists_its_locked_packages() {
     let dir = temp("malzeme");
-    let mut gis = app(&dir, Some(Module::Gis));
+    let mut gis = app(&dir);
     install(&mut gis, "vitrin.kek", super::demo::vitrin_package());
     let (text, file) = gis.extension_bom("tr.ornek.vitrin").expect("a list");
     assert!(

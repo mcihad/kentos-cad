@@ -1,4 +1,4 @@
-//! An extension's translations (plan/eklenti.md, the package: "`l10n/<dil>.json` manifest, şerit, panel ve form
+//! An extension's translations (the package: "`l10n/<dil>.json` manifest, şerit, panel ve form
 //! metinlerinin çevirileri"; ADIM 22's lesson "`l10n` anahtarları panel ve form metinlerine bağlanır"; docs/adr/8057
 //! §106).
 //!

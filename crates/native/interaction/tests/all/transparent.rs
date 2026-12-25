@@ -1,6 +1,6 @@
 //! Transparent tools through the session (docs/adr/0283): Kaydır, Pencere
 //! yakınlaştır, Mesafe ölç, Açı ölç and Koordinat oku run over a command
-//! without ending it, as AutoCAD's `'pan`, `'zoom` and `'dist`; the point
+//! without ending it (`'pan`, `'zoom`, `'dist`); the point
 //! calculator does too (docs/adr/0083). When they end, the command is back
 //! with its points, options, prompt, locks and preview as they were, and
 //! its preview follows the pointer again. A tool that writes is never one.

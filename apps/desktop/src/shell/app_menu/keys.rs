@@ -115,20 +115,15 @@ impl App {
         let run = |app: &App, id: &'static str| (Some(event(Event::Run(id))), app.menu_runs(id));
         match pane {
             // The formats the program lists, as the pane shows them (module_surfaces.rs).
-            Pane::Import => self
-                .shown_formats(&IMPORTS)
-                .map(|f| run(self, f.id))
-                .collect(),
-            Pane::Export => self
-                .shown_formats(&EXPORTS)
-                .map(|f| run(self, f.id))
-                .collect(),
+            Pane::Import => IMPORTS.iter().map(|f| run(self, f.id)).collect(),
+            Pane::Export => EXPORTS.iter().map(|f| run(self, f.id)).collect(),
             Pane::Overview => {
                 let mut rows: Vec<(Option<Message>, bool)> =
                     TILES.iter().map(|(id, ..)| run(self, id)).collect();
                 rows.extend(
-                    self.shown_recent()
-                        .into_iter()
+                    self.recent
+                        .list()
+                        .iter()
                         .take(RECENT)
                         .map(|r| (Some(event(Event::OpenRecent(r.path.clone()))), true)),
                 );

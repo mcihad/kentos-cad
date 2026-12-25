@@ -1,5 +1,4 @@
-//! Kısıtlar, the constraint editor (design §3.2, §11; the web's
-//! `ConstraintEditor`): which distances an item keeps when the paper
+//! Kısıtlar, the constraint editor (design §3.2, §11): which distances an item keeps when the paper
 //! changes, as a square drawing (the box, the item in it, a pin on each of
 //! its four sides and its two middle lines) and three lists (Yatay, Düşey,
 //! Göre). A click on a pin takes that side; Shift+click keeps both sides

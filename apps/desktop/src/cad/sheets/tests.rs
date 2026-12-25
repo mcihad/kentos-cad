@@ -1,5 +1,4 @@
 use iced::Size;
-use kentos_geometry_core::coords::Coords;
 use kentos_sheet_ui::questions::QuestionsMessage;
 use kentos_sheet_ui::{InspectorTab, Message as Sheet};
 
@@ -115,14 +114,14 @@ fn paper_at_the_project_scale_never_reuses_a_more_detailed_model_camera_index() 
         serde_json::from_value(serde_json::json!({"scale":100.,"rotation":0})).unwrap();
     let maps = SheetMaps::default();
     let copied = maps
-        .scaled(doc, &view, None, None, None, &[], None, &main)
+        .scaled(doc, &view, None, None, &[], None, &main)
         .expect("separate paper index despite equal project scale");
     let (_, paper) = copied.view.as_ref().unwrap();
     assert_eq!(paper.store().wall_view().detail, Detail::Schematic);
     assert_eq!(paper.store().wall_view().scale, 100.);
     main.set_screen_wall_scale(&doc.model, Some(10.));
     let again = maps
-        .scaled(doc, &view, None, None, None, &[], None, &main)
+        .scaled(doc, &view, None, None, &[], None, &main)
         .unwrap();
     assert!(
         Rc::ptr_eq(&copied, &again),
@@ -131,56 +130,10 @@ fn paper_at_the_project_scale_never_reuses_a_more_detailed_model_camera_index() 
     assert_eq!(doc.model.to_snapshot_v2(), before);
     main.set_screen_wall_scale(&doc.model, None);
     assert!(
-        maps.scaled(doc, &view, None, None, None, &[], None, &main)
+        maps.scaled(doc, &view, None, None, &[], None, &main)
             .is_none(),
         "matching ordinary paper index may still be shared"
     );
-}
-
-/// docs/adr/0636 §2: the copy a map at another scale draws from holds the rows round a bound layer's part too.
-#[test]
-fn a_copy_at_another_scale_takes_the_band() {
-    let drawing = serde_json::json!({
-        "format": "kentos.document", "version": 1, "name": "Bant",
-        "settings": {"srid": 5256, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2",
-            "angleUnit": "grad", "plotScale": 100, "workspace": "gis",
-            "sources": [{"id": "kaynak-1", "kind": "geopackage", "path": "/yok/komsu.gpkg", "table": "parsel",
-                         "layer": "parsel", "revision": "0".repeat(64), "digest": "0".repeat(64),
-                         "srid": 5256, "extent": [0.0, 0.0, 10.0, 10.0], "writable": true}]},
-        "origin": {"x": 0.0, "y": 0.0},
-        "layers": [{"id": "parsel", "name": "Parsel", "type": "layer", "visible": true, "locked": false,
-                    "expanded": true, "style": {"color": "fg", "lineType": "continuous", "lineWeight": 0.25},
-                    "children": []}],
-        "activeLayer": "parsel",
-        "entities": [{"kind": "text", "id": 1, "layerId": "parsel", "attrs": {}, "p": {"x": 5.0, "y": 5.0},
-                      "text": "101", "height": 0.25, "rotation": 0, "annotative": {"at": 100}}],
-        "styles": {"items": [], "categories": []}
-    });
-    let snapshot = kentos_commands::DocumentSnapshotV1::from_json(&drawing.to_string())
-        .expect("the drawing reads");
-    let doc = Document::new(snapshot, None).expect("opens");
-    let mut main = Spatial::new();
-    main.reload(&doc.model);
-    let square = kentos_geometry_core::entity::Shape::Polygon {
-        pts: Coords::plane(vec![
-            Vec2::new(10.0, 0.0),
-            Vec2::new(20.0, 0.0),
-            Vec2::new(20.0, 10.0),
-            Vec2::new(10.0, 10.0),
-        ]),
-        bulges: None,
-        holes: None,
-        parts: None,
-    };
-    main.set_ghosts("parsel", vec![(square, None)]);
-    let view: kentos_sheet::display::MapViewPrim =
-        serde_json::from_value(serde_json::json!({"scale": 200.0, "rotation": 0})).expect("a view");
-    let maps = SheetMaps::default();
-    let copy = maps
-        .scaled(&doc, &view, None, None, None, &[], None, &main)
-        .expect("a copy at 1:200");
-    let (_, spatial) = copy.view.as_ref().expect("its drawing");
-    assert_eq!(spatial.ghost_total(), 1);
 }
 
 /// docs/adr/8039 §2: a map on the screen showing a phase other than the drawing's draws from a copy whose walls
@@ -225,7 +178,7 @@ fn a_map_with_its_own_phase_draws_a_copy_cut_as_it_stands() {
     let maps = SheetMaps::default();
     let proposed = Some(kentos_commands::PhaseView::Proposed);
     let copy = maps
-        .scaled(&doc, &view, None, None, None, &[], proposed, &main)
+        .scaled(&doc, &view, None, None, &[], proposed, &main)
         .expect("a copy of its own");
     let (_, spatial) = copy.view.as_ref().expect("its drawing");
     assert_eq!(
@@ -236,7 +189,7 @@ fn a_map_with_its_own_phase_draws_a_copy_cut_as_it_stands() {
     // The drawing's own phase: no copy for it.
     let existing = Some(kentos_commands::PhaseView::Existing);
     assert!(
-        maps.scaled(&doc, &view, None, None, None, &[], existing, &main)
+        maps.scaled(&doc, &view, None, None, &[], existing, &main)
             .is_none()
     );
     assert_eq!(holes(&main), vec![(3.4, 4.6), (5.1, 5.7)]);
@@ -388,8 +341,7 @@ fn a_map_with_a_pattern_fill_goes_as_a_picture_and_the_window_says_why() {
     app.spatial.reload(&app.document.as_ref().unwrap().model);
     new_sheet(&mut app);
     let ways = app.sheets.pdf_ways(&app.sheet_painter());
-    // CBS's sheet has the map and its overview (a project not asked its type is CBS, docs/adr/0165).
-    assert_eq!(ways.len(), 2, "{ways:?}");
+    assert_eq!(ways.len(), 1, "{ways:?}");
     assert!(
         ways.iter()
             .all(|w| !w.vector && w.why == "Bina (desen dolgusu)"),
@@ -599,6 +551,8 @@ fn the_preflight_s_coordinate_system_fix_opens_the_project_s_settings() {
 #[test]
 fn a_map_keeps_inside_its_frame_and_writes_the_drawing_s_text() {
     let mut app = app_with_drawing();
+    // Its texts and dimensions are on Çizim, hidden in the file.
+    let _ = app.update(Message::Run("layer.showAll"));
     app.spatial.reload(&app.document.as_ref().unwrap().model);
     app.cad.sheet_maps.sync(app.document.as_ref());
     let doc = app.document.as_ref().unwrap();
@@ -607,12 +561,11 @@ fn a_map_keeps_inside_its_frame_and_writes_the_drawing_s_text() {
     let picture = |rotation: i32, labels: bool| {
         let view = kentos_sheet::display::MapViewPrim {
             annotation_scale: None,
+            // On the drawing's text (Çınar sokağı), large enough to read at the paper's own size.
             center: Some(GroundPoint {
-                x: (b.min_x + b.max_x) / 2.0,
-                y: (b.min_y + b.max_y) / 2.0,
+                x: 486_515.34,
+                y: 4_420_247.52,
             }),
-            // Large enough for the drawing's labels at the paper's own size (the
-            // parcel's name, the dimension's value: five pixels at least).
             scale: 250.0,
             rotation,
         };
@@ -695,8 +648,10 @@ fn a_map_keeps_inside_its_frame_and_writes_the_drawing_s_text() {
 /// drawn at (docs/adr/0533 §5): the same window on the ground, the same spots, the same texts; the PDF writes
 /// what the screen shows.
 #[test]
-fn a_map_s_labels_are_placed_the_same_on_the_screen_and_in_the_pdf() {
+fn a_map_s_texts_are_placed_the_same_on_the_screen_and_in_the_pdf() {
     let mut app = app_with_drawing();
+    // Its texts and dimensions are on Çizim, hidden in the file.
+    let _ = app.update(Message::Run("layer.showAll"));
     app.spatial.reload(&app.document.as_ref().unwrap().model);
     app.cad.sheet_maps.sync(app.document.as_ref());
     let doc = app.document.as_ref().unwrap();
@@ -704,9 +659,10 @@ fn a_map_s_labels_are_placed_the_same_on_the_screen_and_in_the_pdf() {
     let span = (b.max_x - b.min_x).max(b.max_y - b.min_y).max(1.0);
     let view = kentos_sheet::display::MapViewPrim {
         annotation_scale: None,
+        // On the drawing's text (Çınar sokağı).
         center: Some(GroundPoint {
-            x: (b.min_x + b.max_x) / 2.0,
-            y: (b.min_y + b.max_y) / 2.0,
+            x: 486_515.34,
+            y: 4_420_247.52,
         }),
         scale: 250.0,
         rotation: 0,
@@ -752,7 +708,7 @@ fn a_map_s_labels_are_placed_the_same_on_the_screen_and_in_the_pdf() {
         (camera, spots, texts)
     };
     let (screen, pdf, odd) = (lay(0.0007), lay(0.0035), lay(0.00123456789));
-    assert!(!screen.1.is_empty(), "the map has labels");
+    assert!(!screen.1.is_empty(), "the map has its text");
     for (what, got) in [("the PDF's size", &pdf), ("an odd zoom", &odd)] {
         assert_eq!(screen.0.width, got.0.width, "{what}: the window's width");
         assert_eq!(screen.0.height, got.0.height, "{what}: the window's height");
@@ -847,90 +803,23 @@ fn a_map_shows_the_drawing_from_the_drawing_pipeline_s_scene() {
     );
 }
 
-/// docs/adr/0802: a module's program gives the sheet mode its own catalog types. KentOS Mimari's new sheet is the
-/// architectural sheet and its gallery has no survey or zoning sheet; KentOS Harita's is a map sheet (not the ISO
-/// technical one) and its gallery has no building or CBS sheet; KentOS GIS's and kentos-cad's are as before.
+/// A new sheet is the architectural one, and the gallery begins with it and has the common sheets.
 #[test]
-fn each_programs_sheets_start_with_its_own_template_and_gallery() {
-    use kentos_launch::Module;
+fn a_new_sheet_is_the_architectural_one() {
     use kentos_sheet_ui::gallery::GalleryMessage;
-    let of = |program: Option<Module>| {
-        let mut app = app_with_drawing();
-        app.program = program;
-        let doc = app.document.as_mut().expect("a drawing");
-        let mut s = doc.model.settings().clone();
-        s.workspace =
-            Some(program.map_or(kentos_commands::Workspace::Cad, crate::program::type_of));
-        s.cad_work = program.and_then(|m| crate::program::works_of(m).first().copied());
-        doc.model.set_settings(s);
-        let ctx = app.sheet_context();
-        let mut d = kentos_sheet_ui::Designer::new(ctx.clone());
-        let _ = d.update(Sheet::Gallery(GalleryMessage::Open));
-        let shown: Vec<String> = d.gallery_cards().into_iter().map(|c| c.id).collect();
-        (
-            ctx.project_types,
-            d.profile().default_template.clone(),
-            shown,
-        )
-    };
-    use kentos_commands::ProjectType::*;
-    let (types, first, _) = of(None);
-    assert!(types.is_empty(), "kentos-cad: every type");
-    assert_eq!(
-        first, "sys:cad-teknik",
-        "kentos-cad's CAD drawing as before"
-    );
-
-    let (types, first, shown) = of(Some(Module::Architecture));
-    assert_eq!(types, [Architecture]);
-    assert_eq!(first, "sys:cad-mimari");
+    let app = app_with_drawing();
+    let mut d = kentos_sheet_ui::Designer::new(app.sheet_context());
+    let _ = d.update(Sheet::Gallery(GalleryMessage::Open));
+    let shown: Vec<String> = d.gallery_cards().into_iter().map(|c| c.id).collect();
+    assert_eq!(d.profile().default_template, "sys:cad-mimari");
     assert_eq!(
         shown.first().map(String::as_str),
         Some("sys:cad-mimari"),
         "{shown:?}"
     );
-    for id in [
-        "sys:aplikasyon-krokisi",
-        "sys:ifraz-paftasi",
-        "sys:imar-plani",
-        "sys:gis-tematik",
-    ] {
-        assert!(!shown.iter().any(|s| s == id), "{id}: {shown:?}");
-    }
     assert!(
         shown.iter().any(|s| s == "sys:genel-a3-yatay"),
         "the common ones: {shown:?}"
-    );
-
-    let (types, first, shown) = of(Some(Module::Map));
-    assert_eq!(types, [Cad, LandReadjustment, ZoningPlan, Subdivision]);
-    assert_eq!(first, "sys:genel-a3-yatay", "a map sheet");
-    for id in [
-        "sys:imar-plani",
-        "sys:ifraz-paftasi",
-        "sys:aplikasyon-krokisi",
-        "sys:genel-a3-yatay",
-    ] {
-        assert!(shown.iter().any(|s| s == id), "{id}: {shown:?}");
-    }
-    for id in ["sys:cad-mimari", "sys:gis-tematik", "sys:gis-atlas"] {
-        assert!(!shown.iter().any(|s| s == id), "{id}: {shown:?}");
-    }
-
-    // KentOS Yol's sheets are a road's (plan/road.md); its own templates come with its plan, profile and
-    // section sheets (Y10).
-    let (types, _, _) = of(Some(Module::Road));
-    assert_eq!(types, [Road]);
-
-    let (types, first, shown) = of(Some(Module::Gis));
-    assert_eq!(types, [Gis]);
-    assert_eq!(first, "sys:gis-tematik", "unchanged");
-    assert_eq!(&shown[..2], ["sys:gis-tematik", "sys:gis-atlas"]);
-    assert!(
-        !shown
-            .iter()
-            .any(|s| s == "sys:imar-plani" || s == "sys:cad-teknik"),
-        "{shown:?}"
     );
 }
 

@@ -1,4 +1,4 @@
-"""The ribbon's rules for both platforms: the key tips (letters, levels,
+"""The ribbon's rules: the key tips (letters, levels,
 keys), the quick access bar's menu and how a command is added or taken off,
 what a right click offers, and a split button's list (format in
 fixtures/shell/README.md; docs/specs/ribbon.md).
@@ -7,10 +7,9 @@ fixtures/shell/README.md; docs/specs/ribbon.md).
     python3 scripts/fixtures/ribbon_cases.py --check   # writes nothing; compares
 
 Writes fixtures/shell/v1/ribbon.json. The words and the offers are written
-here by hand; the tabs come from the desktop's ribbon (catalog/v1/ribbon.json,
-written by scripts/ui/ribbon.py), so the two cannot drift apart. Every answer
-below is worked out here, apart from the desktop's Rust, which reads the
-same file (the cancelled web app read it too).
+here by hand; the tabs come from the desktop's ribbon (catalog/v1/ribbon.json),
+so the two cannot drift apart. Every answer below is worked out here, apart from
+the desktop's Rust, which reads the same file.
 
 `--check` rebuilds the file in memory and compares it with the one on disk.
 """
@@ -20,7 +19,7 @@ import sys
 
 OUT = 'fixtures/shell/v1/ribbon.json'
 
-# ── Words and tables, as the web's ribbon has them ───────────────────
+# ── Words and tables ─────────────────────────────────────────────────
 
 QUICK_ACCESS = ['file.save', 'edit.undo', 'edit.redo']
 OFFERS = ['file.new', 'file.open', 'file.saveAs', 'edit.paste', 'view.zoomExtents', 'tool.zoomWindow', 'tool.pan', 'tools.options', 'view.theme.toggle']
@@ -47,23 +46,19 @@ SAMPLES = {
     'cannotStart': (['Daire', '3 nokta'], lambda t, l: f'“{t}: {l}” şu an başlatılamadı.'),
 }
 
-# The tab lists the key tip cases below were written with (the web's former CAD_RIBBON_TABS and GIS_RIBBON_TABS,
-# docs/adr/0165 §6): samples for the key tip rules, not today's ribbon. The tabs the file lists come from the desktop's
-# ribbon (`ribbon_tabs`).
+# The tab lists the key tip cases below are worked out for: samples for the key tip rules. The tabs
+# the file lists come from the desktop's ribbon (`ribbon_tabs`).
 SAMPLE_TABS = {
     'cad': [('file', 'Dosya'), ('home', 'Giriş'), ('insert', 'Ekle'), ('annotate', 'Açıklama'), ('modify', 'Değiştir'), ('view', 'Görünüm'), ('manage', 'Yönet'), ('output', 'Çıktı'), ('selection', 'Seçim')],
-    'gis': [('file', 'Dosya'), ('home', 'Giriş'), ('map', 'Harita'), ('data', 'Veri'), ('edit', 'Düzenle'), ('analysis', 'Analiz'), ('raster', 'Raster'), ('survey', 'Ölçme'), ('view', 'Görünüm'), ('output', 'Çıktı'), ('selection', 'Seçim')],
+    'mimari': [('file', 'Dosya'), ('home', 'Giriş'), ('arch', 'Mimari'), ('archDocs', 'Belge ve teslim'), ('insert', 'Ekle'), ('annotate', 'Açıklama'), ('modify', 'Değiştir'), ('view', 'Görünüm'), ('manage', 'Yönet'), ('output', 'Çıktı'), ('selection', 'Seçim')],
 }
 
-# A project type's tabs as the desktop's ribbon has them (catalog/v1/ribbon.json, written by scripts/ui/ribbon.py):
-# its own tabs, then the contextual tabs that open in it (a contextual tab with no `modes` opens in both).
+# The tabs as the desktop's ribbon has them (catalog/v1/ribbon.json): its own, then the contextual ones.
 RIBBON = json.loads(open('catalog/v1/ribbon.json', encoding='utf-8').read())
 
 
-def ribbon_tabs(mode):
-    own = [(t['id'], t['label'], False) for t in RIBBON['tabs'][mode]]
-    contextual = [(t['id'], t['label'], True) for t in RIBBON['contextual'] if mode in t.get('modes', [mode])]
-    return own + contextual
+def ribbon_tabs():
+    return [(t['id'], t['label'], False) for t in RIBBON['tabs']] + [(t['id'], t['label'], True) for t in RIBBON['contextual']]
 
 # ── Answers ─────────────────────────────────────────────────────────
 
@@ -200,8 +195,8 @@ def split_face(e):
 
 LETTERS = ['Çizim', 'İşlemler', 'Görünüm: ölçü', 'Değiştir', 'Kâğıt', 'ışık', 'I/O 2', 'Yeni proje', 'Kaydet…', '3 nokta', 'Aç–kapat']
 ASSIGNS = [
-    ('the tabs of the CBS type', [l for _, l in SAMPLE_TABS['gis'][:-1]], []),
-    ('one first letter each', ['Dosya', 'Giriş', 'Harita'], []),
+    ('the tabs of Mimari', [l for _, l in SAMPLE_TABS['mimari'][:-1]], []),
+    ('one first letter each', ['Dosya', 'Giriş', 'Mimari'], []),
     ('shared first letters get two, from the initials first', ['Yeni proje', 'Yapıştır', 'Yakınlaştır', 'Yay'], []),
     ('a reserved tip is never given', ['1. adım', 'Kaydet', 'Kes'], ['1', '2']),
     ('many look-alike labels all get two letters', [f'Komut {i}' for i in range(30)], ['1', '2']),
@@ -209,7 +204,7 @@ ASSIGNS = [
     ('the controls of a panel', ['Yapıştır', 'Kes', 'Panoya kopyala', 'Özgün koordinatlara yapıştır', 'Seç', 'Pencere yakınlaştır', 'Kaydır', 'Çizgi', 'Çoklu çizgi', 'Daire: Merkez, yarıçap', 'Daire: diğer seçenekler', 'Yay: 3 nokta', 'Yay: diğer seçenekler', 'Kapalı alan'], []),
 ]
 FIRST_LEVELS = [
-    (4, 'gis', False), (5, 'gis', True), (3, 'cad', False), (3, 'gis', False), (12, 'gis', False), (0, 'cad', True),
+    (4, 'mimari', False), (5, 'mimari', True), (3, 'cad', False), (3, 'mimari', False), (12, 'mimari', False), (0, 'cad', True),
 ]
 TIPS = ['1', '2', '3', 'D', 'GI', 'C', 'DE', 'H', 'GO', 'I', 'A', 'S']
 STEPS = [
@@ -281,14 +276,13 @@ LINE_TYPES = {'continuous': 'Sürekli', 'dashed': 'Kesikli', 'dashdot': 'Noktal�
 # DXF's other weights (group code 370) under Diğer kalınlıklar.
 LINE_WEIGHTS = [0.13, 0.18, 0.25, 0.35, 0.5, 0.7, 1.0, 1.4, 2.0]
 DXF_WEIGHTS = [0, 5, 9, 13, 15, 18, 20, 25, 30, 35, 40, 50, 53, 60, 70, 80, 90, 100, 106, 120, 140, 158, 200, 211]
-# The plot scales Ölçek offers (docs/adr/0205 §4): a CAD project's drawing scales, else the map scales (the new project
-# wizard's), with the current one in its place when it is none of them; each written as 1:N, N's thousands parted by a no-break space from 10 000 on.
+# The plot scales Ölçek offers (docs/adr/0205 §4): the drawing scales, with the current one in
+# its place when it is none of them; each written as 1:N, N's thousands parted by a no-break space from 10 000 on.
 CAD_SCALES = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000]
-GIS_SCALES = [500, 1000, 2000, 5000, 10000, 25000, 50000]
 
 
-def project_scales(cad, current):
-    out = list(CAD_SCALES if cad else GIS_SCALES)
+def project_scales(current):
+    out = list(CAD_SCALES)
     if current not in out:
         out = sorted(out + [current])
     return out
@@ -302,7 +296,7 @@ def scale_text(n):
     return '1:' + f'{n:,}'.replace(',', '\u00a0')
 
 
-SCALE_CASES = [(False, 1000), (True, 1), (True, 75), (False, 100000), (False, 2500), (True, 1000)]
+SCALE_CASES = [1, 75, 100000, 2500, 1000]
 # Every one-of-several view menu the same mark (docs/adr/9368).
 RADIO_PREFIXES = ('view.renderer.', 'view.symbols.', 'view.colorMode.', 'view.annotationSize.', 'view.lineWeightSize.', 'view.lineWeightScale.',
                   'workspace.')
@@ -334,8 +328,8 @@ file = {
     'texts': fill(dict(TEXTS)),
     'quickAccessFixed': QUICK_ACCESS,
     'quickAccessOffers': OFFERS,
-    'tabs': {mode: [{'id': tid, 'label': label, **({'contextual': True} if contextual else {})}
-                   for tid, label, contextual in ribbon_tabs(mode)] for mode in ('cad', 'gis')},
+    'tabs': {'cad': [{'id': tid, 'label': label, **({'contextual': True} if contextual else {})}
+                   for tid, label, contextual in ribbon_tabs()]},
     'keyTips': {
         'letters': [{'label': l, 'letters': letters_of(l)} for l in LETTERS],
         'assign': [{'title': t, 'labels': labels, 'reserved': reserved, 'tips': assign_key_tips(labels, reserved)} for t, labels, reserved in ASSIGNS],
@@ -355,8 +349,8 @@ file = {
         'weights': [{'mm': num(w), 'text': f'{w:.2f} mm'} for w in LINE_WEIGHTS],
         'moreWeights': [{'mm': num(h / 100), 'text': f'{h / 100:.2f} mm'} for h in DXF_WEIGHTS if h / 100 not in LINE_WEIGHTS],
         'scales': [
-            {'cad': cad, 'current': cur, 'offered': [{'denominator': s, 'text': scale_text(s)} for s in project_scales(cad, cur)]}
-            for cad, cur in SCALE_CASES
+            {'cad': True, 'current': cur, 'offered': [{'denominator': s, 'text': scale_text(s)} for s in project_scales(cur)]}
+            for cur in SCALE_CASES
         ],
     },
     'menuRows': [{'id': i, 'checked': c, 'expect': row_look(i, c)} for i, c in ROWS],

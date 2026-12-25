@@ -147,7 +147,7 @@ pub fn kentos_meaning(text: &str) -> Option<&'static str> {
 /// The ribbon's entry of a tool's method: its tool and option.
 pub fn method(id: &str, option: &str) -> Option<&'static Entry> {
     catalog()
-        .every_tab()
+        .tabs()
         .flat_map(|tab| tab.panels.iter())
         .flat_map(|panel| panel.items.iter())
         .filter_map(|item| match item {
@@ -287,14 +287,6 @@ impl App {
         command: &'static str,
         option: Option<&'static str>,
     ) -> Option<Task<Message>> {
-        // A module's program runs only its own commands (docs/adr/0802).
-        if let Some(why) = catalog()
-            .get(command)
-            .and_then(|c| self.not_offered(c.id, c.title))
-        {
-            self.error(why);
-            return Some(Task::none());
-        }
         self.remember(text);
         let task = match option.and_then(|option| method(command, option)) {
             Some(entry) => {

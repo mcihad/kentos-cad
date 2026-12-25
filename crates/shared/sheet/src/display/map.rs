@@ -3,7 +3,7 @@
 //! frame of another map. Turkish surveying conventions: Y is east, X north;
 //! labels are whole metres, Y on the top and bottom edges, X on the left and
 //! right ones along the edge, and the outside labels stay in the frame's
-//! label band, never in the next item (QGIS Q2).
+//! label band, never in the next item.
 
 use super::{Ctx, MapPrim, MapViewPrim, Note, Pen, Prim};
 use crate::display::RenderInputs;
@@ -58,7 +58,7 @@ impl MapFrame {
 }
 
 /// A map item's content corners on the ground (east, north, metres), clockwise from the content's top left, for a map
-/// with a fixed view and a centre; none for any other item (an atlas map shows a different ground on each page).
+/// with a fixed view and a centre; none for any other item.
 /// Pafta seti finds the sheets a change affects with them (docs/adr/0347 §1).
 pub fn fixed_corners(item: &Item) -> Option<[[f64; 2]; 4]> {
     let ItemKind::Map(m) = &item.kind else {
@@ -83,30 +83,14 @@ pub fn content_rect(item: &Item, m: &MapItem) -> RectUm {
     RectUm::new(r.left, r.top, r.width.max(1), r.height.max(1))
 }
 
-/// A map's frame as drawn: its view, or an atlas page's.
+/// A map's frame as drawn: its view. One that followed an older book's atlas has a scale and no place.
 pub(crate) fn frame_of(item: &Item, m: &MapItem, inputs: &RenderInputs) -> Option<MapFrame> {
     let (center, scale, view_rot) = match &m.view {
         MapView::Fixed(_) => {
             let f = crate::viewport::effective_fixed_view(item, &inputs.named_views).ok()?;
             (f.center, f.denominator(), f.rotation)
         }
-        MapView::Atlas(a) => {
-            let page = inputs
-                .atlas
-                .as_ref()
-                .and_then(|p| p.maps.iter().find(|v| v.item == item.id));
-            match page {
-                Some(v) => (Some(v.center), f64::from(v.scale.max(1)), v.rotation),
-                None => {
-                    let s = match &a.policy {
-                        AtlasScale::Fixed(f) => f.scale,
-                        AtlasScale::Predefined(p) => p.scales.first().copied().unwrap_or(1000),
-                        AtlasScale::Fit(_) => 1000,
-                    };
-                    (None, f64::from(s), a.rotation)
-                }
-            }
-        }
+        MapView::Atlas(a) => (None, f64::from(a.policy.denominator()), a.rotation),
     };
     Some(MapFrame {
         content: content_rect(item, m),
@@ -312,7 +296,7 @@ fn crossing(p: [f64; 2], d: [f64; 2], r: &RectUm, side: Side) -> Option<f64> {
 /// The most corners a clip has (`Clip::validate`).
 const CLIP_CORNERS: usize = 256;
 
-/// A ring on the map's ground as its clip (docs/adr/0638 §2): in the content frame's millionths, cut to the frame,
+/// A ring on the map's ground as its clip: in the content frame's millionths, cut to the frame,
 /// thinned (Douglas–Peucker, the tolerance doubled from a thousandth of the frame) to at most 256 corners. None when
 /// the ring has no ground, misses the frame or does not make a simple ring.
 pub(crate) fn feature_clip(mf: &MapFrame, ring: &[[f64; 2]]) -> Option<crate::clip::Clip> {
@@ -448,28 +432,20 @@ pub(crate) fn draw(ctx: &Ctx, it: &Item, m: &MapItem, pen: &mut Pen, notes: &mut
     if mf.center.is_none() {
         notes.push(Note {
             item: it.id.clone(),
-            code: "map_unplaced",
+            code: if matches!(m.view, MapView::Atlas(_)) {
+                "map_atlas"
+            } else {
+                "map_unplaced"
+            },
             detail: String::new(),
         });
     }
-    let clip_feature = (m.clip_to_atlas_feature)
-        .then(|| ctx.inputs.atlas.as_ref().map(|a| a.feature.id.clone()))
-        .flatten();
     let recipe = crate::viewport::linked_recipe(m, &ctx.inputs.named_views);
-    // Cut to the atlas object (docs/adr/0638 §2): its outline in place of the map's own shape; else to its linked
-    // view's area when the recipe crops (docs/adr/0781 §2).
-    let clip_shape = m
-        .clip_to_atlas_feature
-        .then_some(ctx.inputs.atlas.as_ref())
-        .flatten()
-        .and_then(|a| a.feature.outline.as_deref())
-        .and_then(|ring| feature_clip(mf, ring))
-        .or_else(|| {
-            recipe
-                .filter(|r| r.crop)
-                .and_then(|_| crate::viewport::linked_view(m, &ctx.inputs.named_views))
-                .and_then(|v| feature_clip(mf, &crate::viewport::view_ring(v)))
-        })
+    // Cut to its linked view's area when the recipe crops (docs/adr/0781 §2).
+    let clip_shape = recipe
+        .filter(|r| r.crop)
+        .and_then(|_| crate::viewport::linked_view(m, &ctx.inputs.named_views))
+        .and_then(|v| feature_clip(mf, &crate::viewport::view_ring(v)))
         .unwrap_or_else(|| m.clip.clone());
     let clip = {
         let c = rotate(r.center(), pen.center, pen.rot);
@@ -521,7 +497,6 @@ pub(crate) fn draw(ctx: &Ctx, it: &Item, m: &MapItem, pen: &mut Pen, notes: &mut
             .into_boxed_slice(),
         crs: m.crs.clone(),
         extent: mf.extent(),
-        clip_feature,
     }));
     pen.push_clip(r);
     if let Some(other) = &m.overview_of {
@@ -937,6 +912,77 @@ fn zebra_or_ticks(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::clip::{Clip, FULL};
+
+    /// The clip `ring` makes in a 200 × 150 mm frame at 1/5000 about 500 000, 4 400 000.
+    fn clip_of(ring: &[[f64; 2]]) -> Vec<[i32; 2]> {
+        let mf = MapFrame {
+            content: RectUm::new(20_000, 20_000, 200_000, 150_000),
+            center: Some(GroundPoint {
+                x: 500_000.0,
+                y: 4_400_000.0,
+            }),
+            scale: 5000.0,
+            view_rot: 0,
+            item_rot: 0,
+        };
+        let clip = feature_clip(&mf, ring).expect("a clip");
+        assert!(clip.validate().is_ok());
+        let Clip::Polygon { points } = clip else {
+            panic!("a polygon clip");
+        };
+        points
+    }
+
+    #[test]
+    fn a_ring_on_the_ground_is_the_map_s_clip() {
+        // The frame shows 1000 × 750 m: 100 m is a tenth across and 2/15 down, north up.
+        assert_eq!(
+            clip_of(&[
+                [500_000.0, 4_400_000.0],
+                [500_100.0, 4_400_000.0],
+                [500_100.0, 4_400_075.0],
+                [500_000.0, 4_400_075.0],
+            ]),
+            [
+                [500_000, 500_000],
+                [600_000, 500_000],
+                [600_000, 400_000],
+                [500_000, 400_000]
+            ]
+        );
+    }
+
+    #[test]
+    fn an_outline_of_many_corners_is_thinned_to_the_clip_s_limit() {
+        // A circle of 2000 corners.
+        let ring: Vec<[f64; 2]> = (0..2000)
+            .map(|k| {
+                let t = f64::from(k) / 2000.0 * std::f64::consts::TAU;
+                [
+                    500_000.0 + 300.0 * kentos_num::cos(t),
+                    4_400_000.0 + 300.0 * kentos_num::sin(t),
+                ]
+            })
+            .collect();
+        let points = clip_of(&ring);
+        assert!((32..=256).contains(&points.len()), "{}", points.len());
+    }
+
+    #[test]
+    fn an_outline_past_the_frame_is_cut_to_it() {
+        // An L whose arms run past the frame's right and top edges.
+        let points = clip_of(&[
+            [500_000.0, 4_400_000.0],
+            [504_000.0, 4_400_000.0],
+            [504_000.0, 4_400_050.0],
+            [500_050.0, 4_400_050.0],
+            [500_050.0, 4_404_000.0],
+            [500_000.0, 4_404_000.0],
+        ]);
+        assert_eq!(points.len(), 6, "{points:?}");
+        assert!(points.iter().flatten().all(|v| (0..=FULL).contains(v)));
+    }
 
     #[test]
     fn grid_intervals_are_ten_centimetres_on_paper() {

@@ -7,7 +7,6 @@ Satırlar arayüzün komutları, araçları ve araçların yöntemleridir; tamam
 
 - **semantic:** Ürün komutu kullanıcının verdiğini alır, sonucu kendisi hesaplar: Python ve MCP aynı işi yeniden hesaplamadan yapar.
 - **geometry:** Ürün komutu var ama sonucun geometrisini çağıran hesaplar: arayüz hesaplayıp yazdırır.
-- **processing:** İşlemler aracı: uygulamanın çalıştırıcısıyla; Python ve MCP'den cad.processing.run ile (ADR 0508), kendi anlamsal komutu yok.
 - **none:** Belgeyi ya da projeyi değiştirir ama ürün komutu yok: arayüz doğrudan yazar.
 - **query:** Yalnız okur ya da ölçer.
 - **session:** Görünüm, seçim, çizim yardımcısı ya da aracın adımı: oturumun durumu.
@@ -15,93 +14,50 @@ Satırlar arayüzün komutları, araçları ve araçların yöntemleridir; tamam
 
 ## Sayılar
 
-| Düzey | cad | shared | none | gis | Toplam |
-|---|---|---|---|---|---|
-| semantic | 312 | 259 | 49 | 52 | 672 |
-| geometry | 1 | 5 | 1 | 2 | 9 |
-| processing | 0 | 132 | 25 | 2 | 159 |
-| none | 0 | 15 | 3 | 2 | 20 |
-| query | 12 | 32 | 2 | 9 | 55 |
-| session | 24 | 81 | 60 | 11 | 176 |
-| host | 6 | 25 | 14 | 1 | 46 |
-| **toplam** | 355 | 549 | 154 | 79 | 1137 |
+| Düzey | ribbon | none | Toplam |
+|---|---|---|---|
+| semantic | 408 | 48 | 456 |
+| geometry | 1 | 0 | 1 |
+| none | 4 | 0 | 4 |
+| query | 18 | 1 | 19 |
+| session | 102 | 58 | 160 |
+| host | 14 | 12 | 26 |
+| **toplam** | 547 | 119 | 666 |
 
-Kapsam: `cad` yalnız CAD şeridinde, `gis` yalnız CBS şeridinde, `shared` ikisinde, `none` hiçbir şeritte (kısayol, menü,
-komut satırı).
+Kapsam: `ribbon` şeritte, `none` şeritte değil (kısayol, menü, komut satırı).
 
-## CAD tarafı: Python ve AI'ın arayüz gibi yapamadıkları
+## Python ve AI'ın arayüz gibi yapamadıkları
 
-CBS'ye özgü olmayan 1058 satırdan 39'i: geometry 7, none 18, processing 3, query 11.
+666 satırdan 9'i: geometry 1, none 4, query 4.
 
-### Sonucu çağıran hesaplar (geometry) — 7
+### Sonucu çağıran hesaplar (geometry) — 1
 
 | Öğe | Ad | Kapsam | Komut | Not |
 |---|---|---|---|---|
-| `cogo.update` | Kayıtlı ölçüleri çizimden yaz | shared | cad.entities.set |  |
-| `crs.points` | Nokta listesi içe aktar… | shared | cad.entities.create |  |
-| `tool.placeTextFile` | Metin dosyası yerleştir | cad | cad.entities.create `textFile` |  |
-| `tool.subdivide` | İfraz | none | — |  |
-| `tool.topology` | Topolojik temizlik | shared | cad.entities.edit `topology` |  |
-| `transform.edgematch` | Kenar eşleme… | shared | cad.entities.edit `edgematch` |  |
-| `transform.fit` | Vektör oturtma… | shared | cad.entities.transform | Dönüşüm araçta kontrol noktalarından çözülür. |
+| `tool.placeTextFile` | Metin dosyası yerleştir | ribbon | cad.entities.create `textFile` |  |
 
-### Ürün komutu yok (none) — 18
+### Ürün komutu yok (none) — 4
 
 | Öğe | Ad | Kapsam | Komut | Not |
 |---|---|---|---|---|
-| `analysis.volume` | Hacim hesabı… | none | — |  |
-| `data.compare` | Veri karşılaştır… | shared | — |  |
-| `field.send` | Cihaza gönder… | shared | — |  |
-| `file.export.geojson` | GeoJSON… | shared | — |  |
-| `file.export.gpx` | GPX… | shared | — |  |
-| `file.export.kml` | KML/KMZ… | shared | — |  |
-| `file.export.ncn` | Koordinat listesi (NCN, TXT, CSV)… | shared | — |  |
-| `file.export.pdf` | PDF pafta… | shared | — |  |
-| `file.import.gnss` | GNSS (GPX, NMEA)… | shared | — |  |
-| `file.import.ncn` | Koordinat listesi (NCN, TXT, CSV)… | shared | — |  |
-| `file.import.photos` | Konumlu fotoğraflar… | shared | — |  |
-| `file.print` | Yazdır ve pafta çıktısı… | shared | — |  |
-| `file.saveSelection` | Seçilenleri dosyaya kaydet… | shared | — |  |
-| `file.takeFrom` | Başka çizimden al… | shared | — |  |
-| `map.profile` | Boy kesit al… | none | — |  |
-| `map.sheet` | Pafta bölümlemesi… | none | — |  |
-| `pointcloud.vpcSave` | Sanal bulut olarak kaydet… | shared | — |  |
-| `topology.rules` | Topoloji kuralları | shared | — |  |
+| `file.export.pdf` | PDF pafta… | ribbon | — |  |
+| `file.print` | Yazdır ve pafta çıktısı… | ribbon | — |  |
+| `file.saveSelection` | Seçilenleri dosyaya kaydet… | ribbon | — |  |
+| `file.takeFrom` | Başka çizimden al… | ribbon | — |  |
 
-### Yalnız İşlemler'den (processing) — 3
+### Okuma, Python'da yok (query) — 4
 
 | Öğe | Ad | Kapsam | Komut | Not |
 |---|---|---|---|---|
-| `analysis.slope` | Eğim analizi… | none | — |  |
-| `map.contours` | Eşyükselti üret… | none | — |  |
-| `map.edgeLengths` | Kenar ölçülerini yaz… | shared | — |  |
+| `crs.query` | Koordinat oku | ribbon | — |  |
+| `data.search` | Veride ara | ribbon | — |  |
+| `tool.measure` | Mesafe ölç | ribbon | — | İki nokta arası uzunluk: noktalardan hesap; ölçme API'si nesne ister. |
+| `tool.measureAngle` | Açı ölç | ribbon | — |  |
 
-### Okuma, Python'da yok (query) — 11
-
-| Öğe | Ad | Kapsam | Komut | Not |
-|---|---|---|---|---|
-| `calc.stakeout` | Aplikasyon… | cad | — |  |
-| `cogo.check` | Kayıtlı ölçüleri denetle… | shared | — |  |
-| `crs.query` | Koordinat oku | shared | — |  |
-| `data.search` | Veride ara | shared | — |  |
-| `data.statistics` | Alan istatistikleri | shared | — |  |
-| `service.info` | Servis bilgisi | shared | — |  |
-| `tool.measure` | Mesafe ölç | shared | — | İki nokta arası uzunluk: noktalardan hesap; ölçme API'si nesne ister. |
-| `tool.measureAngle` | Açı ölç | shared | — |  |
-| `tool.readElevation` | Kot oku | shared | — |  |
-| `tool.stakeout` | Aplikasyon | none | — |  |
-| `tool.stationOffset` | Dik ayak ölç | shared | — |  |
-
-## Henüz çalışmayan CAD tarafı öğeleri — 9
+## Henüz çalışmayan öğeler — 3
 
 Kataloğun (`catalog/v1/desktop.json`) bekleyen dediği komutlar ve araçlar.
 
-- `analysis.volume` Hacim hesabı… (pending)
 - `file.export.pdf` PDF pafta… (pending)
 - `file.print` Yazdır ve pafta çıktısı… (pending)
-- `map.profile` Boy kesit al… (pending)
-- `map.sheet` Pafta bölümlemesi… (pending)
 - `sheet.grid` Karelaj (pending)
-- `tool.subdivide` İfraz (pending)
-- `workspace.disaster` Afet Analizi (pending)
-- `workspace.plan3d` 3D Plan (pending)

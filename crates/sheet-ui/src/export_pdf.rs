@@ -1,5 +1,4 @@
-//! The export window's PDF part (design §9a), in the web's words
-//! (`ui/sheet/exportPdf.ts`): which sheets go (this one, those chosen, all;
+//! The export window's PDF part (design §9a): which sheets go (this one, those chosen, all;
 //! a page each), GeoPDF (on where the project has a transverse Mercator
 //! system, else off and why), the drawing's layers as the viewer's layer
 //! list, how the maps go, the file's name; Kaydet or Yazdır.
@@ -18,7 +17,6 @@ use crate::designer::Designer;
 use crate::message::{Message, PdfMessage, PdfScope};
 use crate::painter::{MapPainter, MapRequest};
 
-/// The web's sentences (`PDF_TEXTS`).
 pub mod texts {
     pub const NO_CRS: &str =
         "Projenin koordinat sistemi yok: GeoPDF yazılamaz. Proje ayarlarından sistemi seçin.";

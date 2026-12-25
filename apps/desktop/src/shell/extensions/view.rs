@@ -56,18 +56,6 @@ fn record_line<'a>(r: &Record) -> Element<'a, Message> {
     words::line(mark(r.level), lines)
 }
 
-fn modules(m: &[kentos_extensions::manifest::Module]) -> String {
-    m.iter()
-        .map(|m| match m.id() {
-            "mimari" => "KentOS Mimari",
-            "harita" => "KentOS Harita",
-            "cbs" => "KentOS GIS",
-            _ => "KentOS Yol",
-        })
-        .collect::<Vec<_>>()
-        .join(", ")
-}
-
 fn kind_words(m: &Manifest) -> &'static str {
     match m.kind {
         kentos_extensions::manifest::ExtensionKind::Vertical => {
@@ -102,7 +90,7 @@ impl App {
                 .width(720.0)
                 .modal(msg(Event::Close));
         }
-        // The parts with their counts, the word and the program (browse.rs, D1).
+        // The parts with their counts, the word (browse.rs, D1).
         let counted: Vec<Counted> = Part::ALL.iter().map(|p| Counted(*p, x.count(*p))).collect();
         let selected = counted
             .iter()
@@ -110,14 +98,7 @@ impl App {
             .find(|c| c.0 == x.part)
             .unwrap_or(Counted(x.part, 0));
         let parts = Segmented::new(counted, selected, |c| msg(Event::Part(c.0)));
-        let programs = Select::new(
-            browse::PROGRAMS
-                .iter()
-                .map(|(_, words)| Choice::new(*words)),
-            browse::PROGRAMS.iter().position(|(m, _)| *m == x.program),
-            |i| msg(Event::ProgramFilter(i)),
-        );
-        // The report card's signals (docs/adr/8057 §88), beside the program: the three boxes on the right one width,
+        // The report card's signals (docs/adr/8057 §88), the two boxes on the right one width,
         // in one row with the parts (a second row broke the dialog's symmetry: the owner's word, 16 November). A box's
         // list opens wider than the box, so its words show whole.
         let signals = Select::new(
@@ -136,13 +117,11 @@ impl App {
                     .on_input(|t| msg(Event::Query(t)))
             )
             .width(width),
-            container(programs).width(width),
             container(signals).width(width),
         ]
         .spacing(10)
         .align_y(iced::Center);
-        let filtered =
-            !x.query.trim().is_empty() || x.program.is_some() || x.signal != browse::Signal::All;
+        let filtered = !x.query.trim().is_empty() || x.signal != browse::Signal::All;
         let empty = |part: Part| -> &'static str {
             if filtered {
                 return "Süzgeçle eşleşen eklenti yok.";
@@ -361,20 +340,17 @@ impl App {
             if let Some(d) = &m.description {
                 form = form.wide(label::caption(d.clone()));
             }
-            form = form
-                .field("Tür", label::body(kind_words(m)))
-                .field("Programlar", label::body(modules(&m.modules)))
-                .field(
-                    "Yayımcı",
-                    label::body(format!(
-                        "{}{}",
-                        m.authors.join(", "),
-                        m.publisher_id
-                            .as_ref()
-                            .map(|p| format!(" ({p})"))
-                            .unwrap_or_default()
-                    )),
-                );
+            form = form.field("Tür", label::body(kind_words(m))).field(
+                "Yayımcı",
+                label::body(format!(
+                    "{}{}",
+                    m.authors.join(", "),
+                    m.publisher_id
+                        .as_ref()
+                        .map(|p| format!(" ({p})"))
+                        .unwrap_or_default()
+                )),
+            );
             // Who wrote it when an agent did (docs/adr/8057 §76): KentOS's record, not the agent's word.
             if let Some(g) = &m.generated {
                 form = form.field("Yazan", label::body(g.words()));
@@ -506,21 +482,14 @@ impl App {
                 Some(msg(Event::Switch(id.clone(), other.clone()))),
             ));
         }
-        // Its tools', rules' and expression functions' examples (docs/adr/8057 §48, §75, §78): while one runs, the
-        // button waits.
+        // Its rules' examples (docs/adr/8057 §75): while one runs, the button waits.
         let rules_give = self
             .extensions
             .registry
             .as_ref()
             .and_then(|r| r.manifest(&id))
-            .is_some_and(|m| {
-                m.entrypoints.audits.iter().any(|a| a.examples.is_some())
-                    || m.entrypoints
-                        .expressions
-                        .iter()
-                        .any(|e| !e.examples.is_empty())
-            });
-        if e.enabled && (rules_give || !kentos_extension_tools::examples::of(&id).is_empty()) {
+            .is_some_and(|m| m.entrypoints.audits.iter().any(|a| a.examples.is_some()));
+        if e.enabled && rules_give {
             let running = self
                 .extensions
                 .trial
@@ -596,9 +565,7 @@ impl App {
         if let Some(d) = &entry.description {
             form = form.wide(label::caption(d.clone()));
         }
-        form = form
-            .field("Programlar", label::body(modules(&entry.modules)))
-            .field("Yayımcı", label::body(entry.authors.join(", ")));
+        form = form.field("Yayımcı", label::body(entry.authors.join(", ")));
         if let Some(g) = &entry.generated {
             form = form.field("Yazan", label::body(g.words()));
         }
@@ -868,7 +835,7 @@ fn on_this_computer<'a>(
     if !here.supported {
         return form.wide(Banner::warning(format!(
             "Eklentinin Python kilidi bu bilgisayarı ({computer}) desteklemiyor: Python ortamı burada hazırlanamaz, \
-             Python katkıları çalışmaz. Formlar, veri kaynakları ve şerit düğmeleri Python'suz çalışır."
+             Python katkıları çalışmaz. Paneller ve şerit düğmeleri Python'suz çalışır."
         )));
     }
     let named = |need: Need| -> Vec<String> {
@@ -973,7 +940,6 @@ fn review_form<'a>(p: &'a Pending, manifest: Option<&'a Manifest>) -> Element<'a
         }
         form = form
             .field("Tür", label::body(kind_words(m)))
-            .field("Programlar", label::body(modules(&m.modules)))
             .field("Yayımcı", label::body(m.authors.join(", ")));
         // An agent wrote it (docs/adr/8057 §76, plan D17): said before the user decides, as a plain fact.
         if let Some(g) = &m.generated {

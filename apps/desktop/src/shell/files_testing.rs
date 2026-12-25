@@ -365,11 +365,11 @@ pub fn import_drawing(app: &mut App, command: &'static str, path: PathBuf) {
     drive(app, task);
 }
 
-/// An app with the shared parcels drawing open (fixtures/processing/v1/parcels.kcad).
+/// An app with the shared parcels drawing open (fixtures/document/v1/parcels.kcad).
 pub fn app_with_parcels() -> App {
     let (mut app, _) = App::boot(None);
     let snapshot = kentos_commands::DocumentSnapshotV1::from_json(include_str!(
-        "../../../../fixtures/processing/v1/parcels.kcad"
+        "../../../../fixtures/document/v1/parcels.kcad"
     ))
     .expect("the parcels read");
     let doc = Document::new(snapshot, None).expect("the parcels open");

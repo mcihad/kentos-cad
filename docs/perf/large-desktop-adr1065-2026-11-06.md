@@ -1,6 +1,6 @@
 # Büyük karma 2B çizim: blokların uzak vekili (6 Kasım 2026)
 
-`plan/cad-advanced.md` CAD-ADV-19, [ADR 1065](../adr/1065-far-block-proxy.md). Ölçüm düzeni ve veri seti ADR 1062'ninkidir.
+`plan/cad-advanced.md` CAD-ADV-19, [ADR 1065](../adr/render.md). Ölçüm düzeni ve veri seti ADR 1062'ninkidir.
 Ham veri: [önce](large-desktop-adr1065-once-2026-11-06.json) (bu dalın vekilsiz ikilisi: `main` `a97b7eea2` + ADR
 1064'ün dalı), [sonra](large-desktop-adr1065-sonra-2026-11-06.json) (vekilli ikili, uygulamanın kendi ayarı). İkisi aynı
 makinede arka arkaya, aynı sabit izle; tablolar `scripts/perf/large_report.py` ile üretildi, elle sayı girilmedi.

@@ -76,10 +76,6 @@ fn sample(id: &str, uid: impl Fn(u32) -> String) -> Option<(&'static str, Value)
             "cad.layers.edit",
             json!({ "operation": "style", "layer": "duvar", "color": "#00AA00" }),
         ),
-        "layer-renderer" => (
-            "cad.layers.renderer",
-            json!({ "layer": "duvar", "renderer": { "type": "single", "symbols": { "fill": { "ref": "p-alan" } } } }),
-        ),
         "layer-flags" => (
             "cad.layers.set",
             json!({ "layer": "duvar", "operation": "locked", "value": true }),

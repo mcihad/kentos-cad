@@ -1,5 +1,5 @@
 //! The standard layers some tools write to, whatever layer is active:
-//! Parsel oluştur's `parsel`, Kot noktası's `kot` (docs/adr/0067). A drawing
+//! Kot noktası's `kot` (docs/adr/0067). A drawing
 //! without one (an imported plan, an older file) gets it as a new project
 //! has it (`kentos_project::new_project::standard_layer`), in the undo step of
 //! the object written to it; nothing stays when that object is refused.
@@ -17,8 +17,8 @@ pub struct Opened {
     what: &'static str,
 }
 
-/// Opens standard layer `id` when the drawing lacks it, for `what` (“parsel”,
-/// “kot noktası”); none when it is there. Err when the document refuses the
+/// Opens standard layer `id` when the drawing lacks it, for `what`
+/// (“kot noktası”); none when it is there. Err when the document refuses the
 /// layer, the refusal said.
 pub fn open_if_missing(
     id: &str,
@@ -39,13 +39,10 @@ pub fn open_in_step(
     if cx.doc.layers().get(id).is_some() {
         return Ok(None);
     }
-    let settings = cx.doc.settings();
-    let cad = settings.project_type() == Some(kentos_commands::Workspace::Cad);
-    let (name, style) =
-        match kentos_project::new_project::standard_layer(id, settings.plot_scale, cad) {
-            Some(node) => (node.name, node.style),
-            None => (id.to_owned(), NewLayer::layer(id).style),
-        };
+    let (name, style) = match kentos_project::new_project::standard_layer(id) {
+        Some(node) => (node.name, node.style),
+        None => (id.to_owned(), NewLayer::layer(id).style),
+    };
     let group = cx.doc.begin_group(step);
     let layer = NewLayer {
         id: Some(id.to_owned()),
@@ -60,17 +57,6 @@ pub fn open_in_step(
             Err(())
         }
     }
-}
-
-/// The name layer `id` has, or the one it is opened with when the drawing lacks it.
-pub fn name_of(id: &str, cx: &Context<'_>) -> String {
-    if let Some(layer) = cx.doc.layers().get(id) {
-        return layer.name.clone();
-    }
-    let settings = cx.doc.settings();
-    let cad = settings.project_type() == Some(kentos_commands::Workspace::Cad);
-    kentos_project::new_project::standard_layer(id, settings.plot_scale, cad)
-        .map_or_else(|| id.to_owned(), |node| node.name)
 }
 
 impl Opened {

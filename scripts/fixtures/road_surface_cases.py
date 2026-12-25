@@ -313,7 +313,7 @@ def refusals():
 
 def stress(n, path):
     """`--stress N FILE`: N random cases (points, crossing-free breaklines, sometimes a boundary and a void), for
-    `KENTOS_ROAD_STRESS=FILE cargo test -p kentos-road --test all stress -- --ignored` (not kept in the repo)."""
+    `KENTOS_ROAD_STRESS=FILE cargo test -p kentos-terrain --test all stress -- --ignored` (not kept in the repo)."""
     rnd = random.Random(9000)
     doc = {"cases": []}
 

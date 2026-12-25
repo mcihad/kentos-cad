@@ -6,8 +6,7 @@
  "source": "plan/architecture-advanced.md ADV-07; docs/adr/0776",
  "project": {
   "name": "Daire",
-  "workspace": "cad",
-  "coords": "local",
+  "srid": 0,
   "drawingUnit": "m",
   "plotScale": 100
  },

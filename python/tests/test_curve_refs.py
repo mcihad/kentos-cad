@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def drawing():
     raw = json.loads((ROOT / 'fixtures/interaction/v1/objects.kcad').read_text())
     raw['name'] = 'CAD-ADV-04 — Bağlı NURBS ölçüleri'
-    raw['settings'].update(workspace='cad', cadWork='architecture', srid=0,
+    raw['settings'].update(cadWork='architecture', srid=0,
                            drawingUnit='m', plotScale=10)
     raw['origin'] = dict(x=0, y=0)
     raw['entities'] = [

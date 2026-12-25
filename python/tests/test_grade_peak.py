@@ -1,5 +1,4 @@
-"""Eğimle kot ver's high or low point (`cad.entities.grade` with `ahead` and `back`, docs/adr/3380; plan/map-cad.md
-MAP-06) through the SDK, held by scripts/fixtures/grade_cases.py's own reading (no KentOS code in the expectations).
+"""Eğimle kot ver's high or low point (`cad.entities.grade` with `ahead` and `back`, docs/adr/3380) through the SDK, held by scripts/fixtures/grade_cases.py's own reading (no KentOS code in the expectations).
 
 On the shared cases' polyline (a straight edge, an arc edge; its first vertex at 850 m, its fourth at 851.25 m):
 

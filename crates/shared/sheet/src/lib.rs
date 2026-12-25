@@ -7,12 +7,10 @@
     deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)
 )]
 
-pub mod atlas;
 pub mod bind;
 pub mod book_transfer;
 pub mod cad;
 pub mod clip;
-pub mod cloud;
 pub mod create;
 pub mod details;
 pub mod display;
@@ -41,12 +39,10 @@ pub mod print_setup;
 pub mod profile;
 pub mod project;
 pub mod projection;
-pub mod road_sheets;
 pub mod scene;
 pub mod snap;
 pub mod style;
 pub mod svg;
-pub mod sync;
 pub mod template;
 pub mod text;
 pub mod units;

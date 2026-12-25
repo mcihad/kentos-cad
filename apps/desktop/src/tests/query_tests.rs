@@ -13,9 +13,7 @@ use crate::app::{App, Message};
 use crate::catalog::{Standing, catalog};
 use crate::files_testing::{app_with_drawing as sample, last_said};
 use crate::keys::KeyPress;
-use crate::tools_scenes::{
-    click, far_ground, islands_ground, open, run, station_ground, survey_ground, typed,
-};
+use crate::tools_scenes::{click, far_ground, islands_ground, open, run, survey_ground, typed};
 use crate::viewport::Event;
 
 /// The sample opened on a drawing area of 1000 × 800 logical pixels: what the visible
@@ -37,24 +35,13 @@ fn said(app: &App, mark: usize) -> Vec<String> {
         .lines()
         .skip(mark)
         .map(|l| l.text.clone())
-        .filter(|text| !text.trim_start().starts_with("Y "))
+        .filter(|text| !text.trim_start().starts_with("X "))
         .collect()
 }
 
 /// The prompt as the command line shows it.
 fn prompt(app: &App) -> String {
     app.session.prompt().text()
-}
-
-#[test]
-fn the_ribbons_command_starts_dik_ayak_olc_and_the_log_names_it() {
-    let mut app = app_with_drawing();
-    assert!(app.available("tool.stationOffset"));
-    run(&mut app, "tool.stationOffset");
-    assert_eq!(app.session.tool_id(), "stationOffset");
-    assert_eq!(app.log.last().map(|l| l.level), Some(Level::Command));
-    assert_eq!(last_said(&app), "Dik ayak ölç");
-    assert_eq!(prompt(&app), "Dik ayak ölç: hattın başına tıklayın (A)");
 }
 
 /// The chips are options of the prompt: pressed, they go in as if typed.
@@ -76,10 +63,7 @@ fn mesafe_olc_s_chip_makes_the_first_point_fixed_and_says_each_ray() {
     // The corners snap; the rays are measured from the first corner, in order.
     assert_eq!(
         said(&app, mark),
-        [
-            "1: 40.000 m, semt 100.0000 g",
-            "2: 40.000 m, semt 59.0334 g"
-        ]
+        ["1: 40.000 m, açı 0.0000 g", "2: 40.000 m, açı 40.9666 g"]
     );
     // The switch is the session's: another run starts with it on.
     run(&mut app, "tool.cancel");
@@ -123,31 +107,6 @@ fn alan_hesapla_measures_inside_a_region_and_alan_olarak_ciz_is_one_named_undo()
             .count(),
         before
     );
-}
-
-#[test]
-fn dik_ayak_olc_reads_a_point_against_the_line_into_the_log() {
-    let mut app = app_with_drawing();
-    open(&mut app, station_ground());
-    run(&mut app, "tool.stationOffset");
-    // The road's two ends; the parcel's corner, snapped, is 0.452 m right of it.
-    click(&mut app, [4.0, 8.0]);
-    click(&mut app, [54.0, 26.0]);
-    let mark = app.log.len();
-    click(&mut app, [22.0, 14.0]);
-    click(&mut app, [22.0, 30.0]);
-    assert_eq!(
-        said(&app, mark),
-        [
-            "Dik ayak 18.968 m, dik boy 0.452 m (sağda)",
-            "Dik ayak 24.388 m, dik boy 14.603 m (solda)"
-        ]
-    );
-    // Nothing is written.
-    assert!(!app.document.as_ref().expect("open").model.can_undo());
-    // Başka hat: the chip asks for a new start.
-    chip(&mut app, "H");
-    assert_eq!(prompt(&app), "Dik ayak ölç: hattın başına tıklayın (A)");
 }
 
 #[test]

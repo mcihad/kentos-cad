@@ -5,9 +5,7 @@
 //! and MCP. The shared cases are `fixtures/commands/v1/cad.entities.stretch.json`.
 //!
 //! Nothing is computed twice: each object's new shape is the shared core's
-//! (`stretch_entity`), the neighbours that follow are
-//! [`crate::topology_follow`]'s, and they are written through
-//! `cad.entities.edit`'s `stretch` operation ([`crate::edit`]).
+//! (`stretch_entity`), and they are written through `cad.entities.edit`'s `stretch` operation ([`crate::edit`]).
 //!
 //! What follows other objects does not stretch by itself (docs/adr/0297 §2):
 //! an associative hatch, a linked text and a dimension's tied points stay
@@ -36,12 +34,12 @@ use kentos_geometry_core::ops::stretch::stretch_entity;
 use kentos_geometry_core::store::Store;
 
 use crate::ExecutionContext;
+use crate::checks::slot;
 use crate::checks::{self, Stop, error};
 use crate::codes;
 use crate::edit;
 use crate::geometry::{edit_geometry, shape};
 use crate::geometry_store::store_of;
-use crate::topology_follow::{self, slot};
 
 /// The undo step's name: the tool's (docs/adr/0047).
 pub const LABEL: &str = "Esnet";
@@ -91,7 +89,6 @@ pub fn plan_with(
         return CommandResult::Completed {
             output: EntitiesStretchPlan {
                 stretched: Vec::new(),
-                followed: Vec::new(),
                 dependents: Vec::new(),
                 added: Vec::new(),
                 removed: Vec::new(),
@@ -103,12 +100,10 @@ pub fn plan_with(
     match edit::plan_in(doc, change) {
         CommandResult::Completed { output, warnings } => {
             let mut stretched = output.changed;
-            let mut followed = stretched.split_off(checked.stretched.min(stretched.len()));
-            let (dependents, added, removed) = carried(doc, scratch, &mut stretched, &mut followed);
+            let (dependents, added, removed) = carried(doc, scratch, &mut stretched);
             CommandResult::Completed {
                 output: EntitiesStretchPlan {
                     stretched,
-                    followed,
                     dependents,
                     added,
                     removed,
@@ -148,7 +143,6 @@ fn write_execute(
         return CommandResult::Completed {
             output: EntitiesStretched {
                 stretched: Vec::new(),
-                followed: Vec::new(),
                 dependents: Vec::new(),
                 revision: cx.doc.revision().to_string(),
             },
@@ -161,8 +155,7 @@ fn write_execute(
         match edit::plan_in(cx.doc, &change) {
             CommandResult::Completed { output, .. } => {
                 let mut stretched = output.changed;
-                let mut followed = stretched.split_off(checked.stretched.min(stretched.len()));
-                carried(cx.doc, &mut None, &mut stretched, &mut followed)
+                carried(cx.doc, &mut None, &mut stretched)
                     .0
                     .iter()
                     .filter_map(|e| cx.doc.uid(Slot(e.base().id)).map(|u| u.to_string()))
@@ -174,19 +167,14 @@ fn write_execute(
         Vec::new()
     };
     match edit::execute(cx, change) {
-        CommandResult::Completed { output, warnings } => {
-            let mut stretched = output.changed;
-            let followed = stretched.split_off(checked.stretched.min(stretched.len()));
-            CommandResult::Completed {
-                output: EntitiesStretched {
-                    stretched,
-                    followed,
-                    dependents,
-                    revision: output.revision,
-                },
-                warnings: [checked.warnings, warnings].concat(),
-            }
-        }
+        CommandResult::Completed { output, warnings } => CommandResult::Completed {
+            output: EntitiesStretched {
+                stretched: output.changed,
+                dependents,
+                revision: output.revision,
+            },
+            warnings: [checked.warnings, warnings].concat(),
+        },
         other => crate::trim::relay(other),
     }
 }
@@ -194,16 +182,7 @@ fn write_execute(
 struct Checked {
     /// The edit to write; none for a zero displacement.
     edit: Option<EntitiesEdit>,
-    /// How many of the edit's changes are the stretched objects (the neighbours' after them).
-    stretched: usize,
     warnings: Vec<CommandWarning>,
-}
-
-/// Why a topological edit that stops at a locked neighbour wrote nothing (docs/adr/1261); Köşe düzenle says the same.
-pub(crate) fn shared_locked(n: usize) -> String {
-    format!(
-        "Ortak sınır kilitli katmandaki {n} komşu nesneyle paylaşılıyor; hiçbir şey yazılmadı. Kilidi açın ya da Topolojik düzenleme › Kilitli komşuda durdur seçeneğini kapatın."
-    )
 }
 
 fn warning(code: &str, message: String, path: Option<String>) -> CommandWarning {
@@ -214,17 +193,15 @@ fn warning(code: &str, message: String, path: Option<String>) -> CommandWarning 
     }
 }
 
-/// The objects that follow the stretched and the neighbours (docs/adr/0297 §3), as they will be: a stretched or
-/// neighbour object that follows too is given as it ends where it is listed; the others are the answer.
+/// The objects that follow the stretched (docs/adr/0297 §3), as they will be: a stretched object that follows too is
+/// given as it ends where it is listed; the others are the answer.
 fn carried(
     doc: &Document,
     scratch: &mut Option<Document>,
     stretched: &mut [Entity],
-    followed: &mut [Entity],
 ) -> (Vec<Entity>, Vec<Entity>, Vec<String>) {
     let changes: Vec<(Slot, Entity)> = stretched
         .iter()
-        .chain(followed.iter())
         .map(|e| (Slot(e.base().id), e.clone()))
         .collect();
     let delta = doc.preview_followers_with(scratch, &changes, &[], &[]);
@@ -239,7 +216,7 @@ fn carried(
         return (Vec::new(), added, removed);
     }
     let mut at: HashMap<u32, Entity> = after.into_iter().map(|(s, e)| (s.0, e)).collect();
-    for e in stretched.iter_mut().chain(followed.iter_mut()) {
+    for e in stretched.iter_mut() {
         if let Some(ends) = at.remove(&e.base().id) {
             *e = ends;
         }
@@ -374,7 +351,7 @@ pub fn objects_in(
 
 fn check(doc: &Document, store: Option<&Store>, input: &EntitiesStretch) -> Result<Checked, Stop> {
     // The host's store when it keeps one, else one of the document: the window's
-    // objects and the neighbours are the shown ones.
+    // objects are the shown ones.
     let own;
     let store = match store {
         Some(s) => s,
@@ -383,87 +360,26 @@ fn check(doc: &Document, store: Option<&Store>, input: &EntitiesStretch) -> Resu
             &own
         }
     };
-    let (window, targets, mut warnings) = found(doc, store, input)?;
+    let (window, targets, warnings) = found(doc, store, input)?;
     if input.dx == 0.0 && input.dy == 0.0 {
         return Ok(Checked {
             edit: None,
-            stretched: 0,
             warnings,
         });
     }
     let mut changes = Vec::with_capacity(targets.len());
-    let mut edits = Vec::with_capacity(targets.len());
     for s in &targets {
         let Some(e) = doc.get(*s) else { continue };
         let Moved::To(after) = moves(doc, e, &window, input.dx, input.dy) else {
             continue;
         };
-        let after = *after;
-        let (Some(uid), Some(geometry)) = (doc.uid(*s), edit_geometry(after.clone())) else {
+        let (Some(uid), Some(geometry)) = (doc.uid(*s), edit_geometry(*after)) else {
             continue;
         };
         changes.push(EntityEdit::Update {
             uid: uid.to_string(),
             geometry,
         });
-        edits.push((*s, shape(e), after));
-    }
-    let stretched = changes.len();
-    // The vertices inside a stretched edge go with it (docs/adr/3400), the other stretched objects' among them: their
-    // writes take the carried places, so a T junction two of them share is not split.
-    let follow = match input.topology {
-        Some(topology) => {
-            let (extra, _) =
-                topology_follow::inside_edges(doc, store, topology.points, &edits, true);
-            for (slot, shape) in topology_follow::carry_edited(&edits, &extra, topology.points) {
-                let Some(k) = edits.iter().position(|(s, ..)| *s == slot) else {
-                    continue;
-                };
-                let (Some(uid), Some(geometry)) = (doc.uid(slot), edit_geometry(shape.clone()))
-                else {
-                    continue;
-                };
-                edits[k].2 = shape;
-                changes[k] = EntityEdit::Update {
-                    uid: uid.to_string(),
-                    geometry,
-                };
-            }
-            topology_follow::neighbours_with(doc, store, topology.points, &edits, &extra)
-                .map(|n| (topology, n))
-        }
-        None => None,
-    };
-    if let Some((topology, n)) = follow {
-        // Kilitli komşuda durdur (docs/adr/1261): the boundary is not split; nothing is written.
-        if topology.stop_on_locked && n.locked > 0 {
-            return Err(Stop::failed(error(
-                codes::SHARED_BOUNDARY_LOCKED,
-                shared_locked(n.locked),
-                Some("topology".into()),
-            )));
-        }
-        changes.extend(n.changes);
-        if n.locked > 0 {
-            warnings.push(warning(
-                codes::NEIGHBOUR_LOCKED,
-                format!(
-                    "Kilitli katmandaki {} komşu nesne değişmedi; ortak sınır ayrıldı.",
-                    n.locked
-                ),
-                None,
-            ));
-        }
-        if n.invalid > 0 {
-            warnings.push(warning(
-                codes::NEIGHBOUR_INVALID,
-                format!(
-                    "{} komşu nesne geçersiz kalacağı için değişmedi (açık yolda 2'den, halkada 3'ten az köşe).",
-                    n.invalid
-                ),
-                None,
-            ));
-        }
     }
     Ok(Checked {
         edit: Some(EntitiesEdit {
@@ -472,7 +388,6 @@ fn check(doc: &Document, store: Option<&Store>, input: &EntitiesStretch) -> Resu
             mixed_dimensions: None,
             expected_revision: None,
         }),
-        stretched,
         warnings,
     })
 }

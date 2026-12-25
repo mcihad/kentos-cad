@@ -26,7 +26,7 @@ mod tests;
 use iced::window;
 use iced::{Point, Size};
 
-pub(crate) use memory::Memory;
+pub use memory::Memory;
 pub(crate) use surface::{OwnWindow, placed};
 
 /// What a secondary window shows: one name per window that can be taken out of the main window.
@@ -76,17 +76,17 @@ pub(crate) enum Focus {
 
 /// An open secondary window.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) struct Secondary {
-    pub(crate) id: window::Id,
-    pub(crate) surface: Surface,
+pub struct Secondary {
+    pub id: window::Id,
+    pub surface: Surface,
     /// The platform has made it (`window::open`'s answer). Until then it is not closed: a close waits for it, else
     /// the window would be made after its close and stay open with nothing in it.
-    pub(crate) opened: bool,
+    pub opened: bool,
 }
 
 /// The program's windows.
 #[derive(Debug, Default)]
-pub(crate) struct Windows {
+pub struct Windows {
     /// The main window, opened at start. None without a window (tests, snapshots, the trace player): then every id
     /// that is not a secondary window's is the main window's, as it was with one window.
     main: Option<window::Id>,
@@ -98,7 +98,7 @@ pub(crate) struct Windows {
     /// The surfaces whose work is in the main window for now (a field picked on the drawing).
     away: Vec<Surface>,
     /// What each surface remembers: whether it opens apart, its size and its place.
-    pub(crate) memory: Memory,
+    pub memory: Memory,
 }
 
 /// What the windows say.
@@ -123,7 +123,7 @@ pub enum Event {
 
 impl Windows {
     /// The main window, opened at start.
-    pub(crate) fn set_main(&mut self, id: window::Id) {
+    pub fn set_main(&mut self, id: window::Id) {
         self.main = Some(id);
     }
 
@@ -145,7 +145,7 @@ impl Windows {
     }
 
     /// The window showing `surface`.
-    pub(crate) fn of(&self, surface: Surface) -> Option<Secondary> {
+    pub fn of(&self, surface: Surface) -> Option<Secondary> {
         self.open.iter().find(|w| w.surface == surface).copied()
     }
 

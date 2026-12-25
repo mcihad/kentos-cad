@@ -1,4 +1,4 @@
-//! Eleman tipleri (docs/adr/8106; plan/bim-plan.md BIM-12): the project's column, beam, slab, roof, railing and stair
+//! Eleman tipleri (docs/adr/8106): the project's column, beam, slab, roof, railing and stair
 //! types, a setting the drawing keeps in its undo history, written in the step with the elements that follow them so
 //! undo gives both back; and the rule that keeps an element's exceptions true whatever edits it.
 

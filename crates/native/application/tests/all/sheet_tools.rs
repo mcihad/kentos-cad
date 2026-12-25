@@ -24,7 +24,11 @@ fn full_sheet_read_returns_the_book_templates_and_opt_in_bytes_without_editing()
     assert_eq!(output.book.unwrap(), serde_json::to_value(&book).unwrap());
     assert_eq!(output.pictures.unwrap(), doc.sheets().unwrap().pictures);
     let templates = output.templates.unwrap();
-    assert!(templates.len() >= 10);
+    assert_eq!(
+        templates.len(),
+        kentos_sheet::template::system_templates().len()
+    );
+    assert!(!templates.is_empty());
     for template in templates {
         let t: kentos_sheet::template::Template = serde_json::from_value(template).unwrap();
         kentos_sheet::template::validate_template(&t, true).unwrap();

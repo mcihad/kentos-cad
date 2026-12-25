@@ -1,6 +1,6 @@
 # Mahal proje listeleri ve açık kat öneki — 26 Ekim 2026
 
-[ADR0690](../../adr/0690-project-room-choices.md); ARCH-SPACE-02'nin liste/önek
+[ADR0690](../../adr/mimari-mahal-ruhsat.md); ARCH-SPACE-02'nin liste/önek
 dilimi. Bu liste/önek diliminin kabulü tamamlandı; genel mimari matris kapanmış değildir.
 
 ## Davranış ve uyumluluk

@@ -1575,7 +1575,7 @@ fn shape(entity: &Entity) -> Shape {
             opacity: i.image.opacity,
             z: i.image.z,
         },
-        // A raster (docs/adr/0204): its frame, the raster pass's paint.
+        // A raster of an older file (docs/adr/0204): its frame is drawn, its pixels are not.
         Entity::Raster(r) => {
             Shape::Raster {
                 affine: r.raster.affine,
@@ -1636,7 +1636,7 @@ fn shape(entity: &Entity) -> Shape {
         | Entity::Railing(_)
         | Entity::Tag(_)
         | Entity::ViewMark(_) => kentos_native_style::entity_shape(entity),
-        // A point cloud (docs/adr/0207): its plan, the points pass's paint.
+        // A point cloud of an older file (docs/adr/0207): its plan is drawn, its points are not.
         Entity::PointCloud(c) => Shape::PointCloud {
             bounds: c.cloud.bounds,
             count: c.cloud.count as f64,

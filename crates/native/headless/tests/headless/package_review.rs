@@ -1,4 +1,4 @@
-//! Gelen paketi incele (docs/adr/8104; plan/bim-plan.md BIM-18's first acceptance): KentOS's own package (the declared
+//! Gelen paketi incele (docs/adr/8104): KentOS's own package (the declared
 //! section building published with its BIM part, TUREF / TM36) passes the administration's review on EPSG:5256; another
 //! program's open model (buildingSMART's IFC 4.3 architecture sample) is opened alone; the package broken on purpose
 //! (scripts/fixtures/review_packages.py: the model on TM33, the east wall without its fire rating, the ground floor's

@@ -1,4 +1,4 @@
-//! `cad.images.edit` v1 (docs/adr/0350 §1; plan/cad.md `CAD-REF-16`): an image's source changed. Göm reads linked
+//! `cad.images.edit` v1 (docs/adr/0350 §1): an image's source changed. Göm reads linked
 //! images' files into the project's library and makes them embedded; Yeniden bağla points images at another file. Each
 //! is one undo step, whole or not at all; the frame, turn, clip and opacity stay.
 

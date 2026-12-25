@@ -1,4 +1,4 @@
-//! The contract's point with its Z (docs/adr/9407 §5 and decision 16, plan/geometri.md GM-26): `{x, y, z?}`, the wire
+//! The contract's point with its Z (docs/adr/9407 §5 and decision 16): `{x, y, z?}`, the wire
 //! type `Coord`.
 //!
 //! An object's elevations are in its points. A list of points is one: a path's vertices (a hole's and a part's each
@@ -21,8 +21,6 @@ use std::fmt;
 use serde::de::{self, SeqAccess, Visitor};
 use serde::ser::SerializeSeq;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 use super::Vec2;
 
@@ -32,7 +30,6 @@ type Placed = (Vec<Vec2>, Option<Vec<Option<f64>>>);
 
 /// A point as the contract writes it: x east (Y, sağa), y north (X, yukarı), z up, in the project's units (m).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct Coord {
     pub x: f64,
@@ -44,7 +41,6 @@ pub struct Coord {
         with = "crate::cad_properties::nullable",
         skip_serializing_if = "Option::is_none"
     )]
-    #[cfg_attr(feature = "ts", ts(optional, as = "Option<Option<f64>>"))]
     #[cfg_attr(
         feature = "schema",
         schemars(with = "Option<f64>", extend("x-unit" = "elevation"))

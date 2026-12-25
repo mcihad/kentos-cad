@@ -1,4 +1,4 @@
-//! `cad.form.answer` v1 (“Kontrol formunun cevapları”, docs/adr/8077; plan/bim-plan.md BIM-14): the author's
+//! `cad.form.answer` v1 (“Kontrol formunun cevapları”, docs/adr/8077): the author's
 //! answers to the model quality control form's questions KentOS leaves to them (Dijital Proje Yön. EK-9 Tablo 9.1: the
 //! file size, the development level, the area tables), kept in the drawing (`settings.arch.formAnswers`): the printed
 //! form and the BIM package's publication read them. Each change names its question: Evet or Hayır with a note, or null

@@ -158,20 +158,13 @@ fn the_mark_is_the_open_drawings_only() {
 }
 
 #[test]
-fn a_cad_project_words_and_reads_the_coordinate_as_x_then_y() {
-    let cad = DRAWING.replace("\"workspace\": \"gis\"", "\"workspace\": \"cad\"");
-    assert_ne!(cad, DRAWING, "the drawing is a CBS one");
-    let mut app = app_on(&cad);
+fn a_coordinate_reads_as_x_then_y() {
+    let mut app = opened();
     let _ = app.run("data.search");
-    let f = app.format();
-    assert!(f.axes_text(texts::PLACEHOLDER).ends_with("ya da X,Y"));
-    assert!(f.axes_text(texts::SEARCH_HINT).contains("(X,Y)"));
-    assert!(f.axes_text(texts::NO_QUERY).contains("X,Y yazarsanız"));
-    // East first in both types: only its name changes.
+    assert!(texts::PLACEHOLDER.ends_with("ya da X,Y"));
+    assert!(texts::SEARCH_HINT.contains("(X,Y)"));
+    assert!(texts::NO_QUERY.contains("X,Y yazarsanız"));
     typed(&mut app, "487010,4420005");
     let at = app.data_place().expect("a place");
     assert_eq!((at.x, at.y), (487010.0, 4420005.0));
-    // A CBS project keeps the surveyor's Y,X.
-    let gis = app_on(DRAWING).format();
-    assert!(gis.axes_text(texts::PLACEHOLDER).ends_with("ya da Y,X"));
 }

@@ -12,8 +12,6 @@
 //! The independent reference is `scripts/fixtures/annotative_cases.py`.
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 use crate::{Entity, TextShift, Vec2};
 
@@ -24,7 +22,6 @@ pub const MAX_ANNOTATIVE_SCALE: f64 = 1.0e6;
 
 /// An object's scales (docs/adr/0323 §1).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Annotative {
@@ -33,7 +30,6 @@ pub struct Annotative {
     pub at: f64,
     /// The other scales it takes part in, ascending, each with what it sets apart.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<AnnotativeScale>>", optional))]
     pub scales: Vec<AnnotativeScale>,
 }
 
@@ -41,7 +37,6 @@ pub struct Annotative {
 /// own values; a field not given is the object's own (`textShift` scaled with
 /// the height).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AnnotativeScale {
@@ -50,22 +45,18 @@ pub struct AnnotativeScale {
     pub scale: f64,
     /// A text's point; a leader's landing start (its last point: the points after the arrow's tip move with it).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub point: Option<Vec2>,
     /// A text's or a leader's note's direction, degrees counter-clockwise from east.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "deg")))]
     pub rotation: Option<f64>,
     /// A dimension's line offset.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub offset: Option<f64>,
     /// A dimension's value moved from its place (0 and 0: in its place).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub text_shift: Option<TextShift>,
 }
 

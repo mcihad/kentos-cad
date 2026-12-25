@@ -43,7 +43,7 @@ use crate::elevation;
 use crate::geometry::entity_of;
 use crate::widths;
 
-// Parts of this file in their own files (plan/bakim.md BK-40), at their old paths.
+// Parts of this file in their own files, at their old paths.
 #[path = "edit/resolved.rs"]
 mod resolved;
 use resolved::*;
@@ -299,9 +299,6 @@ fn write_execute(
             .collect();
         doc.update_many(changes, label);
         let slots = doc.add_many(checked.created, label)?;
-        let records = lineage_records(doc, &checked.lineage, &changed_uids, &slots, label);
-        // The records are made from the edit's own uids: none breaks the rules.
-        let _ = doc.note_lineage(&records, label);
         Ok::<_, kentos_domain::SlotsExhausted>(slots)
     });
     let slots = match written {
@@ -377,10 +374,6 @@ pub fn label(operation: EditOperation) -> &'static str {
         // Okunur yap and Bul ve değiştir (docs/adr/0145).
         EditOperation::Readable => "Okunur yap",
         EditOperation::ReplaceText => "Bul ve değiştir",
-        // Topolojik temizlik (docs/adr/0148).
-        EditOperation::Topology => "Topolojik temizlik",
-        // Kenar eşleme (docs/adr/0159).
-        EditOperation::Edgematch => "Kenar eşle",
         // Biçim değiştir, Sürdür and the holes (docs/adr/0173).
         EditOperation::Reshape => "Biçim değiştir",
         EditOperation::Continue => "Sürdür",
@@ -394,23 +387,10 @@ pub fn label(operation: EditOperation) -> &'static str {
         EditOperation::TableUpdate => "Tabloyu güncelle",
         EditOperation::EdgeShift => "Paralel kaydır",
         EditOperation::ImageClip => "Resmi kırp",
-        // Raster stili and Raster oturt (docs/adr/0204 §9).
-        EditOperation::RasterStyle => "Raster stili",
-        EditOperation::RasterGeoref => "Raster oturt",
-        // Nokta bulutu stili (docs/adr/0207 §10).
-        EditOperation::PointCloudStyle => "Nokta bulutu stili",
-        EditOperation::PointCloudPlace => "Bulutu konumla",
         // Eğri boyunca yazı (docs/adr/0196 §4).
         EditOperation::TextPath => "Eğriye oturt",
         EditOperation::TextTurn => "Doğrultuya döndür",
         EditOperation::TextStraighten => "Düzleştir",
-        EditOperation::RoadJunctions => "Kavşak temizle",
-        EditOperation::MedianClose => "Refüj kapat",
-        // Topoloji sekmesinin düzeltmeleri (docs/adr/0202 §4).
-        EditOperation::TopologyFix => "Topoloji düzelt",
-        // Ağ dengelemelerinin Çizime yaz'ı (docs/adr/0203 §8).
-        EditOperation::NetworkAdjust => "Yatay ağ dengelemesi",
-        EditOperation::LevelAdjust => "Kot ağı dengelemesi",
         // Ölçek ya da genel yükseklik değişince izleyenler (docs/adr/0205 §3).
         EditOperation::AnnotationScale => "Yazı yüksekliklerini uydur",
         // cad.entities.vertex's width (docs/adr/0288).
@@ -434,8 +414,6 @@ struct Checked {
     removed: Vec<(Slot, String)>,
     /// That elevations were lost (docs/adr/0142).
     warnings: Vec<CommandWarning>,
-    /// What the split and merged pieces came from (docs/adr/0598 §2): each piece with its parents' uids.
-    lineage: Vec<(Piece, Vec<String>, kentos_commands::LineageOperation)>,
 }
 
 /// The id a change names and the field that holds it: `uid`, or `from` for an `add`.
@@ -627,104 +605,6 @@ fn follow_policies(
             }
         }
     }
-}
-
-/// What the edit's pieces came from (docs/adr/0598 §2): a split's pieces other than its object itself have the
-/// object as their parent; a merge's object has the others merged into it (and its object, when it is new).
-fn lineage_of(
-    doc: &Document,
-    operation: EditOperation,
-    checked: &Checked,
-    pieces: &[(Piece, Slot)],
-    gone: &[(Slot, std::collections::BTreeMap<String, String>)],
-) -> Vec<(Piece, Vec<String>, kentos_commands::LineageOperation)> {
-    use kentos_commands::LineageOperation;
-    let uid_of = |slot: Slot| doc.uid(slot).map(|u| u.to_string());
-    let child_uid = |p: Piece| match p {
-        Piece::Changed(i) => Some(checked.changed[i].uid.clone()),
-        Piece::Created(_) => None,
-    };
-    let mut out = Vec::new();
-    if matches!(
-        operation,
-        EditOperation::AreaSplit
-            | EditOperation::Split
-            | EditOperation::Break
-            | EditOperation::PartsSplit
-    ) {
-        let mut sources: Vec<Slot> = Vec::new();
-        for (_, s) in pieces {
-            if !sources.contains(s) {
-                sources.push(*s);
-            }
-        }
-        for source in sources {
-            let at: Vec<Piece> = pieces
-                .iter()
-                .filter(|(_, s)| *s == source)
-                .map(|(p, _)| *p)
-                .collect();
-            let Some(parent) = uid_of(source).filter(|_| at.len() >= 2) else {
-                continue;
-            };
-            for p in at {
-                if child_uid(p).as_deref() != Some(parent.as_str()) {
-                    out.push((p, vec![parent.clone()], LineageOperation::Split));
-                }
-            }
-        }
-    }
-    if matches!(
-        operation,
-        EditOperation::AreaUnion | EditOperation::Join | EditOperation::PartsJoin
-    ) && !gone.is_empty()
-        && let [(piece, source)] = pieces
-    {
-        let child = child_uid(*piece);
-        let mut parents: Vec<String> = Vec::new();
-        for slot in std::iter::once(*source).chain(gone.iter().map(|(s, _)| *s)) {
-            if let Some(u) = uid_of(slot)
-                && Some(&u) != child.as_ref()
-                && !parents.contains(&u)
-            {
-                parents.push(u);
-            }
-        }
-        if !parents.is_empty() {
-            out.push((*piece, parents, LineageOperation::Merge));
-        }
-    }
-    out
-}
-
-/// The records of `plan` once the edit's new pieces have their slots (`created`, in the edit's order).
-fn lineage_records(
-    doc: &Document,
-    plan: &[(Piece, Vec<String>, kentos_commands::LineageOperation)],
-    changed: &[String],
-    created: &[Slot],
-    label: &str,
-) -> Vec<kentos_commands::LineageRecord> {
-    let id = |text: &str| kentos_commands::EntityId::parse(text);
-    plan.iter()
-        .filter_map(|(piece, parents, operation)| {
-            let child = match piece {
-                Piece::Changed(i) => id(changed.get(*i)?)?,
-                Piece::Created(i) => id(&doc.uid(*created.get(*i)?)?.to_string())?,
-            };
-            let parents: Vec<_> = parents
-                .iter()
-                .filter_map(|p| id(p))
-                .filter(|p| *p != child)
-                .collect();
-            (!parents.is_empty()).then(|| kentos_commands::LineageRecord {
-                child,
-                parents,
-                operation: *operation,
-                step: label.to_owned(),
-            })
-        })
-        .collect()
 }
 
 /// What a replacement or a new piece takes from its object: the layer, the

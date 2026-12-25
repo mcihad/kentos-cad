@@ -235,33 +235,10 @@ def shown(e):
     return e["layerId"] not in HIDDEN_LAYERS
 
 
-def followers(moved, edited_ids, points=False):
-    """Topolojik düzenleme: the shown objects with a corner at a moved vertex move it; the locked counted, the
-    collapsing ones counted invalid. `moved`: [(at, to)]. Their new shapes in the drawing's order."""
-    out, locked, invalid = [], 0, 0
-    for e in ENTITIES:
-        if e["id"] in edited_ids or not shown(e) or e["kind"] not in ("line", "polyline", "polygon") + (("point",) if points else ()):
-            continue
-        pts = pts_of(e)
-        if not any(p == at for p in pts for at, _ in moved):
-            continue
-        if e["layerId"] in LOCKED_LAYERS:
-            locked += 1
-            continue
-        # A move keeps every corner: the neighbour stays valid by its count, even when two corners meet.
-        new = [next((to for at, to in moved if at == p), p) for p in pts]
-        out.append(with_pts(e, new))
-    return out, locked, invalid
-
-
-NEIGHBOUR_LOCKED = "Kilitli katmandaki {} komşu nesne değişmedi; ortak sınır ayrıldı."
-# ADR 1261: with topology.stopOnLocked a locked neighbour refuses the whole edit (the shared boundary would split).
-SHARED_LOCKED = "Ortak sınır kilitli katmandaki {} komşu nesneyle paylaşılıyor; hiçbir şey yazılmadı. Kilidi açın ya da Topolojik düzenleme › Kilitli komşuda durdur seçeneğini kapatın."
-NEIGHBOUR_INVALID = "{} komşu nesne geçersiz kalacağı için değişmedi (açık yolda 2'den, halkada 3'ten az köşe)."
 NOTHING_TO_STRETCH = "Pencerede köşesi olan düzenlenebilir nesne yok. Pencereyi taşınacak köşelerin üstüne verin."
 
 
-def stretch_case(name, w, dx, dy, uids=None, topology=False, extra=(), stop=False):
+def stretch_case(name, w, dx, dy, uids=None, extra=()):
     inp = {"window": window_input(w), "dx": num(dx), "dy": num(dy)}
     warnings = []
     if uids is None:
@@ -281,25 +258,11 @@ def stretch_case(name, w, dx, dy, uids=None, topology=False, extra=(), stop=Fals
                 warnings.append(warning("locked_skipped", "Nesne kilitli katmanda olduğu için atlandı.", f"uids[{k}]"))
             else:
                 targets.append(e)
-    if topology:
-        inp["topology"] = {"stopOnLocked": True} if stop else {}
     new = [stretched(e, w, dx, dy) for e in targets]
-    follow = []
-    if topology:
-        moved = [(p, (p[0] + dx, p[1] + dy)) for e in targets for p in pts_of(e) if inside(p, w)]
-        follow, nl, ni = followers(moved, {e["id"] for e in targets})
-        if nl and stop:
-            return {"name": name, "steps": [{"op": "execute", "input": inp,
-                                             "result": failed("shared_boundary_locked", SHARED_LOCKED.format(nl), "topology"),
-                                             "expect": {"revision": "same", "canUndo": False}}]}
-        if nl:
-            warnings.append(warning("neighbour_locked", NEIGHBOUR_LOCKED.format(nl)))
-        if ni:
-            warnings.append(warning("neighbour_invalid", NEIGHBOUR_INVALID.format(ni)))
-    ents = {str(e["id"]): e for e in new + follow}
+    ents = {str(e["id"]): e for e in new}
     return {"name": name, "steps": [
         {"op": "execute", "input": inp,
-         "result": completed({"stretched": [UID(e["id"]) for e in new], "followed": [UID(e["id"]) for e in follow], "revision": "$current"}, warnings),
+         "result": completed({"stretched": [UID(e["id"]) for e in new], "revision": "$current"}, warnings),
          "expect": {"ids": IDS, "entities": ents, "revision": "changed", "canUndo": True, "canRedo": False, "dirty": True}},
         *extra,
     ]}
@@ -318,7 +281,7 @@ def z_stretch_case(name, kind, pts, w, dx, dy):
     moved = [((x + dx, y + dy, z) if inside((x, y), w) else (x, y, z)) for x, y, z in pts]
     return {"name": name, "setup": {**SETUP, "entities": [zpoly(kind, 1, pts)]}, "steps": [
         {"op": "execute", "input": {"window": window_input(w), "dx": num(dx), "dy": num(dy)},
-         "result": completed({"stretched": [UID(1)], "followed": [], "revision": "$current"}),
+         "result": completed({"stretched": [UID(1)], "revision": "$current"}),
          "expect": {"ids": [1], "entities": {"1": zpoly(kind, 1, moved)}, "revision": "changed", "canUndo": True,
                     "canRedo": False, "dirty": True}},
     ]}
@@ -333,10 +296,6 @@ def stretch_cases():
                      extra=[{"op": "undo", "returns": "Esnet", "expect": {"ids": IDS, "entities": {"10": BY_ID[10]}, "canUndo": False, "canRedo": True}}]),
         stretch_case("Pencere iki alanın ortak köşesini alır: ikisi de esner, belgenin sırasıyla", corner, 1, -1),
         stretch_case("Seçim yalnız onları esnetir; pencerede köşesi olmayan outside_window uyarısıyla atlanır", corner, 1, -1, uids=[12, 10]),
-        stretch_case("Topoloji: ortak köşeli komşular izler (iki ucu buluşan çizgi de, köşe sayısı değişmez); kilitli komşu uyarıyla değişmez",
-                     top, 2, 0, uids=[12], topology=True),
-        stretch_case("Topoloji, kilitli komşuda durdur: ortak sınır kilitli komşuyla paylaşılıyor, hiçbir şey yazılmaz",
-                     ((X + 29, Y + 9), (X + 31, Y + 11)), 2, 0, uids=[12], topology=True, stop=True),
         stretch_case("Pencerede kilitli nesne locked_skipped uyarısıyla atlanır, öbürü esner", ((X + 9, Y + 39), (X + 11, Y + 41)), 0, 1),
         stretch_case("Pencerenin köşeleri ters verilse de aynı pencere", ((X + 11, Y + 1), (X + 9, Y - 1)), 2, 0),
         stretch_case("Nokta penceredeyse taşınır", ((X + 49, Y - 1), (X + 51, Y + 1)), -1, 2),
@@ -349,10 +308,10 @@ def stretch_cases():
     ]
     out.append({"name": "Sıfır yer değiştirme: hiçbir şey yazılmaz, listeler boş", "steps": [
         {"op": "execute", "input": {"window": window_input(end10), "dx": 0, "dy": 0},
-         "result": completed({"stretched": [], "followed": [], "revision": "$current"}), "expect": UNCHANGED}]})
+         "result": completed({"stretched": [], "revision": "$current"}), "expect": UNCHANGED}]})
     out.append({"name": "Plan: nesneler olacakları gibi; hiçbir şey yazılmaz", "steps": [
         {"op": "plan", "input": {"window": window_input(end10), "dx": 2, "dy": 0},
-         "result": completed({"stretched": [stretched(BY_ID[10], end10, 2, 0)], "followed": [], "revision": "$current"}), "expect": UNCHANGED}]})
+         "result": completed({"stretched": [stretched(BY_ID[10], end10, 2, 0)], "revision": "$current"}), "expect": UNCHANGED}]})
     one = {"window": window_input(end10), "dx": 2, "dy": 0}
     out += [
         refused("Pencerenin köşesi sonlu değil", one, "not_finite", not_finite_point("Pencerenin köşesinin", "x"), "window.min.x",
@@ -370,7 +329,7 @@ def stretch_cases():
                 "nothing_to_stretch", NOTHING_TO_STRETCH, "window"),
     ]
     out.append(conflict_case(one, {"op": "execute", "input": {"window": window_input(corner), "dx": 1, "dy": 0},
-                                   "result": completed({"stretched": [UID(12), UID(13)], "followed": [], "revision": "$current"})}))
+                                   "result": completed({"stretched": [UID(12), UID(13)], "revision": "$current"})}))
     return out
 
 

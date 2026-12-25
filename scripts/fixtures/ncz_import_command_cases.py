@@ -140,7 +140,7 @@ def cases() -> list:
     # The layers (docs/adr/0257 §3): DUVAR onto the drawing's Duvar, YAZI a new layer in the file's group.
     case("Yerel projeye: DUVAR çizimin Duvar katmanına, YAZI dosyanın adındaki grupta yeni katman; sayılar metre",
          [completed(PLAIN, m)])
-    case("Koordinat sistemli (CBS) projeye, sistemi bildirmeyen dosya: sayılar olduğu gibi",
+    case("Koordinat sistemli projeye, sistemi bildirmeyen dosya: sayılar olduğu gibi",
          [completed(PLAIN, crs)], crs)
     case("plan dosyayı okur, hiçbir şey yazmaz, execute'un aynısını söyler", [completed(PLAIN, m, op="plan")])
     case("validate", [{"op": "validate", "input": {"path": f"$fixture:{PLAIN}"},

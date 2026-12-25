@@ -3,7 +3,7 @@
 //! measures from the shared geometry core (TODOS.md AI-05, AI-06).
 
 use crate::geometry::shape;
-use kentos_commands::{AngleUnit, Bounds, DrawingUnit, Entity, ProjectSettings, Workspace};
+use kentos_commands::{AngleUnit, Bounds, DrawingUnit, Entity, ProjectSettings};
 use kentos_domain::{Document, Slot, Uuid};
 use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::crs::System;
@@ -218,12 +218,11 @@ pub const MEASURE_MAX: usize = 1000;
 
 /// The axes and angles a project's values and windows speak (docs/adr/0165
 /// §4, docs/adr/0256 §5): on the wire x is east and y north, always; the
-/// windows name them X, Y in CAD and Y, X in CBS; polar input and readings
-/// go from east counter-clockwise in CAD, from north clockwise in CBS.
+/// windows name them X, Y; polar input and readings go from east counter-clockwise.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Conventions {
-    /// `cad` or `gis` (a project whose type is not asked yet shows as CBS).
+    /// `cad`: every drawing is read as a CAD one.
     pub workspace: &'static str,
     /// What the wire's x and y are: `east`, `north`.
     pub axes: Axes,
@@ -256,28 +255,16 @@ pub struct Polar {
 
 /// The conventions of a project with these settings.
 pub fn conventions(settings: &ProjectSettings) -> Conventions {
-    let cad = settings.project_type() == Some(Workspace::Cad);
     Conventions {
-        workspace: if cad { "cad" } else { "gis" },
+        workspace: "cad",
         axes: Axes {
             x: "east",
             y: "north",
         },
-        labels: if cad {
-            Axes { x: "X", y: "Y" }
-        } else {
-            Axes { x: "Y", y: "X" }
-        },
-        polar: if cad {
-            Polar {
-                zero: "east",
-                turn: "ccw",
-            }
-        } else {
-            Polar {
-                zero: "north",
-                turn: "cw",
-            }
+        labels: Axes { x: "X", y: "Y" },
+        polar: Polar {
+            zero: "east",
+            turn: "ccw",
         },
         angle_unit: settings.angle_unit,
         ucs: settings.ucs.map(|u| kentos_commands::UcsNow {

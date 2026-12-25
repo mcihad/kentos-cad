@@ -1,34 +1,12 @@
-//! Geometri dönüştürme (docs/adr/0218): the points, paths and areas the
-//! Dönüştürme tools write, one rule for every caller: the desktop's tools
-//! call the functions with shapes, the operations in `calls` take whole
-//! lists. The independent reference is
-//! scripts/fixtures/convert_cases.py; for straight-edged areas the interior
-//! point is GEOS's own (shapely's `representative_point`).
-//!
-//! - `points`: centroids, interior points and vertices as points (§2, §3).
-//! - `paths`: a path's piece, an area's rings as lines, a line's area,
-//!   edges divided (§8–§11).
-//! - `table`: lines from a bearing and a length, ellipses (§5–§7).
+//! An object's paths and its interior point.
 
-pub mod calls;
-pub mod paths;
 pub mod points;
-pub mod table;
 
-use crate::coords::Coords;
 use crate::entity::Shape;
 use crate::geom::bulge::{bulge_arc, bulge_at, bulge_of_sweep};
 use crate::geom::intersect::Edge;
 use crate::vec2::Vec2;
 use kentos_num::{cos, sin};
-
-pub(crate) use calls::OPS;
-
-/// An object's elevations, path by path in `paths`' order, a vertex's
-/// `None` when it has none (a line's two ends; a polyline, then its other
-/// parts; a polygon's outer ring, its holes, then each other part's ring and
-/// holes).
-pub type Zs = Vec<Vec<Option<f64>>>;
 
 /// A path of an object: its points and bulges, whether it closes, its part
 /// (from 1) and ring (0 the outer ring or the path, 1 … holes).
@@ -41,7 +19,7 @@ pub struct PathOf {
     pub ring: u32,
 }
 
-/// An object's paths in the order of its elevations (`Zs`). An arc is its
+/// An object's paths in the order of its vertices. An arc is its
 /// two ends with its bulge; the other kinds have none.
 pub fn paths(s: &Shape) -> Vec<PathOf> {
     let path =
@@ -127,49 +105,4 @@ impl PathOf {
             None => Edge::Seg { a, b },
         }
     }
-}
-
-/// A shape with its paths' elevations, none when no vertex has one. The shape's vertices carry the same Zs
-/// ([`coords_with`], docs/adr/9407 §2).
-#[derive(Clone, Debug, PartialEq)]
-pub struct Elevations {
-    pub shape: Shape,
-    pub zs: Option<Zs>,
-}
-
-/// A path's places with its elevations `z` (one per vertex): XY when none of them has one.
-pub(crate) fn coords_with(pts: Vec<Vec2>, z: Option<&[Option<f64>]>) -> Coords {
-    match z {
-        Some(z) if z.iter().any(Option::is_some) => Coords::read_or_plane(pts, Some(z)),
-        _ => Coords::plane(pts),
-    }
-}
-
-/// The elevations, kept when a vertex of them has one.
-pub(crate) fn kept(zs: Zs) -> Option<Zs> {
-    zs.iter()
-        .any(|z| z.iter().any(Option::is_some))
-        .then_some(zs)
-}
-
-/// Path `k`'s vertex `i`'s elevation.
-pub(crate) fn z_of(zs: Option<&Zs>, k: usize, i: usize) -> Option<f64> {
-    zs.and_then(|z| z.get(k))
-        .and_then(|z| z.get(i))
-        .copied()
-        .flatten()
-}
-
-/// The elevation a fraction `t` along path `k`'s edge from vertex `i` to `j`
-/// (docs/adr/0142): at its ends the vertices' own, inside it linearly (by
-/// length on a straight edge, by angle on an arc); none unless both ends have one.
-pub(crate) fn z_along(zs: Option<&Zs>, k: usize, i: usize, j: usize, t: f64) -> Option<f64> {
-    if t == 0.0 {
-        return z_of(zs, k, i);
-    }
-    if t == 1.0 {
-        return z_of(zs, k, j);
-    }
-    let (za, zb) = (z_of(zs, k, i)?, z_of(zs, k, j)?);
-    Some(za + (zb - za) * t)
 }

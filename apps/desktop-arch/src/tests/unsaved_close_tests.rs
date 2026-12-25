@@ -20,7 +20,6 @@ fn app() -> App {
     s.workspace = Some(Workspace::Cad);
     s.cad_work = Some(CadWork::Architecture);
     doc.model.set_settings(s);
-    app.program = Some(kentos_launch::Module::Architecture);
     app
 }
 

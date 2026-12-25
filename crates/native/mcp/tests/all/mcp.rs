@@ -11,7 +11,7 @@ use kentos_mcp::{LEGACY, MODERN, Server};
 use kentos_num::hypot;
 use serde_json::{Value, json};
 
-// The tests by topic (plan/bakim.md BK-40).
+// The tests by topic.
 mod blocks;
 mod drawing;
 mod libraries;
@@ -67,13 +67,9 @@ fn stand_in_desktop(path: &std::path::Path) -> std::thread::JoinHandle<()> {
             name: "Masaüstü".into(),
             srid: 5256,
             plot_scale: 1000.0,
-            workspace: kentos_commands::Workspace::Cad,
             drawing_font: kentos_commands::DrawingFont::Barlow,
-            province: None,
             drawing_unit: None,
-            annotation: None,
-            cad_work: None,
-            heights: None,
+            building: false,
         })
         .expect("a drawing");
         let (stream, _) = listener.accept().expect("a connection");

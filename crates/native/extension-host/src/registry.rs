@@ -1,4 +1,4 @@
-//! The extension registry of one user (docs/adr/8057 §2; plan/eklenti.md ADIM 17).
+//! The extension registry of one user (docs/adr/8057 §2).
 //!
 //! Installing, preparing, enabling, running, disabling, updating, going back and removing are separate operations and
 //! one's success never stands for another's (PY-RUN-03). An install inspects the bytes again (a review is never
@@ -10,7 +10,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 
-// The type's methods by topic (plan/bakim.md BK-40).
+// The type's methods by topic.
 mod bisection;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
@@ -33,25 +33,6 @@ use crate::view::{
 };
 use crate::watchdog::{Bisection, CRASHES_TO_FAIL, Finding};
 
-/// A host's whole check of a processing tool's descriptor (`kentos.processingTool` v1), the one its tools are made with
-/// (the desktop's `kentos_processing::external::from_descriptor`): the manifest, the tool's local id and the
-/// descriptor; why not, in a sentence naming the place. The package's own check reads only the format, the version and
-/// the id; a tool the host would not make was found out when it was first listed, in a log line, after the install
-/// had said "kuruldu" (plan/eklenti.md ADIM 19: "tanımın kurulumda tam denetimi").
-#[derive(Clone)]
-pub struct ToolCheck(pub std::sync::Arc<ToolCheckFn>);
-
-/// What a tool check calls: the manifest, the tool's id and its definition; why it would not be made, or nothing.
-pub type ToolCheckFn = dyn Fn(&kentos_extensions::Manifest, &str, &serde_json::Value) -> Result<(), String>
-    + Send
-    + Sync;
-
-impl std::fmt::Debug for ToolCheck {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("ToolCheck")
-    }
-}
-
 /// How the registry runs.
 #[derive(Clone, Debug)]
 pub struct Options {
@@ -62,9 +43,6 @@ pub struct Options {
     /// How long a change waits for another process's.
     pub lock_wait: Duration,
     pub limits: Limits,
-    /// The host's check of the processing tools' descriptors, asked on reviewing and installing; none: the package's
-    /// own check alone.
-    pub tools: Option<ToolCheck>,
 }
 
 impl Default for Options {
@@ -74,37 +52,8 @@ impl Default for Options {
             policy: None,
             lock_wait: Duration::from_secs(5),
             limits: Limits::default(),
-            tools: None,
         }
     }
-}
-
-/// The package's processing tools the host's check refuses, each a `tool_descriptor` problem at its descriptor.
-fn tool_problems(
-    check: Option<&ToolCheck>,
-    manifest: &kentos_extensions::Manifest,
-    files: &std::collections::BTreeMap<String, Vec<u8>>,
-) -> Vec<Problem> {
-    let Some(check) = check else {
-        return Vec::new();
-    };
-    let mut out = Vec::new();
-    for tool in &manifest.entrypoints.processing {
-        let read = files
-            .get(&tool.descriptor)
-            .and_then(|b| serde_json::from_slice::<serde_json::Value>(b).ok());
-        let why = match read {
-            Some(value) => (check.0)(manifest, &tool.id, &value).err(),
-            None => Some("Araç tanımı okunamadı.".to_owned()),
-        };
-        if let Some(why) = why {
-            out.push(
-                Problem::new("tool_descriptor", format!("“{}” aracı: {why}", tool.id))
-                    .file(tool.descriptor.clone()),
-            );
-        }
-    }
-    out
 }
 
 /// What the user chose when installing.
@@ -675,7 +624,7 @@ impl Registry {
     }
 
     /// Every installed extension with its state and what the running or ready ones add, as `kentos kek dump` prints it
-    /// and the MCP server's `kentos://extensions/installed` gives it (plan/eklenti.md ADIM 18, Ö·38): the evidence for
+    /// and the MCP server's `kentos://extensions/installed` gives it (Ö·38): the evidence for
     /// "where did my tab go?" in one shape for both. Activates nothing.
     pub fn dump(&self) -> serde_json::Value {
         let (contributions, skipped) = self.planned_contributions();
@@ -725,7 +674,7 @@ impl Registry {
     }
 
     /// The content digest of the version in use (`sha256:…`), the one its files are checked against: what a runner
-    /// tells the extension's process it runs (plan/eklenti.md ADIM 19, PY-RUN-04).
+    /// tells the extension's process it runs.
     pub fn digest(&self, id: &str) -> Option<String> {
         let entry = self.file.extensions.get(id)?;
         entry.version(&entry.active).map(|v| v.digest.clone())
@@ -974,6 +923,15 @@ impl Registry {
         )
         .part("etkinleştirme");
         self.log(id, record);
+        // A capability not granted was the person's own choice; a part KentOS does not run is said in the log.
+        for part in &skipped {
+            if part.unsupported {
+                self.log(
+                    id,
+                    Record::warning("part_unsupported", part.reason.clone()).part(part.id.clone()),
+                );
+            }
+        }
         Ok(Activation {
             lease,
             skipped,
@@ -1113,14 +1071,7 @@ impl Registry {
         catalog: Vec<kentos_extensions::resemblance::Known>,
     ) -> Review {
         let opened = kentos_extensions::open(bytes, &self.options.limits);
-        let mut inspection = opened.inspection;
-        // The host's whole check of the tools: a tool it would not make is said before Kur, not after.
-        if let Some(m) = &inspection.manifest
-            && inspection.is_valid()
-        {
-            let found = tool_problems(self.options.tools.as_ref(), m, &opened.files);
-            inspection.problems.extend(found);
-        }
+        let inspection = opened.inspection;
         let manifest = inspection.manifest.clone();
         let mut review = Review {
             inspection,
@@ -1259,12 +1210,6 @@ impl Registry {
         let opened = kentos_extensions::open(bytes, &self.options.limits);
         if !opened.inspection.is_valid() {
             return Err(opened.inspection.problems);
-        }
-        if let Some(m) = &opened.inspection.manifest {
-            let found = tool_problems(self.options.tools.as_ref(), m, &opened.files);
-            if !found.is_empty() {
-                return Err(found);
-            }
         }
         let one = |p: Problem| vec![p];
         let (Some(manifest), Some(digest)) = (

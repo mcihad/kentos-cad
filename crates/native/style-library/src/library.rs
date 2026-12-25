@@ -15,8 +15,8 @@
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use kentos_style_core::js::collate::compare_tr;
-use kentos_style_core::js::text::fold_turkish;
+use kentos_formula::compare_text;
+use kentos_formula::text::fold_turkish;
 use serde_json::{Map, Value, json};
 
 /// Where an item lives.
@@ -582,12 +582,12 @@ impl StyleLibrary {
             order: &dyn Fn(&[String]) -> f64,
         ) -> CategoryNode {
             let mut items = b.items;
-            items.sort_by(|x, y| compare_tr(x.0.name(), y.0.name()));
+            items.sort_by(|x, y| compare_text(x.0.name(), y.0.name()));
             let mut children = b.children;
             children.sort_by(|x, y| {
                 order(&x.path)
                     .total_cmp(&order(&y.path))
-                    .then_with(|| compare_tr(&x.name, &y.name))
+                    .then_with(|| compare_text(&x.name, &y.name))
             });
             CategoryNode {
                 description: meta
@@ -679,7 +679,7 @@ impl StyleLibrary {
 
     /// Renames an item; a blank name is “Adsız”.
     pub fn rename(&mut self, id: &str, name: &str) -> Result<Source, String> {
-        let name = kentos_style_core::js::text::trim(name);
+        let name = kentos_formula::text::trim(name);
         let name = if name.is_empty() { "Adsız" } else { name };
         let mut patch = Map::new();
         patch.insert("name".into(), Value::from(name));

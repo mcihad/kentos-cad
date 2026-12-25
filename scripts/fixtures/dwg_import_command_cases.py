@@ -17,7 +17,7 @@ def build():
     doc = json.loads(text)
     # The basic mm corpus covers units, routing, block collision, atomic refusal,
     # validate/plan and undo; unsupported source types have their own codec tests.
-    indices = [0, 1, 2, 3, *range(13, 23), *range(28, 40), *range(40,len(doc["cases"]))]
+    indices = [0, 1, 2, 3, *range(13, 23), *range(35, len(doc["cases"]))]  # 23–34: files of the DXF corpus only
     doc['cases'] = [copy.deepcopy(doc['cases'][i]) for i in indices]
     def convert(v):
         if isinstance(v, dict):
@@ -41,7 +41,7 @@ def build():
     doc['title'] = 'DWG içe aktar'
     doc['note'] = __doc__.strip()
     # A JSON file is not a DWG signature. Verify a real truncated signature separately.
-    case = doc['cases'][indices.index(33)]
+    case = doc['cases'][indices.index(40)]
     case['steps'][0]['input']['path'] = '$fixture:formats/v1/dwg/truncated.dwg'
     case['steps'][0]['result']['error']['code'] = 'import_unreadable'
     extra = copy.deepcopy(case)

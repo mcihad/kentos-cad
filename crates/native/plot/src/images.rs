@@ -37,18 +37,6 @@ impl<'a> Images<'a> {
         out.sources = Some(sources);
         out
     }
-    pub fn made(&self, layer: &kentos_native_style::StyledLayer) {
-        for p in &layer.pictures {
-            self.bitmaps.borrow_mut().insert(
-                p.key.clone(),
-                Some(Arc::new(Bitmap {
-                    width: p.width,
-                    height: p.height,
-                    rgba: p.rgba.clone(),
-                })),
-            );
-        }
-    }
     fn bitmap_bytes(&self, key: &str) -> Option<Vec<u8>> {
         if let Some(id) = key.strip_prefix("asset:") {
             let item = self

@@ -3,51 +3,6 @@
 /// The listed codes no shared case reaches, and why.
 pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
     (
-        "cad.layers.session",
-        "write_uncertain",
-        "Bir COMMIT'in yanıtının kaybolması ortak durumda kurulamaz; kayıp yanıtlı sınama kaynağı (kentos_data::lossy) onu yapar: uygulamanın write_receipts.rs'i ve masaüstünün data_receipts_tests.rs'i (ADR 9126).",
-    ),
-    (
-        "cad.layers.session",
-        "write_found",
-        "Önceki yazımın işlem kaydında bulunması yanıtı kaybolmuş bir COMMIT ister; kayıp yanıtlı sınama kaynağıyla write_receipts.rs'te sınanır (ADR 9126).",
-    ),
-    (
-        "cad.survey.baselines",
-        "network_too_large",
-        "Zarfı 30 milyon girdiyi aşan ağ (180 × 180 istasyonluk ızgara 35 milyon) bir ortak durumda taşınmaz; sınır geometry-core'un gnss::adjust'ında MAX_ENVELOPE ile denetlenir, gnss::tests::large_grids ölçer (ADR 4560).",
-    ),
-    (
-        "map.survey.network",
-        "network_too_large",
-        "Zarfı 30 milyon girdiyi aşan ağ bir ortak durumda taşınmaz; arşivin ağı aynı çekirdekten (gnss::adjust, MAX_ENVELOPE) geçer (ADR 1740, ADR 4560).",
-    ),
-    (
-        "map.survey.edit",
-        "network_too_large",
-        "1500 bilinmeyenin (500 işaret) üstü bir ortak durumda taşınmaz; ağın kabulü map.survey.network'ün çözümlemesinden geçer (ADR 1740).",
-    ),
-    (
-        "map.survey.network",
-        "invalid_covariance",
-        "Arşivin kuralı (map_survey_problem) pozitif tanımlı olmayan baz kovaryansını yazdırmaz; varyans çarpanı 0'dan büyük olduğundan ölçeklenmiş kovaryans, σ'ları 0'dan büyük olduğundan bilinen noktanınki de pozitif tanımlı kalır (ADR 1740).",
-    ),
-    (
-        "map.survey.edit",
-        "invalid_covariance",
-        "Ağın çekirdeğe giden kovaryansları arşivin kuralıyla hep pozitif tanımlıdır (map.survey.network'ün gerekçesi); bazın kendi kovaryans reddi invalid_survey_value'dur (ADR 1740).",
-    ),
-    (
-        "map.features.reconcile",
-        "invalid_profile",
-        "Okunamayan proje profili ortak profil okuyucusundan (profiles::profile_only) gelir; cad.profiles.check'in ve .apply'ın ortak durumlarında sınanır (ADR 1760).",
-    ),
-    (
-        "map.features.code",
-        "invalid_profile",
-        "Okunamayan proje profili ortak profil okuyucusundan (profiles::profile_only) gelir; cad.profiles.check'in ve .apply'ın ortak durumlarında sınanır.",
-    ),
-    (
         "cad.standards.install",
         "no_standard",
         "Bağlı standart olmayan çizim review_take::installing_needs_a_readable_bound_standard testinde sınanır.",
@@ -153,11 +108,6 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
         "cad.tables.edit",
         "dimension_overrides",
         "Elle yazılmış ölçü uyarısı cad.extract.run.json'un metraj durumlarında ve cad.extract.table.json'da verilir; yenileme aynı çıkarımın uyarılarını aktarır.",
-    ),
-    (
-        "road.volumes.query",
-        "volume_curve_past_centre",
-        "Kesitin kurbun merkezini geçmesi için iç yanının yarıçaptan (ortak çizimde 150 m) uzun olması gerekir; ortak çizimin arazisi buna yetmez. Kural kentos_road::volume::effective'tedir ve tests/all/curve_volumes.rs'de (merkezi geçen kesit durumu) sınanır; kübaj aynı fonksiyonu kullanır.",
     ),
     (
         "cad.standards.resolve",
@@ -270,221 +220,6 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
         "drawing_inspect::caps_and_stale_revision_are_explicit_and_read_only testinde sınır ve revizyon reddi veya kısmi sonuç doğrulanır; ortak durum dosyası küçük girdiler kullanır.",
     ),
     (
-        "road.junctions.overlap",
-        "invalid_junction",
-        "Kavşak road_junctions::read ile okunur; okunamayan kavşak (kollar kesişmiyor, paralel) road.junctions.query'nin durumlarında aynı kodla sınanır (ADR 0910 §2).",
-    ),
-    (
-        "road.junctions.clearance",
-        "profile_curves_overlap",
-        "Kolların boykesitleri road.junctions.tie ile aynı yoldan (road_junctions::leg_profiles) kurulur; kurpları çakışan boykesit orada sınanır (ADR 0918 §3).",
-    ),
-    (
-        "road.terrains.coverage",
-        "terrain_unbuildable",
-        "Yüzey road_terrains::make ile kurulur; kurulamayan yüzey (aynı yerde farklı kotlar, kesişen kırık hatlar) road.terrains.query ve .create'in durumlarında aynı kodla sınanır (ADR 0900 §11).",
-    ),
-    (
-        "road.terrains.lowconfidence",
-        "terrain_unbuildable",
-        "Yüzey road_terrains::make ile kurulur; kurulamayan yüzey road.terrains.query ve .create'in durumlarında aynı kodla sınanır (ADR 0900 §11).",
-    ),
-    (
-        "road.corridors.water",
-        "corridor_folded",
-        "Komut koridorun kendi uyarılarını road_corridors::make ile aynen geçirir; katlanan şerit road.corridors.query'nin dar kurp durumunda sınanır (ADR 0905).",
-    ),
-    (
-        "road.terrains.density",
-        "terrain_unbuildable",
-        "Yüzey road_terrains::make ile kurulur; kurulamayan yüzey road.terrains.query ve .create'in durumlarında aynı kodla sınanır (ADR 0900 §11).",
-    ),
-    (
-        "road.terrains.sparse",
-        "terrain_unbuildable",
-        "Yüzey road_terrains::make ile kurulur; kurulamayan yüzey road.terrains.query ve .create'in durumlarında aynı kodla sınanır (ADR 0900 §11).",
-    ),
-    (
-        "road.terrains.repair",
-        "terrain_unbuildable",
-        "Bırakılacak yer yüzeyin bir nokta kaydı olmalı; kaydı olan ama kurulamayan yüzey (aynı yerde farklı kotlar, kesişen kırık hatlar) road.terrains.query ve .create'in durumlarında sınanır (ADR 0900 §11); onarım onu aynı kodla reddeder (ADR 0916 §6).",
-    ),
-    (
-        "road.drainage.query",
-        "invalid_culvert",
-        "Menfezin girişi koridorundan okunur; koridoru okunamayan menfezin reddi road.culverts.query'nin durumlarında sınanır (ADR 0909 §2).",
-    ),
-    (
-        "cad.pointclouds.register",
-        "too_many_cloud_points",
-        "Bir bulut en çok 400 000 voksel noktası verir (REGISTER_MOST_POINTS) ve bir çağrı en çok 200 milyon nokta okur; ortak durumun taramaları 2 400 voksel noktası verir, okuma sınırı cad.pointclouds.region'ın durumlarında sınanır (ADR 0552, 1800).",
-    ),
-    (
-        "cad.pointclouds.overlap",
-        "too_many_cloud_points",
-        "Bir çağrı en çok 200 milyon nokta okur (POINTCLOUD_MOST_COUNTED); ortak durumun dört taraması bu sınırın çok altında, sınır cad.pointclouds.region'ın durumlarında sınanır (ADR 0552, 1500).",
-    ),
-    (
-        "cad.pointclouds.register",
-        "cloud_source_unreadable",
-        "Taramalar betiğin yazdığı metin dosyalarıdır, her durumda okunur; okunamayan kaynağın uyarısı pointcloud_areas::Scan'ındır ve cad.pointclouds.region'ın durumlarında sınanır (ADR 0552, 1800).",
-    ),
-    (
-        "cad.pointclouds.overlap",
-        "cloud_source_unreadable",
-        "Taramalar betiğin yazdığı metin dosyalarıdır, her durumda okunur; okunamayan kaynağın uyarısı pointcloud_areas::Scan'ındır ve cad.pointclouds.region'ın durumlarında sınanır (ADR 0552, 1500).",
-    ),
-    (
-        "road.terrains.cloud",
-        "too_many_cloud_points",
-        "Bir çağrı en çok 200 milyon nokta okur (POINTCLOUD_MOST_COUNTED); ortak durumun bulutu bu sınırın çok altında, sınır cad.pointclouds.region'ın durumlarında sınanır (ADR 0552).",
-    ),
-    (
-        "map.survey.edit",
-        "survey_full",
-        "GNSS arşivi en çok 1000 kampanya, 10 000 oturum, 100 000 çözüm, 10 000 nokta ve 10 000 dayanan tutar; sınır sözleşmenin map_survey_problem kuralındadır, o kadar kayıtlı çizim ortak durumda taşınmaz (ADR 1340 §2).",
-    ),
-    (
-        "map.survey.edit",
-        "geoid_missing",
-        "Projenin kotları ortometrikse kabul noktası projenin geoit modeliyle taşınır; model bu cihazda yoksa zincirin reddi aynen döner ve cad.crs.transform'un durumlarında sınanır (ADR 0631 §1).",
-    ),
-    (
-        "map.survey.edit",
-        "no_system",
-        "Koordinat sistemi olmayan (yerel) harita projesine nokta zincirle taşınamaz; zincirin reddi aynen döner ve cad.crs.transform'un durumlarında sınanır (ADR 1230 §1).",
-    ),
-    (
-        "map.survey.edit",
-        "velocity_missing",
-        "Kampanyanın hız ızgarası bu cihazın kitaplığında yoksa zincirin reddi aynen döner; ret cad.crs.transform'un durumlarında sınanır (ADR 0631 §3).",
-    ),
-    (
-        "map.work.edit",
-        "work_full",
-        "Harita işi en çok 1000 öğe ve 10 000 türetme kaydı tutar; sınır sözleşmenin map_work_problem kuralındadır; 1000 öğelik çizim ortak durumda taşınmaz (ADR 1200 §1).",
-    ),
-    (
-        "road.project.rebuild",
-        "road_drawings_full",
-        "Yeniden üretme kaydı yerinde yazar, sayıyı artırmaz; sınır sözleşmenin a_drawing_record_is_judged testinde (ADR 0911 §3).",
-    ),
-    (
-        "road.alignments.label",
-        "road_drawings_full",
-        "Proje en çok 1000 yol çizimi tutar; sınır sözleşmenin a_drawing_record_is_judged testinde, kaydı geri alan adım road_drawings birim testinde sınanır (ADR 0911 §1).",
-    ),
-    (
-        "road.profiles.draw",
-        "road_drawings_full",
-        "Proje en çok 1000 yol çizimi tutar; sınır sözleşmenin a_drawing_record_is_judged testinde, kaydı geri alan adım road_drawings birim testinde sınanır (ADR 0911 §1).",
-    ),
-    (
-        "road.sections.draw",
-        "road_drawings_full",
-        "Proje en çok 1000 yol çizimi tutar; sınır sözleşmenin a_drawing_record_is_judged testinde, kaydı geri alan adım road_drawings birim testinde sınanır (ADR 0911 §1).",
-    ),
-    (
-        "road.profiles.draw",
-        "invalid_road_corridor",
-        "Şev ve platform satırları koridoru road_corridors::make ile kurar; bu ret koridor kurulamayınca gelir ve road.corridors.draw/query durumlarında sınanır (ADR 0989).",
-    ),
-    (
-        "road.profiles.draw",
-        "no_terrain",
-        "Şev ve platform satırları koridoru road_corridors::make ile kurar; bu ret koridor kurulamayınca gelir ve road.corridors.draw/query durumlarında sınanır (ADR 0989).",
-    ),
-    (
-        "road.sheets.plan",
-        "unknown_corridor",
-        "Pafta, şev ve platform satırlarını road.profiles.draw'ın denetiminden geçirir; bu ret onun corridor durumlarında sınanır (ADR 0989).",
-    ),
-    (
-        "road.sheets.plan",
-        "invalid_label",
-        "Pafta, şev ve platform satırlarını road.profiles.draw'ın denetiminden geçirir; bu ret onun corridor durumlarında sınanır (ADR 0989).",
-    ),
-    (
-        "road.sheets.plan",
-        "invalid_road_corridor",
-        "Pafta, şev ve platform satırlarını road.profiles.draw'ın denetiminden geçirir; bu ret onun corridor durumlarında sınanır (ADR 0989).",
-    ),
-    (
-        "road.sheets.plan",
-        "no_terrain",
-        "Pafta, şev ve platform satırlarını road.profiles.draw'ın denetiminden geçirir; bu ret onun corridor durumlarında sınanır (ADR 0989).",
-    ),
-    (
-        "road.profiles.draw",
-        "invalid_haul",
-        "Hafriyat satırları Brükneri road_hauls::read ve kübajı road_volumes::compute_on ile okur; bu ret onlar okunamayınca gelir ve road.hauls.query durumlarında sınanır (ADR 0995).",
-    ),
-    (
-        "road.profiles.draw",
-        "unknown_volume",
-        "Hafriyat satırları Brükneri road_hauls::read ve kübajı road_volumes::compute_on ile okur; bu ret onlar okunamayınca gelir ve road.hauls.query durumlarında sınanır (ADR 0995).",
-    ),
-    (
-        "road.sheets.plan",
-        "unknown_haul",
-        "Pafta, hafriyat satırlarını road.profiles.draw'ın denetiminden geçirir; bu ret onun haul durumlarında ya da road.hauls.query'de sınanır (ADR 0995).",
-    ),
-    (
-        "road.sheets.plan",
-        "invalid_haul",
-        "Pafta, hafriyat satırlarını road.profiles.draw'ın denetiminden geçirir; bu ret onun haul durumlarında ya da road.hauls.query'de sınanır (ADR 0995).",
-    ),
-    (
-        "road.sheets.plan",
-        "unknown_volume",
-        "Pafta, hafriyat satırlarını road.profiles.draw'ın denetiminden geçirir; bu ret onun haul durumlarında ya da road.hauls.query'de sınanır (ADR 0995).",
-    ),
-    (
-        "road.corridors.draw",
-        "road_drawings_full",
-        "Proje en çok 1000 yol çizimi tutar; sınır sözleşmenin a_drawing_record_is_judged testinde, kaydı geri alan adım road_drawings birim testinde sınanır (ADR 0911 §1).",
-    ),
-    (
-        "road.guardrails.draw",
-        "road_drawings_full",
-        "Proje en çok 1000 yol çizimi tutar; sınır sözleşmenin a_drawing_record_is_judged testinde, kaydı geri alan adım road_drawings birim testinde sınanır (ADR 0911 §1).",
-    ),
-    (
-        "road.culverts.draw",
-        "road_drawings_full",
-        "Proje en çok 1000 yol çizimi tutar; sınır sözleşmenin a_drawing_record_is_judged testinde, kaydı geri alan adım road_drawings birim testinde sınanır (ADR 0911 §1).",
-    ),
-    (
-        "road.walls.draw",
-        "road_drawings_full",
-        "Proje en çok 1000 yol çizimi tutar; sınır sözleşmenin a_drawing_record_is_judged testinde, kaydı geri alan adım road_drawings birim testinde sınanır (ADR 0911 §1).",
-    ),
-    (
-        "road.platforms.draw",
-        "road_drawings_full",
-        "Proje en çok 1000 yol çizimi tutar; sınır sözleşmenin a_drawing_record_is_judged testinde, kaydı geri alan adım road_drawings birim testinde sınanır (ADR 0911 §1).",
-    ),
-    (
-        "road.platforms.draw",
-        "invalid_platform",
-        "Çizimin denetimi platformu okuyarak yapar; okunamayan platform (kurulamayan yüzey, tesviye edilemeyen sınır) road.platforms.query'nin durumlarında, sınır retleri road.platforms.edit'te sınanır; tanımı geçerli bir platform yazıldıktan sonra yüzeyin bozulması ayrı bir sahne ister.",
-    ),
-    (
-        "road.junctions.draw",
-        "road_drawings_full",
-        "Proje en çok 1000 yol çizimi tutar; sınır sözleşmenin a_drawing_record_is_judged testinde, kaydı geri alan adım road_drawings birim testinde sınanır (ADR 0911 §1).",
-    ),
-    (
-        "road.terrains.contours",
-        "road_drawings_full",
-        "Proje en çok 1000 yol çizimi tutar; sınır sözleşmenin a_drawing_record_is_judged testinde, kaydı geri alan adım road_drawings birim testinde sınanır (ADR 0911 §1).",
-    ),
-    (
-        "road.stakeout.send",
-        "stakeout_unsolved",
-        "Ortak çizimde kesitsiz km yalnız yüzeysiz koridorda olur, o da hiç nokta vermez ve gönderme reddedilir; uyarının metni road.stakeout.query'nin durumlarında sınanır, gönderme cetvelin uyarılarını olduğu gibi taşır (ADR 0908 §9).",
-    ),
-    (
         "cad.blocks.convert",
         "recognition_scope_limit",
         "Toplam 204000 köşe blocks_convert::aggregate_vertex_limit_is_inherited_from_the_same_recognition_gate_without_a_partial_write testinde oluşturulup ortak aramanın ret kodu, değişmez snapshot ve Undo yokluğu sınanır (ADR0871).",
@@ -555,11 +290,6 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
         "Durdurma işin kendisine sorulur; ortak durum iş başlatmaz. program_scenes.rs'in kabul testi check_watched'ı durdurup Cancelled cevabını sınar (ADR 0773 §5).",
     ),
     (
-        "cad.addresses.compare",
-        "register_cut",
-        "Uyarı 250 000 satırdan uzun kayıtta verilir; o boyda bir dosya ortak durumlara konmaz, addresses_compare.rs'in a_register_longer_than_is_read_says_so testi sınırdan uzun bir kayıtla sınar (ADR 0736).",
-    ),
-    (
         "file.export.block",
         "dimension_set_owned",
         "Dosya yazımı ve mevcut dosyanın korunumu headless dimension_set_exports.rs içinde gerçek validate/plan/execute + açık detach sonrası byte doğrulamasıyla sınanır (ADR0695).",
@@ -608,26 +338,6 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
         "cad.spaces.separators",
         "slots_exhausted",
         "Document::add_many bütün toplu yazmayı reddeder; son slot ve atomiklik domain the_last_slot_is_given_and_then_adding_is_refused_whole testinde sınanır (ADR 0679).",
-    ),
-    (
-        "cad.zoning.roads.create",
-        "slots_exhausted",
-        "Document::add_many yolların toplu yazımını bütün reddeder; son yuva ve atomiklik domain the_last_slot_is_given_and_then_adding_is_refused_whole testinde sınanır (ADR 9255).",
-    ),
-    (
-        "cad.zoning.setbacks.draw",
-        "slots_exhausted",
-        "Document::add_many sınırları bütün yazar ya da hiç; son yuva ve atomiklik domain the_last_slot_is_given_and_then_adding_is_refused_whole testinde sınanır (ADR 9255).",
-    ),
-    (
-        "cad.zoning.parcels.layout",
-        "slots_exhausted",
-        "Document::add_many parselleri bütün yazar ya da hiç; son yuva ve atomiklik domain the_last_slot_is_given_and_then_adding_is_refused_whole testinde sınanır (ADR 9255).",
-    ),
-    (
-        "cad.zoning.roads.grid",
-        "slots_exhausted",
-        "Yol ızgarası yollarını cad.zoning.roads.create'in yazımıyla yazar; Document::add_many'nin toplu reddi orada ve domain the_last_slot_is_given_and_then_adding_is_refused_whole testinde sınanır (ADR 9255).",
     ),
     (
         "cad.spaces.discover",
@@ -725,246 +435,6 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
         "Yeni kapalı duvar mevcut walls_create::plan_in ve execute ile üretilir; başka duvarlarla birleşim uyarısı ortak walls::join_warnings yoludur ve cad.walls.create başvurularında sınanır (ADR 0340, ARCH-DRAW-01).",
     ),
     (
-        "cad.addresses.normalize",
-        "layer_hidden",
-        "uyarı kapı katmanının ortak denetiminindir (checks::layer_at), cad.circle.create'in ve cad.arc.create'in durumlarında; adres durumlarının katmanları görünür (ADR 0647 §2)",
-    ),
-    (
-        "cad.sensors.ingest",
-        "source_unreachable",
-        "adres ağ ister, ortak durumların koşucusu ağa çıkmaz; python/tests/test_sensors.py yerel bir SensorThings sunucusuyla sınar (ADR 0646 §4)",
-    ),
-    (
-        "cad.sensors.ingest",
-        "layer_hidden",
-        "uyarı yazılan katmanın ortak denetiminindir (checks::layer_at), cad.circle.create'in ve cad.arc.create'in durumlarında; sensör durumlarının katmanları görünür (ADR 0646 §4)",
-    ),
-    (
-        "cad.stac.prepare",
-        "crs_unofficial",
-        "ED50'de varlık veren bir STAC kataloğu yok; ED50'nin resmî olmayan yolu cad.rasters.reproject'in ED50 UTM 36N durumunda (ADR 0644 §3)",
-    ),
-    (
-        "cad.field.package",
-        "file_unwritable",
-        "yazılamayan disk ortak durumda kurulamaz (klasörü olmayan yol invalid_file_path ile önceden reddedilir); paket yanına geçici yazılır, adı değiştirilir, yazılamayınca geçici dosya silinir ve reddedilir (ADR 1920 §2)",
-    ),
-    (
-        "cad.gis.detach",
-        "file_unwritable",
-        "yazılamayan disk ortak durumda kurulamaz (klasörü olmayan yol invalid_file_path ile önceden reddedilir); bağın koptuğu dosya yerinde güncellenir, yazılamayınca reddedilir (ADR 0634 §2)",
-    ),
-    (
-        "file.import.gpkg",
-        "file_unwritable",
-        "yazılamayan disk ortak durumda kurulamaz (klasörü olmayan yol invalid_file_path ile önceden reddedilir); reddedilenler dosyasının geçici adla yazılıp yerine konması ve yazılamayınca hiçbir şey bırakmaması import_merge.rs'in a_rejects_file_that_cannot_be_written_refuses_and_leaves_nothing testinde (ADR 0628 §6)",
-    ),
-    (
-        "file.import.fgb",
-        "file_unwritable",
-        "yazılamayan disk ortak durumda kurulamaz (klasörü olmayan yol invalid_file_path ile önceden reddedilir); reddedilenler dosyasının geçici adla yazılıp yerine konması ve yazılamayınca hiçbir şey bırakmaması import_merge.rs'in a_rejects_file_that_cannot_be_written_refuses_and_leaves_nothing testinde (ADR 0628 §6)",
-    ),
-    (
-        "file.import.csv",
-        "file_unwritable",
-        "yazılamayan disk ortak durumda kurulamaz (klasörü olmayan yol invalid_file_path ile önceden reddedilir); reddedilenler dosyasının geçici adla yazılıp yerine konması ve yazılamayınca hiçbir şey bırakmaması import_merge.rs'in a_rejects_file_that_cannot_be_written_refuses_and_leaves_nothing testinde (ADR 0628 §6)",
-    ),
-    (
-        "file.import.gml",
-        "file_unwritable",
-        "yazılamayan disk ortak durumda kurulamaz (klasörü olmayan yol invalid_file_path ile önceden reddedilir); reddedilenler dosyasının geçici adla yazılıp yerine konması ve yazılamayınca hiçbir şey bırakmaması import_merge.rs'in a_rejects_file_that_cannot_be_written_refuses_and_leaves_nothing testinde (ADR 0628 §6)",
-    ),
-    (
-        "file.import.parquet",
-        "file_unwritable",
-        "yazılamayan disk ortak durumda kurulamaz (klasörü olmayan yol invalid_file_path ile önceden reddedilir); reddedilenler dosyasının geçici adla yazılıp yerine konması ve yazılamayınca hiçbir şey bırakmaması import_merge.rs'in a_rejects_file_that_cannot_be_written_refuses_and_leaves_nothing testinde (ADR 0628 §6)",
-    ),
-    (
-        "file.import.shp",
-        "file_unwritable",
-        "yazılamayan disk ortak durumda kurulamaz (klasörü olmayan yol invalid_file_path ile önceden reddedilir); reddedilenler dosyasının geçici adla yazılıp yerine konması ve yazılamayınca hiçbir şey bırakmaması import_merge.rs'in a_rejects_file_that_cannot_be_written_refuses_and_leaves_nothing testinde (ADR 0628 §6)",
-    ),
-    (
-        "file.import.geojson",
-        "file_unwritable",
-        "yazılamayan disk ortak durumda kurulamaz (klasörü olmayan yol invalid_file_path ile önceden reddedilir); reddedilenler dosyasının geçici adla yazılıp yerine konması ve yazılamayınca hiçbir şey bırakmaması import_merge.rs'in a_rejects_file_that_cannot_be_written_refuses_and_leaves_nothing testinde (ADR 0628 §6)",
-    ),
-    (
-        "file.import.kml",
-        "file_unwritable",
-        "yazılamayan disk ortak durumda kurulamaz (klasörü olmayan yol invalid_file_path ile önceden reddedilir); reddedilenler dosyasının geçici adla yazılıp yerine konması ve yazılamayınca hiçbir şey bırakmaması import_merge.rs'in a_rejects_file_that_cannot_be_written_refuses_and_leaves_nothing testinde (ADR 0628 §6)",
-    ),
-    (
-        "file.import.fgb",
-        "duplicate_key",
-        "birleştirme bütün dosya içe aktarmalarının tek yoludur (import_merge::merge; GeoPackage, FlatGeobuf, CSV, GML ve GeoParquet file_import_gpkg::run_read'den, Shapefile, GeoJSON ve KML file_import_gis::write_checked'ten); kodları file.import.merge.json'da GeoPackage, GeoParquet, CSV ve GeoJSON'la verilir (ADR 0628 §5)",
-    ),
-    (
-        "file.import.fgb",
-        "merge_key_not_found",
-        "birleştirme bütün dosya içe aktarmalarının tek yoludur (import_merge::merge; GeoPackage, FlatGeobuf, CSV, GML ve GeoParquet file_import_gpkg::run_read'den, Shapefile, GeoJSON ve KML file_import_gis::write_checked'ten); kodları file.import.merge.json'da GeoPackage, GeoParquet, CSV ve GeoJSON'la verilir (ADR 0628 §5)",
-    ),
-    (
-        "file.import.gml",
-        "duplicate_key",
-        "birleştirme bütün dosya içe aktarmalarının tek yoludur (import_merge::merge; GeoPackage, FlatGeobuf, CSV, GML ve GeoParquet file_import_gpkg::run_read'den, Shapefile, GeoJSON ve KML file_import_gis::write_checked'ten); kodları file.import.merge.json'da GeoPackage, GeoParquet, CSV ve GeoJSON'la verilir (ADR 0628 §5)",
-    ),
-    (
-        "file.import.gml",
-        "merge_key_not_found",
-        "birleştirme bütün dosya içe aktarmalarının tek yoludur (import_merge::merge; GeoPackage, FlatGeobuf, CSV, GML ve GeoParquet file_import_gpkg::run_read'den, Shapefile, GeoJSON ve KML file_import_gis::write_checked'ten); kodları file.import.merge.json'da GeoPackage, GeoParquet, CSV ve GeoJSON'la verilir (ADR 0628 §5)",
-    ),
-    (
-        "file.import.shp",
-        "duplicate_key",
-        "birleştirme bütün dosya içe aktarmalarının tek yoludur (import_merge::merge; GeoPackage, FlatGeobuf, CSV, GML ve GeoParquet file_import_gpkg::run_read'den, Shapefile, GeoJSON ve KML file_import_gis::write_checked'ten); kodları file.import.merge.json'da GeoPackage, GeoParquet, CSV ve GeoJSON'la verilir (ADR 0628 §5)",
-    ),
-    (
-        "file.import.shp",
-        "merge_key_not_found",
-        "birleştirme bütün dosya içe aktarmalarının tek yoludur (import_merge::merge; GeoPackage, FlatGeobuf, CSV, GML ve GeoParquet file_import_gpkg::run_read'den, Shapefile, GeoJSON ve KML file_import_gis::write_checked'ten); kodları file.import.merge.json'da GeoPackage, GeoParquet, CSV ve GeoJSON'la verilir (ADR 0628 §5)",
-    ),
-    (
-        "file.import.kml",
-        "duplicate_key",
-        "birleştirme bütün dosya içe aktarmalarının tek yoludur (import_merge::merge; GeoPackage, FlatGeobuf, CSV, GML ve GeoParquet file_import_gpkg::run_read'den, Shapefile, GeoJSON ve KML file_import_gis::write_checked'ten); kodları file.import.merge.json'da GeoPackage, GeoParquet, CSV ve GeoJSON'la verilir (ADR 0628 §5)",
-    ),
-    (
-        "file.import.kml",
-        "merge_key_not_found",
-        "birleştirme bütün dosya içe aktarmalarının tek yoludur (import_merge::merge; GeoPackage, FlatGeobuf, CSV, GML ve GeoParquet file_import_gpkg::run_read'den, Shapefile, GeoJSON ve KML file_import_gis::write_checked'ten); kodları file.import.merge.json'da GeoPackage, GeoParquet, CSV ve GeoJSON'la verilir (ADR 0628 §5)",
-    ),
-    (
-        "file.import.shp",
-        "merge_key_required",
-        "birleştirme bütün dosya içe aktarmalarının tek yoludur (import_merge::merge; GeoPackage, FlatGeobuf, CSV, GML ve GeoParquet file_import_gpkg::run_read'den, Shapefile, GeoJSON ve KML file_import_gis::write_checked'ten); kodları file.import.merge.json'da GeoPackage, GeoParquet, CSV ve GeoJSON'la verilir (ADR 0628 §5)",
-    ),
-    (
-        "file.import.kml",
-        "merge_key_required",
-        "birleştirme bütün dosya içe aktarmalarının tek yoludur (import_merge::merge; GeoPackage, FlatGeobuf, CSV, GML ve GeoParquet file_import_gpkg::run_read'den, Shapefile, GeoJSON ve KML file_import_gis::write_checked'ten); kodları file.import.merge.json'da GeoPackage, GeoParquet, CSV ve GeoJSON'la verilir (ADR 0628 §5)",
-    ),
-    (
-        "file.import.kml",
-        "rows_rejected",
-        "birleştirme bütün dosya içe aktarmalarının tek yoludur (import_merge::merge; GeoPackage, FlatGeobuf, CSV, GML ve GeoParquet file_import_gpkg::run_read'den, Shapefile, GeoJSON ve KML file_import_gis::write_checked'ten); kodları file.import.merge.json'da GeoPackage, GeoParquet, CSV ve GeoJSON'la verilir (ADR 0628 §5)",
-    ),
-    (
-        "cad.polygon.regular",
-        "area_clipped",
-        "Çakışma ve Topoloji her alan yazan komutun ortak yoludur (polygon::ruled_areas, area_rules.rs); cad.polygon.create.area-rules.json'da Kapalı alan ve Dikdörtgen'le, dik köşeli alanların hücre başvurusuyla sınanır; eğri kenarlı şekil o başvuruya girmez (ADR 0622 §9)",
-    ),
-    (
-        "cad.polygon.regular",
-        "area_covered",
-        "Çakışma ve Topoloji her alan yazan komutun ortak yoludur (polygon::ruled_areas, area_rules.rs); cad.polygon.create.area-rules.json'da Kapalı alan ve Dikdörtgen'le, dik köşeli alanların hücre başvurusuyla sınanır; eğri kenarlı şekil o başvuruya girmez (ADR 0622 §9)",
-    ),
-    (
-        "cad.polygon.regular",
-        "corners_joined",
-        "Çakışma ve Topoloji her alan yazan komutun ortak yoludur (polygon::ruled_areas, area_rules.rs); cad.polygon.create.area-rules.json'da Kapalı alan ve Dikdörtgen'le, dik köşeli alanların hücre başvurusuyla sınanır; eğri kenarlı şekil o başvuruya girmez (ADR 0622 §9)",
-    ),
-    (
-        "cad.polygon.regular",
-        "neighbours_locked",
-        "Çakışma ve Topoloji her alan yazan komutun ortak yoludur (polygon::ruled_areas, area_rules.rs); cad.polygon.create.area-rules.json'da Kapalı alan ve Dikdörtgen'le, dik köşeli alanların hücre başvurusuyla sınanır; eğri kenarlı şekil o başvuruya girmez (ADR 0622 §9)",
-    ),
-    (
-        "cad.sector.create",
-        "area_clipped",
-        "Çakışma ve Topoloji her alan yazan komutun ortak yoludur (polygon::ruled_areas, area_rules.rs); cad.polygon.create.area-rules.json'da Kapalı alan ve Dikdörtgen'le, dik köşeli alanların hücre başvurusuyla sınanır; eğri kenarlı şekil o başvuruya girmez (ADR 0622 §9)",
-    ),
-    (
-        "cad.sector.create",
-        "area_covered",
-        "Çakışma ve Topoloji her alan yazan komutun ortak yoludur (polygon::ruled_areas, area_rules.rs); cad.polygon.create.area-rules.json'da Kapalı alan ve Dikdörtgen'le, dik köşeli alanların hücre başvurusuyla sınanır; eğri kenarlı şekil o başvuruya girmez (ADR 0622 §9)",
-    ),
-    (
-        "cad.sector.create",
-        "corners_joined",
-        "Çakışma ve Topoloji her alan yazan komutun ortak yoludur (polygon::ruled_areas, area_rules.rs); cad.polygon.create.area-rules.json'da Kapalı alan ve Dikdörtgen'le, dik köşeli alanların hücre başvurusuyla sınanır; eğri kenarlı şekil o başvuruya girmez (ADR 0622 §9)",
-    ),
-    (
-        "cad.sector.create",
-        "neighbours_locked",
-        "Çakışma ve Topoloji her alan yazan komutun ortak yoludur (polygon::ruled_areas, area_rules.rs); cad.polygon.create.area-rules.json'da Kapalı alan ve Dikdörtgen'le, dik köşeli alanların hücre başvurusuyla sınanır; eğri kenarlı şekil o başvuruya girmez (ADR 0622 §9)",
-    ),
-    (
-        "cad.revcloud.create",
-        "area_clipped",
-        "Çakışma ve Topoloji her alan yazan komutun ortak yoludur (polygon::ruled_areas, area_rules.rs); cad.polygon.create.area-rules.json'da Kapalı alan ve Dikdörtgen'le, dik köşeli alanların hücre başvurusuyla sınanır; eğri kenarlı şekil o başvuruya girmez (ADR 0622 §9)",
-    ),
-    (
-        "cad.revcloud.create",
-        "area_covered",
-        "Çakışma ve Topoloji her alan yazan komutun ortak yoludur (polygon::ruled_areas, area_rules.rs); cad.polygon.create.area-rules.json'da Kapalı alan ve Dikdörtgen'le, dik köşeli alanların hücre başvurusuyla sınanır; eğri kenarlı şekil o başvuruya girmez (ADR 0622 §9)",
-    ),
-    (
-        "cad.revcloud.create",
-        "corners_joined",
-        "Çakışma ve Topoloji her alan yazan komutun ortak yoludur (polygon::ruled_areas, area_rules.rs); cad.polygon.create.area-rules.json'da Kapalı alan ve Dikdörtgen'le, dik köşeli alanların hücre başvurusuyla sınanır; eğri kenarlı şekil o başvuruya girmez (ADR 0622 §9)",
-    ),
-    (
-        "cad.revcloud.create",
-        "neighbours_locked",
-        "Çakışma ve Topoloji her alan yazan komutun ortak yoludur (polygon::ruled_areas, area_rules.rs); cad.polygon.create.area-rules.json'da Kapalı alan ve Dikdörtgen'le, dik köşeli alanların hücre başvurusuyla sınanır; eğri kenarlı şekil o başvuruya girmez (ADR 0622 §9)",
-    ),
-    (
-        "cad.entities.adjoin",
-        "area_covered",
-        "bölge kaçınılan katmanın alanına bütünüyle düşmez: bölgeyi komşular kapatır; reddin kendisi cad.polygon.create.area-rules.json'da (ADR 0622 §9)",
-    ),
-    (
-        "cad.entities.adjoin",
-        "neighbours_locked",
-        "kilitli komşu Topoloji'nin ortak yolundadır; cad.polygon.create.area-rules.json'da sınanır (ADR 0622 §9)",
-    ),
-    (
-        "cad.entities.adjoin",
-        "too_few_corners",
-        "çekirdeğin bulduğu bölgenin en az üç köşesi vardır; ret cad.polygon.create'in denetimidir (ADR 0622 §9)",
-    ),
-    (
-        "cad.entities.adjoin",
-        "invalid_attribute",
-        "katmanın alanlarına göre öznitelik: her oluşturan komutun ortak denetimi (checks::object_attrs), cad.polygon.create'in durumlarında (ADR 0199 §2)",
-    ),
-    (
-        "cad.entities.adjoin",
-        "attribute_required",
-        "katmanın zorunlu alanı: her oluşturan komutun ortak denetimi (checks::object_attrs), cad.polygon.create'in durumlarında (ADR 0199 §2)",
-    ),
-    (
-        "cad.processing.run",
-        "table_not_replaceable",
-        "aynı adlı karo ya da eklenti tablosu taşıyan GeoPackage ortak durumda kurulmaz: processing_sink.rs'teki a_table_of_another_kind_is_not_replaced sınar (ADR 0549 §1)",
-    ),
-    (
-        "cad.processing.batch",
-        "table_not_replaceable",
-        "toplu işin sonucu cad.processing.run'ın yazıcısıyla yazılır (batch_sink.rs → write_sink): processing_sink.rs'te sınanır (ADR 0549 §1, 0593 §1)",
-    ),
-    (
-        "cad.processing.batch",
-        "crs_mismatch",
-        "toplu işin sonucu cad.processing.run'ın yazıcısıyla yazılır (batch_sink.rs → write_sink): sistemi başka dosya orada sınanır (ADR 0549 §1, 0593 §1)",
-    ),
-    (
-        "cad.processing.batch",
-        "file_unwritable",
-        "yazılamayan disk ortak durumda kurulamaz; yazıcı cad.processing.run'ınkiyle aynı (ADR 0593 §1)",
-    ),
-    (
-        "cad.processing.batch",
-        "input_too_large",
-        "kaynaktan okumanın sınırı cad.processing.run'ınkiyle aynı stage'te, a_source_input_stops_at_its_cap testinde (ADR 0592 §1, 0593 §2)",
-    ),
-    (
-        "cad.processing.batch",
-        "export_losses",
-        "kayıplar cad.processing.run'ın yazıcısının sözü (sink_answer); toplu iş aynı yazıcıdan geçer (ADR 0593 §1)",
-    ),
-    (
         "file.import.dwg",
         "polyline_geometry_loss",
         "DWG codec bridge ve plan/execute değişmezliği headless::dwg::polyline_integrity testinde gerçek binary ile sınanır; ortak bağımsız ASCII korpusu file.import.polyline-policy.json içindedir.",
@@ -992,7 +462,7 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
     (
         "file.import.dwg",
         "crs_mismatch",
-        "sisteme çevirme DXF'inkiyle aynı yoldur (file_import.rs move_into_project); file.import.dxf'in ortak durumları sınar (plan/geometri.md GM-51)",
+        "sisteme çevirme DXF'inkiyle aynı yoldur (file_import.rs move_into_project); file.import.dxf'in ortak durumları sınar",
     ),
     (
         "file.import.dwg",
@@ -1025,21 +495,6 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
         "uyarı okuyucunun report.skipped'inden DXF'inkiyle aynı yoldan gelir (file.import.dxf'in losses durumu); NCZ okuyucusunun atladıkları kentos-ncz'nin fixtures sınamasında (pafta çerçevesinin gerçek biçimi) sınanır",
     ),
     (
-        "cad.sources.edit",
-        "import_losses",
-        "ADR 0629 §4'ten beri ortak dosyaların geniş tam sayısı, dilimli zamanı ve ikili değeri kayıpsız gelir; kalan kayıplar (1 MiB'ı aşan ikili, sonlu olmayan sayı) geopackage::tests::what_a_cell_cannot_keep_is_said ile sınanır",
-    ),
-    (
-        "file.import.csv",
-        "import_losses",
-        "ADR 0629 §4'ten beri ortak dosyaların geniş tam sayısı, dilimli zamanı ve ikili değeri kayıpsız gelir; kalan kayıplar (1 MiB'ı aşan ikili, sonlu olmayan sayı) geopackage::tests::what_a_cell_cannot_keep_is_said ile sınanır",
-    ),
-    (
-        "file.import.fgb",
-        "import_losses",
-        "ADR 0629 §4'ten beri ortak dosyaların geniş tam sayısı, dilimli zamanı ve ikili değeri kayıpsız gelir; kalan kayıplar (1 MiB'ı aşan ikili, sonlu olmayan sayı) geopackage::tests::what_a_cell_cannot_keep_is_said ile sınanır",
-    ),
-    (
         "cad.sheets.set",
         "book_unreadable",
         "çekirdeğin okuyamadığı pafta kitabını hiçbir komut yazmaz (cad.sheets.edit kitabı çekirdekle denetler); kurulum kitap vermez (ADR 0347 §1)",
@@ -1070,34 +525,9 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
         "katmanın zorunlu alanı: her oluşturan komutun ortak denetimi (checks::object_attrs), cad.entities.create'in durumlarında; yapımlar onun yolundan yazar (ADR 0199 §2, 0622 §9)",
     ),
     (
-        "cad.objects.derive",
-        "attribute_required",
-        "katmanın zorunlu alanı: her oluşturan komutun ortak denetimi (checks::object_attrs), cad.entities.create'in durumlarında; türetilen nesneler onun yolundan yazar (ADR 0199 §2, 0622 §9)",
-    ),
-    (
-        "cad.survey.points",
-        "attribute_required",
-        "katmanın zorunlu alanı: her oluşturan komutun ortak denetimi (checks::object_attrs), cad.entities.create'in durumlarında; noktalar onun yolundan yazar (ADR 0199 §2, 0622 §9)",
-    ),
-    (
-        "cad.survey.points",
-        "invalid_attribute",
-        "katmanın alanına uymayan değer: ortak denetim cad.entities.create'in durumlarında; noktanın yazdığı Ad, Tür ve Z (m) metindir (ADR 0070, 0622 §9)",
-    ),
-    (
-        "cad.roads.edit",
-        "attribute_required",
-        "katmanın zorunlu alanı: her oluşturan komutun ortak denetimi (checks::object_attrs), cad.entities.create'in durumlarında; yollar onun yolundan yazar (ADR 0199 §2, 0622 §9)",
-    ),
-    (
-        "cad.roads.edit",
-        "invalid_attribute",
-        "katmanın alanına uymayan değer: ortak denetim cad.entities.create'in durumlarında; yolun yazdığı Tür ve Genişlik metindir (ADR 0198, 0622 §9)",
-    ),
-    (
-        "cad.roads.edit",
-        "degenerate_shape",
-        "çekirdek iki noktalı temiz eksenden ve iki kenardan her zaman halka kurar; girdiyle ulaşılmaz, savunma (ADR 0198, 0622 §9)",
+        "cad.entities.edit",
+        "invalid_raster",
+        "raster nesnesinin kuralları: oluşturan komutla ortak denetim (edit::geometry_checks), cad.entities.create'in durumlarında (ADR 0204 §9)",
     ),
     (
         "cad.annotations.write",
@@ -1110,34 +540,9 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
         "katmanın alanına uymayan değer: ortak denetim cad.entities.create'in durumlarında; açıklamanın yazdığı tek öznitelik Km'dir ve adı sabittir (ADR 0189, 0622 §9)",
     ),
     (
-        "cad.objects.derive",
-        "invalid_attribute",
-        "katmanın alanına uymayan değer: ortak denetim cad.entities.create'in durumlarında; boş öznitelik adı da bu koddur ve durumda (ADR 0622 §9)",
-    ),
-    (
         "cad.shapes.edit",
         "degenerate_shape",
         "çekirdeğin sonucu sözleşmenin geometrisine çevrilemezse verilir; çekirdek yalnız çizgi, çoklu çizgi ve alan döndürür, girdiyle ulaşılmaz (ADR 0622 §9)",
-    ),
-    (
-        "cad.parcels.create",
-        "not_a_layer",
-        "parselin katmanı sabittir (parsel): yeni projede ve aynı adımda açılan hep katmandır; parsel adında bir grup ancak elle kurulur, denetimi cad.polygon.create'in ortak yolundadır (checks::layer, ADR 0622 §9)",
-    ),
-    (
-        "cad.parcels.create",
-        "invalid_attribute",
-        "katmanın alanlarına göre öznitelik: her oluşturan komutun ortak denetimi (checks::object_attrs), cad.polygon.create'in durumlarında; parsel onun yolundan yazar (ADR 0199 §2, 0622 §9)",
-    ),
-    (
-        "cad.parcels.create",
-        "attribute_required",
-        "katmanın zorunlu alanı: her oluşturan komutun ortak denetimi (checks::object_attrs), cad.polygon.create'in durumlarında; parsel onun yolundan yazar (ADR 0199 §2, 0622 §9)",
-    ),
-    (
-        "cad.parcels.create",
-        "neighbours_locked",
-        "Çakışma ve Topoloji her alan yazan komutun ortak yoludur (polygon::ruled_areas, area_rules.rs); kilitli komşu cad.polygon.create.area-rules.json'da sınanır (ADR 0622 §9)",
     ),
     (
         "cad.crs.transform",
@@ -1290,11 +695,6 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
         "birleşmeyen duvarların uyarısı her duvar komutunun ortak kuralıdır (walls::join_warnings); cad.walls.create'in durumlarında (ADR 0340 §2)",
     ),
     (
-        "cad.entities.delete",
-        "relation_too_large",
-        "on bin alt kayıt gerektirir; ortak durum dosyası için çok büyük, sınır delete.rs'in MOST_FOLLOWED'ıdır ve relation_effects onu sayar (ADR 0440 §1)",
-    ),
-    (
         "cad.entities.hatch",
         "hatch_text_cycle",
         "taramanın kendi bağlı etiketi: durum dosyasının kurulumu kalıcı kimlik taşımaz, yazı taramaya bağlanamaz; kentos-domain'in hatch_texts testinde (ADR 0332)",
@@ -1310,24 +710,9 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
         "yaklaşık kopyanın köşe sayısı algoritmaya bağlıdır; offset_bounded testleri analitik paralelin uzaklığı ve hata bütçesini bağımsız denetler; offset::tests, typed Python ve MCP açık onayı/raporu/Undo'yu sınar (ADR 0822)",
     ),
     (
-        "cad.entities.relate",
-        "too_many_pairs",
-        "bir milyondan çok çift için binlerce kimlik gerekir; durum dosyasını büyütmeye değmez, sınır entities_relate.rs'in MAX_RELATE_PAIRS denetimidir (ADR 0501 §3)",
-    ),
-    (
         "cad.entities.select",
         "too_many_points",
         "100 001 noktalı ya da kimlikli durum dosyayı megabaytlarca büyütür; bu dosyanın selections_beyond_the_limit testinde",
-    ),
-    (
-        "cad.meshes.region",
-        "too_many_mesh_values",
-        "2 milyon değer ya da 100 000'i aşan yüz listesi yüz binlerce yüzlü bir mesh dosyası ister (megabaytlarca); değer sınırının aynı denetimi cad.meshes.profile'ın üç meshli durumunda (ADR 0645 §7)",
-    ),
-    (
-        "cad.meshes.query",
-        "too_many_mesh_values",
-        "2 milyon değer için yüz binlerce adımlı bir zaman ekseni gerekir (megabaytlarca dosya); sınır meshes.rs'in MESH_MOST_VALUES denetimidir, kendi birim testinde (ADR 0552 §2)",
     ),
     (
         "*",
@@ -1343,26 +728,6 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
         "*",
         "block_refused",
         "beklenmez: komutlar belgenin blok kurallarını önce kendileri denetler",
-    ),
-    (
-        "map.work.edit",
-        "invalid_profile",
-        "KentOS'un profilleri tutar; projenin bozuk profil dosyası cad.profiles.apply'ın aynı okuyucusunun durumunda (ADR 4880)",
-    ),
-    (
-        "map.work.edit",
-        "profile_field_differs",
-        "profil cad.profiles.apply'ın yazıcısıyla yazılır; uyarısı onun durumlarında (ADR 4880)",
-    ),
-    (
-        "map.work.edit",
-        "profile_domain_differs",
-        "profil cad.profiles.apply'ın yazıcısıyla yazılır; uyarısı onun durumlarında (ADR 4880)",
-    ),
-    (
-        "map.work.edit",
-        "profile_layer_skipped",
-        "profil cad.profiles.apply'ın yazıcısıyla yazılır; uyarısı onun durumlarında (ADR 4880)",
     ),
     (
         "*",
@@ -1400,11 +765,6 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
         "kural cad.entities.create'in durumlarında; düzenleme aynı denetimden geçer",
     ),
     (
-        "cad.layers.service",
-        "layer_has_objects",
-        "ortak durumu yok; masaüstünün Harita servisi penceresi nesneli katmanı önermez",
-    ),
-    (
         "cad.parameters.edit",
         "*",
         "çözümün ve kümenin retleri (çelişki, kilitli katman, tekillik, ters dönme, yakınsamama, kümenin kuralı) cad.constraints.edit'in durumlarında; parametre komutu aynı constraints_edit::settle'dan geçer (ADR 0336 §1)",
@@ -1415,16 +775,6 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
         "beklenmez: en az değişikliğin Gauss–Newton'u kısıtların tuttuğu bir çözüme ya ulaşır ya çelişki ya da tekillik bulur; 64 adımı aşan bir durum kararlı yazılamaz (ADR 0334 §4)",
     ),
     (
-        "cad.shapes.edit",
-        "neighbour_invalid",
-        "beklenmez: Paralel kaydır köşeleri yalnız taşır, komşunun köşe sayısı değişmez; uyarı çekirdeğin kuralı değişirse diye yazılır (ADR 1960)",
-    ),
-    (
-        "cad.entities.stretch",
-        "neighbour_invalid",
-        "beklenmez: Esnet köşeleri yalnız taşır, komşunun köşe sayısı değişmez; uyarı çekirdeğin kuralı değişirse diye yazılır (ADR 0254 §2)",
-    ),
-    (
         "cad.entities.join",
         "join_failed",
         "beklenmez: çekirdek yalnız boş zinciri reddeder, komut onu nothing_to_join ile önce yakalar (ADR 0254 §4)",
@@ -1433,241 +783,6 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
         "cad.entities.array",
         "constraints_not_copied",
         "ilişkili dizinin ve kopyalanmayan nesneyi anan kısıtın uyarısı; Kopyala'nın durumları (cad.constraints.edit.follow.json) aynı constraint_copy'den geçer (ADR 0337 §3)",
-    ),
-    (
-        "cad.forms.submit",
-        "source_readonly",
-        "commit'in dosyası cad.sources.sync'in with'iyle aynı yoldan yazılır (sources::commit); salt okunur tablonun reddi cad.sources.sync.together.json'da, dosyanın izni fixture'ın yazılabilirliğine bağlı (ADR 0532 §1)",
-    ),
-    (
-        "cad.forms.submit",
-        "source_changed",
-        "commit'in dosyası cad.sources.sync'in with'iyle aynı yoldan yazılır; dosyanın katman onunla eşleştikten sonra değişmesi cad.sources.sync.together.json'da, bağın sürümü kurulumda dosyanın kendi özetidir (ADR 0532 §1)",
-    ),
-    (
-        "cad.forms.submit",
-        "geometry_mismatch",
-        "commit'in dosyası cad.sources.sync'in with'iyle aynı yoldan yazılır; tablonun tutamadığı geometri cad.sources.sync.together.json'da (ADR 0532 §1)",
-    ),
-    (
-        "cad.forms.submit",
-        "file_unwritable",
-        "dosyaya yazan execute ortak durumlarda yok (fixture dosyası değişirdi); geçici kopyada source_relations.rs sınar (ADR 0532 §1)",
-    ),
-    (
-        "cad.processing.run",
-        "crs_mismatch",
-        "dosyada çizimin sistem kimliğiyle başka bir sistem olması: ortak durumların dosyaları (qgis.gpkg 5256) çizimin 5254'ünü taşımaz; sistemi başka bir dosyayı geçici klasörde processing_sink.rs kurar ve sınar (ADR 0549 §1)",
-    ),
-    (
-        "cad.sources.relate",
-        "file_unwritable",
-        "dosyaya yazan execute ortak durumlarda yok (fixture dosyası değişirdi); geçici kopyada source_relations.rs sınar (ADR 0532 §2)",
-    ),
-    (
-        "cad.sources.sync",
-        "file_unwritable",
-        "dosyaya yazan execute ortak durumlarda yok (fixture dosyası değişirdi); geçici kopyada sources.rs sınar",
-    ),
-    (
-        "cad.sources.edit",
-        "key_not_unique",
-        "anahtarı yinelenen tablonun uyarısı: ortak durumların tabloları sabit; yinelenen anahtarlı yeniden yazılmış tabloyu geçici kopyada sources.rs sınar (ADR 0533 §1)",
-    ),
-    (
-        "cad.sources.edit",
-        "label_pins_lost",
-        "alanın değişmesinde iğne yalnız park yeri dolunca (100 000 nesne) ya da satırın kimliği başka bir kayıt olunca kaybolur; ortak durumların dosyası sabit ve katman değişmişken alan değişmez; aynı kod cad.sources.sync'in durumlarında ve sources.rs'in geçici kopya testlerinde verilir (ADR 0578 §3)",
-    ),
-    (
-        "cad.sources.sync",
-        "label_pins_parked",
-        "okumada iğnenin park edilmesi, nesnenin satırının alanın dışına çıkmasını (dosyanın yazılması) ister; ortak durumlar dosyaya yazmaz: kural cad.sources.edit'in alan durumlarında, dosyanın yazılmasıyla olanı sources.rs'in geçici kopya testinde sınanır (ADR 0578 §3)",
-    ),
-    (
-        "cad.sources.sync",
-        "label_pins_restored",
-        "okumada park edilmiş iğnenin geri verilmesi, satırın alana girmesini (dosyanın yazılmasını) ister; ortak durumlar dosyaya yazmaz: kural cad.sources.edit'in alan durumlarında, geçici kopyada sources.rs'te sınanır (ADR 0578 §3)",
-    ),
-    (
-        "cad.sources.edit",
-        "label_pins_moved",
-        "pinin başka satıra anahtarıyla taşınması kaynağın yeniden yazılmasını ister (satır kimlikleri değişir); ortak durumlar dosyaya yazmaz, geçici kopyada sources.rs sınar (ADR 0533 §1)",
-    ),
-    (
-        "cad.sources.edit",
-        "too_many_sources",
-        "1000 bağlı katmanlık kurulum durum dosyasını büyütür; sınır sources.rs'te ve sözleşmenin sources_problem'inde",
-    ),
-    (
-        "cad.sources.edit",
-        "no_row_key",
-        "view ve sorgu katmanı yalnız veritabanında; ev sahibinin sağlayıcısı uygulamanın testlerinde kayıtlı değil, durum kentos-postgis'in postgis_cases.py ile koşan testlerinde (ADR 0582)",
-    ),
-    (
-        "cad.sources.edit",
-        "row_key_not_unique",
-        "view ve sorgu katmanı yalnız veritabanında; ev sahibinin sağlayıcısı uygulamanın testlerinde kayıtlı değil, durum kentos-postgis'in postgis_cases.py ile koşan testlerinde (ADR 0582)",
-    ),
-    (
-        "cad.processing.run",
-        "input_too_large",
-        "bir milyon kaydı aşan kaynak durum dosyasını büyütür; sınır sources_query.rs'in stage'inde, a_source_input_stops_at_its_cap testinde (ADR 0592 §1)",
-    ),
-    (
-        "cad.sources.query",
-        "order_too_large",
-        "200 000 kaydı aşan tablo durum dosyasını büyütür; sınır geçici dosyada sources_query.rs'in an_order_here_keeps_at_most_two_hundred_thousand_records'ında (ADR 0591 §2)",
-    ),
-    (
-        "cad.sources.query",
-        "no_row_key",
-        "view ve sorgu katmanı yalnız veritabanında; ev sahibinin sağlayıcısı uygulamanın testlerinde kayıtlı değil, durum kentos-postgis'in postgis_cases.py ile koşan testlerinde (ADR 0582)",
-    ),
-    (
-        "cad.sources.query",
-        "row_key_not_unique",
-        "view ve sorgu katmanı yalnız veritabanında; ev sahibinin sağlayıcısı uygulamanın testlerinde kayıtlı değil, durum kentos-postgis'in postgis_cases.py ile koşan testlerinde (ADR 0582)",
-    ),
-    (
-        "cad.sources.sync",
-        "source_others",
-        "satır düzeyinde yazma yalnız veritabanında; aynı tabloyu ikinci düzenleyici (başka bir CBS istemcisi) değiştirir, kentos-postgis'in postgis_cases.py ile koşan testlerinde (ADR 0582)",
-    ),
-    (
-        "cad.sources.sync",
-        "source_reference",
-        "yabancı anahtarı yalnız veritabanı zorlar: KentOS GeoPackage'a SQLite'ın foreign_keys anahtarı kapalı yazar; ret kentos-postgis'in postgis_cases.py ile koşan testinde (ADR 0755 §5)",
-    ),
-    (
-        "cad.sources.sync",
-        "constraints_unread",
-        "kısıtlar tablonun okunduğu dosyadan ve bağlantıdan okunur: tablo okunup kısıtları okunamayan bir ortak durum kurulamaz; uyarının metni sources/constraints.rs'in unread'inde (ADR 0755 §1)",
-    ),
-    (
-        "cad.sources.edit",
-        "constraints_unread",
-        "kısıtlar tablonun okunduğu dosyadan ve bağlantıdan okunur: tablo okunup kısıtları okunamayan bir ortak durum kurulamaz; uyarının metni sources/constraints.rs'in unread'inde (ADR 0755 §1)",
-    ),
-    (
-        "cad.sources.sync",
-        "rows_denied",
-        "yetki ve satır güvenliği yalnız veritabanında: GeoPackage'ın satır hakkı yoktur; kentos-postgis'in postgis_cases.py ile koşan testi satır güvenliği politikalı bir hesapla sınar (ADR 0585)",
-    ),
-    (
-        "cad.layers.columns",
-        "source_unreachable",
-        "kaynağın okunamaması sürücünün iletisini ve makinenin yolunu taşır, ortak durumda sabitlenmez; dosyası gitmiş tablonun add ve refresh retlerini tests/all/layers_columns.rs'in a_table_whose_file_is_gone_is_said'i sınar (ADR 9318)",
-    ),
-    (
-        "cad.sources.describe",
-        "source_unreachable",
-        "veritabanına ulaşılıp ulaşılmadığı ev sahibinin sağlayıcısına bağlı (Python kaydeder, uygulamanın testleri kaydetmez); sağlayıcısız ret sources.rs'te, ulaşılamayan veritabanı kentos-postgis'in testlerinde (ADR 0505)",
-    ),
-    (
-        "cad.sources.edit",
-        "source_unreachable",
-        "veritabanına ulaşılıp ulaşılmadığı ev sahibinin sağlayıcısına bağlı (Python kaydeder, uygulamanın testleri kaydetmez); sağlayıcısız ret sources.rs'te, ulaşılamayan veritabanı kentos-postgis'in testlerinde (ADR 0505)",
-    ),
-    (
-        "cad.sources.sync",
-        "source_unreachable",
-        "veritabanına ulaşılıp ulaşılmadığı ev sahibinin sağlayıcısına bağlı (Python kaydeder, uygulamanın testleri kaydetmez); sağlayıcısız ret sources.rs'te, ulaşılamayan veritabanı kentos-postgis'in testlerinde (ADR 0505)",
-    ),
-    (
-        "cad.sources.reconcile",
-        "file_unwritable",
-        "yazılamayan dosya ortak durumda kurulamaz; salt okunur kopyada katmanın yanının da geri alındığını reconcile.rs'in a_file_that_cannot_be_written_takes_nothing_into_the_layer'ı sınar (ADR 0538)",
-    ),
-    (
-        "cad.sources.reconcile",
-        "field_base_missing",
-        "tabanın alan kaydı olmayan nesne (eski sürümde bağlanmış ya da kayıtları 8 MiB'a sığmayan katman) ortak durum setup'ında üretilemez: özetleri yeniden hesaplamak KentOS'un özet kuralını kopyalamak olurdu; reconcile.rs'in a_base_without_field_records_conflicts_as_a_whole_and_says_so'su kaydı kaldırıp sınar (ADR 0553 §1)",
-    ),
-    (
-        "cad.sources.reconcile",
-        "invalid_extent",
-        "bağdaki alan sınırı tablonun sistemine çevrilemediğinde; ortak durumların sistemleri birbirine çevrilir (ADR 0510, 0538)",
-    ),
-    (
-        "cad.sources.reconcile",
-        "source_changed",
-        "dosya uzlaştırmanın okuması ile yazması arasında değişirse; iki adım arası tek çağrının içinde ortak durumda kurulamaz, yazmanın denetimi cad.sources.sync'inkidir (ADR 0538 §2)",
-    ),
-    (
-        "cad.sources.reconcile",
-        "source_unreachable",
-        "veritabanına ulaşılıp ulaşılmadığı ev sahibinin sağlayıcısına bağlı (Python kaydeder, uygulamanın testleri kaydetmez); sağlayıcısız ret sources.rs'te (ADR 0505, 0538)",
-    ),
-    (
-        "cad.processing.tools",
-        "tools_unavailable",
-        "her ev sahibi işlem araçlarını kaydeder, ortak durumların koşucusu da; kaydedilmeyen ortamın reddi uygulamanın kendi testinde (processing_run.rs)",
-    ),
-    (
-        "cad.processing.run",
-        "tools_unavailable",
-        "her ev sahibi işlem araçlarını kaydeder, ortak durumların koşucusu da; kaydedilmeyen ortamın reddi uygulamanın kendi testinde (processing_run.rs)",
-    ),
-    (
-        "cad.processing.batch",
-        "tools_unavailable",
-        "her ev sahibi işlem araçlarını kaydeder, ortak durumların koşucusu da; kaydedilmeyen ortamın reddi uygulamanın kendi testinde (processing_run.rs)",
-    ),
-    (
-        "cad.pipes.check",
-        "tools_unavailable",
-        "her ev sahibi işlem araçlarını kaydeder, ortak durumların koşucusu da; ağı kuran araçların reddi cad.processing.run'ınkiyle aynıdır (ADR 1640)",
-    ),
-    (
-        "cad.scenarios.impact",
-        "tools_unavailable",
-        "her ev sahibi işlem araçlarını kaydeder, ortak durumların koşucusu da; ağ üzerinden erişimin ağı cad.pipes.check'inki gibi araçların ağ kurucusuyla kurulur (ADR 5060)",
-    ),
-    (
-        "cad.scenarios.impact",
-        "invalid_network",
-        "ağ önce adıyla ya da kimliğiyle bulunur (unknown_network); tanım Ağlar'da kaydedilirken denetlenir, kurulamayan ağın reddi yalnız aradaki bir değişime karşıdır (ADR 5060)",
-    ),
-    (
-        "cad.scenarios.record",
-        "tools_unavailable",
-        "karşılaştırmayı cad.scenarios.impact'in yoluyla yapar; ret onunkiyle aynıdır (ADR 5060)",
-    ),
-    (
-        "cad.scenarios.record",
-        "invalid_network",
-        "karşılaştırmayı cad.scenarios.impact'in yoluyla yapar; ret onunkiyle aynıdır (ADR 5060)",
-    ),
-    (
-        "cad.scenarios.record",
-        "terrain_unbuildable",
-        "karşılaştırmayı cad.scenarios.impact'in yoluyla yapar; tek noktalı yüzeyin reddi onun durumlarında (ADR 5060)",
-    ),
-    (
-        "cad.pipes.check",
-        "invalid_network",
-        "ağ kurulurken yalnız projede olmayan kimlik reddedilir; komut ağı önce adıyla ya da kimliğiyle bulur (unknown_network), bu ret yalnız aradaki bir değişime karşıdır (ADR 1640)",
-    ),
-    (
-        "cad.pipes.profile",
-        "tools_unavailable",
-        "ağı cad.pipes.check'in yoluyla kurar (pipes_check::load); kaydedilmeyen araçların reddi onunkiyle aynıdır (ADR 1640, 1860)",
-    ),
-    (
-        "cad.pipes.profile",
-        "invalid_network",
-        "ağı cad.pipes.check'in yoluyla kurar (pipes_check::load); ağ önce adıyla ya da kimliğiyle bulunur (unknown_network), bu ret yalnız aradaki bir değişime karşıdır (ADR 1640, 1860)",
-    ),
-    (
-        "cad.sources.sync",
-        "invalid_extent",
-        "bağdaki alan sınırı tablonun sistemine çevrilemediğinde; ortak durumların sistemleri birbirine çevrilir (ADR 0510)",
-    ),
-    (
-        "cad.processing.run",
-        "file_unwritable",
-        "yazılamayan disk ortak durumda kurulamaz (plan dosya yazmaz); geçici adla yazılıp yerine konan dosya kentos-processing'in sink testinde",
     ),
     (
         "cad.dimensions.create",
@@ -1690,11 +805,6 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
         "Şablon okuyucusunun ve cad.sheets.edit çekirdeğinin retleri (cad.sheets.create'inkiler gibi; çekirdeğin testleri); kat retleri ve levels_have_sheets, not_fixed_map, bad_drawing_info ortak durumlarda (ADR 0718).",
     ),
     (
-        "cad.readjustment.sheets",
-        "*",
-        "Şablon okuyucusunun ve cad.sheets.edit çekirdeğinin retleri (cad.sheets.levels'inkiler gibi; çekirdeğin testleri) ve cad.readjustment.scope'un kendi retleri (onun ortak durumlarında); kısmen giren parsel, kimlik, şablon, seçenek ve var olan pafta retleri ortak durumlarda (ADR 2680).",
-    ),
-    (
         "cad.sheets.details",
         "*",
         "Şablon okuyucusunun ve cad.sheets.edit çekirdeğinin retleri (cad.sheets.levels'inkiler gibi; çekirdeğin testleri); detay, tablo parçası ve yerleşim retleri ortak durumlarda (ADR 1090).",
@@ -1715,31 +825,6 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
         "pafta çekirdeğinin kendi retleri; çekirdeğin testleri (crates/shared/sheet) ve cad.sheets.edit'in ilk ikisi",
     ),
     (
-        "cad.stac.search",
-        "stac_unavailable",
-        "ortak durumların koşucusu kayıtlı cevaplı bir ağ kaydeder; ağsız ev sahibi stac_search.rs'in birim testinde (ADR 0528 §2)",
-    ),
-    (
-        "cad.sources.edit",
-        "network_share",
-        "ağ dosya sistemi (NFS, SMB, sshfs) ortak durumda kurulamaz; bağlama noktasının okunuşu file_place.rs'in testlerinde Linux'un ve macOS'un tablolarıyla sınanır (ADR 0627 §8)",
-    ),
-    (
-        "cad.rasters.gpkgread",
-        "file_unwritable",
-        "yazılamayan disk ya da geri okununca aynı çıkmayan GeoTIFF ortak durumda kurulamaz (plan dosya yazmaz); geçici adla yazılıp geri okunarak yerine konması gpkg_tiles_files.rs'te sınanır (ADR 0556 §3)",
-    ),
-    (
-        "cad.profiles.import",
-        "file_unwritable",
-        "yazılamayan klasör ortak durumda kurulamaz (plan dosya yazmaz); klasörün yerinde dosya olması ve eski dosyanın olduğu gibi kalması, yazılan dosyanın geri okunması ve yarım dosyanın kalmaması profile_files.rs'te sınanır (ADR 0558 §3)",
-    ),
-    (
-        "cad.rasters.gpkgwrite",
-        "file_unwritable",
-        "yazılamayan disk ya da geri okununca aynı çıkmayan GeoPackage ortak durumda kurulamaz (plan dosya yazmaz); geçici adla yazılıp geri okunarak yerine konması ve yarım dosyanın kalmaması gpkg_tiles_files.rs'te sınanır (ADR 0556 §4)",
-    ),
-    (
         "cad.shapes.edit",
         "invalid_constraint",
         "Bu uzaklığı koru bağı yazmadan önce kenarı ve referansı denetler (düz, 0,001° içinde paralel, kendisi değil; ADR 2580); bağın kendi reddi ancak çizimin 10 000 kısıt sınırında gelir, ortak durumda kurulmaz",
@@ -1749,33 +834,11 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
         "constraint_governed",
         "ilişkili dizinin öğesi olan alana Bu uzaklığı koru bağ koymaz (ADR 2580, 0338 §2); ilişkili dizi kuran durum Paralel kaydır dosyasında yok, aynı ret cad.constraints.edit'in durumlarında sınanır",
     ),
-    (
-        "cad.topology.repair",
-        "mixed_dimensions",
-        "Karışım, Z'li alanla Z'siz alanın çakışmasını onaran ya da Z'li çok halkalı alanın tek halkasını düzlemde yeniden yazan adımda çıkar (geometri çekirdeğinin topology_rules::fixes'i); topology_rules_cases.py başvurusunun bulguları Z'siz alanlarla kuruludur, Z'li bir kurulumu ve anahtarı yok. Yazım cad.entities.edit'in aynı denetiminden geçer ve girdinin mixedDimensions'ını ona verir; soru, work ve drop o komutun ve cad.topology.clean'in durumlarında sınanır (ADR 9407 karar 12).",
-    ),
-    (
-        "cad.topology.repair",
-        "elevation_lost",
-        "Z'li nesneye uygulanan düzeltme ortak durumlarda yok (kurulumun alanları Z'sizdir); düzeltmenin düzlemde yazdığı halkanın kaybı da drop'un uyarısı da cad.entities.edit'in aynı yazımından gelir ve onun durumlarında sınanır (ADR 9407 karar 11 ve 12).",
-    ),
 ];
 
 /// The codes of one rule several commands share, each reached by some of them: (commands, codes, why).
 const UNREACHED_SHARED: &[(&[&str], &[&str], &str)] = &[(
-    &[
-        "file.import.dxf",
-        "file.import.dwg",
-        "file.import.ncz",
-        "file.import.shp",
-        "file.import.geojson",
-        "file.import.kml",
-        "file.import.gpkg",
-        "file.import.csv",
-        "file.import.parquet",
-        "file.import.fgb",
-        "file.import.gml",
-    ],
+    &["file.import.dxf", "file.import.dwg", "file.import.ncz"],
     &[
         "invalid_heights",
         "vertical_datum",
@@ -1785,7 +848,7 @@ const UNREACHED_SHARED: &[(&[&str], &[&str], &str)] = &[(
         "vertical_unsupported",
         "z_dropped",
     ],
-    "İçe almanın Z'leri tek yoldan geçer (import_zs::ImportZs → crs_heights::rule, cad.layers.reproject'inkiyle aynı kural): soru, bırakma ve çevirme file.import.geojson'un, .shp'nin, .csv'nin ve .dxf'in durumlarında, her ret kodu cad.layers.reproject.z'nin durumlarında sınanır; DWG ve NCZ DXF'in, CSV, FlatGeobuf, Parquet ve GML GeoPackage'ın yolundan geçer (ADR 9407 karar 32).",
+    "İçe almanın Z'leri tek yoldan geçer (import_zs::ImportZs → crs_heights::rule, cad.crs.transform'unkiyle aynı kural): soru ve bırakma file.import.dxf'in, öbür ret kodları cad.crs.transform'un durumlarında sınanır; DWG ve NCZ, DXF'in yolundan geçer (ADR 9407 karar 32).",
 )];
 
 pub(super) fn why_unreached(command: &str, code: &str) -> Option<&'static str> {

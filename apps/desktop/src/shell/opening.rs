@@ -294,8 +294,6 @@ pub(crate) struct Opened {
     pub source: PathBuf,
     /// A DWG, DXF or NCZ opened as a CAD drawing of its own (ADR 0624), not a KentOS project.
     pub external: bool,
-    /// A module's program asked its question before placing it: nothing is asked again.
-    pub asked: bool,
 }
 
 impl std::fmt::Debug for Opened {
@@ -508,9 +506,8 @@ impl App {
                         notes: o.notes,
                         report: o.report,
                         source: o.source_path,
-                        asked: false,
                     };
-                    return self.opened_in_program(opened);
+                    return self.place_opened(opened);
                 }
                 return self.start_opening_unit(path, purpose, selected);
             }
@@ -602,10 +599,8 @@ impl App {
                             notes: o.notes,
                             report: o.report,
                             source: o.source_path,
-                            asked: false,
                         };
-                        // A module's program places what is its own and hands over the rest (docs/adr/0801).
-                        return self.opened_in_program(opened);
+                        return self.place_opened(opened);
                     }
                 }
             }
@@ -614,9 +609,7 @@ impl App {
     }
 
     /// A drawing read whole goes on screen: in its own tab for Yeni sekmede aç, as
-    /// unsaved work for a recovery copy; a file goes first in the recent files,
-    /// and a project not asked its type or its CAD work is asked it
-    /// (docs/adr/0165 §1, 0801).
+    /// unsaved work for a recovery copy; a file goes first in the recent files.
     pub(crate) fn place_opened(&mut self, opened: Opened) -> Task<Message> {
         let Opened {
             mut doc,
@@ -625,7 +618,6 @@ impl App {
             report,
             source,
             external,
-            asked,
         } = opened;
         if purpose == Purpose::Tab && !self.park_active() {
             return Task::none();
@@ -637,19 +629,13 @@ impl App {
             doc.model.mark_unsaved();
             let task = self.update(Message::Opened(Some(Ok(doc))));
             self.recovered(id, name);
-            if !asked {
-                self.ask_project_type();
-                self.ask_cad_work();
-            }
             return task;
         }
         let task = self.update(Message::Opened(Some(Ok(doc))));
         if external {
-            let module = self.document_module();
-            self.recent.add_in(
+            self.recent.add(
                 &source,
                 "CAD çizimi — kaynak korunur, KCAD olarak kaydedilir".into(),
-                module,
             );
         }
         for note in notes {
@@ -663,14 +649,6 @@ impl App {
                 self.show(&crate::open_report_window::WINDOW);
             }
         }
-        // A project without a type is asked it (docs/adr/0165 §1), a CAD drawing without a work its work (docs/adr/0801);
-        // a DWG, DXF or NCZ is not asked, being no KentOS project.
-        if !asked {
-            self.ask_project_type();
-            if !external {
-                self.ask_cad_work();
-            }
-        }
         task
     }
 
@@ -678,9 +656,7 @@ impl App {
     /// window's own buttons work; everything else waits (the drawing is about
     /// to be replaced). None: the message goes on as usual.
     pub(crate) fn while_opening(&mut self, message: &Message) -> Option<Task<Message>> {
-        if self.opening.is_none() {
-            return None;
-        }
+        self.opening.as_ref()?;
         match message {
             Message::Key(press) => {
                 if press.named() == Some(iced::keyboard::key::Named::Escape) {

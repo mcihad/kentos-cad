@@ -14,8 +14,9 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use iced::widget::{canvas, column};
 use iced::{Element, Fill};
+use kentos_commands::{LayerFieldKind, check_value, display_value, infer_field, trim_white};
 use kentos_extensions::ui_panel::{ChartAggregate, ChartKind as Drawn, Component};
-use kentos_geometry_core::ops::charts::data::DataSet;
+use kentos_geometry_core::ops::charts::data::{Cell, Column, DataSet, Kind};
 use kentos_geometry_core::ops::charts::{Aggregate, ChartKind, Spec, Work};
 use kentos_ui::label;
 use serde_json::Value;
@@ -95,6 +96,46 @@ pub(crate) fn spec_of(
     spec
 }
 
+/// The rows' columns as a chart reads them, each one's kind from its cells: a number, a date, a boolean or a text; a
+/// blank cell is empty, one of another kind than its column's refused as written.
+fn table_columns(columns: &[String], rows: &[Vec<String>]) -> Vec<Column> {
+    columns
+        .iter()
+        .enumerate()
+        .map(|(j, name)| {
+            let field = infer_field(
+                name,
+                rows.iter().map(|r| r.get(j).map_or("", String::as_str)),
+            );
+            let cell = |r: &Vec<String>| {
+                let raw = r.get(j).map_or("", String::as_str);
+                match check_value(&field, raw) {
+                    Err(_) if trim_white(raw).is_empty() => Cell::Empty,
+                    Err(_) => Cell::Invalid(raw.to_owned()),
+                    Ok(v) if v.is_empty() => Cell::Empty,
+                    Ok(v) => {
+                        let shown = display_value(&field, &v);
+                        let shown = (shown != v).then_some(shown);
+                        Cell::Value(v, shown)
+                    }
+                }
+            };
+            Column {
+                key: name.clone(),
+                label: name.clone(),
+                kind: match field.kind {
+                    LayerFieldKind::Integer | LayerFieldKind::Decimal => Kind::Number,
+                    LayerFieldKind::Date => Kind::Date,
+                    LayerFieldKind::Boolean => Kind::Boolean,
+                    _ => Kind::Text,
+                },
+                labelled: false,
+                cells: rows.iter().map(cell).collect(),
+            }
+        })
+        .collect()
+}
+
 impl PanelChart {
     /// The chart `spec` of `rows` (their `columns`), worked out now.
     pub(crate) fn of(spec: &Spec, columns: &[String], rows: &[Value]) -> PanelChart {
@@ -110,7 +151,7 @@ impl PanelChart {
             .collect();
         let mut work = Work::new(DataSet {
             rows: rows.len(),
-            columns: kentos_interaction::chart_data::table_columns(columns, &cells),
+            columns: table_columns(columns, &cells),
         });
         let all: Vec<u32> = (0..rows.len() as u32).collect();
         // A column the chart reads that the rows lack is the extension's mistake: said by its name (the engine says

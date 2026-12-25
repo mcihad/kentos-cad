@@ -21,16 +21,6 @@ impl App {
         settings: Settings,
         recovery: Recovery,
     ) -> (Self, Task<Message>) {
-        Self::start_in(None, path, settings, recovery)
-    }
-
-    /// `start_with` as `program`'s module (docs/adr/0801); none: kentos-cad, every module at once.
-    pub fn start_in(
-        program: Option<kentos_launch::Module>,
-        path: Option<PathBuf>,
-        settings: Settings,
-        recovery: Recovery,
-    ) -> (Self, Task<Message>) {
         // The drawing's typefaces before the first frame (docs/adr/0055).
         crate::drawing_fonts::load();
         let mut app = Self {
@@ -48,7 +38,7 @@ impl App {
             ribbon_collapsed: false,
             mode: Mode::Dark,
             accent: Accent::default(),
-            docks: Panel::layout(program),
+            docks: Panel::layout(),
             selected_layer: None,
             selection_layers: Vec::new(),
             layers_follow: false,
@@ -75,13 +65,9 @@ impl App {
             last_click: None,
             log: {
                 let mut log = crate::log_plan::Log::default();
-                // A module's program says its own name (docs/adr/0801).
                 log.push(
                     Level::Info,
-                    format!(
-                        "{} hazır.",
-                        program.map_or("KentOS CAD", kentos_launch::Module::title)
-                    ),
+                    format!("{} hazır.", crate::program::TITLE),
                     crate::local_time::now_ms(),
                 );
                 log
@@ -115,8 +101,6 @@ impl App {
             sheet_drawing_variables: std::cell::RefCell::new((None, Vec::new())),
             sheet_data_key: None,
             toasts: kentos_ui::widget::Toasts::new(),
-            program,
-            hand_over: crate::program::start_program,
             session: Session::new(),
             spatial: Spatial::new(),
             memory: Memory::default(),
@@ -133,12 +117,10 @@ impl App {
             panning: false,
             view_history: kentos_interaction::ViewHistory::new(),
             pan_recorded: false,
-            scale_field: None,
             view_clock: None,
             hover_card: None,
             hover_seen: 0,
             tracking: kentos_interaction::object_tracking::ObjectTracking::new(),
-            overlap_layers: Vec::new(),
             bonds_refused: None,
             mixed: Default::default(),
             measured: None,
@@ -164,7 +146,6 @@ impl App {
             plot_scale_field: None,
             window_pick: None,
             navigation: Default::default(),
-            overlap_last: kentos_interaction::Overlap::Layer,
             tracking_tool: "",
             tracking_waited: 0,
             dwell_on_time: true,
@@ -199,14 +180,10 @@ impl App {
             shape: kentos_ui::theme::shape::current(),
             fullscreen: false,
             hidden_docks: None,
-            surface_closed: Vec::new(),
-            surfaces_of: None,
             active_level: Default::default(),
-            grids: crate::grids::Grids::default(),
             modules: crate::module_parts::ModuleStates::start(),
             dialogs: crate::dialogs::DialogStates::start(),
             cad: crate::cad::CadState {
-                selection_roles: crate::selection_roles::RolesCache::default(),
                 layer_props: Default::default(),
                 drawing_menu: None,
                 text_field: None,
@@ -271,8 +248,6 @@ impl App {
         };
         // The modules' start: KentOS Mimari's wall tools on a hatched style (docs/adr/8007).
         app.modules_started();
-        // A module's program offers its own module's copies and those of no module (docs/adr/0802).
-        app.recovery.offer_only(program);
         if !app.recovery.offers.is_empty() {
             app.dialog = Some(Dialog::Own(crate::dialogs::Shown(
                 &crate::recovery::RECOVERY,
@@ -298,9 +273,6 @@ impl App {
         app.report_settings_open();
         // The layout's defaults until the kept one is read (main.rs, layout.rs).
         app.apply_layout();
-        // The dock and the tabs as the active module shows them from the start: kentos-cad with nothing open the
-        // common ones (docs/adr/9195 §2); the others come back with a project whose module shows them.
-        app.keep_own_surfaces();
         let task = match path {
             Some(path) => app.start_opening(path, Purpose::File),
             None => Task::none(),

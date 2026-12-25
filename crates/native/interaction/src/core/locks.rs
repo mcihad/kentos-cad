@@ -18,9 +18,9 @@ use crate::tool::Context;
 /// Where a locked direction comes from.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Toward {
-    /// An angle typed in the project's way and unit: Açı, a CBS project's Semt.
+    /// An angle typed in the drawing's unit, counter-clockwise from east: Açı.
     Angle(f64),
-    /// Turned from the previous edge's direction, the project's way: Sapma.
+    /// Turned from the previous edge's direction, counter-clockwise: Sapma.
     Deflection(f64),
     /// Along a picked edge, either way: Nesneye paralel.
     Parallel(Vec2),
@@ -84,9 +84,9 @@ pub enum LockAsk {
     Length,
     Angle,
     Deflection,
-    /// The east coordinate, in the locks' frame (docs/adr/0267 §1): a CAD project's X, a CBS project's Y.
+    /// The east coordinate, in the locks' frame (docs/adr/0267 §1): X.
     East,
-    /// The north coordinate: a CAD project's Y, a CBS project's X.
+    /// The north coordinate: Y.
     North,
 }
 
@@ -306,8 +306,8 @@ impl LockState {
 mod tests {
     use super::*;
 
-    /// A CBS project in grads.
-    fn cbs() -> Format {
+    /// A drawing in grads.
+    fn grads() -> Format {
         Format::of(&kentos_commands::ProjectSettings {
             map_srid: None,
             auto_select: None,
@@ -353,7 +353,7 @@ mod tests {
             area_unit: kentos_commands::AreaUnit::M2,
             angle_unit: kentos_commands::AngleUnit::Grad,
             plot_scale: 1000.0,
-            workspace: Some(kentos_commands::Workspace::Gis),
+            workspace: None,
             cad_work: None,
             drawing_font: None,
             drawing_unit: None,
@@ -401,12 +401,12 @@ mod tests {
     fn a_deflection_needs_the_travel_direction() {
         let mut s = LockState::default();
         s.lock_toward(Toward::Deflection(100.0), Vec2::new(0.0, 0.0));
-        let angles = cbs().angles();
+        let angles = grads().angles();
         assert_eq!(s.direction(angles), None);
         s.travel = Some(Vec2::new(1.0, 0.0));
         let d = s.direction(angles).expect("a direction");
-        // A CBS project turns clockwise: from east, 100 grads to the south.
-        assert!(d.u.x.abs() < 1e-15 && (d.u.y + 1.0).abs() < 1e-15, "{d:?}");
+        // From east, 100 grads counter-clockwise: north.
+        assert!(d.u.x.abs() < 1e-15 && (d.u.y - 1.0).abs() < 1e-15, "{d:?}");
         assert!(!d.both);
     }
 
@@ -415,12 +415,12 @@ mod tests {
         let mut s = LockState::default();
         s.lock_length(12.5, Vec2::new(0.0, 0.0));
         s.lock_toward(Toward::Angle(100.0), Vec2::new(0.0, 0.0));
-        let f = cbs();
+        let f = grads();
         let words = s.words(&f);
         assert_eq!(words[0], format!("Uzunluk {}", f.length(12.5)));
         assert_eq!(
             words[1],
-            format!("Semt {}", f.angle(f.angle_from_typed(100.0)))
+            format!("Açı {}", f.angle(f.angle_from_typed(100.0)))
         );
     }
 }

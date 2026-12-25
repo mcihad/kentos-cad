@@ -283,8 +283,8 @@ pub(crate) fn takes_level(e: &Entity, level: Option<&str>) -> bool {
     level.is_none_or(|id| matches!(e, Entity::Wall(w) if w.wall.arch.level.as_deref() == Some(id)))
 }
 
-/// Whether a source of phase `source` stands in a space of phase `space` (docs/adr/0798 §3; Revit's rooms are a
-/// phase's, bounded by what exists in it): the state before the works (an existing room, one to be demolished)
+/// Whether a source of phase `source` stands in a space of phase `space` (docs/adr/0798 §3): the state before the works
+/// (an existing room, one to be demolished)
 /// is bounded by the existing walls and those to be demolished; the state after (a new room) by the existing and
 /// the new ones. A space or a source without a phase, or a temporary space, takes every source, as before.
 pub fn phase_bounds(space: Option<ArchPhase>, source: Option<ArchPhase>) -> bool {

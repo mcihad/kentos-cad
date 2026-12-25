@@ -1,6 +1,6 @@
 # Tek uzunluk alanında gösterilen birimle düzenleme
 
-25 Ekim 2026 · ARCH-UX-01 takip bulgusu · [ADR 0661](../../adr/0661-formatted-single-length-fields.md).
+25 Ekim 2026 · ARCH-UX-01 takip bulgusu · [ADR 0661](../../adr/mimari-duvar-aciklik.md).
 
 ## Uygulanan sınır
 
@@ -19,16 +19,16 @@ Bu bir hız ölçümü veya tüm mimari planın kabulü değildir.
 
 | Ekran | İşlem ve gözlenen sonuç |
 |---|---|
-| [01](01-open.png) | Başlangıç dosyası, 100013 nesne. |
-| [02](02-spaced-value-edit.png), [03](03-spaced-value-applied.png) | Dikdörtgen duvarın ilk köşesi kondu; alan açıkça odaklanıp `0.300 m` yazıldı. Enter sonrası 0.300 m, aynı ilk köşe, önizleme ve nesne sayısı. |
-| [04](04-foot-value-applied.png) | `1 ft` Enter; üç ondalıkta 0.305 m görünür. Gerçek 0.3048 m native testiyle denetlenir. |
-| [05](05-centimetres-blur.png) | `25 cm` yazılıp Kalınlık etiketine tıklandı; 0.250 m, aynı taslak. |
-| [06](06-escape-keeps-width-and-corner.png) | `700 mm` düzenlemesi Escape ile iptal; önceki 0.250 m ve ilk köşe kaldı. |
-| [07](07-post-escape-input-observation.png), [08](08-recovered-after-focus-test.png) | Deneme hatası: Escape sonrasında alan yeniden odaklanmadan yazıldı. Genel kısayol/komut alanına giden giriş bir nesne üretti. Bu geçersiz alan testi sayılmadı; iptal ve tek undo ile 100013 nesneye dönüldü. |
-| [09](09-invalid-length-rejected.png) | Araç yeniden başlatıldı, ilk köşe kondu ve Kalınlık alanı açıkça odaklandı. `1 2 m` Enter ile reddedildi: 0.250 m, aynı taslak, 100013 nesne. |
-| [10](10-created-wall.png) | İkinci köşe ile bir normal kapalı duvar oluştu: 100014 nesne. |
-| [11](11-one-undo.png) | Tek undo yeni duvarı kaldırdı: 100013. |
-| [12](12-redo-saved.png), [13](13-save-complete.png) | Tek redo: 100014; kaydetme tamamlandıktan sonra kirli işareti kalktı. |
+| 01 (`01-open.png`) | Başlangıç dosyası, 100013 nesne. |
+| 02 (`02-spaced-value-edit.png`), 03 (`03-spaced-value-applied.png`) | Dikdörtgen duvarın ilk köşesi kondu; alan açıkça odaklanıp `0.300 m` yazıldı. Enter sonrası 0.300 m, aynı ilk köşe, önizleme ve nesne sayısı. |
+| 04 (`04-foot-value-applied.png`) | `1 ft` Enter; üç ondalıkta 0.305 m görünür. Gerçek 0.3048 m native testiyle denetlenir. |
+| 05 (`05-centimetres-blur.png`) | `25 cm` yazılıp Kalınlık etiketine tıklandı; 0.250 m, aynı taslak. |
+| 06 (`06-escape-keeps-width-and-corner.png`) | `700 mm` düzenlemesi Escape ile iptal; önceki 0.250 m ve ilk köşe kaldı. |
+| 07 (`07-post-escape-input-observation.png`), 08 (`08-recovered-after-focus-test.png`) | Deneme hatası: Escape sonrasında alan yeniden odaklanmadan yazıldı. Genel kısayol/komut alanına giden giriş bir nesne üretti. Bu geçersiz alan testi sayılmadı; iptal ve tek undo ile 100013 nesneye dönüldü. |
+| 09 (`09-invalid-length-rejected.png`) | Araç yeniden başlatıldı, ilk köşe kondu ve Kalınlık alanı açıkça odaklandı. `1 2 m` Enter ile reddedildi: 0.250 m, aynı taslak, 100013 nesne. |
+| 10 (`10-created-wall.png`) | İkinci köşe ile bir normal kapalı duvar oluştu: 100014 nesne. |
+| 11 (`11-one-undo.png`) | Tek undo yeni duvarı kaldırdı: 100013. |
+| 12 (`12-redo-saved.png`), 13 (`13-save-complete.png`) | Tek redo: 100014; kaydetme tamamlandıktan sonra kirli işareti kalktı. |
 
 Kaydedilen dosya uygulamadan bağımsız `tools/kcad/kcad.py` ile okundu:
 100013 eski UID ve bütün nesne alanları birebir aynı; eklenen tek nesne dört

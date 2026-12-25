@@ -1,4 +1,4 @@
-//! Drawing through the MCP tools: the semantic commands, constraints, grips and their plans and undo. (mcp.rs holds their helpers; plan/bakim.md BK-40.)
+//! Drawing through the MCP tools: the semantic commands, constraints, grips and their plans and undo. (mcp.rs holds their helpers.)
 
 use super::*;
 
@@ -97,15 +97,6 @@ fn property_selection_and_bulk_text_height_use_the_same_command_through_mcp() {
     )["structuredContent"]["output"]["uids"]
         .clone();
     assert_eq!(selected.as_array().unwrap().len(), 1);
-    let processing = call(
-        &mut server,
-        "cad.processing.run",
-        json!({"drawing":drawing,"tool":"selection.byExpression","parameters":{"input":{"scope":"all"},"condition":"true","cadFilter":true,"textHeightMin":0.3,"textHeightMax":0.3}}),
-    );
-    assert_eq!(
-        processing["structuredContent"]["output"]["selected"], selected,
-        "{processing}"
-    );
     let before=call(&mut server,"drawing.entities",json!({"drawing":drawing}))["structuredContent"]["items"].clone();
     let input = json!({"drawing":drawing,"edit":{"kind":"height","uids":selected,"height":0.35},"op":"plan"});
     let planned = call(&mut server, "cad.texts.edit", input);
@@ -168,15 +159,6 @@ fn property_selection_and_bulk_text_height_use_the_same_command_through_mcp() {
             json!({"drawing":drawing,"region":{"kind":"all"}})
         )["structuredContent"]["output"]["uids"],
         selected
-    );
-    let processing = call(
-        &mut server,
-        "cad.processing.run",
-        json!({"drawing":drawing,"tool":"selection.byExpression","parameters":{"input":{"scope":"all"},"condition":"true"}}),
-    );
-    assert_eq!(
-        processing["structuredContent"]["output"]["selected"], selected,
-        "{processing}"
     );
     call(
         &mut server,
@@ -276,19 +258,16 @@ fn an_offset_by_its_meaning_gives_the_tools_copy() {
 #[test]
 fn selection_and_donut_use_the_same_native_commands_as_python() {
     let mut server = Server::new();
-    let made = call(&mut server, "drawing.new", json!({"workspace":"cad"}));
+    let made = call(&mut server, "drawing.new", json!({}));
     let drawing = made["structuredContent"]["drawing"].clone();
     let summary = made["structuredContent"]["summary"].clone();
     let layer = summary["activeLayer"].clone();
     let locked = call(
         &mut server,
         "cad.settings.set",
-        json!({"drawing":drawing,"projectType":"gis","plotScale":500}),
+        json!({"drawing":drawing,"lengthDecimals":99,"plotScale":500}),
     );
-    assert_eq!(
-        locked["structuredContent"]["error"]["code"], "project_type_locked",
-        "{locked}"
-    );
+    assert_eq!(locked["isError"], true, "{locked}");
     let after = call(&mut server, "drawing.summary", json!({"drawing":drawing}));
     assert_eq!(
         after["structuredContent"]["settings"], summary["settings"],
@@ -344,7 +323,7 @@ fn selection_and_donut_use_the_same_native_commands_as_python() {
 #[test]
 fn a_rectangular_architectural_room_uses_the_same_semantic_command() {
     let mut server = Server::new();
-    let made = call(&mut server, "drawing.new", json!({"workspace":"cad"}));
+    let made = call(&mut server, "drawing.new", json!({}));
     let drawing = made["structuredContent"]["drawing"].clone();
     let layer = made["structuredContent"]["summary"]["activeLayer"].clone();
     let listed = ask(&mut server, 1, "tools/list", json!({}));
@@ -410,7 +389,7 @@ fn a_rectangular_architectural_room_uses_the_same_semantic_command() {
 #[test]
 fn measured_partition_is_discoverable_and_plannable_without_client_geometry() {
     let mut server = Server::new();
-    let made = call(&mut server, "drawing.new", json!({"workspace":"cad"}));
+    let made = call(&mut server, "drawing.new", json!({}));
     let drawing = made["structuredContent"]["drawing"].clone();
     let layer = made["structuredContent"]["summary"]["activeLayer"].clone();
     let listed = ask(&mut server, 1, "tools/list", json!({}));
@@ -446,7 +425,7 @@ fn measured_partition_is_discoverable_and_plannable_without_client_geometry() {
 #[test]
 fn architectural_template_review_preserves_settings_and_undoes_as_one_package() {
     let mut server = Server::new();
-    let made = call(&mut server, "drawing.new", json!({"workspace":"cad"}));
+    let made = call(&mut server, "drawing.new", json!({}));
     let drawing = made["structuredContent"]["drawing"].clone();
     let before = made["structuredContent"]["summary"].clone();
     let listed = ask(&mut server, 1, "tools/list", json!({}));
@@ -1757,12 +1736,8 @@ fn curved_tapered_polyline_recognition_uses_the_same_read_only_plan_for_agents()
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("source.kcad");
     let mut server = Server::new();
-    let made = call(
-        &mut server,
-        "drawing.new",
-        json!({"workspace":"cad","drawingUnit":"mm"}),
-    )["structuredContent"]
-        .clone();
+    let made =
+        call(&mut server, "drawing.new", json!({"drawingUnit":"mm"}))["structuredContent"].clone();
     let drawing = made["drawing"].clone();
     let layer = made["summary"]["activeLayer"].clone();
     let mut ids = Vec::new();

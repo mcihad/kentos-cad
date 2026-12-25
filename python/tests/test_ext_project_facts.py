@@ -1,7 +1,7 @@
 """What KentOS measured in a drawing for an audit rule (``facts.project``, ``kentos.auditFacts`` 1; docs/adr/8057 §36):
-the facts KentOS's Rust worked out on fixtures/audit-facts/v1/denetim.kcad (``kentos_processing::audit_facts``, whose
+the facts KentOS's Rust worked out on fixtures/audit-facts/v1/denetim.kcad (``kentos_standards::audit_facts``, whose
 test keeps fixtures/audit-facts/v1/denetim.json byte for byte) read through the SDK's typed helpers, as a rule reads
-them on the desktop and in a cloud job alike."""
+them."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-//! The semantic commands of view marks and a space's finishes (docs/adr/0345 §3, §4; plan/cad.md `CAD-ARCH-37`–`40`):
+//! The semantic commands of view marks and a space's finishes (docs/adr/0345 §3, §4):
 //! marks put (`cad.viewmarks.create`), changed, pointed elsewhere or let go (`cad.viewmarks.edit`), the marks and their
 //! targets listed (`cad.viewmarks.references`, read-only), and a space's floor pattern or ceiling grid written as a hatch
 //! tied to it (`cad.spaces.finish`). Each that writes is one undo step.

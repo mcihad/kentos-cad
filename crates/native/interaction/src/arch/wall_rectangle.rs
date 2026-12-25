@@ -1,4 +1,4 @@
-//! Dikdörtgen duvar (plan/architecture.md ARCH-DRAW-01): a separate two-corner
+//! Dikdörtgen duvar: a separate two-corner
 //! tool. The chosen inner/outer/centre dimensions go to `cad.walls.rectangle`;
 //! both the preview and the write use that command. Existing free-wall and
 //! rectangle tools, their direction, offsets and rotation memory stay unchanged.

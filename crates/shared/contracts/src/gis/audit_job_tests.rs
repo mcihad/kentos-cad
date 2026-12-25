@@ -1,68 +1,6 @@
 use serde_json::json;
 
 use super::*;
-use crate::processing_job::RunRequest;
-
-fn run() -> AuditRun {
-    AuditRun {
-        extension: "tr.ornek.denetim".into(),
-        version: "1.0.0".into(),
-        digest: format!("sha256:{}", "a".repeat(64)),
-        rule: "adsiz".into(),
-        python: Some("/srv/kentos/python/tr.ornek.denetim-1.0.0/bin/python".into()),
-        timeout_seconds: None,
-    }
-}
-
-/// The request as the process reads it: `{"kind": "audit", "input": {…}}`, camelCase, the optional ones left out.
-#[test]
-fn an_audit_request_is_a_run_request_of_its_own() {
-    let request = RunRequest::Audit(run());
-    let text = serde_json::to_value(&request).unwrap();
-    assert_eq!(text["kind"], "audit");
-    assert_eq!(text["input"]["rule"], "adsiz");
-    assert!(text["input"].get("timeoutSeconds").is_none());
-    let back: RunRequest = serde_json::from_value(text).unwrap();
-    assert_eq!(back, request);
-}
-
-/// What a request must be: an id, a version, a content digest, a rule, an absolute interpreter, a time within bounds.
-#[test]
-fn an_audit_request_is_checked_field_by_field() {
-    assert_eq!(check_audit_run(&run()), None);
-    let fault = |edit: &dyn Fn(&mut AuditRun)| {
-        let mut r = run();
-        edit(&mut r);
-        check_audit_run(&r).map(|(path, _)| path)
-    };
-    assert_eq!(
-        fault(&|r| r.extension = "bir eklenti".into()),
-        Some("input.extension".into())
-    );
-    assert_eq!(fault(&|r| r.version.clear()), Some("input.version".into()));
-    for digest in ["sha256:abc", "md5:x", &format!("sha256:{}", "A".repeat(64))] {
-        assert_eq!(
-            fault(&|r| r.digest = digest.to_owned()),
-            Some("input.digest".into()),
-            "{digest}"
-        );
-    }
-    assert_eq!(fault(&|r| r.rule = "\n".into()), Some("input.rule".into()));
-    assert_eq!(
-        fault(&|r| r.python = Some("python3".into())),
-        Some("input.python".into()),
-        "a name the PATH would find is no prepared environment"
-    );
-    assert_eq!(fault(&|r| r.python = None), None, "said when it runs");
-    assert_eq!(
-        fault(&|r| r.timeout_seconds = Some(0)),
-        Some("input.timeoutSeconds".into())
-    );
-    assert_eq!(
-        fault(&|r| r.timeout_seconds = Some(AUDIT_TIMEOUT_MAX_SECONDS + 1)),
-        Some("input.timeoutSeconds".into())
-    );
-}
 
 /// The rule's answer read as the desktop reads it: known severities, words and a fix's title cut, the object's id, the
 /// fix's arguments as given; a failure in its words with its traceback.

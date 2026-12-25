@@ -1,4 +1,4 @@
-//! Planı tanı (plan/architecture-advanced.md M48, docs/adr/8048): `cad.arch.recognize` reads an exploded plan — an
+//! Planı tanı (docs/adr/8048): `cad.arch.recognize` reads an exploded plan — an
 //! office's DWG or DXF whose walls, doors and windows came in as plain lines and arcs on their layers — back as KentOS
 //! walls with their doors, windows and bare openings, one undo step “Planı tanı”. The geometry is
 //! `kentos_geometry_core::ops::plan_recognition`'s; the desktop's handler is

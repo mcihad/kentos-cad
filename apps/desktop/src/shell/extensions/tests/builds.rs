@@ -45,7 +45,7 @@ fn the_review_says_what_is_built_on_this_computer() {
         Os::Macos => "macosx",
     };
     let root = temp("derleme");
-    let mut gis = app(&root, Some(Module::Gis));
+    let mut gis = app(&root);
     gis.open_extensions();
     // This system's wheels gone from the lock.
     let without = with_lock(|lock| {

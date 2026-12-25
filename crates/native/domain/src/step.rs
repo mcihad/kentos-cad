@@ -382,45 +382,6 @@ impl Document {
         out
     }
 
-    /// The objects the open step added, removed or changed so far, each write as it was before and after it (none:
-    /// not there), in the order written (docs/adr/0641 §2): a follower that keeps others in step with them reads what
-    /// both sides held.
-    pub fn step_objects(&self) -> Vec<Written> {
-        self.step_ops()
-            .iter()
-            .filter_map(|op| match op {
-                Op::Add(s) => Some((None, Some(s.entity.clone()))),
-                Op::Remove(s) => Some((Some(s.entity.clone()), None)),
-                Op::Update { before, after } => {
-                    Some((Some(before.entity.clone()), Some(after.entity.clone())))
-                }
-                _ => None,
-            })
-            .collect()
-    }
-
-    /// The layers whose objects the open step added, removed or changed so far (an object that changed layer counts
-    /// for both), each once, in the order first touched (docs/adr/0562 §3).
-    pub fn step_layers(&self) -> Vec<String> {
-        let mut out: Vec<String> = Vec::new();
-        let mut note = |layer: &str| {
-            if !out.iter().any(|l| l == layer) {
-                out.push(layer.to_owned());
-            }
-        };
-        for op in self.step_ops() {
-            match op {
-                Op::Add(s) | Op::Remove(s) => note(&s.entity.base().layer_id),
-                Op::Update { before, after } => {
-                    note(&before.entity.base().layer_id);
-                    note(&after.entity.base().layer_id);
-                }
-                _ => {}
-            }
-        }
-        out
-    }
-
     /// Whether the open step changed the constraints itself (a constraint or parameter command, a copy).
     pub fn step_touches_constraints(&self) -> bool {
         self.step_ops()
@@ -667,12 +628,9 @@ fn report_of_ops(ops: &[Op]) -> StepReport {
             ),
             Op::LayerStyle { layer, .. }
             | Op::LayerFields { layer, .. }
-            | Op::LayerService { layer, .. }
             | Op::LayerTemporal { layer, .. }
             | Op::LayerFilter { layer, .. }
             | Op::LayerInfo { layer, .. }
-            | Op::LayerCompose { layer, .. }
-            | Op::LayerSourceCrs { layer, .. }
             | Op::LayerGeometry { layer, .. }
             | Op::LayerTableStyles { layer, .. }
             | Op::LayerSubtypes { layer, .. }
@@ -737,8 +695,6 @@ fn report_of_ops(ops: &[Op]) -> StepReport {
             }
             Op::TemplateSettings { .. }
             | Op::ReviewNotes { .. }
-            | Op::SourceLinks { .. }
-            | Op::Map(_)
             | Op::PatternTables { .. }
             | Op::ApprovedSheetTemplates { .. }
             | Op::PlotScale { .. }
@@ -760,7 +716,7 @@ fn report_of_ops(ops: &[Op]) -> StepReport {
                     report.undo_parts.push(ProjectPart::Sheets);
                 }
             }
-            Op::Units { .. } | Op::Road(_) | Op::Arch(_) | Op::Gis(_) => {
+            Op::Units { .. } | Op::Arch(_) => {
                 if !report.parts.contains(&ProjectPart::Settings) {
                     report.parts.push(ProjectPart::Settings);
                 }

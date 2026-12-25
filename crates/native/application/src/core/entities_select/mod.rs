@@ -37,17 +37,6 @@ pub fn block_piece_colors(doc: &Document, slot: Slot, path: &[u32]) -> Option<(S
     )
 }
 
-/// Property refinement for Processing, over its already resolved scope, with the exact command checks.
-pub fn refine_properties(
-    doc: &Document,
-    store: &Store,
-    ids: Vec<Slot>,
-    query: &kentos_commands::SelectProperties,
-) -> Result<Vec<Slot>, Box<CommandError>> {
-    properties::check(doc, query).map_err(|stop| Box::new(stop.into_error()))?;
-    Ok(properties::filter(doc, store, ids, query))
-}
-
 /// What a query gives: the objects in the region's order and what was left out.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Selected {
@@ -260,7 +249,7 @@ fn region(
     match which {
         SelectRegion::Properties { source, query } => {
             let ids = region(doc, store, source, left_out);
-            properties::filter(doc, store, ids, query)
+            properties::filter(doc, ids, query)
         }
         SelectRegion::Window { a, b } | SelectRegion::Crossing { a, b } => {
             let r = Bounds {

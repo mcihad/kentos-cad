@@ -2,8 +2,7 @@
 //! Hakkında Yönetmelik EK-7 asks it (Tablo 7.6 `IfcProjectedCRS`, Tablo 7.7 `IfcMapConversion`; docs/adr/8047 §8): the
 //! system and the conversion of the model's coordinates into it. TUREF's 3° Transverse Mercator zones (EPSG:5253 …
 //! 5259, their central meridians 27° … 45°; ITRF96's realisation in Türkiye on the GRS80 ellipsoid) are named in full,
-//! another system by its name. Every IFC file KentOS writes (the building's, the road's alignments) says its system
-//! through here.
+//! another system by its name. Every IFC file KentOS writes says its system through here.
 //!
 //! A model in a local system stands on its base by the local plane (docs/adr/8072 §3): turned counter-clockwise, scaled
 //! and shifted, as IFC 4.3's map conversion does it. Its `Scale` converts units only and scales the heights too, so a

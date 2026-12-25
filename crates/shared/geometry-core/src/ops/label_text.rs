@@ -1,88 +1,29 @@
-//! Etiketleri yazıya çevir (docs/adr/0175, 0212 §4): the labels the label
-//! engine places at 1:N, as the sheet writes them, written as objects. A
-//! label's size in CSS px on the paper (25.4/96 mm each) is its text's
-//! height on the ground; a one-line label is a text centred where the
-//! engine put its line; a stacked one a multi-line text whose lines are the
-//! label's; a curved one a text along a curve through its letters' middles;
-//! a callout a line. A label with no free place is passed over (counted)
-//! unless every label is wanted, then written at its best place. The
-//! independent reference of the placing is `scripts/fixtures/label_engine_cases.py`.
+//! An object's label written as a text (docs/adr/0175 §4, 0212 §4): a text linked to its object at a scale keeps
+//! writing the object's label, placed alone as the label engine places it at 1:N. A label's size in CSS px on the paper
+//! (25.4/96 mm each) is its text's height on the ground; a one-line label is a text centred where the engine puts its
+//! line, a stacked one a multi-line text whose lines are the label's, a curved one starts at its first letter.
 
-use crate::api::Op;
 use crate::api::json::Json;
-use crate::entity::{Entity, Shape};
-use crate::labels::engine::{CURVED, UNPLACED};
-use crate::op;
-use crate::store::Store;
-use crate::store::labels::LABEL_STRIDE;
-use crate::store::placing::{
-    LABEL_PLACED, LABEL_PLACED_CALLOUT, LABEL_PLACED_LETTER, LABEL_PLACED_LINE, ObjectLabels,
-    PlaceOptions, Shown,
+use crate::entity::{
+    Shape, entity_outline, entity_vertices, label_part, polygon_holes, polygon_ring,
+    tessellate_circle,
 };
+use crate::geometry::Bounds;
+use crate::labels::engine::{self, Drawn, Geo, Obstacle, Options, Scene, Unit};
+use crate::labels::geom::{Walk, clip_path, clip_ring, pole};
+use crate::labels::style::{AreaMode, Class, LineMode, PointMode, read_class};
+use crate::labels::text::{letter_width, line_width};
+use crate::store::Store;
 use crate::text::{Font, TextAlign};
 use crate::vec2::Vec2;
-use kentos_num::{cos, maximum, minimum, sin};
+use kentos_num::{TAU, cos, hypot, maximum, minimum, sin};
 
 /// CSS px per metre of paper: 96 px an inch.
-pub const PX_PER_M: f64 = 96.0 / 0.0254;
-/// A multi-line label's lines are 1.2 sizes apart; a multi-line text's in 5/3 of its height.
-const LINE_SPACING: f64 = 1.2 / (5.0 / 3.0);
-
-/// A template filled with the object's own values: its first `{label}` the label (empty without one), each `{Name}`
-/// the attribute of that name (its letters' case as written first, else any case), literally. A `{…}` naming one of
-/// the layer's `fields` the object has no value of is empty (docs/adr/9110 §5: “{ada}/{parsel}” of a parcel without a
-/// parcel number is “101/”); one naming neither an attribute nor a field is left as written, so a misspelt field shows
-/// rather than vanishing. Without a template, or with an empty one, the label. The labels window offers `{Ad}` as well
-/// as `{label}`.
-pub fn fill_template_with(
-    template: Option<&str>,
-    label: Option<&str>,
-    attrs: &std::collections::BTreeMap<String, String>,
-    fields: &[String],
-) -> String {
-    let Some(t) = template.filter(|t| !t.is_empty()) else {
-        return label.unwrap_or_default().to_owned();
-    };
-    let t = t.replacen("{label}", label.unwrap_or_default(), 1);
-    let mut out = String::with_capacity(t.len());
-    let mut rest = t.as_str();
-    while let Some(open) = rest.find('{') {
-        out.push_str(&rest[..open]);
-        let after = &rest[open + 1..];
-        match after.find('}') {
-            Some(close) => {
-                let name = &after[..close];
-                let value = attrs.get(name).or_else(|| {
-                    let folded = name.to_lowercase();
-                    attrs
-                        .iter()
-                        .find(|(k, _)| k.to_lowercase() == folded)
-                        .map(|(_, v)| v)
-                });
-                let known = || {
-                    let folded = name.to_lowercase();
-                    fields.iter().any(|f| f.to_lowercase() == folded)
-                };
-                match value {
-                    Some(v) if !name.is_empty() => out.push_str(v),
-                    None if !name.is_empty() && known() => {}
-                    _ => {
-                        out.push('{');
-                        out.push_str(name);
-                        out.push('}');
-                    }
-                }
-                rest = &after[close + 1..];
-            }
-            None => {
-                out.push_str(&rest[open..]);
-                rest = "";
-            }
-        }
-    }
-    out.push_str(rest);
-    out
-}
+const PX_PER_M: f64 = 96.0 / 0.0254;
+/// How far beyond the object's box its label is placed, px.
+const MARGIN: f64 = 256.0;
+/// A point symbol's least radius as an obstacle, px.
+const SYMBOL_MIN: f64 = 2.0;
 
 /// A label's text: the template's first `{label}` the label, literally (no
 /// `$&` and such, as JavaScript's `replace` has); without a template, or
@@ -94,13 +35,9 @@ pub fn fill_template(template: Option<&str>, label: &str) -> String {
     }
 }
 
-/// A label written as a text object.
+/// A label written as a text.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LabelText {
-    /// The asked object it was made from (its place in the input).
-    pub item: usize,
-    /// The label's class (its layer's rule's place; 0 a single label's).
-    pub class: u32,
     pub text: String,
     pub p: Vec2,
     /// On the ground, metres.
@@ -108,203 +45,12 @@ pub struct LabelText {
     /// Degrees counter-clockwise from east.
     pub rotation: f64,
     pub align: TextAlign,
-    /// A multi-line text's line spacing (in 5/3 of its height); none for one line.
-    pub line_spacing: Option<f64>,
-    /// A curved label's curve: its vertices after `p` in the text's frame (its rotation 0), metres.
-    pub path: Option<Vec<Vec2>>,
 }
 
-crate::json_struct!(out LabelText {
-    item,
-    class,
-    text,
-    p,
-    height,
-    rotation,
-    align,
-    line_spacing => "lineSpacing",
-    path
-});
-
-/// A label's callout written as a line: from by the label to its object.
-#[derive(Clone, Debug, PartialEq)]
-pub struct LabelCallout {
-    pub item: usize,
-    pub class: u32,
-    pub from: Vec2,
-    pub to: Vec2,
-}
-
-crate::json_struct!(out LabelCallout { item, class, from, to });
-
-/// The texts and callouts, and how many labels were passed over and why.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct LabelTexts {
-    pub texts: Vec<LabelText>,
-    pub callouts: Vec<LabelCallout>,
-    /// Out of their class's scale range.
-    pub out_of_scale: usize,
-    /// On an object smaller than the class's smallest feature.
-    pub small: usize,
-    /// With no free place (written only when every label is wanted).
-    pub overlapping: usize,
-}
-
-crate::json_struct!(out LabelTexts {
-    texts,
-    callouts,
-    out_of_scale => "outOfScale",
-    small,
-    overlapping
-});
-
-/// One placed label's records: its frame and its parts.
-struct Placed<'r> {
-    frame: &'r [f64],
-    parts: Vec<&'r [f64]>,
-}
-
-/// The label records of a window grouped by label (frames and their parts); other records left out.
-fn placed(records: &[f64]) -> Vec<Placed<'_>> {
-    let mut out: Vec<Placed<'_>> = Vec::new();
-    for r in records.as_chunks::<LABEL_STRIDE>().0.iter() {
-        let what = r[1];
-        if what == LABEL_PLACED {
-            out.push(Placed {
-                frame: r,
-                parts: Vec::new(),
-            });
-        } else if (what == LABEL_PLACED_LINE
-            || what == LABEL_PLACED_LETTER
-            || what == LABEL_PLACED_CALLOUT)
-            && let Some(last) = out.last_mut()
-            && last.frame[0] == r[0]
-        {
-            last.parts.push(r);
-        }
-    }
-    out
-}
-
-/// The objects a window's labels make, of the labels whose object `item_of`
-/// names; `k` px per metre; `every` writes the unplaced ones too.
-pub fn texts_of(
-    shown: &Shown,
-    item_of: impl Fn(f64) -> Option<usize>,
-    k: f64,
-    every: bool,
-    out: &mut LabelTexts,
-) {
-    for label in placed(&shown.records) {
-        let f = label.frame;
-        let Some(item) = item_of(f[0]) else {
-            continue;
-        };
-        let (class, state) = (f[7] as u32, f[8] as u32);
-        if state & UNPLACED != 0 && !every {
-            out.overlapping += 1;
-            continue;
-        }
-        let (mid, angle, w) = (Vec2::new(f[2], f[3]), f[4], f[5]);
-        let lines: Vec<&[f64]> = label
-            .parts
-            .iter()
-            .copied()
-            .filter(|r| r[1] == LABEL_PLACED_LINE)
-            .collect();
-        let letters: Vec<&[f64]> = label
-            .parts
-            .iter()
-            .copied()
-            .filter(|r| r[1] == LABEL_PLACED_LETTER)
-            .collect();
-        let text_of = |i: f64| shown.texts.get(i as usize).cloned().unwrap_or_default();
-        if state & CURVED != 0 && !letters.is_empty() {
-            // Through the letters' middles, from half the first letter's advance before it to half the last's after.
-            let size = letters[0][5];
-            let dir = |r: &[f64], sign: f64| {
-                let a = r[4].to_radians();
-                let half = sign * r[8] / 2.0 / k;
-                Vec2::new(r[2] + half * cos(a), r[3] + half * sin(a))
-            };
-            let start = dir(letters[0], -1.0);
-            let mut pts: Vec<Vec2> = letters
-                .iter()
-                .map(|r| Vec2::new(r[2] - start.x, r[3] - start.y))
-                .collect();
-            let end = dir(letters[letters.len() - 1], 1.0);
-            pts.push(Vec2::new(end.x - start.x, end.y - start.y));
-            out.texts.push(LabelText {
-                item,
-                class,
-                text: text_of(letters[0][6]),
-                p: start,
-                height: size / k,
-                rotation: 0.0,
-                align: TextAlign::MiddleLeft,
-                line_spacing: None,
-                path: Some(pts),
-            });
-        } else if lines.len() == 1 {
-            let r = lines[0];
-            out.texts.push(LabelText {
-                item,
-                class,
-                text: text_of(r[6]),
-                p: Vec2::new(r[2], r[3]),
-                height: r[5] / k,
-                rotation: r[4],
-                align: TextAlign::MiddleCenter,
-                line_spacing: None,
-                path: None,
-            });
-        } else if lines.len() > 1 {
-            // The lines' alignment from where the first stands in the block: its middle off the block's by half the gap.
-            let (c, s) = (cos(angle.to_radians()), sin(angle.to_radians()));
-            let r = lines[0];
-            let along = ((r[2] - mid.x) * c + (r[3] - mid.y) * s) * k;
-            let gap = (w - r[7]) / 2.0;
-            let (align, shift) = if gap > 1e-6 && (along + gap).abs() < 1e-6 {
-                (TextAlign::MiddleLeft, -w / 2.0)
-            } else if gap > 1e-6 && (along - gap).abs() < 1e-6 {
-                (TextAlign::MiddleRight, w / 2.0)
-            } else {
-                (TextAlign::MiddleCenter, 0.0)
-            };
-            let text = lines
-                .iter()
-                .map(|r| text_of(r[6]))
-                .collect::<Vec<_>>()
-                .join("\n");
-            out.texts.push(LabelText {
-                item,
-                class,
-                text,
-                p: Vec2::new(mid.x + shift / k * c, mid.y + shift / k * s),
-                height: r[5] / k,
-                rotation: angle,
-                align,
-                line_spacing: Some(LINE_SPACING),
-                path: None,
-            });
-        }
-        for r in label.parts.iter().filter(|r| r[1] == LABEL_PLACED_CALLOUT) {
-            out.callouts.push(LabelCallout {
-                item,
-                class,
-                from: Vec2::new(r[2], r[3]),
-                to: Vec2::new(r[4], r[5]),
-            });
-        }
-    }
-}
-
-/// One object's label as a text at 1:`scale`, placed alone (nothing else on
-/// the page): what a linked text keeps writing as its object changes
-/// (docs/adr/0175 §4, 0212 §4). `style` is the contract's `LabelStyle`,
-/// `point` its layer's point symbol's size (px). None when the engine
-/// writes nothing: no text, out of the style's scale range, smaller than its
-/// smallest feature, no place inside an area that wants one.
+/// One object's label as a text at 1:`scale`, placed alone (nothing else on the page): what a linked text keeps
+/// writing as its object changes. `style` is the contract's `LabelStyle`, `point` its layer's point symbol's size
+/// (px). None when the engine writes nothing: no text, out of the style's scale range, smaller than its smallest
+/// feature, no place inside an area that wants one.
 pub fn label_text_of(
     shape: &Shape,
     text: &str,
@@ -316,100 +62,409 @@ pub fn label_text_of(
     if text.is_empty() || !(scale.is_finite() && scale > 0.0) {
         return None;
     }
-    let mut store = Store::new();
-    store.set_font(font);
-    store.put(1.0, "l", true, shape.clone());
-    let mut row = String::from("[{\"id\":\"l\",\"rank\":0,\"point\":");
-    crate::api::json::ToJson::write_json(&point, &mut row);
-    row.push_str(",\"label\":");
-    crate::api::json::ToJson::write_json(style, &mut row);
-    row.push_str("}]");
-    store.set_label_layers_json(&row).ok()?;
-    store.set_object_labels(
-        1.0,
-        ObjectLabels {
-            texts: vec![(0, text.to_owned())],
-            z: f64::NAN,
-        },
+    let k = PX_PER_M / scale;
+    let cls = read_class(style, None).ok()?;
+    // The object's box as a drawing holds it.
+    let bounds = {
+        let mut store = Store::new();
+        store.set_font(font);
+        store.put(1.0, "l", true, shape.clone());
+        store.get(1.0)?.bounds
+    };
+    let page = Page {
+        x0: bounds.min_x,
+        y0: bounds.min_y,
+        s: k,
+    };
+    let (width, height) = (
+        (bounds.max_x - bounds.min_x) * k,
+        (bounds.max_y - bounds.min_y) * k,
     );
-    store
-        .label_texts(&[1.0], scale, true)
-        .texts
-        .into_iter()
-        .next()
+    if !(width >= 0.0) || !(height >= 0.0) || !cls.shown_at(k) {
+        return None;
+    }
+    let least = minimum(bounds.max_x - bounds.min_x, bounds.max_y - bounds.min_y) * k;
+    if cls.min_feature_px.is_some_and(|m| least < m) {
+        return None;
+    }
+    let rect = [-MARGIN, -MARGIN, width + MARGIN, height + MARGIN];
+    let scene = Scene {
+        width,
+        height,
+        scale: k,
+        font,
+        units: units(shape, &bounds, text, &cls, point, page, rect)?,
+        obstacles: symbol_of(shape, point, page),
+        fixed: Vec::new(),
+        options: Options {
+            unplaced: true,
+            hidden: false,
+        },
+    };
+    engine::place(&scene)
+        .labels
+        .iter()
+        .find_map(|l| written(l, page, font, cls.bold))
 }
 
-impl Store {
-    /// Etiketleri yazıya çevir (docs/adr/0212 §4): the labels of the objects
-    /// `ids` as the engine places the window round them at 1:`scale` (with
-    /// every other object's label and the drawing's texts in it, as the
-    /// sheet does), written as objects; `every` writes the labels with no
-    /// free place too. A text's `item` is its object's place in `ids`.
-    pub fn label_texts(&self, ids: &[f64], scale: f64, every: bool) -> LabelTexts {
-        let mut out = LabelTexts::default();
-        if !(scale.is_finite() && scale > 0.0) {
-            return out;
-        }
-        let k = PX_PER_M / scale;
-        let mut items: std::collections::HashMap<u64, usize> = std::collections::HashMap::new();
-        let mut window: Option<crate::geometry::Bounds> = None;
-        for (i, &id) in ids.iter().enumerate() {
-            let Some(it) = self.get(id) else {
-                continue;
-            };
-            items.entry(id.to_bits()).or_insert(i);
-            let b = it.bounds;
-            window = Some(match window {
-                None => b,
-                Some(w) => crate::geometry::Bounds {
-                    min_x: minimum(w.min_x, b.min_x),
-                    min_y: minimum(w.min_y, b.min_y),
-                    max_x: maximum(w.max_x, b.max_x),
-                    max_y: maximum(w.max_y, b.max_y),
-                },
-            });
-            self.count_unwritten(id, k, &mut out);
-        }
-        let Some(window) = window else {
-            return out;
-        };
-        let shown = self.labels(
-            &window,
-            k,
-            None,
-            PlaceOptions {
-                unplaced: true,
-                hidden: false,
-                ..Default::default()
-            },
-        );
-        texts_of(
-            &shown,
-            |id| items.get(&id.to_bits()).copied(),
-            k,
-            every,
-            &mut out,
-        );
-        out
+/// The page: the window's lower left and the scale.
+#[derive(Clone, Copy)]
+struct Page {
+    x0: f64,
+    y0: f64,
+    s: f64,
+}
+
+impl Page {
+    fn px(&self, p: Vec2) -> Vec2 {
+        Vec2::new((p.x - self.x0) * self.s, (p.y - self.y0) * self.s)
+    }
+
+    fn world(&self, p: Vec2) -> Vec2 {
+        Vec2::new(self.x0 + p.x / self.s, self.y0 + p.y / self.s)
     }
 }
 
-pub(crate) static OPS: &[Op] =
-    &[op!("labelTextOf", |entity: Entity,
-                          label: String,
-                          style: Json,
-                          scale: f64,
-                          point: f64,
-                          font: String| {
-        label_text_of(
-            &entity.shape,
-            &label,
-            &style,
-            scale,
-            point,
-            Font::from_id(&font),
-        )
-    })];
+/// What kind of label an object takes.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Kind {
+    Point,
+    Line,
+    Area,
+}
+
+fn kind_of(s: &Shape) -> Option<Kind> {
+    Some(match s {
+        // An opening's label at its centre, as a point's.
+        Shape::Point { .. } | Shape::Insert { .. } | Shape::Opening { .. } => Kind::Point,
+        Shape::Line { .. } | Shape::Polyline { .. } | Shape::Arc { .. } | Shape::Wall { .. } => {
+            Kind::Line
+        }
+        Shape::Spline { closed, .. } | Shape::Nurbs { closed, .. } => {
+            if *closed {
+                Kind::Area
+            } else {
+                Kind::Line
+            }
+        }
+        Shape::Ellipse { t0, t1, .. } => {
+            if (t1 - t0).abs() >= TAU - 1e-9 {
+                Kind::Area
+            } else {
+                Kind::Line
+            }
+        }
+        Shape::Polygon { .. }
+        | Shape::Circle { .. }
+        | Shape::Hatch { .. }
+        | Shape::Image { .. }
+        | Shape::Raster { .. }
+        | Shape::PointCloud { .. } => Kind::Area,
+        _ => return None,
+    })
+}
+
+/// An area's rings in the label part: its outline first, then its holes (world).
+fn area_rings(s: &Shape) -> Vec<Vec<Vec2>> {
+    let part = label_part(s);
+    match part.as_ref() {
+        Shape::Polygon { pts, bulges, .. } => {
+            let mut rings = vec![polygon_ring(pts, bulges.as_deref())];
+            rings.extend(polygon_holes(&part));
+            rings
+        }
+        Shape::Circle { c, r, .. } => vec![tessellate_circle(*c, *r, 64.0)],
+        Shape::Hatch { ring, holes, .. } => {
+            let mut rings = vec![ring.clone()];
+            rings.extend(holes.iter().flatten().cloned());
+            rings
+        }
+        Shape::Image { .. } | Shape::Raster { .. } | Shape::PointCloud { .. } => {
+            vec![entity_vertices(&part)]
+        }
+        other => {
+            let mut ring = entity_outline(other, 64.0);
+            if ring.len() > 1 && ring.first() == ring.last() {
+                ring.pop();
+            }
+            vec![ring]
+        }
+    }
+}
+
+/// Every point's symbol keeps labels off it a little.
+fn symbol_of(shape: &Shape, point: f64, page: Page) -> Vec<Obstacle> {
+    let Shape::Point { p, parts, .. } = shape else {
+        return Vec::new();
+    };
+    let r = maximum(point / 2.0, SYMBOL_MIN);
+    std::iter::once(*p)
+        .chain(parts.iter().flatten().map(|q| q.p))
+        .map(|q| Obstacle {
+            owner: 1.0,
+            weight: None,
+            shape: engine::Shape::Circle(page.px(q), r),
+        })
+        .collect()
+}
+
+/// The object's label units; none for an object that takes no label.
+fn units<'a>(
+    shape: &Shape,
+    bounds: &Bounds,
+    text: &'a str,
+    cls: &'a Class,
+    point: f64,
+    page: Page,
+    rect: [f64; 4],
+) -> Option<Vec<Unit<'a>>> {
+    let unit = |geo: Geo, chunk: u32, target: Option<Vec2>| Unit {
+        id: 1.0,
+        order: 0,
+        rank: 0,
+        class: 0,
+        cls,
+        fixed_survey_name: false,
+        text,
+        chunk,
+        geo,
+        target,
+        pin: None,
+        hidden: false,
+        uphill: None,
+        prefer: None,
+    };
+    let corner = || {
+        let tl = page.px(Vec2::new(bounds.min_x, bounds.max_y));
+        vec![unit(Geo::Corner { tl }, 0, None)]
+    };
+    let px = |pts: &[Vec2]| -> Vec<Vec2> { pts.iter().map(|&p| page.px(p)).collect() };
+    Some(match kind_of(shape)? {
+        Kind::Point => {
+            let p = match shape {
+                Shape::Point { p, .. } | Shape::Insert { p, .. } => page.px(*p),
+                Shape::Opening { place, .. } => page.px(crate::geom::opening::centre(place)?),
+                _ => return None,
+            };
+            if cls.point == PointMode::Corner {
+                return Some(corner());
+            }
+            let r = if matches!(shape, Shape::Point { .. }) {
+                point / 2.0
+            } else {
+                0.0
+            };
+            vec![unit(Geo::Point { p, r }, 0, Some(p))]
+        }
+        Kind::Line => {
+            if cls.line == LineMode::Corner {
+                return Some(corner());
+            }
+            let path = px(&entity_outline(&label_part(shape), 64.0));
+            path_units(&path, cls, rect, false, &unit)
+        }
+        Kind::Area => {
+            if cls.area == AreaMode::Corner {
+                return Some(corner());
+            }
+            let rings: Vec<Vec<Vec2>> = area_rings(shape).iter().map(|r| px(r)).collect();
+            if matches!(cls.area, AreaMode::Perimeter | AreaMode::Boundary) {
+                let mut ring = rings.into_iter().next()?;
+                if crate::geometry::signed_area(&ring) < 0.0 {
+                    ring.reverse();
+                }
+                if let Some(&first) = ring.first() {
+                    ring.push(first);
+                }
+                return Some(path_units(&ring, cls, rect, true, &unit));
+            }
+            // A ring inside the window's margin is as clipping would leave it.
+            let clipped: Vec<Vec<Vec2>> = rings
+                .into_iter()
+                .map(|r| {
+                    if r.iter().all(|p| {
+                        p.x >= rect[0] && p.x <= rect[2] && p.y >= rect[1] && p.y <= rect[3]
+                    }) {
+                        r
+                    } else {
+                        clip_ring(&r, rect)
+                    }
+                })
+                .filter(|r| r.len() >= 3)
+                .collect();
+            let (center, _) = pole(&clipped, 1.0)?;
+            let mut bbox = [
+                f64::INFINITY,
+                f64::INFINITY,
+                f64::NEG_INFINITY,
+                f64::NEG_INFINITY,
+            ];
+            for p in clipped.first()? {
+                bbox = [
+                    minimum(bbox[0], p.x),
+                    minimum(bbox[1], p.y),
+                    maximum(bbox[2], p.x),
+                    maximum(bbox[3], p.y),
+                ];
+            }
+            let geo = Geo::Area {
+                rings: clipped,
+                pole: center,
+                bbox,
+            };
+            vec![unit(geo, 0, Some(center))]
+        }
+    })
+}
+
+/// The stretches of a path inside `rect` along it: `(from, to)` lengths.
+fn inside_stretches(walk: &Walk, rect: [f64; 4]) -> Vec<(f64, f64)> {
+    let mut out: Vec<(f64, f64)> = Vec::new();
+    for i in 0..walk.pts.len().saturating_sub(1) {
+        let (a, b) = (walk.pts[i], walk.pts[i + 1]);
+        let pieces = clip_path(&[a, b], rect);
+        let len = walk.at[i + 1] - walk.at[i];
+        for piece in pieces {
+            let (s, e) = (piece[0], piece[piece.len() - 1]);
+            let t0 = hypot(s.x - a.x, s.y - a.y) / len;
+            let t1 = hypot(e.x - a.x, e.y - a.y) / len;
+            let (from, to) = (walk.at[i] + t0 * len, walk.at[i] + t1 * len);
+            match out.last_mut() {
+                Some(last) if from <= last.1 + 1e-9 => last.1 = maximum(last.1, to),
+                _ => out.push((from, to)),
+            }
+        }
+    }
+    out
+}
+
+/// A path's units: its repeated pieces, or its longest stretch in the window.
+fn path_units<'a>(
+    px: &[Vec2],
+    cls: &Class,
+    rect: [f64; 4],
+    outline: bool,
+    unit: &dyn Fn(Geo, u32, Option<Vec2>) -> Unit<'a>,
+) -> Vec<Unit<'a>> {
+    let repeat = if outline {
+        cls.outline_repeat()
+    } else {
+        cls.repeat
+    };
+    if let Some(r) = repeat.filter(|r| *r > 0.0) {
+        let walk = Walk::new(px);
+        let len = walk.length();
+        let mut chunks: Vec<u32> = Vec::new();
+        for (from, to) in inside_stretches(&walk, rect) {
+            let (k0, k1) = ((from / r).floor() as u32, (to / r).floor() as u32);
+            for k in k0..=k1 {
+                if !chunks.contains(&k) {
+                    chunks.push(k);
+                }
+            }
+        }
+        chunks.sort_unstable();
+        return chunks
+            .into_iter()
+            .filter_map(|k| {
+                let s0 = f64::from(k) * r;
+                let s1 = minimum(s0 + r, len);
+                if s1 <= s0 {
+                    return None;
+                }
+                let target = walk.point((s0 + s1) / 2.0);
+                let geo = Geo::Path {
+                    walk: walk.clone(),
+                    s0,
+                    s1,
+                    interior: outline,
+                };
+                Some(unit(geo, k, Some(target)))
+            })
+            .collect();
+    }
+    let mut best: Option<Walk> = None;
+    for p in &clip_path(px, rect) {
+        let w = Walk::new(p);
+        if best.as_ref().is_none_or(|b| w.length() > b.length()) {
+            best = Some(w);
+        }
+    }
+    best.map(|walk| {
+        let len = walk.length();
+        let target = walk.point(len / 2.0);
+        let geo = Geo::Path {
+            walk,
+            s0: 0.0,
+            s1: len,
+            interior: outline,
+        };
+        unit(geo, 0, Some(target))
+    })
+    .into_iter()
+    .collect()
+}
+
+/// A placed label as a text; none for one without lines or letters.
+fn written(l: &engine::Label, page: Page, font: Font, bold: bool) -> Option<LabelText> {
+    let k = page.s;
+    match &l.drawn {
+        Drawn::Curved { text, letters } => {
+            // From half the first letter's advance before its middle, along the letter.
+            let (p, angle, i) = letters.first()?;
+            let letter = text.chars().nth(*i as usize);
+            let half = -letter.map_or(0.0, |c| letter_width(c, font, bold, l.size)) / 2.0 / k;
+            let (at, a) = (page.world(*p), angle.to_degrees().to_radians());
+            Some(LabelText {
+                text: text.clone(),
+                p: Vec2::new(at.x + half * cos(a), at.y + half * sin(a)),
+                height: l.size / k,
+                rotation: 0.0,
+                align: TextAlign::MiddleLeft,
+            })
+        }
+        Drawn::Straight { c, angle, lines } => {
+            let (first, _) = lines.first()?;
+            let rotation = angle.to_degrees();
+            let place = |d: &Vec2| {
+                let (ux, uy) = (cos(*angle), sin(*angle));
+                page.world(Vec2::new(
+                    c.x + d.x * ux - d.y * uy,
+                    c.y + d.x * uy + d.y * ux,
+                ))
+            };
+            let at = place(first);
+            let (p, align) = if lines.len() == 1 {
+                (at, TextAlign::MiddleCenter)
+            } else {
+                // The lines' alignment from where the first stands in the block: its middle off the block's by half
+                // the gap.
+                let mid = page.world(*c);
+                let a = rotation.to_radians();
+                let (c, s) = (cos(a), sin(a));
+                let along = ((at.x - mid.x) * c + (at.y - mid.y) * s) * k;
+                let gap = (l.w - line_width(&lines[0].1, font, bold, l.size)) / 2.0;
+                let (align, shift) = if gap > 1e-6 && (along + gap).abs() < 1e-6 {
+                    (TextAlign::MiddleLeft, -l.w / 2.0)
+                } else if gap > 1e-6 && (along - gap).abs() < 1e-6 {
+                    (TextAlign::MiddleRight, l.w / 2.0)
+                } else {
+                    (TextAlign::MiddleCenter, 0.0)
+                };
+                let p = Vec2::new(mid.x + shift / k * c, mid.y + shift / k * s);
+                (p, align)
+            };
+            let words: Vec<&str> = lines.iter().map(|(_, t)| t.as_str()).collect();
+            Some(LabelText {
+                text: words.join("\n"),
+                p,
+                height: l.size / k,
+                rotation,
+                align,
+            })
+        }
+    }
+}
 
 #[cfg(test)]
 mod tests {
@@ -427,7 +482,7 @@ mod tests {
         assert_eq!(fill_template(Some("[{label}]"), "a$&b"), "[a$&b]");
     }
 
-    /// A linked text's place is the object's label placed alone: the same text the store writes for it alone
+    /// A linked text's place is the object's label placed alone: as the engine places it with nothing else on the page
     /// (docs/adr/0175 §4).
     #[test]
     fn one_objects_label_is_the_stores_for_it_alone() {

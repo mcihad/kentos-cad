@@ -1,10 +1,11 @@
-//! A synthetic drawing made of the objects given as data (docs/adr/8057 §37, §47): a new GIS project, their layers by
-//! name, their attributes as text. A built-in tool an extension's code asks for runs on one (calls.rs); an agent's
-//! trial of an extension on the desktop and a tool's examples (examples.rs) run on one too.
+//! A synthetic drawing made of the objects given as data (docs/adr/8057 §37, §47): a new Mimari project, their
+//! layers by name, their attributes as text. An agent's trial of an extension on the desktop and an audit rule's examples
+//! (examples.rs) run on one.
 
 use std::collections::BTreeMap;
 
 use kentos_domain::{Document, NewLayer, Uuid};
+use kentos_project::new_request::NewRequest;
 use serde_json::{Value, json};
 
 /// The coordinate system of a trial's and an example's drawing: TUREF / TM36 (EPSG:5256).
@@ -17,14 +18,15 @@ pub struct Synthetic {
     pub layers: Vec<String>,
 }
 
-/// A drawing made of `features` (`{layer, geometry, attrs?}`, GeoJSON shapes) in coordinate system `srid`: a new GIS
+/// A drawing made of `features` (`{layer, geometry, attrs?}`, GeoJSON shapes) in coordinate system `srid`: a new Mimari
 /// project, each layer found by its name or id or added (its id the name when that is one), each object on it with its
 /// attributes as text. Why not, with the object's place.
 pub fn synthetic_on(features: &[Value], srid: u32) -> Result<Synthetic, String> {
-    let choices = kentos_headless::new_drawing(&json!({
-        "name": "Deneme çizimi", "workspace": "gis", "srid": srid
+    let choices = NewRequest::read(&json!({
+        "name": "Deneme çizimi", "srid": srid
     }))
-    .map_err(|e| e.message)?;
+    .and_then(|r| r.project())
+    .map_err(|r| r.message)?;
     let snapshot = kentos_project::new_project::new_project(&choices)?;
     let mut doc = Document::from_snapshot(snapshot)?;
     let mut uids = Vec::with_capacity(features.len());
@@ -78,8 +80,7 @@ pub fn synthetic_on(features: &[Value], srid: u32) -> Result<Synthetic, String> 
             })
             .unwrap_or_default();
         let geometry = f.get("geometry").unwrap_or(&Value::Null);
-        let entity =
-            kentos_processing::external::shape(&format!("{at}.geometry"), geometry, &layer, attrs)?;
+        let entity = crate::shape::shape(&format!("{at}.geometry"), geometry, &layer, attrs)?;
         let slot = doc
             .add(entity)
             .map_err(|_| format!("{at}: çizime eklenemedi."))?;

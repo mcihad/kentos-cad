@@ -159,7 +159,7 @@ impl App {
                     .filter(|id| usable(self, id))
                     .collect();
                 let mut tabs: Vec<&'static Tab> = self.ribbon_tabs().collect();
-                if let Some(tab) = self.context_tab() {
+                if let Some(tab) = self.selection_tab() {
                     tabs.push(tab);
                 }
                 let labels: Vec<&str> = tabs.iter().map(|t| t.label).collect();
@@ -458,7 +458,6 @@ impl App {
 mod tests {
     use iced::keyboard::key::{NativeCode, Physical};
     use iced::keyboard::{Key, Modifiers, key::Named};
-    use kentos_commands::Workspace;
     use serde_json::Value;
 
     use super::TipKey;
@@ -500,13 +499,14 @@ mod tests {
     /// ribbon leads).
     fn the_tabs_are_the_shared_fixture_s_in_every_mode() {
         let fixture: Value = serde_json::from_str(FIXTURE).expect("ribbon.json reads");
-        for (mode, workspace) in [("cad", Workspace::Cad), ("gis", Workspace::Gis)] {
+        {
+            let mode = "cad";
             let ours: Vec<(String, String, bool)> = catalog()
-                .tabs_in(workspace)
+                .tabs()
                 .map(|t| (t.id.to_owned(), t.label.to_owned(), false))
                 .chain(
                     catalog()
-                        .contextual_in(workspace)
+                        .contextual()
                         .map(|t| (t.id.to_owned(), t.label.to_owned(), true)),
                 )
                 .collect();
@@ -555,13 +555,12 @@ mod tests {
         // Kaydet is the only usable one of the fixed three (nothing to undo yet).
         assert_eq!(tip(&app, TipKey::Quick("file.save")), Some("1".into()));
         assert_eq!(tip(&app, TipKey::Quick("edit.undo")), None);
-        // A drawing not asked its type shows the CBS type's ribbon (docs/adr/0622 §3): Dosya and
-        // Düzenle share D, the others have a letter of their own.
+        // Dosya and Değiştir share D, Mimari and the rest have a letter of their own.
         assert_eq!(tip(&app, TipKey::Tab("file")), Some("DO".into()));
-        assert_eq!(tip(&app, TipKey::Tab("edit")), Some("DU".into()));
-        assert_eq!(tip(&app, TipKey::Tab("map")), Some("H".into()));
+        assert_eq!(tip(&app, TipKey::Tab("modify")), Some("DE".into()));
+        assert_eq!(tip(&app, TipKey::Tab("arch")), Some("M".into()));
         assert_eq!(tip(&app, TipKey::Tab("output")), Some("C".into()));
-        assert_eq!(tip(&app, TipKey::Tab("view")), Some("G".into()));
+        assert_eq!(tip(&app, TipKey::Tab("view")), Some("GO".into()));
         // F6 again: away.
         let _ = app.update(Message::Run("view.keyTips"));
         assert!(app.key_tips.is_none());
@@ -571,9 +570,13 @@ mod tests {
     fn a_tab_s_letters_open_it_and_its_controls_get_letters_that_run_them() {
         let mut app = app_with_drawing();
         let _ = app.update(Message::Run("view.keyTips"));
-        letter(&mut app, "d");
-        letter(&mut app, "ü");
-        assert_eq!(app.shown_tab(), "edit", "Düzenle opens (ü folds to U)");
+        letter(&mut app, "g");
+        letter(&mut app, "ö");
+        assert_eq!(app.shown_tab(), "view", "Görünüm opens (ö folds to O)");
+        named(&mut app, Named::Escape);
+        letter(&mut app, "g");
+        letter(&mut app, "i");
+        assert_eq!(app.shown_tab(), "home", "Giriş opens");
         assert_eq!(
             app.key_tips.as_ref().map(|t| t.level),
             Some(Level::Controls)
@@ -597,10 +600,10 @@ mod tests {
     fn esc_backspace_and_a_click_go_back_or_away() {
         let mut app = app_with_drawing();
         let _ = app.update(Message::Run("view.keyTips"));
-        // D: Dosya and Düzenle both start with it.
+        // D: Dosya and Değiştir both start with it.
         letter(&mut app, "d");
         assert_eq!(app.key_tips.as_ref().map(|t| t.typed.as_str()), Some("D"));
-        let dim = app.key_tip(&TipKey::Tab("map")).expect("Harita's tip");
+        let dim = app.key_tip(&TipKey::Tab("arch")).expect("Mimari's tip");
         assert!(dim.dim, "what does not start with D dims");
         named(&mut app, Named::Backspace);
         assert_eq!(app.key_tips.as_ref().map(|t| t.typed.as_str()), Some(""));
@@ -641,18 +644,18 @@ mod tests {
         let mut app = app_with_drawing();
         let _ = app.update(Message::Run("view.ribbonCollapse"));
         assert!(app.ribbon_collapsed);
-        let _ = app.update(Message::RibbonTab("edit"));
+        let _ = app.update(Message::RibbonTab("modify"));
         assert!(app.ribbon_peek, "the tab opens over the drawing");
-        assert_eq!(app.shown_tab(), "edit");
-        let _ = app.update(Message::RibbonTab("edit"));
+        assert_eq!(app.shown_tab(), "modify");
+        let _ = app.update(Message::RibbonTab("modify"));
         assert!(!app.ribbon_peek, "the same tab closes it");
-        let _ = app.update(Message::RibbonTab("map"));
+        let _ = app.update(Message::RibbonTab("view"));
         let _ = app.update(Message::Run("tool.line"));
         assert!(!app.ribbon_peek, "a command closes it");
-        let _ = app.update(Message::RibbonTab("map"));
+        let _ = app.update(Message::RibbonTab("view"));
         named(&mut app, Named::Escape);
         assert!(!app.ribbon_peek, "Esc closes it");
-        let _ = app.update(Message::RibbonTab("map"));
+        let _ = app.update(Message::RibbonTab("view"));
         let _ = app.update(Message::RibbonPeekAway);
         assert!(!app.ribbon_peek, "a press outside closes it");
         // The key tips open a folded ribbon's tab over the drawing too.
@@ -734,7 +737,7 @@ mod screens {
                         }
                         "katli-acik" => {
                             let _ = app.update(Message::Run("view.ribbonCollapse"));
-                            let _ = app.update(Message::RibbonTab("edit"));
+                            let _ = app.update(Message::RibbonTab("modify"));
                         }
                         _ => {
                             let _ = app.update(Message::Run("view.ribbonCollapse"));

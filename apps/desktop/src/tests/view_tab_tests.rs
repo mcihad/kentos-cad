@@ -55,9 +55,15 @@ fn the_line_weight_size_is_chosen_from_the_ribbon_and_kept() {
             "{id}"
         );
     }
-    // Yazıların boyu's fourth value, as the settings offer it (G30-30).
-    let _ = app.update(Message::Run("view.annotationSize.type"));
-    assert_eq!(app.settings.text("graphics.annotationSize"), "type");
+    // Yazıların boyu's values, as the settings offer them (G30-30).
+    for (id, value) in [
+        ("view.annotationSize.legible", "legible"),
+        ("view.annotationSize.screen", "screen"),
+        ("view.annotationSize.true", "true"),
+    ] {
+        let _ = app.update(Message::Run(id));
+        assert_eq!(app.settings.text("graphics.annotationSize"), value, "{id}");
+    }
 }
 
 /// The pictures of G30-26 (docs/adr/9367), into `.run/gui-evidence/kullanim-9367/`: the two lines far out (1:4000)
@@ -83,8 +89,7 @@ fn screens() {
             };
             snapshot.settle(&mut app, App::view, &mut update);
             app.viewport.camera.center = kentos_interaction::Vec2::new(486_520.0, 4_420_103.0);
-            let per_unit = app.metres_per_unit();
-            app.viewport.camera.zoom_to_screen_scale(scale / per_unit);
+            app.viewport.camera.zoom_to_screen_scale(scale);
             snapshot.settle(&mut app, App::view, &mut update);
             let _ = snapshot.render(app.view(), &app.theme());
             let file = out.join(format!("{name}-{theme}.png"));

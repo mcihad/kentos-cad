@@ -2,7 +2,7 @@
 //! geographic measure (`/Subtype /GEO`) ties four points of the frame, in
 //! the viewport's unit square (`LPTS`), to their latitude and longitude
 //! (`GPTS`) in the system the host names (`GCS`: its WKT, its EPSG code).
-//! ISO 32000-2 §12.10 and the OGC best practice; GDAL, QGIS and Acrobat
+//! ISO 32000-2 §12.10 and the OGC best practice; PDF and map readers
 //! read coordinates off the map with it.
 //!
 //! The corners' latitude and longitude come from the core's own inverse of
@@ -38,7 +38,7 @@ pub struct TmCrs {
 
 /// The WKT 1 (OGC flavour, as GDAL writes it) of a transverse Mercator system.
 pub fn tm_wkt(crs: &TmCrs) -> String {
-    // The registry writes “WGS84”, the web's crs.ts too; “WGS 84” is read the same.
+    // The registry writes “WGS84”; “WGS 84” is read the same.
     let (geog, datum, geog_epsg) = match crs.datum.replace(' ', "").as_str() {
         "TUREF" => (
             "TUREF".to_owned(),
@@ -182,7 +182,7 @@ pub(super) const PLACEHOLDER_LEN: usize = 200;
 /// The finished file with every placeholder replaced (its length unchanged, so the
 /// cross-reference table still holds).
 pub(super) fn patch(mut bytes: Vec<u8>, arrays: &[String]) -> Vec<u8> {
-    // One pass over the file: an atlas has a placeholder on every page, and looking for each from the start again
+    // One pass over the file: a set has a placeholder on every page, and looking for each from the start again
     // read a hundred-page file a hundred times.
     const HEAD: &[u8] = b"(KENTOSGPTS";
     let mut done = vec![false; arrays.len()];

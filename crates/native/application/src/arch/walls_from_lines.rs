@@ -1,4 +1,4 @@
-//! `cad.walls.convert` v1 (docs/adr/0339 §5, plan/cad.md `CAD-ARCH-09`): walls from the drawing's line work, one
+//! `cad.walls.convert` v1 (docs/adr/0339 §5): walls from the drawing's line work, one
 //! undo step “Çizgiden duvar”. Tek tek: a wall along each line, polyline, area's ring, arc or circle. Çiftler: two
 //! parallel straight lines, the nearest first, a wall between them. The sources a wall covers whole are taken away
 //! unless kept. The shared cases are `fixtures/commands/v1/cad.walls.convert.json`.

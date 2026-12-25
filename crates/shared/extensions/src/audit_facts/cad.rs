@@ -1,5 +1,5 @@
 //! A drawing's CAD facts: the `cad` section of `kentos.auditFacts` 1 (docs/adr/8064). What the digital project
-//! regulation's EK-3 and EK-4 rules read of a 2D drawing (Md. 7; plan/bim-plan.md BIM-03): every layer's name, its
+//! regulation's EK-3 and EK-4 rules read of a 2D drawing (Md. 7): every layer's name, its
 //! objects, hatches and line type; the blocks inserted and the layers they stand on; the typefaces the dimensions write
 //! in; the grids' layers; every room's number, name, storey code (EK-2 Tablo 2.14, as the sheets name storeys) and
 //! centre; each layer's objects as model, annotation and free drawing, the sections and elevations with whether they are

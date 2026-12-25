@@ -21,10 +21,6 @@ fn slot(s: &LabelSpot) -> Slot {
     match s {
         LabelSpot::Dimension { slot, .. }
         | LabelSpot::Text { slot, .. }
-        | LabelSpot::Placed { slot, .. }
-        | LabelSpot::PlacedLine { slot, .. }
-        | LabelSpot::PlacedLetter { slot, .. }
-        | LabelSpot::PlacedCallout { slot, .. }
         | LabelSpot::PieceText { slot, .. }
         | LabelSpot::PieceDimension { slot, .. }
         | LabelSpot::Line { slot, .. }
@@ -188,47 +184,6 @@ pub fn map_labels(doc: &Document, spatial: &Spatial, m: &MapPrim) -> Vec<MapLabe
     )
 }
 
-/// A text laid out in the project's system moved to the paper's (docs/adr/0638 §1): its point and its rings moved
-/// point by point, its turn by the angle the system turns the east there (grid convergence); none when its point is
-/// out of the paper's system's reach.
-pub fn moved(
-    mut l: MapLabel,
-    map: &kentos_geometry_core::crs::map::MapProjection,
-) -> Option<MapLabel> {
-    let at = map.forward(l.at)?;
-    // The east a metre on, moved: the turn of the paper's east against the project's.
-    let east = map.forward(Vec2::new(l.at.x + 1.0, l.at.y))?;
-    let turn = kentos_num::atan2(east.y - at.y, east.x - at.x).to_degrees();
-    let ring = |r: &[[f64; 2]]| -> Option<Vec<[f64; 2]>> {
-        r.iter()
-            .map(|p| map.forward(Vec2::new(p[0], p[1])).map(|q| [q.x, q.y]))
-            .collect()
-    };
-    l.at = at;
-    if let Some(u) = &mut l.unicode {
-        u.rotation += turn.to_radians();
-    } else {
-        l.rotation += turn;
-    }
-    l.mask = match l.mask.take() {
-        Some(r) => Some(ring(&r)?),
-        None => None,
-    };
-    l.underline = match l.underline.take() {
-        Some(r) => Some(ring(&r)?),
-        None => None,
-    };
-    l.fill = match l.fill.take() {
-        Some(r) => Some(ring(&r)?),
-        None => None,
-    };
-    l.stroke = match l.stroke.take() {
-        Some((r, closed)) => Some((ring(&r)?, closed)),
-        None => None,
-    };
-    Some(l)
-}
-
 /// Text collector shared by the desktop PDF and headless map export.
 #[allow(clippy::too_many_arguments)]
 #[allow(clippy::type_complexity)]
@@ -287,7 +242,6 @@ pub fn labels_in_view(
         Vec2::new(bounds[0], bounds[1]),
         Vec2::new(bounds[2], bounds[3]),
         pixels,
-        Default::default(),
         &|id| visible.contains_key(id),
     );
     let format = Format::of(doc.settings());
@@ -296,7 +250,6 @@ pub fn labels_in_view(
         kentos_native_application::shx_text::place_cached(doc.settings(), doc.styles(), t)
     };
     let mut out = Vec::new();
-    let mut placed: Option<(Slot, kentos_contracts::LabelStyle)> = None;
     let mut filled = std::collections::HashSet::new();
     // The last table's shape as its table style draws it (docs/adr/1127 §1): its cells come one after another.
     let mut drawn_table: Option<(Slot, kentos_geometry_core::entity::Shape)> = None;
@@ -358,7 +311,6 @@ pub fn labels_in_view(
         let ground_height;
         let mut ground_mask = 0.;
         let mut centered = false;
-        let mut shadow = None;
         match (&spot, entity) {
             (
                 LabelSpot::Dimension {
@@ -773,125 +725,6 @@ pub fn labels_in_view(
                     shx(&mut l, p, weight_of(entity, layer.style.line_weight), false);
                 }
             }
-            (
-                LabelSpot::Placed {
-                    at,
-                    angle,
-                    width,
-                    height,
-                    class,
-                    state,
-                    ..
-                },
-                _,
-            ) => {
-                use kentos_geometry_core::labels::engine::{HIDDEN, UNPLACED};
-                if state & (HIDDEN | UNPLACED) != 0 {
-                    placed = None;
-                    continue;
-                }
-                let style = match &layer.style.labels {
-                    Some(r) if r.mode == kentos_contracts::LabelsMode::Rules => {
-                        r.classes.get(*class as usize).map(|c| c.style.clone())
-                    }
-                    _ => layer
-                        .style
-                        .label
-                        .clone()
-                        .or_else(|| kentos_scene_query::spatial::default_label(entity.kind())),
-                };
-                if let Some(s) = &style {
-                    backdrop(
-                        &mut out,
-                        &l,
-                        s,
-                        *at,
-                        *angle,
-                        *width / pixels,
-                        *height / pixels,
-                        scale,
-                    );
-                }
-                placed = style.map(|s| (id, s));
-                continue;
-            }
-            (
-                LabelSpot::PlacedLine {
-                    at,
-                    angle,
-                    size,
-                    text,
-                    ..
-                },
-                _,
-            ) => {
-                let Some((_, style)) = placed.as_ref().filter(|(slot, _)| *slot == id) else {
-                    continue;
-                };
-                l.at = *at;
-                l.rotation = *angle;
-                l.text = text.clone();
-                ground_height = *size / pixels;
-                l.anchor = TextAnchor::CenterMiddle;
-                placed_look(&mut l, style);
-                shadow = style.shadow.clone();
-            }
-            (
-                LabelSpot::PlacedLetter {
-                    at,
-                    angle,
-                    size,
-                    letter,
-                    advance,
-                    ..
-                },
-                _,
-            ) => {
-                let Some((_, style)) = placed.as_ref().filter(|(slot, _)| *slot == id) else {
-                    continue;
-                };
-                backdrop(
-                    &mut out,
-                    &l,
-                    style,
-                    *at,
-                    *angle,
-                    *advance / pixels,
-                    *size / pixels,
-                    scale,
-                );
-                l.at = *at;
-                l.rotation = *angle;
-                l.text = letter.to_string();
-                ground_height = *size / pixels;
-                l.anchor = TextAnchor::CenterMiddle;
-                placed_look(&mut l, style);
-                shadow = style.shadow.clone();
-            }
-            (LabelSpot::PlacedCallout { from, to, .. }, _) => {
-                let Some((_, style)) = placed.as_ref().filter(|(slot, _)| *slot == id) else {
-                    continue;
-                };
-                let manhattan = style
-                    .callout
-                    .as_ref()
-                    .is_some_and(|c| c.kind == kentos_contracts::CalloutKind::Manhattan);
-                let points = if manhattan {
-                    vec![[from.x, from.y], [to.x, from.y], [to.x, to.y]]
-                } else {
-                    vec![[from.x, from.y], [to.x, to.y]]
-                };
-                l.color = paper_color(
-                    style
-                        .callout
-                        .as_ref()
-                        .and_then(|c| c.color.as_deref())
-                        .or(style.color.as_deref()),
-                );
-                l.stroke = Some((points, false));
-                out.push(l);
-                continue;
-            }
             _ => continue,
         }
         l.size = kentos_sheet::projection::Scale::for_rendering(scale).paper_mm(ground_height);
@@ -899,19 +732,6 @@ pub fn labels_in_view(
             mask(&mut l, ground_height, ground_mask, centered);
         }
         if !l.text.is_empty() && l.size > 0. {
-            if let Some(shadow) = shadow {
-                let mut sh = l.clone();
-                let k = kentos_sheet::projection::Scale::for_rendering(scale)
-                    .model_metres_from_mm(PX_MM);
-                sh.at.x += shadow.dx * k;
-                sh.at.y += shadow.dy * k;
-                sh.color = alpha(
-                    &paper_color(shadow.color.as_deref().or(Some("#000000"))),
-                    shadow.opacity.unwrap_or(0.5),
-                );
-                sh.halo = "#00000000".into();
-                out.push(sh);
-            }
             out.push(l);
         }
     }
@@ -922,116 +742,6 @@ pub fn labels_in_view(
         fade(&mut out[from..]);
     }
     out
-}
-
-fn alpha(color: &str, opacity: f64) -> String {
-    let p = kentos_native_style::color::parse_hex(color, opacity);
-    format!(
-        "#{:02x}{:02x}{:02x}{:02x}",
-        (p[0] * 255.).round() as u8,
-        (p[1] * 255.).round() as u8,
-        (p[2] * 255.).round() as u8,
-        (p[3] * 255.).round() as u8
-    )
-}
-
-fn placed_look(l: &mut MapLabel, s: &kentos_contracts::LabelStyle) {
-    l.weight = s.weight.unwrap_or(500);
-    l.italic = s.italic.unwrap_or(false);
-    l.color = paper_color(s.color.as_deref().or(
-        if s.ink == Some(kentos_contracts::LabelInk::FgDim) {
-            Some("fg-dim")
-        } else {
-            None
-        },
-    ));
-    l.halo = if s.background.as_ref().is_some_and(|b| b.fill.is_some())
-        || s.halo.as_ref().is_some_and(|h| h.width <= 0.)
-    {
-        "#00000000".into()
-    } else {
-        paper_color(
-            s.halo
-                .as_ref()
-                .and_then(|h| h.color.as_deref())
-                .or(Some("paper")),
-        )
-    };
-}
-
-#[allow(clippy::too_many_arguments)]
-fn backdrop(
-    out: &mut Vec<MapLabel>,
-    base: &MapLabel,
-    s: &kentos_contracts::LabelStyle,
-    at: Vec2,
-    rotation: f64,
-    w: f64,
-    h: f64,
-    scale: f64,
-) {
-    let Some(back) = &s.background else { return };
-    let px = kentos_sheet::projection::Scale::for_rendering(scale).model_metres_from_mm(PX_MM);
-    let pad = back.padding.unwrap_or(2.) * px;
-    let (sn, cs) = kentos_num::sin_cos(rotation.to_radians());
-    let (hw, hh) = (w / 2. + pad, h / 2. + pad);
-    let p = |x: f64, y: f64| [at.x + cs * x - sn * y, at.y + sn * x + cs * y];
-    let points = match back.shape {
-        kentos_contracts::LabelShape::Rect => vec![p(-hw, -hh), p(hw, -hh), p(hw, hh), p(-hw, hh)],
-        kentos_contracts::LabelShape::Ellipse => (0..32)
-            .map(|i| {
-                let t = i as f64 / 32. * std::f64::consts::TAU;
-                p(
-                    hw * 2f64.sqrt() * kentos_num::cos(t),
-                    hh * 2f64.sqrt() * kentos_num::sin(t),
-                )
-            })
-            .collect(),
-        kentos_contracts::LabelShape::Round => {
-            let r = hh.min(6. * px).min(hw);
-            let mut pts = Vec::new();
-            for (cx, cy, from) in [
-                (hw - r, hh - r, 0f64),
-                (-hw + r, hh - r, 90.),
-                (-hw + r, -hh + r, 180.),
-                (hw - r, -hh + r, 270.),
-            ] {
-                for i in 0..=5 {
-                    let t = (from + i as f64 * 18.).to_radians();
-                    pts.push(p(cx + r * kentos_num::cos(t), cy + r * kentos_num::sin(t)));
-                }
-            }
-            pts
-        }
-    };
-    if back.fill.is_some()
-        && let Some(shadow) = &s.shadow
-    {
-        let mut l = base.clone();
-        l.color = alpha(
-            &paper_color(shadow.color.as_deref().or(Some("#000000"))),
-            shadow.opacity.unwrap_or(0.5),
-        );
-        l.fill = Some(
-            points
-                .iter()
-                .map(|p| [p[0] + shadow.dx * px, p[1] + shadow.dy * px])
-                .collect(),
-        );
-        out.push(l);
-    }
-    if let Some(color) = &back.fill {
-        let mut l = base.clone();
-        l.color = paper_color(Some(color));
-        l.fill = Some(points.clone());
-        out.push(l);
-    }
-    if let Some(color) = &back.stroke {
-        let mut l = base.clone();
-        l.color = paper_color(Some(color));
-        l.stroke = Some((points, true));
-        out.push(l);
-    }
 }
 
 fn line(

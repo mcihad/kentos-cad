@@ -1,4 +1,4 @@
-//! `cad.viewmarks.create`, `.edit` and `.references` v1 (docs/adr/0345 §1–§3; plan/cad.md `CAD-ARCH-37`, `38`): section,
+//! `cad.viewmarks.create`, `.edit` and `.references` v1 (docs/adr/0345 §1–§3, `38`): section,
 //! elevation and detail marks put, one undo step “Görünüm işareti”; changed, pointed elsewhere or let go, one step
 //! “Görünüm işaretini düzenle”; the marks and the targets they may point at listed, read-only. The Kesit, Görünüş and
 //! Detay tools preview the plan's marks and write through `execute`; Python and an agent give the same points and get

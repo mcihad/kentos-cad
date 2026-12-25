@@ -1,4 +1,4 @@
-//! `cad.extract.run` v1 and `cad.extract.table` v1 (docs/adr/1030, plan/cad-advanced.md `CAD-ADV-13`): a data
+//! `cad.extract.run` v1 and `cad.extract.table` v1 (docs/adr/1030): a data
 //! extraction recipe worked out over the open drawing and other drawings read only (`kentos_formats::extract`), and
 //! written as a table that keeps its recipe (one undo step “Veri çıkarımı tablosu”). Tabloyu güncelle writes such a
 //! table again ([`refresh`]): the extracted cells from the sources as they are now; a cell changed by hand kept while

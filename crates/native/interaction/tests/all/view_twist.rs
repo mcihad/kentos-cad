@@ -43,10 +43,10 @@ fn two_points_lay_their_direction_horizontal() {
 
 #[test]
 fn a_typed_turn_is_the_projects_unit_and_way_and_u_and_k_need_no_point() {
-    // The traces' drawing: CBS, grad: 100 is a quarter turn clockwise.
+    // The traces' drawing in grads: 100 is a quarter turn counter-clockwise.
     let mut b = Bench::new("viewTwist");
     assert!(b.type_text("100"));
-    assert!((twist(&b) + FRAC_PI_2).abs() < 1e-12);
+    assert!((twist(&b) - FRAC_PI_2).abs() < 1e-12);
     let mut b = Bench::new("viewTwist");
     assert!(b.type_text("K"));
     assert_eq!(twist(&b), 0.0);

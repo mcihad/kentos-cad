@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Put KentOS's Python library beside a packaged program (plan/eklenti.md ADIM 18A; docs/adr/8057 §5; PY-UV-31).
+"""Put KentOS's Python library beside a packaged program (docs/adr/8057 §5).
 
 The library is the `kentos` package, whose native module maturin builds from crates/native/python. The program installs
 it into the user's environments from this wheel alone, offline, after checking the description written here: its file,

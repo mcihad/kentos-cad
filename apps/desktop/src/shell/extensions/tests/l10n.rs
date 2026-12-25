@@ -40,7 +40,7 @@ fn translated() -> Vec<u8> {
 #[test]
 fn a_translated_package_is_reviewed_in_the_interfaces_language() {
     let root = temp("ceviri");
-    let mut gis = app(&root, Some(Module::Gis));
+    let mut gis = app(&root);
     gis.open_extensions();
     let _ = gis.extensions_event(Event::Picked(Some(("altlik.kek".into(), translated()))));
     let review = &gis.extensions.review.as_ref().expect("reviewed").review;

@@ -82,7 +82,7 @@ class Transform(unittest.TestCase):
         self.assertEqual(caught.exception.code, "geoid_required")
 
     def test_a_local_project_has_no_side_of_its_own(self) -> None:
-        doc = cad.Document.new("Oda", workspace="cad", drawing_unit="mm")
+        doc = cad.Document.new("Oda", drawing_unit="mm")
         with self.assertRaises(cad.CommandFailed) as caught:
             cad.crs.transform(doc, points=[cad.CrsPoint(x=0.0, y=0.0)])
         self.assertEqual(caught.exception.code, "no_system")

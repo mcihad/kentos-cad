@@ -1,4 +1,4 @@
-//! A map bond through a real AI host (plan/map-cad.md MAP-06, docs/adr/2580): the schema 208 sample (a parcel's front
+//! A map bond through a real AI host (docs/adr/2580): the schema 208 sample (a parcel's front
 //! edge kept 5 m from a road's edge) opened as a .kcad file over MCP; the road moved 2 m south, the bonded edge follows
 //! and the saved file still holds the bond. Then Paralel kaydır with a kept reference writes a second bond, the
 //! setback's distance, as the shared cases do.

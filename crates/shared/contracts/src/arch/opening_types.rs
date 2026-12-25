@@ -13,8 +13,6 @@
 //! nominal size names; “90 cm kapı” is then a 90 cm leaf, or a 90 cm rough opening, never both.
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 use crate::{OpeningFields, OpeningForm, OpeningOperation};
 
@@ -38,7 +36,6 @@ pub const OPENING_TYPES_FORMAT_VERSION: u32 = 1;
 
 /// Which of an opening's widths its nominal size names (docs/adr/0772 §2).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum OpeningSizeBy {
@@ -77,100 +74,81 @@ impl OpeningSizeBy {
 
 /// A door's or window's construction (docs/adr/0772 §3), each field optional; none given draws it as before.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct OpeningBuild {
     /// Which width its nominal size names; absent: the rough opening.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub size_by: Option<OpeningSizeBy>,
     /// The fitting gap between the rough opening and the frame, each side, metres; absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub fit: Option<f64>,
     /// A leaf's thickness, metres; absent: drawn as a line, the net clear width reads 0.04 m.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub leaf_thickness: Option<f64>,
     /// Two unequal leaves: the hinge-start leaf's share of the light, above 0, below 1; absent: halves.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "value")))]
     pub split: Option<f64>,
     /// The frame's depth across the wall, metres; absent: the wall's thickness.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub frame_depth: Option<f64>,
     /// With `frameDepth`: the frame's distance from the wall face it opens to (`side`), metres; absent: centred.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub frame_offset: Option<f64>,
     /// A door's threshold (eşik), its depth across the wall, metres; absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub threshold: Option<f64>,
     /// Its casing (pervaz, söve) on both wall faces beside each jamb, its width, metres; absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub casing: Option<f64>,
     /// A window's sill board (denizlik), how far it reaches past the face opposite the side it opens to, metres.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub sill_board: Option<f64>,
     /// A window's mullions (dikey kayıt): its panes are one more; absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(range(max = 20), extend("x-unit" = "count")))]
     pub mullions: Option<u8>,
     /// A window's transoms (yatay kayıt); plan does not show them, schedules and tags do.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(range(max = 20), extend("x-unit" = "count")))]
     pub transoms: Option<u8>,
     /// The use zone in front of it on the side it opens to (kullanım alanı), its depth, metres; absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub use_zone: Option<f64>,
     /// A revolving door's drum, its inside diameter, metres (docs/adr/0777 §1); absent: the light between the frame's
     /// sides. At most the light.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub drum: Option<f64>,
     /// How much a two-leaf sliding door's or window's leaves overlap when shut, metres (docs/adr/0777 §4); absent: 5 %
     /// of the light. Below the light.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub overlap: Option<f64>,
     /// A sliding door's or window's track drawn in plan: the rail its leaves run on, and a one-leaf door's leaf beside
     /// the wall face, over the stretch it slides to (docs/adr/0777 §4). Absent: not drawn.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub track: Option<bool>,
     /// A folding door's panels fold to both jambs, half to each (an even count; docs/adr/0777 §3). Absent: all to the
     /// jamb at its `hand`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub both_sides: Option<bool>,
     /// How much of an open pocket door's leaf stays out of its pocket, metres (docs/adr/0777 §2); absent: 0.05.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub lip: Option<f64>,
     /// A three- or four-leaf sliding door's or window's tracks, 2 or 3 (docs/adr/0792 §1): the leaves from the jamb
     /// they stack at, one per track, slide over the first; those past the tracks stay. Absent: 2.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub tracks: Option<u8>,
 }
@@ -274,7 +252,6 @@ impl OpeningBuild {
 /// A field a type governs: an opening following the type takes it, unless the opening keeps its own (docs/adr/0772 §1).
 /// The form is the type's own and never an exception; an opening's place, wall, hand, side and number are its own.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum OpeningTypeField {

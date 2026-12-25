@@ -136,7 +136,7 @@ impl FixedView {
     }
 }
 
-/// A map that follows the atlas: each page's object, at the scale the policy chooses.
+/// A map that followed an older book's atlas ([`crate::model::Atlas`]): kept as it is, drawn empty.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -189,7 +189,7 @@ pub struct PredefinedScales {
     pub scales: Vec<u32>,
 }
 
-/// How an atlas map chooses its scale (design §7a).
+/// How an atlas map chose its scale.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(tag = "type", rename_all = "camelCase")]
@@ -198,6 +198,18 @@ pub enum AtlasScale {
     Fit(FitScale),
     Fixed(FixedScale),
     Predefined(PredefinedScales),
+}
+
+impl AtlasScale {
+    /// The scale's denominator a map of its has without an atlas page.
+    pub fn denominator(&self) -> u32 {
+        match self {
+            AtlasScale::Fixed(f) => f.scale,
+            AtlasScale::Predefined(p) => p.scales.first().copied().unwrap_or(1000),
+            AtlasScale::Fit(_) => 1000,
+        }
+        .max(1)
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -323,7 +335,7 @@ pub struct MapItem {
     /// How the overview draws the other map's frame.
     #[serde(default = "overview_frame")]
     pub overview_frame: Stroke,
-    /// The host clips the content to the atlas object.
+    /// An older book's: the content was cut to the atlas object. Kept, not read.
     #[serde(default)]
     pub clip_to_atlas_feature: bool,
     /// A band inside the frame and around the content for the grid's outside labels: the frame holds them (design §3.1).
@@ -1130,7 +1142,7 @@ pub struct LayerRows {
     /// Only objects inside this map's frame.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub only_in_map: Option<ItemId>,
-    /// Only objects of the atlas page's object.
+    /// An older book's: only objects of the atlas page's object. Kept, not read.
     #[serde(default)]
     pub atlas_filter: bool,
 }

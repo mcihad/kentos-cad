@@ -1,4 +1,4 @@
-//! `cad.schedules.create` and `cad.schedules.edit` v1 (docs/adr/0344 §3, §4; plan/cad.md `CAD-ARCH-21`, `22`): a
+//! `cad.schedules.create` and `cad.schedules.edit` v1 (docs/adr/0344 §3, §4, `22`): a
 //! schedule of the drawing's openings, spaces, columns or walls placed as a table, one undo step “Çizelge”, and edited,
 //! one undo step “Çizelgeyi düzenle”: a cell written to its row's objects, or its columns, filter, sort, grouping and
 //! total changed. Its rows are the document's (`kentos_domain::schedules`), written again at every step. The shared

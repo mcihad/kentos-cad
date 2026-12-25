@@ -4,8 +4,6 @@
 //! building's audits, quantities and joins do not see it.
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 use crate::ArchInfo;
 use crate::entity::EntityBase;
@@ -24,7 +22,6 @@ fn is_zero(v: &f64) -> bool {
 
 /// A mass's own fields.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct MassFields {
@@ -35,29 +32,23 @@ pub struct MassFields {
     pub height: f64,
     /// Its bottom above its level's elevation, metres (negative: below it); at most 100 either way. Absent: 0.
     #[serde(default, skip_serializing_if = "is_zero")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<f64>", optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
     pub offset: f64,
     #[serde(default, skip_serializing_if = "ArchInfo::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<ArchInfo>", optional))]
     pub arch: ArchInfo,
     /// Its name ("Blok A", "Podyum"); absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub name: Option<String>,
 }
 
 /// A mass: its base and its own fields.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct MassEntity {
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub base: EntityBase,
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub mass: Box<MassFields>,
 }
 

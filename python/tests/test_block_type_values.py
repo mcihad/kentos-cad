@@ -114,7 +114,7 @@ class BlockTypeValues(unittest.TestCase):
         legacy = cad.Document.open(ROOT/'fixtures/kcad/v2/block-publication.kcad')
         self.assertEqual(json.loads(cad.blocks.edit(legacy, operation='export').library)['version'], 2)
         before = doc.to_bytes()
-        other = cad.Document.new(workspace='cad')
+        other = cad.Document.new()
         cad.blocks.edit(other, operation='import', library=json.dumps(library, ensure_ascii=False))
         self.assertEqual(other.blocks()[0].dynamic.to_json()['typeValues']['Genişlik'], 1.1)
         incoming = next(b for b in library['blocks'] if b['id'] == block.id)

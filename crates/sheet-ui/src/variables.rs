@@ -50,7 +50,7 @@ pub(crate) fn shown(v: &VarValue) -> String {
     match v {
         VarValue::Null => String::new(),
         VarValue::Bool(b) => if *b { "evet" } else { "hayır" }.to_owned(),
-        // As the web's number field: two decimals by the display rule (ADR 0149: a point).
+        // Two decimals by the display rule (ADR 0149: a point).
         VarValue::Number(n) => kentos_geometry_core::display::fixed(*n, 2),
         VarValue::Text(t) => t.clone(),
     }

@@ -6,8 +6,6 @@
 //! insert's in a block (docs/adr/0139, 0144).
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 use crate::layer::LineType;
 
@@ -18,7 +16,6 @@ pub const MAX_LINE_TYPE_SCALE: f64 = 1000.0;
 
 /// A part of an object's look whose source can be its layer.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum LookPart {
@@ -56,76 +53,63 @@ impl LookPart {
 /// An object's line type, its scale, transparency, drawing order and, on a
 /// block's object, the parts that follow its own layer.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct ObjectLook {
     /// Its own line type; absent: its source's (the layer's, or the insert's in a block).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub line_type: Option<LineType>,
     /// Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
     /// `line_type`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub line_pattern: Option<String>,
     /// Its pattern's own factor, above 0, at most 1000; absent: 1. Always the object's own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub line_type_scale: Option<f64>,
     /// How transparent it is, 0 to 0.9; absent: its source's (none for a layer).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(range(min = 0.0, max = 0.9)))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub transparency: Option<f64>,
     /// Its place in its layer's drawing order: lower first, equals in the
     /// document's order; absent: 0; a 32-bit integer. Only a drawing's object has it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub order: Option<i32>,
     /// On a block's object, the parts without a value of their own that
     /// follow the object's layer instead of the insert; in order, once each,
     /// never one with a value of its own.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<LookPart>>", optional))]
     pub by_layer: Vec<LookPart>,
     /// An area's mask: it fills with the drawing's background and covers
     /// what is drawn before it; only an area has it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub wipeout: Option<Wipeout>,
     /// Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
     /// turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
     /// own size, unturned, as every other object of it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub symbol_place: Option<SymbolPlace>,
     /// The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
     /// id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
     /// Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub symbol_of: Option<crate::identity::EntityId>,
     /// A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
     /// under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
     /// alone over what lies under it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub background: Option<String>,
     /// What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
     /// a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub plan_part: Option<PlanPart>,
 }
 
 /// What an object is in the drawing's zoning plan (docs/adr/9255 §2). The plan is worked out from these roles, never
 /// from the layer an object lies on: the layer is the user's.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum PlanPart {
@@ -205,7 +189,6 @@ pub fn plan_part_problem(look: &ObjectLook, kind: &str, in_block: bool) -> Optio
 
 /// What a placed symbol's size is measured in (docs/adr/9377).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum SymbolSizeUnit {
@@ -236,7 +219,6 @@ impl SymbolSizeUnit {
 
 /// A placed symbol's size and turn (docs/adr/9377).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct SymbolPlace {
@@ -350,7 +332,6 @@ pub fn symbol_place_problem(look: &ObjectLook, kind: &str, has_symbol: bool) -> 
 
 /// An area's mask (docs/adr/0310 §1).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct Wipeout {

@@ -8,7 +8,7 @@ class Viewports(unittest.TestCase):
     def test_common_viewport_cases_and_undo_are_the_same_as_the_designer(self):
         for case in DATA['cases']:
             with self.subTest(case=case['name']):
-                doc=cad.Document.new('Görünüm',workspace='cad',drawing_unit='mm')
+                doc=cad.Document.new('Görünüm',drawing_unit='mm')
                 cad.sheets.edit(doc,ops=[dict(op='addSheet',sheet=case['sheet'])])
                 before=cad.sheets.set(doc,details=True).book.to_json()
                 if 'error' in case['expected']:
@@ -34,7 +34,7 @@ class Viewports(unittest.TestCase):
         import ezdxf
         for numerator,denominator in [(1,37.5),(2,1),(3,2)]:
             with self.subTest(ratio=(numerator,denominator)),tempfile.TemporaryDirectory() as folder:
-                doc=cad.Document.new('Kesirli ölçek',workspace='cad',drawing_unit='mm')
+                doc=cad.Document.new('Kesirli ölçek',drawing_unit='mm')
                 line=cad.line.create(doc,layer_id=doc.active_layer,a=(0,0),b=(5,0))
                 entity=doc.entity(line.uid).entity.to_json()
                 cad.sheets.edit(doc,ops=[dict(op='addSheet',sheet=DATA['cases'][0]['sheet']),dict(op='setViewport',id='viewport',ratio=dict(paper=numerator,model=denominator),locked=True,rotation=30000)])
@@ -51,7 +51,7 @@ class Viewports(unittest.TestCase):
                 self.assertAlmostEqual(viewport.dxf.height,220)
                 self.assertAlmostEqual(viewport.dxf.view_height/viewport.dxf.height,denominator/numerator)
                 self.assertAlmostEqual(viewport.dxf.view_twist_angle,30)
-                other=cad.Document.new('Yeniden oku',workspace='cad')
+                other=cad.Document.new('Yeniden oku')
                 with warnings.catch_warnings():
                     warnings.simplefilter('ignore',cad.CommandWarning)
                     cad.file.import_.dxf(other,path=str(output))
@@ -64,7 +64,7 @@ class Viewports(unittest.TestCase):
                 with warnings.catch_warnings():
                     warnings.simplefilter('ignore',cad.CommandWarning)
                     cad.file.export.dwg(doc,path=str(binary),version=cad.DwgVersion.AC1032)
-                    binary_doc=cad.Document.new('DWG yeniden oku',workspace='cad')
+                    binary_doc=cad.Document.new('DWG yeniden oku')
                     cad.file.import_.dwg(binary_doc,path=str(binary))
                 binary_items=cad.sheets.set(binary_doc,details=True).book.to_json()['sheets'][0]['items']
                 binary_map=next(i['kind'] for i in binary_items if i['kind']['type']=='map')

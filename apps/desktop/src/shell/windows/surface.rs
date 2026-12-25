@@ -135,7 +135,7 @@ pub(crate) fn placed<'a>(
 impl App {
     /// Whether `surface` opens in a window of its own: always for a 3D view, else the user's last choice, else its own
     /// way.
-    pub(crate) fn is_apart(&self, surface: Surface) -> bool {
+    pub fn is_apart(&self, surface: Surface) -> bool {
         surface.spec().always_apart() || self.windows.memory.apart(surface)
     }
 

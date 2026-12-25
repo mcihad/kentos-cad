@@ -1,4 +1,4 @@
-//! `cad.plotstyles.import` (“Baskı stili tablosu içe aktar”, docs/adr/1130): an AutoCAD `.ctb`/`.stb` read by the
+//! `cad.plotstyles.import` (“Baskı stili tablosu içe aktar”, docs/adr/1130): a `.ctb`/`.stb` read by the
 //! sheet core's reader (`kentos_sheet::plot_profile::acad`) into a plot profile of the book, with its explicit pen or
 //! style assignments and the sheets it is applied to, written as one change of the book through `cad.sheets.edit`'s
 //! own path. The file is only read. The shared cases are `fixtures/commands/v1/cad.plotstyles.import.json`.
@@ -209,7 +209,7 @@ fn prepare(cx: &ExecutionContext<'_>, input: &PlotStylesImport) -> Result<Prepar
     })
 }
 
-/// The report's warning: how many lines lose or approximate what AutoCAD plots.
+/// The report's warning: how many lines lose or approximate what the table asks.
 fn warnings_of(read: &acad::Read) -> Vec<CommandWarning> {
     let count = |s: acad::Severity| read.losses.iter().filter(|l| l.severity == s).count();
     let (lost, near) = (

@@ -162,7 +162,6 @@ fn a_related_item_names_each_action_once() {
     assert!(none.get("actions").is_none());
     let empty = serde_json::to_value(&related(Some(Vec::new())).items[0]).unwrap();
     assert_eq!(empty["actions"], serde_json::json!([]));
-    assert_eq!(related_offers(None), &RelatedAction::DEFAULT);
 }
 
 #[test]

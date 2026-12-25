@@ -5,22 +5,19 @@
     { "id": "select", "label": "Seç", "shortcut": "V" },
     { "id": "pan", "label": "El", "shortcut": "H" },
     { "id": "map", "label": "Harita", "item": "map", "shortcut": "M" },
-    { "id": "overviewMap", "label": "Genel bakış haritası", "item": "map" },
     { "id": "text", "label": "Metin", "item": "text", "shortcut": "T" },
     { "id": "legend", "label": "Lejant", "item": "legend", "shortcut": "L" },
     { "id": "scaleBar", "label": "Ölçek çubuğu", "item": "scaleBar" },
     { "id": "northArrow", "label": "Kuzey oku", "item": "northArrow", "requires": ["georeferenced"] },
     { "id": "grid", "label": "Karelaj", "requires": ["georeferenced"] },
     { "id": "table", "label": "Tablo", "item": "table" },
-    { "id": "attributeTable", "label": "Öznitelik tablosu", "item": "table", "requires": ["attributeLayers"] },
     { "id": "coordinateList", "label": "Koordinatlar", "item": "coordinateList" },
     { "id": "titleBlock", "label": "Antet", "item": "titleBlock" },
     { "id": "border", "label": "Pafta çerçevesi", "item": "border" },
     { "id": "picture", "label": "Resim", "item": "picture" },
     { "id": "shape", "label": "Şekil", "item": "shape" },
     { "id": "line", "label": "Çizgi", "item": "line" },
-    { "id": "group", "label": "Grupla" },
-    { "id": "atlas", "label": "Atlas", "requires": ["georeferenced"] }
+    { "id": "group", "label": "Grupla" }
   ],
   "profiles": [
     {
@@ -75,7 +72,7 @@
       },
       "whenMissing": {},
       "defaultTemplate": "sys:genel-a3-yatay",
-      "gallery": ["sys:genel-a3-yatay", "sys:genel-a4-dikey", "sys:rapor-sayfasi", "sys:imar-plani", "sys:cad-teknik", "sys:cad-mimari", "sys:mimari-ruhsat", "sys:aplikasyon-krokisi", "sys:ifraz-paftasi", "sys:ayirma-capi", "sys:gis-tematik", "sys:gis-atlas"]
+      "gallery": ["sys:genel-a3-yatay", "sys:genel-a4-dikey", "sys:rapor-sayfasi", "sys:cad-teknik", "sys:cad-mimari", "sys:mimari-ruhsat"]
     },
     {
       "id": "cad",
@@ -84,10 +81,10 @@
       "groups": [
         { "id": "tools", "label": "Araçlar", "tools": ["select", "pan"] },
         { "id": "insert", "label": "Ekle", "tools": ["map", "text", "legend", "scaleBar", "northArrow", "table", "coordinateList", "titleBlock", "border", "picture", "shape", "line"] },
-        { "id": "map", "label": "Harita", "tools": ["grid", "atlas"] },
+        { "id": "map", "label": "Harita", "tools": ["grid"] },
         { "id": "arrange", "label": "Düzen", "tools": ["group"] }
       ],
-      "names": { "map": "Görünüm penceresi", "atlas": "Pafta bölümleme" },
+      "names": { "map": "Görünüm penceresi" },
       "presets": {
         "map": [
           { "id": "viewport", "label": "Görünüm penceresi", "item": { "kind": { "type": "map", "view": { "type": "fixed", "scale": 100 } } } }
@@ -129,60 +126,10 @@
           { "id": "k", "label": "K kuzey oku", "item": { "kind": { "type": "northArrow", "style": "kentosK" } } }
         ]
       },
-      "whenMissing": { "northArrow": "hide", "grid": "hide", "atlas": "hide" },
+      "whenMissing": { "northArrow": "hide", "grid": "hide" },
       "defaultTemplate": "sys:cad-teknik",
-      "gallery": ["sys:cad-teknik", "sys:cad-mimari", "sys:mimari-ruhsat", "sys:aplikasyon-krokisi", "sys:ifraz-paftasi", "sys:ayirma-capi", "sys:genel-a3-yatay", "sys:genel-a4-dikey", "sys:imar-plani", "sys:rapor-sayfasi"],
-      "programs": [
-        { "projectTypes": ["architecture"], "defaultTemplate": "sys:cad-mimari" },
-        { "projectTypes": ["cad", "landReadjustment", "zoningPlan", "subdivision", "road"], "defaultTemplate": "sys:genel-a3-yatay" }
-      ]
-    },
-    {
-      "id": "gis",
-      "label": "CBS",
-      "workspaces": ["gis"],
-      "groups": [
-        { "id": "tools", "label": "Araçlar", "tools": ["select", "pan"] },
-        { "id": "insert", "label": "Ekle", "tools": ["map", "overviewMap", "text", "legend", "scaleBar", "northArrow", "table", "attributeTable", "coordinateList", "titleBlock", "border", "picture", "shape", "line"] },
-        { "id": "map", "label": "Harita", "tools": ["grid", "atlas"] },
-        { "id": "arrange", "label": "Düzen", "tools": ["group"] }
-      ],
-      "names": { "map": "Harita" },
-      "presets": {
-        "map": [
-          { "id": "map", "label": "Harita", "item": { "kind": { "type": "map", "view": { "type": "fixed", "scale": 5000 } } } }
-        ],
-        "overviewMap": [
-          { "id": "overview", "label": "Genel bakış haritası", "item": { "kind": { "type": "map", "view": { "type": "fixed", "scale": 100000 }, "overviewFrame": { "color": "#d0021b", "width": 500 } }, "border": { "color": "#000000", "width": 250 } } }
-        ],
-        "border": [
-          { "id": "neat", "label": "Sınır çizgisi", "item": { "kind": { "type": "border", "style": "single", "stroke": { "width": 350 } } } }
-        ],
-        "legend": [
-          { "id": "thematic", "label": "Tematik lejant", "item": { "kind": { "type": "legend", "title": "Lejant", "filter": "visibleInMap", "symbol": { "width": 7000, "height": 4500 } } } }
-        ],
-        "attributeTable": [
-          {
-            "id": "attributes",
-            "label": "Öznitelik tablosu",
-            "item": {
-              "kind": {
-                "type": "table",
-                "source": { "type": "layer", "layer": "" },
-                "columns": [{ "heading": "Ad", "value": "ad" }, { "heading": "Alan (m²)", "value": "$alan", "align": "right", "decimals": 2 }],
-                "zebra": "#f4f4f4"
-              }
-            }
-          }
-        ],
-        "northArrow": [
-          { "id": "k", "label": "K kuzey oku", "item": { "kind": { "type": "northArrow", "style": "kentosK" } } },
-          { "id": "compass", "label": "Pusula", "item": { "kind": { "type": "northArrow", "style": "compass", "north": "true", "note": true } } }
-        ]
-      },
-      "whenMissing": {},
-      "defaultTemplate": "sys:gis-tematik",
-      "gallery": ["sys:gis-tematik", "sys:gis-atlas", "sys:genel-a3-yatay", "sys:genel-a4-dikey", "sys:imar-plani", "sys:rapor-sayfasi"]
+      "gallery": ["sys:cad-teknik", "sys:cad-mimari", "sys:mimari-ruhsat", "sys:genel-a3-yatay", "sys:genel-a4-dikey", "sys:rapor-sayfasi"],
+      "programs": [{ "projectTypes": ["architecture"], "defaultTemplate": "sys:cad-mimari" }]
     }
   ]
 }

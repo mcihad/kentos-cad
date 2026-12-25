@@ -1,87 +1,30 @@
-//! Eklentilerin İşlemler araçları (plan/eklenti.md ADIM 19; docs/adr/8057 §7): the installed extensions' tools in the
-//! toolbox, the window, the command line, models, batches, Python and MCP alike (`kentos_processing::external`), their
-//! work done by the extension's Python in its own environment.
-//!
-//! - **Listed from the registry:** an extension that is on, granted Python and `processing.provider` gives its tools,
-//!   each read from its descriptor (`tools/<id>.tool.json`) without its code; a descriptor that does not fit is written
-//!   to the extension's log once a session and its tool left out.
-//! - **Run off the window's thread:** a tool runs where İşlemler runs it (its run thread, a job's, a command's); the
-//!   bridge finds the extension's environment there and runs the code in the extension version's process
-//!   (`kentos_python_env::process::Pool`), kept between runs and closed when idle. The window waits for nothing. The
-//!   reading, the start and the run are `kentos_extension_tools`', which the headless hosts share (docs/adr/8057 §70).
-//! - **Told plainly:** what happens is noted by the bridge and written by the window's thread (the extension's log, its
-//!   failure notice with Ayrıntı, a crash for the watchdog), as a command's run is (runner.rs).
-//! - **A separate process is not a sandbox** (PY-RUN-19, 20): the tool's help says so.
+//! The extension versions' processes (plan/eklenti.md ADIM 19; docs/adr/8057 §7): the audit rules', the trials' and the
+//! examples' code run off the window's thread in the extension version's own process
+//! (`kentos_python_env::process::Pool`), kept between runs and closed when idle. The start and the run are
+//! `kentos_extension_tools`', which the command line shares (docs/adr/8057 §70). A separate process is not a sandbox
+//! (PY-RUN-19, 20).
 
-#[cfg(test)]
-use std::cell::RefCell;
-use std::collections::{BTreeSet, HashMap};
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, RwLock};
+use std::collections::BTreeSet;
+use std::sync::Arc;
 use std::time::Duration;
 
-use kentos_extension_host::Record;
-use kentos_extension_tools::{Library, Note, Plan, Python};
-use kentos_processing::Feedback;
-use kentos_processing::external::{self, ExternalTool, Failure, Provider};
-use kentos_python_env::process::{Answer, Ended, Heard, Pool, Start, refuse_calls};
+use kentos_extension_tools::{Library, Plan, Python};
+use kentos_python_env::process::{Answer, Heard, Pool, refuse_calls};
 use serde_json::{Value, json};
 
 use crate::app::App;
 
+/// The extension versions' processes and the Python they run with.
 #[derive(Default)]
-struct Shared {
-    plans: HashMap<String, Plan>,
-    /// The extensions' expression functions, by their whole names (`ext.<eklenti>.<işlev>`).
-    expressions: HashMap<String, Plan>,
-    python: Option<Python>,
-    /// Why there is no Python, in a sentence.
-    why_not: String,
-}
-
-/// The extensions' tools: what the bridge reads, its processes and its notes.
 pub(crate) struct ExtTools {
-    shared: Arc<RwLock<Shared>>,
     pub(crate) pool: Arc<Pool>,
-    notes: Arc<Mutex<Vec<Note>>>,
-    /// The labels' answers to the extensions' functions: never waiting (drawing slice).
-    pub(crate) labels: Arc<LabelAnswers>,
-    /// The functions offered and Python's state the labels were last worked out with.
-    label_readiness: String,
-    /// The descriptors' refusals already written to a log this session.
-    said: BTreeSet<String>,
-    /// The process's lists (İşlemler' tools and functions, what runs and answers them) are this window's: given once
-    /// it offered a tool or a function, not before.
-    registered: bool,
+    /// KentOS's own Python, once it is ready.
+    python: Option<Python>,
 }
 
-impl Default for ExtTools {
-    fn default() -> Self {
-        let shared: Arc<RwLock<Shared>> = Arc::default();
-        let pool = Arc::new(Pool::default());
-        let notes: Arc<Mutex<Vec<Note>>> = Arc::default();
-        let answers = Arc::new(Answers {
-            shared: Arc::clone(&shared),
-            pool: Arc::clone(&pool),
-            notes: Arc::clone(&notes),
-            cache: Mutex::default(),
-            told: Mutex::default(),
-        });
-        let labels = Arc::new(LabelAnswers {
-            answers,
-            queue: Mutex::default(),
-            busy: AtomicBool::new(false),
-            fresh: AtomicBool::new(false),
-        });
-        ExtTools {
-            shared,
-            pool,
-            notes,
-            labels,
-            label_readiness: String::new(),
-            said: BTreeSet::new(),
-            registered: false,
-        }
+impl std::fmt::Debug for ExtTools {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ExtTools").finish_non_exhaustive()
     }
 }
 
@@ -116,8 +59,7 @@ impl PoolJob {
     }
 
     /// A trial's command or map tool (trial/steps.rs, docs/adr/8057 §52), the drawing given when `document`: run in a
-    /// process of the version's own kept for trials, not the pool's (a command that runs its own extension's tool
-    /// would wait there for itself), what its code asks answered by `answer` and what it says `heard`.
+    /// process of the version's own kept for trials, not the pool's (its audit rules' runs), what its code asks answered by `answer` and what it says `heard`.
     pub(crate) fn run_step(
         &self,
         invoke: Value,
@@ -141,7 +83,7 @@ impl PoolJob {
         invoke["document"] = json!(document);
         kentos_extension_tools::answered(self.pool.run_answering(
             key,
-            &|| start_of(&self.plan, &self.python),
+            &|| kentos_extension_tools::start_of(&self.plan, &self.python, Library::Required),
             invoke,
             flow.timeout,
             flow.stopped,
@@ -160,34 +102,22 @@ pub(crate) struct Flow<'a> {
 }
 
 impl App {
-    /// A pool job for an extension's contribution, its handler given (an audit rule's): why not, in a sentence, when
-    /// its Python cannot run now.
     /// KentOS's Python as the extensions' code runs with it, once it is ready.
     pub(crate) fn ext_python(&self) -> Option<Python> {
-        self.extensions
-            .tools
-            .shared
-            .read()
-            .ok()
-            .and_then(|s| s.python.clone())
+        self.extensions.tools.python.clone()
     }
 
+    /// A pool job for an extension's contribution, its handler given (an audit rule's): why not, in a sentence, when
+    /// its Python cannot run now.
     pub(crate) fn pool_job(
         &self,
         ext: &str,
         local: &str,
         handler: &str,
     ) -> Result<PoolJob, String> {
-        let (python, why_not) = {
-            let shared = self
-                .extensions
-                .tools
-                .shared
-                .read()
-                .map_err(|_| "Eklenti araçları okunamadı.".to_owned())?;
-            (shared.python.clone(), shared.why_not.clone())
-        };
-        let python = python.ok_or(why_not)?;
+        let python = self
+            .ext_python()
+            .ok_or_else(|| self.python_setup.why_not().to_owned())?;
         let registry = self
             .extensions
             .registry
@@ -207,556 +137,11 @@ impl App {
     }
 }
 
-/// Tests run many windows in one process, and the lists a window gives the process (İşlemler' tools and functions,
-/// what runs and answers them, the expression engine's host) are the process's: a test whose window gives them keeps
-/// them until it ends, so another test's window does not replace them under it (it failed now and then with
-/// "Bilinmeyen işlev: ext.tr.ornek.imar-denetim.ada-parsel()"). A window that offers none, most tests', is not held.
-#[cfg(test)]
-fn hold_process_lists() {
-    use std::sync::{MutexGuard, PoisonError};
-    static LISTS: Mutex<()> = Mutex::new(());
-    thread_local! {
-        static HELD: RefCell<Option<MutexGuard<'static, ()>>> = const { RefCell::new(None) };
-    }
-    HELD.with(|held| {
-        let mut held = held.borrow_mut();
-        if held.is_none() {
-            *held = Some(LISTS.lock().unwrap_or_else(PoisonError::into_inner));
-        }
-    });
-}
-
-/// How long a batch of an expression function's calls may take.
-const EXPRESSION_TIMEOUT: Duration = Duration::from_secs(60);
-
-/// The most answers kept; past it the store starts again.
-const CACHED_ANSWERS: usize = 100_000;
-
-/// Answers the extensions' expression functions for İşlemler (`ext.<eklenti>.<işlev>(…)`): a batch's distinct rows
-/// asked once of the extension version's process, answers kept by their arguments (an expression run again, or the
-/// same values on many objects, asks nothing); a failure said once in the extension's log, its rows empty.
-struct Answers {
-    shared: Arc<RwLock<Shared>>,
-    pool: Arc<Pool>,
-    notes: Arc<Mutex<Vec<Note>>>,
-    cache: Mutex<HashMap<String, kentos_expression::external::Arg>>,
-    /// The failures already said, by function and words.
-    told: Mutex<BTreeSet<String>>,
-}
-
-fn arg_json(a: &kentos_expression::external::Arg) -> Value {
-    use kentos_expression::external::Arg;
-    match a {
-        Arg::Null => Value::Null,
-        Arg::Num(x) => json!(x),
-        Arg::Text(t) => json!(t),
-        Arg::Bool(b) => json!(b),
-    }
-}
-
-fn json_arg(v: &Value) -> kentos_expression::external::Arg {
-    use kentos_expression::external::Arg;
-    match v {
-        Value::Null => Arg::Null,
-        Value::Bool(b) => Arg::Bool(*b),
-        Value::Number(n) => n.as_f64().map_or(Arg::Null, Arg::Num),
-        Value::String(s) => Arg::Text(s.clone()),
-        other => Arg::Text(other.to_string()),
-    }
-}
-
-impl Answers {
-    fn tell(&self, plan: &Plan, name: &str, code: &'static str, message: String) {
-        let first = self
-            .told
-            .lock()
-            .is_ok_and(|mut told| told.insert(format!("{name}/{code}/{message}")));
-        if first && let Ok(mut notes) = self.notes.lock() {
-            notes.push(Note::Failed {
-                ext: plan.ext.clone(),
-                part: format!("expression:{}", plan.local),
-                title: name.to_owned(),
-                code,
-                message,
-                detail: None,
-                crash: false,
-            });
-        }
-    }
-}
-
-impl Answers {
-    fn key(name: &str, row: &[kentos_expression::external::Arg]) -> String {
-        format!(
-            "{name}\u{1}{}",
-            Value::Array(row.iter().map(arg_json).collect())
-        )
-    }
-
-    /// The answers already kept, by row; none where a row was never asked.
-    fn kept(
-        &self,
-        name: &str,
-        rows: &[Vec<kentos_expression::external::Arg>],
-    ) -> Vec<Option<kentos_expression::external::Arg>> {
-        let cache = self.cache.lock().ok();
-        rows.iter()
-            .map(|r| {
-                cache
-                    .as_ref()
-                    .and_then(|c| c.get(&Self::key(name, r)).cloned())
-            })
-            .collect()
-    }
-}
-
-/// A label's answers (docs/adr/8057 §8): what `Answers` keeps, at once; a row not answered yet is empty and goes to a
-/// queue a background thread asks of the extension's process, after which the labels calling it are worked out again
-/// (`label_texts::answers_changed`). A failed row is kept empty: it is not asked again and again.
-pub(crate) struct LabelAnswers {
-    answers: Arc<Answers>,
-    queue: Mutex<Vec<(String, Vec<kentos_expression::external::Arg>)>>,
-    /// A thread is asking.
-    busy: AtomicBool,
-    /// Answers came since the window last looked.
-    fresh: AtomicBool,
-}
-
-impl LabelAnswers {
-    /// Whether the window should look again soon: a thread asks, or answers came.
-    pub(crate) fn waiting(&self) -> bool {
-        self.busy.load(Ordering::Relaxed) || self.fresh.load(Ordering::Relaxed)
-    }
-
-    /// Answers came since the last look (and it is now looked at).
-    pub(crate) fn take_fresh(&self) -> bool {
-        self.fresh.swap(false, Ordering::Relaxed)
-    }
-
-    fn ask_in_background(self: &Arc<Self>) {
-        if self.busy.swap(true, Ordering::Relaxed) {
-            return;
-        }
-        let me = Arc::clone(self);
-        let _ = std::thread::Builder::new()
-            .name("kentos-ext-etiket".into())
-            .spawn(move || {
-                loop {
-                    let batch: Vec<(String, Vec<kentos_expression::external::Arg>)> = me
-                        .queue
-                        .lock()
-                        .map(|mut q| std::mem::take(&mut *q))
-                        .unwrap_or_default();
-                    if batch.is_empty() {
-                        me.busy.store(false, Ordering::Relaxed);
-                        // One more look: a row queued while the flag was going down is not left.
-                        if me.queue.lock().is_ok_and(|q| q.is_empty())
-                            || me.busy.swap(true, Ordering::Relaxed)
-                        {
-                            return;
-                        }
-                        continue;
-                    }
-                    let mut names: Vec<String> = batch.iter().map(|(n, _)| n.clone()).collect();
-                    names.sort();
-                    names.dedup();
-                    let mut kept = 0usize;
-                    for name in names {
-                        let rows: Vec<Vec<kentos_expression::external::Arg>> = batch
-                            .iter()
-                            .filter(|(n, _)| *n == name)
-                            .map(|(_, r)| r.clone())
-                            .collect();
-                        kept += me.answers.answer(&name, &rows).1;
-                    }
-                    // Only answers that were kept change a label: rows not kept (not started yet) are asked again when
-                    // the extension is ready, never in a loop.
-                    if kept > 0 {
-                        kentos_native_application::label_texts::answers_changed();
-                        me.fresh.store(true, Ordering::Relaxed);
-                    }
-                }
-            });
-    }
-}
-
-/// The labels' calls: never waiting. `Arc<LabelAnswers>` answers them (its background thread needs the `Arc`).
-pub(crate) struct LabelCalls(pub(crate) Arc<LabelAnswers>);
-
-impl kentos_expression::external::ExternalCalls for LabelCalls {
-    fn call(
-        &self,
-        name: &str,
-        rows: &[Vec<kentos_expression::external::Arg>],
-    ) -> Vec<kentos_expression::external::Arg> {
-        let kept = self.0.answers.kept(name, rows);
-        // Not askable yet (its extension off, no Python): empty, not queued; the labels are worked out again when it
-        // becomes ready (ext_tools_changed).
-        if !self.0.answers.ready_for(name) {
-            return kept
-                .into_iter()
-                .map(|a| a.unwrap_or(kentos_expression::external::Arg::Null))
-                .collect();
-        }
-        let missing: Vec<(String, Vec<kentos_expression::external::Arg>)> = kept
-            .iter()
-            .zip(rows)
-            .filter(|(k, _)| k.is_none())
-            .map(|(_, r)| (name.to_owned(), r.clone()))
-            .collect();
-        if !missing.is_empty() {
-            if let Ok(mut queue) = self.0.queue.lock() {
-                for m in missing {
-                    if !queue.contains(&m) {
-                        queue.push(m);
-                    }
-                }
-            }
-            self.0.ask_in_background();
-        }
-        kept.into_iter()
-            .map(|a| a.unwrap_or(kentos_expression::external::Arg::Null))
-            .collect()
-    }
-}
-
-/// While a label's answers are asked or came: the window looks again every 300 ms (Toplu çalıştır's way).
-pub(crate) fn label_ticks() -> impl iced::futures::Stream<Item = crate::app::Message> {
-    use iced::futures::SinkExt;
-    let (mut out, ticks) = iced::futures::channel::mpsc::channel(1);
-    std::thread::spawn(move || {
-        loop {
-            std::thread::sleep(Duration::from_millis(300));
-            let tick = crate::app::Message::Extensions(super::Event::LabelAnswers);
-            if iced::futures::executor::block_on(out.send(tick)).is_err() {
-                break;
-            }
-        }
-    });
-    ticks
-}
-
-impl kentos_expression::external::ExternalCalls for Answers {
-    fn call(
-        &self,
-        name: &str,
-        rows: &[Vec<kentos_expression::external::Arg>],
-    ) -> Vec<kentos_expression::external::Arg> {
-        self.answer(name, rows).0
-    }
-}
-
-impl Answers {
-    /// Whether `name` can be asked now: its extension installed and on, Python ready.
-    fn ready_for(&self, name: &str) -> bool {
-        self.shared
-            .read()
-            .is_ok_and(|s| s.python.is_some() && s.expressions.contains_key(name))
-    }
-
-    /// `name`'s answers for `rows`, and how many answers were newly kept. An answer is kept only when the extension's
-    /// process answered (a failed row too, so it is not asked again and again); without a ready Python or plan, or
-    /// when the process did not start, nothing is kept: the rows are asked again once it is ready.
-    fn answer(
-        &self,
-        name: &str,
-        rows: &[Vec<kentos_expression::external::Arg>],
-    ) -> (Vec<kentos_expression::external::Arg>, usize) {
-        use kentos_expression::external::Arg;
-        let keys: Vec<String> = rows
-            .iter()
-            .map(|r| {
-                format!(
-                    "{name}\u{1}{}",
-                    Value::Array(r.iter().map(arg_json).collect())
-                )
-            })
-            .collect();
-        let mut answers: Vec<Option<Arg>> = {
-            let cache = self.cache.lock().ok();
-            keys.iter()
-                .map(|k| cache.as_ref().and_then(|c| c.get(k).cloned()))
-                .collect()
-        };
-        // The distinct rows not answered yet, each asked once.
-        let mut missing: Vec<usize> = Vec::new();
-        let mut seen: HashMap<&str, usize> = HashMap::new();
-        for (i, k) in keys.iter().enumerate() {
-            if answers[i].is_none() && !seen.contains_key(k.as_str()) {
-                seen.insert(k.as_str(), missing.len());
-                missing.push(i);
-            }
-        }
-        let mut newly = 0usize;
-        if !missing.is_empty() {
-            let (plan, python) = match self.shared.read() {
-                Ok(shared) => (shared.expressions.get(name).cloned(), shared.python.clone()),
-                Err(_) => (None, None),
-            };
-            // Whether the process answered (only then are the answers kept).
-            let mut kept_now = false;
-            let got: Vec<Arg> = match (plan, python) {
-                (Some(plan), Some(python)) => {
-                    let invoke = json!({
-                        "kind": "expression",
-                        "local": plan.local,
-                        "handler": plan.handler,
-                        "rows": missing.iter().map(|&i| Value::Array(rows[i].iter().map(arg_json).collect())).collect::<Vec<_>>(),
-                        "document": false,
-                    });
-                    let key = plan.key();
-                    match self.pool.run(
-                        &key,
-                        &|| start_of(&plan, &python),
-                        invoke,
-                        EXPRESSION_TIMEOUT,
-                        &|| false,
-                        &mut |_| {},
-                    ) {
-                        Ended::Answered(done) if done["ok"] == true => {
-                            kept_now = true;
-                            let result = &done["result"];
-                            if let Some(failed) = result["failed"].as_u64() {
-                                self.tell(
-                                    &plan,
-                                    name,
-                                    "expression_failed",
-                                    format!(
-                                        "{name}() {failed} satırda hata verdi, o satırlar boş kaldı: {}",
-                                        result["error"].as_str().unwrap_or_default()
-                                    ),
-                                );
-                            }
-                            result["values"]
-                                .as_array()
-                                .map(|v| v.iter().map(json_arg).collect())
-                                .unwrap_or_default()
-                        }
-                        Ended::Answered(done) => {
-                            kept_now = true;
-                            let words = done["message"].as_str().unwrap_or_default().to_owned();
-                            self.tell(
-                                &plan,
-                                name,
-                                "expression_failed",
-                                format!("{name}() çalışmadı: {words}"),
-                            );
-                            Vec::new()
-                        }
-                        // Ended or overdue: kept empty, so a hanging function is not asked again and again; not
-                        // started (no environment yet): not kept, asked again once it is ready.
-                        Ended::NotStarted(why) => {
-                            self.tell(
-                                &plan,
-                                name,
-                                "expression_failed",
-                                format!("{name}() çalıştırılamadı: {why}"),
-                            );
-                            Vec::new()
-                        }
-                        other => {
-                            kept_now = true;
-                            self.tell(
-                                &plan,
-                                name,
-                                "expression_failed",
-                                format!("{name}() yanıt vermedi: {other:?}"),
-                            );
-                            Vec::new()
-                        }
-                    }
-                }
-                _ => Vec::new(),
-            };
-            let mut got = got.into_iter();
-            let mut asked: Vec<(String, Arg)> = Vec::with_capacity(missing.len());
-            for &i in &missing {
-                let a = got.next().unwrap_or(Arg::Null);
-                asked.push((keys[i].clone(), a));
-            }
-            for (i, k) in keys.iter().enumerate() {
-                if answers[i].is_none()
-                    && let Some(&j) = seen.get(k.as_str())
-                {
-                    answers[i] = Some(asked[j].1.clone());
-                }
-            }
-            if kept_now && let Ok(mut cache) = self.cache.lock() {
-                if cache.len() + asked.len() > CACHED_ANSWERS {
-                    cache.clear();
-                }
-                newly = asked.len();
-                cache.extend(asked);
-            }
-        }
-        let answers = answers
-            .into_iter()
-            .map(|a| a.unwrap_or(Arg::Null))
-            .collect();
-        (answers, newly)
-    }
-}
-
-impl std::fmt::Debug for ExtTools {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("ExtTools").finish_non_exhaustive()
-    }
-}
-
-/// Runs the extensions' tools for İşlemler: the shared run (`kentos_extension_tools::run_tool`) with this window's
-/// plans, Python and notes.
-struct Bridge {
-    shared: Arc<RwLock<Shared>>,
-    pool: Arc<Pool>,
-    notes: Arc<Mutex<Vec<Note>>>,
-}
-
-impl Bridge {
-    fn note(&self, note: Note) {
-        if let Ok(mut notes) = self.notes.lock() {
-            notes.push(note);
-        }
-    }
-}
-
-/// The environment of `plan`'s version found, this KentOS's library in it (the installation carries it), and how its
-/// process starts.
-fn start_of(plan: &Plan, python: &Python) -> Result<Start, String> {
-    kentos_extension_tools::start_of(plan, python, Library::Required)
-}
-
-impl Provider for Bridge {
-    fn run(
-        &self,
-        tool: &ExternalTool,
-        input: Value,
-        feedback: &mut dyn Feedback,
-    ) -> Result<Value, Failure> {
-        let (plan, python, why_not) = {
-            let shared = self
-                .shared
-                .read()
-                .map_err(|_| Failure::Failed("Eklenti araçları okunamadı.".into()))?;
-            (
-                shared.plans.get(&tool.tool.id).cloned(),
-                shared.python.clone(),
-                shared.why_not.clone(),
-            )
-        };
-        let label = &tool.tool.label;
-        let plan = plan.ok_or_else(|| {
-            Failure::Failed(format!(
-                "“{label}” artık kurulu ve açık bir eklentinin aracı değil."
-            ))
-        })?;
-        let python = python
-            .ok_or_else(|| Failure::Failed(format!("“{label}” çalıştırılamadı: {why_not}")))?;
-        kentos_extension_tools::run_tool(
-            &self.pool,
-            &plan,
-            &|| start_of(&plan, &python),
-            tool,
-            input,
-            feedback,
-            &|note| self.note(note),
-        )
-    }
-}
-
 impl App {
-    /// The extensions' tools follow the registry and Python: read from their descriptors, put in İşlemler, the
-    /// processes of versions no longer installed closed.
+    /// The processes follow the registry and Python: those of versions no longer in use closed.
     pub(crate) fn ext_tools_changed(&mut self) {
-        // Where the extensions' code runs once KentOS's Python is ready: its version and this computer's platform
-        // (their packages' binaries depend on both; docs/adr/8057 §15).
-        let environment = match &self.python_setup.python {
-            Some(crate::python_setup::OwnPython::Ready(interpreter, _)) => {
-                kentos_extension_tools::environment_of(interpreter)
-            }
-            _ => String::new(),
-        };
-        let listed = self
-            .extensions
-            .registry
-            .as_ref()
-            .map(|registry| {
-                kentos_extension_tools::read_tools(registry, registry.contributions(), &environment)
-            })
-            .unwrap_or_default();
-        let (tools, plans, refusals) = (listed.tools, listed.plans, listed.refused);
-        // A descriptor that does not fit: in the extension's log once a session, its tool left out.
-        for (ext, local, why) in refusals {
-            if self
-                .extensions
-                .tools
-                .said
-                .insert(format!("{ext}/{local}/{why}"))
-                && let Some(registry) = self.extensions.registry.as_mut()
-            {
-                registry.write_log(
-                    Record::warning(
-                        "tool_descriptor",
-                        format!("İşlemler aracı “{local}” listelenmedi: {why}"),
-                    )
-                    .of(&ext, None)
-                    .part(format!("processing:{local}")),
-                );
-            }
-        }
-        // The extensions' expression functions (`ext.<eklenti>.<işlev>`), known by name without their code: every
-        // one runs here (the headless hosts read them the same way, docs/adr/8057 §80).
-        let kentos_extension_tools::expressions::Offered {
-            plans: expressions,
-            defs,
-        } = self
-            .extensions
-            .registry
-            .as_ref()
-            .map(|registry| {
-                kentos_extension_tools::expressions::read_functions(
-                    registry,
-                    registry.contributions(),
-                    true,
-                )
-            })
-            .unwrap_or_default();
-        // The process's lists are given once a tool or a function is offered, and kept up to date after; a window
-        // that never offered one leaves them alone (in tests many windows share the process, `hold_process_lists`).
-        let global = self.extensions.tools.registered || !tools.is_empty() || !defs.is_empty();
-        if global && !self.extensions.tools.registered {
-            #[cfg(test)]
-            hold_process_lists();
-            let t = &self.extensions.tools;
-            external::register_provider(Arc::new(Bridge {
-                shared: Arc::clone(&t.shared),
-                pool: Arc::clone(&t.pool),
-                notes: Arc::clone(&t.notes),
-            }));
-            external::register_expression_calls(Arc::<Answers>::clone(&t.labels.answers));
-            self.extensions.tools.registered = true;
-        }
-        if global {
-            // Labels know them too, answered without waiting (drawing slice); a label compiled before a function
-            // was offered, or asked before Python was ready, is worked out again.
-            let readiness = format!(
-                "{:?}|{}",
-                defs.iter().map(|d| d.name.as_str()).collect::<Vec<_>>(),
-                self.python_setup.why_not()
-            );
-            if self.extensions.tools.label_readiness != readiness {
-                self.extensions.tools.label_readiness = readiness;
-                kentos_native_application::label_texts::answers_changed();
-            }
-            // One registry for whatever works an expression out while drawing: labels, styles, filters, forms
-            // (`kentos_expression::external::set_host`, docs/adr/8057 §8).
-            kentos_native_application::label_texts::set_externals(
-                defs.clone(),
-                Arc::new(LabelCalls(Arc::clone(&self.extensions.tools.labels))),
-            );
-            external::set_expressions(defs);
-        }
         let p = &self.python_setup;
-        let python = match (&p.python, &p.root, p.ready_uv()) {
+        self.extensions.tools.python = match (&p.python, &p.root, p.ready_uv()) {
             (Some(crate::python_setup::OwnPython::Ready(interpreter, _)), Some(root), Some(uv)) => {
                 Some(Python {
                     interpreter: interpreter.clone(),
@@ -766,71 +151,27 @@ impl App {
             }
             _ => None,
         };
-        let keys: BTreeSet<String> = plans.values().map(Plan::key).collect();
-        if let Ok(mut shared) = self.extensions.tools.shared.write() {
-            shared.plans = plans;
-            shared.expressions = expressions;
-            shared.python = python;
-            shared.why_not = p.why_not().to_owned();
-        }
         // A version removed, turned off or replaced: its process closed (one that runs ends with its run), its trial's
         // too.
+        let keys: BTreeSet<String> = self
+            .extensions
+            .registry
+            .as_ref()
+            .map(|r| {
+                r.contributions()
+                    .iter()
+                    .filter_map(|c| {
+                        let m = r.manifest(&c.lease.extension)?;
+                        Some(format!("{}@{}", c.lease.extension, m.version))
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
         for running in self.extensions.tools.pool.running() {
             let version = running.key.strip_suffix(TRIAL_KEY).unwrap_or(&running.key);
             if !keys.contains(version) {
                 self.extensions.tools.pool.close(&running.key);
             }
         }
-        if global {
-            external::set_tools(tools);
-        }
-    }
-
-    /// What the extensions' tools' runs noted, written by the window's thread: the log, the notice, the watchdog.
-    pub(crate) fn ext_tool_notes(&mut self) {
-        let notes = match self.extensions.tools.notes.lock() {
-            Ok(mut notes) if !notes.is_empty() => std::mem::take(&mut *notes),
-            _ => return,
-        };
-        for note in notes {
-            match note {
-                // The record a headless host writes too (`Note::record`, docs/adr/8057 §73).
-                Note::Started { .. } => {
-                    if let Some(registry) = self.extensions.registry.as_mut() {
-                        registry.write_log(note.record(None));
-                    }
-                }
-                Note::Worked {
-                    ext,
-                    part,
-                    code,
-                    message,
-                } => self.extension_worked(&ext, &part, code, &message),
-                Note::Failed {
-                    ext,
-                    part,
-                    title,
-                    code,
-                    message,
-                    detail,
-                    crash,
-                } => {
-                    if crash
-                        && let Some(registry) = self.extensions.registry.as_mut()
-                        && let Some(lease) = registry.lease(&ext).cloned()
-                    {
-                        let _ = registry.report_crash(&lease, &message);
-                    }
-                    self.extension_failed(&ext, &part, code, &message, detail.as_deref());
-                    self.failure_notice(&ext, &title, message);
-                    if crash {
-                        self.extensions_changed();
-                    }
-                }
-            }
-        }
     }
 }
-
-#[cfg(test)]
-pub(crate) mod tests;

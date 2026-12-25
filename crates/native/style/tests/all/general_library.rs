@@ -196,3 +196,71 @@ fn every_general_pictogram_is_an_svg_drawing_the_desktop_reads() {
         }
     }
 }
+
+/// A leafy tree's crown is written by its formula in metres (`varsayılan(sayı([Taç]), 6)`): 6 m across, on the drawing
+/// at any plot scale, as the point's own symbol and as drawing objects (Çizim olarak).
+#[test]
+fn a_shipped_tree_draws_six_metres_across() {
+    use kentos_native_style::batches::{BatchKind, DecodeOptions, Unit, decode};
+    use kentos_native_style::program::{BuildOptions, build_layer};
+
+    const TREE: &str = "kent.nokta.agac.yaprakli";
+    let lib = system::library();
+    let tree = lib.symbol(TREE).expect("the tree");
+    assert!(tree["layers"][0]["size"]["expr"].is_string(), "{tree}");
+    let point: kentos_contracts::Entity = serde_json::from_value(serde_json::json!({
+        "kind": "point", "id": 1, "layerId": "a", "attrs": {}, "p": { "x": 0, "y": 0 }, "symbol": TREE,
+    }))
+    .expect("a point");
+    let style: kentos_contracts::LayerStyle = serde_json::from_value(serde_json::json!({
+        "color": "#4E79A7", "lineType": "continuous", "lineWeight": 0.25,
+    }))
+    .expect("a style");
+    let mut store = kentos_geometry_core::store::Store::new();
+    let shape = kentos_scene_query::geometry::shape(&point);
+    store.put_many(std::iter::once((1.0, "a", false, shape)));
+    for plot_scale in [200.0, 1000.0] {
+        let opts = BuildOptions {
+            origin: kentos_geometry_core::Vec2::new(0.0, 0.0),
+            plot_scale,
+            screen: false,
+            hairlines: false,
+            screen_widths: false,
+            clip: None,
+            library: &lib,
+            view: Default::default(),
+            layer_styles: None,
+            line_types: None,
+        };
+        let (_, batches) = build_layer(&store, &style, &[&point], &opts).expect("builds");
+        let layer = decode(
+            batches,
+            &DecodeOptions {
+                palette: &StylePalette::paper(),
+                plot_scale,
+                library: &lib,
+                view: Default::default(),
+                hold_weights: false,
+                fixed_weights: false,
+                weight_scale: 1.0,
+                text_outlines: None,
+            },
+        )
+        .expect("decodes");
+        let sizes: Vec<_> = layer
+            .batches
+            .iter()
+            .filter_map(|b| match &b.kind {
+                BatchKind::Marker { extent, .. } => Some((*extent, b.reach_unit)),
+                _ => None,
+            })
+            .collect();
+        // The crown and its outline 6 m wide (a height of 0: the drawing's own proportions, a square), the trunk 0.45 m.
+        let crown = ([6.0, 0.0], Unit::World);
+        assert_eq!(sizes[..2], [crown, crown], "1:{plot_scale}");
+    }
+    let svg = |id: &str| lib.asset(id).and_then(|a| a.data()).map(str::to_owned);
+    let drawing = kentos_style_library::drawing::symbol_drawing(tree, &svg, &Default::default())
+        .expect("draws");
+    assert_eq!(drawing.size, 6.0);
+}

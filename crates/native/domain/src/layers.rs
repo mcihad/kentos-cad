@@ -316,54 +316,6 @@ impl LayerTree {
         changed
     }
 
-    /// A node's printing set (docs/adr/0260 §4): only `false` is kept; whether it changed.
-    /// A layer's renderer with its classes switched on or off (docs/adr/9105 §3): the tree's own change, as the eye
-    /// is. Whether it changed.
-    pub(crate) fn set_class_switches(&mut self, id: &str, renderer: serde_json::Value) -> bool {
-        match self.node_mut(id) {
-            Some(node) if node.style.renderer.as_ref() != Some(&renderer) => {
-                node.style.renderer = Some(renderer);
-                true
-            }
-            _ => false,
-        }
-    }
-
-    /// A data layer's source found at another place (docs/adr/9107 §3). Whether it changed.
-    pub(crate) fn set_data_address(&mut self, id: &str, address: &str) -> bool {
-        match self.node_mut(id).and_then(|n| n.data.as_mut()) {
-            Some(data) if data.address != address => {
-                data.address = address.to_owned();
-                true
-            }
-            _ => false,
-        }
-    }
-
-    /// Nesne sayısını göster (docs/adr/9105 §4): only `true` is kept. Whether it changed.
-    pub(crate) fn set_class_counts(&mut self, id: &str, on: bool) -> bool {
-        let want = on.then_some(true);
-        match self.node_mut(id) {
-            Some(node) if node.class_counts != want => {
-                node.class_counts = want;
-                true
-            }
-            _ => false,
-        }
-    }
-
-    /// A node's place on the mobile clients (docs/adr/9198): `show`, the default, kept as no field.
-    pub(crate) fn set_mobile(&mut self, id: &str, mobile: kentos_contracts::LayerMobile) -> bool {
-        let want = (mobile != kentos_contracts::LayerMobile::Show).then_some(mobile);
-        match self.node_mut(id) {
-            Some(node) if node.mobile != want => {
-                node.mobile = want;
-                true
-            }
-            _ => false,
-        }
-    }
-
     pub(crate) fn set_plot(&mut self, id: &str, plot: bool) -> bool {
         let want = (!plot).then_some(false);
         match self.node_mut(id) {
@@ -640,27 +592,12 @@ impl LayerTree {
         }
     }
 
-    /// A layer's name, map service and source (docs/adr/0208 §2, §10), as an undo or a redo puts them.
-    /// A node's time setting, scenario and base layer as they are now.
-    pub fn temporal_of(&self, id: &str) -> Option<crate::history::Temporal> {
-        self.get(id).map(|n| crate::history::Temporal {
-            time: n.time.clone(),
-            scenario: n.scenario.clone(),
-            replaces: n.replaces.clone(),
-        })
-    }
-
     pub(crate) fn replace_temporal(&mut self, id: &str, t: &crate::history::Temporal) {
         if let Some(node) = self.node_mut(id) {
             node.time.clone_from(&t.time);
             node.scenario.clone_from(&t.scenario);
             node.replaces.clone_from(&t.replaces);
         }
-    }
-
-    /// A layer's filter as it is now (docs/adr/0211 §2); None for an unknown id.
-    pub fn filter_of(&self, id: &str) -> Option<Option<kentos_contracts::LayerFilter>> {
-        self.get(id).map(|n| n.filter.clone())
     }
 
     /// A layer's filter, as an undo or a redo puts it.
@@ -708,27 +645,6 @@ impl LayerTree {
         }
     }
 
-    /// A layer's source system record, as an undo or a redo puts it (docs/adr/0583 §1).
-    pub(crate) fn replace_source_crs(
-        &mut self,
-        id: &str,
-        crs: Option<&kentos_contracts::LayerSourceCrs>,
-    ) {
-        if let Some(node) = self.node_mut(id) {
-            node.source_crs = crs.cloned();
-        }
-    }
-
-    pub(crate) fn replace_compose(
-        &mut self,
-        id: &str,
-        compose: Option<&kentos_contracts::LayerCompose>,
-    ) {
-        if let Some(node) = self.node_mut(id) {
-            node.compose = compose.cloned();
-        }
-    }
-
     /// A layer's table rules, as an undo or a redo puts them (docs/adr/0413 §2).
     pub(crate) fn replace_table_styles(
         &mut self,
@@ -773,15 +689,6 @@ impl LayerTree {
     ) {
         if let Some(node) = self.node_mut(id) {
             node.contingents = groups.to_vec();
-        }
-    }
-
-    pub(crate) fn replace_service(&mut self, id: &str, served: &crate::history::Served) {
-        if let Some(node) = self.node_mut(id) {
-            node.name.clone_from(&served.name);
-            node.service.clone_from(&served.by.service);
-            node.feed.clone_from(&served.by.feed);
-            node.data.clone_from(&served.by.data);
         }
     }
 
@@ -857,20 +764,6 @@ impl LayerTree {
             isolated: Vec::new(),
         };
         copy.make(new)
-    }
-
-    /// The ids the next `n` nodes added without an id of their own would get
-    /// (`layer-N` in turn), the counter left as it is: a command's plan that
-    /// adds several (Senaryo oluştur, docs/adr/0210 §11).
-    pub fn next_ids(&self, n: usize) -> Vec<String> {
-        let mut copy = Self {
-            roots: Vec::new(),
-            active: String::new(),
-            paths: self.paths.clone(),
-            counter: self.counter,
-            isolated: Vec::new(),
-        };
-        (0..n).map(|_| copy.next_id()).collect()
     }
 
     /// The group a node added beside or into `parent` goes into: `parent`

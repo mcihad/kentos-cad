@@ -218,7 +218,7 @@ impl App {
         rule::cards_moved(
             (camera.width, camera.height),
             f64::from(header()),
-            self.work_mode() != kentos_commands::Workspace::Cad,
+            false,
             self.overview_shown(),
             at("overviewX", "overviewY"),
             at("magnifierX", "magnifierY"),
@@ -243,8 +243,6 @@ impl App {
         let mut key = DefaultHasher::new();
         (doc.model.generation(), doc.session).hash(&mut key);
         format!("{:?}", self.canvas()).hash(&mut key);
-        // The time slider's window leaves its temporal layers' objects out (docs/adr/0210 §6).
-        format!("{:?}", self.spatial.store().time_window()).hash(&mut key);
         self.viewport.scale_factor().to_bits().hash(&mut key);
         Some(key.finish())
     }
@@ -418,7 +416,7 @@ impl App {
                 let placed = rule::cards(
                     (self.viewport.camera.width, self.viewport.camera.height),
                     f64::from(header()),
-                    self.work_mode() != kentos_commands::Workspace::Cad,
+                    false,
                     self.overview_shown(),
                 );
                 let (shown, from) = match which {
@@ -505,7 +503,7 @@ impl App {
             let frame = picture.map(|p| {
                 p.fit.view_frame(
                     OVERVIEW,
-                    (camera.world_center().x, camera.world_center().y),
+                    (camera.center.x, camera.center.y),
                     1.0 / camera.scale,
                     (camera.width, camera.height),
                 )
@@ -568,10 +566,7 @@ impl App {
             );
             let body: Element<'_, Message> = match (self.navigation.at, &self.document) {
                 (Some(at), Some(doc)) => {
-                    // On a map of another system the lens looks at the map too (docs/adr/0583 §3).
                     let mut camera = Camera {
-                        map: self.viewport.camera.map,
-                        map_ratio: self.viewport.camera.map_ratio,
                         metres_per_unit: self.viewport.camera.metres_per_unit,
                         center: at,
                         scale: self.viewport.camera.scale * f64::from(zoom),

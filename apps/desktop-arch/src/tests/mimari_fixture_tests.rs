@@ -6,18 +6,11 @@ use crate::app::{App, Message};
 use crate::files_testing::drive;
 use crate::recovery::Recovery;
 use crate::settings::Settings;
-use kentos_launch::Module;
 use serde_json::{Value, json};
 
 /// A new KentOS Mimari project, as its program opens it.
 fn fresh_mimari() -> App {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
-        Settings::memory(),
-        Recovery::off(),
-    );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
+    let (mut app, _) = App::start_with(None, Settings::memory(), Recovery::off());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     app

@@ -1,5 +1,5 @@
 //! `cad.levels.assign` v1 (“Kat ver”, docs/adr/0717): architectural objects given one of the project's levels as one
-//! undo step, where they stand (Archicad's Relink Home Story). Without objects named, every one Denetim says lacks a
+//! undo step, where they stand. Without objects named, every one Denetim says lacks a
 //! level. A room's boundary is found again among its new level's walls by the document's follower in the same step;
 //! a room left unenclosed, by its own new level or by its walls leaving its level, is said (`arch_space_broken`). The
 //! shared cases are `fixtures/commands/v1/cad.levels.assign.json`.
@@ -39,7 +39,8 @@ pub fn levelled(e: &Entity) -> bool {
 }
 
 /// What Denetim says lacks a level (`arch_level_missing`) while the project has `levels`: a wall, a space, a column,
-/// a beam, a roof, a stair, a ramp or a room separator on no level or on a level the project does not have. A grid may stand on none
+/// a beam, a roof, a stair, a ramp or a room separator on no level or on a level the project does not have. A grid may
+/// stand on none
 /// (it serves every level).
 pub fn lacks_level(e: &Entity, levels: &[ArchLevel]) -> bool {
     !levels.is_empty()

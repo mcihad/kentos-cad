@@ -45,8 +45,7 @@ fn a_skeleton_is_what_a_reader_sees() {
     assert_ne!(skeleton("Vitrin"), skeleton("Vitray"));
 }
 
-/// Another publisher's extension whose name and id read the same is an imitation, both said, the imitation first; a
-/// gate's findings name the code and the other extension.
+/// Another publisher's extension whose name and id read the same is an imitation, both said, the imitation first.
 #[test]
 fn a_name_and_an_id_that_read_the_same_are_imitations() {
     let installed = [
@@ -70,16 +69,12 @@ fn a_name_and_an_id_that_read_the_same_are_imitations() {
         found[1].words(),
         "Kimliği (tr.0rnek.vitrin), “Vitrin” (tr.ornek.vitrin) eklentisinin kimliğiyle aynı okunuyor."
     );
-    let reasons = imitations(&copy, &installed);
-    assert_eq!(reasons.len(), 2);
-    assert_eq!(reasons[0].code, "imitates_name");
-    assert_eq!(reasons[0].dependency.as_deref(), Some("tr.ornek.vitrin"));
 }
 
 /// A letter apart is a resemblance: said, never an imitation (two municipalities' Ula and Urla); short names and the
 /// extension's own update are not compared, nor a publisher's own extensions.
 #[test]
-fn a_letter_apart_is_said_and_never_keeps_a_package_out() {
+fn a_letter_apart_is_a_resemblance() {
     let installed = [
         known("tr.bel.urla.mezarlik", "Urla Mezarlık"),
         known("tr.ornek.imar", "İmar"),
@@ -93,7 +88,6 @@ fn a_letter_apart_is_said_and_never_keeps_a_package_out() {
             ("resembles_id", "tr.bel.urla.mezarlik")
         ]
     );
-    assert!(imitations(&ula, &installed).is_empty());
     assert_eq!(
         found[0].words(),
         "Adı, “Urla Mezarlık” (tr.bel.urla.mezarlik) eklentisinin adına çok benziyor."

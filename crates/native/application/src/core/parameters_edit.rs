@@ -1,4 +1,4 @@
-//! `cad.parameters.edit` v1 (docs/adr/0336 §1; AutoCAD's parameter manager): the drawing's parameters added, set,
+//! `cad.parameters.edit` v1 (docs/adr/0336 §1): the drawing's parameters added, set,
 //! renamed and taken away by name, then the drawing solved with their new values; the parameters and every object
 //! the solve moves in one undo step “Parametreler”.
 //!

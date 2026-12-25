@@ -13,7 +13,6 @@
 use crate::arch::ArchState;
 use crate::arch_ext::*;
 use kentos_commands::{ArchAuditOutcome as O, ArchAuditState as S};
-use kentos_launch::Module;
 use serde_json::{Value, json};
 
 use crate::app::{App, Message};
@@ -36,13 +35,7 @@ fn run(app: &mut App, name: &str, input: Value) -> Value {
 
 /// The house; its WC's door and its entrance by their persistent ids.
 pub(crate) fn house() -> (App, String, String) {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
-        Settings::memory(),
-        Recovery::off(),
-    );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
+    let (mut app, _) = App::start_with(None, Settings::memory(), Recovery::off());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     run(
@@ -123,7 +116,7 @@ pub(crate) fn house() -> (App, String, String) {
 fn the_facts_carry_the_storeys_heights_and_what_each_door_enters() {
     let (app, wc, entrance) = house();
     let doc = &app.document.as_ref().expect("a drawing").model;
-    let facts = kentos_processing::audit_facts::building::measure(doc).normalized();
+    let facts = kentos_standards::audit_facts::building::measure(doc).normalized();
     let storeys: Vec<(&str, Option<f64>, u32)> = facts
         .storeys
         .iter()

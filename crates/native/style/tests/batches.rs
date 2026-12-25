@@ -1,9 +1,7 @@
 //! A styled layer's way to the GPU as `fixtures/style/v1/batches.json` holds
-//! it (the web records it,
-//! and checks it in `render/styledFixture.test.ts`): the scale symbols are
-//! compiled at, how each object is drawn, what the page sends the style core,
-//! and the GPU batches it makes of the answer with the file's palette. The
-//! desktop builds the same layer through its own page and must get the same.
+//! it: the scale symbols are compiled at, how each object is drawn, what the
+//! style core is given, and the GPU batches made of its answer with the
+//! file's palette.
 
 use std::path::PathBuf;
 
@@ -15,7 +13,7 @@ use kentos_native_style::View;
 use kentos_native_style::batches::{DecodeOptions, decode};
 use kentos_native_style::color::{ColorMode, ViewColors};
 use kentos_native_style::library::{Source, StyleLibrary};
-use kentos_native_style::program::{BuildOptions, ReadingUnit, build_layer, symbol_scale_of};
+use kentos_native_style::program::{BuildOptions, build_layer, symbol_scale_of};
 use kentos_scene_query::geometry::shape;
 use serde_json::{Value, json};
 
@@ -24,6 +22,24 @@ fn fixture() -> Value {
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../fixtures/style/v1/batches.json");
     let text = std::fs::read_to_string(&path).expect("batches.json");
     serde_json::from_str(&text).expect("batches.json is JSON")
+}
+
+/// The file's cases a layer still draws as recorded: the ones without values worked out from the objects' attributes
+/// (the categorized, rule-based and thematic renderers, and a symbol's formula over an attribute).
+fn cases(f: &Value) -> Vec<&Value> {
+    let kept: Vec<&Value> = f["cases"]
+        .as_array()
+        .expect("cases")
+        .iter()
+        .filter(|c| {
+            let one_set = c["style"]
+                .get("renderer")
+                .is_none_or(|r| r["type"] == "single");
+            one_set && c["expect"]["table"]["lens"] == json!([])
+        })
+        .collect();
+    assert_eq!(kept.len(), 14);
+    kept
 }
 
 /// A number as the fixture writes it: NaN, ±∞ and −0 as text.
@@ -115,7 +131,7 @@ fn check(got: &Value, want: &Value, what: &str) -> Vec<String> {
 const MODES: [&str; 5] = ["skip", "dimension", "set", "own", "renderer"];
 
 #[test]
-fn builds_the_web_s_batches() {
+fn builds_the_recorded_batches() {
     let f = fixture();
     assert_eq!(f["format"], "kentos.style-batches");
     assert_eq!(f["version"], 1);
@@ -137,13 +153,8 @@ fn builds_the_web_s_batches() {
         f["origin"]["y"].as_f64().unwrap(),
     );
     let layer_id = f["layer"]["id"].as_str().unwrap();
-    let layer_name = f["layer"]["name"].as_str().unwrap().to_owned();
     let mut problems = Vec::new();
-    // `KENTOS_WRITE_STYLE_BATCHES=1`: a change meant to change the strokes' segments (docs/adr/9226: the joins' codes)
-    // writes them anew; everything else must still be the web's record (ADR 0228).
-    let writing = std::env::var_os("KENTOS_WRITE_STYLE_BATCHES").is_some();
-    let mut segments: Vec<Vec<Value>> = Vec::new();
-    for c in f["cases"].as_array().unwrap() {
+    for c in cases(&f) {
         let id = c["id"].as_str().unwrap();
         let style: LayerStyle = serde_json::from_value(c["style"].clone()).expect("style");
         let entities: Vec<Entity> = c["entities"]
@@ -180,8 +191,6 @@ fn builds_the_web_s_batches() {
             &e["symbolScale"],
             &format!("{id}.symbolScale"),
         ));
-        let name = layer_name.clone();
-        let names = move |_: &str| name.clone();
         let opts = BuildOptions {
             line_types: None,
             layer_styles: None,
@@ -192,26 +201,22 @@ fn builds_the_web_s_batches() {
             screen_widths: false,
             clip: clip_of(c),
             library: &library,
-            layer_name: &names,
             // Görünüm kipleri where the case gives them (docs/adr/0195).
             view: View {
                 position_low: false,
                 plot_precision: false,
                 fills: view["fills"] != false,
                 area_edges: view["areaEdges"] != false,
-                map: None,
                 walls: None,
                 instancing: false,
                 curve_lod: false,
                 line_lod: false,
                 block_proxy: false,
-                // The web's recorded build: chord-measured dashes (docs/adr/1122).
+                // The recorded build: chord-measured dashes (docs/adr/1122).
                 cad_phase: false,
                 deep: None,
                 curve_tolerance: None,
             },
-            frame: None,
-            reading_unit: ReadingUnit::METRE,
         };
         let (call, batches) = build_layer(&store, &style, &list, &opts).expect("build");
         let decisions: Vec<Value> = list
@@ -239,12 +244,6 @@ fn builds_the_web_s_batches() {
             &e["objects"],
             &format!("{id}.objects"),
         ));
-        let table = json!({
-            "texts": call.table.texts,
-            "lens": call.table.lens,
-            "numbers": call.table.numbers.iter().map(|x| if x.is_finite() { json!(x) } else { json!(x.to_string()) }).collect::<Vec<_>>(),
-        });
-        problems.extend(check(&table, &e["table"], &format!("{id}.table")));
         let layer = decode(
             batches,
             &DecodeOptions {
@@ -262,21 +261,7 @@ fn builds_the_web_s_batches() {
             },
         )
         .expect("decode");
-        let mut got = layer.to_json();
-        if writing {
-            // The segments as now, the rest compared as recorded.
-            for (g, w) in got
-                .as_array_mut()
-                .into_iter()
-                .flatten()
-                .zip(e["batches"].as_array().into_iter().flatten())
-            {
-                if let Some(now) = g.get("segments").cloned() {
-                    segments.push(now.as_array().cloned().unwrap_or_default());
-                    g["segments"] = w["segments"].clone();
-                }
-            }
-        }
+        let got = layer.to_json();
         problems.extend(check(&got, &e["batches"], &format!("{id}.batches")));
     }
     assert!(
@@ -285,56 +270,6 @@ fn builds_the_web_s_batches() {
         problems.len(),
         problems.join("\n")
     );
-    if writing {
-        write_segments(&segments);
-    }
-}
-
-/// The strokes' segments written anew in fixtures/style/v1/batches.json, each number that changed on its own line as
-/// the record writes a whole number, every other byte of the file as it was: the `"segments": [` lists in the file's
-/// order are the batches' in the cases'.
-fn write_segments(lists: &[Vec<Value>]) {
-    let path =
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../fixtures/style/v1/batches.json");
-    let text = std::fs::read_to_string(&path).expect("batches.json");
-    let mut out = String::with_capacity(text.len());
-    let mut lines = text.split_inclusive('\n');
-    let mut list = 0;
-    let mut changed = 0;
-    while let Some(line) = lines.next() {
-        out.push_str(line);
-        if !line.trim_end().ends_with("\"segments\": [") {
-            continue;
-        }
-        let now = &lists[list];
-        list += 1;
-        for (k, line) in lines.by_ref().enumerate() {
-            let body = line.trim();
-            if body.starts_with(']') {
-                assert_eq!(k, now.len(), "list {list}: its numbers");
-                out.push_str(line);
-                break;
-            }
-            let was: f64 = body.trim_end_matches(',').parse().expect("a number");
-            let value = now[k].as_f64().expect("a number");
-            // The numbers are float32's, as the GPU gets them.
-            if (value as f32).to_bits() == (was as f32).to_bits() {
-                out.push_str(line);
-            } else {
-                assert!(
-                    value.fract() == 0.0 && value.abs() < 16_777_216.0,
-                    "a segment's code is whole: {value}"
-                );
-                let indent = &line[..line.len() - line.trim_start().len()];
-                let comma = if body.ends_with(',') { "," } else { "" };
-                out.push_str(&format!("{indent}{}{comma}\n", value as i64));
-                changed += 1;
-            }
-        }
-    }
-    assert_eq!(list, lists.len(), "every list");
-    std::fs::write(&path, out).expect("batches.json written");
-    println!("{changed} sayı yeniden yazıldı");
 }
 
 /// A large layer drawn in parts (the desktop's parts of a layer, docs/adr/0121):
@@ -365,15 +300,10 @@ fn a_layer_built_in_parts_draws_as_the_layer_built_whole() {
         f["origin"]["y"].as_f64().unwrap(),
     );
     let layer_id = f["layer"]["id"].as_str().unwrap();
-    let layer_name = f["layer"]["name"].as_str().unwrap().to_owned();
     let mut checked = 0;
-    for c in f["cases"].as_array().unwrap() {
+    for c in cases(&f) {
         let id = c["id"].as_str().unwrap();
         let style: LayerStyle = serde_json::from_value(c["style"].clone()).expect("style");
-        // A renderer drawing the layer's objects together is never built in parts (docs/adr/0213 §3).
-        if kentos_native_style::renderer::needs_of(style.renderer.as_ref()).whole {
-            continue;
-        }
         let entities: Vec<Entity> = c["entities"]
             .as_array()
             .unwrap()
@@ -401,8 +331,6 @@ fn a_layer_built_in_parts_draws_as_the_layer_built_whole() {
             c["plotScale"].as_f64().unwrap(),
             view["pxPerM"].as_f64().unwrap(),
         );
-        let name = layer_name.clone();
-        let names = move |_: &str| name.clone();
         let opts = BuildOptions {
             line_types: None,
             layer_styles: None,
@@ -413,14 +341,10 @@ fn a_layer_built_in_parts_draws_as_the_layer_built_whole() {
             screen_widths: false,
             clip: clip_of(c),
             library: &library,
-            layer_name: &names,
             view: Default::default(),
-            frame: None,
-            reading_unit: ReadingUnit::METRE,
         };
         let build = |list: &[&Entity]| -> StyledLayer {
-            let (call, batches) = build_layer(&store, &style, list, &opts).expect("build");
-            assert!(!call.reads_index, "{id}: no case reads $sıra");
+            let (_, batches) = build_layer(&store, &style, list, &opts).expect("build");
             decode(
                 batches,
                 &DecodeOptions {
@@ -473,8 +397,5 @@ fn a_layer_built_in_parts_draws_as_the_layer_built_whole() {
             checked += 1;
         }
     }
-    assert_eq!(
-        checked, 72,
-        "twenty-four cases built in parts (four thematic ones never are), three part sizes"
-    );
+    assert_eq!(checked, 42, "fourteen cases, three part sizes");
 }

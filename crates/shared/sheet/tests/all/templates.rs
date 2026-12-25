@@ -15,21 +15,13 @@ use kentos_sheet::template::*;
 use kentos_sheet::*;
 use std::collections::BTreeSet;
 
-pub const SYSTEM_IDS: [&str; 15] = [
+pub const SYSTEM_IDS: [&str; 7] = [
     "sys:genel-a4-dikey",
     "sys:genel-a3-yatay",
     "sys:rapor-sayfasi",
     "sys:cad-teknik",
     "sys:cad-mimari",
     "sys:mimari-ruhsat",
-    "sys:aplikasyon-krokisi",
-    "sys:ifraz-paftasi",
-    "sys:ayirma-capi",
-    "sys:imar-plani",
-    "sys:gis-tematik",
-    "sys:gis-atlas",
-    "sys:yol-plan-boykesit",
-    "sys:yol-plan-boykesit-kgm",
     "sys:baski-kalibrasyonu",
 ];
 
@@ -67,30 +59,6 @@ pub fn instance(t: &Template, paper: Option<PaperChoice>, answers: bool) -> Shee
         assets: inst.assets,
         ..SheetBook::default()
     }
-}
-
-fn atlas_input(book: &SheetBook, inputs: &mut RenderInputs) {
-    if book.sheets[0].atlas.is_none() {
-        return;
-    }
-    let features: Vec<display::AtlasFeature> = (0..3)
-        .map(|i| display::AtlasFeature {
-            outline: None,
-            id: format!("1234/{}", i + 5),
-            bbox: [
-                487_120.0 + f64::from(i) * 40.0,
-                4_417_790.0,
-                487_170.0 + f64::from(i) * 40.0,
-                4_417_850.0,
-            ],
-            attributes: vec![display::Attribute {
-                name: "ad".into(),
-                value: VarValue::Text(format!("1234 ada {} parsel", i + 5)),
-            }],
-        })
-        .collect();
-    let plan = kentos_sheet::atlas::atlas_plan(book, "s1", &features).expect("atlas plan");
-    inputs.atlas = plan.pages.into_iter().next();
 }
 
 #[test]
@@ -137,10 +105,9 @@ fn system_templates_pass_preflight_on_every_paper() {
                 }
                 // With the sample answers and data: no error at all.
                 let book = instance(t, Some(PaperChoice { paper, orientation }), true);
-                let mut inputs = sample_inputs(&book, "s1", georeferenced(&t.meta.id));
-                atlas_input(&book, &mut inputs);
+                let inputs = sample_inputs(&book, "s1", georeferenced(&t.meta.id));
                 for f in preflight(&book, "s1", &inputs).unwrap() {
-                    if f.severity == Severity::Error && f.code != "atlas_no_layer" {
+                    if f.severity == Severity::Error {
                         failures.push(format!(
                             "{} {:?} {:?} (dolu): {} {}",
                             t.meta.id, paper, orientation, f.code, f.message
@@ -160,10 +127,9 @@ fn system_templates_are_clean_on_their_papers() {
     for t in system_templates() {
         for choice in &t.meta.papers {
             let book = instance(t, Some(*choice), true);
-            let mut inputs = sample_inputs(&book, "s1", georeferenced(&t.meta.id));
-            atlas_input(&book, &mut inputs);
+            let inputs = sample_inputs(&book, "s1", georeferenced(&t.meta.id));
             for f in preflight(&book, "s1", &inputs).unwrap() {
-                if f.severity != Severity::Info && f.code != "atlas_no_layer" {
+                if f.severity != Severity::Info {
                     failures.push(format!(
                         "{} {:?} {:?}: {} {}",
                         t.meta.id, choice.paper, choice.orientation, f.code, f.message
@@ -185,7 +151,6 @@ fn render(t: &Template, answers: bool, maps: bool) -> (String, f64, f64) {
         inputs.tables.clear();
         inputs.coordinates.clear();
     }
-    atlas_input(&book, &mut inputs);
     let list = display_list(&book, "s1", &inputs).unwrap();
     let options = SvgOptions {
         maps: if answers && maps {
@@ -227,8 +192,7 @@ fn system_template_svgs_are_golden() {
 /// The same, on another paper: the items follow their constraints there.
 fn render_on(t: &Template, paper: PaperChoice) -> (String, f64, f64) {
     let book = instance(t, Some(paper), true);
-    let mut inputs = sample_inputs(&book, "s1", georeferenced(&t.meta.id));
-    atlas_input(&book, &mut inputs);
+    let inputs = sample_inputs(&book, "s1", georeferenced(&t.meta.id));
     let list = display_list(&book, "s1", &inputs).unwrap();
     let options = SvgOptions {
         maps: map_images(&list),
@@ -452,14 +416,10 @@ fn orientation_tag(o: Orientation) -> &'static str {
     }
 }
 
-/// A template on a paper as a user has it: answered, placed, with its data (an atlas's coverage layer chosen).
+/// A template on a paper as a user has it: answered, placed, with its data.
 fn filled(t: &Template, choice: PaperChoice) -> (SheetBook, RenderInputs) {
-    let mut book = instance(t, Some(choice), true);
-    if let Some(a) = book.sheets[0].atlas.as_mut() {
-        a.layer = "parsel".into();
-    }
-    let mut inputs = sample_inputs(&book, "s1", georeferenced(&t.meta.id));
-    atlas_input(&book, &mut inputs);
+    let book = instance(t, Some(choice), true);
+    let inputs = sample_inputs(&book, "s1", georeferenced(&t.meta.id));
     (book, inputs)
 }
 
@@ -681,8 +641,8 @@ fn template_matrix_shots() {
 fn a_reprint_says_the_layers_out_of_reach_on_the_drawings_map() {
     let t = system_templates()
         .iter()
-        .find(|t| t.meta.id == "sys:gis-tematik")
-        .expect("the thematic map");
+        .find(|t| t.meta.id == "sys:genel-a3-yatay")
+        .expect("a sheet with the drawing's map");
     let book = instance(t, t.meta.papers.first().copied(), true);
     let mut inputs = sample_inputs(&book, "s1", true);
     let said = |inputs: &RenderInputs| -> Vec<(Severity, String, String)> {

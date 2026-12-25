@@ -11,13 +11,11 @@
 //! - A command's refusal is a tool result with `isError`, its code and the
 //!   field it is about, so the model can correct itself; an unknown tool or
 //!   a malformed request is a JSON-RPC error.
-//! - The server's commands (`project.*`) go to the KentOS server with the
-//!   account the environment names (`cloud`, docs/adr/0134).
 //! - `desktop.attach` gives a handle on the drawing open in the KentOS
 //!   desktop, through the link the user opens there (`desktop`, docs/adr/0137);
-//!   every KentOS program has its own, named by `program` (docs/adr/0802).
+//!   KentOS Mimari's is named by `program` (docs/adr/0802).
 //! - `kentos://extensions/installed` is the user's installed extensions and what
-//!   they add (`extensions`, plan/eklenti.md ADIM 18); a client watching it
+//!   they add (`extensions`); a client watching it
 //!   hears when it changes ([`Server::notices`]: `subscriptions/listen` of
 //!   2026-07-28, `resources/subscribe` before).
 //! - `kentos://sdk/ai-kek-pack` is what an agent writing an extension reads
@@ -30,7 +28,6 @@
     deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)
 )]
 
-mod cloud;
 mod desktop;
 mod extensions;
 mod server;

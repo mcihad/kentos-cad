@@ -1,4 +1,4 @@
-//! The extension registry (docs/adr/8057 §2; plan/eklenti.md ADIM 17): the `.kek` packages a user installed, their
+//! The extension registry (docs/adr/8057 §2): the `.kek` packages a user installed, their
 //! states, leases, updates and rollbacks, the watchdog, the organisation's policy and the revocation list.
 //!
 //! - [`Registry`]: install (or update) → enable → run → disable → go back → remove, each a separate operation; the
@@ -31,9 +31,7 @@ pub use dry_run::{DryRun, dry_run};
 pub use journal::{Journal, Level, Record};
 pub use lease::{ContributionKind, ExtensionLease, Registered, Skipped};
 pub use policy::{Policy, Revocations, Revoked};
-pub use registry::{
-    Activation, Choice, Crash, Installed, Options, Registry, ToolCheck, verify_installed,
-};
+pub use registry::{Activation, Choice, Crash, Installed, Options, Registry, verify_installed};
 pub use store::{Channel, Grant, Source, SourceKind};
 pub use view::{
     CapabilityLine, Change, DependencyStatus, ExtensionView, NeedStatus, ProjectNeed,

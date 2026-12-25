@@ -201,7 +201,7 @@ pub(super) fn style_rows(
     slots: &[Slot],
     locked: bool,
 ) -> Vec<Row> {
-    if !kentos_interaction::styles::shown(settings) || ids.is_empty() {
+    if ids.is_empty() {
         return Vec::new();
     }
     let styles: Vec<(String, String)> = if text {

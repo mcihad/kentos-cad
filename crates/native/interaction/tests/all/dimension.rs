@@ -115,7 +115,7 @@ fn aligned_takes_two_points_then_where_the_line_goes() {
     let mut b = Bench::new("dimension");
     assert_eq!(
         b.session.prompt().text(),
-        "Ölçü: hizalı ölçünün ilk noktasını belirtin [Zemin (Z): kapalı / Doğrusal (D) / Açı (A) / Yarıçap (R) / Çap (Ç) / Koordinat (O) / Yay uzunluğu (U) / Kırıklı yarıçap (I) / Semt (T) / Eğim (E)]"
+        "Ölçü: hizalı ölçünün ilk noktasını belirtin [Stil (S): Standart / Zemin (Z): kapalı / Doğrusal (D) / Açı (A) / Yarıçap (R) / Çap (Ç) / Koordinat (O) / Yay uzunluğu (U) / Kırıklı yarıçap (I) / Eğim (E)]"
     );
     b.click(0.0, 0.0);
     // A point is in: the style no longer changes.
@@ -127,7 +127,7 @@ fn aligned_takes_two_points_then_where_the_line_goes() {
     b.click(10.0, 0.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Ölçü: ölçü çizgisinin yerini gösterin ya da mesafe yazın [Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"
+        "Ölçü: ölçü çizgisinin yerini gösterin ya da mesafe yazın [Stil (S): Standart / Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"
     );
     // Three metres left of the measured direction.
     b.click(5.0, 3.0);
@@ -171,15 +171,15 @@ fn linear_follows_where_the_line_goes_unless_locked() {
     assert!(b.type_text("D"));
     assert_eq!(
         b.session.prompt().text(),
-        "Ölçü: doğrusal ölçünün (ΔY / ΔX) ilk noktasını belirtin [Zemin (Z): kapalı / Hizalı (H) / Açı (A) / Yarıçap (R) / Çap (Ç) / Koordinat (O) / Yay uzunluğu (U) / Kırıklı yarıçap (I) / Semt (T) / Eğim (E)]"
+        "Ölçü: doğrusal ölçünün (ΔX / ΔY) ilk noktasını belirtin [Stil (S): Standart / Zemin (Z): kapalı / Hizalı (H) / Açı (A) / Yarıçap (R) / Çap (Ç) / Koordinat (O) / Yay uzunluğu (U) / Kırıklı yarıçap (I) / Eğim (E)]"
     );
     b.click(0.0, 0.0);
     b.click(10.0, 5.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Ölçü: ölçü çizgisinin yerini gösterin ya da mesafe yazın [Yatay ΔY (Y) / Düşey ΔX (X) / Yön (O): imleçten / Açı (A) / Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"
+        "Ölçü: ölçü çizgisinin yerini gösterin ya da mesafe yazın [Yatay ΔX (X) / Düşey ΔY (Y) / Yön (O): imleçten / Açı (A) / Stil (S): Standart / Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"
     );
-    // Above the measured points: horizontal, ΔY; the line through the cursor.
+    // Above the measured points: horizontal, ΔX; the line through the cursor.
     b.click(5.0, 9.0);
     let d = newest(&b);
     assert_eq!(
@@ -188,13 +188,13 @@ fn linear_follows_where_the_line_goes_unless_locked() {
     );
     assert!(near(d.offset, 9.0), "{d:?}");
     assert_eq!(b.last_text(), Some("Doğrusal ölçü eklendi: 10.000"));
-    // Locked to ΔX: the typed distance, whatever the cursor says.
+    // Locked to ΔY: the typed distance, whatever the cursor says.
     b.click(0.0, 0.0);
     b.click(10.0, 5.0);
-    assert!(b.type_text("X"));
+    assert!(b.type_text("Y"));
     assert!(
         b.session.prompt().text().ends_with(
-            "[Yatay ΔY (Y) / Düşey ΔX (X) / Yön (O): düşey / Açı (A) / Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"
+            "[Yatay ΔX (X) / Düşey ΔY (Y) / Yön (O): düşey / Açı (A) / Stil (S): Standart / Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"
         )
     );
     b.move_to(5.0, 9.0);
@@ -221,8 +221,8 @@ fn nothing_measured_is_said_and_the_tool_waits() {
     assert!(b.type_text("D"));
     b.click(0.0, 0.0);
     b.click(0.0, 10.0);
-    // Horizontal (ΔY) between two points one above the other measures nothing.
-    assert!(b.type_text("Y"));
+    // Horizontal (ΔX) between two points one above the other measures nothing.
+    assert!(b.type_text("X"));
     let count = b.doc.entities().count();
     b.click(5.0, 5.0);
     assert_eq!(b.doc.entities().count(), count);
@@ -232,7 +232,7 @@ fn nothing_measured_is_said_and_the_tool_waits() {
         Some("Bu yerde ölçü oluşmuyor; ölçülen noktalar çakışıyor ya da yay yarıçapı sıfır.")
     );
     assert_eq!(b.points(), 2);
-    // Beside them, with the direction from the cursor: ΔX, 10 m.
+    // Beside them, with the direction from the cursor: ΔY, 10 m.
     assert!(b.type_text("O"));
     b.click(5.0, 5.0);
     let d = newest(&b);
@@ -247,7 +247,7 @@ fn an_angle_between_two_edges_goes_where_the_arc_is_placed() {
     assert!(b.type_text("A"));
     assert_eq!(
         b.session.prompt().text(),
-        "Ölçü: açı ölçüsü için bir kenara, yaya ya da daireye tıklayın [Köşeden (K) / Zemin (Z): kapalı / Hizalı (H) / Doğrusal (D) / Yarıçap (R) / Çap (Ç) / Koordinat (O) / Yay uzunluğu (U) / Kırıklı yarıçap (I) / Semt (T) / Eğim (E)]"
+        "Ölçü: açı ölçüsü için bir kenara, yaya ya da daireye tıklayın [Köşeden (K) / Stil (S): Standart / Zemin (Z): kapalı / Hizalı (H) / Doğrusal (D) / Yarıçap (R) / Çap (Ç) / Koordinat (O) / Yay uzunluğu (U) / Kırıklı yarıçap (I) / Eğim (E)]"
     );
     // Nothing there: what to pick is said.
     b.click(0.0, -30.0);
@@ -277,7 +277,7 @@ fn an_angle_between_two_edges_goes_where_the_arc_is_placed() {
     assert_eq!(b.selection.hover(), None);
     assert_eq!(
         b.session.prompt().text(),
-        "Ölçü: yayın yerini gösterin ya da yarıçap yazın [Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"
+        "Ölçü: yayın yerini gösterin ya da yarıçap yazın [Stil (S): Standart / Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"
     );
     // Up and left of where the lines cross, (24, 10): the quarter between
     // the side (up) and line 1 (left), each arm as far as it was clicked.
@@ -300,7 +300,7 @@ fn an_angle_from_its_vertex_takes_a_typed_radius_without_its_sign() {
     assert!(b.type_text("K"));
     assert_eq!(
         b.session.prompt().text(),
-        "Ölçü: açının köşesini gösterin [Kenarlardan (K) / Zemin (Z): kapalı / Hizalı (H) / Doğrusal (D) / Yarıçap (R) / Çap (Ç) / Koordinat (O) / Yay uzunluğu (U) / Kırıklı yarıçap (I) / Semt (T) / Eğim (E)]"
+        "Ölçü: açının köşesini gösterin [Kenarlardan (K) / Stil (S): Standart / Zemin (Z): kapalı / Hizalı (H) / Doğrusal (D) / Yarıçap (R) / Çap (Ç) / Koordinat (O) / Yay uzunluğu (U) / Kırıklı yarıçap (I) / Eğim (E)]"
     );
     b.click(0.0, 0.0);
     assert_eq!(
@@ -315,7 +315,7 @@ fn an_angle_from_its_vertex_takes_a_typed_radius_without_its_sign() {
     b.click(0.0, 10.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Ölçü: yayın yerini gösterin ya da yarıçap yazın [Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"
+        "Ölçü: yayın yerini gösterin ya da yarıçap yazın [Stil (S): Standart / Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"
     );
     // Between the arms, counter-clockwise from the first.
     b.move_to(3.0, 3.0);
@@ -342,7 +342,7 @@ fn radius_and_diameter_pick_a_circle_and_take_no_number() {
     assert!(b.type_text("R"));
     assert_eq!(
         b.session.prompt().text(),
-        "Ölçü: yarıçapı ölçülecek daireye ya da yaya tıklayın [Zemin (Z): kapalı / Hizalı (H) / Doğrusal (D) / Açı (A) / Çap (Ç) / Koordinat (O) / Yay uzunluğu (U) / Kırıklı yarıçap (I) / Semt (T) / Eğim (E)]"
+        "Ölçü: yarıçapı ölçülecek daireye ya da yaya tıklayın [Stil (S): Standart / Zemin (Z): kapalı / Hizalı (H) / Doğrusal (D) / Açı (A) / Çap (Ç) / Koordinat (O) / Yay uzunluğu (U) / Kırıklı yarıçap (I) / Eğim (E)]"
     );
     b.click(-10.0, 10.0);
     assert_eq!(
@@ -352,7 +352,7 @@ fn radius_and_diameter_pick_a_circle_and_take_no_number() {
     b.click(20.0, -8.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Ölçü: ölçünün doğrultusunu gösterin; daireden dışarı çekince yazı dışarı alınır [Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"
+        "Ölçü: ölçünün doğrultusunu gösterin; daireden dışarı çekince yazı dışarı alınır [Stil (S): Standart / Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"
     );
     let count = b.doc.entities().count();
     b.move_to(16.0, -1.0);
@@ -457,19 +457,19 @@ fn a_typed_point_does_not_pick_an_edge() {
 
 /// Koordinat (docs/adr/0147 §7): a point, then its line's end (or its
 /// length toward the cursor, typed); the axis follows the cursor (further up
-/// or down: its Y) unless locked.
+/// or down: its X) unless locked.
 #[test]
 fn an_ordinate_takes_its_point_then_its_line_s_end() {
     let mut b = Bench::new("dimension");
     assert!(b.type_text("O"));
     assert_eq!(
         b.session.prompt().text(),
-        "Ölçü: koordinat ölçüsünün noktasını belirtin [Zemin (Z): kapalı / Hizalı (H) / Doğrusal (D) / Açı (A) / Yarıçap (R) / Çap (Ç) / Yay uzunluğu (U) / Kırıklı yarıçap (I) / Semt (T) / Eğim (E)]"
+        "Ölçü: koordinat ölçüsünün noktasını belirtin [Stil (S): Standart / Zemin (Z): kapalı / Hizalı (H) / Doğrusal (D) / Açı (A) / Yarıçap (R) / Çap (Ç) / Yay uzunluğu (U) / Kırıklı yarıçap (I) / Eğim (E)]"
     );
     b.click(10.0, 20.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Ölçü: çizginin ucunu gösterin ya da uzunluğunu yazın [Y koordinatı (Y) / X koordinatı (X) / Eksen (O): imleçten / Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"
+        "Ölçü: çizginin ucunu gösterin ya da uzunluğunu yazın [X koordinatı (X) / Y koordinatı (Y) / Eksen (O): imleçten / Stil (S): Standart / Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"
     );
     // A typed length goes toward the cursor, as every point tool's: straight up 12 m.
     b.move_to(10.0, 40.0);
@@ -477,7 +477,7 @@ fn an_ordinate_takes_its_point_then_its_line_s_end() {
     let d = newest(&b);
     assert_eq!((rel(d.a), rel(d.b)), ([10.0, 20.0], [10.0, 32.0]));
     assert_eq!(d.angle, Some(0.0));
-    // Up and a little across: its Y, the line jogged over to the end.
+    // Up and a little across: its X, the line jogged over to the end.
     b.click(10.0, 20.0);
     b.click(16.0, 40.0);
     let d = newest(&b);
@@ -487,33 +487,33 @@ fn an_ordinate_takes_its_point_then_its_line_s_end() {
         (Some(DimensionStyle::Ordinate), Some(0.0))
     );
     assert!(near(d.offset, 0.0) && near(d.height, 2.5), "{d:?}");
-    // The point's Y, its east: 487010.
+    // The point's X, its east: 487010.
     assert_eq!(
         b.last_text(),
-        Some("Koordinat ölçüsü eklendi: Y=487010.000")
+        Some("Koordinat ölçüsü eklendi: X=487010.000")
     );
     assert_eq!(b.doc.undo().as_deref(), Some("Ekle"));
-    // Across, its X; X locks it, Eksen gives it back to the cursor.
+    // Across, its Y; X locks the other, Eksen gives it back to the cursor.
     b.click(10.0, 20.0);
     b.click(-10.0, 22.0);
     assert_eq!(newest(&b).angle, Some(90.0));
     b.click(10.0, 20.0);
-    assert!(b.type_text("Y"));
+    assert!(b.type_text("X"));
     assert!(
         b.session
             .prompt()
             .text()
-            .ends_with("Eksen (O): Y / Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"),
+            .ends_with("Eksen (O): X / Stil (S): Standart / Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"),
         "{}",
         b.session.prompt().text()
     );
     b.click(-10.0, 22.0);
-    assert_eq!(newest(&b).angle, Some(0.0), "locked to its Y");
+    assert_eq!(newest(&b).angle, Some(0.0), "locked to its X");
     b.click(10.0, 20.0);
     assert!(b.type_text("O"));
     b.click(-10.0, 22.0);
     assert_eq!(newest(&b).angle, Some(90.0), "the cursor's again");
-    // Its end too close to the point (half a metre across: its X, 1.25 m needed): said, nothing written.
+    // Its end too close to the point (half a metre across: its Y, 1.25 m needed): said, nothing written.
     let before = b.doc.entities().count();
     b.click(10.0, 20.0);
     b.click(10.5, 20.3);
@@ -537,7 +537,7 @@ fn an_arc_length_picks_an_arc_then_where_its_dimension_arc_goes() {
     assert!(b.type_text("U"));
     assert_eq!(
         b.session.prompt().text(),
-        "Ölçü: yay uzunluğu ölçülecek yaya tıklayın [Kısmi (K) / Zemin (Z): kapalı / Hizalı (H) / Doğrusal (D) / Açı (A) / Yarıçap (R) / Çap (Ç) / Koordinat (O) / Kırıklı yarıçap (I) / Semt (T) / Eğim (E)]"
+        "Ölçü: yay uzunluğu ölçülecek yaya tıklayın [Kısmi (K) / Stil (S): Standart / Zemin (Z): kapalı / Hizalı (H) / Doğrusal (D) / Açı (A) / Yarıçap (R) / Çap (Ç) / Koordinat (O) / Kırıklı yarıçap (I) / Eğim (E)]"
     );
     // A circle has no ends to measure between.
     b.click(45.0, 0.0);
@@ -548,7 +548,7 @@ fn an_arc_length_picks_an_arc_then_where_its_dimension_arc_goes() {
     );
     assert_eq!(
         b.session.prompt().text(),
-        "Ölçü: ölçü yayının yerini gösterin ya da uzaklık yazın [Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"
+        "Ölçü: ölçü yayının yerini gösterin ya da uzaklık yazın [Stil (S): Standart / Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"
     );
     // 3 m out from the arc, typed.
     b.move_to(0.0, 14.0);
@@ -626,7 +626,7 @@ fn a_jogged_radius_takes_a_circle_a_centre_shown_a_point_and_its_jog() {
     b.click(10.5, 0.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Ölçü: kırığın yerini gösterin ya da uzaklığını yazın [Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"
+        "Ölçü: kırığın yerini gösterin ya da uzaklığını yazın [Stil (S): Standart / Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"
     );
     assert!(b.type_text("6"));
     let d = newest(&b);
@@ -655,51 +655,6 @@ fn a_jogged_radius_takes_a_circle_a_centre_shown_a_point_and_its_jog() {
             .text()
             .starts_with("Ölçü: kırıklı yarıçapı ölçülecek")
     );
-}
-
-/// Semt (docs/adr/0147 §7): two points, or an edge with Kenardan, then the
-/// arrow's place or its distance typed (left positive).
-#[test]
-fn an_azimuth_takes_two_points_or_an_edge_then_its_arrow() {
-    let mut b = Bench::new("dimension");
-    b.add_line("cizim", [0.0, 0.0], [30.0, 40.0]);
-    assert!(b.type_text("T"));
-    assert!(b.session.prompt().text().starts_with(
-        "Ölçü: semt ölçüsünün başlangıcını gösterin [Kenardan (K) / Zemin (Z): kapalı / Hizalı (H)"
-    ));
-    b.click(0.0, 0.0);
-    assert_eq!(b.session.prompt().text(), "Ölçü: kenarın sonunu gösterin");
-    b.click(30.0, 40.0);
-    assert_eq!(
-        b.session.prompt().text(),
-        "Ölçü: okun yerini gösterin ya da uzaklık yazın [Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"
-    );
-    // 5 m left of the edge, by the cursor.
-    b.click(15.0 - 4.0, 20.0 + 3.0);
-    let d = newest(&b);
-    assert_eq!(d.style, Some(DimensionStyle::Azimuth));
-    assert!(near(d.offset, 5.0), "{d:?}");
-    // atan2(30, 40) in grads: 40.9666…
-    assert_eq!(b.last_text(), Some("Semt ölçüsü eklendi: t=40.9666 g"));
-    // Kenardan: the line clicked gives its two ends; a typed distance places the arrow.
-    assert!(b.type_text("K"));
-    assert!(
-        b.session
-            .prompt()
-            .text()
-            .starts_with("Ölçü: semti ölçülecek kenara tıklayın [Noktalardan (K)")
-    );
-    b.click(15.0, 20.0);
-    assert_eq!(
-        b.session.prompt().text(),
-        "Ölçü: okun yerini gösterin ya da uzaklık yazın [Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"
-    );
-    assert!(b.type_text("-3"));
-    let d = newest(&b);
-    assert_eq!((rel(d.a), rel(d.b)), ([0.0, 0.0], [30.0, 40.0]));
-    assert!(near(d.offset, -3.0));
-    // Kenardan off again (the memory as it was).
-    assert!(b.type_text("K"));
 }
 
 /// Eğim (docs/adr/0147 §7): two points, each point's elevation from the
@@ -733,7 +688,7 @@ fn a_slope_takes_its_points_elevations_from_their_vertices_or_asks() {
     assert!(b.type_text("104.75"));
     assert_eq!(
         b.session.prompt().text(),
-        "Ölçü: okun yerini gösterin ya da uzaklık yazın [Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"
+        "Ölçü: okun yerini gösterin ya da uzaklık yazın [Stil (S): Standart / Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"
     );
     assert!(b.type_text("1.5"));
     let d = newest(&b);
@@ -761,7 +716,7 @@ fn an_angle_from_an_arc_or_a_circle() {
     );
     assert_eq!(
         b.session.prompt().text(),
-        "Ölçü: yayın yerini gösterin ya da yarıçap yazın [Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"
+        "Ölçü: yayın yerini gösterin ya da yarıçap yazın [Stil (S): Standart / Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"
     );
     // The arc's own angle wherever the cursor is; the radius typed, its sign dropped.
     b.move_to(-3.0, -3.0);
@@ -782,7 +737,7 @@ fn an_angle_from_an_arc_or_a_circle() {
     b.click(40.0, 10.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Ölçü: yayın yerini gösterin ya da yarıçap yazın [Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"
+        "Ölçü: yayın yerini gösterin ya da yarıçap yazın [Stil (S): Standart / Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"
     );
     // Ctrl+Z: the second point, then the circle.
     assert!(b.undo_step());
@@ -819,7 +774,7 @@ fn zemin_writes_the_value_over_the_background() {
         b.session
             .prompt()
             .text()
-            .contains("[Zemin (Z): açık / Doğrusal (D)"),
+            .contains("[Stil (S): Standart / Zemin (Z): açık / Doğrusal (D)"),
         "{}",
         b.session.prompt().text()
     );
@@ -827,7 +782,7 @@ fn zemin_writes_the_value_over_the_background() {
     b.click(10.0, 0.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Ölçü: ölçü çizgisinin yerini gösterin ya da mesafe yazın [Zemin (Z): açık / Ölçü çizmeden başa dön (Enter)]"
+        "Ölçü: ölçü çizgisinin yerini gösterin ya da mesafe yazın [Stil (S): Standart / Zemin (Z): açık / Ölçü çizmeden başa dön (Enter)]"
     );
     b.click(5.0, 3.0);
     assert!(newest(&b).mask);
@@ -837,7 +792,7 @@ fn zemin_writes_the_value_over_the_background() {
     assert!(b.type_text("Z"));
     assert_eq!(
         b.session.prompt().text(),
-        "Ölçü: ölçü çizgisinin yerini gösterin ya da mesafe yazın [Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"
+        "Ölçü: ölçü çizgisinin yerini gösterin ya da mesafe yazın [Stil (S): Standart / Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"
     );
     b.click(5.0, 13.0);
     assert!(!newest(&b).mask);
@@ -845,7 +800,7 @@ fn zemin_writes_the_value_over_the_background() {
 
 /// Doğrusal's Açı (A, docs/adr/0147 §7): the measuring direction typed in
 /// the project's angle unit, counter-clockwise from east; kept like the
-/// Y and X locks.
+/// X and Y locks.
 #[test]
 fn linear_measures_along_a_typed_direction() {
     let mut b = Bench::new("dimension");
@@ -869,7 +824,7 @@ fn linear_measures_along_a_typed_direction() {
     assert!(b.type_text("50"));
     assert!(
         b.session.prompt().text().ends_with(
-            "[Yatay ΔY (Y) / Düşey ΔX (X) / Yön (O): 50.0000 g / Açı (A) / Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"
+            "[Yatay ΔX (X) / Düşey ΔY (Y) / Yön (O): 50.0000 g / Açı (A) / Stil (S): Standart / Zemin (Z): kapalı / Ölçü çizmeden başa dön (Enter)]"
         ),
         "{}",
         b.session.prompt().text()

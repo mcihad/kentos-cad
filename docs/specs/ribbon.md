@@ -1,48 +1,15 @@
-# Şerit: web'in davranışı
+# Şerit davranışı
 
-Güncelleme: 27 Eylül 2026. Bu belge web'in şeridini (Şerit arayüzü), web kodunu görmemiş biri onu başka bir platformda kurabilsin diye anlatır. Kapsamı masaüstünde eksik kalanlardır:
-
-- harf ipuçları;
-- hızlı erişim çubuğunun menüsü;
-- sağ tık menüleri;
-- bölünmüş düğmenin listesi;
-- neyin ne zaman saklandığı.
-
-Şeridin sekmeleri ve panelleri menü modelinden türer (`app/ribbon.ts`, `ribbonTabs`); bu belge onları anlatmaz. Kesin kurallar ve sözler `fixtures/shell/v1/ribbon.json`'dadır. Saklanan yerleşimin okunuşu `fixtures/shell/v1/layout.json`'dadır ([fixtures/shell/README.md](../../fixtures/shell/README.md)).
-
-Web'de kaynaklar şunlardır:
-
-- `apps/web/src/ui/ribbon/Ribbon.ts`: şerit, çubuk, menüler, katlama.
-- `controls.ts`: düğmeler, bölünmüş düğme.
-- `panels.ts`: paneller.
-- `keytips.ts`: harf ipuçları; harfleri ve tuşları saftır.
-- `ribbonPlan.ts`: çubuğun ve menülerin kuralları ve sözler.
-- `app/ribbon.ts`: saklanan çubuk, bölünmüş düğmenin seçimi, açılış sekmesi.
-
-Resimler `node apps/web/scripts/e2e/shots.mjs ribbon` ile çekilir. Her sahne 1440×900 ve 1100×650'de, koyu ve açık temada `apps/web/scripts/e2e/out/shots/ribbon/` altına yazılır. Sahneler şunlardır:
-
-| Sahne | Gösterdiği |
-|---|---|
-| `keytips-tabs` | Sekmelerde ve çubukta harf ipuçları |
-| `keytips-controls` | Giriş'in denetimlerinde harf ipuçları |
-| `keytips-typed` | Bir harf yazılınca daralan ipuçları |
-| `bar-menu` | Çubuğun ▾ menüsü |
-| `menu-add` | Çubukta olmayan bir komutta sağ tık |
-| `menu-remove` | Çubuğa eklenmiş bir komutta sağ tık |
-| `menu-fixed` | Sabit bir komutta sağ tık |
-| `menu-elsewhere` | Bir sekmede sağ tık |
-| `split-methods` | Bir aracın yöntemleri |
-| `split-family` | Bir aile |
-| `folded-open` | Daraltılmış şeridin çizim üstünde açılması |
-
-Bütün sahnelerde çubukta iki eklenmiş komut vardır: Tümünü göster ve Çizgi.
+Şeridin harf ipuçları, hızlı erişim çubuğu, sağ tık menüleri, bölünmüş düğmesi ve sakladıkları. Kesin kurallar ve sözler
+`fixtures/shell/v1/ribbon.json`'dadır; saklanan yerleşimin okunuşu `fixtures/shell/v1/layout.json`'dadır
+([fixtures/shell/README.md](../../fixtures/shell/README.md)). Sekmeler ve paneller `catalog/v1/ribbon.json`'dan gelir.
 
 ## 1. Harf ipuçları
 
 ### 1.1 Açmak ve kapatmak
 
 - **F6** ya da `view.keyTips` (“Şerit harf ipuçları”) açar. Komut yalnız şerit arayüzünde açıktır. İpuçları açıkken yeniden çağırmak kapatır.
-- **Alt'a tek başına basıp bırakmak** da açar. Alt, Ctrl, Shift ya da ⌘ olmadan ve basılı tutulmadan (tekrar olmadan) basılınca kurulur. Arada bir fare basışı kurulumu bozar. Alt bırakılınca, açık bir pencere ya da menü yoksa ipuçları açılır. Tarayıcının kendi menüsüne odak gitmesin diye bırakmanın varsayılanı engellenir.
+- **Alt'a tek başına basıp bırakmak** da açar. Alt, Ctrl, Shift ya da ⌘ olmadan ve basılı tutulmadan (tekrar olmadan) basılınca kurulur. Arada bir fare basışı kurulumu bozar. Alt bırakılınca, açık bir pencere ya da menü yoksa ipuçları açılır.
 - **Kapanır:** herhangi bir yerde fareye basınca, pencere odağı kaybedince ve boyutu değişince.
 
 ### 1.2 Düzeyler
@@ -70,7 +37,7 @@ Bütün sahnelerde çubukta iki eklenmiş komut vardır: Tümünü göster ve Ç
    Bir aday kullanılmamış olmalı ve tek harf almış bir ipucuyla başlamamalıdır. Hiçbiri uymazsa tek harf almamış bir harfle başlayan ilk boş çift seçilir: önce adın ilk harfi, sonra alfabe sırasıyla.
 3. **Harfsiz ad:** hiç harfi olmayan ad `X` harfiyle ele alınır (`XA`, `XB` …).
 
-Hiçbir ipucu bir başkasıyla başlamaz; yazılan bir harf hiçbir zaman iki anlama gelmez. Örnek, Hibrit modun sekmeleri: Dosya `DO`, Giriş `GI`, Çizim `C`, Değiştir `DE`, Harita `H`, Görünüm `GO`, İşlemler `I`, Araçlar `A`, Seçim `S`.
+Hiçbir ipucu bir başkasıyla başlamaz; yazılan bir harf hiçbir zaman iki anlama gelmez.
 
 ### 1.4 Tuşlar (`keyTipStep`)
 
@@ -107,7 +74,7 @@ Açıkken bütün tuşlar ipuçlarınındır: çizime, komut satırına ve kısa
 |---|---|
 | Bir komut düğmesi: paneldeki ya da çubuktaki, kapalı olsa da | `commandMenu`: çubuktaysa ve sabitse kapalı “Hızlı erişimde (sabit)”; çubuğa eklenmişse “Hızlı erişimden kaldır”; değilse “Hızlı erişime ekle”; ayırıcı; “Şeridi daralt” |
 | Bölünmüş düğmenin üstü ya da oku | Aynı menü, üstte duran seçimin komutu için |
-| Şeridin başka bir yeri: sekme, menü düğmesi (Tema …), panelin adı, ▾'i ve köşe düğmesi, çubuğun ▾'i, boş yer | `ribbonMenu`: yalnız “Şeridi daralt”. Tarayıcının kendi menüsü açılmaz |
+| Şeridin başka bir yeri: sekme, menü düğmesi (Tema …), panelin adı, ▾'i ve köşe düğmesi, çubuğun ▾'i, boş yer | `ribbonMenu`: yalnız “Şeridi daralt”. |
 | Arama kutusu (bir metin alanı) | Metin alanının kendi menüsü |
 
 Açılan menülerin satırlarında (▾ listeleri, bölünmüş düğmenin listesi) şeridin sağ tık menüsü yoktur. Menüdeki “Şeridi daralt” komutun kendi satırıdır: daraltılmışken işaretlidir.
@@ -129,7 +96,7 @@ Bir araç ailesi (Dikdörtgen, Döndürülmüş dikdörtgen, Düzgün çokgen) y
 
 ## 5. Ne ne zaman saklanır
 
-Hepsi yerleşimdedir (web'de `kentos.ui.v1`). İki platformda da şerit tek arayüzdür; klasik arayüz ve kayan araç kutusu yoktur (sahibin kararları, 27 Eylül ve 2 Ekim; [ADR 0155](../adr/0155-web-ribbon-only.md)). Son değişiklikten 250 ms sonra bütün alanlar birlikte yazılır ([`layout.json`](../../fixtures/shell/v1/layout.json)).
+Hepsi yerleşimdedir. Son değişiklikten 250 ms sonra bütün alanlar birlikte yazılır ([`layout.json`](../../fixtures/shell/v1/layout.json)).
 
 | Alan | Ne zaman değişir |
 |---|---|
@@ -147,11 +114,3 @@ Hepsi yerleşimdedir (web'de `kentos.ui.v1`). İki platformda da şerit tek aray
   - Esc önce katlanmış panelin kutusunu, sonra şeridi kapatır.
   - Şeridin ve menülerinin dışında fareye basınca kapanır.
 - **Harf ipuçları:** bir sekmenin harfi şeridi çizimin üstünde açar.
-
-## 7. Masaüstüne notlar
-
-Bu bölüm web'i anlatır; neyin nasıl kurulacağı masaüstünün kararıdır.
-
-- **İpuçlarının dağıtımı** saftır: aynı adlar aynı harfleri verir. Masaüstünün şeridi aynı düğmeleri aynı sırayla gösterirse harfler de aynı olur. Adlar web'de erişilebilir adlardır: bölünmüş düğmenin üstü “Daire: Merkez, yarıçap”, oku “Daire: diğer seçenekler”, panelin ▾'i “<panel>: diğer araçlar”.
-- **Alt'ın tek başına basılması** tarayıcıda bırakınca anlaşılır. Masaüstü bunu kendi olaylarıyla aynı kuralla yapabilir: arada başka bir tuş ya da fare basışı olmayacak.
-- **Kapalı düğme:** web'de kapalı bir komut düğmesi de sağ tıkta çubuğun menüsünü açar (Geri al, geçmiş boşken: “Hızlı erişimde (sabit)”).

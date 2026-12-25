@@ -221,19 +221,13 @@ pub(super) fn building_first(e: &Entity, sections: &mut Vec<Section>) {
 
 /// `locked`: its layer is; the sections of an object on a locked layer are worked out as though it were not too, for
 /// the rows that keep their places (`arrange::hold`).
-pub(super) fn entity_sections(
-    doc: &Document,
-    e: &Entity,
-    shown: Shown,
-    locked: bool,
-) -> Vec<Section> {
+pub(super) fn entity_sections(doc: &Document, e: &Entity, locked: bool) -> Vec<Section> {
     let base = e.base();
     let slot = Slot(base.id);
     let layers = doc.model.layers();
     let ids = [slot];
     let edit = |editor: Editor| (!locked).then_some(editor);
     let color = Some(base.color.as_deref());
-    let symbol = Some(base.symbol.as_deref());
 
     let mut general = vec![
         // Not Tür alone: a wall, a column, a beam and a slab have a Tür of their own, which changes.
@@ -248,7 +242,7 @@ pub(super) fn entity_sections(
         )
         .editor(edit(layer_editor(doc, &ids, Some(&base.layer_id)))),
     ];
-    // A record is not drawn (docs/adr/0410 §4): no colour, transparency or symbol.
+    // A record is not drawn (docs/adr/0410 §4): no colour or transparency.
     let drawn = e.has_geometry();
     if drawn {
         general.push(Row::text("Renk", color_text(color)).editor(edit(color_editor(&ids, color))));
@@ -274,14 +268,9 @@ pub(super) fn entity_sections(
     if drawn {
         general.push(transparency_row(&ids, Some(base.look.transparency)).editor_if(!locked));
     }
-    // An area's mask (docs/adr/0310 §5), where the program has masks.
-    if shown.mask && matches!(e, Entity::Polygon(_)) {
+    // An area's mask (docs/adr/0310 §5).
+    if matches!(e, Entity::Polygon(_)) {
         general.push(wipeout_row(&ids, Some(base.look.wipeout)).editor_if(!locked));
-    }
-    if drawn && takes_symbol(e) {
-        general.push(
-            Row::text("Sembol", symbol_text(doc, symbol)).editor(edit(symbol_editor(doc, symbol))),
-        );
     }
 
     let (area_of, length_of) = measures(e);
@@ -299,7 +288,6 @@ pub(super) fn entity_sections(
     let len = |label: &'static str, value: f64| kit.len(label, value);
     let metres = |label: &'static str, value: f64| kit.metres(label, value);
     let area = |m2: f64| kit.area(m2);
-    // A direction as the project's type reads it: a semt, or a CAD project's angle (docs/adr/0165 §4).
     let bearing = |a: Vec2, b: Vec2| {
         Row::figure(f.direction_name(), f.direction_bare(bearing_grad(a, b)))
             .unit(f.angle_unit_label())
@@ -309,13 +297,8 @@ pub(super) fn entity_sections(
     let mut geo: Vec<Row> = Vec::new();
     match e {
         Entity::Point(p) => {
-            // East and north as the project's type names them (docs/adr/0165 §4).
-            let (east, north) = match f.axes {
-                kentos_interaction::Axes::Cad => ("X (sağa)", "Y (yukarı)"),
-                kentos_interaction::Axes::Survey => ("Y (sağa)", "X (yukarı)"),
-            };
-            geo.push(metres(east, p.p.x).editor(number(Field::PointX(slot))));
-            geo.push(metres(north, p.p.y).editor(number(Field::PointY(slot))));
+            geo.push(metres("X (sağa)", p.p.x).editor(number(Field::PointX(slot))));
+            geo.push(metres("Y (yukarı)", p.p.y).editor(number(Field::PointY(slot))));
             match p.parts.as_deref().filter(|ps| !ps.is_empty()) {
                 // A multi-point object: how many points, and their elevations as one row (docs/adr/0174).
                 Some(parts) => {
@@ -338,8 +321,8 @@ pub(super) fn entity_sections(
             // Each end's elevation follows its coordinates (docs/adr/0142).
             // Each end typed as a point's coordinates are (a whole number, its unit if any).
             geo.extend([
-                len("Başlangıç Y", l.a.x).editor(number(Field::Geometry(slot, Coord::StartEast))),
-                len("Başlangıç X", l.a.y).editor(number(Field::Geometry(slot, Coord::StartNorth))),
+                len("Başlangıç X", l.a.x).editor(number(Field::Geometry(slot, Coord::StartEast))),
+                len("Başlangıç Y", l.a.y).editor(number(Field::Geometry(slot, Coord::StartNorth))),
             ]);
             geo.extend(elevation_row(
                 "Z (başlangıç)",
@@ -348,8 +331,8 @@ pub(super) fn entity_sections(
                 number(Field::Elevation(slot, Spot::Start)),
             ));
             geo.extend([
-                len("Bitiş Y", l.b.x).editor(number(Field::Geometry(slot, Coord::EndEast))),
-                len("Bitiş X", l.b.y).editor(number(Field::Geometry(slot, Coord::EndNorth))),
+                len("Bitiş X", l.b.x).editor(number(Field::Geometry(slot, Coord::EndEast))),
+                len("Bitiş Y", l.b.y).editor(number(Field::Geometry(slot, Coord::EndNorth))),
             ]);
             geo.extend(elevation_row(
                 "Z (bitiş)",
@@ -362,19 +345,19 @@ pub(super) fn entity_sections(
             geo.extend(space_length(e, &f));
             geo.push(bearing(v(l.a), v(l.b)));
         }
-        Entity::Polyline(_) | Entity::Polygon(_) => geo.extend(shapes::polyline(&kit, shown)),
+        Entity::Polyline(_) | Entity::Polygon(_) => geo.extend(shapes::polyline(&kit)),
         // A kind in a plane: its plane's Z after its place (docs/adr/9407 decision 20).
         Entity::Circle(c) => {
             geo.extend([
-                len("Merkez Y", c.c.x).editor(number(Field::Geometry(slot, Coord::CenterEast))),
-                len("Merkez X", c.c.y).editor(number(Field::Geometry(slot, Coord::CenterNorth))),
+                len("Merkez X", c.c.x).editor(number(Field::Geometry(slot, Coord::CenterEast))),
+                len("Merkez Y", c.c.y).editor(number(Field::Geometry(slot, Coord::CenterNorth))),
             ]);
             geo.extend(kit.plane_elevation());
             geo.push(metres("Yarıçap", c.r).editor(number(Field::Geometry(slot, Coord::Radius))));
             geo.extend(area(area_of.unwrap_or(0.0)));
         }
         Entity::Arc(a) => {
-            geo.extend([len("Merkez Y", a.c.x), len("Merkez X", a.c.y)]);
+            geo.extend([len("Merkez X", a.c.x), len("Merkez Y", a.c.y)]);
             geo.extend(kit.plane_elevation());
             geo.extend([
                 metres("Yarıçap", a.r),
@@ -386,7 +369,7 @@ pub(super) fn entity_sections(
         }
         Entity::Ellipse(el) => {
             let a = kentos_num::hypot(el.major.x, el.major.y);
-            geo.extend([len("Merkez Y", el.c.x), len("Merkez X", el.c.y)]);
+            geo.extend([len("Merkez X", el.c.x), len("Merkez Y", el.c.y)]);
             geo.extend(kit.plane_elevation());
             geo.extend([
                 metres("Büyük yarı eksen", a),
@@ -415,17 +398,17 @@ pub(super) fn entity_sections(
             geo.extend([
                 len(
                     if ray {
-                        "Başlangıç Y"
+                        "Başlangıç X"
                     } else {
-                        "Geçtiği nokta Y"
+                        "Geçtiği nokta X"
                     },
                     x.p.x,
                 ),
                 len(
                     if ray {
-                        "Başlangıç X"
+                        "Başlangıç Y"
                     } else {
-                        "Geçtiği nokta X"
+                        "Geçtiği nokta Y"
                     },
                     x.p.y,
                 ),
@@ -555,7 +538,7 @@ pub(super) fn entity_sections(
     if let Entity::Roof(r) = e {
         sections.push(roof_layers::section(&kit, &r.roof));
     }
-    if drawn && doc.settings().workspace == Some(kentos_commands::Workspace::Cad) {
+    if drawn {
         if let Some(layer) = layers.get(&base.layer_id) {
             let look = kentos_commands::resolve_look(
                 kentos_commands::OwnLook {
@@ -716,20 +699,19 @@ pub(super) fn entity_sections(
         .map(|n| n.fields.clone())
         .unwrap_or_default();
     if !fields.is_empty() {
-        let mut rows = form_rows(doc.model.settings(), &base.layer_id);
         let subtypes = layers.get(&base.layer_id).and_then(|n| n.subtypes.clone());
         let groups = layers
             .get(&base.layer_id)
             .map(|n| n.contingents.clone())
             .unwrap_or_default();
-        rows.extend(field_rows(
+        let rows = field_rows(
             &|name| Field::Attribute(slot, name.to_owned()),
             base,
             &fields,
             subtypes.as_ref(),
             &groups,
             locked,
-        ));
+        );
         sections.push(Section {
             id: "fields".into(),
             title: "Alanlar".into(),
@@ -767,19 +749,5 @@ pub(super) fn entity_sections(
         });
     }
     building_first(e, &mut sections);
-    // A CBS project's record is its values first: the fields and the other attributes above the general rows and the
-    // geometry. A CAD project keeps its drawing's order.
-    if doc.settings().project_type() == Some(kentos_commands::Workspace::Gis) {
-        attributes_first(&mut sections);
-    }
     sections
-}
-
-/// The fields and the other attributes moved to the top, in their order.
-pub(super) fn attributes_first(sections: &mut Vec<Section>) {
-    let (mut first, rest): (Vec<Section>, Vec<Section>) = std::mem::take(sections)
-        .into_iter()
-        .partition(|s| matches!(s.id.as_ref(), "fields" | "attrs"));
-    first.extend(rest);
-    *sections = first;
 }

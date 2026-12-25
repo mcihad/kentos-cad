@@ -7,8 +7,8 @@
 //! platforms are held to `fixtures/style/v1/kstil.json`; where the
 //! TypeScript leans on regular expressions this scans the text the same way.
 
-use kentos_style_core::js::number;
-use kentos_style_core::js::text::{is_space, trim};
+use kentos_formula::number;
+use kentos_formula::text::{is_space, trim};
 use serde_json::{Map, Value, json};
 
 use crate::library::{ItemKind, Source, StyleLibrary, assets_of_symbol, new_item_id};
@@ -232,7 +232,7 @@ struct Num {
     min: Option<f64>,
     /// Absent is wrong too (JavaScript's `optional: false`).
     required: bool,
-    /// An expression (`{ expr }`) is fine.
+    /// A formula (`{ expr }`) is fine.
     dd: bool,
 }
 

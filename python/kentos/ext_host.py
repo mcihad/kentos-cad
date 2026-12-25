@@ -1,4 +1,4 @@
-"""An extension's own process (plan/eklenti.md ADIM 19; docs/adr/8057 §6): ``python -m kentos.ext_host``, which KentOS
+"""An extension's own process (docs/adr/8057 §6): ``python -m kentos.ext_host``, which KentOS
 starts in the extension's own environment, one process for an extension version, and stops.
 
 JSON lines, as the console's (docs/adr/0132), with a protocol version of their own.
@@ -9,9 +9,6 @@ KentOS → process::
      "digest": "sha256:…", "source": "/…/packages/tr.ornek.imar-denetim/1.0.0", "paths": ["src"]}
     {"type": "invoke", "id": 1, "kind": "command", "local": "check-setbacks",
      "handler": "imar.logic:check_setbacks", "params": {}, "settings": {}, "document": true}
-    {"type": "invoke", "id": 2, "kind": "processing", "local": "taks", "handler": "imar.logic:taks",
-     "params": {"limit": 0.4}, "inputs": {"parcels": {"description": "…", "features": [{"uid": …, "layer": …,
-     "entity": {…}}]}}, "settings": {}, "document": false}
     {"type": "cancel", "id": 1}
     {"type": "reply", "id": 7, "ok": true, "result": …}
     {"type": "reply", "id": 7, "ok": false, "code": "…", "message": "…"}
@@ -26,10 +23,6 @@ Process → KentOS::
     {"type": "log", "id": 1, "level": "info" | "warning" | "error", "text": "…"}
     {"type": "call", "id": 7, "method": "entities", "params": {…}}
     {"type": "done", "id": 1, "ok": true, "result": {"kind": "report", "title": …, "rows": […]}}
-    {"type": "done", "id": 2, "ok": true, "result": {"kind": "outputs", "outputs": {"parcels": […]}, "summary": …}}
-    {"type": "invoke", "id": 3, "kind": "expression", "local": "ada-parsel", "handler": "imar.logic:ada_parsel",
-     "rows": [["101", "1"], ["102", "4"]]}
-    {"type": "done", "id": 3, "ok": true, "result": {"kind": "values", "values": ["101/1", "102/4"]}}
     {"type": "done", "id": 1, "ok": false, "stopped": true}
     {"type": "done", "id": 1, "ok": false, "refused": true, "message": "…"}
     {"type": "done", "id": 1, "ok": false, "unavailable": true, "message": "…"}   (ext.NotAvailable)
@@ -44,21 +37,14 @@ Process → KentOS::
   stopped by KentOS, which ends the process.
 - **What it prints** comes as ``out`` messages, at most a megabyte a run, so the channel stays clean (PY-RUN-11).
 - **The drawing** is KentOS's: ``ctx.doc`` asks KentOS for everything, which answers within the extension's grants.
-- **An İşlemler tool** gets its inputs as data (``inputs``, features as they were when the run began, each with its
-  GeoJSON shape) and its other parameters (``params``) as keyword arguments; it has no drawing. Its outputs come back
-  plain whatever library made them (``plain``): GeoJSON for shapes, ``{columns, rows}`` for rows, plain numbers and
-  lists; KentOS checks them against the tool's descriptor.
 """
 
 from __future__ import annotations
 
 import importlib
-import inspect
 import io
 import itertools
 import json
-import math
-import numbers
 import os
 import platform
 import queue
@@ -197,21 +183,6 @@ class Stream(io.TextIOBase):
         self._channel.send(message)
 
 
-def keyword_names(fn: Any) -> set[str] | None:
-    """The names ``fn`` takes as keywords; None when it takes any (``**kwargs``), none when it cannot be read."""
-    try:
-        signature = inspect.signature(fn)
-    except (TypeError, ValueError):
-        return set()
-    names: set[str] = set()
-    for p in signature.parameters.values():
-        if p.kind is inspect.Parameter.VAR_KEYWORD:
-            return None
-        if p.kind in (inspect.Parameter.POSITIONAL_OR_KEYWORD, inspect.Parameter.KEYWORD_ONLY):
-            names.add(p.name)
-    return names
-
-
 def resolve(handler: str, kind: str, local: str) -> Any:
     """The function ``module:function`` names, imported now, if it is marked as the manifest says."""
     module_name, _, path = handler.partition(":")
@@ -250,94 +221,6 @@ def result_of(value: Any) -> dict[str, Any]:
     return {"kind": "value", "value": value}
 
 
-def table(rows: list[dict[str, Any]], where: str, columns: list[Any] | None = None) -> dict[str, Any]:
-    """Rows as KentOS's table, ``{columns, rows}``: the columns in the order the rows first give them (KentOS's JSON
-    objects keep no order), each cell plain."""
-    if columns is None:
-        seen: dict[str, None] = {}
-        for row in rows:
-            seen.update(dict.fromkeys(str(k) for k in row))
-        names = list(seen)
-    else:
-        names = [str(c) for c in columns]
-    return {
-        "columns": names,
-        "rows": [
-            [plain(row.get(c), f"{where}[{i}].{c}") for c in names]
-            for i, row in enumerate({str(k): v for k, v in r.items()} for r in rows)
-        ],
-    }
-
-
-def _is_rows(value: Any) -> bool:
-    """A list of plain dicts that are not objects to write (a GeoJSON feature, an ext.NewFeature's form): rows."""
-    return (
-        isinstance(value, list)
-        and bool(value)
-        and all(isinstance(r, dict) for r in value)
-        and not any(r.get("type") == "Feature" or "geometry" in r or "source" in r for r in value)
-    )
-
-
-def plain(value: Any, where: str) -> Any:
-    """A tool's output as JSON carries it, whatever library made it: GeoJSON for a shape (``__geo_interface__``:
-    shapely, GeoPandas …), a table for rows (dicts, a DataFrame), a plain number or list for a library's own
-    (``item()``, ``tolist()``: NumPy, pandas …), a date as ISO text, a NaN or an infinity as nothing; anything else is
-    the extension's mistake, said with where it is."""
-    if value is None or isinstance(value, (bool, str)):
-        return value
-    if isinstance(value, int):
-        return value
-    if isinstance(value, float):
-        return value if math.isfinite(value) else None
-    if isinstance(value, ext.NewFeature):
-        return plain(value.to_json(), where)
-    if isinstance(value, ext.Feature):
-        return {"source": value.uid, "attrs": {}}
-    if isinstance(value, ext.FeatureInput):
-        return [{"source": f.uid, "attrs": {}} for f in value]
-    if isinstance(value, dict):
-        return {str(k): plain(v, f"{where}.{k}") for k, v in value.items()}
-    if isinstance(value, (list, tuple)):
-        if _is_rows(list(value)):
-            return table(list(value), where)
-        return [plain(v, f"{where}[{i}]") for i, v in enumerate(value)]
-    # A shape, a GeoDataFrame, a feature of any library: GeoJSON (RFC 7946), the libraries' shared interface.
-    geo = getattr(value, "__geo_interface__", None)
-    if isinstance(geo, dict):
-        return plain(geo, where)
-    # A DataFrame (pandas and the like): its columns in their order, its rows.
-    columns = getattr(value, "columns", None)
-    to_dict = getattr(value, "to_dict", None)
-    if columns is not None and callable(to_dict):
-        try:
-            rows = to_dict(orient="records")
-        except TypeError:
-            rows = None
-        if isinstance(rows, list):
-            return table(rows, where, list(columns))
-    # A library's arrays and numbers (NumPy, pandas, …) without importing them here.
-    tolist = getattr(value, "tolist", None)
-    if callable(tolist):
-        return plain(tolist(), where)
-    item = getattr(value, "item", None)
-    if callable(item):
-        return plain(item(), where)
-    isoformat = getattr(value, "isoformat", None)
-    if callable(isoformat):
-        return str(isoformat())
-    # A number of another kind (a Decimal, a Fraction): as a float; a complex one has none.
-    if isinstance(value, numbers.Number) and not isinstance(value, complex):
-        try:
-            return plain(float(value), where)  # type: ignore[arg-type]
-        except (TypeError, ValueError):
-            pass
-    raise TypeError(
-        f"{where}: {type(value).__name__} türünde bir değer çıktı olarak verilemez (sayı, metin, liste, sözlük, "
-        "ext.NewFeature, bir GeoJSON şekli ya da tablo olmalı)."
-    )
-
-
 def findings_of(value: Any) -> dict[str, Any]:
     """What an audit rule returned, as KentOS reads it: its findings in order (docs/adr/8057 §17)."""
     if value is None:
@@ -355,32 +238,6 @@ def findings_of(value: Any) -> dict[str, Any]:
     return {"kind": "findings", "findings": findings}
 
 
-def outputs_of(value: Any, ctx: ext.ProcessingContext) -> dict[str, Any]:
-    """What an İşlemler tool returned, as KentOS reads it: its outputs by name, its summary and its selection."""
-    out: dict[str, Any] = {"kind": "outputs", "outputs": {}}
-    if isinstance(value, ext.CommandResult):
-        if value.cancelled:
-            return {"kind": "outputs", "cancelled": True}
-        if value.message:
-            out["summary"] = value.message
-    elif isinstance(value, dict):
-        out["outputs"] = {str(k): plain(v, str(k)) for k, v in value.items()}
-    elif value is not None:
-        raise TypeError(
-            f"Araç {type(value).__name__} döndürdü: çıktılarını adlarıyla bir sözlükte vermeli ({{\"çıktı\": değer}})."
-        )
-    if ctx._summary is not None:
-        out["summary"] = ctx._summary
-    if ctx._select is not None:
-        out["select"] = ctx._select
-    if ctx._updates:
-        # NumPy's numbers as plain ones, as an output's values are.
-        out["update"] = [
-            {"uid": uid, "attrs": {k: plain(v, k) for k, v in attrs.items()}} for uid, attrs in ctx._updates.items()
-        ]
-    return out
-
-
 def run(channel: Channel, streams: tuple[Stream, Stream], message: dict[str, Any]) -> None:
     """One invocation, answered with its ``done``."""
     run_id = int(message.get("id", 0))
@@ -392,44 +249,12 @@ def run(channel: Channel, streams: tuple[Stream, Stream], message: dict[str, Any
     done: dict[str, Any] = {"type": "done", "id": run_id}
     try:
         kind = str(message.get("kind", ""))
+        if kind in ("processing", "expression"):
+            # KentOS leaves these parts of an extension out: nothing of theirs is imported or run.
+            raise ext.NotAvailable("KentOS eklentilerin işlem araçlarını ve ifade işlevlerini çalıştırmaz.")
         fn = resolve(str(message.get("handler", "")), kind, str(message.get("local", "")))
         link = ext._Link(channel.send, run_id, stop, channel.call)
-        if kind == "expression":
-            # A batch of rows, each a call with its arguments: one row's failure empties that row alone; how many
-            # failed and the first's words come back (KentOS writes them to the log once).
-            values: list[Any] = []
-            failed = 0
-            first = ""
-            for i, row in enumerate(message.get("rows") or []):
-                if stop.is_set():
-                    raise ext.Stopped()
-                try:
-                    values.append(plain(fn(*row), f"[{i}]"))
-                except Exception as e:  # noqa: BLE001 - a row's failure is counted, the others go on
-                    values.append(None)
-                    failed += 1
-                    if not first:
-                        first = f"{type(e).__name__}: {e}"[:500]
-            result: dict[str, Any] = {"kind": "values", "values": values}
-            if failed:
-                result.update(failed=failed, error=first)
-        elif kind == "processing":
-            # Its parameters as keyword arguments, its features as data: it has no drawing (PY-TOOL-09).
-            params = dict(message.get("params") or {})
-            pctx = ext.ProcessingContext(link, message.get("settings"), params)
-            arguments = dict(params)
-            for name, given in (message.get("inputs") or {}).items():
-                arguments[str(name)] = ext.FeatureInput(given)
-            # The layers KentOS writes the outputs to: given only to a function that names them (an agent's tool named
-            # its output layer and failed with a missing argument, 15 November 2026; docs/adr/8057 §24).
-            takes = keyword_names(fn)
-            for name, layer in (message.get("layers") or {}).items():
-                if takes is None or str(name) in takes:
-                    arguments[str(name)] = layer
-            if stop.is_set():
-                raise ext.Stopped()
-            result = outputs_of(fn(pctx, **arguments), pctx)
-        elif kind == "audit":
+        if kind == "audit":
             # The drawing's layers as data, taken when it began: a rule has no drawing, it answers findings.
             facts = ext.GisAuditFacts(dict(message.get("facts") or {}))
             if stop.is_set():
@@ -487,16 +312,13 @@ def run(channel: Channel, streams: tuple[Stream, Stream], message: dict[str, Any
 
 def failure_words(e: BaseException) -> str:
     """What a failure says: KentOS's refusal (``HostError(code, message)``) as its words and then its code, not as the
-    pair's tuple ("('capability', 'Bir İşlemler aracı …')", docs/adr/8057 §73); anything else as Python says it."""
+    pair's tuple (docs/adr/8057 §73); anything else as Python says it."""
     if isinstance(e, _native.HostError) and len(e.args) == 2 and all(isinstance(a, str) for a in e.args):
         return f"{e.args[1]} ({e.args[0]})"
     return str(e)
 
 
 def main() -> int:
-    # An extension's own process: a drawing its code opens here offers no extension's İşlemler tools (no chain of
-    # processes, no way round its declared dependencies; docs/adr/8057 §70). Its own processes inherit it.
-    os.environ["KENTOS_EXTENSION_PROCESS"] = "1"
     channel = Channel(sys.stdin.buffer, sys.stdout.buffer)
     streams = (Stream(channel, "out"), Stream(channel, "err"))
     sys.stdout, sys.stderr = streams  # type: ignore[assignment]

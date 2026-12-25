@@ -1,4 +1,4 @@
-//! An extension's examples run on the desktop (docs/adr/8057 §48, §75; PY-TOOL-23): its tools' and its audit rules',
+//! An extension's examples run on the desktop (docs/adr/8057 §48, §75; PY-TOOL-23): its audit rules',
 //! then the package's own tests (`tests/`, §87).
 //! The user's Eklentiler (Örnekleri çalıştır) and an agent's trial (`extension.workshop.trial` with `examples`) start
 //! it alike, one at a time, in the trial's place. The run itself is `kentos_extension_tools::examples`, the command
@@ -17,7 +17,7 @@ use super::{Event, msg};
 use crate::app::{App, Message};
 
 impl App {
-    /// The examples of `ext`'s tools started in the background (the trial's place: one at a time); `by_user` says the
+    /// The examples of `ext` started in the background (the trial's place: one at a time); `by_user` says the
     /// user asked (a toast and the log say how it went). The task to run, or why not.
     pub(crate) fn ext_examples_start(
         &mut self,
@@ -44,8 +44,7 @@ impl App {
             return Err((
                 "no_examples",
                 format!(
-                    "“{ext}” araçlarının, denetim kurallarının ve ifade işlevlerinin örneği, tests/ klasöründe \
-                     sınaması yok (araç tanımında examples, kuralın examples dosyası, ifadenin examples'ı; \
+                    "“{ext}” denetim kurallarının örneği, tests/ klasöründe sınaması yok (kuralın examples dosyası; \
                      tests/test_*.py, unittest)."
                 ),
             ));
@@ -82,20 +81,15 @@ impl App {
         ))
     }
 
-    /// What `ext` gives examples of: its tools' (§48), its audit rules' (§75) and its expression functions' (§78), a
-    /// rule and a function run in its version's process as Eklenti denetimi and a label run them, Durdur (`stop`) asked
+    /// What `ext` gives examples of: its audit rules' (§75), a rule run in its version's process as Eklenti denetimi runs it, Durdur (`stop`) asked
     /// while one runs; why not, when a rule's examples cannot be read or its Python cannot run now.
     fn ext_examples_of(
         &self,
         ext: &str,
         stop: &Arc<AtomicBool>,
     ) -> Result<examples::Examples, Refusal> {
-        let tools = examples::of(ext);
         let Some(registry) = self.extensions.registry.as_ref() else {
-            return Ok(examples::Examples {
-                tools,
-                ..Default::default()
-            });
+            return Ok(examples::Examples::default());
         };
         let mut rules = Vec::new();
         for (audit, read) in examples::rule_examples(registry, ext) {
@@ -113,22 +107,6 @@ impl App {
                 }),
             });
         }
-        // Its expression functions' (§78), each call in the version's process as a label calls it.
-        let mut expressions = Vec::new();
-        for entry in examples::expression_examples(registry, ext) {
-            let job = self
-                .pool_job(ext, &entry.id, &entry.handler)
-                .map_err(|why| ("not_ready", why))?;
-            let stop = Arc::clone(stop);
-            expressions.push(examples::Expression {
-                id: format!("ext.{ext}.{}", entry.id),
-                title: entry.title.clone().unwrap_or_else(|| entry.id.clone()),
-                examples: entry.examples,
-                run: Box::new(move |invoke| {
-                    job.run(invoke, RULE_TIMEOUT, &|| stop.load(Ordering::Relaxed))
-                }),
-            });
-        }
         // The package's own tests (§87), in the installed package with its environment's Python.
         let tests = registry.package_dir(ext).and_then(|dir| {
             let python = self.ext_python()?;
@@ -136,12 +114,7 @@ impl App {
                 examples::package_tests::environment_python(registry, ext, &python).ok()?;
             examples::PackageTests::of(&dir, interpreter)
         });
-        Ok(examples::Examples {
-            tools,
-            rules,
-            expressions,
-            tests,
-        })
+        Ok(examples::Examples { rules, tests })
     }
 
     /// The user's run of the examples ended: how it went in a toast, each failed example in the extension's log.

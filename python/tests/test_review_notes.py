@@ -16,7 +16,7 @@ NOTE = "0192f5b0-5000-7000-8000-0000000000aa"
 
 class ReviewNotes(unittest.TestCase):
     def test_a_note_goes_stale_and_taking_the_difference_makes_it_current(self) -> None:
-        doc = cad.Document.new("İnceleme", workspace="cad", drawing_unit="m")
+        doc = cad.Document.new("İnceleme", drawing_unit="m")
         line = cad.line.create(doc, layer_id=doc.active_layer, a=(0, 0), b=(4, 0))
         with tempfile.TemporaryDirectory() as folder:
             saved = Path(folder) / "rev-a.kcad"
@@ -51,7 +51,7 @@ class ReviewNotes(unittest.TestCase):
             self.assertEqual(notes.notes[0].note.replies[0].text, "Düzeltildi.")
 
     def test_refusals_come_back_with_their_codes_and_write_nothing(self) -> None:
-        doc = cad.Document.new("Retler", workspace="cad", drawing_unit="m")
+        doc = cad.Document.new("Retler", drawing_unit="m")
         before = doc.info()
         with self.assertRaises(cad.CommandError) as refused:
             cad.review.notes.edit(doc, change=cad.AddReviewNoteOp(text=" boşluklu"))

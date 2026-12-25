@@ -11,7 +11,6 @@ from typing import TYPE_CHECKING, Any  # noqa: F401
 from ._runtime import CommandNote, LocalCommand, Outcome, UNSET, Unset, _opt  # noqa: F401
 from .protocol import Expected  # noqa: F401
 from .types import (  # noqa: F401
-    AreaRules,
     Coord,
     CoordLike,
     LineType,
@@ -34,8 +33,7 @@ class _PolygonCreate(LocalCommand[PolygonCreate, PolygonCreated, PolygonPlan]):
     köşeleri, isteğe bağlı yay değerleri ve delikleriyle bir kapalı alan ekler; tek geri
     alma adımıdır. Katman girdide açıkça verilir: kilitli katmana yazılmaz, gizli
     katmana uyarıyla yazılır. expectedRevision verilmişse ve çizim o sürümde değilse
-    hiçbir şey yazılmaz, sonuç conflict olur. Yerel çizim izin istemez; bulut projesine
-    değişiklik project.changes ile gider.
+    hiçbir şey yazılmaz, sonuç conflict olur.
     """
     __slots__ = ()
     id = "cad.polygon.create"
@@ -61,7 +59,6 @@ class _PolygonCreate(LocalCommand[PolygonCreate, PolygonCreated, PolygonPlan]):
         label: str | None | Unset = UNSET,
         line_type: LineType | LineTypeName | None | Unset = UNSET,
         line_weight: float | None | Unset = UNSET,
-        rules: AreaRules | None | Unset = UNSET,
         symbol: str | None | Unset = UNSET,
         wipeout: Wipeout | None | Unset = UNSET,
         request_id: str | None = None,
@@ -71,8 +68,7 @@ class _PolygonCreate(LocalCommand[PolygonCreate, PolygonCreated, PolygonPlan]):
         değerleri ve delikleriyle bir kapalı alan ekler; tek geri alma adımıdır. Katman
         girdide açıkça verilir: kilitli katmana yazılmaz, gizli katmana uyarıyla yazılır.
         expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç
-        conflict olur. Yerel çizim izin istemez; bulut projesine değişiklik project.changes
-        ile gider.
+        conflict olur.
 
         Args:
             doc: The drawing it works on.
@@ -80,7 +76,7 @@ class _PolygonCreate(LocalCommand[PolygonCreate, PolygonCreated, PolygonPlan]):
             pts: Corners of the outer ring in order: x east (Y), y north (X), in the
                 project's units (m), float64. At least 3; the first is not repeated. An area with Zs gives every corner a
                 finite `z` and its holes theirs, one without gives none (docs/adr/9407 §1, decision 35). Unit: length.
-            attrs: GIS attributes, text in v1. Absent: none.
+            attrs: Attributes, text in v1. Absent: none.
             bulges: One bulge per edge, the closing edge (last corner → first) last:
                 tan(θ/4) of the edge's included angle, positive counter-clockwise, 0
                 straight. Absent: every edge is straight. Unit: 1.
@@ -97,8 +93,6 @@ class _PolygonCreate(LocalCommand[PolygonCreate, PolygonCreated, PolygonPlan]):
             line_weight: Its own line weight, paper mm (`EntityBase.line_weight`, 0 the
                 thinnest, at most 100; docs/adr/0139): what the tools give a new
                 object from the current weight. Absent: the layer's (katmana göre). Unit: paper-mm.
-            rules: Çakışma and Topoloji (docs/adr/0162, 0622 §9): what the new area must not overlap and whether it shares
-                corners with its neighbours. Absent: written as given.
             symbol: Its own symbol, a library item's id (`EntityBase.symbol`), drawn
                 instead of its layer's style: an object template's (docs/adr/0176).
                 The id is not looked up: the libraries are the host's. Absent: the
@@ -128,7 +122,6 @@ class _PolygonCreate(LocalCommand[PolygonCreate, PolygonCreated, PolygonPlan]):
             label=label,
             line_type=line_type,
             line_weight=line_weight,
-            rules=rules,
             symbol=symbol,
             wipeout=wipeout,
         ), request_id=request_id, expected=expected)
@@ -148,7 +141,6 @@ class _PolygonCreate(LocalCommand[PolygonCreate, PolygonCreated, PolygonPlan]):
         label: str | None | Unset = UNSET,
         line_type: LineType | LineTypeName | None | Unset = UNSET,
         line_weight: float | None | Unset = UNSET,
-        rules: AreaRules | None | Unset = UNSET,
         symbol: str | None | Unset = UNSET,
         wipeout: Wipeout | None | Unset = UNSET,
     ) -> PolygonPlan:
@@ -166,7 +158,6 @@ class _PolygonCreate(LocalCommand[PolygonCreate, PolygonCreated, PolygonPlan]):
             label=label,
             line_type=line_type,
             line_weight=line_weight,
-            rules=rules,
             symbol=symbol,
             wipeout=wipeout,
         ))
@@ -186,7 +177,6 @@ class _PolygonCreate(LocalCommand[PolygonCreate, PolygonCreated, PolygonPlan]):
         label: str | None | Unset = UNSET,
         line_type: LineType | LineTypeName | None | Unset = UNSET,
         line_weight: float | None | Unset = UNSET,
-        rules: AreaRules | None | Unset = UNSET,
         symbol: str | None | Unset = UNSET,
         wipeout: Wipeout | None | Unset = UNSET,
     ) -> list[CommandNote]:
@@ -204,7 +194,6 @@ class _PolygonCreate(LocalCommand[PolygonCreate, PolygonCreated, PolygonPlan]):
             label=label,
             line_type=line_type,
             line_weight=line_weight,
-            rules=rules,
             symbol=symbol,
             wipeout=wipeout,
         ))
@@ -224,7 +213,6 @@ class _PolygonCreate(LocalCommand[PolygonCreate, PolygonCreated, PolygonPlan]):
         label: str | None | Unset = UNSET,
         line_type: LineType | LineTypeName | None | Unset = UNSET,
         line_weight: float | None | Unset = UNSET,
-        rules: AreaRules | None | Unset = UNSET,
         symbol: str | None | Unset = UNSET,
         wipeout: Wipeout | None | Unset = UNSET,
         op: str = "execute",
@@ -247,7 +235,6 @@ class _PolygonCreate(LocalCommand[PolygonCreate, PolygonCreated, PolygonPlan]):
             label=label,
             line_type=line_type,
             line_weight=line_weight,
-            rules=rules,
             symbol=symbol,
             wipeout=wipeout,
         ), op=op, request_id=request_id, expected=expected)
@@ -287,7 +274,6 @@ class _PolygonRegular(LocalCommand[RegularPolygonCreate, PolygonCreated, Polygon
         label: str | None | Unset = UNSET,
         line_type: LineType | LineTypeName | None | Unset = UNSET,
         line_weight: float | None | Unset = UNSET,
-        rules: AreaRules | None | Unset = UNSET,
         symbol: str | None | Unset = UNSET,
         z: float | None | Unset = UNSET,
         request_id: str | None = None,
@@ -310,7 +296,6 @@ class _PolygonRegular(LocalCommand[RegularPolygonCreate, PolygonCreated, Polygon
             label:
             line_type:
             line_weight: Unit: paper-mm.
-            rules: Çakışma and Topoloji, as `cad.polygon.create`'s (docs/adr/0622 §9). Absent: written as made.
             symbol:
             z: Its Z, metres: every corner's, the level of the plane it lies in (docs/adr/9407 decision 47). Absent: none (an XY object). Unit: elevation.
             request_id: Names this write: sent again with the same call it is answered as
@@ -335,7 +320,6 @@ class _PolygonRegular(LocalCommand[RegularPolygonCreate, PolygonCreated, Polygon
             label=label,
             line_type=line_type,
             line_weight=line_weight,
-            rules=rules,
             symbol=symbol,
             z=z,
         ), request_id=request_id, expected=expected)
@@ -354,7 +338,6 @@ class _PolygonRegular(LocalCommand[RegularPolygonCreate, PolygonCreated, Polygon
         label: str | None | Unset = UNSET,
         line_type: LineType | LineTypeName | None | Unset = UNSET,
         line_weight: float | None | Unset = UNSET,
-        rules: AreaRules | None | Unset = UNSET,
         symbol: str | None | Unset = UNSET,
         z: float | None | Unset = UNSET,
     ) -> PolygonPlan:
@@ -371,7 +354,6 @@ class _PolygonRegular(LocalCommand[RegularPolygonCreate, PolygonCreated, Polygon
             label=label,
             line_type=line_type,
             line_weight=line_weight,
-            rules=rules,
             symbol=symbol,
             z=z,
         ))
@@ -390,7 +372,6 @@ class _PolygonRegular(LocalCommand[RegularPolygonCreate, PolygonCreated, Polygon
         label: str | None | Unset = UNSET,
         line_type: LineType | LineTypeName | None | Unset = UNSET,
         line_weight: float | None | Unset = UNSET,
-        rules: AreaRules | None | Unset = UNSET,
         symbol: str | None | Unset = UNSET,
         z: float | None | Unset = UNSET,
     ) -> list[CommandNote]:
@@ -407,7 +388,6 @@ class _PolygonRegular(LocalCommand[RegularPolygonCreate, PolygonCreated, Polygon
             label=label,
             line_type=line_type,
             line_weight=line_weight,
-            rules=rules,
             symbol=symbol,
             z=z,
         ))
@@ -426,7 +406,6 @@ class _PolygonRegular(LocalCommand[RegularPolygonCreate, PolygonCreated, Polygon
         label: str | None | Unset = UNSET,
         line_type: LineType | LineTypeName | None | Unset = UNSET,
         line_weight: float | None | Unset = UNSET,
-        rules: AreaRules | None | Unset = UNSET,
         symbol: str | None | Unset = UNSET,
         z: float | None | Unset = UNSET,
         op: str = "execute",
@@ -448,7 +427,6 @@ class _PolygonRegular(LocalCommand[RegularPolygonCreate, PolygonCreated, Polygon
             label=label,
             line_type=line_type,
             line_weight=line_weight,
-            rules=rules,
             symbol=symbol,
             z=z,
         ), op=op, request_id=request_id, expected=expected)

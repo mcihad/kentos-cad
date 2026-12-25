@@ -1,5 +1,5 @@
 //! The construction helpers as one product command (docs/adr/0622 §9, TODOS.md `UX-14`): Paralel çizgi, Dik in, Dik
-//! çık, İki daireye teğet, Dördüncü köşe, Menzil halkaları, Ara nokta, Kesişim noktası and the construction line's
+//! çık, İki daireye teğet, Dördüncü köşe, Ara nokta, Kesişim noktası and the construction line's
 //! Açıortay and Paralel. The caller gives what the user gives (points, distances, bearings, circles); the command
 //! computes the objects with the shared core and writes them as `cad.entities.create` writes, one undo step named
 //! after the tool. The tools write through it; Python and an agent ask the same.
@@ -165,19 +165,6 @@ pub enum Construction {
         #[serde(default)]
         area: bool,
     },
-    /// Menzil halkaları: `count` rings at `spacing` round `centre`, and `rays` from it to the outer one, the first due
-    /// north.
-    RangeRings {
-        #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
-        centre: Vec2,
-        #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
-        spacing: f64,
-        #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
-        count: u32,
-        #[serde(default)]
-        #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
-        rays: u32,
-    },
     /// Ara nokta: points on the line from `a` to `b`: in `parts` equal parts, at `distances` from `a`, or at `ratios`
     /// of the way (one of them).
     PointsBetween {
@@ -225,7 +212,7 @@ pub enum Construction {
 /// `cad.constructions.create`'s input: the construction, the layer and the look its objects take.
 ///
 /// Refusals, in this order: `not_finite` (a point or a number), `invalid_distance` (a side, a radius, a spacing not
-/// above zero where one is needed), `invalid_count` (parts, rings or rays out of range), `degenerate_shape` (points
+/// above zero where one is needed), `invalid_count` (parts out of range), `degenerate_shape` (points
 /// that fall together or lie on a line where they must not, a reference of no length, a centre given as the point),
 /// `no_intersection` (no tangent, no meeting), then `cad.entities.create`'s.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

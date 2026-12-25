@@ -193,7 +193,7 @@ fn a_fence_that_crosses_nothing_or_only_a_locked_line_says_so() {
     );
 }
 
-/// Quick mode (every visible edge) erases what no boundary cuts, as AutoCAD's quick TRIM (docs/adr/0294); with
+/// Quick mode (every visible edge) erases what no boundary cuts (docs/adr/0294); with
 /// chosen boundaries the fence leaves it and says why.
 #[test]
 fn a_fence_erases_a_boundaryless_line_in_quick_mode_and_leaves_it_with_chosen_boundaries() {

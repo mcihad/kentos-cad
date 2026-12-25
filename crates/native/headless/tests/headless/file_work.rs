@@ -1,4 +1,4 @@
-//! Files planned and written, blocks, DXF, GeoPackage and project packages (headless.rs holds their helpers; plan/bakim.md BK-40.)
+//! Files planned and written, blocks, DXF and project packages (headless.rs holds their helpers.)
 
 use super::*;
 
@@ -138,8 +138,7 @@ fn a_file_is_planned_without_writing_and_written_whole() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// A millimetre's detail on real coordinates (plan/cad.md `CAD-DATA-25`,
-/// docs/specs/numeric-policy.md §7): a 1 mm square and two 1 mm lines in
+/// A millimetre's detail on real coordinates (docs/specs/numeric-policy.md §7): a 1 mm square and two 1 mm lines in
 /// TUREF / TM33, 4 412 km north. The square measures what its own corners
 /// give, worked out here from their differences (exact in float64: the
 /// corners are within a factor of two of each other); the trim meets the
@@ -428,13 +427,9 @@ fn dxf_hatches_go_round() {
             name: "Tarama".into(),
             srid: 0,
             plot_scale: 100.0,
-            workspace: Workspace::Cad,
             drawing_font: DrawingFont::Barlow,
-            province: None,
             drawing_unit: None,
-            annotation: None,
-            cad_work: None,
-            heights: None,
+            building: false,
         })
         .expect("a new project");
         let input = root.join("in").join(format!("{name}.dxf"));
@@ -509,199 +504,22 @@ fn constraints_are_said_not_written_to_dxf() {
 }
 
 #[test]
-fn a_geopackage_goes_in_and_out_keeping_ids_values_and_arcs() {
-    // docs/adr/0502: another GIS program's file into a drawing, the drawing out as a GeoPackage, that into another
-    // drawing: the same objects with the same lasting ids; plan writes nothing; the refusals.
-    let dir = scratch("gpkg");
-    let src = format!(
-        "{}/../../../fixtures/geopackage/v1/qgis.gpkg",
-        env!("CARGO_MANIFEST_DIR")
-    );
-    let mut s = new_drawing();
-    let took = s
-        .call(json!({ "command": "file.import.gpkg", "input": { "path": src } }))
-        .expect("answers");
-    assert_eq!(took["status"], "completed", "{took}");
-    assert_eq!(took["output"]["objects"], 10, "{took}");
-    let first = objects_by_uid(&s);
-    let out = dir.join("teslim.gpkg");
-    let p = out.display().to_string();
-    let planned = s
-        .call(json!({ "command": "file.export.gpkg", "op": "plan", "input": { "path": p } }))
-        .expect("answers");
-    assert_eq!(planned["status"], "completed", "{planned}");
-    assert!(!out.exists());
-    let written = s
-        .call(json!({ "command": "file.export.gpkg", "input": { "path": p } }))
-        .expect("answers");
-    assert_eq!(written["status"], "completed", "{written}");
-    assert_eq!(
-        written["output"]["tables"].as_array().map(Vec::len),
-        Some(6),
-        "{written}"
-    );
-    assert!(
-        written["warnings"].as_array().is_some_and(Vec::is_empty),
-        "{written}"
-    );
-    assert!(out.exists());
-    let again = s
-        .call(json!({ "command": "file.export.gpkg", "input": { "path": p } }))
-        .expect("answers");
-    assert_eq!(again["error"]["code"], "file_exists", "{again}");
-    let unknown = s
-        .call(json!({ "command": "file.export.gpkg", "input": { "path": p, "layers": ["yok"], "overwrite": true } }))
-        .expect("answers");
-    assert_eq!(unknown["error"]["code"], "layer_not_found", "{unknown}");
-    let mut t = new_drawing();
-    let back = t
-        .call(json!({ "command": "file.import.gpkg", "input": { "path": p } }))
-        .expect("answers");
-    assert_eq!(back["status"], "completed", "{back}");
-    let second = objects_by_uid(&t);
-    assert_eq!(first.len(), second.len());
-    for (uid, a) in &first {
-        let b = second
-            .get(uid)
-            .unwrap_or_else(|| panic!("{uid} geri gelmedi"));
-        // An arc's bulge goes out through its middle point and back: within a few units in the last place.
-        let (sa, sb) = (a.to_string(), b.to_string());
-        if sa != sb {
-            let (ea, eb) = (&a["entity"], &b["entity"]);
-            assert_eq!(ea["kind"], eb["kind"], "{uid}");
-            assert_eq!(ea["attrs"], eb["attrs"], "{uid}");
-            assert_eq!(ea["pts"], eb["pts"], "{uid}");
-            for (x, y) in ea["bulges"]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .zip(eb["bulges"].as_array().into_iter().flatten())
-            {
-                let (x, y) = (x.as_f64().expect("bulge"), y.as_f64().expect("bulge"));
-                assert!((x - y).abs() <= 1e-12, "{uid}: {x} ≠ {y}");
-            }
-        }
-    }
-    if std::env::var_os("KENTOS_WRITE_GPKG").is_some() {
-        let keep = format!(
-            "{}/../../../fixtures/geopackage/v1/kentos-export.gpkg",
-            env!("CARGO_MANIFEST_DIR")
-        );
-        std::fs::copy(&out, keep).expect("copied");
-    }
-}
-
-#[test]
-fn a_geopackage_carries_its_relations_and_styles_both_ways() {
-    // docs/adr/0627 §6, §7: another GIS program's relation and default style into a drawing (a reference field and a
-    // relation, the layer's look), the drawing out as a GeoPackage (the relation KentOS's related table with its
-    // document, the look that program's default style), that into another drawing: the same relation, field values
-    // and look.
-    let dir = scratch("gpkg-profile");
-    let src = format!(
-        "{}/../../../fixtures/geopackage/v1/profil-qgis.gpkg",
-        env!("CARGO_MANIFEST_DIR")
-    );
-    let mut s = new_drawing();
-    let took = s
-        .call(json!({ "command": "file.import.gpkg", "input": { "path": src } }))
-        .expect("answers");
-    assert_eq!(took["status"], "completed", "{took}");
-    assert_eq!(
-        took["output"]["relations"],
-        json!(["parsel-malik"]),
-        "{took}"
-    );
-    assert_eq!(took["output"]["styles"], 1, "{took}");
-    let first = objects_by_uid(&s);
-    let out = dir.join("profil.gpkg");
-    let p = out.display().to_string();
-    let written = s
-        .call(json!({ "command": "file.export.gpkg", "input": { "path": p } }))
-        .expect("answers");
-    assert_eq!(written["status"], "completed", "{written}");
-    assert_eq!(
-        written["output"]["relations"],
-        json!([{ "mapping": "parsel_malik", "base": "parsel", "related": "malik", "rows": 4 }]),
-        "{written}"
-    );
-    assert_eq!(written["output"]["styles"], 1, "{written}");
-    let mut t = new_drawing();
-    let back = t
-        .call(json!({ "command": "file.import.gpkg", "input": { "path": p } }))
-        .expect("answers");
-    assert_eq!(back["status"], "completed", "{back}");
-    assert_eq!(
-        back["output"]["relations"],
-        json!(["parsel-malik"]),
-        "{back}"
-    );
-    assert_eq!(back["output"]["styles"], 1, "{back}");
-    // The relation's field holds the same owners' ids, the objects their own.
-    let second = objects_by_uid(&t);
-    assert_eq!(first.len(), second.len());
-    for (uid, a) in &first {
-        let b = second
-            .get(uid)
-            .unwrap_or_else(|| panic!("{uid} geri gelmedi"));
-        assert_eq!(a["entity"]["attrs"], b["entity"]["attrs"], "{uid}");
-    }
-    if std::env::var_os("KENTOS_WRITE_GPKG").is_some() {
-        let keep = format!(
-            "{}/../../../fixtures/geopackage/v1/kentos-profil.gpkg",
-            env!("CARGO_MANIFEST_DIR")
-        );
-        std::fs::copy(&out, keep).expect("copied");
-    }
-}
-
-#[test]
 fn a_project_is_packed_with_its_files_and_opens_where_the_folder_goes() {
-    // docs/adr/0506: a bound GeoPackage, a linked picture (relative to the project's folder), a raster with its world
-    // file, a missing file and a database's table; the package copies the files once each, rewrites the links, says
-    // what it left; moved elsewhere and opened, the bound layer finds its copy again and matches it.
+    // docs/adr/0506: a linked picture (relative to the project's folder), a raster with its world file, a missing file
+    // and the links of an earlier project's bound layers; the package copies the files once each, rewrites their
+    // links, says what it left; moved elsewhere and opened, the pictures are found beside it.
     let fixtures = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../fixtures");
     let dir = scratch("package");
     let work = dir.join("is");
     std::fs::create_dir_all(work.join("foto")).expect("folders");
-    let gpkg = work.join("kadastro.gpkg");
-    std::fs::copy(fixtures.join("geopackage/v1/qgis.gpkg"), &gpkg).expect("copied");
     std::fs::copy(
         fixtures.join("interaction/v1/logo.png"),
         work.join("foto/logo.png"),
     )
     .expect("copied");
-    // The project's own profile and mapping beside the project file (docs/adr/0558): copied byte for byte under
-    // `profiller/`; another file, a folder inside it and a file that cannot be read are not.
-    let profiles = fixtures.join("profiles/v1/files");
-    std::fs::create_dir_all(work.join("profiller/eski")).expect("folders");
-    for (from, to) in [
-        ("park-bahce.profil.json", "park-bahce.profil.json"),
-        ("sivas-bel.eslem.json", "sivas-bel.eslem.json"),
-        ("peyzaj.profil.json", "eski/peyzaj.profil.json"),
-        ("bozuk.json", "notlar.txt"),
-    ] {
-        std::fs::copy(profiles.join(from), work.join("profiller").join(to)).expect("copied");
-    }
-    #[cfg(unix)]
-    let unreadable = {
-        use std::os::unix::fs::PermissionsExt;
-        let path = work.join("profiller/kilitli.profil.json");
-        std::fs::copy(profiles.join("peyzaj.profil.json"), &path).expect("copied");
-        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o000)).expect("locked");
-        // A process that may read it anyway (root) leaves nothing out: the test then expects the copy.
-        std::fs::File::open(&path).is_err()
-    };
-    #[cfg(not(unix))]
-    let unreadable = false;
-    // Bound layers are a map's delivery, not a CBS project's (docs/adr/9196 §2).
-    let mut s = drawing_of(Workspace::Cad);
-    let linked = s
-        .call(json!({ "command": "cad.sources.edit", "input": { "edit": {
-            "kind": "link", "path": gpkg.display().to_string(), "table": "parsel" } } }))
-        .expect("answers");
-    assert_eq!(linked["status"], "completed", "{linked}");
-    // Pictures and a database's link: written into the drawing as a project file keeps them.
+    let mut s = new_drawing();
+    let other = drawing_layer(&mut s);
+    // Pictures and the bound layers' links: written into the drawing as a project file keeps them.
     let mut snapshot = serde_json::to_value(s.document().to_snapshot_v2()).expect("json");
     let layer = snapshot["activeLayer"].clone();
     let raster = fixtures
@@ -727,15 +545,20 @@ fn a_project_is_packed_with_its_files_and_opens_where_the_folder_goes() {
             0x3000 + k
         )));
     }
-    let mut db = snapshot["settings"]["sources"][0].clone();
-    db["id"] = json!("kaynak-2");
-    db["kind"] = json!("postgis");
-    db["path"] = json!("postgresql://cbs@veri.belediye.local/kent");
-    db["layer"] = json!("cizim");
-    snapshot["settings"]["sources"]
-        .as_array_mut()
-        .expect("sources")
-        .push(db);
+    let gpkg = work.join("kadastro.gpkg").display().to_string();
+    let link = |id: &str, kind: &str, path: &str, layer: &Value| {
+        json!({ "id": id, "kind": kind, "path": path, "table": "parsel", "layer": layer,
+                "revision": "a".repeat(64), "digest": "b".repeat(64), "writable": false })
+    };
+    snapshot["settings"]["sources"] = json!([
+        link("kaynak-1", "geopackage", &gpkg, &layer),
+        link(
+            "kaynak-2",
+            "postgis",
+            "postgresql://cbs@veri.belediye.local/kent",
+            &json!(other)
+        ),
+    ]);
     let typed: kentos_commands::DocumentSnapshotV2 =
         serde_json::from_value(snapshot).expect("a snapshot");
     let project = work.join("proje.kcad");
@@ -768,21 +591,11 @@ fn a_project_is_packed_with_its_files_and_opens_where_the_folder_goes() {
             )
         })
         .collect();
-    let mut want: Vec<(String, String, u64)> = vec![
+    let want: Vec<(String, String, u64)> = vec![
         ("veri/logo.png".into(), "picture".into(), 2),
         ("veri/rgb.png".into(), "picture".into(), 1),
         ("veri/rgb.pgw".into(), "sidecar".into(), 1),
-        ("veri/kadastro.gpkg".into(), "source".into(), 1),
     ];
-    if !unreadable {
-        want.push(("profiller/kilitli.profil.json".into(), "profile".into(), 0));
-    }
-    want.push((
-        "profiller/park-bahce.profil.json".into(),
-        "profile".into(),
-        0,
-    ));
-    want.push(("profiller/sivas-bel.eslem.json".into(), "mapping".into(), 0));
     assert_eq!(files, want, "{done}");
     let left: Vec<String> = done["output"]["left"]
         .as_array()
@@ -796,66 +609,23 @@ fn a_project_is_packed_with_its_files_and_opens_where_the_folder_goes() {
             )
         })
         .collect();
-    let mut want_left = vec![
+    let want_left = vec![
         "missing:/yok/kayip.jpg".to_owned(),
+        format!("kept:{gpkg}"),
         "database:postgresql://cbs@veri.belediye.local/kent".to_owned(),
     ];
-    if unreadable {
-        want_left.push(format!(
-            "unreadable:{}",
-            work.join("profiller/kilitli.profil.json").display()
-        ));
-    }
     assert_eq!(left, want_left);
     assert_eq!(done["warnings"][0]["code"], "package_left", "{done}");
     for f in &files {
         assert!(out.join(&f.0).is_file(), "{}", f.0);
     }
-    // The profiles are the sources' bytes, the folder's other files are not in the package.
-    for name in ["park-bahce.profil.json", "sivas-bel.eslem.json"] {
-        assert_eq!(
-            std::fs::read(out.join("profiller").join(name)).expect("copy"),
-            std::fs::read(profiles.join(name)).expect("source"),
-            "{name} byte for byte"
-        );
-    }
-    assert!(!out.join("profiller/notlar.txt").exists());
-    assert!(!out.join("profiller/eski").exists());
     let again = s
         .call(json!({ "command": "file.package", "input": input }))
         .expect("answers");
     assert_eq!(again["error"]["code"], "file_exists", "{again}");
-    // The folder moved and the old data gone: the bound layer finds its copy by its relative path.
     let moved = dir.join("baska-bilgisayar");
     std::fs::rename(&out, &moved).expect("moved");
-    std::fs::remove_file(&gpkg).expect("old data gone");
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let _ = std::fs::set_permissions(
-            work.join("profiller/kilitli.profil.json"),
-            std::fs::Permissions::from_mode(0o644),
-        );
-    }
-    let mut opened = Session::open(&moved.join("kadastro.kcad")).expect("opens");
-    assert_eq!(opened.located().moved.len(), 1, "{:?}", opened.located());
-    let state = opened
-        .call(json!({ "command": "cad.sources.describe", "input": {} }))
-        .expect("answers");
-    let link = &state["output"]["links"][0];
-    assert_eq!(
-        (
-            link["found"].clone(),
-            link["changed"].clone(),
-            link["edited"].clone()
-        ),
-        (json!(true), json!(false), json!(false)),
-        "{state}"
-    );
-    assert_eq!(
-        link["link"]["path"],
-        moved.join("veri/kadastro.gpkg").display().to_string()
-    );
+    let opened = Session::open(&moved.join("kadastro.kcad")).expect("opens");
     let pictures: Vec<String> = opened
         .document()
         .to_snapshot_v2()
@@ -878,32 +648,6 @@ fn a_project_is_packed_with_its_files_and_opens_where_the_folder_goes() {
             "veri/rgb.png"
         ]
     );
-    // Where the folder went the project's profiles and mapping are beside the project file again (docs/adr/0558).
-    let listed = opened
-        .call(json!({ "command": "cad.profiles.list", "input": {
-            "drawing": moved.join("kadastro.kcad").display().to_string() } }))
-        .expect("answers");
-    let kept: Vec<(String, String, bool)> = listed["output"]["items"]
-        .as_array()
-        .expect("items")
-        .iter()
-        .filter(|i| i["source"] == "project")
-        .map(|i| {
-            (
-                i["name"].as_str().unwrap_or_default().to_owned(),
-                i["kind"].as_str().unwrap_or_default().to_owned(),
-                i.get("problem").is_none(),
-            )
-        })
-        .collect();
-    let mut want_kept: Vec<(String, String, bool)> = Vec::new();
-    if !unreadable {
-        // The locked file holds the `peyzaj` profile under another name: listed, with its problem.
-        want_kept.push(("kilitli".into(), "profile".into(), false));
-    }
-    want_kept.push(("park-bahce".into(), "profile".into(), true));
-    want_kept.push(("sivas-bel".into(), "mapping".into(), true));
-    assert_eq!(kept, want_kept, "{listed}");
     let refused = s
         .call(json!({ "command": "file.package", "input": { "path": "goreli/klasor" } }))
         .expect("answers");
@@ -1058,13 +802,9 @@ fn arch_dxf_goes_round() {
         name: "Geri".into(),
         srid: 0,
         plot_scale: 50.0,
-        workspace: Workspace::Cad,
         drawing_font: DrawingFont::Barlow,
-        province: None,
         drawing_unit: None,
-        annotation: None,
-        cad_work: None,
-        heights: None,
+        building: false,
     })
     .expect("a new project");
     let answer = back

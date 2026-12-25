@@ -12,7 +12,7 @@ Scenario lines, one per line; a line starting with '#' and anything after ' #' i
                           a fast hand's wheel: N notches GAP ms apart with no wait between, then pictures of the
                           region (the drawing area; the whole screen when not given) every 50 ms while it changes,
                           OUT_DIR/NAME-<ms>.png, until it holds still 400 ms or 6 s pass; prints when the last change
-                          came after the last notch (plan/render.md RM-01)
+                          came after the last notch
   key SPEC                Return, Escape, Home, F8, ctrl+a, shift+Tab …
   type TEXT               the text as keystrokes (Turkish letters too)
   shot NAME               the screen as OUT_DIR/NAME.png
@@ -131,7 +131,7 @@ def grab(region=None):
     return root.get_image(x0, y0, x1 - x0, y1 - y0, X.ZPixmap, 0xffffffff).data
 
 def burst(x, y, notches, gap, name, region=None):
-    # A fast hand's wheel (plan/render.md RM-01): the notches without the 40 ms each button() waits, the region watched
+    # A fast hand's wheel: the notches without the 40 ms each button() waits, the region watched
     # from before the first notch, between the notches and after the last, until it holds still 400 ms with the app
     # idle (under a quarter of a core) or 10 s pass. A picture of each change, named by its time from the first notch.
     move(x, y)
@@ -309,7 +309,7 @@ for raw in open(sys.argv[1], encoding="utf-8"):
     elif word == "shot":
         sync(300); shot(a[0])
     elif word == "fit":
-        # The last four words, when all numbers, are the region: "fit Tampon — KentOS GIS 1440 0 1440 900".
+        # The last four words, when all numbers, are the region: "fit Dosya — KentOS Mimari 1440 0 1440 900".
         words = rest.split()
         if len(words) > 4 and all(v.lstrip("-").isdigit() for v in words[-4:]):
             fit(" ".join(words[:-4]), tuple(int(v) for v in words[-4:]))
@@ -345,8 +345,7 @@ for raw in open(sys.argv[1], encoding="utf-8"):
         sync()
         cpu(rest.strip())
     elif word == "memory":
-        # The app's resident memory now, of it the heap, and its peak since it started (Linux), under the name given
-        # (plan/render.md RM-19).
+        # The app's resident memory now, of it the heap, and its peak since it started (Linux), under the name given.
         sync()
         status = {}
         for entry in open(f"/proc/{app_pid()}/status"):

@@ -61,14 +61,11 @@ impl Tool for PickPoint {
         self.title
     }
 
-    /// “Poligon hesabı: Başlangıç noktası (A): haritada bir nokta gösterin ya
-    /// da Y,X yazın [Vazgeç (Esc)]”; without a title (a processing tool's
+    /// “Poligon hesabı: Başlangıç noktası (A): çizimde bir nokta gösterin ya
+    /// da X,Y yazın [Vazgeç (Esc)]”; without a title (a processing tool's
     /// point) the field's name leads.
     fn prompt(&self) -> Prompt {
-        let step = format!(
-            "{}: haritada bir nokta gösterin ya da Y,X yazın",
-            self.field
-        );
+        let step = format!("{}: çizimde bir nokta gösterin ya da X,Y yazın", self.field);
         let prompt = if self.title.is_empty() {
             Prompt::untitled(step)
         } else {

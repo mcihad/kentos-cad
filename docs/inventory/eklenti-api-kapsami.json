@@ -8,15 +8,9 @@
     "kek": "Komut satırı: kentos kek <alt komut>",
     "python": "Python kitaplığı: modül:ad (python/kentos/<modül>.py)",
     "ajan": "Ajan ve MCP aracı (Asistan, bağlı ajan, MCP sunucusu)",
-    "katalog": "Katalog sunucusunun HTTP ucu: /v1/extension-catalogs sonrası",
-    "basliksiz": "Masaüstü açık değilken: yüzey:ad",
-    "web": "Web arayüzü",
-    "mobil": "Mobil uygulama"
+    "basliksiz": "Masaüstü açık değilken: yüzey:ad"
   },
-  "absent": {
-    "web": "Web arayüzündeki işler bekletiliyor (ADR 0228): eklentiler masaüstünde ve başsız çalışır.",
-    "mobil": "KentOS'un mobil uygulaması yok."
-  },
+  "absent": {},
   "operations": [
     {
       "id": "python.environments.prepare",
@@ -34,9 +28,6 @@
       "ajan": {
         "yok": "Kullanıcının kararı; ajan hazır olup olmadığını catalog.describe ile okur."
       },
-      "katalog": {
-        "yok": "Sunucu sürümün ortamını kendisi hazırlar (ADR 8057 §66)."
-      },
       "basliksiz": "kek:test"
     },
     {
@@ -53,7 +44,6 @@
         "yok": "Python kitaplığı çizim içindir; paketi kek ve ajan denetler."
       },
       "ajan": "extension.verify",
-      "katalog": "/{catalog}/releases",
       "basliksiz": "kek:inspect"
     },
     {
@@ -72,9 +62,6 @@
       "ajan": {
         "pencere": "extension.workshop.review"
       },
-      "katalog": {
-        "yok": "Katalog paketlenmiş sürümü alır."
-      },
       "basliksiz": "kek:pack"
     },
     {
@@ -91,7 +78,6 @@
         "yok": "Python kitaplığı çizim içindir."
       },
       "ajan": "extension.verify",
-      "katalog": "/{catalog}/releases/{extension}/{version}/moves",
       "basliksiz": "kek:verify"
     },
     {
@@ -108,9 +94,6 @@
         "yok": "Python kitaplığı çizim içindir."
       },
       "ajan": "extension.workshop.trial",
-      "katalog": {
-        "yok": "Katalog sürümü kendi kapısında sınar."
-      },
       "basliksiz": "kek:test"
     },
     {
@@ -129,7 +112,6 @@
       "ajan": {
         "yok": "Bağımlılık listesi bilgi işlem içindir; ajan raporu okur (extension.report)."
       },
-      "katalog": "/{catalog}/releases/{extension}/{version}/sbom",
       "basliksiz": "kek:sbom"
     },
     {
@@ -146,9 +128,6 @@
         "yok": "Python kitaplığı çizim içindir."
       },
       "ajan": "extension.report",
-      "katalog": {
-        "yok": "Rapor kurulu eklentinindir."
-      },
       "basliksiz": "kek:log"
     },
     {
@@ -165,9 +144,6 @@
       },
       "ajan": {
         "yok": "Ajan kek upgrade'i önerir; dosyaları atölyede kendisi yazar (extension.workshop.write)."
-      },
-      "katalog": {
-        "yok": "Katalog eskiyen adı gönderimde uyarır."
       },
       "basliksiz": "kek:upgrade"
     },
@@ -189,7 +165,6 @@
       "ajan": {
         "pencere": "extension.workshop.review"
       },
-      "katalog": "/{catalog}/releases/{extension}/{version}/install",
       "basliksiz": {
         "yok": "Kurulum masaüstünün eklenti kayıt defterindedir."
       }
@@ -212,9 +187,6 @@
       "ajan": {
         "yok": "Kullanıcının kararı (ADR 8061 §11)."
       },
-      "katalog": {
-        "yok": "Etkinleştirmek bilgisayarın kaydıdır."
-      },
       "basliksiz": {
         "yok": "Eklenti kayıt defteri masaüstündedir."
       }
@@ -235,7 +207,6 @@
         "yok": "Kullanıcının kararı."
       },
       "ajan": "extension.workshop.reload",
-      "katalog": "/{catalog}/releases",
       "basliksiz": {
         "yok": "Eklenti kayıt defteri masaüstündedir."
       }
@@ -258,29 +229,9 @@
       "ajan": {
         "yok": "Kullanıcının kararı (ADR 8061 §11)."
       },
-      "katalog": {
-        "yok": "Kaldırmak bilgisayarın kaydıdır."
-      },
       "basliksiz": {
         "yok": "Eklenti kayıt defteri masaüstündedir."
       }
-    },
-    {
-      "id": "extensions.run.processing",
-      "masaustu": {
-        "file": "apps/desktop/src/gis/processing/plan.rs",
-        "text": "\"Çalıştır\""
-      },
-      "komut": "cad.processing.run",
-      "kek": {
-        "yok": "kek paketler içindir; çizimde çalıştırmak Python, MCP ve masaüstünündür."
-      },
-      "python": "cad/processing:run",
-      "ajan": "processing.run",
-      "katalog": {
-        "yok": "Sunucu işi komutun kendi kapısındadır (ADR 8057 §96)."
-      },
-      "basliksiz": "ajan:processing.run"
     },
     {
       "id": "extensions.run.audit",
@@ -298,34 +249,8 @@
         "yok": "Denetim kuralları eklentinin süreciyle masaüstünde çalışır."
       },
       "ajan": "audit.run",
-      "katalog": {
-        "yok": "Katalog kuralın örneklerini sürümün kapısında sınar."
-      },
       "basliksiz": {
         "yok": "Denetim kuralları masaüstünün eklenti kayıt defterindedir."
-      }
-    },
-    {
-      "id": "extensions.catalog.submit",
-      "masaustu": {
-        "file": "apps/desktop/src/shell/extensions/submit.rs",
-        "text": "Kataloğa gönder"
-      },
-      "komut": {
-        "yok": "Çizimin komutu değil."
-      },
-      "kek": {
-        "yok": "Gönderen kullanıcıdır; kek katalog klasörünün dizinini yazar (index)."
-      },
-      "python": {
-        "yok": "Python kitaplığı çizim içindir."
-      },
-      "ajan": {
-        "pencere": "extension.workshop.submit"
-      },
-      "katalog": "/{catalog}/releases",
-      "basliksiz": {
-        "yok": "Gönderen kullanıcıdır."
       }
     },
     {
@@ -342,7 +267,6 @@
         "yok": "Python kitaplığı çizim içindir."
       },
       "ajan": "catalog.search",
-      "katalog": "/{catalog}/releases",
       "basliksiz": "kek:index"
     },
     {
@@ -363,222 +287,59 @@
       "ajan": {
         "yok": "Geri çekme kataloğun inceleyicisinindir."
       },
-      "katalog": "/{catalog}/revocations",
       "basliksiz": {
         "yok": "Geri çekilen sürümü masaüstünün kayıt defteri durdurur."
       }
     },
     {
-      "id": "processing.tools.list",
-      "masaustu": {
-        "file": "apps/desktop/src/gis/processing/panel.rs",
-        "text": "İşlem ara"
-      },
-      "komut": "cad.processing.tools",
-      "kek": {
-        "yok": "kek paketler içindir."
-      },
-      "python": "cad/processing:tools",
-      "ajan": "processing.list",
-      "katalog": {
-        "yok": "Katalog sürümleri listeler, araçları değil."
-      },
-      "basliksiz": "ajan:processing.list"
-    },
-    {
-      "id": "processing.tools.describe",
-      "masaustu": {
-        "file": "apps/desktop/src/gis/processing/panel.rs",
-        "text": "İşlem ara"
-      },
-      "komut": "cad.processing.tools",
-      "kek": {
-        "yok": "kek paketler içindir."
-      },
-      "python": "cad/processing:tools",
-      "ajan": "processing.describe",
-      "katalog": {
-        "yok": "Katalog sürümleri listeler, araçları değil."
-      },
-      "basliksiz": "ajan:processing.describe"
-    },
-    {
-      "id": "processing.batch",
-      "masaustu": {
-        "file": "apps/desktop/src/gis/processing/apart.rs",
-        "text": "Toplu çalıştır"
-      },
-      "komut": "cad.processing.batch",
-      "kek": {
-        "yok": "kek paketler içindir."
-      },
-      "python": "cad/processing:batch",
-      "ajan": "processing.batch",
-      "katalog": {
-        "yok": "Sunucu işi komutun kendi kapısındadır."
-      },
-      "basliksiz": "ajan:processing.batch"
-    },
-    {
-      "id": "processing.models",
-      "masaustu": {
-        "file": "apps/desktop/src/gis/processing/panel.rs",
-        "text": "Yeni model"
-      },
-      "komut": "cad.processing.run",
-      "kek": {
-        "yok": "kek paketler içindir."
-      },
-      "python": "cad/processing:run",
-      "ajan": "processing.run",
-      "katalog": {
-        "yok": "Modeller projenindir."
-      },
-      "basliksiz": "ajan:processing.run"
-    },
-    {
       "id": "discovery",
       "masaustu": {
-        "file": "apps/desktop/src/gis/processing/panel.rs",
-        "text": "İşlem ara"
+        "file": "apps/desktop/src/shell/extensions/view.rs",
+        "text": "Ara: ad, açıklama…"
       },
-      "komut": "cad.processing.tools",
+      "komut": {
+        "yok": "Katalog bir komut değildir."
+      },
       "kek": "sdk",
-      "python": "cad/processing:tools",
+      "python": {
+        "yok": "Python komutları adlarıyla çağırır."
+      },
       "ajan": "catalog.search",
-      "katalog": "/{catalog}/releases",
       "basliksiz": "ajan:catalog.search"
     }
   ],
-  "options": {
-    "operation": "extensions.run.processing",
-    "about": "cad.processing.run'ın seçenekleri: komutun girdisi ve çağrı zarfı (requestId, expected).",
-    "rows": [
-      {
-        "option": "tool",
-        "komut": "tool",
-        "python": "tool",
-        "ajan": "input.tool"
-      },
-      {
-        "option": "parameters",
-        "komut": "parameters",
-        "python": "parameters",
-        "ajan": "input.parameters"
-      },
-      {
-        "option": "selection",
-        "komut": "selection",
-        "python": "selection",
-        "ajan": "input.selection"
-      },
-      {
-        "option": "view",
-        "komut": "view",
-        "python": "view",
-        "ajan": "input.view"
-      },
-      {
-        "option": "sink",
-        "komut": "sink",
-        "python": "sink",
-        "ajan": "input.sink"
-      },
-      {
-        "option": "model",
-        "komut": "model",
-        "python": "model",
-        "ajan": "input.model"
-      },
-      {
-        "option": "environment",
-        "komut": "environment",
-        "python": "environment",
-        "ajan": "input.environment"
-      },
-      {
-        "option": "drawing",
-        "komut": "drawing",
-        "python": "drawing",
-        "ajan": "input.drawing"
-      },
-      {
-        "option": "requestId",
-        "komut": "zarf:request_id",
-        "python": "request_id",
-        "ajan": {
-          "yok": "Ajan planla-yürüt ile yazar: plan tek kullanımlıktır (plan_required), aynı yazım ikinci kez yapılmaz."
-        }
-      },
-      {
-        "option": "expected",
-        "komut": "zarf:expected",
-        "python": "expected",
-        "ajan": "planId"
-      }
-    ]
-  },
   "measured": {
-    "operations": 22,
-    "options": {
-      "ajan": {
-        "var": 9,
+    "operations": 16,
+    "surfaces": {
+      "masaustu": {
+        "var": 15,
+        "pencere": 0,
         "yok": 1
       },
       "komut": {
+        "var": 0,
+        "pencere": 0,
+        "yok": 16
+      },
+      "kek": {
         "var": 10,
-        "yok": 0
+        "pencere": 0,
+        "yok": 6
       },
       "python": {
-        "var": 10,
-        "yok": 0
-      }
-    },
-    "surfaces": {
+        "var": 0,
+        "pencere": 0,
+        "yok": 16
+      },
       "ajan": {
-        "pencere": 3,
-        "var": 13,
+        "var": 8,
+        "pencere": 2,
         "yok": 6
       },
       "basliksiz": {
-        "pencere": 0,
-        "var": 15,
-        "yok": 7
-      },
-      "katalog": {
-        "pencere": 0,
-        "var": 9,
-        "yok": 13
-      },
-      "kek": {
-        "pencere": 0,
         "var": 10,
-        "yok": 12
-      },
-      "komut": {
         "pencere": 0,
-        "var": 6,
-        "yok": 16
-      },
-      "masaustu": {
-        "pencere": 0,
-        "var": 21,
-        "yok": 1
-      },
-      "mobil": {
-        "pencere": 0,
-        "var": 0,
-        "yok": 22
-      },
-      "python": {
-        "pencere": 0,
-        "var": 6,
-        "yok": 16
-      },
-      "web": {
-        "pencere": 0,
-        "var": 0,
-        "yok": 22
+        "yok": 6
       }
     }
   }

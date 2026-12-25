@@ -6,7 +6,7 @@
 //!   places every piece exactly as the insert's own pieces are placed: an insert of uniform scale without a clip, all
 //!   of its pieces shown, drawn by its simple look (`MODE_SET`), at the layer's own draw order; and only a definition
 //!   whose pieces draw continuous strokes and solid areas (`BatchSink::recorder` refuses a dash, a line type, a
-//!   pattern, a marker, an effect, a scale range). Anything else is drawn as before.
+//!   pattern, a marker, an effect). Anything else is drawn as before.
 //! - **Curve detail levels** (§3): a circle's, an arc's and an ellipse's strokes come with coarser chords for far views
 //!   (`batch::CURVE_LEVELS`), each within `batch::CURVE_TOLERANCE_PX` of the curve where it is drawn; the fine chords
 //!   (as before) are drawn nearer. Snapping, picking, measures and paper use the source geometry, never these.
@@ -23,7 +23,7 @@ use kentos_num::{TAU, acos, hypot, maximum, minimum};
 
 use super::super::batch::{BatchSink, CURVE_LEVELS, CURVE_TOLERANCE_PX, Def};
 use super::super::compile::{Env, Geom};
-use super::{Cx, LayerObjects, MODE_SET, Program, RowValues, View, draw_object};
+use super::{Cx, LayerObjects, MODE_SET, Program, View, draw_object};
 
 /// Inserts of one look of a definition a layer must have before its definition is drawn once.
 const LEAST_ALIKE: u32 = 2;
@@ -120,7 +120,6 @@ impl Instancer {
         sets: Option<&[i32]>,
         [mode, simple, color, band]: [i32; 4],
         program: &Program,
-        values: &RowValues<'_, '_>,
         env: &Env<'_>,
         view: View,
         buf: &mut Vec<f64>,
@@ -163,7 +162,6 @@ impl Instancer {
                         shape,
                         [MODE_SET, set, set, color],
                         program,
-                        values,
                         env,
                         None,
                         buf,
@@ -303,13 +301,9 @@ mod tests {
         .expect("program");
         let ids = [1.0, 2.0, 3.0, 4.0];
         let how = [MODE_SET, 0, 0, 0].repeat(4);
-        let lens = vec![-1; 4 * program.fields.len()];
         let o = LayerObjects {
             ids: &ids,
             objects: &how,
-            texts: "",
-            text_lens: &lens,
-            numbers: &[],
             pieces: &[0; 8],
             bands: &[],
         };
@@ -398,13 +392,9 @@ mod tests {
             .expect("program");
             let ids = [1.0, 2.0, 3.0];
             let how = [MODE_SET, 0, 0, 0].repeat(3);
-            let lens = vec![-1; 3 * program.fields.len()];
             let o = LayerObjects {
                 ids: &ids,
                 objects: &how,
-                texts: "",
-                text_lens: &lens,
-                numbers: &[],
                 pieces: &[0; 3],
                 bands: &[],
             };

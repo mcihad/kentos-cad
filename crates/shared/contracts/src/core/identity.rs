@@ -4,8 +4,7 @@
 //!
 //! A v1 `.kcad` numbers its objects 1…n inside the file and keeps no
 //! persistent ids. They are derived from the file's content, so the same
-//! drawing gets the same ids every time and wherever it is opened: in the
-//! desktop app, on the server.
+//! drawing gets the same ids every time and wherever it is opened.
 //!
 //! 1. The file is read as `DocumentSnapshotV1` and written again canonically
 //!    (`write_canonical_v1`).
@@ -28,8 +27,6 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha1::{Digest, Sha1};
 use sha2::Sha256;
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 use crate::document::{
     DOCUMENT_FORMAT, DOCUMENT_VERSION_2, DocumentSnapshotV1, DocumentSnapshotV2, MigrationSource,
@@ -71,11 +68,9 @@ pub struct V1EntityIdentity {
 
 /// An object's persistent id (docs/adr/0014): given when the object is
 /// created (UUIDv7) or derived from a v1 file (UUIDv5), kept by every edit,
-/// never reused. Files, the server, Python and AI name objects by it; the
+/// never reused. Files, Python and AI name objects by it; the
 /// open document's slot (`EntityBase.id`) never leaves the document.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
-#[cfg_attr(feature = "ts", derive(TS))]
-#[cfg_attr(feature = "ts", ts(type = "string"))]
 pub struct EntityId(pub [u8; 16]);
 
 /// A project's persistent id, when it has one: derived from a v1 file
@@ -150,8 +145,6 @@ macro_rules! uuid_impls {
 /// definition is made (UUIDv7), kept by renaming and redefining; inserts name
 /// their definition by it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
-#[cfg_attr(feature = "ts", derive(TS))]
-#[cfg_attr(feature = "ts", ts(type = "string"))]
 pub struct BlockId(pub [u8; 16]);
 
 /// An associative array's persistent id (docs/adr/0300): given when the

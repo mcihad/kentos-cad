@@ -9,8 +9,6 @@
 use std::collections::{BTreeMap, HashSet};
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 use crate::blocks::name_key;
 use crate::{BlockDefinition, Vec2};
@@ -171,7 +169,6 @@ pub struct LookupRow {
 /// A parameter's value: a number (a length, an angle in radians), a point of the definition's coordinates, a flip
 /// or a name (a visibility state, a lookup row).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(untagged)]
 #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "value")))]

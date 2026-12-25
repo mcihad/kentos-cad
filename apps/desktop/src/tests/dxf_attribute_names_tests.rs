@@ -3,7 +3,6 @@
 //! insert a value, Dışa aktarma kaybı denetimi's DXF trip loses no attribute and no block: the ATTDEF and the ATTRIB go
 //! out as “Kapak_tipi” and come back under the name. And its pictures.
 
-use kentos_launch::Module;
 use serde_json::json;
 
 use crate::app::{App, Message};
@@ -16,7 +15,6 @@ const ROGAR: &str = "0192f660-1660-7000-8000-00000000b001";
 fn opened() -> App {
     let snapshot: kentos_commands::DocumentSnapshotV2 = serde_json::from_str(DRAWING).expect("reads");
     let (mut app, _) = App::boot(None);
-    app.program = Some(Module::Map);
     let doc = crate::document::Document::from_v2(snapshot, None).expect("opens");
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
     crate::program_scenes::command(&mut app, "cad.blocks.edit", json!({"operation": "attributes", "block": ROGAR, "attributes": [
@@ -35,7 +33,6 @@ fn opened() -> App {
 fn the_dxf_trip_keeps_a_defined_attribute_named_with_a_space() {
     let mut app = opened();
     let _ = app.update(Message::Run("file.exchangeCheck"));
-    let _ = app.update(crate::exchange_check_window::msg(X::Format("dxf".into())));
     let _ = app.update(crate::exchange_check_window::msg(X::Run));
     let r = app.exchange_check.answer.clone().expect("an answer").expect("checked");
     let named = |l: &kentos_commands::ExchangeLoss| l.detail.as_deref().is_some_and(|d| d.contains("Kapak"));
@@ -64,7 +61,6 @@ fn screens() {
         let _ = app.update(Message::WindowResized(size));
         let _ = app.update(Message::Run("view.zoomExtents"));
         let _ = app.update(Message::Run("file.exchangeCheck"));
-        let _ = app.update(crate::exchange_check_window::msg(X::Format("dxf".into())));
         let _ = app.update(crate::exchange_check_window::msg(X::Run));
         let mut snapshot = Snapshot::new(size).expect("a renderer");
         let mut update = |app: &mut App, m: Message| {

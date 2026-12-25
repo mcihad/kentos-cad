@@ -1,7 +1,6 @@
-//! What a change of looks and styles does (docs/adr/0314 §2; plan/cad.md CAD-STYLE-13): one table for every host,
+//! What a change of looks and styles does (docs/adr/0314 §2): one table for every host,
 //! Python and an agent. Each row names the change, the command that makes it, whether it is an undo step or an edit
-//! outside the steps, whether it makes the drawing unsaved, and the parts of the project it writes; a part says how
-//! a database project carries it to the cloud ([`EffectPart::cloud`]). The catalog lists the rows (`effects`), and
+//! outside the steps, whether it makes the drawing unsaved, and the parts of the project it writes. The catalog lists the rows (`effects`), and
 //! the application's test runs each row's command and holds the table to what the document does.
 
 use serde::{Deserialize, Serialize};
@@ -40,21 +39,6 @@ pub enum EffectPart {
     Preferences,
 }
 
-impl EffectPart {
-    /// How a database project carries the part to the cloud (docs/adr/0026, 0144 §5, 0251).
-    pub fn cloud(self) -> &'static str {
-        match self {
-            EffectPart::Objects => "project.changes: nesne başına sürümle",
-            EffectPart::Blocks => "project.changes: blok başına sürümle (block:<id>)",
-            EffectPart::Layers => "ProjectPatch.layers: katman ağacı bütün olarak",
-            EffectPart::Settings => "ProjectPatch.settings: proje ayarları bütün olarak",
-            EffectPart::Styles => "ProjectPatch.styles: projenin kitaplığı bütün olarak",
-            EffectPart::Sheets => "ProjectPatch.sheets: pafta kitabı bütün olarak",
-            EffectPart::Preferences => "eşitlenmez: kullanıcının ya da cihazın tercihi",
-        }
-    }
-}
-
 /// One row of the table.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ChangeEffect {
@@ -73,7 +57,7 @@ use EffectPart as P;
 use EffectUndo as U;
 
 /// The table (docs/adr/0314 §2), in the order a person meets the changes.
-pub const CHANGE_EFFECTS: [ChangeEffect; 18] = [
+pub const CHANGE_EFFECTS: [ChangeEffect; 17] = [
     ChangeEffect {
         id: "object-look",
         change: "Nesnenin rengi, çizgi tipi, deseni, ölçeği, kalınlığı, saydamlığı ya da sembolü",
@@ -110,14 +94,6 @@ pub const CHANGE_EFFECTS: [ChangeEffect; 18] = [
         id: "layer-look",
         change: "Katmanın rengi, çizgi tipi, deseni ya da kalınlığı",
         command: Some("cad.layers.edit"),
-        undo: U::Step,
-        dirty: true,
-        parts: &[P::Layers],
-    },
-    ChangeEffect {
-        id: "layer-renderer",
-        change: "Katmanın işleyicisi (Katman stili)",
-        command: Some("cad.layers.renderer"),
         undo: U::Step,
         dirty: true,
         parts: &[P::Layers],
@@ -231,8 +207,6 @@ pub struct CatalogEffect {
     pub undo: EffectUndo,
     pub dirty: bool,
     pub parts: Vec<EffectPart>,
-    /// How a database project carries each part, in the parts' order.
-    pub cloud: Vec<String>,
 }
 
 impl From<&ChangeEffect> for CatalogEffect {
@@ -244,7 +218,6 @@ impl From<&ChangeEffect> for CatalogEffect {
             undo: e.undo,
             dirty: e.dirty,
             parts: e.parts.to_vec(),
-            cloud: e.parts.iter().map(|p| p.cloud().to_owned()).collect(),
         }
     }
 }

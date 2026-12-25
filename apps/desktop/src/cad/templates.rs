@@ -19,7 +19,7 @@ use kentos_commands::{
 use kentos_interaction::templates::{
     LayerAnswer, Stamp, TemplateLayer, find_layer, locked_text, open_layer,
 };
-use kentos_interaction::{DraftColor, Level, Name, Prompt};
+use kentos_interaction::{DraftColor, Level, Prompt};
 use kentos_native_application::{ExecutionContext, set};
 use kentos_native_style::library::ItemKind;
 use kentos_native_style::object_template::{self, Recipe, member_issues, template_issues};
@@ -48,14 +48,11 @@ pub struct TemplateRun {
     pub(crate) members: Vec<RunMember>,
 }
 
-/// A tool's own options as a point, text or block template found them
+/// A tool's own options as a text or block template found them
 /// (docs/adr/0176 §3b), given back at the run's end; none for what the
 /// template leaves alone.
 #[derive(Clone, Copy, Default)]
 struct ToolBack {
-    /// Nokta's Ad, when the template names its points, and its Kod.
-    point_name: Option<Name>,
-    point_code: Option<Name>,
     /// Yazı's height on paper, alignment and mask.
     /// Yazı's height typed in this drawing (none: the project's,
     /// docs/adr/0205 §2), alignment and mask, as they were.
@@ -161,7 +158,7 @@ impl App {
         self.draft.color = recipe.color.as_deref().and_then(DraftColor::new);
         self.draft.line_weight = recipe.line_weight;
         self.field = None;
-        let tool_back = self.seed_tool(id, &recipe, block);
+        let tool_back = self.seed_tool(&recipe, block);
         let mut run = TemplateRun {
             id: id.to_owned(),
             name: name.clone(),
@@ -422,33 +419,13 @@ impl App {
         }
     }
 
-    /// Sets a point, text or block template's own options in its tool's
-    /// memory (docs/adr/0176 §3b); what they were, to give back. A point
-    /// template's names go on from its last run; one without a first name
-    /// leaves Nokta's own series alone. A text template without its text
-    /// part leaves Yazı's options alone.
-    fn seed_tool(&mut self, id: &str, recipe: &Recipe, block: Option<BlockId>) -> ToolBack {
-        let next_name = self.template_names.get(id).and_then(|n| Name::new(n));
+    /// Sets a text or block template's own options in its tool's memory
+    /// (docs/adr/0176 §3b); what they were, to give back. A text template
+    /// without its text part leaves Yazı's options alone.
+    fn seed_tool(&mut self, recipe: &Recipe, block: Option<BlockId>) -> ToolBack {
         let m = &mut self.memory;
         let mut back = ToolBack::default();
         match recipe.tool.as_str() {
-            "point" => {
-                back.point_code = Some(m.point_code);
-                m.point_code = recipe
-                    .point_code
-                    .as_deref()
-                    .and_then(Name::new)
-                    .unwrap_or(Name::EMPTY);
-                let first = recipe
-                    .point_name
-                    .as_deref()
-                    .filter(|n| !n.is_empty())
-                    .and_then(Name::new);
-                if let Some(first) = first {
-                    back.point_name = Some(m.point_name);
-                    m.point_name = next_name.unwrap_or(first);
-                }
-            }
             "text" => {
                 if let Some(height_mm) = recipe.text_height {
                     back.text = Some((
@@ -472,18 +449,9 @@ impl App {
         back
     }
 
-    /// Gives a template run's tool options back; a point template's next
-    /// name is kept for its next run.
+    /// Gives a template run's tool options back.
     fn give_tool_back(&mut self, run: &TemplateRun) {
         let back = run.tool_back;
-        if let Some(name) = back.point_name {
-            self.template_names
-                .insert(run.id.clone(), self.memory.point_name.as_str().to_owned());
-            self.memory.point_name = name;
-        }
-        if let Some(code) = back.point_code {
-            self.memory.point_code = code;
-        }
         if let Some((height_mm, align, mask)) = back.text {
             self.memory.heights.set(AnnotationKind::Text, height_mm);
             self.memory.text_align = align;
@@ -594,7 +562,7 @@ mod tests {
         assert_eq!(app.session.tool_id(), "polygon");
         assert_eq!(
             app.prompt().text(),
-            "Parsel sınırı · Kapalı alan: ilk noktayı belirtin [Z ile çiz (Z)]"
+            "Parsel sınırı · Kapalı alan: ilk noktayı belirtin"
         );
         // Another template while the first runs: its colour, no weight (the layer's).
         let _ = app.update(Message::DrawTemplate("p-bina".into()));
@@ -617,10 +585,7 @@ mod tests {
         let _ = app.update(Message::Run("tool.line"));
         assert_eq!(app.session.tool_id(), "line");
         assert_eq!(draft(&app), (None, None));
-        assert_eq!(
-            app.prompt().text(),
-            "Çizgi: ilk noktayı belirtin [Z ile çiz (Z)]"
-        );
+        assert_eq!(app.prompt().text(), "Çizgi: ilk noktayı belirtin");
         // Çizgi is now the last command; the template comes back when started again.
         let _ = app.update(Message::Run("tool.cancel"));
         let _ = app.update(Message::Run("tool.repeat"));

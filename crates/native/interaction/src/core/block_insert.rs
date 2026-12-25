@@ -11,8 +11,8 @@
 //!   docs/adr/0315 §3) and Dönüş (D, degrees counter-clockwise) ask for a
 //!   typed value; Aynala (A) mirrors in the block's x axis. Ölçek sets both
 //!   factors; while it is asked, two points shown give it instead: the
-//!   distance between them is the factor, as if typed (docs/adr/9380). The block, factors, turn and mirror stay for as long as the app
-//!   lives ([`Memory`]);
+//!   distance between them is the factor, as if typed (docs/adr/9380). The block, factors, turn and mirror stay for
+//!   as long as the app lives ([`Memory`]);
 //! - Duvara hizala (H, docs/adr/0702): near a wall's face (40 px) the block's
 //!   point stands on the face and its x runs along it, its front (+y) toward
 //!   the pointer's side, the turn given instead of Dönüş's;
@@ -100,8 +100,6 @@ pub struct BlockInsert {
     plot: f64,
     /// While Ölçek is asked, the first of the two points whose distance gives it (docs/adr/9380).
     scale_from: Option<Vec2>,
-    /// An architecture project: a fixture's front clearance is said only there (docs/adr/9375).
-    arch: bool,
     /// The ghost at the cursor, as of the last pointer move.
     ghost: Vec<Stroke>,
     marks: Vec<Vec2>,
@@ -391,7 +389,6 @@ impl BlockInsert {
             .map_or_else(String::new, |b| b.name.clone());
         self.seen = Some((*cx.memory, name));
         self.plot = cx.doc.settings().plot_scale;
-        self.arch = cx.doc.settings().cad_work == Some(kentos_commands::CadWork::Architecture);
         let revision = cx.doc.revision();
         if self.walls.is_none_or(|(r, _)| r != revision) {
             let any = cx.doc.entities().any(|e| matches!(e, Entity::Wall(_)));
@@ -809,8 +806,8 @@ impl BlockInsert {
             more.push("aynalı".to_owned());
         }
         lines.push(more.join(" · "));
-        // The front clearance is a room's check: an architecture project's alone (G30-39).
-        if self.chosen.fixture && self.arch {
+        // The front clearance is a room's check (G30-39).
+        if self.chosen.fixture {
             lines.push(match self.clearance {
                 Some((_, _, length, what)) => format!("Ön boşluk {} · {what}", f.length(length)),
                 None => format!("Önde {} içinde engel yok", f.length(CLEARANCE_LIMIT)),

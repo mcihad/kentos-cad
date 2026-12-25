@@ -32,12 +32,8 @@ pub struct Parked {
         crate::active_level::Chosen,
         kentos_interaction::level_view::LevelView,
     ),
-    /// Its Nokta name series, code and height (UR2-060).
-    point: (
-        kentos_interaction::Name,
-        kentos_interaction::Name,
-        Option<f64>,
-    ),
+    /// Its Nokta height (UR2-060).
+    point: Option<f64>,
 }
 
 /// The drawings set aside, and where the one on screen stands among them.
@@ -733,38 +729,19 @@ mod tests {
         assert!(crate::files_testing::last_said(&app).contains("kaydedilmemiş değişiklik"));
     }
 
-    /// UR2-060: Nokta's name series, code and height are the drawing's: another drawing opened starts with none, so
-    /// its points get no other project's measured height; back in the first, its series goes on.
+    /// UR2-060: Nokta's height is the drawing's: another drawing opened starts with none, so its points get no other
+    /// project's measured height; back in the first, it is there again.
     #[test]
     fn nokta_memory_stays_with_its_drawing() {
-        use kentos_interaction::Name;
         let mut app = app_with_drawing();
-        app.memory.point_name = Name::new("BATI-711").expect("short");
-        app.memory.point_code = Name::new("BATI-KANAL").expect("short");
         app.memory.point_z = Some(173.625);
         assert!(app.park_active());
         let _ = app.update(Message::Opened(Some(Ok(Box::new(drawing(2))))));
-        assert_eq!(
-            (
-                app.memory.point_name,
-                app.memory.point_code,
-                app.memory.point_z
-            ),
-            (Name::EMPTY, Name::EMPTY, None)
-        );
-        app.memory.point_name = Name::new("B-102").expect("short");
+        assert_eq!(app.memory.point_z, None);
         let _ = app.update(Message::DocTabs(Event::Show(0)));
-        assert_eq!(app.memory.point_name, Name::new("BATI-711").expect("short"));
-        assert_eq!(
-            app.memory.point_code,
-            Name::new("BATI-KANAL").expect("short")
-        );
         assert_eq!(app.memory.point_z, Some(173.625));
         let _ = app.update(Message::DocTabs(Event::Show(1)));
-        assert_eq!(
-            (app.memory.point_name, app.memory.point_z),
-            (Name::new("B-102").expect("short"), None)
-        );
+        assert_eq!(app.memory.point_z, None);
     }
 
     /// UR2-056: Farklı kaydet onto the file of a drawing open in another tab (by its own path or a link to it) is

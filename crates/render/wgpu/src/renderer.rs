@@ -461,11 +461,9 @@ impl Renderer {
                 camera.center.y - frame.origin.y,
             ],
             origin: [frame.origin.x, frame.origin.y],
-            // The scene's numbers are the map's (docs/adr/0583 §3).
-            scale: camera.map_px(),
+            scale: camera.scale,
             screen_scale: camera.screen_scale(),
             twist: camera.twist,
-            map: camera.map,
         };
         state.host = Drawn {
             size_px: [frame.size_px[0].max(1.0), frame.size_px[1].max(1.0)],
@@ -475,10 +473,9 @@ impl Renderer {
                 frame.camera.center.y - frame.origin.y,
             ],
             origin: [frame.origin.x, frame.origin.y],
-            scale: frame.camera.map_px(),
+            scale: frame.camera.scale,
             screen_scale: frame.camera.screen_scale(),
             twist: frame.camera.twist,
-            map: frame.camera.map,
         };
         let uniform = camera.frame_uniform(
             frame.origin,
@@ -613,7 +610,6 @@ impl Renderer {
                 size_px: d.size_px,
                 scale_denominator: d.screen_scale,
                 twist: d.twist,
-                map: d.map,
             },
             samples,
             images,
@@ -738,7 +734,6 @@ impl Renderer {
             size_px: h.size_px,
             scale_denominator: h.screen_scale,
             twist: h.twist,
-            map: h.map,
         };
         let mut pending = false;
         for (i, set) in sets.iter().enumerate() {
@@ -836,12 +831,11 @@ impl Renderer {
                         lens.camera.center.y - lens.origin.y,
                     ],
                     origin: [lens.origin.x, lens.origin.y],
-                    scale: lens.camera.map_px(),
+                    scale: lens.camera.scale,
                     dpr: lens.scale_factor,
                     size_px: lens.size_px,
                     scale_denominator: state.drawn.screen_scale,
                     twist: lens.camera.twist,
-                    map: lens.camera.map,
                 },
             );
         }
@@ -1238,8 +1232,6 @@ struct Drawn {
     screen_scale: f64,
     /// The view's twist, radians (docs/adr/0285 §2).
     twist: f64,
-    /// The map's system (docs/adr/0583 §3).
-    map: Option<&'static kentos_geometry_core::crs::map::MapProjection>,
 }
 
 /// The area `origin`, `size` (device pixels) with its corners on whole pixels, as Iced snaps a
@@ -1254,7 +1246,7 @@ fn whole_pixels(origin: [f32; 2], size: [f32; 2]) -> [f32; 4] {
 /// width, height): its centre moved by what the picture's middle is off the area's, so a point
 /// lands on the host's pixel it would have.
 fn camera_at(camera: &Camera, area: [f32; 4], placed: [f32; 4], scale_factor: f64) -> Camera {
-    let px_per_unit = camera.map_px() * scale_factor;
+    let px_per_unit = camera.scale * scale_factor;
     if px_per_unit.is_nan() || px_per_unit <= 0.0 {
         return *camera;
     }
@@ -1344,7 +1336,7 @@ impl View {
     fn place(&self) -> Option<crate::targets::Place> {
         let t = self.targets.as_ref()?;
         let d = &self.drawn;
-        (d.map.is_none()).then_some(crate::targets::Place {
+        Some(crate::targets::Place {
             center: d.center,
             origin: d.origin,
             px_per_unit: d.scale * d.scale_factor,
@@ -1710,7 +1702,7 @@ mod tests {
     /// Where a world point lands in the host's frame, device pixels, drawn by `camera` into
     /// `area` (x, y, width, height) at `scale` device pixels a logical pixel.
     fn host_px(camera: &Camera, area: [f32; 4], p: Vec2, scale: f64) -> [f64; 2] {
-        let px_per_unit = camera.map_px() * scale;
+        let px_per_unit = camera.scale * scale;
         [
             f64::from(area[0]) + f64::from(area[2]) / 2.0 + (p.x - camera.center.x) * px_per_unit,
             f64::from(area[1]) + f64::from(area[3]) / 2.0 - (p.y - camera.center.y) * px_per_unit,
@@ -1724,8 +1716,6 @@ mod tests {
         let placed = whole_pixels([area[0], area[1]], [area[2], area[3]]);
         assert_eq!(placed, [61.0, 161.0, 619.0, 630.0]);
         let camera = Camera {
-            map: None,
-            map_ratio: 1.0,
             metres_per_unit: 1.0,
             center: Vec2::new(1234.5, -87.25),
             scale: 3.7,

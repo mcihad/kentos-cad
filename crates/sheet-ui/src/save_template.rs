@@ -1,18 +1,11 @@
-//! “Şablon olarak kaydet” (docs/sheet/design.md §12; the web's
-//! `ui/sheet/SaveTemplateDialog.ts` and `saveAsTemplate`): the sheet in front
-//! as a template on this device. The core extracts it (maps lose their place
-//! and keep their scale, the pictures used go with it, the questions are
-//! listed); this asks for its name, description, kind, tags, the work modes
-//! and project types it is for (design §11a; both modes: common) and shows
-//! the paper it suits. A sheet made from one of the user's templates (their
-//! own, or one shared with them to edit) may update it instead (its
-//! revision goes up); one of the account's cloud library is then changed
-//! here and goes up as soon as it can (the host syncs).
+//! “Şablon olarak kaydet” (docs/sheet/design.md §12): the sheet in front as a template on this device. The core
+//! extracts it (maps lose their place and keep their scale, the pictures used go with it, the questions are listed);
+//! this asks for its name, description, kind, tags and the project types it is for (design §11a), and shows the paper
+//! it suits. A sheet made from one of the user's templates may update it instead (its revision goes up).
 
 use iced::widget::{button, column, row};
 use iced::{Element, Fill};
 use kentos_contracts::{ProjectType, Workspace};
-use kentos_sheet::cloud::TemplateRole;
 use kentos_sheet::model::Paper;
 use kentos_sheet::template::{
     AssetWithBytes, PaperChoice, TemplateMeta, base64_encode, extract, system_templates,
@@ -22,29 +15,19 @@ use kentos_ui::style;
 use kentos_ui::widget::{Choice, Dialog, InputField, Segmented, Select, Switch};
 
 use crate::designer::{Designer, Dialog as Window, Effect, Say};
-use crate::gallery::{category_label, paper_text};
-use crate::library::{CardSource, LibraryRequest};
+use crate::gallery::{category_label, paper_text, type_label};
 use crate::message::Message;
 
-/// The template the sheet was made from, when the user may write it.
+/// The user's template the sheet was made from.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Origin {
     pub id: String,
     pub name: String,
     pub revision: u32,
-    pub source: CardSource,
 }
 
-/// The project types a template may be for.
-pub const PROJECT_TYPES: [(ProjectType, &str); 7] = [
-    (ProjectType::Cad, "CAD"),
-    (ProjectType::Gis, "CBS"),
-    (ProjectType::Subdivision, "İfraz / tevhit"),
-    (ProjectType::LandReadjustment, "Arazi düzenlemesi"),
-    (ProjectType::ZoningPlan, "İmar planı"),
-    (ProjectType::Road, "Yol"),
-    (ProjectType::Architecture, "Mimari"),
-];
+/// The project types a template may be for (an older template keeps its others).
+pub const PROJECT_TYPES: [ProjectType; 2] = [ProjectType::Architecture, ProjectType::Cad];
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct SaveDialog {
@@ -69,7 +52,6 @@ pub enum SaveMessage {
     Description(String),
     Category(String),
     Tags(String),
-    Workspace(Workspace, bool),
     ProjectType(ProjectType, bool),
     Replace(bool),
     Save,
@@ -110,35 +92,13 @@ impl Designer {
                 let Some(sheet) = self.open_sheet() else {
                     return Vec::new();
                 };
-                // The sheet's template, when the user may write it: their own (on this device or in
-                // the cloud), one shared with them to edit, or an organisation's they published or
-                // administer; found by its id or one it had before.
-                let viewer = self.library.viewer.as_deref();
-                let writable: Vec<_> = crate::library::visible(&self.user_templates, viewer)
-                    .filter(|r| {
-                        r.cloud.as_ref().is_none_or(|c| {
-                            matches!(
-                                c.role,
-                                TemplateRole::Owner | TemplateRole::Editor | TemplateRole::Admin
-                            )
-                        })
-                    })
-                    .collect();
-                let origin = sheet.origin.as_ref().and_then(|o| {
-                    writable
-                        .iter()
-                        .find(|r| r.id == o.template_id)
-                        .or_else(|| {
-                            writable.iter().find(|r| {
-                                r.cloud
-                                    .as_ref()
-                                    .is_some_and(|c| c.former_ids.contains(&o.template_id))
-                            })
-                        })
-                        .copied()
-                });
+                let origin = sheet
+                    .origin
+                    .as_ref()
+                    .and_then(|o| self.kept(&o.template_id));
+                // An older project's mode has no templates of its own: the common one's.
                 let ws = match self.ctx.workspace {
-                    Some(w @ (Workspace::Cad | Workspace::Gis)) => vec![w],
+                    Some(Workspace::Cad) => vec![Workspace::Cad],
                     _ => vec![Workspace::Cad, Workspace::Gis],
                 };
                 let dialog = match origin {
@@ -161,7 +121,6 @@ impl Designer {
                                 id: r.id.clone(),
                                 name: m.name.clone(),
                                 revision: m.revision,
-                                source: CardSource::of(r),
                             }),
                         }
                     }
@@ -179,19 +138,12 @@ impl Designer {
             (SaveMessage::Description(v), Some(d)) => d.description = v,
             (SaveMessage::Category(v), Some(d)) => d.category = v,
             (SaveMessage::Tags(v), Some(d)) => d.tags = v,
-            (SaveMessage::Workspace(w, on), Some(d)) => {
-                d.workspaces.retain(|x| *x != w);
-                if on {
-                    d.workspaces.push(w);
-                    d.workspaces.sort_by_key(|w| *w != Workspace::Cad);
-                }
-            }
             (SaveMessage::ProjectType(t, on), Some(d)) => {
                 d.project_types.retain(|x| *x != t);
                 if on {
                     d.project_types.push(t);
                     d.project_types
-                        .sort_by_key(|t| PROJECT_TYPES.iter().position(|(x, _)| x == t));
+                        .sort_by_key(|t| PROJECT_TYPES.iter().position(|x| x == t));
                 }
             }
             (SaveMessage::Replace(on), Some(d)) => d.replace = on && d.origin.is_some(),
@@ -199,10 +151,6 @@ impl Designer {
                 let d = d.clone();
                 if d.name.trim().is_empty() {
                     self.error = Some("Şablonun bir adı olmalı.".into());
-                    return Vec::new();
-                }
-                if d.workspaces.is_empty() {
-                    self.error = Some("En az bir proje türü seçin.".into());
                     return Vec::new();
                 }
                 match self.extract_template(&d) {
@@ -221,9 +169,7 @@ impl Designer {
     fn extract_template(&mut self, d: &SaveDialog) -> Result<Vec<Effect>, String> {
         let sheet = self.open_sheet().ok_or("Önde bir pafta yok.")?.clone();
         let replace = d.origin.clone().filter(|_| d.replace);
-        let kept = replace
-            .as_ref()
-            .and_then(|o| self.user_templates.iter().find(|r| r.id == o.id).cloned());
+        let kept = replace.as_ref().and_then(|o| self.kept(&o.id));
         let today = self.today();
         let paper = PaperChoice {
             paper: sheet.page.paper,
@@ -255,7 +201,7 @@ impl Designer {
                 .as_ref()
                 .map_or_else(|| today.clone(), |r| r.template.meta.created.clone()),
             updated: today,
-            author: self.author(),
+            author: self.ctx.project.user.clone(),
         };
         let assets: Vec<AssetWithBytes> = self
             .book
@@ -268,31 +214,11 @@ impl Designer {
                 })
             })
             .collect();
-        let mut t = extract(&self.book, &sheet.id, &meta, &assets).map_err(|e| e.message)?;
+        let t = extract(&self.book, &sheet.id, &meta, &assets).map_err(|e| e.message)?;
         let name = t.meta.name.clone();
         let id = t.meta.id.clone();
-        // One of the cloud library (the account's own, or shared with it to edit): changed here,
-        // it goes up as soon as it can; the cloud gives the revision, the copy keeps the one it is
-        // based on until then. A conflict's copy is one no longer once it is saved.
-        if let Some(mut cloud) = kept.and_then(|r| r.cloud) {
-            t.meta.revision = cloud.revision.max(1);
-            cloud.changed = true;
-            cloud.conflict_of = None;
-            if !self.keep_template(&id, t, Some(cloud)) {
-                return Err(self.error.clone().unwrap_or_default());
-            }
-            return Ok(vec![
-                Effect::Say(
-                    Say::Success,
-                    format!(
-                        "“{name}” güncellendi; bulut hesabınıza eşitleniyor (bağlantı yoksa gelince gider)."
-                    ),
-                ),
-                Effect::Library(LibraryRequest::Sync),
-            ]);
-        }
         let revision = t.meta.revision;
-        if !self.keep_template(&id, t, None) {
+        if !self.keep_template(&id, t) {
             return Err(self.error.clone().unwrap_or_default());
         }
         Ok(vec![Effect::Say(
@@ -337,22 +263,10 @@ impl Designer {
             ]
             .spacing(3);
             if d.replace {
-                let note = if o.source == CardSource::Device {
-                    format!(
-                        "Revizyonu {} olur; ondan yapılmış paftalar “Yeni sürüm var” der.",
-                        o.revision + 1
-                    )
-                } else {
-                    format!(
-                        "Bulutta yeni revizyon olur (şimdi {}); eşitlenince ondan yapılmış paftalar “Yeni sürüm var” der{}.",
-                        o.revision,
-                        if o.source == CardSource::Shared {
-                            ", sahibi ve paylaşılanlar da görür"
-                        } else {
-                            ""
-                        }
-                    )
-                };
+                let note = format!(
+                    "Revizyonu {} olur; ondan yapılmış paftalar “Yeni sürüm var” der.",
+                    o.revision + 1
+                );
                 col = col.push(label::caption(note).style(style::text::muted));
             }
             body = body.push(col);
@@ -378,43 +292,27 @@ impl Designer {
             .push(
                 column![
                     caption("Etiketler (virgülle)"),
-                    InputField::new("kadastro, ifraz", &d.tags)
+                    InputField::new("ruhsat, antet", &d.tags)
                         .on_input(move |v| sm(SaveMessage::Tags(v)))
                         .width(Fill),
                 ]
                 .spacing(3),
             );
-        // The work modes and project types it is for (design §11a).
-        let mut modes = row![].spacing(14);
-        for (w, name) in [(Workspace::Cad, "CAD"), (Workspace::Gis, "CBS")] {
-            modes = modes.push(
-                Switch::new(d.workspaces.contains(&w), move |on| {
-                    sm(SaveMessage::Workspace(w, on))
-                })
-                .label(name),
-            );
-        }
-        let mut col = column![caption("Proje türleri"), modes].spacing(3);
-        if d.workspaces.len() == 2 {
-            col = col.push(caption(
-                "İki tür de seçili: ortak şablon, her türde gösterilir.",
-            ));
-        }
-        if d.workspaces.is_empty() {
-            col =
-                col.push(label::caption("En az bir proje türü seçin.").style(style::text::danger));
-        }
-        body = body.push(col);
+        // The project types it is for (design §11a).
         let mut types = column![].spacing(4);
-        for chunk in PROJECT_TYPES.chunks(3) {
+        let others = d
+            .project_types
+            .iter()
+            .filter(|t| !PROJECT_TYPES.contains(t));
+        let all: Vec<ProjectType> = PROJECT_TYPES.iter().chain(others).copied().collect();
+        for chunk in all.chunks(3) {
             let mut r = row![].spacing(14);
-            for (t, name) in chunk {
-                let t = *t;
+            for t in chunk.iter().copied() {
                 r = r.push(
                     Switch::new(d.project_types.contains(&t), move |on| {
                         sm(SaveMessage::ProjectType(t, on))
                     })
-                    .label(*name),
+                    .label(type_label(t)),
                 );
             }
             types = types.push(r);

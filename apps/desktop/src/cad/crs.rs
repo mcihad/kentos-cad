@@ -51,19 +51,9 @@ pub fn project_title(settings: &ProjectSettings) -> String {
     own_definition(settings).map_or_else(|| title_of(settings.srid), definition_title)
 }
 
-/// The project's system's code: “EPSG:5254”, “Özel sistem”, “SRID 0”.
-pub fn project_code(settings: &ProjectSettings) -> String {
-    own_definition(settings).map_or_else(|| code_of(settings.srid), |_| DEFINITION_CODE.to_owned())
-}
-
 /// The title of a project's system by its SRID; an unknown one by its EPSG code.
 pub fn title_of(srid: u32) -> String {
     system(srid).map_or_else(|| format!("EPSG:{srid}"), title)
-}
-
-/// The code of a project's system by its SRID (Öznitelikler's SRID row).
-pub fn code_of(srid: u32) -> String {
-    system(srid).map_or_else(|| format!("EPSG:{srid}"), code)
 }
 
 /// Where a file's statement of its system comes from.
@@ -365,7 +355,7 @@ impl CrsQuestion {
         if let Some(way) = self.way(own) {
             notes.push(match way {
                 Ok(t) => {
-                    let how = kentos_interaction::second::accuracy_text(&t);
+                    let how = accuracy_text(&t);
                     if self.convert {
                         let line = format!(
                             "Koordinatlar içe aktarılırken {} sisteminden projenin sistemine ({project_name}) çevrilecek; dönüşüm: {how}. Z'ler düşey datum aynı kalırsa olduğu gibi kalır, değişirse sorulur.",
@@ -534,8 +524,7 @@ pub fn search(query: &str) -> Vec<&'static System> {
 }
 
 /// The project's own definition in the picker (docs/adr/0168 §6): its row
-/// at the head of the list, chosen or not; Özel sistem… under the list
-/// defines one, Düzenle on the chosen one's card edits it.
+/// at the head of the list, chosen or not.
 pub struct Defined<'a, Message> {
     /// The definition the window knows; none: the project has none yet.
     pub definition: Option<&'a CrsDefinition>,
@@ -546,19 +535,15 @@ pub struct Defined<'a, Message> {
     /// The draft's system is another than the project's (an edited definition too).
     pub changed: bool,
     pub on_pick: Message,
-    pub on_new: Message,
-    pub on_edit: Message,
 }
 
 /// The searchable list of systems grouped by datum with the project's
 /// definition at its head, the chosen one's card and its parameters, and
 /// the notes: the open project's system, assigned on
-/// save, never a transformation. A new project chooses its system in the
-/// wizard (project/wizard/).
+/// save, never a transformation.
 pub fn picker<'a, Message: Clone + 'a>(
     value: u32,
     initial: u32,
-    default_srid: u32,
     query: &str,
     on_pick: impl Fn(u32) -> Message + 'a,
     on_search: impl Fn(String) -> Message + 'a,
@@ -578,7 +563,7 @@ pub fn picker<'a, Message: Clone + 'a>(
         Some(d) => (d.name.clone(), DEFINITION_CODE.to_owned()),
         None => (chosen.name.clone(), code(chosen)),
     };
-    let mut face = row![
+    let face = row![
         text(name.clone())
             .font(typography::ui_strong())
             .size(typography::body()),
@@ -592,14 +577,6 @@ pub fn picker<'a, Message: Clone + 'a>(
     ]
     .spacing(8)
     .align_y(Center);
-    if own.is_some() {
-        face = face.push(iced::widget::space::horizontal()).push(
-            button(label::body("Düzenle"))
-                .on_press(defined.on_edit.clone())
-                .padding(kentos_ui::theme::metrics::action_small())
-                .style(style::button::secondary),
-        );
-    }
     let current = container(column![label::caption(heading), face].spacing(4))
         .padding([8, 10])
         .width(Fill)
@@ -656,20 +633,9 @@ pub fn picker<'a, Message: Clone + 'a>(
             datum = &s.datum;
             list = list.push(group_label(datum_label(datum)));
         }
-        let tag: Element<'a, Message> = if s.srid == default_srid {
-            container(label::caption("varsayılan"))
-                .padding([0, 5])
-                .style(style::container::badge)
-                .into()
-        } else {
-            label::caption("").into()
-        };
         let face = row![
             container(label::mono(s.srid.to_string())).width(52),
-            row![label::body(s.name.clone()), tag]
-                .spacing(6)
-                .align_y(Center)
-                .width(Fill),
+            label::body(s.name.clone()).width(Fill),
             label::caption(s.area.clone().unwrap_or_default()),
         ]
         .spacing(8)
@@ -699,27 +665,12 @@ pub fn picker<'a, Message: Clone + 'a>(
             "EPSG:{digits} bu sürümde tanımlı değil. Listedeki sistemlerden birini seçin."
         )));
     }
-    // Özel sistem… under the list, as a list's command is (the Select's `action`).
-    let new = button(
-        row![
-            container(icon(Icon::Plus).size(13.0)).width(14),
-            label::body("Özel sistem…")
-        ]
-        .spacing(6)
-        .align_y(Center),
-    )
-    .on_press(defined.on_new)
-    .width(Fill)
-    .padding([4, 6])
-    .style(style::button::menu_row);
     let browser = browser.push(
         container(
             column![
                 scrollable(list)
                     .direction(style::field::body_scrollbar())
                     .height(Length::Fixed(230.0)),
-                iced::widget::rule::horizontal(1).style(style::field::hairline),
-                container(new).padding(2),
             ]
             .spacing(0),
         )
@@ -783,7 +734,7 @@ pub fn picker<'a, Message: Clone + 'a>(
     }
     if own.is_none() && chosen.is_local() {
         notes = notes.push(Banner::info(
-            "Yerel: koordinatlar bir konuma bağlı değildir (teknik çizim, başlangıç 0,0). Koordinat sistemi taşıyan CBS verisi olduğu gibi gelir; dışa aktarılan CBS dosyalarında koordinat sistemi yazılmaz. Gerçek konum için bir sistem seçin.",
+            "Yerel: koordinatlar bir konuma bağlı değildir (teknik çizim, başlangıç 0,0). Gerçek konum için bir sistem seçin.",
         ));
     }
     column![
@@ -954,6 +905,25 @@ pub fn grouped(v: f64) -> String {
     kentos_num::text::thousands_signed(v)
 }
 
+/// How sure a point moved between two systems is: “±2.1 m, EPSG:1783 +
+/// EPSG:5260; resmî dönüşüm değil” (an EPSG operation of ED50 was used,
+/// docs/adr/0167 §5), “±1 m, EPSG:5261”, “doğruluğu bilinmiyor, Bölge 7”
+/// (a step's accuracy is not written, docs/adr/0168 §2), or “kesin, yalnız
+/// projeksiyon” within one datum.
+fn accuracy_text(t: &core::Transformed) -> String {
+    if t.via.is_empty() {
+        return "kesin, yalnız projeksiyon".to_owned();
+    }
+    let mut text = match t.accuracy {
+        Some(a) => format!("±{a} m, {}", t.via),
+        None => format!("doğruluğu bilinmiyor, {}", t.via),
+    };
+    if t.unofficial {
+        text.push_str("; resmî dönüşüm değil");
+    }
+    text
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1034,10 +1004,7 @@ mod tests {
         let local = system(LOCAL_SRID).expect("the local system");
         assert!(local.is_local() && local.ellipsoid.is_none());
         assert_eq!(title(local), "Yerel (koordinat sistemi yok)");
-        assert_eq!(
-            (code_of(LOCAL_SRID), title_of(5256)),
-            ("SRID 0".to_owned(), "TUREF / TM36 (EPSG:5256)".to_owned())
-        );
+        assert_eq!(title_of(5256), "TUREF / TM36 (EPSG:5256)");
     }
 
     /// A project whose system is its own definition (docs/adr/0168 §1) is
@@ -1052,16 +1019,8 @@ mod tests {
         )
         .expect("settings");
         assert_eq!(
-            (
-                project_name(&settings),
-                project_title(&settings),
-                project_code(&settings)
-            ),
-            (
-                "Şantiye".to_owned(),
-                "Şantiye (özel sistem)".to_owned(),
-                "Özel sistem".to_owned()
-            )
+            (project_name(&settings), project_title(&settings),),
+            ("Şantiye".to_owned(), "Şantiye (özel sistem)".to_owned(),)
         );
         let own = Project::of(&settings);
         let mut q = CrsQuestion::new(LOCAL_SRID);
@@ -1097,13 +1056,7 @@ mod tests {
             custom_crs: None,
             ..settings
         };
-        assert_eq!(
-            (project_title(&local), project_code(&local)),
-            (
-                "Yerel (koordinat sistemi yok)".to_owned(),
-                "SRID 0".to_owned()
-            )
-        );
+        assert_eq!(project_title(&local), "Yerel (koordinat sistemi yok)");
         assert!(CrsQuestion::new(LOCAL_SRID).matches(&Project::of(&local)));
     }
 

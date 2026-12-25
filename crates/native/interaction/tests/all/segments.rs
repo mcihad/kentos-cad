@@ -1,4 +1,4 @@
-//! Çoklu çizgi's AutoCAD PLINE pairs, its arc-mode Kapat and Genişlik, tapered widths, and Kenar düzenle on an
+//! Çoklu çizgi's start and end width pairs, its arc-mode Kapat and Genişlik, tapered widths, and Kenar düzenle on an
 //! edge (docs/adr/0288). The values are worked out by hand from the geometry.
 
 use crate::common;
@@ -219,7 +219,6 @@ fn edge_tool(b: &mut Bench, ask: Ask, action: VertexAction) {
         radius: None,
         widths: None,
         join_arcs: None,
-        topology: None,
         expected_revision: None,
     };
     let (a, z) = (

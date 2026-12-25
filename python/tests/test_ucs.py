@@ -16,7 +16,7 @@ def near(a: tuple[float, float], b: tuple[float, float]) -> bool:
 
 class UcsTests(unittest.TestCase):
     def test_unit_correction_scales_frames_and_survives_save_undo_redo(self) -> None:
-        doc = cad.Document.new("Birim ve UCS", workspace="cad", drawing_unit="mm")
+        doc = cad.Document.new("Birim ve UCS", drawing_unit="mm")
         frame = cad.FrameUcsTo(origin=cad.Vec2(10.0, 20.0), angle=math.pi / 2)
         cad.ucs.set(doc, to=frame)
         cad.ucs.set(doc, to=cad.SaveUcsTo(name="Oda aksı"))
@@ -42,7 +42,7 @@ class UcsTests(unittest.TestCase):
         self.assertEqual(doc.ucs.origin, (10000.0, 20000.0))
 
     def test_a_ucs_is_set_named_and_its_points_turned(self) -> None:
-        doc = cad.Document.new("Bina", workspace="cad", drawing_unit="m")
+        doc = cad.Document.new("Bina", drawing_unit="m")
         self.assertTrue(doc.ucs.is_world)
         self.assertIsNone(doc.conventions.ucs)
         # The wall from (100, 200) going north is the UCS's x axis.
@@ -78,7 +78,7 @@ class UcsTests(unittest.TestCase):
         self.assertAlmostEqual(m.length or 0.0, 5.0, places=9)
 
     def test_refusals_say_their_codes(self) -> None:
-        doc = cad.Document.new("Bina", workspace="cad", drawing_unit="m")
+        doc = cad.Document.new("Bina", drawing_unit="m")
         with self.assertRaises(cad.CommandFailed) as unknown:
             cad.ucs.set(doc, to=cad.NamedUcsTo(name="Yok"))
         self.assertEqual(unknown.exception.code, "unknown_ucs")

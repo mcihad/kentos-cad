@@ -106,7 +106,6 @@ fn a_trials_commands_and_map_tool_run_in_real_python() {
     let rights = Rights {
         ext: "tr.ornek.deneme".into(),
         capabilities: vec![Capability::DocumentWrite],
-        depends: Vec::new(),
         panels: BTreeMap::from([("liste".to_owned(), panel)]),
     };
     let mut made = synthetic(&[building(0.0), building(50.0)]).expect("a drawing");

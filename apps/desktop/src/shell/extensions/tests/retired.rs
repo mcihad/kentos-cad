@@ -37,7 +37,7 @@ fn a_retired_extension_says_so_and_leads_to_its_replacement() {
     );
     // Installed retired, its replacement looked for: the catalogs' list on its id.
     let root = temp("emekli");
-    let mut gis = app(&root, Some(Module::Gis));
+    let mut gis = app(&root);
     install(
         &mut gis,
         "ornek-altlik.kek",

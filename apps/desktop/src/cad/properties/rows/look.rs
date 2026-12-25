@@ -272,25 +272,6 @@ pub(crate) fn plain_number(x: f64) -> String {
     s.trim_end_matches('0').trim_end_matches('.').to_owned()
 }
 
-/// A symbol as the panel names it: “Çeşitli”, “Katman stiline göre”, or its
-/// name among the project's styles; one of the system library, which the
-/// desktop does not hold yet, by its id (docs/adr/0063).
-pub(super) fn symbol_text(doc: &Document, current: Option<Option<&str>>) -> String {
-    match current {
-        None => "Çeşitli".to_owned(),
-        Some(None) => "Katman stiline göre".to_owned(),
-        Some(Some(id)) => doc
-            .model
-            .styles()
-            .items
-            .iter()
-            .find(|item| item.get("id").and_then(|v| v.as_str()) == Some(id))
-            .and_then(|item| item.get("name").and_then(|v| v.as_str()))
-            .unwrap_or(id)
-            .to_owned(),
-    }
-}
-
 /// Katman ▾: every layer by its path, the locked ones not to be chosen.
 pub(super) fn layer_editor(doc: &Document, ids: &[Slot], current: Option<&str>) -> Editor {
     let layers = doc.model.layers();
@@ -357,40 +338,4 @@ pub(super) fn color_editor(ids: &[Slot], current: Option<Option<&str>>) -> Edito
         icon: None,
         items,
     }
-}
-
-/// Sembol ▾: the layer's style, or one from the library.
-pub(super) fn symbol_editor(doc: &Document, current: Option<Option<&str>>) -> Editor {
-    Editor::Select {
-        text: symbol_text(doc, current),
-        swatch: None,
-        icon: None,
-        items: vec![
-            Choice::Pick {
-                label: "Katman stiline göre".to_owned(),
-                swatch: None,
-                icon: None,
-                wide: false,
-                chosen: current == Some(None),
-                enabled: true,
-                message: Message::Run("style.clearSymbol"),
-            },
-            Choice::Separator,
-            Choice::Command {
-                label: "Kitaplıktan seç…",
-                icon: crate::icons::from_web(Some("styles")),
-                id: "style.assign",
-            },
-            Choice::Command {
-                label: "Katman stili…",
-                icon: crate::icons::from_web(Some("layerStyle")),
-                id: "style.layerStyle",
-            },
-        ],
-    }
-}
-
-/// Whether an object takes a symbol of its own: all but texts and dimensions.
-pub(super) fn takes_symbol(e: &Entity) -> bool {
-    !matches!(e, Entity::Text(_) | Entity::Dimension(_))
 }

@@ -3,8 +3,6 @@
 //! height and finishes. Its area, perimeter and volume are measured from its rings; its label is drawn from them.
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 use crate::ArchInfo;
 use crate::entity::{EntityBase, Vec2};
@@ -16,7 +14,6 @@ pub const MAX_SPACE_FLOOR_OFFSET: f64 = 10.0;
 
 /// What a space's rings stand for (docs/adr/0342 §1): the walls' inner faces, their centre lines or their outer faces.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum SpaceMethod {
@@ -56,7 +53,6 @@ fn is_net(m: &SpaceMethod) -> bool {
 
 /// Source scope, independent of a target level. Absence preserves legacy searches.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum SpaceScope {
@@ -72,7 +68,6 @@ impl SpaceScope {
 
 /// Persistent physical column deduction. Absence preserves legacy wall-only areas.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum SpaceColumns {
@@ -118,7 +113,6 @@ impl SpaceColumns {
 
 /// Why a space's boundary is not what its walls say.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum SpaceBreak {
@@ -153,27 +147,23 @@ impl SpaceBreak {
 
 /// A closed ring: its vertices and, when an edge is an arc, one bulge per edge (absent: every edge straight).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SpaceRing {
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub pts: Vec<Vec2>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub bulges: Option<Vec<f64>>,
 }
 
 /// A part of a space: its outer ring and its holes.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SpacePart {
     pub outer: SpaceRing,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<SpaceRing>>", optional))]
     pub holes: Vec<SpaceRing>,
 }
 
@@ -181,34 +171,26 @@ pub struct SpacePart {
 /// list's others (docs/adr/8038; Planlı Alanlar İmar Yönetmeliği 57(29)): its window sills' and parapets', its stair's
 /// treads' and risers', and its handrails' and railings'.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SpaceFinishes {
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub floor: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub wall: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub ceiling: Option<String>,
     /// The skirting's finish (`.kcad` schema 131).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub base: Option<String>,
     /// Denizlik ve parapet: its window sills' and parapets' (`.kcad` schema 228).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub sill: Option<String>,
     /// Merdiven basamak ve rıht: its stair's treads and risers (`.kcad` schema 228).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub stair: Option<String>,
     /// Küpeşte ve korkuluk: its handrails and railings (`.kcad` schema 228).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub railing: Option<String>,
 }
 
@@ -225,96 +207,75 @@ impl SpaceFinishes {
 
 /// A space's own fields: what a command writes.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct SpaceFields {
     /// Explicit wall/column UUIDs, sorted and unique; absent preserves the legacy source search.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub sources: Option<Vec<String>>,
     /// Its boundary: one part or more, each an outer ring and its holes.
     pub parts: Vec<SpacePart>,
     /// The point inside it its boundary is found round from the walls; absent: its boundary is drawn.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub seed: Option<Vec2>,
     /// Unassigned uses only sources without an architectural level; target level must also be absent.
     #[serde(default, skip_serializing_if = "SpaceScope::is_project")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<SpaceScope>", optional))]
     pub scope: SpaceScope,
     /// Physical columns to deduct, within the same semantic level (no level: all).
     #[serde(default, skip_serializing_if = "SpaceColumns::is_ignore")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<SpaceColumns>", optional))]
     pub columns: SpaceColumns,
     /// What its rings stand for. Absent: the walls' inner faces.
     #[serde(default, skip_serializing_if = "is_net")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<SpaceMethod>", optional))]
     pub method: SpaceMethod,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub number: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub name: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub usage: Option<String>,
     #[serde(default, skip_serializing_if = "ArchInfo::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<ArchInfo>", optional))]
     pub arch: ArchInfo,
     /// Its inside height typed, metres: from its finished floor to its ceiling (PAİY 4(1)(ıı)); an asma tavan comes
     /// first. Absent: up to the slab over it, else its storey's top (docs/adr/8040 §3).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
     pub height: Option<f64>,
     /// Döşeme kot farkı (docs/adr/8040 §3, `.kcad` schema 233): its finished floor over its storey's elevation, metres;
     /// a wet room 2 cm lower. Absent: the top of the floor slab under it, else its storey's floor.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
     pub floor_offset: Option<f64>,
     /// Asma tavan (docs/adr/8040 §3, `.kcad` schema 233): its suspended ceiling's underside over its finished floor,
     /// metres; its inside height. Absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
     pub suspended_ceiling: Option<f64>,
     #[serde(default, skip_serializing_if = "SpaceFinishes::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<SpaceFinishes>", optional))]
     pub finishes: SpaceFinishes,
     /// A void (docs/adr/0708): a shaft, a lift shaft, an opening in the floor — no floor in it. Drawn crossed, its area
     /// kept out of the spaces' total and summed apart (schema 116). Absent: a room.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub void: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub broken: Option<SpaceBreak>,
     /// The group it belongs to (docs/adr/0773, `.kcad` schema 138): an independent unit, a common area or an outdoor
     /// area of the building's program, by its id. Absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub unit: Option<String>,
     /// Its own emsal state (docs/adr/8125, `.kcad` architecture data 21) over its brief's and its words'; absent: those.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub emsal: Option<crate::SpaceEmsal>,
 }
 
 /// A space (docs/adr/0342).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct SpaceEntity {
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub base: EntityBase,
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub space: Box<SpaceFields>,
 }
 
@@ -477,7 +438,7 @@ pub fn needs_room_heights(e: &crate::Entity) -> bool {
 }
 
 impl SpaceEntity {
-    /// The space as an area object (its parts and holes): what the formats and the server write where a space has no
+    /// The space as an area object (its parts and holes): what the formats write where a space has no
     /// kind of its own (docs/adr/0342 §1).
     pub fn as_polygon(&self) -> crate::PathEntity {
         parts_polygon(&self.base, &self.space.parts)

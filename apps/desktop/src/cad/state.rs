@@ -11,7 +11,6 @@ use crate::app::{App, Message};
 /// The CAD layer's windows and panels.
 pub struct CadState {
     /// The selection's roles in the project (docs/adr/2480): what the contextual tabs' role panels ask.
-    pub(crate) selection_roles: crate::selection_roles::RolesCache,
     /// Süzgeç ▾'s properties over the layer tree (layer_tree.rs, docs/adr/0311 §4).
     pub(crate) layer_props: crate::layer_tree::LayerProps,
     /// The menu open over the drawing (drawing_menus.rs).

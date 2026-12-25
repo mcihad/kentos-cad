@@ -316,7 +316,7 @@ fn changes(
                 "feature": places.get(&uid.to_string()),
                 "layer": layer_name(doc, e),
                 "attrs": e.base().attrs,
-                "geometry": kentos_processing::external::geojson(e),
+                "geometry": kentos_standards::geojson::geojson(e),
             }));
         }
     }
@@ -467,11 +467,6 @@ impl Broker<'_> {
             "dialog" => return self.dialog(params),
             m if m.starts_with("panel.") => return self.panel(m, params),
             _ => {}
-        }
-        if let Some(owner) = runner::others_tool(&self.rights.ext, params)
-            && !self.rights.depends.iter().any(|d| d == owner)
-        {
-            return Err(HeadlessError::new("capability", runner::undeclared(owner)));
         }
         if !runner::answered(method) {
             return Err(HeadlessError::new(

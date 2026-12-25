@@ -29,46 +29,24 @@
 //! Pure Rust, native only: no UI, GPU, database, runtime or network
 //! (scripts/arch/deps.mjs).
 #![forbid(unsafe_code)]
-// A build without every module (docs/adr/8054 §11) leaves some of the core's helpers to the missing ones unused.
-#![cfg_attr(
-    not(all(
-        feature = "mod-arch",
-        feature = "mod-map",
-        feature = "mod-gis",
-        feature = "mod-road"
-    )),
-    allow(dead_code, unused_imports)
-)]
 // User input must never crash a command.
 #![cfg_attr(
     not(test),
     deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)
 )]
 
-// The five folders (plan/bakim.md BK-34): each one's mod.rs declares its own modules, and each of them is named from
+// The two folders: each one's mod.rs declares its own modules, and each of them is named from
 // the crate's root as before (`crate::registry` is `crate::core_layer::registry`). A new file is declared in its
-// folder's mod.rs, not here. A folder's module is always built; what is behind a discipline's feature says so there.
+// folder's mod.rs, not here.
 #[path = "arch/mod.rs"]
 mod arch_layer;
 #[path = "core/mod.rs"]
 mod core_layer;
-#[path = "gis/mod.rs"]
-mod gis_layer;
-#[path = "map/mod.rs"]
-mod map_layer;
-#[path = "road/mod.rs"]
-mod road_layer;
 pub use arch_layer::*;
 pub use core_layer::*;
-pub use gis_layer::*;
-pub use map_layer::*;
-pub use road_layer::*;
 
 // The read-only viewer core's modules, under their old paths (docs/adr/8054 §8).
-pub use kentos_scene_query::{
-    blocks, expression_unit, geometry, geometry_store, label_texts, layer_filter, shx_text,
-    style_classes, viewport_scope,
-};
+pub use kentos_scene_query::{blocks, geometry, geometry_store, shx_text, viewport_scope};
 
 pub use audit_cmd::drawing_audit;
 pub use break_join::{entities_break, entities_join};
@@ -113,31 +91,20 @@ pub mod revcloud_create {
 }
 pub use door_audit::fixture_front;
 pub use kentos_scene_query::ceiling_plan;
-#[cfg(feature = "mod-road")]
-pub use road_project::outdated_drawings;
-// The project's system as an IFC file says it: the building's model and the road's alignments write it, so it is
-// built where one of them is (`kentos-ifc` comes with them).
-#[cfg(any(feature = "mod-arch", feature = "mod-road"))]
+// The project's system as an IFC file says it.
 pub mod ifc_system;
-#[cfg(feature = "mod-arch")]
 pub use arch_elements::{
     beams_create, columns_create, grids_create, masses_create, railings_create, ramps_create,
     roofs_create, stairs_create,
 };
-#[cfg(feature = "mod-arch")]
 pub use casework_edit::query as casework_query;
-#[cfg(feature = "mod-arch")]
 pub use column_distances::distances as columns_distances;
-#[cfg(feature = "mod-arch")]
 pub use opening_distances::distances as openings_distances;
 pub use schedules::{create as schedules_create, edit as schedules_edit, query as schedules_query};
-#[cfg(feature = "mod-arch")]
 pub use tags::{check_tags as tags_check, create as tags_create, edit as tags_edit};
-#[cfg(feature = "mod-arch")]
 pub use viewmarks::{
     create as viewmarks_create, edit as viewmarks_edit, references as viewmarks_references,
 };
-#[cfg(feature = "mod-arch")]
 pub use wall_distances::distances as walls_distances;
 pub use xrefs::{edit as xrefs_edit, list as xrefs_list};
 

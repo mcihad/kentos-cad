@@ -1,6 +1,5 @@
 //! The short texts and number lists the tools' [`crate::tool::Memory`] keeps, which is `Copy` (split from tool.rs):
-//! an attribute's name, a network's id, a library symbol's id, Ara nokta's distances, Hizmet alanı's breaks, the
-//! annotation tools' heights.
+//! a library symbol's id, Ara nokta's distances, the annotation tools' heights.
 
 use kentos_commands::AnnotationKind;
 
@@ -11,8 +10,6 @@ pub struct Text<const BYTES: usize> {
     bytes: [u8; BYTES],
 }
 
-/// An attribute's name, a network's id: at most 60 characters.
-pub type Name = Text<240>;
 /// A library symbol's id (Sembol yerleştir, docs/adr/9377): at most 160 characters.
 pub type LongName = Text<640>;
 

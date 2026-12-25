@@ -16,11 +16,8 @@ use kentos_geometry_core::ops::vertex_table::{
     self, Edited, Kind, Refusal, Row, inserted, moved, removed_joining, with_radius, with_z,
 };
 use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
-use kentos_interaction::neighbours::{lines as neighbour_lines, neighbours_in};
-use kentos_interaction::spatial::Spatial;
-use kentos_interaction::{Format, Level};
+use kentos_interaction::Format;
 use kentos_native_application::elevation::{self, paths as elevated_paths};
-use kentos_native_application::geometry::{entity_of, shape};
 use kentos_native_application::{ExecutionContext, edit};
 use kentos_num::text::shortest;
 
@@ -59,8 +56,7 @@ impl Column {
         })
     }
 
-    /// What its value is called in a message: east and north as the
-    /// project's type names them (docs/adr/0165 §4).
+    /// What its value is called in a message.
     fn word(self, format: &Format) -> &'static str {
         match self {
             Self::East => format.east_label(),
@@ -93,17 +89,6 @@ pub struct Outcome {
     pub said: Vec<String>,
     pub step: Option<&'static str>,
     pub stay: bool,
-    pub told: Vec<String>,
-}
-
-/// Topological editing, while the mode is on (docs/adr/0160, 0172 §6): the
-/// geometry store in step with the drawing, and Noktalar da.
-#[derive(Clone, Copy)]
-pub struct Topology<'a> {
-    pub spatial: &'a Spatial,
-    pub points: bool,
-    /// Kilitli komşuda durdur (docs/adr/1261).
-    pub stop_on_locked: bool,
 }
 
 /// Satır ekle's row: its cells as typed.
@@ -354,7 +339,6 @@ fn written(
     step: &'static str,
     operation: EditOperation,
     adding: bool,
-    topology: Option<Topology<'_>>,
 ) -> Outcome {
     let format = Format::of(doc.settings());
     let edited = match answer {
@@ -373,21 +357,6 @@ fn written(
     let Some(geometry) = geometry_of(&e, edited.kind, &edited.paths) else {
         return Outcome::default();
     };
-    // With the mode on, the neighbours' shared corners and edges go with it (docs/adr/0172 §6).
-    let follow = topology.and_then(|t| {
-        let after = shape(&entity_of(&geometry, e.base().clone()));
-        neighbours_in(doc, t.spatial, t.points, &[(slot, shape(&e), after)])
-    });
-    // Kilitli komşuda durdur (docs/adr/1261): the boundary is not split; nothing is written.
-    if let Some(n) = follow
-        .as_ref()
-        .filter(|n| topology.is_some_and(|t| t.stop_on_locked) && n.locked > 0)
-    {
-        return Outcome {
-            said: vec![kentos_interaction::neighbours::stopped(n.locked)],
-            ..Outcome::default()
-        };
-    }
     let uid = uid.to_string();
     let change = if Some(edited.kind) == kind_of(&e) {
         EntityEdit::Update { uid, geometry }
@@ -398,14 +367,10 @@ fn written(
             keep_data: Some(true),
         }
     };
-    let mut changes = vec![change];
-    if let Some(n) = &follow {
-        changes.extend(n.changes.iter().cloned());
-    }
     let refused = in_step(doc, step, |doc| {
         let input = EntitiesEdit {
             operation,
-            changes,
+            changes: vec![change],
             mixed_dimensions: None,
             expected_revision: None,
         };
@@ -417,17 +382,10 @@ fn written(
             ..Outcome::default()
         };
     }
-    let mut out = Outcome {
+    Outcome {
         step: Some(step),
         ..Outcome::default()
-    };
-    for (level, text) in follow.as_ref().map(neighbour_lines).unwrap_or_default() {
-        match level {
-            Level::Info | Level::Success => out.told.push(text),
-            _ => out.said.push(text),
-        }
     }
-    out
 }
 
 /// A vertex's cell given `text` (docs/adr/0172 §4; the web's
@@ -435,14 +393,7 @@ fn written(
 /// its elevation (empty removes it), Yarıçap its edge's radius (empty or 0:
 /// straight). A value that is no number, or that the core refuses, keeps the
 /// cell open; an unchanged one writes nothing.
-pub fn write_cell(
-    doc: &mut Document,
-    slot: Slot,
-    at: At,
-    col: Column,
-    text: &str,
-    topology: Option<Topology<'_>>,
-) -> Outcome {
+pub fn write_cell(doc: &mut Document, slot: Slot, at: At, col: Column, text: &str) -> Outcome {
     let Some(e) = doc.get(slot).cloned() else {
         return Outcome::default();
     };
@@ -517,7 +468,6 @@ pub fn write_cell(
         STEP,
         EditOperation::Properties,
         false,
-        topology,
     )
 }
 
@@ -585,13 +535,7 @@ fn write_measure(doc: &mut Document, slot: Slot, e: &Entity, at: At, m: Option<f
 /// web's `writeVertexDraft`): Y and X are needed, Z is optional; through
 /// `cad.entities.edit` as Köşe ekle writes (“Köşe ekle”). With the
 /// outcome, where the next draft goes (after the new vertex).
-pub fn write_draft(
-    doc: &mut Document,
-    slot: Slot,
-    after: At,
-    d: &Draft,
-    topology: Option<Topology<'_>>,
-) -> (Outcome, Option<At>) {
+pub fn write_draft(doc: &mut Document, slot: Slot, after: At, d: &Draft) -> (Outcome, Option<At>) {
     let format = Format::of(doc.settings());
     let fail = |said: String| {
         (
@@ -643,15 +587,7 @@ pub fn write_draft(
         kentos_geometry_core::Vec2::new(x, y),
         z,
     );
-    let out = written(
-        doc,
-        slot,
-        answer,
-        ADD_STEP,
-        EditOperation::VertexAdd,
-        true,
-        topology,
-    );
+    let out = written(doc, slot, answer, ADD_STEP, EditOperation::VertexAdd, true);
     let next = out.step.map(|_| At {
         path: after.path,
         index: after.index + 1,
@@ -662,13 +598,7 @@ pub fn write_draft(
 /// The vertices `at` removed in one write (docs/adr/0172 §5; the web's
 /// `removeVertices`), as Köşe sil writes (“Köşe sil”); the arcs over a removed run of one circle within `join`
 /// become one arc (docs/adr/5000 §8).
-pub fn remove(
-    doc: &mut Document,
-    slot: Slot,
-    at: &[At],
-    topology: Option<Topology<'_>>,
-    join: Option<f64>,
-) -> Outcome {
+pub fn remove(doc: &mut Document, slot: Slot, at: &[At], join: Option<f64>) -> Outcome {
     let Some(e) = doc.get(slot).cloned() else {
         return Outcome::default();
     };
@@ -688,7 +618,6 @@ pub fn remove(
             REMOVE_STEP,
             EditOperation::VertexRemove,
             false,
-            topology,
         )
     }
 }

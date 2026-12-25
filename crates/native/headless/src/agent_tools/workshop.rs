@@ -1,4 +1,5 @@
-//! The agent's extension tools: verify, the workshop's folder, reads, writes, reviews, the SDK and blueprints (agent_tools.rs re-exports it).
+//! The agent's extension tools: verify, the workshop's folder, reads, writes, reviews, the SDK and blueprints
+//! (agent_tools.rs re-exports it).
 
 use super::*;
 
@@ -19,7 +20,7 @@ pub(super) const NOT_READ: &[&str] = &[
     ".ipynb_checkpoints",
 ];
 
-/// `extension.verify` (plan/eklenti.md ADIM 21, docs/adr/8057 §18): an extension's working folder through
+/// `extension.verify` (docs/adr/8057 §18): an extension's working folder through
 /// `kentos_extensions::verify`, or a `.kek` file through the package's check; nothing runs, nothing is written.
 pub(super) fn extension_verify(host: &dyn Host, args: &Value) -> Result<Value, HeadlessError> {
     let path = match args.get("id").and_then(Value::as_str) {
@@ -37,7 +38,7 @@ pub(super) fn extension_verify(host: &dyn Host, args: &Value) -> Result<Value, H
         let bytes = std::fs::read(&path).map_err(unreadable)?;
         let opened = kentos_extensions::open(&bytes, &limits);
         let i = opened.inspection;
-        let problems = with_tool_problems(i.manifest.as_ref(), &opened.files, &i.problems);
+        let problems = &i.problems;
         let dry = problems.is_empty().then(|| host.dry_run(&bytes)).flatten();
         return Ok(json!({
             "valid": problems.is_empty(),
@@ -51,7 +52,7 @@ pub(super) fn extension_verify(host: &dyn Host, args: &Value) -> Result<Value, H
     }
     let files = read_folder(&path, &limits)?;
     let v = kentos_extensions::verify(&files, &limits);
-    let problems = with_tool_problems(v.manifest.as_ref(), &files, &v.problems);
+    let problems = &v.problems;
     let valid = problems.is_empty();
     // Kapı 3's part that runs no code: bound as the host binds it, in a registry of its own, and taken away.
     let dry = valid
@@ -386,7 +387,7 @@ pub(super) fn workshop_review(host: &mut dyn Host, args: &Value) -> Result<Value
     let limits = kentos_extensions::Limits::default();
     let files = read_folder(&folder, &limits)?;
     let v = kentos_extensions::verify(&files, &limits);
-    let problems = with_tool_problems(v.manifest.as_ref(), &files, &v.problems);
+    let problems = &v.problems;
     let Some(manifest) = v.manifest.as_ref().filter(|_| problems.is_empty()) else {
         return Ok(json!({
             "valid": false,
@@ -423,7 +424,7 @@ pub(super) fn workshop_review(host: &mut dyn Host, args: &Value) -> Result<Value
     }))
 }
 
-/// `extension.workshop.reload` (plan/eklenti.md ADIM 21's `hot_reload`, docs/adr/8057 §22): the workshop's folder
+/// `extension.workshop.reload` (docs/adr/8057 §22): the workshop's folder
 /// verified as the review verifies it, then the host loads it over the installed extension; nothing when it does not
 /// pass.
 pub(super) fn workshop_reload(host: &mut dyn Host, args: &Value) -> Result<Value, HeadlessError> {
@@ -433,7 +434,7 @@ pub(super) fn workshop_reload(host: &mut dyn Host, args: &Value) -> Result<Value
     let limits = kentos_extensions::Limits::default();
     let files = read_folder(&folder, &limits)?;
     let v = kentos_extensions::verify(&files, &limits);
-    let problems = with_tool_problems(v.manifest.as_ref(), &files, &v.problems);
+    let problems = &v.problems;
     if v.manifest.is_none() || !problems.is_empty() {
         return Ok(json!({
             "valid": false,
@@ -452,7 +453,7 @@ pub(super) fn workshop_reload(host: &mut dyn Host, args: &Value) -> Result<Value
     }))
 }
 
-/// `extension.sdk` (plan/eklenti.md ADIM 21, docs/adr/8057 §20): the SDK pack, or one of its parts.
+/// `extension.sdk` (docs/adr/8057 §20): the SDK pack, or one of its parts.
 pub(super) fn extension_sdk(args: &Value) -> Result<Value, HeadlessError> {
     use kentos_extensions::sdk_pack::{PARTS, sdk_part};
     let Some(part) = args.get("part").and_then(Value::as_str) else {
@@ -468,23 +469,11 @@ pub(super) fn extension_sdk(args: &Value) -> Result<Value, HeadlessError> {
         })
 }
 
-/// `extension.blueprint` (plan/eklenti.md ADIM 21, docs/adr/8057 §19): a new extension's working folder as files, valid
+/// `extension.blueprint` (docs/adr/8057 §19): a new extension's working folder as files, valid
 /// by construction; nothing is written.
 pub(super) fn extension_blueprint(host: &dyn Host, args: &Value) -> Result<Value, HeadlessError> {
     use kentos_extensions::blueprint::{Ask, Contribution, blueprint};
     use kentos_extensions::manifest::Module;
-    let module = match args.get("module").and_then(Value::as_str).unwrap_or("cbs") {
-        "cbs" => Module::Cbs,
-        "harita" => Module::Harita,
-        "mimari" => Module::Mimari,
-        "yol" => Module::Yol,
-        other => {
-            return Err(HeadlessError::new(
-                "invalid_input",
-                format!("“{other}” bir program değil: cbs, harita, mimari ya da yol."),
-            ));
-        }
-    };
     let mut contributions = Vec::new();
     for word in args
         .get("contributions")
@@ -496,9 +485,7 @@ pub(super) fn extension_blueprint(host: &dyn Host, args: &Value) -> Result<Value
         contributions.push(Contribution::parse(word).ok_or_else(|| {
             HeadlessError::new(
                 "invalid_input",
-                format!(
-                    "“{word}” bir katkı değil: command, processing, audit, expression, mapTool, schema, panel, form."
-                ),
+                format!("“{word}” bir katkı değil: command, audit, mapTool, panel."),
             )
         })?);
     }
@@ -511,7 +498,7 @@ pub(super) fn extension_blueprint(host: &dyn Host, args: &Value) -> Result<Value
             .and_then(Value::as_str)
             .map_or_else(|| format!("{name} eklentisi."), str::to_owned),
         vertical: args.get("kind").and_then(Value::as_str) != Some("utility"),
-        module,
+        module: Module::Mimari,
         contributions,
     };
     let files = blueprint(&ask).map_err(|why| HeadlessError::new("invalid_input", why))?;

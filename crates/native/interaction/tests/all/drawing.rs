@@ -336,7 +336,7 @@ fn a_cloud_says_its_arcs_and_a_refused_one_only_why() {
     assert_eq!(
         b.said(before),
         vec![
-            (Level::Info, "  Y 487008.000  X 4420004.000"),
+            (Level::Info, "  X 487008.000  Y 4420004.000"),
             (Level::Warn, LOCKED)
         ]
     );

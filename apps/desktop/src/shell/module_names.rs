@@ -1,19 +1,18 @@
-//! A module's own typed names (docs/adr/8002): names that mean the module's work in its own program and come there
-//! before the names the whole of KentOS shares. KentOS Mimari's are `catalog/v1/names-mimari.json`:
+//! The program's own typed names (docs/adr/8002, `catalog/v1/names-mimari.json`), which come before the names the
+//! interface catalog gives:
 //! - PENCERE is the window tool there; Pencere yakınlaştır keeps Z and PENCEREBUYUT.
 //! - Two-letter names for the main tools: DU Duvar, KP Kapı, PN Pencere, MH Mahal …
 //! - The words a designer says: ODA, LAVABO …
 //!
-//! A name takes a shared KentOS name only where the file says so (`overrides`, with its reason); every other name
+//! A name takes a catalog name only where the file says so (`overrides`, with its reason); every other name
 //! is one KentOS gives no meaning (`alias_profile::kentos_meaning`), as the tests hold. The names reach what is typed
-//! by name: the command line (typed and sent, its list), Komut ara and the shortcuts window. Keys, option letters
-//! and kentos-cad, which offers every module at once, are not touched.
+//! by name: the command line (typed and sent, its list), Komut ara and the shortcuts window. Keys and option letters are not
+//! touched.
 
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 
 use iced::Task;
-use kentos_launch::Module;
 use kentos_ui::widget::command_line::Command as LineCommand;
 use serde::Deserialize;
 
@@ -24,7 +23,7 @@ use crate::input::release_keyboard;
 /// KentOS Mimari's names, embedded.
 const MIMARI: &str = include_str!("../../../../catalog/v1/names-mimari.json");
 
-/// One typed name of a module.
+/// One typed name.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Name {
     /// What is typed (`DU`).
@@ -37,10 +36,9 @@ pub struct Name {
     pub why: Option<&'static str>,
 }
 
-/// A module's names as loaded.
+/// The names as loaded.
 #[derive(Debug)]
 pub struct Names {
-    pub module: Module,
     pub title: &'static str,
     /// In the file's order.
     pub names: Vec<Name>,
@@ -141,17 +139,8 @@ impl Names {
     }
 }
 
-/// A module's names; none for a module without a file of its own.
-pub fn of(module: Module) -> Option<&'static Names> {
-    let names = match module {
-        Module::Architecture => mimari(),
-        _ => return None,
-    };
-    // A file names its own module: one read for another program is no program's.
-    (names.module == module).then_some(names)
-}
-
-fn mimari() -> &'static Names {
+/// The program's names.
+pub fn names() -> &'static Names {
     static NAMES: OnceLock<Names> = OnceLock::new();
     NAMES.get_or_init(|| load(MIMARI).expect("catalog/v1/names-mimari.json reads"))
 }
@@ -160,6 +149,7 @@ fn mimari() -> &'static Names {
 #[serde(deny_unknown_fields)]
 struct RawNames {
     format: String,
+    #[allow(dead_code)]
     module: String,
     title: String,
     #[allow(dead_code)]
@@ -187,10 +177,7 @@ fn load(text: &str) -> Result<Names, String> {
     if raw.format != "kentos.moduleNames/1" {
         return Err(format!("unknown format {}", raw.format));
     }
-    let module =
-        Module::from_id(&raw.module).ok_or_else(|| format!("unknown module {}", raw.module))?;
     Ok(Names {
-        module,
         title: leak(raw.title),
         names: raw
             .names
@@ -205,7 +192,7 @@ fn load(text: &str) -> Result<Names, String> {
     })
 }
 
-/// The shortcuts window's rows for a module's names: each command's title and its names, in the file's order.
+/// The shortcuts window's rows for the names: each command's title and its names, in the file's order.
 pub fn shortcut_rows(names: &Names) -> Vec<(String, String)> {
     let mut rows: Vec<(&'static str, Vec<&'static str>)> = Vec::new();
     for n in &names.names {
@@ -223,22 +210,10 @@ pub fn shortcut_rows(names: &Names) -> Vec<(String, String)> {
 }
 
 impl App {
-    /// This program's module names; none in kentos-cad, which offers every module at once.
-    pub(crate) fn module_names(&self) -> Option<&'static Names> {
-        of(self.program?)
-    }
-
-    /// A name typed in the command line that is one of this program's own (docs/adr/8002): its command runs,
-    /// before KentOS's shared names and the AutoCAD profile.
+    /// A name typed in the command line that is one of the program's own (docs/adr/8002): its command runs,
+    /// before the catalog's names and the alias profile.
     pub(crate) fn run_module_name(&mut self, text: &str) -> Option<Task<Message>> {
-        let name = *self.module_names()?.find(text)?;
-        if let Some(why) = catalog()
-            .get(name.command)
-            .and_then(|c| self.not_offered(c.id, c.title))
-        {
-            self.error(why);
-            return Some(Task::none());
-        }
+        let name = *names().find(text)?;
         self.remember(text);
         let task = self.run(name.command);
         // As a tool typed by its KentOS name: the drawing takes the keyboard.

@@ -4,8 +4,6 @@
 //! (its path, the digest of the bytes last read, their cells, and what is done with a cell changed by hand).
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 use crate::table::{CellRange, TableAlign, TableEntity};
 use crate::table_formula::{MAX_DECIMALS, is_formula};
@@ -21,30 +19,23 @@ pub const MAX_FORMULA_LETTERS: usize = 1000;
 /// A style over a range of cells (docs/adr/0327 §1); what it leaves absent the cells take from the styles before it,
 /// then from the table.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct CellStyle {
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub range: CellRange,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub align: Option<TableAlign>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub bold: Option<bool>,
     /// Its words' colour, `#rrggbb`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub color: Option<String>,
     /// Its background, `#rrggbb`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub fill: Option<String>,
     /// The decimals a formula's or a field's number is written with.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(range(max = 10)))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub decimals: Option<u32>,
@@ -52,7 +43,6 @@ pub struct CellStyle {
 
 /// A cell's formula (docs/adr/0327 §2): its words begin with `=`; the cell's words are its result.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct CellFormula {
@@ -65,7 +55,6 @@ pub struct CellFormula {
 
 /// A cell bound to a source (docs/adr/0327 §3): its words are the value last written, `####` when broken.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct CellField {
@@ -75,16 +64,13 @@ pub struct CellField {
     pub col: u32,
     pub source: FieldSource,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub format: Option<FieldFormat>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub broken: Option<FieldBroken>,
 }
 
 /// What Tabloyu güncelle does with a cell changed by hand since its file was last read (docs/adr/0327 §5).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum SourceOverrides {

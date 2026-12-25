@@ -1,4 +1,4 @@
-//! A panel's rows (plan/eklenti.md ADIM 22, the component inventory's layout; docs/adr/8057 §55): a component's `row`
+//! A panel's rows (the component inventory's layout; docs/adr/8057 §55): a component's `row`
 //! key puts it beside the components next to it with the same row, as cells of one line (Ada | Parsel, Ara | Temizle).
 //! KentOS lays the cells out: side by side where each has room, one under another as the form's other fields where it
 //! has not (a narrow dock, large text). A view, not a rule: what a cell holds is asked, checked and given to the

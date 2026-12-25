@@ -4,8 +4,8 @@
 //! renamed over it, so a crash never leaves half a file. Nothing here is the
 //! user's settings.
 //!
-//! The books of projects were kept here by the project's key (the web's
-//! keys: `bulut/…`, `proje/…`, `dosya/…`, `oturum/…`) until the project's
+//! The books of projects were kept here by the project's key
+//! (`proje/…`, `dosya/…`, `oturum/…`) until the project's
 //! file carried them (docs/adr/0251). A book still here is moved into its
 //! project the first time the project opens, and set aside under
 //! `kitaplar/tasindi/` once the project is saved with it: never deleted,
@@ -15,22 +15,19 @@
 //! pafta/
 //!   kitaplar/<anahtar>.json      the book of a project, before docs/adr/0251
 //!   kitaplar/tasindi/…           a book moved into its project, kept aside
-//!   sablonlar/<kimlik>.json      a template of this device, or the cached
-//!                                copy of one of an account's cloud library
+//!   sablonlar/<kimlik>.json      a template of this device
 //!   resimler/<sha256>            a picture's bytes
 //! ```
 //!
-//! A template file is the web's `StoredTemplate` (`kentos.sheets.deviceTemplate`
-//! 1): the template and, for a copy of the cloud's, its place in the
-//! account's library (`DeviceCloudState`: whose, which revision, changed
-//! here, the role). The core reads the template; a file it refuses is left
-//! as it is and listed with its reason, never dropped.
+//! A template file is a `kentos.sheets.deviceTemplate` 1. The core reads the
+//! template; a file it refuses is left as it is and listed with its reason,
+//! never dropped. A file of an older version may also say the template's place
+//! in an account's library: it is read as this device's own template.
 
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use kentos_sheet::cloud::DeviceCloudState;
 use kentos_sheet::model::SheetBook;
 use kentos_sheet::template::{Template, read_template, sha256_hex};
 use serde::{Deserialize, Serialize};
@@ -46,8 +43,6 @@ pub struct StoredTemplate {
     /// When it was written here, milliseconds since 1970.
     pub saved: i64,
     pub template: Template,
-    /// Its place in an account's cloud library; none: this device's only.
-    pub cloud: Option<DeviceCloudState>,
 }
 
 /// A template file that could not be read: its file and why (the gallery lists it).
@@ -66,8 +61,16 @@ struct TemplateFile {
     saved: i64,
     /// Read by the core only.
     template: serde_json::Value,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    cloud: Option<DeviceCloudState>,
+    /// An older version's: the template's place in an account's library.
+    #[serde(default, skip_serializing)]
+    cloud: Option<OldPlace>,
+}
+
+#[derive(Deserialize)]
+struct OldPlace {
+    /// Deleted by its user; the file only waited to tell the library.
+    #[serde(default)]
+    deleted: bool,
 }
 
 /// Now, in milliseconds since 1970.
@@ -77,8 +80,8 @@ fn now_ms() -> i64 {
         .map_or(0, |d| i64::try_from(d.as_millis()).unwrap_or(i64::MAX))
 }
 
-/// A template file's text read: the web's record, or (written before it) a bare template of this device.
-fn read_record(text: &str) -> Result<StoredTemplate, String> {
+/// A template file's text read: a record, or (written before it) a bare template; none for one its user deleted.
+fn read_record(text: &str) -> Result<Option<StoredTemplate>, String> {
     if let Ok(file) = serde_json::from_str::<TemplateFile>(text) {
         if file.format != TEMPLATE_FORMAT {
             return Err(format!("“{}” bir şablon kaydı değil.", file.format));
@@ -89,21 +92,22 @@ fn read_record(text: &str) -> Result<StoredTemplate, String> {
                 file.version
             ));
         }
+        if file.cloud.is_some_and(|c| c.deleted) {
+            return Ok(None);
+        }
         let template = read_template(&file.template.to_string()).map_err(|e| e.message)?;
-        return Ok(StoredTemplate {
+        return Ok(Some(StoredTemplate {
             id: file.id,
             saved: file.saved,
             template,
-            cloud: file.cloud,
-        });
+        }));
     }
     let template = read_template(text).map_err(|e| e.message)?;
-    Ok(StoredTemplate {
+    Ok(Some(StoredTemplate {
         id: template.meta.id.clone(),
         saved: 0,
         template,
-        cloud: None,
-    })
+    }))
 }
 
 /// The folder of the sheets.
@@ -219,7 +223,7 @@ impl Store {
                 .map_err(|e| e.to_string())
                 .and_then(|t| read_record(&t));
             match read {
-                Ok(r) => out.push(r),
+                Ok(r) => out.extend(r),
                 Err(reason) => bad.push(Unreadable {
                     file: path
                         .file_name()
@@ -247,23 +251,18 @@ impl Store {
     /// One template kept here.
     pub fn template(&self, id: &str) -> Option<StoredTemplate> {
         let text = fs::read_to_string(self.template_path(id)).ok()?;
-        read_record(&text).ok().filter(|r| r.id == id)
+        read_record(&text).ok()?.filter(|r| r.id == id)
     }
 
-    /// Keeps a template under `id` (its content's own id may differ: the cloud's comes later), with its place in the cloud.
-    pub fn save_template(
-        &self,
-        id: &str,
-        template: &Template,
-        cloud: Option<&DeviceCloudState>,
-    ) -> io::Result<()> {
+    /// Keeps a template under `id`.
+    pub fn save_template(&self, id: &str, template: &Template) -> io::Result<()> {
         let file = TemplateFile {
             format: TEMPLATE_FORMAT.to_owned(),
             version: TEMPLATE_VERSION,
             id: id.to_owned(),
             saved: now_ms(),
             template: serde_json::to_value(template).map_err(io::Error::other)?,
-            cloud: cloud.cloned(),
+            cloud: None,
         };
         let json = serde_json::to_string_pretty(&file).map_err(io::Error::other)?;
         write_atomic(&self.template_path(id), json.as_bytes())
@@ -307,28 +306,8 @@ pub struct ProjectKey {
     pub label: String,
 }
 
-/// A cloud project, by its workspace and id.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct CloudProject {
-    pub tenant: String,
-    pub project: String,
-    pub name: String,
-}
-
-/// The key of a project: a cloud project's, else the drawing's lasting project id, else its file's name, else this session's.
-pub fn project_key(
-    cloud: Option<&CloudProject>,
-    project_id: Option<&str>,
-    file_name: Option<&str>,
-    session: &str,
-) -> ProjectKey {
-    if let Some(c) = cloud {
-        return ProjectKey {
-            id: format!("bulut/{}/{}", c.tenant, c.project),
-            lasting: true,
-            label: format!("bulut projesi “{}”", c.name),
-        };
-    }
+/// The key of a project: the drawing's lasting project id, else its file's name, else this session's.
+pub fn project_key(project_id: Option<&str>, file_name: Option<&str>, session: &str) -> ProjectKey {
     if let Some(p) = project_id.filter(|p| !p.is_empty()) {
         return ProjectKey {
             id: format!("proje/{p}"),
@@ -399,7 +378,7 @@ mod tests {
             .clone();
         t.meta.id = "u:benim".into();
         t.meta.name = "Benim paftam".into();
-        store.save_template("u:benim", &t, None).unwrap();
+        store.save_template("u:benim", &t).unwrap();
         assert_eq!(
             store
                 .templates()
@@ -408,17 +387,28 @@ mod tests {
                 .collect::<Vec<_>>(),
             ["Benim paftam"]
         );
-        // A copy of the cloud's keeps its place in the account's library.
-        let mut cloud = DeviceCloudState::to_upload("ayse");
-        cloud.revision = 3;
-        cloud.changed = false;
-        store.save_template("c1", &t, Some(&cloud)).unwrap();
-        let kept = store.template("c1").unwrap();
-        assert_eq!(
-            (kept.id.as_str(), kept.cloud.as_ref()),
-            ("c1", Some(&cloud))
+        // An older version's copy of an account's library is a template of this device; one deleted there is not listed.
+        let old_copy = |id: &str, deleted: bool| {
+            let file = serde_json::json!({
+                "format": TEMPLATE_FORMAT, "version": 1, "id": id, "saved": 5, "template": t,
+                "cloud": { "account": "a", "revision": 3, "changed": false, "role": "owner", "deleted": deleted },
+            });
+            fs::write(store.template_path(id), file.to_string()).unwrap();
+        };
+        old_copy("c1", false);
+        old_copy("c2", true);
+        assert_eq!(store.template("c1").unwrap().saved, 5);
+        assert_eq!(store.template("c2"), None);
+        let (kept, bad) = store.records();
+        assert_eq!((kept.len(), bad.len()), (2, 0));
+        store.save_template("c1", &t).unwrap();
+        assert!(
+            !fs::read_to_string(store.template_path("c1"))
+                .unwrap()
+                .contains("cloud")
         );
-        assert!(kept.saved > 0);
+        assert!(store.template("c1").unwrap().saved > 5);
+        store.remove_template("c2").unwrap();
         store.remove_template("c1").unwrap();
         // A template written before the record (a bare template file) is read as this device's.
         let mut old = t.clone();
@@ -429,7 +419,7 @@ mod tests {
         )
         .unwrap();
         let eski = store.template("u:eski").unwrap();
-        assert_eq!((eski.id.as_str(), eski.cloud), ("u:eski", None));
+        assert_eq!((eski.id.as_str(), eski.saved), ("u:eski", 0));
         let (_, bad) = store.records();
         assert!(bad.is_empty());
         // A file the core refuses is listed with its reason, and kept.
@@ -453,25 +443,10 @@ mod tests {
     }
 
     #[test]
-    fn the_key_is_the_web_s() {
-        let cloud = CloudProject {
-            tenant: "t".into(),
-            project: "p".into(),
-            name: "Ada".into(),
-        };
-        assert_eq!(
-            project_key(Some(&cloud), Some("x"), None, "s").id,
-            "bulut/t/p"
-        );
-        assert_eq!(
-            project_key(None, Some("x"), Some("a.kcad"), "s").id,
-            "proje/x"
-        );
-        assert_eq!(
-            project_key(None, None, Some("a.kcad"), "s").id,
-            "dosya/a.kcad"
-        );
-        let session = project_key(None, None, None, "s1");
+    fn the_key_names_the_project_the_file_or_the_session() {
+        assert_eq!(project_key(Some("x"), Some("a.kcad"), "s").id, "proje/x");
+        assert_eq!(project_key(None, Some("a.kcad"), "s").id, "dosya/a.kcad");
+        let session = project_key(None, None, "s1");
         assert_eq!((session.id.as_str(), session.lasting), ("oturum/s1", false));
     }
 }

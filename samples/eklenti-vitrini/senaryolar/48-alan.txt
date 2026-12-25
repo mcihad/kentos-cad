@@ -1,5 +1,5 @@
 # Panelden alan çizimi: Vitrin › Alandaki yapılar'ın Alan alanı bir şekil seçicisi (shapePicker, polygon). Hedef
-# düğmesine (Haritada çiz) basılıp haritada dört köşe tıklanır, Enter bitirir: alan, köşe sayısı ve büyüklüğüyle alana
+# düğmesine (Çizimde çiz) basılıp haritada dört köşe tıklanır, Enter bitirir: alan, köşe sayısı ve büyüklüğüyle alana
 # yazılır; alan değiştiği için komut çalışır ve alana giren üç yapı içinde kalan taban alanı ve payıyla tabloda
 # listelenir; alan, panel açıkken haritada kesikli çerçeveyle durur. "Yalnızca tamamı içinde kalanlar" işaretlenince
 # kesişen ikisi çıkar. ✕ alanı bırakır: haritadan ve tablodan gider, komut çalışmaz, uyarı çıkmaz. (Önce 01.)
@@ -14,7 +14,7 @@ wait 1200
 click 743 57    # Alandaki yapılar (şeritte, Panel grubunda)
 wait 2500
 shot 48-panel
-click 1378 324  # Haritada çiz (hedef düğmesi)
+click 1378 324  # Çizimde çiz (hedef düğmesi)
 wait 800
 click 330 515   # alanın köşeleri: büyük yapının sağ kenarı, ortadaki yapı ve sağdaki yapının sol yarısı
 wait 400

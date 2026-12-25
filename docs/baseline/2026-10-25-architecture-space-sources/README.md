@@ -53,7 +53,7 @@ mahal metadatası, ret ve Undo/Redo kayıtları karşılaştırılır. Nesne sil
 kanonik KCAD yerel `id` numaraları değişebildiğinden nesneler **UUID** ile
 eşlenir; numara değişimi geometri kaybı diye yorumlanmaz.
 
-![Dar açık pencerede kaynak ayarları ve tam açıklama](shots/38-light13-narrow-source-error.jpg)
+Dar açık pencerede kaynak ayarları ve tam açıklama (`shots/38-light13-narrow-source-error.jpg`)
 
 Gerçek dar istemci 1100×650; geniş istemci yaklaşık 1440×825–842'dir (macOS
 başlığı ham JPEG yüksekliğine dahildir). Açık/koyu ve 13/18 px denemeleri

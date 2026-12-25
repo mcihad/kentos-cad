@@ -30,8 +30,7 @@ class _LineCreate(LocalCommand[LineCreate, LineCreated, LinePlan]):
     parçası için bu komutu bir kez çalıştırır: her parça ayrı nesne ve ayrı adımdır.
     Katman girdide açıkça verilir: kilitli katmana yazılmaz, gizli katmana uyarıyla
     yazılır. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz,
-    sonuç conflict olur. Yerel çizim izin istemez; bulut projesine değişiklik
-    project.changes ile gider.
+    sonuç conflict olur.
     """
     __slots__ = ()
     id = "cad.line.create"
@@ -65,7 +64,6 @@ class _LineCreate(LocalCommand[LineCreate, LineCreated, LinePlan]):
         kez çalıştırır: her parça ayrı nesne ve ayrı adımdır. Katman girdide açıkça verilir:
         kilitli katmana yazılmaz, gizli katmana uyarıyla yazılır. expectedRevision
         verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
-        Yerel çizim izin istemez; bulut projesine değişiklik project.changes ile gider.
 
         Args:
             doc: The drawing it works on.
@@ -73,7 +71,7 @@ class _LineCreate(LocalCommand[LineCreate, LineCreated, LinePlan]):
             a: Where it starts: x east (Y), y north (X), z up, in the project's units (m), float64. A line with Zs gives both
                 ends a finite `z`, one without gives neither (docs/adr/9407 §1, decision 35). Unit: length.
             b: Where it ends. Unit: length.
-            attrs: GIS attributes, text in v1. Absent: none.
+            attrs: Attributes, text in v1. Absent: none.
             color: Colour override (`EntityBase.color`). Absent: the layer's colour (katmana göre).
             expected_revision: The document revision the input was prepared against, as decimal text
                 (from a plan, or the document). When given and the document is no

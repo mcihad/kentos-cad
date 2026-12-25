@@ -86,7 +86,7 @@ impl App {
     /// would write, the sheets with their papers, PDF/A or not, one file a sheet or one for all (docs/adr/8066).
     fn permit_gate_facts(&self) -> Option<Value> {
         // The drawing's `cad` section, measured as Mimari denetimi's Dijital proje rules read it.
-        let cad = kentos_processing::audit_facts::cad::measure(&self.document.as_ref()?.model);
+        let cad = kentos_standards::audit_facts::cad::measure(&self.document.as_ref()?.model);
         let mut facts = serde_json::to_value(
             kentos_extensions::audit_facts::ProjectAuditFacts::new(0.0, Vec::new(), false)
                 .with_cad(cad),

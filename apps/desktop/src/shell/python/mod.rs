@@ -133,9 +133,6 @@ pub struct Console {
     /// The commands the agents run as jobs (docs/adr/0253 §9): computed on
     /// a copy of the drawing, written when an agent asks how they are.
     pub(crate) jobs: kentos_headless::rpc::Jobs,
-    /// The jobs started as an execution, by id, until they end: a job's status does not say its call's op, and only
-    /// an execution's chosen objects are chosen on the screen (agents.rs).
-    pub(crate) executing: std::collections::BTreeSet<String>,
     /// The jobs the agents and Asistan started, by id, while they go: who, on which drawing, since when (Çalışan
     /// işler, works/); the table's status says neither.
     pub(crate) job_starts: std::collections::BTreeMap<String, crate::works::JobStart>,
@@ -164,7 +161,6 @@ impl Default for Console {
             link_folder: None,
             agents: std::collections::BTreeMap::new(),
             jobs: kentos_headless::rpc::Jobs::default(),
-            executing: std::collections::BTreeSet::new(),
             job_starts: std::collections::BTreeMap::new(),
             echo: echo::Echo::default(),
         }

@@ -1,4 +1,4 @@
-//! Planı tanı (plan/architecture-advanced.md M48, docs/adr/8048): an office's ground floor plan of the section building,
+//! Planı tanı (docs/adr/8048): an office's ground floor plan of the section building,
 //! exploded and drawn in centimetres (scripts/fixtures/arch_recognize_plan.py: walls' outlines on DUVAR, columns on
 //! KOLON, doors on KAPI, windows on PENCERE, and grids, stair treads, texts and a bed), taken in by DXF içe aktar and
 //! read back as the definition's walls, doors and windows; its IFC model holds as many as the definition (Dijital Proje

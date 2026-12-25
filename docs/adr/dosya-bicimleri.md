@@ -1,0 +1,117 @@
+# Dosya biçimleri: KCAD, DXF, DWG, PDF, NCZ ve paket
+
+Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). `.kcad`'in bayt düzeni
+[kcad-v2.md](../specs/kcad-v2.md)'dedir. DWG ve DXF'yi açıp aynı dosyaya kaydetmek hedeftir, bugün yapılmış değildir
+([9500](9500-only-mimari.md)).
+
+## KCAD
+
+- `.kcad` yalnız kayıt ve yükleme için sürümlü binary anlık görüntüdür; içinde veritabanı, sorgu indeksi ya da işlem
+  günlüğü yoktur. Tür uzantıdan bağımsız koklanır. Eski v1 JSON açılmaya devam eder. (0011)
+- Yük KentOS CBOR profilidir ve belirlenimlidir: en kısa tam sayı, sıralı anahtar, float her zaman binary64. Okuyucu
+  katıdır; bilinmeyen zorunlu uzantı açık hatadır. (0025)
+- Sınırlar: yük 2³⁰ bayt, derinlik 64, dizi ve harita 2²⁴ öğe. (0025)
+- Belge şeması 257'de donmuştur. Paylaşılan belgenin yeni alanı ya da türü adlı zorunlu uzantıyla (`kentos.<konu>`), modül
+  ya da eklenti verisi kendi modül sürümüyle gelir; yazıcı uzantının adını yalnız içerik varsa yazar. (9404)
+- Kayıtta dosya kodlandıktan sonra geri çözülüp özgün belgeyle karşılaştırılır; nesneler tipli sütunlarla geçer. (0030)
+
+## Bütün okuyucular ve yazıcılar
+
+- Okuyucu ve yazıcı saf Rust crate'idir (`kentos-formats`). Hiçbir girdi paniğe yol açmaz; girdinin çarpımıyla büyüyen iş
+  sınırlanır ve sınıra varılınca raporda söylenir. (0009)
+- Yazıcı geri okununca aynı float64'ü veren en kısa ondalığı yazar. (0009)
+- Okuma ve yazma arayüz iş parçacığında koşmaz; dışa aktarma kaydetme değildir, kaydedilmemiş durumu değiştirmez. (0048)
+- Alınmayan her şey türü, sayısı, nedeni ve örnek kaynağıyla (tanıtıcı, satır) raporlanır. (0587)
+- Okuyucunun birim, düzlem, blok, katman ve kâğıt kararları raporun yapılı bir bölümündedir. (1010)
+- Çoklu çizginin kaybı (genişlik, düşey kenar) açık kabul ister; kabul “Kabul et ve içe aktar” düğmesinin basışıdır.
+  Pasif düğme nedenini yanında söyler. (0588, 9405)
+- Aç, yeni proje gerektirmeden KCAD, DWG, DXF ve NCZ açar; dış dosya kendi çiziminde açılır ve ilk kayıt KCAD olarak
+  sorulur. (0624)
+- Dışa aktarma kaybı denetimi (`file.exchange.check`) dosyayı bir kopyadan yazıp boş bir kopyaya geri okur; köşe konumu,
+  eğri biçimi, uzunluk ve alan ayrı ölçülür, anlamsal kayıp ayrıca sayılır. Açık çizim değişmez. (1660, 1096)
+- Denetim blokların, tabloların ve ilişkilerin değişmesini de söyler; destek matrisi (`file.exchange.matrix`) biçimlerin ne
+  koruduğunu özellik özellik gösterir. (2380, 1880)
+- Seçili nesneler kimlikleri, katmanları, blokları ve kitaplık öğeleriyle başka çizime verilir ve alınır. (0193)
+
+## Birim
+
+- Dosyanın birimi bir kez uygulanır: koordinat, kot, yarıçap, yazı boyu ve iç içe blok aynı çarpanla gelir. Kotlu bloğun
+  yükseltilmiş yerleştirmesi patlatılır, düz bloğunki blok kalır. (2100)
+- Birimi bilinmeyen dış çizim kendiliğinden yerleştirilmez: birim seçilene kadar “Bu birimle aç” pasiftir ve pencere
+  çizimin metre olarak boyunu gösterir. Python ve MCP aynı yolu `fileUnit` ile kullanır. (0818 §1)
+- Kullanıcı bilinen bir uzunluk verebilir (`scaleReference`); önizleme ve yazma aynı hesaptandır. (0621)
+- Her blok tanımı kendi birimiyle normalleştirilir. (0589 §2, 0257)
+- Metreden başka birim bildirip koordinatları ülkenin ölçme ızgarasında olan dosya metre okunur; koordinat sistemi
+  atanmaz, birim masaüstünde sorulur. (9210)
+- Yazılarının ortanca boyu bildirilen birimde milimetrenin altında kalan dosya da metre okunur ve sorulur; bildirilen birim
+  raporda kalır. (9213)
+- İçe aktarma koordinatları istenirse projenin sistemine taşır. (1109)
+
+## DXF
+
+- INSERT dönüşümü üç baz vektörüyle, kotlar dahil tam uygulanır; eğik blok hiyerarşisi korunmaz, patlatılır. (0625)
+- LAYOUT ve kâğıt uzayı nesneleri gerçek paftaya, 2B görünüm pencereleri `CadViewport`'a gelir; iki yönlüdür. (0587)
+- SPLINE analitik NURBS olarak okunur. (0587)
+- Eşit olmayan ölçekte yaylı, açık, genişliksiz çoklu çizgi ikinci derece rasyonel B-spline olur; kapalı yaylı alan kesin
+  değildir. Açılış kotları kendiliğinden silmez, düzleme indirme ayrı komuttur. (1061)
+- Tablo stilleri TABLESTYLE olarak yazılır ve okunur; ACAD_TABLE hücreleri okunmaz, bloğuyla çizilir. (1128)
+- Dinamik bloğun ve bağlı ölçünün davranışı DXF/DWG'de kaybolur; pencere bunu dosya yolundan önce söyler. (0865)
+- Tanımı olmayan blok özniteliği görünmez ATTRIB olarak yazılır; çok satırlı değer yalnız KentOS verisinde kalır. (3980)
+- Boşluklu öznitelik adı etikette `_` ile yazılır, asıl adı XDATA'dadır; geri okumada dosyanın etiketi kazanır. Aynı kural
+  tanımlı öznitelikte de geçerlidir. (4380, 4800)
+- Aç en çok 1 GiB okur ve dosyanın sırasıyla ilk bir milyon nesneyi alır; kalanı sayısıyla söyler. (9211)
+- Uzun çizgi tipi deseni sessizce kesilmez; LIN'in 12 öğe sınırını aşan desen LIN'e yazılmaz. (1001)
+- Parçalardan oluşan tarama sınırı uçlarından birleştirilir. (9230)
+- Görüş doğrultusuna dik çember doğru parçası olur; OLE nesnesi çerçevesiyle gelir, içeriği alınmaz. (9231)
+- DXF ve DWG aynı adlarla ve aynı yazı genişliğiyle açılsın diye katman profili uygulanır; mimari katman adları EK-4'ün
+  `MM-ÖĞE-GÖSTERİM` biçimindedir. (8046)
+- Resim adları ve tarama desenleri çizimin kod sayfasında yazılır. (9401 §3.1)
+
+## DWG
+
+- DWG, OpenCADCodec (MPL-2.0) Git bağımlılığıyla okunur ve yazılır; codec sürümü iki yerde birlikte kilitlenir. (0586)
+- Sonuna kadar okunan DWG açılır: çözülemeyen kayıt ret değil, rapor satırıdır. Dosya sınırı 256 MiB, köprünün sınırı
+  1 GiB'dir; DWG olmayan dosya ne olduğuyla söylenir. (8053)
+- REGION'ın her düzlemsel yüzü delikleriyle alan, WIPEOUT maske, görüntü çerçeve olur. (9227)
+- Okunmayan DGN çizgi stilleri, onları kullanan nesne sayısıyla raporlanır. (9229)
+- Okunmayan nesneler atılınca nesne haritası küçültülür; köprü metni hızlanır, içeriği aynı kalır. (9215)
+
+## PDF okuma
+
+- `file.import.pdf` sayfayı ya da bölgesini tek geri alma adımında alır. Eğriler toleransla düzleştirilir; PDF'in taşımadığı
+  her içe almada notla söylenir. (0352)
+- Kırpma yolları uygulanır; boyanan her parça o andaki kırpmalarla kesilir. (1113)
+
+## NCZ
+
+- NCZ okuyucusu GPL-2.0-or-later bir kaynaktan taşındı: yazar izin verene dek onu içeren hiçbir derleme, masaüstü dahil,
+  dağıtılmaz (sahibin kararı, 28 Eylül 2026). (0138 §2)
+- NCZ okuyucusu ayrı saf crate'tir (`kentos-ncz`), yalnız okur; alınamayanlar türü, sayısı ve Türkçe nedeniyle söylenir.
+  Siyaha ya da beyaza çok yakın renk mürekkep sayılır. (0138)
+- Alınmayan kayıt grubu nedenini ve ilkinin yerini söyler. Uçları çakışan geniş yay daire olur; sıfır yarıçaplı daire
+  noktaya çevrilmez. (9209)
+- Bir planın NCZ'si ile aynı planın DXF'i katman katman karşılaştırıldı: ortak nesneler aynıdır, NCZ'nin akıllı nesneleri
+  DXF'te yoktur. (9216)
+- Numarası yalnız etiketinde olan parsele numara yazısı konur; aynı numara parselin içinde yazılıysa konmaz. (9217)
+- Sembol noktası yönetmelik lejantının işaretiyle gelir; noktaya verilen alan sembolü alanın kendi noktasına çizilir.
+  (9218)
+- Bindirme katmanının alanı ve çizgisi lejant sembolünü alır; bindirme alanı %60 saydamdır, saydamlık nesnenin kendi
+  sembolünde uygulanır. (9219)
+- Yerleşim ve yapılaşma akıllı nesneleri imar işareti olur; yol ve fonksiyon adı nesneleri de işarettir. (9379, 9384)
+- İmar işaretinin değerleri nesnenin özniteliğidir: yol genişliği, plan notu ve fonksiyon adı ayrı işaret türleridir.
+  (9378, 9383)
+- TAKS ve KAKS tek işarette birleşir (“TAKS/KAKS”); eski ayrı işaretler olduğu gibi kalır. (9399)
+
+## Paket
+
+- Paketle (`file.package`) klasörü bütün yazar ya da hiç; paketin bırakmadığı bağlar yerinde kalır ve tek tek söylenir.
+  (0506)
+- Bulunamayan ve okunamayan bağlı dosya ayrı sayılır; eksik varken paket “bütün” denmez. (1103)
+- Rapor yazı tipi, SHX, çizgi tipi, desen ve baskı stillerini kullananlarıyla listeler. (1111)
+- İstenirse çizimin başka biçimlere yazılmış hâli `devir/` altına konur ve kayıp raporu o dosyalardan çıkar. (2780)
+- Projenin adladığı datum ve geoit ızgaraları `izgaralar/<SHA-256>` olarak pakete girer; açılan proje onları yanında
+  kendiliğinden bulur, cihazın kitaplığına yazmaz. (3180, 3580)
+
+## Fotoğraf
+
+- Fotoğraf düzenleyici ayrı crate'tir (`image-edit`); düzenleme işlem listesidir ve EXIF korunur. (0887)

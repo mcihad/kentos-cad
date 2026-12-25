@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def drawing():
     raw = json.loads((ROOT / "fixtures/interaction/v1/objects.kcad").read_text())
-    raw["settings"].update(workspace="cad", srid=0, drawingUnit="m")
+    raw["settings"].update(srid=0, drawingUnit="m")
     raw["origin"] = dict(x=0, y=0)
     raw["entities"] = [
         dict(kind="ellipse", id=1, layerId="cizim", attrs={"QA": "ellipse"},

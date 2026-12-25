@@ -56,12 +56,7 @@ fn rows_run_their_commands_once_the_menu_closes() {
     let _ = menu(&mut app, Event::Toggle);
     let _ = menu(&mut app, Event::Run("file.new"));
     assert!(app.app_menu.is_none());
-    assert_eq!(
-        app.dialog,
-        Some(Dialog::Own(crate::dialogs::Shown(&crate::project::PROJECT))),
-        "Yeni proje's window"
-    );
-    key(&mut app, Named::Escape);
+    assert_eq!(app.dialog, None, "a new drawing opens at once");
     let _ = menu(&mut app, Event::Toggle);
     let _ = menu(&mut app, Event::Run("tools.options"));
     assert_eq!(
@@ -85,7 +80,7 @@ fn what_the_desktop_does_not_run_yet_is_dimmed_and_says_why() {
     let app = app_with_drawing();
     assert!(!app.menu_runs("file.print"));
     assert_eq!(app.menu_why("file.print"), Some("Geliştirme aşamasında"));
-    for id in ["file.import.dxf", "file.import.shp", "file.import.geojson"] {
+    for id in ["file.import.dxf", "file.import.dwg", "file.import.ncz"] {
         assert!(app.menu_runs(id), "{id}");
         assert_eq!(app.menu_why(id), None, "{id}");
     }
@@ -149,10 +144,7 @@ fn the_keyboard_walks_the_rows_and_enter_runs_one() {
     assert_eq!(state(&app).focus, Some(Focus::Nav(0)));
     key(&mut app, Named::Enter);
     assert!(app.app_menu.is_none());
-    assert_eq!(
-        app.dialog,
-        Some(Dialog::Own(crate::dialogs::Shown(&crate::project::PROJECT)))
-    );
+    assert_eq!(app.dialog, None, "a new drawing opens at once");
 }
 
 #[test]

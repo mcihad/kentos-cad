@@ -60,12 +60,6 @@ impl App {
             self.error(format!("Komut bulunamadı: {id}"));
             return Task::none();
         };
-        // A module's program runs only its own commands, whatever asks (docs/adr/0802): a menu, a panel or a cell
-        // left from another program's layout finds the same refusal as a typed name.
-        if let Some(why) = self.not_offered(id, command.title) {
-            self.error(why);
-            return Task::none();
-        }
         match command.standing {
             Standing::Runs => {}
             Standing::Pending => {
@@ -75,10 +69,10 @@ impl App {
             }
         }
 
-        // While Blok düzenleyici is open the drawing set aside waits: its file, cloud and sheet commands are refused
+        // While Blok düzenleyici is open the drawing set aside waits: its file and sheet commands are refused
         // (block_editor.rs, docs/adr/0316 §1).
         if self.cad.block_editor.is_some()
-            && ["file.", "cloud.", "sheet.", "project."]
+            && ["file.", "sheet.", "project."]
                 .iter()
                 .any(|p| id.starts_with(p))
         {
@@ -136,16 +130,6 @@ impl App {
             self.output("Açık çizim yok.");
             return;
         };
-        // A step already written to a bound layer's source: the undo is the drawing's until the next write
-        // (docs/adr/0598 §4).
-        let written = if undo && !doc.model.settings().sources.is_empty() {
-            doc.model
-                .undo_report()
-                .map(|r| kentos_native_application::sources::undoing_written(&doc.model, &r))
-                .unwrap_or_default()
-        } else {
-            Vec::new()
-        };
         let step = if undo {
             doc.model.undo()
         } else {
@@ -155,11 +139,6 @@ impl App {
             self.echo_history(undo);
         }
         self.output(match (step, undo) {
-            (Some(label), true) if !written.is_empty() => format!(
-                "Geri alındı: {label}. Bu adım {} kaynağına yazılmıştı; kaynakta hâlâ duruyor. Kaynağa yaz geri almayı \
-                 kaynağa da yazar; o arada kaynakta değişen satır varsa yazma reddedilir.",
-                written.iter().map(|n| format!("“{n}”")).collect::<Vec<_>>().join(", ")
-            ),
             (Some(label), true) => format!("Geri alındı: {label}"),
             (Some(label), false) => format!("Yinelendi: {label}"),
             (None, true) => "Geri alınacak değişiklik yok.".to_owned(),
@@ -181,7 +160,6 @@ impl App {
     /// Whether a command can run now. Its row or its family says; a command neither says anything of can, but for
     /// the rules of every command.
     pub fn available(&self, id: &str) -> bool {
-        // A command a module's program does not offer is off wherever it shows (docs/adr/0802).
         if !self.offers(id) {
             return false;
         }
@@ -197,11 +175,6 @@ impl App {
 
     /// Why a command is off, when it says: its tip shows it.
     pub fn why_disabled(&self, id: &str) -> Option<String> {
-        // Another module's command says which program has it (docs/adr/0802).
-        let title = catalog().get(id).map_or(id, |c| c.title);
-        if let Some(why) = self.not_offered(id, title) {
-            return Some(why);
-        }
         let said = match crate::command_rows::row(id) {
             Some(row) => row.why.and_then(|why| why(self, id)),
             None => crate::command_rows::families()
@@ -217,7 +190,7 @@ impl App {
         if text.is_empty() {
             return Task::none();
         }
-        // The program's own names first (module_names.rs, docs/adr/8002): in KentOS Mimari, PENCERE is the window.
+        // The program's own names first (module_names.rs, docs/adr/8002): PENCERE is the window.
         if let Some(task) = self.run_module_name(text) {
             return task;
         }
@@ -231,11 +204,6 @@ impl App {
         if let Some(method) = catalog().method_by_alias(text)
             && let Some(option) = method.option
         {
-            // A module's program runs only its own commands and methods (docs/adr/0802).
-            if let Some(why) = self.method_not_offered(method.id, option, method.label) {
-                self.error(why);
-                return Task::none();
-            }
             self.remember(text);
             let task = self.run_method(method.id, option, method.label);
             if self.session.is_running() {
@@ -267,11 +235,6 @@ impl App {
         };
         match found {
             Some(command) => {
-                // A module's program runs only its own commands (docs/adr/0802).
-                if let Some(why) = self.not_offered(command.id, command.title) {
-                    self.error(why);
-                    return Task::none();
-                }
                 // As on the web (`CommandLine.run`): the line's ↑ brings it back; the
                 // typed name is not said, a tool says its own as it starts.
                 self.remember(text);

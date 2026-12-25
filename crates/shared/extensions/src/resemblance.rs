@@ -1,4 +1,4 @@
-//! An extension that imitates another (plan/eklenti.md ADIM 22A, D13; docs/adr/8059 §14): its name, its id or its icon
+//! An extension that imitates another (docs/adr/8057): its name, its id or its icon
 //! read as another's. In 2026 imitation was the largest group of the extensions an editor's marketplace took down
 //! (1,109 of 2,140), and a copy of a well-known formatter reached a thousand installs in two days because its display
 //! name was not unique (docs/research/2026-11-13-eklenti-ekosistemleri.md, V14, V21).
@@ -8,12 +8,9 @@
 //! р, с, і …), so are the digits and pairs that pass for letters (0 for o; 1, l and I for i; rn for m; vv for w), and
 //! what is not a letter or a digit (spaces, hyphens, dots, invisible characters) is left out. The same skeleton is an
 //! **imitation** (`exact`): the eye cannot tell the two apart. A skeleton one letter, or two swapped letters, from the
-//! other's is a **resemblance**: often an honest name (two municipalities' "Ula" and "Urla"), so it is said, never
-//! enough to keep a package out.
+//! other's is a **resemblance**: often an honest name (two municipalities' "Ula" and "Urla"), so it is said
+//! as such.
 //!
-//! - The catalog's publisher gate keeps an imitation of another publisher's extension out ([`imitations`]): a rule
-//!   that is exact, as D11 asks of the rules that block. A publisher's own extensions are not compared with each
-//!   other.
 //! - The desktop's install review shows both to the person installing a package: a `.kek` sent by mail carries no
 //!   publisher anyone checked, so every installed extension but the one it updates is compared.
 //! - An icon is the same when its bytes are; KentOS's blueprint's icon, which every new extension starts with, is
@@ -22,7 +19,6 @@
 use serde::{Deserialize, Serialize};
 
 use crate::integrity::sha256_hex;
-use crate::release::Reason;
 
 /// An extension as the comparison reads it.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -63,7 +59,7 @@ pub struct Resemblance {
 }
 
 impl Resemblance {
-    /// Its stable code: `imitates_*` keeps a package out of a catalog, `resembles_*` is said.
+    /// Its stable code: `imitates_*` reads the same, `resembles_*` nearly.
     pub fn code(&self) -> &'static str {
         match (self.part, self.exact) {
             (Part::Name, true) => "imitates_name",
@@ -90,13 +86,6 @@ impl Resemblance {
             ),
             (Part::Icon, _) => format!("Simgesi, {other} eklentisinin simgesiyle bayt bayt aynı."),
         }
-    }
-
-    /// As a gate's finding: its code, its words and the other extension.
-    pub fn reason(&self) -> Reason {
-        let mut reason = Reason::new(self.code(), self.words());
-        reason.dependency = Some(self.other_id.clone());
-        reason
     }
 }
 
@@ -186,15 +175,6 @@ pub fn sentences(found: &[Resemblance]) -> Vec<String> {
             };
             format!("{said} “{name}” ({id}) {whose} {verb}.")
         })
-        .collect()
-}
-
-/// The imitations among `known` as the publisher gate's findings: what keeps a package out of a catalog.
-pub fn imitations(candidate: &Known, known: &[Known]) -> Vec<Reason> {
-    resemblances(candidate, known)
-        .iter()
-        .filter(|r| r.exact)
-        .map(Resemblance::reason)
         .collect()
 }
 

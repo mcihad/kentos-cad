@@ -4,12 +4,29 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
-description = "The standards packages' Python rules asked from Rust: the same call from the desktop, the sheet publication and the command line (docs/adr/8075 §2.6)."
+description = "The standards packages' Python rules asked from Rust, and the facts of a drawing they and the extensions' audit rules read: the same from the desktop, the sheet publication and the command line (docs/adr/8075 §2.6, 8057 §36)."
 
 [dependencies]
+kentos-commands = { path = "../../shared/commands", default-features = false }
+# The dated scope decision's particulars the facts' permit section reads (docs/adr/8063).
+kentos-digital-project = { path = "../../shared/digital-project" }
+kentos-domain = { path = "../domain" }
+# The facts' shape, order and rounding are the extension contract's (`kentos_extensions::audit_facts`, docs/adr/8057
+# §36); this crate measures them. Pure, without its JSON Schema's derive.
+kentos-extensions = { path = "../../shared/extensions", default-features = false }
+kentos-geometry-core = { path = "../../shared/geometry-core" }
+# The model's mandatory rows (docs/adr/8068): `kentos_ifc::required`, read for the CAD facts.
+kentos-ifc = { path = "../../shared/ifc" }
 # Where an installation keeps the packages (CLAUDE.md §26, docs/adr/9312).
 kentos-launch = { path = "../launch" }
 # Which Python the user has (their own environment, KentOS's, the checkout's).
+kentos-native-application = { path = "../application" }
 kentos-python-env = { path = "../python-env" }
+# A storey's code as the sheets name it (EK-2 Tablo 2.14) for the facts' rooms (docs/adr/8064).
+kentos-sheet = { path = "../../shared/sheet", default-features = false }
 serde_json = { workspace = true }
+
+# The facts' architecture drawing is a .kcad v2 file (fixtures/audit-facts/v1/mimari.kcad).
+[dev-dependencies]
+kentos-kcad = { path = "../../shared/kcad" }
 

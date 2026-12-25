@@ -51,7 +51,6 @@ FILES = [
     ("Eğri bina, kesilmiş gövdeler (KentOS)", "arch/v1/ifc/egri-bina-referans.ifc"),
     ("Katmanlı çatı (KentOS)", "arch/v1/ifc/katmanli-cati.ifc"),
     ("Yerel sistemde bina (KentOS)", "arch/v1/ifc/yerel-sistem.ifc"),
-    ("Yolun ekseni ve boykesiti (KentOS)", "road/v1/ifc/out/yol.ifc"),
     ("Başka bir programın IFC4 dosyası", "ifc/v1/acik/ifcopenshell-ifc4.ifc"),
     ("Başka bir programın IFC 4.3 dosyası", "ifc/v1/acik/ifcopenshell-ifc4x3.ifc"),
     ("Gerçek örnek: IFC 4.3 bina", "ifc/v1/disaridan/bsi-ifc4x3-building-architecture.ifc"),

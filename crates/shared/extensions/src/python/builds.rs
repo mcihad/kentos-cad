@@ -1,5 +1,4 @@
-//! The locked packages a computer has no wheel for (plan/eklenti.md ADIM 18A; PY-UV-20, PY-UV-21, D3; docs/adr/8057
-//! §94). uv installs a wheel as it is; when none fits a computer it builds the package from its source distribution
+//! The locked packages a computer has no wheel for (docs/adr/8057 §94). uv installs a wheel as it is; when none fits a computer it builds the package from its source distribution
 //! there: the package's own build code runs with the user's rights, fetches build tools the lock does not name and
 //! wants a compiler for a C extension, and a failed build reads like the extension's fault. A server builds nothing
 //! (§66). `[tool.uv] required-environments` asks wheels only of packages without a source distribution, so a lock that

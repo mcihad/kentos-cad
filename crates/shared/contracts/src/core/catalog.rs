@@ -1,8 +1,7 @@
 //! The product command catalog (docs/adr/0013): the typed, versioned
-//! operations every host reaches the same way (the web app, the desktop app,
-//! the server, the CLI, Python and AI). The web app's interface commands
-//! (`core/commands.ts`: open a window, pick a tool) are not here; one may end
-//! in a product command.
+//! operations every host reaches the same way (the desktop app, the CLI, Python and
+//! AI). The interface commands (open a window, pick a tool) are not here; one may
+//! end in a product command.
 //!
 //! Input and output schemas are JSON Schema derived from the contract types
 //! themselves (`schemars`, the `schema` feature), so a type and its schema
@@ -41,7 +40,7 @@ pub struct CommandCatalog {
     #[serde(default)]
     pub units: Vec<CatalogUnit>,
     /// What a change of looks and styles does: its undo, whether it makes the drawing unsaved, the project's
-    /// parts it writes and how the cloud carries them (docs/adr/0314 §2).
+    /// parts it writes (docs/adr/0314 §2).
     #[serde(default)]
     pub effects: Vec<crate::change_effects::CatalogEffect>,
     /// Version 2 (docs/adr/0731): every definition a schema names by `#/$defs/Name`, once; empty in version 1.
@@ -95,10 +94,29 @@ fn reached<'a>(
     out
 }
 
+/// The project's settings and every type they reach, as definitions: no command's schema reaches them whole, and the
+/// Python SDK's types for them come from the catalog's file too.
+#[cfg(feature = "schema")]
+pub fn settings_defs() -> std::collections::BTreeMap<String, serde_json::Value> {
+    use serde_json::Value;
+    let mut out = std::collections::BTreeMap::new();
+    let mut root = Value::from(schemars::schema_for!(crate::ProjectSettings));
+    if let Some(map) = root.as_object_mut() {
+        if let Some(Value::Object(defs)) = map.remove("$defs") {
+            out.extend(defs);
+        }
+        map.remove("$schema");
+        map.remove("title");
+    }
+    out.insert("ProjectSettings".to_owned(), root);
+    out
+}
+
 impl CommandCatalog {
     /// The catalog with its schemas' definitions hoisted into its own `$defs`, each once (version 2,
-    /// docs/adr/0731): what `catalog/v1/commands.json` holds. Err names a definition two schemas give different
+    /// docs/adr/0731), and the project settings' ([`settings_defs`]): what `catalog/v1/commands.json` holds. Err names a definition two schemas give different
     /// bodies under one name (two types of one name: the file could not say both).
+    #[cfg(feature = "schema")]
     pub fn shared(&self) -> Result<CommandCatalog, String> {
         let mut out = self.clone();
         for d in &mut out.commands {
@@ -121,6 +139,19 @@ impl CommandCatalog {
                             out.defs.insert(name, body);
                         }
                     }
+                }
+            }
+        }
+        for (name, body) in settings_defs() {
+            match out.defs.get(&name) {
+                Some(known) if *known != body => {
+                    return Err(format!(
+                        "project settings: “{name}” is defined twice with different bodies; give one of the types another name"
+                    ));
+                }
+                Some(_) => {}
+                None => {
+                    out.defs.insert(name, body);
                 }
             }
         }
@@ -209,8 +240,6 @@ pub struct CommandDescriptor {
     /// Runs from explicit input alone, without an interface or its implicit state (CMD-07).
     pub headless: bool,
     pub requires: Vec<CommandRequirement>,
-    /// Project permissions it needs (docs/adr/0015); `summary` says which applies when.
-    pub permissions: Vec<String>,
     pub undo: CommandUndo,
     pub cost: CommandCost,
     /// JSON Schema of the input.
@@ -218,12 +247,11 @@ pub struct CommandDescriptor {
     /// JSON Schema of the result.
     pub output: serde_json::Value,
     /// JSON Schema of what `plan` answers: the change it would make, with
-    /// nothing written (TODOS.md CMD-04). Absent for a command only the
-    /// server runs: the server executes, it does not plan.
+    /// nothing written (TODOS.md CMD-04). Absent for a command that does not plan.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub plan: Option<serde_json::Value>,
     /// The object kinds it takes, the codes it refuses with and warns with
-    /// (docs/adr/0253 §7); absent for a command only the server runs.
+    /// (docs/adr/0253 §7).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub capabilities: Option<CommandCapabilities>,
     pub examples: Vec<CommandExample>,
@@ -239,10 +267,6 @@ pub enum CommandEffect {
     View,
     /// The open document; undoable.
     Document,
-    /// Project state on the server: saving, sharing, cloud commits.
-    Project,
-    /// Tenants and users.
-    Admin,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -250,8 +274,6 @@ pub enum CommandEffect {
 pub enum CommandHost {
     /// The desktop programs and the hosts that run the same handlers without a window (Python, MCP, extensions).
     Desktop,
-    /// The cloud server.
-    Server,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -259,10 +281,6 @@ pub enum CommandHost {
 pub enum CommandRequirement {
     /// An open document.
     Document,
-    /// An open cloud project.
-    CloudProject,
-    /// A signed-in account.
-    SignedIn,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -271,8 +289,6 @@ pub enum CommandUndo {
     None,
     /// One local undo step.
     Step,
-    /// Undone in the cloud by an inverse command, checked like any other (TX-03).
-    Inverse,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -281,7 +297,7 @@ pub enum CommandCost {
     Instant,
     /// The user waits for it.
     Interactive,
-    /// Queued; the answer is a job id (202).
+    /// Long: run off the drawing's thread, cancellable.
     Job,
 }
 

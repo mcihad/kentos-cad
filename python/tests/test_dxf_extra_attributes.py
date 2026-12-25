@@ -1,4 +1,4 @@
-"""Tanımı olmayan öznitelikler DXF'te (docs/adr/3980, 4380; plan/map-cad.md MAP-17), read by an independent reader
+"""Tanımı olmayan öznitelikler DXF'te (docs/adr/3980, 4380), read by an independent reader
 (ezdxf).
 
 A block without attribute definitions inserted with attributes of its own:
@@ -25,7 +25,7 @@ ATTRS = {"Malzeme": "Çelik", "No": "12", "Bakım notu": "2026", "Açıklama": "
 
 
 def drawing() -> tuple[cad.Document, str]:
-    doc = cad.Document.new("Öznitelik", workspace="cad")
+    doc = cad.Document.new("Öznitelik")
     line = cad.line.create(doc, layer_id=doc.active_layer, a=(0, 0), b=(1, 0))
     block = cad.blocks.define(doc, name="Rögar", base=(0, 0), uids=[line.uid], units="m")
     insert = cad.blocks.insert(doc, block=block.block, at=(10, 20), layer_id=doc.active_layer, attrs=ATTRS)

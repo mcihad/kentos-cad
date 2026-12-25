@@ -4,7 +4,7 @@
 // The fold is the sheet core's: the headless host's sheets find layers by name with it too.
 pub use kentos_sheet::text::fold;
 
-/// Turkish lower case (İ → i, I → ı), as the web's `toLocaleLowerCase('tr')`.
+/// Turkish lower case (İ → i, I → ı).
 pub fn lower(s: &str) -> String {
     s.chars()
         .flat_map(|c| match c {

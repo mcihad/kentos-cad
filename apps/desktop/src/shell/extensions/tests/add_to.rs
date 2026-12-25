@@ -45,7 +45,7 @@ fn a_personal_package_is_added_to_an_extension_being_developed() {
     let base = temp("eklentiye-ekle");
     let root = base.join("eklentiler");
     std::fs::create_dir_all(&root).unwrap();
-    let mut gis = app(&root, Some(Module::Gis));
+    let mut gis = app(&root);
     // Vitrin's source in a workshop folder, installed from it.
     let folder = base.join("atolye").join(VITRIN);
     let source =

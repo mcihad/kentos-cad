@@ -1,7 +1,8 @@
-//! Settings put in use (docs/adr/0023): the theme, labels, graphics and device, the overlap and session
+//! Settings put in use (docs/adr/0023): the theme, labels, graphics and device, the session's
 //! choices, and a drawing put on screen.
 
 use super::*;
+
 use crate::command_rows::{CommandRow, command_row};
 
 /// The commands this file runs (command_rows.rs).
@@ -26,27 +27,6 @@ pub(crate) static ROWS: &[CommandRow] = &[
     command_row!("draft.tracking", |app, _id| app
         .toggle_session("drafting.tracking", "Nesne izleme"))
     .checked(|app, _id| app.draft.tracking),
-    command_row!("draft.topology", |app, _id| app
-        .toggle_session("drafting.topology", "Topolojik düzenleme"))
-    .checked(|app, _id| app.draft.topology),
-    command_row!("draft.topologyPoints", |app, _id| app.toggle_session(
-        "drafting.topologyPoints",
-        "Topolojik düzenlemede noktalar da",
-    ))
-    .checked(|app, _id| app.draft.topology_points),
-    command_row!("draft.topologyStopOnLocked", |app, _id| app.toggle_session(
-        "drafting.topologyStopOnLocked",
-        "Topolojik düzenlemede kilitli komşuda durdur",
-    ))
-    .checked(|app, _id| app.draft.topology_stop_on_locked),
-    command_row!("draft.overlap", |app, _id| app.toggle_overlap())
-        .checked(|app, _id| app.draft.overlap != kentos_interaction::Overlap::Allow),
-    command_row!("draft.overlap.allow", |app, _id| app
-        .choose_overlap(kentos_interaction::Overlap::Allow))
-    .checked(|app, _id| app.draft.overlap == kentos_interaction::Overlap::Allow),
-    command_row!("draft.overlap.layer", |app, _id| app
-        .choose_overlap(kentos_interaction::Overlap::Layer))
-    .checked(|app, _id| app.draft.overlap == kentos_interaction::Overlap::Layer),
     command_row!("draft.snap", |app, _id| app
         .toggle_session("drafting.snap", "Kenetleme"))
     .checked(|app, _id| app.draft.snap),
@@ -63,25 +43,9 @@ pub(crate) static ROWS: &[CommandRow] = &[
     command_row!("view.areaEdges", |app, _id| app
         .toggle_session("graphics.areaEdges", "Alan sınırları"))
     .checked(|app, _id| app.settings.bool("graphics.areaEdges")),
-    // Labels are a CBS's (docs/adr/9316): every point labelled with its name, and its code.
-    command_row!("view.pointLabels", |app, _id| app
-        .toggle_session("graphics.pointLabels", "Nokta etiketleri"))
-    .checked(|app, _id| app.settings.bool("graphics.pointLabels")),
-    command_row!("view.pointCodes", |app, _id| app
-        .toggle_session("graphics.pointCodes", "Nokta kodları"))
-    .checked(|app, _id| app.settings.bool("graphics.pointCodes")),
     command_row!("view.transparency", |app, _id| app
         .toggle_session("graphics.transparency", "Saydamlık"))
     .checked(|app, _id| app.settings.bool("graphics.transparency")),
-    // Sabit ve yerleşmeyen etiketler (docs/adr/0212 §4): the user's view, the drawing unchanged.
-    command_row!("view.pinnedLabels", |app, _id| {
-        app.toggle_session("graphics.pinnedLabels", "Sabit etiketleri vurgula");
-    })
-    .checked(|app, _id| app.settings.bool("graphics.pinnedLabels")),
-    command_row!("view.unplacedLabels", |app, _id| {
-        app.toggle_session("graphics.unplacedLabels", "Yerleşmeyen etiketleri göster");
-    })
-    .checked(|app, _id| app.settings.bool("graphics.unplacedLabels")),
 ];
 
 impl App {
@@ -104,38 +68,20 @@ impl App {
             snap_scale: [s.number("snap.scaleMin"), s.number("snap.scaleMax")],
             pick_aperture: s.number("drafting.pickAperture"),
             tracking: s.bool("drafting.tracking"),
-            topology: s.bool("drafting.topology"),
-            topology_points: s.bool("drafting.topologyPoints"),
-            topology_stop_on_locked: s.bool("drafting.topologyStopOnLocked"),
-            overlap: kentos_interaction::Overlap::parse(&s.text("drafting.overlap")),
             // The session's, not settings: kept through a settings change.
             color: self.draft.color,
             line_weight: self.draft.line_weight,
             line_type: self.draft.line_type,
             ucs: self.draft.ucs,
-            geographic: kentos_interaction::second::Notation::parse(&s.text("display.geographic")),
             // Seçim süzgeci's kinds are the session's (docs/adr/0187 §5).
             select_kinds: s.bool("drafting.selectFilter").then_some(self.select_kinds),
-            unplaced_labels: s.bool("graphics.unplacedLabels"),
-            // The active module's, not a setting: a module leaves out what is not its work (docs/adr/0802, 9195 §2).
-            offers: crate::module_surfaces::tool_offers_in(self.active_module()),
         };
-        // Z ile çiz is the person's, kept between runs (docs/adr/9407 decision 49); the tools turn it over in their
-        // memory and input.rs writes it back.
-        self.memory.draw_z = s.bool("drafting.drawZ");
         self.cursor_input = s.bool("drafting.cursorInput");
         self.command_bar = s.bool("drafting.commandBar");
         self.hover_info = s.bool("drafting.hoverInfo");
         self.cad.crosshair = crate::marks::CrosshairSize::parse(&s.text("appearance.crosshair"));
         self.viewport.grid_shown = s.bool("drafting.grid");
         self.viewport.axes_shown = s.bool("graphics.originAxes");
-        // Nokta etiketleri and Nokta kodları: the label engine's texts of points (docs/adr/1540, 9316).
-        let (labels, codes) = (
-            s.bool("graphics.pointLabels"),
-            s.bool("graphics.pointCodes"),
-        );
-        self.spatial
-            .set_point_texts(self.document.as_ref().map(|d| &d.model), labels, codes);
         // The user's keys and names at once, no restart (keymap.rs, docs/adr/9308).
         self.apply_keymap();
         self.apply_appearance();
@@ -147,17 +93,9 @@ impl App {
         kentos_native_style::color::ColorMode::from_key(&self.settings.text("graphics.colorMode"))
     }
 
-    /// What the label engine is asked besides the labels (docs/adr/0212 §4):
-    /// Yerleşmeyen etiketleri göster, Etiketi gizle's Göster, Sabit etiketleri
-    /// vurgula; the drawing area's labels are kept for the tools' hit test.
+    /// How the drawing area's texts are asked for and drawn.
     pub fn label_engine(&self) -> crate::labels::Engine {
         crate::labels::Engine {
-            options: kentos_geometry_core::store::placing::PlaceOptions {
-                unplaced: self.settings.bool("graphics.unplacedLabels"),
-                hidden: self.session.shows_hidden_labels(),
-                fixed_survey_names: false,
-            },
-            pinned: self.settings.bool("graphics.pinnedLabels"),
             keep: true,
             moving: self.viewport.moving(),
             gpu: false,
@@ -166,16 +104,15 @@ impl App {
     }
 
     /// How the drawing's text is sized on the screen (docs/adr/0205 §5, 0626 §6): the
-    /// preference, at the open project's plot scale; Türe göre a CAD project's true sizes.
+    /// preference, at the open project's plot scale.
     pub fn label_size(&self) -> kentos_interaction::spatial::LabelSize {
         let plot = self
             .document
             .as_ref()
             .map_or(1000.0, |d| d.settings().plot_scale);
-        kentos_interaction::spatial::LabelSize::for_project(
+        kentos_interaction::spatial::LabelSize::of(
             &self.settings.text("graphics.annotationSize"),
             plot,
-            self.work_mode() == kentos_commands::Workspace::Cad,
         )
     }
 
@@ -263,45 +200,6 @@ impl App {
     }
 
     /// A drafting aid of this session turned over (F8, F10): said as the classic CAD programs say it.
-    /// Çakışma's cell: between Serbest and the last mode that avoided overlap (docs/adr/0162 §1).
-    pub(super) fn toggle_overlap(&mut self) {
-        use kentos_interaction::Overlap;
-        let next = if self.draft.overlap == Overlap::Allow {
-            self.overlap_last
-        } else {
-            Overlap::Allow
-        };
-        self.choose_overlap(next);
-        self.output(match next {
-            Overlap::Allow => "Çakışma serbest.".to_owned(),
-            Overlap::Layer => "Çakışma önleniyor: kendi katmanında.".to_owned(),
-            Overlap::Layers => "Çakışma önleniyor: seçili katmanlarda.".to_owned(),
-        });
-    }
-
-    /// One of the overlap control's modes: the session's setting; a mode that avoids is the cell's next.
-    pub(crate) fn choose_overlap(&mut self, mode: kentos_interaction::Overlap) {
-        let _ = self
-            .settings
-            .choose(&[("drafting.overlap", Value::String(mode.key().to_owned()))]);
-        if mode != kentos_interaction::Overlap::Allow {
-            self.overlap_last = mode;
-        }
-        self.apply_settings();
-    }
-
-    /// A layer ticked on the Çakışma cell's menu joins Seçili katmanlarda önle's
-    /// layers (unticked, it leaves them), and that mode is put on (docs/adr/0162 §1).
-    pub(super) fn toggle_overlap_layer(&mut self, id: String) {
-        match self.overlap_layers.iter().position(|l| *l == id) {
-            Some(i) => {
-                self.overlap_layers.remove(i);
-            }
-            None => self.overlap_layers.push(id),
-        }
-        self.choose_overlap(kentos_interaction::Overlap::Layers);
-    }
-
     pub(crate) fn toggle_session(&mut self, key: &'static str, name: &str) {
         let on = !self.settings.bool(key);
         let _ = self.settings.choose(&[(key, Value::Bool(on))]);
@@ -354,8 +252,8 @@ impl App {
         // on an object of the drawing left.
         self.cad.photos.clear();
         self.info_card = None;
-        // What the modules kept of the drawing left goes: CBS's networks built from it (networks/mod.rs).
-        for parts in crate::module_parts::all() {
+        // What the package kept of the drawing left goes.
+        if let Some(parts) = crate::module_parts::parts() {
             parts.drawing_shown(self);
         }
         self.spatial.reload(&doc.model);

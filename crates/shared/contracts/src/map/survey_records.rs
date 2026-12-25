@@ -1,4 +1,4 @@
-//! The adjustments a project keeps (plan/map-cad.md MAP-18, docs/adr/5200): a horizontal (Yatay ağ) or height (Kot
+//! The adjustments a project keeps (docs/adr/5200): a horizontal (Yatay ağ) or height (Kot
 //! ağı) network's adjustment by `cad.survey.adjust`, kept under a name with its result as it came: each new point's
 //! place or height and standard deviation, the degrees of freedom, the a posteriori standard deviation of unit weight
 //! and the model test, and the drawing's revision it was made on. BÖHHBÜY m. 98(1) asks the adjustment and calculation

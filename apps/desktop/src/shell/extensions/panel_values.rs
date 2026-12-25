@@ -8,18 +8,15 @@
 //! - **A calculated field is not typed** (panels.rs `usable`) and its code does not set it (panel_session.rs); a
 //!   calculated text's words are kept by its place, its `text` shown while it gives nothing.
 
-use kentos_expression::Value;
 use kentos_extensions::ui_panel::values::{self, Moment};
 use kentos_extensions::ui_panel::{Component, typed_date, typed_date_time, typed_time};
+use kentos_formula::Value;
 
 use super::panels::{OpenPanel, date_time_words, date_words, number_words};
 
 /// The moment the panel opens, as its expressions read `bugün()` and `şimdi()`: the computer's local day and time.
 pub(super) fn moment_now() -> Moment {
-    let now = kentos_ui::attribute::DateTime::now(
-        kentos_interaction::time_version::LOCAL_OFFSET.load(std::sync::atomic::Ordering::Relaxed)
-            / 60,
-    );
+    let now = kentos_ui::attribute::DateTime::now(crate::local_time::offset_minutes());
     let (d, t) = (now.date, now.time);
     let today = format!("{:04}-{:02}-{:02}", d.year(), d.month(), d.day());
     Moment {
@@ -35,12 +32,10 @@ pub(super) fn moment_now() -> Moment {
 
 /// A worked-out value in component `c`'s words, as its field holds what the user types; none when it is not one.
 fn worked_words(c: &Component, value: &Value) -> Option<String> {
-    let text = kentos_expression::value::to_text(value);
+    let text = value.to_text();
     let text = text.trim();
     match c {
-        Component::NumberField { .. } => {
-            kentos_expression::value::to_number(value).map(number_words)
-        }
+        Component::NumberField { .. } => value.to_number().map(number_words),
         Component::DateField { .. } => typed_date(text)
             .or_else(|| text.get(..10).and_then(typed_date))
             .map(|iso| date_words(&iso)),
@@ -96,7 +91,7 @@ impl OpenPanel {
             let c = &self.definition.body[at];
             match c {
                 Component::Text { .. } => {
-                    match value.map(|v| kentos_expression::value::to_text(&v).into_owned()) {
+                    match value.map(|v| v.to_text()) {
                         Some(words) => self.calculated.insert(at, words),
                         None => self.calculated.remove(&at),
                     };

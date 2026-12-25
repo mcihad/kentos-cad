@@ -14,13 +14,9 @@ fn new_project() -> App {
             name: kentos_project::new_project::NEW_PROJECT_NAME.into(),
             srid: 5256,
             plot_scale: 1000.0,
-            workspace: kentos_commands::Workspace::Gis,
             drawing_font: kentos_commands::DrawingFont::Barlow,
-            province: None,
             drawing_unit: None,
-            annotation: None,
-            cad_work: None,
-            heights: None,
+            building: true,
         })
         .expect("a project");
     let doc = crate::document::Document::new(snapshot, None).expect("opens");

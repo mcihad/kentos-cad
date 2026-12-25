@@ -1,8 +1,7 @@
 //! Sembol yerleştir (usage review G30-38, docs/adr/9377): a library point symbol placed at each click, through
 //! `cad.symbols.place`, each its own undo step; the tool stays for the next.
 //!
-//! - **Sembol (S):** the library item's id or a word of its name (“ağaç”): the project's library, then KentOS's; the
-//!   host's Sembol kitaplığı panel chooses it too.
+//! - **Sembol (S):** the library item's id or a word of its name (“ağaç”): the project's library, then KentOS's.
 //! - **Boyut (B):** the symbol's size typed, or two points shown (their distance); **Birim (R):** kâğıtta (mm at the
 //!   drawing scale) or gerçek boy (m).
 //! - **Dönüş (Ç):** degrees typed, or two points shown (along a line: its two ends); turns counter-clockwise.
@@ -499,11 +498,10 @@ impl Tool for SymbolPlace {
         self.d.pts.len()
     }
 
-    /// Without a symbol chosen yet the host's Sembol kitaplığı opens: the choice starts the tool again with it.
+    /// Without a symbol chosen yet its name is asked first.
     fn activate(&mut self, cx: &mut Context<'_>) -> Flow {
         if cx.memory.symbol_place.symbol.as_str().is_empty() {
-            cx.view_changes
-                .push(crate::tool::ViewChange::Command("symbols.library"));
+            self.ask = Some(Ask::Symbol);
         }
         self.see(cx);
         Flow::Stay

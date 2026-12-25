@@ -469,7 +469,7 @@ pub fn asking_prompt(label: &'static str, asking: Asking) -> Prompt {
         .option("İkinci renk", "R"),
         Asking::Origin => Prompt::new(
             label,
-            "desenin başlangıç noktasına tıklayın ya da Y,X yazın",
+            "desenin başlangıç noktasına tıklayın ya da X,Y yazın",
         ),
         Asking::Inherit => Prompt::new(label, "özelliklerini alacağınız taramaya tıklayın"),
         Asking::Transparency => {
@@ -720,7 +720,7 @@ pub fn answer(asking: &mut Option<Asking>, text: &str, cx: &mut Context<'_>) -> 
                 cx.memory.hatch_origin_at = Some(p);
                 *asking = None;
             }
-            None => cx.say(Level::Warn, format!("Başlangıç noktası Y,X olarak yazılmalı; “{t}” yazıldı.")),
+            None => cx.say(Level::Warn, format!("Başlangıç noktası X,Y olarak yazılmalı; “{t}” yazıldı.")),
         },
         Asking::Inherit => cx.say(Level::Warn, "Özelliklerini alacağınız taramaya tıklayın; Esc vazgeçer."),
         Asking::Background => {

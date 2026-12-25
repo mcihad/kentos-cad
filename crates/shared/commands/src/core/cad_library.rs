@@ -1,4 +1,4 @@
-//! The project's style library through a command (docs/adr/0314 §3; plan/cad.md CAD-STYLE-14): `cad.library.edit`
+//! The project's style library through a command (docs/adr/0314 §3): `cad.library.edit`
 //! creates, updates, copies, renames, moves and removes the project's items (symbols, drawings and pictures, object
 //! templates), takes a `.kstil` file's items in, gives them out as a `.kstil` file's text, and gives a symbol to
 //! objects or layers. The library is a project part outside the undo steps (docs/adr/0092): writing it makes the
@@ -38,7 +38,7 @@ pub enum LibraryOperation {
     Assign,
     /// The project's library as a whole: `items` and `categories` in place of what it holds, each item by the file's
     /// rules; an item that objects, layers or the new items still use is not taken away. What a style window writes
-    /// after its edits (plan/bakim.md BK-19).
+    /// after its edits.
     Replace,
 }
 
@@ -57,12 +57,11 @@ pub enum LibraryConflict {
 /// Input of `cad.library.edit` v1.
 ///
 /// Refusals (`CommandError.code`), in this order: `no_item` (create without `item`, replace without `items`), `no_id` (an operation that
-/// names an item without `id`), `no_kstil` (import without `kstil`), `no_targets` (assign without `uids` or
-/// `layer`), `invalid_library_item` (an item the file's rules refuse: kind, name, path, a symbol's layers, a
+/// names an item without `id`), `no_kstil` (import without `kstil`), `no_targets` (assign without `uids`), `invalid_library_item` (an item the file's rules refuse: kind, name, path, a symbol's layers, a
 /// drawing's format; replace's categories), `invalid_kstil` (a file that does not read, with its issues), `invalid_revision`,
 /// `revision_conflict`, `library_item_exists` (create's id, duplicate's `newId`, an id twice in replace's `items`), `library_item_not_found`,
 /// `library_item_in_use` (remove; an item replace takes away), `not_a_symbol` (assign of a drawing or a template), then assign's
-/// `cad.entities.set` and `cad.layers.renderer` refusals.
+/// `cad.entities.set` refusals.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -103,9 +102,6 @@ pub struct LibraryEdit {
     /// `assign`: the objects, by persistent id.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub uids: Option<Vec<String>>,
-    /// `assign`: the layer whose single symbol it becomes.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub layer: Option<String>,
     /// The document revision the input was prepared against, as decimal text.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
@@ -129,10 +125,8 @@ pub struct LibraryEdited {
     /// `export`: the `.kstil` file's text.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub kstil: Option<String>,
-    /// `assign`: the objects given the symbol, by persistent id, and the layer.
+    /// `assign`: the objects given the symbol, by persistent id.
     pub objects: Vec<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub layer: Option<String>,
     /// The document's revision afterwards (plan: the one it was made against), as decimal text.
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub revision: String,

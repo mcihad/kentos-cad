@@ -3,6 +3,11 @@
 use super::*;
 use kentos_geometry_core::coords::Coords;
 
+/// The points as the drawing commands take them: none has a Z.
+fn coords(pts: &[Vec2]) -> Vec<Coord> {
+    pts.iter().map(|p| Coord::at(wire(*p), None)).collect()
+}
+
 impl Path {
     /// Commits the shape when it has enough points, then starts over.
     pub(super) fn finish(&mut self, cx: &mut Context<'_>) {
@@ -10,11 +15,7 @@ impl Path {
         // stays to be put right.
         if self.shape == Shape::Reshape && self.pts.len() >= 2 {
             if let Some(t) = self.reshape_target
-                && reshape_by::write(
-                    &t,
-                    &draw_z::coords(&self.pts, self.z_mode, &self.snapped, cx),
-                    cx,
-                )
+                && reshape_by::write(&t, &coords(&self.pts), cx)
             {
                 self.reset();
             }
@@ -40,14 +41,6 @@ impl Path {
             self.reset();
             return;
         }
-        // Bitişik alan: the region the path closes, with the neighbours the
-        // preview had; with none (or a refusal), the path stays.
-        if self.shape == Shape::Adjoin {
-            if adjoin::write(&self.pts, &self.bulges, cx) {
-                self.reset();
-            }
-            return;
-        }
         let pts = self.pts.clone();
         let bulges = self.full_bulges();
         match self.shape {
@@ -71,9 +64,9 @@ impl Path {
                 let mut m =
                     crate::measured::path(cx.doc.settings(), &cx.format(), &pts, bulges.as_deref());
                 m.rows
-                    .extend(second_rows(std::slice::from_ref(&path), false, cx));
+                    .extend(ground_rows(std::slice::from_ref(&path), false, cx));
                 *cx.measured = Some(m);
-                say_second(&[path], false, cx);
+                say_ground(&[path], false, cx);
             }
             Shape::MeasureArea => {
                 let ring = Ring {
@@ -96,9 +89,9 @@ impl Path {
                 );
                 let mut m = crate::measured::area(cx.doc.settings(), &cx.format(), area, perimeter);
                 m.rows
-                    .extend(second_rows(std::slice::from_ref(&ring), true, cx));
+                    .extend(ground_rows(std::slice::from_ref(&ring), true, cx));
                 *cx.measured = Some(m);
-                say_second(&[ring], true, cx);
+                say_ground(&[ring], true, cx);
                 self.measured = Some(Region {
                     outer: Ring {
                         pts: Coords::plane(pts),
@@ -107,7 +100,6 @@ impl Path {
                     holes: Vec::new(),
                 });
             }
-            Shape::Parcel => self.create_parcel(&pts, bulges, cx),
             Shape::Wipeout => self.create_wipeout(&pts, bulges, cx),
             Shape::Closed => {
                 let crossings = kentos_geometry_core::geom::intersect::ring_self_crossings(
@@ -169,13 +161,12 @@ impl Path {
             }
             Shape::Continue => {
                 if let Some(t) = &self.cont {
-                    let drawn = draw_z::coords(&pts, self.z_mode, &self.snapped, cx);
-                    continuation::write(t, &drawn, &self.bulges, cx);
+                    continuation::write(t, &coords(&pts), &self.bulges, cx);
                 }
                 cx.selection.set_hover(None);
             }
             // Written above: the object stays for the next line.
-            Shape::Adjoin | Shape::Reshape => {}
+            Shape::Reshape => {}
         }
         self.reset();
     }
@@ -203,7 +194,6 @@ impl Path {
             label: None,
             symbol: None,
             expected_revision: None,
-            rules: None,
         };
         let result = polygon::execute(
             &mut ExecutionContext::with_store(cx.doc, cx.spatial.store()),
@@ -292,13 +282,11 @@ impl Path {
         cx: &mut Context<'_>,
     ) -> Option<f64> {
         let layer = cx.doc.layers().active().to_owned();
-        let rules = points::area_rules(cx, &layer);
         let input = PolygonCreate {
             line_type: cx.draft.line_type,
             wipeout: None,
             layer_id: layer,
-            // Its corners' Zs when it has them (docs/adr/9407 decision 35).
-            pts: draw_z::coords(pts, self.z_mode, &self.snapped, cx),
+            pts: coords(pts),
             bulges,
             holes: None,
             color: cx.draft.color_text(),
@@ -307,7 +295,6 @@ impl Path {
             expected_revision: None,
             label: cx.template_label(),
             symbol: cx.template_symbol(),
-            rules,
         };
         let result = polygon::execute(
             &mut ExecutionContext::with_store(cx.doc, cx.spatial.store()),
@@ -362,9 +349,6 @@ impl Path {
     /// Every edge's widths: those it was drawn with, the session's for the ones to come (docs/adr/0258 §2,
     /// 0288); none when all are 0.
     pub(super) fn widths(&self, edges: usize) -> Option<Vec<[f64; 2]>> {
-        if !self.offers.has(ToolOption::Widths) {
-            return None;
-        }
         let pair = [self.memory.polyline_width, self.memory.polyline_width_end];
         let all: Vec<[f64; 2]> = (0..edges)
             .map(|i| self.edge_widths.get(i).copied().unwrap_or(pair))
@@ -429,8 +413,7 @@ impl Path {
         let input = PolylineCreate {
             line_type: cx.draft.line_type,
             layer_id: cx.doc.layers().active().to_owned(),
-            // Its points' Zs when it has them (docs/adr/9407 decision 35).
-            pts: draw_z::coords(pts, self.z_mode, &self.snapped, cx),
+            pts: coords(pts),
             bulges: has_bulges(Some(&bulges)).then_some(bulges),
             color: cx.draft.color_text(),
             line_weight: cx.draft.line_weight,
@@ -470,60 +453,8 @@ impl Path {
         }
     }
 
-    /// Writes the parcel through the product command `cad.entities.create`
-    /// on the parcel layer, whatever the active one (docs/adr/0067), in the
-    /// current colour: the next number on that layer as its label and its
-    /// Parsel, Nitelik “Arsa”, the
-    /// other attributes left for Öznitelikler. The deed area is left empty:
-    /// it is the title deed's, not the drawing's (CLAUDE.md §7, §23); the
-    /// message gives the geometric area. The parcel is selected, so
-    /// Öznitelikler shows it. A locked parcel layer is said in the tool's own
-    /// words, since another active layer would not help.
-    pub(super) fn create_parcel(
-        &self,
-        pts: &[Vec2],
-        bulges: Option<Vec<f64>>,
-        cx: &mut Context<'_>,
-    ) {
-        let rules = points::area_rules(cx, PARCEL_LAYER);
-        let input = ParcelsCreate {
-            pts: wire_all(pts),
-            bulges,
-            number: None,
-            attrs: None,
-            color: cx.draft.color_text(),
-            line_weight: cx.draft.line_weight,
-            line_type: cx.draft.line_type,
-            rules,
-            expected_revision: None,
-        };
-        let result = parcels::execute(
-            &mut ExecutionContext::with_store(cx.doc, cx.spatial.store()),
-            input,
-        );
-        let Some(out) = points::written(result, cx) else {
-            return;
-        };
-        if out.opened {
-            let name = crate::standard_layer::name_of(PARCEL_LAYER, cx);
-            cx.say(
-                Level::Info,
-                format!("“{name}” katmanı çizimde yoktu; parsel için açıldı."),
-            );
-        }
-        cx.selection.set(vec![Slot(out.id)]);
-        let area = points::area_of_slot(cx, out.id);
-        let text = format!(
-            "Parsel {} oluşturuldu; geometrik alanı {}. Ada, mahalle ve tapu alanı bilgisini Öznitelikler panelinden girin.",
-            out.number,
-            cx.format().area(area)
-        );
-        cx.say(Level::Success, text);
-    }
-
     pub(super) fn reset(&mut self) {
         self.pts.clear();
-        self.snapped.clear();
         self.bulges.clear();
         self.arc_via = None;
         self.arc_mode = false;
@@ -535,7 +466,6 @@ impl Path {
         self.edge_widths.clear();
         self.closing = 0.0;
         self.way = None;
-        self.region.clear();
         self.target_rings.clear();
         self.cont = None;
         self.reshaped = None;

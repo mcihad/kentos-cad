@@ -30,8 +30,11 @@ def sources():
     for path in listed.stdout.splitlines():
         # Outside code: crates/vendor/ and the release copies a script writes and checks (geographiclib-rs,
         # scripts/vendor/geographiclib.py --check); a hand split of theirs would break the check.
-        if path.startswith(('crates/', 'apps/')) and not path.startswith(('crates/vendor/', 'crates/shared/geographiclib-rs/')):
-            yield path
+        # A file deleted from the tree but still in the index has no size.
+        if (ROOT / path).is_file() and path.startswith(('crates/', 'apps/')) and not path.startswith(('crates/vendor/', 'crates/shared/geographiclib-rs/')):
+            # Deleted but not committed yet: git still lists it.
+            if (ROOT / path).exists():
+                yield path
 
 
 # A module's declaration (`mod x;`, its `#[path = …]`) is how a big file hands its content to a child file: it is not

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Modüllerin bağımlılık denetimi (ADR 9195 §6, CLAUDE.md §25 kural 3).
+"""Kabuk, CAD çekirdeği ve Mimari arasındaki bağların denetimi (CLAUDE.md §25 kural 2).
 
 Masaüstünün kaynağında her dosyanın başka klasördeki modüllere bağlarını ve modül adına göre dallarını sayar: çekirdeğin
 paketi (apps/desktop/src) ve kendi paketine ayrılmış modül (ADR 9199: Mimari apps/desktop-arch/src). Modül
@@ -9,8 +9,8 @@ paketinin dosyası o modülün klasörüdür; çekirdek modül paketlerine Cargo
   tests/, *_tests.rs, tests.rs, sahneler ve resimler.
 - İzlenen bağlar: kabuktan cad'e ve modüle; cad'den modüle. Modülün çekirdeğe (cad) ve her dosyanın kabuğa bağı
   serbesttir.
-- Modül adına göre dal: `Module::Architecture`, `Map`, `Gis`, `Road`, modül klasörlerinin ve kaydın
-  (shell/module_profile.rs) dışında.
+- Modül adına göre dal: programın türünde `Module::Architecture`, `Map`, `Gis`, `Road`. Program tek üründür; dal
+  geri gelmez.
 
 Taban (scripts/dev/module_deps.baseline.json) her bağ yönünde bağlı dosyaların sayısını ve listesini, kabukta ve
 çekirdekte dalların sayısını tutar. Taban yalnız azalır.
@@ -39,8 +39,6 @@ MODULES = ("arch",)
 # The core's folders: the shell and the CAD core.
 CORE = ("shell", "cad")
 FOLDERS = CORE + MODULES
-# The registry: the shell's one branch by module for its surfaces.
-REGISTRY = "shell/module_profile.rs"
 
 # Tracked directions: what may only shrink.
 TRACKED = (
@@ -61,9 +59,9 @@ BLOCK_COMMENT = re.compile(r"/\*.*?\*/", re.S)
 
 
 def declared() -> dict[str, str]:
-    """Every top-level module of the desktop's packages and its folder: the core's layers' from each folder's mod.rs
-    (plan/bakim.md BK-34), its test suites' from test_suites.rs (the file's first folder), a module package's from its
-    lib.rs (the module's folder; `tests` for its tests)."""
+    """Every top-level module of the desktop's packages and its folder: the core's layers' from each folder's mod.rs,
+    its test suites' from test_suites.rs (the file's first folder), a module package's from its lib.rs (the module's
+    folder; `tests` for its tests)."""
     names: dict[str, str] = {}
     for layer in CORE_LAYERS:
         text = (SRC / layer / "mod.rs").read_text(encoding="utf-8")
@@ -165,7 +163,7 @@ def survey() -> tuple[dict[str, list[str]], dict[str, int]]:
                 key = f"{folder}->{target}"
                 if key in edges:
                     edges[key].append(rel)
-            if folder in branches and rel != REGISTRY:
+            if folder in branches:
                 stripped = without_tests(BLOCK_COMMENT.sub("", LINE_COMMENT.sub("", text)))
                 branches[folder] += len(BRANCH.findall(stripped))
     return edges, branches
@@ -196,8 +194,8 @@ def main(argv: list[str]) -> int:
                 new = [f for f in files if f not in was] or files
                 grown.append(
                     f"{words(key)}: {len(was)} dosyadan {len(files)} dosyaya çıktı; yeni bağ: {', '.join(new)}. "
-                    "Modül başka modüle ya da kabuk modülün içine bağlanmaz: ortak çekirdeği, sözleşmeyi ya da "
-                    "modülün profilini (shell/module_profile.rs) kullanın."
+                    "Kabuk ve çekirdek Mimari'nin içine bağlanmaz: ortak çekirdeği, sözleşmeyi ya da "
+                    "modülün arayüzünü (shell/module_parts.rs) kullanın."
                 )
             elif len(files) < len(was):
                 shrunk.append(f"{words(key)}: {len(was)} → {len(files)}")
@@ -206,7 +204,7 @@ def main(argv: list[str]) -> int:
             if n > was:
                 grown.append(
                     f"{folder}: modül adına göre dal sayısı arttı (taban {was}, şimdi {n}). Kabuk modül adına göre dallanmaz: "
-                    "modülün profiline sorun (shell/module_profile.rs)."
+                    "Mimari'nin yüzeyini modül arayüzünden sorun (shell/module_parts.rs)."
                 )
             elif n < was:
                 shrunk.append(f"{folder} dalları: {was} → {n}")

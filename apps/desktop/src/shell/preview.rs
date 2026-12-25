@@ -697,7 +697,7 @@ fn screens() {
         ("cizim-dik", "perpendiculars", 4),
         ("cizim-halka", "donut-cloud", 14),
         ("cizim-bulut", "donut-cloud", 28),
-        ("cizim-bol", "spot-divide", 10),
+        ("cizim-bol", "divide", 3),
         ("olcu-hizali", "dimensions", 4),
         ("olcu-dogrusal", "dimensions", 11),
         ("olcu-aci", "dimensions", 24),
@@ -709,9 +709,8 @@ fn screens() {
         ("alan-cikar", "areas", 18),
         ("alan-icine-tikla", "areas", 22),
         // On the Harita tab, where their commands are.
-        ("harita-mesafe", "measure-parcel", 7),
-        ("harita-alan", "measure-parcel", 16),
-        ("harita-parsel", "measure-parcel", 24),
+        ("harita-mesafe", "measure-area", 7),
+        ("harita-alan", "measure-area", 16),
     ];
     for (mode, suffix) in [("dark", ""), ("light", "-acik")] {
         for (width, height) in [(1440.0, 900.0), (1100.0, 650.0)] {

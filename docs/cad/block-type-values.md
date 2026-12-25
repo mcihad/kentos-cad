@@ -60,7 +60,7 @@ Aktarım penceresi bunu dosya yazılmadan önce gösterir. Nesneye bağlı ölç
 güncel değeri yazılır, fakat yeniden açılan DXF’te geometriyi takip eden bağı
 korunmaz; plan ve yürütme raporunda `Ölçü bağı` uyarısı yer alır. KentOS
 metadata seçeneği bu bağı koruma vaadi değildir. Düzenlenebilir kaynak ve
-ilişkiler için KCAD dosyasını saklayın. [ADR 0865](../adr/0865-static-cad-export-behavior-loss-disclosure.md).
+ilişkiler için KCAD dosyasını saklayın. [ADR 0865](../adr/dosya-bicimleri.md).
 
 Ortak tip değerleri içeren dışa aktarılmış `kentos.blocks` kitaplığı sürüm
 3'tür. Eski uygulamalar bu dosyayı boyutlarını yanlış göstererek açmak yerine

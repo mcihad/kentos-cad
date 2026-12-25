@@ -1,6 +1,6 @@
 # KentOS CAD kılavuzu — §9 Yeni iş ekleme tarifleri
 
-> [CLAUDE.md](../../CLAUDE.md)'nin 9. bölümüdür; 4 Kasım 2026'da kılavuz küçültülürken buraya taşındı. Koddaki ve ADR'lerdeki “CLAUDE.md §9…” atıfları bu dosyayı gösterir; bölüm numaraları korunur.
+> [CLAUDE.md](../../CLAUDE.md)'nin 9. bölümüdür. Koddaki “CLAUDE.md §9…” atıfları bu dosyayı gösterir.
 
 ## 9. Yeni iş ekleme tarifleri
 
@@ -8,13 +8,12 @@
 
 Registry/handler, enable/watch, gerekiyorsa alias/kısayol ve menü kaydı ekleyin;
 aynı iş için UI ve otomasyonda ayrı iş kuralı yazmayın. Belgeyi değiştiren ürün komutu §9.2'deki bütünlükle gelir: katalog
-ve yetenekler, ortak durumlar ve bağımsız başvuru, modüllerin kararı, Python SDK, MCP ve yapay zekâ ajanı, eklenti,
+ve yetenekler, ortak durumlar ve bağımsız başvuru, Python SDK, MCP ve yapay zekâ ajanı, eklenti,
 manifest.
 
 ### 9.2 Araç
 
-Mevcut araç ailesini seçin; `tools/catalog.ts`, `steps`, preview/input/iptal,
-kilitli katman ve tek undo testlerini tamamlayın. Hesabı ortak Rust'a ekleyin.
+Mevcut araç ailesini seçin; adım, önizleme, girdi, iptal, kilitli katman ve tek geri alma testlerini tamamlayın. Hesabı ortak Rust'a ekleyin.
 
 **Araç = komut (sahibin kararı, 13 Ekim 2026).** Çizimi ya da projeyi değiştiren her yeni araç işini kendi anlamsal ürün
 komutuyla yapar; aynı işi Python ve yapay zekâ ajanı, geometriyi kendileri hesaplamadan, aynı komutla yapar. Bunlardan biri
@@ -34,14 +33,12 @@ eksikse araç bitmiş sayılmaz:
 - **Ortak durumlar:** `fixtures/commands/v1/<komut>.json`, en az 20 durum, KentOS kodu olmadan yazılmış bağımsız başvurudan
   (`scripts/fixtures/<konu>_cases.py --check`); yetenek testi (`capabilities.rs`: her kod bir durumda ya da gerekçesiyle, tür
   denemeleri) geçer.
-- **Modül** (CLAUDE.md'nin modül ve otomasyon kuralı, 24 Kasım 2026): komut Mimari'nin profilinde ve komut kümesinde
-  var ya da yoktur (`apps/desktop-arch/src/profile.rs`, `catalog/v1/modules.json`:
-  `KENTOS_WRITE_MODULES=1 cargo test -p kentos-desktop --lib module_catalog`); matris sınaması `cargo test -p kentos-cad`
-  geçer. Komutun modülü kayıttaki bölümüdür (`kentos_native_application::registry::discipline_of`).
+- **Bölüm:** komut ortak çekirdeğindir ya da Mimari'nindir: satırı hangi `dispatch.rs`'teyse
+  (`crates/native/application/src/core/` ya da `arch/`) odur. Programın bütününü sınayanlar `cargo test -p kentos-cad`'dedir.
 - **Python:** `python3 scripts/python/sdk.py` ile `kentos.cad` yeniden üretilir ve `pnpm py:test` geçer (ortak durumlar
   tipli katmandan da).
 - **MCP ve yapay zekâ ajanı:** ikisi aynı araç katmanından çalışır (`kentos_headless::agent_tools`, ADR 8056 §2, §4); araç
-  katalogdan gelir, komut modülünün kapısından çalışır: `cad.run` ortak çekirdek, `arch.run` Mimari. Var olanı değiştiren komut `agent_tools.rs`'in `DESTRUCTIVE` listesine yazılır; yazan komut
+  katalogdan gelir, komut bölümünün kapısından çalışır: `cad.run` ortak çekirdek, `arch.run` Mimari. Var olanı değiştiren komut `agent_tools.rs`'in `DESTRUCTIVE` listesine yazılır; yazan komut
   önce `plan`, sonra aynı girdiyle `execute` edilir.
 - **Eklenti:** eklentinin kodu komutu `run` ya da `call` ile çalıştırır; okuyan komut `document.read`, yazan
   `document.write` izni ister (ADR 8057; `apps/desktop/src/shell/extensions/runner.rs`). Başsız konakta yalnız
@@ -81,10 +78,9 @@ Masaüstünde wgpu/WGSL yolunu doğrulayın; renk/alpha,
 dash, piksel ölçeği, AA ve device-loss davranışını koruyun. Headless SwiftShader
 sonuçları gerçek GPU benchmark'ı değildir.
 
-### 9.6 Processing aracı
+### 9.6 İşlem aracı
 
-İşlemler (analiz ve toplu işlem araçları) kaldırıldı (25 Aralık 2026). Eklentinin yazdığı Python işlem aracının tanımı
-CLAUDE.md §26'da ve ADR 9310'dadır.
+İşlemler (analiz ve toplu işlem araçları) kaldırıldı (ADR 9500). Numara korunur.
 
 ### 9.7 Dosya biçimi
 
@@ -102,7 +98,7 @@ ile birlikte yapılır.
 
 ### 9.7a Pencere (program penceresinin ortasında açılan)
 
-Çekirdeğin yeni penceresi kabuğun merkezî dosyalarına yazılmaz (plan/bakim.md BK-30, ADR 9400): `Dialog`'a,
+Çekirdeğin yeni penceresi kabuğun merkezî dosyalarına yazılmaz (ADR 9400): `Dialog`'a,
 `Message`'a, `App`'e, güncellemeye, görünüme, izlere ve komut çalıştırıcısına kol eklenmez. Pencere kendi dosyasıdır ve
 bir `DialogWindow`'dur (`shell/dialogs.rs`); örneği `cad/flatten_window.rs`.
 
@@ -120,13 +116,13 @@ bir `DialogWindow`'dur (`shell/dialogs.rs`); örneği `cad/flatten_window.rs`.
 Modülün penceresi modülün parçalarından geçer (§9.9); eski pencereler öbek öbek bu arayüze taşınır.
 
 `DialogWindow` olmayan bir panel ya da penceresinin durumu bir katmanınsa kendi katmanının parçasına yazılır, `App`'e
-değil (BK-31): CAD katmanınınki `cad/state.rs`'e (`App::cad`, ileti `Message::Cad(Event::…)`, soru
+değil (ADR 9400): CAD katmanınınki `cad/state.rs`'e (`App::cad`, ileti `Message::Cad(Event::…)`, soru
 `Dialog::Cad(CadDialogKind::…)`).
 
 ### 9.7b Arayüz komutunun işleyicisi (masaüstü)
 
 Arayüz komutu (şerit, menü, komut satırı; `catalog/v1/desktop.json`) kabuğun komut çalıştırıcısına yazılmaz
-(plan/bakim.md BK-32, ADR 9400). Komutu çalıştıran özellik bunu kendi dosyasında söyler (`shell/command_rows.rs`).
+(ADR 9400). Komutu çalıştıran özellik bunu kendi dosyasında söyler (`shell/command_rows.rs`).
 
 1. **Satır:** özelliğin dosyasında `pub(crate) static ROWS: &[CommandRow] = &[command_row!("kimlik", |app, id| …)]`.
    İşleyici görev de döndürebilir, hiçbir şey de. Komutun durumu aynı satırdadır: çalışabilir mi
@@ -142,7 +138,7 @@ Arayüz komutu (şerit, menü, komut satırı; `catalog/v1/desktop.json`) kabuğ
 ### 9.7c İletiden sonra yapılan iş (masaüstü)
 
 Her iletiden sonra bakılan iş (seçimi izlemek, iş parçacığında okuma başlatmak) kabuğun `update`'ine yazılmaz
-(plan/bakim.md BK-33): `apps/desktop/src/after_list.rs`'e bir satır, `hook!(ad)` ya da `hook!(ad, |app, pass| …)`.
+(ADR 9400): `apps/desktop/src/after_list.rs`'e bir satır, `hook!(ad)` ya da `hook!(ad, |app, pass| …)`.
 Başka bir kancadan sonra gelmesi gerekiyorsa satır bunu söyler (`.after(&["…"])`); listenin sınaması tutar. Aracın
 güncelleme bitince yapılmasını istediği iş `App::asked` kuyruğuna girer (`shell/asked.rs`, `Ask`'a bir kol); onu alan
 kanca aynı listededir. Kancanın maliyeti `after_list::tests::cost` ile okunur.
@@ -151,7 +147,7 @@ kanca aynı listededir. Kancanın maliyeti `after_list::tests::cost` ile okunur.
 
 Uygulamadaki her pencere, işletim sisteminin ayrı penceresine alınabilir. Kullanıcı onu başka bir ekrana taşır ve
 çalışırken çizimin değiştiğini görür. Destek uygulama genelidir
-([ADR 8060](../adr/8060-secondary-os-windows.md) §10, `apps/desktop/src/shell/windows/`). Ortak işler bir kez yazılmıştır:
+(ADR 8060 §10, [arayüz](../adr/arayuz.md); `apps/desktop/src/shell/windows/`). Ortak işler bir kez yazılmıştır:
 
 - pencereyi ayırıp geri getirmek, seçimi hatırlamak (`ayri-pencereler.json`);
 - ana pencerede başka bir pencere açıkken geri getirmeyi nedeniyle reddetmek;
@@ -186,17 +182,12 @@ Bir pencereyi katmak:
    `tests/scene3d_window_tests.rs`'tedir. Sözleşmenin kendi sınaması
    (`windows::tests::every_surface_fulfils_the_contract_with_a_name_of_its_own`) yeni pencereyi kendiliğinden kapsar.
 
-### 9.9 Yeni modül ve yeni istemci
+### 9.9 Modülün yüzeyi
 
-CLAUDE.md §25'in sekizinci kuralının tarifidir. Bugün tek modül Mimari'dir (`apps/desktop-arch`); yeni modül ya da
-istemci sahibin kararını ister. Gerekçe [ADR 9195](../adr/9195-module-separation.md) ve
-[ADR 9199](../adr/9199-desktop-packages.md)'dadır; dört modül ve üç istemci için yazılmış ayrıntılı tarif
-`git show d52e280d4:docs/kilavuz/09-yeni-is-tarifleri.md` ile okunur.
+Tek modül Mimari'dir (`apps/desktop-arch`); yeni modül ya da istemci sahibin kararını ister.
 
-- Kayıt `apps/desktop/src/shell/module_profile.rs`'tedir (`ModuleProfile`, `profile`); modülün paketi kabuğa yalnız modül
-  arayüzüyle dokunur (`apps/desktop/src/shell/module_parts.rs`, `ModuleParts`).
-- **Yeni yüzey** (panel, alt sekme, durum hücresi, ayar bölümü, katman menüsü öğesi): türün enum'una değer eklenir;
-  program Mimari'nin profilinde ve `NoProject`'te yerleşmeden derlenmez. Katman menüsünün öğesi ayrıca katman
-  türleriyle yerleşir ve matris sınamasının tablosuna yazılır.
-- Bağımlılık denetimi `scripts/dev/module_deps.py --check`, ortak katalog `catalog/v1/modules.json`'dur; ikisini de
-  masaüstü sınamaları koşar.
+- Mimari'nin paketi kabuğa yalnız modül arayüzüyle dokunur (`apps/desktop/src/shell/module_parts.rs`, `ModuleParts`):
+  iletileri, pencereleri, komutları, çizimin üstündeki işaretleri, panelleri ve alt sekmeleri ona yazılır. Kabuk Mimari'nin
+  türlerini adıyla anmaz.
+- Yeni panel, alt sekme, durum hücresi ya da ayar bölümü türün enum'una değer olarak eklenir; eşleşmelerde joker kol yazılmaz.
+- Bağımlılık denetimi `scripts/dev/module_deps.py --check`'tir.

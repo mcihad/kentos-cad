@@ -27,7 +27,7 @@
 //! refusal (a triangle's corner, a lock) is said; else “<step>: tamam.”.
 //! The transforms are the host's: it starts the tool and gives it the grip.
 
-use kentos_commands::{EntitiesVertex, StretchTopology, SubPlace, VertexAction};
+use kentos_commands::{EntitiesVertex, SubPlace, VertexAction};
 use kentos_domain::Slot;
 use kentos_geometry_core::entity::{Shape, area_parts};
 use kentos_geometry_core::geom::bulge::{bulge_at, is_arc_bulge};
@@ -39,7 +39,7 @@ use kentos_native_application::{ExecutionContext, entities_vertex};
 use crate::log::Level;
 use crate::points;
 use crate::select::grip_at;
-use crate::tool::{Context, ToolOption};
+use crate::tool::Context;
 
 /// The grip a menu is about: its object, the grip and where it stands.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -59,8 +59,7 @@ pub struct GripMenu {
 pub enum Target {
     /// The vertex's index (from 0).
     Vertex(usize),
-    /// The edge's index (from 0), whether it is an arc and whether it takes widths: a one-part polyline's, where
-    /// the program offers a polyline's widths (docs/adr/0802).
+    /// The edge's index (from 0), whether it is an arc and whether it takes widths: a one-part polyline's.
     Edge {
         segment: usize,
         arc: bool,
@@ -239,9 +238,7 @@ pub fn at(screen: [f64; 2], cx: &Context<'_>) -> Option<GripMenu> {
             Some(segment) => Target::Edge {
                 segment,
                 arc: is_arc_bulge(bulge_at(bulges, segment)),
-                widths: matches!(s, Shape::Polyline { .. })
-                    && parts.len() == 1
-                    && cx.draft.offers.has(ToolOption::Widths),
+                widths: matches!(s, Shape::Polyline { .. }) && parts.len() == 1,
             },
         },
         None => Target::Grip,
@@ -286,12 +283,8 @@ pub fn request(menu: GripMenu, action: GripAction, cx: &Context<'_>) -> Option<E
         through: None,
         radius: None,
         widths: None,
-        // Two arcs of one circle stay one arc within Topolojik temizlik's tolerance (docs/adr/5000).
-        join_arcs: (action == VertexAction::Remove).then_some(cx.memory.topology_tolerance),
-        topology: cx.draft.topology.then_some(StretchTopology {
-            points: cx.draft.topology_points,
-            stop_on_locked: cx.draft.topology_stop_on_locked,
-        }),
+        // Two arcs of one circle stay one arc (docs/adr/5000).
+        join_arcs: (action == VertexAction::Remove).then_some(crate::vertex::JOIN_ARCS),
         expected_revision: None,
     })
 }

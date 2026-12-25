@@ -14,7 +14,7 @@ import kentos.cad as cad
 
 class ViewsTests(unittest.TestCase):
     def test_views_are_kept_renamed_removed_and_saved_in_the_file(self) -> None:
-        doc = cad.Document.new("Ada", workspace="cad", drawing_unit="m")
+        doc = cad.Document.new("Ada", drawing_unit="m")
         self.assertEqual(doc.named_views, [])
         kept = cad.views.edit(
             doc,
@@ -40,7 +40,7 @@ class ViewsTests(unittest.TestCase):
         self.assertEqual([v.name for v in doc.named_views], ["Ada 112 kuzey"])
 
     def test_refusals_say_their_codes(self) -> None:
-        doc = cad.Document.new("Ada", workspace="cad", drawing_unit="m")
+        doc = cad.Document.new("Ada", drawing_unit="m")
         with self.assertRaises(cad.CommandFailed) as unknown:
             cad.views.edit(doc, edit=cad.DeleteViewsOp(name="Yok"))
         self.assertEqual(unknown.exception.code, "unknown_view")

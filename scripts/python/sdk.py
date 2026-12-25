@@ -3,7 +3,7 @@
 catalog (docs/adr/0131; TODOS.md PY-10, PY-11, PY-16).
 
 Reads catalog/v1/commands.json, which the Rust
-contracts write (`KENTOS_WRITE_CATALOG=1 cargo test -p kentos-contracts`),
+contracts write (`KENTOS_WRITE_CATALOG=1 cargo test -p kentos-commands`),
 and writes under python/kentos/cad/:
 
 - types.py: every type of every command's input, output and plan, as the
@@ -15,6 +15,7 @@ and writes under python/kentos/cad/:
   `project.checkpoint.create` → `kentos.cad.project.checkpoint.create`);
 - _index.py: every wrapper by command id.
 
+A generated module whose namespace the catalog no longer has is removed.
 `--check` compares instead of writing and fails on a difference (CI).
 Standard library only.
 """
@@ -877,50 +878,25 @@ class Command:
     version: int
     title: str
     summary: str
-    local: bool
-    scope: str  # document, project, tenant
     input: str
     output: str
     plan: str | None
     path: list[str]  # the module path under kentos.cad
     attr: str  # the wrapper's name in its module
-    versions: tuple[int, ...] = ()  # all explicitly supported wire versions
 
 
 def commands_of(catalog: dict) -> list[Command]:
     out = []
-    by_id: dict[str, list[dict]] = {}
-    for entry in catalog["commands"]:
-        by_id.setdefault(entry["id"], []).append(entry)
-    for identity, entries in by_id.items():
-        versions = tuple(sorted(entry["version"] for entry in entries))
-        if len(set(versions)) != len(versions):
-            raise Fail(f"{identity}: duplicate command identity/version {versions}")
-        if len(entries) > 1:
-            # One stable Python attribute per identity. project.changes v1
-            # remains the default; only its dimensionSets payload opts into v2.
-            # Do not silently switch every existing script to the latest version.
-            if identity != "project.changes" or versions != (1, 2):
-                raise Fail(f"{identity}: multiple versions need an explicit wrapper policy: {versions}")
-            c = next(entry for entry in entries if entry["version"] == 1)
-            other = next(entry for entry in entries if entry["version"] == 2)
-            for key in ("input", "output", "plan", "hosts", "requires"):
-                if c.get(key) != other.get(key):
-                    raise Fail(f"{identity}: version 2 changes {key}; one shared typed wrapper is insufficient")
-        else:
-            c = entries[0]
+    seen: set[str] = set()
+    for c in catalog["commands"]:
+        if c["id"] in seen:
+            raise Fail(f"{c['id']}: in the catalog twice")
+        seen.add(c["id"])
         parts = c["id"].split(".")
         if parts[0] == "cad":
             parts = parts[1:]
         if len(parts) < 2:
             raise Fail(f"{c['id']}: no namespace under kentos.cad")
-        local = any(h in ("web", "desktop") for h in c["hosts"])
-        if local:
-            scope = "document"
-        elif "cloudProject" in c["requires"]:
-            scope = "project"
-        else:
-            scope = "tenant"
         attr = parts[-1] + "_" if keyword.iskeyword(parts[-1]) else parts[-1]
         # A namespace that is a keyword is a module with a trailing underscore: `file.import.dxf` is
         # `kentos.cad.file.import_.dxf` (docs/adr/0257 §3).
@@ -931,14 +907,11 @@ def commands_of(catalog: dict) -> list[Command]:
                 version=c["version"],
                 title=c["title"],
                 summary=c["summary"],
-                local=local,
-                scope=scope,
                 input=c["input"]["title"],
                 output=c["output"]["title"],
                 plan=c["plan"]["title"] if "plan" in c else None,
                 path=path,
                 attr=attr,
-                versions=versions,
             )
         )
     return out
@@ -1000,108 +973,77 @@ def emit_command(em: Emit, c: Command) -> str:
         raise Fail(f"{c.id}: its input {c.input} is not a struct")
     fields = s.fields
     cls = "_" + "".join(pascal(p.rstrip("_")) for p in c.path + [c.attr.rstrip("_")])
-    if c.local:
-        first = ("doc", "Document", "The drawing it works on.")
-    elif c.scope == "project":
-        first = ("target", "ProjectRef", "The cloud project (``Connection.project``).")
-    else:
-        first = ("target", "TenantRef", "The organisation or personal space (``Connection.tenant``).")
+    first = ("doc", "Document", "The drawing it works on.")
     if any(f.py == first[0] for f in fields):
         raise Fail(f"{c.id}: an input field is named {first[0]}")
     params = ["self", f"{first[0]}: {first[1]}", "/", "*"] + [param_decl(em, f) for f in fields]
-    if not c.local:
-        params += ["expected_versions: Mapping[str, str] | None = None", "idempotency_key: str | None = None"]
     # A bare `*` takes a named argument after it: none when the command has no field and no keywords follow.
     sig = ",\n        ".join(params[:-1] if params[-1] == "*" else params)
     # The protocol's own (docs/adr/0253): a write's request id and what it expects.
-    if c.local and any(f.py in ("request_id", "expected", "op") for f in fields):
+    if any(f.py in ("request_id", "expected", "op") for f in fields):
         raise Fail(f"{c.id}: an input field is named request_id, expected or op")
     protocol = ["request_id: str | None = None", "expected: Expected | None = None"]
-    call_sig = ",\n        ".join(params + protocol) if c.local else sig
+    call_sig = ",\n        ".join(params + protocol)
     answer_sig = ",\n        ".join(params + ['op: str = "execute"'] + protocol)
     build = "".join(f"\n            {build_arg(em, f)}," for f in fields)
     make = f"{c.input}({build}\n        )" if fields else f"{c.input}()"
     head = wrap(doc_text(f"{c.title}: {c.summary}"))
     arg_doc = args_doc(fields, (first[0], first[2]))
-    if not c.local:
-        arg_doc += (
-            "\n    expected_versions: The versions the change rests on (``@project``,"
-            "\n        ``@file``, an object's id), as the server's envelope carries them."
-            "\n    idempotency_key: The same key answers a retry with the same result;"
-            "\n        a new one is made when none is given."
-        )
     lines = []
-    base = f"LocalCommand[{c.input}, {c.output}, {c.plan}]" if c.local else f"ServerCommand[{c.input}, {c.output}]"
+    base = f"LocalCommand[{c.input}, {c.output}, {c.plan}]"
     lines.append(f"class {cls}({base}):")
     lines.append(docstring(wrap(f"``{c.id}`` v{c.version}. {doc_text(c.title)}: {doc_text(c.summary)}"), "    ").rstrip("\n"))
     lines.append("    __slots__ = ()")
     lines.append(f'    id = "{c.id}"')
     lines.append(f"    version = {c.version}")
-    if len(c.versions) > 1:
-        lines.append(f"    supported_versions = {c.versions!r}")
     lines.append(f"    title = {q(c.title)}")
-    lines.append(f'    scope = "{c.scope}"')
+    lines.append('    scope = "document"')
     lines.append(f"    input_type = {c.input}")
     lines.append(f"    output_type = {c.output}")
-    if c.local:
-        lines.append(f"    plan_type = {c.plan}")
+    lines.append(f"    plan_type = {c.plan}")
     call_doc = f"{head}\n\n{arg_doc}\n\nReturns:\n    {c.output}"
-    if c.id == "project.changes" and len(c.versions) > 1:
-        call_doc += "\n\nUses v1 for ordinary changes; project.dimensionSets (including an empty list) opts into v2."
-
-    if c.local:
-        call_doc += (
-            "\n\nRaises:\n    CommandFailed, NeedsInput, RevisionConflict: the command's refusal;"
-            "\n        nothing was written. Warnings go to :mod:`warnings` as CommandWarning."
-        )
-    else:
-        call_doc += "\n\nRaises:\n    ServerError: the server's refusal (its code, message and field)."
+    call_doc += (
+        "\n\nRaises:\n    CommandFailed, NeedsInput, RevisionConflict: the command's refusal;"
+        "\n        nothing was written. Warnings go to :mod:`warnings` as CommandWarning."
+    )
     target = first[0]
     lines.append("")
-    if c.local:
-        call_doc = call_doc.replace(
-            "\n\nReturns:",
-            "\n    request_id: Names this write: sent again with the same call it is answered as"
-            "\n        before and applied once (docs/adr/0253 §6)."
-            "\n    expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's"
-            "\n        id); otherwise nothing is written and RevisionConflict is raised."
-            "\n\nReturns:",
-            1,
-        )
+    call_doc = call_doc.replace(
+        "\n\nReturns:",
+        "\n    request_id: Names this write: sent again with the same call it is answered as"
+        "\n        before and applied once (docs/adr/0253 §6)."
+        "\n    expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's"
+        "\n        id); otherwise nothing is written and RevisionConflict is raised."
+        "\n\nReturns:",
+        1,
+    )
     lines.append(f"    def __call__(\n        {call_sig},\n    ) -> {c.output}:")
     lines.append(docstring(call_doc, "        ").rstrip("\n"))
-    if c.local:
-        lines.append(
-            f"        return self.execute_input({target}, {make}, request_id=request_id, expected=expected)"
-        )
-    else:
-        lines.append(
-            f"        return self.execute_input(\n            {target},\n            {make},\n"
-            "            expected_versions=expected_versions,\n            idempotency_key=idempotency_key,\n        )"
-        )
-    if c.local:
-        lines.append("")
-        lines.append(f"    def plan(\n        {sig},\n    ) -> {c.plan}:")
-        lines.append(docstring(
-            "What it would write, with nothing written; the plan's ``revision``, given as\n"
-            "``expected_revision``, writes exactly this plan or nothing.", "        ").rstrip("\n"))
-        lines.append(f"        return self.plan_input({target}, {make})")
-        lines.append("")
-        lines.append(f"    def validate(\n        {sig},\n    ) -> list[CommandNote]:")
-        lines.append(docstring(
-            "Checks the input against the drawing, writing nothing; its warnings.\n"
-            "A refusal raises as for the call.", "        ").rstrip("\n"))
-        lines.append(f"        return self.validate_input({target}, {make})")
-        lines.append("")
-        lines.append(f"    def answer(\n        {answer_sig},\n    ) -> Outcome[Any]:")
-        lines.append(docstring(
-            "``op`` (``execute``, ``plan`` or ``validate``) by the protocol (docs/adr/0253):\n"
-            "the whole answer, a refusal in it rather than raised, with what it touched\n"
-            "(``summary``), the plan's id (``plan_id``), whether the request was answered\n"
-            "before (``replayed``) and its journal row (``call``).", "        ").rstrip("\n"))
-        lines.append(
-            f"        return self.answer_input({target}, {make}, op=op, request_id=request_id, expected=expected)"
-        )
+    lines.append(
+        f"        return self.execute_input({target}, {make}, request_id=request_id, expected=expected)"
+    )
+    lines.append("")
+    lines.append(f"    def plan(\n        {sig},\n    ) -> {c.plan}:")
+    lines.append(docstring(
+        "What it would write, with nothing written; the plan's ``revision``, given as\n"
+        "``expected_revision``, writes exactly this plan or nothing.", "        ").rstrip("\n"))
+    lines.append(f"        return self.plan_input({target}, {make})")
+    lines.append("")
+    lines.append(f"    def validate(\n        {sig},\n    ) -> list[CommandNote]:")
+    lines.append(docstring(
+        "Checks the input against the drawing, writing nothing; its warnings.\n"
+        "A refusal raises as for the call.", "        ").rstrip("\n"))
+    lines.append(f"        return self.validate_input({target}, {make})")
+    lines.append("")
+    lines.append(f"    def answer(\n        {answer_sig},\n    ) -> Outcome[Any]:")
+    lines.append(docstring(
+        "``op`` (``execute``, ``plan`` or ``validate``) by the protocol (docs/adr/0253):\n"
+        "the whole answer, a refusal in it rather than raised, with what it touched\n"
+        "(``summary``), the plan's id (``plan_id``), whether the request was answered\n"
+        "before (``replayed``) and its journal row (``call``).", "        ").rstrip("\n"))
+    lines.append(
+        f"        return self.answer_input({target}, {make}, op=op, request_id=request_id, expected=expected)"
+    )
     lines.append("")
     lines.append("")
     lines.append(f"{c.attr} = {cls}()")
@@ -1159,22 +1101,16 @@ def emit_modules(model: Model, commands: list[Command]) -> dict[Path, str]:
                 for f in model.structs[c.input].fields
             ):
                 rt.append("_enum_in")
-            rt.append("LocalCommand" if any(c.local for c in cmds) else "")
-            rt.append("Outcome" if any(c.local for c in cmds) else "")
-            rt.append("ServerCommand" if any(not c.local for c in cmds) else "")
-            rt_names = ", ".join(sorted(n for n in rt if n))
+            rt += ["LocalCommand", "Outcome"]
+            rt_names = ", ".join(sorted(rt))
             lines.append(f"from {dots}_runtime import {rt_names}  # noqa: F401")
-            if any(c.local for c in cmds):
-                lines.append(f"from {dots}protocol import Expected  # noqa: F401")
+            lines.append(f"from {dots}protocol import Expected  # noqa: F401")
             lines.append(f"from {dots}types import (  # noqa: F401")
             lines.extend(f"    {n}," for n in type_names)
             lines.append(")")
             lines.append("")
             lines.append("if TYPE_CHECKING:")
-            if any(c.local for c in cmds):
-                lines.append(f"    from {dots}document import Document")
-            if any(not c.local for c in cmds):
-                lines.append(f"    from {dots}connection import ProjectRef, TenantRef")
+            lines.append(f"    from {dots}document import Document")
         if children:
             lines.append("")
             for ch in children:
@@ -1327,8 +1263,8 @@ def type_names(model: Model) -> list[str]:
 def emit_init(model: Model, commands: list[Command]) -> str:
     spaces = sorted({c.path[0] for c in commands})
     names = ["COMMANDS", "NAMESPACES", "UNSET", "Unset", "CommandNote", "LocalCommand", "Outcome",
-             "ServerCommand", "types", *spaces]
-    for module in ("_api", "connection", "document", "errors", "protocol", "versions"):
+             "types", *spaces]
+    for module in ("_api", "document", "errors", "protocol", "versions"):
         names += exports_of(OUT / f"{module}.py")
     names += type_names(model)
     if len(set(names)) != len(names):
@@ -1341,8 +1277,7 @@ def emit_init(model: Model, commands: list[Command]) -> str:
         + "\nfrom . import types\n"
         + "from ._api import *  # noqa: F403\n"
         + "from ._index import COMMANDS, NAMESPACES\n"
-        + "from ._runtime import UNSET, CommandNote, LocalCommand, Outcome, ServerCommand, Unset\n"
-        + "from .connection import *  # noqa: F403\n"
+        + "from ._runtime import UNSET, CommandNote, LocalCommand, Outcome, Unset\n"
         + "from .document import *  # noqa: F403\n"
         + "from .errors import *  # noqa: F403\n"
         + "from .protocol import *  # noqa: F403\n"
@@ -1360,7 +1295,6 @@ INIT_DOC = '''"""``kentos.cad``: KentOS CAD from Python (docs/adr/0131).
 - The commands, each under its catalog name and typed from the catalog's
   schemas: ``polygon.create(doc, layer_id=…, pts=[(x, y), …])``, with
   ``.plan(…)`` and ``.validate(…)``; ``entities.set``, ``entities.edit`` …
-  ``project.*`` run on the server through a :class:`Connection`.
 - :mod:`kentos.cad.types`: every input, output and plan type; exported here too.
 - :data:`COMMANDS`: every wrapper by its command id; :func:`catalog`: the
   catalog itself, with its schemas and examples.
@@ -1368,7 +1302,7 @@ INIT_DOC = '''"""``kentos.cad``: KentOS CAD from Python (docs/adr/0131).
 A refusal raises (:class:`CommandFailed` …) and writes nothing; a warning
 goes to :mod:`warnings` (:class:`CommandWarning`). Coordinates are x east
 (Y), y north (X), in metres in the project's plane whatever its drawing unit
-(``Document.new(workspace="cad", drawing_unit="mm")``: a 4000 mm wall is
+(``Document.new(drawing_unit="mm")``: a 4000 mm wall is
 written 4.0; :class:`Units` converts; docs/adr/0245).
 """
 '''
@@ -1394,17 +1328,23 @@ def main() -> int:
         print(f"sdk.py: {e}", file=sys.stderr)
         return 2
     stale = [p for p, text in files.items() if not p.exists() or p.read_text(encoding="utf-8") != text]
+    gone = [p for p in sorted(OUT.rglob("*.py")) if p not in files and p.read_text(encoding="utf-8").startswith(HEADER)]
     if args.check:
         for p in stale:
             print(f"güncel değil: {p.relative_to(ROOT)}", file=sys.stderr)
-        if stale:
+        for p in gone:
+            print(f"katalogda yok: {p.relative_to(ROOT)}", file=sys.stderr)
+        if stale or gone:
             print("python3 scripts/python/sdk.py ile yeniden yazın.", file=sys.stderr)
-        return 1 if stale else 0
+        return 1 if stale or gone else 0
     for p in stale:
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(files[p], encoding="utf-8")
         print(f"yazıldı: {p.relative_to(ROOT)}")
-    if not stale:
+    for p in gone:
+        p.unlink()
+        print(f"silindi: {p.relative_to(ROOT)}")
+    if not stale and not gone:
         print(f"güncel: {len(files)} dosya")
     return 0
 

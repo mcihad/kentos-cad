@@ -11,8 +11,8 @@ SOURCE = ROOT / "fixtures/formats/v1/dxf-units/mm.dxf"
 class ImportScale(unittest.TestCase):
     def test_declared_mm_is_four_metres_in_every_project(self):
         for options in [
-            dict(workspace="cad", drawing_unit="mm"),
-            dict(workspace="cad", drawing_unit="m"),
+            dict(drawing_unit="mm"),
+            dict(drawing_unit="m"),
             dict(srid=5256),
         ]:
             with self.subTest(options):
@@ -24,8 +24,8 @@ class ImportScale(unittest.TestCase):
 
     def test_reference_plan_commit_reopen_and_undo_preserve_physical_lengths_and_settings(self):
         for options in [
-            dict(workspace="cad", drawing_unit="mm"),
-            dict(workspace="cad", drawing_unit="cm"),
+            dict(drawing_unit="mm"),
+            dict(drawing_unit="cm"),
             dict(srid=5256),
         ]:
             with self.subTest(options):
@@ -50,7 +50,7 @@ class ImportScale(unittest.TestCase):
                 self.assertEqual(wall.b.x, 12.5)
 
     def test_conflicting_or_bad_reference_is_refused_before_any_write(self):
-        doc = cad.Document.new(workspace="cad", drawing_unit="m")
+        doc = cad.Document.new(drawing_unit="m")
         for reference, unit in [
             (cad.CadImportScale(source_length=0, real_length=1), None),
             (cad.CadImportScale(source_length=1, real_length=-1), None),

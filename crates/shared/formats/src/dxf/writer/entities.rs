@@ -51,11 +51,13 @@ mod kinds;
 mod leader;
 mod paragraph;
 use crate::geom::{has_arcs, v};
-use crate::gis::Zs;
 use crate::math::{PI, TAU, atan, atan2, cos, deg, hypot, norm_angle, rad, sin, sin_cos_deg};
 use crate::num::dxf_real;
 use crate::report::Report;
 use kentos_geometry_core::coords::Coords;
+
+/// The elevation of each vertex of a run: none when no vertex has one, else one entry per vertex.
+type Zs = Option<Vec<Option<f64>>>;
 
 // The type's methods by topic (plan/bakim.md BK-40).
 mod annotations;

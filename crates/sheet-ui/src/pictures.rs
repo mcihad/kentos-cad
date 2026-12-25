@@ -18,9 +18,8 @@ use kentos_geometry_core::display::fixed;
 use kentos_sheet::model::{ASSET_MAX_BYTES, AssetKind, AssetMeta};
 use kentos_sheet::template::sha256_hex;
 
-/// What a picture file chosen for a sheet is (design §3.4, the web's
-/// `addPicture`): a PNG, JPEG or SVG no larger than the core allows,
-/// measured, named by the SHA-256 of its bytes. Refused with the web's words.
+/// What a picture file chosen for a sheet is (design §3.4): a PNG, JPEG or SVG no larger than the core allows,
+/// measured, named by the SHA-256 of its bytes.
 pub fn asset_of(name: &str, bytes: &[u8]) -> Result<AssetMeta, String> {
     let kind = if bytes.starts_with(b"\x89PNG") {
         AssetKind::Png

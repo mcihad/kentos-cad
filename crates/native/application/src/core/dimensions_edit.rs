@@ -1,4 +1,4 @@
-//! `cad.dimensions.edit` v1 (docs/adr/0321 §4): dimensions spaced from a base (Ölçü aralığı, AutoCAD's DIMSPACE),
+//! `cad.dimensions.edit` v1 (docs/adr/0321 §4): dimensions spaced from a base (Ölçü aralığı),
 //! broken where other objects cross their lines (Ölçüyü kır, DIMBREAK) or made whole again, their value moved from its
 //! place, a value written over theirs (`<>` the measured one) and their options, each as one undo step named after the
 //! edit. The web is paused (docs/adr/0228): the desktop's handler alone, passing

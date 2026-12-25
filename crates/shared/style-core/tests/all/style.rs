@@ -2,8 +2,9 @@
 //! recorded after the core agreed with the TypeScript it replaced; kept
 //! since by `scripts/fixtures/ulp_diff.py`, docs/adr/9403 §6): one symbol on
 //! one object through the preview entry, and whole layers from what the page
-//! gave the core (the program, the objects' numbers, the expression table)
-//! with a geometry store of the case's objects.
+//! gave the core (the program, the objects' numbers) with a geometry store of
+//! the case's objects. The cases that read an object's attributes or chose
+//! among symbols by a value are left out: a layer draws one set of symbols.
 
 use kentos_geometry_core::Vec2;
 use kentos_geometry_core::api::json::Json as CoreJson;
@@ -32,6 +33,15 @@ fn num(v: &Json) -> f64 {
     }
 }
 
+/// Whether `v` has a value written as an expression.
+fn reads_attributes(v: &Json) -> bool {
+    match v {
+        Json::Object(o) => o.contains_key("expr") || o.values().any(reads_attributes),
+        Json::Array(a) => a.iter().any(reads_attributes),
+        _ => false,
+    }
+}
+
 fn nums(v: &Json) -> Vec<f64> {
     v.as_array().into_iter().flatten().map(num).collect()
 }
@@ -47,13 +57,15 @@ fn one_symbol_on_one_object_as_frozen() {
     // gone, docs/adr/9402; the tool refuses anything but numbers moved in their last places).
     let writing = std::env::var_os("KENTOS_WRITE_FROZEN");
     let mut patches: Vec<Json> = Vec::new();
+    let mut checked = 0;
     for (i, c) in cases.iter().enumerate() {
+        if reads_attributes(&c["symbol"]) {
+            continue;
+        }
+        checked += 1;
         let input = json!({
             "symbol": c["symbol"],
             "entity": c["entity"],
-            "layerName": c["layerName"],
-            "kindLabel": c["kindLabel"],
-            "vertices": c["vertices"],
             "plotScale": c["plotScale"],
             "assets": file["assets"],
         });
@@ -67,7 +79,7 @@ fn one_symbol_on_one_object_as_frozen() {
         }
         assert_eq!(got, c["primitives"], "sembol {i}");
     }
-    assert!(cases.len() >= 100, "{}", cases.len());
+    assert!(checked >= 70, "{checked}");
     if let Some(dir) = writing {
         let dir = std::path::PathBuf::from(dir);
         std::fs::create_dir_all(&dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display()));
@@ -87,18 +99,25 @@ fn whole_layers_as_frozen() {
     // `KENTOS_WRITE_STYLE_CASES=1`: a change meant to change the layers' numbers writes them anew (the web that
     // recorded them is gone, docs/adr/9402); the batches must still be the frozen ones.
     let writing = std::env::var_os("KENTOS_WRITE_STYLE_CASES").is_some();
-    let mut rewritten: Vec<(Vec<f32>, Option<Json>)> = Vec::new();
+    let mut rewritten: Vec<Option<(Vec<f32>, Option<Json>)>> = Vec::new();
     // `KENTOS_WRITE_FROZEN=<folder>`: numbers moved in their last places, in the batches or in the data, go there as
     // patches for `scripts/fixtures/ulp_diff.py --apply`, which reads how far and refuses anything else.
     let frozen = std::env::var_os("KENTOS_WRITE_FROZEN");
     let mut patches: Vec<Json> = Vec::new();
     for (i, c) in cases.iter().enumerate() {
+        let source = c["program"].as_str().unwrap_or_default();
+        let read: Json = serde_json::from_str(source).unwrap_or_else(|e| panic!("katman {i}: {e}"));
+        if reads_attributes(&read)
+            || !matches!(read["renderer"]["type"].as_str(), None | Some("single"))
+        {
+            rewritten.push(None);
+            continue;
+        }
         let mut store = Store::new();
         store
             .put_json(&c["entities"].to_string())
             .unwrap_or_else(|e| panic!("katman {i}: {e}"));
-        let program = Program::read(c["program"].as_str().unwrap_or_default())
-            .unwrap_or_else(|e| panic!("katman {i}: {e}"));
+        let program = Program::read(source).unwrap_or_else(|e| panic!("katman {i}: {e}"));
         let ids: Vec<f64> = c["entities"]
             .as_array()
             .into_iter()
@@ -106,11 +125,6 @@ fn whole_layers_as_frozen() {
             .map(|e| num(&e["id"]))
             .collect();
         let objects: Vec<i32> = nums(&c["objects"]).iter().map(|&x| x as i32).collect();
-        let lens: Vec<i32> = nums(&c["table"]["lens"])
-            .iter()
-            .map(|&x| x as i32)
-            .collect();
-        let numbers = nums(&c["table"]["numbers"]);
         let clip = match &c["clip"] {
             Json::Null => None,
             b => Some(Bounds {
@@ -127,9 +141,6 @@ fn whole_layers_as_frozen() {
             &LayerObjects {
                 ids: &ids,
                 objects: &objects,
-                texts: c["table"]["texts"].as_str().unwrap_or_default(),
-                text_lens: &lens,
-                numbers: &numbers,
                 pieces: &[],
                 bands: &[],
             },
@@ -160,10 +171,10 @@ fn whole_layers_as_frozen() {
                 spans(&c["batches"]),
                 "katman {i}: topluluklar"
             );
-            rewritten.push((
+            rewritten.push(Some((
                 out.data.clone(),
                 (batches != c["batches"]).then_some(batches),
-            ));
+            )));
             numbers_checked += want.len();
             continue;
         }
@@ -221,7 +232,7 @@ fn whole_layers_as_frozen() {
 /// its float32 (the recorder's form), every other byte of the file as it was: a case is one line of the `layers` list.
 /// A case whose fill was triangulated otherwise (docs/adr/9228) also has its batches' `from` and `len` written anew,
 /// and its numbers between the first and the last that differ.
-fn write_layer_numbers(layers: &[(Vec<f32>, Option<Json>)]) {
+fn write_layer_numbers(layers: &[Option<(Vec<f32>, Option<Json>)>]) {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../../fixtures/style/v1/cases.json"
@@ -242,7 +253,12 @@ fn write_layer_numbers(layers: &[(Vec<f32>, Option<Json>)]) {
             out.push_str(line);
             continue;
         };
-        let (data, batches) = &layers[case];
+        // A case left out stays as it is written.
+        let Some((data, batches)) = &layers[case] else {
+            out.push_str(line);
+            case += 1;
+            continue;
+        };
         let mut line = line.to_owned();
         if let Some(batches) = batches {
             line = write_spans(&line, batches, case);

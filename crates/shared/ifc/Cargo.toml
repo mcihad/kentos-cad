@@ -1,6 +1,6 @@
 [package]
 name = "kentos-ifc"
-description = "KentOS's IFC (ISO 16739, IFC 4.3): writing a project's road alignments and its building as ISO 10303-21 files, the 2026 digital project regulation's IFC classes, names and properties (EK-5, EK-6), and later reading IFC files, checking a model (EK-9) and IDS; one core for the desktop, the server and the web"
+description = "KentOS's IFC (ISO 16739, IFC 4.3): writing a building as an ISO 10303-21 file, the 2026 digital project regulation's IFC classes, names and properties (EK-5, EK-6), and later reading IFC files, checking a model (EK-9) and IDS; one core for every KentOS program"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -19,7 +19,6 @@ kentos-contracts = { path = "../contracts", default-features = false }
 # The regulation's data model (sources, levels, decisions, the profile's layers) and its 2D annexes (docs/adr/8062).
 kentos-digital-project = { path = "../digital-project" }
 kentos-geometry-core = { path = "../geometry-core" }
-kentos-road = { path = "../road" }
 # BCF (docs/adr/8103): a zip of XML files, both read and written here without touching the file system.
 kentos-zip = { path = "../zip" }
 roxmltree = { workspace = true }

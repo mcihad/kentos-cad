@@ -197,7 +197,7 @@ fn a_traditional_cut_stone_house_reads_its_storeys_by_28_1_d_and_lets_its_taslik
             traditional: true
         })
     );
-    let facts = kentos_processing::audit_facts::building::measure(doc).normalized();
+    let facts = kentos_standards::audit_facts::building::measure(doc).normalized();
     assert_eq!(
         (facts.structural_system.as_deref(), facts.traditional),
         (Some("cutStoneMasonry"), true)

@@ -4,8 +4,8 @@
 //! rules are both pass `fixtures/style/v1/object-templates.json`.
 
 use kentos_contracts::blocks::name_key;
-use kentos_style_core::js::collate::compare_tr;
-use kentos_style_core::js::number;
+use kentos_formula::compare_text;
+use kentos_formula::number;
 use serde_json::{Map, Value};
 
 /// The tools a template draws with, and their names as the interface says them.
@@ -582,7 +582,7 @@ fn compare_paths(a: &[&str], b: &[&str]) -> std::cmp::Ordering {
     }
     a.iter()
         .zip(b)
-        .map(|(x, y)| compare_tr(x, y))
+        .map(|(x, y)| compare_text(x, y))
         .find(|o| o.is_ne())
         .unwrap_or_else(|| a.len().cmp(&b.len()))
 }
@@ -629,7 +629,7 @@ pub fn listed(lib: &crate::library::StyleLibrary, query: &str) -> Vec<TemplateGr
         .collect();
     found.sort_by(|(x, xs), (y, ys)| {
         compare_paths(&x.path(), &y.path())
-            .then_with(|| compare_tr(x.name(), y.name()))
+            .then_with(|| compare_text(x.name(), y.name()))
             .then_with(|| source_rank(*xs).cmp(&source_rank(*ys)))
     });
     let mut groups: Vec<TemplateGroup> = Vec::new();

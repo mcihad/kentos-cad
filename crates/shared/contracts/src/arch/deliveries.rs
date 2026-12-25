@@ -1,4 +1,4 @@
-//! Teslim kaydı (docs/adr/8099; plan/bim-plan.md BIM-15; e-PYS Yönetmeliği 4–5): which package of the project went to
+//! Teslim kaydı (docs/adr/8099; e-PYS Yönetmeliği 4–5): which package of the project went to
 //! which authority, when and through which channel, and what came back — accepted, or returned with its reasons, each
 //! reason a review note bound to the objects it is about (docs/adr/1000). Kept in the drawing
 //! (`settings.arch.deliveries`, Mimari data 17). A package is named by its publication's manifest (`yayin.json`'s

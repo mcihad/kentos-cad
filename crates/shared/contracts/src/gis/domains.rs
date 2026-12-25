@@ -6,7 +6,6 @@
 use serde::{Deserialize, Serialize};
 
 use crate::fields::{FieldChoice, LayerField, LayerFieldKind, field_problem};
-use crate::layer::LayerNode;
 
 /// A project holds at most this many value lists.
 pub const MOST_DOMAINS: usize = 200;
@@ -215,58 +214,6 @@ pub fn follow_domains(fields: &[LayerField], domains: &[FieldDomain]) -> (Vec<La
     (out, changed)
 }
 
-/// The fields linking `id` in a layer tree: (layer id, field key), in the tree's order.
-pub fn domain_uses(nodes: &[LayerNode], id: &str) -> Vec<(String, String)> {
-    let mut out = Vec::new();
-    fn walk(nodes: &[LayerNode], id: &str, out: &mut Vec<(String, String)>) {
-        for n in nodes {
-            for f in &n.fields {
-                if f.domain.as_deref() == Some(id) {
-                    out.push((n.id.clone(), f.key().to_owned()));
-                }
-            }
-            walk(&n.children, id, out);
-        }
-    }
-    walk(nodes, id, &mut out);
-    out
-}
-
-/// A fresh id for a list named `name`, not among `taken`: its letters folded to ASCII, `-` between
-/// words; a number after it when taken.
-pub fn domain_id_of(name: &str, taken: &[&str]) -> String {
-    let mut stem = String::new();
-    for c in name.chars() {
-        let c = match c {
-            'ç' | 'Ç' => 'c',
-            'ğ' | 'Ğ' => 'g',
-            'ı' | 'I' | 'İ' => 'i',
-            'ö' | 'Ö' => 'o',
-            'ş' | 'Ş' => 's',
-            'ü' | 'Ü' => 'u',
-            c => c.to_ascii_lowercase(),
-        };
-        if c.is_ascii_alphanumeric() {
-            stem.push(c);
-        } else if !stem.ends_with('-') && !stem.is_empty() {
-            stem.push('-');
-        }
-    }
-    let stem = stem.trim_end_matches('-');
-    let stem: String = if stem.is_empty() {
-        "liste".into()
-    } else {
-        stem.chars().take(56).collect()
-    };
-    if !taken.contains(&stem.as_str()) {
-        return stem;
-    }
-    (2..)
-        .map(|n| format!("{stem}-{n}"))
-        .find(|c| !taken.contains(&c.as_str()))
-        .unwrap_or(stem)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -319,15 +266,5 @@ mod tests {
                 .unwrap()
                 .contains("listesinin en azı")
         );
-    }
-
-    #[test]
-    fn ids_are_made_of_names() {
-        assert_eq!(domain_id_of("Yapı malzemesi", &[]), "yapi-malzemesi");
-        assert_eq!(
-            domain_id_of("Yapı malzemesi", &["yapi-malzemesi"]),
-            "yapi-malzemesi-2"
-        );
-        assert_eq!(domain_id_of("—", &[]), "liste");
     }
 }

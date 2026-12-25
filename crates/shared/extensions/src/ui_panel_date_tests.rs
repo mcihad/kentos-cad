@@ -1,4 +1,4 @@
-//! ui_panel.rs's `date_tests` (kept beside it so the file stays under the size limit; plan/bakim.md BK-40).
+//! ui_panel.rs's `date_tests` (kept beside it so the file stays under the size limit).
 
 use super::*;
 

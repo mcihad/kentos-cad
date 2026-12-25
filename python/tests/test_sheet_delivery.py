@@ -6,6 +6,8 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tools/kcad'))
 import kcad
 FX=json.loads((ROOT/'fixtures/sheet/v1/delivery.json').read_text())
+# The fixture's cases of what KentOS no longer has: the project's data profiles, bound sources.
+GONE=('project data profile and mapping','bound GeoPackage stays portable')
 def resolve(v,work):
  if isinstance(v,str):return v.replace('$work',str(work))
  if isinstance(v,list):return [resolve(x,work) for x in v]
@@ -67,7 +69,7 @@ def local_links(saved,folder):
 class SheetDelivery(unittest.TestCase):
  def test_independent_deliveries_relocation_and_tamper_through_typed_api(self):
   self.assertGreaterEqual(len(FX['cases']),20)
-  for n,c in enumerate(FX['cases']):
+  for n,c in enumerate(c for c in FX['cases'] if c['name'] not in GONE):
    with self.subTest(c['name']),tempfile.TemporaryDirectory(prefix='kentos-delivery-python-') as name:
     root=Path(name);work=root/'work';target=root/'delivery';doc=source(c,work)
     if c.get('target') in ('empty','nonempty'):target.mkdir()

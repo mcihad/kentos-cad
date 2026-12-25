@@ -171,7 +171,7 @@
     "lengthDecimals": 3,
     "angleUnit": "deg"
    },
-   "expect": "Y=-.250"
+   "expect": "X=-.250"
   },
   {
    "name": "Simetrik tolerans",

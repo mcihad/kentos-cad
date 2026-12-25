@@ -4,8 +4,6 @@
 //! for a hatch made inside a closed object, the objects its region follows.
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 use crate::{EntityId, Vec2};
 
@@ -20,7 +18,6 @@ pub const MAX_PATTERN_SIZE: f64 = 1.0e6;
 pub const MAX_ASSOC_OBJECTS: usize = 100_000;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "lowercase")]
 pub enum HatchPatternType {
@@ -40,7 +37,6 @@ pub enum HatchPatternType {
 /// `origin`, each the next `offset` on (`[along, across]` the line), drawn
 /// as `dashes` say (plus drawn, minus a gap, 0 a dot; none: whole).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct PatternLine {
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "deg")))]
@@ -50,14 +46,12 @@ pub struct PatternLine {
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "pattern")))]
     pub offset: [f64; 2],
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<f64>>", optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "pattern")))]
     pub dashes: Vec<f64>,
 }
 
 /// How a gradient runs over its hatch (docs/adr/0186 §3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "lowercase")]
 pub enum GradientShape {
@@ -71,20 +65,17 @@ pub enum GradientShape {
 
 /// A gradient: its shape, whether it runs the other way, its second colour.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct HatchGradient {
     pub shape: GradientShape,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub inverted: bool,
     /// `#RRGGBB`.
     pub color2: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct HatchPattern {
     #[serde(rename = "type")]
@@ -98,37 +89,30 @@ pub struct HatchPattern {
     pub spacing: f64,
     /// A pattern's name (`ANSI31`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub name: Option<String>,
     /// A pattern's metres per unit of its definition.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub scale: Option<f64>,
     /// A pattern's line families.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub lines: Option<Vec<PatternLine>>,
     /// A gradient's shape and second colour.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub gradient: Option<HatchGradient>,
     /// Where its lines are anchored in the world (docs/adr/0331 §2): every family goes through
     /// it as the definition says instead of through the world's origin. Absent: the world's origin.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub origin: Option<Vec2>,
     /// A tile pattern's drawing laid out in rows instead of line families (docs/adr/9388), its numbers in the
     /// definition's unit (`scale` metres each); a pattern has families or a tile.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub tile: Option<Box<PatternTile>>,
 }
 
 /// What a tile pattern lays out (docs/adr/9388).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "lowercase")]
 pub enum PatternTileKind {
@@ -142,7 +126,6 @@ pub enum PatternTileKind {
 /// `size` wide; an SVG's marks `spacing` apart along x and y (absent: as far as its size), every other row shifted half
 /// a spacing when `stagger`. Its numbers are in its pattern's unit.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PatternTile {
@@ -151,11 +134,9 @@ pub struct PatternTile {
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "pattern")))]
     pub size: f64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "pattern")))]
     pub spacing: Option<[f64; 2]>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub stagger: bool,
 }
 
@@ -347,26 +328,20 @@ pub fn hatch_patterns_problem(defs: &[HatchPatternDef]) -> Option<String> {
 /// (`bounds`: the objects whose line work bounds it, its islands' too) follows that line work; the point clicked
 /// inside picks the region's part or face. Exactly one of `outer` and `bounds` is given.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct HatchAssoc {
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub outer: Option<EntityId>,
     /// A face's tie: the gaps its line work was closed across, metres (docs/adr/0329 §3); absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub gap: Option<f64>,
     /// The objects whose line work closes its face (docs/adr/0328 §3).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<EntityId>>", optional))]
     pub bounds: Vec<EntityId>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<EntityId>>", optional))]
     pub islands: Vec<EntityId>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<EntityId>>", optional))]
     pub cutouts: Vec<EntityId>,
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub seed: Vec2,
@@ -381,7 +356,6 @@ pub const MAX_CURVE_DEGREE: u32 = 10;
 
 /// A boundary edge that is no line or circular arc (docs/adr/0328 §1).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum HatchCurve {
@@ -409,7 +383,6 @@ pub enum HatchCurve {
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
         knots: Vec<f64>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(feature = "ts", ts(optional))]
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
         weights: Option<Vec<f64>>,
     },
@@ -420,17 +393,14 @@ pub enum HatchCurve {
 /// positive, as a polygon's), or the curve `curves[i]` (an ellipse's arc or a NURBS curve), whose ends are those
 /// points. A loop of one point is one closed curve.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct HatchLoop {
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub pts: Vec<Vec2>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub bulges: Option<Vec<f64>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub curves: Option<Vec<Option<HatchCurve>>>,
 }
 

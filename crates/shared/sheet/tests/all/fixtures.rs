@@ -6,14 +6,12 @@ use std::collections::BTreeSet;
 
 use common::*;
 use kentos_contracts::{ProjectType, Workspace};
-use kentos_sheet::atlas::atlas_plan;
-use kentos_sheet::display::{AtlasFeature, AtlasMapView, RenderInputs, display_list};
+use kentos_sheet::display::{RenderInputs, display_list};
 use kentos_sheet::hit::{HitQuery, hit_test};
 use kentos_sheet::ops::{Op, SetPage, apply};
 use kentos_sheet::preflight::preflight;
 use kentos_sheet::profile::{Capabilities, profile_for, rank_templates, tool_availability};
 use kentos_sheet::snap::{SnapOptions, SnapSession, snap_rotation};
-use kentos_sheet::sync::{LocalTemplate, RemoteTemplate, plan_sync};
 use kentos_sheet::template::{read_template, system_templates};
 use kentos_sheet::validate::read_book;
 use kentos_sheet::*;
@@ -115,27 +113,8 @@ fn snap() {
 }
 
 #[test]
-fn sync() {
-    for f in files("sync") {
-        let fx = load(&format!("sync/{f}"));
-        for case in fx["cases"].as_array().unwrap() {
-            let local: Vec<LocalTemplate> = serde_json::from_value(case["local"].clone()).unwrap();
-            let remote: Vec<RemoteTemplate> =
-                serde_json::from_value(case["remote"].clone()).unwrap();
-            let plan = plan_sync(&local, &remote);
-            assert_eq!(
-                serde_json::to_value(&plan.actions).unwrap(),
-                case["expect"],
-                "{f}: {}",
-                case["description"]
-            );
-        }
-    }
-}
-
-#[test]
 fn profiles() {
-    let fx = load("profiles/modes.json");
+    let fx: Value = serde_json::from_str(include_str!("../data/profiles.json")).unwrap();
     for case in fx["profiles"].as_array().unwrap() {
         let ws: Option<Workspace> = serde_json::from_value(case["workspace"].clone()).unwrap();
         let caps: Capabilities = serde_json::from_value(case["capabilities"].clone()).unwrap();
@@ -188,26 +167,6 @@ fn profiles() {
             "{}",
             case["description"]
         );
-    }
-}
-
-#[test]
-fn atlas() {
-    let fx = load("atlas/plan.json");
-    let book = book_of(&fx["book"]);
-    let features: Vec<AtlasFeature> = serde_json::from_value(fx["features"].clone()).unwrap();
-    let plan = atlas_plan(&book, fx["sheet"].as_str().unwrap(), &features).unwrap();
-    let e = &fx["expect"];
-    assert_eq!(serde_json::to_value(&plan.warnings).unwrap(), e["warnings"]);
-    let pages = e["pages"].as_array().unwrap();
-    assert_eq!(plan.pages.len(), pages.len());
-    for (have, want) in plan.pages.iter().zip(pages) {
-        assert_eq!(have.feature.id, want["feature"].as_str().unwrap());
-        assert_eq!(i64::from(have.index), want["index"].as_i64().unwrap());
-        assert_eq!(i64::from(have.count), want["count"].as_i64().unwrap());
-        assert_eq!(have.name, want["name"].as_str().unwrap());
-        let maps: Vec<AtlasMapView> = serde_json::from_value(want["maps"].clone()).unwrap();
-        assert_eq!(have.maps, maps, "{}", have.name);
     }
 }
 
@@ -374,10 +333,7 @@ fn every_fixture_family_has_its_files() {
         "templates/invalid",
         "kpafta/valid",
         "kpafta/invalid",
-        "sync",
         "preflight",
-        "atlas",
-        "profiles",
         "hit",
         "pdf",
         "glyphs",
@@ -475,7 +431,6 @@ fn glyphs() {
         assets: Vec::new(),
         maps: Vec::new(),
         crs: None,
-        atlas: None,
         keywords: None,
     };
     let faces = fonts_needed(&book, &pdf_inputs, &PdfOptions::default()).unwrap();

@@ -4,7 +4,6 @@
 //! (3 m); Enter writes the site plan and draws the setback line: x −2…22, y 1…11. The front is 1 m short; 450 m² of
 //! garden is 15 trees. A fifth storey widens the side and back gardens by half a metre and the line follows.
 
-use kentos_launch::Module;
 use serde_json::{Value, json};
 
 use crate::app::{App, Message};
@@ -61,13 +60,10 @@ fn bounds(pts: &[kentos_commands::Vec2]) -> [f64; 4] {
 
 #[test]
 fn a_parcel_s_garden_distances_draw_the_setback_line_and_follow_the_storeys() {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
+    let (mut app, _) = App::start_with(None,
         Settings::memory(),
         Recovery::off(),
     );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     command(

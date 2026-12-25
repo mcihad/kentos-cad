@@ -18,6 +18,8 @@ use crate::scene3d_window::Event as W;
 mod behaviour;
 #[path = "scene3d_building_tests/screens.rs"]
 mod screens;
+#[path = "scene3d_building_tests/window.rs"]
+mod window;
 
 /// The viewer's parts (kentos_model_view::parts): a wall, a room, the selected, a found body, a room found something
 /// about.
@@ -149,7 +151,7 @@ fn shown_bodies(app: &App) -> (usize, usize) {
     let b = app
         .scene3d_window
         .as_ref()
-        .and_then(|w| w.building.as_ref())
+        .map(|w| &w.building)
         .expect("a building");
     let v = b.viewer.view().expect("the model shown");
     let input = v.input();

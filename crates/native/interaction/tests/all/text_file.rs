@@ -111,7 +111,7 @@ fn the_file_is_asked_for_and_its_lines_are_written_one_under_the_other() {
     });
     assert_eq!(
         b.session.prompt().text(),
-        "Metin dosyası yerleştir: ilk satırın başlangıcına tıklayın [“satirlar.txt”: 2 yazı; Yazı'nın seçenekleriyle: 2.5 mm, 0°, sol taban]"
+        "Metin dosyası yerleştir: ilk satırın başlangıcına tıklayın [“satirlar.txt”: 2 yazı; Yazı'nın seçenekleriyle: Standart, 2.5 mm, 0°, sol taban]"
     );
     // The texts' boxes follow the pointer, the empty line's place left
     // empty: sol taban, the first stands on the pointer, the other 7.5 m down.

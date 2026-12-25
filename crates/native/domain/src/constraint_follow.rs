@@ -14,7 +14,7 @@ use crate::constraints::{core_shape, in_parameter_unit, measure_with, value_text
 use crate::document::Document;
 use crate::identity::Uuid;
 
-/// Whether writes relax the constraints (AutoCAD's Shift while editing): the session's word, not the drawing's.
+/// Whether writes relax the constraints: the session's word, not the drawing's.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Relax {
     /// Every write that changes constrained objects keeps their constraints, or writes nothing.

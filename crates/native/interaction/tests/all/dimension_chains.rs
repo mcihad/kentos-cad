@@ -127,7 +127,7 @@ fn a_linear_base_gives_its_own_direction() {
     assert!(b.type_text("D"));
     b.click(0.0, 0.0);
     b.click(0.0, 10.0);
-    assert!(b.type_text("X"));
+    assert!(b.type_text("Y"));
     b.click(4.0, 5.0);
     let base = newest(&b).clone();
     assert_eq!(

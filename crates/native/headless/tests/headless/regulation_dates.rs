@@ -1,5 +1,5 @@
-//! A headless audit's regulation group with the standards package's Python rules (docs/adr/8078; plan/bim-plan.md
-//! BIM-13): `cad.arch.audit` over the protocol, as MCP and Python call it, lists the national regulation's findings
+//! A headless audit's regulation group with the standards package's Python rules (docs/adr/8078): `cad.arch.audit` over
+//! the protocol, as MCP and Python call it, lists the national regulation's findings
 //! beside the Rust ones and says its rule set. The same drawing (three storeys of flats over a basement of storage
 //! annexes and a boiler room, the elevator's shaft on the storeys only) applied for on 30.6.2026 passes 34/1 as of
 //! 11.7.2021; applied for on 2.7.2026 it fails 34/8 as of 1.7.2026; with no date it is eksik veri.

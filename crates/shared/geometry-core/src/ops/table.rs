@@ -407,7 +407,7 @@ impl Numbers<'_> {
 
 fn coordinates(objects: &[Listed], u: &Units) -> Cells {
     // The places and their names are Koordinat yaz's too (docs/adr/0185 §2).
-    let places = crate::ops::coordinate_labels::places(objects);
+    let places = crate::ops::corner_places::places(objects);
     if places.is_empty() {
         return Cells::refused(
             "Seçili nesnelerde nokta ya da köşe yok; koordinat çizelgesi noktalardan, çizgilerden ve alanlardan yazılır."

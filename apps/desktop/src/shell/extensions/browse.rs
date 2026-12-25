@@ -1,5 +1,5 @@
 //! Eklentiler's views (plan/eklenti.md ADIM 18, D1): Kurulu, Bulunabilir, Güncellenebilir, Yeni and Sorunlu, each with
-//! its count, the lists filtered by a word (name, summary, description, keywords, id, publisher) and by the program.
+//! its count, the lists filtered by a word (name, summary, description, keywords, id, publisher).
 //! "Yeni" is what came to the catalog since its previous opening: what was seen is kept beside the registry
 //! (`katalog-gorulen.json`), and a session's list does not change while it is looked at.
 
@@ -8,7 +8,7 @@ use std::path::Path;
 
 use kentos_extension_host::ExtensionView;
 use kentos_extensions::catalog::{Catalog, CatalogEntry};
-use kentos_extensions::manifest::{Manifest, Module};
+use kentos_extensions::manifest::Manifest;
 
 use super::{Extensions, is_update};
 use crate::exchange::apply::fold_turkish;
@@ -70,15 +70,6 @@ impl std::fmt::Display for Counted {
     }
 }
 
-/// The program filter's choices: every program, then each one.
-pub(crate) const PROGRAMS: [(Option<Module>, &str); 5] = [
-    (None, "Tüm programlar"),
-    (Some(Module::Mimari), "KentOS Mimari"),
-    (Some(Module::Harita), "KentOS Harita"),
-    (Some(Module::Cbs), "KentOS GIS"),
-    (Some(Module::Yol), "KentOS Yol"),
-];
-
 /// The report card's filter (docs/adr/8057 §88, PY-CLOUD-12): the honest signals a list is narrowed by.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) enum Signal {
@@ -96,7 +87,7 @@ pub(crate) enum Signal {
     ByPerson,
 }
 
-/// The report card filter's choices: the list's words, and the closed box's (narrow beside the program's).
+/// The report card filter's choices: the list's words, and the closed box's.
 pub(crate) const SIGNALS: [(Signal, &str, &str); 6] = [
     (Signal::All, "Tüm eklentiler", "Tüm eklentiler"),
     (Signal::Runs, "Bu KentOS'ta çalışanlar", "Çalışanlar"),
@@ -147,13 +138,8 @@ impl Extensions {
         fold_turkish(self.query.trim())
     }
 
-    /// An installed extension the word and the program filter let through.
+    /// An installed extension the word and the filters let through.
     pub(crate) fn shows_installed(&self, e: &ExtensionView, manifest: Option<&Manifest>) -> bool {
-        if let (Some(program), Some(m)) = (self.program, manifest)
-            && !m.modules.contains(&program)
-        {
-            return false;
-        }
         if let Some(m) = manifest
             && !passes(
                 self.signal,
@@ -176,13 +162,8 @@ impl Extensions {
         holds(&q, &texts)
     }
 
-    /// A catalog entry the word and the program filter let through.
+    /// A catalog entry the word and the filters let through.
     pub(crate) fn shows_entry(&self, entry: &CatalogEntry) -> bool {
-        if let Some(program) = self.program
-            && !entry.modules.contains(&program)
-        {
-            return false;
-        }
         if !passes(
             self.signal,
             &entry.compatibility,

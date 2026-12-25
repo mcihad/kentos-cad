@@ -8,7 +8,6 @@
 use iced::keyboard::key::{Named, NativeCode, Physical};
 use iced::keyboard::{Key, Modifiers};
 use kentos_commands::{ALIASES_SETTING, SHORTCUTS_SETTING};
-use kentos_launch::Module;
 use serde_json::{Value, json};
 
 use crate::app::{App, Dialog, Message};
@@ -196,7 +195,7 @@ fn a_name_kentos_or_a_module_uses_is_refused_and_another_users_moves_on_tasi() {
         ("L", "KentOS'ta Çizgi komutunun adı"),
         ("3d", "harfle başlar"),
         ("iki ad", "yalnız harf ve rakam"),
-        ("DU", "KentOS Mimari'de Duvar komutunun adı"),
+        ("DU", "KentOS'ta Duvar komutunun adı"),
     ] {
         keys(&mut app, KeysEdit::NameTyped(typed.into()));
         keys(&mut app, KeysEdit::AddName);
@@ -261,16 +260,12 @@ fn the_users_key_shows_where_the_default_keys_show() {
 }
 
 #[test]
-fn a_key_of_a_command_a_module_lacks_does_nothing_in_its_program() {
-    // KentOS Mimari's Duvar, given Ctrl+Shift+K by the user: Duvar there, nothing in KentOS Harita.
-    for (program, expected) in [(Some(Module::Architecture), Some("tool.wall")), (Some(Module::Map), None), (None, Some("tool.wall"))] {
-        let (mut app, _) = App::boot(None);
-        app.program = program;
-        with(&mut app, json!({ "tool.wall": ["Ctrl+Shift+K"], "tool.rectangle": ["F7"] }), json!({}));
-        assert_eq!(app.shortcut("Ctrl+Shift+K"), expected, "{program:?}");
-        // A key the user gave is no other command's anywhere: F7 is not Izgara's.
-        assert_eq!(app.shortcut("F7"), app.offers("tool.rectangle").then_some("tool.rectangle"), "{program:?}");
-    }
+fn a_key_the_user_gave_is_its_command_s_alone() {
+    let (mut app, _) = App::boot(None);
+    with(&mut app, json!({ "tool.wall": ["Ctrl+Shift+K"], "tool.rectangle": ["F7"] }), json!({}));
+    assert_eq!(app.shortcut("Ctrl+Shift+K"), Some("tool.wall"));
+    // F7 is not Izgara's any more.
+    assert_eq!(app.shortcut("F7"), Some("tool.rectangle"));
 }
 
 #[test]

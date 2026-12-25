@@ -4,7 +4,6 @@
 //! its number, name and storey).
 
 use kentos_domain::Slot;
-use kentos_launch::Module;
 use serde_json::{Value, json};
 
 use crate::app::{App, Message};
@@ -37,13 +36,10 @@ fn uids(answer: &Value) -> Vec<String> {
 /// A new KentOS Mimari project: a 5 × 4 m room of Dış duvar 25 on its first storey, a door K1 in the first wall and
 /// the room 101 Salon; the first wall's, the door's and the room's slots.
 pub(crate) fn building() -> (App, [Slot; 3]) {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
+    let (mut app, _) = App::start_with(None,
         Settings::memory(),
         Recovery::off(),
     );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     let doc = &app.document.as_ref().expect("a drawing").model;
@@ -142,7 +138,7 @@ fn the_selection_s_building_panel_opens_the_right_click_under_its_tab_s_name() {
 #[test]
 fn the_duvar_tab_holds_duvari_kaydir_its_style_and_its_bonds() {
     let tab = crate::catalog::catalog()
-        .contextual_in(kentos_commands::Workspace::Cad)
+        .contextual()
         .find(|t| t.id == "ctx.wall")
         .expect("Duvar");
     let commands: Vec<&str> = tab.panels.iter().flat_map(|p| p.commands()).collect();
@@ -272,13 +268,10 @@ fn the_snap_marker_says_a_wall_s_face_and_axis_in_a_building_s_words() {
 
 /// A new KentOS Mimari project, nothing drawn.
 fn fresh_mimari() -> App {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
+    let (mut app, _) = App::start_with(None,
         Settings::memory(),
         Recovery::off(),
     );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     app

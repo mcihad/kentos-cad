@@ -1,9 +1,8 @@
-//! Paketle (docs/adr/0506, plan/gis.md CBS-36): the project with the files it uses, in one folder, so it opens on
-//! another computer. The folder holds the project file and `veri/` with a copy of each bound GeoPackage and each
-//! linked file (images, rasters with their world files, point clouds, linked tables, attachments); the copies are
-//! named once each, the project's links rewritten to them: a linked file's path relative to the folder, a bound
-//! layer's source the copy (its relative path `veri/…`, found again wherever the folder goes). A database's table,
-//! an address and a missing file are not copied: their links stay and the answer says each (`package_left`). The
+//! Paketle (docs/adr/0506): the project with the files it uses, in one folder, so it opens on
+//! another computer. The folder holds the project file and `veri/` with a copy of each linked file (images with their
+//! world files, linked tables, attachments); the copies are named once each, the project's links rewritten to them,
+//! relative to the folder. A bound layer's source, an address and a missing file are not copied: their links stay
+//! and the answer says each (`package_left`). The
 //! folder is made whole or not at all: written under a temporary name, every copy read back and its SHA-256
 //! compared, the project file verified, then renamed into place. Passwords and tokens are never in the project, so
 //! none is packed.
@@ -13,15 +12,8 @@
 //! drawn; a text style drawn in a substitute face is said as left out (KentOS draws only its own faces, which come with
 //! it).
 //!
-//! The project's own data profiles and mappings (`profiller/<ad>.profil.json`, `<ad>.eslem.json` beside the project
-//! file, docs/adr/0558) go too: byte for byte under `profiller/` of the package, which sits beside the project file
-//! there as it did here, so the commands find them again (`from` is the project file's folder); a file that cannot be
-//! read is left out, said.
-//!
-//! How the bound sources go is asked (docs/adr/0596): each kind, GeoPackages and database tables, copied, kept as
-//! linked or embedded; a database table copied is written as a GeoPackage of the rows its link reads. What a licence
-//! or an access rule keeps out is named in `leaveOut`: a link (its layer's objects go out with it), an object's files
-//! or an external reference's source.
+//! What a licence or an access rule keeps out is named in `leaveOut`: an object's files or an external reference's
+//! source.
 //!
 //! Asked (`exchange`, docs/adr/2780), the package delivers its project in open exchange formats too: each written by
 //! KentOS's writer into `devir/` and read back there as `file.exchange.check` does, so the losses said are those of the
@@ -39,8 +31,7 @@ pub const MAX_PACKAGE_NAME: usize = 255;
 /// Input of `file.package` v1. Refusals, in order: `invalid_file_path` (`path` not absolute, its folder not there,
 /// `name` not a file name, `from` not an absolute folder), `file_exists` (`path` is there and not an empty folder),
 /// `invalid_input` (a `leaveOut` entry that names nothing), `invalid_tolerance` (`exchange.tolerance`) and
-/// `layer_not_found` (`exchange.layers[i]`), `source_unreachable`, `source_changed` and `input_too_large` (a database
-/// table copied, docs/adr/0596 §2), a format's writer's own refusal and `exchange_unreadable` (`exchange.formats[i]`),
+/// `layer_not_found` (`exchange.layers[i]`), a format's writer's own refusal and `exchange_unreadable` (`exchange.formats[i]`),
 /// `file_unwritable`. Warnings: `package_left` (what was not copied, each said), `export_losses` (what the open files
 /// lose, docs/adr/2780).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -56,22 +47,19 @@ pub struct PackageProject {
     /// a relative link is not found (the drawing was never saved).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub from: Option<String>,
-    /// How the bound GeoPackages go (docs/adr/0596 §1): copied into `veri/` (none: the default), their links kept as
-    /// they are, or embedded (the link removed, the layer keeps its objects as the project's own).
+    /// The bound GeoPackages of an earlier project: their links are kept as they are, so only `keep` (or none) is
+    /// taken.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub geopackages: Option<PackageWay>,
-    /// How the bound database tables go (docs/adr/0596 §1): their links kept (none: the default), each table copied
-    /// into a GeoPackage in `veri/` (only the rows the link reads), or embedded.
+    /// The bound database tables of an earlier project: only `keep` (or none), as above.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub databases: Option<PackageWay>,
-    /// What is not to go into the package (docs/adr/0596 §3), each a bound layer's link (`kaynak-N`: the link and the
-    /// layer's objects are taken out), an object's lasting id (its files are not copied, its links stay) or an
-    /// external reference (`xref:` and its name: its source is not copied). It comes before `geopackages` and
-    /// `databases`.
+    /// What is not to go into the package (docs/adr/0596 §3), each an object's lasting id (its files are not copied,
+    /// its links stay) or an external reference (`xref:` and its name: its source is not copied).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub leave_out: Vec<String>,
     /// The open exchange formats the package delivers its project in (docs/adr/2780), as `file.exchange.matrix` asks
-    /// them (`formats` empty: all six; `layers`, `tolerance`): each written into `devir/<name>.<extension>`, the
+    /// them (`formats` empty: every one; `layers`, `tolerance`): each written into `devir/<name>.<extension>`, the
     /// matrix and the checks carried. None: no open file.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub exchange: Option<crate::ExchangeMatrix>,

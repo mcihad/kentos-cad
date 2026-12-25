@@ -1,9 +1,9 @@
 //! Katman çizimi (docs/adr/0226 §3, §4): how a layer is composed into the
 //! drawing: its opacity, its blending mode and the mask its labels and
 //! markers cut into other layers. The rules here are the readers', the
-//! command's and the server's. A mask's targets are other layers' ids: the
+//! command's. A mask's targets are other layers' ids: the
 //! command checks them when it writes them; later a target the tree no
-//! longer has is skipped, never refused ([`composes_problem`], [`mask_targets`]).
+//! longer has is skipped, never refused ([`composes_problem`]).
 
 use std::collections::HashSet;
 
@@ -234,26 +234,6 @@ pub fn composes_problem(tree: &[LayerNode]) -> Option<String> {
     None
 }
 
-/// The layers a mask cuts into as drawn: its targets the tree has as other
-/// layers, in its order; the rest are skipped (docs/adr/0226 §3).
-pub fn mask_targets<'a>(tree: &'a [LayerNode], own: &str, mask: &LayerMask) -> Vec<&'a LayerNode> {
-    fn find<'a>(tree: &'a [LayerNode], id: &str) -> Option<&'a LayerNode> {
-        tree.iter().find_map(|n| {
-            if n.id == id {
-                Some(n)
-            } else {
-                find(&n.children, id)
-            }
-        })
-    }
-    mask.targets
-        .iter()
-        .filter(|t| t.as_str() != own)
-        .filter_map(|t| find(tree, t))
-        .filter(|n| n.kind == LayerNodeType::Layer)
-        .collect()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -332,19 +312,8 @@ mod tests {
             node("b", LayerNodeType::Layer, None),
             node("g", LayerNodeType::Group, None),
         ];
-        // Itself, a group and a layer the tree lacks are not refused …
+        // Itself, a group and a layer the tree lacks are not refused.
         assert_eq!(composes_problem(&tree), None);
-        // … but skipped when drawn.
-        let m = tree[0]
-            .compose
-            .as_ref()
-            .and_then(|c| c.mask.as_ref())
-            .unwrap();
-        let drawn: Vec<&str> = mask_targets(&tree, "a", m)
-            .iter()
-            .map(|n| n.id.as_str())
-            .collect();
-        assert_eq!(drawn, ["b"]);
         // A group has none; a broken one is named by its layer.
         let tree = vec![node("g", LayerNodeType::Group, Some(masking(&["b"])))];
         assert!(composes_problem(&tree).is_some_and(|p| p.contains("bir grup")));

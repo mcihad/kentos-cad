@@ -160,29 +160,6 @@ pub fn unmet<'g>(
         .collect()
 }
 
-/// The words of a record's values in a group, by the lists' labels: “Tür = Sanayi, Malzeme = boş”.
-pub fn combination_words(group: &FieldGroup, fields: &[LayerField], values: &[String]) -> String {
-    group
-        .fields
-        .iter()
-        .zip(values)
-        .map(|(k, v)| {
-            let field = fields.iter().find(|f| f.key() == k);
-            let name = field.map_or(k.as_str(), |f| f.label());
-            let v = if v.is_empty() {
-                "boş"
-            } else {
-                field
-                    .and_then(|f| f.values.as_ref())
-                    .and_then(|l| l.iter().find(|c| c.code == *v))
-                    .map_or(v.as_str(), |c| c.label.as_str())
-            };
-            format!("{name} = {v}")
-        })
-        .collect::<Vec<_>>()
-        .join(", ")
-}
-
 fn bad_name(name: &str) -> bool {
     name.is_empty()
         || name.chars().count() > 64
@@ -437,11 +414,7 @@ mod tests {
         let found = unmet(std::slice::from_ref(&g), &fields, None, |n| {
             Some(if n == "Tür" { "sanayi" } else { "ahsap" }.to_owned())
         });
-        assert_eq!(
-            combination_words(&g, &fields, &found[0].values),
-            "Tür = sanayi, Malzeme = ahsap",
-            "labels as codes here"
-        );
+        assert_eq!(found.len(), 1);
         let mut fewer = fields.clone();
         fewer[1]
             .values

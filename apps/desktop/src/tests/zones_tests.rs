@@ -6,7 +6,6 @@
 //! PAİY 22/1-l (as amended RG 11/7/2021-31538): open balconies are out up to 20 % of their unit's net area. Unit 1:
 //! 0.20 × 25.7125 = 5.1425, so 7.5 − 5.1425 = 2.3575 m² of its balcony counts in; unit 2's 4 m² is within its 5.1425.
 
-use kentos_launch::Module;
 use serde_json::{Value, json};
 
 use crate::app::{App, Message};
@@ -29,8 +28,7 @@ fn command(app: &mut App, name: &str, input: Value) -> Value {
 
 /// The two-unit building with its balconies and the parcel's zoning (400 m², emsal 1.50, TAKS 0.40).
 fn building(balcony_one: f64) -> App {
-    let (mut app, _) = App::start_in(Some(Module::Architecture), None, Settings::memory(), Recovery::off());
-    app.hand_over = |m, _| Ok(m.program().to_owned());
+    let (mut app, _) = App::start_with(None, Settings::memory(), Recovery::off());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     let (layer, level) = {

@@ -83,7 +83,6 @@ fn a_nested_insert_explodes_in_turn() {
 /// list. The same tag must remain readable before and after a visibility edit and its undo.
 #[test]
 fn visibility_changes_keep_attribute_labels_and_their_moved_positions() {
-    use kentos_geometry_core::store::placing::PlaceOptions;
     use kentos_interaction::Vec2;
     use kentos_interaction::spatial::{LabelSize, LabelSpot, shown_text};
     use serde_json::{Value, json};
@@ -123,11 +122,6 @@ fn visibility_changes_keep_attribute_labels_and_their_moved_positions() {
                 Vec2::new(20.0, 20.0),
                 100.0,
                 LabelSize::Print,
-                PlaceOptions {
-                    unplaced: true,
-                    hidden: true,
-                    ..Default::default()
-                },
                 false,
             )
             .into_iter()
@@ -217,7 +211,6 @@ fn block_highlight_does_not_reveal_hidden_layer_pieces_and_updates_when_the_laye
 /// neither (the insert's). Before, the painters had only the insert's.
 #[test]
 fn a_blocks_text_carries_its_own_colour_or_the_layer_it_follows() {
-    use kentos_geometry_core::store::placing::PlaceOptions;
     use kentos_interaction::Vec2;
     use kentos_interaction::spatial::{LabelSize, LabelSpot, PieceInk};
     use serde_json::{Value, json};
@@ -259,11 +252,6 @@ fn a_blocks_text_carries_its_own_colour_or_the_layer_it_follows() {
             Vec2::new(20.0, 20.0),
             100.0,
             LabelSize::Print,
-            PlaceOptions {
-                unplaced: true,
-                hidden: true,
-                ..Default::default()
-            },
             false,
         )
         .into_iter()

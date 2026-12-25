@@ -1,4 +1,4 @@
-//! A map project's GNSS campaign archive (plan/map-cad.md MAP-03, docs/adr/1340): its survey campaigns, the sessions
+//! A map project's GNSS campaign archive (docs/adr/1340): its survey campaigns, the sessions
 //! measured on each mark (the receiver, the antenna and its height, the original file and the positions read from it),
 //! the providers' solutions (a receiver's, a processed baseline's, a PPP service's), the points the project accepted
 //! from them, and the objects made from accepted points. A raw observation, a provider's solution and an accepted point
@@ -58,21 +58,7 @@ pub enum TimeSystem {
     Irn,
 }
 
-impl TimeSystem {
-    /// RINEX's three letters (`GPS`, `GLO` …); UTC is NMEA's.
-    pub fn from_rinex(code: &str) -> Option<TimeSystem> {
-        Some(match code {
-            "GPS" => TimeSystem::Gps,
-            "UTC" => TimeSystem::Utc,
-            "GLO" => TimeSystem::Glo,
-            "GAL" => TimeSystem::Gal,
-            "BDT" => TimeSystem::Bdt,
-            "QZS" => TimeSystem::Qzs,
-            "IRN" => TimeSystem::Irn,
-            _ => return None,
-        })
-    }
-}
+impl TimeSystem {}
 
 /// Where an antenna's height was measured to: the antenna reference point straight up (RINEX's `DELTA H`), or slant to
 /// the antenna's edge.
@@ -129,11 +115,6 @@ impl SurveyAntenna {
                 (self.height * self.height - r * r).sqrt() - self.offset.unwrap_or(0.0)
             }
         }
-    }
-
-    /// Whether its ARP is off the mark sideways.
-    pub fn eccentric(&self) -> bool {
-        self.east.is_some_and(|e| e != 0.0) || self.north.is_some_and(|n| n != 0.0)
     }
 
     /// Why it cannot be a session's: the field and the words.
@@ -252,18 +233,6 @@ pub struct RinexFacts {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
     pub approximate: Option<[f64; 3]>,
-}
-
-/// A RINEX observation file's header as read (docs/adr/1340 §4): what fills a session.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct RinexHeader {
-    pub facts: RinexFacts,
-    pub marker: Option<String>,
-    pub receiver: Option<SurveyReceiver>,
-    pub antenna: Option<SurveyAntenna>,
-    pub start: Option<String>,
-    pub end: Option<String>,
-    pub time_system: Option<TimeSystem>,
 }
 
 /// A survey campaign.
@@ -799,13 +768,6 @@ impl MapSurvey {
         self.baseline_sessions.iter().find(|s| s.id == id)
     }
 
-    /// The baseline session a baseline is in.
-    pub fn session_of(&self, baseline: &str) -> Option<&SurveyBaselineSession> {
-        self.baseline_sessions
-            .iter()
-            .find(|s| s.baselines.iter().any(|b| b == baseline))
-    }
-
     /// Whether it holds what schema 248 brought (docs/adr/4920): baseline sessions, an adjustment made with them, the
     /// place limits kept, a point's velocity.
     pub fn has_sessions(&self) -> bool {
@@ -840,13 +802,6 @@ impl MapSurvey {
         self.session(&solution.session).map(|s| s.mark.as_str())
     }
 
-    /// The accepted point whose result now uses `solution`.
-    pub fn point_using(&self, solution: &str) -> Option<&SurveyPoint> {
-        self.points
-            .iter()
-            .find(|p| p.result.solutions.iter().any(|s| s == solution))
-    }
-
     pub fn baseline(&self, id: &str) -> Option<&SurveyBaseline> {
         self.baselines.iter().find(|b| b.id == id)
     }
@@ -875,13 +830,6 @@ impl MapSurvey {
                     .chain(&p.history)
                     .any(|r| r.method == AcceptMethod::Network || r.adjustment.is_some())
             })
-    }
-
-    /// The accepted point whose result now was made by the adjustment `adjustment`.
-    pub fn point_by(&self, adjustment: &str) -> Option<&SurveyPoint> {
-        self.points
-            .iter()
-            .find(|p| p.result.adjustment.as_deref() == Some(adjustment))
     }
 
     /// What is wrong with it, by the field's path and in words; none when it is right.
@@ -968,46 +916,6 @@ pub fn survey_time(text: &str) -> Option<(u32, u32, u32, u32, u32, u32, String)>
         return None;
     }
     Some((y, mo, d, h, mi, s, fraction))
-}
-
-/// Seconds since 1900-01-01T00:00:00 of a time [`survey_time`] reads (for the replay's steps).
-pub fn survey_seconds(text: &str) -> Option<f64> {
-    let (y, mo, d, h, mi, s, fraction) = survey_time(text)?;
-    let mut days = 0i64;
-    for year in 1900..y {
-        days += if (year % 4 == 0 && year % 100 != 0) || year % 400 == 0 {
-            366
-        } else {
-            365
-        };
-    }
-    let leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
-    let months = [
-        31,
-        if leap { 29 } else { 28 },
-        31,
-        30,
-        31,
-        30,
-        31,
-        31,
-        30,
-        31,
-        30,
-        31,
-    ];
-    days += months[..mo as usize - 1]
-        .iter()
-        .map(|&m| i64::from(m))
-        .sum::<i64>();
-    days += i64::from(d) - 1;
-    let whole = days * 86_400 + i64::from(h) * 3600 + i64::from(mi) * 60 + i64::from(s);
-    let frac = if fraction.is_empty() {
-        0.0
-    } else {
-        format!("0.{fraction}").parse::<f64>().ok()?
-    };
-    Some(whole as f64 + frac)
 }
 
 fn fail(path: String, words: &str) -> Option<(String, String)> {
@@ -1800,15 +1708,6 @@ fn sessions_problem<'a>(
     None
 }
 
-/// The next free `prefix-N` among `ids`.
-pub fn next_survey_id<'a>(ids: impl Iterator<Item = &'a str>, prefix: &str) -> String {
-    let most = ids
-        .filter_map(|id| id.strip_prefix(prefix).and_then(|n| n.parse::<u64>().ok()))
-        .max()
-        .unwrap_or(0);
-    format!("{prefix}{}", most + 1)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1851,7 +1750,6 @@ mod tests {
         );
         assert!(survey_time("2026-02-30T00:00:00Z").is_none());
         assert!(survey_time("2026-10-04 09:31:10Z").is_none());
-        assert_eq!(survey_seconds("1900-01-02T00:00:01.5Z"), Some(86_401.5));
     }
 
     #[test]
@@ -1898,6 +1796,5 @@ mod tests {
         let mut twice = ok.clone();
         twice.sessions[0].id = "kp-1".into();
         assert_eq!(twice.problem().map(|p| p.0), Some("sessions[0].id".into()));
-        assert_eq!(next_survey_id(["kp-3", "kp-1"].into_iter(), "kp-"), "kp-4");
     }
 }

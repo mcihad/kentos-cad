@@ -192,7 +192,6 @@ impl Ink for Collect<'_> {
             anchor: match piece.anchor {
                 Anchor::LeftBaseline => TextAnchor::LeftBaseline,
                 Anchor::CenterBaseline => TextAnchor::CenterBaseline,
-                Anchor::CenterMiddle => TextAnchor::CenterMiddle,
             },
             rotation,
             size: f64::from(piece.size) * crate::sheet_pdf::PX_MM,

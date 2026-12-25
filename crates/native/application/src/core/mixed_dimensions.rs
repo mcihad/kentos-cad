@@ -174,23 +174,6 @@ impl Mixing {
         }
     }
 
-    /// [`Mixing::object`] for a geometry to be written.
-    pub(crate) fn geometry(
-        &mut self,
-        g: &mut EntityGeometry,
-        from: Option<String>,
-        how: Option<MixedDimensions>,
-        level: f64,
-    ) {
-        match how {
-            Some(how) => {
-                settle_geometry(g, how, level);
-                self.dropped += usize::from(how == MixedDimensions::Drop);
-            }
-            None => self.ask(from),
-        }
-    }
-
     fn ask(&mut self, from: Option<String>) {
         self.count += 1;
         if let Some(uid) = from
@@ -281,9 +264,8 @@ mod tests {
     fn the_refusal_names_the_sources_once() {
         let mut m = Mixing::default();
         assert!(m.refusal(0.0).is_ok());
-        let mut g = polyline(Some(vec![Some(1.0), None, Some(3.0)]));
-        m.geometry(&mut g, Some("a".into()), None, 0.0);
-        m.geometry(&mut g, Some("a".into()), None, 0.0);
+        m.ask(Some("a".into()));
+        m.ask(Some("a".into()));
         let Err(Stop::Failed(e)) = m.refusal(0.0) else {
             panic!("a refusal")
         };

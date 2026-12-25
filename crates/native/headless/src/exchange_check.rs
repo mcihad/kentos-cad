@@ -1,12 +1,11 @@
-//! `file.exchange.check` v1 (plan/map-cad.md MAP-17, docs/adr/1660): Dışa aktarma kaybı denetimi. The drawing's layers written to
-//! an exchange format by KentOS's writer (the format's `file.export.*` on a copy of the drawing), read back by KentOS's
-//! reader (`file.import.*`) into an empty copy (the settings and layers; no objects, block definitions or relations, so
+//! `file.exchange.check` v1 (docs/adr/1660): Dışa aktarma kaybı denetimi. The drawing's layers written to
+//! DXF by KentOS's writer (`file.export.dxf` on a copy of the drawing), read back by KentOS's
+//! reader (`file.import.dxf`) into an empty copy (the settings and layers; no objects, block definitions or relations, so
 //! those read back are the reader's own, docs/adr/2380), and compared:
 //!
 //! - **Matching:** an object read back with an original's persistent id is that one's; the others by their class
 //!   (point, line, area; a text, a block … by its kind) and the nearest original of the class by the centres of their
-//!   boxes, then the lines and areas left by the nearest of any class (a circle read back as a line) (FlatGeobuf writes in
-//!   Hilbert order, a Shapefile splits a layer by geometry, GML renames the types: neither order nor layer is kept).
+//!   boxes, then the lines and areas left by the nearest of any class (a circle read back as a line).
 //! - **Numeric:** each vertex read back measured to the original's geometry exactly (points, lines, arcs of
 //!   polylines and areas, circles, arcs; an ellipse, a spline or a NURBS by its outline of 1024 pieces), the heights
 //!   and measures vertex by vertex where the counts agree, the length's and the area's differences.
@@ -21,8 +20,8 @@ use std::path::PathBuf;
 
 use kentos_commands::{
     CallOp, CommandError, CommandResult, EXCHANGE_LOSSES, EXCHANGE_TOLERANCE, EXCHANGE_UIDS_LISTED,
-    Entity, ExchangeCheck, ExchangeChecked, ExchangeKindCount, ExchangeLoss, ExchangeNumeric,
-    PathEntity, Vec2, codes,
+    Entity, ExchangeCheck, ExchangeChecked, ExchangeFormat, ExchangeKindCount, ExchangeLoss,
+    ExchangeNumeric, PathEntity, Vec2, codes,
 };
 use kentos_domain::{Document, Slot};
 use kentos_geometry_core::entity::{
@@ -43,6 +42,37 @@ fn refused(code: &str, message: String, path: Option<String>) -> CommandResult<V
             ..CommandError::default()
         },
     }
+}
+
+/// The formats a trip is made in: those KentOS both writes and reads.
+pub(crate) const FORMATS: [ExchangeFormat; 1] = [ExchangeFormat::Dxf];
+
+/// The formats of a question once each, in their order; none asked: every one a trip is made in.
+pub(crate) fn formats(asked: &[ExchangeFormat]) -> Vec<ExchangeFormat> {
+    let mut out: Vec<ExchangeFormat> = Vec::new();
+    for &f in if asked.is_empty() { &FORMATS } else { asked } {
+        if !out.contains(&f) {
+            out.push(f);
+        }
+    }
+    out
+}
+
+/// The refusal of the first format asked that no trip is made in, at its place.
+pub(crate) fn unsupported(asked: &[ExchangeFormat]) -> Option<CommandResult<Value>> {
+    let i = asked.iter().position(|f| !FORMATS.contains(f))?;
+    Some(not_supported(asked[i], format!("formats[{i}]")))
+}
+
+fn not_supported(format: ExchangeFormat, path: String) -> CommandResult<Value> {
+    refused(
+        codes::INVALID_INPUT,
+        format!(
+            "{} desteklenmiyor: devir denetimi yalnız DXF ile yapılır (dxf).",
+            format.title()
+        ),
+        Some(path),
+    )
 }
 
 /// What an object is to the formats: a point, a line or an area; anything else they do not carry as geometry.
@@ -428,9 +458,12 @@ pub fn run(doc: &Document, input: &ExchangeCheck, op: CallOp) -> CommandResult<V
     }
 }
 
-/// The question's own refusals: the tolerance, then the layers.
+/// The question's own refusals: the format, the tolerance, then the layers.
 #[allow(clippy::result_large_err)]
 pub(crate) fn asked(doc: &Document, input: &ExchangeCheck) -> Result<(), CommandResult<Value>> {
+    if !FORMATS.contains(&input.format) {
+        return Err(not_supported(input.format, "format".into()));
+    }
     let tolerance = input.tolerance.unwrap_or(EXCHANGE_TOLERANCE);
     if !(tolerance.is_finite() && tolerance > 0.0 && tolerance <= 10.0) {
         return Err(refused(
@@ -819,7 +852,7 @@ fn compare(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kentos_commands::{DocumentSnapshotV2, ExchangeFormat, ExchangeState};
+    use kentos_commands::{DocumentSnapshotV2, ExchangeState};
 
     fn drawing() -> Document {
         let text = include_str!("../../../../fixtures/exchange/v1/devir.json");
@@ -848,38 +881,6 @@ mod tests {
             .map_or(0, |l| l.count)
     }
 
-    /// GeoPackage keeps the ids, the arcs (as circular strings), Z and M: the text is not written, the circle comes
-    /// back an area, the colour is lost; every vertex within a nanometre.
-    #[test]
-    fn a_geopackage_trip_keeps_ids_arcs_heights_and_measures() {
-        let r = checked(ExchangeFormat::Gpkg);
-        assert_eq!((r.objects, r.matched), (8, 7));
-        assert_eq!(
-            r.not_written,
-            [ExchangeKindCount {
-                kind: "text".into(),
-                count: 1
-            }]
-        );
-        assert_eq!(loss(&r, "kindChanged", Some("circle → polygon")), 1);
-        assert_eq!(loss(&r, "styleLost", Some("color")), 1);
-        for k in [
-            "chorded",
-            "zLost",
-            "mLost",
-            "identityLost",
-            "attrLost",
-            "extra",
-        ] {
-            assert!(r.losses.iter().all(|l| l.kind != k), "{k}: {:?}", r.losses);
-        }
-        assert!(
-            r.numeric.offset.is_some_and(|o| o < 1e-9) && r.numeric.above == 0,
-            "{:?}",
-            r.numeric
-        );
-    }
-
     /// DXF has no M and no ids of its own here; the parcel's hole is a polyline of its own.
     #[test]
     fn a_dxf_trip_loses_measures_and_splits_the_hole() {
@@ -892,26 +893,12 @@ mod tests {
         assert_eq!(loss(&r, "chorded", Some("polyline")), 0, "bulges kept");
     }
 
-    /// GeoParquet writes arcs as chords; the manhole's corners stay on its circle (the writer's centre is worked from
-    /// a corner, not from the map's coordinates).
-    #[test]
-    fn a_geoparquet_trip_chords_the_arcs_within_the_tolerance() {
-        let r = checked(ExchangeFormat::Parquet);
-        assert_eq!(loss(&r, "chorded", Some("circle")), 1);
-        assert_eq!(loss(&r, "chorded", Some("polyline")), 1);
-        assert!(
-            r.numeric.offset.is_some_and(|o| o < 1e-6),
-            "{:?}",
-            r.numeric
-        );
-    }
-
     #[test]
     fn the_refusals_and_the_drawing_untouched() {
         let doc = drawing();
         let before = doc.revision();
         let bad = ExchangeCheck {
-            format: ExchangeFormat::Gpkg,
+            format: ExchangeFormat::Dxf,
             layers: Vec::new(),
             tolerance: Some(0.0),
         };
@@ -919,14 +906,14 @@ mod tests {
             matches!(run(&doc, &bad, CallOp::Execute), CommandResult::Failed { error } if error.code == "invalid_tolerance")
         );
         let bad = ExchangeCheck {
-            format: ExchangeFormat::Gpkg,
+            format: ExchangeFormat::Dxf,
             layers: vec!["yok".into()],
             tolerance: None,
         };
         assert!(matches!(run(&doc, &bad, CallOp::Execute),
             CommandResult::Failed { error } if error.code == "layer_not_found" && error.path.as_deref() == Some("layers[0]")));
         let only = ExchangeCheck {
-            format: ExchangeFormat::Shp,
+            format: ExchangeFormat::Dxf,
             layers: vec!["baca".into()],
             tolerance: None,
         };
@@ -963,7 +950,7 @@ mod tests {
 
     fn compared(doc: &Document, back: &Document) -> ExchangeChecked {
         let input = ExchangeCheck {
-            format: ExchangeFormat::Gpkg,
+            format: ExchangeFormat::Dxf,
             layers: Vec::new(),
             tolerance: Some(0.001),
         };

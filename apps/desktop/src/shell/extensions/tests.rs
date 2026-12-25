@@ -6,7 +6,6 @@ use std::path::{Path, PathBuf};
 
 use kentos_extension_host::{ContributionKind, State};
 use kentos_extensions::manifest::Capability;
-use kentos_launch::Module;
 
 use super::ribbon::Action;
 use super::*;
@@ -50,9 +49,8 @@ fn package(name: &str, edit: impl Fn(&mut serde_json::Value)) -> Vec<u8> {
         .bytes
 }
 
-fn app(root: &Path, program: Option<Module>) -> App {
+fn app(root: &Path) -> App {
     let (mut app, _) = App::boot(None);
-    app.program = program;
     app.extensions = Extensions::open(root, false).0;
     app.extensions_changed();
     app
@@ -77,7 +75,7 @@ const KENT: &str = "tr.ornek.kent-rehberi";
 #[test]
 fn a_vertical_extensions_tab_shows_in_its_own_program_only() {
     let root = temp("sekme");
-    let mut gis = app(&root, Some(Module::Gis));
+    let mut gis = app(&root);
     install(&mut gis, "kent-rehberi.kek", package("ornek-kent", |_| {}));
     assert_eq!(
         gis.extensions.note.as_ref().map(|(e, _)| *e),
@@ -85,7 +83,7 @@ fn a_vertical_extensions_tab_shows_in_its_own_program_only() {
         "{:?}",
         gis.extensions.note
     );
-    let tab = gis.extension_tabs().next().expect("the tab in KentOS GIS");
+    let tab = gis.extension_tabs().next().expect("the tab in Mimari");
     assert_eq!(
         (tab.id, tab.label.as_str()),
         ("ext.tr.ornek.kent-rehberi.kent", "Kent Rehberi")
@@ -100,7 +98,7 @@ fn a_vertical_extensions_tab_shows_in_its_own_program_only() {
         [
             &Action::Unavailable(super::ribbon::NO_SOURCES.into()),
             &Action::Unavailable(super::ribbon::NO_FORMS.into()),
-            &Action::Builtin("data.featureTable"),
+            &Action::Builtin("layer.showAll"),
         ]
     );
     assert_eq!(gis.extension_groups(tab).len(), 3);
@@ -109,21 +107,26 @@ fn a_vertical_extensions_tab_shows_in_its_own_program_only() {
     gis.choose_tab(id);
     assert_eq!(gis.regular_tab(), "ext.tr.ornek.kent-rehberi.kent");
     let _ = gis.ribbon(false);
-    // The same registry in KentOS Mimari: no tab.
-    let mimari = app(&root, Some(Module::Architecture));
-    assert_eq!(mimari.extension_tabs().count(), 0);
-    assert!(
-        mimari
-            .extension_tab("ext.tr.ornek.kent-rehberi.kent")
-            .is_none()
+    let _ = std::fs::remove_dir_all(&root);
+    // One made for another program: no tab.
+    let root = temp("sekme-baska");
+    let mut other = app(&root);
+    install(
+        &mut other,
+        "kent-rehberi.kek",
+        package("ornek-kent", |m| {
+            let text = m.to_string().replace("\"mimari\"", "\"cbs\"");
+            *m = serde_json::from_str(&text).unwrap();
+        }),
     );
+    assert_eq!(other.extension_tabs().count(), 0);
     let _ = std::fs::remove_dir_all(&root);
 }
 
 #[test]
 fn a_disabled_extension_leaves_no_tab_and_no_button_behind() {
     let root = temp("hayalet");
-    let mut gis = app(&root, Some(Module::Gis));
+    let mut gis = app(&root);
     install(&mut gis, "kent-rehberi.kek", package("ornek-kent", |_| {}));
     let id = gis.extension_tabs().next().unwrap().id;
     gis.choose_tab(id);
@@ -157,13 +160,13 @@ fn a_disabled_extension_leaves_no_tab_and_no_button_behind() {
 #[test]
 fn an_updates_new_capability_is_shown_and_left_out_unless_granted() {
     let root = temp("guncelleme");
-    let mut gis = app(&root, Some(Module::Gis));
+    let mut gis = app(&root);
     install(&mut gis, "kent-rehberi.kek", package("ornek-kent", |_| {}));
     let newer = package("ornek-kent", |m| {
         m["version"] = "1.1.0".into();
-        m["contributions"]["contextMenus"] = serde_json::json!([{ "builtin": "data.featureTable", "label": "Öznitelik tablosu", "target": "layer" }]);
+        m["contributions"]["contextMenus"] = serde_json::json!([{ "builtin": "layer.showAll", "label": "Tümünü göster", "target": "layer" }]);
         m["requestedCapabilities"].as_array_mut().unwrap().push(serde_json::json!({
-            "id": "ui.contextMenu", "scope": "plugin-owned", "reason": "Katmanın sağ tık menüsüne öznitelik tablosunu ekler."
+            "id": "ui.contextMenu", "scope": "plugin-owned", "reason": "Katmanın sağ tık menüsüne Tümünü göster komutunu ekler."
         }));
     });
     let _ = gis.extensions_event(Event::Picked(Some((
@@ -206,12 +209,12 @@ fn an_updates_new_capability_is_shown_and_left_out_unless_granted() {
         1,
         "the tab came back on the new lease"
     );
-    // Granted after all (the same package again with another choice): the layer menu has it, in KentOS GIS only.
+    // Granted after all (the same package again with another choice): the layer menu has it.
     let again = package("ornek-kent", |m| {
         m["version"] = "1.1.0".into();
-        m["contributions"]["contextMenus"] = serde_json::json!([{ "builtin": "data.featureTable", "label": "Öznitelik tablosu", "target": "layer" }]);
+        m["contributions"]["contextMenus"] = serde_json::json!([{ "builtin": "layer.showAll", "label": "Tümünü göster", "target": "layer" }]);
         m["requestedCapabilities"].as_array_mut().unwrap().push(serde_json::json!({
-            "id": "ui.contextMenu", "scope": "plugin-owned", "reason": "Katmanın sağ tık menüsüne öznitelik tablosunu ekler."
+            "id": "ui.contextMenu", "scope": "plugin-owned", "reason": "Katmanın sağ tık menüsüne Tümünü göster komutunu ekler."
         }));
     });
     let _ = gis.extensions_event(Event::Picked(Some((
@@ -231,7 +234,7 @@ fn an_updates_new_capability_is_shown_and_left_out_unless_granted() {
     assert_eq!(item.target, kentos_extensions::manifest::MenuTarget::Layer);
     assert_eq!(
         (item.item.label.as_str(), &item.item.action),
-        ("Öznitelik tablosu", &Action::Builtin("data.featureTable"))
+        ("Tümünü göster", &Action::Builtin("layer.showAll"))
     );
     let _ = gis.extension_menu(
         kentos_extensions::manifest::MenuTarget::Layer,
@@ -274,7 +277,7 @@ fn the_report_cards_signals_filter_the_catalog() {
     }
     let index = kentos_extensions::catalog::index("Sinyaller", &list, &Limits::default()).unwrap();
     std::fs::write(folder.join("index.json"), index.to_json()).unwrap();
-    let mut gis = app(&root, Some(Module::Gis));
+    let mut gis = app(&root);
     gis.open_extensions();
     let _ = gis.extensions_event(Event::PickedCatalog(Some(folder.clone())));
     let shown = |app: &mut App, signal: super::browse::Signal| -> Vec<String> {
@@ -307,7 +310,7 @@ fn the_report_cards_signals_filter_the_catalog() {
 fn an_imitation_installs_only_when_the_person_says_so() {
     const COPY: &str = "tr.ornek.kent-rehberl";
     let root = temp("taklit");
-    let mut gis = app(&root, Some(Module::Gis));
+    let mut gis = app(&root);
     install(&mut gis, "kent-rehberi.kek", package("ornek-kent", |_| {}));
     let installed = |app: &App, id: &str| {
         app.extensions
@@ -361,7 +364,7 @@ fn an_imitation_installs_only_when_the_person_says_so() {
 #[test]
 fn a_broken_package_is_reviewed_not_installed_and_the_windows_draw() {
     let root = temp("bozuk");
-    let mut gis = app(&root, Some(Module::Gis));
+    let mut gis = app(&root);
     gis.open_extensions();
     let _ = gis.extensions_view();
     let _ = gis.extensions_event(Event::Picked(Some((
@@ -398,7 +401,7 @@ fn a_catalog_folder_lists_its_packages_and_installs_the_verified_one() {
     )
     .unwrap();
     std::fs::write(folder.join("index.json"), index.to_json()).unwrap();
-    let mut gis = app(&root, Some(Module::Gis));
+    let mut gis = app(&root);
     gis.open_extensions();
     let _ = gis.extensions_event(Event::PickedCatalog(Some(folder.clone())));
     assert_eq!(
@@ -443,7 +446,7 @@ fn a_catalog_folder_lists_its_packages_and_installs_the_verified_one() {
 #[test]
 fn a_failing_extension_is_said_with_its_name_and_kept_in_its_log() {
     let root = temp("hata");
-    let mut gis = app(&root, Some(Module::Gis));
+    let mut gis = app(&root);
     install(&mut gis, "kent-rehberi.kek", package("ornek-kent", |_| {}));
     let snapshot = kentos_commands::DocumentSnapshotV1::from_json(include_str!(
         "../../../../../fixtures/document/v1/sample.json"
@@ -589,13 +592,13 @@ fn a_failing_extension_is_said_with_its_name_and_kept_in_its_log() {
     let _ = std::fs::remove_dir_all(&root);
 }
 
-/// Komut ara finds an extension's buttons in its own program (docs/adr/8057 §3): by the label, by the tab's and the
+/// Komut ara finds an extension's buttons (docs/adr/8057 §3): by the label, by the tab's and the
 /// extension's name; the row says where the button lives and whose it is; Enter runs it, Alt+Enter opens its tab and
-/// outlines it; a button that runs a KentOS command is not listed twice; KentOS Mimari does not find KentOS GIS's.
+/// outlines it; a button that runs a KentOS command is not listed twice.
 #[test]
-fn komut_ara_finds_an_extensions_buttons_in_its_own_program() {
+fn komut_ara_finds_an_extensions_buttons() {
     let root = temp("ara");
-    let mut gis = app(&root, Some(Module::Gis));
+    let mut gis = app(&root);
     install(&mut gis, "kent-rehberi.kek", package("ornek-kent", |_| {}));
     // After KentOS's own command whose alias is the very word (Raster ekle…, ORTOFOTO): an alias equal comes first.
     gis.ribbon_search = "ortofoto".into();
@@ -638,15 +641,6 @@ fn komut_ara_finds_an_extensions_buttons_in_its_own_program() {
     let _ = gis.ribbon(false);
     let _ = gis.extensions_event(Event::FlashEnd(hit.tab, hit.panel, hit.item));
     assert_eq!(gis.extensions.flash, None);
-    // KentOS Mimari: not its program's button.
-    let mut mimari = app(&root, Some(Module::Architecture));
-    mimari.ribbon_search = "ortofoto".into();
-    assert!(
-        mimari
-            .search_rows()
-            .iter()
-            .all(|r| r.title != "Ortofoto (2026)")
-    );
     let _ = std::fs::remove_dir_all(&root);
 }
 
@@ -672,8 +666,8 @@ fn an_extensions_tab_and_its_buttons_have_key_tips() {
 
     let root = temp("ipucu");
     let bare_root = temp("ipucu-bos");
-    let mut bare = app(&bare_root, Some(Module::Gis));
-    let mut gis = app(&root, Some(Module::Gis));
+    let mut bare = app(&bare_root);
+    let mut gis = app(&root);
     install(&mut gis, "kent-rehberi.kek", package("ornek-kent", |_| {}));
     gis.open_extensions();
     let _ = gis.extensions_event(Event::Close);
@@ -717,7 +711,7 @@ fn sorunlu_eklentiyi_bul_finds_the_culprit_in_the_window() {
     use super::bisect::BisectStep;
 
     let root = temp("sorun-bul");
-    let mut gis = app(&root, Some(Module::Gis));
+    let mut gis = app(&root);
     install(&mut gis, "kent-rehberi.kek", package("ornek-kent", |_| {}));
     assert_eq!(gis.extension_tabs().count(), 1);
     let _ = gis.extensions_event(Event::BisectOpen);
@@ -788,7 +782,7 @@ fn a_packages_own_icons_are_drawn() {
         ))
     };
     let root = temp("ikon");
-    let mut gis = app(&root, Some(Module::Gis));
+    let mut gis = app(&root);
     install(&mut gis, "kent-rehberi.kek", package("ornek-kent", |_| {}));
     let tab = gis.extension_tabs().next().expect("the tab");
     assert_eq!(
@@ -820,7 +814,7 @@ fn a_built_in_icon_is_named_with_dashes() {
     use kentos_ui::icon::Icon;
 
     let root = temp("ikon-adi");
-    let mut gis = app(&root, Some(Module::Gis));
+    let mut gis = app(&root);
     install(
         &mut gis,
         "kent-rehberi.kek",
@@ -863,7 +857,7 @@ fn the_manager_lists_by_part_word_and_program() {
         ("kent-1.0.0.kek", kent.clone()),
         ("altlik-1.0.0.kek", altlik.clone()),
     ]);
-    let mut gis = app(&root, Some(Module::Gis));
+    let mut gis = app(&root);
     gis.open_extensions();
     let _ = gis.extensions_event(Event::PickedCatalog(Some(folder.clone())));
     let counts =
@@ -888,20 +882,6 @@ fn the_manager_lists_by_part_word_and_program() {
     assert_eq!(counts(&gis), [0, 0, 0, 0, 0]);
     let _ = gis.extensions_view();
     let _ = gis.extensions_event(Event::Query(String::new()));
-    // The program: KentOS Mimari's has neither; KentOS Harita's has Örnek altlıklar alone.
-    let mimari = super::browse::PROGRAMS
-        .iter()
-        .position(|(m, _)| *m == Some(kentos_extensions::manifest::Module::Mimari))
-        .unwrap();
-    let harita = super::browse::PROGRAMS
-        .iter()
-        .position(|(m, _)| *m == Some(kentos_extensions::manifest::Module::Harita))
-        .unwrap();
-    let _ = gis.extensions_event(Event::ProgramFilter(mimari));
-    assert_eq!(counts(&gis), [0, 0, 0, 0, 0]);
-    let _ = gis.extensions_event(Event::ProgramFilter(harita));
-    assert_eq!(counts(&gis), [0, 1, 0, 1, 0]);
-    let _ = gis.extensions_event(Event::ProgramFilter(0));
     // Kent Rehberi 1.1.0 comes to the catalog: an update, and the one new thing since the previous opening.
     let newer = package("ornek-kent", |m| m["version"] = "1.1.0".into());
     write_catalog(&[
@@ -941,7 +921,7 @@ fn a_kek_file_opened_is_reviewed_not_installed() {
     let files = temp("cift-tik-dosya");
     let file = files.join("kent-rehberi.kek");
     std::fs::write(&file, package("ornek-kent", |_| {})).unwrap();
-    let mut gis = app(&root, Some(Module::Gis));
+    let mut gis = app(&root);
     gis.review_kek_file(&file);
     assert_eq!(
         gis.dialog,

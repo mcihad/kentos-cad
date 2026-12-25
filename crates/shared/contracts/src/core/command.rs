@@ -1,34 +1,8 @@
-//! The envelope of a lasting command (CLAUDE.md §18): the same shape from
-//! the interface, the CLI, MCP and chat. The server takes the actor from the
-//! session and checks rights itself; nothing here is trusted as authority.
-//!
-//! How a product command call ends is [`CommandResult`] (TODOS.md CMD-05,
+//! How a product command call ends: [`CommandResult`] (TODOS.md CMD-05,
 //! docs/adr/0022), on every host and in every mode: validate, plan and
-//! execute (CMD-04). Locally a command needs no envelope and no tenant; the
-//! envelope stays the server's wire form (CMD-06).
-
-use std::collections::BTreeMap;
+//! execute (CMD-04).
 
 use serde::{Deserialize, Serialize};
-
-/// Parse → authenticate → authorize → preview/validate → transaction → outbox → result.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase")]
-pub struct CommandEnvelope {
-    /// `alan.eylem`, e.g. "feature.update".
-    pub command_name: String,
-    /// Version of the command's input schema; unknown versions are refused.
-    pub version: u32,
-    pub tenant_id: String,
-    pub project_id: String,
-    pub request_id: String,
-    /// The same key returns the same result on retry (no duplicate commit).
-    pub idempotency_key: String,
-    /// Row version each touched object had when the edit started; bigint as decimal text (§24.1).
-    pub expected_versions: BTreeMap<String, String>,
-    pub input: serde_json::Value,
-}
 
 /// How a product command call ended (TODOS.md CMD-05, docs/adr/0022). The
 /// status is the tag, so no caller reads success out of a boolean, and a

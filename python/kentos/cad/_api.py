@@ -22,7 +22,6 @@ class CommandInfo:
     summary: str
     aliases: list[str]
     hosts: list[str]
-    permissions: list[str]
     effect: str
     undo: str
     input_schema: dict[str, Any]
@@ -45,7 +44,6 @@ def catalog() -> list[CommandInfo]:
                 summary=c["summary"],
                 aliases=list(c["aliases"]),
                 hosts=list(c["hosts"]),
-                permissions=list(c["permissions"]),
                 effect=c["effect"],
                 undo=c["undo"],
                 input_schema=c["input"],

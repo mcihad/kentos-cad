@@ -59,7 +59,7 @@ IDS = [e["id"] for e in ENTITIES]
 E = {str(e["id"]): e for e in ENTITIES}
 
 SETTINGS = {"srid": 5256, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "grad", "plotScale": SCALE,
-            "workspace": "gis", "drawingFont": "barlow", "secondSrid": 4326}
+            "workspace": "cad", "drawingFont": "barlow", "secondSrid": 4326}
 
 
 def setup(**over):
@@ -229,29 +229,10 @@ def pen_cases():
 
 def cases():
     out = []
-    out.append({"name": "Ad ve ilk tür: proje ayarıdır, geri alma adımı değildir",
-                "setup": setup(workspace=None),
-                "steps": [step("execute", {"name": "  Mimari proje ", "projectType": "cad"}, done(["name", "projectType"]),
-                               {**FLAGS, "name": "Mimari proje", "settings": {"workspace": "cad"}})]})
-    # The type is immutable at the product command boundary too (UI, Python and MCP).
-    for before, after in (("gis", "cad"), ("cad", "gis")):
-        for op in ("validate", "plan", "execute"):
-            out.append({"name": f"Tür kilidi: {before} → {after}, {op}; ad ve ölçek de değişmez",
-                        "setup": setup(workspace=before),
-                        "steps": [step(op, {"projectType": after, "name": "Değişmesin", "plotScale": 500},
-                                       failed("project_type_locked", "Proje türü projeyle başlar ve değişmez; CAD ile CBS arasında geçiş ileride projeyi dönüştürerek olacak.", "projectType"),
-                                       {**UNCHANGED, "name": "Ayarlar", "settings": {"workspace": before, "plotScale": SCALE}})]})
-        out.append({"name": f"Tür kilidi: aynı tür {before} tekrar verilebilir",
-                    "setup": setup(workspace=before),
-                    "steps": [step("execute", {"projectType": before}, done([]), UNCHANGED)]})
-    for before in (None, "hybrid"):
-        for after in ("gis", "cad"):
-            out.append({"name": f"Eski projenin ilk türü: {before} → {after}",
-                        "setup": setup(workspace=before),
-                        "steps": [step("execute", {"projectType": after}, done(["projectType"]),
-                                       {**FLAGS, "settings": {"workspace": after}})]})
-    out.extend(work_cases())
-    # Otomatik seçim (docs/adr/0622 §5): the project's choice, written even when it is the type's own; no object changes.
+    out.append({"name": "Ad: proje ayarıdır, geri alma adımı değildir",
+                "steps": [step("execute", {"name": "  Mimari proje "}, done(["name"]),
+                               {**FLAGS, "name": "Mimari proje"})]})
+    # Otomatik seçim (docs/adr/0622 §5): the project's choice, written even when it is the default; no object changes.
     out.append({"name": "Otomatik seçim: kapatılır ve açılır; proje ayarıdır",
                 "steps": [step("execute", {"autoSelect": False}, done(["autoSelect"]), {**FLAGS, "settings": {"autoSelect": False}}),
                           step("execute", {"autoSelect": False}, done([]), {"settings": {"autoSelect": False}}),
@@ -309,11 +290,10 @@ def cases():
                           step("undo", returns=FOLLOW, expect={"entities": {k: E[k] for k in texts}, "settings": {"plotScale": SCALE}}),
                           step("redo", returns=FOLLOW, expect={"entities": texts, "settings": {"plotScale": 500}})]})
     out.append({"name": "Plan: değişecek anahtarlar ve yazılar; yazmaz",
-                "steps": [step("plan", {"plotScale": 500, "projectType": "gis"}, done(["plotScale"], len(texts), locked), {**UNCHANGED, "settings": {"plotScale": SCALE}})]})
+                "steps": [step("plan", {"plotScale": 500}, done(["plotScale"], len(texts), locked), {**UNCHANGED, "settings": {"plotScale": SCALE}})]})
     out.append({"name": "Doğrula: yazmaz", "steps": [step("validate", {"srid": 5255}, {"status": "completed", "output": None, "warnings": []}, UNCHANGED)]})
     out.append(refused("anahtarsız", {}, "nothing_to_set", "Değişecek bir ayar yok: en az bir anahtar verin."))
     out.append(refused("boş ad", {"name": " "}, "empty_name", "Çizimin adı boş olamaz; bir ad yazın.", "name"))
-    out.append(refused("seçilemeyen tür", {"projectType": "plan3d"}, "invalid_project_type", "Proje türü cad ya da gis olabilir; öbürleri henüz seçilemez.", "projectType"))
     out.append(refused("uzunluk basamağı 5", {"lengthDecimals": 5}, "invalid_decimals", "Gösterilen basamak 0 ile 4 arasında bir tam sayı olmalı.", "lengthDecimals"))
     out.append(refused("alan basamağı 9", {"lengthDecimals": 4, "areaDecimals": 9}, "invalid_decimals", "Gösterilen basamak 0 ile 4 arasında bir tam sayı olmalı.", "areaDecimals"))
     scale_words = "Çizim ölçeği 1 ile 1 000 000 arasında bir tam sayı payda olmalı (1:1000 için 1000)."
@@ -544,68 +524,6 @@ def cases():
                           step("execute", {"srid": 5255, "expectedRevision": "$once"},
                                {"status": "conflict", "error": {"code": "revision_conflict", "message": CONFLICT, "path": "expectedRevision", "revision": "$current"}},
                                {"revision": "same", "settings": {"srid": 5256, "areaDecimals": 3}})]})
-    return out
-
-
-# What a CAD project is drawn for (docs/adr/0801, 0802): `architecture` or `map`; a CAD project's only (a project
-# without a type takes it with `projectType: cad`), chosen once like the type; the same work again changes nothing. The
-# refusals come after the type's and before the decimals': `cad_work_needs_cad`, then `cad_work_locked`.
-NEEDS_CAD = ("İş (cadWork) yalnız CAD projesinin ayarıdır; bu proje CAD projesi değil. Türü seçilmemiş eski projede "
-             "projectType: cad ile birlikte verin.")
-WORK_LOCKED = ("Projenin işi projeyle başlar ve değişmez; Mimari ile Harita arasında geçiş ileride projeyi dönüştürerek "
-               "olacak.")
-TYPE_LOCKED = "Proje türü projeyle başlar ve değişmez; CAD ile CBS arasında geçiş ileride projeyi dönüştürerek olacak."
-
-
-def work_cases():
-    out = []
-    for work in ("architecture", "map"):
-        out.append({"name": f"İş: işi sorulmamış CAD projesine bir kez verilir ({work}); aynısı bir şey değiştirmez",
-                    "setup": setup(workspace="cad"),
-                    "steps": [step("execute", {"cadWork": work}, done(["cadWork"]),
-                                   {**FLAGS, "settings": {"workspace": "cad", "cadWork": work}}),
-                              step("execute", {"cadWork": work}, done([]),
-                                   {"settings": {"cadWork": work}, "revision": "same", "canUndo": False})]})
-    for before in (None, "hybrid"):
-        out.append({"name": f"Tür ve iş birlikte: türü sorulmamış proje ({before}) CAD ve harita olur",
-                    "setup": setup(workspace=before),
-                    "steps": [step("execute", {"projectType": "cad", "cadWork": "map"}, done(["projectType", "cadWork"]),
-                                   {**FLAGS, "settings": {"workspace": "cad", "cadWork": "map"}})]})
-    out.append({"name": "İş: plan yazmaz",
-                "setup": setup(workspace="cad"),
-                "steps": [step("plan", {"cadWork": "map"}, done(["cadWork"]),
-                               {**UNCHANGED, "settings": {"workspace": "cad", "cadWork": None}})]})
-    for op in ("validate", "plan", "execute"):
-        out.append({"name": f"İş kilidi: harita → mimari, {op}; ad da değişmez",
-                    "setup": setup(workspace="cad", cadWork="map"),
-                    "steps": [step(op, {"cadWork": "architecture", "name": "Değişmesin"},
-                                   failed("cad_work_locked", WORK_LOCKED, "cadWork"),
-                                   {**UNCHANGED, "name": "Ayarlar", "settings": {"workspace": "cad", "cadWork": "map"}})]})
-    out.append({"name": "İş kilidi: mimari → harita da değişmez",
-                "setup": setup(workspace="cad", cadWork="architecture"),
-                "steps": [step("execute", {"cadWork": "map"}, failed("cad_work_locked", WORK_LOCKED, "cadWork"),
-                               {**UNCHANGED, "settings": {"cadWork": "architecture"}})]})
-    for name, over, input_ in (
-            ("CBS projesine iş verilmez", {"workspace": "gis"}, {"cadWork": "architecture"}),
-            ("türü sorulmamış projeye iş tek başına verilmez", {"workspace": None}, {"cadWork": "map"}),
-            ("eski Hibrit projesine iş tek başına verilmez", {"workspace": "hybrid"}, {"cadWork": "map"}),
-            ("türsüz projeye CBS türüyle iş verilmez", {"workspace": None}, {"projectType": "gis", "cadWork": "map"})):
-        # The former Hibrit mode is held as a type not asked yet (docs/adr/0165 §1).
-        held = None if over["workspace"] == "hybrid" else over["workspace"]
-        out.append({"name": f"İş: {name}",
-                    "setup": setup(**over),
-                    "steps": [step("execute", input_, failed("cad_work_needs_cad", NEEDS_CAD, "cadWork"),
-                                   {**UNCHANGED, "settings": {"workspace": held, "cadWork": None}})]})
-    out.append({"name": "İş: tür kilidi önce söylenir",
-                "setup": setup(workspace="cad"),
-                "steps": [step("execute", {"projectType": "gis", "cadWork": "map"},
-                               failed("project_type_locked", TYPE_LOCKED, "projectType"),
-                               {**UNCHANGED, "settings": {"workspace": "cad", "cadWork": None}})]})
-    out.append({"name": "İş: girdinin kuralları önce (basamak), sonra iş",
-                "setup": setup(workspace="gis"),
-                "steps": [step("execute", {"cadWork": "map", "lengthDecimals": 9},
-                               failed("invalid_decimals", "Gösterilen basamak 0 ile 4 arasında bir tam sayı olmalı.", "lengthDecimals"),
-                               {**UNCHANGED, "settings": {"workspace": "gis", "cadWork": None}})]})
     return out
 
 

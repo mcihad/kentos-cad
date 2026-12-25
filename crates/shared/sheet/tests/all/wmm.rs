@@ -93,38 +93,10 @@ fn turkey_s_declination_is_a_few_degrees_east() {
     assert!((5.0..8.0).contains(&d), "{d}");
 }
 
-/// The ifraz template's sheet at `CENTER` (Ankara, TUREF / TM33), its north arrow set as given.
+/// The parcel's sheet at `CENTER` (Ankara, TUREF / TM33), its north arrow set as given.
 fn sheet_with(north: serde_json::Value) -> (kentos_sheet::SheetBook, kentos_sheet::ItemId) {
     use kentos_sheet::ops::{Op, SetItemProps, apply};
-    use kentos_sheet::template::*;
-    let t = system_templates()
-        .iter()
-        .find(|t| t.meta.id == "sys:ifraz-paftasi")
-        .expect("the ifraz template");
-    let ids = InstanceIds {
-        sheet: "s1".into(),
-        master: t.master.as_ref().map(|_| "m1".into()),
-        items: t.sheet.items.iter().map(|i| i.id.clone()).collect(),
-        master_items: t
-            .master
-            .iter()
-            .flat_map(|m| m.items.iter().map(|i| format!("m-{}", i.id)))
-            .collect(),
-    };
-    let options = InstanceOptions {
-        paper: None,
-        name: None,
-        center: Some(common::CENTER),
-        scale: None,
-        values: common::sample_values(),
-    };
-    let inst = instantiate(t, &ids, &options).expect("instantiate");
-    let book = kentos_sheet::SheetBook {
-        sheets: vec![inst.sheet],
-        masters: inst.master.into_iter().collect(),
-        assets: inst.assets,
-        ..kentos_sheet::SheetBook::default()
-    };
+    let book = common::parcel_book();
     let arrow = book.sheets[0]
         .items
         .iter()

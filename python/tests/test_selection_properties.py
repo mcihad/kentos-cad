@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def drawing(count=30):
     raw = json.loads((ROOT / "fixtures/interaction/v1/objects.kcad").read_text())
-    raw["settings"].update(workspace="cad", srid=0, drawingUnit="m", plotScale=50)
+    raw["settings"].update(srid=0, drawingUnit="m", plotScale=50)
     raw["origin"] = {"x": 0, "y": 0}
     entities = []
     for i in range(count):
@@ -29,7 +29,7 @@ def drawing(count=30):
 
 
 class SelectionProperties(unittest.TestCase):
-    def test_temporary_isolation_is_typed_unsaved_and_shared_with_processing(self):
+    def test_temporary_isolation_is_typed_and_unsaved(self):
         doc = drawing()
         original = doc.to_bytes()
         all_uids = cad.entities.select(doc, region=cad.AllSelectRegion()).uids
@@ -41,9 +41,6 @@ class SelectionProperties(unittest.TestCase):
         self.assertEqual(cad.entities.isolate(doc, action=action), planned)
         self.assertEqual(doc.to_bytes(), original)
         self.assertEqual(cad.entities.select(doc, region=cad.AllSelectRegion()).uids, all_uids[:1])
-        result = cad.processing.run(doc, tool="selection.byExpression", parameters={
-            "input":{"scope":"all"},"condition":"true"})
-        self.assertEqual(result.selected, all_uids[:1])
         with self.assertRaises(cad.CommandFailed):
             cad.entities.isolate(doc, action=cad.IsolateIsolationAction(uids=[all_uids[0], "invalid"]))
         self.assertTrue(cad.entities.isolate(doc, action=cad.QueryIsolationAction()).active)
@@ -54,21 +51,6 @@ class SelectionProperties(unittest.TestCase):
         self.assertFalse(ended.active)
         self.assertEqual(cad.entities.select(doc, region=cad.AllSelectRegion()).uids, all_uids)
         self.assertEqual(doc.to_bytes(), original)
-
-    def test_processing_combines_property_hits_with_selection_without_writing(self):
-        doc = drawing()
-        before = doc.to_bytes()
-        all_uids = cad.entities.select(doc, region=cad.AllSelectRegion()).uids
-        hits = set(cad.entities.select(doc, region=cad.PropertiesSelectRegion(
-            source=cad.AllSelectRegion(), query=cad.SelectProperties(text_height_min=.3, text_height_max=.3))).uids)
-        current = set(all_uids[:15])
-        for mode, expected in [("new", hits), ("add", current | hits),
-                               ("remove", current - hits), ("within", current & hits)]:
-            result = cad.processing.run(doc, tool="selection.byExpression", selection=list(current),
-                parameters={"input":{"scope":"all"},"condition":"true","cadFilter":True,
-                            "textHeightMin":.3,"textHeightMax":.3,"mode":mode})
-            self.assertEqual(set(result.selected), expected, mode)
-            self.assertEqual(doc.to_bytes(), before)
 
     def test_typed_query_round_trip_and_geometric_source(self):
         doc = drawing()
@@ -87,18 +69,13 @@ class SelectionProperties(unittest.TestCase):
                 query=cad.SelectProperties()))
         self.assertEqual(doc.to_bytes(), before)
 
-    def test_50000_objects_processing_and_command_choose_the_same_5000_texts(self):
+    def test_50000_objects_choose_their_5000_texts(self):
         doc = drawing(50000)
         before = doc.to_bytes()
         region = cad.PropertiesSelectRegion(source=cad.AllSelectRegion(),
             query=cad.SelectProperties(text_height_min=.3, text_height_max=.3))
         selected = cad.entities.select(doc, region=region)
-        result = cad.processing.run(doc, tool="selection.byExpression", parameters={
-            "input": {"scope": "all"}, "condition": "true", "cadFilter": True,
-            "textHeightMin": .3, "textHeightMax": .3,
-        })
         self.assertEqual(len(selected.uids), 5000)
-        self.assertEqual(set(selected.uids), set(result.selected))
         self.assertEqual(doc.to_bytes(), before)
         records = {r.uid: r.entity.to_json() for r in doc.entities()}
         editable = [u for u in selected.uids if records[u]["layerId"] != "kilitli"]

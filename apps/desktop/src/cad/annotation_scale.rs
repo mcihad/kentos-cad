@@ -13,7 +13,7 @@ use kentos_commands::{CommandResult, ScaleChange, SettingsSet};
 use kentos_interaction::Level;
 use kentos_interaction::annotation_scale::follow_annotation_change;
 use kentos_native_application::{ExecutionContext, settings_set};
-use kentos_project::wizard::scale_text;
+use kentos_project::scales::scale_text;
 use kentos_ui::theme::typography;
 use kentos_ui::widget::Dialog as Frame;
 use kentos_ui::{label, style};
@@ -21,7 +21,6 @@ use kentos_ui::{label, style};
 use crate::app::{App, Message};
 use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words;
-use crate::screen_scale::typed_scale;
 
 /// The window's title, which a trace names it by.
 pub const TITLE: &str = "Çizim ölçeği";
@@ -37,8 +36,6 @@ pub enum Event {
     /// Tamam or Enter: a scale that holds is set.
     Submit,
     Close,
-    /// Ölçeklerin özeti's row: its value to the clipboard (docs/adr/1231).
-    CopyValue(String, String),
 }
 
 pub fn event(e: Event) -> Message {
@@ -81,17 +78,24 @@ impl DialogWindow for PlotScaleWindow {
 /// A typed plot scale: a whole number from 1 to `MAX_PLOT_SCALE` (1:N, N,
 /// dots between its digits); none for anything else.
 pub fn typed_plot_scale(text: &str) -> Option<f64> {
-    typed_scale(text).filter(|n| *n <= MAX_PLOT_SCALE)
+    let t = text.trim();
+    let digits: String = t
+        .strip_prefix("1:")
+        .unwrap_or(t)
+        .chars()
+        .filter(|c| *c != '.' && !c.is_whitespace())
+        .collect();
+    let n: u32 = digits.parse().ok()?;
+    Some(f64::from(n)).filter(|n| (1.0..=MAX_PLOT_SCALE).contains(n))
 }
 
-/// The status bar's drawing scale of a CAD project (docs/adr/0622 §2): its unit's scales
+/// The status bar's drawing scale (docs/adr/0622 §2): its unit's scales
 /// with the current one, then Ölçek yaz…; the annotations at the general height follow.
 pub(crate) fn plot_scale_menu(
     current: f64,
     unit: kentos_commands::DrawingUnit,
-    summary: &[kentos_interaction::scale_summary::ScaleRow],
 ) -> kentos_ui::widget::Menu<Message> {
-    let menu = kentos_project::wizard::project_scales(true, unit, current)
+    kentos_project::scales::project_scales(unit, current)
         .into_iter()
         .fold(
             kentos_ui::widget::Menu::new().header(TITLE),
@@ -104,41 +108,7 @@ pub(crate) fn plot_scale_menu(
             },
         )
         .separator()
-        .item("Ölçek yaz…", event(Event::Open));
-    with_summary(menu, summary)
-}
-
-/// Ölçeklerin özeti ▸ under a scale menu (plan/map-cad.md MAP-02, docs/adr/1231): each scale a row of its own (pressed,
-/// its value is copied), its value beside its name and what it does and does not change under it; nothing for a project
-/// without a coordinate system (a building's).
-pub(crate) fn with_summary(
-    menu: kentos_ui::widget::Menu<Message>,
-    summary: &[kentos_interaction::scale_summary::ScaleRow],
-) -> kentos_ui::widget::Menu<Message> {
-    if summary.is_empty() {
-        return menu;
-    }
-    // A submenu: the scale menu stays short (the owner wants no space-hungry stacks).
-    menu.separator()
-        .submenu("Ölçeklerin özeti", summary_menu(summary))
-}
-
-/// The summary's own menu: a row for each scale, what it does under it; a row pressed copies its value.
-pub(crate) fn summary_menu(
-    summary: &[kentos_interaction::scale_summary::ScaleRow],
-) -> kentos_ui::widget::Menu<Message> {
-    summary.iter().fold(
-        kentos_ui::widget::Menu::new().header("Ölçeklerin özeti"),
-        |menu, r| {
-            // Pressed, the value goes to the clipboard (a factor to paste into a calculation); it changes nothing.
-            let number = r.value.split(" (").next().unwrap_or(&r.value).to_owned();
-            menu.item(
-                format!("{}: {}", r.label, r.value),
-                event(Event::CopyValue(r.label.to_owned(), number)),
-            )
-            .detail(r.detail.clone())
-        },
-    )
+        .item("Ölçek yaz…", event(Event::Open))
 }
 
 impl App {
@@ -215,18 +185,12 @@ impl App {
 
     pub(crate) fn plot_scale_event(&mut self, e: Event) -> Task<Message> {
         match e {
-            Event::CopyValue(label, value) => {
-                self.say(Level::Info, format!("{label} panoya kopyalandı: {value}"));
-                return iced::clipboard::write(value);
-            }
             Event::Open => {
                 let Some(doc) = &self.document else {
                     self.output("Açık çizim yok.");
                     return Task::none();
                 };
-                self.plot_scale_field = Some(kentos_processing::text::js_number(
-                    doc.settings().plot_scale,
-                ));
+                self.plot_scale_field = Some(kentos_num::text::shortest(doc.settings().plot_scale));
                 self.show(&WINDOW);
                 return Task::batch([
                     operation::focus(Id::new(FIELD)),

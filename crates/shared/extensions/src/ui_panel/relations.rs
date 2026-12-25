@@ -1,4 +1,4 @@
-//! A panel's relation components (plan/eklenti.md ADIM 22, the inventory's "ilişki başvurusu" and "ilişki listesi";
+//! A panel's relation components (the inventory's "ilişki başvurusu" and "ilişki listesi";
 //! docs/adr/8057 §67), over the project's relations (a parent layer, a child layer, the child's field holding its
 //! parent's persistent id; docs/adr/0405), as the drawing holds them now:
 //!

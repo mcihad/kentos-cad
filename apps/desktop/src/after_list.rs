@@ -63,8 +63,6 @@ pub(crate) static AFTER: &[Hook] = &[
     hook!(ext_look_tasks),
     hook!(follow_hover),
     hook!(follow_tracking),
-    // The grids the project's datum choices name, read into the core (grids.rs).
-    hook!(follow_grids),
     // The modules' work that follows the window: Mimari's underlay models read, their plan drawn (underlays.rs).
     hook!(modules_follow),
     hook!(follow_history),

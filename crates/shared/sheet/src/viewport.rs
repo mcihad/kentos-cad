@@ -7,7 +7,7 @@ pub use kentos_contracts::{NamedView as NamedModelView, view_key};
 use serde::{Deserialize, Serialize};
 
 pub use kentos_contracts::PaperScaleRatio as ScaleRatio;
-/// CAD presets are independent of the GIS atlas fitting table. Custom ratios remain valid.
+/// The CAD presets. Custom ratios remain valid.
 pub fn standard_ratios() -> &'static [ScaleRatio] {
     const RATIOS: &[ScaleRatio] = &[
         ScaleRatio {

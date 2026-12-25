@@ -1,4 +1,4 @@
-//! `cad.underlay.edit` v1 (“Altlık model”, docs/adr/8101; plan/ifc-uyum.md IFC-09, B18): the drawing's underlay models
+//! `cad.underlay.edit` v1 (“Altlık model”, docs/adr/8101): the drawing's underlay models
 //! (`settings.arch.underlays`). A file is added — read for its SHA-256, its size and schema, and placed by its map
 //! conversion onto the project's system (or at the origin when asked); its name, discipline, revision, placement and
 //! whether it is shown are set; it is read again when its file changed; it is taken away. One undo step “Altlık model”;
@@ -93,7 +93,7 @@ pub struct UnderlayEdited {
     pub revision: String,
 }
 
-/// The alignment and clash check's name (docs/adr/8102; plan/bim-plan.md BIM-17).
+/// The alignment and clash check's name (docs/adr/8102).
 pub const CAD_UNDERLAY_CHECK: &str = "cad.underlay.check";
 /// Its version.
 pub const CAD_UNDERLAY_CHECK_VERSION: u32 = 1;

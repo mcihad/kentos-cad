@@ -54,7 +54,7 @@ impl Layer<'_> {
         if made.width != now.width
             || made.height != now.height
             || made.twist != now.twist
-            || made.map_px() != now.map_px()
+            || made.scale != now.scale
         {
             return false;
         }
@@ -119,9 +119,9 @@ fn band_mesh(
 }
 
 /// From the picture made for `made` to the view `now` at its scale: the screen's points move with the view's middle
-/// (the camera maps a map point `m` to `(m − centre) · px` flipped in y, plus half the area; `Camera::map_to_screen`).
+/// (the camera maps a world point `m` to `(m − centre) · px` flipped in y, plus half the area; `Camera::world_to_screen`).
 fn moved(made: &Camera, now: &Camera) -> Vector {
-    let px = now.map_px();
+    let px = now.scale;
     Vector::new(
         ((made.center.x - now.center.x) * px) as f32,
         (-(made.center.y - now.center.y) * px) as f32,
@@ -199,7 +199,7 @@ impl Widget<Message, Theme, Renderer> for Layer<'_> {
             // The bands with the texts on the GPU (docs/adr/9212 §9), else as one mesh.
             let on_gpu = sink.is_some_and(|sink| sink.bands(&looks, &self.labels.view));
             if let Some(sink) = sink {
-                sink.publish(self.labels.view.map_px());
+                sink.publish(self.labels.view.scale);
             }
             *state.bands.borrow_mut() = if on_gpu {
                 None
@@ -226,7 +226,7 @@ impl Widget<Message, Theme, Renderer> for Layer<'_> {
                         self.labels
                             .paint_marks(&mut Frame::new(renderer, bounds.size()));
                     }
-                } else if self.labels.map_marks.is_some() {
+                } else if self.labels.screen_marks {
                     let mut frame = Frame::new(renderer, bounds.size());
                     self.labels.paint_marks(&mut frame);
                     renderer.draw_geometry(frame.into_geometry());

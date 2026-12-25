@@ -1,5 +1,5 @@
-//! A uniform grid of boxes for the pairs and the neighbours of many things at once (plan/map-cad.md MAP-04,
-//! docs/adr/2940): each box goes in every cell it covers; a pair is reported once, in the cell that holds the lower-left
+//! A uniform grid of boxes for the pairs and the neighbours of many things at once (docs/adr/2940): each box goes in
+//! every cell it covers; a pair is reported once, in the cell that holds the lower-left
 //! corner of the two boxes' overlap, which both boxes cover. Exact, not approximate: every pair whose boxes meet
 //! (touching counts) is reported and none twice; the caller's own test then decides, so the answer is the all-pairs
 //! answer. The cell is the side of a square holding one box on average over the boxes' extent, never smaller than the
@@ -174,7 +174,7 @@ mod tests {
         }
     }
 
-    /// The pairs are found walking the grid's cells, in the order their hash sets (plan/geometri.md B3): the same
+    /// The pairs are found walking the grid's cells, in the order their hash sets: the same
     /// walked backwards.
     #[test]
     fn the_pairs_do_not_hang_on_the_order_the_cells_are_walked_in() {

@@ -57,28 +57,23 @@ impl<'a, Message, Theme, Renderer> Follow<'a, Message, Theme, Renderer> {
 }
 
 /// From the screen of `built` to the screen of `now`, in the area's own pixels: the scale and the shift that put a
-/// point's place under `built` at its place under `now`. None when no such pair does it (another turn or map system).
+/// point's place under `built` at its place under `now`. None when no such pair does it (another turn).
 pub fn moved(built: &Camera, now: &Camera) -> Option<(f32, Vector)> {
     if built == now {
         return Some((1.0, Vector::ZERO));
     }
-    let same_system = match (built.map, now.map) {
-        (None, None) => true,
-        (Some(a), Some(b)) => std::ptr::eq(a, b),
-        _ => false,
-    };
-    if built.twist != now.twist || !same_system || built.map_px() <= 0.0 {
+    if built.twist != now.twist || built.scale <= 0.0 {
         return None;
     }
-    let k = now.map_px() / built.map_px();
-    // The area's corner under `built`, a map point, is where `now` puts it: the shift.
-    let corner = now.map_to_screen(built.screen_to_map(0.0, 0.0));
+    let k = now.scale / built.scale;
+    // The area's corner under `built`, a world point, is where `now` puts it: the shift.
+    let corner = now.world_to_screen(built.screen_to_world(0.0, 0.0));
     let shift = Vector::new(corner[0] as f32, corner[1] as f32);
     (k.is_finite() && shift.x.is_finite() && shift.y.is_finite()).then_some((k as f32, shift))
 }
 
 /// How far the screen of `now` puts the world point `p` from where `built` put it, in whole pixels as a card's layout
-/// places it: what moves a card pinned to `p` (any turn or map system). None where either camera does not reach it.
+/// places it: what moves a card pinned to `p` (any turn). None where either camera does not reach it.
 pub fn pinned(built: &Camera, now: &Camera, p: kentos_render_wgpu::Vec2) -> Option<Vector> {
     let ([ax, ay], [bx, by]) = (built.world_to_screen(p), now.world_to_screen(p));
     let shift = Vector::new((bx - ax).round() as f32, (by - ay).round() as f32);

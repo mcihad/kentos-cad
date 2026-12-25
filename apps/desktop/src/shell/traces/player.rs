@@ -496,16 +496,13 @@ pub struct Observation {
     pub mixed_notice: bool,
 }
 
-/// Bilgi's card as a step sees it: the object's id, the title, the rows (“ad: değer”), the text, the
-/// actions' names and the attachments' count.
+/// Bilgi's card as a step sees it: the object's id, the title, the rows (“ad: değer”) and the
+/// attachments' count.
 #[derive(Clone, Debug, PartialEq)]
 pub struct InfoCardSeen {
     pub id: u32,
     pub title: String,
     pub rows: Vec<String>,
-    pub text: Option<String>,
-    pub actions: Vec<String>,
-    pub targets: Vec<String>,
     pub attachments: usize,
 }
 
@@ -598,15 +595,6 @@ impl<'a> Player<'a> {
             ("drafting.polar", d.polar.into()),
             ("drafting.snap", d.snap.into()),
             ("drafting.tracking", d.tracking.into()),
-            ("drafting.topology", d.topology.into()),
-            ("drafting.topologyPoints", d.topology_points.into()),
-            (
-                "drafting.overlap",
-                d.overlap
-                    .clone()
-                    .unwrap_or_else(|| "allow".to_owned())
-                    .into(),
-            ),
             (
                 "drafting.cursorInput",
                 trace.prefs.cursor_input.unwrap_or(true).into(),
@@ -632,7 +620,6 @@ impl<'a> Player<'a> {
         if !refused.is_empty() {
             return Err(format!("{}: ayarlar alınmadı: {refused:?}", trace.id));
         }
-        player.app.overlap_layers = d.overlap_layers.clone();
         player.app.apply_settings();
         // The area reports its place first, as it does before any pointer event.
         player.mouse(mouse::Event::CursorLeft, mouse::Cursor::Unavailable)?;
@@ -727,7 +714,6 @@ impl<'a> Player<'a> {
             kentos_interaction::Vec2::new(view.max_x, view.max_y),
             camera.scale,
             self.app.label_size(),
-            self.app.label_engine().options,
             true,
         );
     }
@@ -1494,13 +1480,6 @@ impl<'a> Player<'a> {
                         .into_iter()
                         .map(|(k, v)| format!("{k}: {}", if v.is_empty() { "—" } else { &v }))
                         .collect(),
-                    text: card.text,
-                    actions: app.slot_actions(slot).into_iter().map(|a| a.name).collect(),
-                    targets: app
-                        .slot_actions(slot)
-                        .into_iter()
-                        .map(|a| a.error.or(a.target).unwrap_or_default())
-                        .collect(),
                     attachments: e.base().attachments.len(),
                 })
             }),
@@ -1524,7 +1503,7 @@ impl<'a> Player<'a> {
     }
 }
 
-/// Every node's count as the layer tree shows it, by path (docs/adr/0211 §4).
+/// Every node's count as the layer tree shows it, by path.
 fn layer_counts(
     app: &App,
     doc: &crate::document::Document,
@@ -1533,14 +1512,9 @@ fn layer_counts(
     let mut out = std::collections::BTreeMap::new();
     let mut stack: Vec<&kentos_commands::LayerNode> = layers.nodes().iter().collect();
     while let Some(node) = stack.pop() {
-        let (shown, total, filtered) = app.layer_counted(doc, node);
         out.insert(
             layers.path(&node.id),
-            if filtered {
-                format!("{shown} / {total}")
-            } else {
-                total.to_string()
-            },
+            app.layer_counted(doc, node).to_string(),
         );
         stack.extend(node.children.iter());
     }

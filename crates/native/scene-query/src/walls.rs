@@ -29,7 +29,7 @@ pub fn view_at(
 }
 
 /// [`view_at`] with a view's own detail when its recipe gives one (docs/adr/0781 §1): that detail outranks the
-/// project's and the scale's, as a view's Detail Level does in Revit.
+/// project's and the scale's.
 pub fn view_with(
     settings: &kentos_commands::ProjectSettings,
     scale: f64,

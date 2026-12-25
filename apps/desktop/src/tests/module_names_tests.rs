@@ -1,31 +1,12 @@
-//! KentOS Mimari's own typed names (docs/adr/8002): what the file holds, and what typing them does in KentOS Mimari
-//! and in kentos-cad. The expected commands are the file's words, never a run's.
+//! The program's own typed names (docs/adr/8002): what the file holds, and what typing them does. The expected
+//! commands are the file's words, never a run's.
 
 use std::collections::BTreeSet;
-
-use kentos_commands::{CadWork, Workspace};
-use kentos_launch::Module;
 
 use super::*;
 use crate::alias_profile::kentos_meaning;
 use crate::catalog::{Standing, catalog};
 use crate::files_testing::app_with_drawing;
-
-fn mimari_names() -> &'static Names {
-    of(Module::Architecture).expect("KentOS Mimari has names")
-}
-
-/// A building's drawing open in `program` (none: kentos-cad).
-fn app_in(program: Option<Module>) -> App {
-    let mut app = app_with_drawing();
-    let doc = app.document.as_mut().expect("a drawing");
-    let mut s = doc.settings().clone();
-    s.workspace = Some(Workspace::Cad);
-    s.cad_work = Some(CadWork::Architecture);
-    doc.model.set_settings(s);
-    app.program = program;
-    app
-}
 
 /// Types `text` in the command line and sends it; the running tool's id after.
 fn typed(app: &mut App, text: &str) -> &'static str {
@@ -38,8 +19,7 @@ fn typed(app: &mut App, text: &str) -> &'static str {
 
 #[test]
 fn the_mimari_names_read_and_each_starts_a_command_kentos_mimari_runs() {
-    let names = mimari_names();
-    assert_eq!(names.module, Module::Architecture);
+    let names = names();
     assert!(
         names.names.len() >= 15,
         "the main tools and the designer's words"
@@ -54,12 +34,6 @@ fn the_mimari_names_read_and_each_starts_a_command_kentos_mimari_runs() {
             command.standing,
             Standing::Runs,
             "{}: {} does not run on the desktop",
-            n.name,
-            n.command
-        );
-        assert!(
-            catalog().module_has(Module::Architecture, n.command),
-            "{}: KentOS Mimari does not offer {}",
             n.name,
             n.command
         );
@@ -79,7 +53,7 @@ fn the_mimari_names_read_and_each_starts_a_command_kentos_mimari_runs() {
 /// KentOS gives no meaning (no alias, title, id, method or single key), so nothing a user knows changes.
 #[test]
 fn a_name_takes_a_kentos_name_only_where_the_file_says_so() {
-    for n in &mimari_names().names {
+    for n in &names().names {
         match n.overrides {
             Some(other) => {
                 assert_eq!(
@@ -102,13 +76,13 @@ fn a_name_takes_a_kentos_name_only_where_the_file_says_so() {
             ),
         }
     }
-    let taken: Vec<_> = mimari_names().taken().collect();
+    let taken: Vec<_> = names().taken().collect();
     assert_eq!(taken, [("tool.zoomWindow", "PENCERE")]);
 }
 
 #[test]
 fn in_kentos_mimari_pencere_is_the_window_and_two_letters_start_the_main_tools() {
-    let mut app = app_in(Some(Module::Architecture));
+    let mut app = app_with_drawing();
     assert_eq!(typed(&mut app, "pencere"), "window");
     assert_eq!(typed(&mut app, "PENCERE"), "window");
     assert_eq!(typed(&mut app, "du"), "wall");
@@ -122,24 +96,13 @@ fn in_kentos_mimari_pencere_is_the_window_and_two_letters_start_the_main_tools()
 }
 
 #[test]
-fn kentos_cad_keeps_pencere_for_the_zoom_window() {
-    let mut app = app_in(None);
-    assert_eq!(typed(&mut app, "pencere"), "zoomWindow");
-    assert_eq!(
-        typed(&mut app, "du"),
-        "select",
-        "DU is a name of KentOS Mimari's only: here it starts nothing"
-    );
-}
-
-#[test]
-fn the_command_line_lists_pencere_under_the_window_in_kentos_mimari_only() {
+fn the_command_line_lists_pencere_under_the_window_only() {
     let holds = |line: &LineCommand<'static>| {
         std::iter::once(line.name)
             .chain(line.aliases.iter().copied())
             .any(|a| fold(a) == fold("PENCERE"))
     };
-    let app = app_in(Some(Module::Architecture));
+    let app = app_with_drawing();
     let rows: Vec<_> = app.line_commands().into_iter().filter(holds).collect();
     assert_eq!(
         rows.iter().map(|r| r.title).collect::<Vec<_>>(),
@@ -160,26 +123,18 @@ fn the_command_line_lists_pencere_under_the_window_in_kentos_mimari_only() {
         "its other names stay: {:?}",
         zoom.aliases
     );
-    let app = app_in(None);
-    let rows: Vec<_> = app.line_commands().into_iter().filter(holds).collect();
-    assert_eq!(
-        rows.iter().map(|r| r.title).collect::<Vec<_>>(),
-        ["Pencere yakınlaştır"]
-    );
 }
 
 #[test]
 fn komut_ara_finds_the_window_first_in_kentos_mimari() {
-    let first = |names| crate::ribbon_search::search_in("pencere", names)[0].id;
-    assert_eq!(first(Some(mimari_names())), "tool.window");
-    assert_eq!(first(None), "tool.zoomWindow");
-    let lavabo = crate::ribbon_search::search_in("lavabo", Some(mimari_names()));
+    assert_eq!(crate::ribbon_search::search("pencere")[0].id, "tool.window");
+    let lavabo = crate::ribbon_search::search("lavabo");
     assert_eq!(lavabo.first().map(|c| c.id), Some("block.library"));
 }
 
 #[test]
 fn the_shortcuts_window_lists_the_names_by_command() {
-    let rows = shortcut_rows(mimari_names());
+    let rows = shortcut_rows(names());
     let window = rows
         .iter()
         .find(|(what, _)| what == "Pencere")

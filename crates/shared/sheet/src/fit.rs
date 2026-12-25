@@ -1,8 +1,41 @@
 //! One fit-to-objects calculation for the designer, Python and AI (ADR 0592).
 use crate::{
-    GroundPoint, Item, ItemKind, MapView, Result, SheetError,
+    GroundPoint, Item, ItemKind, MapView, Mdeg, RectUm, Result, SheetError,
     ops::{Op, SetItemProps},
+    paper,
 };
+
+/// The denominator a map's frame needs to show `w` × `h` metres of ground.
+fn needed(w: f64, h: f64, frame: &RectUm) -> f64 {
+    let fw = f64::from(frame.width.max(1)) / 1_000_000.0;
+    let fh = f64::from(frame.height.max(1)) / 1_000_000.0;
+    (w / fw).max(h / fh)
+}
+
+/// The scale a fixed map's `frame` needs to show `w` × `h` metres of ground
+/// (the drawing area's view) with its content turned `rotation` in it
+/// (Görünüme sığdır, docs/adr/0206 §1): the view's box turned grows to
+/// `w·|cos θ| + h·|sin θ|` by `w·|sin θ| + h·|cos θ|`; the largest standard
+/// scale that holds it (the smallest standard denominator at least the
+/// one needed), else the smallest whole one; none for no ground.
+pub fn fit_view_scale(w: f64, h: f64, rotation: Mdeg, frame: &RectUm) -> Option<u32> {
+    if !(w.is_finite() && h.is_finite() && w > 0.0 && h > 0.0) {
+        return None;
+    }
+    let t = f64::from(rotation) / 1000.0 * core::f64::consts::PI / 180.0;
+    let (s, c) = (
+        libm::fabs(kentos_num::sin(t)),
+        libm::fabs(kentos_num::cos(t)),
+    );
+    let need = needed(w * c + h * s, w * s + h * c, frame);
+    Some(
+        paper::standard_scales()
+            .iter()
+            .copied()
+            .find(|s| f64::from(*s) >= need)
+            .unwrap_or_else(|| libm::ceil(need).clamp(1.0, 100_000_000.0) as u32),
+    )
+}
 
 /// A ground rectangle in canonical metres. The margin is a percentage of its size on each side.
 /// Uses the map's content (padding and label band excluded), preserves rotation, and never edits the source.

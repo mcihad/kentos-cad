@@ -4,8 +4,8 @@
 It is the desktop's own document, run by ``kentos._native``. A command writes
 it as the desktop's tool would, one undo step each; ``group`` makes a whole
 script one step, and takes all of it back when the script fails. Objects are
-named by their persistent ids (``uid``, UUID text), which files, the cloud,
-the desktop and the web share; slots (``Entity.id``) mean nothing once the
+named by their persistent ids (``uid``, UUID text), which files and the
+desktop share; slots (``Entity.id``) mean nothing once the
 drawing is closed.
 """
 
@@ -37,13 +37,9 @@ from .types import (
     LayerNode,
     LayerNodeType,
     NamedView,
-    LineageRecord,
-    ProjectForm,
     ProjectSettings,
     SheetInfo,
     Vec2,
-    Workspace,
-    WorkspaceName,
 )
 
 T = TypeVar("T")
@@ -341,16 +337,13 @@ class Measures:
 class Conventions:
     """The axes and angles the drawing's values and windows speak
     (docs/adr/0165 §4, docs/adr/0256 §5). On the wire ``x`` is east and
-    ``y`` north, always; the windows call them X, Y in CAD and Y, X in CBS;
-    polar angles start east and turn counter-clockwise in CAD, start north
-    and turn clockwise (azimuth) in CBS."""
+    ``y`` north, always; the windows call them X, Y, and polar angles start
+    east and turn counter-clockwise."""
 
-    workspace: str
-    """``cad`` or ``gis``."""
     axes: tuple[str, str]
     """What the wire's x and y are: ``("east", "north")``."""
     labels: tuple[str, str]
-    """What the windows call them: ``("X", "Y")`` in CAD, ``("Y", "X")`` in CBS."""
+    """What the windows call them: ``("X", "Y")``."""
     polar_zero: str
     """Where polar angles start: ``east`` or ``north``."""
     polar_turn: str
@@ -403,15 +396,14 @@ def _frame(raw: Mapping[str, Any] | None, name: str | None = None) -> UcsFrame:
 def _conventions(raw: Mapping[str, Any] | None) -> Conventions:
     raw = raw or {}
     axes = raw.get("axes") or {"x": "east", "y": "north"}
-    labels = raw.get("labels") or {"x": "Y", "y": "X"}
-    polar = raw.get("polar") or {"zero": "north", "turn": "cw"}
+    labels = raw.get("labels") or {"x": "X", "y": "Y"}
+    polar = raw.get("polar") or {"zero": "east", "turn": "ccw"}
     return Conventions(
-        workspace=str(raw.get("workspace", "gis")),
         axes=(str(axes["x"]), str(axes["y"])),
         labels=(str(labels["x"]), str(labels["y"])),
         polar_zero=str(polar["zero"]),
         polar_turn=str(polar["turn"]),
-        angle_unit=str(raw.get("angleUnit", "grad")),
+        angle_unit=str(raw.get("angleUnit", "deg")),
         ucs=_frame(raw["ucs"]) if raw.get("ucs") else None,
     )
 
@@ -423,38 +415,6 @@ class Saved:
     path: Path
     bytes: int
     revision: str
-
-
-@dataclass(frozen=True, slots=True)
-class StoredSaved:
-    """Where a project kept in a data source went (docs/adr/9107): the source, its schema (a database's), the
-    project's name, how many bytes, at which revision."""
-
-    address: str
-    schema: str | None
-    name: str
-    bytes: int
-    revision: str
-    looks: tuple[str, ...] = ()
-    """A GeoPackage's tables whose default style is now the data layer's look (docs/adr/9117 §4): another GIS that
-    opens the file draws them so."""
-
-
-@dataclass(frozen=True, slots=True)
-class StoredProject:
-    """A project kept in a data source: its name, when it was last written (UTC) and by whom, its bytes."""
-
-    name: str
-    modified: str | None
-    user: str | None
-    bytes: int
-
-
-def projects(address: str | os.PathLike[str], *, schema: str | None = None) -> list[StoredProject]:
-    """The projects kept in a GeoPackage file or a PostgreSQL schema (docs/adr/9107), by name in the Turkish
-    alphabet's order; none when nothing is kept there yet."""
-    raw = json.loads(_host(_native.projects_in, os.fspath(address), schema))
-    return [StoredProject(str(p["name"]), p.get("modified"), p.get("user"), int(p["bytes"])) for p in raw]
 
 
 @dataclass(frozen=True, slots=True)
@@ -509,21 +469,6 @@ class DocumentInfo:
     """Where the view opens, in the project's plane; None: every object."""
     opened_cad: Mapping[str, Any] | None = None
     """External CAD source path, unit decision and read report. Its source is never the save target."""
-    project: Mapping[str, Any] | None = None
-    """The data source project it is (docs/adr/9107, 9116): ``address``, ``schema``, ``name`` and ``kept`` (False: made
-    of a GeoPackage's tables and kept nowhere yet, docs/adr/9122); ``save()`` without a path writes there."""
-    opened_geopackage: Mapping[str, Any] | None = None
-    """What opening a GeoPackage found (docs/adr/9116): ``geoPackage``, ``project``, ``made`` (a new project of its
-    tables), ``kept`` (the project is in the file; opening never writes it there, docs/adr/9122) and ``notes``
-    (``code``, ``text``)."""
-
-
-def _stored_saved(raw: Mapping[str, Any]) -> StoredSaved:
-    """A save to a data source's answer."""
-    return StoredSaved(
-        str(raw["address"]), raw.get("schema"), str(raw["name"]), int(raw["bytes"]), str(raw["revision"]),
-        tuple(str(t) for t in raw.get("looks", [])),
-    )
 
 
 BoundsLike = Bounds | Sequence[float]
@@ -563,32 +508,18 @@ class Document:
         cls,
         name: str | None = None,
         *,
-        workspace: Workspace | WorkspaceName = Workspace.GIS,
-        cad_work: Literal["architecture", "map", "road"] | None = None,
-        coords: Literal["local", "real"] | None = None,
         srid: int | None = None,
-        province: int | None = None,
         drawing_unit: DrawingUnit | DrawingUnitName | None = None,
         plot_scale: float | None = None,
         drawing_font: DrawingFont = "barlow",
     ) -> Document:
-        """A new project, as the Yeni proje wizard makes it (docs/adr/0165,
-        0245): its type's layer tree, start view and units.
+        """A new architectural project, as the new-drawing window makes it (docs/adr/0165,
+        0245): its layer tree, ground floor, start view and units.
 
-        - ``workspace``: CBS (``gis``) or CAD (``cad``).
-        - ``cad_work``: what a CAD project is drawn for: ``architecture`` (KentOS Mimari, local), ``map`` (KentOS
-          Harita) or ``road`` (KentOS Yol, plan/road.md); a map and a road need a system (``srid`` or
-          ``province``), a road's heights start as TUDKA-99's orthometric ones (EPSG:5775) with the TG-20 geoid.
-          By default a local CAD project is a building's, one with a system a map's.
-        - ``coords``: a CAD project's coordinates, ``local`` (no system,
-          SRID 0, from 0,0) or ``real``; by default local for CAD without a
-          ``srid``, real otherwise. A CBS project always has a system.
         - ``srid``: the coordinate system (5254…5259 TUREF/TM, 32635…32638
-          UTM …), 0 for local. A project with a system needs it or a
-          ``province`` (plate code), whose TUREF zone is then taken; it is
-          never guessed.
-        - ``drawing_unit``: a local project's unit (``mm``, ``cm``, ``m``, ``in``, ``ft``); defaults to ``m``,
-          the wizard's first work, Mimari proje (docs/adr/0626 §1); one with a system is in metres.
+          UTM …); 0 or none: a local drawing, from 0,0. It is never guessed.
+        - ``drawing_unit``: a local project's unit (``mm``, ``cm``, ``m``, ``in``, ``ft``); defaults to ``m``;
+          a project with a system is in metres.
         - ``plot_scale``: 1000 for 1:1000; a local drawing in metres defaults to 100, centimetres to 50,
           millimetres/inches/feet to 1; one with a system to 1000.
 
@@ -597,16 +528,10 @@ class Document:
         written ``(0, 0), (4, 0), (4, 3), (0, 3)`` and measures 12 m²;
         :attr:`DocumentInfo.units` converts. A refusal raises
         :class:`InvalidInput` (or :class:`UnknownSystem`) in the wizard's words."""
-        choices: dict[str, Any] = {
-            "workspace": _enum_out(workspace),
-            "drawingFont": _enum_out(drawing_font),
-        }
+        choices: dict[str, Any] = {"drawingFont": _enum_out(drawing_font)}
         optional = {
             "name": name,
-            "cadWork": cad_work,
-            "coords": coords,
             "srid": None if srid is None else int(srid),
-            "province": None if province is None else int(province),
             "drawingUnit": None if drawing_unit is None else _enum_out(drawing_unit),
             "plotScale": None if plot_scale is None else float(plot_scale),
         }
@@ -615,15 +540,8 @@ class Document:
 
     @classmethod
     def open(cls, path: str | os.PathLike[str], *, file_unit: FileUnit | FileUnitName | None = None) -> Document:
-        """Open KCAD (v2/v1), DWG, DXF, NCZ or a GeoPackage. External CAD opens as its own
+        """Open KCAD (v2/v1), DWG, DXF or NCZ. External CAD opens as its own
         drawing; save to a new ``.kcad`` path to preserve the source file.
-
-        A GeoPackage (``.gpkg``, docs/adr/9116) opens as a project: the one it keeps; with several, ``HostError``
-        ``several_projects`` names them (open one with ``open_from``). A file that keeps none opens as a new CBS
-        project of its tables, made in memory: opening writes nothing into the file (docs/adr/9122). Its tables are
-        data layers whose rows stay in the file, its system the one most of its tables are in, each table's default
-        style its layer's look. ``info()``'s ``opened_geopackage`` says what was found; ``save()`` without a path keeps
-        the project in the file, under the file's name.
 
         ``file_unit`` explicitly interprets the external source's numbers, overriding
         its declaration once. Unitless sources raise ``HostError`` with code
@@ -636,39 +554,21 @@ class Document:
 
     @classmethod
     def from_bytes(cls, data: bytes | bytearray | memoryview) -> Document:
-        """A drawing from a ``.kcad`` file's bytes (a download, a database cell)."""
+        """A drawing from a ``.kcad`` file's bytes."""
         return cls(_host(_native.Session.from_bytes, bytes(data)))
-
-    @classmethod
-    def open_from(cls, address: str | os.PathLike[str], project: str, *, schema: str | None = None) -> Document:
-        """Opens a project kept in a data source (docs/adr/9107): a GeoPackage file's ``kentos_projects`` table
-        (``address`` its path) or a PostgreSQL schema's (``address`` ``postgresql://user@host:port/db``, its
-        password never in it; ``schema`` defaults to ``public``). A GeoPackage's data layers are found from that
-        file when they are not at their paths."""
-        return cls(_host(_native.Session.open_from_source, os.fspath(address), project, schema))
 
     # ------------------------------------------------------------ keeping
 
-    def save(self, path: str | os.PathLike[str] | None = None) -> Saved | StoredSaved:
-        """Saves as ``.kcad`` v2 to ``path``, or where it was read from: its file, or the data source project it
-        is (opened with ``open_from``, from a GeoPackage, or saved with ``save_to``), which gives a
-        ``StoredSaved``. The bytes are read back before they replace the old ones; a failed save leaves them as
-        they were. Saved to a path, the drawing is that file's from then on."""
+    def save(self, path: str | os.PathLike[str] | None = None) -> Saved:
+        """Saves as ``.kcad`` v2 to ``path``, or where it was read from. The bytes are read back before they replace
+        the old ones; a failed save leaves them as they were. Saved to a path, the drawing is that file's from then
+        on."""
         raw = json.loads(_host(self._session.save, None if path is None else os.fspath(path)))
-        if "path" not in raw:
-            return _stored_saved(raw)
         return Saved(Path(raw["path"]), int(raw["bytes"]), str(raw["revision"]))
 
     def to_bytes(self) -> bytes:
         """The ``.kcad`` v2 bytes of the drawing as it is now, verified."""
         return _host(self._session.to_bytes)
-
-    def save_to(self, address: str | os.PathLike[str], project: str, *, schema: str | None = None) -> StoredSaved:
-        """Saves the drawing as a project kept in a data source (docs/adr/9107), beside its data: a GeoPackage
-        file (made when it is not there) or a PostgreSQL schema. Written over a project of that name, read back
-        before it counts. Saving to a file stays as it was; this is a choice, never required."""
-        raw = json.loads(_host(self._session.save_to_source, os.fspath(address), project, schema))
-        return _stored_saved(raw)
 
     def export_dxf(self, path: str | os.PathLike[str]) -> Exported:
         """The whole drawing as a DXF R2007 (AC1021) file, as the desktop's DXF
@@ -748,8 +648,6 @@ class Document:
             conventions=_conventions(s.get("conventions")),
             home_view=None if s.get("homeView") is None else decode(Bounds, s["homeView"], "Document.info"),
             opened_cad=s.get("openedCad"),
-            project=s.get("project"),
-            opened_geopackage=s.get("openedGeoPackage"),
         )
 
     def sheets(self) -> list[SheetInfo]:
@@ -815,51 +713,6 @@ class Document:
         the desktop's camera, not the drawing's."""
         raw = json.loads(self._session.summary())["settings"].get("namedViews") or []
         return [NamedView.from_json(v) for v in raw]
-
-    @property
-    def forms(self) -> list[ProjectForm]:
-        """The project's forms, in the order they were made (docs/adr/0401): each its layer, draft, releases and
-        whether its latest release is the layer's write profile. Make, save, publish and enforce them with
-        ``kentos.cad.forms.edit``; ask about a record with ``kentos.cad.forms.validate`` and write one with
-        ``kentos.cad.forms.submit``."""
-        raw = json.loads(self._session.summary())["settings"].get("forms") or []
-        return [ProjectForm.from_json(f) for f in raw]
-
-    @property
-    def lineage(self) -> list[LineageRecord]:
-        """What the split and merged objects came from (docs/adr/0598), in the order the steps made them: each record
-        an object, its parents, ``split`` or ``merge`` and the step's name. Undo takes a step's records back; a bound
-        layer's write puts its objects' records beside its rows (``kentos_lineage``)."""
-        raw = json.loads(self._session.summary())["settings"].get("lineage") or []
-        return [LineageRecord.from_json(r) for r in raw]
-
-    def ancestors(self, uid: str) -> list[str]:
-        """The objects ``uid`` came from and theirs, nearest first, each once (docs/adr/0598)."""
-        out: list[str] = []
-        queue = [uid]
-        records = self.lineage
-        while queue:
-            u = queue.pop(0)
-            for r in records:
-                if r.child == u:
-                    for p in r.parents:
-                        if p != uid and p not in out:
-                            out.append(p)
-                            queue.append(p)
-        return out
-
-    def descendants(self, uid: str) -> list[str]:
-        """The objects that came from ``uid`` and theirs, nearest first, each once (docs/adr/0598)."""
-        out: list[str] = []
-        queue = [uid]
-        records = self.lineage
-        while queue:
-            u = queue.pop(0)
-            for r in records:
-                if u in r.parents and r.child != uid and r.child not in out:
-                    out.append(r.child)
-                    queue.append(r.child)
-        return out
 
     def _ucs_of(self, ucs: UcsFrame | str | None) -> UcsFrame:
         if ucs is None:
@@ -1226,4 +1079,4 @@ def _walk(nodes: Iterable[LayerNode]) -> Iterator[LayerNode]:
         yield from _walk(n.children)
 
 
-__all__ = ["Basis", "BoundsLike", "Conventions", "Document", "UcsFrame", "WORLD_UCS", "DocumentInfo", "Exported", "Measure", "MeasureItem", "Measures", "Page", "Printed", "Record", "Saved", "StoredProject", "StoredSaved", "Units", "View", "current", "projects"]
+__all__ = ["Basis", "BoundsLike", "Conventions", "Document", "UcsFrame", "WORLD_UCS", "DocumentInfo", "Exported", "Measure", "MeasureItem", "Measures", "Page", "Printed", "Record", "Saved", "Units", "View", "current"]

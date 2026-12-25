@@ -102,10 +102,9 @@ fn the_objects_an_approval_kept_are_its_stamp() {
 }
 
 /// docs/adr/3280: the parts kept beside the list, one to one with it, four digests of 16 lower-case hex digits each;
-/// else refused at `items[i].approvedParts`. An object's parts are its snapshot form's fields split four ways.
+/// else refused at `items[i].approvedParts`.
 #[test]
 fn the_parts_an_approval_kept_are_one_to_one_with_its_objects() {
-    use kentos_contracts::{OBJECT_PARTS, object_parts};
     let pairs = vec![(uid(3), "c".repeat(64)), (uid(4), "d".repeat(64))];
     let stamp = stamp_of(&pairs);
     let four = || {
@@ -142,30 +141,4 @@ fn the_parts_an_approval_kept_are_one_to_one_with_its_objects() {
     let mut w = approved(Vec::new(), Some(stamp));
     w.items[0].approved_parts = vec![four()];
     assert!(at(&w).is_some_and(|(p, _)| p == "items[0].approvedParts"));
-    // The split: a colour is the look's, a name the attributes', the layer its own; the corners the geometry's.
-    assert_eq!(OBJECT_PARTS, ["geometry", "attributes", "layer", "look"]);
-    let line = serde_json::json!({"kind": "line", "id": 7, "layerId": "yapi", "attrs": {"Ad": "D1"},
-                                  "a": {"x": 1.0, "y": 2.0}, "b": {"x": 3.0, "y": 4.0}});
-    let base = object_parts(&line);
-    let changed = |f: &dyn Fn(&mut serde_json::Value)| {
-        let mut v = line.clone();
-        f(&mut v);
-        let now = object_parts(&v);
-        (0..4)
-            .filter(|k| now[*k] != base[*k])
-            .map(|k| OBJECT_PARTS[k])
-            .collect::<Vec<_>>()
-    };
-    assert_eq!(
-        changed(&|v| v["id"] = 9.into()),
-        Vec::<&str>::new(),
-        "the slot is not a part"
-    );
-    assert_eq!(changed(&|v| v["b"]["x"] = 3.5.into()), ["geometry"]);
-    assert_eq!(changed(&|v| v["attrs"]["Ad"] = "D2".into()), ["attributes"]);
-    assert_eq!(changed(&|v| v["layerId"] = "yol".into()), ["layer"]);
-    assert_eq!(changed(&|v| v["color"] = "#ff0000".into()), ["look"]);
-    // The geometry's digest by hand: SHA-256 of {"a":…,"b":…,"kind":"line"}, compact with sorted keys, 16 digits.
-    let text = r#"{"a":{"x":1.0,"y":2.0},"b":{"x":3.0,"y":4.0},"kind":"line"}"#;
-    assert_eq!(base[0], sha256_hex(text.as_bytes())[..16]);
 }

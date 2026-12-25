@@ -238,7 +238,7 @@ def scenario() -> dict:
         "format": "kentos.acceptance", "version": 1, "id": "flat",
         "title": "2+1 daire: kontur, bölmeler, tipli açıklıklar, mahal, donatı, ölçü, döşeme, değişiklik, çizelge, pafta",
         "source": "plan/architecture-advanced.md ADV-07; docs/adr/0776",
-        "project": {"name": "Daire", "workspace": "cad", "coords": "local", "drawingUnit": "m", "plotScale": 100},
+        "project": {"name": "Daire", "srid": 0, "drawingUnit": "m", "plotScale": 100},
         "tolerance": 1e-9,
         "steps": steps,
         "rooms": {"before": {k: num(v) for k, v in before.items()}, "after": {k: num(v) for k, v in after.items()}},

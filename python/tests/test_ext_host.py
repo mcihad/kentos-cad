@@ -1,4 +1,4 @@
-"""An extension's own process (kentos.ext_host, plan/eklenti.md ADIM 19) against a stand-in KentOS: this test starts
+"""An extension's own process (kentos.ext_host) against a stand-in KentOS: this test starts
 `python -m kentos.ext_host` as KentOS does, says hello with a package of its own, invokes its contributions and answers
 their requests on a headless drawing, as KentOS answers them on its open one."""
 
@@ -17,7 +17,7 @@ from typing import Any
 
 import kentos.cad as cad
 
-#: What KentOS's Rust measured in fixtures/audit-facts/v1/denetim.kcad (`kentos_processing::audit_facts`).
+#: What KentOS's Rust measured in fixtures/audit-facts/v1/denetim.kcad (`kentos_standards::audit_facts`).
 FACTS = os.path.join(os.path.dirname(__file__), "..", "..", "fixtures", "audit-facts", "v1", "denetim.json")
 
 LOGIC = '''
@@ -163,135 +163,27 @@ def unmarked(ctx):
     return ctx.message("çalışmamalıydı")
 
 
-class Scalar:
-    """Shaped as a NumPy scalar: what a tool's NumPy gives, without NumPy here."""
-
-    def __init__(self, value):
-        self.value = value
-
-    def item(self):
-        return self.value
-
-
-class Array:
-    """Shaped as a NumPy array."""
-
-    def __init__(self, values):
-        self.values = values
-
-    def tolist(self):
-        return list(self.values)
-
-
-def shoelace(pts):
-    return abs(sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]))) / 2
-
-
+# What KentOS does not run: the module holding them loads, its other functions work.
 @ext.processing("areas")
-def areas(ctx, parcels, limit, prefix="P"):
-    rows, out, big = [], [], []
-    for n, parcel in enumerate(ctx.read_features(parcels), start=1):
-        area = shoelace(parcel.pts)
-        rows.append({"parsel": f"{prefix}{n}", "alan": Scalar(area), "katman": parcel.layer})
-        out.append(ext.NewFeature(source=parcel, attrs={"alan": Scalar(area), "no": n}))
-        if area > limit:
-            big.append(parcel)
-    out.append(ext.NewFeature(geometry=ext.polygon(Array([(0, 0), (1, 0), (1, 1)])), attrs={"yeni": True}))
-    ctx.select(big)
-    ctx.summary(f"{len(rows)} parsel ölçüldü; {parcels.description}")
-    return {"parcels": out, "table": rows, "total": Array([sum(r["alan"].item() for r in rows)]),
-            "nan": float("nan"), "numbered": parcels[0].number("no")}
-
-
-class Shape:
-    """Shaped as a shapely geometry: what speaks GeoJSON through __geo_interface__."""
-
-    __geo_interface__ = {"type": "Point", "coordinates": (3.0, 4.0)}
-
-
-class Frame:
-    """Shaped as a pandas DataFrame: its columns in their order, its rows as records."""
-
-    columns = ["b", "a"]
-
-    def to_dict(self, orient):
-        assert orient == "records"
-        return [{"a": 1, "b": Scalar(2.5)}, {"a": 3, "b": None}]
-
-
-@ext.processing("libraries")
-def libraries(ctx, parcels, limit, prefix="P"):
-    import datetime
-    import decimal
-
-    first = parcels[0]
-    return {
-        "parcels": [ext.NewFeature(geometry=Shape(), attrs={"tarih": datetime.date(2026, 11, 14)}),
-                    ext.NewFeature(geometry=ext.polygon([(0, 0), (4, 0), (4, 4)], holes=[[(1, 1), (2, 1), (2, 2)]]))],
-        "table": Frame(),
-        "rows": [{"z": 1, "a": decimal.Decimal("2.5")}, {"a": 3}],
-        "geo": first.__geo_interface__,
-        "collection": parcels.__geo_interface__["type"],
-        "pts": first.pts,
-    }
+def areas(ctx: ext.ProcessingContext, parcels: ext.FeatureInput) -> list[ext.NewFeature]:
+    return [ext.NewFeature(source=parcels[0])]
 
 
 @ext.expr("ada-parsel")
 def ada_parsel(ada, parsel):
-    if parsel == "x":
-        raise ValueError("geçersiz parsel")
-    return f"{ada}/{parsel}" if ada and parsel else None
+    return f"{ada}/{parsel}"
 
 
-@ext.processing("slow")
-def slow(ctx, parcels):
-    for parcel in ctx.read_features(parcels):
-        pass
-    while True:
-        ctx.check()
+@ext.command("runs-a-tool")
+def runs_a_tool(ctx):
+    ctx.run_tool("geometry.buffer", distance=1)
 
 
-@ext.processing("into-layer")
-def into_layer(ctx, parcels, hedef):
-    """Names its output layer: KentOS writes the outputs, the function is told where."""
-    return {"target": hedef.get("newName") or hedef.get("layerId")}
-
-
-@ext.processing("not-a-dict")
-def not_a_dict(ctx, parcels):
-    return [1, 2]
-
-
-@ext.processing("bad-value")
-def bad_value(ctx, parcels):
-    return {"parcels": object()}
-
-
-@ext.processing("asks-host")
-def asks_host(ctx, parcels):
+@ext.command("asks-host")
+def asks_host(ctx):
     """Asks KentOS for something it refuses: the failure says KentOS's words."""
-    ctx.run_tool("geometry.buffer", input=[], distance=1)
-    return {}
-
-
-@ext.command("marker")
-def marker(ctx):
-    """Whether its process says it is an extension's (docs/adr/8057 §70)."""
-    return ctx.report([{"isaret": os.environ.get("KENTOS_EXTENSION_PROCESS")}])
+    ctx.doc.blocks()
 '''
-
-
-def polygon(uid, pts, layer="parsel", attrs=None):
-    """A feature as KentOS sends it: its persistent id, its layer's name, its GeoJSON shape and its object (the slot id
-    zeroed)."""
-    ring = [list(p) for p in pts] + [list(pts[0])]
-    return {
-        "uid": uid,
-        "layer": layer,
-        "geometry": {"type": "Polygon", "coordinates": [ring]},
-        "entity": {"kind": "polygon", "id": 0, "layerId": "p", "attrs": attrs or {},
-                   "pts": [{"x": x, "y": y} for x, y in pts]},
-    }
 
 
 class Kentos:
@@ -299,9 +191,7 @@ class Kentos:
     headless drawing."""
 
     def __init__(self, package: str, imported: str, pycache: str) -> None:
-        self.drawing = cad.Document.new("Eklenti", srid=5256)
-        # A new CBS project holds its Açıklama alone (docs/adr/9302): a drawing layer to draw on.
-        cad.layers.edit(self.drawing, operation="add", name="Çizim", activate=True)
+        self.drawing = cad.Document.new("Eklenti")
         self.session = self.drawing._session
         env = dict(os.environ, KENTOS_TEST_IMPORTED=imported)
         self.process = subprocess.Popen(
@@ -352,9 +242,7 @@ class Kentos:
         cancel_after: float | None = None,
         kind: str = "command",
         params: dict[str, Any] | None = None,
-        inputs: dict[str, Any] | None = None,
         document: bool | None = None,
-        layers: dict[str, Any] | None = None,
         panel: str | None = None,
     ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
         """(done, what came before it)."""
@@ -369,10 +257,6 @@ class Kentos:
             "settings": {},
             "document": kind in ("command", "mapTool") if document is None else document,
         }
-        if inputs is not None:
-            message["inputs"] = inputs
-        if layers is not None:
-            message["layers"] = layers
         if panel is not None:
             message["panel"] = panel
         self.send(message)
@@ -578,7 +462,7 @@ class ExtHostTest(unittest.TestCase):
         self.kentos.hello()
         done, _ = self.kentos.invoke("schema", "deneme.logic:schema")
         self.assertTrue(done["ok"], done)
-        self.assertEqual(done["result"]["message"], "Şema kuruldu: 1 katman.")
+        self.assertEqual(done["result"]["message"], "1 grup ve katman kuruldu.")
         self.assertEqual(done["result"]["rows"], [{"Tür": "Katman", "Kimlik": "mezar_yeri", "Ad": "Mezar yeri",
                                                    "Sonuç": "eklendi"}])
         layers = json.loads(self.kentos.session.layers())
@@ -625,18 +509,10 @@ class ExtHostTest(unittest.TestCase):
     def test_a_hosts_refusal_reads_as_its_words(self) -> None:
         # docs/adr/8057 §73: KentOS's refusal as its words and its code, not as the pair's tuple.
         self.kentos.hello()
-        empty = {"parcels": {"description": "boş", "features": []}}
-        done, _ = self.kentos.invoke("asks-host", "deneme.logic:asks_host", kind="processing", inputs=empty)
+        done, _ = self.kentos.invoke("asks-host", "deneme.logic:asks_host")
         self.assertFalse(done["ok"])
         self.assertEqual(done["exception"], "HostError")
-        self.assertEqual(done["message"], "processing.run (capability)")
-
-    def test_an_extensions_process_says_it_is_one(self) -> None:
-        # A drawing its code opens offers no extension's tools (docs/adr/8057 §70): the process says what it is.
-        self.kentos.hello()
-        done, _ = self.kentos.invoke("marker", "deneme.logic:marker")
-        self.assertTrue(done["ok"], done)
-        self.assertEqual(done["result"]["rows"], [{"isaret": "1"}])
+        self.assertEqual(done["message"], "blocks (capability)")
 
     def test_durdur_is_heard_while_the_code_computes(self) -> None:
         self.kentos.hello()
@@ -657,89 +533,23 @@ class ExtHostTest(unittest.TestCase):
         self.assertEqual(refused["type"], "refused")
         self.assertIn("kentos", refused["message"])
 
-    def test_a_processing_tool_gets_its_inputs_as_data_and_answers_with_typed_outputs(self) -> None:
+    def test_the_parts_kentos_does_not_run_are_said_and_the_others_work(self) -> None:
+        # An İşlemler tool and an expression function: refused as a missing ability before their code is imported; a
+        # command of the same module, whose tool is annotated with the tools' own types, still runs.
         self.kentos.hello()
-        parcels = {
-            "description": "2 kapalı alan; tüm nesneler",
-            "features": [
-                polygon("u-1", [(0, 0), (10, 0), (10, 10), (0, 10)], attrs={"no": "4,5"}),
-                polygon("u-2", [(0, 0), (2, 0), (2, 2), (0, 2)]),
-            ],
-        }
-        done, said = self.kentos.invoke(
-            "areas", "deneme.logic:areas", kind="processing", params={"limit": 50}, inputs={"parcels": parcels}
-        )
+        for local, handler, kind in (("areas", "deneme.logic:areas", "processing"),
+                                     ("ada-parsel", "deneme.logic:ada_parsel", "expression")):
+            done, _ = self.kentos.invoke(local, handler, kind=kind)
+            self.assertFalse(done["ok"])
+            self.assertTrue(done.get("unavailable"), done)
+            self.assertIn("işlem araçlarını ve ifade işlevlerini", done["message"])
+        self.assertFalse(os.path.exists(self.imported), "nothing imported for them")
+        done, _ = self.kentos.invoke("count-layers", "deneme.logic:count_layers")
         self.assertTrue(done["ok"], done)
-        result = done["result"]
-        self.assertEqual(result["kind"], "outputs")
-        outputs = result["outputs"]
-        self.assertEqual(outputs["parcels"][0], {"attrs": {"alan": 100.0, "no": 1}, "source": "u-1"})
-        self.assertEqual(
-            outputs["parcels"][2]["geometry"],
-            {"type": "Polygon", "coordinates": [[[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 0.0]]]},
-        )
-        self.assertEqual(outputs["table"]["columns"], ["parsel", "alan", "katman"], "rows keep their columns' order")
-        self.assertEqual(outputs["table"]["rows"][1], ["P2", 4.0, "parsel"])
-        self.assertEqual(outputs["total"], [104.0], "a NumPy-shaped array comes as a list")
-        self.assertIsNone(outputs["nan"], "a NaN comes as nothing: JSON does not carry it")
-        self.assertEqual(outputs["numbered"], 4.5, "a Turkish decimal comma is read")
-        self.assertEqual(result["select"], ["u-1"])
-        self.assertEqual(result["summary"], "2 parsel ölçüldü; 2 kapalı alan; tüm nesneler")
-        self.assertFalse([m for m in said if m["type"] == "call"], "a tool does not ask for the drawing")
-
-    def test_an_output_layer_is_given_only_to_a_function_that_names_it(self) -> None:
-        # 15 November 2026: an agent's tool named its output layer and failed with a missing argument; a tool that does
-        # not name it (as Vitrin's TAKS) is not given it.
-        self.kentos.hello()
-        parcels = {"description": "1 kapalı alan", "features": [polygon("u-1", [(0, 0), (1, 0), (1, 1)])]}
-        layers = {"hedef": {"newName": "Boş mezarlar"}}
-        done, _ = self.kentos.invoke(
-            "into-layer", "deneme.logic:into_layer", kind="processing", inputs={"parcels": parcels}, layers=layers
-        )
-        self.assertTrue(done["ok"], done)
-        self.assertEqual(done["result"]["outputs"]["target"], "Boş mezarlar")
-        done, _ = self.kentos.invoke(
-            "areas", "deneme.logic:areas", kind="processing", params={"limit": 50}, inputs={"parcels": parcels},
-            layers={"cikti": {"newName": "Alanlar"}},
-        )
-        self.assertTrue(done["ok"], done)
-
-    def test_whatever_library_made_an_output_it_comes_plain(self) -> None:
-        # Not NumPy alone: a shapely-shaped shape, a pandas-shaped table, dates and decimals (the extension's own
-        # environment decides its libraries).
-        self.kentos.hello()
-        parcels = {"features": [polygon("u-1", [(0, 0), (10, 0), (10, 10), (0, 10)])]}
-        done, _ = self.kentos.invoke(
-            "libraries", "deneme.logic:libraries", kind="processing", params={"limit": 1}, inputs={"parcels": parcels}
-        )
-        self.assertTrue(done["ok"], done)
-        out = done["result"]["outputs"]
-        self.assertEqual(out["parcels"][0]["geometry"], {"type": "Point", "coordinates": [3.0, 4.0]})
-        self.assertEqual(out["parcels"][0]["attrs"], {"tarih": "2026-11-14"})
-        hole = out["parcels"][1]["geometry"]["coordinates"][1]
-        self.assertEqual(hole[0], hole[-1], "a GeoJSON ring is closed")
-        self.assertEqual(out["table"], {"columns": ["b", "a"], "rows": [[2.5, 1], [None, 3]]})
-        self.assertEqual(out["rows"], {"columns": ["z", "a"], "rows": [[1, 2.5], [None, 3]]})
-        self.assertEqual(out["geo"]["type"], "Feature")
-        self.assertEqual(out["geo"]["id"], "u-1")
-        self.assertEqual(out["geo"]["geometry"]["type"], "Polygon")
-        self.assertEqual(out["collection"], "FeatureCollection")
-        self.assertEqual(out["pts"], [[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]], "the ring not closed again")
-
-    def test_an_expression_function_answers_a_batch_of_rows(self) -> None:
-        self.kentos.hello()
-        self.kentos.runs += 1
-        self.kentos.send({"type": "invoke", "id": self.kentos.runs, "kind": "expression", "local": "ada-parsel",
-                          "handler": "deneme.logic:ada_parsel", "rows": [["101", "1"], ["102", None], ["1", "x"]]})
-        while True:
-            done = self.kentos.receive()
-            if done["type"] == "done":
-                break
-        self.assertTrue(done["ok"], done)
-        result = done["result"]
-        self.assertEqual(result["values"], ["101/1", None, None])
-        self.assertEqual(result["failed"], 1, "a row's failure empties that row alone")
-        self.assertIn("ValueError: geçersiz parsel", result["error"])
+        # A command that asks for a tool ends with the same calm words.
+        done, _ = self.kentos.invoke("runs-a-tool", "deneme.logic:runs_a_tool")
+        self.assertTrue(done.get("unavailable"), done)
+        self.assertIn("geometry.buffer", done["message"])
 
     def audit(self, local: str, handler: str, facts: dict[str, Any]) -> dict[str, Any]:
         """An audit rule run on `facts` (docs/adr/8057 §17): its done."""
@@ -788,28 +598,8 @@ class ExtHostTest(unittest.TestCase):
         self.assertTrue(done.get("unavailable"), done)
         self.assertIn("facts.project", done["message"])
 
-    def test_a_processing_tool_is_stopped_while_it_computes(self) -> None:
-        self.kentos.hello()
-        parcels = {"features": [polygon("u-1", [(0, 0), (1, 0), (1, 1)])]}
-        started = time.monotonic()
-        done, _ = self.kentos.invoke(
-            "slow", "deneme.logic:slow", cancel_after=0.3, kind="processing", inputs={"parcels": parcels}
-        )
-        self.assertTrue(done.get("stopped"), done)
-        self.assertLess(time.monotonic() - started, 3.0)
-
-    def test_what_a_processing_tool_cannot_return_is_said_with_where(self) -> None:
-        self.kentos.hello()
-        parcels = {"features": []}
-        done, _ = self.kentos.invoke("not-a-dict", "deneme.logic:not_a_dict", kind="processing", inputs={"parcels": parcels})
-        self.assertEqual(done["exception"], "TypeError")
-        self.assertIn("sözlükte", done["message"])
-        done, _ = self.kentos.invoke("bad-value", "deneme.logic:bad_value", kind="processing", inputs={"parcels": parcels})
-        self.assertEqual(done["exception"], "TypeError")
-        self.assertIn("parcels", done["message"])
-
     def test_a_map_tool_writes_the_shape_the_user_drew(self) -> None:
-        # plan/eklenti.md ADIM 19: KentOS gives the drawn shape (GeoJSON) to the marked function with a command's
+        # KentOS gives the drawn shape (GeoJSON) to the marked function with a command's
         # context; add_feature writes it to the layer through KentOS's commands (one undo step there).
         self.kentos.hello()
         ring = [[0, 0], [1.1, 0], [1.1, 2.2], [0, 2.2], [0, 0]]
@@ -876,31 +666,6 @@ class ReferenceExtensionTest(unittest.TestCase):
         # Nothing found is a report of no rows, not a message: the panel's table empties (it kept the rows before).
         done, _ = self.kentos.invoke("search", "mebis.logic:search", params={"query": "yok"})
         self.assertEqual((done["result"]["kind"], done["result"]["rows"]), ("report", []))
-
-    def test_its_second_tool_writes_the_empty_graves_to_a_layer(self) -> None:
-        # The reference extension's two İşlemler tools: the first answers a table, this one a layer and a number.
-        self.kentos.hello()
-        ring = [(0, 0), (1.1, 0), (1.1, 2.2), (0, 2.2)]
-        graves = {
-            "description": "3 kapalı alan; katman",
-            "features": [
-                polygon("g-1", ring, layer="mezar_yeri", attrs={"mezar_no": "M-1", "ada_no": "A", "durum": "BOS"}),
-                polygon("g-2", ring, layer="mezar_yeri", attrs={"mezar_no": "M-2", "ada_no": "A", "durum": "DOLU"}),
-                polygon("g-3", ring, layer="mezar_yeri", attrs={"mezar_no": "M-3", "durum": "BOS"}),
-            ],
-        }
-        done, _ = self.kentos.invoke(
-            "empty-graves", "mebis.logic:empty_graves", kind="processing", inputs={"graves": graves}
-        )
-        self.assertTrue(done["ok"], done)
-        outputs = done["result"]["outputs"]
-        self.assertEqual(
-            outputs["empty"],
-            [{"source": "g-1", "attrs": {"mezar_no": "M-1", "ada_no": "A"}},
-             {"source": "g-3", "attrs": {"mezar_no": "M-3", "ada_no": ""}}],
-        )
-        self.assertEqual(outputs["count"], 2)
-        self.assertEqual(done["result"]["summary"], "2 boş mezar yeri bulundu.")
 
 
 if __name__ == "__main__":

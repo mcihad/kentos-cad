@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The shared cases of `cad.assets.check` (docs/adr/0349 §2; plan/cad.md CAD-REF-19).
+"""The shared cases of `cad.assets.check` (docs/adr/0349 §2).
 
     python3 scripts/fixtures/assets_check_cases.py           # writes the file
     python3 scripts/fixtures/assets_check_cases.py --check   # writes nothing; compares
@@ -276,7 +276,7 @@ TIF = fx("raster/v1/files/i8.tif")
 CSV = fx("pointcloud/v1/files/bulut.csv")
 TABLE = fx("table/v1/files/cubuk.csv")
 PDF = fx("interaction/v1/belgeler/tapu-101-5.pdf")
-GPKG = fx("geopackage/v1/qgis.gpkg")
+KEPT = fx("table/v1/files/cubuk.csv")  # any file that is there: an earlier project's bound layer keeps its link
 
 
 def xref_block(path, digest, ident=XREF_ID, name="Plan", relative=None, unloaded=False):
@@ -394,15 +394,15 @@ add("sıradan bloğun nesnesinin bağlı dosyası bloğuyla",
                                          "entities": [{**image(PNG, layerId=""), "id": 1}]}]), {},
     [status("image", PNG, block=BLOCK_ID)])
 SOURCES_LAYERS = [layer("cizim", "Çizim"), layer("bagli", "Parsel"), layer("pg", "Kadastro")]
-add("bağlı katmanın kaynağı okunduğu gibi", drawing(settings={"sources": [source_link(GPKG, sha(GPKG))]}, layers=SOURCES_LAYERS), {},
-    [status("source", GPKG, digest=sha(GPKG), source="kaynak-1")])
-add("bağlı katmanın kaynağı değişti", drawing(settings={"sources": [source_link(GPKG, "2" * 64)]}, layers=SOURCES_LAYERS), {},
-    [status("source", GPKG, digest="2" * 64, source="kaynak-1")])
+add("bağlı katmanın kaynağı okunduğu gibi", drawing(settings={"sources": [source_link(KEPT, sha(KEPT))]}, layers=SOURCES_LAYERS), {},
+    [status("source", KEPT, digest=sha(KEPT), source="kaynak-1")])
+add("bağlı katmanın kaynağı değişti", drawing(settings={"sources": [source_link(KEPT, "2" * 64)]}, layers=SOURCES_LAYERS), {},
+    [status("source", KEPT, digest="2" * 64, source="kaynak-1")])
 add("bağlı katmanın kaynağı yerinde yok, göreli yolundan bulunur",
-    drawing(settings={"sources": [{**source_link("/yok/qgis.gpkg", sha(GPKG)), "relative": "../geopackage/v1/qgis.gpkg"}]},
+    drawing(settings={"sources": [{**source_link("/yok/cubuk.csv", sha(KEPT)), "relative": "../table/v1/files/cubuk.csv"}]},
             layers=SOURCES_LAYERS),
     {"drawing": fx("xref/ana.kcad")},
-    [status("source", "/yok/qgis.gpkg", relative="../geopackage/v1/qgis.gpkg", drawing=fx("xref/ana.kcad"), digest=sha(GPKG),
+    [status("source", "/yok/cubuk.csv", relative="../table/v1/files/cubuk.csv", drawing=fx("xref/ana.kcad"), digest=sha(KEPT),
             source="kaynak-1")])
 add("veritabanı tablosuna bakılmaz",
     drawing(settings={"sources": [{**source_link("postgresql://kentos@localhost:5432/kadastro", "3" * 64, ident="kaynak-2",
@@ -411,9 +411,9 @@ add("veritabanı tablosuna bakılmaz",
     [{"kind": "source", "source": "kaynak-2", "name": "public.parsel", "path": "postgresql://kentos@localhost:5432/kadastro",
       "via": "database", "state": "database"}])
 MIXED = drawing([insert(XREF_ID), image(PNG), table(TABLE, "0" * 64)], blocks=[xref_block(PLAN, PLAN_SHA)],
-                settings={"sources": [source_link(GPKG, sha(GPKG))]}, layers=SOURCES_LAYERS)
+                settings={"sources": [source_link(KEPT, sha(KEPT))]}, layers=SOURCES_LAYERS)
 MIXED_ALL = [status("xref", PLAN, digest=PLAN_SHA, block=XREF_ID, name="Plan"), status("image", PNG, uid="$uidOf:2"),
-             status("table", TABLE, digest="0" * 64, uid="$uidOf:3"), status("source", GPKG, digest=sha(GPKG), source="kaynak-1")]
+             status("table", TABLE, digest="0" * 64, uid="$uidOf:3"), status("source", KEPT, digest=sha(KEPT), source="kaynak-1")]
 add("sıra: dış başvurular, çizimin nesneleri, kaynaklar; sayılar durumlarına göre", MIXED, {}, MIXED_ALL)
 add("yalnız istenen türler", MIXED, {"kinds": ["image", "source"]}, [MIXED_ALL[1], MIXED_ALL[3]])
 add("yalnız dış başvurular", MIXED, {"kinds": ["xref"]}, [MIXED_ALL[0]])

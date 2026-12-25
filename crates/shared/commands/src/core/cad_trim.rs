@@ -1,5 +1,5 @@
 //! The semantic trim and extend commands of the product command catalog
-//! (docs/adr/0250; plan/cad.md CAD-CMD-03): objects cut back to, or grown up
+//! (docs/adr/0250): objects cut back to, or grown up
 //! to, their boundaries, named by persistent ids and picked where the part
 //! to take away, or the end to grow, lies.
 //!

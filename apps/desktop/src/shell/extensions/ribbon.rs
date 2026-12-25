@@ -13,7 +13,6 @@ use std::sync::{Mutex, OnceLock};
 
 use kentos_extension_host::ContributionKind;
 use kentos_extensions::manifest::{ItemSize, Manifest, MenuTarget, RibbonItem};
-use kentos_launch::Module;
 use kentos_ui::icon::Icon;
 use kentos_ui::widget::ribbon::{Button, Group};
 use kentos_ui::widget::{Menu, Tip};
@@ -82,7 +81,6 @@ pub(crate) struct ExtTab {
     /// `ext.<extension>.<tab>`, kept for the ribbon's messages.
     pub(crate) id: &'static str,
     pub(crate) label: String,
-    pub(crate) module: Module,
     pub(crate) extension: String,
     pub(crate) panels: Vec<ExtPanel>,
 }
@@ -92,13 +90,12 @@ pub(crate) struct ExtTab {
 pub(crate) struct ExtMenuItem {
     pub(crate) target: MenuTarget,
     pub(crate) item: ExtItem,
-    pub(crate) modules: Vec<Module>,
+    /// Its extension is for this program.
+    pub(crate) here: bool,
 }
 
-/// The program a manifest's module names.
-fn module_of(m: kentos_extensions::manifest::Module) -> Option<Module> {
-    Module::ALL.into_iter().find(|p| p.id() == m.id())
-}
+/// The only program there is, as a manifest names it: what another one's says is left out.
+const HERE: kentos_extensions::manifest::Module = kentos_extensions::manifest::Module::Mimari;
 
 /// An icon a manifest names: a built-in one by its name, or a 20×20 SVG file in the package, checked when the package
 /// was installed (kentos_extensions::icon) and with the package's files before it ran; drawn in the theme's colour.
@@ -164,6 +161,12 @@ fn item_of(
             crate::icons::from_web(Some("serviceSettings")),
             Action::Unavailable(NO_SOURCES.to_owned()),
         )
+    } else if let Some(local) = &item.processing {
+        (
+            local.clone(),
+            crate::icons::from_web(Some("processing")),
+            Action::Unavailable(NO_TOOLS.to_owned()),
+        )
     } else if let Some(local) = &item.form {
         (
             local.clone(),
@@ -171,7 +174,7 @@ fn item_of(
             Action::Unavailable(NO_FORMS.to_owned()),
         )
     } else {
-        // The extension's code: a command, a map tool, an İşlemler tool, an audit or a panel.
+        // The extension's code: a command, a drawing tool, an audit or a panel.
         let (kind, local, title, icon) = if let Some(local) = &item.command {
             let c = e.commands.iter().find(|c| c.id == *local);
             (
@@ -187,21 +190,6 @@ fn item_of(
                 local,
                 t.map(|t| t.title.clone()),
                 t.and_then(|t| t.icon.clone()),
-            )
-        } else if let Some(local) = &item.processing {
-            // Its words are its descriptor's `label`, read by the extension host as it registers the tool
-            // (lease::file_titles): the manifest names only the file (MEBİS's button read “occupancy-by-island”, real
-            // window, 14 November 2026); `kek dump` and the MCP say the same.
-            let id = format!("ext.{ext}.{local}");
-            let label = registered
-                .iter()
-                .find(|r| r.kind == ContributionKind::Processing && r.id == id)
-                .map(|r| r.title.clone());
-            (
-                ContributionKind::Processing,
-                local,
-                label,
-                Some("processing".to_owned()),
             )
         } else if let Some(local) = &item.audit {
             let a = e.audits.iter().find(|a| a.id == *local);
@@ -243,9 +231,6 @@ fn item_of(
             // Its environment ready: a command runs in the extension's process (runner.rs).
             (true, None) if kind == ContributionKind::Command => {
                 Action::Python(ext.to_owned(), "command".to_owned(), local.clone())
-            }
-            (true, None) if kind == ContributionKind::Processing => {
-                Action::Unavailable(NO_TOOLS.to_owned())
             }
             // A map tool draws the shape it asks for, then its code places it (runner.rs, capture.rs).
             (true, None) if kind == ContributionKind::MapTool => {
@@ -332,13 +317,12 @@ impl App {
                 else {
                     continue;
                 };
-                let Some(module) = module_of(tab.module) else {
+                if tab.module != HERE {
                     continue;
-                };
+                }
                 tabs.push(ExtTab {
                     id: intern(&tab_contribution.id),
                     label: tab.label.clone(),
-                    module,
                     extension: ext.clone(),
                     panels: tab
                         .panels
@@ -402,11 +386,7 @@ impl App {
                 menus.push(ExtMenuItem {
                     target: entry.target,
                     item: item_of(registry, manifest, &as_button, &registered, python_of(ext)),
-                    modules: manifest
-                        .modules
-                        .iter()
-                        .filter_map(|m| module_of(*m))
-                        .collect(),
+                    here: manifest.modules.contains(&HERE),
                 });
             }
         }
@@ -425,12 +405,7 @@ impl App {
             .extensions
             .menus
             .iter()
-            .filter(|m| {
-                m.target == target
-                    && m.modules
-                        .iter()
-                        .any(|module| self.extension_tab_here(*module))
-            })
+            .filter(|m| m.target == target && m.here)
             .collect();
         if items.is_empty() {
             return menu;
@@ -557,21 +532,9 @@ impl App {
         out
     }
 
-    /// Whether an extension's tab of this program shows here: its own program's, or in kentos-cad the work mode of
-    /// its program.
-    fn extension_tab_here(&self, module: Module) -> bool {
-        match self.program {
-            Some(program) => program == module,
-            None => crate::program::type_of(module) == self.work_mode(),
-        }
-    }
-
     /// The extensions' tabs this program shows.
     pub(crate) fn extension_tabs(&self) -> impl Iterator<Item = &ExtTab> {
-        self.extensions
-            .tabs
-            .iter()
-            .filter(|t| self.extension_tab_here(t.module))
+        self.extensions.tabs.iter()
     }
 
     /// The extension's tab of this id, when this program shows it.

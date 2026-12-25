@@ -14,7 +14,7 @@
       { "paper": "a0", "orientation": "landscape" }
     ],
     "workspaces": ["cad"],
-    "projectTypes": ["cad", "road"],
+    "projectTypes": ["cad"],
     "created": "2026-10-02T00:00:00Z",
     "updated": "2026-10-02T00:00:00Z",
     "author": "KentOS"

@@ -1,4 +1,4 @@
-//! `cad.entities.grade` v1 (plan/map-cad.md MAP-06, docs/adr/1290): Eğimle kot ver. The range's elevations from the
+//! `cad.entities.grade` v1 (docs/adr/1290): Eğimle kot ver. The range's elevations from the
 //! shared core (`ops::grade`) written to the object's vertices in one undo step; the others keep theirs. The shared
 //! cases are `fixtures/commands/v1/cad.entities.grade.json`. Docs/adr/4980: the range lies on any part's outer ring or
 //! hole (`part`, `ring`), as `cad.entities.drape`'s.

@@ -215,7 +215,7 @@ fn path(
             }
         }
     };
-    // A dot of a line type prints as AutoCAD plots it (ADR 1124): butt and square ends paint no zero-length dash
+    // A dot of a line type prints as a round dot (ADR 1124): butt and square ends paint no zero-length dash
     // in PDF, so the dots are a second, round-capped stroke over the same path.
     let dots = line
         .filter(|(s, _)| s.cap != crate::LineCap::Round)
@@ -445,7 +445,6 @@ mod tests {
             level: None,
             crs: None,
             extent: None,
-            clip_feature: None,
         }
     }
 

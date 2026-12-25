@@ -3,7 +3,7 @@
 //! positional accuracy and completeness, how it was made) and, for a layer a processing tool made, what it was derived
 //! from (the tool, its values, the layers it read and their content digests, the engine, when). Its extent, system,
 //! object counts and data dictionary are worked out from the drawing whenever asked, never stored. The rules here are
-//! the readers', the commands' and the server's.
+//! the readers' and the commands'.
 
 use std::collections::BTreeMap;
 

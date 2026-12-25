@@ -1,4 +1,4 @@
-//! A line type's zero-length dash (a dot) as AutoCAD plots it: a round dot of the line's weight (ADR 1124). A PDF
+//! A line type's zero-length dash (a dot) as a plotter's pen draws it: a round dot of the line's weight (ADR 1124). A PDF
 //! stroke paints a zero-length dash only with round caps (ISO 32000-1 §8.5.3.2, degenerate subpaths), so a pattern
 //! whose dashes keep butt or square ends is written twice: its dashes without the dots, then its dots alone with
 //! round caps. Both arrays keep the source's phase: every dash and dot stays where the pattern put it.

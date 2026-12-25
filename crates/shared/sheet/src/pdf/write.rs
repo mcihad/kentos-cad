@@ -39,58 +39,18 @@ impl Doc {
     }
 }
 
-/// A page's display list and, for an atlas page, which of the atlas's pages it is.
-pub(super) struct Listed {
-    pub list: DisplayList,
-    pub page: Option<usize>,
-}
-
-impl std::ops::Deref for Listed {
-    type Target = DisplayList;
-
-    fn deref(&self) -> &DisplayList {
-        &self.list
-    }
-}
-
-/// Each chosen sheet's display list, for export (printable items only); the atlas's sheet one for each of the
-/// atlas's pages (docs/adr/0534), drawn with that page's object, tables, coordinate lists and legends.
+/// Each chosen sheet's display list, for export (printable items only).
 pub(super) fn lists(
     book: &SheetBook,
     inputs: &PdfInputs,
     sheets: &[SheetId],
-) -> Result<Vec<Listed>> {
+) -> Result<Vec<DisplayList>> {
     let mut render = inputs.render.clone();
     render.mode = RenderMode::Export;
-    let mut out = Vec::new();
-    for id in sheets {
-        match inputs
-            .atlas
-            .as_ref()
-            .filter(|a| a.sheet == *id && !a.pages.is_empty())
-        {
-            Some(atlas) => {
-                for (k, page) in atlas.pages.iter().enumerate() {
-                    let mut r = render.clone();
-                    r.atlas = Some(page.atlas.clone());
-                    r.tables = page.tables.clone();
-                    r.coordinates = page.coordinates.clone();
-                    r.legends = page.legends.clone();
-                    r.map_surveys = page.surveys.clone();
-                    let (list, _) = display::build(book, id, &r)?;
-                    out.push(Listed {
-                        list,
-                        page: Some(k),
-                    });
-                }
-            }
-            None => {
-                let (list, _) = display::build(book, id, &render)?;
-                out.push(Listed { list, page: None });
-            }
-        }
-    }
-    Ok(out)
+    sheets
+        .iter()
+        .map(|id| Ok(display::build(book, id, &render)?.0))
+        .collect()
 }
 
 /// How many pages are built before their contents are compressed together.
@@ -98,7 +58,7 @@ const PAGES_AT_ONCE: usize = 8;
 
 /// A page built and not yet written: its content, before compression, and what its dictionary names.
 struct Built<'a> {
-    l: &'a Listed,
+    l: &'a DisplayList,
     raw: pdf_writer::Buf,
     used_fonts: BTreeMap<String, Ref>,
     xobjects: BTreeMap<String, Ref>,
@@ -130,21 +90,12 @@ fn deflate_side_by_side(pages: &[Built<'_>], workers: usize) -> Vec<Vec<u8>> {
     })
 }
 
-/// The map items' content for one page: the atlas page's own first, then the file's.
-fn map_of<'a>(
-    inputs: &'a PdfInputs,
-    page: Option<usize>,
-    sheet: &str,
-    item: &str,
-) -> Option<&'a super::PdfMap> {
-    page.and_then(|k| inputs.atlas.as_ref().and_then(|a| a.pages.get(k)))
-        .and_then(|p| p.maps.iter().find(|m| m.item == item))
-        .or_else(|| {
-            inputs
-                .maps
-                .iter()
-                .find(|m| m.item == item && m.sheet.as_deref() == Some(sheet))
-        })
+/// A map item's content: its sheet's own, then the file's.
+fn map_of<'a>(inputs: &'a PdfInputs, sheet: &str, item: &str) -> Option<&'a super::PdfMap> {
+    inputs
+        .maps
+        .iter()
+        .find(|m| m.item == item && m.sheet.as_deref() == Some(sheet))
         .or_else(|| {
             inputs
                 .maps
@@ -153,23 +104,18 @@ fn map_of<'a>(
         })
 }
 
-fn content_of<'a>(
-    inputs: &'a PdfInputs,
-    page: Option<usize>,
-    sheet: &str,
-    item: &str,
-) -> Option<&'a MapContent> {
-    map_of(inputs, page, sheet, item).map(|m| &m.content)
+fn content_of<'a>(inputs: &'a PdfInputs, sheet: &str, item: &str) -> Option<&'a MapContent> {
+    map_of(inputs, sheet, item).map(|m| &m.content)
 }
 
 /// The text every page writes, by face: the sheets', the maps' and the empty maps' “harita”.
-fn usage_of(lists: &[Listed], inputs: &PdfInputs) -> Result<Usage> {
+fn usage_of(lists: &[DisplayList], inputs: &PdfInputs) -> Result<Usage> {
     let mut u = Usage::default();
     for l in lists {
         for p in &l.prims {
             match p {
                 Prim::Text(t) => u.add(&t.font, t.weight, t.italic, &t.text),
-                Prim::Map(m) => match content_of(inputs, l.page, &l.sheet, &m.item) {
+                Prim::Map(m) => match content_of(inputs, &l.sheet, &m.item) {
                     Some(MapContent::Vector(v)) if m.view.center.is_some() => {
                         for layer in &v.layers {
                             for t in &layer.texts {
@@ -345,7 +291,7 @@ pub(super) fn document_audited(
 
     // The pictures, each once, in the order the pages first show them.
     let mut images: BTreeMap<String, Option<(String, Ref)>> = BTreeMap::new();
-    let mut rasters: BTreeMap<(String, Option<usize>, String), (String, Ref)> = BTreeMap::new();
+    let mut rasters: BTreeMap<(String, String), (String, Ref)> = BTreeMap::new();
     let mut layers: BTreeMap<String, (String, Ref)> = BTreeMap::new();
     let mut layer_order: Vec<(Ref, String)> = Vec::new();
     for l in &lists {
@@ -374,9 +320,9 @@ pub(super) fn document_audited(
                     });
                     images.insert(i.asset.clone(), named);
                 }
-                Prim::Map(m) => match content_of(inputs, l.page, &l.sheet, &m.item) {
+                Prim::Map(m) => match content_of(inputs, &l.sheet, &m.item) {
                     Some(MapContent::Raster(r))
-                        if !rasters.contains_key(&(l.sheet.clone(), l.page, m.item.clone())) =>
+                        if !rasters.contains_key(&(l.sheet.clone(), m.item.clone())) =>
                     {
                         let pic = picture(&r.png).ok_or_else(|| {
                     SheetError::at(
@@ -388,7 +334,7 @@ pub(super) fn document_audited(
                         cmyk_refused(&pic, options.pdfa, &m.item)?;
                         let id = write_picture(&mut doc, &pic);
                         rasters.insert(
-                            (l.sheet.clone(), l.page, m.item.clone()),
+                            (l.sheet.clone(), m.item.clone()),
                             (format!("Im{}", images.len() + rasters.len() + 1), id),
                         );
                     }
@@ -470,7 +416,7 @@ pub(super) fn document_audited(
                         page.image(i, named.map(|(n, r)| (n.as_str(), *r)));
                     }
                     Prim::Map(m) => {
-                        match content_of(inputs, l.page, &l.sheet, &m.item) {
+                        match content_of(inputs, &l.sheet, &m.item) {
                             Some(MapContent::Vector(v)) => {
                                 maps::vector(
                                     &mut page,
@@ -481,7 +427,7 @@ pub(super) fn document_audited(
                                 );
                             }
                             Some(MapContent::Raster(_)) => {
-                                match rasters.get(&(l.sheet.clone(), l.page, m.item.clone())) {
+                                match rasters.get(&(l.sheet.clone(), m.item.clone())) {
                                     Some((n, r)) => maps::raster(&mut page, m, (n.as_str(), *r)),
                                     None => maps::placeholder(&mut page, m),
                                 }
@@ -489,8 +435,8 @@ pub(super) fn document_audited(
                             None => maps::placeholder(&mut page, m),
                         }
                         if options.geo && inputs.crs.is_some() {
-                            let host = map_of(inputs, l.page, &l.sheet, &m.item)
-                                .and_then(|x| x.corners.as_ref());
+                            let host =
+                                map_of(inputs, &l.sheet, &m.item).and_then(|x| x.corners.as_ref());
                             if let Some(v) =
                                 geo::viewport_plotted(l.size.height, m, tm, host, plot.as_ref())
                             {
@@ -684,46 +630,13 @@ pub(super) fn document_audited(
     let id = digest.finalize()[..16].to_vec();
 
     let meta = meta_of(book, inputs, sheets);
-    // An atlas's pages that are not its pages from the first on (an update holding the changed ones, docs/adr/4400):
-    // each page labelled by its own number, as a viewer then shows it.
-    let numbers: Vec<i32> = lists
-        .iter()
-        .filter_map(|l| {
-            let page = inputs.atlas.as_ref().and_then(|a| a.pages.get(l.page?))?;
-            i32::try_from(page.atlas.index).ok()
-        })
-        .collect();
-    let labelled =
-        numbers.len() == lists.len() && numbers.iter().enumerate().any(|(k, n)| *n != k as i32 + 1);
-    let labels: Vec<(i32, Ref, i32)> = if labelled {
-        numbers
-            .iter()
-            .enumerate()
-            .map(|(k, n)| (k as i32, doc.alloc(), *n))
-            .collect()
-    } else {
-        Vec::new()
-    };
     let mut pdf = Pdf::new();
     pdf.set_version(1, 7);
     pdf.set_file_id((id.clone(), id));
     pdf.extend(&doc.chunk);
-    for (_, r, n) in &labels {
-        pdf.indirect(*r)
-            .start::<pdf_writer::writers::PageLabel>()
-            .style(pdf_writer::types::NumberingStyle::Arabic)
-            .offset(*n);
-    }
     {
         let mut cat = pdf.catalog(catalog);
         cat.pages(tree);
-        if !labels.is_empty() {
-            let mut tree = cat.page_labels();
-            let mut nums = tree.nums();
-            for (k, r, _) in &labels {
-                nums.insert(*k, *r);
-            }
-        }
         if let Some((metadata, profile)) = archive {
             cat.metadata(metadata);
             cat.output_intents()

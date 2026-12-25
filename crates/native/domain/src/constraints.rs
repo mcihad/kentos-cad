@@ -4,7 +4,7 @@
 //!
 //! The rules (`constraints_problem`) hold after every edit: a set whose ids repeat, whose rules name parts that do
 //! not fit them or objects the drawing does not hold, or whose parameters do not parse or read each other round is
-//! refused with nothing changed. A step that deletes a constrained object takes its constraints with it (AutoCAD's
+//! refused with nothing changed. A step that deletes a constrained object takes its constraints with it (the
 //! rule; `follow_constraints`), and a dimension's parameter with its constraint unless another parameter reads it.
 //!
 //! The contract's rules read as the core solver's (`core_rule`) here, once, for the commands and the document alike.

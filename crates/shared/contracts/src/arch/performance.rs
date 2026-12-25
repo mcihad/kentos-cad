@@ -1,4 +1,4 @@
-//! Yangın, performans ve malzeme bilgisi (docs/adr/8068; plan/bim-plan.md BIM-07; Dijital Proje Yön. EK-6 Tablo 6.3,
+//! Yangın, performans ve malzeme bilgisi (docs/adr/8068; Dijital Proje Yön. EK-6 Tablo 6.3,
 //! 6.7, 6.16, 6.25, 6.52, 6.56, 6.61, 6.66): what the author declares and the IFC model carries. A value is never a
 //! default: what is not declared is absent and counted missing (a file never says an empty word for it).
 //!
@@ -13,8 +13,6 @@
 //!   material; the building's on the project's architecture settings (`performance`).
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 /// The longest declared word, in characters (an IFC label is 255; a class is a few).
 pub const MAX_DECLARED: usize = 64;
@@ -23,7 +21,6 @@ pub const MAX_BASIS_NAME: usize = 128;
 
 /// Where a declared value comes from.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(tag = "kind", rename_all = "camelCase", deny_unknown_fields)]
 pub enum DeclaredBasis {
@@ -34,7 +31,6 @@ pub enum DeclaredBasis {
         name: String,
         /// `YYYY-MM-DD`.
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(feature = "ts", ts(optional))]
         #[cfg_attr(feature = "schema", schemars(regex(pattern = r"^\d{4}-\d{2}-\d{2}$")))]
         date: Option<String>,
     },
@@ -148,7 +144,6 @@ fn is_day(s: &str) -> bool {
 
 /// A declared word and its basis.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Declared {
@@ -201,7 +196,6 @@ fn capital(s: &str) -> String {
 
 /// A declared emergency exit role and its basis.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct DeclaredExit {
@@ -217,18 +211,15 @@ pub const MAX_SHAFT_VENT: f64 = 100.0;
 /// "kuyu alanının 0.025 katı kadar bir havalandırma ve dumandan arındırma bacası bulundurulur veya kuyular
 /// basınçlandırılır"): one of the shaft's rooms says it for the whole shaft.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct DeclaredShaftVent {
     /// The vent's free area, m²; absent when the shaft is pressurised instead.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "area")))]
     pub area: Option<f64>,
     /// The shaft is pressurised (62/4's other way).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(optional, as = "Option<bool>"))]
     pub pressurized: bool,
     pub basis: DeclaredBasis,
 }
@@ -262,7 +253,6 @@ impl DeclaredShaftVent {
 
 /// A declared load-bearing role and its basis (docs/adr/8090; EK-6 `Pset_WallCommon.LoadBearing`, BYKHY Ek-3/B 2).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct DeclaredBearing {
@@ -274,7 +264,6 @@ pub struct DeclaredBearing {
 /// A declared exterior role and its basis (docs/adr/8124; EK-6 `IsExternal` of a wall, a slab): what changes the
 /// drawing's own reading, a wall on its storey's outline or a balcony's or a terrace's slab being outside.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct DeclaredExternal {
@@ -287,7 +276,6 @@ pub struct DeclaredExternal {
 /// REI 120, each side): the regulation does not define a protected shaft, the designer says which is. One of the
 /// shaft's rooms says it for the whole shaft through the storeys.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct DeclaredProtected {
@@ -299,7 +287,6 @@ pub struct DeclaredProtected {
 /// A wall's or a slab's declared fire stop (yangın kesici) role and its basis (docs/adr/8136; BYKHY 4/pp: an element,
 /// horizontal or vertical, stopping fire and smoke spreading for a set time; Ek-3/B 10: EI 30, each side).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct DeclaredFireStop {

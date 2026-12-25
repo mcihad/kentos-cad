@@ -1,17 +1,13 @@
-//! Öznitelikler's Ekler and Eylemler (docs/adr/0225 §2, §4; the web's
-//! `ui/properties/attachmentRows.ts`): with one object selected, a row each
+//! Öznitelikler's Ekler (docs/adr/0225 §2, §4): with one object selected, a row each
 //! attachment (its kind and number, its name, a photo's picture or its
 //! kind's icon, which opens it, and its menu: Görüntüle or Aç, Düzenle…, Göm
 //! for a linked photo, Kaldır; its note under it), then Ekle with Dosya
-//! ekle… and Adres ekle…; on a locked layer only opening. Then a row each
-//! action of the object's layer: its name, its target filled for the object,
-//! Aç and Kopyala in its menu; a broken template's error under it.
+//! ekle… and Adres ekle…; on a locked layer only opening.
 
 use std::borrow::Cow;
 
 use kentos_commands::AttachmentKind;
 use kentos_domain::Slot;
-use kentos_expression::template::TargetKind;
 
 use super::{Choice, Editor, Row, Section, Thumb};
 use crate::app::{App, Message};
@@ -21,8 +17,8 @@ fn attachment(e: Event) -> Message {
     Message::Attachment(e)
 }
 
-/// The sections of the object at `slot`: Ekler (none on a locked layer
-/// without attachments) and Eylemler (none without actions).
+/// The section of the object at `slot`: Ekler (none on a locked layer
+/// without attachments).
 pub(crate) fn sections(app: &App, slot: Slot) -> Vec<Section> {
     let Some(doc) = &app.document else {
         return Vec::new();
@@ -154,60 +150,6 @@ pub(crate) fn sections(app: &App, slot: Slot) -> Vec<Section> {
             } else {
                 Cow::Borrowed("Ekler")
             },
-            rows,
-        });
-    }
-    let actions = app.object_actions(e, None);
-    if !actions.is_empty() {
-        let mut rows = Vec::new();
-        for (i, a) in actions.into_iter().enumerate() {
-            let mut items = vec![Choice::Action {
-                label: "Aç",
-                icon: "externalOpen",
-                message: a.error.is_none().then(|| {
-                    Message::Cad(crate::cad::Event::InfoCard(
-                        crate::info_card::Event::Action(slot, i),
-                    ))
-                }),
-            }];
-            if let Some(target) = a.target.clone().filter(|t| !t.is_empty()) {
-                items.push(Choice::Action {
-                    label: "Kopyala",
-                    icon: "copy",
-                    message: Some(Message::Cad(crate::cad::Event::InfoCard(
-                        crate::info_card::Event::Copy(target),
-                    ))),
-                });
-            }
-            rows.push(Row {
-                editor: Some(Editor::Select {
-                    text: a
-                        .target
-                        .clone()
-                        .unwrap_or_else(|| "Şablon bozuk".to_owned()),
-                    swatch: None,
-                    icon: Some(if a.kind == TargetKind::File {
-                        "document"
-                    } else {
-                        "externalOpen"
-                    }),
-                    items,
-                }),
-                ..Row::text(
-                    a.name.clone(),
-                    a.target.clone().unwrap_or_else(|| "—".to_owned()),
-                )
-            });
-            if let Some(error) = &a.error {
-                rows.push(Row {
-                    warn: true,
-                    ..Row::note(error)
-                });
-            }
-        }
-        out.push(Section {
-            id: "actions".into(),
-            title: Cow::Borrowed("Eylemler"),
             rows,
         });
     }

@@ -50,7 +50,7 @@
 ## 1.0.46 — 16 Kasım 2026
 
 - "Alandaki yapılar" paneli (Vitrin › Panel): Alan alanı bir şekil seçicisi (`shapePicker`, `"shape": "polygon"`):
-  Haritada çiz'e basıp alan çizilir (kenetlenir; Enter ya da çift tık bitirir, Esc vazgeçer), alan alanın yanında köşe
+  Çizimde çiz'e basıp alan çizilir (kenetlenir; Enter ya da çift tık bitirir, Esc vazgeçer), alan alanın yanında köşe
   sayısı ve büyüklüğüyle yazılır, ✕ bırakır. Alan çizilince ve "Yalnızca tamamı içinde kalanlar" değişince
   `alandaki-yapilar` komutu alana giren yapıları, içinde kalan taban alanı ve payıyla listeler (komut alanı GeoJSON
   olarak alır, shapely ile okur).
@@ -68,8 +68,8 @@
 
 ## 1.0.43 — 16 Kasım 2026
 
-- "Yakın yapılar" paneli (Vitrin › Panel): Nokta alanı bir nokta seçicisi (`pointPicker`): Haritadan seç'e basıp
-  haritada gösterilir (kenetlenir) ya da x, y yazılır; nokta değişince ve Bul'a basınca `yakin-yapilar` komutu o
+- "Yakın yapılar" paneli (Vitrin › Panel): Nokta alanı bir nokta seçicisi (`pointPicker`): Çizimden seç'e basıp
+  çizimde gösterilir (kenetlenir) ya da x, y yazılır; nokta değişince ve Bul'a basınca `yakin-yapilar` komutu o
   noktaya Uzaklık içindeki yapıları yakından uzağa listeler (shapely ile uzaklık; satıra tıklamak yapıyı gösterir).
   Nokta ile Uzaklık bir satırda (`row`).
 

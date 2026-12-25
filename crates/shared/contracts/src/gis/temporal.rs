@@ -2,7 +2,7 @@
 //! layer's time setting (which attributes hold its objects' start and end, a
 //! key for comparing versions, Birikimli), a group made a scenario, and a
 //! scenario layer standing for a base layer (`replaces`). The rules here are
-//! the readers', the commands' and the server's.
+//! the readers' and the commands'.
 
 use serde::{Deserialize, Serialize};
 
@@ -12,29 +12,6 @@ use crate::layer::{LayerNode, LayerNodeType};
 pub const TIME_FIELD_MAX: usize = 64;
 /// The longest scenario note.
 pub const SCENARIO_NOTE_MAX: usize = 500;
-/// The longest scenario name (Senaryo oluştur).
-pub const SCENARIO_NAME_MAX: usize = 80;
-
-/// A question's time (docs/adr/0595 §1, 0646 §2: an export's too): the valid time at an instant (`at`) or over a period [`from`, `to`), the day
-/// known (`knownAt`); the moments as `cad.time.query` reads them. A layer with time settings gives its fields; a table
-/// (or a layer without them) names them in `fields`.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct QueryTime {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub at: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub from: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub to: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub known_at: Option<String>,
-    /// The fields holding the times, as a layer's time settings name them; none: the layer's own.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub fields: Option<LayerTime>,
-}
-
 /// A layer's time setting (docs/adr/0210 §2): its objects' start (or
 /// moment) and end are the values of these attributes.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -254,34 +231,6 @@ pub fn scenarios_problem(tree: &[LayerNode]) -> Option<String> {
     walk(tree, tree, None, &mut Vec::new())
 }
 
-/// The base layers a scenario group stands in for (its layers' `replaces`
-/// that name a base layer of `tree`), each with the scenario layer, in the tree's order.
-pub fn scenario_pairs<'a>(
-    tree: &'a [LayerNode],
-    scenario: &'a LayerNode,
-) -> Vec<(&'a str, &'a str)> {
-    fn base(nodes: &[LayerNode], id: &str, inside: bool) -> bool {
-        nodes.iter().any(|n| {
-            (n.id == id && !inside && n.kind == LayerNodeType::Layer)
-                || base(&n.children, id, inside || n.scenario.is_some())
-        })
-    }
-    fn walk<'a>(tree: &[LayerNode], nodes: &'a [LayerNode], out: &mut Vec<(&'a str, &'a str)>) {
-        for n in nodes {
-            if let Some(t) = &n.replaces
-                && n.kind == LayerNodeType::Layer
-                && base(tree, t, false)
-            {
-                out.push((t.as_str(), n.id.as_str()));
-            }
-            walk(tree, &n.children, out);
-        }
-    }
-    let mut out = Vec::new();
-    walk(tree, &scenario.children, &mut out);
-    out
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -336,7 +285,6 @@ mod tests {
         group.scenario = Some(ScenarioInfo::default());
         let tree = vec![group.clone(), node("yol", LayerNodeType::Layer, Vec::new())];
         assert_eq!(scenarios_problem(&tree), None);
-        assert_eq!(scenario_pairs(&tree, &tree[0]), [("yol", "yol-a")]);
         let mut twice = group.clone();
         let mut again = copy.clone();
         again.id = "yol-b".into();
@@ -346,7 +294,6 @@ mod tests {
         // A base layer gone is no fault: the scenario layer stands for nothing.
         let gone = vec![group];
         assert_eq!(scenarios_problem(&gone), None);
-        assert!(scenario_pairs(&gone, &gone[0]).is_empty());
         let mut outside = node("x", LayerNodeType::Layer, Vec::new());
         outside.replaces = Some("yol".into());
         assert!(

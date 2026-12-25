@@ -40,7 +40,7 @@ mod wall;
 use crate::app::Message;
 use crate::document::Document;
 use crate::selecting::kind_title;
-pub(super) use dimension::is_y_axis;
+pub(super) use dimension::is_east_axis;
 
 /// The colours the panel offers.
 use crate::ribbon_panels::{DRAW_COLORS, weight_text as weight_label};
@@ -259,19 +259,6 @@ pub(crate) fn layer_path(layers: &LayerTree, id: &str) -> String {
     names.join(" / ")
 }
 
-/// The rows only some programs show (module_surfaces.rs; kentos-cad every one).
-#[derive(Clone, Copy, Debug)]
-pub(crate) struct Shown {
-    /// The drawing's coordinate system with nothing selected: a map's programs'.
-    pub crs: bool,
-    /// A polyline's Genişlik (docs/adr/0258): not a GIS's.
-    pub widths: bool,
-    /// An area's Maske (docs/adr/0310 §5): not a GIS's.
-    pub mask: bool,
-    /// A polyline's Mahal ayırıcı (docs/adr/0679): KentOS Mimari's.
-    pub separators: bool,
-}
-
 /// What a kind's rows read besides the object (`entity_sections`' measures and editors): the kinds whose rows have
 /// their own file (wall.rs, space.rs, slab.rs, opening.rs) take it.
 #[derive(Clone, Copy)]
@@ -298,7 +285,7 @@ impl Kit<'_> {
     }
 
     pub(super) fn len(&self, label: &'static str, value: f64) -> Row {
-        Row::figure(axis_named(label, self.f.axes), self.f.length_bare(value))
+        Row::figure(label, self.f.length_bare(value))
     }
 
     /// Lengths in the project's unit: a local project's millimetres (docs/adr/0165 §2).
@@ -344,12 +331,11 @@ pub(super) fn locked_words(total: usize, locked: usize) -> Option<Cow<'static, s
     })
 }
 
-/// What the panel shows for this selection, the rows `shown` says.
+/// What the panel shows for this selection.
 pub(crate) fn panel(
     doc: &Document,
     selected: &[Slot],
     totals: impl Fn(&[Slot]) -> (f64, f64),
-    shown: Shown,
 ) -> Panel {
     let objects: Vec<&Entity> = selected.iter().filter_map(|s| doc.model.get(*s)).collect();
     let layers = doc.model.layers();
@@ -358,7 +344,7 @@ pub(crate) fn panel(
             summary: Summary::Empty,
             meta: None,
             notice: None,
-            sections: std::iter::once(document_section(doc, shown.crs))
+            sections: std::iter::once(document_section(doc))
                 .chain(zoning_section(doc))
                 .collect(),
             types: Vec::new(),
@@ -367,9 +353,9 @@ pub(crate) fn panel(
         [one] => {
             let base = one.base();
             let locked = layers.is_locked(&base.layer_id);
-            let mut sections = entity_sections(doc, one, shown, locked);
+            let mut sections = entity_sections(doc, one, locked);
             if locked {
-                super::arrange::hold(&mut sections, &entity_sections(doc, one, shown, false));
+                super::arrange::hold(&mut sections, &entity_sections(doc, one, false));
             }
             Panel {
                 summary: Summary::One {
@@ -406,12 +392,9 @@ pub(crate) fn panel(
                 .iter()
                 .filter(|e| layers.is_locked(&e.base().layer_id))
                 .count();
-            let mut sections = many_sections(doc, many, totals, shown, true);
+            let mut sections = many_sections(doc, many, totals, true);
             if locked == many.len() {
-                super::arrange::hold(
-                    &mut sections,
-                    &many_sections(doc, many, totals, shown, false),
-                );
+                super::arrange::hold(&mut sections, &many_sections(doc, many, totals, false));
             }
             Panel {
                 summary: Summary::Many {
@@ -465,26 +448,3 @@ use annotation::*;
 
 mod many;
 use many::*;
-
-/// A row's name for a point's east or north value in the project's axes (UR-009): the rows are written in a CBS
-/// project's (`Başlangıç Y` the east value); a CAD project names the east value X and the north Y.
-fn axis_named(label: &'static str, axes: kentos_interaction::Axes) -> &'static str {
-    if axes != kentos_interaction::Axes::Cad {
-        return label;
-    }
-    match label {
-        "Başlangıç Y" => "Başlangıç X",
-        "Başlangıç X" => "Başlangıç Y",
-        "Bitiş Y" => "Bitiş X",
-        "Bitiş X" => "Bitiş Y",
-        "Merkez Y" => "Merkez X",
-        "Merkez X" => "Merkez Y",
-        "Geçtiği nokta Y" => "Geçtiği nokta X",
-        "Geçtiği nokta X" => "Geçtiği nokta Y",
-        "Ölçülen Y" => "Ölçülen X",
-        "Ölçülen X" => "Ölçülen Y",
-        "Konum Y" => "Konum X",
-        "Konum X" => "Konum Y",
-        other => other,
-    }
-}

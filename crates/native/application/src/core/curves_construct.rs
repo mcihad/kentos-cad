@@ -43,7 +43,7 @@ use crate::dimension_create::{object, point_of};
 
 /// Two points closer than this are one place, metres.
 const SAME: f64 = 1e-9;
-/// The largest rotation of an ellipse's first axis (AutoCAD's 89.4°).
+/// The largest rotation of an ellipse's first axis (89.4°).
 pub const MAX_ROTATION: f64 = (89.4 * PI) / 180.0;
 
 /// Checks `input` against the document.

@@ -7,20 +7,16 @@ rust-version.workspace = true
 publish.workspace = true
 
 # Pure dependencies only: this crate never reaches for the file system, the
-# network or a runtime (CLAUDE.md §14). rust_decimal carries exact decimals
-# for the numeric policy (§23); libm gives every platform the same
+# network or a runtime (CLAUDE.md §14). libm gives every platform the same
 # transcendental functions (§23.4). geographiclib-rs gives geodesics and their
 # polygons' areas on the ellipsoid (docs/adr/0171). Objects cross a host's
 # boundary through the crate's own small JSON module (api/json.rs,
 # docs/adr/0008); serde is only for the tests.
 [dependencies]
-# Bytes and text as files write them: XML escaping, base64 (plan/bakim.md BK-52).
-kentos-codec = { path = "../codec" }
 # The numeric base (docs/adr/9403): the correctly rounded functions the core computes with.
 kentos-num = { path = "../num" }
 # The one linear algebra base (docs/adr/9406): the plane's and space's vectors, matrices and solvers.
 kentos-linalg = { path = "../linalg" }
-rust_decimal = { workspace = true }
 libm = { workspace = true }
 geographiclib-rs = { workspace = true }
 # The plot's OpenType shaper; pure Rust.

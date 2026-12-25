@@ -1,6 +1,6 @@
 # Büyük karma 2B çizim: uzun çizgilerin uzak düzeyleri ve tekerlekte tutulan yazı (6 Kasım 2026)
 
-`plan/cad-advanced.md` CAD-ADV-19, [ADR 1064](../adr/1064-far-view-line-levels-and-held-text.md). Ölçüm düzeni ve
+`plan/cad-advanced.md` CAD-ADV-19, [ADR 1064](../adr/render.md). Ölçüm düzeni ve
 veri seti ADR 1062'ninkidir. Ham veri: [önce](large-desktop-adr1064-once-2026-11-06.json) (`main`'in `3e5087350`
 ikilisi: ADR 1063'ün çizimi, örnekleme ve eğri düzeyleri açık), [sonra](large-desktop-adr1064-sonra-2026-11-06.json)
 (bu dalın ikilisi, uygulamanın kendi ayarı: üç kısayol açık, tekerlekte yazı yerleştiği boyda). İkisi aynı makinede arka

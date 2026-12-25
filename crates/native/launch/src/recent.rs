@@ -1,20 +1,15 @@
 //! Drawings opened or saved lately (Son dosyalar), newest first: the KentOS
-//! program's start screen and application menu show them, and so does KentOS
-//! Launcher (docs/adr/0800), which is why the list lives here and not in the
-//! desktop program. The program keeps the paths in a small file of its own,
+//! program's start screen and application menu show them. The program keeps the paths in a small file of its own,
 //! `son-dosyalar.json` in the user's state folder
 //! ([`Folder::State`](crate::folders::Folder::State)): history the program keeps, not
 //! a setting and not the drawing, and nothing of the drawing itself. The
 //! file is written whole and renamed into place, so a crash leaves the old
-//! list or the new one. Each file may name the module it was worked in
-//! (docs/adr/0801); a list written before modules reads the same, without.
+//! list or the new one.
 
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
-
-use crate::Module;
 
 /// Files kept.
 const MAX: usize = 10;
@@ -31,9 +26,6 @@ pub struct Recent {
     pub at: u64,
     /// A line about it as it was then: objects and coordinate system.
     pub info: String,
-    /// The module it was worked in, when known (docs/adr/0801).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub module: Option<Module>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -83,11 +75,6 @@ impl RecentFiles {
 
     /// Puts a file first (or moves it there) with a line about it.
     pub fn add(&mut self, path: &Path, info: String) {
-        self.add_in(path, info, None);
-    }
-
-    /// [`add`](Self::add) with the module the file was worked in.
-    pub fn add_in(&mut self, path: &Path, info: String, module: Option<Module>) {
         let name = path.file_name().map_or_else(
             || path.display().to_string(),
             |n| n.to_string_lossy().into_owned(),
@@ -100,7 +87,6 @@ impl RecentFiles {
                 name,
                 at: now_ms(),
                 info,
-                module,
             },
         );
         self.list.truncate(MAX);
@@ -198,31 +184,17 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    /// A list an older version wrote, each file naming the program it was worked in, reads the same.
     #[test]
-    fn a_module_is_kept_and_a_list_without_modules_still_reads() {
+    fn a_list_that_names_programs_still_reads() {
         let dir = scratch("module");
         std::fs::create_dir_all(&dir).expect("a folder");
         std::fs::write(
             dir.join(FILE),
-            r#"{"format":"kentos.recent-files","version":1,"files":[{"path":"/a/eski.kcad","name":"eski.kcad","at":1,"info":"2 nesne"}]}"#,
+            r#"{"format":"kentos.recent-files","version":1,"files":[{"path":"/a/eski.kcad","name":"eski.kcad","at":1,"info":"2 nesne","module":"harita"}]}"#,
         )
         .expect("written");
-        let mut recent = RecentFiles::open(&dir);
-        assert_eq!(recent.list()[0].module, None, "an old list reads");
-        recent.add_in(
-            &dir.join("bina.kcad"),
-            "4 nesne".into(),
-            Some(Module::Architecture),
-        );
-        let text = std::fs::read_to_string(dir.join(FILE)).expect("read");
-        assert!(text.contains("\"module\": \"mimari\""), "{text}");
-        assert!(
-            !text.contains("\"module\": null"),
-            "none is not written: {text}"
-        );
-        let again = RecentFiles::open(&dir);
-        assert_eq!(again.list()[0].module, Some(Module::Architecture));
-        assert_eq!(again.list()[1].module, None);
+        assert_eq!(RecentFiles::open(&dir).list()[0].name, "eski.kcad");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

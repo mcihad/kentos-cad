@@ -1,4 +1,4 @@
-//! A number field's units (plan/eklenti.md ADIM 22, the inventory's "birim seçici"; docs/adr/8057 §64): `units` names
+//! A number field's units (the inventory's "birim seçici"; docs/adr/8057 §64): `units` names
 //! the units the user may type the number in besides the field's own, as KentOS's number fields take them (0,03 km,
 //! 2 dönüm, 1 m + 20 cm). The field's `unit` is the one the code gets, written after the number; its `value`, `min`,
 //! `max` and `step` are in it. The code never converts: 0,03 km typed is 30 m given.

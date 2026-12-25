@@ -81,17 +81,12 @@ mod temporary_scenes;
 #[path = "tests/block_scenes.rs"]
 mod block_scenes;
 #[cfg(test)]
-#[path = "tests/centerline_scenes.rs"]
-mod centerline_scenes;
 #[cfg(test)]
 #[path = "tests/cleanup_scenes.rs"]
 mod cleanup_scenes;
 #[cfg(test)]
 #[path = "tests/clipboard_scenes.rs"]
 mod clipboard_scenes;
-#[cfg(test)]
-#[path = "tests/coordinate_scenes.rs"]
-mod coordinate_scenes;
 #[cfg(test)]
 #[path = "tests/curve_edit_scenes.rs"]
 mod curve_edit_scenes;
@@ -147,20 +142,9 @@ mod select_typed_tests;
 #[path = "tests/edge_shift_bond_scenes.rs"]
 mod edge_shift_bond_scenes;
 #[cfg(test)]
-#[path = "tests/edge_shift_junction_scenes.rs"]
-mod edge_shift_junction_scenes;
-#[cfg(test)]
-#[path = "tests/topology_inner_scenes.rs"]
-mod topology_inner_scenes;
 #[cfg(test)]
 #[path = "tests/grip_z_tests.rs"]
 mod grip_z_tests;
-#[cfg(test)]
-#[path = "tests/draw_z_setting_tests.rs"]
-mod draw_z_setting_tests;
-#[cfg(test)]
-#[path = "tests/arc_join_scenes.rs"]
-mod arc_join_scenes;
 #[cfg(test)]
 #[path = "tests/elevation_scenes.rs"]
 mod elevation_scenes;
@@ -222,20 +206,11 @@ mod inspector_screens;
 #[path = "tests/dialog_size_tests.rs"]
 mod dialog_size_tests;
 #[cfg(test)]
-#[path = "tests/scene3d_window_tests.rs"]
-mod scene3d_window_tests;
-#[cfg(test)]
 #[path = "tests/room_emsal_tests.rs"]
 mod room_emsal_tests;
 #[cfg(test)]
 #[path = "tests/zones_tests.rs"]
 mod zones_tests;
-#[cfg(test)]
-#[path = "tests/zoning_parcel_tests.rs"]
-mod zoning_parcel_tests;
-#[cfg(test)]
-#[path = "tests/scale_summary_tests.rs"]
-mod scale_summary_tests;
 #[cfg(test)]
 #[path = "tests/view_tab_tests.rs"]
 mod view_tab_tests;
@@ -321,9 +296,6 @@ mod open_report_tests;
 #[path = "tests/selection_fit_tests.rs"]
 mod selection_fit_tests;
 #[cfg(test)]
-#[path = "tests/module_catalog_tests.rs"]
-mod module_catalog_tests;
-#[cfg(test)]
 #[path = "tests/scale_names_tests.rs"]
 mod scale_names_tests;
 #[cfg(test)]
@@ -338,9 +310,6 @@ mod nurbs_scenes;
 #[cfg(test)]
 #[path = "tests/offset_scenes.rs"]
 mod offset_scenes;
-#[cfg(test)]
-#[path = "tests/overlap_tests.rs"]
-mod overlap_tests;
 #[cfg(test)]
 #[path = "tests/parts_scenes.rs"]
 mod parts_scenes;
@@ -459,8 +428,6 @@ mod split_tests;
 #[path = "tests/split_wall_tests.rs"]
 mod split_wall_tests;
 #[cfg(test)]
-#[path = "tests/stationing_scenes.rs"]
-mod stationing_scenes;
 #[cfg(test)]
 #[path = "tests/style_scenes.rs"]
 mod style_scenes;
@@ -534,9 +501,6 @@ mod wall_height_tests;
 #[path = "tests/large_scenes.rs"]
 mod large_scenes;
 #[cfg(test)]
-#[path = "tests/topology_tests.rs"]
-mod topology_tests;
-#[cfg(test)]
 #[path = "tests/transparent_tests.rs"]
 mod transparent_tests;
 #[cfg(test)]
@@ -578,9 +542,6 @@ pub mod opening_scenes;
 #[cfg(test)]
 #[path = "tests/derived_elevation_scenes.rs"]
 mod derived_elevation_scenes;
-#[cfg(test)]
-#[path = "tests/draw_z_scenes.rs"]
-mod draw_z_scenes;
 #[cfg(test)]
 #[path = "tests/axis_z_scenes.rs"]
 mod axis_z_scenes;

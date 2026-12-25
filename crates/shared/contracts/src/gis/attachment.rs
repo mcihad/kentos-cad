@@ -2,12 +2,10 @@
 //! carries, in their order: an embedded photo (a project library image, as
 //! a picture's, docs/adr/0192 §2), a linked file (its path) or a web
 //! address, each with its name and an optional note. The rules here are the
-//! readers', the commands' and the server's; whether an embedded photo's
+//! readers' and the commands'; whether an embedded photo's
 //! asset is in the project's library is the commands'.
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 /// The most attachments an object carries.
 pub const MAX_ATTACHMENTS: usize = 64;
@@ -32,7 +30,6 @@ pub enum AttachmentKind {
 /// One of an object's attachments: its name, its source (exactly one of
 /// `asset`, `file` and `url`) and an optional note.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct Attachment {
@@ -40,20 +37,16 @@ pub struct Attachment {
     pub name: String,
     /// Embedded: the project library's PNG or JPEG asset its bytes are.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub asset: Option<String>,
     /// Linked: a file's path, relative to the drawing's folder when it is
     /// relative.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub file: Option<String>,
     /// A web address (`http` or `https`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub url: Option<String>,
     /// A note shown with it (lines allowed).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub note: Option<String>,
 }
 

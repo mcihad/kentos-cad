@@ -1,7 +1,7 @@
 //! Kat planı paftaları (docs/adr/0718): one sheet per level of the project from one template, each map drawing its
 //! level (docs/adr/0716), every map on the same ground (the levels' objects' box, so the plans lie over each other on
 //! paper as they do in the building), numbered on from a first sheet number. A level a sheet's map shows already is
-//! left out unless asked again (Revit's New Plan, “Do not duplicate existing views”). The designer's Yeni ▾ and
+//! left out unless asked again. The designer's Yeni ▾ and
 //! `cad.sheets.levels` make the same operations.
 
 use std::collections::BTreeSet;

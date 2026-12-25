@@ -7,9 +7,25 @@
 use std::collections::HashMap;
 
 use super::data::{DataSet, EMPTY, Key, Read, Val, groups, top_scale};
-use super::fields::quartile;
 use super::ticks::sig4;
 use crate::ops::statistics::{Dec, compare, figures_of};
+
+/// The p-quartile (p = k/4) of exact values sorted ascending, all at
+/// `scale`: Hyndman and Fan's seventh definition, at `scale` + 2.
+fn quartile(sorted: &[i128], k: u32) -> Option<i128> {
+    let n = sorted.len();
+    if n == 0 {
+        return None;
+    }
+    let h4 = (n as u128 - 1) * u128::from(k);
+    let (i, rem) = ((h4 / 4) as usize, (h4 % 4) as i128);
+    let base = sorted[i].checked_mul(100)?;
+    if rem == 0 {
+        return Some(base);
+    }
+    let diff = sorted[i + 1].checked_sub(sorted[i])?;
+    base.checked_add(diff.checked_mul(25 * rem)?)
+}
 
 /// Most bars (the last “Diğer” when there are more categories).
 pub const MAX_BARS: usize = 30;

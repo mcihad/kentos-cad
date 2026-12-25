@@ -28,13 +28,13 @@ class _ConstructionsCreate(LocalCommand[ConstructionsCreate, EntitiesCreated, En
     verilen katmana ekler; geometriyi komut hesaplar: Paralel çizgi (eksenin iki yanı,
     isteğe bağlı eksen ya da koridor alanı), Dik in (noktalardan çizgiye ya da daireye
     dikler), Dik çık (dik ayak ve dik boyla), İki daireye teğet (tıklamalara en yakın
-    ortak teğet), Dördüncü köşe (nokta ya da paralelkenar alanı), Menzil halkaları
-    (aralık, sayı, ışın), Ara nokta (eşit parçalar, uzaklıklar ya da oranlar), Kesişim
-    noktası (iki uzaklık, iki doğrultu ya da iki doğru), yardımcı çizginin Açıortay'ı ve
-    Paralel'i. Uzaklıklar çizim biriminde, doğrultular kuzeyden saat yönünde radyan.
-    Teğeti ya da kesişimi olmayan yapım no_intersection, çakışan ya da aynı doğrudaki
-    noktalar degenerate_shape ile reddedilir. Araç, Python ve ajan aynı girdiye aynı
-    nesneleri alır; tek geri alma adımı, aracın adıyla.
+    ortak teğet), Dördüncü köşe (nokta ya da paralelkenar alanı), Ara nokta (eşit
+    parçalar, uzaklıklar ya da oranlar), Kesişim noktası (iki uzaklık, iki doğrultu ya
+    da iki doğru), yardımcı çizginin Açıortay'ı ve Paralel'i. Uzaklıklar çizim
+    biriminde, doğrultular kuzeyden saat yönünde radyan. Teğeti ya da kesişimi olmayan
+    yapım no_intersection, çakışan ya da aynı doğrudaki noktalar degenerate_shape ile
+    reddedilir. Araç, Python ve ajan aynı girdiye aynı nesneleri alır; tek geri alma
+    adımı, aracın adıyla.
     """
     __slots__ = ()
     id = "cad.constructions.create"
@@ -66,13 +66,12 @@ class _ConstructionsCreate(LocalCommand[ConstructionsCreate, EntitiesCreated, En
         komut hesaplar: Paralel çizgi (eksenin iki yanı, isteğe bağlı eksen ya da koridor
         alanı), Dik in (noktalardan çizgiye ya da daireye dikler), Dik çık (dik ayak ve dik
         boyla), İki daireye teğet (tıklamalara en yakın ortak teğet), Dördüncü köşe (nokta
-        ya da paralelkenar alanı), Menzil halkaları (aralık, sayı, ışın), Ara nokta (eşit
-        parçalar, uzaklıklar ya da oranlar), Kesişim noktası (iki uzaklık, iki doğrultu ya
-        da iki doğru), yardımcı çizginin Açıortay'ı ve Paralel'i. Uzaklıklar çizim
-        biriminde, doğrultular kuzeyden saat yönünde radyan. Teğeti ya da kesişimi olmayan
-        yapım no_intersection, çakışan ya da aynı doğrudaki noktalar degenerate_shape ile
-        reddedilir. Araç, Python ve ajan aynı girdiye aynı nesneleri alır; tek geri alma
-        adımı, aracın adıyla.
+        ya da paralelkenar alanı), Ara nokta (eşit parçalar, uzaklıklar ya da oranlar),
+        Kesişim noktası (iki uzaklık, iki doğrultu ya da iki doğru), yardımcı çizginin
+        Açıortay'ı ve Paralel'i. Uzaklıklar çizim biriminde, doğrultular kuzeyden saat
+        yönünde radyan. Teğeti ya da kesişimi olmayan yapım no_intersection, çakışan ya da
+        aynı doğrudaki noktalar degenerate_shape ile reddedilir. Araç, Python ve ajan aynı
+        girdiye aynı nesneleri alır; tek geri alma adımı, aracın adıyla.
 
         Args:
             doc: The drawing it works on.

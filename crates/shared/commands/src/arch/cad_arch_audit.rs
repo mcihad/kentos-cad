@@ -1,4 +1,4 @@
-//! Mimari denetim's query of the product command catalog (docs/adr/0703; plan/architecture.md ARCH-DOC-03): the
+//! Mimari denetim's query of the product command catalog (docs/adr/0703): the
 //! drawing's architectural problems in one list — walls that do not join or stop short of another, openings, spaces,
 //! dimensions, columns and view marks whose links broke, numbers given twice, objects without a level — each with what
 //! resolves it and, where one is plain, the command call that does (`fix`). It writes nothing; a list without findings
@@ -105,7 +105,7 @@ impl ArchAuditNature {
     }
 }
 
-/// A finding that is no failure (docs/adr/8078; plan/bim-plan.md BIM-13): the rule could not decide. A finding without
+/// A finding that is no failure (docs/adr/8078): the rule could not decide. A finding without
 /// one is a failure (kaldı); a rule that holds or does not apply says it in its summary, never as a finding.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]

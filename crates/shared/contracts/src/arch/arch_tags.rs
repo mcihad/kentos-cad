@@ -6,8 +6,6 @@
 //! place the object's kind has no value for writes nothing.
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 use crate::entity::{EntityBase, Vec2};
 
@@ -68,7 +66,6 @@ pub const TAG_SIZE_MM: f64 = 2.5;
 
 /// A tag's frame.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum TagShape {
@@ -167,7 +164,6 @@ pub fn needs_ellipse_tags(e: &crate::Entity) -> bool {
 
 /// Why a tag's words are no longer its object's.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum TagBreak {
@@ -183,7 +179,6 @@ impl TagBreak {
 
 /// A tag's own fields (docs/adr/0344 §1).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct TagFields {
@@ -194,45 +189,35 @@ pub struct TagFields {
     pub at: Vec2,
     /// Its template; absent: its object's kind's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub content: Option<String>,
     #[serde(default, skip_serializing_if = "is_circle")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<TagShape>", optional))]
     pub shape: TagShape,
     /// Its words' height on paper, millimetres; absent: 2.5.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "paper-mm")))]
     pub size: Option<f64>,
     /// A line from its frame to the point it ties to.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub leader: bool,
     /// Its words: its template filled with its object's values, which the document writes.
     #[serde(default, skip_serializing_if = "String::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<String>", optional))]
     pub text: String,
     /// The point of its object it ties to, which the document writes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub anchor: Option<Vec2>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub broken: Option<TagBreak>,
 }
 
 /// A tag (docs/adr/0344).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct TagEntity {
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub base: EntityBase,
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub tag: TagFields,
 }
 

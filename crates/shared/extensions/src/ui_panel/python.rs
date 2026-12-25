@@ -1,4 +1,4 @@
-//! `kentos.ui_panel`, the panel components' Python builders (plan/eklenti.md ADIM 22, PY-UI-02; docs/adr/8057 §34):
+//! `kentos.ui_panel`, the panel components' Python builders (docs/adr/8057 §34):
 //! made from the panel's JSON Schema ([`super::json_schema`]), so they never drift from the types KentOS reads a panel
 //! into. One function a component, its required keys in order and the rest by name (snake case), returning the
 //! component's JSON (`ui.text_field("onek", "Önek", value="Y-")`); a choice's options may be values alone. For a

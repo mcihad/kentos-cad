@@ -1,7 +1,7 @@
 //! The title block (antet): rows of cells by weight, a cell split into rows
 //! of its own where it spans its neighbours; each cell a small caption in
 //! its corner and a value under it (shrunk to fit, never cut), a signature
-//! place or a logo. One item, moved and resized whole (QGIS Q6).
+//! place or a logo. One item, moved and resized whole.
 
 use super::{Ctx, Note, Pen};
 use crate::kinds::*;

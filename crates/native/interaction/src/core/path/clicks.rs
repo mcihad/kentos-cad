@@ -90,7 +90,6 @@ impl Path {
             && let Some(way) = self.work.path(last, end, cx)
         {
             let corners = way.pts.get(1..).unwrap_or_default();
-            self.note_traced(corners, cx);
             self.pts.extend_from_slice(corners);
             self.bulges.extend_from_slice(&way.bulges);
             return;
@@ -152,7 +151,6 @@ impl Path {
         {
             let n = way.pts.len();
             let corners = way.pts.get(1..n - 1).unwrap_or_default();
-            self.note_traced(corners, cx);
             self.pts.extend_from_slice(corners);
             self.bulges
                 .extend_from_slice(way.bulges.get(..n - 2).unwrap_or_default());
@@ -189,28 +187,13 @@ impl Path {
         }];
         let length =
             measured_on_ellipsoid(&ray, false, cx).unwrap_or_else(|| f.length(dist(first, p)));
-        // The direction as the project's type reads it: a semt, or a CAD project's angle (docs/adr/0165 §4).
-        let mut text = format!(
+        let text = format!(
             "{}: {}, {} {}",
             self.pts.len() - 1,
             length,
             f.direction_name().to_lowercase(),
             f.direction(bearing_grad(first, p))
         );
-        // The ray's length in the second system's plane too, when it has one (docs/adr/0167 §2).
-        if let Some(second) = Second::of(cx.doc.settings()) {
-            let ray = Ring {
-                pts: Coords::plane(vec![first, p]),
-                bulges: None,
-            };
-            if let Ok(m) = second.measure(&[ray], false) {
-                text.push_str(&format!(
-                    " ({} düzleminde {})",
-                    second.short(),
-                    f.length(m.length)
-                ));
-            }
-        }
         cx.say(Level::Info, text);
         let rows: Vec<(String, String)> = self.pts[1..]
             .iter()
@@ -259,9 +242,9 @@ impl Path {
         cx.say(Level::Success, text);
         let (area, around) = area_and_perimeter(&rings, net_area(&region), perimeter(&region), cx);
         let mut m = crate::measured::area(cx.doc.settings(), &f, area, around);
-        m.rows.extend(second_rows(&rings, true, cx));
+        m.rows.extend(ground_rows(&rings, true, cx));
         *cx.measured = Some(m);
-        say_second(&rings, true, cx);
+        say_ground(&rings, true, cx);
         self.measured = Some(region);
     }
 
@@ -274,7 +257,6 @@ impl Path {
         match reshape_by::Target::of(slot, cx) {
             Ok(t) => {
                 self.reshape_target = Some(t);
-                self.z_mode = self.z_mode_now(cx);
                 cx.selection.set_hover(Some(slot));
             }
             Err(why) => cx.say(Level::Warn, why.unwrap_or(reshape_by::NO_OBJECT)),
@@ -292,7 +274,6 @@ impl Path {
                 t.nearer(p);
                 self.pts.push(t.end());
                 self.cont = Some(t);
-                self.z_mode = self.z_mode_now(cx);
                 cx.selection.set_hover(Some(slot));
             }
             Err(why) => cx.say(Level::Warn, why.unwrap_or(continuation::NO_OBJECT)),
@@ -358,7 +339,6 @@ impl Path {
             bulges: r.bulges.clone(),
             zs: None,
         };
-        let rules = points::area_rules(cx, &layer);
         let input = PolygonCreate {
             line_type: cx.draft.line_type,
             wipeout: None,
@@ -375,7 +355,6 @@ impl Path {
             expected_revision: None,
             label: cx.template_label(),
             symbol: cx.template_symbol(),
-            rules,
         };
         let group = cx.doc.begin_group(DRAW_AREA_LABEL);
         let result = polygon::execute(

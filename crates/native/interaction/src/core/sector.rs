@@ -124,7 +124,6 @@ impl Sector {
             label: cx.template_label(),
             symbol: cx.template_symbol(),
             expected_revision: None,
-            rules: None,
         }
     }
 
@@ -143,7 +142,6 @@ impl Sector {
             label: None,
             symbol: None,
             expected_revision: None,
-            rules: None,
         };
         shapes::sector_ring(&input).ok()
     }
@@ -162,9 +160,6 @@ impl Sector {
             return;
         }
         let input = Self::request(c, r, a0, end, cx);
-        let mut input = input;
-        let rules = points::area_rules(cx, &input.layer_id);
-        input.rules = rules;
         let mut write = |cx: &mut Context<'_>| {
             let result = shapes::execute_sector(
                 &mut ExecutionContext::with_store(cx.doc, cx.spatial.store()),

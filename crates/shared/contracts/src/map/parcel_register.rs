@@ -1,4 +1,4 @@
-//! The parcel register a drawing carries (docs/adr/4220; plan/map-cad.md MAP-08), apart from its areas: the documents
+//! The parcel register a drawing carries (docs/adr/4220), apart from its areas: the documents
 //! that made and closed parcels, each parcel as its document made it, and the boundaries the parcels share. A document
 //! (a deed, a plan, a survey) creates parcels and closes earlier ones, which stay as history; a parcel's boundaries are
 //! shared with its neighbours and close once no current parcel uses them.
@@ -33,9 +33,6 @@ pub const MAX_PARCEL_NAME: usize = 120;
 pub const MAX_PARCEL_LABEL: usize = 64;
 /// The most characters of a document's note.
 pub const MAX_PARCEL_NOTE: usize = 4000;
-/// Two bulges within this are one boundary's (docs/adr/2000's rule for the boundary graph).
-pub const BOUNDARY_BULGE_TOLERANCE: f64 = 1e-9;
-
 /// The most characters of an approval's number.
 pub const MAX_APPROVAL_REFERENCE: usize = 64;
 
@@ -296,13 +293,6 @@ impl ParcelRegister {
 
     pub fn parcel(&self, number: u32) -> Option<&RecordedParcel> {
         self.parcels.iter().find(|p| p.number == number)
-    }
-
-    /// The vertices and bulges of a ring as it runs its boundaries; none when a boundary is missing.
-    pub fn ring_path(&self, ring: &RecordedRing) -> Option<RingPath> {
-        let by: HashMap<u32, &RecordedBoundary> =
-            self.boundaries.iter().map(|b| (b.number, b)).collect();
-        ring_path_with(&by, ring)
     }
 }
 
@@ -757,15 +747,9 @@ mod tests {
     }
 
     #[test]
-    fn a_square_reads_and_its_ring_runs_its_boundaries() {
+    fn a_square_reads() {
         let r = square();
         assert_eq!(parcel_register_problem(&r), None);
-        let (pts, bulges) = r.ring_path(&r.parcels[0].rings[0]).unwrap();
-        assert_eq!(
-            pts,
-            vec![v(0.0, 0.0), v(10.0, 0.0), v(10.0, 10.0), v(0.0, 10.0)]
-        );
-        assert_eq!(bulges, vec![0.0; 4]);
     }
 
     #[test]

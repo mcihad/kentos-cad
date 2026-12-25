@@ -1,7 +1,6 @@
 //! Otopark ve sığınak hesapları (M36, docs/adr/8036): Otopark Yönetmeliği Ek-1 and Sığınak Yönetmeliği 7–8 read from the
 //! building program's units, live tables placed from Metraj ▾, and the Mevzuat group's findings.
 
-use kentos_launch::Module;
 use serde_json::{Value, json};
 
 use crate::app::{App, Message};
@@ -33,13 +32,10 @@ fn rect(x0: f64, y0: f64, x1: f64, y1: f64) -> Value {
 /// `flats` flats of 100 m² (a living room and a bedroom each) and, with `shop`, a 60 m² shop on Zemin kat; a 100 m²
 /// Otopark and a 25 m² Sığınak below them.
 fn building(flats: usize, shop: bool) -> App {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
+    let (mut app, _) = App::start_with(None,
         Settings::memory(),
         Recovery::off(),
     );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     run(

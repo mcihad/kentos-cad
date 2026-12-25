@@ -27,7 +27,7 @@ const CONTEXT_TABS: [&str; 5] = [
 /// The CAD ribbon's Mimari tab.
 fn mimari() -> &'static Tab {
     catalog()
-        .tabs_in(kentos_commands::Workspace::Cad)
+        .tabs()
         .find(|t| t.id == "arch")
         .expect("CAD's ribbon has Mimari")
 }
@@ -35,7 +35,7 @@ fn mimari() -> &'static Tab {
 /// The building's context tabs, as the CAD ribbon has them.
 fn context_tabs() -> Vec<&'static Tab> {
     catalog()
-        .contextual_in(kentos_commands::Workspace::Cad)
+        .contextual()
         .filter(|t| CONTEXT_TABS.contains(&t.id))
         .collect()
 }
@@ -71,20 +71,16 @@ fn places() -> Vec<(String, &'static str)> {
     out
 }
 
-/// The building's own tools and commands: on its tabs and on no other tab of any project type (Taşı and Kopyala are
+/// The building's own tools and commands: on its tabs and on no other tab (Taşı and Kopyala are
 /// every tab's; Duvar ölçüleri and Açıklık dağıt are Mimari's; Nesne özellikleri is a panel, not a tool).
 fn own() -> BTreeSet<&'static str> {
     let elsewhere: BTreeSet<&str> = catalog()
-        .every_tab()
+        .tabs()
         .filter(|t| t.id != "arch")
         .chain(
-            [
-                kentos_commands::Workspace::Cad,
-                kentos_commands::Workspace::Gis,
-            ]
-            .into_iter()
-            .flat_map(|mode| catalog().contextual_in(mode))
-            .filter(|t| !CONTEXT_TABS.contains(&t.id)),
+            catalog()
+                .contextual()
+                .filter(|t| !CONTEXT_TABS.contains(&t.id)),
         )
         .flat_map(|t| t.panels.iter().flat_map(|p| p.commands()))
         .collect();

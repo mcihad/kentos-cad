@@ -34,7 +34,7 @@ pub fn kind_icon(item: &Item) -> Icon {
         "picture" => icons::PICTURE,
         "shape" => icons::SHAPE,
         "line" => icons::LINE,
-        "table" | "attributeTable" => icons::TABLE,
+        "table" => icons::TABLE,
         "coordinateList" => icons::COORDINATES,
         "titleBlock" => icons::TITLE_BLOCK,
         "border" => icons::BORDER,
@@ -171,11 +171,11 @@ impl Designer {
             ]
             .spacing(8)
             .align_y(Center);
-            // The web's “Yeni sürüm var” badge in the sheets' list.
+            // “Yeni sürüm var”, the sheet's template's badge.
             if self.template_newer(s) {
                 line = line.push(label::caption("Yeni sürüm var").style(style::text::info));
             }
-            // “Ad ver”: the name is a box in place, as in the web's list.
+            // “Ad ver”: the name is a box in place.
             if let Some(Renaming::Sheet(id, name)) = &self.renaming
                 && *id == s.id
             {

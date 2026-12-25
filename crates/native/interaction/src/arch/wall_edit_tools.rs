@@ -1,4 +1,4 @@
-//! The wall edits by a click (docs/adr/0340 §6, plan/cad.md `CAD-ARCH-07`, `10`): each writes through
+//! The wall edits by a click (docs/adr/0340 §6, `10`): each writes through
 //! `cad.walls.edit` in one undo step “Duvarı düzenle”; the command computes, the tool only says what was clicked.
 //!
 //! - Duvarı böl: each click on a wall splits it there.

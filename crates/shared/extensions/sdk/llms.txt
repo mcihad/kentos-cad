@@ -1,12 +1,12 @@
 # KentOS eklenti SDK'sı
 
-> KentOS'un `.kek` eklentilerini yazmak için gereken her şey tek dosyada: rehber, adımlar, yetenekler, katkılar, İşlemler aracı tanımı ve `kentos.ext` imzaları. Bu metin `kentos://sdk/ai-kek-pack`'in (MCP), `extension.sdk`'nın (ajan aracı) ve `kentos kek sdk --json`'un düz metin hâlidir ve onlardan üretilir; şemalar ve uzun listeler kendi bölümlerinden alınır ("Bölümler").
+> KentOS'un `.kek` eklentilerini yazmak için gereken her şey tek dosyada: rehber, adımlar, yetenekler, katkılar ve `kentos.ext` imzaları. Bu metin `kentos://sdk/ai-kek-pack`'in (MCP), `extension.sdk`'nın (ajan aracı) ve `kentos kek sdk --json`'un düz metin hâlidir ve onlardan üretilir; şemalar ve uzun listeler kendi bölümlerinden alınır ("Bölümler").
 
 SDK protokolü 1 · paket biçimi kentos.ai-kek-pack sürüm 1
 
 ## KentOS eklentisi yazmak (`kentos.ext`)
 
-Bir eklenti `.kek` paketidir: `manifest.json`, `src/` altında Python, bir İşlemler aracının tanımı (`tools/*.tool.json`),
+Bir eklenti `.kek` paketidir: `manifest.json`, `src/` altında Python, panellerin tanımı (`ui/*.panel.json`),
 `pyproject.toml` ve `uv.lock`. KentOS kodu içe aktarmadan tanır; bir işlev yalnız çağrıldığında, eklenti sürümünün kendi
 sürecinde ve kendi Python ortamında çalışır. Ayrı süreç bir korumalı alan değildir: eklenti kullanıcının haklarıyla
 çalışır, KentOS yalnız çizimden ne verdiğini sınırlar.
@@ -21,14 +21,6 @@ sürecinde ve kendi Python ortamında çalışır. Ayrı süreç bir korumalı a
   `ctx.doc.entities(layer=…)`; yazmak `kentos.cad` komutlarıyla (`cad.entities.set(ctx.doc, uids=[…],
   operation="attributes", attrs={…})`); `ctx.doc.select(uidler)` bulduğunu seçili bırakır. Bir çalıştırmanın bütün
   yazmaları tek geri alma adımıdır; hata veren ya da durdurulan çalıştırma geri alınır.
-- `@ext.processing("kimlik")` → `entrypoints.processing` + tanım dosyası: `def f(ctx: ext.ProcessingContext,
-  <parametreler adlarıyla>) -> dict`. Nesne girdileri `ext.FeatureInput`'tur (`ctx.read_features(girdi)` →
-  `ext.Feature`: `uid`/`id`, `kind`, `layer`, `attrs`, `geometry` GeoJSON, `__geo_interface__`). Çizim yoktur;
-  kullanıcıya da sormaz (`ctx.dialog`/`ctx.confirm` reddedilir: sorulacak olan bir parametredir); çıktılar
-  tanımdaki adlarıyla bir sözlükte döner (`features`: `ext.NewFeature(attrs=…, geometry=…)` ya da girdinin şekliyle
-  `ext.NewFeature(source=f, attrs=…)` listesi; `table`: satır sözlükleri ya da DataFrame; `number`; `string`). Şekil
-  `ext.point/polyline/polygon`, GeoJSON ya da `__geo_interface__` taşıyan her şeydir (shapely, GeoPandas).
-  `ctx.summary(metin)` geçmişteki tek satırı, `ctx.select(nesneler)` bitince seçili kalanları söyler.
 - `@ext.audit("kimlik")` → `entrypoints.audits`: `def f(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]`.
   `facts.layers()`, `facts.features(katman_kimliği_ya_da_adı)`, `facts.all_features()`, `facts.group_related(katman,
   foreign_key=…)`, `facts.cut`. KentOS'un Rust'ta ölçtüğü olgular `facts.project` (`ext.ProjectAuditFacts`;
@@ -38,9 +30,6 @@ sürecinde ve kendi Python ortamında çalışır. Ayrı süreç bir korumalı a
   sınıfları `factsApi`, şeması `factsSchema`): geometriyi yeniden hesaplamayın. Kural yazamaz; bulgu
   `ext.AuditFinding(message, severity="error"|"warning"|"info", feature_id, fix=ext.SemanticFix(title, command,
   args))`. Düzeltmeyi kullanıcı uygular (tek geri alma adımı; yalnız `document.write` izinli eklentide).
-- `@ext.expr("kimlik")` → `entrypoints.expressions`: düz işlev, değer alır değer döndürür. İfadelerde eklenti
-  kimliği ve yerel kimlikle çağrılır: `ext.tr.ornek.vitrin.ada-parsel(ada, parsel)` (etiket, stil kuralı, süzgeç, form
-  hesabı, İşlemler). Çizim beklemez: yanıt gelince yeniden çizilir. MCP ve Python'da `runtimes`: `headless` ister.
 - `@ext.map_tool("kimlik")` → `entrypoints.mapTools` (`capture`: point, line, polygon, rectangle,
   orientedRectangle, circle): `def f(ctx: ext.MapToolContext, sekil: ext.Shape) -> ext.CommandResult`; `ctx.add_feature(katman, sekil,
   öznitelikler)`. Şekli KentOS çizer (kenetleme, yazılan koordinat), kod yerleştirir.
@@ -56,26 +45,17 @@ Eklentinin katmanları `schema.json`'da bildirilir (manifestte `"schemaFile": "s
   `ctx.doc.layer("mezar_yeri")` ile, nesnelerini `ctx.doc.entities(layer="mezar_yeri")` ile okur), `title` (görünen
   adı, `layer.name`: "Mezar yeri"; katman ağacında adla aramak kimliği bulmaz), `geometry` (point, line, area,
   annotation, mixed; verilmezse her tür), `fields`: `{name, kind, alias, required, default, length, min, max, domain}`
-  (kind: text, integer, decimal, date, boolean, datetime, time, bigint, instant, uuid, json, binary); isteğe bağlı `form`:
-  paketteki `.kform` (manifestin `entrypoints.forms`'unda bildirilir), kurulumda katmana katmanın adıyla bağlanır.
-- Katmanın isteğe bağlı `subtypes`'ı (alt türler): `{field, types: [{code, label, fields: [{field, values, default,
-  required}]}]}`: `field` değer listeli, tek değerli bir alan; her alt tür onun bir kodu ve öbür alanları o türün
-  kayıtları için daraltır (sunulan kodlar, yeni kaydın varsayılanı, zorunluluk). `contingents`'ı (değer bileşimleri):
-  `[{name, fields: [2–8 değer listeli alan], restrictive, rows: [{cells: [{kind: "code", code} | {kind: "any"} |
-  {kind: "empty"}], subtype}]}]`: birlikte geçerli değerler; kısıtlayıcı grupta başka bileşim reddedilir. KentOS
-  kuralları her yazmada uygular, formun ve tablonun seçenekleri daralır. Grubun bir alanı doluyken öbür hücreler de
-  bir satırca karşılanmalı: alanlar tek tek doldurulacaksa boş hücreli satırlar ekleyin (`[{kind: "any"}, {kind:
-  "empty"}]` ve tersi), yoksa öznitelik tablosunda ilk yazılan alan reddedilir (inceleme bunu uyarır).
+  (kind: text, integer, decimal, date, boolean, datetime, time, bigint, instant, uuid, json, binary).
 - `group` (isteğe bağlı): `{id, name}`, katmanlar altına girer. `domains`: `{id, name, kind, values: [{code, label}]}` ya
-  da `min`/`max`. `relations`: `{id, name, parent, child, field, onDelete}`: çocuğun alanı ebeveynin kalıcı kimliğini
-  tutar (onDelete: keep, unlink, cascade, restrict).
+  da `min`/`max`: alan bağladığı listenin değerlerini alır.
+- `form`, `subtypes`, `contingents` ve `relations` eski şemalarda okunur, kurulmaz (komutun yanıtı söyler); yazmayın.
 - Var olana dokunmaz, yalnız eksiği ekler (katmanın eksik alanlarını da); ikinci çalıştırma bir şey değiştirmez. Şema
   paket incelemesinde denetlenir: her sorun JSON işaretçisiyle (`layer_schema`).
 
 ### Panel (`ui/<id>.panel.json`)
 
 Panel bildirimseldir; kodu bir arayüz nesnesi almaz. Manifestte `entrypoints.panels` (`id`, `title`, `side`: right
-Katmanlar'ın yanında, left haritanın solunda, bottom altında; kullanıcının taşıdığı yer korunur, `definition`),
+Katmanlar'ın yanında, left çizimin solunda, bottom altında; kullanıcının taşıdığı yer korunur, `definition`),
 şeritte `{"panel": "<id>"}`, yetenek `ui.panel`. Biçim `kentos.ui.panel` 1: `title`, `split: true` (çıktılar sürüklenen
 bir çizginin altında) ve `body`
 bileşenleri: `text` (`text`), `section` (`label`, `collapsed`: katlanır başlık; sonraki bileşenleri bir sonraki bölüme
@@ -99,8 +79,8 @@ alan ve nesne seçimi temizlenir), `filePicker` (`id`, `label`, `filters`: `[{na
 yazılır ya da Seç… ile seçilir, değeri mutlak yol ya da None; manifest `files.userSelected` ister; `save: true`
 yazılacak yeri sorar: `defaultName`, `files.userSelectedWrite`),
 `crsPicker` (`id`, `label`, `value`; KentOS'un sistemlerinden, verilmezse çizimin; değeri `EPSG:<kod>`), `pointPicker`
-(`id`, `label`, `value`; "x, y" yazılır ya da Haritadan seç, değeri [x, y]), `shapePicker` (`id`, `label`, `shape`:
-line, polygon, rectangle, circle; haritada çizilir, değeri GeoJSON), `relationPicker` (`id`, `label`, `relation`,
+(`id`, `label`, `value`; "x, y" yazılır ya da Çizimden seç, değeri [x, y]), `shapePicker` (`id`, `label`, `shape`:
+line, polygon, rectangle, circle; çizimde çizilir, değeri GeoJSON), `relationPicker` (`id`, `label`, `relation`,
 `display`; ilişkinin üst kaydı, değeri kalıcı kimliği), `relationList` (`id`, `label`, `relation`, `of`: bir seçici,
 `columns`; o kaydın ilişkili kayıtları, canlı), `attachments` (`id`, `label`, `of`: bir seçici; o kaydın ekleri,
 Aç ve KentOS'un ekle düğmeleri), `button` (`id`,
@@ -125,7 +105,7 @@ da boşsa None, seçimin değeri, onay true/false); komutun `ctx.report(satırla
 doldurur (boş liste de bir cevaptır: tablo boşalır; `ctx.message` tabloya dokunmaz) (`ctx.doc.entities(layer=…)` kayıt verir: `kayit.uid` kalıcı kimlik, öznitelikler `kayit.entity.attrs`'ta,
 kayıtta değil). Bir satırda `uid` (nesnenin kalıcı kimliği, `kayit.uid`) varsa satıra tıklamak nesneyi seçip yakınlaştırır;
 `uid` sütun olarak görünmez. Panel Python'suz açılır; ortam hazır değilse düğmeler nedenini söyler. İskelette
-`panel` katkısı bir örnek verir. Bileşen kuralı Python'suz çalışır, formun kurallarının ifade diliyle panelin
+`panel` katkısı bir örnek verir. Bileşen kuralı Python'suz çalışır, küçük bir formülle panelin
 girdilerini kimlikleriyle okur: `visibleWhen` (her bileşen), `requiredWhen` (zorunlu olabilen girdi), `enabledWhen`
 (düğme ve metin, sayı, tarih, saat alanları), ör. `"visibleWhen": "içerir(bilgiler, 'tarih')"`; tireli kimlik köşeli
 parantezle (`[en-sik]`). Hesaplı değer de Python'suz: `calculate` (metin; metin, sayı, tarih, saat, an alanı) değeri
@@ -140,7 +120,7 @@ kapatmak, alanı gizlemek), `rows(id, satırlar)`, `say(metin, kind)`, `focus(id
 
 ### İkonlar
 
-Bir düğmenin, komutun ya da harita aracının ikonu yerleşik bir addır, tire biçiminde (`space-number`, `layer-fields`;
+Bir düğmenin, komutun ya da çizim aracının ikonu yerleşik bir addır, tire biçiminde (`space-number`, `layer-fields`;
 bütün adlar `icons` bölümünde), ya da paketteki 20×20 çizgi SVG'si (`assets/x.svg`: `path`, `rect`, `circle`,
 `ellipse`; renk yok, tema rengiyle çizilir). Bilinmeyen ad uyarıdır: düğme düz simgeyle görünür.
 
@@ -150,8 +130,7 @@ bütün adlar `icons` bölümünde), ya da paketteki 20×20 çizgi SVG'si (`asse
 `ctx.is_stopped()`, `ctx.log(metin, level="info"|"warning"|"error")`, `ctx.report(satırlar, title=…, message=…)`,
 `ctx.message(metin)`, `ctx.cancelled()`; kullanıcıya sormak için `ctx.dialog(başlık, alanlar, ok=…, cancel=…)` (alanlar
 bir panelin girdileri ve metinleri; düğme, komut, tablo, nesne/nokta/şekil seçici yok; Tamam değerleri kimlikleriyle,
-İptal None verir, çalışma yanıtı bekler; `steps=True`: sekmeler sihirbazın adımları), `ctx.confirm(metin)` (evet: True) ve `ctx.run_tool(araç, **parametreler)` (KentOS'un aracı; komutta komutun
-hakkıyla, `ext.layer_input("yapi")`, `ext.new_layer("Ad")`; araçta elindeki nesnelerle, sonuç `ToolAnswer`). Alanları ve seçenekleri elle JSON yerine `from kentos import ui_panel
+İptal None verir, çalışma yanıtı bekler; `steps=True`: sekmeler sihirbazın adımları), `ctx.confirm(metin)` (evet: True). Alanları ve seçenekleri elle JSON yerine `from kentos import ui_panel
 as ui` ile yazın: bileşen başına bir işlev, gerekli anahtarlar sırayla, kalanı adıyla (`ui.text_field("onek", "Önek",
 value="Y-")`, `ui.number_field("ilk", "İlk numara", min=1, required=True)`, `ui.select("tur", "Tür", ["A", "B"])`,
 bütün panel `ui.panel(başlık, bileşenler)`); panelin şemasından üretilir, yanlış anahtar
@@ -161,9 +140,10 @@ bütün panel `ui.panel(başlık, bileşenler)`); panelin şemasından üretilir
 ### Kurallar
 
 - Her bildirilen kimliğin tek, doğru türde işaretli işlevi olur; `kentos kek verify` (ajanlarda `extension.verify`)
-  her adımda bunu, paketin kurallarını ve İşlemler aracının tanımını (parametreler, çıktılar; yeni nesne veren
-  çıktının `sinkParameter`'ı bir `layer` parametresini adlandırır) kurulumdaki gibi denetler. `kentos kek test`
-  örnekleri pencere açmadan çalıştırır.
+  her adımda bunu ve paketin kurallarını kurulumdaki gibi denetler. `kentos kek test` örnekleri pencere açmadan
+  çalıştırır.
+- İşlemler aracı, ifade işlevi, form ve veri kaynağı bu KentOS'ta yoktur: eski bir paketteki yok
+  sayılır (`contribution_left_out`), yenisine yazılmaz.
 - Bir katkı yeteneğini ister ve nedenini yazar (`requestedCapabilities`): kullanıcı kurarken her birini görüp onaylar.
   Ağa çıkan kod `network` ister; işletim sistemi komutu ve `eval`/`exec` uyarıdır.
 - Kütüphane `uv add <paket>` ile eklenir (`pyproject.toml` ve `uv.lock` birlikte yazılır); KentOS ortamı kilitten kurar.
@@ -183,7 +163,7 @@ bütün panel `ui.panel(başlık, bileşenler)`); panelin şemasından üretilir
 4. Örnekleri isteğe göre değiştirin; her adımda extension.verify (atölyede id, klasörde path ile); doğrulanınca yanıtının dryRun'ı paketi geçici bir kayıt defterinde bağlar: eklenen katkılar, atlananlar ve nedenleri, kaldırınca kalıntı (kod çalışmaz).
 5. Kütüphane gerekiyorsa klasörde `uv add <paket>`; atölyede uv çalışmaz: Python'un kendi kitaplığıyla ve kentos ile yazın, kütüphane gerekiyorsa kullanıcıya söyleyin.
 6. Paket: atölyede extension.workshop.review paketleyip kullanıcının Gözden geçir ve kur penceresine açar; klasörde `kentos kek pack <klasör>`. Kurulum, yetki ve yayın kullanıcının incelemesiyle olur.
-7. Kullanıcı atölyeden kurduktan sonra: değişiklikleri extension.workshop.reload uygulama kapanmadan yükler (aynı sürüm, kullanıcının verdiği yeteneklerle; yeni yetenek isteyen yeniden review'a gider); extension.workshop.preview kullanıcının gördüğünü (sekme, paneller, araçlar, kapalı düğmenin nedeni) yazıyla verir; extension.workshop.trial kuralları, İşlemler araçlarını, komutları ve harita araçlarını verdiğiniz örnek nesnelerden kurulan sentetik çizimde çalıştırır (bulgular nesnenin sırasıyla, yazılanlar, pencere cevapları dialogs ile, hata ve iz kaydı; kullanıcının çizimine dokunmaz). Masaüstünün Asistan'ında ve masaüstüne bağlı ajanda (MCP'de desktop.attach).
+7. Kullanıcı atölyeden kurduktan sonra: değişiklikleri extension.workshop.reload uygulama kapanmadan yükler (aynı sürüm, kullanıcının verdiği yeteneklerle; yeni yetenek isteyen yeniden review'a gider); extension.workshop.preview kullanıcının gördüğünü (sekme, paneller, araçlar, kapalı düğmenin nedeni) yazıyla verir; extension.workshop.trial kuralları, komutları ve çizim araçlarını verdiğiniz örnek nesnelerden kurulan sentetik çizimde çalıştırır (bulgular nesnenin sırasıyla, yazılanlar, pencere cevapları dialogs ile, hata ve iz kaydı; kullanıcının çizimine dokunmaz). Masaüstünün Asistan'ında ve masaüstüne bağlı ajanda (MCP'de desktop.attach).
 
 ## Yetenekler
 
@@ -195,11 +175,8 @@ bütün panel `ui.panel(başlık, bileşenler)`); panelin şemasından üretilir
 - `ui.ribbonTab`: Şeride sekme ekler (kapsam: plugin-owned)
 - `ui.panel`: Panel ekler (kapsam: plugin-owned)
 - `ui.contextMenu`: Sağ tık menüsüne öğe ekler (kapsam: plugin-owned)
-- `processing.provider`: İşlemler'e araç ekler (kapsam: plugin-owned)
 - `audit.provider`: Denetim ekler (kapsam: plugin-owned)
-- `expression.provider`: İfadelere işlev ekler (kapsam: plugin-owned)
 - `mapTool`: Harita aracı ekler (kapsam: plugin-owned)
-- `dataSource`: Veri kaynağı ekler (kapsam: plugin-owned)
 - `files.userSelected`: Sizin seçtiğiniz dosyaları okur (kapsam: user-selected)
 - `files.userSelectedWrite`: Sizin seçtiğiniz yere dosya yazar (kapsam: user-selected)
 - `network`: İnternete bağlanır (kapsam: plugin-owned)
@@ -207,22 +184,12 @@ bütün panel `ui.panel(başlık, bileşenler)`); panelin şemasından üretilir
 ## Katkılar
 
 - **command**: manifestte `entrypoints.commands`, işareti `@ext.command`; ister: document.read ya da document.write (çizime erişirse)
-- **processing**: manifestte `entrypoints.processing`, işareti `@ext.processing`, `descriptor`: `tools/<kimlik>.tool.json`; ister: processing.provider
 - **audit**: manifestte `entrypoints.audits`, işareti `@ext.audit`, `examples`: `audits/<kimlik>.examples.json`; ister: audit.provider
-- **expression**: manifestte `entrypoints.expressions`, işareti `@ext.expr`; ister: expression.provider
 - **mapTool**: manifestte `entrypoints.mapTools`, işareti `@ext.map_tool`; ister: mapTool, document.write
 - **panel**: manifestte `entrypoints.panels`, `file`: `ui/<kimlik>.panel.json`; ister: ui.panel. Bildirimsel bileşenler; düğmesi bir komutu panelin değerleriyle (ctx.params) çalıştırır, satırlar tabloya.
-- **schema**: manifestte `schemaFile`, `file`: `schema.json`; ister: document.write (kuran komut için). Katmanlar, alanları, değer listeleri, ilişkiler; bir komut ctx.apply_declarative_schema("schema.json") ile kurar.
-- **ribbonTab**: manifestte `contributions.ribbonTabs`; ister: ui.ribbonTab. Yalnız dikey eklenti (kind: vertical); öğe her katkıyı (command, panel, form…) açar.
+- **schema**: manifestte `schemaFile`, `file`: `schema.json`; ister: document.write (kuran komut için). Katmanlar, alanları, değer listeleri; bir komut ctx.apply_declarative_schema("schema.json") ile kurar.
+- **ribbonTab**: manifestte `contributions.ribbonTabs`; ister: ui.ribbonTab. Yalnız dikey eklenti (kind: vertical); öğe her katkıyı (command, panel, audit…) açar.
 - **contextMenu**: manifestte `contributions.contextMenus`; ister: ui.contextMenu
-- **dataSource**: manifestte `contributions.dataSources`; ister: dataSource. Python'suz; ağdan okuyorsa network da gerekir.
-
-## İşlemler aracı tanımı (`kentos.processingTool` 1)
-
-- Alanlar: id, version, label, description, modelDescription (yapay zekâ için, en çok 2000 karakter), help, keywords, parameters, outputs, feedback, capabilities.runtimes (desktop-python; MCP/Python için headless-python), timeoutSeconds
-- Parametre türleri: `features`, `number`, `string`, `boolean`, `enum`, `field`, `point`, `layer`
-- Çıktı türleri: `features`, `table`, `number`, `string`
-- Notlar: features parametresi default: {scope: "layer", layerId: "<katman kimliği>"} ile eklentinin kendi katmanında açılır (verilmezse etkin katmanla); yeni nesne veren features çıktısı sinkParameter ile bir layer parametresini adlandırır (o parametre default: {newName: "…"} ile yeni katman önerir).
 
 ## Bölümler
 
@@ -230,16 +197,15 @@ Her bölüm tek başına alınır: `extension.sdk` ile `part`, ya da `kentos kek
 
 - `auditExamplesSchema`: Kuralın örnekleri (kentos.auditExamples 1): nesneler (features) ya da mimari olgular (architecture) ve beklenen bulgular (count; has: severity, message, feature, fix). kentos kek test çalıştırır.
 - `compatibility`: Protokol, Python, bilgisayarlar, çalışma zamanları, eskiyen adlar: extension.sdk part=compatibility.
-- `example`: Her katkı türünün çalışan örneği (manifest, Python, panel, araç tanımı, form, katman şeması), doğrulamadan geçen bir paket: extension.sdk part=example ya da kentos kek sdk --part example. İskelet için extension.blueprint.
+- `example`: Her katkı türünün çalışan örneği (manifest, Python, panel, denetim örnekleri), doğrulamadan geçen bir paket: extension.sdk part=example ya da kentos kek sdk --part example. İskelet için extension.blueprint.
 - `factsApi`: Denetim kuralının okuduğu olguların Python sınıfları (facts.project: ProjectAuditFacts, LayerFacts, ArchitectureFacts, RoomFacts, UnitFacts …; alanları ve belgeleri): extension.sdk part=factsApi ya da kentos kek sdk --part factsApi.
 - `factsSchema`: Denetim kuralının okuduğu ölçülmüş olguların (facts.project, kentos.auditFacts 1) JSON Schema'sı: katman başına geometriye göre nesne sayıları, geçersiz geometriler, alanların çakışmaları ve boşluklar; mimari çizimde katlar, mahaller, PAİY alanları ve kaçış yolları: extension.sdk part=factsSchema ya da kentos kek sdk --part factsSchema.
 - `icons`: Yerleşik ikonlar tire biçiminde yazılır (zoom-extents, space-number, layer-fields). Tamamı: extension.sdk part=icons ya da kentos kek sdk --part icons. Yoksa paketteki 20×20 çizgi .svg.
-- `layerSchema`: Dikey eklentinin schema.json'u (kentos.layerSchema 1: katmanlar, alanları, değer listeleri, alt türler, değer grupları, ilişkiler) için JSON Schema: extension.sdk part=layerSchema ya da kentos kek sdk --part layerSchema. Alanın listesi, alt türün kodu, ilişkinin katmanları extension.verify'da.
+- `layerSchema`: Eklentinin schema.json'u (kentos.layerSchema 1: grup, katmanlar, alanları, değer listeleri) için JSON Schema: extension.sdk part=layerSchema ya da kentos kek sdk --part layerSchema. Alanın listesi extension.verify'da.
 - `manifestSchema`: manifest.json'un (kentos.extension 1) JSON Schema'sı: anahtarlar, türleri, kapalı sözlükler (yetenekler, kapsamlar, programlar, katkılar): extension.sdk part=manifestSchema ya da kentos kek sdk --part manifestSchema. Kesin denetim extension.verify'da (yeteneğin kapsamı, paketteki dosyalar, işleyici).
 - `panelBehaviour`: Her panel bileşeninin değeri ve örneği, kodu başlatan olayı (onChange, command), ctx.panel.set/rows/focus'un aldıkları, klavyesi: extension.sdk part=panelBehaviour ya da kentos kek sdk --part panelBehaviour.
 - `panelBuilders`: kentos.ui_panel'in kaynağı: panel bileşenlerinin Python işlevleri (ctx.dialog alanları, set(options=…), ui.panel ile bütün panel), panelin şemasından üretilir: extension.sdk part=panelBuilders ya da kentos kek sdk --part panelBuilders.
 - `panelSchema`: kentos.ui.panel 1'in JSON Schema'sı (bileşenler, anahtarları ve türleri): extension.sdk part=panelSchema ya da kentos kek sdk --part panelSchema. Kesin denetim extension.verify'da (düğmenin komutu, seçicinin katman seçicisi, kimliklerin tekliği şemada söylenemez).
-- `toolSchema`: İşlemler aracı tanımının (tools/<id>.tool.json, kentos.processingTool 1) JSON Schema'sı: parametre ve çıktı türleri, anahtarları: extension.sdk part=toolSchema ya da kentos kek sdk --part toolSchema. Parametre adlarının ve sinkParameter'ın tutarlılığı extension.verify'da.
 - `verifyCodes`: Doğrulama kodlarının anlamı (ret; Uyarı: diyenler uyarı): extension.sdk part=verifyCodes ya da kentos kek sdk --part verifyCodes. Her bulgu iletisi ve yeriyle gelir.
 
 ## `kentos.ext` imzaları
@@ -256,7 +222,7 @@ def command(local: str) -> Callable[[F], F]:
 
 
 def processing(local: str) -> Callable[[F], F]:
-    """An İşlemler tool (``entrypoints.processing``)."""
+    """An İşlemler tool (``entrypoints.processing``): KentOS does not run it; the module's other functions work."""
 
 
 def audit(local: str) -> Callable[[F], F]:
@@ -268,7 +234,7 @@ def map_tool(local: str) -> Callable[[F], F]:
 
 
 def expr(local: str) -> Callable[[F], F]:
-    """An expression function (``entrypoints.expressions``)."""
+    """An expression function (``entrypoints.expressions``): KentOS does not run it; the module's other functions work."""
 
 
 def marked(fn: Any) -> tuple[str, str] | None:
@@ -308,14 +274,6 @@ class PanelSession:
         """Closes the panel (its values with it)."""
 
 
-def layer_input(layer: str, kinds: Sequence[str] | None = None) -> dict[str, Any]:
-    """The objects of ``layer`` (its id) for ``ctx.run_tool``; ``kinds`` narrows them (``["polygon"]``)."""
-
-
-def new_layer(name: str) -> dict[str, Any]:
-    """A new layer ``name`` for ``ctx.run_tool``'s output."""
-
-
 class CommandContext:
     """What a command is given: the drawing, its settings and parameters, and its run's controls."""
     #: The drawing open in KentOS (kentos.cad.Document); none when no drawing is open.
@@ -345,13 +303,13 @@ class CommandContext:
     def cancelled(self) -> CommandResult:
         """What a run that saw Durdur returns; its writes are taken back."""
     def run_tool(self, tool: str, /, **parameters: Any) -> Any:
-        """Runs a KentOS tool with this command's rights, in its undo step."""
+        """KentOS has no İşlemler tools to run: always :class:`NotAvailable`, so an extension written for them ends with those words rather than an error of its own."""
     def apply_declarative_schema(self, path: str = "schema.json") -> CommandResult:
-        """Sets up the layers, value lists and relations the package's ``schema.json`` declares, in the run's one undo step, and says what it did, a row each."""
+        """Sets up the layers the package's ``schema.json`` declares, in the run's one undo step, and says what it did, a row each."""
 
 
 class Feature:
-    """An object a tool was given, as it was when the run began: its persistent id (``uid``), its kind, its layer's name, its attributes (texts, as KentOS keeps them) and its shape as GeoJSON (``geometry``; arcs tessellated as the drawing draws them)."""
+    """An object an audit rule reads, as it was when the audit began: its persistent id (``uid``), its kind, its layer's name, its attributes (texts, as KentOS keeps them) and its shape as GeoJSON (``geometry``; arcs tessellated as the drawing draws them)."""
     uid: str
     kind: str
     layer: str
@@ -374,14 +332,6 @@ class Feature:
         """An attribute as a number (``12,5`` read as 12.5); ``default`` when it is empty or not a number."""
 
 
-class FeatureInput(Sequence[Feature]):
-    """A features parameter's objects, in the order KentOS resolved them, and how it described them (``"12 kapalı alan; seçili nesneler"``)."""
-    description: str
-    @property
-    def __geo_interface__(self) -> dict[str, Any]:
-        ...
-
-
 def point(x: float, y: float) -> dict[str, Any]:
     """A point, GeoJSON, in metres."""
 
@@ -392,39 +342,6 @@ def polyline(pts: Iterable[Any]) -> dict[str, Any]:
 
 def polygon(pts: Iterable[Any], holes: Iterable[Iterable[Any]] = ()) -> dict[str, Any]:
     """An area, GeoJSON: its outline's vertices and its holes', each ring closed as GeoJSON writes it."""
-
-
-@dataclass
-class NewFeature:
-    """An object a tool writes to an output layer: a shape of its own (``geometry``: a GeoJSON geometry, from :func:`point`, :func:`polyline`, :func:`polygon`, or anything with ``__geo_interface__``, a shapely shape) or the shape of one of its inputs (``source``: the :class:`Feature`, or its ``uid``), with its attributes; an input's attributes come with it unless ``keep_attrs`` is false."""
-    attrs: dict[str, Any] = field(default_factory=dict)
-    geometry: Any = None
-    source: Feature | str | None = None
-    keep_attrs: bool = True
-    label: str | None = None
-
-
-class ProcessingContext(CommandContext):
-    """What an İşlemler tool is given besides its parameters: its run's controls (``check``, ``progress``, ``log``) and its settings."""
-    def read_features(self, features: FeatureInput) -> Iterator[Feature]:
-        """A features parameter's objects one by one, Durdur answered between them."""
-    def summary(self, text: str) -> None:
-        """The run's one line in İşlemler' history, in place of KentOS's own ("12 nesne eklendi")."""
-    def select(self, features: Iterable[Feature | str]) -> None:
-        """Leaves these inputs selected in the drawing when the run ends (a session result, not a change)."""
-    def update(self, feature: Feature | str, /, **attrs: Any) -> None:
-        """Writes ``attrs`` into an input object of this tool, one that ``writes: true``."""
-    def run_tool(self, tool: str, /, **parameters: Any) -> ToolAnswer:
-        """Runs a KentOS built-in tool on objects this tool holds, never on the drawing."""
-
-
-class ToolAnswer:
-    """What a tool's ``ctx.run_tool`` gave back: ``summary``, ``warnings``, ``layers``."""
-    summary: str
-    warnings: list[Any]
-    layers: dict[str, list[Feature]]
-    def features(self) -> list[Feature]:
-        """Every object it made, its layers one after another."""
 
 
 class Shape:
@@ -457,7 +374,7 @@ class GisAuditFacts:
     def layers(self) -> list[tuple[str, str]]:
         """The layers holding objects, ``(id, name)``, in the layer tree's order."""
     def features(self, layer: str) -> list[Feature]:
-        """A layer's objects, by its id or its name (KentOS's GIS template: ``parsel``, ``yapi``); none when no layer has it."""
+        """A layer's objects, by its id or its name; none when no layer has it."""
     def all_features(self) -> list[Feature]:
         """Every object given, layer by layer."""
     def group_related(self, layer: str, foreign_key: str) -> dict[str, list[Feature]]:

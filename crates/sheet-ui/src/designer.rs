@@ -63,8 +63,6 @@ pub enum Effect {
     Notice(String),
     /// The same, with how it is said (the message log's level).
     Say(Say, String),
-    /// What the gallery and the share window ask of the host's cloud library.
-    Library(crate::library::LibraryRequest),
     /// A name is typed in place now: the host gives the keyboard to the box
     /// (`kentos_ui::widget::tree_view::RENAME`).
     FocusRename,
@@ -324,12 +322,10 @@ pub struct Designer {
     pub(crate) store: Option<Store>,
     /// How many times the book changed since it was opened: the host writes it into the project when this moves.
     pub(crate) book_revision: u64,
-    /// The templates kept on this device: its own and the copies of an account's cloud library.
+    /// The templates kept on this device.
     pub(crate) user_templates: Vec<crate::store::StoredTemplate>,
     /// Template files the core could not read (listed with their reasons, kept as they are).
     pub(crate) refused: Vec<crate::store::Unreadable>,
-    /// What the host says of the account's cloud library.
-    pub(crate) library: crate::library::Library,
     /// A value dragged in the inspector: its changes are one undo step until it is let go.
     pub(crate) gesture: Option<Gesture>,
     pub(crate) next_id: u64,
@@ -399,7 +395,6 @@ impl Designer {
             book_revision: 0,
             user_templates: Vec::new(),
             refused: Vec::new(),
-            library: crate::library::Library::default(),
             gesture: None,
             next_id: 1,
         };
@@ -562,9 +557,7 @@ impl Designer {
     /// pictures (the host's data folder, design §10). The book is the
     /// project's, given with [`open_project`](Self::open_project).
     pub fn attach(&mut self, store: Store) {
-        let (records, refused) = store.records();
-        self.user_templates = records;
-        self.refused = refused;
+        (self.user_templates, self.refused) = store.records();
         self.store = Some(store);
     }
 
@@ -921,8 +914,6 @@ pub fn empty_inputs() -> RenderInputs {
         legends: Vec::new(),
         tables: Vec::new(),
         coordinates: Vec::new(),
-        map_surveys: Vec::new(),
-        atlas: None,
         page: None,
         fonts: None,
         assets: None,

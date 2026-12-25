@@ -1,4 +1,4 @@
-//! Openings in walls (docs/adr/0341 §1, plan/cad.md `CAD-ARCH-13`, `14`): a door, a window or a bare opening, a
+//! Openings in walls (docs/adr/0341 §1): a door, a window or a bare opening, a
 //! drawing object of its own tied to its wall by the wall's persistent id and a distance along the wall's base line.
 //! A niche and a flue (docs/adr/0719) are openings that do not go through: a niche is cut from one face `depth` into
 //! the wall, a flue is a cavity inside it, `inset` from one face (absent: centred) and `depth` across.
@@ -7,8 +7,6 @@
 //! (`builtin_opening_types`) carry a door's or window's values; an opening keeps its own copy of them.
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 use crate::entity::{EntityBase, Vec2};
 
@@ -26,7 +24,6 @@ pub const FOLD_DRAWN: f64 = 30.0;
 
 /// What an opening is.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum OpeningForm {
@@ -96,7 +93,6 @@ impl OpeningForm {
 
 /// How its leaves move.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum OpeningOperation {
@@ -178,7 +174,6 @@ impl OpeningOperation {
 
 /// Which point of the opening `at` names, along its wall's base line.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum OpeningAnchor {
@@ -192,7 +187,6 @@ pub enum OpeningAnchor {
 
 /// An end of the opening along its wall: where its hinge is.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum OpeningHand {
@@ -213,7 +207,6 @@ impl OpeningHand {
 
 /// A side of its wall's base line: where its leaves open to.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum OpeningSide {
@@ -233,7 +226,6 @@ impl OpeningSide {
 
 /// Why an opening is not where its wall says (docs/adr/0341 §3): it stays, drawn from its jambs, until it is fixed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum OpeningBreak {
@@ -278,7 +270,6 @@ impl OpeningBreak {
 
 /// An opening's own fields: what a command writes.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct OpeningFields {
@@ -288,7 +279,6 @@ pub struct OpeningFields {
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub at: f64,
     #[serde(default, skip_serializing_if = "is_center")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<OpeningAnchor>", optional))]
     pub anchor: OpeningAnchor,
     /// The rough opening in the wall, jamb to jamb, metres.
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
@@ -297,81 +287,62 @@ pub struct OpeningFields {
     pub form: OpeningForm,
     /// Its leaves, 1 or 2; a revolving door's wings 3 or 4, a folding door's panels 2 to 6 (docs/adr/0777). Absent: 1.
     #[serde(default = "one", skip_serializing_if = "is_one")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<u8>", optional))]
     #[cfg_attr(feature = "schema", schemars(range(min = 1, max = 6)))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub leaves: u8,
     #[serde(default, skip_serializing_if = "is_swing")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<OpeningOperation>", optional))]
     pub operation: OpeningOperation,
     /// Its hinge's end. Absent: its start.
     #[serde(default, skip_serializing_if = "is_start")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<OpeningHand>", optional))]
     pub hand: OpeningHand,
     /// The side it opens to. Absent: the path's left.
     #[serde(default, skip_serializing_if = "is_left")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<OpeningSide>", optional))]
     pub side: OpeningSide,
     /// How far a leaf swings open, degrees, above 0, at most 180. Absent: 90.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "deg")))]
     pub swing: Option<f64>,
     /// The swing's arc is drawn. Absent: it is.
     #[serde(default = "yes", skip_serializing_if = "is_yes")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub show_swing: bool,
     /// Its frame's width at each jamb, along the wall, metres. Absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub frame: Option<f64>,
     /// Its sill's height above the floor, metres.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
     pub sill: Option<f64>,
     /// Its head's height above the floor, metres.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
     pub head: Option<f64>,
     /// A niche's depth from its face, a flue's size across its wall, metres (docs/adr/0719); none for one that goes
     /// through. Its face is `side`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub depth: Option<f64>,
     /// A flue's distance from its face (`side`) to its cavity, metres; absent: centred in its wall (docs/adr/0719).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub inset: Option<f64>,
     /// The opening type it was made with, by its id (`builtin_opening_types`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub style: Option<String>,
     /// Its mark (K1, P3).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub number: Option<String>,
     /// The version of the project type `style` names it last took (docs/adr/0772 §1): it follows that type. Absent: it
     /// follows none (a KentOS type's values copied once, or none).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(range(min = 1), extend("x-unit" = "version")))]
     pub type_version: Option<u32>,
     /// The fields of its type it keeps its own value of (örnek istisnası), in the order the fields are listed.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(
-        feature = "ts",
-        ts(as = "Option<Vec<crate::OpeningTypeField>>", optional)
-    )]
     pub overrides: Vec<crate::OpeningTypeField>,
     /// Its construction (docs/adr/0772 §2, §3): sizes, leaves, frame, threshold, casing, sill board, panes, use zone.
     /// Absent: drawn and measured as before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub build: Option<crate::OpeningBuild>,
     /// Its jambs: the start jamb's points on its wall's left and right face, then the end jamb's; written from its
     /// wall by the document.
@@ -379,34 +350,27 @@ pub struct OpeningFields {
     pub place: Vec<Vec2>,
     /// Why it is not where its wall says; absent: it is.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub broken: Option<OpeningBreak>,
     /// Its own fire resistance class (docs/adr/8068, EK-6 `FireRating`), over its type's; absent: its type's, else none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub fire_rating: Option<crate::Declared>,
     /// A door's emergency exit role (docs/adr/8068, EK-6 `FireExit`); absent: unknown (missing).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub exit: Option<crate::DeclaredExit>,
     /// Its own phase (docs/adr/8039 §1): a new door cut into an existing wall, an existing window closed up. Absent:
     /// its wall's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub phase: Option<crate::ArchPhase>,
 }
 
 /// An opening in a wall (docs/adr/0341).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct OpeningEntity {
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub base: EntityBase,
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub opening: Box<OpeningFields>,
 }
 

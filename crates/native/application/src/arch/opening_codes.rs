@@ -140,7 +140,7 @@ pub(crate) fn numbered_rooms(doc: &Document) -> Vec<NumberedRoom> {
 }
 
 /// An opening's room's number, the room it serves (docs/adr/8028): a door between a room and a corridor, hall or the
-/// like is the room's; between two rooms the one it opens into (Revit's To Room); by one room only, that one's. A
+/// like is the room's; between two rooms the one it opens into; by one room only, that one's. A
 /// window's or another's the room on either side, its left first. None: no numbered room by it.
 pub(crate) fn room_of(doc: &Document, f: &OpeningFields, rooms: &[NumberedRoom]) -> Option<String> {
     let (_, left, right) = sides(f)?;

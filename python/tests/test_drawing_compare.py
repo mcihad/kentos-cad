@@ -19,9 +19,9 @@ REVISIONS = ROOT / "fixtures/compare/v1/revisions"
 
 class DrawingCompare(unittest.TestCase):
     def test_candidate_ambiguity_survives_output_limit_and_runs_as_a_job(self) -> None:
-        old = cad.Document.new("Eski sürüm", workspace="cad", drawing_unit="m")
+        old = cad.Document.new("Eski sürüm", drawing_unit="m")
         cad.line.create(old, layer_id=old.active_layer, a=(0, 0), b=(1, 0))
-        new = cad.Document.new("Dış sürüm", workspace="cad", drawing_unit="m")
+        new = cad.Document.new("Dış sürüm", drawing_unit="m")
         cad.line.create(new, layer_id=new.active_layer, a=(0, 0), b=(1, 0))
         cad.line.create(new, layer_id=new.active_layer, a=(0, 0.005), b=(1, 0.005))
         with tempfile.TemporaryDirectory() as folder:
@@ -44,9 +44,9 @@ class DrawingCompare(unittest.TestCase):
             self.assertEqual(new.info(), before)
 
     def test_source_attribute_proposes_a_far_moved_object(self) -> None:
-        old = cad.Document.new("Eski sürüm", workspace="cad", drawing_unit="m")
+        old = cad.Document.new("Eski sürüm", drawing_unit="m")
         old_line = cad.line.create(old, layer_id=old.active_layer, a=(0, 0), b=(1, 0), attrs={"sourceHandle":"AB"})
-        new = cad.Document.new("Dış sürüm", workspace="cad", drawing_unit="m")
+        new = cad.Document.new("Dış sürüm", drawing_unit="m")
         new_line = cad.line.create(new, layer_id=new.active_layer, a=(100, 0), b=(101, 0), attrs={"sourceHandle":"AB"})
         with tempfile.TemporaryDirectory() as folder:
             baseline = Path(folder) / "baseline.kcad"
@@ -61,7 +61,7 @@ class DrawingCompare(unittest.TestCase):
 
     def test_viewport_changes_are_separate_read_only_and_follow_undo(self) -> None:
         sheet = json.loads((ROOT / "fixtures/sheet/v1/viewports.json").read_text())["cases"][0]["sheet"]
-        doc = cad.Document.new("Revizyon paftası", workspace="cad", drawing_unit="mm")
+        doc = cad.Document.new("Revizyon paftası", drawing_unit="mm")
         cad.sheets.edit(doc, ops=[dict(op="addSheet", sheet=sheet)])
         with tempfile.TemporaryDirectory() as folder:
             baseline = Path(folder) / "baseline.kcad"

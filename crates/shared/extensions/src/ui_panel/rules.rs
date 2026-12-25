@@ -1,23 +1,24 @@
-//! A panel component's rules (plan/eklenti.md ADIM 22, PY-UI-08; docs/adr/8057 §33): `visibleWhen`, `requiredWhen`
-//! and `enabledWhen`, expressions of KentOS's expression language over the panel's inputs by their ids, the profile a
-//! form's rules speak (`visibleWhen`, `requiredWhen` there too). The host works them out as the user changes a value,
-//! with no Python: a field shown, asked or usable by the panel's own values.
+//! A panel component's rules (docs/adr/8057 §33): `visibleWhen`, `requiredWhen`
+//! and `enabledWhen`, formulas (kentos-formula) over the panel's inputs by their ids. The host works them out as the user
+//! changes a value, with no Python: a field shown, asked or usable by the panel's own values.
 //!
 //! - **Checked at Kapı 1:** a rule compiles against the panel's inputs, each by its id with its type (a number field a
-//!   number, a check yes or no, a date or moment field a date, the rest text); a name that is not an input's id, an `@`
-//!   value and a function that looks at other layers are said where they are written.
+//!   number, a check yes or no, the rest text); a name that is not an input's id and an `@` value are said.
 //! - **An id with a hyphen is written in brackets** (`[en-sik]`): bare, `en-sik` reads as a subtraction.
-//! - **What a rule reads** ([`holds`]): an input's value as the expression reads it: a number as `4.5`, a check
+//! - **What a rule reads** ([`holds`]): an input's value as the formula reads it: a number as `4.5`, a check
 //!   `true` or `false`, a date ISO, a multiple choice's chosen values joined (`içerir(bilgiler, 'tarih')`), the rest as
 //!   written; an empty one is empty. A rule that is not true (empty too) does not hold.
 
-use kentos_expression::{Expr, FieldDef, FieldSource, FieldType, Measured, Schema, Scope};
+use kentos_formula::text::fold_turkish;
+use kentos_formula::{Formula, Name, Value};
 use serde_json::Value as Json;
+
+use super::values::Moment;
 
 /// The keys a component's rules are written under.
 pub const RULE_KEYS: [&str; 3] = ["visibleWhen", "requiredWhen", "enabledWhen"];
 
-/// A component's rules and worked-out values (values.rs), as written: the expressions read beside its keys.
+/// A component's rules and worked-out values (values.rs), as written: the formulas read beside its keys.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Rules {
     /// Shown only while this holds.
@@ -68,16 +69,23 @@ impl Rules {
     }
 }
 
-/// The expression type an input of `kind` is read as; none for a component that holds no value.
+/// How a formula reads an input's value.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FieldType {
+    Number,
+    Bool,
+    /// Text; a date or a moment too, ISO, which compares in time order.
+    Text,
+}
+
+/// The type an input of `kind` is read as; none for a component that holds no value.
 pub fn input_type(kind: &str) -> Option<FieldType> {
     Some(match kind {
         "numberField" => FieldType::Number,
         "checkbox" => FieldType::Bool,
-        // ISO text, which compares in time order (a form's dates and moments alike).
-        "dateField" | "dateTimeField" => FieldType::Date,
-        "textField" | "timeField" | "select" | "multiSelect" | "layerPicker" | "fieldPicker"
-        | "featurePicker" | "filePicker" | "crsPicker" | "pointPicker" | "shapePicker"
-        | "relationPicker" => FieldType::Text,
+        "dateField" | "dateTimeField" | "textField" | "timeField" | "select" | "multiSelect"
+        | "layerPicker" | "fieldPicker" | "featurePicker" | "filePicker" | "crsPicker"
+        | "pointPicker" | "shapePicker" | "relationPicker" => FieldType::Text,
         _ => return None,
     })
 }
@@ -92,88 +100,142 @@ pub fn inputs_of(body: &[Json]) -> Vec<(String, FieldType)> {
         .collect()
 }
 
-/// The schema a panel's rules compile against: its inputs, each a typed field of its id.
-pub fn schema_of(inputs: &[(String, FieldType)]) -> Schema {
-    Schema {
-        fields: inputs
+/// A rule or a worked-out value read once: its formula, the inputs it reads and the moment it reads.
+#[derive(Clone, Debug)]
+pub struct PanelFormula {
+    formula: Formula,
+    /// The ids of the inputs it reads, in the order they first appear.
+    pub fields: Vec<String>,
+    /// Each one's type, beside [`PanelFormula::fields`].
+    types: Vec<FieldType>,
+    /// What `@tarih` and `@simdi` give; none in a rule.
+    moment: Option<Moment>,
+}
+
+impl PanelFormula {
+    /// `source` read against the panel's inputs, or why not (Kapı 1's words); `other` words an `@` value it does not
+    /// read, by its name.
+    pub(super) fn read(
+        source: &str,
+        inputs: &[(String, FieldType)],
+        moment: Option<&Moment>,
+        other: impl Fn(&str) -> String,
+    ) -> Result<PanelFormula, String> {
+        let formula = kentos_formula::compile(&moment_calls(source))
+            .map_err(|e| format!("{} ({}. karakter).", e.message, e.at))?;
+        let mut fields = Vec::new();
+        let mut types = Vec::new();
+        for name in &formula.fields {
+            let Some((id, ty)) = inputs.iter().find(|(id, _)| id == name).or_else(|| {
+                let folded = fold_turkish(name);
+                inputs.iter().find(|(id, _)| fold_turkish(id) == folded)
+            }) else {
+                let ids: Vec<&str> = inputs.iter().map(|(id, _)| id.as_str()).collect();
+                return Err(format!(
+                    "“{name}” paneldeki bir girdinin kimliği değil; girdiler: {} (tireli kimlik köşeli parantezle: [en-sik]).",
+                    if ids.is_empty() {
+                        "yok".to_owned()
+                    } else {
+                        ids.join(", ")
+                    }
+                ));
+            };
+            fields.push(id.clone());
+            types.push(*ty);
+        }
+        if let Some(name) = formula
+            .variables
             .iter()
-            .map(|(id, ty)| FieldDef {
-                name: id.clone(),
-                ty: *ty,
-                source: FieldSource::User,
-                description: String::new(),
-            })
-            .collect(),
-        ..Schema::default()
+            .find(|v| moment.is_none() || Moment::name(v).is_none())
+        {
+            return Err(other(name));
+        }
+        Ok(PanelFormula {
+            formula,
+            fields,
+            types,
+            moment: moment.cloned(),
+        })
     }
+
+    /// Its value from the panel's: `value` gives an input's text by its id (module doc); none is empty.
+    pub(super) fn evaluate(&self, value: impl Fn(&str) -> Option<String>) -> Value {
+        self.formula.evaluate(&|name| match name {
+            Name::Field(name) => {
+                let Some(at) = self.formula.fields.iter().position(|f| f == name) else {
+                    return Value::Null;
+                };
+                match (value(&self.fields[at]), self.types[at]) {
+                    (None, _) => Value::Null,
+                    (Some(text), FieldType::Bool) => Value::Bool(text == "true"),
+                    (Some(text), FieldType::Number) => Value::text(text)
+                        .to_number()
+                        .map_or(Value::Null, Value::Num),
+                    (Some(text), FieldType::Text) => Value::text(text),
+                }
+            }
+            Name::Variable(name) => match (&self.moment, Moment::name(name)) {
+                (Some(m), Some("tarih")) => Value::text(m.today.clone()),
+                (Some(m), Some(_)) => Value::text(m.now.clone()),
+                _ => Value::Null,
+            },
+        })
+    }
+}
+
+/// `source` with `bugün()` written `@tarih` and `şimdi()` written `@simdi` (their other names too), what stands in
+/// quotes or brackets as it is. The places after them do not move: `@tarih ` is as long as `bugün()`.
+fn moment_calls(source: &str) -> String {
+    let mut out = String::with_capacity(source.len());
+    let mut rest = source;
+    while let Some(c) = rest.chars().next() {
+        let close = match c {
+            '\'' | '"' => Some(c),
+            '[' => Some(']'),
+            _ => None,
+        };
+        let length = if let Some(close) = close {
+            rest[1..].find(close).map_or(rest.len(), |i| i + 2)
+        } else if c.is_alphabetic() || c == '_' || c == '@' {
+            let word = rest[c.len_utf8()..]
+                .find(|c: char| !(c.is_alphanumeric() || c == '_'))
+                .map_or(rest.len(), |i| i + c.len_utf8());
+            let name = match fold_turkish(&rest[..word]).as_str() {
+                "BUGUN" | "TODAY" => Some("@tarih"),
+                "SIMDI" | "NOW" => Some("@simdi"),
+                _ => None,
+            };
+            let call = rest[word..]
+                .trim_start()
+                .strip_prefix('(')
+                .and_then(|r| r.trim_start().strip_prefix(')'));
+            if let (Some(name), Some(after)) = (name, call) {
+                let written = rest[..rest.len() - after.len()].chars().count();
+                out.push_str(&format!("{name:<written$}"));
+                rest = after;
+                continue;
+            }
+            word
+        } else {
+            c.len_utf8()
+        };
+        out.push_str(&rest[..length]);
+        rest = &rest[length..];
+    }
+    out
 }
 
 /// A rule compiled against the panel's inputs, or why not (Kapı 1's words).
-pub fn compile(source: &str, inputs: &[(String, FieldType)]) -> Result<Expr, String> {
-    let expr = kentos_expression::compile_with(source, &schema_of(inputs))
-        .map_err(|e| format!("{} ({}. karakter).", e.message, e.at))?;
-    if let Some(unknown) = expr
-        .fields
-        .iter()
-        .find(|f| !inputs.iter().any(|(id, _)| id == *f))
-    {
-        let ids: Vec<&str> = inputs.iter().map(|(id, _)| id.as_str()).collect();
-        return Err(format!(
-            "“{unknown}” paneldeki bir girdinin kimliği değil; girdiler: {} (tireli kimlik köşeli parantezle: [en-sik]).",
-            if ids.is_empty() {
-                "yok".to_owned()
-            } else {
-                ids.join(", ")
-            }
-        ));
-    }
-    if let Some(name) = expr.unknown_variables.first() {
-        return Err(format!(
-            "“@{name}” panel kuralında yok: kural yalnız panelin girdilerini okur."
-        ));
-    }
-    Ok(expr)
+pub fn compile(source: &str, inputs: &[(String, FieldType)]) -> Result<PanelFormula, String> {
+    PanelFormula::read(source, inputs, None, |name| {
+        format!("“@{name}” panel kuralında yok: kural yalnız panelin girdilerini okur.")
+    })
 }
 
-/// Whether `expr` holds for the panel's values: `value` gives an input's value by its id as the expression reads it
+/// Whether `expr` holds for the panel's values: `value` gives an input's value by its id as the formula reads it
 /// (module doc); none is empty.
-pub fn holds(expr: &Expr, value: impl Fn(&str) -> Option<String>) -> bool {
-    let texts: Vec<Option<String>> = expr.fields.iter().map(|f| value(f)).collect();
-    kentos_expression::value::truthy(&expr.evaluate(&Values(&texts)))
-}
-
-/// The panel's values as one object an expression reads: its inputs only, no geometry (a worked-out value too,
-/// values.rs).
-pub(super) struct Values<'a>(pub(super) &'a [Option<String>]);
-
-impl Scope for Values<'_> {
-    fn field(&self, i: usize) -> Option<&str> {
-        self.0.get(i)?.as_deref()
-    }
-    fn measured(&self) -> Measured {
-        Measured::default()
-    }
-    fn vertices(&self) -> Option<f64> {
-        None
-    }
-    fn kind(&self) -> &str {
-        ""
-    }
-    fn layer(&self) -> &str {
-        ""
-    }
-    fn label(&self) -> Option<&str> {
-        None
-    }
-    fn index(&self) -> f64 {
-        1.0
-    }
-    fn id(&self) -> f64 {
-        0.0
-    }
-    fn scale(&self) -> Option<f64> {
-        None
-    }
+pub fn holds(expr: &PanelFormula, value: impl Fn(&str) -> Option<String>) -> bool {
+    expr.evaluate(value).truthy()
 }
 
 #[cfg(test)]
@@ -216,12 +278,38 @@ mod tests {
             ("içerir(bilgiler, 'tarih')", true),
             ("gun >= '2026-11-01'", true),
             ("tur = 'Lise' or tamam and adet < 20", true),
+            ("Adet > 9 ve değil boş(gun)", true),
         ] {
             let expr = compile(rule, &inputs).unwrap_or_else(|e| panic!("{rule}: {e}"));
             assert_eq!(holds(&expr, values), want, "{rule}");
         }
+        let unchecked = compile("tamam", &inputs).unwrap();
+        assert!(!holds(&unchecked, |_| Some("false".to_owned())));
         let empty = compile("adet > 0", &inputs).unwrap();
         assert!(!holds(&empty, |_| None), "an empty value does not hold");
+    }
+
+    /// `bugün()` and `şimdi()` become the moment's `@` values, whatever their spelling; a text, a bracketed name, a
+    /// longer word and a word without the call stay, and an error's place does not move.
+    #[test]
+    fn the_moments_calls_are_its_at_values() {
+        for (source, want) in [
+            ("bugün()", "@tarih "),
+            ("gun < BUGÜN( ) ve x", "gun < @tarih   ve x"),
+            ("şimdi() || now()", "@simdi  || @simdi"),
+            ("'bugün()' || today()", "'bugün()' || @tarih "),
+            ("\"şimdi()\" || [bugün()]", "\"şimdi()\" || [bugün()]"),
+            (
+                "bugün + yarınbugün() + @bugün",
+                "bugün + yarınbugün() + @bugün",
+            ),
+            (
+                "'it''s bugün()' || 'açık bugün()",
+                "'it''s bugün()' || 'açık bugün()",
+            ),
+        ] {
+            assert_eq!(moment_calls(source), want, "{source}");
+        }
     }
 
     /// Kapı 1's words: a name that is not an input's id (with the inputs and the bracket hint), an `@` value, an
@@ -238,6 +326,12 @@ mod tests {
             compile("@proje = 'x'", &inputs)
                 .unwrap_err()
                 .contains("@proje")
+        );
+        assert!(
+            compile("gun < bugün()", &inputs)
+                .unwrap_err()
+                .contains("@tarih"),
+            "a rule reads the inputs only"
         );
         assert!(compile("tur = ", &inputs).is_err());
         assert!(

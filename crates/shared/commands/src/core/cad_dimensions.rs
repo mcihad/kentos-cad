@@ -1,6 +1,5 @@
 //! The dimension commands of the product command catalog: a dimension made
-//! from what it measures and where it goes (docs/adr/0255; plan/cad.md
-//! CAD-CMD-05), and an associative dimension's points bound to new places
+//! from what it measures and where it goes (docs/adr/0255), and an associative dimension's points bound to new places
 //! on objects, or freed, as one undo step “Ölçüyü yeniden bağla” (docs/adr/0249 §3).
 //!
 //! Their inputs name places and edges, not coordinates: the commands read

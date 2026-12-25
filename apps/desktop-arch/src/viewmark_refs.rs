@@ -284,10 +284,7 @@ impl ViewmarkRefsApp for App {
         let mut marks = Column::new().spacing(6).push(label::strong("İşaretler"));
         if w.refs.marks.is_empty() {
             let path = crate::catalog::catalog()
-                .tabs_for(
-                    kentos_commands::Workspace::Cad,
-                    Some(kentos_commands::CadWork::Architecture),
-                )
+                .tabs()
                 .find(|tab| tab.id == "arch")
                 .and_then(|tab| {
                     tab.panels.iter().find_map(|panel| {

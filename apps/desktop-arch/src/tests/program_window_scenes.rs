@@ -335,7 +335,7 @@ mod tests {
             mimari.zone_on("kat-1"),
             Some(kentos_commands::Zone::Commercial)
         );
-        let facts = kentos_processing::audit_facts::building::measure(doc).normalized();
+        let facts = kentos_standards::audit_facts::building::measure(doc).normalized();
         let storeys: Vec<(&str, Option<&str>, Option<&str>)> = facts
             .storeys
             .iter()

@@ -26,7 +26,7 @@ Açık tema/13 yazı, geniş panel, gerçek macOS fare/klavye. Ham boylar
 | Boy `2 ft` | 609.6 mm, mahal 37.19616 m² (16) |
 | Bütün ölçüleri geri al | Başlangıç modeline tam dönüş (17,20) |
 
-![40 cm kolon girişinin gerçek sonucu](shots/19-correct-400mm-one-enter.jpg)
+40 cm kolon girişinin gerçek sonucu (`shots/19-correct-400mm-one-enter.jpg`)
 
 20 ham görüntünün hepsi kabul kanıtı değildir. İlk yardımcının önceki test
 uygulamasını yakalamaya devam ettiği 04–08 `excluded-prior-app-observation`

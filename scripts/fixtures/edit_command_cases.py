@@ -88,7 +88,6 @@ GEOMETRY = {
     "table": ["p", "rotation", "height", "rows", "columns", "cells", "merges", "aligns", "header", "grid", "frame", "textStyle", "font", "bold",
               "italic", "oblique", "source"],
     "image": ["p", "width", "height", "rotation", "mirror", "asset", "file", "clip", "opacity"],
-    "raster": ["affine", "width", "height", "bands", "sample", "asset", "file", "srid", "style", "opacity"],
 }
 
 
@@ -750,57 +749,6 @@ cases.append({
     ],
 })
 
-# Plan yolu çizimi (docs/adr/0198 §3, §4): the tools' geometry, written as given.
-junction = {"kind": "polygon", "pts": [P(487030, 4420000), P(487050, 4420000), P(487050, 4420015), P(487045, 4420020), P(487030, 4420020)],
-            "bulges": [0, 0, -0.41421356237309503, 0, 0]}
-median = {"kind": "polygon", "pts": [P(487000, 4420000), P(487020, 4420000), P(487020, 4420004), P(487000, 4420004)], "bulges": [0, 1, 0, 1]}
-cases.append({
-    "name": "Kavşak temizle ve Refüj kapat: birleşik ve yuvarlanmış alan ilk alanın yerinde, öbürü silinir; refüj ilk çizginin yerinde verisiyle; adımlar adlarıyla (ADR 0198 §3, §4)",
-    "steps": [
-        {"op": "captureUid", "id": 1, "as": "cizgi"},
-        {"op": "captureUid", "id": 2, "as": "yol"},
-        {"op": "captureUid", "id": 8, "as": "daire"},
-        {"op": "execute", "input": {"operation": "roadJunctions", "changes": [{"kind": "update", "uid": uid(3), "geometry": junction}, {"kind": "remove", "uid": uid(8)}]},
-         "result": done(changed=[uid(3)], removed=["$uid:daire"]),
-         "expect": {"ids": ids_after(removed=[8]), "entities": {"3": reshaped(E(3), junction)}, "revision": "changed"}},
-        {"op": "undo", "returns": "Kavşak temizle", "expect": {"ids": IDS, "entities": {"3": E(3), "8": E(8)}, "uids": {"8": "daire"}}},
-        {"op": "execute", "input": {"operation": "medianClose", "changes": [{"kind": "replace", "uid": uid(2), "geometry": median, "keepData": True}, {"kind": "remove", "uid": uid(1)}]},
-         "result": done(changed=["$uid:yol"], removed=["$uid:cizgi"]),
-         "expect": {"ids": ids_after(removed=[1]), "entities": {"2": inherited(2, median, True, 2)}, "uids": {"2": "yol"}, "revision": "changed"}},
-        {"op": "undo", "returns": "Refüj kapat", "expect": {"ids": IDS, "entities": {"1": E(1), "2": E(2)}, "uids": {"1": "cizgi", "2": "yol"}}},
-    ],
-})
-
-# Topoloji düzelt (docs/adr/0202 §4): the fix's shapes written in place, what it deletes deleted.
-fixed = {"kind": "polygon", "pts": [P(487030, 4420000), P(487040, 4420000), P(487040, 4420020), P(487030, 4420020)]}
-cases.append({
-    "name": "Topoloji düzelt: düzeltmenin şekli nesnenin yerinde yazılır, sildiği silinir; adım “Topoloji düzelt” (ADR 0202 §4)",
-    "steps": [
-        {"op": "captureUid", "id": 8, "as": "daire"},
-        {"op": "execute", "input": {"operation": "topologyFix", "changes": [{"kind": "update", "uid": uid(3), "geometry": fixed}, {"kind": "remove", "uid": uid(8)}]},
-         "result": done(changed=[uid(3)], removed=["$uid:daire"]),
-         "expect": {"ids": ids_after(removed=[8]), "entities": {"3": reshaped(E(3), fixed)}, "revision": "changed"}},
-        {"op": "undo", "returns": "Topoloji düzelt", "expect": {"ids": IDS, "entities": {"3": E(3), "8": E(8)}, "uids": {"8": "daire"}}},
-    ],
-})
-
-# Yatay ağ and Kot ağı dengelemesi (docs/adr/0203 §8): a point to its adjusted place, then its adjusted height; its
-# attributes and label stay; the steps are named after the windows.
-adjusted = geometry_of(1, p=P(487080.0123, 4419999.9876))
-levelled = geometry_of(1, p=P(487080.0123, 4419999.9876), z=12.5143)
-cases.append({
-    "name": "Yatay ağ ve Kot ağı dengelemesi: noktanın dengelenmiş yeri, sonra kotu; öznitelikleri ve etiketi kalır; adımlar pencerelerin adıyla (ADR 0203 §8)",
-    "setup": PROPS_SETUP,
-    "steps": [
-        {"op": "captureUid", "id": 1, "as": "nokta"},
-        {"op": "execute", "input": {"operation": "networkAdjust", "changes": [{"kind": "update", "uid": uid(1), "geometry": adjusted}]}, "result": done(changed=[uid(1)]),
-         "expect": {"entities": {"1": reshaped(PE(1), adjusted)}, "uids": {"1": "nokta"}, "revision": "changed"}},
-        {"op": "execute", "input": {"operation": "levelAdjust", "changes": [{"kind": "update", "uid": uid(1), "geometry": levelled}]}, "result": done(changed=[uid(1)]),
-         "expect": {"entities": {"1": reshaped(PE(1), levelled)}, "uids": {"1": "nokta"}, "revision": "changed"}},
-        {"op": "undo", "returns": "Kot ağı dengelemesi", "expect": {"entities": {"1": reshaped(PE(1), adjusted)}}},
-        {"op": "undo", "returns": "Yatay ağ dengelemesi", "expect": {"entities": {"1": PE(1)}, "canUndo": False}},
-    ],
-})
 
 # Yazı yüksekliklerini uydur (docs/adr/0205 §3): the heights the shared rule gives (fixtures/text/v1/scale.json), written as
 # given in one step; a leader's arrowhead's size is its note's height's multiple, so it stays.
@@ -1322,37 +1270,6 @@ cases.append({
     ],
 })
 
-# Topolojik temizlik (docs/adr/0148): the cleanup computes every geometry with its elevations; the command writes
-# them as given, in place, one step named after the tool.
-TOPO_LINE = {**line(487000, 4420050, 487020.03, 4420050), "zs": [10, 20.03]}
-TOPO_PATH = {"kind": "polyline", "pts": [P(487000, 4420060), P(487010, 4420060), P(487010, 4420070.02)], "zs": [1, 2, None]}
-cases.append({
-    "name": "Topolojik temizlik: nesneler yerinde değişir, kotları yazıldığı gibi; tek adım, adı işlemin",
-    "setup": Z_SETUP,
-    "steps": [
-        {"op": "execute", "input": {"operation": "topology", "changes": [{"kind": "update", "uid": uid(1), "geometry": TOPO_LINE}, {"kind": "update", "uid": uid(2), "geometry": TOPO_PATH}]},
-         "result": done(changed=[uid(1), uid(2)]),
-         "expect": {"entities": {"1": z_updated(1, line(487000, 4420050, 487020.03, 4420050), za=10, zb=20.03), "2": z_updated(2, {"kind": "polyline", "pts": TOPO_PATH["pts"]}, zs=[1, 2, None])}, "canUndo": True, "revision": "changed"}},
-        {"op": "undo", "returns": "Topolojik temizlik", "expect": {"entities": {"1": ZE(1), "2": ZE(2)}, "canUndo": False}},
-    ],
-})
-
-# Kenar eşle (docs/adr/0159): the window computes every geometry with its elevations (the core's `ops::edgematch`);
-# Parça ekle makes a line a polyline in its place, its id and data kept. One step named after the window.
-EDGE_LINE = {"kind": "polyline", "pts": [P(487000, 4420050), P(487020, 4420050), P(487020.04, 4420050.01)], "bulges": [0, 0], "zs": [10, 20, 20]}
-EDGE_PATH = {"kind": "polyline", "pts": [P(487000, 4420060), P(487010, 4420060), P(487010.02, 4420070.03)], "zs": [1, 2, None]}
-cases.append({
-    "name": "Kenar eşle: Parça ekle çizgiyi yerinde çoklu çizgi yapar (kimliği ve verisi kalır), öbür nesnenin ucu taşınır; kotlar yazıldığı gibi; tek adım, adı Kenar eşle",
-    "setup": Z_SETUP,
-    "steps": [
-        {"op": "captureUid", "id": 1, "as": "cizgi"},
-        {"op": "execute", "input": {"operation": "edgematch", "changes": [{"kind": "update", "uid": uid(1), "geometry": EDGE_LINE}, {"kind": "update", "uid": uid(2), "geometry": EDGE_PATH}]},
-         "result": done(changed=[uid(1), uid(2)]),
-         "expect": {"entities": {"1": z_updated(1, {k: v for k, v in EDGE_LINE.items() if k != "zs"}, zs=[10, 20, 20]), "2": z_updated(2, {"kind": "polyline", "pts": EDGE_PATH["pts"]}, zs=[1, 2, None])},
-                    "uids": {"1": "cizgi"}, "canUndo": True, "revision": "changed"}},
-        {"op": "undo", "returns": "Kenar eşle", "expect": {"entities": {"1": ZE(1), "2": ZE(2)}, "canUndo": False}},
-    ],
-})
 
 # Paralel kaydır (docs/adr/0191): the tool computes the geometry (the core's `ops::edge_shift`); the object is updated in
 # place and each vertex keeps its own elevation, the two moved ones too (by place, as a grip's): the corner moved along
@@ -1417,78 +1334,6 @@ cases.append({
          "expect": I_NOTHING},
         {"op": "execute", "input": {"operation": "imageClip", "changes": [{"kind": "update", "uid": uid(2), "geometry": {**IMAGE, "clip": CLIP}}]},
          "result": failed("layer_locked", locked_message("Kilitli katman"), "changes[0].uid"), "expect": I_NOTHING},
-    ],
-})
-
-# Raster stili and Raster oturt (docs/adr/0204 §9): the raster updated in place, its id and its own fields kept; a look's
-# defaults are no fields; Raster oturt's affine, or the raster put in place of its resampled file (another file, size and
-# samples); the rules of its fields, its embedded file in the library, a locked layer.
-RASTER_ID = "raster-0011223344556677"
-RASTER_ITEM = {"kind": "asset", "id": RASTER_ID, "name": "dem", "path": ["Rasterler"], "format": "tiff", "data": "data:image/tiff;base64,SUkqAA==",
-               "width": 50, "height": 40}
-RASTER = {"kind": "raster", "affine": [487000, 0.5, 0, 4420800, 0, -0.5], "width": 2000, "height": 1500, "bands": 3, "sample": "u8",
-          "file": "tarama/pafta-12.tif", "srid": 0, "style": {"render": "rgb", "bands": [1, 2, 3]}}
-R_ENTITIES = [{**RASTER, "id": 1, "layerId": "yapi", "attrs": {"Pafta": "12"}}, {**RASTER, "id": 2, "layerId": "kilitli", "attrs": {}}]
-R_SETUP = {**SETUP, "entities": R_ENTITIES, "styles": {"items": [RASTER_ITEM], "categories": []}}
-R_NOTHING = {"ids": [1, 2], "canUndo": False, "canRedo": False, "dirty": False, "revision": "same"}
-SHADED = {**RASTER, "bands": 1, "sample": "f32", "style": {"render": "rampShade", "bands": [1], "stretch": "percent", "ramp": "Viridis",
-                                                             "invert": True, "azimuth": 270, "altitude": 30, "zFactor": 3, "nodata": -9999,
-                                                             "resampling": "nearest"}, "opacity": 0.6}
-PLACED = {**RASTER, "affine": [487100.25, 0.4998, 0.0123, 4420750.5, 0.0123, -0.4998]}
-RESAMPLED = {**RASTER, "affine": [487095, 0.5, 0, 4420760, 0, -0.5], "width": 2100, "height": 1620, "bands": 4, "file": "tarama/pafta-12-oturtulmus.tif",
-             "style": {"render": "rgb", "bands": [1, 2, 3, 4]}}
-
-
-def raster(geometry):
-    out = {**{k: v for k, v in R_ENTITIES[0].items() if k not in GEOMETRY["raster"]}, **json.loads(json.dumps(geometry))}
-    st = out["style"]
-    for k, default in (("stretch", "none"), ("invert", False), ("resampling", "bilinear")):
-        if st.get(k) == default:
-            st.pop(k)
-    return out
-
-
-cases.append({
-    "name": "Raster stili ve Raster oturt: raster yerinde yazılır, kimliği ve öznitelikleri kalır; görünüşün varsayılanları alan değildir; oturtulan raster yeniden örneklenmiş dosyasını gösterir; adları Raster stili, Raster oturt (ADR 0204 §9)",
-    "setup": R_SETUP,
-    "steps": [
-        {"op": "captureUid", "id": 1, "as": "pafta"},
-        {"op": "execute", "input": {"operation": "rasterStyle", "changes": [{"kind": "update", "uid": uid(1), "geometry": SHADED}]},
-         "result": done(changed=[uid(1)]),
-         "expect": {"entities": {"1": raster(SHADED)}, "uids": {"1": "pafta"}, "canUndo": True, "revision": "changed"}},
-        {"op": "execute", "input": {"operation": "rasterStyle", "changes": [{"kind": "update", "uid": uid(1),
-                                                                            "geometry": {**RASTER, "style": {"render": "gray", "bands": [3], "stretch": "none",
-                                                                                                             "invert": False, "resampling": "bilinear"}}}]},
-         "result": done(changed=[uid(1)]),
-         "expect": {"entities": {"1": raster({**RASTER, "style": {"render": "gray", "bands": [3]}})}, "revision": "changed"}},
-        {"op": "execute", "input": {"operation": "rasterGeoref", "changes": [{"kind": "update", "uid": uid(1), "geometry": PLACED}]},
-         "result": done(changed=[uid(1)]), "expect": {"entities": {"1": raster(PLACED)}, "uids": {"1": "pafta"}}},
-        {"op": "execute", "input": {"operation": "rasterGeoref", "changes": [{"kind": "update", "uid": uid(1), "geometry": RESAMPLED}]},
-         "result": done(changed=[uid(1)]), "expect": {"entities": {"1": raster(RESAMPLED)}}},
-        {"op": "undo", "returns": "Raster oturt", "expect": {"entities": {"1": raster(PLACED)}}},
-        {"op": "undo", "returns": "Raster oturt", "expect": {"entities": {"1": raster({**RASTER, "style": {"render": "gray", "bands": [3]}})}}},
-        {"op": "undo", "returns": "Raster stili", "expect": {"entities": {"1": raster(SHADED)}}},
-        {"op": "undo", "returns": "Raster stili", "expect": {"entities": {"1": R_ENTITIES[0]}, "canUndo": False}},
-    ],
-})
-cases.append({
-    "name": "Raster stili ve oturt, ret: rasterin kuralları (dönüşüm, görünüşün bantları, donukluk), gömülü dosya kitaplıkta, kilitli katmandaki raster; hiçbir şey yazılmaz (ADR 0204 §9)",
-    "setup": R_SETUP,
-    "steps": [
-        {"op": "execute", "input": {"operation": "rasterGeoref", "changes": [{"kind": "update", "uid": uid(1), "geometry": {**RASTER, "affine": [487000, 0, 0, 4420800, 0, 0]}}]},
-         "result": failed("invalid_raster", "Rasterin dönüşümü tersinmiyor: pikselin iki kenarı aynı doğrultuda ya da sıfır.", "changes[0].geometry"), "expect": R_NOTHING},
-        {"op": "execute", "input": {"operation": "rasterStyle", "changes": [{"kind": "update", "uid": uid(1), "geometry": {**RASTER, "style": {"render": "ramp", "bands": [4]}}}]},
-         "result": failed("invalid_raster", "Rasterin 3 bandı var; 4. bant gösterilemez.", "changes[0].geometry"), "expect": R_NOTHING},
-        {"op": "execute", "input": {"operation": "rasterStyle", "changes": [{"kind": "update", "uid": uid(1), "geometry": {**RASTER, "opacity": 0}}]},
-         "result": failed("invalid_raster", "Rasterin donukluğu 0.1 ile 1 arasında olmalı; 0 verildi.", "changes[0].geometry"), "expect": R_NOTHING},
-        {"op": "execute", "input": {"operation": "rasterGeoref", "changes": [{"kind": "update", "uid": uid(1),
-                                                                             "geometry": {**{k: v for k, v in RASTER.items() if k != "file"}, "asset": "raster-ffffffffffffffff"}}]},
-         "result": failed("unknown_asset", "“raster-ffffffffffffffff” kimlikli raster projenin kitaplığında yok: silinmiş ya da başka bir çizimin olabilir. Projenin kitaplığındaki bir GeoTIFF, PNG, JPEG ya da NetCDF'in kimliğini verin.",
-                          "changes[0].geometry.asset"), "expect": R_NOTHING},
-        {"op": "execute", "input": {"operation": "rasterGeoref", "changes": [{"kind": "update", "uid": uid(1), "geometry": PLACED}]},
-         "nonFinite": {"changes[0].geometry.affine[2]": "NaN"}, "result": failed("not_finite", not_finite_message(1), "changes[0].geometry"), "expect": R_NOTHING},
-        {"op": "execute", "input": {"operation": "rasterStyle", "changes": [{"kind": "update", "uid": uid(2), "geometry": SHADED}]},
-         "result": failed("layer_locked", locked_message("Kilitli katman"), "changes[0].uid"), "expect": R_NOTHING},
     ],
 })
 

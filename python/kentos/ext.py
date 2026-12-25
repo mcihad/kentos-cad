@@ -1,4 +1,4 @@
-"""What an extension offers KentOS from its Python (plan/eklenti.md ADIM 19; docs/adr/8057 §6).
+"""What an extension offers KentOS from its Python (docs/adr/8057 §6).
 
 An extension's code marks each function with the contribution it answers to, by the local id its manifest gives::
 
@@ -25,22 +25,8 @@ the kind and id the manifest names (PY-RUN-08).
 - What this KentOS cannot do yet raises :class:`NotAvailable`: KentOS says so calmly, as a missing ability rather
   than a failure of the extension's code.
 
-An İşlemler tool is a function of its parameters, named as its descriptor (``tools/<id>.tool.json``) names them; it
-uses whatever its own environment holds (shapely, NumPy, pandas, SciPy, GeoPandas …: its lock decides)::
-
-    @ext.processing("taks")
-    def taks(ctx: ext.ProcessingContext, parcels: ext.FeatureInput, buildings: ext.FeatureInput, limit: float):
-        shapes = [shapely.geometry.shape(f) for f in parcels]
-        ...
-        return {"parcels": [ext.NewFeature(source=f, attrs={"taks": r}) for f, r in zip(parcels, ratios)]}
-
-- Its inputs come as data, as they were when the run began (:class:`Feature`): it does not read the drawing, and the
-  drawing is not held while it computes (PY-TOOL-09). Each input speaks GeoJSON (``__geo_interface__``, RFC 7946):
-  shapely, GeoPandas and the other Python libraries read it as it is.
-- It returns its outputs by the descriptor's names; KentOS checks every one (PY-TOOL-10) and writes them in one undo
-  step: new objects to the output layer the user chose (:class:`NewFeature`; a shape is any GeoJSON geometry or
-  anything with ``__geo_interface__``, a GeoDataFrame whole), rows to a table (dicts, or a DataFrame), numbers and
-  texts. A library's own numbers and arrays (anything with ``item()`` or ``tolist()``) come as plain ones.
+KentOS runs no İşlemler tools and no expression functions of extensions: ``@ext.processing`` and ``@ext.expr`` stay so
+that a module written with them still loads, and KentOS leaves those parts of the extension out, with a warning.
 
 A separate process is not a sandbox: an extension runs with the user's rights (PY-RUN-19, 20).
 """
@@ -55,7 +41,7 @@ import threading
 import time
 from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Callable, TypeVar, overload
+from typing import Any, Callable, TypeVar
 
 __all__ = [
     "ArchitectureFacts",
@@ -65,17 +51,14 @@ __all__ = [
     "DoorEscape",
     "EscapeWalk",
     "Feature",
-    "FeatureInput",
     "Gap",
     "GisAuditFacts",
     "InvalidGeometry",
     "LayerFacts",
     "MapToolContext",
-    "NewFeature",
     "NotAvailable",
     "Overlap",
     "PanelSession",
-    "ProcessingContext",
     "ProjectAuditFacts",
     "RoomEscape",
     "RoomFacts",
@@ -83,17 +66,14 @@ __all__ = [
     "Shape",
     "Stopped",
     "Storey",
-    "ToolAnswer",
     "UnitFacts",
     "UnitLevel",
     "ZoningFacts",
     "audit",
     "command",
     "expr",
-    "layer_input",
     "map_tool",
     "marked",
-    "new_layer",
     "point",
     "polygon",
     "polyline",
@@ -123,7 +103,7 @@ def command(local: str) -> Callable[[F], F]:
 
 
 def processing(local: str) -> Callable[[F], F]:
-    """An İşlemler tool (``entrypoints.processing``)."""
+    """An İşlemler tool (``entrypoints.processing``): KentOS does not run it; the module's other functions work."""
     return _mark("processing", local)
 
 
@@ -138,7 +118,8 @@ def map_tool(local: str) -> Callable[[F], F]:
 
 
 def expr(local: str) -> Callable[[F], F]:
-    """An expression function (``entrypoints.expressions``)."""
+    """An expression function (``entrypoints.expressions``): KentOS does not run it; the module's other functions
+    work."""
     return _mark("expression", local)
 
 
@@ -348,19 +329,6 @@ class PanelSession:
         return self._ask("panel.close", {})
 
 
-def layer_input(layer: str, kinds: Sequence[str] | None = None) -> dict[str, Any]:
-    """The objects of ``layer`` (its id) for ``ctx.run_tool``; ``kinds`` narrows them (``["polygon"]``)."""
-    given: dict[str, Any] = {"scope": "layer", "layerId": str(layer)}
-    if kinds is not None:
-        given["kinds"] = [str(k) for k in kinds]
-    return given
-
-
-def new_layer(name: str) -> dict[str, Any]:
-    """A new layer ``name`` for ``ctx.run_tool``'s output."""
-    return {"newName": str(name)}
-
-
 class CommandContext:
     """What a command is given: the drawing, its settings and parameters, and its run's controls."""
 
@@ -447,44 +415,29 @@ class CommandContext:
         return CommandResult(cancelled=True)
 
     def run_tool(self, tool: str, /, **parameters: Any) -> Any:
-        """Runs a KentOS tool with this command's rights, in its undo step (docs/adr/8057 §46).
-
-        A built-in one (``geometry.buffer``), this extension's own (``ext.<eklenti>.<araç>``) or one of an extension
-        its manifest depends on. ``parameters`` are the tool's, by name: a layer's objects ``ext.layer_input("yapi")``,
-        a new layer ``ext.new_layer("Tampon")``, numbers and choices as written. A tool that writes needs
-        ``document.write``. Returns its answer (``summary``, ``outputs``, ``record``). ``cad.processing.tools(ctx.doc)``
-        lists the tools and their parameters."""
-        if self.doc is None:
-            raise NotAvailable("Açık çizim yok ya da eklentiye çizimi okuma izni verilmedi: araç çalıştırılamaz.")
-        from . import cad
-
-        return cad.processing.run(self.doc, tool=tool, parameters=parameters)
+        """KentOS has no İşlemler tools to run: always :class:`NotAvailable`, so an extension written for them ends with
+        those words rather than an error of its own."""
+        raise NotAvailable(f"KentOS işlem araçlarını çalıştırmaz (“{tool}”); eklentinin öbür işleri çalışır.")
 
     def apply_declarative_schema(self, path: str = "schema.json") -> CommandResult:
-        """Sets up the layers, value lists and relations the package's ``schema.json`` declares (docs/adr/8057 §23), in
-        the run's one undo step, and says what it did, a row each.
+        """Sets up the layers the package's ``schema.json`` declares (docs/adr/8057 §23), in the run's one undo step,
+        and says what it did, a row each.
 
         Each layer's id is its schema name (``mezar_parsel``): a run finds it again. What is there is left as it is and
-        only what is missing is added: a layer's missing fields, a missing value list or relation; a second run changes
-        nothing. Needs the drawing and ``document.write``."""
+        only what is missing is added; a second run changes nothing. A field that links a value list takes the list's
+        values. What KentOS does not keep (relations, forms, subtypes, value groups) is said in its row
+        (``desteklenmiyor``). Needs the drawing and ``document.write``."""
         if self.doc is None:
             raise NotAvailable(
                 "Açık çizim yok ya da eklentiye çizimi okuma ve yazma izni verilmedi: katman şeması kurulamaz."
             )
-        schema = self._package_json(path)
-        rows = _install_schema(self.doc, schema, path, self._package_json)
-        added = sum(1 for r in rows if r["Sonuç"] != "vardı")
-        if not added:
-            return CommandResult(title="Katman şeması", message="Şema zaten kurulu: değişiklik yok.", rows=rows)
-        counts: dict[str, int] = {}
-        for r in rows:
-            if r["Sonuç"] != "vardı":
-                counts[r["Tür"]] = counts.get(r["Tür"], 0) + 1
-        # Written out, not lowered: Python's lower() makes “İlişki” “i̇lişki” (a dotted i and a combining dot).
-        words = {"Grup": "grup", "Değer listesi": "değer listesi", "Katman": "katman", "Form": "form",
-                 "Alt türler": "katmana alt tür", "Değer bileşimleri": "katmana değer bileşimi", "İlişki": "ilişki"}
-        said = ", ".join(f"{n} {words.get(kind, kind)}" for kind, n in counts.items())
-        return CommandResult(title="Katman şeması", message=f"Şema kuruldu: {said}.", rows=rows)
+        rows = _install_schema(self.doc, self._package_json(path), path)
+        left = sum(1 for r in rows if r["Sonuç"] == _NOT_KEPT)
+        added = sum(1 for r in rows if r["Sonuç"] not in ("vardı", _NOT_KEPT))
+        said = f"{added} grup ve katman kuruldu" if added else "Katmanlar zaten kurulu: değişiklik yok"
+        if left:
+            said += f"; {left} tanım kurulmadı (KentOS desteklemiyor)"
+        return CommandResult(title="Katman şeması", message=f"{said}.", rows=rows)
 
     def _package_json(self, path: str) -> Any:
         """A JSON file of the package, by its path in it; never a file outside it."""
@@ -515,25 +468,19 @@ def _walk_nodes(nodes: Iterable[Any]) -> Iterator[Any]:
         yield from _walk_nodes(getattr(n, "children", None) or [])
 
 
-def _schema_ids(doc: Any, kind: str) -> set[str]:
-    """The ids of the project's value lists or relations, every page."""
-    from kentos import cad
+#: The result of a definition KentOS does not keep.
+_NOT_KEPT = "desteklenmiyor"
 
-    ids: set[str] = set()
-    cursor = None
-    while True:
-        page = cad.schema.describe(doc, kinds=[kind], limit=100, cursor=cursor)
-        ids.update(item.id for item in page.items)
-        cursor = page.next
-        if not cursor:
-            return ids
+#: What a layer of a schema may declare that KentOS does not keep: its key and its name.
+_LAYER_LEFT = (("form", "Form"), ("subtypes", "Alt türler"), ("contingents", "Değer bileşimleri"))
+
+#: What a field takes from the value list it links.
+_LIST_KEYS = ("values", "min", "max", "minExclusive", "maxExclusive", "unit")
 
 
-def _install_schema(doc: Any, schema: Any, path: str, read: Callable[[str], Any]) -> list[dict[str, Any]]:
-    """What ``apply_declarative_schema`` writes: the group, the value lists, the layers with their fields, their forms
-    (a package's ``.kform`` read by ``read``, bound to the layer under its name as the form's id), the layers' subtypes
-    and value groups, the relations, in that order (a field links a list, a form a layer's fields, a subtype the
-    fields, a relation its layers); what is there is kept. A row each."""
+def _install_schema(doc: Any, schema: Any, path: str) -> list[dict[str, Any]]:
+    """What ``apply_declarative_schema`` writes: the group and the layers with their fields; what is there is kept. A
+    row each, and one for each definition KentOS does not keep."""
     from kentos import cad
 
     if not isinstance(schema, dict) or not isinstance(schema.get("layers"), list) or not schema["layers"]:
@@ -544,6 +491,7 @@ def _install_schema(doc: Any, schema: Any, path: str, read: Callable[[str], Any]
             f"{SCHEMA_VERSION} kurar."
         )
     rows: list[dict[str, Any]] = []
+    lists = {d["id"]: d for d in schema.get("domains") or []}
     nodes = {n.id: n for n in _walk_nodes(doc.layers())}
     parent = None
     group = schema.get("group")
@@ -554,23 +502,10 @@ def _install_schema(doc: Any, schema: Any, path: str, read: Callable[[str], Any]
             cad.layers.edit(doc, operation="add", kind="group", id=parent, name=str(group.get("name") or parent))
         rows.append({"Tür": "Grup", "Kimlik": parent, "Ad": str(group.get("name") or parent),
                      "Sonuç": "eklendi" if made else "vardı"})
-    if schema.get("domains"):
-        have = _schema_ids(doc, "domains")
-        for d in schema["domains"]:
-            made = d["id"] not in have
-            if made:
-                op: dict[str, Any] = {"kind": "create", "id": d["id"], "name": d.get("name") or d["id"],
-                                      "domainKind": d.get("kind", "text")}
-                for key in ("values", "min", "max", "minExclusive", "maxExclusive", "unit", "description"):
-                    if key in d:
-                        op[key] = d[key]
-                cad.domains.edit(doc, edit=cad.DomainsOp.from_json(op))
-            rows.append({"Tür": "Değer listesi", "Kimlik": d["id"], "Ad": d.get("name") or d["id"],
-                         "Sonuç": "eklendi" if made else "vardı"})
     for layer in schema["layers"]:
         lid = str(layer["name"])
         title = str(layer.get("title") or lid)
-        wanted = list(layer.get("fields") or [])
+        wanted = [_field_of(f, lists) for f in layer.get("fields") or []]
         if lid not in nodes:
             given: dict[str, Any] = {"operation": "add", "id": lid, "name": title}
             if layer.get("geometry"):
@@ -593,53 +528,22 @@ def _install_schema(doc: Any, schema: Any, path: str, read: Callable[[str], Any]
             else:
                 result = "vardı"
         rows.append({"Tür": "Katman", "Kimlik": lid, "Ad": title, "Sonuç": result})
-    forms = [layer for layer in schema["layers"] if layer.get("form")]
-    if forms:
-        have = _schema_ids(doc, "forms")
-        for layer in forms:
-            lid = str(layer["name"])
-            package = read(str(layer["form"]))
-            made = lid not in have
-            if made:
-                cad.forms.import_(doc, layer=lid, package=cad.FormPackage.from_json(package), id=lid, add_fields=True)
-            rows.append({"Tür": "Form", "Kimlik": lid, "Ad": str(package.get("name") or lid),
-                         "Sonuç": "eklendi" if made else "vardı"})
-    # A layer's subtypes and value groups (KentOS's, docs/adr/0422, 0423), after its fields and forms: a subtype
-    # narrows the fields, a group's row may be a subtype's. A layer that has them keeps its own.
-    for layer in schema["layers"]:
-        lid = str(layer["name"])
-        title = str(layer.get("title") or lid)
-        node = nodes.get(lid)
-        if layer.get("subtypes"):
-            made = node is None or not isinstance(getattr(node, "subtypes", None), cad.LayerSubtypes)
-            if made:
-                cad.layers.subtypes(doc, layer=lid, subtypes=cad.LayerSubtypes.from_json(layer["subtypes"]))
-            n = len(layer["subtypes"].get("types") or [])
-            rows.append({"Tür": "Alt türler", "Kimlik": lid, "Ad": f"{title}: {n} alt tür",
-                         "Sonuç": "eklendi" if made else "vardı"})
-        if layer.get("contingents"):
-            have = getattr(node, "contingents", None) if node is not None else None
-            made = not (isinstance(have, list) and have)
-            if made:
-                cad.layers.contingents(doc, layer=lid,
-                                       groups=[cad.FieldGroup.from_json(g) for g in layer["contingents"]])
-            rows.append({"Tür": "Değer bileşimleri", "Kimlik": lid, "Ad": f"{title}: {len(layer['contingents'])} grup",
-                         "Sonuç": "eklendi" if made else "vardı"})
-    if schema.get("relations"):
-        have = _schema_ids(doc, "relations")
-        for r in schema["relations"]:
-            made = r["id"] not in have
-            if made:
-                relation = {key: r[key] for key in ("id", "name", "parent", "child", "field", "onDelete") if key in r}
-                relation.setdefault("name", r["id"])
-                cad.relations.edit(doc, edit=cad.RelationsOp.from_json({"kind": "create", "relation": relation}))
-            rows.append({"Tür": "İlişki", "Kimlik": r["id"], "Ad": r.get("name") or r["id"],
-                         "Sonuç": "eklendi" if made else "vardı"})
+        rows += [{"Tür": kind, "Kimlik": lid, "Ad": title, "Sonuç": _NOT_KEPT} for key, kind in _LAYER_LEFT if layer.get(key)]
+    rows += [{"Tür": "İlişki", "Kimlik": str(r.get("id")), "Ad": str(r.get("name") or r.get("id")), "Sonuç": _NOT_KEPT}
+             for r in schema.get("relations") or []]
     return rows
 
 
+def _field_of(field: dict[str, Any], lists: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """A schema's field as the layer keeps it: the value list it links becomes its own values and bounds (KentOS keeps
+    no lists of the project)."""
+    own = {k: v for k, v in field.items() if k != "domain"}
+    linked = lists.get(field.get("domain", ""), {})
+    return {**{k: linked[k] for k in _LIST_KEYS if k in linked}, **own}
+
+
 class Feature:
-    """An object a tool was given, as it was when the run began: its persistent id (``uid``), its kind, its layer's
+    """An object an audit rule reads, as it was when the audit began: its persistent id (``uid``), its kind, its layer's
     name, its attributes (texts, as KentOS keeps them) and its shape as GeoJSON (``geometry``; arcs tessellated as the
     drawing draws them). It is a GeoJSON feature itself (``__geo_interface__``): ``shapely.geometry.shape(f)`` and
     ``geopandas.GeoDataFrame.from_features(features)`` read it. A field the drawing hides from third parties comes
@@ -717,47 +621,6 @@ class Feature:
         return f"Feature({self.kind} {self.uid} on {self.layer!r})"
 
 
-class FeatureInput(Sequence[Feature]):
-    """A features parameter's objects, in the order KentOS resolved them, and how it described them
-    (``"12 kapalı alan; seçili nesneler"``). A GeoJSON FeatureCollection itself (``__geo_interface__``):
-    ``geopandas.GeoDataFrame.from_features(parcels)`` reads it whole."""
-
-    def __init__(self, raw: dict[str, Any] | None) -> None:
-        raw = raw or {}
-        self.description: str = str(raw.get("description", ""))
-        self._raw: list[Any] = list(raw.get("features") or [])
-        self._items: list[Feature | None] = [None] * len(self._raw)
-
-    @property
-    def __geo_interface__(self) -> dict[str, Any]:
-        return {"type": "FeatureCollection", "features": [f.__geo_interface__ for f in self]}
-
-    def __len__(self) -> int:
-        return len(self._raw)
-
-    @overload
-    def __getitem__(self, index: int) -> Feature: ...
-
-    @overload
-    def __getitem__(self, index: slice) -> list[Feature]: ...
-
-    def __getitem__(self, index: int | slice) -> Feature | list[Feature]:
-        if isinstance(index, slice):
-            return [self[i] for i in range(*index.indices(len(self)))]
-        item = self._items[index]
-        if item is None:
-            item = Feature(self._raw[index])
-            self._items[index] = item
-        return item
-
-    def __iter__(self) -> Iterator[Feature]:
-        for i in range(len(self)):
-            yield self[i]
-
-    def __repr__(self) -> str:
-        return f"FeatureInput({len(self)} nesne: {self.description!r})"
-
-
 def _xy(value: Any) -> list[float]:
     if hasattr(value, "x") and hasattr(value, "y"):
         return [float(value.x), float(value.y)]
@@ -795,135 +658,19 @@ def polygon(pts: Iterable[Any], holes: Iterable[Iterable[Any]] = ()) -> dict[str
     return {"type": "Polygon", "coordinates": [_ring(pts), *(_ring(h) for h in holes)]}
 
 
-@dataclass
-class NewFeature:
-    """An object a tool writes to an output layer: a shape of its own (``geometry``: a GeoJSON geometry, from
-    :func:`point`, :func:`polyline`, :func:`polygon`, or anything with ``__geo_interface__``, a shapely shape) or the
-    shape of one of its inputs (``source``: the :class:`Feature`, or its ``uid``), with its attributes; an input's
-    attributes come with it unless ``keep_attrs`` is false. KentOS checks every value before anything is written."""
+class _NoTool:
+    """What an İşlemler tool's code names (its context, its inputs, what it returns): there so that a module annotated
+    with them still loads; KentOS does not run the tool."""
 
-    attrs: dict[str, Any] = field(default_factory=dict)
-    geometry: Any = None
-    source: Feature | str | None = None
-    keep_attrs: bool = True
-    label: str | None = None
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"attrs": {str(k): v for k, v in self.attrs.items()}}
-        if self.geometry is not None:
-            out["geometry"] = self.geometry
-        if self.source is not None:
-            out["source"] = self.source.uid if isinstance(self.source, Feature) else str(self.source)
-            if not self.keep_attrs:
-                out["keepAttrs"] = False
-        if self.label is not None:
-            out["label"] = str(self.label)
-        return out
+    def __init__(self, *_args: Any, **_kwargs: Any) -> None:
+        raise NotAvailable("KentOS eklentilerin işlem araçlarını çalıştırmaz; eklentinin öbür işleri çalışır.")
 
 
-class ProcessingContext(CommandContext):
-    """What an İşlemler tool is given besides its parameters: its run's controls (``check``, ``progress``, ``log``)
-    and its settings. Its inputs come as its parameters, as data; it has no drawing (``doc`` is none)."""
-
-    def __init__(
-        self,
-        link: _Link,
-        settings: dict[str, Any] | None = None,
-        params: dict[str, Any] | None = None,
-    ) -> None:
-        super().__init__(link, None, settings, params)
-        self._summary: str | None = None
-        self._select: list[str] | None = None
-        self._updates: dict[str, dict[str, Any]] = {}
-
-    def read_features(self, features: FeatureInput) -> Iterator[Feature]:
-        """A features parameter's objects one by one, Durdur answered between them."""
-        for feature in features:
-            self.check()
-            yield feature
-
-    def summary(self, text: str) -> None:
-        """The run's one line in İşlemler' history, in place of KentOS's own ("12 nesne eklendi"). It says what was
-        computed, not where it went: the user may send the result to a file instead of the drawing, and KentOS adds
-        where it was written ("Sonuç … dosyasına yazıldı")."""
-        self._summary = str(text)[:500]
-
-    def select(self, features: Iterable[Feature | str]) -> None:
-        """Leaves these inputs selected in the drawing when the run ends (a session result, not a change)."""
-        self._select = [f.uid if isinstance(f, Feature) else str(f) for f in features]
-
-    def update(self, feature: Feature | str, /, **attrs: Any) -> None:
-        """Writes ``attrs`` into an input object of this tool, one that ``writes: true`` (docs/adr/8057 §49).
-
-        Only an input whose parameter says ``"writes": true`` in the descriptor can be changed: changing the source is
-        the tool's declared choice. ``None`` takes an attribute away; numbers and yes/no are kept as text, as every
-        attribute is. KentOS checks each value against the layer's fields and writes all changes in the run's one undo
-        step; a refused change writes nothing. Called again for the same object, the attributes add up."""
-        uid = feature.uid if isinstance(feature, Feature) else str(feature)
-        self._updates.setdefault(uid, {}).update({str(k): v for k, v in attrs.items()})
-
-    def run_tool(self, tool: str, /, **parameters: Any) -> ToolAnswer:
-        """Runs a KentOS built-in tool on objects this tool holds, never on the drawing (docs/adr/8057 §47).
-
-        A features parameter is given as objects (this tool's input, :class:`Feature`s, shapely shapes, GeoJSON
-        features); KentOS runs the tool on a drawing of its own made of them, in the drawing's coordinate system, and
-        gives back what it made (:class:`ToolAnswer`) for this tool to return in its result. Another extension's tool
-        does not run from a tool. ``cad.processing.tools`` lists the built-in tools and their parameters."""
-        given = {str(name): _tool_value(value) for name, value in parameters.items()}
-        return ToolAnswer(self._link.ask("processing.run", {"tool": str(tool), "parameters": given}))
-
-
-class ToolAnswer:
-    """What a tool's ``ctx.run_tool`` gave back (docs/adr/8057 §47): ``summary``, ``warnings``, ``layers``.
-
-    ``layers`` holds the objects it made by their layer's name, each a :class:`Feature` (shapely reads it:
-    ``shape(f)``; its attributes came from the objects given, where the tool keeps them)."""
-
-    __slots__ = ("summary", "warnings", "layers")
-
-    def __init__(self, raw: Any) -> None:
-        raw = raw if isinstance(raw, dict) else {}
-        self.summary: str = str(raw.get("summary") or "")
-        self.warnings: list[Any] = list(raw.get("warnings") or [])
-        self.layers: dict[str, list[Feature]] = {
-            str(layer.get("name", "")): [Feature(f) for f in layer.get("features") or []]
-            for layer in raw.get("layers") or []
-        }
-
-    def features(self) -> list[Feature]:
-        """Every object it made, its layers one after another."""
-        return [f for made in self.layers.values() for f in made]
-
-
-def _tool_value(value: Any) -> Any:
-    """A parameter of a tool's ``ctx.run_tool`` as KentOS takes it: objects (a :class:`FeatureInput`, :class:`Feature`s,
-    shapely shapes or anything with ``__geo_interface__``, GeoJSON features) as their shapes and attributes
-    (``{"features": [...]}``); anything else as it is."""
-
-    def one(item: Any) -> dict[str, Any]:
-        geo = item.__geo_interface__ if hasattr(item, "__geo_interface__") else item
-        if isinstance(geo, dict) and geo.get("type") == "Feature":
-            geometry, properties = geo.get("geometry"), geo.get("properties") or {}
-        else:
-            geometry, properties = geo, {}
-        if isinstance(item, Feature):
-            properties = item.attrs
-        return {"geometry": geometry, "attrs": {str(k): v for k, v in dict(properties).items()}}
-
-    def is_object(item: Any) -> bool:
-        return hasattr(item, "__geo_interface__") or (isinstance(item, dict) and item.get("type") == "Feature")
-
-    if isinstance(value, FeatureInput):
-        return {"features": [one(f) for f in value]}
-    if isinstance(value, (list, tuple)) and value and all(is_object(v) for v in value):
-        return {"features": [one(v) for v in value]}
-    if is_object(value):
-        return {"features": [one(value)]}
-    return value
+FeatureInput = NewFeature = ProcessingContext = ToolAnswer = _NoTool
 
 
 class Shape:
-    """A shape the user drew with an extension's map tool (plan/eklenti.md ADIM 19), as GeoJSON (``__geo_interface__``,
+    """A shape the user drew with an extension's map tool, as GeoJSON (``__geo_interface__``,
     RFC 7946): a ``Point``, a ``LineString`` or a ``Polygon`` (a rectangle's four corners; a circle's ring of chords,
     with ``circle`` its centre and radius), in the project's plane: x east, y north, metres. shapely reads it as it is:
     ``shapely.geometry.shape(shape)``."""
@@ -961,7 +708,7 @@ class Shape:
 
 
 class MapToolContext(CommandContext):
-    """A map tool's context (plan/eklenti.md ADIM 19): a command's, and the writes of what the user drew. A placement
+    """A map tool's context: a command's, and the writes of what the user drew. A placement
     is one undo step; one that raises is taken back."""
 
     def add_feature(self, layer: str, shape: Any, attrs: dict[str, Any] | None = None) -> CommandResult:
@@ -969,7 +716,7 @@ class MapToolContext(CommandContext):
         object of ``layer`` (its id, or its name when only one layer has it) with ``attrs``, and says what it wrote: an
         area for a polygon, a line for a line string, a point for a point."""
         if self.doc is None:
-            raise NotAvailable("Açık çizim yok: harita aracının yazacağı yer yok.")
+            raise NotAvailable("Açık çizim yok: çizim aracının yazacağı yer yok.")
         from kentos import cad
 
         node = self.doc.layer(layer)
@@ -1027,7 +774,7 @@ class GisAuditFacts:
         return [(i, n) for i, n, _ in self._layers]
 
     def features(self, layer: str) -> list[Feature]:
-        """A layer's objects, by its id or its name (KentOS's GIS template: ``parsel``, ``yapi``); none when no layer
+        """A layer's objects, by its id or its name; none when no layer
         has it."""
         for i, n, found in self._layers:
             if layer in (i, n):
@@ -1052,8 +799,7 @@ class GisAuditFacts:
 class ProjectAuditFacts:
     """What KentOS measured in the drawing for an audit (``kentos.auditFacts`` 1, the SDK's ``factsSchema``;
     docs/adr/8057 §36): each layer's objects by geometry, its invalid geometries, the overlaps of its areas and the gaps
-    their union closes in, worked out once in Rust at the project's topology tolerance, the same on the desktop and in
-    a cloud job. Areas in m² to 4 decimals, lengths and places in metres to 3; a place is ``(x, y)`` in the project's
+    their union closes in, worked out once in Rust at the project's topology tolerance. Areas in m² to 4 decimals, lengths and places in metres to 3; a place is ``(x, y)`` in the project's
     plane, as the features' GeoJSON gives it."""
 
     __slots__ = ("tolerance", "cut", "_layers", "architecture", "permit", "cad", "building")

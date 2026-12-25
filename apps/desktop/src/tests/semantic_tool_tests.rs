@@ -175,15 +175,9 @@ fn draw_ring(snapshot: &mut Snapshot, app: &mut App, tool: &'static str, ring: &
 }
 
 #[test]
-fn the_parcel_and_the_closed_area_write_through_their_commands() {
+fn the_closed_area_writes_through_its_command() {
     let mut snapshot = crate::files_testing::offscreen(Size::new(1440.0, 900.0));
     let mut app = opened(&mut snapshot, "dark");
-    let ring = [(0.62, 0.62), (0.72, 0.62), (0.72, 0.75), (0.62, 0.75)];
-    draw_ring(&mut snapshot, &mut app, "tool.parcel", &ring);
-    let (command, input) = last_call(&app);
-    assert_eq!(command, "cad.parcels.create");
-    assert!(input.get("number").is_none(), "the command numbers it: {input}");
-    assert_eq!(input["pts"].as_array().map(Vec::len), Some(4), "{input}");
     let ring = [(0.75, 0.3), (0.85, 0.3), (0.85, 0.4)];
     draw_ring(&mut snapshot, &mut app, "tool.polygon", &ring);
     let (command, _) = last_call(&app);

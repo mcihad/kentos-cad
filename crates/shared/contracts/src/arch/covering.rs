@@ -5,12 +5,9 @@
 //! `USERDEFINED` takes its name as its object type.
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 /// What makes a slab a covering (docs/adr/8070 §10).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Covering {
@@ -20,7 +17,6 @@ pub struct Covering {
     /// What it is in words ("Asma tavan", "Parke"): its IFC name's words, and its object type when its type is
     /// `USERDEFINED`, which needs it; absent: its type's own word ([`Covering::word`]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub name: Option<String>,
 }
 

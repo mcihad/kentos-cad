@@ -1,4 +1,4 @@
-//! Block libraries, publication and guarded block edits through the MCP tools (mcp.rs holds their helpers; plan/bakim.md BK-40.)
+//! Block libraries, publication and guarded block edits through the MCP tools (mcp.rs holds their helpers.)
 
 use super::*;
 

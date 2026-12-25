@@ -1,6 +1,6 @@
 //! The registry's systems as WKT2 (ISO 19162:2019) and as a layer's source system record (docs/adr/0583 §1). The
 //! text is EPSG's definition written from the registry's numbers, with EPSG's own axis order and its code; PROJ reads
-//! it as the code's system (scripts/fixtures/layer_crs_cases.py checks it point by point).
+//! it as the code's system.
 
 use kentos_contracts::LayerSourceCrs;
 

@@ -2,9 +2,7 @@
 use serde::{Deserialize, Serialize};
 
 pub const CAD_SHEETS_CREATE: &str = "cad.sheets.create";
-pub const CAD_SHEETS_CREATE_VERSION: u32 = 1;
 pub const CAD_SHEETS_FIT: &str = "cad.sheets.fit";
-pub const CAD_SHEETS_FIT_VERSION: u32 = 1;
 pub const CAD_SHEETS_LEVELS: &str = "cad.sheets.levels";
 pub const CAD_SHEETS_LEVELS_VERSION: u32 = 1;
 

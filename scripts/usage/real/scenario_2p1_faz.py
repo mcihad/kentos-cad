@@ -5,7 +5,7 @@ project's list; corners typed), Kapı and Pencere, Mutfak, Planı ölçülendir,
 dimension and the two schedules. 1920×1080 screen, KentOS Mimari; after Home the shell's inside corner (0, 0) is at
 (284, 915) and a metre 87.6 px (measured on 12 November 2026); a changed layout moves them, so measure again.
 Played with: KENTOS_REAL_SIZE=1920x1080 KENTOS_BIN=target/release/kentos-cad scripts/usage/real/session.sh
-fixtures/interaction/real/daire-2p1-faz.txt OUT --modul mimari
+fixtures/interaction/real/daire-2p1-faz.txt OUT
 `python3 scripts/usage/real/scenario_2p1_faz.py`"""
 import pathlib
 
@@ -178,6 +178,6 @@ if __name__ == "__main__":
     out = pathlib.Path(__file__).resolve().parents[3] / "fixtures/interaction/real/daire-2p1-faz.txt"
     head = ["# 2+1 daire, faz kapısı (docs/adr/8052; üretici scripts/usage/real/scenario_2p1_faz.py).",
             "# Oynatma: KENTOS_REAL_SIZE=1920x1080 KENTOS_BIN=target/release/kentos-cad scripts/usage/real/session.sh",
-            "#   fixtures/interaction/real/daire-2p1-faz.txt .run/gui-evidence/faz-2p1 --modul mimari"]
+            "#   fixtures/interaction/real/daire-2p1-faz.txt .run/gui-evidence/faz-2p1"]
     out.write_text("\n".join(head + L) + "\n", encoding="utf-8")
     print(f"{out.name}: {len(L)} satır")

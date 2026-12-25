@@ -8,7 +8,6 @@ pub(super) fn many_sections(
     doc: &Document,
     objects: &[&Entity],
     (length, area): (f64, f64),
-    shown: Shown,
     locks: bool,
 ) -> Vec<Section> {
     let ids: Vec<Slot> = objects.iter().map(|e| Slot(e.base().id)).collect();
@@ -24,7 +23,6 @@ pub(super) fn many_sections(
         .all(|e| e.base().layer_id == first.layer_id)
         .then_some(first.layer_id.as_str());
     let color = same(&|b| b.color.as_deref());
-    let symbol = same(&|b| b.symbol.as_deref());
     let layers = doc.model.layers();
     // Each layer looked up once: a large selection has many objects on few layers.
     let mut locked_layers: std::collections::HashMap<&str, bool> = std::collections::HashMap::new();
@@ -104,8 +102,8 @@ pub(super) fn many_sections(
             .all(|e| e.base().look.transparency == objects[0].base().look.transparency)
             .then(|| objects[0].base().look.transparency);
         rows.push(transparency_row(&all, t).editor_if(!any_locked));
-        // Areas' masks (docs/adr/0310 §5): when every object is an area, where the program has masks.
-        if shown.mask && objects.iter().all(|e| matches!(e, Entity::Polygon(_))) {
+        // Areas' masks (docs/adr/0310 §5): when every object is an area.
+        if objects.iter().all(|e| matches!(e, Entity::Polygon(_))) {
             let w = objects
                 .iter()
                 .all(|e| e.base().look.wipeout == objects[0].base().look.wipeout)
@@ -113,9 +111,6 @@ pub(super) fn many_sections(
             rows.push(wipeout_row(&all, w).editor_if(!any_locked));
         }
     }
-    rows.push(
-        Row::text("Sembol", symbol_text(doc, symbol)).editor(edit(symbol_editor(doc, symbol))),
-    );
     // Kat of several architectural objects, of one kind or of several (docs/adr/0717 §2): their shared level, else
     // Çeşitli; a level chosen goes to them all in one step “Kat ver”.
     let levels = doc

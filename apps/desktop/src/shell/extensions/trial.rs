@@ -13,12 +13,11 @@
 //!   command.
 //! - **Nothing of the user's drawing:** the synthetic drawing lives in the background task and goes with it.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-use kentos_domain::Uuid;
 use kentos_python_env::process::{Answer, Heard};
 use serde_json::{Value, json};
 
@@ -32,7 +31,6 @@ mod drawing;
 mod python_tests;
 mod steps;
 
-use drawing::written;
 pub(crate) use drawing::{Synthetic, synthetic};
 use steps::{Rights, Step};
 
@@ -177,41 +175,12 @@ impl App {
                 format!("“{missing}” bu eklentinin bir denetimi değil (entrypoints.audits)."),
             ));
         }
-        // The tools: only this extension's.
-        let prefix = format!("ext.{ext}.");
-        let tools: Vec<Value> = params
-            .get("tools")
-            .and_then(Value::as_array)
-            .cloned()
-            .unwrap_or_default();
-        if tools.len() > kentos_headless::agent_tools::TRIAL_MOST_TOOLS {
-            return Err((
-                "invalid_input",
-                format!(
-                    "En çok {} araç denenir.",
-                    kentos_headless::agent_tools::TRIAL_MOST_TOOLS
-                ),
-            ));
-        }
-        if let Some(other) = tools.iter().find(|t| {
-            !t.get("tool")
-                .and_then(Value::as_str)
-                .is_some_and(|id| id.starts_with(&prefix))
-        }) {
-            return Err((
-                "invalid_input",
-                format!(
-                    "Deneme yalnız bu eklentinin araçlarını çalıştırır ({prefix}…); verilen: {}.",
-                    other.get("tool").unwrap_or(&Value::Null)
-                ),
-            ));
-        }
         // Its commands and map tools, checked before anything runs (steps.rs).
         let (steps, rights) = self.trial_steps(&ext, &manifest, params, features.len())?;
-        if rules.is_empty() && tools.is_empty() && steps.is_empty() {
+        if rules.is_empty() && steps.is_empty() {
             return Err((
                 "invalid_input",
-                "Denenecek bir şey yok: eklentinin denetimi yok; araç, komut ya da harita aracı verilmedi."
+                "Denenecek bir şey yok: eklentinin denetimi yok; komut ya da çizim aracı verilmedi."
                     .to_owned(),
             ));
         }
@@ -235,7 +204,6 @@ impl App {
         });
         let plan = Plan {
             rules,
-            tools,
             steps,
             rights,
             again,
@@ -287,11 +255,10 @@ impl App {
     }
 }
 
-/// What a trial runs, in its order: the rules, the tools, the commands and map tools with the rights they run with,
+/// What a trial runs, in its order: the rules, the commands and map tools with the rights they run with,
 /// and whether the rules run again at the end.
 struct Plan {
     rules: Vec<Rule>,
-    tools: Vec<Value>,
     steps: Vec<Step>,
     rights: Rights,
     again: bool,
@@ -308,7 +275,7 @@ fn run_rules(
     if rules.is_empty() {
         return Some(Vec::new());
     }
-    let facts = kentos_processing::audit_job::facts_of(doc, stopped)?;
+    let facts = kentos_standards::audit_job::facts_of(doc, stopped)?;
     let mut audits = Vec::new();
     for (rule, title, job) in rules {
         if stopped() {
@@ -316,7 +283,7 @@ fn run_rules(
         }
         let began = Instant::now();
         let mut out = match job.run(
-            kentos_processing::audit_job::message(facts.clone()),
+            kentos_standards::audit_job::message(facts.clone()),
             RULE_TIMEOUT,
             stopped,
         ) {
@@ -331,7 +298,7 @@ fn run_rules(
     Some(audits)
 }
 
-/// The trial's steps, in the background: the rules on the drawing's facts, each tool, each command and map tool on the
+/// The trial's steps, in the background: the rules on the drawing's facts, each command and map tool on the
 /// drawing, then (asked for) the rules again; the report.
 fn run(made: Synthetic, plan: Plan, head: Value, stop: &AtomicBool) -> Value {
     let Synthetic { mut doc, uids, .. } = made;
@@ -344,38 +311,6 @@ fn run(made: Synthetic, plan: Plan, head: Value, stop: &AtomicBool) -> Value {
     let Some(audits) = run_rules(&doc, &plan.rules, &places, &stopped) else {
         return json!({ "status": "stopped" });
     };
-    let mut ran = Vec::new();
-    for input in plan.tools {
-        if stopped() {
-            return json!({ "status": "stopped" });
-        }
-        let tool = input.get("tool").cloned().unwrap_or(Value::Null);
-        let before: BTreeSet<Uuid> = doc.entities_with_uids().map(|(u, _)| u).collect();
-        let envelope = serde_json::from_value::<kentos_commands::CallEnvelope>(json!({
-            "command": "cad.processing.run", "op": "execute", "input": input
-        }));
-        let out = match envelope {
-            Err(e) => {
-                json!({ "tool": tool, "status": "failed", "error": format!("Girdi okunamadı: {e}") })
-            }
-            Ok(envelope) => {
-                let answer = kentos_headless::call_envelope(&mut doc, None, envelope);
-                let value = serde_json::to_value(&answer).unwrap_or(Value::Null);
-                if value["status"] == "completed" {
-                    json!({
-                        "tool": tool,
-                        "status": "done",
-                        "summary": value.get("summary"),
-                        "warnings": value.get("warnings"),
-                        "written": written(&doc, &before),
-                    })
-                } else {
-                    json!({ "tool": tool, "status": "failed", "error": value.get("error").cloned().unwrap_or(value) })
-                }
-            }
-        };
-        ran.push(out);
-    }
     // The commands and map tools, each in the extension's process kept for trials (broker.rs).
     let (mut commands, mut map_tools) = (Vec::new(), Vec::new());
     let mut panels = BTreeMap::new();
@@ -425,15 +360,8 @@ fn run(made: Synthetic, plan: Plan, head: Value, stop: &AtomicBool) -> Value {
     };
     let mut report = head;
     report["status"] = json!("done");
-    report["summary"] = json!(summary(
-        &audits,
-        &ran,
-        &commands,
-        &map_tools,
-        after.as_deref()
-    ));
+    report["summary"] = json!(summary(&audits, &commands, &map_tools, after.as_deref()));
     report["audits"] = json!(audits);
-    report["tools"] = json!(ran);
     if !plan.steps.is_empty() {
         report["commands"] = json!(commands);
         report["mapTools"] = json!(map_tools);
@@ -448,7 +376,6 @@ fn run(made: Synthetic, plan: Plan, head: Value, stop: &AtomicBool) -> Value {
 /// rules ran again.
 fn summary(
     audits: &[Value],
-    tools: &[Value],
     commands: &[Value],
     map_tools: &[Value],
     after: Option<&[Value]>,
@@ -458,21 +385,16 @@ fn summary(
             .filter_map(|a| a["findings"].as_array().map(Vec::len))
             .sum()
     };
-    let failed = [audits, tools, commands, map_tools]
+    let failed = [audits, commands, map_tools]
         .iter()
         .flat_map(|l| l.iter())
         .filter(|s| matches!(s["status"].as_str(), Some("failed" | "refused" | "invalid")))
         .count()
         + after.map_or(0, |a| a.iter().filter(|s| s["status"] == "failed").count());
-    let mut line = format!(
-        "{} kural, {} bulgu; {} araç",
-        audits.len(),
-        found(audits),
-        tools.len()
-    );
+    let mut line = format!("{} kural, {} bulgu", audits.len(), found(audits));
     if !commands.is_empty() || !map_tools.is_empty() {
         line.push_str(&format!(
-            "; {} komut, {} harita aracı",
+            "; {} komut, {} çizim aracı",
             commands.len(),
             map_tools.len()
         ));

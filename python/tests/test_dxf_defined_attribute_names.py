@@ -1,4 +1,4 @@
-"""Tanımlı özniteliğin boşluklu etiketinin geri adı (docs/adr/4800; plan/map-cad.md MAP-17), read and edited by an
+"""Tanımlı özniteliğin boşluklu etiketinin geri adı (docs/adr/4800), read and edited by an
 independent program (ezdxf).
 
 A block whose attribute definition is named “Kol boyu” (a DXF tag “cannot contain spaces”, the DXF reference),
@@ -24,7 +24,7 @@ from kentos import cad
 
 
 def drawing() -> cad.Document:
-    doc = cad.Document.new("Öznitelik", workspace="cad")
+    doc = cad.Document.new("Öznitelik")
     line = cad.line.create(doc, layer_id=doc.active_layer, a=(0, 0), b=(0, 6))
     block = cad.blocks.define(doc, name="Direk", base=(0, 0), uids=[line.uid], units="m")
     at = lambda y: cad.Vec2(x=0.5, y=y)

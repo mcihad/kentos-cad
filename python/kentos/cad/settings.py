@@ -16,8 +16,6 @@ from .types import (  # noqa: F401
     ArchSettings,
     AreaUnit,
     AreaUnitName,
-    CadWork,
-    CadWorkName,
     DrawingFont,
     DrawingUnit,
     DrawingUnitName,
@@ -31,8 +29,6 @@ from .types import (  # noqa: F401
     SettingsChanged,
     SettingsSet,
     ToolLayer,
-    Workspace,
-    WorkspaceName,
 )
 
 if TYPE_CHECKING:
@@ -41,58 +37,57 @@ if TYPE_CHECKING:
 
 class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
     """``cad.settings.set`` v1. Proje ayarları: Projenin kendi ayarlarından verilenleri
-    değiştirir, verilmeyenler kalır: name (çizimin adı), projectType (cad ya da gis;
-    türü seçilmemiş projeye bir kez verilir, mevcut tür değişmez), srid (kayıttaki bir
-    EPSG kodu ya da yerel proje için 0; atanır, koordinatlar dönüştürülmez; tanımlı
-    sistemin yerini alır, sistem birimi metre yapar), secondSrid (kayıttaki,
-    projeninkinden başka bir EPSG kodu ya da yok için 0), drawingUnit (yalnız sistemsiz
-    yerel projede mm, cm ya da m), lengthDecimals ve areaDecimals (0–4), areaUnit (m2,
-    donum, ha), angleUnit (grad, deg), plotScale (1 ile 1 000 000 arası tam sayı payda;
-    eski genel yükseklikteki yazılar, kılavuzlar, ölçüler ve tablolar yenisini alır;
-    ölçek ve onlar tek geri alma adımıdır, “Çizim ölçeği”: geri alma ikisini birlikte
-    döndürür; izleyen yoksa ölçek de ayar gibi geri alma adımı değildir), drawingFont,
-    heights (kotların ne olduğu, bütün olarak: ellipsoidal ya da orthometric,
-    ortometrikte verticalSrid ve geoid {name, sha256}; {kind: unknown} kaldırır; atanır,
-    kot değişmez) ve coordinateEpoch (1900–2100 ondalık yıl; 0 kaldırır; elipsoit
-    yüksekliği ve epok sistem ister). arch bütün mimari tercihtir: katlar, ayrıntı, alan
-    yöntemi, tadilat görünümü, planın kesme yüksekliği (cutHeight, katın döşemesinden
-    metre, 0,3–3; yoksa 1,10), çizgi kalınlıkları (lineGroups: byScale TS 88-23 çizgi
-    grubu ölçeğe göre, own ya da yoksa her nesne kendi kaleminde), isteğe bağlı
-    spaceNames/spaceUsages listeleri, kalıcı kat kimliğine bağlı spaceNumberPrefixes ve
-    parselin plan notları (planNotes: key groundStoreyHeight zemin kat yüksekliği ya da
-    storeyHeight kat yüksekliği, en çok, value m, 0–20; buildingHeight bina yüksekliği,
-    en çok, value m, 0–1000, ±0,00'dan saçak seviyesine; storeys kat adedi, en çok,
-    value 1–200 tam sayı, zemin ve normal katlar; plinthMost ve plinthLeast subasman
-    kotu, en çok ve en az, value m, ±0,00'dan, −10–10, en az en çoğu aşmaz; ridgeMost
-    mahya yüksekliği, en çok, value m, 0–20; roofSlopeMost çatı eğimi, en çok, value %,
-    0–200; eavesMost saçak genişliği, en çok, value m, 0–5; projectionMost çıkma, en
-    çok, value m, 0–5 (yapı yaklaşma sınırından; 0 çıkma yok); basementsMost bodrum kat
-    adedi, en çok, value 0–20 tam sayı; source notun yeri, boş olmaz; her konu bir kez;
-    Denetim'in mevzuat kuralları kat yüksekliği notlarını yerel yönetmeliğin ve PAİY'nin
-    önüne koyar, bina yüksekliği ve kat adedini PAİY 5/11 ile okur, subasman notları
-    4/1-yyy'nin ±0,00 ile +1,20'sinin, çatı notları 40/4'ün, 42/1'in ve yerel
-    yönetmeliğin değerlerinin, çıkma notu 41/1'in 1,50 m'sinin yerine geçer, bodrum notu
-    binanın bodrum katlarını sayar) ve parselin bölgesi (zone: residential konut alanı,
-    residentialShops zemin katında ticaret yapılabilen konut alanı, mixed karma alan,
-    commercial ticaret alanı, other 28/1'in saymadığı kullanım; kat yüksekliğini PAİY
-    28/1-c, ç, b, a okur; yoksa konut projesinde konut alanı sayılır) ve binanın
-    taşıyıcı sistemi (structure: system reinforcedConcrete betonarme, steel çelik,
-    masonry yığma, cutStoneMasonry kesme taş yığma, timber ahşap, composite kompozit;
-    traditional geleneksel mimari öğeler barındırıyor, yalnız cutStoneMasonry ile,
-    öbüründe invalid_arch; geleneksel kesme taş yığma binada Emsal ve TAKS tablosu
-    Taşlık, Dış sofa ve Eyvan adlı mahalleri emsal harici sayar (PAİY 22/1-m), Denetim
-    zemin dahil 3 katı geçmeyen binada kat yüksekliğini 28/1-d'nin 4,50 m'siyle okur).
-    Liste değişiminde mevcut kat ve tercihleri kopyalayın; arch iç içe yama değildir.
-    Listeler öneridir; mevcut mahal adı/numarası/kullanımı değişmez, önek yalnız açık
-    seçimle başlangıca alınır. pens projenin kalem kalınlıklarıdır, bütün olarak (en çok
-    64; name harf büyüklüğü dışında tek, weight kâğıtta 0–100 mm, başka kalemle aynı
-    değil; boş liste kaldırır): adıyla kalan bir kalemin kalınlığı değişince o eski
-    kalınlığı kendi kalınlığı olarak tutan nesneler ve o kalınlıkta çizilen katmanlar
-    yenisini alır, kalemlerle tek geri alma adımı “Kalem kalınlıkları”; kilitli
-    katmandaki nesne kalır ve sayılır. Ayarlar projenin düzenlemesidir, geri alma adımı
-    değildir. Kullanıcının ve cihazın ayarları (tema, grafik, kısayollar) projenin
-    değildir; bilinmeyen anahtar reddedilir. expectedRevision verilmişse ve çizim o
-    sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
+    değiştirir, verilmeyenler kalır: name (çizimin adı), srid (kayıttaki bir EPSG kodu
+    ya da yerel proje için 0; atanır, koordinatlar dönüştürülmez; tanımlı sistemin
+    yerini alır, sistem birimi metre yapar), secondSrid (kayıttaki, projeninkinden başka
+    bir EPSG kodu ya da yok için 0), drawingUnit (yalnız sistemsiz yerel projede mm, cm
+    ya da m), lengthDecimals ve areaDecimals (0–4), areaUnit (m2, donum, ha), angleUnit
+    (grad, deg), plotScale (1 ile 1 000 000 arası tam sayı payda; eski genel
+    yükseklikteki yazılar, kılavuzlar, ölçüler ve tablolar yenisini alır; ölçek ve onlar
+    tek geri alma adımıdır, “Çizim ölçeği”: geri alma ikisini birlikte döndürür; izleyen
+    yoksa ölçek de ayar gibi geri alma adımı değildir), drawingFont, heights (kotların
+    ne olduğu, bütün olarak: ellipsoidal ya da orthometric, ortometrikte verticalSrid ve
+    geoid {name, sha256}; {kind: unknown} kaldırır; atanır, kot değişmez) ve
+    coordinateEpoch (1900–2100 ondalık yıl; 0 kaldırır; elipsoit yüksekliği ve epok
+    sistem ister). arch bütün mimari tercihtir: katlar, ayrıntı, alan yöntemi, tadilat
+    görünümü, planın kesme yüksekliği (cutHeight, katın döşemesinden metre, 0,3–3; yoksa
+    1,10), çizgi kalınlıkları (lineGroups: byScale TS 88-23 çizgi grubu ölçeğe göre, own
+    ya da yoksa her nesne kendi kaleminde), isteğe bağlı spaceNames/spaceUsages
+    listeleri, kalıcı kat kimliğine bağlı spaceNumberPrefixes ve parselin plan notları
+    (planNotes: key groundStoreyHeight zemin kat yüksekliği ya da storeyHeight kat
+    yüksekliği, en çok, value m, 0–20; buildingHeight bina yüksekliği, en çok, value m,
+    0–1000, ±0,00'dan saçak seviyesine; storeys kat adedi, en çok, value 1–200 tam sayı,
+    zemin ve normal katlar; plinthMost ve plinthLeast subasman kotu, en çok ve en az,
+    value m, ±0,00'dan, −10–10, en az en çoğu aşmaz; ridgeMost mahya yüksekliği, en çok,
+    value m, 0–20; roofSlopeMost çatı eğimi, en çok, value %, 0–200; eavesMost saçak
+    genişliği, en çok, value m, 0–5; projectionMost çıkma, en çok, value m, 0–5 (yapı
+    yaklaşma sınırından; 0 çıkma yok); basementsMost bodrum kat adedi, en çok, value
+    0–20 tam sayı; source notun yeri, boş olmaz; her konu bir kez; Denetim'in mevzuat
+    kuralları kat yüksekliği notlarını yerel yönetmeliğin ve PAİY'nin önüne koyar, bina
+    yüksekliği ve kat adedini PAİY 5/11 ile okur, subasman notları 4/1-yyy'nin ±0,00 ile
+    +1,20'sinin, çatı notları 40/4'ün, 42/1'in ve yerel yönetmeliğin değerlerinin, çıkma
+    notu 41/1'in 1,50 m'sinin yerine geçer, bodrum notu binanın bodrum katlarını sayar)
+    ve parselin bölgesi (zone: residential konut alanı, residentialShops zemin katında
+    ticaret yapılabilen konut alanı, mixed karma alan, commercial ticaret alanı, other
+    28/1'in saymadığı kullanım; kat yüksekliğini PAİY 28/1-c, ç, b, a okur; yoksa konut
+    projesinde konut alanı sayılır) ve binanın taşıyıcı sistemi (structure: system
+    reinforcedConcrete betonarme, steel çelik, masonry yığma, cutStoneMasonry kesme taş
+    yığma, timber ahşap, composite kompozit; traditional geleneksel mimari öğeler
+    barındırıyor, yalnız cutStoneMasonry ile, öbüründe invalid_arch; geleneksel kesme
+    taş yığma binada Emsal ve TAKS tablosu Taşlık, Dış sofa ve Eyvan adlı mahalleri
+    emsal harici sayar (PAİY 22/1-m), Denetim zemin dahil 3 katı geçmeyen binada kat
+    yüksekliğini 28/1-d'nin 4,50 m'siyle okur). Liste değişiminde mevcut kat ve
+    tercihleri kopyalayın; arch iç içe yama değildir. Listeler öneridir; mevcut mahal
+    adı/numarası/kullanımı değişmez, önek yalnız açık seçimle başlangıca alınır. pens
+    projenin kalem kalınlıklarıdır, bütün olarak (en çok 64; name harf büyüklüğü dışında
+    tek, weight kâğıtta 0–100 mm, başka kalemle aynı değil; boş liste kaldırır): adıyla
+    kalan bir kalemin kalınlığı değişince o eski kalınlığı kendi kalınlığı olarak tutan
+    nesneler ve o kalınlıkta çizilen katmanlar yenisini alır, kalemlerle tek geri alma
+    adımı “Kalem kalınlıkları”; kilitli katmandaki nesne kalır ve sayılır. Ayarlar
+    projenin düzenlemesidir, geri alma adımı değildir. Kullanıcının ve cihazın ayarları
+    (tema, grafik, kısayollar) projenin değildir; bilinmeyen anahtar reddedilir.
+    expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç
+    conflict olur.
     """
     __slots__ = ()
     id = "cad.settings.set"
@@ -113,7 +108,6 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
         area_decimals: int | None | Unset = UNSET,
         area_unit: AreaUnit | AreaUnitName | None | Unset = UNSET,
         auto_select: bool | None | Unset = UNSET,
-        cad_work: CadWork | CadWorkName | None | Unset = UNSET,
         coordinate_epoch: float | None | Unset = UNSET,
         drawing_font: DrawingFont | None | Unset = UNSET,
         drawing_unit: DrawingUnit | DrawingUnitName | None | Unset = UNSET,
@@ -126,7 +120,6 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
         name: str | None | Unset = UNSET,
         pens: Sequence[Pen] | None | Unset = UNSET,
         plot_scale: float | None | Unset = UNSET,
-        project_type: Workspace | WorkspaceName | None | Unset = UNSET,
         refraction: float | None | Unset = UNSET,
         second_srid: int | None | Unset = UNSET,
         srid: int | None | Unset = UNSET,
@@ -137,21 +130,20 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
         expected: Expected | None = None,
     ) -> SettingsChanged:
         """Proje ayarları: Projenin kendi ayarlarından verilenleri değiştirir, verilmeyenler
-        kalır: name (çizimin adı), projectType (cad ya da gis; türü seçilmemiş projeye bir
-        kez verilir, mevcut tür değişmez), srid (kayıttaki bir EPSG kodu ya da yerel proje
-        için 0; atanır, koordinatlar dönüştürülmez; tanımlı sistemin yerini alır, sistem
-        birimi metre yapar), secondSrid (kayıttaki, projeninkinden başka bir EPSG kodu ya da
-        yok için 0), drawingUnit (yalnız sistemsiz yerel projede mm, cm ya da m),
-        lengthDecimals ve areaDecimals (0–4), areaUnit (m2, donum, ha), angleUnit (grad,
-        deg), plotScale (1 ile 1 000 000 arası tam sayı payda; eski genel yükseklikteki
-        yazılar, kılavuzlar, ölçüler ve tablolar yenisini alır; ölçek ve onlar tek geri alma
-        adımıdır, “Çizim ölçeği”: geri alma ikisini birlikte döndürür; izleyen yoksa ölçek
-        de ayar gibi geri alma adımı değildir), drawingFont, heights (kotların ne olduğu,
-        bütün olarak: ellipsoidal ya da orthometric, ortometrikte verticalSrid ve geoid
-        {name, sha256}; {kind: unknown} kaldırır; atanır, kot değişmez) ve coordinateEpoch
-        (1900–2100 ondalık yıl; 0 kaldırır; elipsoit yüksekliği ve epok sistem ister). arch
-        bütün mimari tercihtir: katlar, ayrıntı, alan yöntemi, tadilat görünümü, planın
-        kesme yüksekliği (cutHeight, katın döşemesinden metre, 0,3–3; yoksa 1,10), çizgi
+        kalır: name (çizimin adı), srid (kayıttaki bir EPSG kodu ya da yerel proje için 0;
+        atanır, koordinatlar dönüştürülmez; tanımlı sistemin yerini alır, sistem birimi
+        metre yapar), secondSrid (kayıttaki, projeninkinden başka bir EPSG kodu ya da yok
+        için 0), drawingUnit (yalnız sistemsiz yerel projede mm, cm ya da m), lengthDecimals
+        ve areaDecimals (0–4), areaUnit (m2, donum, ha), angleUnit (grad, deg), plotScale (1
+        ile 1 000 000 arası tam sayı payda; eski genel yükseklikteki yazılar, kılavuzlar,
+        ölçüler ve tablolar yenisini alır; ölçek ve onlar tek geri alma adımıdır, “Çizim
+        ölçeği”: geri alma ikisini birlikte döndürür; izleyen yoksa ölçek de ayar gibi geri
+        alma adımı değildir), drawingFont, heights (kotların ne olduğu, bütün olarak:
+        ellipsoidal ya da orthometric, ortometrikte verticalSrid ve geoid {name, sha256};
+        {kind: unknown} kaldırır; atanır, kot değişmez) ve coordinateEpoch (1900–2100
+        ondalık yıl; 0 kaldırır; elipsoit yüksekliği ve epok sistem ister). arch bütün
+        mimari tercihtir: katlar, ayrıntı, alan yöntemi, tadilat görünümü, planın kesme
+        yüksekliği (cutHeight, katın döşemesinden metre, 0,3–3; yoksa 1,10), çizgi
         kalınlıkları (lineGroups: byScale TS 88-23 çizgi grubu ölçeğe göre, own ya da yoksa
         her nesne kendi kaleminde), isteğe bağlı spaceNames/spaceUsages listeleri, kalıcı
         kat kimliğine bağlı spaceNumberPrefixes ve parselin plan notları (planNotes: key
@@ -201,7 +193,6 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
             area_unit:
             auto_select: Otomatik seçim (docs/adr/0622 §5): true, a click and a box select any shown layer's objects; false, only
                 the active layer's. No object changes.
-            cad_work: What a CAD project is drawn for (docs/adr/0801): its KentOS program and its ribbon.
             coordinate_epoch: Unit: year.
             drawing_font:
             drawing_unit:
@@ -216,7 +207,6 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
             name:
             pens: The project's named pens (docs/adr/9369), whole; empty: none.
             plot_scale: Unit: scale.
-            project_type:
             refraction: The refraction coefficient k of trigonometric heights (docs/adr/0169 §3, 4900), within [−1, 1]: a measured one
                 written to the project (Poligon hesabı's Projeye yaz). Not an undo step, as every setting. Unit: 1.
             second_srid: Unit: epsg.
@@ -243,7 +233,6 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
             area_decimals=area_decimals,
             area_unit=area_unit,
             auto_select=auto_select,
-            cad_work=cad_work,
             coordinate_epoch=coordinate_epoch,
             drawing_font=drawing_font,
             drawing_unit=drawing_unit,
@@ -256,7 +245,6 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
             name=name,
             pens=_opt(pens, lambda x: list(x)),
             plot_scale=plot_scale,
-            project_type=project_type,
             refraction=refraction,
             second_srid=second_srid,
             srid=srid,
@@ -275,7 +263,6 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
         area_decimals: int | None | Unset = UNSET,
         area_unit: AreaUnit | AreaUnitName | None | Unset = UNSET,
         auto_select: bool | None | Unset = UNSET,
-        cad_work: CadWork | CadWorkName | None | Unset = UNSET,
         coordinate_epoch: float | None | Unset = UNSET,
         drawing_font: DrawingFont | None | Unset = UNSET,
         drawing_unit: DrawingUnit | DrawingUnitName | None | Unset = UNSET,
@@ -288,7 +275,6 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
         name: str | None | Unset = UNSET,
         pens: Sequence[Pen] | None | Unset = UNSET,
         plot_scale: float | None | Unset = UNSET,
-        project_type: Workspace | WorkspaceName | None | Unset = UNSET,
         refraction: float | None | Unset = UNSET,
         second_srid: int | None | Unset = UNSET,
         srid: int | None | Unset = UNSET,
@@ -305,7 +291,6 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
             area_decimals=area_decimals,
             area_unit=area_unit,
             auto_select=auto_select,
-            cad_work=cad_work,
             coordinate_epoch=coordinate_epoch,
             drawing_font=drawing_font,
             drawing_unit=drawing_unit,
@@ -318,7 +303,6 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
             name=name,
             pens=_opt(pens, lambda x: list(x)),
             plot_scale=plot_scale,
-            project_type=project_type,
             refraction=refraction,
             second_srid=second_srid,
             srid=srid,
@@ -337,7 +321,6 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
         area_decimals: int | None | Unset = UNSET,
         area_unit: AreaUnit | AreaUnitName | None | Unset = UNSET,
         auto_select: bool | None | Unset = UNSET,
-        cad_work: CadWork | CadWorkName | None | Unset = UNSET,
         coordinate_epoch: float | None | Unset = UNSET,
         drawing_font: DrawingFont | None | Unset = UNSET,
         drawing_unit: DrawingUnit | DrawingUnitName | None | Unset = UNSET,
@@ -350,7 +333,6 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
         name: str | None | Unset = UNSET,
         pens: Sequence[Pen] | None | Unset = UNSET,
         plot_scale: float | None | Unset = UNSET,
-        project_type: Workspace | WorkspaceName | None | Unset = UNSET,
         refraction: float | None | Unset = UNSET,
         second_srid: int | None | Unset = UNSET,
         srid: int | None | Unset = UNSET,
@@ -367,7 +349,6 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
             area_decimals=area_decimals,
             area_unit=area_unit,
             auto_select=auto_select,
-            cad_work=cad_work,
             coordinate_epoch=coordinate_epoch,
             drawing_font=drawing_font,
             drawing_unit=drawing_unit,
@@ -380,7 +361,6 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
             name=name,
             pens=_opt(pens, lambda x: list(x)),
             plot_scale=plot_scale,
-            project_type=project_type,
             refraction=refraction,
             second_srid=second_srid,
             srid=srid,
@@ -399,7 +379,6 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
         area_decimals: int | None | Unset = UNSET,
         area_unit: AreaUnit | AreaUnitName | None | Unset = UNSET,
         auto_select: bool | None | Unset = UNSET,
-        cad_work: CadWork | CadWorkName | None | Unset = UNSET,
         coordinate_epoch: float | None | Unset = UNSET,
         drawing_font: DrawingFont | None | Unset = UNSET,
         drawing_unit: DrawingUnit | DrawingUnitName | None | Unset = UNSET,
@@ -412,7 +391,6 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
         name: str | None | Unset = UNSET,
         pens: Sequence[Pen] | None | Unset = UNSET,
         plot_scale: float | None | Unset = UNSET,
-        project_type: Workspace | WorkspaceName | None | Unset = UNSET,
         refraction: float | None | Unset = UNSET,
         second_srid: int | None | Unset = UNSET,
         srid: int | None | Unset = UNSET,
@@ -434,7 +412,6 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
             area_decimals=area_decimals,
             area_unit=area_unit,
             auto_select=auto_select,
-            cad_work=cad_work,
             coordinate_epoch=coordinate_epoch,
             drawing_font=drawing_font,
             drawing_unit=drawing_unit,
@@ -447,7 +424,6 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
             name=name,
             pens=_opt(pens, lambda x: list(x)),
             plot_scale=plot_scale,
-            project_type=project_type,
             refraction=refraction,
             second_srid=second_srid,
             srid=srid,

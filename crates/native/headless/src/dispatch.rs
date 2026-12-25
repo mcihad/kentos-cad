@@ -112,9 +112,7 @@ pub fn run(
     // The audit's regulation group with the standards package's Python rules too (docs/adr/8078).
     let asked = (command == kentos_commands::CAD_ARCH_AUDIT).then(|| input.clone());
     // The building's IFC with the package's fire compartments when the call gives none (docs/adr/8088).
-    #[cfg_attr(not(feature = "mod-gis"), allow(unused_mut))]
     let mut input = input;
-    #[cfg(feature = "mod-gis")]
     let unzoned = crate::regulation::compartments(doc, command, &mut input);
     let mut cx = ExecutionContext::new(doc);
     let answer =
@@ -123,29 +121,25 @@ pub fn run(
             _ => HeadlessError::new("invalid_input", unrun.message),
         })?;
     drop(cx);
-    #[cfg(feature = "mod-gis")]
-    if let Some(warning) = unzoned
-        && let Ok(mut result) =
-            serde_json::from_value::<kentos_commands::CommandResult<Value>>(answer.clone())
-    {
+    if unzoned.is_none() && asked.is_none() {
+        return Ok(answer);
+    }
+    let Ok(mut result) =
+        serde_json::from_value::<kentos_commands::CommandResult<Value>>(answer.clone())
+    else {
+        return Ok(answer);
+    };
+    if let Some(warning) = unzoned {
         crate::regulation::warn(&mut result, warning);
-        return Ok(serde_json::to_value(result).unwrap_or(answer));
     }
-    #[cfg(feature = "mod-gis")]
-    if let Some(input) = asked
-        && let Ok(mut result) =
-            serde_json::from_value::<kentos_commands::CommandResult<Value>>(answer.clone())
-    {
+    if let Some(input) = asked {
         crate::regulation::add(doc, command, &input, &mut result);
-        return Ok(serde_json::to_value(result).unwrap_or(answer));
     }
-    #[cfg(not(feature = "mod-gis"))]
-    let _ = asked;
-    Ok(answer)
+    Ok(serde_json::to_value(result).unwrap_or(answer))
 }
 
 /// A call by the protocol (docs/adr/0253 §4): never a host's error, every
-/// refusal an answer; a server's command is refused with its reason.
+/// refusal an answer.
 pub fn call_envelope(
     doc: &mut Document,
     store: Option<&Store>,
@@ -168,29 +162,21 @@ pub fn call_envelope(
     let command = envelope.command.clone();
     let asked = (command == kentos_commands::CAD_ARCH_AUDIT).then(|| envelope.input.clone());
     // The building's IFC with the package's fire compartments when the call gives none (docs/adr/8088).
-    #[cfg_attr(not(feature = "mod-gis"), allow(unused_mut))]
     let mut envelope = envelope;
-    #[cfg(feature = "mod-gis")]
     let unzoned = crate::regulation::compartments(doc, &command, &mut envelope.input);
-    #[cfg_attr(not(feature = "mod-gis"), allow(unused_mut))]
     let mut answer = call::call(doc, store, envelope);
-    #[cfg(feature = "mod-gis")]
     if let Some(warning) = unzoned {
         crate::regulation::warn(&mut answer.result, warning);
     }
-    #[cfg(feature = "mod-gis")]
     if let Some(input) = asked {
         crate::regulation::add(doc, &command, &input, &mut answer.result);
     }
-    #[cfg(not(feature = "mod-gis"))]
-    let _ = asked;
     answer
 }
 
 /// An agent's call by the protocol (docs/adr/0743): [`call_envelope`] when the drawing hides no field from
-/// agents; else refused when it names a hidden field or sends a processing result to a file
-/// ([`agent_refusal`]), and a file it writes is made without the hidden fields. The answer is the caller's to
-/// cut ([`crate::Veil::cut`]).
+/// agents; else refused when it names a hidden field ([`agent_refusal`]), and a file it writes is made without the
+/// hidden fields. The answer is the caller's to cut ([`crate::Veil::cut`]).
 pub fn call_envelope_for_agent(
     doc: &mut Document,
     store: Option<&Store>,
@@ -210,7 +196,7 @@ pub fn call_envelope_veiled(
     let Some(veil) = veil else {
         return call_envelope(doc, store, envelope);
     };
-    if let Some(error) = agent_refusal(veil, &envelope.command, &envelope.input) {
+    if let Some(error) = agent_refusal(veil, &envelope.input) {
         return CallAnswer::of(kentos_commands::CommandResult::Failed { error });
     }
     if file_commands::is_file_command(&envelope.command) {
@@ -219,57 +205,18 @@ pub fn call_envelope_veiled(
     call_envelope(doc, store, envelope)
 }
 
-/// Why an agent's call is refused on a drawing that hides fields (docs/adr/0743 §1, §3): it names a hidden
-/// field, or it writes a processing result to a file (`sink`), which would carry the inputs' attributes.
+/// Why an agent's call is refused on a drawing that hides fields (docs/adr/0743 §1): it names a hidden field.
 pub fn agent_refusal(
     veil: &crate::Veil,
-    command: &str,
     input: &serde_json::Value,
 ) -> Option<kentos_commands::CommandError> {
-    if let Some(error) = veil.refusal(input) {
-        return Some(error);
-    }
-    // An İşlemler tool's expression and field parameters, wherever they stand (docs/adr/8057 §108).
-    #[cfg(feature = "mod-gis")]
-    if let Some((at, field)) = crate::veil::reads::processing_read(veil, command, input) {
-        return Some(veil.refusal_at(&at, &field));
-    }
-    let sink = matches!(command, "cad.processing.run" | "cad.processing.batch")
-        && input.get("sink").is_some_and(|s| !s.is_null());
-    sink.then(|| kentos_commands::CommandError {
-        code: kentos_commands::codes::HIDDEN_FIELD_SINK.into(),
-        message: format!(
-            "Çizim ajandan alan gizliyor ({}); ajan işlem sonucunu dosyaya yazamaz. sink'i kaldırıp sonucu \
-             çizime yazın, dosyayı Dışa aktar komutlarıyla verin.",
-            veil.names()
-                .iter()
-                .map(|n| format!("“{n}”"))
-                .collect::<Vec<_>>()
-                .join(", ")
-        ),
-        path: Some("input.sink".into()),
-        ..kentos_commands::CommandError::default()
-    })
+    veil.refusal(input)
 }
 
-/// Why a command is not run here: the server's, or unknown.
+/// Why a command is not run here.
 fn refusal(command: &str) -> HeadlessError {
-    let listed = kentos_commands::catalog::catalog()
-        .commands
-        .into_iter()
-        .find(|c| c.id == command);
-    match listed {
-        Some(c) => HeadlessError::new(
-            "server_command",
-            format!(
-                "{command} ({}) sunucuda çalışır, açık çizimde değil. Bir sunucu bağlantısıyla \
-                 çağırın (Python'da kentos.cad.Connection).",
-                c.title
-            ),
-        ),
-        None => HeadlessError::new(
-            "unknown_command",
-            format!("“{command}” katalogda yok. Komutların listesi kataloğun kendisindedir."),
-        ),
-    }
+    HeadlessError::new(
+        "unknown_command",
+        format!("“{command}” katalogda yok. Komutların listesi kataloğun kendisindedir."),
+    )
 }

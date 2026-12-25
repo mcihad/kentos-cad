@@ -1,4 +1,4 @@
-//! `cad.entities.raise` v1 (plan/map-cad.md MAP-06, docs/adr/3780): Referanstan kot ver. The vertex `at` (on the ring
+//! `cad.entities.raise` v1 (docs/adr/3780): Referanstan kot ver. The vertex `at` (on the ring
 //! `part`, `ring` names, docs/adr/4980) takes the reference's elevation plus the grade times its horizontal distance from the
 //! reference (or plus the difference); every other elevation of the object (a polygon's holes, every part's) moves by
 //! as much, so the object's own grades stay. A vertex without an elevation stays without, as Kot ver's Artır leaves it

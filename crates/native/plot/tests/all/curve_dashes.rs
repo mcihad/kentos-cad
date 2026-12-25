@@ -45,7 +45,6 @@ fn vector_paths(doc: &Document, book: &SheetBook, scale: f64) -> Vec<MapPath> {
         store: spatial.store(),
         library: &library,
         origin: kentos_geometry_core::Vec2::new(0., 0.),
-        map: None,
         level: None,
         phase: None,
         ceiling: None,

@@ -1,4 +1,4 @@
-//! `cad.assets.check` v1 (docs/adr/0349 §2; plan/cad.md `CAD-REF-19`): every file the drawing links to, where it was
+//! `cad.assets.check` v1 (docs/adr/0349 §2): every file the drawing links to, where it was
 //! found and whether it changed since it was read. Read-only. External references, linked images and rasters are looked
 //! for with the project's search paths (xref fallbacks must match their saved digest), the other links at their path and from the
 //! drawing's folder, as their own loaders do.
@@ -325,24 +325,6 @@ pub fn check_in(doc: &Document, input: &AssetsCheck) -> AssetsChecked {
                 None,
                 Some(s.id.clone()),
                 None,
-            );
-        }
-    }
-    // A map work item's file (docs/adr/1201 §2): found as a source's is, then in the search paths.
-    if w.wants(AssetKind::WorkFile) {
-        let search = w.search.clone();
-        for i in doc.map_work().map_or(&[][..], |m| m.items.as_slice()) {
-            let Some(f) = &i.file else { continue };
-            w.file(
-                AssetKind::WorkFile,
-                &f.path,
-                f.relative.as_deref(),
-                &search,
-                Some(&f.revision),
-                None,
-                None,
-                Some(i.id.clone()),
-                Some(i.name.clone()),
             );
         }
     }

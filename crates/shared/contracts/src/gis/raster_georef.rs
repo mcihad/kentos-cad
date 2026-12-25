@@ -1,4 +1,4 @@
-//! A raster's georeference record and `cad.rasters.georef` v1 (docs/adr/0518; plan/gis.md `CBS-29`): Raster oturt
+//! A raster's georeference record and `cad.rasters.georef` v1 (docs/adr/0518): Raster oturt
 //! (docs/adr/0204 §6) as a persistent, reproducible operation. The record is kept on the raster (`RasterFields::georef`,
 //! `.kcad` schema 88): the method, the control and check points as given (pixels of the source, targets in `srid`), the
 //! source the pixels are of (its file, embedded asset or address and its SHA-256), the control points' m0, the check
@@ -6,15 +6,8 @@
 //! command gives the same transform and the same grid; a resampling never writes over its source.
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
-#[cfg(feature = "schema")]
-use crate::cad::REVISION_TEXT;
 use crate::{MAX_RASTER_PATH, MAX_RASTER_SIDE, RasterFields, RasterResampling};
-
-pub const CAD_RASTERS_GEOREF: &str = "cad.rasters.georef";
-pub const CAD_RASTERS_GEOREF_VERSION: u32 = 1;
 
 /// The most points a record keeps (control, check and left out together).
 pub const MAX_GEOREF_POINTS: usize = 1000;
@@ -25,7 +18,6 @@ pub const MAX_GEOREF_CRS: usize = 16 * 1024;
 
 /// A transform from the source's pixels to the drawing (docs/adr/0204 §6).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum GeorefMethod {
@@ -104,13 +96,11 @@ fn is_bilinear(r: &RasterResampling) -> bool {
 /// A control or check point: a pixel of the source (column, row; pixel corners, 0, 0 the upper left corner of the
 /// upper left pixel, as ground control points are given) and where it is (`target`, in the record's `srid`).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct GeorefPoint {
     /// What the user calls it (a mark on the sheet, a survey point's name).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub name: Option<String>,
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "px")))]
     pub pixel: [f64; 2],
@@ -119,11 +109,9 @@ pub struct GeorefPoint {
     pub target: [f64; 2],
     /// A check point: kept out of the fit; its error says how good the fit is where no control point is.
     #[serde(default, skip_serializing_if = "is_false")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub check: bool,
     /// Left out (Kullan off): neither fits nor checks; its residual is still shown.
     #[serde(default, skip_serializing_if = "is_false")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub off: bool,
 }
 
@@ -160,7 +148,6 @@ impl GeorefPoint {
 
 /// The raster the points' pixels are of: what it read and its size.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct GeorefSource {
@@ -170,25 +157,20 @@ pub struct GeorefSource {
     pub height: u32,
     /// The project library's raster it was (embedded).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub asset: Option<String>,
     /// The file it was (linked), as kept.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub file: Option<String>,
     /// The address it was read from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub url: Option<String>,
     /// Its bytes' SHA-256 (64 lowercase hex digits) when they were read: the revision the points belong to.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub digest: Option<String>,
 }
 
 /// A resampled raster's grid: north-up, its corner on a multiple of its pixel (docs/adr/0204 §6).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct GeorefOutput {
@@ -203,17 +185,14 @@ pub struct GeorefOutput {
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub pixel: f64,
     #[serde(default, skip_serializing_if = "is_bilinear")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<RasterResampling>", optional))]
     pub resampling: RasterResampling,
     /// The written file's SHA-256 when it was written.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub digest: Option<String>,
 }
 
 /// How a raster was georeferenced (docs/adr/0518 §1): enough to do it again.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct RasterGeoref {
@@ -222,32 +201,26 @@ pub struct RasterGeoref {
     pub points: Vec<GeorefPoint>,
     /// The targets' coordinate system (EPSG) when it is not the project's; they were carried to the project's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "epsg")))]
     pub srid: Option<u32>,
     /// The targets' system as a definition when it is no registered EPSG system (docs/adr/0594 §1): a project's own, a
     /// `.points` file's `#CRS:` line, a provider's; KentOS's WKT of it, the targets carried from it to the project's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub crs: Option<String>,
     pub source: GeorefSource,
     /// The control points' m0 (the project's length unit); none for the thin plate or without redundancy.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub m0: Option<f64>,
     /// The check points' root mean square error and largest error (the project's length unit).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub check_rmse: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub check_max: Option<f64>,
     /// The output grid, for a resampled raster (projective, polynomials, thin plate).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub output: Option<GeorefOutput>,
 }
 
@@ -397,101 +370,4 @@ impl RasterGeoref {
             _ => None,
         }
     }
-}
-
-/// The resampled raster the host wrote itself (the desktop, on a thread of its own, by the plan's grid): a file, or
-/// an embedded raster of the project's library. The command reads it and refuses one that is not the plan's grid.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct GeorefMade {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub file: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub asset: Option<String>,
-}
-
-/// Input of `cad.rasters.georef` v1. Refusals, in this order: `invalid_uid`, `entity_not_found`, `not_a_raster`,
-/// `layer_locked`, `invalid_control_point`, `unknown_srid`, `target_not_converted`, `too_few_control_points`,
-/// `control_points_duplicate`, `control_points_collinear`, `georef_singular`, `invalid_pixel_size`, `georef_grid`,
-/// `invalid_file_path`, `file_not_found`, `import_unreadable`, `unknown_asset`, `georef_output_mismatch`,
-/// `invalid_revision`, `revision_conflict`.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct RastersGeoref {
-    /// The raster.
-    pub uid: String,
-    pub method: GeorefMethod,
-    /// Control, check and left-out points; the pixels are the source's (a resampled raster's record's source).
-    pub points: Vec<GeorefPoint>,
-    /// The targets' system (EPSG) when not the project's: they are carried to the project's system first.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "epsg")))]
-    pub srid: Option<u32>,
-    /// The targets' system as a WKT (1 or 2) or a PROJ string when it is no EPSG code (docs/adr/0594 §1): a `.points`
-    /// file's `#CRS:` line, a provider's or a project's own definition. One that is a registered system exactly is
-    /// recorded as its EPSG code.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub crs: Option<String>,
-    /// A resampled output's pixel side; none: the transform's mean scale at the control points.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
-    pub pixel: Option<f64>,
-    #[serde(default, skip_serializing_if = "is_bilinear")]
-    pub resampling: RasterResampling,
-    /// Where a resampled linked raster is written (absolute, or relative to the drawing's folder); none: beside its
-    /// source as `<ad>-oturtulmus.tif`. An embedded source's output is embedded.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub output: Option<String>,
-    /// The output the host resampled itself by the plan's grid; none: the command resamples.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub made: Option<GeorefMade>,
-    /// The open drawing's own file, an absolute path, when it has one: relative paths are read from its folder.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub drawing: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
-    pub expected_revision: Option<String>,
-}
-
-/// A point's residual (control, left out) or error (check): the transformed pixel less its target, in the project's
-/// system; none beyond a projective's horizon.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase")]
-pub struct GeorefResidual {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
-    pub dx: Option<f64>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
-    pub dy: Option<f64>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
-    pub d: Option<f64>,
-    /// Its target in the project's system (carried from `srid`).
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "system")))]
-    pub target: [f64; 2],
-}
-
-/// Output of `cad.rasters.georef` v1 (its plan's too: what it would write, nothing written).
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase")]
-pub struct RastersGeoreffed {
-    pub uid: String,
-    /// Every point's, in the input's order.
-    pub residuals: Vec<GeorefResidual>,
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
-    pub control: u32,
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
-    pub checks: u32,
-    /// The raster as it is written: its affine, size, source and record.
-    pub raster: RasterFields,
-    /// The file a resampling wrote (or, planned, will write).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub written: Option<String>,
-    #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
-    pub revision: String,
 }

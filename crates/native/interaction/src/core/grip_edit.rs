@@ -1,4 +1,4 @@
-//! Grip editing's modes (docs/adr/0280; plan/cad.md CAD-INPUT-16): a hot
+//! Grip editing's modes (docs/adr/0280): a hot
 //! grip stretches its vertex by default; its letters turn it into Taşı, Döndür, Ölçekle or Aynala of the whole
 //! selection, with Taban noktası (another base point than the grip), Kopya (each placement adds copies and the grip
 //! stays hot for the next) and Referans (Döndür's reference direction, Ölçekle's reference length, shown with two
@@ -202,9 +202,9 @@ impl GripModes {
     }
 
     /// A letter: a mode, Taban noktası, Referans or Kopya; a typed value at a reference's or a turn's or a scale's
-    /// step. `None` when the text is none of these (a typed point, then). Döndür's typed angles are the project's
-    /// (docs/adr/0291, as the Döndür tool's): a turn in degrees counter-clockwise in a CAD project, in grads
-    /// clockwise in a CBS one; with Referans both the reference and the new angle are directions.
+    /// step. `None` when the text is none of these (a typed point, then). Döndür's typed angles are in the
+    /// drawing's unit, counter-clockwise (docs/adr/0291, as the Döndür tool's); with Referans both the reference and
+    /// the new angle are directions.
     pub fn typed(&mut self, text: &str, format: &Format) -> Option<Typed> {
         let t = upper_tr(trim_white(text));
         if self.stage == Stage::Point {
@@ -240,7 +240,7 @@ impl GripModes {
         let n = plain_number(text)?;
         match (self.stage, self.mode) {
             (Stage::RefFrom, GripMode::Rotate) => {
-                self.reference = Some(format.direction_from_typed(n));
+                self.reference = Some(format.angle_from_typed(n));
                 self.stage = Stage::Point;
                 Some(Typed::Said(format!(
                     "Referans açı {}{}.",
@@ -256,8 +256,8 @@ impl GripModes {
             (Stage::Point, GripMode::Rotate) => Some(Typed::Write(Transform::Rotate {
                 center: wire(self.base),
                 angle: match self.reference {
-                    Some(r) => format.direction_from_typed(n) - r,
-                    None => format.turn_from_typed(n),
+                    Some(r) => format.angle_from_typed(n) - r,
+                    None => format.angle_from_typed(n),
                 },
             })),
             (Stage::Point, GripMode::Scale) if n > 0.0 && n.is_finite() => {

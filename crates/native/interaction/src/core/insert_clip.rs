@@ -1,4 +1,4 @@
-//! Kırp (docs/adr/0351 §1; AutoCAD's XCLIP): a block's or an external reference's insert is clicked; its boundary is
+//! Kırp (docs/adr/0351 §1): a block's or an external reference's insert is clicked; its boundary is
 //! drawn as a rectangle by two corners (Dikdörtgen, D) or as a polygon by its corners and Enter (Çokgen, Ç), Ters (T)
 //! keeps the outside and Çerçeve (E) goes Gizli → Ekranda → Yazdır. Kaldır (K) takes a clipping away. The tool writes
 //! with `cad.inserts.clip` (one step “Kırp”); the command keeps the boundary in the definition. Esc and Ctrl+Z take

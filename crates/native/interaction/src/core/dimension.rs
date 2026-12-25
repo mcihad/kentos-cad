@@ -4,8 +4,8 @@
 //!
 //! - Hizalı: two points, then where the dimension line goes, or its signed
 //!   distance typed (left of the measured direction positive);
-//! - Doğrusal ΔY / ΔX: the same, the direction following where the line is
-//!   placed unless locked (Yatay ΔY, Düşey ΔX; Yön back to the cursor);
+//! - Doğrusal ΔX / ΔY: the same, the direction following where the line is
+//!   placed unless locked (Yatay ΔX, Düşey ΔY; Yön back to the cursor);
 //! - Açı: two straight edges (or, with Köşeden, the vertex and a point on
 //!   each arm), then where the arc goes, or its radius typed (taken without
 //!   its sign); the sector follows where the arc is placed;
@@ -13,18 +13,17 @@
 //!   direction; they take no typed number;
 //! - Koordinat (docs/adr/0147 §7): a point, then its line's end, or its
 //!   length typed (toward the cursor, as every point tool's); the axis
-//!   follows the cursor (further up or down: its Y, across: its X) unless
-//!   locked (Y koordinatı, X koordinatı; Eksen back to the cursor);
+//!   follows the cursor (further up or down: its X, across: its Y) unless
+//!   locked (X koordinatı, Y koordinatı; Eksen back to the cursor);
 //! - Yay uzunluğu: an arc or a path's arc segment (not a circle), with Kısmi
 //!   two points on it, then where the dimension arc goes, or its distance
 //!   from the arc typed (out positive);
 //! - Kırıklı yarıçap: a circle or an arc, the centre the line starts from,
 //!   the point on the arc, then where the jog goes, or its distance typed;
-//! - Semt and Eğim: two points, or with Kenardan a straight edge, then where
-//!   the arrow goes, or its distance typed (left positive); Eğim takes each
-//!   point's elevation from the vertex it snapped to, else asks for it. Semt
-//!   is a survey's: a program without its options (KentOS Mimari,
-//!   docs/adr/0802) neither offers nor takes it.
+//! - Eğim: two points, or with Kenardan a straight edge, then where the arrow
+//!   goes, or its distance typed (left positive); it takes each point's
+//!   elevation from the vertex it snapped to, else asks for it. A bearing's
+//!   dimension (Semt) in an older drawing is drawn and edited, not made.
 //!
 //! The style changes only while nothing is picked. The style, the lock and
 //! Köşeden stay for as long as the app lives (`Memory`). The text is 2.5
@@ -66,8 +65,8 @@ use crate::points::{self, Taken, wire};
 use crate::prompt::{Prompt, upper_tr};
 use crate::styles;
 use crate::tool::{
-    Context, DimensionMode as Mode, Flow, Memory, Offers, OptionChoice, Pointer, Preview, Stroke,
-    Tag, TextGhost, Tone, Tool, ToolOption,
+    Context, DimensionMode as Mode, Flow, Memory, OptionChoice, Pointer, Preview, Stroke, Tag,
+    TextGhost, Tone, Tool,
 };
 
 /// The tool's id: its command is `tool.dimension`.
@@ -76,7 +75,7 @@ pub const ID: &str = "dimension";
 pub const LABEL: &str = "Ölçü";
 
 /// The styles with their keys, in the web's order (`MODE_KEYS`).
-const MODES: [(Mode, &str); 10] = [
+const MODES: [(Mode, &str); 9] = [
     (Mode::Aligned, "H"),
     (Mode::Linear, "D"),
     (Mode::Angular, "A"),
@@ -85,7 +84,6 @@ const MODES: [(Mode, &str); 10] = [
     (Mode::Ordinate, "O"),
     (Mode::ArcLength, "U"),
     (Mode::Jogged, "I"),
-    (Mode::Azimuth, "T"),
     (Mode::Slope, "E"),
 ];
 
@@ -105,7 +103,6 @@ impl Mode {
             Mode::Ordinate => "Koordinat",
             Mode::ArcLength => "Yay uzunluğu",
             Mode::Jogged => "Kırıklı yarıçap",
-            Mode::Azimuth => "Semt",
             Mode::Slope => "Eğim",
         }
     }
@@ -122,7 +119,6 @@ impl Mode {
             Mode::Ordinate => "Koordinat ölçüsü eklendi",
             Mode::ArcLength => "Yay uzunluğu ölçüsü eklendi",
             Mode::Jogged => "Kırıklı yarıçap ölçüsü eklendi",
-            Mode::Azimuth => "Semt ölçüsü eklendi",
             Mode::Slope => "Eğim ölçüsü eklendi",
         }
     }
@@ -131,13 +127,8 @@ impl Mode {
     fn binds(self) -> bool {
         matches!(
             self,
-            Mode::Aligned | Mode::Linear | Mode::Ordinate | Mode::Azimuth | Mode::Slope
+            Mode::Aligned | Mode::Linear | Mode::Ordinate | Mode::Slope
         )
-    }
-
-    /// Semt and Eğim: an arrow beside two points, or an edge.
-    fn arrowed(self) -> bool {
-        matches!(self, Mode::Azimuth | Mode::Slope)
     }
 
     /// Why a dimension of this style does not form where the cursor is.
@@ -152,7 +143,7 @@ impl Mode {
             Mode::Jogged => {
                 "Gösterilen merkez, yarıçap boyunca yaydaki noktadan geride ve yarıçapa yakın olmalı; başka bir yer gösterin."
             }
-            Mode::Azimuth | Mode::Slope => {
+            Mode::Slope => {
                 "Kenarın iki ucu aynı nokta; ölçülecek kenar yok. Başka bir nokta gösterin."
             }
             _ => "Bu yerde ölçü oluşmuyor; ölçülen noktalar çakışıyor ya da yay yarıçapı sıfır.",
@@ -277,8 +268,6 @@ pub struct Dimension {
     asking_style: bool,
     /// What the session remembered, as of the last call.
     memory: Memory,
-    /// The options the program offers, as of the last call: Semt is a survey's (docs/adr/0802).
-    offers: Offers,
 }
 
 impl Dimension {
@@ -295,12 +284,6 @@ impl Dimension {
         self.styles = styles::Seen::dimension(cx);
         self.memory = *cx.memory;
         self.format = cx.format();
-        self.offers = cx.draft.offers;
-    }
-
-    /// Whether the program offers `mode`: Semt only where a survey's options are (docs/adr/0802).
-    fn offered(offers: Offers, mode: Mode) -> bool {
-        mode != Mode::Azimuth || offers.has(ToolOption::Bearing)
     }
 
     fn mode(&self) -> Mode {
@@ -348,7 +331,7 @@ impl Dimension {
             }
             Mode::Radius | Mode::Diameter | Mode::Jogged => self.circle.is_none(),
             Mode::ArcLength => self.arc.is_none(),
-            Mode::Azimuth | Mode::Slope => self.memory.dimension_by_edge && self.d.pts.is_empty(),
+            Mode::Slope => self.memory.dimension_by_edge && self.d.pts.is_empty(),
             Mode::Aligned | Mode::Linear | Mode::Ordinate => false,
         }
     }
@@ -377,7 +360,6 @@ impl Dimension {
                 self.arc.is_some() && (!self.memory.arc_partial || self.d.pts.len() == 2)
             }
             Mode::Jogged => self.circle.is_some() && self.d.pts.len() == 2,
-            Mode::Azimuth => self.d.pts.len() == 2,
             Mode::Slope => self.d.pts.len() == 2 && self.asking().is_none(),
         }
     }
@@ -389,12 +371,8 @@ impl Dimension {
             cx.memory.dimension_mask = !cx.memory.dimension_mask;
             return true;
         }
-        // Stil while Zemin is offered: a CAD project's dimension styles (docs/adr/0183 §4).
-        if key == "S"
-            && !self.asking_angle
-            && styles::shown(cx.doc.settings())
-            && (self.fresh() || self.placing())
-        {
+        // Stil while Zemin is offered (docs/adr/0183 §4).
+        if key == "S" && !self.asking_angle && (self.fresh() || self.placing()) {
             self.asking_style = true;
             return true;
         }
@@ -402,7 +380,6 @@ impl Dimension {
             if let Some(&(mode, _)) = MODES
                 .iter()
                 .find(|(_, k)| *k == key || (*k == "Ç" && key == "C"))
-                .filter(|(mode, _)| Self::offered(cx.draft.offers, *mode))
             {
                 cx.memory.dimension_mode = mode;
                 return true;
@@ -415,7 +392,7 @@ impl Dimension {
                 cx.memory.arc_partial = !cx.memory.arc_partial;
                 return true;
             }
-            if key == "K" && cx.memory.dimension_mode.arrowed() {
+            if key == "K" && cx.memory.dimension_mode == Mode::Slope {
                 cx.memory.dimension_by_edge = !cx.memory.dimension_by_edge;
                 return true;
             }
@@ -425,7 +402,7 @@ impl Dimension {
                 return true;
             }
         }
-        // The east axis's key is its name in the project (UR-009): Y in a CBS project, X in a CAD one.
+        // The axis's key is its name (UR-009): X the east, Y the north.
         let (east, north) = (self.format.east_label(), self.format.north_label());
         if cx.memory.dimension_mode == Mode::Ordinate && self.d.pts.len() == 1 {
             cx.memory.ordinate_lock = match key {
@@ -547,10 +524,6 @@ impl Dimension {
                 a: pt(0)?,
                 angle: self.memory.ordinate_lock,
             },
-            Mode::Azimuth => DimensionMeasure::Azimuth {
-                a: pt(0)?,
-                b: pt(1)?,
-            },
             Mode::Slope => DimensionMeasure::Slope {
                 a: pt(0)?,
                 b: pt(1)?,
@@ -643,9 +616,7 @@ impl Dimension {
                 cx.doc,
                 kentos_commands::AnnotationTool::Dimension,
             ),
-            dimension_style: styles::dimension_style(cx.memory, settings)
-                .filter(|_| styles::shown(settings))
-                .map(|s| s.name.clone()),
+            dimension_style: styles::dimension_style(cx.memory, settings).map(|s| s.name.clone()),
             height: None,
             mask: cx.memory.dimension_mask.then_some(true),
             look: NewLook {
@@ -781,8 +752,8 @@ impl Dimension {
         let picked = slot.and_then(|slot| cx.doc.get(slot));
         // The pick as the command takes it: the object and where it was clicked.
         let near = slot.and_then(|slot| near_of(slot, p.raw, cx));
-        // Semt and Eğim by an edge: its two ends, Eğim their elevations (docs/adr/0147 §7).
-        if self.mode().arrowed() {
+        // Eğim by an edge: its two ends and their elevations (docs/adr/0147 §7).
+        if self.mode() == Mode::Slope {
             let Some((e, (a, b))) = picked.and_then(|e| straight_edge_at(e, p.raw).map(|s| (e, s)))
             else {
                 cx.say(
@@ -875,7 +846,7 @@ impl Dimension {
             self.angle_pick = None;
             return true;
         }
-        if self.mode().arrowed() && !self.d.pts.is_empty() {
+        if self.mode() == Mode::Slope && !self.d.pts.is_empty() {
             if self.memory.dimension_by_edge {
                 self.d.pts.clear();
                 self.zs.clear();
@@ -963,10 +934,7 @@ impl Tool for Dimension {
         }
         let step = match self.mode() {
             Mode::Linear => match n {
-                0 if self.format.axes == crate::format::Axes::Cad => {
-                    "doğrusal ölçünün (ΔX / ΔY) ilk noktasını belirtin"
-                }
-                0 => "doğrusal ölçünün (ΔY / ΔX) ilk noktasını belirtin",
+                0 => "doğrusal ölçünün (ΔX / ΔY) ilk noktasını belirtin",
                 1 => "ikinci ölçü noktasını belirtin",
                 _ => "ölçü çizgisinin yerini gösterin ya da mesafe yazın",
             },
@@ -1005,20 +973,12 @@ impl Tool for Dimension {
                 1 => "yaydaki noktayı gösterin",
                 _ => "kırığın yerini gösterin ya da uzaklığını yazın",
             },
-            Mode::Azimuth | Mode::Slope if self.picks_edge() => {
-                if self.mode() == Mode::Slope {
-                    "eğimi ölçülecek kenara tıklayın"
-                } else {
-                    "semti ölçülecek kenara tıklayın"
-                }
-            }
+            Mode::Slope if self.picks_edge() => "eğimi ölçülecek kenara tıklayın",
             Mode::Slope if self.asking() == Some(0) => "birinci noktanın kotunu yazın (m)",
             Mode::Slope if self.asking() == Some(1) => "ikinci noktanın kotunu yazın (m)",
-            Mode::Azimuth | Mode::Slope => match n {
-                0 if self.mode() == Mode::Slope => "eğim ölçüsünün birinci noktasını gösterin",
-                0 => "semt ölçüsünün başlangıcını gösterin",
-                1 if self.mode() == Mode::Slope => "ikinci noktayı gösterin",
-                1 => "kenarın sonunu gösterin",
+            Mode::Slope => match n {
+                0 => "eğim ölçüsünün birinci noktasını gösterin",
+                1 => "ikinci noktayı gösterin",
                 _ => "okun yerini gösterin ya da uzaklık yazın",
             },
             Mode::Aligned => match n {
@@ -1038,10 +998,9 @@ impl Tool for Dimension {
                 None => "imleçten".to_owned(),
             };
             let (east, north) = (self.format.east_label(), self.format.north_label());
-            let cad = self.format.axes == crate::format::Axes::Cad;
             prompt = prompt
-                .option(if cad { "Yatay ΔX" } else { "Yatay ΔY" }, east)
-                .option(if cad { "Düşey ΔY" } else { "Düşey ΔX" }, north)
+                .option("Yatay ΔX", east)
+                .option("Düşey ΔY", north)
                 .option_with("Yön", "O", way)
                 .option("Açı", "A");
         }
@@ -1052,28 +1011,13 @@ impl Tool for Dimension {
                 Some(_) => north,
                 None => "imleçten",
             };
-            let cad = self.format.axes == crate::format::Axes::Cad;
             prompt = prompt
-                .option(
-                    if cad {
-                        "X koordinatı"
-                    } else {
-                        "Y koordinatı"
-                    },
-                    east,
-                )
-                .option(
-                    if cad {
-                        "Y koordinatı"
-                    } else {
-                        "X koordinatı"
-                    },
-                    north,
-                )
+                .option("X koordinatı", east)
+                .option("Y koordinatı", north)
                 .option_with("Eksen", "O", way);
         }
         if self.fresh() {
-            if self.mode().arrowed() {
+            if self.mode() == Mode::Slope {
                 let other = if self.memory.dimension_by_edge {
                     "Noktalardan"
                 } else {
@@ -1100,7 +1044,7 @@ impl Tool for Dimension {
         }
         // Stil and Zemin while nothing is picked and while the dimension is placed (docs/adr/0147 §7,
         // 0183 §4).
-        if (self.fresh() || self.placing()) && self.styles.shown {
+        if self.fresh() || self.placing() {
             prompt = prompt.option_with("Stil", "S", self.styles.chosen.clone());
         }
         if self.fresh() || self.placing() {
@@ -1113,7 +1057,7 @@ impl Tool for Dimension {
         }
         if self.fresh() {
             for (mode, key) in MODES {
-                if mode != self.mode() && Self::offered(self.offers, mode) {
+                if mode != self.mode() {
                     prompt = prompt.option(mode.label(), key);
                 }
             }
@@ -1132,10 +1076,6 @@ impl Tool for Dimension {
     }
 
     fn activate(&mut self, cx: &mut Context<'_>) -> Flow {
-        // A style the program does not offer is not kept for it (docs/adr/0802).
-        if !Self::offered(cx.draft.offers, cx.memory.dimension_mode) {
-            cx.memory.dimension_mode = Mode::Aligned;
-        }
         self.see(cx);
         self.refresh(cx);
         Flow::Stay
@@ -1226,7 +1166,6 @@ impl Tool for Dimension {
     /// Stil's menu: Standart, the project's dimension styles and their window (docs/adr/0183 §4).
     fn option_choices(&self, key: &str) -> Vec<OptionChoice> {
         if key == "S"
-            && self.styles.shown
             && (self.asking_style || ((self.fresh() || self.placing()) && !self.asking_angle))
         {
             return self
@@ -1238,7 +1177,7 @@ impl Tool for Dimension {
 
     fn choose_option(&mut self, key: &str, typed: &str, cx: &mut Context<'_>) -> bool {
         let open = self.asking_style || ((self.fresh() || self.placing()) && !self.asking_angle);
-        if key != "S" || !open || !styles::shown(cx.doc.settings()) {
+        if key != "S" || !open {
             return false;
         }
         if styles::take_dimension(typed, cx) {

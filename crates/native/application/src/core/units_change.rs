@@ -306,18 +306,18 @@ fn write_execute(cx: &mut ExecutionContext<'_>, input: UnitsChange) -> CommandRe
 }
 
 /// Conjugate a parameter expression through the unit conversion: s*f(length/s, angle).
-/// Use the real lexer so quoted text, Unicode names and longer parameter names are not rewritten accidentally.
+/// The formula's own reader finds the names, so quoted text, Unicode names and longer parameter names are not rewritten
+/// accidentally.
 pub(crate) fn scale_expressions(block: &mut kentos_commands::BlockDefinition, s: Scale) {
     use kentos_commands::BlockParameter as P;
-    use kentos_expression::js::text::fold_turkish;
-    use kentos_expression::lexer::{Tok, tokenize};
+    use kentos_formula::text::fold_turkish;
     let Some(dynamic) = &mut block.dynamic else {
         return;
     };
     let mut numeric_lengths = std::collections::HashMap::new();
     for p in &dynamic.parameters {
         if matches!(p, P::Linear { .. } | P::Angle { .. }) {
-            // Match the expression host: first numeric variable after Turkish folding.
+            // As a formula reads them: the first numeric variable after Turkish folding.
             numeric_lengths
                 .entry(fold_turkish(p.name()))
                 .or_insert(matches!(p, P::Linear { .. }));
@@ -332,21 +332,12 @@ pub(crate) fn scale_expressions(block: &mut kentos_commands::BlockDefinition, s:
         let Some(source) = &rule.expression else {
             continue;
         };
-        let Ok(tokens) = tokenize(source) else {
-            continue;
-        }; // Existing valid definition; validation remains at commit.
-        let mut units: Vec<u16> = source.encode_utf16().collect();
-        for token in tokens.iter().rev() {
-            if let Tok::At(name) = &token.t
-                && numeric_lengths.get(&fold_turkish(name)) == Some(&true)
-            {
-                let start = token.at - 1;
-                let end = start + 1 + name.encode_utf16().count();
-                let replacement = format!("(@{name}*{}/{})", s.div, s.mul);
-                units.splice(start..end, replacement.encode_utf16());
-            }
-        }
-        let Ok(mapped) = String::from_utf16(&units) else {
+        let scaled = |name: &str| {
+            (numeric_lengths.get(&fold_turkish(name)) == Some(&true))
+                .then(|| format!("(@{name}*{}/{})", s.div, s.mul))
+        };
+        // A definition that does not read is refused at commit, as before.
+        let Ok(mapped) = kentos_formula::variables_replaced(source, &scaled) else {
             continue;
         };
         rule.expression = Some(if length {

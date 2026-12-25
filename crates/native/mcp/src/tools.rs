@@ -13,7 +13,6 @@ use kentos_domain::Uuid;
 use kentos_headless::{HeadlessError, Op, Session, new_drawing};
 use serde_json::{Value, json};
 
-use crate::cloud;
 use crate::desktop::{self, Desktop};
 use crate::server::{Fault, Server};
 
@@ -42,16 +41,6 @@ fn annotations(read_only: bool, destructive: bool) -> Value {
     })
 }
 
-/// A tool that reaches the KentOS server.
-fn remote(read_only: bool, destructive: bool) -> Value {
-    let mut notes = annotations(read_only, destructive);
-    notes["openWorldHint"] = json!(true);
-    notes
-}
-
-const TENANT: &str = "Projenin kurumu ya da kişisel alanı (UUID; project.list'in tenantId'si).";
-const PROJECT: &str = "Projenin kimliği (UUID; project.list'in id'si).";
-
 fn tool(name: &str, title: &str, description: &str, input: Value, notes: Value) -> Value {
     json!({ "name": name, "title": title, "description": description, "inputSchema": input, "annotations": notes })
 }
@@ -63,10 +52,9 @@ pub fn list(catalog: &Value) -> Vec<Value> {
         tool(
             "drawing.open",
             "Çizim aç",
-            "KCAD (v2/v1), DWG, DXF, NCZ çizimini ya da GeoPackage'ı (.gpkg) açar; tutamacını ve özetini verir. Dış CAD dosyası yeni bir CAD çizimidir; kaynak üzerine yazılmaz, kaydetmek için .kcad yolu gerekir. GeoPackage'ın tek projesi açılır; birden çok projesi varsa project ile adı verilir. Projesi yoksa tablolarından bellekte yeni bir CBS projesi kurulur; açmak dosyaya hiçbir şey yazmaz: tablolar veri katmanıdır, satırları dosyada kalır. drawing.save yolsuz çağrılınca proje dosyanın içinde saklanır. Özetteki openedGeoPackage neyin açıldığını (made, kept) ve notları söyler.",
+            "KCAD (v2/v1), DWG, DXF ya da NCZ çizimini açar; tutamacını ve özetini verir. Dış CAD dosyası yeni bir CAD çizimidir; kaynak üzerine yazılmaz, kaydetmek için .kcad yolu gerekir.",
             object(
                 json!({ "path": { "type": "string", "description": "Dosyanın yolu." },
-                    "project": { "type": "string", "description": "GeoPackage'ta açılacak projenin adı; dosyada proje yoksa yeni projenin adı (verilmezse dosyanın adı)." },
                     "fileUnit": { "type": "string", "enum": kentos_commands::FileUnit::ALL,
                         "description": "DWG/DXF kaynak sayılarının birimi; bildirilen birimi açıkça geçersiz kılar. Birimsiz dosyada zorunlu; KCAD için verilmez. Model uzunlukları metre, pafta ve zoom değişmez." } }),
                 &["path"],
@@ -76,21 +64,16 @@ pub fn list(catalog: &Value) -> Vec<Value> {
         tool(
             "drawing.new",
             "Yeni çizim",
-            "Yeni bir proje başlatır, Yeni proje sihirbazının kurallarıyla (docs/adr/0165, 0245): türün katman \
-             ağacı, açılış görünümü, birimler. CBS projesinin koordinat sistemi sorulur (srid ya da ilin \
-             dilimi için province), tahmin edilmez; CAD projesi srid'siz yereldir (SRID 0, 0,0'dan başlar) \
-             ve drawingUnit'iyle çizilir. Birimler: geometri her zaman projenin düzleminde metredir \
+            "Yeni bir Mimari proje başlatır (docs/adr/0165, 0245): katman \
+             ağacı, açılış görünümü, birimler. Proje srid'siz yereldir (SRID 0, 0,0'dan başlar) ve \
+             drawingUnit'iyle çizilir; koordinat sistemli projenin sistemi srid'dir, tahmin edilmez. Birimler: geometri her zaman projenin düzleminde metredir \
              (coğrafi sistemde derece); drawingUnit yalnız pencerelerin okuyup yazdığı birimdir. 4000 × 3000 \
              mm'lik oda mm projesinde de 4 × 3 olarak yazılır ve 12 m² ölçülür.",
             object(
                 json!({
                     "name": { "type": "string", "description": "Projenin adı; verilmezse “Yeni proje”." },
-                    "workspace": { "type": "string", "enum": ["cad", "gis"], "description": "Proje türü (docs/adr/0165): cad ya da gis; verilmezse gis." },
-                    "cadWork": { "type": "string", "enum": ["architecture", "map", "road"], "description": "CAD projesinin işi (docs/adr/0801): architecture (Mimari, yerel), map (Harita) ya da road (KentOS Yol); map ve road koordinat sistemlidir, srid ya da province ister. Yol projesinin kotları TUDKA-99 ortometrik (EPSG:5775) ve TG-20 geoidiyle başlar. Verilmezse koordinatlardan: yerel Mimari, sistemli Harita." },
-                    "coords": { "type": "string", "enum": ["local", "real"], "description": "CAD projesinin koordinatları: local (sistem yok, SRID 0) ya da real. Verilmezse srid'den: srid yok ya da 0 ise local; CBS projesi her zaman real." },
-                    "srid": { "type": "integer", "minimum": 0, "description": "Koordinat sistemi (5254…5259 TUREF/TM, 32635…32638 UTM …; 0 yerel). Koordinat sistemli projede srid ya da province gerekir." },
-                    "province": { "type": "integer", "minimum": 1, "maximum": 81, "description": "İlin plaka kodu: proje onun merkezinde açılır; srid yoksa ilin TUREF dilimi alınır. Yerel projede verilmez." },
-                    "drawingUnit": { "type": "string", "enum": ["mm", "cm", "m", "in", "ft"], "description": "Yerel CAD projesinin çizim birimi; verilmezse m (Mimari proje). Koordinat sistemli proje metrededir. Yalnız okuma ve yazma birimidir: araçların girdisi ve ölçüler yine metrededir." },
+                    "srid": { "type": "integer", "minimum": 0, "description": "Koordinat sistemi (5254…5259 TUREF/TM, 32635…32638 UTM …); 0 ya da verilmezse yerel." },
+                    "drawingUnit": { "type": "string", "enum": ["mm", "cm", "m", "in", "ft"], "description": "Yerel projenin çizim birimi; verilmezse m. Koordinat sistemli proje metrededir. Yalnız okuma ve yazma birimidir: araçların girdisi ve ölçüler yine metrededir." },
                     "plotScale": { "type": "number", "exclusiveMinimum": 0, "description": "Çizim ölçeği paydası (1000: 1:1000); verilmezse yerel çizimde metrede 100, santimetrede 50, mm/in/ft biriminde 1, koordinat sistemli projede 1000." },
                     "drawingFont": { "type": "string", "description": "Çizimin yazı tipi (barlow, arimo …); verilmezse barlow." }
                 }),
@@ -103,14 +86,11 @@ pub fn list(catalog: &Value) -> Vec<Value> {
             "Masaüstündeki çizime bağlan",
             "KentOS masaüstünde açık çizime bağlanır; tutamacını verir. drawing.* ve cad.* araçları bu \
              tutamaçla ekrandaki çizimi okur ve komutlarla yazar; her yazma masaüstünde bir geri alma \
-             adımıdır, kullanıcı hemen görür. Kullanıcı önce o programın Python sekmesinden “Ajanlara aç” \
-             demelidir. Her KentOS programının kendi bağlantısı vardır: program hangisine bağlanılacağını \
-             söyler (mimari: KentOS Mimari, harita: KentOS Harita, cbs: KentOS GIS; yoksa kentos-cad). \
-             Kaydetmek ve geri almak kullanıcınındır.",
+             adımıdır, kullanıcı hemen görür. Kullanıcı önce programın Python sekmesinden “Ajanlara aç” \
+             demelidir. Kaydetmek ve geri almak kullanıcınındır.",
             object(
                 json!({
-                    "program": { "type": "string", "enum": desktop::PROGRAMS, "description": "Hangi KentOS programının açık çizimi: mimari (KentOS Mimari), harita (KentOS Harita), cbs (KentOS GIS) ya da yol (KentOS Yol); yoksa kentos-cad. Bir modülün programı yalnız o modülün sunduğu komutları çalıştırır (not_offered). Bağlantı programın kendi soketidir (masaustu-<program>.sock); KENTOS_DESKTOP ortam değişkeni verilmişse o kullanılır." },
-                    "path": { "type": "string", "description": "Bağlantının yolu; verilirse program ve KENTOS_DESKTOP'ın yerine geçer." },
+                    "path": { "type": "string", "description": "Bağlantının yolu; verilirse KENTOS_DESKTOP'ın yerine geçer." },
                     "document": { "type": "integer", "minimum": 0, "description": "Masaüstünde birden çok çizim açıksa hangisi: hello'nun documents listesindeki numara; yoksa öndeki. Tutamaç bu çizimde kalır, kullanıcı başka sekmeye geçse de." }
                 }),
                 &[],
@@ -120,10 +100,9 @@ pub fn list(catalog: &Value) -> Vec<Value> {
         tool(
             "drawing.save",
             "Çizimi kaydet",
-            "KCAD v2 olarak kaydeder: verilen yola ya da açıldığı yere (bir dosya ya da bir GeoPackage'ın içindeki \
-             proje). Baytlar geri okunmadan yerine konmaz; eski v1 dosyasının üzerine yazılmaz.",
+            "KCAD v2 olarak kaydeder: verilen yola ya da açıldığı dosyaya. Baytlar geri okunmadan yerine konmaz; eski v1 dosyasının üzerine yazılmaz.",
             object(
-                json!({ "drawing": drawing_arg(), "path": { "type": "string", "description": "Nereye; yoksa açıldığı dosya ya da GeoPackage projesi." } }),
+                json!({ "drawing": drawing_arg(), "path": { "type": "string", "description": "Nereye; yoksa açıldığı dosya." } }),
                 &["drawing"],
             ),
             annotations(false, true),
@@ -179,8 +158,7 @@ pub fn list(catalog: &Value) -> Vec<Value> {
             "Çizimin özeti",
             "Ad, revizyon, nesne sayısı, proje ayarları (SRID, birimler, ölçek), değerlerin birimleri (units: \
              length m ya da degree, area m2 ya da degree2, drawing projenin çizim birimi), eksen ve açı düzeni (conventions: \
-             telde x doğu, y kuzey; labels arayüzün adları, CAD'de X,Y, CBS'de Y,X; polar kutupsal açının başlangıcı ve yönü, \
-             CAD'de doğudan saat yönünün tersine, CBS'de kuzeyden saat yönünde; angleUnit), ana görünüm, etkin katman, geri alma durumu.",
+             telde x doğu, y kuzey; labels arayüzün adları; polar kutupsal açının başlangıcı ve yönü; angleUnit), ana görünüm, etkin katman, geri alma durumu.",
             object(json!({ "drawing": drawing_arg() }), &["drawing"]),
             annotations(true, false),
         ),
@@ -366,207 +344,18 @@ pub fn list(catalog: &Value) -> Vec<Value> {
         ),
         annotations(false, true),
     ));
-    let commands: Vec<&Value> = catalog["commands"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .collect();
-    let local = |c: &Value| {
-        c["hosts"]
-            .as_array()
-            .is_some_and(|h| h.iter().any(|x| x == "desktop"))
-    };
-    for c in commands.iter().filter(|c| local(c)) {
+    let commands = catalog["commands"].as_array().into_iter().flatten();
+    for c in commands.filter(|c| on_drawing(c)) {
         tools.push(command_tool(c));
-    }
-    tools.push(tool(
-        "project.list",
-        "Bulut projeleri",
-        "Hesabın proje kataloğundan bir sayfa: kimlik, kurum (tenantId), ad, rol, durum … \
-         view: mine, organization (tenant ile), shared, recent, favorites, archived, trash. \
-         Sunucuya ortamdaki hesapla bağlanır.",
-        object(
-            json!({
-                "view": { "type": "string", "enum": ["mine", "organization", "shared", "recent", "favorites", "archived", "trash"], "default": "mine" },
-                "q": { "type": "string", "description": "Adda, açıklamada ya da etiketlerde geçen sözcükler." },
-                "tenant": { "type": "string", "description": TENANT },
-                "limit": { "type": "integer", "minimum": 1, "maximum": 200 },
-                "after": { "type": "string", "description": "Önceki sayfanın next'i." }
-            }),
-            &[],
-        ),
-        remote(true, false),
-    ));
-    tools.push(tool(
-        "project.open",
-        "Bulut projesini aç",
-        "Bir veritabanı projesinin bu anki görüntüsünü (.kcad) indirir ve yerel bir çizim olarak açar; \
-         tutamacını verir. Yerel kopyadır: değişiklikleri buluta gitmez, buluta project.changes yazar.",
-        object(
-            json!({
-                "tenant": { "type": "string", "description": TENANT },
-                "project": { "type": "string", "description": PROJECT }
-            }),
-            &["tenant", "project"],
-        ),
-        remote(true, false),
-    ));
-    tools.extend(job_tools());
-    for c in commands.iter().filter(|c| !local(c)) {
-        tools.push(server_tool(c));
     }
     tools
 }
 
-const JOB: &str = "İşin kimliği (jobs.start'ın verdiği id).";
-
-/// The server's durable jobs as tools (docs/adr/0561 §3): the work a worker on the server does for a project, which
-/// goes on when the client is gone: ask for it, read it, stop it, take its result.
-fn job_tools() -> Vec<Value> {
-    let scope = |extra: Value, required: &[&str]| {
-        let mut properties = json!({
-            "tenant": { "type": "string", "description": TENANT },
-            "project": { "type": "string", "description": PROJECT }
-        });
-        if let (Some(p), Some(e)) = (properties.as_object_mut(), extra.as_object()) {
-            for (k, v) in e {
-                p.insert(k.clone(), v.clone());
-            }
-        }
-        let mut all = vec!["tenant", "project"];
-        all.extend_from_slice(required);
-        object(properties, &all)
-    };
-    vec![
-        tool(
-            "jobs.start",
-            "Sunucu işi iste",
-            "Veritabanı projesi için sunucuda çalışacak bir iş ister; iş siz gittikten sonra da sürer, jobs.status ile izlenir. \
-             kind ve input: export (input: expectedRevision), checkpoint (name, note), \
-             processing (İşlemler aracı: tool, parameters, selection, view, mode commit ya da sink, expectedRevision, label), \
-             import (file: bu bilgisayardaki dosyanın tam yolu, sunucuya gönderilir; input: format gpkg, fgb, gml, csv, dxf, shp (zip), geojson, kml ya da parquet, \
-             options: içe aktarma komutunun kendi seçenekleri (tables, layers, reproject, srid, fromHeights, z, merge …; yol ve rejects verilmez), \
-             expectedRevision), \
-             atlas (input: sheet, fields, theme, time, crs, pin, expectedRevision). Hepsinde isteğe bağlı cpuSeconds ve memoryMb \
-             sunucunun bütçesinden küçük olabilir. Aynı requestId aynı işi verir. Sonuç projeye tek commit olarak yazılır \
-             (processing commit, import) ya da dosya olur (export, processing sink, atlas); proje işin okuduğu revizyondan \
-             ilerlemişse hiçbir şey yazılmaz (revision_conflict). Dosya olan işte projenin aynı durumundan aynı girdiyle \
-             yapılmış önceki işin dosyası alınır (cachedFrom o işi söyler); fresh: true dosyayı yeniden yaptırır.",
-            scope(
-                json!({
-                    "kind": { "type": "string", "enum": ["export", "checkpoint", "processing", "import", "atlas"] },
-                    "input": { "type": "object", "description": "İşin girdisi (kind'a göre)." },
-                    "file": { "type": "string", "description": "Yalnız import: içe aktarılacak dosyanın bu bilgisayardaki tam yolu." },
-                    "requestId": { "type": "string", "description": "Aynı kimlikle yeniden istek aynı işi verir." },
-                    "timeoutSeconds": { "type": "integer", "minimum": 1, "maximum": 86400 },
-                    "fresh": { "type": "boolean", "description": "Önceki işin dosyası alınmasın, yeniden yapılsın." }
-                }),
-                &["kind"],
-            ),
-            remote(false, true),
-        ),
-        tool(
-            "jobs.status",
-            "Sunucu işinin durumu",
-            "Bir sunucu işini okur: durum, ilerleme (0–1) ve çalışanın birkaç sözcüğü (progressText), bitince sonuç ya da hata \
-             kodu. waitSeconds (en çok 120) verilirse iş bitene kadar saniyede bir sorulur.",
-            scope(
-                json!({
-                    "job": { "type": "string", "description": JOB },
-                    "waitSeconds": { "type": "integer", "minimum": 0, "maximum": 120 }
-                }),
-                &["job"],
-            ),
-            remote(true, false),
-        ),
-        tool(
-            "jobs.cancel",
-            "Sunucu işini durdur",
-            "Sırada bekleyen işi hemen, çalışanı çalıştıranın bir sonraki yoklamasında durdurur. Durdurulan iş projeye \
-             hiçbir şey yazmaz. İsteyen ya da proje düzenleme yetkisi olan durdurabilir.",
-            scope(
-                json!({ "job": { "type": "string", "description": JOB } }),
-                &["job"],
-            ),
-            remote(false, false),
-        ),
-        tool(
-            "jobs.result",
-            "Sunucu işinin sonucu",
-            "Biten bir işin sonucunu verir (durum, sonuç özeti, sayılar, yeni revizyon, uyarılar, harcanan işlemci ve bellek; \
-             başarısızsa hata kodu ve sözü). İşin dosyası varsa (export, processing sink, atlas) savePath ile bu bilgisayara \
-             yazılır (var olan dosyanın üstüne yalnız overwrite: true ile); dosyanın baytları modele verilmez, boyu ve SHA-256'sı söylenir.",
-            scope(
-                json!({
-                    "job": { "type": "string", "description": JOB },
-                    "savePath": { "type": "string", "description": "İşin dosyasının yazılacağı tam yol." },
-                    "overwrite": { "type": "boolean", "default": false }
-                }),
-                &["job"],
-            ),
-            remote(true, false),
-        ),
-    ]
-}
-
-/// A server command as a tool: its input schema with the project it acts on,
-/// the versions it rests on and its idempotency key.
-fn server_tool(c: &Value) -> Value {
-    let id = c["id"].as_str().unwrap_or_default();
-    let project_scope = c["requires"]
+/// A catalog command that runs on a drawing.
+fn on_drawing(c: &Value) -> bool {
+    c["hosts"]
         .as_array()
-        .is_some_and(|r| r.iter().any(|x| x == "cloudProject"));
-    let mut schema = c["input"].clone();
-    if let Some(fields) = schema.as_object_mut() {
-        fields.remove("title");
-    }
-    if !schema["properties"].is_object() {
-        schema["properties"] = json!({});
-    }
-    schema["properties"]["tenant"] = json!({ "type": "string", "description": TENANT });
-    let mut own = vec![json!("tenant")];
-    if project_scope {
-        schema["properties"]["project"] = json!({ "type": "string", "description": PROJECT });
-        own.push(json!("project"));
-    }
-    schema["properties"]["expectedVersions"] = json!({
-        "type": "object",
-        "additionalProperties": { "type": "string" },
-        "description": "Değişikliğin dayandığı sürümler: @project (katalog), @file (dosya revizyonu), nesne kimlikleri."
-    });
-    schema["properties"]["idempotencyKey"] = json!({
-        "type": "string",
-        "description": "Aynı anahtarla yeniden gönderilen istek aynı sonucu alır, ikinci kez yazılmaz."
-    });
-    match schema["required"].as_array_mut() {
-        Some(required) => {
-            for (i, name) in own.into_iter().enumerate() {
-                required.insert(i, name);
-            }
-        }
-        None => schema["required"] = json!(own),
-    }
-    let destructive = matches!(
-        id,
-        "project.purge"
-            | "project.trash"
-            | "project.access.revoke"
-            | "project.invitation.revoke"
-            | "project.checkpoint.delete"
-            | "project.changes"
-    );
-    let description = format!(
-        "{}\n\nKentOS sunucusunda, ortamdaki hesabın yetkisiyle çalışır; yetkiyi sunucu denetler. \
-         Sonuç komutun çıktısıdır; sunucunun reddi status, code, message ve path ile gelir.",
-        c["summary"].as_str().unwrap_or_default()
-    );
-    json!({
-        "name": id,
-        "title": c["title"],
-        "description": description,
-        "inputSchema": schema,
-        "annotations": remote(false, destructive),
-    })
+        .is_some_and(|h| h.iter().any(|x| x == "desktop"))
 }
 
 fn relax_arg() -> Value {
@@ -618,7 +407,7 @@ const LEFT_OUT_OF_COMPACT: &[&str] = &[
     "drawing.job.cancel",
 ];
 
-/// The compact profile's tools (docs/adr/8056 §2): the server's own for drawings, desktops and the cloud, then the
+/// The compact profile's tools (docs/adr/8056 §2): the server's own for drawings and desktops, then the
 /// agents' tools, each on a drawing (`drawing`). No catalog command is a tool of its own: they run through their
 /// part's door, a write planned first.
 pub fn compact(catalog: &Value) -> Vec<Value> {
@@ -712,10 +501,6 @@ impl kentos_headless::agent_tools::Host for WithWorkshop<'_> {
         folder: &std::path::Path,
     ) -> Result<Value, kentos_headless::HeadlessError> {
         kentos_headless::agent_tools::link_review_workshop(&mut *self.inner, package, folder)
-    }
-
-    fn submit_extension(&mut self, id: &str) -> Result<Value, kentos_headless::HeadlessError> {
-        kentos_headless::agent_tools::link_submit(&mut *self.inner, id)
     }
 
     fn reload_extension(&mut self, id: &str) -> Result<Value, kentos_headless::HeadlessError> {
@@ -827,9 +612,6 @@ fn command_tool(c: &Value) -> Value {
         Some(required) => required.insert(0, json!("drawing")),
         None => schema["required"] = json!(["drawing"]),
     }
-    // Deleting, editing, moving and setting change what is there, and so do
-    // a block's changes; the rest adds (a block defined with `replace`
-    // deletes its objects too).
     // Deleting, editing, moving and setting change what is there (the list the agents' tools keep, docs/adr/8056 §2).
     let destructive = kentos_headless::agent_tools::DESTRUCTIVE.contains(&id);
     // It writes nothing: the catalog says it only reads the drawing (`effect: query`), it writes no file of its own
@@ -1103,10 +885,7 @@ fn on_desktop(server: &mut Server, handle: &str, name: &str, args: &Value) -> Re
                 format!("{command}: masaüstündeki çizimi kullanıcı dışa aktarır; ondan isteyin."),
             ));
         }
-        // KentOS Yol's commands go the same way (plan/road.md Y2.3).
-        command if command.starts_with("cad.") || command.starts_with("road.") => {
-            ("call", envelope_of(command, args))
-        }
+        command if command.starts_with("cad.") => ("call", envelope_of(command, args)),
         "drawing.job.start" => ("start", job_envelope(args)),
         "drawing.job.status" | "drawing.job.wait" => ("job", json!({ "id": args.get("id") })),
         "drawing.job.cancel" => ("cancel", json!({ "id": args.get("id") })),
@@ -1184,26 +963,10 @@ fn run(server: &mut Server, name: &str, args: &Value) -> Result<Value, Value> {
     }
     match name {
         "desktop.attach" => {
-            // The program whose link it is (docs/adr/0802): each KentOS program opens its own.
-            let program = match args.get("program").filter(|v| !v.is_null()) {
-                None => None,
-                Some(v) => Some(
-                    v.as_str()
-                        .filter(|p| desktop::PROGRAMS.contains(p))
-                        .ok_or_else(|| {
-                            refused(
-                                "invalid_input",
-                                format!(
-                                    "program {v} olamaz: mimari (KentOS Mimari), harita (KentOS Harita), cbs (KentOS GIS) ya da yol (KentOS Yol); kentos-cad için verilmez."
-                                ),
-                            )
-                        })?,
-                ),
-            };
-            let path = text(args, "path")
-                .map_or_else(|| desktop::default_path(program), std::path::PathBuf::from);
-            let mut link = Desktop::connect(path, program)
-                .map_err(|(code, message)| refused(&code, message))?;
+            let path =
+                text(args, "path").map_or_else(desktop::default_path, std::path::PathBuf::from);
+            let mut link =
+                Desktop::connect(path).map_err(|(code, message)| refused(&code, message))?;
             // The drawing asked for by its number, else the one in front: the handle keeps it (docs/adr/0351 §3).
             let asked = args.get("document").cloned().filter(|v| !v.is_null());
             let hello = link
@@ -1228,12 +991,7 @@ fn run(server: &mut Server, name: &str, args: &Value) -> Result<Value, Value> {
                 .map(|u| serde_json::from_value(u.clone()))
                 .transpose()
                 .map_err(|e| refused("invalid_input", format!("fileUnit: {e}")))?;
-            let session = match text(args, "project") {
-                Some(project) => {
-                    Session::open_geopackage(Path::new(path), Some(project)).map_err(host)?
-                }
-                None => Session::open_in(Path::new(path), file_unit).map_err(host)?,
-            };
+            let session = Session::open_in(Path::new(path), file_unit).map_err(host)?;
             opened(server, session)
         }
         "drawing.new" => {
@@ -1415,70 +1173,6 @@ fn run(server: &mut Server, name: &str, args: &Value) -> Result<Value, Value> {
             };
             Ok(answer(value.unwrap_or(Value::Null), false))
         }
-        "project.list" => server
-            .account
-            .projects(args)
-            .map(|page| answer(page, false))
-            .map_err(|f| cloud::refusal(&f)),
-        "project.open" => {
-            let (tenant, project) = (
-                text(args, "tenant").ok_or_else(|| refused("invalid_input", "tenant gerekli."))?,
-                text(args, "project")
-                    .ok_or_else(|| refused("invalid_input", "project gerekli."))?,
-            );
-            let (bytes, revision) = server
-                .account
-                .snapshot(tenant, project)
-                .map_err(|f| cloud::refusal(&f))?;
-            let session = Session::from_bytes(&bytes).map_err(host)?;
-            let mut opened = opened(server, session)?;
-            opened["structuredContent"]["projectRevision"] = json!(revision);
-            opened["content"][0]["text"] =
-                json!(serde_json::to_string(&opened["structuredContent"]).unwrap_or_default());
-            Ok(opened)
-        }
-        "jobs.start" | "jobs.status" | "jobs.cancel" | "jobs.result" => {
-            let value = match name {
-                "jobs.start" => server.account.job_start(args),
-                "jobs.status" => server.account.job_status(args),
-                "jobs.cancel" => server.account.job_cancel(args),
-                _ => server.account.job_result(args),
-            }
-            .map_err(|f| cloud::refusal(&f))?;
-            // A job that failed is an error the model reads; one still going is not.
-            let failed = value["state"] == "failed";
-            Ok(answer(value, failed))
-        }
-        remote if remote.starts_with("project.") => {
-            let Some(c) = server.catalog["commands"]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .find(|c| c["id"] == remote)
-            else {
-                return Err(refused(
-                    "unknown_command",
-                    format!("{remote} katalogda yok."),
-                ));
-            };
-            let version = c["version"]
-                .as_u64()
-                .and_then(|v| u32::try_from(v).ok())
-                .unwrap_or(1);
-            let scope = if c["requires"]
-                .as_array()
-                .is_some_and(|r| r.iter().any(|x| x == "cloudProject"))
-            {
-                "project"
-            } else {
-                "tenant"
-            };
-            server
-                .account
-                .command(remote, version, scope, args)
-                .map(|output| answer(output, false))
-                .map_err(|f| cloud::refusal(&f))
-        }
         "drawing.undo" | "drawing.redo" => {
             let (s, _) = session(server, args)?;
             let step = if name == "drawing.undo" {
@@ -1582,7 +1276,6 @@ fn job_envelope(args: &Value) -> Value {
     envelope
 }
 
-/// The catalog, and each open drawing's summary and layers.
 /// A resource as `resources/list` gives it.
 fn resource(uri: &str, name: &str, title: &str, description: &str) -> Value {
     json!({
@@ -1594,6 +1287,7 @@ fn resource(uri: &str, name: &str, title: &str, description: &str) -> Value {
     })
 }
 
+/// The session, the catalog, the extensions and each open drawing's summary and layers.
 pub fn resources(server: &Server) -> Vec<Value> {
     // What an agent reads first (docs/adr/8056 §5): the open drawings in one read, and the catalog's parts.
     let mut out = vec![
@@ -1608,7 +1302,7 @@ pub fn resources(server: &Server) -> Vec<Value> {
             "kentos://catalog/categories",
             "catalog-categories",
             "Komut kataloğunun bölümleri",
-            "Bölümler (çekirdek, mimari, harita, CBS, yol), kapıları, aileleri ve komut sayıları: catalog.search ile \
+            "Bölümler (çekirdek, mimari), kapıları, aileleri ve komut sayıları: catalog.search ile \
              aranır, catalog.describe ile şeması alınır.",
         ),
     ];
@@ -1618,7 +1312,7 @@ pub fn resources(server: &Server) -> Vec<Value> {
         "Kurulu eklentiler",
         "Kurulu .kek eklentileri: durumu (etkin, hazır, devre dışı, bağımlılık bekliyor, engellendi, uyumsuz, hata) ve \
          nedeni, sürümleri, kaynağı ve güveni; duran hatası (problem: kod, parça, sürüm, hatanın kendisi) ve günlüğünün \
-         son kayıtları; çalışan ya da hazır olanların katkıları (şerit sekmesi, sağ tık öğesi, veri kaynağı, form) ve \
+         son kayıtları; çalışan ya da hazır olanların katkıları (şerit sekmesi, sağ tık öğesi) ve \
          dışarıda kalanlar nedenleriyle: \"sekmem nereye düştü?\" ve \"eklentim neden çalışmıyor?\" sorularının kanıtı. \
          Değişince (yeni bir hata da) izleyene notifications/resources/updated gider.",
     ));
@@ -1627,16 +1321,14 @@ pub fn resources(server: &Server) -> Vec<Value> {
         "sdk-ai-kek-pack",
         "Eklenti yazma paketi",
         "Bir KentOS eklentisi (.kek) yazmak için gereken her şey tek okumada: Türkçe rehber, kentos.ext'in Python \
-         imzaları, yetenekler ve kapsamları, katkılar (işaret, manifest anahtarı, istediği yetenek), İşlemler aracı \
-         tanımının türleri, doğrulama kodlarının anlamı, istekten pakete adımlar ve her katkının doğrulamadan geçen \
+         imzaları, yetenekler ve kapsamları, katkılar (işaret, manifest anahtarı, istediği yetenek), doğrulama kodlarının anlamı, istekten pakete adımlar ve her katkının doğrulamadan geçen \
          örneği. Ajan aracı extension.sdk aynısını verir.",
     ));
     let mut text = resource(
         crate::extensions::SDK_TEXT,
         "sdk-llms-txt",
         "Eklenti yazma paketi (düz metin)",
-        "Aynı paket tek bir Markdown dosyası olarak (llms.txt biçimi): rehber, adımlar, yetenekler, katkılar, İşlemler \
-         aracı tanımı, bölümlerin nasıl alınacağı ve kentos.ext imzaları. JSON okumayan bir okuyucu için.",
+        "Aynı paket tek bir Markdown dosyası olarak (llms.txt biçimi): rehber, adımlar, yetenekler, katkılar, bölümlerin nasıl alınacağı ve kentos.ext imzaları. JSON okumayan bir okuyucu için.",
     );
     text["mimeType"] = json!("text/markdown");
     out.push(text);

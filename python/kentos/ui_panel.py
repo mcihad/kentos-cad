@@ -380,7 +380,7 @@ def point_picker(
     tab: str | None = None,
     row: str | None = None,
 ) -> dict[str, Any]:
-    """A point of the drawing (docs/adr/8057 §57): typed as `x, y` or picked on the map with "Haritadan seç" (snaps
+    """A point of the drawing (docs/adr/8057 §57): typed as `x, y` or picked on the map with "Çizimden seç" (snaps
     apply); its value `[x, y]` in the drawing's plane, metres, none when empty."""
     out: dict[str, Any] = {"type": "pointPicker", "id": id, "label": label}
     if value is not None:
@@ -411,7 +411,7 @@ def shape_picker(
     required_when: str | None = None,
     tab: str | None = None,
 ) -> dict[str, Any]:
-    """A line or an area drawn on the map (docs/adr/8057 §62): "Haritada çiz" draws it with KentOS's capture (snaps
+    """A line or an area drawn on the map (docs/adr/8057 §62): "Çizimde çiz" draws it with KentOS's capture (snaps
     apply, Esc leaves the field as it was), its ✕ empties it; its value the shape as GeoJSON in the drawing's plane
     (a rectangle a Polygon of its corners, a circle a Polygon of 64 chords with `circle`), none when empty."""
     out: dict[str, Any] = {"type": "shapePicker", "id": id, "label": label, "shape": shape}

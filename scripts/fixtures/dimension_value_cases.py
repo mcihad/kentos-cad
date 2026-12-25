@@ -15,7 +15,8 @@ dimension's look and the project's units, and the value as it is written. The ru
 3. A tolerance (`tolerance`, metres): `symmetric` writes ` ±upper`; `deviation` ` +upper -lower`; `limits` writes the
    largest and the smallest value instead of the number, `max/min`. In the number's unit, the tolerance's decimals
    (else the number's).
-4. The look's prefix, the kind's prefix (R, Ø, Y=, X=, t=, %), the number, the tolerance, the look's suffix; then the
+4. The look's prefix, the kind's prefix (R, Ø, t=, %; a coordinate's axis: the geometry core names the east `Y=` and
+   the north `X=`, the drawing shows them as `X=` and `Y=`), the number, the tolerance, the look's suffix; then the
    alternate unit (`alt`) in brackets after a space: ` [n]`, the measured value in the alternate unit and decimals (else
    the project's), not rounded by the increment.
 5. An angle is written as the project's bearing (degrees here: four decimals and `°`), a slope's
@@ -38,6 +39,9 @@ from annotation_style_cases import shown  # noqa: E402  (beside this file)
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/text/v1/dimension-values.json"
 RATIO = {"mm": (1.0, 1000.0), "cm": (1.0, 100.0), "m": (1.0, 1.0), "in": (254.0, 10000.0), "ft": (3048.0, 10000.0)}
+
+
+AXIS = {"Y=": "X=", "X=": "Y="}
 
 
 def per_metre(unit):
@@ -121,12 +125,13 @@ def number(metres, look, project, decimals=None):
 def value(measured, look, project, text=None):
     kind = measured["unit"]
     v = measured["value"]
+    prefix = AXIS.get(measured["prefix"], measured["prefix"])
     o = look.get("options", {})
     if kind == "angle":
         # The project's bearing: radians to grads, then degrees, four decimals.
         grad = v * 200.0 / math.pi
         body = shown(grad, 4) + " g" if project.get("angleUnit") == "grad" else shown(grad / (200.0 / 180.0), 4) + "°"
-        core = look.get("prefix", "") + measured["prefix"] + body + look.get("suffix", "")
+        core = look.get("prefix", "") + prefix + body + look.get("suffix", "")
     elif kind == "none":
         core = ""
     elif kind == "level":
@@ -136,7 +141,7 @@ def value(measured, look, project, text=None):
         sign = "±" if set(digits) <= {"0", "."} else "-" if rounded < 0 else "+"
         core = look.get("prefix", "") + sign + digits + look.get("suffix", "")
     elif kind == "percent":
-        core = look.get("prefix", "") + measured["prefix"] + shown(v, look.get("decimals", 2)) + look.get("suffix", "")
+        core = look.get("prefix", "") + prefix + shown(v, look.get("decimals", 2)) + look.get("suffix", "")
     else:
         r = o.get("round")
         rounded = half_away(v / r) * r if r else v
@@ -153,7 +158,7 @@ def value(measured, look, project, text=None):
                     tol_text = " ±" + number(tol["upper"], look, project, td)
                 else:
                     tol_text = " +" + number(tol["upper"], look, project, td) + " -" + number(tol["lower"], look, project, td)
-        core = look.get("prefix", "") + measured["prefix"] + body + tol_text + look.get("suffix", "")
+        core = look.get("prefix", "") + prefix + body + tol_text + look.get("suffix", "")
         alt = o.get("alt")
         if alt:
             alt_look = {"unit": alt["unit"], "decimals": alt.get("decimals", project["lengthDecimals"])}

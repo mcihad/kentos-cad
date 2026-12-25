@@ -65,7 +65,6 @@ fn view(center: [f64; 2], scale: f64) -> StyledFrame {
         size_px: [W as f32, H as f32],
         scale_denominator: 1.0,
         twist: 0.0,
-        map: None,
     }
 }
 

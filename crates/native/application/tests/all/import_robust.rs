@@ -1,4 +1,4 @@
-//! AutoCAD drawings that were refused whole (the owner's files, 23 October): a block placing another defined after it
+//! DWG and DXF drawings that were refused whole (the owner's files, 23 October): a block placing another defined after it
 //! in the BLOCKS section, and a layout's viewport under a millimetre. The drawing comes in; what the sheet book cannot
 //! hold is said.
 

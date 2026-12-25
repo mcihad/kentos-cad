@@ -1,6 +1,6 @@
-//! Kapı 3's part that runs code, for the agents (plan/eklenti.md ADIM 21; docs/adr/8057 §37, §52):
-//! `extension.workshop.trial` runs an installed extension's audit rules, İşlemler tools, commands and map tools on a
-//! synthetic drawing made of the objects the agent gives, never on the user's drawing, and gives back each rule's
+//! Kapı 3's part that runs code, for the agents (docs/adr/8057 §37, §52):
+//! `extension.workshop.trial` runs an installed extension's audit rules, commands and map tools on a synthetic drawing
+//! made of the objects the agent gives, never on the user's drawing, and gives back each rule's
 //! findings (by the object's place in the agent's list), what each step wrote and changed, or the extension's error
 //! with its traceback. The desktop runs it (`trial`, `trial_report`): an extension's code runs only where the user
 //! installed it; a host without extensions says where it runs.
@@ -12,8 +12,6 @@ use crate::HeadlessError;
 
 /// The most objects a synthetic drawing takes.
 pub const MOST_FEATURES: usize = 500;
-/// The most tools a trial runs.
-pub const MOST_TOOLS: usize = 10;
 /// The most commands a trial runs, and the most map tool placements (docs/adr/8057 §52).
 pub const MOST_COMMANDS: usize = 10;
 
@@ -40,21 +38,21 @@ pub(super) fn tool() -> Tool {
     Tool {
         name: "extension.workshop.trial",
         title: "Sentetik çizimde dene",
-        description: "Kurulu eklentinin denetim kurallarını, İşlemler araçlarını, komutlarını ve harita araçlarını \
+        description: "Kurulu eklentinin denetim kurallarını, komutlarını ve harita araçlarını \
                       verdiğiniz nesnelerden kurulan sentetik bir çizimde çalıştırır; kullanıcının çizimine dokunmaz. \
-                      Sıra: kurallar, araçlar, komutlar, harita araçları; her adım öncekilerin yazdığını görür. Her \
+                      Sıra: kurallar, komutlar, harita araçları; her adım öncekilerin yazdığını görür. Her \
                       kuralın bulguları (nesnesi features'taki sırasıyla, düzeltmesi varsa komutu), her adımın yazdığı \
                       ve değiştirdiği nesneler, komutun sonucu, sorduğu pencereler ve KentOS'un geri çevirdiği \
                       istekleri ya da eklentinin hatası iz kaydıyla döner. Nesne: katman adı, GeoJSON şekli, \
-                      öznitelikler. Kural verilmezse eklentinin bütün denetimleri; araç, komut ve harita aracı yalnız \
+                      öznitelikler. Kural verilmezse eklentinin bütün denetimleri; komut ve harita aracı yalnız \
                       istenince. Komut şeritten (command) ya da panelin düğmesinden (panel ile button: params panelin \
                       alanlarına yazılır ve düğmenin denetiminden geçer) çalışır; eklentinin kullanıcıdan aldığı \
                       izinlerle; hata verirse ya da Durdur'la durursa yazdıkları geri alınır; açtığı ve doldurduğu \
                       paneller raporda. Pencerelerin (ctx.dialog, ctx.confirm) cevapları dialogs ile sırayla verilir, \
                       cevabı verilmeyen İptal sayılır; dosya seçen pencere denemede hep İptal'dir. auditAfter: true \
                       ile kurallar bütün adımlardan sonra son çizimde yeniden çalışır (auditsAfter): bir düzeltme \
-                      komutunun bulguyu kapattığı böyle görülür. examples: true ile araçların tanımındaki ve \
-                      kuralların örnek dosyasındaki (entrypoints.audits[].examples) örnekler kendi çizimlerinde \
+                      komutunun bulguyu kapattığı böyle görülür. examples: true ile kuralların \
+                      örnek dosyasındaki (entrypoints.audits[].examples) örnekler kendi çizimlerinde \
                       çalışır ve beklenenle karşılaştırılır (features gerekmez). Eklenti kurulu, etkin ve Python \
                       ortamı hazır olmalı."
             .into(),
@@ -73,8 +71,6 @@ pub(super) fn tool() -> Tool {
                 },
                 "audits": { "type": "array", "items": { "type": "string" },
                             "description": "Denetimlerin yerel kimlikleri (entrypoints.audits[].id); verilmezse hepsi" },
-                "tools": { "type": "array", "maxItems": MOST_TOOLS,
-                           "items": { "type": "object", "description": "cad.processing.run girdisi: tool (ext.<eklenti>.<araç>), parameters" } },
                 "commands": { "type": "array", "maxItems": MOST_COMMANDS,
                               "description": "Denenecek komutlar, sırayla",
                               "items": object(json!({
@@ -113,7 +109,7 @@ pub(super) fn tool() -> Tool {
                                 "description": "true: kurallar adımlardan sonra son çizimde yeniden çalışır \
                                                 (auditsAfter)" },
                 "examples": { "type": "boolean",
-                              "description": "true: araçların ve kuralların örneklerini (examples) çalıştırıp \
+                              "description": "true: kuralların örneklerini (examples) çalıştırıp \
                                               beklenenle karşılaştırır; features gerekmez" }
             }),
             &["id"],
@@ -129,7 +125,7 @@ pub(super) fn trial(host: &mut dyn Host, args: &Value) -> Result<Value, Headless
         .get("features")
         .and_then(Value::as_array)
         .map_or(0, Vec::len);
-    // Its tools' own examples bring their objects (docs/adr/8057 §48); a command or a map tool may start on an empty
+    // Its rules' own examples bring their objects (docs/adr/8057 §75); a command or a map tool may start on an empty
     // drawing (one that sets up the layers, §52).
     let examples = args.get("examples") == Some(&Value::Bool(true));
     if count > MOST_FEATURES || (count == 0 && !examples && !steps_given(args)) {
@@ -164,7 +160,7 @@ pub fn steps_given(args: &Value) -> bool {
 }
 
 /// A trial's report as the call answers it: one still going says so (the desktop's chat answers later); one that ran
-/// is the report, its rules' and tools' errors in it (a rule that failed is a finding of the trial, not of the call).
+/// is the report, its rules' and commands' errors in it (a rule that failed is a finding of the trial, not of the call).
 pub fn trial_outcome(report: Value) -> Result<Value, HeadlessError> {
     match report["status"].as_str() {
         Some("none") => Err(HeadlessError::new(
@@ -222,7 +218,7 @@ mod tests {
         // A command may start on an empty drawing (docs/adr/8057 §52).
         let command = json!({ "id": "tr.ornek.x", "commands": [{ "command": "katmanlari-kur" }] });
         assert_eq!(trial(&mut desktop, &command).unwrap(), report);
-        // Its tools' examples bring their own objects (docs/adr/8057 §48): no features needed.
+        // Its rules' examples bring their own objects (docs/adr/8057 §75): no features needed.
         let examples = json!({ "id": "tr.ornek.x", "examples": true });
         assert_eq!(trial(&mut desktop, &examples).unwrap(), report);
         assert!(

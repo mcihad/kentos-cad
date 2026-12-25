@@ -10,7 +10,7 @@ ROOT=Path(__file__).resolve().parents[2]
 def drawing():
     raw=json.loads((ROOT/'fixtures/interaction/v1/objects.kcad').read_text())
     raw['name']='CAD-ADV-04 — Yaylı delikli alan'
-    raw['settings'].update(workspace='cad',cadWork='architecture',srid=0,drawingUnit='m',plotScale=50)
+    raw['settings'].update(cadWork='architecture',srid=0,drawingUnit='m',plotScale=50)
     raw['origin']=dict(x=0,y=0)
     def pts(values): return [dict(x=x,y=y) for x,y in values]
     raw['entities']=[dict(kind='polygon',id=1,layerId='cizim',attrs={'QA':'capsule'},

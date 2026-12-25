@@ -15,7 +15,7 @@ fn architectural_tabs_fit_small_and_large_text_without_losing_named_access() {
     let mut app = app_with_drawing();
     make_cad(&mut app);
     let names: Vec<_> = catalog()
-        .tabs_in(kentos_commands::Workspace::Cad)
+        .tabs()
         .find(|t| t.id == "arch")
         .unwrap()
         .panels
@@ -41,8 +41,8 @@ fn architectural_tabs_fit_small_and_large_text_without_losing_named_access() {
             "ctx.arch",
         ] {
             let tab = catalog()
-                .tabs_in(kentos_commands::Workspace::Cad)
-                .chain(catalog().contextual_in(kentos_commands::Workspace::Cad))
+                .tabs()
+                .chain(catalog().contextual())
                 .find(|t| t.id == id)
                 .unwrap();
             let groups: Vec<_> = tab
@@ -76,10 +76,7 @@ fn architectural_tabs_fit_small_and_large_text_without_losing_named_access() {
 #[test]
 fn mimari_s_tab_shows_at_most_thirty_buttons_and_its_main_tools_large() {
     use crate::catalog::{Item, Size};
-    let tab = catalog()
-        .tabs_in(kentos_commands::Workspace::Cad)
-        .find(|t| t.id == "arch")
-        .unwrap();
+    let tab = catalog().tabs().find(|t| t.id == "arch").unwrap();
     let shown: usize = tab.panels.iter().map(|p| p.items.len()).sum();
     assert!(shown <= 30, "{shown} buttons");
     let mut large = Vec::new();
@@ -87,15 +84,15 @@ fn mimari_s_tab_shows_at_most_thirty_buttons_and_its_main_tools_large() {
         let mut big = 0;
         for item in &p.items {
             let (size, entries, face) = match item {
-                Item::Command { id, size } => (*size, 1, catalog().get(id).unwrap().title),
-                Item::Split { entries, size, .. } => (*size, entries.len(), entries[0].title),
+                Item::Command { id, size } => (size, 1, catalog().get(id).unwrap().title),
+                Item::Split { entries, size, .. } => (size, entries.len(), entries[0].title),
                 Item::Menu {
                     ids, size, label, ..
-                } => (*size, ids.len(), *label),
+                } => (size, ids.len(), *label),
                 Item::Builtin(_) => continue,
             };
             assert!(entries <= 6, "{} › {face}: {entries}", p.label);
-            if size == Size::Large {
+            if *size == Size::Large {
                 big += 1;
                 large.push(face);
             }
@@ -157,12 +154,7 @@ fn compact_aids_keep_all_switches_and_their_detailed_options() {
     for (_, label) in crate::view::STATUS_AIDS {
         assert!(text.contains(label), "{label}: {text}");
     }
-    for label in [
-        "Kenet seçenekleri",
-        "Çakışma seçenekleri",
-        "Seçim süzgeci türleri",
-        "Topolojik düzenlemede noktalar da",
-    ] {
+    for label in ["Kenet seçenekleri", "Seçim süzgeci türleri"] {
         assert!(text.contains(label), "{label}: {text}");
     }
     let _ = app.update(Message::Run("tool.wallRectangle"));
@@ -179,31 +171,6 @@ fn compact_aids_keep_all_switches_and_their_detailed_options() {
 }
 
 #[test]
-fn kentos_mimari_s_aids_have_no_map_s_lamps_or_their_options() {
-    let mut app = app_with_drawing();
-    make_cad(&mut app);
-    app.program = Some(kentos_launch::Module::Architecture);
-    let text = format!("{:?}", app.compact_aids_menu());
-    for label in [
-        "Topoloji",
-        "Çakışma",
-        "Çakışma seçenekleri",
-        "Topolojik düzenlemede noktalar da",
-    ] {
-        assert!(!text.contains(&format!("\"{label}\"")), "{label}: {text}");
-    }
-    for label in [
-        "Kenet",
-        "Orto",
-        "Kenet seçenekleri",
-        "Seçim süzgeci türleri",
-    ] {
-        assert!(text.contains(label), "{label}: {text}");
-    }
-    // A map's program has them: the map package's map_aids_tests.rs (docs/adr/9199 §4.2).
-}
-
-#[test]
 fn a_folded_architecture_group_opens_and_runs_its_named_tool() {
     use crate::catalog::Item;
     use kentos_ui::snapshot::{Input, Snapshot};
@@ -216,10 +183,7 @@ fn a_folded_architecture_group_opens_and_runs_its_named_tool() {
     app.apply_settings();
     app.tab = "arch";
     app.window_size = iced::Size::new(800., 650.);
-    let tab = catalog()
-        .tabs_in(kentos_commands::Workspace::Cad)
-        .find(|t| t.id == "arch")
-        .unwrap();
+    let tab = catalog().tabs().find(|t| t.id == "arch").unwrap();
     let groups: Vec<_> = tab
         .panels
         .iter()

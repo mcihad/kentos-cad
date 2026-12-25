@@ -1,4 +1,4 @@
-//! `cad.arch.edit` v1 (docs/adr/0343 §4, plan/cad.md `CAD-ARCH-31`–`36`): grids, columns, beams, stairs, ramps and
+//! `cad.arch.edit` v1 (docs/adr/0343 §4): grids, columns, beams, stairs, ramps and
 //! roofs named by their persistent ids changed as one undo step “Mimari nesneyi düzenle”, all or none. Değiştir sets their
 //! own fields (Öznitelikler writes through it; Çatı bacası and Çatı penceresi a roof's parts, docs/adr/8044 §6);
 //! Numarala labels grids or tags columns in the order given; Akslara bağla ties columns to the crossing of two grids; Bağı

@@ -31,10 +31,8 @@ impl App {
         // Every command; none is suggested while one runs: what is typed is
         // the running command's (line_commands).
         // The catalog's commands, then the user's models (borrowed from the library).
-        // A module's program lists only its own commands (docs/adr/0802).
         let commands: Vec<LineCommand<'_>> = all_line_commands(self.classic_names())
-            .filter(|(id, _)| self.offers(id))
-            .map(|(id, line)| self.module_line(id, line))
+            .map(|(id, line)| crate::module_names::names().line(id, line))
             .collect::<Vec<_>>();
         let line = line
             .commands(commands)
@@ -106,7 +104,7 @@ impl App {
                         .menu(
                             crate::point_calc::CHIP,
                             Some(crate::icons::from_web(Some("calc"))),
-                            crate::point_calc::calc_menu_without(self.hidden_point_calcs()),
+                            crate::point_calc::calc_menu(),
                         )
                         .menu_tip(crate::point_calc::CHIP_TIP)
                 } else {
@@ -189,14 +187,9 @@ impl App {
         let least = 10.0 * kentos_ui::theme::typography::body();
         // The widths are estimates: room for a few letters more keeps the bar's end in view.
         let need = least + 4.0 * kentos_ui::theme::typography::body();
-        let last = if self.work_mode() == kentos_commands::Workspace::Cad {
-            8
-        } else {
-            STATUS_STEPS
-        };
-        (0..=last)
+        (0..=STATUS_STEPS)
             .find(|&level| self.status_width(level) + need <= width)
-            .unwrap_or(last)
+            .unwrap_or(STATUS_STEPS)
     }
 
     /// The status bar with `fit` of its narrow-window steps taken.
@@ -209,9 +202,7 @@ impl App {
         });
         let coordinates = match (&self.document, cursor) {
             (Some(doc), Some(p)) => {
-                // Display only (CLAUDE.md §5): the project's length decimals, east
-                // first, named as its type names them (docs/adr/0165 §4), rounded as
-                // the web's toFixed rounds.
+                // Display only (CLAUDE.md §5): the project's length decimals, the east (X) first.
                 let f = Format::of(doc.settings());
                 // In the drawing's UCS when it is not the world's (docs/adr/0261 §4), said so.
                 let q = f.in_ucs(p);
@@ -229,7 +220,7 @@ impl App {
                 let f = Format::of(doc.settings());
                 format!("{} —   {} —", f.east_label(), f.north_label())
             }
-            _ => "Y —   X —".to_owned(),
+            _ => "X —   Y —".to_owned(),
         };
         let f = self.format();
         let mut bar = StatusBar::new().push(
@@ -280,50 +271,24 @@ impl App {
                 .menu(move || self.compact_aids_menu()),
             );
         } else {
-            // The program's own lamps: Topoloji and Çakışma are a map's (module_surfaces.rs).
             for (id, name) in STATUS_AIDS {
-                if self.shows_aid(id) {
-                    bar = bar.push(self.status_aid(id, name, fit >= 7));
-                }
+                bar = bar.push(self.status_aid(id, name, fit >= 7));
             }
         }
         if let Some(doc) = &self.document {
             let settings = doc.settings();
-            // One scale (docs/adr/0626 §3): a CAD project's drawing scale (the annotation scale), the
-            // scale its texts and dimensions are drawn at, chosen from its unit's scales or typed; a CBS
-            // project's view at its scale (screen_scale.rs, docs/adr/0165 §5), chosen or typed.
-            if self.work_mode() == kentos_commands::Workspace::Cad {
-                let scale = settings.plot_scale;
-                let unit = settings.unit();
-                let summary = self.scale_summary();
-                bar = bar.separator().push(
-                    Readout::new(label::strong(kentos_project::wizard::scale_text(scale)))
-                        .icon(crate::icons::from_web(Some("plotScale")))
-                        .tip(Tip::new("Çizim ölçeği").body(
-                            "Yazılar ve ölçüler kâğıtta bu ölçekte okunacak boyda çizilir; çizimin kendisi gerçek boyundadır. Değiştirmek için tıklayın.",
-                        ))
-                        .menu(move || crate::annotation_scale::plot_scale_menu(scale, unit, &summary)),
-                );
-            } else {
-                let cell: Element<'_, Message> = match self.scale_field_view() {
-                    Some(field) => field,
-                    None => {
-                        let scales = self.offered_scales();
-                        let summary = self.scale_summary();
-                        Readout::new(label::strong(crate::screen_scale::scale_words(self.view_scale())))
-                        .icon(crate::icons::from_web(Some("plotScale")))
-                        .tip(
-                            // The view's, apart from the drawing's output scale (docs/adr/9343).
-                            Tip::new("Görünüm ölçeği").body(
-                                "Ekrandaki görünümün ölçeği; yakınlaştırınca değişir. Çıktının ölçeği ayrıdır: Öznitelikler'de Çizim ölçeği, Proje ayarları › Ölçek. Listeden seçin ya da yazın.",
-                            ),
-                        )
-                        .menu(move || crate::screen_scale::scale_menu(&scales, &summary))
-                        .into()
-                    }
-                };
-                bar = bar.separator().push(cell);
-            }
+            // The drawing scale (docs/adr/0626 §3): the one its texts and dimensions are drawn at, chosen from its
+            // unit's scales or typed.
+            let scale = settings.plot_scale;
+            let unit = settings.unit();
+            bar = bar.separator().push(
+                Readout::new(label::strong(kentos_project::scales::scale_text(scale)))
+                    .icon(crate::icons::from_web(Some("plotScale")))
+                    .tip(Tip::new("Çizim ölçeği").body(
+                        "Yazılar ve ölçüler kâğıtta bu ölçekte okunacak boyda çizilir; çizimin kendisi gerçek boyundadır. Değiştirmek için tıklayın.",
+                    ))
+                    .menu(move || crate::annotation_scale::plot_scale_menu(scale, unit)),
+            );
             // Kat (docs/adr/0713): while the project has levels, the one new architectural objects go on; its
             // words stay longer than the mode's: what new objects get is worth the room.
             if let Some(cell) = self.level_cell(fit < 7) {
@@ -338,20 +303,13 @@ impl App {
             if let Some(cell) = crate::section_badge::cell(self) {
                 bar = bar.separator().push(cell);
             }
-            bar = bar.separator().push(self.mode_cell(fit < 6));
             if fit < 2 {
-                // Clicked, Proje ayarları on its coordinate system page; the second
-                // system on its right-click menu where the program has one (docs/adr/0167 §1, module_surfaces.rs).
-                let second = if self.shows_cell(crate::module_surfaces::Cell::SecondCrs) {
-                    "; ikinci sistem sağ tık menüsünde"
-                } else {
-                    ""
-                };
+                // Clicked, Proje ayarları on its coordinate system page.
                 let cell = Readout::new(label::muted(crate::crs::project_name(settings)))
                     .icon(crate::icons::from_web(Some("crs")))
                     .on_press(Message::Run("crs.set"))
                     .tip(Tip::new("Koordinat sistemi").body(format!(
-                        "{}. {} sağa, {} yukarı değerdir. Değiştirmek için tıklayın{second}.",
+                        "{}. {} sağa, {} yukarı değerdir. Değiştirmek için tıklayın.",
                         crate::crs::project_title(settings),
                         f.east_label(),
                         f.north_label()
@@ -417,27 +375,6 @@ impl App {
         if runs {
             toggle = toggle.on_press(Message::Run(id));
         }
-        // Topolojik düzenleme's option, Noktalar da, on the cell's right-click menu (docs/adr/0160 §1).
-        if id == "draft.topology" {
-            return ContextMenu::new(toggle, move |_| {
-                let mut menu = Menu::new();
-                for (id, words) in [
-                    ("draft.topologyPoints", "Noktalar da"),
-                    ("draft.topologyStopOnLocked", "Kilitli komşuda durdur"),
-                ] {
-                    if let Some(command) = catalog().get(id) {
-                        menu =
-                            menu.check(words, self.checked(id).unwrap_or(false), enabled(command));
-                    }
-                }
-                menu
-            })
-            .into();
-        }
-        // Çakışma denetimi's modes and Seçili katmanlarda önle's layers on the cell's right-click menu (docs/adr/0162 §1).
-        if id == "draft.overlap" {
-            return ContextMenu::new(toggle, move |_| self.overlap_menu()).into();
-        }
         // Seçim süzgeci's kinds on the cell's right-click menu (docs/adr/0187 §5).
         if id == "edit.selectFilter" {
             return ContextMenu::new(toggle, move |_| self.select_filter_menu()).into();
@@ -450,75 +387,16 @@ impl App {
         toggle.into()
     }
 
-    /// The Çakışma cell's menu: the three modes,
-    /// and Seçili katmanlarda önle's layers with their swatches, a hidden
-    /// one said so (its areas do not count while it is hidden). Ticking a
-    /// layer puts the mode on Seçili katmanlarda önle.
-    pub(crate) fn overlap_menu(&self) -> Menu<Message> {
-        let mut menu = Menu::new().header("Çakışma");
-        for (id, label) in [
-            ("draft.overlap.allow", "Serbest"),
-            ("draft.overlap.layer", "Kendi katmanında önle"),
-            ("draft.overlap.layers", "Seçili katmanlarda önle"),
-        ] {
-            let command = catalog().get(id);
-            // The layers are in this menu (GIS-050): Seçili katmanlarda önle here sets the mode without asking them.
-            let on_press = if id == "draft.overlap.layers" {
-                command
-                    .and_then(enabled)
-                    .map(|_| Message::OverlapLayersMode)
-            } else {
-                command.and_then(enabled)
-            };
-            menu = menu.radio(label, self.checked(id).unwrap_or(false), on_press);
-            if let Some(c) = command {
-                menu = menu.icon(c.icon);
-            }
-        }
-        let mut layers_menu = Menu::new();
-        if let Some(doc) = &self.document {
-            let layers = doc.model.layers();
-            let mut stack: Vec<&kentos_commands::LayerNode> = layers.nodes().iter().rev().collect();
-            while let Some(node) = stack.pop() {
-                if node.kind == kentos_commands::LayerNodeType::Group {
-                    layers_menu =
-                        layers_menu.header(crate::properties::layer_path(layers, &node.id));
-                    stack.extend(node.children.iter().rev());
-                    continue;
-                }
-                let chosen = self.overlap_layers.contains(&node.id);
-                // Several layers are ticked one after another: the menu stays open.
-                layers_menu = layers_menu
-                    .check(
-                        node.name.clone(),
-                        chosen,
-                        Message::OverlapLayer(node.id.clone()),
-                    )
-                    .stay()
-                    .swatch(self.drawing_color(&node.style.color));
-                if !layers.is_visible(&node.id) {
-                    layers_menu = layers_menu.hint("gizli");
-                }
-            }
-        }
-        menu.separator()
-            .submenu("Katmanlar", layers_menu)
-            .icon(crate::icons::from_web(Some("layers")))
-    }
-
-    /// A CAD project's unit after the cursor's coordinates (docs/adr/0626 §3): `  mm`; none in a CBS project,
-    /// whose coordinates are its system's metres.
+    /// The drawing's unit after the cursor's coordinates (docs/adr/0626 §3): `  mm`.
     pub(super) fn coordinate_unit(&self) -> &'static str {
         match &self.document {
-            Some(doc) if self.work_mode() == kentos_commands::Workspace::Cad => {
-                match doc.settings().unit() {
-                    kentos_commands::DrawingUnit::Mm => "  mm",
-                    kentos_commands::DrawingUnit::Cm => "  cm",
-                    kentos_commands::DrawingUnit::M => "  m",
-                    kentos_commands::DrawingUnit::In => "  in",
-                    kentos_commands::DrawingUnit::Ft => "  ft",
-                }
-            }
+            Some(doc) => match doc.settings().unit() {
+                kentos_commands::DrawingUnit::Mm => "  mm",
+                kentos_commands::DrawingUnit::Cm => "  cm",
+                kentos_commands::DrawingUnit::M => "  m",
+                kentos_commands::DrawingUnit::In => "  in",
+                kentos_commands::DrawingUnit::Ft => "  ft",
+            },
             _ => "",
         }
     }
@@ -545,13 +423,9 @@ impl App {
             SEPARATOR + self.status_aids_width(fit >= 7)
         };
         if let Some(doc) = &self.document {
-            // The one scale (docs/adr/0626 §3), its icon, and a CAD project's unit beside the coordinates.
-            let scale = if self.work_mode() == kentos_commands::Workspace::Cad {
-                width += text(self.coordinate_unit());
-                kentos_project::wizard::scale_text(doc.settings().plot_scale)
-            } else {
-                crate::screen_scale::scale_words(self.view_scale())
-            };
+            // The drawing scale (docs/adr/0626 §3), its icon, and the unit beside the coordinates.
+            width += text(self.coordinate_unit());
+            let scale = kentos_project::scales::scale_text(doc.settings().plot_scale);
             width += SEPARATOR + cell(&scale, true);
             // Kat (docs/adr/0713), as Senaryo, its words kept until the lamps fold.
             if let Some(words) = self.level_words() {
@@ -566,9 +440,6 @@ impl App {
                         35.0 + text("!")
                     };
             }
-            let mode = crate::catalog::effective_mode(Some(self.work_mode())).label;
-            // Its icon, its name and the menu's chevron.
-            width += SEPARATOR + if fit < 6 { text(mode) + 50.0 } else { 51.0 };
             if fit < 2 {
                 width += SEPARATOR + cell(&crate::crs::project_name(doc.settings()), true);
             }
@@ -582,15 +453,13 @@ impl App {
 
     /// How wide the drafting aids' lamps are, `compact` once the bar is tight: each its name as the interface's
     /// face sets it (measured, two pixels more for its rounding, as Yardımcılar's), its lamp, the gap, its padding
-    /// and the row's spacing (kentos-ui's `Toggle`: 9 px a side and a 6 px gap, 6 and 4 compact). The program's own
-    /// lamps alone (module_surfaces.rs). Guessed from their letters the names came out some 40 px too wide at 13 px,
+    /// and the row's spacing (kentos-ui's `Toggle`: 9 px a side and a 6 px gap, 6 and 4 compact). Guessed from their letters the names came out some 40 px too wide at 13 px,
     /// and KentOS Harita's bar folded its lamps into Yardımcılar at 1440 px where they fit (docs/adr/0802).
     pub fn status_aids_width(&self, compact: bool) -> f32 {
         let size = kentos_ui::theme::typography::body();
         let (pad, gap) = if compact { (6.0, 4.0) } else { (9.0, 6.0) };
         STATUS_AIDS
             .iter()
-            .filter(|(id, _)| self.shows_aid(id))
             .map(|(_, name)| {
                 typography::measured_width(name, size, false) + 2.0 + 2.0 * pad + 6.0 + gap + 2.0
             })
@@ -630,14 +499,11 @@ impl App {
         tip.body(body)
     }
 
-    /// The narrow status bar's Yardımcılar: the aids the wide one shows as lamps, the program's own
-    /// (Topoloji and Çakışma are a map's, docs/adr/0802).
+    /// The narrow status bar's Yardımcılar: the aids the wide one shows as lamps, in
+    /// its menu.
     pub fn compact_aids_menu(&self) -> Menu<Message> {
         let mut menu = Menu::new().header("Çizim yardımcıları");
         for (id, name) in crate::view::STATUS_AIDS {
-            if !self.shows_aid(id) {
-                continue;
-            }
             let Some(command) = catalog().get(id) else {
                 continue;
             };
@@ -661,19 +527,7 @@ impl App {
         menu = menu
             .separator()
             .submenu("Kenet seçenekleri", self.snap_cell_menu());
-        if self.shows_aid("draft.overlap") {
-            menu = menu.submenu("Çakışma seçenekleri", self.overlap_menu());
-        }
         menu = menu.submenu("Seçim süzgeci türleri", self.select_filter_menu());
-        if self.shows_aid("draft.topology") {
-            menu = menu
-                .check(
-                    "Topolojik düzenlemede noktalar da",
-                    self.checked("draft.topologyPoints").unwrap_or(false),
-                    Message::RunKept("draft.topologyPoints"),
-                )
-                .stay();
-        }
         menu
     }
 }

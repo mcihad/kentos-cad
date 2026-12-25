@@ -1,6 +1,6 @@
 # Kabul senaryoları
 
-Planın §23.1'inin uçtan uca kabul çizimleri ([ADR 0252](../../docs/adr/0252-first-acceptance-drawing.md)). Bir senaryo veridir
+Planın §23.1'inin uçtan uca kabul çizimleri ([ADR 0252](../../docs/adr/komutlar.md)). Bir senaryo veridir
 (`kentos.acceptance` v1); arayüz, yazılı komut (masaüstünün ajan bağlantısı), Python ve MCP aynı dosyayı oynatır ve her adımın
 beklentisini aynı hoşgörüyle tutar.
 

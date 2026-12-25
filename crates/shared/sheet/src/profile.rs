@@ -1,27 +1,19 @@
-//! Work-mode profiles (design §11a). A project's mode (`Workspace`) only
-//! chooses what the sheet's ribbon shows; it never changes what the data
-//! means, and every item works in every mode. What a mode shows is data
-//! (`data/profiles.json`): its tools and groups, their presets, the names an
-//! item goes by there (“Görünüm penceresi” in CAD, “Harita” in GIS), the
-//! default template and the gallery's order. A mode with no row uses the
-//! common profile; a row may be the union of others (`union`). Removing a
-//! mode is removing its row: no code names one. (The Hibrit mode's row, the
-//! union of CAD and GIS, went with the mode: docs/adr/0165.)
+//! Work-mode profiles (design §11a). A project's mode (`Workspace`) only chooses what the sheet's ribbon shows; it
+//! never changes what the data means, and every item is drawn and edited in every mode. What a mode shows is data
+//! (`data/profiles.json`): its tools and groups, their presets, the names an item goes by there (“Görünüm penceresi”
+//! in CAD), the default template and the gallery's order. A mode with no row uses the common profile.
 //!
 //! A tool whose presets a mode's row does not name takes the common
 //! profile's (a shape is a shape in every mode); a row that names them
 //! replaces them for that tool (the CAD border's zone marks).
 //!
 //! What a tool needs comes from the project, not the mode: a coordinate
-//! system (`georeferenced`), layers with attributes (`attributeLayers`).
+//! system (`georeferenced`).
 //!
-//! A program whose projects have only some catalog types (a KentOS module's
-//! program, docs/adr/0802: KentOS Mimari a building's, KentOS Harita a map's)
-//! starts a new sheet with its own template when the mode's row names one for
-//! its types (`programs`, [`profile_for_types`]), and its gallery shows the
-//! templates made for its types and those made for no type, another type's
-//! only with “Bütün türlerin şablonları” ([`rank_templates_for_types`]).
-//! Without types (kentos-cad) both are as before.
+//! A program whose projects have only some catalog types (docs/adr/0802: KentOS Mimari a building's) starts a new
+//! sheet with its own template when the mode's row names one for its types (`programs`, [`profile_for_types`]), and its
+//! gallery shows the templates made for its types and those made for no type, another type's only with “Bütün türlerin
+//! şablonları” ([`rank_templates_for_types`]). Without types both are as before.
 
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
@@ -30,7 +22,7 @@ use kentos_contracts::{ProjectType, Workspace};
 use serde::{Deserialize, Serialize};
 
 use crate::error::{Result, SheetError};
-use crate::kinds::{ItemKind, MapView, TableSource, default_kind};
+use crate::kinds::{ItemKind, MapView, default_kind};
 use crate::model::Item;
 use crate::template::TemplateMeta;
 use crate::units::RectUm;
@@ -94,8 +86,6 @@ struct ProfileDef {
     label: String,
     #[serde(default)]
     workspaces: Vec<Workspace>,
-    #[serde(default)]
-    union: Vec<String>,
     #[serde(default)]
     groups: Vec<GroupDef>,
     #[serde(default)]
@@ -235,95 +225,17 @@ fn resolve(workspace: Option<Workspace>) -> Resolved {
             programs: Vec::new(),
         };
     };
-    if def.union.is_empty() {
-        return Resolved {
-            id: def.id.clone(),
-            label: def.label.clone(),
-            groups: def.groups.clone(),
-            names: def.names.clone(),
-            presets: presets_of(def),
-            when_missing: def.when_missing.clone(),
-            default_template: def.default_template.clone().unwrap_or_default(),
-            gallery: def.gallery.clone(),
-            workspaces: def.workspaces.clone(),
-            programs: def.programs.clone(),
-        };
-    }
-    // A union: groups and tools of every member in first-seen order, presets joined, a tool hidden only where every member hides it.
-    let members: Vec<&ProfileDef> = def.union.iter().filter_map(|m| row(m)).collect();
-    let mut groups: Vec<GroupDef> = Vec::new();
-    let mut presets: BTreeMap<String, Vec<PresetDef>> = BTreeMap::new();
-    let mut gallery: Vec<String> = Vec::new();
-    let mut workspaces = def.workspaces.clone();
-    for m in &members {
-        for g in &m.groups {
-            match groups.iter_mut().find(|x| x.id == g.id) {
-                Some(x) => {
-                    for t in &g.tools {
-                        if !x.tools.contains(t) {
-                            x.tools.push(t.clone());
-                        }
-                    }
-                }
-                None => groups.push(g.clone()),
-            }
-        }
-        for (tool, ps) in &presets_of(m) {
-            let list = presets.entry(tool.clone()).or_default();
-            for p in ps {
-                if !list.iter().any(|x| x.id == p.id) {
-                    list.push(p.clone());
-                }
-            }
-        }
-        for t in &m.gallery {
-            if !gallery.contains(t) {
-                gallery.push(t.clone());
-            }
-        }
-        workspaces.extend(m.workspaces.iter().copied());
-    }
-    let mut when_missing = BTreeMap::new();
-    if let Some(first) = members.first() {
-        for (tool, how) in &first.when_missing {
-            if how == "hide"
-                && members
-                    .iter()
-                    .all(|m| m.when_missing.get(tool).is_some_and(|h| h == "hide"))
-            {
-                when_missing.insert(tool.clone(), "hide".to_owned());
-            }
-        }
-    }
-    let mut names = members.first().map(|m| m.names.clone()).unwrap_or_default();
-    names.extend(def.names.clone());
     Resolved {
         id: def.id.clone(),
         label: def.label.clone(),
-        groups,
-        names,
-        presets,
-        when_missing: if def.when_missing.is_empty() {
-            when_missing
-        } else {
-            def.when_missing.clone()
-        },
-        default_template: def
-            .default_template
-            .clone()
-            .or_else(|| members.first().and_then(|m| m.default_template.clone()))
-            .unwrap_or_default(),
-        gallery: if def.gallery.is_empty() {
-            gallery
-        } else {
-            def.gallery.clone()
-        },
-        workspaces,
-        programs: if def.programs.is_empty() {
-            members.iter().flat_map(|m| m.programs.clone()).collect()
-        } else {
-            def.programs.clone()
-        },
+        groups: def.groups.clone(),
+        names: def.names.clone(),
+        presets: presets_of(def),
+        when_missing: def.when_missing.clone(),
+        default_template: def.default_template.clone().unwrap_or_default(),
+        gallery: def.gallery.clone(),
+        workspaces: def.workspaces.clone(),
+        programs: def.programs.clone(),
     }
 }
 
@@ -332,9 +244,6 @@ fn missing_reason(cap: &str) -> &'static str {
         "georeferenced" => {
             "Koordinat sistemi gerekir: proje ayarlarından bir koordinat sistemi seçin."
         }
-        "attributeLayers" => {
-            "Öznitelikli katman gerekir: projede öznitelik tablosu olan bir katman yok."
-        }
         _ => "Bu projede kullanılamaz.",
     }
 }
@@ -342,7 +251,6 @@ fn missing_reason(cap: &str) -> &'static str {
 fn has(caps: &Capabilities, cap: &str) -> bool {
     match cap {
         "georeferenced" => caps.georeferenced,
-        "attributeLayers" => caps.attribute_layers,
         _ => false,
     }
 }
@@ -441,12 +349,12 @@ pub fn tool_availability(workspace: Option<Workspace>, caps: &Capabilities) -> V
         .collect()
 }
 
-/// The tool an item was made by (an attribute table is a table with a layer source; an overview map a map with `overviewOf`).
+/// The tool an item was made by, for its icon and name; an overview map (a map with `overviewOf`), which only an older
+/// book has, goes by its own name.
 pub fn tool_of(item: &Item) -> &'static str {
     match &item.kind {
         ItemKind::Map(m) if m.overview_of.is_some() => "overviewMap",
         ItemKind::Map(_) => "map",
-        ItemKind::Table(t) if matches!(t.source, TableSource::Layer(_)) => "attributeTable",
         ItemKind::Table(_) => "table",
         ItemKind::Text(_) => "text",
         ItemKind::ScaleBar(_) => "scaleBar",
@@ -462,29 +370,6 @@ pub fn tool_of(item: &Item) -> &'static str {
     }
 }
 
-/// The inspector's note for an item another mode's tool made: it is edited here, but a new one is not added.
-pub fn item_note(workspace: Option<Workspace>, item: &Item) -> Option<String> {
-    let r = resolve(workspace);
-    let tool = tool_of(item);
-    if r.groups.iter().any(|g| g.tools.iter().any(|t| t == tool)) {
-        return None;
-    }
-    let owner = data()
-        .profiles
-        .iter()
-        .filter(|p| p.union.is_empty() && p.id != "common")
-        .find(|p| p.groups.iter().any(|g| g.tools.iter().any(|t| t == tool)))?;
-    let label = data()
-        .tools
-        .iter()
-        .find(|t| t.id == tool)
-        .map_or(tool, |t| t.label.as_str());
-    Some(format!(
-        "Bu öğe ({label}) {} projelerinin aracıdır; {} projelerinde yenisi eklenmez, var olan düzenlenir.",
-        owner.label, r.label
-    ))
-}
-
 /// What a new item is made from: a tool, one of its presets, the host's id and name, its frame, the map it reads.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -496,7 +381,7 @@ pub struct NewItem {
     pub id: String,
     pub name: String,
     pub frame: RectUm,
-    /// The map a scale bar, north arrow, legend or text reads, or an overview shows.
+    /// The map a scale bar, north arrow, legend or text reads.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub link: Option<String>,
 }
@@ -553,8 +438,6 @@ pub fn new_item(workspace: Option<Workspace>, caps: &Capabilities, req: &NewItem
         })?;
     }
     if let (ItemKind::Map(m), Some(s)) = (&mut item.kind, caps.plot_scale)
-        && m.overview_of.is_none()
-        && tool == "map"
         && let MapView::Fixed(f) = &mut m.view
     {
         f.scale = s;
@@ -566,7 +449,6 @@ pub fn new_item(workspace: Option<Workspace>, caps: &Capabilities, req: &NewItem
             ItemKind::NorthArrow(n) => n.map = Some(l.to_owned()),
             ItemKind::Legend(g) => g.map = Some(l.to_owned()),
             ItemKind::Text(t) => t.map = Some(l.to_owned()),
-            ItemKind::Map(m) if tool == "overviewMap" => m.overview_of = Some(l.to_owned()),
             _ => {}
         }
     }
@@ -594,7 +476,7 @@ pub struct RankedTemplate {
     pub fit: TemplateFit,
     /// Shown without “Bütün türlerin şablonları”.
     pub matches: bool,
-    /// “GIS şablonu”, “CAD şablonu” for another mode's.
+    /// “İmar planı şablonu”, “CAD şablonu” for another type's or mode's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub badge: Option<String>,
 }
@@ -603,7 +485,7 @@ fn is_common(t: &TemplateMeta) -> bool {
     t.workspaces.contains(&Workspace::Cad) && t.workspaces.contains(&Workspace::Gis)
 }
 
-/// A catalog type as a badge names it (the catalog's words: the web's `TYPE_LABEL`).
+/// A catalog type as a badge names it (the catalog's words).
 fn type_label(t: ProjectType) -> &'static str {
     match t {
         ProjectType::Cad => "Genel CAD",
@@ -616,18 +498,13 @@ fn type_label(t: ProjectType) -> &'static str {
     }
 }
 
-/// “CBS şablonu”: another mode's template, by its first mode's profile.
+/// “CAD şablonu”: another mode's template, by its first mode's profile.
 fn mode_badge(t: &TemplateMeta) -> String {
     let mode = t
         .workspaces
         .first()
-        .and_then(|w| {
-            data()
-                .profiles
-                .iter()
-                .find(|p| p.union.is_empty() && p.workspaces.contains(w))
-        })
-        .map_or("Başka kip", |p| p.label.as_str());
+        .and_then(|w| data().profiles.iter().find(|p| p.workspaces.contains(w)))
+        .map_or("Başka türün", |p| p.label.as_str());
     format!("{mode} şablonu")
 }
 
@@ -678,8 +555,7 @@ pub fn rank_templates(
     ranked.into_iter().map(|(.., r)| r).collect()
 }
 
-/// The gallery's order in a program whose projects have `project_types` (a KentOS module's program,
-/// docs/adr/0802): the templates made for one of its types, then those made for no type (its mode's and the
+/// The gallery's order in a program whose projects have `project_types` (docs/adr/0802): the templates made for one of its types, then those made for no type (its mode's and the
 /// common ones, as `rank_templates` ranks them); a template made for other types only is not shown by default, as
 /// another mode's is, badged with its type (“İmar planı şablonu”). No types: `rank_templates` for none, as before.
 pub fn rank_templates_for_types(
@@ -823,31 +699,22 @@ mod tests {
         assert_eq!(tool(&cad, "map").unwrap().label, "Görünüm penceresi");
         // No coordinate system: the CAD ribbon has no north arrow nor grid.
         assert_eq!(tool(&cad, "northArrow").unwrap().state, ToolState::Hidden);
-        assert!(tool(&cad, "attributeTable").is_none());
         let cad_geo = tool_availability(Some(Workspace::Cad), &caps(true));
         assert_eq!(
             tool(&cad_geo, "northArrow").unwrap().state,
             ToolState::Enabled
         );
-        let gis = tool_availability(Some(Workspace::Gis), &caps(false));
-        assert_eq!(tool(&gis, "map").unwrap().label, "Harita");
-        let na = tool(&gis, "northArrow").unwrap();
-        assert_eq!(na.state, ToolState::Disabled);
-        assert!(na.reason.as_deref().unwrap().contains("Koordinat sistemi"));
-        assert_eq!(
-            tool(&gis, "attributeTable").unwrap().state,
-            ToolState::Disabled
-        );
         // A mode with no profile row: the common profile.
-        let p3 = profile_for(Some(Workspace::Plan3d), &caps(true));
-        assert_eq!(p3.id, "common");
+        for other in [Workspace::Gis, Workspace::Plan3d] {
+            assert_eq!(profile_for(Some(other), &caps(true)).id, "common");
+        }
         assert_eq!(profile_for(None, &caps(true)).id, "common");
     }
 
     #[test]
     fn a_new_item_takes_its_preset_and_the_plot_scale() {
         let m = new_item(
-            Some(Workspace::Gis),
+            Some(Workspace::Cad),
             &caps(true),
             &req("map", None, "m1", RectUm::new(0, 0, 100_000, 80_000), None),
         )
@@ -873,11 +740,11 @@ mod tests {
         .unwrap();
         assert!(matches!(&b.kind, ItemKind::Border(x) if x.zones.is_some() && x.centring_marks));
         let n = new_item(
-            Some(Workspace::Gis),
+            Some(Workspace::Cad),
             &caps(true),
             &req(
                 "northArrow",
-                Some("compass"),
+                Some("k"),
                 "n",
                 RectUm::new(0, 0, 20_000, 20_000),
                 Some("m1"),
@@ -897,37 +764,17 @@ mod tests {
         );
     }
 
-    /// docs/adr/0802: a program of some catalog types (a KentOS module's) starts a new sheet with its own template
-    /// and its gallery shows its types' templates and those made for no type; without types nothing changes.
+    /// docs/adr/0802: a program of some catalog types starts a new sheet with its own template and its gallery shows
+    /// its types' templates and those made for no type; without types nothing changes.
     #[test]
     fn a_programs_types_choose_its_first_template_and_its_gallery() {
         use ProjectType::*;
-        let harita = [Cad, LandReadjustment, ZoningPlan, Subdivision, Road];
-        let first = |ws, types: &[ProjectType]| {
-            profile_for_types(Some(ws), &caps(true), types).default_template
+        let first = |types: &[ProjectType]| {
+            profile_for_types(Some(Workspace::Cad), &caps(true), types).default_template
         };
-        assert_eq!(first(Workspace::Cad, &[Architecture]), "sys:cad-mimari");
-        assert_eq!(
-            first(Workspace::Cad, &harita),
-            "sys:genel-a3-yatay",
-            "a map sheet, not the ISO technical one"
-        );
-        assert_eq!(
-            first(Workspace::Gis, &[Gis]),
-            "sys:gis-tematik",
-            "unchanged"
-        );
-        for ws in [Some(Workspace::Cad), Some(Workspace::Gis), None] {
-            assert_eq!(
-                profile_for_types(ws, &caps(true), &[]),
-                profile_for(ws, &caps(true)),
-                "{ws:?}"
-            );
-        }
-        assert_eq!(
-            profile_for(Some(Workspace::Cad), &caps(true)).default_template,
-            "sys:cad-teknik"
-        );
+        assert_eq!(first(&[Architecture]), "sys:cad-mimari");
+        assert_eq!(first(&[Cad]), "sys:cad-teknik");
+        assert_eq!(first(&[]), "sys:cad-teknik");
         // Every program's first template is a system template made for one of its types or for none.
         for p in data().profiles.iter().flat_map(|p| &p.programs) {
             let t =
@@ -943,102 +790,57 @@ mod tests {
             );
         }
 
-        let metas: Vec<TemplateMeta> = crate::template::system_templates()
+        let mut metas: Vec<TemplateMeta> = crate::template::system_templates()
             .iter()
             .map(|t| t.meta.clone())
             .collect();
-        let shown = |ws, types: &[ProjectType]| -> Vec<String> {
-            rank_templates_for_types(&metas, Some(ws), types)
-                .into_iter()
-                .filter(|r| r.matches)
-                .map(|r| r.id)
-                .collect()
+        // A user's own, made for another type and for another mode (an older template).
+        let own = |id: &str, workspace, types: &[ProjectType]| TemplateMeta {
+            id: id.into(),
+            workspaces: vec![workspace],
+            project_types: types.to_vec(),
+            ..metas[0].clone()
         };
-        let mimari = shown(Workspace::Cad, &[Architecture]);
+        let (plan, map) = (
+            own("u:plan", Workspace::Cad, &[ZoningPlan]),
+            own("u:harita", Workspace::Gis, &[]),
+        );
+        metas.extend([plan, map]);
+        let ranked = rank_templates_for_types(&metas, Some(Workspace::Cad), &[Architecture]);
+        let shown: Vec<&str> = ranked
+            .iter()
+            .filter(|r| r.matches)
+            .map(|r| r.id.as_str())
+            .collect();
         assert_eq!(
-            mimari.first().map(String::as_str),
-            Some("sys:cad-mimari"),
-            "{mimari:?}"
+            shown,
+            [
+                "sys:cad-mimari",
+                "sys:mimari-ruhsat",
+                "sys:baski-kalibrasyonu",
+                "sys:genel-a3-yatay",
+                "sys:genel-a4-dikey",
+                "sys:rapor-sayfasi",
+            ]
         );
-        for id in [
-            "sys:genel-a3-yatay",
-            "sys:genel-a4-dikey",
-            "sys:rapor-sayfasi",
-        ] {
-            assert!(mimari.iter().any(|m| m == id), "{id}: {mimari:?}");
-        }
-        for id in [
-            "sys:aplikasyon-krokisi",
-            "sys:ifraz-paftasi",
-            "sys:imar-plani",
-            "sys:cad-teknik",
-            "sys:gis-tematik",
-        ] {
-            assert!(!mimari.iter().any(|m| m == id), "{id}: {mimari:?}");
-        }
-        let map = shown(Workspace::Cad, &harita);
-        for id in [
-            "sys:cad-teknik",
-            "sys:aplikasyon-krokisi",
-            "sys:ifraz-paftasi",
-            "sys:imar-plani",
-            "sys:genel-a3-yatay",
-        ] {
-            assert!(map.iter().any(|m| m == id), "{id}: {map:?}");
-        }
-        for id in ["sys:cad-mimari", "sys:gis-tematik", "sys:gis-atlas"] {
-            assert!(!map.iter().any(|m| m == id), "{id}: {map:?}");
-        }
-        let gis = shown(Workspace::Gis, &[Gis]);
-        assert_eq!(&gis[..2], ["sys:gis-tematik", "sys:gis-atlas"]);
-        assert!(
-            !gis.iter().any(|m| m == "sys:imar-plani"),
-            "a zoning plan's: {gis:?}"
-        );
-        assert!(gis.iter().any(|m| m == "sys:rapor-sayfasi"));
         // Another type's template waits for “Bütün türlerin şablonları”, badged with its type.
         let badge = |id: &str| {
-            rank_templates_for_types(&metas, Some(Workspace::Cad), &[Architecture])
-                .into_iter()
+            ranked
+                .iter()
                 .find(|r| r.id == id)
-                .and_then(|r| r.badge)
+                .and_then(|r| r.badge.as_deref())
         };
-        assert_eq!(
-            badge("sys:imar-plani").as_deref(),
-            Some("İmar planı şablonu")
-        );
-        assert_eq!(
-            badge("sys:aplikasyon-krokisi").as_deref(),
-            Some("İfraz / tevhit şablonu")
-        );
-        assert_eq!(badge("sys:gis-tematik").as_deref(), Some("CBS şablonu"));
+        assert_eq!(badge("u:plan"), Some("İmar planı şablonu"));
+        assert_eq!(badge("u:harita"), Some("Başka türün şablonu"));
+        assert_eq!(badge("sys:cad-teknik"), Some("Genel CAD şablonu"));
         assert_eq!(badge("sys:cad-mimari"), None);
-        // Without types, the ranking is the old one's for no type.
-        for ws in [Some(Workspace::Cad), Some(Workspace::Gis), None] {
+        // Without types, the ranking is the one for no type.
+        for ws in [Some(Workspace::Cad), None] {
             assert_eq!(
                 rank_templates_for_types(&metas, ws, &[]),
                 rank_templates(&metas, ws, None),
                 "{ws:?}"
             );
         }
-    }
-
-    #[test]
-    fn another_modes_item_gets_a_note() {
-        let m = new_item(
-            Some(Workspace::Gis),
-            &caps(true),
-            &req(
-                "attributeTable",
-                None,
-                "t",
-                RectUm::new(0, 0, 60_000, 40_000),
-                None,
-            ),
-        )
-        .unwrap();
-        let note = item_note(Some(Workspace::Cad), &m).unwrap();
-        assert!(note.contains("CBS projelerinin aracıdır"), "{note}");
-        assert!(item_note(Some(Workspace::Gis), &m).is_none());
     }
 }

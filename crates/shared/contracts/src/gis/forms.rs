@@ -1,4 +1,4 @@
-//! The project's forms (docs/adr/0401, `plan/form.md`'s `core/1` profile): a form is a layer's data
+//! The project's forms (docs/adr/0401, the `core/1` profile): a form is a layer's data
 //! entry screen, kept with the project: tabs, groups and fields bound to the layer's fields by their
 //! stable keys ([`LayerField::key`](crate::LayerField::key)), the rules that show, require or lock a
 //! field, and the checks a record must pass. A form has a draft, edited by the designer, and
@@ -13,9 +13,6 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-
-/// The forms' format and profile, as a form's tools name them.
-pub const FORMS_PROFILE: &str = "kentos.forms/1 core";
 
 /// The most forms a project keeps.
 pub const MOST_FORMS: usize = 100;
@@ -228,157 +225,11 @@ pub struct WorkflowStep {
     pub reason: Option<String>,
 }
 
-/// The most steps a workflow holds.
-pub const MOST_WORKFLOW_STEPS: usize = 20;
-
 impl FormWorkflow {
-    /// The steps a record in `state` may take, in their order.
-    pub fn steps_from(&self, state: &str) -> impl Iterator<Item = &WorkflowStep> {
-        let state = state.to_owned();
-        self.steps
-            .iter()
-            .filter(move |s| s.from.is_empty() || s.from.contains(&state))
-    }
-
-    /// Whether a record in `state` may be kept incomplete (docs/adr/0432).
-    pub fn drafts_in(&self, state: &str) -> bool {
-        self.drafts.iter().any(|c| c == state)
-    }
-
     /// Whether a record in `state` is read-only.
     pub fn locks(&self, state: &str) -> bool {
         self.locked.iter().any(|l| l == state)
     }
-}
-
-/// Why `workflow` cannot be a form's over a layer with `fields` (docs/adr/0428 §1); none when it can.
-pub fn workflow_problem(workflow: &FormWorkflow, fields: &[crate::LayerField]) -> Option<String> {
-    let Some(f) = fields.iter().find(|f| f.key() == workflow.field) else {
-        return Some(format!(
-            "İş akışının durum alanı (“{}”) katmanda yok.",
-            workflow.field
-        ));
-    };
-    let Some(codes) = f.values.as_ref().filter(|_| !f.holds_many()) else {
-        return Some(format!(
-            "“{}” iş akışının durum alanı olamaz: değer listeli, tek değerli bir alan olmalı.",
-            f.label()
-        ));
-    };
-    let listed = |c: &str| codes.iter().any(|v| v.code == c);
-    if !listed(&workflow.initial) {
-        return Some(format!(
-            "İlk durum “{}”, “{}” alanının listesinde yok.",
-            workflow.initial,
-            f.label()
-        ));
-    }
-    if let Some(c) = workflow.locked.iter().find(|c| !listed(c)) {
-        return Some(format!(
-            "Kilitli durum “{c}”, “{}” alanının listesinde yok.",
-            f.label()
-        ));
-    }
-    if let Some(c) = workflow.drafts.iter().find(|c| !listed(c)) {
-        return Some(format!(
-            "Taslak durum “{c}”, “{}” alanının listesinde yok.",
-            f.label()
-        ));
-    }
-    if let Some(c) = workflow.drafts.iter().find(|c| workflow.locked.contains(c)) {
-        return Some(format!("“{c}” hem taslak hem kilitli durum olamaz."));
-    }
-    if let Some(k) = &workflow.log {
-        match fields.iter().find(|x| x.key() == k) {
-            None => return Some(format!("İş akışının geçmiş alanı (“{k}”) katmanda yok.")),
-            Some(x) if x.kind != crate::LayerFieldKind::Text || x.values.is_some() => {
-                return Some(format!(
-                    "İş akışının geçmiş alanı “{}” serbest metin alanı olmalı.",
-                    x.label()
-                ));
-            }
-            Some(_) => {}
-        }
-        if workflow
-            .steps
-            .iter()
-            .any(|s| s.reason.as_deref() == Some(k))
-        {
-            return Some("Geçmiş alanı bir adımın gerekçe alanı olamaz.".into());
-        }
-    }
-    // docs/adr/0442 §4: the notes' field, a free text field of its own.
-    if let Some(k) = &workflow.notes {
-        match fields.iter().find(|x| x.key() == k) {
-            None => return Some(format!("İş akışının not alanı (“{k}”) katmanda yok.")),
-            Some(x) if x.kind != crate::LayerFieldKind::Text || x.values.is_some() => {
-                return Some(format!(
-                    "İş akışının not alanı “{}” serbest metin alanı olmalı.",
-                    x.label()
-                ));
-            }
-            Some(_) => {}
-        }
-        if workflow.log.as_deref() == Some(k)
-            || workflow
-                .steps
-                .iter()
-                .any(|s| s.reason.as_deref() == Some(k))
-        {
-            return Some("Not alanı geçmiş ya da gerekçe alanı olamaz.".into());
-        }
-    }
-    if workflow.steps.is_empty() {
-        return Some("İş akışında adım yok; en az bir adım verin.".into());
-    }
-    if workflow.steps.len() > MOST_WORKFLOW_STEPS {
-        return Some(format!(
-            "Bir iş akışında en çok {MOST_WORKFLOW_STEPS} adım olur; {} var.",
-            workflow.steps.len()
-        ));
-    }
-    for (i, s) in workflow.steps.iter().enumerate() {
-        if !form_name_ok(&s.label) {
-            return Some(format!(
-                "{}. adımın adı boş olamaz ve en çok {MOST_FORM_NAME} karakterdir.",
-                i + 1
-            ));
-        }
-        if workflow.steps[..i].iter().any(|o| o.label == s.label) {
-            return Some(format!("“{}” adımı iki kez var.", s.label));
-        }
-        if let Some(c) = s
-            .from
-            .iter()
-            .chain(std::iter::once(&s.to))
-            .find(|c| !listed(c))
-        {
-            return Some(format!(
-                "“{}” adımının durumu “{c}”, “{}” alanının listesinde yok.",
-                s.label,
-                f.label()
-            ));
-        }
-        if let Some(r) = &s.reason {
-            match fields.iter().find(|x| x.key() == r) {
-                None => {
-                    return Some(format!(
-                        "“{}” adımının gerekçe alanı (“{r}”) katmanda yok.",
-                        s.label
-                    ));
-                }
-                Some(x) if x.kind != crate::LayerFieldKind::Text || x.values.is_some() => {
-                    return Some(format!(
-                        "“{}” adımının gerekçe alanı “{}” serbest metin alanı olmalı.",
-                        s.label,
-                        x.label()
-                    ));
-                }
-                Some(_) => {}
-            }
-        }
-    }
-    None
 }
 
 /// The most scenarios a form keeps.
@@ -532,11 +383,6 @@ impl RelatedAction {
             RelatedAction::Show => "show",
         }
     }
-}
-
-/// What a related item offers: its own list, else [`RelatedAction::DEFAULT`].
-pub fn related_offers(actions: Option<&[RelatedAction]>) -> &[RelatedAction] {
-    actions.unwrap_or(&RelatedAction::DEFAULT)
 }
 
 /// A related table holds at most this many columns.
@@ -1013,9 +859,6 @@ pub struct LookupMatch {
     pub fold: bool,
 }
 
-/// The lookup key that writes the object's persistent id (docs/adr/0404 §3).
-pub const LOOKUP_UID: &str = "$uid";
-
 /// A field of a form: the layer's field it edits (by its key) and how.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -1138,25 +981,6 @@ impl FormField {
             redact: false,
         }
     }
-
-    /// Whether it has a rule a mirror may not (docs/adr/0437): anything that writes, requires or
-    /// checks the value.
-    pub fn writes_rules(&self) -> bool {
-        self.read_only
-            || self.required
-            || self.required_when.is_some()
-            || self.read_only_when.is_some()
-            || self.default.is_some()
-            || self.default_expr.is_some()
-            || self.calculate.is_some()
-            || self.choice_filter.is_some()
-            || self.unique
-            || self.reuse_last
-            || self.overridable
-            || self.suggest
-            || self.lookup.is_some()
-            || !self.checks.is_empty()
-    }
 }
 
 /// A check of a field: an expression that must be true when the field is shown and filled, and what
@@ -1269,84 +1093,6 @@ impl FormWidget {
     }
 }
 
-/// How much an issue weighs: an error stops a save or a publish, a warning is said.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase")]
-pub enum FormSeverity {
-    Error,
-    Warning,
-}
-
-/// What a form's preflight or a record's validation found (docs/adr/0401 §4, §6): a stable code,
-/// where (the item, the field's key, the rule) and the sentence that says it.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct FormIssue {
-    /// `form_field_unknown`, `form_required`, … (the forms core's `codes`).
-    pub code: String,
-    pub severity: FormSeverity,
-    /// The item it is about.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub item: Option<String>,
-    /// The layer field's key it is about.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub field: Option<String>,
-    /// The rule it is about: `visibleWhen`, `requiredWhen`, `readOnlyWhen`, `default`, `checks/0` …
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub rule: Option<String>,
-    pub message: String,
-}
-
-/// An item's state for a record: shown (its own rule and its group's), required, read-only.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct FormItemState {
-    pub id: String,
-    pub shown: bool,
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub required: bool,
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub read_only: bool,
-    /// The listed values a field with a choice filter offers for the record, in the list's order.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub choices: Option<Vec<String>>,
-    /// A note's text with the record's values put in (a note whose text has `{…}`).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub text: Option<String>,
-    /// A field's list from another layer for the record: codes and labels (docs/adr/0404 §2).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub options: Option<Vec<crate::FieldChoice>>,
-    /// How many more values the list offers past its page (docs/adr/0439 §1).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
-    pub more: Option<u32>,
-    /// The chosen object's columns, live (docs/adr/0439 §2): each column's label and its value.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub preview: Option<Vec<FormPreviewValue>>,
-    /// A related item's objects: their persistent ids (docs/adr/0404 §4).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub related: Option<Vec<String>>,
-    /// A suggesting field's values in the layer, the most used first (docs/adr/0407 §3).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub suggestions: Option<Vec<String>>,
-    /// An attachments item's count of what it counts (docs/adr/0407 §1).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
-    pub attachments: Option<u32>,
-}
-
-/// A column of the chosen object (docs/adr/0439 §2).
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct FormPreviewValue {
-    pub label: String,
-    pub value: String,
-}
-
 impl FormItem {
     /// The item's id.
     pub fn id(&self) -> &str {
@@ -1433,30 +1179,11 @@ impl ProjectForm {
     }
 }
 
-/// One change of a form: an item's, or the form's own (`item` none: `clearHidden`, the scenarios).
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase")]
-pub struct FormChange {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub item: Option<String>,
-    pub kind: FormChangeKind,
-    /// The properties that changed, by their names in the form's JSON, in their order.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub properties: Vec<String>,
-    /// What the change touches (docs/adr/0442 §3), in this order: `layout`, `binding`, `rule`, `action`,
-    /// `workflow`, `tests`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub areas: Vec<String>,
-    /// Turkish, for people.
-    pub words: String,
-}
-
 #[cfg(test)]
 #[path = "forms/tests.rs"]
 mod tests;
 
-// Parts of this file in their own files (plan/bakim.md BK-40), at their old paths.
+// Parts of this file in their own files, at their old paths.
 #[path = "forms/body_checks.rs"]
 mod body_checks;
 pub use body_checks::*;
@@ -1510,7 +1237,7 @@ pub struct ProjectRelation {
 /// The most relations a project holds.
 pub const MOST_RELATIONS: usize = 100;
 
-/// What is wrong with a project's relations by their shape, for a reader (KCAD, the server); none when
+/// What is wrong with a project's relations by their shape, for a reader (KCAD); none when
 /// they hold: at most 100, ids and names that hold, ids unique, the layers and the field written.
 pub fn relations_problem(relations: &[ProjectRelation]) -> Option<String> {
     if relations.len() > MOST_RELATIONS {

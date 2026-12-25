@@ -1,6 +1,7 @@
-//! `cad.spaces.quantities` v1 (docs/adr/0342 §4, plan/cad.md `CAD-ARCH-28`, `29`), read-only: the drawing's spaces,
+//! `cad.spaces.quantities` v1 (docs/adr/0342 §4, `29`), read-only: the drawing's spaces,
 //! walls and openings measured from their source, those of the levels, phases, usages and layers given (a building's:
-//! the storeys it counts, docs/adr/8072 §4); each row says the rule its numbers come from. Nothing is written; the plan answers the same. The shared cases are
+//! the storeys it counts, docs/adr/8072 §4); each row says the rule its numbers come from. Nothing is written; the plan
+//! answers the same. The shared cases are
 //! `fixtures/commands/v1/cad.spaces.quantities.json`.
 //!
 //! - A space: its rings' area and length; its height its own, else its level's; its volume area × height; a space
@@ -423,7 +424,8 @@ pub(crate) fn beam_row(
     }
 }
 
-/// A sum that is +0 when empty: Rust's f64 `Sum` starts from -0 (+0 added makes it +0), so an empty column said “-0.0” in the API's JSON
+/// A sum that is +0 when empty: Rust's f64 `Sum` starts from -0 (+0 added makes it +0), so an empty column said “-0.0”
+/// in the API's JSON
 /// (docs/adr/0776 §2).
 fn total(values: impl Iterator<Item = f64>) -> f64 {
     values.sum::<f64>() + 0.0

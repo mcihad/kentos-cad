@@ -1,5 +1,5 @@
-//! A package of the personal environment added to an extension's own Python project (plan/eklenti.md ADIM 18A, the last
-//! step of PY-OPT-06's example: "betik/eklenti bağımlılığına ekle"; docs/adr/8057 §95): the version the user tried in
+//! A package of the personal environment added to an extension's own Python project (docs/adr/8057 §95): the version
+//! the user tried in
 //! the console written into the project's dependencies and locked, as `uv add` does it.
 //!
 //! - **The extension's own settings hold:** uv runs without `--no-config`, so the project's `[tool.uv]` (its cooling

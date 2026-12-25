@@ -7,7 +7,7 @@
 
 use super::*;
 
-/// The files KentOS wrote (fixtures/arch/v1/ifc/, fixtures/road/v1/ifc/out/): name and bytes.
+/// The files KentOS wrote (fixtures/arch/v1/ifc/, fixtures/ifc/v1/okuma/yol.ifc): name and bytes.
 pub(super) const WRITTEN: [(&str, &[u8]); 12] = [
     (
         "kesit-binasi",
@@ -55,7 +55,7 @@ pub(super) const WRITTEN: [(&str, &[u8]); 12] = [
     ),
     (
         "yol",
-        include_bytes!("../../../../../fixtures/road/v1/ifc/out/yol.ifc"),
+        include_bytes!("../../../../../fixtures/ifc/v1/okuma/yol.ifc"),
     ),
 ];
 

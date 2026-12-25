@@ -12,9 +12,7 @@
 //!   inserts with the object, Uçlar (U) also marks the object's own start,
 //!   end or both, İlk (İ) asks a step's first distance (Enter alone: at the
 //!   step again);
-//! - the choices stay for as long as the app lives ([`Memory`]); a program
-//!   without blocks (KentOS GIS, docs/adr/0802) offers neither Blok nor
-//!   its Nokta and Hizala, and places points;
+//! - the choices stay for as long as the app lives ([`Memory`]);
 //! - Esc drops the picked object; with none, the tool leaves.
 //!
 //! The product command `cad.entities.divide` does the work (docs/adr/0254
@@ -37,8 +35,7 @@ use crate::modify::ghosts;
 use crate::points;
 use crate::prompt::{Prompt, upper_tr};
 use crate::tool::{
-    Context, Cursor, Flow, Marker, MarkerShape, Memory, Offers, Pointer, Preview, Tone, Tool,
-    ToolOption,
+    Context, Cursor, Flow, Marker, MarkerShape, Memory, Pointer, Preview, Tone, Tool,
 };
 
 /// The divide tool's id: its command is `tool.divide`.
@@ -94,8 +91,6 @@ pub struct Divide {
     seen: Option<(Memory, Format, String)>,
     /// The picked object and its points to come, as of the last call.
     drawn: Preview,
-    /// The options the program offers, as of the last call: Blok is a CAD's (docs/adr/0802).
-    offers: Offers,
 }
 
 impl Divide {
@@ -106,7 +101,6 @@ impl Divide {
     /// Takes in what the session remembers and redraws the places to come (the command's plan).
     fn see(&mut self, cx: &Context<'_>) {
         let m = *cx.memory;
-        self.offers = cx.draft.offers;
         let name = Self::block_of(cx)
             .and_then(|id| cx.doc.block(id))
             .map_or_else(String::new, |b| b.name.clone());
@@ -166,11 +160,9 @@ impl Divide {
         }
     }
 
-    /// The block the places take: the session's, where the program offers blocks (docs/adr/0802).
+    /// The block the places take: the session's.
     fn block_of(cx: &Context<'_>) -> Option<kentos_commands::BlockId> {
-        cx.memory
-            .divide_block
-            .filter(|_| cx.draft.offers.has(ToolOption::Blocks))
+        cx.memory.divide_block
     }
 
     /// The command's input for the picked object, with what the session remembers.
@@ -305,15 +297,9 @@ impl Tool for Divide {
                 .note(mode)
                 .then(),
         };
-        // Blok, and Nokta and Hizala with a block, where the program offers blocks (docs/adr/0802).
-        let blocks = self.offers.has(ToolOption::Blocks);
-        let with_block = blocks && m.divide_block.is_some();
-        let base = base.option(other, key);
-        let base = if blocks {
-            base.option_with("Blok", "B", block)
-        } else {
-            base
-        };
+        // Nokta and Hizala with a block.
+        let with_block = m.divide_block.is_some();
+        let base = base.option(other, key).option_with("Blok", "B", block);
         let base = if with_block {
             base.option("Nokta", "N")
         } else {
@@ -369,21 +355,20 @@ impl Tool for Divide {
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
         let key = upper_tr(trim_white(text));
-        let blocks = cx.draft.offers.has(ToolOption::Blocks);
         let chosen = match key.as_str() {
             "A" | "P" => {
                 cx.memory.divide_by_step = key == "A";
                 true
             }
-            "B" if blocks => {
+            "B" => {
                 Self::next_block(cx);
                 true
             }
-            "N" if blocks => {
+            "N" => {
                 cx.memory.divide_block = None;
                 true
             }
-            "H" if blocks => {
+            "H" => {
                 cx.memory.divide_align = !cx.memory.divide_align;
                 true
             }

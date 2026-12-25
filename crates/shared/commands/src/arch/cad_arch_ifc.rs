@@ -1,4 +1,4 @@
-//! KentOS Mimari's building as IFC 4.3 (plan/architecture-advanced.md M47, docs/adr/8047): `cad.arch.ifc`
+//! KentOS Mimari's building as IFC 4.3 (docs/adr/8047): `cad.arch.ifc`
 //! writes the drawing's building — its storeys, walls, slabs, columns, beams, roofs, railings, stairs, its openings with
 //! their doors and windows, and its rooms — to an IFC 4.3 (`IFC4X3_ADD2`) file, its classes, names and properties as
 //! Mimarlık ve Mühendislik Projelerinin Dijital Olarak Hazırlanması Hakkında Yönetmelik EK-5 and EK-6 ask, whole or not

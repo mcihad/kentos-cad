@@ -1,6 +1,6 @@
 [package]
 name = "kentos-scene-query"
-description = "What a drawing shows and answers without changing it: objects' shapes, blocks, SHX texts and labels, layer filters, the spatial index (picking, snapping, label places), storeys' views, queries and measures (docs/adr/8054 §8)"
+description = "What a drawing shows and answers without changing it: objects' shapes, blocks, SHX texts, the spatial index (picking, snapping, the texts a view shows), storeys' views, queries and measures (docs/adr/8054 §8)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -17,9 +17,6 @@ kentos-commands = { path = "../../shared/commands", default-features = false }
 # viewer and a phone do not read (docs/adr/8054 §11; scripts/arch/deps.mjs checks the graph).
 kentos-formats = { path = "../../shared/formats", default-features = false }
 kentos-domain = { path = "../domain" }
-kentos-expression = { path = "../../shared/expression" }
-# A layer filter's kind names (`kind_label`, the forms' own).
-kentos-forms = { path = "../../shared/forms" }
 kentos-geometry-core = { path = "../../shared/geometry-core" }
 # The coordinate systems a query converts through (`systems::own`).
 kentos-project = { path = "../project" }

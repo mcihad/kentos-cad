@@ -78,22 +78,16 @@ fn small(glyph: Icon, about: Tip, message: Option<Message>) -> Element<'static, 
     )
 }
 
-/// The agents' link: open (lit, with its socket and connections in its tip) or closed; a module's program says how
-/// an agent names its link (docs/adr/0802).
-fn link_toggle(c: &super::Console, program: Option<kentos_launch::Module>) -> Element<'_, Message> {
+/// The agents' link: open (lit, with its socket and connections in its tip) or closed.
+fn link_toggle(c: &super::Console) -> Element<'_, Message> {
     let about = match &c.link {
         Some(open) => Tip::new("Ajan bağlantısını kapat").detail(format!(
             "{} · {} ajan bağlı",
             open.path.display(),
             c.agents.len()
         )),
-        None => Tip::new("Ajanlara aç").detail(match program {
-            None => "MCP'deki bir ajan açık çizimi okuyup komutlarla yazabilir".to_owned(),
-            Some(_) => format!(
-                "MCP'deki bir ajan ({}) açık çizimi okuyup komutlarla yazabilir",
-                super::link::attach_words(program)
-            ),
-        }),
+        None => Tip::new("Ajanlara aç")
+            .detail("MCP'deki bir ajan açık çizimi okuyup komutlarla yazabilir"),
     };
     tip(
         button(icon(Icon::Link).size(15.0))
@@ -131,18 +125,9 @@ impl App {
         }
     }
 
-    /// The code box's first example, fitting the project (GIS-021): a CBS project's reads its layers, changing
-    /// nothing; a CAD project's draws.
+    /// The code box's first example.
     pub(crate) fn python_example(&self) -> &'static str {
-        let gis = self
-            .document
-            .as_ref()
-            .is_some_and(|d| d.settings().workspace == Some(kentos_commands::Workspace::Gis));
-        if gis {
-            "print([k.name for k in doc.layers()])"
-        } else {
-            "cad.polygon.create(doc, layer_id=…, pts=[…])"
-        }
+        "cad.polygon.create(doc, layer_id=…, pts=[…])"
     }
 
     /// The console: KentOS UI's REPL, its header carrying the desktop's
@@ -173,7 +158,7 @@ impl App {
                 restart_tip,
                 (c.started() || running || unready).then_some(ev(Event::Restart)),
             ))
-            .push(link_toggle(c, self.program));
+            .push(link_toggle(c));
         if let Some(signature) = &c.signature
             && !running
         {

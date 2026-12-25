@@ -8,7 +8,7 @@ KentOS transforms coordinates with its own Rust engine (geometry-core's `crs`), 
 desktop, the headless host, Python or MCP. This page says what that engine covers, from the registry every program
 reads (fixtures/crs/v1/registry.json) and the core's kinds of system (crates/shared/geometry-core/src/crs.rs, read
 here so a new kind fails the check until the page says it), and what it refuses by name. The registry's systems are
-checked against PROJ elsewhere (crs_transform_cases.py, crs_sweep.py, map_warp_cases.py).
+checked against PROJ elsewhere (crs_transform_cases.py, crs_sweep.py).
 """
 
 import argparse
@@ -76,11 +76,11 @@ def page():
         "# KentOS'un koordinat sistemleri",
         "",
         "Bu sayfa `scripts/crs/coverage.py` ile kayıttan ve çekirdekten üretilir; elle düzenlemeyin "
-        "([ADR 0630](../adr/0630-map-system-pictures-and-crs-coverage.md) §4).",
+        "([Koordinat kararları](../adr/koordinat.md)).",
         "",
         "KentOS koordinatları kendi Rust motoruyla (geometry-core'un `crs`'i) dönüştürür; PROJ kullanmaz. Masaüstü, "
         "başsız sunucu, Python ve MCP aynı motoru ve aynı kaydı kullanır. Kayıttaki sistemler PROJ'la bağımsız olarak "
-        "denetlenir (`crs_transform_cases.py`, `crs_sweep.py`, `map_warp_cases.py`).",
+        "denetlenir (`crs_transform_cases.py`, `crs_sweep.py`).",
         "",
         "## Sistem türleri",
         "",

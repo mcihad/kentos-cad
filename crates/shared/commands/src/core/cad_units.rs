@@ -1,5 +1,4 @@
-//! Changing a local project's drawing unit (docs/adr/0256 §1; plan/cad.md
-//! CAD-DATA-04): `cad.units.change` names the unit it changes from and the
+//! Changing a local project's drawing unit (docs/adr/0256 §1): `cad.units.change` names the unit it changes from and the
 //! one it changes to, and what becomes of the drawing. Two operations, not
 //! one: keeping the sizes changes only how lengths are read and typed (a
 //! 4000 mm wall reads 4 m), keeping the numbers scales the drawing by the

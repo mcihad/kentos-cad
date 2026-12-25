@@ -347,7 +347,6 @@ pub(super) fn compile_curved(
     shape: &Shape,
     parts: &[super::compile::Geom],
     symbol: &super::model::Symbol,
-    values: &dyn super::compile::Values,
     env: &Env,
     sink: &mut dyn Sink,
     level: f64,
@@ -390,13 +389,12 @@ pub(super) fn compile_curved(
                 &symbol.layers[0],
                 (path, closed),
                 level,
-                values,
                 env,
                 sink,
                 Some(route),
             ),
             Err(error) => {
-                if let Some(mut style) = stroke_style(l, level, values, env) {
+                if let Some(mut style) = stroke_style(l, level, env) {
                     style.line_type_loss = Some(error.clone());
                     sink.stroke(&style, path, closed);
                 }
@@ -1096,7 +1094,6 @@ mod tests {
             screen: false,
             screen_widths: false,
             cad_phase: false,
-            moment: None,
         }
     }
     #[test]

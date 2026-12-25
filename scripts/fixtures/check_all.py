@@ -2,7 +2,7 @@
 """Every generator's `--check` in the generators' pinned environment, with a summary (docs/adr/9303).
 
     make fixtures-check                                         # all of them
-    scripts/fixtures/py scripts/fixtures/check_all.py -j 4 wall road_   # those whose path holds `wall` or `road_`
+    scripts/fixtures/py scripts/fixtures/check_all.py -j 4 wall roof_   # those whose path holds `wall` or `roof_`
     scripts/fixtures/py scripts/fixtures/check_all.py --list    # which scripts, without running them
 
 A generator is a `scripts/<dir>/<name>.py` that takes `--check`: the flag is compared with its arguments or given to
@@ -39,14 +39,7 @@ ROOT = Path(__file__).resolve().parents[2]
 # Scripts that only check, whatever their arguments: `--check` is the common form's flag and they ignore it. Each was
 # read: none writes a file without `--files`/`--written`.
 CHECK_ONLY = {
-    "scripts/fixtures/aggregate_qgis_cases.py",
-    "scripts/fixtures/compress_cases.py",
-    "scripts/fixtures/form_schema_cases.py",
-    "scripts/fixtures/parquet_cases.py",
-    "scripts/fixtures/processing_sink_cases.py",
     "scripts/fixtures/service_rules_cases.py",
-    "scripts/fixtures/spatial_esda_cases.py",
-    "scripts/fixtures/wide_values_cases.py",
 }
 
 # Scripts whose `--check` needs more than itself; not run here, listed in the summary with the reason.

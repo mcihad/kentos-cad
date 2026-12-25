@@ -144,11 +144,6 @@ pub fn label(operation: Option<CreateOperation>) -> &'static str {
         Some(CreateOperation::Hatch) => "Tarama",
         // İçine tıklayarak alan (docs/adr/0065, 0069).
         Some(CreateOperation::Boundary) => "Alan oluştur",
-        // The Hesap windows' “Çizime ekle”, named after the windows (docs/adr/0070, 0071).
-        Some(CreateOperation::Traverse) => "Poligon hesabı",
-        Some(CreateOperation::PolarSurvey) => "Kutupsal alım",
-        Some(CreateOperation::ForwardIntersection) => "Önden kestirme",
-        Some(CreateOperation::Resection) => "Geriden kestirme",
         // The drawing tools of docs/adr/0140.
         Some(CreateOperation::PointsBetween) => "Ara nokta",
         Some(CreateOperation::IntersectPoint) => "Kesişim noktası",
@@ -158,63 +153,16 @@ pub fn label(operation: Option<CreateOperation>) -> &'static str {
         Some(CreateOperation::TextFile) => "Metin dosyası yerleştir",
         // Kılavuz (docs/adr/0146 §6).
         Some(CreateOperation::Leader) => "Kılavuz",
-        // Toplu alan (docs/adr/0151).
-        Some(CreateOperation::Polygonize) => "Toplu alan",
-        // Köşelere nokta (docs/adr/0152).
-        Some(CreateOperation::VertexPoints) => "Köşelere nokta",
-        // Bitişik alan (docs/adr/0162 §3).
-        Some(CreateOperation::Adjoin) => "Bitişik alan",
-        // Etiketleri yazıya çevir (docs/adr/0175 §2).
-        Some(CreateOperation::Labels) => "Etiketleri yazıya çevir",
         // Tablo ekle (docs/adr/0184 §6).
         Some(CreateOperation::Table) => "Tablo",
-        // Koordinat yaz (docs/adr/0185 §1).
-        Some(CreateOperation::Coordinates) => "Koordinat yaz",
-        // Km yaz (docs/adr/0189 §5).
-        Some(CreateOperation::Stations) => "Km yaz",
-        Some(CreateOperation::Centerline) => "Orta hat",
         Some(CreateOperation::Image) => "Resim ekle",
-        Some(CreateOperation::Raster) => "Raster ekle",
-        Some(CreateOperation::PointCloud) => "Nokta bulutu ekle",
         Some(CreateOperation::TextAlong) => "Eğri boyunca yazı",
         Some(CreateOperation::TangentLine) => "İki daireye teğet",
         Some(CreateOperation::FourthCorner) => "Dördüncü köşe",
-        Some(CreateOperation::RangeRings) => "Menzil halkaları",
-        Some(CreateOperation::PlanRoad) => "Plan yolu",
-        // Yatay ağ dengelemesi (docs/adr/0203 §8).
-        Some(CreateOperation::NetworkAdjust) => "Yatay ağ dengelemesi",
         // Hızlı ölçü (docs/adr/0147 §7, 0622 §9).
         Some(CreateOperation::QuickDimensions) => "Hızlı ölçü",
         // İç ölçü zinciri (docs/adr/0711).
         Some(CreateOperation::InteriorDimensions) => "İç ölçü zinciri",
-        // Eş yükselti eğrileri (plan/road.md Y2.5).
-        Some(CreateOperation::TerrainContours) => "Eş yükselti eğrileri",
-        // Sıfır hattı (docs/adr/1620).
-        Some(CreateOperation::TerrainZeroLine) => "Sıfır hattı",
-        // Pafta eş yükselti eğrileri (docs/adr/1820).
-        Some(CreateOperation::SheetContours) => "Pafta eş yükselti eğrileri",
-        // Kazı ve dolgu bölgeleri (docs/adr/1840).
-        Some(CreateOperation::TerrainCutFill) => "Kazı ve dolgu bölgeleri",
-        // Hat profili (docs/adr/1860).
-        Some(CreateOperation::PipeProfile) => "Hat profili",
-        Some(CreateOperation::LandXml) => "LandXML al",
-        Some(CreateOperation::AlignmentLabels) => "Aks km yazısı",
-        Some(CreateOperation::ProfileDrawing) => "Boykesit çiz",
-        Some(CreateOperation::SectionDrawing) => "Enkesit çiz",
-        Some(CreateOperation::SlopePlan) => "Şevli plan",
-        Some(CreateOperation::Guardrails) => "Otokorkuluk çiz",
-        Some(CreateOperation::Culverts) => "Menfez çiz",
-        Some(CreateOperation::RetainingWalls) => "İstinat duvarı çiz",
-        Some(CreateOperation::Routes) => "Ön güzergâh",
-        Some(CreateOperation::Junctions) => "Kavşak çiz",
-        Some(CreateOperation::Platforms) => "Platform çiz",
-        Some(CreateOperation::CloudTerrain) => "Buluttan arazi",
-        Some(CreateOperation::Drainage) => "Drenaj çiz",
-        Some(CreateOperation::Swept) => "Araç izi çiz",
-        Some(CreateOperation::LowConfidence) => "Düşük güvenli alanları çiz",
-        Some(CreateOperation::Sparse) => "Seyrek alanları çiz",
-        // Senaryo ölçüleri tablosu (docs/adr/5060).
-        Some(CreateOperation::ScenarioRecord) => "Ölçüleri çizime yaz",
     }
 }
 
@@ -283,7 +231,7 @@ fn check(doc: &Document, input: &EntitiesCreate) -> Result<Checked, Stop> {
         background_of(object, i)?;
     }
     checks::revision(doc, input.expected_revision.as_deref())?;
-    let mut warnings = checks::layer(doc, &input.layer_id)?;
+    let warnings = checks::layer(doc, &input.layer_id)?;
     // An insert's block is the drawing's (docs/adr/0144).
     check_blocks(
         doc,
@@ -349,7 +297,6 @@ fn check(doc: &Document, input: &EntitiesCreate) -> Result<Checked, Stop> {
     // The values given to the layer's fields in their canonical text, and its (and the record's
     // subtype's) defaults where an object gives none (docs/adr/0199 §2, 0422 §2).
     let mut attrs = Vec::with_capacity(input.objects.len());
-    let mut rules = checks::LayerRules::new(doc);
     for (i, object) in input.objects.iter().enumerate() {
         let given: BTreeMap<String, Option<String>> = object
             .attrs
@@ -364,23 +311,8 @@ fn check(doc: &Document, input: &EntitiesCreate) -> Result<Checked, Stop> {
                 .filter_map(|(k, v)| Some((k, v?)))
                 .collect();
         checks::new_defaults(doc, &input.layer_id, &mut own);
-        checks::subtype_fit(doc, &input.layer_id, None, &own, &at)?;
-        checks::combination_fit(doc, &input.layer_id, None, &own, &at)?;
-        warnings.extend(rules.fit(&input.layer_id, None, &own, None, &at)?);
         attrs.push(own);
     }
-    let writes: Vec<checks::UniqueWrite<'_>> = attrs
-        .iter()
-        .enumerate()
-        .map(|(i, a)| checks::UniqueWrite {
-            slot: None,
-            layer: &input.layer_id,
-            before: None,
-            after: a,
-            at: format!("objects[{i}].attrs"),
-        })
-        .collect();
-    checks::unique_fit(doc, &writes)?;
     let placed = placed_points(doc, input)?;
     Ok(Checked {
         warnings,

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Real window: kentos-cad in an invisible X screen (Xvfb), a scenario played with real mouse and keyboard
 # events (XTEST), pictures taken from that screen (scripts/usage/real/README.md, docs/adr/8000).
-#   scripts/usage/real/session.sh SCENARIO.txt OUT_DIR [app arguments, e.g. --modul mimari]
+#   scripts/usage/real/session.sh SCENARIO.txt OUT_DIR [app arguments, e.g. a drawing]
 # The app runs in a fresh home of its own with a copy of the owner's settings: the owner's ~/.config, recovery
 # copies and recent files are never written.
 set -u
@@ -10,7 +10,7 @@ HERE=$ROOT/scripts/usage/real
 SCENARIO=$(realpath "$1"); OUT=$(realpath -m "$2"); shift 2
 mkdir -p "$OUT"
 SCREEN=${KENTOS_REAL_DISPLAY:-:91}
-# KENTOS_REAL_SIZE: the screen, 1440x900 unless given (1100x650 for the narrow acceptance, plan §6).
+# KENTOS_REAL_SIZE: the screen, 1440x900 unless given (1100x650 for the narrow acceptance).
 Xvfb "$SCREEN" -screen 0 "${KENTOS_REAL_SIZE:-1440x900}x24" -nolisten tcp > "$OUT/xvfb.log" 2>&1 &
 XVFB=$!
 sleep 1

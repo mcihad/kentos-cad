@@ -1,4 +1,4 @@
-//! ADIM 17's acceptance (plan/eklenti.md): a Python-free package installed, enabled, disabled, enabled again,
+//! ADIM 17's acceptance: a Python-free package installed, enabled, disabled, enabled again,
 //! updated, taken back and removed, with nothing of a lease left after each step; a half update that does not touch
 //! the running version; a crashing extension that fails for good and is not tried at the next start; a withdrawn
 //! version stopped with its data kept; a dependency cycle refused.
@@ -870,10 +870,6 @@ fn python_contributions_wait_for_the_choice_and_a_working_folder_reloads_cleanly
             .map(|c| c.title.clone())
     };
     assert_eq!(
-        title("ext.tr.ornek.mebis.occupancy-by-island").as_deref(),
-        Some("Ada bazlı doluluk")
-    );
-    assert_eq!(
         title("ext.tr.ornek.mebis.mezar-yeri").as_deref(),
         Some("Mezar yeri")
     );
@@ -887,8 +883,7 @@ fn python_contributions_wait_for_the_choice_and_a_working_folder_reloads_cleanly
             .as_array()
             .unwrap()
             .iter()
-            .any(|c| c["id"] == "ext.tr.ornek.mebis.occupancy-by-island"
-                && c["title"] == "Ada bazlı doluluk"),
+            .any(|c| c["id"] == "ext.tr.ornek.mebis.mezar-yeri" && c["title"] == "Mezar yeri"),
         "the MCP's view says the same"
     );
     assert!(r.reload(ID).is_err(), "not installed");
@@ -1479,9 +1474,79 @@ fn a_dry_run_binds_a_package_and_leaves_nothing_behind() {
     assert!(!run.problems.is_empty() && !run.is_clean());
 }
 
-/// The demo extension (samples/eklenti-vitrini) binds whole: every contribution of it registered, none left out.
+/// A processing tool and an expression function do not refuse the extension: it is installed and started, they are left
+/// out saying so in Turkish, titled as their files title them, and its log keeps the warning (docs/adr/8057 §122's
+/// `skipped`); the menu item that opened the tool goes with it.
 #[test]
-fn the_demo_extension_binds_whole_in_a_dry_run() {
+fn a_part_kentos_does_not_run_is_left_out_with_a_warning() {
+    let temp = Temp::new("islemsiz");
+    let folder = temp.0.join("mebis-kaynak");
+    mebis_folder(&folder);
+    let path = folder.join("manifest.json");
+    let text = fs::read_to_string(&path).unwrap();
+    let mut value: Value = serde_json::from_str(&text).unwrap();
+    value["contributions"]["contextMenus"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({ "target": "layer", "processing": "empty-graves" }));
+    fs::write(&path, value.to_string()).unwrap();
+    let granted = kentos_extensions::Manifest::read(&value.to_string())
+        .unwrap()
+        .capabilities()
+        .into_iter()
+        .collect();
+    let all = Choice {
+        grant: Grant {
+            capabilities: granted,
+            python: true,
+        },
+        enable: true,
+        replace_source: false,
+    };
+    let mut r = open(&temp.0.join("kayit"));
+    let installed = r
+        .install_folder(&folder, &all)
+        .unwrap_or_else(|p| panic!("{p:#?}"));
+    let activation = installed.activation.unwrap().unwrap();
+    assert_eq!(r.state("tr.ornek.mebis"), Some(State::Active));
+    let reason = |id: &str| {
+        activation
+            .skipped
+            .iter()
+            .find(|s| s.id == format!("ext.tr.ornek.mebis.{id}") && s.unsupported)
+            .map(|s| s.reason.clone())
+            .unwrap_or_else(|| panic!("{id}: {:#?}", activation.skipped))
+    };
+    assert_eq!(
+        reason("occupancy-by-island"),
+        "“Ada bazlı doluluk” bir işlem aracıdır; KentOS işlem araçlarını çalıştırmaz. Eklentinin öbür parçaları \
+         çalışır."
+    );
+    assert!(reason("mezar-etiketi").contains("bir ifade işlevidir"));
+    let item = value["contributions"]["contextMenus"]
+        .as_array()
+        .unwrap()
+        .len()
+        - 1;
+    assert!(reason(&format!("menu.{item}")).starts_with("Menüde gösterilmez"));
+    assert!(
+        r.contributions()
+            .iter()
+            .any(|c| c.kind == ContributionKind::Command),
+        "its other parts are there"
+    );
+    let warned = Journal::new(&temp.0.join("kayit"))
+        .tail(Some("tr.ornek.mebis"), 50)
+        .into_iter()
+        .filter(|l| l.code == "part_unsupported" && l.level == Level::Warning)
+        .count();
+    assert_eq!(warned, activation.skipped.len());
+}
+
+/// The demo extension (samples/eklenti-vitrini) binds in a dry run: what KentOS does not run is left out saying so, the
+/// rest of it registered.
+#[test]
+fn the_demo_extension_binds_in_a_dry_run() {
     let root =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../samples/eklenti-vitrini/eklenti");
     let files: BTreeMap<String, Vec<u8>> = store::read_files(&root)
@@ -1493,11 +1558,15 @@ fn the_demo_extension_binds_whole_in_a_dry_run() {
         .unwrap_or_else(|p| panic!("{p:#?}"))
         .bytes;
     let run = dry_run(&bytes, host(), Options::default());
-    assert!(run.is_clean(), "{run:#?}");
+    assert!(
+        run.problems.is_empty()
+            && run.activation.is_none()
+            && run.residue.is_empty()
+            && run.skipped.iter().all(|s| s.unsupported),
+        "{run:#?}"
+    );
     let ids: Vec<&str> = run.registered.iter().map(|r| r.id.as_str()).collect();
     for want in [
-        "ext.tr.ornek.vitrin.taks",
-        "ext.tr.ornek.vitrin.yapi-no",
         "ext.tr.ornek.vitrin.yapi-yerlestir",
         "ext.tr.ornek.vitrin.yapi-paneli",
     ] {

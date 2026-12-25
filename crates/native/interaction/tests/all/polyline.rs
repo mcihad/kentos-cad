@@ -21,24 +21,23 @@ fn newest(b: &Bench) -> (Vec<[f64; 2]>, Option<Vec<f64>>) {
     )
 }
 
-/// The shared record's text and options, Genişlik (E) and Kapat (K) since docs/adr/0258, and Z ile çiz (Z) last
-/// where points are given, every program's here (docs/adr/9407 decision 35); an arc's steps have none.
+/// The shared record's text and options, Genişlik (E) and Kapat (K) since docs/adr/0258.
 #[test]
 fn prompts_say_the_step_and_its_options() {
     let mut b = Bench::new("polyline");
     assert_eq!(
         b.session.prompt().text(),
-        "Çoklu çizgi: ilk noktayı belirtin [Genişlik (E): 0.000 m / Z ile çiz (Z)]"
+        "Çoklu çizgi: ilk noktayı belirtin [Genişlik (E): 0.000 m]"
     );
     b.click(0.0, 0.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Çoklu çizgi: sonraki noktayı belirtin [Geri (G) / Yay (Y) / Uzunluk (U) / İzle (İ) / Akış (A) / Genişlik (E): 0.000 m / Z ile çiz (Z)]"
+        "Çoklu çizgi: sonraki noktayı belirtin [Geri (G) / Yay (Y) / Uzunluk (U) / İzle (İ) / Akış (A) / Genişlik (E): 0.000 m]"
     );
     b.click(10.0, 0.0);
     assert_eq!(
         b.options(),
-        ["K", "G", "Enter", "Y", "U", "İ", "A", "E", "Z"],
+        ["K", "G", "Enter", "Y", "U", "İ", "A", "E"],
         "two points finish, or close: first (docs/adr/9366)"
     );
     assert!(b.type_text("Y"));
@@ -178,5 +177,5 @@ fn the_preview_has_no_area() {
     assert_eq!(preview.path.len(), 3);
     assert!(preview.ring.is_none(), "no closing edge");
     let tag = preview.tag.expect("a measurement beside the cursor");
-    assert_eq!(tag.lines, ["8.000 m", "Semt 0.0000 g"]);
+    assert_eq!(tag.lines, ["8.000 m", "Açı 90.0000°"]);
 }

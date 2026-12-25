@@ -1,4 +1,4 @@
-"""Eklenti Vitrini'nin işlevleri (samples/eklenti-vitrini; plan/eklenti.md ADIM 19).
+"""Eklenti Vitrini'nin işlevleri (samples/eklenti-vitrini).
 
 Her işlev manifestteki yerel kimliğiyle işaretlidir: KentOS onları içe aktarmadan bilir, yalnız çağrıldığında bu
 eklentinin kendi sürecinde ve kendi Python ortamında çalıştırır. Her biri bir durumu gösterir:
@@ -45,7 +45,7 @@ def _yapraklar(nodes):
 
 
 def _katman(doc, anahtar):
-    """Kimliği ya da adı verilen katmanın kimliği; yoksa None. KentOS'un CBS şablonunda "parsel" ve "yapi" vardır."""
+    """Kimliği ya da adı verilen katmanın kimliği; yoksa None. Örnek çizimde "parsel" ve "yapi" vardır."""
     for layer in _yapraklar(doc.layers()):
         if anahtar in (layer.id, layer.name):
             return layer.id
@@ -137,7 +137,7 @@ def yakin_yapilar(ctx: ext.CommandContext) -> ext.CommandResult:
         return ctx.message("Açık çizim yok.")
     nokta = ctx.params.get("nokta")
     if not nokta:
-        return ctx.message("Önce bir nokta verin: Haritadan seç ya da x, y.")
+        return ctx.message("Önce bir nokta verin: Çizimden seç ya da x, y.")
     uzaklik = float(ctx.params.get("uzaklik") or 25)
     yapi = _katman(ctx.doc, "yapi")
     if yapi is None:
@@ -157,7 +157,7 @@ def yakin_yapilar(ctx: ext.CommandContext) -> ext.CommandResult:
 @ext.command("alandaki-yapilar")
 def alandaki_yapilar(ctx: ext.CommandContext) -> ext.CommandResult:
     """"Alandaki yapılar" panelinin alanı çizilince ya da kutusu değişince: panelin şekil seçicisindeki alana
-    (ctx.params["alan"]: haritada çizilen GeoJSON Polygon, shapely'nin shape() ile okunur) giren yapılar, alanın içinde
+    (ctx.params["alan"]: çizimde çizilen GeoJSON Polygon, shapely'nin shape() ile okunur) giren yapılar, alanın içinde
     kalan taban alanı ve payıyla, büyükten küçüğe; "Yalnızca tamamı içinde kalanlar" işaretliyse yalnız alanın içinde
     kalanlar. Satırlar Ara'nınki gibi: tıklanan satır yapıyı gösterir."""
     if ctx.doc is None:

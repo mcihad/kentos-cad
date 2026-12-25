@@ -8,7 +8,7 @@ use kentos_native_style::batches::{BatchKind, Cap, StyledBatch, StyledLayer, Uni
 use kentos_render_wgpu::styled::{StyledLayerPart, StyledScene};
 use kentos_render_wgpu::{Camera, FrameInput, RenderSettings, Rgba8, Vec2};
 
-use super::{FORMAT, Gpu, RedTiles};
+use super::{FORMAT, Gpu, RedPictures};
 
 const SIDE: f64 = 20_000.0;
 
@@ -123,7 +123,7 @@ fn frames_ms(
         if let Some(scene) = &gpu.styled {
             let _ = gpu
                 .renderer
-                .prepare_styled(&gpu.device, &gpu.queue, 1, scene, &RedTiles);
+                .prepare_styled(&gpu.device, &gpu.queue, 1, scene, &RedPictures);
         }
         let t = Instant::now();
         let mut encoder = gpu

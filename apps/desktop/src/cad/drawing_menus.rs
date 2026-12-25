@@ -144,9 +144,6 @@ pub enum Event {
     Grip(GripAction),
 }
 
-/// The characters of an action's target its entry shows under its name.
-const DETAIL: usize = 48;
-
 impl App {
     /// The values the running tool's option `key` chooses between, as a menu
     /// of radios with their pictures (Yazı's Hiza, docs/adr/0145 §6; the
@@ -317,17 +314,15 @@ impl App {
 
     /// A catalog command as a menu item: its title,
     /// icon and key, its check where it has one; dimmed where it cannot run.
-    /// A command a module's program does not offer is left out (docs/adr/0802):
-    /// the drawing's menus, Yardım and the cloud cells list the program's own.
     pub fn command_item(&self, menu: Menu<Message>, id: &'static str) -> Menu<Message> {
-        let Some(command) = catalog().get(id).filter(|_| self.offers(id)) else {
+        let Some(command) = catalog().get(id) else {
             return menu;
         };
         let runs = command.standing == Standing::Runs && self.available(id);
         let on_press = runs.then_some(Message::Run(id));
-        // Hakkında names the program it is in (docs/adr/0802): “KentOS Harita hakkında”.
+        // Hakkında names the program: “KentOS Mimari hakkında”.
         let title = if id == "help.about" {
-            format!("{} hakkında", self.program_title())
+            format!("{} hakkında", crate::program::TITLE)
         } else {
             command.title.to_owned()
         };
@@ -433,17 +428,7 @@ impl App {
             id => self.command_item(menu, id),
         });
         // What the extensions add to the drawing's menu (extensions/ribbon.rs, docs/adr/8057 §3).
-        let menu =
-            self.extension_menu(kentos_extensions::manifest::MenuTarget::Drawing, None, menu);
-        // Eylemler ▸ (docs/adr/0225 §4): the actions of the object under the
-        // pointer, else of the one selected, when its layer has some.
-        match self.menu_actions() {
-            Some(actions) => menu
-                .separator()
-                .submenu("Eylemler", actions)
-                .icon(crate::icons::from_web(Some("externalOpen"))),
-            None => menu,
-        }
+        self.extension_menu(kentos_extensions::manifest::MenuTarget::Drawing, None, menu)
     }
 
     /// The selection's building tab's name and its own tools (docs/adr/8017): the first panel after Seçim and
@@ -472,57 +457,6 @@ impl App {
             ids.push(properties);
         }
         (!ids.is_empty()).then_some((tab.label, ids))
-    }
-
-    /// The actions of the object under the pointer (else of the one object
-    /// selected), each filled for it, its target under its name; none when its
-    /// layer has none.
-    pub(crate) fn menu_actions(&self) -> Option<Menu<Message>> {
-        let doc = self.document.as_ref()?;
-        let slot = self
-            .selection
-            .hover()
-            .or_else(|| match self.selection.ids() {
-                [one] => Some(*one),
-                _ => None,
-            })?;
-        let e = doc.model.get(slot)?;
-        if doc
-            .model
-            .layers()
-            .get(&e.base().layer_id)?
-            .actions
-            .is_empty()
-        {
-            return None;
-        }
-        let menu = self.object_actions(e, None).into_iter().enumerate().fold(
-            Menu::new(),
-            |menu, (i, a)| {
-                let glyph = if a.kind == kentos_expression::template::TargetKind::File {
-                    "document"
-                } else {
-                    "externalOpen"
-                };
-                // The target's beginning on one line: an address is long.
-                let detail = a.error.clone().or(a.target.clone()).unwrap_or_default();
-                let detail = match detail.char_indices().nth(DETAIL) {
-                    Some((cut, _)) => format!("{}…", &detail[..cut]),
-                    None => detail,
-                };
-                menu.item(
-                    a.name.clone(),
-                    a.error.is_none().then(|| {
-                        Message::Cad(crate::cad::Event::InfoCard(
-                            crate::info_card::Event::Action(slot, i),
-                        ))
-                    }),
-                )
-                .icon(crate::icons::from_web(Some(glyph)))
-                .detail(detail)
-            },
-        );
-        Some(menu)
     }
 
     /// A grip being moved (docs/adr/0622 §6; the grip menu): its
@@ -570,12 +504,11 @@ impl App {
             )
     }
 
-    /// A running command's step as the command line shows it: the axes as the project names them, and a right click
-    /// as it really works (UR-015). Unless a quick right click is Enter, a right click opens this menu, so “sağ
+    /// A running command's step as the command line shows it, a right click as it really works (UR-015). Unless a quick right click is Enter, a right click opens this menu, so “sağ
     /// tıklayın” reads “Enter'a basın (ya da sağ tık › Onayla / bitir)”, the menu's own row named.
     pub(crate) fn step_words(&self, text: &str) -> String {
         // The shortcuts in the platform's spelling (UR-016): ⌘Enter on macOS, as the editors beside it say.
-        let text = crate::keys::shown(&self.format().axes_text(text));
+        let text = crate::keys::shown(text);
         if self.settings.bool(RIGHT_CLICK_ENTER) || !text.contains("sağ tık") {
             return text;
         }
@@ -625,10 +558,7 @@ impl App {
         let mut menu = menu.separator();
         if self.session.can_calc_point() {
             menu = menu
-                .submenu(
-                    "Nokta hesapla",
-                    crate::point_calc::calc_menu_without(self.hidden_point_calcs()),
-                )
+                .submenu("Nokta hesapla", crate::point_calc::calc_menu())
                 .icon(crate::icons::from_web(Some("calc")));
         }
         let mut menu = menu
@@ -647,7 +577,6 @@ impl App {
             "draft.rightAngle",
             "draft.polar",
             "draft.tracking",
-            "draft.topology",
             "-",
             "view.zoomExtents",
         ]
@@ -658,8 +587,7 @@ impl App {
         })
     }
 
-    /// Kilit ▸: the locks for the next point; Açı
-    /// is a CBS project's Semt.
+    /// Kilit ▸: the locks for the next point.
     fn lock_menu(&self) -> Menu<Message> {
         let mut menu = self.command_item(Menu::new(), "draft.lock.length");
         let angle = format!("{} kilidi…", self.format().direction_name());

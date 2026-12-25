@@ -1,4 +1,4 @@
-//! What the agents spent and how far they may go (docs/adr/8056 §6; plan/eklenti.md ADIM 21, "maliyet/istek bütçesi"):
+//! What the agents spent and how far they may go (docs/adr/8056 §6, "maliyet/istek bütçesi"):
 //! an agent's tokens, in and out, counted for its conversation and for the day on this computer, and the limits its
 //! profile sets refusing a turn before it starts and stopping one that crosses them. An agent that calls tools in a
 //! loop spends without anyone typing; a limit the user wrote is what stops it, said in a sentence, never a silent cut.

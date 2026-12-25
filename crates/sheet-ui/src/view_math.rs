@@ -1,6 +1,6 @@
 //! Where the paper is on the stage: the page fitted (the default) or a zoom
 //! and the paper point at the stage's middle. 100 % is the paper's real size
-//! on a 96 dpi screen, as on the web.
+//! on a 96 dpi screen.
 
 use iced::{Point, Size};
 use kentos_sheet::units::{RectUm, SizeUm};

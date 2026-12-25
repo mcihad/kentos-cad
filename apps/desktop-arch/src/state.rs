@@ -213,17 +213,13 @@ impl ArchDialogKind {
 /// The module's window `kind` as the shell's.
 pub fn dialog(kind: ArchDialogKind) -> crate::app::Dialog {
     crate::app::Dialog::Module(crate::module_parts::ModuleDialog {
-        module: kentos_launch::Module::Architecture,
         kind: kind.number(),
     })
 }
 
 impl From<Event> for Message {
     fn from(event: Event) -> Self {
-        Message::Module(crate::module_parts::ModuleEvent::new(
-            kentos_launch::Module::Architecture,
-            event,
-        ))
+        Message::Module(crate::module_parts::ModuleEvent::new(event))
     }
 }
 

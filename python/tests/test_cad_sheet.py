@@ -18,7 +18,7 @@ import kcad  # noqa: E402  independent file reader
 
 class CadSheetTests(unittest.TestCase):
     def test_twenty_thin_paper_paths_import_and_survive_kcad_and_undo(self) -> None:
-        doc = cad.Document.new("Paper", workspace="cad", drawing_unit="mm")
+        doc = cad.Document.new("Paper", drawing_unit="mm")
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", cad.CommandWarning)
             plan = cad.file.import_.dxf.plan(doc, path=str(DIR / "thin-paper.dxf"))
@@ -54,7 +54,7 @@ class CadSheetTests(unittest.TestCase):
         for case in CASES["units"]:
             with self.subTest(case["file"]), warnings.catch_warnings():
                 warnings.simplefilter("ignore", cad.CommandWarning)
-                doc = cad.Document.new("Units", workspace="cad", drawing_unit="mm")
+                doc = cad.Document.new("Units", drawing_unit="mm")
                 args = {"path": str(DIR / case["file"])}
                 if case["fileUnit"] is not None:
                     args["file_unit"] = case["fileUnit"]

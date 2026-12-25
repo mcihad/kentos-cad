@@ -22,7 +22,7 @@ class ParameterDimensions(unittest.TestCase):
     def test_length_angle_ratio_and_power_preflight_is_atomic_in_every_project_unit(self):
         for unit in ["mm", "cm", "m", "in", "ft"]:
             with self.subTest(unit=unit):
-                d = cad.Document.new(name="Units", workspace="cad", drawing_unit=unit)
+                d = cad.Document.new(name="Units", drawing_unit=unit)
                 before = d.to_bytes()
                 edits = [add("width", "length", "4m"), add("height", "length", "3m"),
                          add("diagonal", "length", "sqrt(width^2 + height^2)"),
@@ -49,7 +49,7 @@ class ParameterDimensions(unittest.TestCase):
                 self.assertEqual(d.to_bytes(), before)
 
     def test_dependent_dimensions_are_rechecked_when_a_named_exponent_changes(self):
-        d = cad.Document.new(name="Power", workspace="cad", drawing_unit="m")
+        d = cad.Document.new(name="Power", drawing_unit="m")
         cad.parameters.edit(d, edits=[add("width", "length", "4m"), add("power", "number", "2"),
                                       add("root", "length", "sqrt(width^power)")])
         before = d.to_bytes()

@@ -2,7 +2,6 @@
 //! each from the picture made once for its size and the screen's device pixels. Pictures only, by hand.
 
 use crate::app::{App, Message};
-use kentos_launch::Module;
 
 /// `.run/gui-evidence/logo-boyutlari/`, at one and two device pixels each:
 ///
@@ -20,7 +19,6 @@ fn screens() {
         kentos_ui::widget::brand::set_device_scale(scale);
         let size = Size::new(1280.0, 800.0);
         let (mut app, _) = App::boot(None);
-        app.program = Some(Module::Map);
         let _ = app.settings.choose(&[("appearance.theme", serde_json::Value::from(theme))]);
         app.apply_settings();
         let _ = app.update(Message::WindowResized(size));

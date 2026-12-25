@@ -23,15 +23,13 @@ impl App {
         kentos_ui::widget::presented(content).into()
     }
 
-    /// A window's title: the main window's ([`App::title`]), or its surface's with the program's name, “Tampon —
-    /// KentOS GIS”: the taskbar and the window switcher tell the two apart by it.
+    /// A window's title: the main window's ([`App::title`]), or its surface's with the program's name, “Katmanlar —
+    /// KentOS Mimari”: the taskbar and the window switcher tell the two apart by it.
     pub fn window_title(&self, id: window::Id) -> String {
         if self.windows.is_main(id) {
             return self.title();
         }
-        let program = self
-            .program
-            .map_or("KentOS CAD", kentos_launch::Module::title);
+        let program = crate::program::TITLE;
         match self.windows.surface_of(id) {
             Some(surface) => format!("{} — {program}", surface.spec().title(self)),
             None => program.to_owned(),
@@ -137,7 +135,7 @@ impl App {
 
     /// A surface's window: its last size (else its own, grown with the text), where it was this run (else in the
     /// middle of the main window's screen), the program's icon and its name to the desktop.
-    pub(crate) fn window_settings(&self, surface: Surface) -> window::Settings {
+    pub fn window_settings(&self, surface: Surface) -> window::Settings {
         let grow = |s: Size| Size::new(typography::scaled(s.width), typography::scaled(s.height));
         let (size, min) = surface.sizes();
         window::Settings {
@@ -158,10 +156,7 @@ impl App {
             // The main window's class: the desktop groups the two as one program (docs/adr/0802).
             #[cfg(target_os = "linux")]
             platform_specific: window::settings::PlatformSpecific {
-                application_id: self
-                    .program
-                    .map_or("kentos-cad", kentos_launch::Module::program)
-                    .to_owned(),
+                application_id: crate::program::PROGRAM.to_owned(),
                 ..Default::default()
             },
             ..window::Settings::default()

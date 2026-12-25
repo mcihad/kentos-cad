@@ -52,4 +52,4 @@ Başarısızlıkta kaynak silinmez; tolerans kendiliğinden büyütülmez.
 Yaklaşım seçimi eksikse `invalid_tolerance` döner.
 
 Kod, matematik ve doğrulama sınırları:
-[ADR 0822](../adr/0822-user-toleranced-curve-offsets.md).
+[ADR 0822](../adr/cizim-araclari.md).

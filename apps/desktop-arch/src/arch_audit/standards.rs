@@ -3,11 +3,11 @@
 //!
 //! - **Dijital proje** (`dijital_proje.mimari.denetle`): EK-3 and EK-4 (docs/adr/8064; plan/bim-plan.md BIM-03), the
 //!   sheets from the model (docs/adr/8065, BIM-04) and the model quality control form (EK-9, docs/adr/8074), on the
-//!   drawing's CAD facts (`kentos_processing::audit_facts::cad`) and on the facts of the IFC file KentOS would write now,
+//!   drawing's CAD facts (`kentos_standards::audit_facts::cad`) and on the facts of the IFC file KentOS would write now,
 //!   read back (`crate::ifc_facts`).
 //! - **Mimari mevzuat** (`mimari_mevzuat.mimari.denetle`, docs/adr/8078; BIM-13): the national and local regulation's
 //!   articles by the version in force on the application date (PAİY 34/1 and 34/8), on the building facts
-//!   (`kentos_processing::audit_facts::building`) and the permit's particulars. Its findings may be eksik veri or uzman
+//!   (`kentos_standards::audit_facts::building`) and the permit's particulars. Its findings may be eksik veri or uzman
 //!   incelemesi (`ArchAuditFinding::state`); its summary says each article's outcome and version above the table.
 //!
 //! A fix is the rule's KentOS command, run as any finding's: one undo step.
@@ -168,7 +168,7 @@ fn day(at: &str) -> String {
 /// The facts the Dijital proje rule reads first: the CAD drawing's section alone.
 fn standards_facts(doc: &kentos_domain::Document) -> Option<Value> {
     let facts = ProjectAuditFacts::new(0.0, Vec::new(), false)
-        .with_cad(kentos_processing::audit_facts::cad::measure(doc));
+        .with_cad(kentos_standards::audit_facts::cad::measure(doc));
     serde_json::to_value(facts).ok()
 }
 
@@ -176,8 +176,8 @@ fn standards_facts(doc: &kentos_domain::Document) -> Option<Value> {
 /// and the building's.
 fn regulation_facts(doc: &kentos_domain::Document) -> Option<Value> {
     let mut facts = ProjectAuditFacts::new(0.0, Vec::new(), false)
-        .with_building(kentos_processing::audit_facts::building::measure(doc));
-    if let Some(permit) = kentos_processing::audit_facts::permit::measure(doc) {
+        .with_building(kentos_standards::audit_facts::building::measure(doc));
+    if let Some(permit) = kentos_standards::audit_facts::permit::measure(doc) {
         facts = facts.with_permit(permit);
     }
     serde_json::to_value(facts).ok()

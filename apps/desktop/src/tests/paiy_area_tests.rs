@@ -6,7 +6,6 @@
 //! - BB net alanı: between the plastered faces: (4.925 − 0.25) × (5.75 − 0.25) = 25.71 m² for a unit.
 //! - Ortak alan payı: the hall's gross 30 m² halved, 15 m²; BB genel brüt alanı 45 m².
 
-use kentos_launch::Module;
 use serde_json::{Value, json};
 
 use crate::app::{App, Message};
@@ -29,13 +28,10 @@ fn command(app: &mut App, name: &str, input: Value) -> Value {
 
 #[test]
 fn a_units_schedule_writes_the_regulation_s_net_gross_share_and_general_gross() {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
+    let (mut app, _) = App::start_with(None,
         Settings::memory(),
         Recovery::off(),
     );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     let (layer, level) = {
@@ -131,13 +127,10 @@ fn a_units_schedule_writes_the_regulation_s_net_gross_share_and_general_gross() 
 /// Two storeys of the same plan (15 × 6 m, three bays), the stair hall one common area on both, the units 1–4; the app
 /// and the active layer.
 fn two_storeys() -> (App, String) {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
+    let (mut app, _) = App::start_with(None,
         Settings::memory(),
         Recovery::off(),
     );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     command(
@@ -276,13 +269,10 @@ fn the_metrekare_cetveli_tool_closes_each_storey_with_its_subtotal() {
 /// The ground storey of the first test, its middle room an Otopark (22/1-h: emsal harici by its name): the app, the
 /// project's Mimari settings, the walls' ids (the four exterior ones, then x = 5 and x = 10).
 fn parking_storey() -> (App, kentos_commands::ArchSettings, Vec<String>) {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
+    let (mut app, _) = App::start_with(None,
         Settings::memory(),
         Recovery::off(),
     );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     let (layer, level, arch) = {
@@ -489,13 +479,10 @@ fn an_emsal_and_taks_table_follows_the_zoning_and_the_rooms() {
 /// 20 of the hall; the land shares are 60 : 30 : 36 of 450: 214, 107 and 129 (the one left to the largest remainder).
 #[test]
 fn a_kat_irtifaki_table_lists_the_units_with_their_annexes_and_land_shares() {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
+    let (mut app, _) = App::start_with(None,
         Settings::memory(),
         Recovery::off(),
     );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     command(

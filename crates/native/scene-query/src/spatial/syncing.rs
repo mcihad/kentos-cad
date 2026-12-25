@@ -9,9 +9,6 @@ impl Spatial {
         self.reloads += 1;
         *self.unicode_memo.get_mut() = UnicodeMemo::default();
         self.store.clear();
-        if let Err(e) = self.store.set_label_defaults_json(&label_defaults_json()) {
-            debug_assert!(false, "the kinds' label styles: {e}");
-        }
         self.store
             .set_font(drawing_font(doc.settings().drawing_font));
         self.store.set_wall_view(self.wall_view_of(doc));
@@ -64,23 +61,10 @@ impl Spatial {
                 .filter(|e| e.base().look.wipeout.is_some())
                 .map(|e| (f64::from(e.base().id), true)),
         );
-        self.text_labelled.clear();
-        self.sync_text_labelled(doc);
         self.mark = doc.change_mark();
         self.revision = Some(doc.revision());
         self.layers.clear();
         self.sync_layers_of(doc);
-        self.rules.clear();
-        self.timed = false;
-        self.sync_times(doc, &[]);
-        self.filters.clear();
-        self.sync_filters(doc, &[], false);
-        self.label_layers.clear();
-        self.label_keys.clear();
-        // Another drawing's labels were somewhere else.
-        *self.prior.borrow_mut() = Default::default();
-        let all: Vec<&Entity> = doc.entities().collect();
-        self.sync_labels(doc, &all, true);
         self.sync_phases(doc);
         self.sync_sheet_boundary();
     }
@@ -286,8 +270,7 @@ impl Spatial {
 
     /// Puts the stairs of `upper` as the plan of the level above theirs shows them (docs/adr/0724 §4), the slabs and
     /// roofs of `overhead` dashed as a plan under them shows them (docs/adr/8012 step 3, 8044 §3), and those that left either
-    /// as their own level's plan does; one put again by a sync came back as its own plan's and is put once more. Their
-    /// labels' texts come again with them.
+    /// as their own level's plan does; one put again by a sync came back as its own plan's and is put once more.
     pub(super) fn sync_upper(&mut self, doc: &Document, upper: &[u32], overhead: &[u32]) {
         let now: HashSet<u32> = upper.iter().copied().collect();
         let over: HashSet<u32> = overhead.iter().copied().collect();
@@ -341,7 +324,6 @@ impl Spatial {
             })
             .collect();
         self.store.put_many(records);
-        self.sync_labels(doc, &entities, false);
     }
 
     /// Brings the store up to date with `doc`: the block definitions and the
@@ -371,14 +353,6 @@ impl Spatial {
             if self.isolation_version != doc.isolation_version() {
                 self.sync_phases(doc);
             }
-            // An extension's answers came for labels and filters that call its function: those layers' texts and
-            // filters are worked out again.
-            let answers = crate::label_texts::answers_generation();
-            if answers != self.answers_seen {
-                self.answers_seen = answers;
-                self.sync_labels(doc, &[], false);
-                self.refilter_external(doc);
-            }
             return;
         }
         self.store
@@ -401,35 +375,7 @@ impl Spatial {
                         None => gone.push(f64::from(slot.0)),
                     }
                 }
-                // Objects new to the store on a filtered layer, when the change is this editor's (one from
-                // outside moves the journal, not the revision): those the filter leaves out are said.
-                let local = self.revision != Some(doc.revision());
-                let fresh: Vec<&Entity> = if local {
-                    changed
-                        .iter()
-                        .copied()
-                        .filter(|e| {
-                            doc.layers()
-                                .get(&e.base().layer_id)
-                                .is_some_and(|n| n.filter.is_some())
-                                && self.store.get(f64::from(e.base().id)).is_none()
-                        })
-                        .collect()
-                } else {
-                    Vec::new()
-                };
                 self.store.remove(&gone);
-                // A changed object's labels are placed afresh: the last places are kept only for a view that moved
-                // (an undone label move would otherwise stay where the move put it).
-                {
-                    let mut prior = self.prior.borrow_mut();
-                    for e in &changed {
-                        prior.forget(f64::from(e.base().id));
-                    }
-                    for id in &gone {
-                        prior.forget(*id);
-                    }
-                }
                 let scale = self.sheet_view.as_ref().map(|v| v.annotation_scale);
                 for entity in &changed {
                     match crate::viewport_scope::record_at(entity, scale, doc.settings()) {
@@ -449,26 +395,12 @@ impl Spatial {
                         .iter()
                         .map(|e| (f64::from(e.base().id), e.base().look.wipeout.is_some())),
                 );
-                self.sync_text_labelled(doc);
                 self.sync_spaces(doc);
                 self.mark = mark;
                 self.revision = Some(doc.revision());
                 self.sync_layers_of(doc);
-                self.sync_times(doc, &changed);
-                self.sync_filters(doc, &changed, !gone.is_empty());
-                self.sync_labels(doc, &changed, false);
                 self.sync_phases(doc);
                 self.sync_sheet_boundary();
-                for e in fresh {
-                    if self.store.filter_shown(f64::from(e.base().id)) {
-                        continue;
-                    }
-                    let layer = &e.base().layer_id;
-                    match self.hidden_new.iter_mut().find(|(l, _)| l == layer) {
-                        Some((_, n)) => *n += 1,
-                        None => self.hidden_new.push((layer.clone(), 1)),
-                    }
-                }
             }
         }
     }

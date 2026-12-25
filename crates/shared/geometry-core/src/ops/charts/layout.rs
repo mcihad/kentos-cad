@@ -1331,29 +1331,3 @@ pub fn hit(layout: &Layout, x: f32, y: f32) -> Option<u32> {
     }
     None
 }
-
-/// The elements of the points within a rectangle (Saçılım's dragged box).
-pub fn within(layout: &Layout, x0: f32, y0: f32, x1: f32, y1: f32) -> Vec<u32> {
-    let (xa, xb) = (x0.min(x1), x0.max(x1));
-    let (ya, yb) = (y0.min(y1), y0.max(y1));
-    let inside = |x: f32, y: f32| x >= xa && x <= xb && y >= ya && y <= yb;
-    let mut out: Vec<u32> = layout
-        .points
-        .as_chunks::<2>()
-        .0
-        .iter()
-        .enumerate()
-        .filter(|(_, xy)| inside(xy[0], xy[1]))
-        .map(|(i, _)| layout.point_elems[i])
-        .collect();
-    for t in &layout.targets {
-        if let Target::Point { x, y, elem } = t
-            && inside(*x, *y)
-        {
-            out.push(*elem);
-        }
-    }
-    out.sort_unstable();
-    out.dedup();
-    out
-}

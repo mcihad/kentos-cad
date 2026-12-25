@@ -422,57 +422,6 @@ def cases() -> list[dict]:
          {"kind": "stretch", "window": [[-1, -1], [1, 1]], "by": [-2, 0]},
          [piece("polyline", kept(F(-2), F(0), lv[0][2]), kept(*lv[1]), kept(*lv[2]))])
 
-    # ── Köşe ortaklığı (Topoloji): a neighbour's moved vertex keeps its Z, the move in plan; one added on its straight
-    # edge takes the edge's Z there; one removed leaves the others theirs ──
-    def topology(*changes):
-        return {"kind": "topology", "changes": list(changes)}
-
-    def at(v):
-        """A change's point, written as the command writes it: an object."""
-        return {"x": float(v[0]), "y": float(v[1])}
-
-    def move(v, to):
-        return {"kind": "move", "at": at(v), "to": at(to)}
-
-    def add(u, w, q):
-        return {"kind": "insert", "a": at(u), "b": at(w), "p": at(q)}
-
-    def drop(v, before, after):
-        return {"kind": "remove", "at": at(v), "prev": at(before), "next": at(after)}
-
-    case("topology-move", path("polyline", [a, b, c]), topology(move(b, (11, 1))),
-         [piece("polyline", kept(*a), kept(F(11), F(1), b[2]), kept(*c))])
-    case("topology-insert-on-an-area", path("polygon", ring), topology(add(ring[1], ring[2], (10, 5))),
-         [piece("polygon", kept(*ring[0]), kept(*ring[1]), on_segment(ring[1], ring[2], F(1, 2)), kept(*ring[2]),
-                kept(*ring[3]))])
-    case("topology-insert-on-a-line", line(*up), topology(add(up[0], up[1], (F(5, 2), 0))),
-         [piece("polyline", kept(*up[0]), on_segment(*up, F(1, 4)), kept(*up[1]))])
-    case("topology-remove", path("polyline", [a, d, b]), topology(drop(d, a, b)),
-         [piece("polyline", kept(*a), kept(*b))])
-    case("topology-insert-beside-a-missing-z", path("polyline", [a, gap, c]), topology(add(a, gap, (5, 0))),
-         [piece("polyline", kept(*a), on_segment(a, gap, F(1, 2)), kept(*gap), kept(*c))])
-    case("topology-insert-on-a-level-path", path("polyline", lv, level=True), topology(add(lv[0], lv[1], (4, 0))),
-         [piece("polyline", kept(*lv[0]), on_segment(lv[0], lv[1], F(2, 5)), kept(*lv[1]), kept(*lv[2]))])
-    # A neighbour's vertex put off its edge has no Z, as the edited object's (docs/adr/0160 §4).
-    case("topology-insert-off-the-edge", path("polyline", [a, b, c]), topology(add(b, c, (12, 5))),
-         [piece("polyline", kept(*a), kept(*b), made(F(12), F(5), None, None), kept(*c))])
-    case("topology-xy", path("polyline", [flat_a, flat_b, p(10, 10)]), topology(add(flat_a, flat_b, (4, 0))),
-         [piece("polyline", kept(*flat_a), kept(F(4), F(0), None), kept(*flat_b), kept(F(10), F(10), None))])
-
-    # ── Bitişik alan with Topoloji: the new area's corner on the neighbour's edge is added to the neighbour with that
-    # edge's Z there, the neighbour's corner on the new area's edge to the new area with its own Z (decision 50; the
-    # new area's edge's there only where the neighbour has none); on an arc by angle ──
-    new = [p(10, -2, 50), p(20, -2, 60), p(20, 8, 70), p(10, 8, 80)]
-    case("adjoin-corners", path("polygon", ring), {"kind": "adjoin", "area": path("polygon", new)},
-         [piece("polygon", kept(*ring[0]), kept(*ring[1]), on_segment(ring[1], ring[2], F(4, 5)), kept(*ring[2]),
-                kept(*ring[3])),
-          area(*(kept(*v) for v in new), kept(*ring[1]))])
-    # The new area's corner (5, −5) on the half disc's arc, at half its sweep: halfway up by angle.
-    tri = [p(5, -5, 100), p(5, -10, 100), p(15, -10, 100)]
-    case("adjoin-on-an-arc", path("polygon", disc, bulges=[1.0, 0.0]), {"kind": "adjoin", "area": path("polygon", tri)},
-         [piece("polygon", kept(*disc[0]), made(F(5), F(-5), F(4), arc_slope), kept(*disc[1])),
-          area(*(kept(*v) for v in tri))])
-
     # ── Sürdür: the object's vertices keep their Zs; a drawn point is in plan, without one (the drawing's Z is GM-25's,
     # the mixture GM-24's) ──
     case("continue-a-path", path("polyline", [a, b, c]),
@@ -520,13 +469,7 @@ def cases() -> list[dict]:
     # the Z of the first line's edge in the drawing's order; XY line work closes an XY area ──
     g0, g1 = p(0, 0, 10), p(12, 0, 22)
     g2, g3, g4 = p(10, -2, 8), p(10, 10, 20), p(0, 10, 30)
-    case("polygonize-line-work", line(g0, g1),
-         {"kind": "polygonize", "others": [line(g2, g3), line(g3, g4), line(g4, g0)]},
-         [area(kept(*g0), on_segment(g0, g1, F(5, 6)), kept(*g3), kept(*g4))])
     q0, q1, q2, q3 = p(0, 0), p(10, 0), p(10, 10), p(0, 10)
-    case("polygonize-xy-line-work", line(q0, q1),
-         {"kind": "polygonize", "others": [line(q1, q2), line(q2, q3), line(q3, q0)]},
-         [area(kept(*q0), kept(*q1), kept(*q2), kept(*q3))])
 
     # ── Çizginin parçası: a cut takes its edge's Z there, a vertex inside keeps its own; a piece on one straight edge
     # is a line ──
@@ -567,13 +510,7 @@ def cases() -> list[dict]:
     case("far-subtract", path("polygon", far_ring), {"kind": "subtract", "with": path("polygon", far_other)},
          [area(kept(*far_ring[0]), kept(*far_ring[1]), on_segment(far_ring[1], far_ring[2], F(1, 2)),
                kept(*far_other[0]), on_segment(far_ring[2], far_ring[3], F(1, 2)), kept(*far_ring[3]))])
-    case("far-topology-insert", path("polyline", [fa, fb, fc]), topology(add(fb, fc, xy(far(F(41, 4), F(41, 8))))),
-         [piece("polyline", kept(*fa), kept(*fb), on_segment(fb, fc, F(1, 2)), kept(*fc))])
     far_new = [far(10, -2, 1050), far(20, -2, 1060), far(20, 8, 1070), far(10, 8, 1080)]
-    case("far-adjoin", path("polygon", far_ring), {"kind": "adjoin", "area": path("polygon", far_new)},
-         [piece("polygon", kept(*far_ring[0]), kept(*far_ring[1]), on_segment(far_ring[1], far_ring[2], F(4, 5)),
-                kept(*far_ring[2]), kept(*far_ring[3])),
-          area(*(kept(*v) for v in far_new), kept(*far_ring[1]))])
     # A quarter turn about the place (EAST, NORTH): x′ = −y + (E + N), y′ = x + (N − E).
     turn = [0, 1, -1, 0, EAST + NORTH, NORTH - EAST]
     case("far-rotate", path("polyline", [fa, fb, fc]), {"kind": "transform", "m": affine(turn)},

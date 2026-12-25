@@ -1,5 +1,4 @@
-//! Paketle's resource report (docs/adr/1111; plan/cad-advanced.md CAD-ADV-14, AutoCAD eTransmit's report of fonts,
-//! shape files and plot style tables): every typeface, SHX shape file, line type, hatch pattern and plot style the
+//! Paketle's resource report (docs/adr/1111): every typeface, SHX shape file, line type, hatch pattern and plot style the
 //! drawing and its external references draw with, each with how the package has it — built into KentOS, embedded in
 //! the project file, carried only in a reference's source copied under `veri/`, drawn in a substitute face, or missing.
 //! A missing or only-carried one is a `package_resources` warning: nothing is dropped without being said.

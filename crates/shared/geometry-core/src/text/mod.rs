@@ -10,6 +10,7 @@ pub mod face;
 // The fonts folders' families after the tables' faces (docs/adr/9313).
 pub mod face_info;
 pub mod families;
+pub mod fold;
 pub mod font_data;
 pub mod fonts;
 pub mod natural;

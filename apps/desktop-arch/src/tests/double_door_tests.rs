@@ -10,7 +10,6 @@
 use crate::arch::ArchState;
 use crate::arch_ext::*;
 use kentos_commands::{ArchAuditOutcome as O, ArchAuditState as S};
-use kentos_launch::Module;
 use serde_json::{Value, json};
 
 use crate::app::{App, Message};
@@ -37,13 +36,7 @@ fn p(x: f64, y: f64) -> Value {
 
 /// The building with the Hol's outer door `width` wide in two leaves, the first leaf's share `split` (none: halves).
 fn building(width: f64, split: Option<f64>) -> App {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
-        Settings::memory(),
-        Recovery::off(),
-    );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
+    let (mut app, _) = App::start_with(None, Settings::memory(), Recovery::off());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     run(
@@ -143,7 +136,7 @@ fn leaf_said(app: &App) -> (Option<O>, Vec<(Option<S>, String)>) {
 fn a_two_leaf_building_entrance_needs_one_leaf_of_a_metre() {
     let mut app = building(1.8, None);
     let doc = &app.document.as_ref().expect("a drawing").model;
-    let facts = kentos_processing::audit_facts::building::measure(doc).normalized();
+    let facts = kentos_standards::audit_facts::building::measure(doc).normalized();
     let door = facts
         .doors
         .iter()

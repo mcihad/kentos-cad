@@ -2,7 +2,7 @@
 //! part's door, the owner's guard (a write is planned first and executed only as planned, on an unchanged drawing),
 //! steps as one undo step, a read at once, and a host that does not offer a part.
 
-use kentos_commands::{CadWork, DrawingFont, DrawingUnit, Workspace};
+use kentos_commands::{DrawingFont, DrawingUnit};
 use kentos_headless::agent_tools::{self, Guard, Host};
 use kentos_headless::{HeadlessError, NewDrawing, Session};
 use kentos_native_application::registry::{Discipline, discipline_of};
@@ -13,31 +13,9 @@ fn drawing() -> Session {
         name: "Ajan".into(),
         srid: 0,
         plot_scale: 50.0,
-        workspace: Workspace::Cad,
         drawing_font: DrawingFont::Barlow,
-        province: None,
         drawing_unit: Some(DrawingUnit::M),
-        annotation: None,
-        cad_work: Some(CadWork::Architecture),
-        heights: None,
-    })
-    .expect("a drawing")
-}
-
-/// A Harita drawing: İşlemler's tools are a project's module's (docs/adr/9310), and a Mimari drawing runs the two
-/// selections alone.
-fn map_drawing() -> Session {
-    Session::new(&NewDrawing {
-        name: "Ajan".into(),
-        srid: 0,
-        plot_scale: 500.0,
-        workspace: Workspace::Cad,
-        drawing_font: DrawingFont::Arial,
-        province: None,
-        drawing_unit: Some(DrawingUnit::M),
-        annotation: None,
-        cad_work: Some(CadWork::Map),
-        heights: None,
+        building: true,
     })
     .expect("a drawing")
 }
@@ -81,10 +59,7 @@ fn the_catalog_is_found_step_by_step() {
         .iter()
         .filter_map(|p| p["door"].as_str())
         .collect();
-    assert_eq!(
-        doors,
-        ["cad.run", "arch.run", "map.run", "gis.run", "road.run"]
-    );
+    assert_eq!(doors, ["cad.run", "arch.run"]);
     let found = tool(
         &mut s,
         &mut guard,
@@ -102,19 +77,19 @@ fn the_catalog_is_found_step_by_step() {
         (walls["door"].clone(), walls["writes"].clone()),
         (json!("arch.run"), json!(true))
     );
-    let only_gis = tool(
+    let only_arch = tool(
         &mut s,
         &mut guard,
         "catalog.search",
-        json!({ "query": "katman", "part": "gis" }),
+        json!({ "query": "duvar", "part": "arch" }),
     )
-    .expect("gis");
+    .expect("arch");
     assert!(
-        only_gis["commands"]
+        only_arch["commands"]
             .as_array()
             .expect("commands")
             .iter()
-            .all(|c| c["door"] == "gis.run"),
+            .all(|c| c["door"] == "arch.run"),
         "a part narrows the search"
     );
     // A Turkish word finds a command whose id is English: Kapalı alan oluştur by its “alan”.
@@ -390,14 +365,7 @@ fn a_host_that_does_not_offer_a_part_hides_and_refuses_it() {
         !offered.contains(&"arch.run"),
         "a part the host never runs has no door"
     );
-    for name in [
-        "cad.run",
-        "map.run",
-        "gis.run",
-        "road.run",
-        "command.batch",
-        "catalog.search",
-    ] {
+    for name in ["cad.run", "command.batch", "catalog.search"] {
         assert!(offered.contains(&name), "{name}");
     }
     assert_eq!(
@@ -426,15 +394,12 @@ fn an_agent_reads_a_drawing_and_the_catalog_in_one_read() {
         "{}",
         seen["layers"]
     );
-    assert_eq!(
-        seen["doors"],
-        json!(["cad.run", "arch.run", "map.run", "gis.run", "road.run"])
-    );
+    assert_eq!(seen["doors"], json!(["cad.run", "arch.run"]));
     let mut host = WithoutArchitecture(&mut s);
     let seen = agent_tools::overview(&mut host).expect("the overview");
     assert_eq!(
         seen["doors"],
-        json!(["cad.run", "map.run", "gis.run", "road.run"]),
+        json!(["cad.run"]),
         "a door the host never opens is not offered"
     );
     let parts = agent_tools::every_category();
@@ -444,10 +409,7 @@ fn an_agent_reads_a_drawing_and_the_catalog_in_one_read() {
         .iter()
         .filter_map(|p| p["door"].as_str())
         .collect();
-    assert_eq!(
-        doors,
-        ["cad.run", "arch.run", "map.run", "gis.run", "road.run"]
-    );
+    assert_eq!(doors, ["cad.run", "arch.run"]);
 }
 
 /// A tool call in words for the person watching (docs/adr/8056 §4): the command's Turkish title and the call's mode,
@@ -488,22 +450,6 @@ fn a_tool_call_reads_in_words() {
         "Toplu yazma · 3 adım · plan"
     );
     assert_eq!(words("scene.entities", json!({})), "Nesneler");
-    // An İşlemler run by its tool, a model written for the run by its name and steps (docs/adr/8057 §108).
-    assert_eq!(
-        words(
-            "processing.run",
-            json!({ "input": { "tool": "geometry.buffer" }, "mode": "plan" })
-        ),
-        "İşlem aracını çalıştır · geometry.buffer · plan"
-    );
-    assert_eq!(
-        words(
-            "processing.run",
-            json!({ "input": { "tool": "model:", "model": { "id": "tb", "label": "Tampon ve birleştir",
-                "steps": [{}, {}] } }, "mode": "execute", "planId": "p" })
-        ),
-        "İşlem aracını çalıştır · model “Tampon ve birleştir”, 2 adım · yazma"
-    );
 }
 
 #[test]
@@ -514,7 +460,6 @@ fn every_tool_is_listed_with_its_schema() {
         "scene.entities",
         "catalog.search",
         "cad.run",
-        "road.run",
         "command.batch",
     ] {
         assert!(names.contains(&name), "{name}");
@@ -527,17 +472,17 @@ fn every_tool_is_listed_with_its_schema() {
 }
 
 #[test]
-fn the_checks_and_the_processing_tools_have_doors_of_their_own() {
+fn the_checks_have_doors_of_their_own() {
     let mut s = drawing();
     let mut guard = Guard::new();
     let providers = tool(&mut s, &mut guard, "audit.list_providers", json!({})).expect("providers");
     let list = providers["providers"].as_array().expect("providers");
-    let topology = list
+    let drawing = list
         .iter()
-        .find(|p| p["command"] == "cad.topology.check")
-        .expect("Topoloji denetimi");
+        .find(|p| p["command"] == "cad.drawing.audit")
+        .expect("Çizim denetimi");
     assert_eq!(
-        topology["repair"], "cad.topology.repair",
+        drawing["repair"], "cad.drawing.repair",
         "a check names the repair of its findings"
     );
     assert!(
@@ -555,192 +500,18 @@ fn the_checks_and_the_processing_tools_have_doors_of_their_own() {
         &mut s,
         &mut guard,
         "audit.apply_fix",
-        json!({ "command": "cad.topology.check", "input": {} }),
+        json!({ "command": "cad.arch.audit", "input": {} }),
     );
     assert_eq!(code(not_a_repair), "wrong_tool");
-    let tools = tool(&mut s, &mut guard, "processing.list", json!({})).expect("İşlemler's tools");
-    assert_eq!(tools["status"], "completed", "{tools}");
-    let first = tools
-        .pointer("/output/tools/0/id")
-        .and_then(Value::as_str)
-        .expect("a tool with an id")
-        .to_owned();
-    let described = tool(
-        &mut s,
-        &mut guard,
-        "processing.describe",
-        json!({ "tool": first }),
-    )
-    .expect("described");
-    assert_eq!(described["id"], first.as_str());
-    let unplanned = tool(
-        &mut s,
-        &mut guard,
-        "processing.run",
-        json!({ "input": { "tool": first }, "mode": "execute" }),
-    );
-    assert_eq!(
-        code(unplanned),
-        "plan_required",
-        "a processing run writes: planned first"
-    );
 }
 
-/// İşlemler's list as an agent reads it first (docs/adr/8057 §108): an index of ids, names, categories and first
-/// sentences, without parameters (`processing.describe` gives a tool's); `query` narrows it. The whole list with every
-/// parameter stopped a real agent at 90 900 of its 80 000 tokens before it ran anything.
-#[test]
-fn the_processing_list_is_an_index_an_agent_can_afford() {
-    let mut s = map_drawing();
-    let mut guard = Guard::new();
-    let all = tool(&mut s, &mut guard, "processing.list", json!({})).expect("the index");
-    let tools = all
-        .pointer("/output/tools")
-        .and_then(Value::as_array)
-        .expect("tools");
-    let size = all.to_string().len();
-    assert!(
-        tools.iter().all(|t| t.get("parameters").is_none()
-            && t["id"].is_string()
-            && t["label"].is_string())
-    );
-    // 157 tools: 35 102 bytes as one index, the whole list 274 957 (17 Nov); a page of 50 (§114). A Harita drawing
-    // lists Harita's (docs/adr/9310).
-    assert_eq!(tools.len(), 50);
-    assert!(size < 16_000, "{size} bytes for a page");
-    // Paged to its end by next.offset: every tool once.
-    let total = all["total"].as_u64().expect("its total") as usize;
-    let mut seen: Vec<String> = Vec::new();
-    let mut page = all.clone();
-    loop {
-        seen.extend(
-            page.pointer("/output/tools")
-                .and_then(Value::as_array)
-                .expect("tools")
-                .iter()
-                .filter_map(|t| t["id"].as_str().map(str::to_owned)),
-        );
-        let Some(next) = page["next"]["offset"].as_u64() else {
-            break;
-        };
-        page = tool(
-            &mut s,
-            &mut guard,
-            "processing.list",
-            json!({ "offset": next }),
-        )
-        .expect("a page");
-    }
-    assert_eq!(seen.len(), total);
-    seen.sort();
-    seen.dedup();
-    assert_eq!(seen.len(), total, "each tool once");
-    let tools = all
-        .pointer("/output/tools")
-        .and_then(Value::as_array)
-        .expect("tools");
-    let narrowed = tool(
-        &mut s,
-        &mut guard,
-        "processing.list",
-        json!({ "query": "tampon" }),
-    )
-    .expect("narrowed");
-    let ids: Vec<&str> = narrowed
-        .pointer("/output/tools")
-        .and_then(Value::as_array)
-        .expect("tools")
-        .iter()
-        .filter_map(|t| t["id"].as_str())
-        .collect();
-    assert!(ids.contains(&"geometry.buffer"), "{ids:?}");
-    assert!(ids.len() < tools.len());
-    // Its parameters come with processing.describe.
-    let described = tool(
-        &mut s,
-        &mut guard,
-        "processing.describe",
-        json!({ "tool": "geometry.buffer" }),
-    )
-    .expect("described");
-    assert!(
-        described["parameters"]
-            .as_array()
-            .is_some_and(|p| !p.is_empty())
-    );
-    // And its outputs, which a model's later step is wired to by name.
-    assert_eq!(described["outputs"][0]["name"], "buffers", "{described:#}");
-    assert_eq!(described["outputs"][0]["kind"], "features");
-    // Words of two tools: each word's tools.
-    let both = tool(
-        &mut s,
-        &mut guard,
-        "processing.list",
-        json!({ "query": "tampon birleştir" }),
-    )
-    .expect("both");
-    let ids: Vec<&str> = both
-        .pointer("/output/tools")
-        .and_then(Value::as_array)
-        .expect("tools")
-        .iter()
-        .filter_map(|t| t["id"].as_str())
-        .collect();
-    assert!(
-        ids.contains(&"geometry.buffer") && ids.contains(&"geometry.dissolve"),
-        "{ids:?}"
-    );
-    assert!(
-        both["note"]
-            .as_str()
-            .is_some_and(|n| n.contains("her sözcüğün")),
-        "{both}"
-    );
-    // Nothing found says what to do.
-    let none = tool(
-        &mut s,
-        &mut guard,
-        "processing.list",
-        json!({ "query": "zzqx" }),
-    )
-    .expect("an answer");
-    assert!(
-        none["note"]
-            .as_str()
-            .is_some_and(|n| n.contains("başka bir sözcükle")),
-        "{none}"
-    );
-    assert_eq!(
-        agent_tools::call_words("processing.list", &json!({ "query": "tampon" })),
-        "İşlem araçları · “tampon”"
-    );
-}
-
-/// The common catalog (docs/adr/8057 §109, PY-AI-01): a search finds İşlemler's tools and the answers' codes beside
-/// the commands, each saying what to call next; a code is described by what it means; the installed extensions are
+/// The common catalog (docs/adr/8057 §109, PY-AI-01): a search finds the answers' codes beside the commands,
+/// each saying what to call next; a code is described by what it means; the installed extensions are
 /// the desktop's, which a drawing of the server's own says.
 #[test]
-fn the_common_catalog_finds_tools_and_codes_and_says_what_next() {
-    let mut s = map_drawing();
+fn the_common_catalog_finds_codes_and_says_what_next() {
+    let mut s = drawing();
     let mut guard = Guard::new();
-    let found = tool(
-        &mut s,
-        &mut guard,
-        "catalog.search",
-        json!({ "query": "tampon" }),
-    )
-    .expect("found");
-    let buffer = found["others"]
-        .as_array()
-        .expect("others")
-        .iter()
-        .find(|o| o["id"] == "geometry.buffer")
-        .unwrap_or_else(|| panic!("{found:#}"));
-    assert_eq!(
-        (buffer["kind"].as_str(), buffer["next"].as_str()),
-        (Some("tool"), Some("processing.describe"))
-    );
-    assert!(found["othersTotal"].as_u64().is_some_and(|n| n >= 1));
     // A code written as one is found first, and described.
     let code = tool(
         &mut s,
@@ -847,7 +618,7 @@ fn code_of(answer: Result<Value, HeadlessError>) -> String {
 
 #[test]
 fn an_agent_verifies_an_extensions_folder_before_packing_it() {
-    // plan/eklenti.md ADIM 21 (docs/adr/8057 §18): `extension.verify` reads a working folder without running it; each
+    // docs/adr/8057 §18: `extension.verify` reads a working folder without running it; each
     // finding says its file, its line and what to write.
     let mut s = drawing();
     let mut guard = Guard::new();
@@ -891,33 +662,6 @@ fn an_agent_verifies_an_extensions_folder_before_packing_it() {
             .contains("@ext.audit(\"yapi-no\")")
     );
     std::fs::write(&logic, text).unwrap();
-    // An İşlemler tool KentOS's processing would not make: said here as the install review says it (an agent's
-    // package passed and was refused at Kur, 15 November 2026).
-    let descriptor = copy.join("tools/taks.tool.json");
-    let tool = std::fs::read_to_string(&descriptor).unwrap();
-    std::fs::write(
-        &descriptor,
-        tool.replace("\"sinkParameter\": \"cikti\"", "\"sinkParameter\": null"),
-    )
-    .unwrap();
-    let answer = agent_tools::call(
-        &mut s,
-        &mut guard,
-        "extension.verify",
-        &json!({ "path": copy.to_string_lossy() }),
-    )
-    .unwrap();
-    assert_eq!(answer["valid"], false, "{answer:#}");
-    let problem = &answer["problems"][0];
-    assert_eq!(problem["code"], "tool_descriptor");
-    assert_eq!(problem["file"], "tools/taks.tool.json");
-    assert!(
-        problem["message"]
-            .as_str()
-            .unwrap()
-            .contains("sinkParameter"),
-        "{problem}"
-    );
     let _ = std::fs::remove_dir_all(&copy);
 }
 
@@ -946,7 +690,7 @@ fn an_agent_gets_a_blueprint_that_verifies() {
         &mut guard,
         "extension.blueprint",
         &json!({ "id": "tr.ornek.mezarlik", "name": "Mezarlık bilgi",
-                 "contributions": ["command", "processing", "audit", "expression", "mapTool"] }),
+                 "contributions": ["command", "audit", "mapTool", "panel"] }),
     )
     .unwrap();
     let files = answer["files"].as_object().expect("files");
@@ -1038,12 +782,12 @@ fn an_agent_reads_the_sdk_before_writing_an_extension() {
     let mut guard = Guard::new();
     let pack = agent_tools::call(&mut s, &mut guard, "extension.sdk", &json!({})).unwrap();
     assert_eq!(pack["format"], "kentos.ai-kek-pack");
-    assert!(pack["guide"].as_str().unwrap().contains("@ext.processing"));
+    assert!(pack["guide"].as_str().unwrap().contains("@ext.audit"));
     assert!(
         pack["api"]["stub"]
             .as_str()
             .unwrap()
-            .contains("class ProcessingContext(CommandContext):")
+            .contains("class CommandContext")
     );
     // The working example is a part of its own; the pack names its files and says how.
     assert!(pack["example"]["how"].is_string());
@@ -1155,27 +899,12 @@ fn an_agent_writes_an_extension_in_its_workshop_and_opens_it_for_review() {
             "extension.workshop.review",
             "extension.workshop.reload",
             "extension.workshop.preview",
-            "extension.workshop.submit",
             "extension.workshop.trial"
         ]
     );
     let call = |host: &mut WithWorkshop, guard: &mut Guard, name: &str, args: Value| {
         agent_tools::call(host, guard, name, &args)
     };
-    // docs/adr/8057 §107: a host that cannot open the user's Kataloğa gönder window says where it can be opened.
-    let refused = call(
-        &mut host,
-        &mut guard,
-        "extension.workshop.submit",
-        json!({ "id": "tr.ornek.mezarlik" }),
-    )
-    .unwrap_err();
-    assert_eq!(refused.code, "not_offered");
-    assert!(
-        refused.message.contains("desktop.attach"),
-        "{}",
-        refused.message
-    );
     // The next step a host with a workshop is told: write there, not to a folder of the user's.
     let told = call(
         &mut host,
@@ -1429,7 +1158,7 @@ impl Host for AuditingDesktop {
         match method {
             "audits" => Ok(json!({ "rules": [{ "rule": RULE, "title": "Yapı numarası",
                 "extension": { "id": "tr.ornek.vitrin", "name": "Eklenti Vitrini", "version": "1.0.19" },
-                "program": "cbs", "ready": true, "why": null }] })),
+                "program": "mimari", "ready": true, "why": null }] })),
             "audit" if params["rule"] == RULE => Ok(json!({ "status": "running", "rule": RULE })),
             "audit" => Err(HeadlessError::new("unknown_rule", "Böyle bir denetim yok.")),
             "audit_report" => {
@@ -1491,7 +1220,7 @@ fn an_extensions_audit_rule_runs_through_the_agents_checks() {
             .as_array()
             .unwrap()
             .iter()
-            .any(|p| p["command"] == "cad.topology.check"),
+            .any(|p| p["command"] == "cad.drawing.audit"),
         "the built-in checks stay"
     );
     // Described as what it is: no input, run by audit.run (an agent describes before it runs).
@@ -1681,222 +1410,5 @@ fn an_agents_workshop_reaches_the_desktop_on_its_link() {
     assert!(
         matches!(&refused, Err(e) if e.code == "not_offered"),
         "{refused:?}"
-    );
-}
-
-/// A desktop whose jobs end at the second look (docs/adr/8057 §27): what it was asked, a plan's id from its plan job.
-struct JobDesktop {
-    asked: Vec<(String, Value)>,
-    looks: usize,
-    later: bool,
-}
-
-impl Host for JobDesktop {
-    fn request(&mut self, method: &str, params: &Value) -> Result<Value, HeadlessError> {
-        self.asked.push((method.to_owned(), params.clone()));
-        match method {
-            "summary" => Ok(json!({ "revision": "7" })),
-            "start" => Ok(
-                json!({ "id": format!("is-{}", self.asked.len()), "command": params["command"], "phase": "computing" }),
-            ),
-            "job" => {
-                self.looks += 1;
-                if self.looks % 2 == 1 {
-                    return Ok(
-                        json!({ "id": params["id"], "command": "cad.processing.run", "phase": "computing" }),
-                    );
-                }
-                let plan = self
-                    .asked
-                    .iter()
-                    .rev()
-                    .find(|(m, _)| m == "start")
-                    .is_some_and(|(_, p)| p["op"] == "plan");
-                let answer = if plan {
-                    json!({ "status": "completed", "planId": "plan-taks" })
-                } else {
-                    json!({ "status": "completed", "call": 12 })
-                };
-                Ok(
-                    json!({ "id": params["id"], "command": "cad.processing.run", "phase": "done", "answer": answer }),
-                )
-            }
-            _ => Err(HeadlessError::new("unknown_method", method.to_owned())),
-        }
-    }
-
-    fn job_wait(&mut self, long: &agent_tools::LongCall) -> Result<Option<Value>, HeadlessError> {
-        if self.later {
-            return Ok(None);
-        }
-        loop {
-            let status = self.request("job", &json!({ "id": long.job }))?;
-            if let Some(answer) = agent_tools::job_answer(&status) {
-                return Ok(Some(answer));
-            }
-        }
-    }
-}
-
-#[test]
-fn an_extensions_python_tool_is_planned_and_run_as_jobs() {
-    // docs/adr/8057 §27: a processing run of an extension's tool computes Python in its plan and its execution: both go
-    // as jobs (start, then job), the plan remembered by the guard and executed as planned; a host that answers later
-    // gets "running" and remembers the plan when the job ends (finish_long).
-    let input = json!({ "tool": "ext.tr.ornek.vitrin.taks", "parameters": {} });
-    let mut desktop = JobDesktop {
-        asked: Vec::new(),
-        looks: 0,
-        later: false,
-    };
-    let mut guard = Guard::new();
-    let plan = agent_tools::call(
-        &mut desktop,
-        &mut guard,
-        "processing.run",
-        &json!({ "input": input, "mode": "plan" }),
-    )
-    .unwrap();
-    assert_eq!(plan["planId"], "plan-taks", "{plan:#}");
-    assert!(
-        plan["next"]
-            .as_str()
-            .is_some_and(|n| n.contains("plan-taks"))
-    );
-    let started: Vec<&Value> = desktop
-        .asked
-        .iter()
-        .filter(|(m, _)| m == "start")
-        .map(|(_, p)| p)
-        .collect();
-    assert_eq!(started[0]["op"], "plan");
-    assert!(
-        desktop.asked.iter().all(|(m, _)| m != "call"),
-        "nothing called on the host's thread"
-    );
-    let done = agent_tools::call(
-        &mut desktop,
-        &mut guard,
-        "processing.run",
-        &json!({ "input": input, "mode": "execute", "planId": "plan-taks" }),
-    )
-    .unwrap();
-    assert_eq!(done["call"], 12, "{done:#}");
-    let started: Vec<&Value> = desktop
-        .asked
-        .iter()
-        .filter(|(m, _)| m == "start")
-        .map(|(_, p)| p)
-        .collect();
-    assert_eq!(started[1]["op"], "execute");
-    assert_eq!(
-        started[1]["expected"],
-        json!({ "plan": "plan-taks", "revision": "7" })
-    );
-    // A host that answers when the job ends: "running" now, the plan remembered by finish_long.
-    let mut later = JobDesktop {
-        asked: Vec::new(),
-        looks: 0,
-        later: true,
-    };
-    let mut guard = Guard::new();
-    let running = agent_tools::call(
-        &mut later,
-        &mut guard,
-        "processing.run",
-        &json!({ "input": input, "mode": "plan" }),
-    )
-    .unwrap();
-    assert_eq!(running["status"], "running", "{running:#}");
-    let job = running["job"].as_str().unwrap().to_owned();
-    let long = agent_tools::LongCall {
-        job,
-        command: "cad.processing.run".into(),
-        input: input.clone(),
-        revision: "7".into(),
-        plan: true,
-    };
-    let answered = agent_tools::finish_long(
-        &mut guard,
-        &long,
-        json!({ "status": "completed", "planId": "plan-sonra" }),
-    )
-    .unwrap();
-    assert!(
-        answered["next"]
-            .as_str()
-            .is_some_and(|n| n.contains("plan-sonra"))
-    );
-    // The remembered plan executes (the guard would refuse an unknown one).
-    later.later = false;
-    let done = agent_tools::call(
-        &mut later,
-        &mut guard,
-        "processing.run",
-        &json!({ "input": input, "mode": "execute", "planId": "plan-sonra" }),
-    );
-    assert!(done.is_ok(), "{done:?}");
-    // A built-in tool is still called directly.
-    assert!(!agent_tools::LongCall::is_long_for_test(
-        "cad.processing.run",
-        &json!({ "tool": "convert.toPoints" })
-    ));
-}
-
-#[test]
-fn a_processing_run_that_makes_a_layer_executes_as_planned() {
-    // An agent's İşlemler run that makes a new layer (docs/adr/8057 §27): planned, then executed as planned. The new
-    // layer's derivation says when the tool ran (to the millisecond); plan and execution compute the run at two
-    // moments, and the plan's id took that moment in: every such execution was refused (`plan_changed`), whatever the
-    // tool (found running Vitrin's TAKS tool from Asistan in a real window).
-    let mut s = map_drawing();
-    let mut guard = Guard::new();
-    let input = area(&s, 0.0);
-    let plan = tool(
-        &mut s,
-        &mut guard,
-        "cad.run",
-        json!({ "command": "cad.polygon.create", "input": input }),
-    )
-    .unwrap();
-    let plan = plan["planId"].as_str().unwrap().to_owned();
-    tool(
-        &mut s,
-        &mut guard,
-        "cad.run",
-        json!({ "command": "cad.polygon.create", "input": input, "mode": "execute", "planId": plan }),
-    )
-    .unwrap();
-    let run =
-        json!({ "tool": "annotation.edgeLengths", "parameters": { "input": { "scope": "all" } } });
-    let planned = tool(
-        &mut s,
-        &mut guard,
-        "processing.run",
-        json!({ "input": run, "mode": "plan" }),
-    )
-    .unwrap();
-    let plan = planned["planId"]
-        .as_str()
-        .unwrap_or_else(|| panic!("{planned:#}"))
-        .to_owned();
-    // The execution computes the run at another moment.
-    std::thread::sleep(std::time::Duration::from_millis(15));
-    let done = tool(
-        &mut s,
-        &mut guard,
-        "processing.run",
-        json!({ "input": run, "mode": "execute", "planId": plan }),
-    )
-    .unwrap();
-    assert_eq!(done["status"], "completed", "{done:#}");
-    assert_eq!(
-        done["output"]["layers"],
-        json!(["islem-kenar-olculeri"]),
-        "the new layer: {done:#}"
-    );
-    assert_eq!(
-        done["output"]["outputs"]["count"], 4,
-        "four edges written: {done:#}"
     );
 }

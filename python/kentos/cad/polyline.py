@@ -32,7 +32,6 @@ class _PolylineCreate(LocalCommand[PolylineCreate, PolylineCreated, PolylinePlan
     uzunluğunda; kâğıdın çizgi kalınlığı (lineWeight) ayrıdır. Katman girdide açıkça
     verilir: kilitli katmana yazılmaz, gizli katmana uyarıyla yazılır. expectedRevision
     verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
-    Yerel çizim izin istemez; bulut projesine değişiklik project.changes ile gider.
     """
     __slots__ = ()
     id = "cad.polyline.create"
@@ -69,8 +68,7 @@ class _PolylineCreate(LocalCommand[PolylineCreate, PolylineCreated, PolylinePlan
         başına başlangıç ve bitiş genişliğidir, çizimin uzunluğunda; kâğıdın çizgi kalınlığı
         (lineWeight) ayrıdır. Katman girdide açıkça verilir: kilitli katmana yazılmaz, gizli
         katmana uyarıyla yazılır. expectedRevision verilmişse ve çizim o sürümde değilse
-        hiçbir şey yazılmaz, sonuç conflict olur. Yerel çizim izin istemez; bulut projesine
-        değişiklik project.changes ile gider.
+        hiçbir şey yazılmaz, sonuç conflict olur.
 
         Args:
             doc: The drawing it works on.
@@ -78,7 +76,7 @@ class _PolylineCreate(LocalCommand[PolylineCreate, PolylineCreated, PolylinePlan
             pts: Its points in order: x east (Y), y north (X), z up, in the project's units
                 (m), float64. At least 2. A polyline with Zs gives every point a finite `z`, one without gives none
                 (docs/adr/9407 §1, decision 35). Unit: length.
-            attrs: GIS attributes, text in v1. Absent: none.
+            attrs: Attributes, text in v1. Absent: none.
             bulges: One bulge per edge (`pts[i]` → `pts[i + 1]`, and a closed line's last
                 point back to its first), so one fewer than the points, or as many on
                 a closed line: tan(θ/4) of the edge's included angle, positive

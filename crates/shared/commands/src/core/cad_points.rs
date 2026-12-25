@@ -1,4 +1,4 @@
-//! The point constructions of the product command catalog (docs/adr/0270; plan/cad.md CAD-INPUT-06): the places
+//! The point constructions of the product command catalog (docs/adr/0270): the places
 //! the drafting aids give a click (İki nokta ortası, Uzantı, Paralel, Nesne izleme, a polar point, a distance
 //! along) asked for by what they are made of, so that Python and an agent take the same point the tools take
 //! without working the geometry out themselves. It writes nothing.

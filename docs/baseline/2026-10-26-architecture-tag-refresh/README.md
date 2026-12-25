@@ -1,6 +1,6 @@
 # Toplu etikette Koru / Yenile — 26 Ekim 2026
 
-[ADR0691](../../adr/0691-bulk-tag-refresh.md), ARCH-SPACE-02.
+[ADR0691](../../adr/mimari-mahal-ruhsat.md), ARCH-SPACE-02.
 Durum: Koru/Yenile işlev dilimi kabul edildi; genel mimari kabulü değildir.
 
 ## Davranış
@@ -43,7 +43,7 @@ Başarısız denemeler de korunur ve başarı sayılmaz:
   yapıldı; yeniden açılan cevapta kalan aynı test yardımcı hatası da
   giderildi. Ham iki başarısız takım ve başarılı odak testi saklanır.
 - İlk Python tekrar/Undo beklentisi istek makbuzunun da kaybolacağını
-  varsaydı. Mevcut [ADR0253 §6](../../adr/0253-command-protocol.md) protokolü makbuzu `undone` olarak saklar; gerçek
+  varsaydı. Mevcut [ADR0253 §6](../../adr/komutlar.md) protokolü makbuzu `undone` olarak saklar; gerçek
   bağımsız okumada yalnız `requests` değişiyordu. Test bütün modelin eski
   halini, makbuzun tek kayıt kalmasını ve yalnız durum değişmesini tam
   karşılaştırır; Redo yürütülmüş dosyanın tamamına bayt özdeş döner.

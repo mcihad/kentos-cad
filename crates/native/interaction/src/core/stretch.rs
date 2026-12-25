@@ -7,7 +7,7 @@
 //!   left out with a warning, and with none left it says so and asks for the
 //!   window again;
 //! - a base point, then the target: clicked (object snaps; ortho and polar
-//!   tracking from the base) or typed (`@dY,dX` from the base).
+//!   tracking from the base) or typed (`@dX,dY` from the base).
 //!
 //! The product command `cad.entities.stretch` does the work (docs/adr/0254
 //! §2): the window's objects ([`stretch::objects_in`]), the objects as they
@@ -26,7 +26,7 @@
 //! colour (the plan's `dependents`, docs/adr/0297 §3); the document's copy
 //! the plan follows them on is kept while the drawing stays as it is.
 
-use kentos_commands::{CommandResult, EntitiesStretch, StretchTopology, StretchWindow, codes};
+use kentos_commands::{CommandResult, EntitiesStretch, StretchWindow, codes};
 use kentos_domain::Slot;
 use kentos_geometry_core::geometry::{Bounds, dist};
 use kentos_geometry_core::tools::point_input::Tracking;
@@ -125,10 +125,6 @@ impl Stretch {
             dx,
             dy,
             uids,
-            topology: cx.draft.topology.then_some(StretchTopology {
-                points: cx.draft.topology_points,
-                stop_on_locked: cx.draft.topology_stop_on_locked,
-            }),
             expected_revision: None,
         }
     }
@@ -233,15 +229,6 @@ impl Stretch {
                     ),
                 );
             }
-            if !out.followed.is_empty() {
-                cx.say(
-                    Level::Info,
-                    format!(
-                        "Topolojik düzenleme: {} komşu nesne de değişti.",
-                        out.followed.len()
-                    ),
-                );
-            }
             Self::say_warnings(warnings, cx);
         }
         self.done = true;
@@ -288,12 +275,7 @@ impl Stretch {
         else {
             return;
         };
-        for e in output
-            .stretched
-            .iter()
-            .chain(&output.followed)
-            .take(MAX_GHOSTS)
-        {
+        for e in output.stretched.iter().take(MAX_GHOSTS) {
             let outline = Outline::of(&shape(e), Some(GHOST_DASH), 1.0, Tone::Accent);
             self.ghosts.extend(outline.strokes);
             self.marks.extend(outline.marks);
@@ -343,7 +325,7 @@ impl Tool for Stretch {
                 LABEL,
                 format!("{} nesne için temel noktayı belirtin", self.targets),
             ),
-            Stage::Target => Prompt::new(LABEL, "hedef noktayı belirtin ya da @dY,dX yazın"),
+            Stage::Target => Prompt::new(LABEL, "hedef noktayı belirtin ya da @dX,dY yazın"),
         }
     }
 

@@ -1,7 +1,6 @@
 //! A pattern tile's SVG marks as a program the tile shader draws them from (plan/render.md RM-11, docs/adr/9239).
 //!
-//! A pattern fill whose marks are SVG pictures (BÖHHBÜY's olive grove, marsh, rose garden and five more of its 30
-//! patterns) is drawn from one atlas tile: its marks rasterized into a bitmap at most [`TILE_WIDE_PX`] wide
+//! A pattern fill whose marks are SVG pictures (an olive grove's sprigs, a marsh's reeds) is drawn from one atlas tile: its marks rasterized into a bitmap at most [`TILE_WIDE_PX`] wide
 //! (`styled/atlas.rs`), repeated over the area by the tile shader (`tileFs`). Close up the tile is magnified and the
 //! marks' edges turn soft and stepped, as a marker's SVG did before docs/adr/9208.
 //!
@@ -396,7 +395,7 @@ mod tests {
 
     /// An L of two bars in a 20 × 10 picture's top left: no turn or mirror of it looks the same.
     const ELL: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" width="20" height="10"><path d="M1 1 H9 V3 H3 V8 H1 Z" fill="#336699"/></svg>"##;
-    /// A round-capped stroke, as BÖHHBÜY's pictograms are drawn.
+    /// A round-capped stroke, as pictograms are drawn.
     const SPRIG: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><path fill="none" stroke="#000000" stroke-width="5.56" stroke-linecap="round" stroke-linejoin="round" d="M50 91.67L50 36.11M50 36.11Q22.22 34.72 25 8.33Q47.22 9.72 50 36.11Z"/></svg>"##;
 
     fn mark(svg: &str, size: [f64; 2], w: f64, offset: [f64; 2], rotation: f64) -> TileMark {
@@ -523,7 +522,7 @@ mod tests {
 
     #[test]
     fn the_program_takes_over_where_a_mark_or_the_tile_outgrows_its_bitmap() {
-        // BÖHHBÜY's olive grove: a 3.6 mm sprig in a staggered 10 mm tile, 1:1000. The sprig reaches 128 px first.
+        // An olive grove: a 3.6 mm sprig in a staggered 10 mm tile, 1:1000. The sprig reaches 128 px first.
         let olive = tile(
             vec![mark(SPRIG, [100.0, 100.0], 0.36, [0.0, 0.0], 0.0)],
             2.0,

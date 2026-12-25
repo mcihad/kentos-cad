@@ -1,4 +1,4 @@
-//! `kentos`: KentOS's command line (plan/eklenti.md ADIM 16, D2). Its first commands are the extension package's:
+//! `kentos`: KentOS's command line. Its first commands are the extension package's:
 //!
 //! ```text
 //! kentos kek inspect <paket.kek> [--json]
@@ -52,8 +52,8 @@ const USAGE: &str = "Kullanım:
                                                     kilidinden hazırlar; örneklerini ve tests/ sınamalarını
                                                     (unittest) pencere açmadan çalıştırır (sürekli tümleştirmenin
                                                     komutu; çıkış 0 geçti, 1 kaldı, 2 sınanamadı)
-  kentos kek new <klasör> --id <kimlik> --name <ad> [--summary <cümle>] [--module cbs|harita|mimari|yol]
-                 [--utility] [--with command,processing,audit,expression,mapTool,schema,panel,form]
+  kentos kek new <klasör> --id <kimlik> --name <ad> [--summary <cümle>]
+                 [--utility] [--with command,audit,mapTool,panel]
                                                     doğrulamadan geçen bir eklenti iskeleti yazar
   kentos kek sdk [--part <bölüm>] [--json] [--text] eklenti yazma rehberi ve kentos.ext imzaları (--json: paketin
                                                     tamamı, ajanların kentos://sdk/ai-kek-pack'i; --text: tamamı tek
@@ -235,7 +235,7 @@ fn read_folder(root: &Path) -> Result<Folder, String> {
     Ok((files, not_read))
 }
 
-/// `kek sdk` (plan/eklenti.md ADIM 21, docs/adr/8057 §20): the guide and `kentos.ext`'s signatures to read, or the
+/// `kek sdk` (docs/adr/8057 §20): the guide and `kentos.ext`'s signatures to read, or the
 /// pack (`--json`) or one part of it as an agent reads it.
 fn sdk(part: Option<&str>, json: bool) -> ExitCode {
     use kentos_extensions::sdk_pack::{EXT_STUB, GUIDE, PARTS, sdk_part};
@@ -267,7 +267,7 @@ fn sdk(part: Option<&str>, json: bool) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-/// `kek new` (plan/eklenti.md ADIM 21, docs/adr/8057 §19): a new extension's working folder from
+/// `kek new` (docs/adr/8057 §19): a new extension's working folder from
 /// `kentos_extensions::blueprint`, written into an empty or new folder; nothing is overwritten.
 fn new_folder(folder: &Path, args: &[&str]) -> ExitCode {
     use kentos_extensions::blueprint::{Ask, Contribution, blueprint};
@@ -278,9 +278,7 @@ fn new_folder(folder: &Path, args: &[&str]) -> ExitCode {
     while i < args.len() {
         match args[i] {
             "--utility" => utility = true,
-            flag @ ("--id" | "--name" | "--summary" | "--module" | "--with")
-                if i + 1 < args.len() =>
-            {
+            flag @ ("--id" | "--name" | "--summary" | "--with") if i + 1 < args.len() => {
                 flags.insert(flag, args[i + 1]);
                 i += 1;
             }
@@ -291,24 +289,13 @@ fn new_folder(folder: &Path, args: &[&str]) -> ExitCode {
     let (Some(id), Some(name)) = (flags.get("--id"), flags.get("--name")) else {
         return fail(format!("--id ve --name gerekli.\n{USAGE}"));
     };
-    let module = match flags.get("--module").copied().unwrap_or("cbs") {
-        "cbs" => Module::Cbs,
-        "harita" => Module::Harita,
-        "mimari" => Module::Mimari,
-        "yol" => Module::Yol,
-        other => {
-            return fail(format!(
-                "“{other}” bir program değil: cbs, harita, mimari ya da yol."
-            ));
-        }
-    };
     let mut contributions = Vec::new();
     for word in flags.get("--with").copied().unwrap_or("command").split(',') {
         match Contribution::parse(word.trim()) {
             Some(c) => contributions.push(c),
             None => {
                 return fail(format!(
-                    "“{word}” bir katkı değil: command, processing, audit, expression, mapTool, schema, panel, form."
+                    "“{word}” bir katkı değil: command, audit, mapTool, panel."
                 ));
             }
         }
@@ -320,7 +307,7 @@ fn new_folder(folder: &Path, args: &[&str]) -> ExitCode {
             .get("--summary")
             .map_or_else(|| format!("{name} eklentisi."), |s| (*s).to_owned()),
         vertical: !utility,
-        module,
+        module: Module::Mimari,
         contributions,
     };
     let files = match blueprint(&ask) {
@@ -364,13 +351,9 @@ fn new_folder(folder: &Path, args: &[&str]) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-/// A working folder verified as the agents' `extension.verify` verifies it: the package's gates, and the İşlemler
-/// tools' descriptors whole, as KentOS's processing reads them (docs/adr/8057 §24, §74).
+/// A working folder verified as the agents' `extension.verify` verifies it: the package's gates (docs/adr/8057 §24).
 fn verified(files: &BTreeMap<String, Vec<u8>>) -> kentos_extensions::Verification {
-    let mut v = kentos_extensions::verify(files, &Limits::default());
-    v.problems =
-        kentos_headless::agent_tools::with_tool_problems(v.manifest.as_ref(), files, &v.problems);
-    v
+    kentos_extensions::verify(files, &Limits::default())
 }
 
 /// A verification's problems and warnings, each with its file and place.
@@ -397,7 +380,7 @@ fn print_placed(v: &kentos_extensions::Verification) {
     }
 }
 
-/// `kek verify` (plan/eklenti.md ADIM 21, docs/adr/8057 §18): the folder through the package's gates and its Python's
+/// `kek verify` (docs/adr/8057 §18): the folder through the package's gates and its Python's
 /// marks, each finding with its file, its line or pointer and what to write; nothing is packed or run.
 fn verify_folder(folder: &Path, json: bool) -> ExitCode {
     let (files, _) = match read_folder(folder) {
@@ -651,7 +634,7 @@ fn pack_folder(folder: &Path, out: Option<PathBuf>, json: bool) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-/// Writes a catalog folder's `index.json` from its `.kek` files (plan/eklenti.md ADIM 18): every package inspected,
+/// Writes a catalog folder's `index.json` from its `.kek` files: every package inspected,
 /// none listed that would not install.
 fn index_folder(folder: &Path, name: Option<&str>) -> ExitCode {
     let entries = match std::fs::read_dir(folder) {
@@ -705,7 +688,7 @@ fn index_folder(folder: &Path, name: Option<&str>) -> ExitCode {
 }
 
 /// Every installed extension with its state, and what the running or ready ones add: the evidence for "where did my
-/// tab go?" (plan/eklenti.md ADIM 18, Ö·38). Activates nothing, writes nothing.
+/// tab go?" (Ö·38). Activates nothing, writes nothing.
 fn dump(root: Option<PathBuf>) -> ExitCode {
     let Some(root) = root.or_else(kentos_extension_host::places::user_root) else {
         return fail(
@@ -830,42 +813,6 @@ fn utc(ms: u64) -> String {
 
 #[cfg(test)]
 mod tests {
-    /// The İşlemler tools' descriptors are read whole, as KentOS's processing reads them (docs/adr/8057 §74): a
-    /// features output without the layer parameter it writes to is refused here as at Kur.
-    #[test]
-    fn verify_reads_a_tools_descriptor_whole() {
-        use kentos_extensions::blueprint::{Ask, Contribution, blueprint};
-        let made = blueprint(&Ask {
-            id: "tr.ornek.yeni".into(),
-            name: "Yeni".into(),
-            summary: "Bir İşlemler aracı.".into(),
-            vertical: false,
-            module: kentos_extensions::manifest::Module::Cbs,
-            contributions: vec![Contribution::Processing],
-        })
-        .expect("a blueprint");
-        let mut files: std::collections::BTreeMap<String, Vec<u8>> = made
-            .into_iter()
-            .map(|(path, text)| (path, text.into_bytes()))
-            .collect();
-        assert!(super::verified(&files).is_valid());
-        let path = "tools/alan-ozeti.tool.json";
-        let mut descriptor: serde_json::Value = serde_json::from_slice(&files[path]).unwrap();
-        descriptor["outputs"]
-            .as_array_mut()
-            .unwrap()
-            .push(serde_json::json!({ "name": "yeni", "type": "features", "label": "Yeni" }));
-        files.insert(path.into(), serde_json::to_vec(&descriptor).unwrap());
-        let v = super::verified(&files);
-        assert!(
-            v.problems
-                .iter()
-                .any(|p| p.code == "tool_descriptor" && p.file.as_deref() == Some(path)),
-            "{:#?}",
-            v.problems
-        );
-    }
-
     /// `kek sbom` on the example extension's folder writes its lock's two Python packages as CycloneDX; a package
     /// without Python writes nothing (ADR 8057 §91).
     #[test]

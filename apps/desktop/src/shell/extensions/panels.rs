@@ -140,11 +140,11 @@ pub(crate) struct OpenPanel {
 /// A component's rules, compiled against the panel's inputs (Kapı 1 passed them; one that does not compile is none).
 #[derive(Clone, Debug, Default)]
 pub(crate) struct CompiledRules {
-    pub(crate) visible: Option<kentos_expression::Expr>,
-    pub(crate) required: Option<kentos_expression::Expr>,
-    pub(crate) enabled: Option<kentos_expression::Expr>,
+    pub(crate) visible: Option<kentos_extensions::ui_panel::rules::PanelFormula>,
+    pub(crate) required: Option<kentos_extensions::ui_panel::rules::PanelFormula>,
+    pub(crate) enabled: Option<kentos_extensions::ui_panel::rules::PanelFormula>,
     /// Its value worked out from the inputs (`calculate`, panel_values.rs).
-    pub(crate) calculate: Option<kentos_expression::Expr>,
+    pub(crate) calculate: Option<kentos_extensions::ui_panel::rules::PanelFormula>,
 }
 
 /// A panel's button pressed: what the next launch of its command gives its code, and where its answer goes.
@@ -199,9 +199,9 @@ pub enum PanelEvent {
     Tab(String),
     /// A file picker's Seç…: the computer's file window, its choice as `Picked`.
     PickFile(String),
-    /// A point picker's Haritadan seç: a point picked on the map, the field's words then (panel_points.rs).
+    /// A point picker's Çizimden seç: a point picked on the map, the field's words then (panel_points.rs).
     PickPoint(String),
-    /// A shape picker's Haritada çiz: a shape drawn on the map (panel_points.rs).
+    /// A shape picker's Çizimde çiz: a shape drawn on the map (panel_points.rs).
     DrawShape(String),
     /// A shape picker's ✕: its shape let go.
     ClearShape(String),
@@ -509,7 +509,7 @@ impl OpenPanel {
     fn holds(
         &self,
         at: usize,
-        which: impl Fn(&CompiledRules) -> Option<&kentos_expression::Expr>,
+        which: impl Fn(&CompiledRules) -> Option<&kentos_extensions::ui_panel::rules::PanelFormula>,
     ) -> Option<bool> {
         let expr = self.rules.get(at).and_then(which)?;
         Some(kentos_extensions::ui_panel::rules::holds(expr, |id| {
@@ -632,10 +632,10 @@ impl OpenPanel {
                 .get(id)
                 .is_none_or(|t| t.trim().is_empty())
                 .then(|| {
-                    format!("“{label}”: nokta verilmedi (x, y yazın ya da Haritadan seç'e basın).")
+                    format!("“{label}”: nokta verilmedi (x, y yazın ya da Çizimden seç'e basın).")
                 }),
             Component::ShapePicker { .. } => (!self.geoms.contains_key(id))
-                .then(|| format!("“{label}”: çizilmedi (Haritada çiz'e basın).")),
+                .then(|| format!("“{label}”: çizilmedi (Çizimde çiz'e basın).")),
             Component::RelationPicker { .. } => self
                 .choices
                 .get(id)
@@ -1235,9 +1235,6 @@ impl App {
     pub(crate) fn show_extension_panel(&mut self) -> Task<Message> {
         use crate::app::Panel;
         use kentos_ui::widget::docking::{Event as Dock, Side, Slot, Target};
-        if !self.open_panel(Panel::Extension) {
-            return Task::none();
-        }
         let wanted = match self.extensions.panel().map_or(PanelSide::Right, |p| p.side) {
             PanelSide::Left => Side::Left,
             PanelSide::Right => Side::Right,

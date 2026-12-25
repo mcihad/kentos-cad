@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Put the uv KentOS's installation carries into a packaged program (plan/eklenti.md ADIM 18A; docs/adr/8057 §5).
+"""Put the uv KentOS's installation carries into a packaged program (docs/adr/8057 §5).
 
 The owner's decision (13 November 2026): uv ships inside the KentOS installation; Python is downloaded later, per
 user and only with their consent. This step reads uv's version and each target's SHA-256 from

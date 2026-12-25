@@ -1,4 +1,4 @@
-//! `cad.delivery.edit` v1 (“Teslim kaydı”, docs/adr/8099; plan/bim-plan.md BIM-15): the drawing's delivery record
+//! `cad.delivery.edit` v1 (“Teslim kaydı”, docs/adr/8099): the drawing's delivery record
 //! (`settings.arch.deliveries`) as one undo step: a package's delivery added, the authority's answer given (accepted, or
 //! returned with its reason and the review notes binding the reasons to objects), a mistaken record taken away. The
 //! shared cases are `fixtures/commands/v1/cad.delivery.edit.json` (`scripts/fixtures/delivery_cases.py`).

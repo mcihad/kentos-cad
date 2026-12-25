@@ -10,7 +10,7 @@ class TemplateReview(unittest.TestCase):
     def test_keep_preserves_every_display_unit_geometry_and_complete_undo_redo(self):
         for unit in ('mm', 'cm', 'm', 'in', 'ft'):
             with self.subTest(unit=unit):
-                doc = cad.Document.new(workspace='cad', drawing_unit=unit, plot_scale=100)
+                doc = cad.Document.new(drawing_unit=unit, plot_scale=100)
                 made = cad.walls.rectangle(doc, layer_id=doc.active_layer, width=.2,
                     frame=cad.CornersRectangleFrame(a=(500000, 4400000), b=(500004, 4400003)))
                 wall = doc.entity(made.uids[0]).entity
@@ -45,7 +45,7 @@ class TemplateReview(unittest.TestCase):
                 self.assertEqual(doc.revision, revision)
 
     def test_explicit_package_settings_do_not_rescale_and_legacy_is_unchanged(self):
-        doc = cad.Document.new(workspace='cad')
+        doc = cad.Document.new()
         uid = cad.point.create(doc, layer_id=doc.active_layer, p=(12.5, 30)).uid
         entity = doc.entity(uid).entity
         plan = cad.templates.apply.plan(doc, name='mimari', settings_mode='template', unit='ft')
@@ -59,14 +59,14 @@ class TemplateReview(unittest.TestCase):
         doc.undo()
         self.assertEqual(doc.info().settings.plot_scale, 100)
         # The call without settingsMode keeps ADR 0346's centimetres and 1:50 (docs/adr/0659, 3007).
-        old = cad.Document.new(workspace='cad')
+        old = cad.Document.new()
         result = cad.templates.apply(old, name='mimari')
         self.assertNotIn('review', result.to_json())
         self.assertEqual(old.info().units.drawing.value, 'cm')
         self.assertEqual(old.info().settings.plot_scale, 50)
 
     def test_conflicting_policy_and_stale_review_write_nothing(self):
-        doc = cad.Document.new(workspace='cad')
+        doc = cad.Document.new()
         before = doc.info()
         for operation in (cad.templates.apply, cad.templates.apply.plan, cad.templates.apply.validate):
             with self.assertRaises(cad.CommandFailed) as caught:
@@ -81,7 +81,7 @@ class TemplateReview(unittest.TestCase):
         self.assertEqual(doc.info(), before)
 
     def test_projected_cad_keeps_the_coordinate_system_unit(self):
-        doc = cad.Document.new(workspace='cad', coords='real', srid=5256, plot_scale=500)
+        doc = cad.Document.new(srid=5256, plot_scale=500)
         before = doc.info()
         with self.assertRaises(cad.CommandFailed) as caught:
             cad.templates.apply(doc, name='mimari', settings_mode='template', unit='cm')

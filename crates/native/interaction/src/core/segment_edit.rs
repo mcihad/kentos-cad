@@ -1,4 +1,4 @@
-//! Kenar düzenle (docs/adr/0288): the grip menu's Yay… and Kenar genişliği… on a path's edge, AutoCAD PEDIT's
+//! Kenar düzenle (docs/adr/0288): the grip menu's Yay… and Kenar genişliği… on a path's edge,
 //! segment edits and the multifunctional grip's Convert to Arc.
 //!
 //! - Yay…: the arc through a point clicked or typed (`through`), or of a radius typed (`radius`; its side the

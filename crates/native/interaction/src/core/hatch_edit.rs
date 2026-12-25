@@ -1,4 +1,4 @@
-//! Taramayı düzenle (AutoCAD's HATCHEDIT, docs/adr/0329 §4): click a hatch, then, as the option chosen says:
+//! Taramayı düzenle (docs/adr/0329 §4): click a hatch, then, as the option chosen says:
 //!
 //! - Ada ekle (E): each closed object clicked becomes one of its islands;
 //! - Ada çıkar (Ç): the island clicked is hatched over again (a tied hatch's by its object, another's by the hole the

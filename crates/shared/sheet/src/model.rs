@@ -685,13 +685,14 @@ fn atlas_page_name() -> String {
     "@atlas_kimlik".to_owned()
 }
 
-/// One page per object of a coverage layer (design §7a).
+/// An older book's atlas: a page for each object of a layer. It is read and kept as it is; the sheet is drawn once,
+/// without it, and the preflight says so.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[cfg_attr(feature = "schema", schemars(rename = "PaperAtlas"))]
 pub struct Atlas {
-    /// The coverage layer; empty: none chosen yet (the preflight says so).
+    /// The coverage layer.
     pub layer: String,
     /// Which objects make pages (an expression; empty: all).
     #[serde(default)]

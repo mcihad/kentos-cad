@@ -1,5 +1,5 @@
 //! `kentos-cad snapshot çıktı.png [çizim.kcad] [--sekme <id>] [--tema acik]
-//! [--ayar anahtar=değer]… [--komut <id>]… [--tumu] [--merkez Y,X]
+//! [--ayar anahtar=değer]… [--komut <id>]… [--tumu] [--merkez X,Y]
 //! [--yakinlastir <kat>] [--iz <iz> [--adim <n>] [--yarida] [--varyant us|tr-q|hidpi]]
 //! [--tikla x,y]… [--imlec x,y]`:
 //! the window drawn without opening one (the KentOS UI snapshot renderer),
@@ -42,7 +42,7 @@ use crate::traces::{self, Player, Trace, VARIANTS, Variant};
 use crate::viewport::Event;
 
 const USAGE: &str = "kullanım: kentos-cad snapshot çıktı.png [çizim.kcad] [--sekme <id>] [--tema acik] \
-                     [--ayar anahtar=değer]… [--komut <id>]… [--tumu] [--merkez Y,X] [--yakinlastir <kat>] \
+                     [--ayar anahtar=değer]… [--komut <id>]… [--tumu] [--merkez X,Y] [--yakinlastir <kat>] \
                      [--iz <iz> [--adim <n>] [--yarida] [--varyant us|tr-q|hidpi]] [--tikla x,y]… [--imlec x,y]";
 
 /// A view option, applied in the order given once the drawing is on screen.
@@ -124,7 +124,7 @@ pub fn run(mut args: impl Iterator<Item = String>) -> Result<(), String> {
             "--merkez" => {
                 let text = args
                     .next()
-                    .ok_or("--merkez bir nokta ister: Y,X (ör. 486524.34,4420199.52)")?;
+                    .ok_or("--merkez bir nokta ister: X,Y (ör. 486524.34,4420199.52)")?;
                 views.push(View::Center(point(&text)?));
             }
             "--yakinlastir" => {
@@ -272,16 +272,16 @@ fn screen(text: &str) -> Result<Point, String> {
         ))
 }
 
-/// `Y,X` with a decimal point (CLAUDE.md §5): east, then north.
+/// `X,Y` with a decimal point (CLAUDE.md §5): east, then north.
 fn point(text: &str) -> Result<Vec2, String> {
     let parsed = text
         .split_once(',')
-        .and_then(|(y, x)| Some((y.trim().parse::<f64>().ok()?, x.trim().parse::<f64>().ok()?)))
-        .filter(|(y, x)| y.is_finite() && x.is_finite());
+        .and_then(|(x, y)| Some((x.trim().parse::<f64>().ok()?, y.trim().parse::<f64>().ok()?)))
+        .filter(|(x, y)| x.is_finite() && y.is_finite());
     match parsed {
         Some((east, north)) => Ok(Vec2::new(east, north)),
         None => Err(format!(
-            "{text}: nokta Y,X biçiminde olmalı, ondalık ayırıcı nokta (ör. 486524.34,4420199.52)"
+            "{text}: nokta X,Y biçiminde olmalı, ondalık ayırıcı nokta (ör. 486524.34,4420199.52)"
         )),
     }
 }

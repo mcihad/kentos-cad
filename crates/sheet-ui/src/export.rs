@@ -287,7 +287,6 @@ impl Designer {
             assets,
             maps,
             crs: host.crs,
-            atlas: None,
             keywords: None,
         };
         let options = PdfOptions {
@@ -539,8 +538,7 @@ impl Designer {
         }
     }
 
-    /// A `.kpafta` file's sheets into the project, as one undo step (the web's
-    /// `importKpafta`): beside the project's with new ids, or in their place.
+    /// A `.kpafta` file's sheets into the project, as one undo step: beside the project's with new ids, or in their place.
     pub(crate) fn import_kpafta(
         &mut self,
         label: &str,

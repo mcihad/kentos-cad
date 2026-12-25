@@ -10,10 +10,8 @@
 use std::cmp::Ordering;
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
-// Parts of this file in their own files (plan/bakim.md BK-40), at their old paths.
+// Parts of this file in their own files, at their old paths.
 #[path = "fields/values.rs"]
 mod values;
 pub use values::*;
@@ -42,7 +40,6 @@ pub const MAX_DESCRIPTION: usize = 500;
 
 /// What a field holds (docs/adr/0199 §1).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "lowercase")]
 pub enum LayerFieldKind {
@@ -162,7 +159,6 @@ impl LayerFieldKind {
 /// One value of a field's value list: the code written to the attribute
 /// and the label shown for it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct FieldChoice {
     pub code: String,
@@ -170,20 +166,16 @@ pub struct FieldChoice {
     /// Kullanımdan kalktı (docs/adr/0418): a record that holds it keeps it and shows it, a new
     /// choice does not offer it, a form does not write it anew. Written only as `true`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub retired: bool,
     /// What the value means, said beside it in a list (docs/adr/0438 §5): 1–500 characters.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub description: Option<String>,
     /// The first day the value holds (`YYYY-AA-GG`, docs/adr/0438 §5); before it a new choice does not
     /// offer it, as a retired one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub from: Option<String>,
     /// The last day the value holds (`YYYY-AA-GG`); after it a new choice does not offer it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub until: Option<String>,
 }
 
@@ -217,11 +209,6 @@ impl FieldChoice {
 }
 
 impl LayerField {
-    /// Whether `code` is a retired value of the field's list (docs/adr/0418).
-    pub fn is_retired(&self, code: &str) -> bool {
-        self.is_withdrawn_on(code, None)
-    }
-
     /// Whether `code` is a value a new choice on `today` does not offer: retired, or outside its
     /// validity (docs/adr/0418, 0438 §5).
     pub fn is_withdrawn_on(&self, code: &str, today: Option<&str>) -> bool {
@@ -296,101 +283,80 @@ impl LayerField {
 
 /// A field of a layer (docs/adr/0199 §1): its name is the attribute's key.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
-#[cfg_attr(feature = "ts", ts(export))]
 pub struct LayerField {
     /// The field's stable id (docs/adr/0401 §2): what a form binds to. None: its name is its id; a
     /// rename writes the old name here so a binding holds. Unique among the layer's fields' keys.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub id: Option<String>,
     pub name: String,
     /// The name the table and the form show.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub alias: Option<String>,
     pub kind: LayerFieldKind,
     /// A text's most characters (1–10 000).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub length: Option<u32>,
     /// A decimal's most fraction digits (0–15).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub scale: Option<u32>,
     /// A number's least value, in its canonical text; included.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub min: Option<String>,
     /// A number's greatest value, in its canonical text; included.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub max: Option<String>,
     /// The values a text or a number takes, when only some.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub values: Option<Vec<FieldChoice>>,
     /// An object may not leave it empty; written only as `true`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub required: bool,
     /// The value a new object takes, in its canonical text.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub default: Option<String>,
     /// A text field holds several values (docs/adr/0408 §1, 0409 §1): a listed one its codes in the
     /// list's order, an unlisted one its values in their order (objects' persistent ids for a
     /// many-to-many reference), joined with `; `; written only as `true`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub multiple: bool,
     /// What the field's value becomes in the pieces when its object is split (Alan böl, Parçala,
     /// Kır, Parçalara ayır; docs/adr/0419). None: each piece keeps it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub split: Option<SplitPolicy>,
     /// What the field's value becomes when objects are merged into one (Alan birleştir, Birleştir,
     /// Parçaları birleştir; docs/adr/0419). None: the first object's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub merge: Option<MergePolicy>,
     /// The project's value list it links (docs/adr/0430): its `values` (or `min` and `max`) are that
     /// list's copy, written anew whenever the list changes. None: its own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub domain: Option<String>,
     /// No two objects of the layer hold the same value (empty ones aside; docs/adr/0438 §3): every
     /// write is refused `not_unique` that would; written only as `true`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub unique: bool,
     /// `min` is not itself in the range (docs/adr/0438 §4); only with `min`; written only as `true`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub min_exclusive: bool,
     /// `max` is not itself in the range; only with `max`; written only as `true`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub max_exclusive: bool,
     /// The unit a number is in, shown after it (`m²`, `kg`; 1–16 characters; docs/adr/0438 §4); the value
     /// stays the number.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub unit: Option<String>,
     /// Dışarı verilmez (docs/adr/0638 §5): the values stay in the drawing, as a form's `redact` keeps them (an atlas, a
-    /// table's copy and file, a statistic and a chart, the recorder and the server's copies leave them out), with no
+    /// table's copy and file, a statistic and a chart, the recorder leave them out), with no
     /// form needed; written only as `true`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub withheld: bool,
     /// What the bound table's column says beyond the rules above (docs/adr/0753): the value the table makes for a new
     /// row itself and the table its values come from. Binding and reading the table write it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub column: Option<FieldColumn>,
 }
 
@@ -401,7 +367,6 @@ pub const MAX_REFERS_NAME: usize = 256;
 
 /// A bound table's column as its field keeps it (docs/adr/0753).
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct FieldColumn {
@@ -411,17 +376,14 @@ pub struct FieldColumn {
     /// A new object leaves the field empty for it and the form says the database gives it; a value the table always
     /// makes (an always-numbered identity, a generated column) is never written and a kept record's is not changed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub made: Option<String>,
     /// The table the column's foreign key refers to (docs/adr/0753 §1): the field's values are that table's rows, read
     /// again with every reading of the table.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub refers: Option<ColumnRefers>,
     /// The table's CHECK constraint that ties the column to a list of values (docs/adr/0755 §4), by its name or, for one
     /// without a name, its text: the field's values are that list, read again with every reading of the table.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub check: Option<String>,
 }
 
@@ -492,7 +454,6 @@ impl LayerField {
 
 /// A foreign key's other end (docs/adr/0753 §1).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ColumnRefers {
@@ -502,7 +463,6 @@ pub struct ColumnRefers {
     pub column: String,
     /// Its column whose value names a row in the list (`ad`); none: the codes themselves.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub label: Option<String>,
 }
 
@@ -547,7 +507,6 @@ fn column_problem(name: &str, c: &FieldColumn) -> Option<String> {
 
 /// A field's value in the pieces of a split object (docs/adr/0419).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum SplitPolicy {
@@ -582,7 +541,6 @@ impl SplitPolicy {
 
 /// A field's value in the object merged from several (docs/adr/0419).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum MergePolicy {
@@ -1038,7 +996,7 @@ fn canonical_of(field: &LayerField, v: &str) -> bool {
 // ── A field list's problems ────────────────────────────────────────────
 
 /// What is wrong with a field, when anything is (docs/adr/0199 §1), in the
-/// words the Alanlar window, the project file and the server say it.
+/// words the project file says it.
 pub fn field_problem(field: &LayerField) -> Option<String> {
     let name = &field.name;
     if let Some(id) = &field.id {
@@ -1528,33 +1486,3 @@ pub fn display_value(field: &LayerField, value: &str) -> String {
 }
 
 // A place that names a layer's field (`cad.fields.usage`, docs/adr/0414 §3): `kentos_forms::field_refs` finds them.
-/// How a place names a field.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase")]
-pub enum FieldUseHow {
-    /// By its key (its stable id, else its name): a form item, a list, a relation.
-    Key,
-    /// By its name: an attribute's name (the time, the card's fields, a table rule's field).
-    Name,
-    /// In an expression (İfadeyle seç's language).
-    Expression,
-    /// In a template's `{…}` expressions.
-    Template,
-}
-
-/// One place that names a field.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct FieldUse {
-    /// The place in words: “Bina denetimi” formu › “Not” öğesi › Görünme koşulu.
-    pub place: String,
-    /// Where it is in the drawing: `settings/forms/0/draft/items/2/visibleWhen`, `layers/<id>/…`.
-    pub path: String,
-    pub how: FieldUseHow,
-    /// A place a rename does not change: a published release of a form, a library symbol shared by layers
-    /// (docs/adr/0635 §2). Only `true` is written.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub kept: bool,
-}

@@ -1,6 +1,6 @@
 //! Başlangıç: what to do first, as
 //! a desktop CAD program's start page offers it: a new project, a drawing
-//! file, a cloud project, a DXF, the recent files, or on with the drawing on
+//! file, a DXF, the recent files, or on with the drawing on
 //! screen. It opens with the program when the preference says so
 //! (`appearance.startScreen`), unless a drawing was named on the command
 //! line or a crash's work is offered first, and from Dosya → Başlangıç
@@ -127,9 +127,7 @@ impl App {
             "{} nesne · {system}",
             crate::crs::grouped(doc.entity_count() as f64)
         );
-        // The module the drawing belongs to, for a module's program and KentOS Launcher (docs/adr/0801).
-        let module = self.document_module();
-        self.recent.add_in(&path, info, module);
+        self.recent.add(&path, info);
     }
 
     pub(crate) fn start_view(&self) -> Element<'_, Message> {
@@ -158,22 +156,19 @@ impl App {
                 .width(Fill)
                 .style(style::button::list_item(false))
         };
-        // A module's program says what it makes and opens (docs/adr/0801).
-        let words = crate::module_profile::program_profile(self.program).program();
-        let (new_sub, open_sub) = (words.makes, words.opens);
         let mut actions = Column::new()
             .spacing(4)
             .push(action(
                 "file.new",
                 Icon::DocumentNew,
                 "Yeni proje",
-                new_sub.to_owned(),
+                crate::program::NEW_NOTE.to_owned(),
             ))
             .push(action(
                 "file.open",
                 Icon::Open,
                 "Dosya aç",
-                open_sub.to_owned(),
+                crate::program::OPEN_NOTE.to_owned(),
             ))
             .push(action(
                 "file.import.dxf",
@@ -206,23 +201,15 @@ impl App {
                     .style(style::button::list_item(false)),
             );
         }
-        // The program's own name: KentOS Mimari, KentOS Harita, KentOS GIS; kentos-cad's KentOS CAD.
-        let (product, line) = match self.program {
-            Some(m) => (
-                m.title().strip_prefix("KentOS ").unwrap_or(m.title()),
-                m.note(),
-            ),
-            None => ("CAD", "Harita, kadastro ve kent bilgi sistemi çizimi"),
-        };
         let brand = row![
             kentos_ui::widget::brand_logo(160.0),
             column![
                 row![
-                    text(product)
+                    text("Mimari")
                         .size(typography::title())
                         .style(style::text::muted),
                 ],
-                label::caption(line),
+                label::caption(crate::program::NOTE),
             ]
             .spacing(2),
         ]
@@ -230,7 +217,7 @@ impl App {
         .align_y(Center);
 
         let mut list = Column::new().spacing(2);
-        let shown = self.shown_recent();
+        let shown = self.recent.list();
         if shown.is_empty() {
             list = list.push(label::muted(
                 "Henüz dosya yok. Açtığınız ya da kaydettiğiniz çizimler burada görünür; tek tıkla yeniden açılır.",
@@ -365,11 +352,7 @@ mod tests {
             "Dosya → Başlangıç ekranı"
         );
         start(&mut app, Event::Run("file.new"));
-        assert_eq!(
-            app.dialog,
-            Some(Dialog::Own(crate::dialogs::Shown(&crate::project::PROJECT))),
-            "Yeni proje's window"
-        );
+        assert_eq!(app.dialog, None, "a new drawing opens at once");
         app.open_start();
         start(&mut app, Event::Keep);
         assert_eq!(app.dialog, None, "Çizime devam et");

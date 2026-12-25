@@ -22,7 +22,7 @@ pub const WITHHELD: &str = "Bu ajana öznitelik değerleri gönderilmiyor: kulla
 impl Veil {
     /// Every field of `doc` hidden from an agent and every value they hold (docs/adr/8057 §103, PY-AI-13: the user's
     /// or the organisation's choice that no attribute value goes to an AI service): the names its objects' attributes
-    /// use and those its forms and layers hide. None when the drawing has no attribute at all.
+    /// use and those its layers hide. None when the drawing has no attribute at all.
     pub fn everything(doc: &Document) -> Option<Veil> {
         let mut names: BTreeSet<String> = redacted_names(doc).into_iter().collect();
         let mut values = BTreeSet::new();

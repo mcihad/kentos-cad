@@ -1117,18 +1117,15 @@ fn kat_plani_paftalari_make_a_sheet_per_level() {
     assert!(d.book().sheets.is_empty(), "one step");
 }
 
-/// docs/adr/0802: a program whose projects have some catalog types (a KentOS module's) starts Yeni pafta with its
-/// own template, the gallery opening on it; without types (kentos-cad) with the mode's, as before.
+/// docs/adr/0802: a program whose projects have some catalog types starts Yeni pafta with its own template, the
+/// gallery opening on it; without types with the mode's.
 #[test]
 fn yeni_pafta_starts_with_the_programs_own_template() {
     use kentos_contracts::ProjectType::*;
     for (types, made) in [
         (Vec::new(), "Teknik çizim paftası"),
         (vec![Architecture], "Mimari pafta"),
-        (
-            vec![Cad, LandReadjustment, ZoningPlan, Subdivision, Road],
-            "Genel pafta, sağda antet şeridi",
-        ),
+        (vec![Cad], "Teknik çizim paftası"),
     ] {
         let mut d = Designer::new(Context {
             workspace: Some(kentos_contracts::Workspace::Cad),
@@ -1149,7 +1146,7 @@ fn yeni_pafta_starts_with_the_programs_own_template() {
         let shown: Vec<String> = d.gallery_cards().into_iter().map(|c| c.id).collect();
         assert!(!shown.is_empty());
         if types == [Architecture] {
-            assert!(!shown.iter().any(|s| s == "sys:imar-plani"), "{shown:?}");
+            assert!(!shown.iter().any(|s| s == "sys:cad-teknik"), "{shown:?}");
         }
     }
 }

@@ -8,7 +8,7 @@
 
 use std::path::PathBuf;
 
-use kentos_formats::raster::source::open_bytes;
+use kentos_formats::geotiff;
 use kentos_geometry_core::crs::geoid::{self, GeoidError, MAX_BYTES, NodeGrid};
 use sha2::{Digest, Sha256};
 
@@ -69,18 +69,17 @@ pub fn read(bytes: &[u8]) -> Result<Model, String> {
                 _ => "ızgaranın kapsamı ya da aralığı geçersiz".into(),
             });
     }
-    let mut r =
-        open_bytes(bytes, None, MAX_BYTES).map_err(|e| format!("GeoTIFF okunamadı: {}", e.0))?;
-    if !r.info.geographic {
+    let r = geotiff::read(bytes, MAX_BYTES).map_err(|e| format!("GeoTIFF okunamadı: {}", e.0))?;
+    if !r.geographic {
         return Err("GeoTIFF enlem ve boylamda değil (geoit ve hız ızgarası coğrafi olur)".into());
     }
-    let Some([x0, a, b, y0, c, d]) = r.info.affine else {
+    let Some([x0, a, b, y0, c, d]) = r.affine else {
         return Err("GeoTIFF'in yeri yok".into());
     };
     if b != 0.0 || c != 0.0 || !(a > 0.0 && d < 0.0) {
         return Err("GeoTIFF dönük ya da ters: düğümleri enlem ve boylam ızgarası değil".into());
     }
-    let bands = r.info.bands as usize;
+    let bands = r.bands as usize;
     let kind = match bands {
         1 => ModelKind::Geoid,
         3 => ModelKind::Velocity,
@@ -90,18 +89,7 @@ pub fn read(bytes: &[u8]) -> Result<Model, String> {
             ));
         }
     };
-    let (w, h) = (r.levels[0].width, r.levels[0].height);
-    for need in r.needs(0, 0, 0, w, h) {
-        let (from, to) = (need.offset as usize, (need.offset + need.len) as usize);
-        let Some(block) = bytes.get(from..to) else {
-            return Err("GeoTIFF bloklarından biri dosyanın dışında".into());
-        };
-        r.put_block(&need, block)
-            .map_err(|e| format!("GeoTIFF bloğu okunamadı: {}", e.0))?;
-    }
-    let region = r
-        .region(0, 0, 0, w, h)
-        .ok_or_else(|| "GeoTIFF'in pikselleri okunamadı".to_owned())?;
+    let (w, h) = (r.width, r.height);
     let (cols, rows) = (w as usize, h as usize);
     let mut values = Vec::with_capacity(cols * rows * bands);
     for row in 0..rows {
@@ -109,7 +97,7 @@ pub fn read(bytes: &[u8]) -> Result<Model, String> {
         let j = (rows - 1 - row) as u32;
         for i in 0..w {
             for band in 0..bands as u32 {
-                values.push(region.at(i, j, band) as f32);
+                values.push(r.at(i, j, band) as f32);
             }
         }
     }

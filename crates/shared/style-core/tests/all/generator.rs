@@ -11,27 +11,12 @@ use std::collections::HashMap;
 use kentos_geometry_core::Vec2;
 use kentos_geometry_core::api::json::Json as CoreJson;
 use kentos_num::{hypot, maximum, minimum};
-use kentos_style_core::style::compile::{Env, Values};
+use kentos_style_core::style::compile::Env;
 use kentos_style_core::style::generate::{Gen, run};
-use kentos_style_core::style::model::{Exprs, Unit};
+use kentos_style_core::style::model::{Unit, steps};
 use serde_json::Value as Json;
 
 const CASES: &str = include_str!("../../../../../fixtures/style/v1/generator.json");
-
-/// No object's values: an expression gives nothing, so a step takes its fallback.
-struct NoValues;
-
-impl Values for NoValues {
-    fn number(&self, _: usize) -> Option<f64> {
-        None
-    }
-    fn text(&self, _: usize) -> Option<String> {
-        None
-    }
-    fn truth(&self, _: usize) -> Option<bool> {
-        None
-    }
-}
 
 fn point(v: &Json) -> Vec2 {
     Vec2::new(v[0].as_f64().expect("x"), v[1].as_f64().expect("y"))
@@ -197,17 +182,15 @@ fn every_step_is_the_references() {
             screen: false,
             screen_widths: false,
             cad_phase: false,
-            moment: None,
         };
         let unit = match c["unit"].as_str() {
             Some("px") => Unit::Px,
             Some("m") => Unit::M,
             _ => Unit::Mm,
         };
-        let mut exprs = Exprs::default();
-        let steps = exprs.steps(&CoreJson::parse(&c["steps"].to_string()).expect("steps"));
+        let steps = steps(&CoreJson::parse(&c["steps"].to_string()).expect("steps"));
         let input = gen_of(&c["geometry"]);
-        let got = run(&steps, input.clone(), &NoValues, &env, unit);
+        let got = run(&steps, input.clone(), &env, unit);
         if let Some(want) = c.get("expect") {
             let turned = c["unordered"].as_bool().unwrap_or(false);
             check_exact(name, &got, &gen_of(want), tol, turned);

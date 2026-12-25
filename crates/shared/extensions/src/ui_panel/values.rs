@@ -1,8 +1,8 @@
-//! A panel component's worked-out values (plan/eklenti.md ADIM 22, PY-UI-08; docs/adr/8057 §35): `calculate` and
-//! `defaultExpr`, expressions of KentOS's expression language over the panel's inputs by their ids, as a form's
-//! calculated fields and defaults are written. The host works them out with no Python.
+//! A panel component's worked-out values (docs/adr/8057 §35): `calculate` and
+//! `defaultExpr`, formulas (kentos-formula) over the panel's inputs by their ids. The host works them out with no
+//! Python.
 //!
-//! - **`calculate`:** the component's value is its expression's, worked out again whenever an input it reads changes;
+//! - **`calculate`:** the component's value is its formula's, worked out again whenever an input it reads changes;
 //!   the user does not type it (a field shows it read-only), its code does not set it. On a `text` component it gives
 //!   the words, and the component's `text` shows while it gives nothing. A calculation may read another; one that
 //!   reads itself, alone or round others, is refused at Kapı 1 ([`calc_order`]).
@@ -13,9 +13,10 @@
 //! - **What a value is read as:** as a rule reads the inputs (rules.rs); the result is written to the field in its
 //!   kind's words by the host (a number as a number, a date as a date), empty when it is not one.
 
-use kentos_expression::{Expr, FieldType, Value, Variable};
+use kentos_formula::Value;
+use kentos_formula::text::fold_turkish;
 
-use super::rules::{Values, schema_of};
+use super::rules::{FieldType, PanelFormula};
 
 /// The keys a component's worked-out values are written under.
 pub const VALUE_KEYS: [&str; 2] = ["calculate", "defaultExpr"];
@@ -23,7 +24,7 @@ pub const VALUE_KEYS: [&str; 2] = ["calculate", "defaultExpr"];
 /// The `@` values a worked-out value reads: the day and the moment the panel opened.
 pub const MOMENT: [&str; 2] = ["tarih", "simdi"];
 
-/// When the panel opened, as the expressions read it: the day ISO (`2026-11-15`) and the moment ISO
+/// When the panel opened, as the formulas read it: the day ISO (`2026-11-15`) and the moment ISO
 /// (`2026-11-15T14:30:05`), as a project's `@tarih` and `@simdi`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Moment {
@@ -32,12 +33,18 @@ pub struct Moment {
 }
 
 impl Moment {
-    /// A moment to compile against where none is (Kapı 1): the expressions are checked, not worked out.
+    /// A moment to compile against where none is (Kapı 1): the formulas are checked, not worked out.
     pub fn checking() -> Moment {
         Moment {
             today: "2026-01-01".into(),
             now: "2026-01-01T00:00:00".into(),
         }
+    }
+
+    /// The moment's `@` value a formula's `@name` is, however it is spelled; none for another.
+    pub(super) fn name(variable: &str) -> Option<&'static str> {
+        let folded = fold_turkish(variable);
+        MOMENT.into_iter().find(|m| fold_turkish(m) == folded)
     }
 }
 
@@ -60,51 +67,16 @@ pub fn compile(
     source: &str,
     inputs: &[(String, FieldType)],
     moment: &Moment,
-) -> Result<Expr, String> {
-    let mut schema = schema_of(inputs);
-    schema.variables = vec![
-        Variable {
-            name: "tarih".into(),
-            value: Value::text(moment.today.clone()),
-            description: "Panelin açıldığı gün".into(),
-        },
-        Variable {
-            name: "simdi".into(),
-            value: Value::text(moment.now.clone()),
-            description: "Panelin açıldığı an".into(),
-        },
-    ];
-    let expr = kentos_expression::compile_with(source, &schema)
-        .map_err(|e| format!("{} ({}. karakter).", e.message, e.at))?;
-    if let Some(unknown) = expr
-        .fields
-        .iter()
-        .find(|f| !inputs.iter().any(|(id, _)| id == *f))
-    {
-        let ids: Vec<&str> = inputs.iter().map(|(id, _)| id.as_str()).collect();
-        return Err(format!(
-            "“{unknown}” paneldeki bir girdinin kimliği değil; girdiler: {} (tireli kimlik köşeli parantezle: [en-sik]).",
-            if ids.is_empty() {
-                "yok".to_owned()
-            } else {
-                ids.join(", ")
-            }
-        ));
-    }
-    if let Some(name) = expr.unknown_variables.first() {
-        return Err(format!(
-            "“@{name}” burada yok: hesap panelin girdilerini, bugün() ve şimdi()'yi okur."
-        ));
-    }
-    Ok(expr)
+) -> Result<PanelFormula, String> {
+    PanelFormula::read(source, inputs, Some(moment), |name| {
+        format!("“@{name}” burada yok: hesap panelin girdilerini, bugün() ve şimdi()'yi okur.")
+    })
 }
 
 /// `expr` worked out from the panel's values (`value` gives an input's as a rule reads it; none is empty); none when
 /// it gives nothing.
-pub fn value_of(expr: &Expr, value: impl Fn(&str) -> Option<String>) -> Option<Value<'static>> {
-    let texts: Vec<Option<String>> = expr.fields.iter().map(|f| value(f)).collect();
-    let out = expr.evaluate(&Values(&texts)).into_owned();
-    (!kentos_expression::value::is_empty(&out)).then_some(out)
+pub fn value_of(expr: &PanelFormula, value: impl Fn(&str) -> Option<String>) -> Option<Value> {
+    Some(expr.evaluate(value)).filter(|v| !v.is_empty())
 }
 
 /// The order the calculations are worked out in, each after those it reads: `calculated` gives each its id (none for
@@ -202,7 +174,7 @@ mod tests {
         let work = |source: &str| {
             let expr =
                 compile(source, &inputs, &moment).unwrap_or_else(|e| panic!("{source}: {e}"));
-            value_of(&expr, values).map(|v| kentos_expression::value::to_text(&v).into_owned())
+            value_of(&expr, values).map(|v| v.to_text())
         };
         assert_eq!(work("ilk + adet - 1").as_deref(), Some("14"));
         assert_eq!(work("onek || doldur(ilk, 2)").as_deref(), Some("B-10"));
@@ -213,6 +185,11 @@ mod tests {
         assert_eq!(work("bugün()").as_deref(), Some("2026-11-15"));
         assert_eq!(work("şimdi()").as_deref(), Some("2026-11-15T14:30:05"));
         assert_eq!(work("@tarih").as_deref(), Some("2026-11-15"));
+        assert_eq!(
+            work("'bugün() ' || today()").as_deref(),
+            Some("bugün() 2026-11-15"),
+            "a text is as written"
+        );
         assert_eq!(
             work("eğer(boş(gun), boş, gun)"),
             None,

@@ -1,8 +1,8 @@
-//! Köşeyi sil joining two arcs of one circle through a real AI host (plan/map-cad.md MAP-07, docs/adr/5000): the shared
+//! Köşeyi sil joining two arcs of one circle through a real AI host (docs/adr/5000): the shared
 //! cases' drawing (fixtures/commands/v1/cad.entities.vertex.json) opened as a .kcad file over MCP. The polyline 19 runs
 //! by two arcs of one circle, of bulges 1/2 and 1/4; with `joinArcs` its middle vertex goes and one arc of both sweeps
-//! remains, tan((4·atan ½ + 4·atan ¼)/4) worked out here; the neighbour 23 along the same arcs the other way takes its
-//! negative. The polyline 20's second arc is of another circle: the edge is straight, with `arcs_not_joined`.
+//! remains, tan((4·atan ½ + 4·atan ¼)/4) worked out here; the neighbour 23 along the same arcs keeps its own. The
+//! polyline 20's second arc is of another circle: the edge is straight, with `arcs_not_joined`.
 use crate::call;
 use kentos_mcp::Server;
 use serde_json::{Value, json};
@@ -53,18 +53,18 @@ fn two_arcs_of_one_circle_become_one_over_mcp() {
     let r = call(
         &mut server,
         "cad.entities.vertex",
-        json!({"drawing": drawing, "uid": uids[18], "action": "remove", "place": place, "joinArcs": 0.001, "topology": {}}),
+        json!({"drawing": drawing, "uid": uids[18], "action": "remove", "place": place, "joinArcs": 0.001}),
     );
     assert_eq!(r["isError"], false, "{r}");
-    assert_eq!(
-        r["structuredContent"]["output"]["ids"],
-        json!([19, 23]),
-        "{r}"
-    );
+    assert_eq!(r["structuredContent"]["output"]["ids"], json!([19]), "{r}");
     let own = bulges(&mut server, &drawing, &uids[18]);
     assert!((own[0] - want).abs() < 1e-12, "{own:?} {want}");
     let theirs = bulges(&mut server, &drawing, &uids[22]);
-    assert!((theirs[0] + want).abs() < 1e-12, "{theirs:?}");
+    assert_eq!(
+        theirs.iter().filter(|b| **b != 0.0).count(),
+        2,
+        "{theirs:?}"
+    );
 
     let (drawing, uids) = opened(&mut server, "ayri");
     let r = call(

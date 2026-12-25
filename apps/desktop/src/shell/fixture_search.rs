@@ -242,14 +242,7 @@ impl App {
                 id
             }
         };
-        let sign = library == kentos_native_application::blocks_library::MAP_SIGNS;
-        if sign {
-            self.memory.block_paper = true;
-            self.memory.block_annotative = true;
-        }
-        let to_wall = if sign {
-            " Kâğıtta ölçülü, Ölçekli konur. Yerleştirme noktasına tıklayın."
-        } else if self.memory.block_to_wall {
+        let to_wall = if self.memory.block_to_wall {
             " Duvarın yanına tıklayın: arkası duvara oturur, önü odaya bakar."
         } else {
             " Yerleştirme noktasına tıklayın."

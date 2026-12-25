@@ -139,20 +139,6 @@ pub fn follow_layer_indexes(indexes: &[LayerIndex], fields: &[LayerField]) -> Ve
         .collect()
 }
 
-/// The values of `index`'s fields in a record (`value` by the field's name; empty text is no value), as the index
-/// compares them: none when the set holds an empty value and the index does not take empty values as the same.
-pub fn index_values<'v>(
-    index: &LayerIndex,
-    fields: &[&LayerField],
-    mut value: impl FnMut(&str) -> Option<&'v str>,
-) -> Option<Vec<Option<&'v str>>> {
-    let values: Vec<Option<&'v str>> = fields
-        .iter()
-        .map(|f| value(&f.name).filter(|v| !trim_white(v).is_empty()))
-        .collect();
-    (index.nulls_equal || values.iter().all(Option::is_some)).then_some(values)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -198,33 +184,6 @@ mod tests {
         assert_eq!(
             follow_layer_indexes(&indexes, &bytes),
             vec![index("Ada ve parsel", &["Ada", "Parsel"], true)]
-        );
-    }
-
-    #[test]
-    fn values_are_compared_with_empty_ones_as_none() {
-        let fields = [
-            field("Ada", LayerFieldKind::Integer),
-            field("Parsel", LayerFieldKind::Integer),
-        ];
-        let refs: Vec<&LayerField> = fields.iter().collect();
-        let mut x = index("Ada ve parsel", &["Ada", "Parsel"], true);
-        let attrs = |p: Option<&'static str>| {
-            move |n: &str| match n {
-                "Ada" => Some("101"),
-                _ => p,
-            }
-        };
-        assert_eq!(
-            index_values(&x, &refs, attrs(Some("5"))),
-            Some(vec![Some("101"), Some("5")])
-        );
-        assert_eq!(index_values(&x, &refs, attrs(Some("  "))), None);
-        assert_eq!(index_values(&x, &refs, attrs(None)), None);
-        x.nulls_equal = true;
-        assert_eq!(
-            index_values(&x, &refs, attrs(Some(" "))),
-            Some(vec![Some("101"), None])
         );
     }
 }

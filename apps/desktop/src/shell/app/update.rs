@@ -42,12 +42,6 @@ impl App {
             } else {
                 Subscription::none()
             },
-            // The labels' answers to the extensions' functions, while asked or come (extensions/tools.rs).
-            if self.extensions.tools.labels.waiting() {
-                Subscription::run(crate::extensions::tools::label_ticks)
-            } else {
-                Subscription::none()
-            },
             // A file dropped on the window opens or goes in by its kind (dropped.rs).
             crate::windows::routing::main_only(main, crate::dropped::dropped),
             // The drawing area's frames that left letters or images for the next (viewport/waiting.rs).
@@ -138,34 +132,15 @@ impl App {
         let model = &doc.model;
         self.selection
             .retain(|slot| model.get(slot).is_some() && model.isolation_shown(slot));
-        self.follow_map();
         // Kat görünümü with Etkin kat as the drawing has its levels now (docs/adr/0715).
         self.sync_level_view();
         // Undo/Redo and script writes can arrive while the pointer rests
         // over a panel. The active tool's cached handles must follow too.
         self.with_tool(|s, cx| s.document_changed(cx));
-        // A module's window that follows the drawing reads it again (Boru hattı denetimi, docs/adr/4360).
-        for parts in crate::module_parts::all() {
+        // The package's windows that follow the drawing read it again.
+        if let Some(parts) = crate::module_parts::parts() {
             parts.document_changed(self);
         }
-    }
-
-    /// The drawing area draws in the project's map system (docs/adr/0583 §3): vectors moved in the style engine's
-    /// sink, pictures, rasters and point clouds meshed onto it as they are drawn (docs/adr/0630).
-    pub(super) fn follow_map(&mut self) {
-        let Some(doc) = &self.document else {
-            return;
-        };
-        let map = kentos_project::systems::map_projection(doc.model.settings());
-        if let Some(split) = self.cad.split.as_mut() {
-            for o in &mut split.others {
-                o.viewport.set_map(map);
-                o.viewport.follow_units(doc.model.settings());
-            }
-        }
-        self.viewport.set_map(map);
-        // A project put into degrees or out of them zooms as deep as its units let it.
-        self.viewport.follow_units(doc.model.settings());
     }
 
     pub(crate) fn handle(&mut self, message: Message) -> Task<Message> {
@@ -202,7 +177,7 @@ impl App {
             // its search box (plan G11), and the editors with their own save ask first (docs/adr/8006).
             let module_closes = match self.dialog {
                 Some(Dialog::Module(d)) => {
-                    crate::module_parts::parts(d.module).is_some_and(|p| p.escape_closes(d.kind))
+                    crate::module_parts::parts().is_some_and(|p| p.escape_closes(d.kind))
                 }
                 Some(crate::app::Dialog::Own(w)) => w.0.escape_closes(),
                 _ => false,
@@ -235,18 +210,14 @@ impl App {
         }
         // What the drawing area's device can draw with, known after its first frame (AA-01).
         self.sync_device();
-        // What a layer left out over a limit is said once a layer and kind: Nokta yoğunluğu's dots (docs/adr/0213
-        // §2.4), a line's markers and waves (plan/render.md RM-11).
+        // What a layer left out over a limit is said once a layer and kind: a line's markers and
+        // waves (plan/render.md RM-11).
         for (name, kind, n) in self.viewport.take_dropped() {
             use crate::style::scene::LeftOut;
             // The count and the limit written alike (12.345), as the rest of the app writes counts.
             let n = crate::view::thousands(n as f64);
             let most = |m: f64| crate::view::thousands(m);
             self.warn(match kind {
-                LeftOut::Dots => format!(
-                    "“{name}” katmanında Nokta yoğunluğunun {n} noktası çizilmedi: bir katmanda en çok {} nokta çizilir. Nokta değerini büyütün.",
-                    most(kentos_native_style::MOST_DOTS as f64)
-                ),
                 LeftOut::Markers => format!(
                     "“{name}” katmanında {n} işaret çizilmedi: bir çizgi boyunca en çok {} işaret çizilir. Simgenin Aralık değerini büyütün.",
                     most(kentos_native_style::MAX_MARKERS_PER_PATH as f64)
@@ -257,8 +228,6 @@ impl App {
                 ),
             });
         }
-        // What the extensions' İşlemler tools noted on their threads: their logs and notices (extensions/tools.rs).
-        self.ext_tool_notes();
         // While a drawing is being opened the app takes no command (opening.rs).
         if let Some(task) = self.while_opening(&message) {
             return task;
@@ -371,8 +340,6 @@ impl App {
             Message::BottomResized(height) => self.bottom_dragged(Some(height), Instant::now()),
             Message::BottomReset => self.bottom_dragged(None, Instant::now()),
             Message::HistoryCleared => self.clear_history(),
-            Message::AskProjectType => self.ask_project_type(),
-            Message::AskCadWork => self.ask_cad_work(),
             Message::LogFrame => self.log_frame(Instant::now()),
             Message::LogScrolled(viewport) => self.log_scrolled(viewport),
             Message::LayoutSave => self.layout.write(Instant::now(), false),
@@ -396,7 +363,6 @@ impl App {
             Message::PromptOption(key) => return self.prompt_option(key),
             Message::PromptChoice(key, typed) => return self.prompt_choice(key, &typed),
             Message::PointCalc(kind) => return self.start_point_calc(kind),
-            Message::GridsLooked(looked) => self.grids_looked(looked),
             Message::Module(event) => return self.module_event(event),
             Message::Dialog(event) => return self.dialog_event(event),
             Message::Key(press) => return self.key(press),
@@ -610,7 +576,7 @@ impl App {
                 Some(Dialog::Cad(kind)) => self.cad_dialog_confirmed(kind),
                 // A module's question (Mahalleri birleştir, quantities.rs).
                 Some(Dialog::Module(d)) => {
-                    if let Some(parts) = crate::module_parts::parts(d.module) {
+                    if let Some(parts) = crate::module_parts::parts() {
                         parts.dialog_confirmed(self, d.kind);
                     }
                 }
@@ -640,20 +606,12 @@ impl App {
             Message::Opening(event) => return self.opening_event(event),
             Message::Saving(event) => return self.saving_event(event),
             Message::Recovery(event) => return self.recovery_event(event),
-            Message::OverlapLayer(id) => self.toggle_overlap_layer(id),
-            Message::OverlapLayersMode => self.choose_overlap(kentos_interaction::Overlap::Layers),
-            Message::OverlapLayersDone => {
-                if self.shows(&crate::overlap_layers_window::OVERLAP_LAYERS) {
-                    self.dialog = None;
-                }
-            }
             Message::CycleTo(index) => {
                 self.selection.cycle_to(index);
                 self.say_sub_object();
             }
             Message::CycleHover(slot) => self.selection.set_hover(slot),
 
-            Message::ScreenScale(event) => return self.screen_scale_event(event),
             Message::ToastClosed(id) => {
                 self.toasts.dismiss(id);
             }

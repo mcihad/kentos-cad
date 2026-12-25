@@ -9,8 +9,9 @@ use kentos_commands::{
     Entity, ProjectSettings, SiteGround, SurfaceSources, TerrainSurfaceDef, Vec2,
 };
 use kentos_domain::{Document, Uuid};
-use kentos_road::surface::{Region, Surface};
-use kentos_road::volume_materials;
+use kentos_terrain::sources::{self, SourceObject};
+use kentos_terrain::surface::{self, Region, Surface};
+use kentos_terrain::volume_materials;
 
 /// The natural ground's surface id, and its name.
 pub const NATURAL_ID: &str = "tabii-zemin";
@@ -37,10 +38,22 @@ pub struct Earthwork {
     pub area: f64,
 }
 
-/// The surface of `ground`, made now (its heights absolute): the terrain surface of its layers' points with a height,
-/// the road's own making (`road_terrains`); none when they make none.
+/// The surface of `ground`, made now (its heights absolute): the terrain surface of its layers' points with a height; none
+/// when they make none.
 pub fn made_of(doc: &Document, ground: &SiteGround, graded: bool) -> Option<Surface> {
-    crate::road_terrains::made_of(doc, &definition(ground, graded).ok()?).1
+    let def = definition(ground, graded).ok()?;
+    let uids: Vec<(String, &Entity)> = doc
+        .entities_with_uids()
+        .map(|(uid, e)| (uid.to_string(), e))
+        .collect();
+    let gathered = sources::gather_among(
+        &def,
+        &[],
+        doc.layers().nodes(),
+        uids.iter()
+            .map(|(uid, entity)| SourceObject { uid, entity }),
+    );
+    surface::build(&gathered.input).ok()
 }
 
 /// `ground` as a terrain surface's definition: its id and name, its layers its points' sources; serde's defaults for

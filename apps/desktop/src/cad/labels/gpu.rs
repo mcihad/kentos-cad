@@ -69,7 +69,7 @@ impl Sink {
         if !blank && run.is_none() {
             return false;
         }
-        let at = view.screen_to_map(f64::from(piece.at.x), f64::from(piece.at.y));
+        let at = view.screen_to_world(f64::from(piece.at.x), f64::from(piece.at.y));
         let pen = Pen::of(piece, run.as_deref());
         let mut under = Vec::new();
         if piece.mask > 0.0 {
@@ -124,7 +124,7 @@ impl Sink {
         {
             return false;
         }
-        let at = view.screen_to_map(p0[0], p0[1]);
+        let at = view.screen_to_world(p0[0], p0[1]);
         self.texts.borrow_mut().push(GlyphText {
             at: [at.x, at.y],
             unit: GlyphUnit::Px { turns: true },
@@ -149,7 +149,7 @@ impl Sink {
         if under.is_empty() {
             return;
         }
-        let at = view.screen_to_map(f64::from(p.x), f64::from(p.y));
+        let at = view.screen_to_world(f64::from(p.x), f64::from(p.y));
         self.texts.borrow_mut().push(GlyphText {
             at: [at.x, at.y],
             unit: GlyphUnit::Px { turns: true },
@@ -208,7 +208,7 @@ impl Sink {
             return false;
         };
         let [x, y] = piece.camera.world_to_screen(piece.at);
-        let at = view.screen_to_map(x, y);
+        let at = view.screen_to_world(x, y);
         let k = piece.camera.scale;
         // The plan's model offsets from the text's point, as the canvas puts them on the screen (y up).
         let scaled = |m: [f64; 6]| m.map(|v| v * k);
@@ -397,13 +397,9 @@ impl Pen {
             lean: f64::from(piece.lean),
             along: match piece.anchor {
                 Anchor::LeftBaseline => 0.0,
-                Anchor::CenterBaseline | Anchor::CenterMiddle => -width * s / 2.0,
+                Anchor::CenterBaseline => -width * s / 2.0,
             },
-            // The baseline from the anchor, down: a text centred halfway up has its line's top half its size over it.
-            down: match piece.anchor {
-                Anchor::LeftBaseline | Anchor::CenterBaseline => 0.0,
-                Anchor::CenterMiddle => -s / 2.0 + run.map_or(0.0, |r| f64::from(r.baseline)) * s,
-            },
+            down: 0.0,
             sin,
             cos,
         }

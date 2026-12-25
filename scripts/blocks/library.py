@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""KentOS's own block library (docs/adr/0318 §4; plan/cad.md CAD-BLOCK-13): doors, windows, furniture, wet rooms,
+"""KentOS's own block library (docs/adr/0318 §4): doors, windows, furniture, wet rooms,
 drawing marks and a title block, drawn here from plain measurements, so KentOS may give them out with no one else's
 rights on them. ARCH-LIB-01 (docs/adr/0702) adds real-size beds, seats, tables, storage, wet-room fixtures with an
 optional clearance outline, white goods and kitchen units.

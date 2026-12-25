@@ -50,7 +50,7 @@ impl App {
             Some(Dialog::Unsaved(then)) => self.unsaved_declined(then),
             // A module's window keeps what it opened apart from the dialog.
             Some(Dialog::Module(d)) => {
-                if let Some(parts) = crate::module_parts::parts(d.module) {
+                if let Some(parts) = crate::module_parts::parts() {
                     parts.dialog_closed(self, d.kind);
                 }
             }
@@ -60,14 +60,12 @@ impl App {
         }
     }
 
-    /// Vazgeç on the question: the window it came from comes back.
+    /// Vazgeç on the question: the drawing stays as it is.
     pub(crate) fn unsaved_declined(&mut self, then: Then) {
         // Aç's file chosen: the drawing stays, the file is not opened later by another Aç.
         self.open_after_leave = None;
-        match then {
-            Then::NewProject => self.new_project_declined(),
-            Then::OpenRecent => self.opening_recent = None,
-            _ => {}
+        if then == Then::OpenRecent {
+            self.opening_recent = None
         }
     }
 

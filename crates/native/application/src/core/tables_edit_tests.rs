@@ -1,4 +1,4 @@
-//! tables_edit.rs's tests (kept beside it so the file stays under the size limit; plan/bakim.md BK-40).
+//! tables_edit.rs's tests (kept beside it so the file stays under the size limit).
 
 use super::*;
 use kentos_commands::DocumentSnapshotV2;

@@ -17,7 +17,6 @@
 use crate::arch::ArchState;
 use crate::arch_ext::*;
 use kentos_commands::ArchAuditOutcome as O;
-use kentos_launch::Module;
 use serde_json::{Value, json};
 
 use crate::app::{App, Message};
@@ -41,13 +40,7 @@ fn run(app: &mut App, name: &str, input: Value) -> Value {
 /// The house, declared a traditional cut stone masonry building, applied for on 2.7.2026; its walls by persistent id
 /// (the exterior ones of Zemin kat and 1. kat, then the interior one), none yet declared load-bearing.
 fn stone_house() -> (App, Vec<String>) {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
-        Settings::memory(),
-        Recovery::off(),
-    );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
+    let (mut app, _) = App::start_with(None, Settings::memory(), Recovery::off());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     run(
@@ -216,7 +209,7 @@ fn a_traditional_stone_house_s_thick_walls_are_out_of_katlar_alani_and_the_outer
 
     // The facts and Emsal ve TAKS tablosu's rows.
     let doc = &app.document.as_ref().expect("a drawing").model;
-    let facts = kentos_processing::audit_facts::building::measure(doc).normalized();
+    let facts = kentos_standards::audit_facts::building::measure(doc).normalized();
     let m = facts.masonry.expect("the stone walls");
     assert!(
         near(m.walls, 16.875)
@@ -421,7 +414,7 @@ fn sivas_counts_the_thick_walls_within_the_30_percent() {
             .collect()
     };
     let doc = &app.document.as_ref().expect("a drawing").model;
-    let facts = kentos_processing::audit_facts::building::measure(doc).normalized();
+    let facts = kentos_standards::audit_facts::building::measure(doc).normalized();
     let cap = facts.exempt_cap.expect("the 30 %");
     assert!(near(cap.cap, 60.0) && near(cap.exempt, 0.0), "{cap:?}");
     checked(&mut app);

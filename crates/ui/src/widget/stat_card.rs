@@ -160,7 +160,7 @@ impl<'a, Message: Clone + 'a> StatCard<'a, Message> {
         self
     }
 
-    /// Seçili kart (ör. haritada gösterilen gösterge).
+    /// Seçili kart (ör. çizimde gösterilen gösterge).
     pub fn selected(mut self, selected: bool) -> Self {
         self.selected = selected;
         self

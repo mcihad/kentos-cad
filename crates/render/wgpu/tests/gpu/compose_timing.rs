@@ -273,7 +273,7 @@ pub(super) fn frame(
     if let Some(scene) = &gpu.styled {
         let _ = gpu
             .renderer
-            .prepare_styled(&gpu.device, &gpu.queue, 1, scene, &super::RedTiles);
+            .prepare_styled(&gpu.device, &gpu.queue, 1, scene, &super::RedPictures);
     }
     assert!(
         gpu.renderer.owns_targets(1),

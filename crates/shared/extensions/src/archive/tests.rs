@@ -1,4 +1,4 @@
-//! ADIM 16's acceptance (plan/eklenti.md): the golden packages pack, inspect and repeat byte for byte; the negative
+//! ADIM 16's acceptance: the golden packages pack, inspect and repeat byte for byte; the negative
 //! corpus is each a structural Turkish refusal, none a panic; the smallest Python-free package passes.
 
 use std::collections::BTreeMap;
@@ -42,7 +42,8 @@ fn files_under(root: &Path) -> BTreeMap<String, Vec<u8>> {
 }
 
 /// The repository's demo extension (samples/eklenti-vitrini/eklenti, the owner's 14 November 2026: every demo with
-/// it) packs without a warning and passes the package's check; its contributions are all there. A change that breaks
+/// it) packs without a warning but of what this KentOS leaves out and passes the package's check; its contributions are
+/// all read. A change that breaks
 /// it breaks the demos, so it is held here.
 #[test]
 fn the_demo_extension_packs_and_passes_its_check() {
@@ -55,7 +56,7 @@ fn the_demo_extension_packs_and_passes_its_check() {
         .filter(|(p, _)| !p.contains("__pycache__"))
         .collect();
     let packed = pack(&files, &limits()).unwrap_or_else(|p| panic!("{p:#?}"));
-    assert_eq!(packed.warnings, Vec::new());
+    assert_eq!(warned(&packed.warnings), Vec::<&str>::new());
     let opened = open(&packed.bytes, &limits());
     assert!(
         opened.inspection.is_valid(),
@@ -88,6 +89,15 @@ fn the_demo_extension_packs_and_passes_its_check() {
         (1, 4, 1),
         "a ribbon tab, four items on a layer's menu (summary, counting, CSV points, CSV writing) and a basemap"
     );
+}
+
+/// The warnings' codes, but those of what this KentOS leaves out: the golden packages are of an older one.
+fn warned(warnings: &[Problem]) -> Vec<&'static str> {
+    warnings
+        .iter()
+        .map(|w| w.code)
+        .filter(|c| !matches!(*c, "contribution_left_out" | "manifest_modules_left_out"))
+        .collect()
 }
 
 fn limits() -> Limits {
@@ -168,17 +178,16 @@ fn the_golden_packages_pack_inspect_and_repeat_byte_for_byte() {
         );
     }
     let mebis = pack(&folder("mebis"), &limits()).unwrap();
-    assert_eq!(mebis.warnings, Vec::new());
+    assert_eq!(warned(&mebis.warnings), Vec::<&str>::new());
     // Worked out apart from this crate (Python: the files' SHA-256, sizes and paths in path order, one line each), so
     // the canonical form is the documented one; fixtures/extensions/.gitattributes keeps the bytes on every checkout.
     assert_eq!(
         mebis.digest,
-        "sha256:4761924ff6428198c016ec3cb78d1c2929e1bf70b0a7dbabc09fc650e78bbe5b"
+        "sha256:d11338f3277f028cb4f74c66ce627360f5e56f734ee4eec9a81491dcaeb927ad"
     );
     let altlik = pack(&folder("ornek-altlik"), &limits()).unwrap();
-    let warned: Vec<&str> = altlik.warnings.iter().map(|w| w.code).collect();
     assert_eq!(
-        warned,
+        warned(&altlik.warnings),
         ["catalog_changelog"],
         "the smallest package passes with one warning"
     );
@@ -453,12 +462,6 @@ fn the_manifest_and_everything_it_names_are_judged() {
             "manifest_capability_reason",
         ),
         (
-            mebis_with(|m| {
-                m["contributions"]["dataSources"][0]["url"] = json!("https://evil.example.org/wmts")
-            }),
-            "manifest_data_source_host",
-        ),
-        (
             mebis_with(|m| m["dependencies"]["extensions"][0]["id"] = json!("tr.ornek.mebis")),
             "manifest_dependency_cycle",
         ),
@@ -489,23 +492,14 @@ fn the_named_files_are_what_their_fields_say() {
         files.insert(path.to_owned(), edit(&text).into_bytes());
         signed(&files)
     };
-    // A form whose body binds a field the package does not carry.
-    let form = change("forms/defin_kaydi.kform", &|t| {
-        t.replace("\"field\": \"merhum_adi\"", "\"field\": \"yok\"")
-    });
-    refused_with(&form, "form_invalid");
-    let form = change("forms/defin_kaydi.kform", &|t| {
-        t.replace("\"version\": 1", "\"version\": 7")
-    });
-    refused_with(&form, "form_invalid");
-    // The form core's preflight: a rule that does not compile.
-    let form = change("forms/defin_kaydi.kform", &|t| {
-        t.replace(
-            "\"field\": \"merhum_adi\", \"required\": true",
-            "\"field\": \"merhum_adi\", \"requiredWhen\": \"mezar_id = \"",
-        )
-    });
-    refused_with(&form, "form_preflight");
+    // What this KentOS leaves out is not read: a form and a tool's descriptor that are broken keep the package open.
+    for path in [
+        "forms/defin_kaydi.kform",
+        "tools/occupancy-by-island.tool.json",
+    ] {
+        let broken = change(path, &|_| "{ bozuk".to_owned());
+        assert_eq!(codes(&broken), Vec::<&str>::new(), "{path}");
+    }
     let icon = change("assets/mebis.svg", &|t| {
         t.replace("<path d=\"M3 17h14\"/>", "<script>alert(1)</script>")
     });
@@ -517,10 +511,6 @@ fn the_named_files_are_what_their_fields_say() {
         )
     });
     refused_with(&icon, "icon_unsafe");
-    let tool = change("tools/occupancy-by-island.tool.json", &|t| {
-        t.replace("\"id\": \"occupancy-by-island\"", "\"id\": \"baska\"")
-    });
-    refused_with(&tool, "tool_descriptor");
     let panel = change("ui/search_dock.panel.json", &|t| t.replace('{', "["));
     refused_with(&panel, "reference_json");
     // A file picker reads a file the user gives: the manifest must ask for files.userSelected (docs/adr/8057 §41).
@@ -568,23 +558,6 @@ fn the_named_files_are_what_their_fields_say() {
         )
     });
     refused_with(&windows_dropped, "python_environments");
-    let mut gpkg = mebis_with(|m| {
-        m["contributions"]["dataSources"]
-            .as_array_mut()
-            .unwrap()
-            .push(json!({"id": "eski-kayitlar", "title": "Eski kayıtlar", "kind": "geopackage", "file": "data/eski.gpkg"}));
-    });
-    gpkg.insert("data/eski.gpkg".into(), b"bu bir veritabani degil".to_vec());
-    refused_with(&signed(&gpkg), "geopackage_invalid");
-    gpkg.insert(
-        "data/eski.gpkg".into(),
-        b"SQLite format 3\0........".to_vec(),
-    );
-    assert_eq!(
-        codes(&signed(&gpkg)),
-        Vec::<&str>::new(),
-        "a GeoPackage by its header"
-    );
 }
 
 #[test]
@@ -625,6 +598,13 @@ fn an_inspection_serialises_for_an_agent() {
             "message": "“dataSource” için gerekçe yok; kullanıcıya neden gerektiğini kısa bir Türkçe cümleyle yazın."
         })
     );
-    assert_eq!(value["warnings"][0]["code"], "catalog_changelog");
+    let codes: Vec<&Value> = value["warnings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|w| &w["code"])
+        .collect();
+    assert_eq!(codes[0], "contribution_left_out");
+    assert!(codes.contains(&&json!("catalog_changelog")), "{codes:?}");
     assert!(value["manifest"]["id"] == "tr.ornek.altlik");
 }

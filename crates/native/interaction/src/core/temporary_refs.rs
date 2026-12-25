@@ -1,7 +1,7 @@
 //! The temporary distances' second reference and a wall length's fixed end, as the session keeps them (docs/adr/0728
 //! §2, §3): a side with a face and a grid shows the one chosen, a small square at its reference switching it; an edge
 //! whose two ends can move keeps the one chosen. Kept by the object's persistent id for the whole session, never
-//! written to the drawing or its undo history (Revit's “saved on a per-session basis”).
+//! written to the drawing or its undo history.
 
 use std::collections::HashMap;
 
@@ -96,8 +96,7 @@ pub enum Switch {
         bond: Option<Uuid>,
     },
     /// A wall's clear distance written as a permanent dimension from `from` (on the wall's face) to `to` (on the face
-    /// it meets), each end bound to its face: it follows the walls (docs/adr/8019; Revit's “make this temporary
-    /// dimension permanent”). Written, not a session choice.
+    /// it meets), each end bound to its face: it follows the walls (docs/adr/8019). Written, not a session choice.
     Permanent { from: Vec2, to: Vec2 },
 }
 

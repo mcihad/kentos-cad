@@ -1,4 +1,4 @@
-//! The object snap as a product command (docs/adr/0272; plan/cad.md CAD-INPUT-08): what a click at a point would
+//! The object snap as a product command (docs/adr/0272): what a click at a point would
 //! snap to, read with its object's persistent id, its place on the object (docs/adr/0249, 0263), its kind and the
 //! drawing's revision, so that Python and an agent take the point a tool takes and bind a dimension to it
 //! (`cad.dimensions.create`'s `place` points take the answer's `uid`, `place` and `path` as they are). It writes

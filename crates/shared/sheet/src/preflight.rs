@@ -62,7 +62,6 @@ pub struct Finding {
 pub const PLACEHOLDERS: &[&str] = &[
     "value_missing",
     "map_unplaced",
-    "atlas_no_layer",
     "table_data_missing",
     "coordinates_missing",
     "legend_empty",
@@ -349,7 +348,7 @@ pub fn preflight(book: &SheetBook, sheet_id: &str, inputs: &RenderInputs) -> Res
                 );
             }
             // A linked view whose recipe fixes the scale (docs/adr/0794): its area must fit the frame at that scale, else
-            // the frame cuts it (Revit's crop region larger than the viewport's room on the sheet).
+            // the frame cuts it.
             if let Ok(f) = &effective
                 && let Some(v) = crate::viewport::linked_view(m, &inputs.named_views)
                 && let Some(scale) = v.recipe.as_ref().and_then(|r| r.scale)
@@ -622,37 +621,23 @@ pub fn preflight(book: &SheetBook, sheet_id: &str, inputs: &RenderInputs) -> Res
             }
         }
     }
-    // The atlas.
-    if let Some(a) = &sheet.atlas {
-        if a.layer.trim().is_empty() {
-            out.add(
-                Severity::Error,
-                "atlas_no_layer",
-                None,
-                "Atlasın kapsam katmanı seçilmedi: sayfa üretilmez.".to_owned(),
-                "Pafta → Atlas'tan kapsam katmanını seçin.",
-                vec![action("Kapsam katmanı seç", "sheet.atlas")],
-            );
-        }
-        if !caps.georeferenced {
-            out.add(
-                Severity::Error,
-                "needs_crs",
-                None,
-                "Atlas koordinat sistemi ister; projenin koordinat sistemi yok.".to_owned(),
-                "Proje ayarlarından bir koordinat sistemi seçin ya da atlası kapatın.",
-                vec![
-                    action("Koordinat sistemi seç", "project.crs"),
-                    op_fix(
-                        "Atlası kapat",
-                        Op::SetAtlas(SetAtlas {
-                            sheet: sheet.id.clone(),
-                            atlas: None,
-                        }),
-                    ),
-                ],
-            );
-        }
+    // An older book's atlas: the sheet is drawn once, without it.
+    if sheet.atlas.is_some() {
+        out.add(
+            Severity::Warning,
+            "atlas_dropped",
+            None,
+            "Paftada eski bir atlas tanımı var; atlas desteklenmiyor: pafta atlassız, tek sayfa çizilir."
+                .to_owned(),
+            "Atlas tanımını kaldırın.",
+            vec![op_fix(
+                "Atlası kaldır",
+                Op::SetAtlas(SetAtlas {
+                    sheet: sheet.id.clone(),
+                    atlas: None,
+                }),
+            )],
+        );
     }
     // Assets the book lacks or the host has no bytes for.
     for (it, _) in scene.all() {
@@ -753,7 +738,7 @@ fn note(out: &mut Out, n: &Note, it: Option<&Item>) {
             "expression_error",
             it,
             format!("{who}: ifade çalışmıyor ({}).", n.detail),
-            "İfadeyi İfade oluşturucuda düzeltin.",
+            "İfadeyi düzeltin.",
             Vec::new(),
         ),
         "value_null" => out.add(
@@ -865,6 +850,14 @@ fn note(out: &mut Out, n: &Note, it: Option<&Item>) {
             format!("{who}: haritanın yeri seçilmedi."),
             "Denetçide “Görünümden al” ile haritanın merkezini çizim alanından alın.",
             vec![action("Görünümden al", "map.placeFromView")],
+        ),
+        "map_atlas" => out.add(
+            Severity::Warning,
+            "map_atlas",
+            it,
+            format!("{who}: harita eski bir atlasın sayfalarını izliyordu; atlas desteklenmiyor, harita boş çizilir."),
+            "Haritayı sabit görünüme çevirin, sonra yerini çizim alanından alın.",
+            it.and_then(fixed_view).into_iter().collect(),
         ),
         "picture_empty" => out.add(
             Severity::Info,
@@ -1000,6 +993,23 @@ fn note(out: &mut Out, n: &Note, it: Option<&Item>) {
         // Already found from the model (links) or harmless.
         _ => {}
     }
+}
+
+/// An older atlas's map turned into one with a fixed view, at its policy's scale.
+fn fixed_view(it: &Item) -> Option<Fix> {
+    let ItemKind::Map(m) = &it.kind else {
+        return None;
+    };
+    let MapView::Atlas(a) = &m.view else {
+        return None;
+    };
+    Some(op_fix(
+        "Sabit görünüme çevir",
+        Op::SetItemProps(SetItemProps {
+            id: it.id.clone(),
+            patch: serde_json::json!({ "kind": { "type": "map", "view": { "type": "fixed", "scale": a.policy.denominator(), "rotation": a.rotation } } }),
+        }),
+    ))
 }
 
 /// A map that leaves part of the drawing out (usage review UR-011): its fixed view of the drawing, at its scale and

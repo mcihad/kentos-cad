@@ -273,7 +273,7 @@ impl Text {
             "G" => self.stage = Stage::Width,
             "Z" => cx.memory.text_mask = !cx.memory.text_mask,
             "R" => cx.memory.text_increment = !cx.memory.text_increment,
-            "S" if styles::shown(cx.doc.settings()) => self.stage = Stage::Style,
+            "S" => self.stage = Stage::Style,
             _ => return false,
         }
         true
@@ -416,7 +416,7 @@ impl Tool for Text {
             Stage::Style => Prompt::new(LABEL, "yazı stilini menüden seçin ya da adını yazın")
                 .option_with("Stil", "S", self.styles.chosen.clone()),
             Stage::Pos => Prompt::new(LABEL, "yazının başlangıcına tıklayın")
-                .option_if(self.styles.shown, "Stil", "S", self.styles.chosen.clone())
+                .option_with("Stil", "S", self.styles.chosen.clone())
                 .option_with(
                     "Yükseklik",
                     "Y",
@@ -519,7 +519,7 @@ impl Tool for Text {
     /// the tool waits for a click or for one.
     fn option_choices(&self, key: &str) -> Vec<OptionChoice> {
         // Stil's menu: Standart, the project's text styles and their window (docs/adr/0183 §4).
-        if key == "S" && self.styles.shown && matches!(self.stage, Stage::Pos | Stage::Style) {
+        if key == "S" && matches!(self.stage, Stage::Pos | Stage::Style) {
             return self
                 .styles
                 .choices(styles::TEXT_STYLES_ENTRY, styles::TEXT_STYLES);
@@ -545,10 +545,7 @@ impl Tool for Text {
     }
 
     fn choose_option(&mut self, key: &str, typed: &str, cx: &mut Context<'_>) -> bool {
-        if key == "S"
-            && styles::shown(cx.doc.settings())
-            && matches!(self.stage, Stage::Pos | Stage::Style)
-        {
+        if key == "S" && matches!(self.stage, Stage::Pos | Stage::Style) {
             if styles::take_text(typed, cx) {
                 self.stage = Stage::Pos;
             }

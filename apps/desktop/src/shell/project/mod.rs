@@ -1,81 +1,36 @@
-//! The project's windows (the web's `ui/settings/NewProjectWizard.ts`,
-//! `ProjectSettingsDialog.ts` and `ProjectTypeDialog.ts`): Yeni proje's
-//! wizard, Proje ayarları and the type question of a project opened without
-//! one. Nothing changes until the window's button. A new project replaces the drawing;
-//! unsaved work is asked about first, over the window, and Vazgeç there
-//! comes back to it. Project settings are assigned to the drawing: an edit,
-//! not an undo step, and a new coordinate system is assigned, never a
-//! transformation of the coordinates (CLAUDE.md §5).
+//! Yeni proje (new.rs) and Proje ayarları (settings.rs). A new project replaces the drawing on screen; unsaved work is
+//! asked about first. Project settings are assigned to the drawing: an edit, not an undo step, and a new coordinate
+//! system is assigned, never a transformation of the coordinates (CLAUDE.md §5).
 
 pub mod arch;
-mod area_map;
-
-mod ask_type;
-pub(crate) mod ask_work;
-mod choices;
-mod content;
-mod custom_crs;
-pub(crate) mod hand_over;
-mod heights;
+pub mod new;
 pub mod plan_notes;
 mod scale;
 pub mod settings;
-mod survey;
 mod unit_change;
 mod variables;
-pub mod wizard;
 
-use iced::widget::{Column, Row, button, column, container, row, text};
+use iced::widget::{Column, column, container, row, text};
 use iced::{Center, Element, Fill, Task};
-use kentos_commands::Workspace;
-use kentos_ui::icon::{Icon, Tone, icon};
+use kentos_ui::label;
 use kentos_ui::theme::typography;
-use kentos_ui::{label, style};
-
-pub(crate) use ask_type::TYPE_TITLE;
 
 use crate::app::{App, Message};
-use crate::catalog::catalog;
 
 /// The window as the shell knows it (dialogs.rs).
 pub static PROJECT: crate::dialogs::Plain =
     crate::dialogs::Plain::shown("project", "Project", App::project_view)
-        .closing(|app| app.project_dismissed())
-        // Yeni proje's first question (the project's type) has a title and an answer of its own.
-        .titled(|app| {
-            if app.asking_type() {
-                TYPE_TITLE.to_owned()
-            } else {
-                "Project".to_owned()
-            }
-        })
-        .answered(|app, control| {
-            if app.asking_type() {
-                app.project_type_control(control)
-            } else {
-                Err("Project penceresi izden yanıtlanamıyor".to_owned())
-            }
-        });
+        .closing(|app| app.project_dismissed());
 
 /// The open project window.
 #[derive(Debug)]
 pub enum Window {
-    New(Box<wizard::State>),
     Settings(Box<settings::State>),
-    Type(Box<ask_type::State>),
-    /// What a CAD drawing is drawn for (docs/adr/0801).
-    Work(Box<ask_work::State>),
-    /// A file another KentOS program opens (docs/adr/0801).
-    Hand(Box<hand_over::State>),
 }
 
 #[derive(Debug, Clone)]
 pub enum Event {
-    New(wizard::Event),
     Settings(settings::Event),
-    Type(ask_type::Event),
-    Work(ask_work::Event),
-    Hand(hand_over::Event),
     Close,
 }
 
@@ -85,7 +40,7 @@ fn message(event: Event) -> Message {
 
 pub use settings::Event as SettingsEvent;
 
-/// A Proje ayarları event as the app's message (grids.rs sends Izgaralar's).
+/// A Proje ayarları event as the app's message.
 pub fn settings_message(e: SettingsEvent) -> Message {
     message(Event::Settings(e))
 }
@@ -100,15 +55,7 @@ pub(crate) static ROWS: [crate::command_rows::CommandRow; COMMANDS.len()] =
 impl App {
     pub fn project_command(&mut self, id: &'static str) -> Task<Message> {
         match id {
-            "file.new" => {
-                let state = wizard::State::new(self);
-                // KentOS Mimari asks nothing (docs/adr/0802): a building in metres at 1:100, its coordinates
-                // local; Proje ayarları changes them later.
-                if self.program.is_some_and(kentos_launch::Module::new_at_once) {
-                    return self.new_project_at_once(state);
-                }
-                self.open_project_window(Window::New(Box::new(state)));
-            }
+            "file.new" => return self.new_project(),
             "file.settings" | "crs.set" | "arch.settings" => match &self.document {
                 Some(doc) => {
                     let mut state = settings::State::new(doc);
@@ -120,8 +67,6 @@ impl App {
                         state.section = settings::Section::Arch;
                     }
                     self.open_project_window(Window::Settings(Box::new(state)));
-                    // Izgaralar lists the device's grids as they are now (grids.rs).
-                    self.refresh_grids();
                 }
                 None => self.output("Açık çizim yok. Önce bir çizim açın (Ctrl+O)."),
             },
@@ -137,17 +82,7 @@ impl App {
 
     pub(crate) fn project_event(&mut self, event: Event) -> Task<Message> {
         match event {
-            Event::New(e) => self.new_project_event(e),
             Event::Settings(e) => self.project_settings_event(e),
-            Event::Type(e) => {
-                self.project_type_event(e);
-                Task::none()
-            }
-            Event::Work(e) => self.project_work_event(e),
-            Event::Hand(e) => {
-                self.project_hand_event(e);
-                Task::none()
-            }
             Event::Close => {
                 self.close_project_window();
                 Task::none()
@@ -162,9 +97,7 @@ impl App {
         }
     }
 
-    /// Esc or × closed a project window (its state goes): Özel koordinat
-    /// sistemi over Proje ayarları, or a question in its row, closes first;
-    /// the type question says what closing it leaves.
+    /// Esc or × closed the project window (its state goes): the question over Proje ayarları closes first.
     pub(crate) fn project_dismissed(&mut self) {
         if let Some(Window::Settings(s)) = &mut self.project
             && s.dismiss_inner()
@@ -172,29 +105,12 @@ impl App {
             self.show(&PROJECT);
             return;
         }
-        match self.project.take() {
-            Some(Window::Type(s)) => self.type_left_unasked(&s.name),
-            // Sonra: the drawing as it is (docs/adr/0801); what placing it asks of the next frame waits for no one.
-            Some(window @ Window::Work(_)) => {
-                self.project = Some(window);
-                self.show(&PROJECT);
-                let _ = self.work_left_unasked();
-            }
-            Some(Window::Hand(s)) => self.output(format!(
-                "“{}” açılmadı; ekrandaki çizim olduğu gibi duruyor.",
-                s.name
-            )),
-            _ => {}
-        }
+        self.project = None;
     }
 
     pub(crate) fn project_view(&self) -> Element<'_, Message> {
         match &self.project {
-            Some(Window::New(s)) => self.new_project_view(s),
             Some(Window::Settings(s)) => self.project_settings_view(s),
-            Some(Window::Type(s)) => self.project_type_view(s),
-            Some(Window::Work(s)) => self.project_work_view(s),
-            Some(Window::Hand(s)) => self.project_hand_view(s),
             None => text("").into(),
         }
     }
@@ -207,67 +123,7 @@ pub fn font_label(font: Option<kentos_commands::DrawingFont>) -> &'static str {
 
 /// A plot scale as every readout writes it (docs/adr/9365): `1:1000`, `1:25 000`.
 pub fn scale_label(scale: f64) -> String {
-    kentos_project::wizard::scale_text(scale.round())
-}
-
-/// The project types as cards: the ones that
-/// can be chosen, then, with `soon`, the announced ones, dimmed, with
-/// “Yakında”. `compact` leaves out what each is for (Proje ayarları) and the
-/// announced ones.
-fn modes<'a, M: Clone + 'a>(
-    value: Workspace,
-    compact: bool,
-    soon: bool,
-    on: impl Fn(Workspace) -> M,
-) -> Element<'a, M> {
-    let card = |m: &'static crate::catalog::Mode| -> Element<'a, M> {
-        let on_it = m.id == value;
-        let mark: Element<'a, M> = if !m.ready {
-            container(label::caption("Yakında"))
-                .padding([0, 5])
-                .style(style::container::badge)
-                .into()
-        } else if on_it {
-            icon(Icon::Check).size(12.0).tone(Tone::Accent).into()
-        } else {
-            text("").into()
-        };
-        let mut body = Column::new().spacing(4).push(
-            row![
-                text(m.label)
-                    .font(typography::ui_strong())
-                    .size(typography::body()),
-                mark
-            ]
-            .spacing(8)
-            .align_y(Center),
-        );
-        body = body.push(label::caption(m.title));
-        if !compact {
-            body = body.push(label::muted(m.description));
-            for point in m.highlights {
-                body = body.push(label::caption(format!("• {point}")));
-            }
-        }
-        button(container(body).width(Fill))
-            .on_press_maybe(m.ready.then(|| on(m.id)))
-            .padding(10)
-            .width(Fill)
-            .style(style::button::navigation(on_it))
-            .into()
-    };
-    let all = catalog().modes();
-    let ready: Vec<Element<'a, M>> = all.iter().filter(|m| m.ready).map(card).collect();
-    let announced: Vec<Element<'a, M>> = all.iter().filter(|m| !m.ready).map(card).collect();
-    let mut out = Column::new()
-        .spacing(8)
-        .push(Row::with_children(ready).spacing(8));
-    if !announced.is_empty() && soon && !compact {
-        out = out
-            .push(label::caption("Yakında"))
-            .push(Row::with_children(announced).spacing(8));
-    }
-    out.into()
+    kentos_project::scales::scale_text(scale.round())
 }
 
 /// A titled group of a window.
@@ -300,87 +156,15 @@ fn setting<'a, M: 'a>(
 
 #[cfg(test)]
 mod tests {
-    use kentos_commands::{AreaUnit, DrawingUnit, Workspace};
+    use kentos_commands::{AreaUnit, DrawingUnit};
 
     use super::Event;
     use super::settings::Event as Settings;
-    use super::wizard::Event as New;
     use crate::app::{App, Dialog, Message};
     use crate::files_testing::{app_with_drawing, last_said};
 
-    /// Yeni proje on its last step, whatever its type's steps are (a CBS project's two since docs/adr/9184).
-    fn go_last(app: &mut App) {
-        let last = match &app.project {
-            Some(super::Window::New(s)) => s.last_step(),
-            _ => panic!("the wizard is not open"),
-        };
-        send(app, Event::New(New::Go(last)));
-    }
-
     fn send(app: &mut App, event: Event) {
         let _ = app.update(Message::Project(Box::new(event)));
-    }
-
-    /// Datum dönüşümleri (docs/adr/0168 §3): seven parameters chosen for
-    /// ED50–TUREF, named by their direction at once; Kaydet waits while the
-    /// translations are not typed, then the project takes the choice, and
-    /// the second system's values rest on it.
-    #[test]
-    fn a_datum_choice_is_typed_checked_and_saved() {
-        use super::choices::Edit;
-        use kentos_project::choice_form::Method;
-
-        let mut app = app_with_drawing();
-        let _ = app.update(Message::Run("crs.set"));
-        let choice =
-            |app: &mut App, edit: Edit| send(app, Event::Settings(Settings::Choice(0, edit)));
-        choice(&mut app, Edit::Method(Method::Helmert));
-        send(&mut app, Event::Settings(Settings::Save));
-        let doc = app.document.as_ref().expect("a drawing");
-        assert!(doc.settings().datum_transforms.is_empty());
-        assert!(
-            app.project.is_some(),
-            "the window stays while the choice is not whole"
-        );
-        choice(&mut app, Edit::Name("ED50 → TUREF: Bölge 7".to_owned()));
-        for (k, v) in ["-84.1", "-101.8", "-129.7", "0", "0", "0.468", "1.05"]
-            .into_iter()
-            .enumerate()
-        {
-            choice(&mut app, Edit::Parameter(k, v.to_owned()));
-        }
-        choice(&mut app, Edit::Accuracy("0,3".to_owned()));
-        send(&mut app, Event::Settings(Settings::Second(Some(2322))));
-        send(&mut app, Event::Settings(Settings::Save));
-        assert!(app.project.is_none());
-        let settings = app.document.as_ref().expect("a drawing").settings().clone();
-        assert_eq!(settings.datum_transforms.len(), 1);
-        let c = &settings.datum_transforms[0];
-        assert_eq!(
-            (c.name.as_str(), c.helmert.as_ref().and_then(|h| h.accuracy)),
-            ("ED50 → TUREF: Bölge 7", Some(0.3))
-        );
-        let second = kentos_interaction::second::Second::of(&settings).expect("ED50 TM36");
-        let t = second
-            .point(kentos_interaction::Vec2::new(486_512.34, 4_420_187.52))
-            .expect("in the zone");
-        assert_eq!(second.accuracy(&t), "±0.3 m, ED50 → TUREF: Bölge 7");
-    }
-
-    /// Yeni proje's note about the drawing on screen: asked before edits go.
-    #[test]
-    fn yeni_proje_says_what_becomes_of_the_drawing_on_screen() {
-        use super::wizard::{Note, note};
-        assert_eq!(
-            note("Ada 101", true),
-            Some(Note {
-                warn: true,
-                text: "“Ada 101” içinde kaydedilmemiş değişiklikler var; Oluştur’a basınca önce sorulur."
-                    .into(),
-            })
-        );
-        // Nothing over a clean drawing.
-        assert_eq!(note("Ada 101", false), None);
     }
 
     /// Made on the start screen, before the drawing area has its size, a new
@@ -392,41 +176,32 @@ mod tests {
 
         let (mut app, _) = App::boot(None);
         let _ = app.update(Message::Run("file.new"));
-        go_last(&mut app);
-        send(&mut app, Event::New(New::Next));
         assert!(app.document.is_some());
         let _ = app.update(Message::Viewport(crate::viewport::Event::Resized(
             Rectangle::new(Point::ORIGIN, Size::new(1000.0, 750.0)),
         )));
-        // The sheet (500 × 375 m at 1:1000) fills the area: about 2 pixels a metre.
+        // An A3 sheet at 1:100 (42 × 29.7 m) fills the area inside its 48 px margins: 904 px across, 42 m.
         let scale = app.viewport.camera.scale;
-        assert!((1.5..2.1).contains(&scale), "{scale}");
+        assert!((scale - 904.0 / 42.0).abs() < 1e-9, "{scale}");
     }
 
     #[test]
-    fn unsaved_work_is_asked_about_and_vazgec_comes_back_to_the_window() {
+    fn unsaved_work_is_asked_about_before_a_new_project() {
         let mut app = app_with_drawing();
         let layer = app.document.as_ref().expect("open").layers()[0].id.clone();
         let _ = app.update(Message::LayerLocked(layer));
         assert!(app.document.as_ref().expect("open").dirty());
         let _ = app.update(Message::Run("file.new"));
-        go_last(&mut app);
-        send(&mut app, Event::New(New::Next));
         assert!(matches!(app.dialog, Some(Dialog::Unsaved(_))));
         let _ = app.update(Message::DialogClosed);
-        assert_eq!(
-            app.dialog,
-            Some(Dialog::Own(crate::dialogs::Shown(&super::PROJECT))),
-            "Vazgeç comes back here"
-        );
-        assert_eq!(
-            app.document.as_ref().expect("open").name(),
-            "Örnek pafta.kcad"
-        );
+        assert_eq!(app.dialog, None);
+        let name = |app: &App| app.document.as_ref().expect("open").name().to_owned();
+        assert_eq!(name(&app), "Örnek pafta.kcad");
         // Asked again, and this time the work is left.
-        send(&mut app, Event::New(New::Next));
+        let _ = app.update(Message::Run("file.new"));
         let _ = app.update(Message::DialogConfirmed);
-        assert_eq!(app.document.as_ref().expect("open").name(), "Yeni proje");
+        assert_eq!(name(&app), "Yeni proje");
+        assert_eq!(app.shown_tab(), "arch");
     }
 
     /// Pictures of the windows for the owner, dark and light, written to
@@ -477,24 +252,8 @@ mod tests {
             );
             picture(&mut app, &format!("proje-{mode}-4-ayarlar-birimler"));
             send(&mut app, Event::Close);
-            // The type question of a project opened without one (docs/adr/0165 §1).
-            app.ask_project_type();
-            picture(&mut app, &format!("proje-{mode}-5-tur-sorusu"));
-            send(&mut app, Event::Close);
-            // A local project in millimetres (docs/adr/0165 §2): a new one without a coordinate
-            // system, at 1:1 (at 1:1000 a 0.25 mm pen would be 25 cm wide on a part), its unit in
-            // Proje ayarları, then a plate 120 × 80 mm with a hole, selected.
-            // A drawing of its own in the millimetres the app gives new projects is a building's
-            // (docs/adr/0802), at 1:1.
-            let _ = app
-                .settings
-                .choose(&[("newProjects.drawingUnit", serde_json::Value::from("mm"))]);
+            // A new project turned to millimetres, then a plate 120 × 80 mm with a hole, selected.
             let _ = app.update(Message::Run("file.new"));
-            send(&mut app, Event::New(New::Type(Workspace::Cad)));
-            send(&mut app, Event::New(New::Next));
-            send(&mut app, Event::New(New::Next));
-            send(&mut app, Event::New(New::Name("Mil plakası".into())));
-            send(&mut app, Event::New(New::Next));
             if matches!(app.dialog, Some(Dialog::Unsaved(_))) {
                 let _ = app.update(Message::DialogConfirmed);
             }

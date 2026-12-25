@@ -1,4 +1,4 @@
-//! `cad.arch.performance` v1 (“Yangın ve performans”, docs/adr/8068; plan/bim-plan.md BIM-07): the author's
+//! `cad.arch.performance` v1 (“Yangın ve performans”, docs/adr/8068): the author's
 //! declarations for the fire regulation and the model, as one undo step: objects' own fire resistance classes and exit
 //! roles (a roof's as an escape route) and a wall's load-bearing role (docs/adr/8090), a wall style's or a door or window
 //! type's class, a material's strength and reaction to fire class (docs/adr/8091), the building's fire protection

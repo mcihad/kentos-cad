@@ -64,10 +64,9 @@ impl App {
             ("help.shortcuts", "Kısayollar", Icon::Help),
             ("help.about", "Hakkında", Icon::Info),
         ];
-        // The program's own name (program.rs).
         let mut menu = menu
             .detail(scrollable(detail).height(Fill))
-            .note(self.program_title());
+            .note(crate::program::TITLE);
         for (id, title, glyph) in footer {
             menu = menu.action(Action::secondary(glyph, title, event(Event::Run(id))));
         }
@@ -87,12 +86,7 @@ impl App {
             column![
                 row![
                     text("KentOS").font(kentos_ui::theme::typography::ui_strong()),
-                    // “ CAD” in kentos-cad, “ Mimari”, “ Harita”, “ GIS” in a module's program.
-                    label::muted(
-                        self.program_title()
-                            .strip_prefix("KentOS")
-                            .unwrap_or(" CAD")
-                    ),
+                    label::muted(" Mimari"),
                 ],
                 label::caption(doc),
             ]
@@ -111,21 +105,14 @@ impl App {
             return why.to_owned();
         }
         match nav.label {
-            // What the program's new project asks (docs/adr/0802 §3): KentOS Mimari nothing.
-            "Yeni" => crate::module_profile::program_profile(self.program)
-                .program()
-                .asks
-                .to_owned(),
+            "Yeni" => "Bina projesi: metre, 1:100, yerel koordinatlar".to_owned(),
             "Aç" => ".kcad çizim dosyası".to_owned(),
             "Kaydet" => self.save_where(),
             "Farklı kaydet" => "Yeni bir .kcad dosyasına".to_owned(),
-            // The program's own formats (module_surfaces.rs): kentos-cad's line as it was.
-            "İçe aktar" if self.program.is_some() => self.formats_line(&IMPORTS),
-            "Dışa aktar" if self.program.is_some() => self.formats_line(&EXPORTS),
             "İçe aktar" => "DWG, DXF, NCZ, PDF".to_owned(),
             "Dışa aktar" => "DWG, DXF, PDF".to_owned(),
             "Yazdır ve pafta" => "Pafta düzeni ve çıktı".to_owned(),
-            _ => "Birimler, sistem, mod, yazı tipi".to_owned(),
+            _ => "Birimler, sistem, yazı tipi".to_owned(),
         }
     }
 
@@ -167,11 +154,10 @@ impl App {
                     )
                 });
         pane = pane.push(tiles);
-        // A module's program lists its own module's files (docs/adr/0801).
-        let recent = self.shown_recent();
+        let recent = self.recent.list();
         if !recent.is_empty() {
             let mut list = Column::new().spacing(1);
-            for (k, r) in recent.iter().copied().take(RECENT).enumerate() {
+            for (k, r) in recent.iter().take(RECENT).enumerate() {
                 list = list.push(crate::start::recent_row(
                     r,
                     event(Event::OpenRecent(r.path.clone())),
@@ -207,11 +193,9 @@ impl App {
             None => "Bir dosyaya bağlı değil; ilk kayıtta yer sorulur".to_owned(),
         };
         let system = crate::crs::project_name(s);
-        let mode = crate::catalog::mode_of(s.workspace);
         let font = crate::project::font_label(s.drawing_font);
         let chips = row![
             chip(Icon::Globe, system),
-            chip(Icon::Layers, mode.to_owned()),
             chip(Icon::Ruler, crate::project::scale_label(s.plot_scale)),
             chip(Icon::Type, font.to_owned()),
         ]
@@ -267,21 +251,7 @@ impl App {
         )
     }
 
-    /// The formats of `formats` this program lists, by their badges: “DWG, DXF, NCZ, PDF”.
-    fn formats_line(&self, formats: &[Format]) -> String {
-        self.shown_formats(formats)
-            .map(|f| {
-                if f.badge == "JSON" {
-                    "GeoJSON"
-                } else {
-                    f.badge
-                }
-            })
-            .collect::<Vec<_>>()
-            .join(", ")
-    }
-
-    /// İçe aktar or Dışa aktar: the formats this program lists (module_surfaces.rs), each with its badge and
+    /// İçe aktar or Dışa aktar: the formats, each with its badge and
     /// what it takes or gives.
     fn formats_pane(
         &self,
@@ -290,9 +260,10 @@ impl App {
         formats: &'static [Format],
         focus: Option<usize>,
     ) -> Element<'_, Message> {
-        let rows = self.shown_formats(formats).enumerate().fold(
-            Column::new().spacing(1),
-            |list, (i, f)| {
+        let rows = formats
+            .iter()
+            .enumerate()
+            .fold(Column::new().spacing(1), |list, (i, f)| {
                 let runs = self.menu_runs(f.id);
                 let trailing: Element<'_, Message> = match (runs, catalog().get(f.id)) {
                     (true, Some(c)) => {
@@ -308,8 +279,7 @@ impl App {
                         .on_press_maybe(runs.then(|| event(Event::Run(f.id))))
                         .current(focus == Some(i)),
                 )
-            },
-        );
+            });
         column![head(title, Some(lead)), rows].spacing(12).into()
     }
 }

@@ -3,7 +3,7 @@
 #
 #   samples/eklenti-vitrini/hazirla.sh HEDEF
 #
-# HEDEF/katalog/vitrin.kek ve HEDEF/katalog/index.json yazılır. KentOS GIS'i bu kataloğu görecek biçimde açın
+# HEDEF/katalog/vitrin.kek ve HEDEF/katalog/index.json yazılır. KentOS Mimari'yi bu kataloğu görecek biçimde açın
 # (KENTOS_EXTENSIONS_CATALOG=HEDEF/katalog), Eklentiler › Bulunabilir › Eklenti Vitrini › Gözden geçir ve kur.
 # Kurulumu bilgisayarın kendi eklentilerinden ayrı tutmak için KENTOS_EXTENSIONS_DIR=HEDEF/eklentiler de verin.
 set -euo pipefail
@@ -16,7 +16,7 @@ cargo build -q -p kentos-cli --manifest-path "$root/Cargo.toml"
 "$root/target/debug/kentos" kek index "$out/katalog" --name "Eklenti Vitrini"
 cat <<SAY
 
-Hazır. KentOS GIS'i örnek çizimle açmak için:
+Hazır. KentOS Mimari'yi örnek çizimle açmak için:
   KENTOS_EXTENSIONS_CATALOG=$out/katalog KENTOS_EXTENSIONS_DIR=$out/eklentiler \\
-    cargo run -p kentos-cad --bin kentos-cad -- --modul cbs $here/vitrin.kcad
+    cargo run -p kentos-cad --bin kentos-cad -- $here/vitrin.kcad
 SAY

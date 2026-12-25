@@ -53,7 +53,7 @@ yenilenebilir; kullanıcıya ait literal girdiler korunur. Doğrudan parametre
 düzenlemesi katman kilidine tabidir. Tek Undo tanımı, üst tanımlardaki
 hesapları ve kök sonuçları birlikte geri getirir.
 
-Bu davranış [ADR 0860](../adr/0860-polar-formulas-and-complete-reference-refresh.md)
+Bu davranış [ADR 0860](../adr/blok-sembol.md)
 ile tanımlıdır. Yalnız grup adını/sırasını değiştirmek hesapları yenilemez.
 
 ## Birbirini kullanan formüller
@@ -71,4 +71,4 @@ kaydetmeden reddedilir. İleti gerçek zinciri adlarıyla gösterir. Koşullu
 bir ifadenin çalışmayan dalında yazılmış olsa da döngüye izin verilmez;
 tırnak içindeki düz `@ad` metni ise bağımlılık sayılmaz. Bu araç yinelemeli
 bir denklem çözücüsü değildir. Ayrıntı:
-[ADR 0861](../adr/0861-block-formula-dependency-order.md).
+[ADR 0861](../adr/blok-sembol.md).

@@ -3,8 +3,8 @@
  "version": 1,
  "command": "cad.entities.edit",
  "commandVersion": 1,
- "title": "Nokta bulutu stili (masaüstü)",
- "note": "Yalnız masaüstünün durumları (ADR 0207 §10): nokta bulutunu şimdilik masaüstü ekler, çizer ve işler; web'in koşucusu bu klasörü okumaz.",
+ "title": "Nokta bulutu nesnesi",
+ "note": "Nokta bulutu nesnesinin denetimi (ADR 0207 §5, §10): eski çizimlerin nesnesi okunur ve yazılır.",
  "setup": {
   "format": "kentos.document",
   "version": 1,
@@ -211,7 +211,7 @@
  },
  "cases": [
   {
-   "name": "Nokta bulutu stili: görünüş ve donukluk yerinde yazılır, kimliği ve öznitelikleri kalır; görünüşün varsayılanları alan değildir; adı “Nokta bulutu stili” (ADR 0207 §5, §10)",
+   "name": "Nokta bulutu: görünüş ve donukluk yerinde yazılır, kimliği ve öznitelikleri kalır; görünüşün varsayılanları alan değildir (ADR 0207 §5, §10)",
    "steps": [
     {
      "op": "captureUid",
@@ -221,7 +221,7 @@
     {
      "op": "execute",
      "input": {
-      "operation": "pointCloudStyle",
+      "operation": "properties",
       "changes": [
        {
         "kind": "update",
@@ -347,7 +347,7 @@
     {
      "op": "execute",
      "input": {
-      "operation": "pointCloudStyle",
+      "operation": "properties",
       "changes": [
        {
         "kind": "update",
@@ -449,7 +449,7 @@
     },
     {
      "op": "undo",
-     "returns": "Nokta bulutu stili",
+     "returns": "Değiştir",
      "expect": {
       "entities": {
        "2": {
@@ -503,7 +503,7 @@
     },
     {
      "op": "undo",
-     "returns": "Nokta bulutu stili",
+     "returns": "Değiştir",
      "expect": {
       "entities": {
        "2": {
@@ -553,12 +553,12 @@
    ]
   },
   {
-   "name": "Nokta bulutu stili, ret: görünüşün ve dosyaların kuralları, sonlu olmayan sayı, kitaplıkta olmayan varlık, kilitli katmandaki bulut; hiçbir şey yazılmaz (ADR 0207 §10)",
+   "name": "Nokta bulutu, ret: görünüşün ve dosyaların kuralları, sonlu olmayan sayı, kitaplıkta olmayan varlık, kilitli katmandaki bulut; hiçbir şey yazılmaz (ADR 0207 §10)",
    "steps": [
     {
      "op": "execute",
      "input": {
-      "operation": "pointCloudStyle",
+      "operation": "properties",
       "changes": [
        {
         "kind": "update",
@@ -622,7 +622,7 @@
     {
      "op": "execute",
      "input": {
-      "operation": "pointCloudStyle",
+      "operation": "properties",
       "changes": [
        {
         "kind": "update",
@@ -686,7 +686,7 @@
     {
      "op": "execute",
      "input": {
-      "operation": "pointCloudStyle",
+      "operation": "properties",
       "changes": [
        {
         "kind": "update",
@@ -751,7 +751,7 @@
     {
      "op": "execute",
      "input": {
-      "operation": "pointCloudStyle",
+      "operation": "properties",
       "changes": [
        {
         "kind": "update",
@@ -815,7 +815,7 @@
     {
      "op": "execute",
      "input": {
-      "operation": "pointCloudStyle",
+      "operation": "properties",
       "changes": [
        {
         "kind": "update",
@@ -883,7 +883,7 @@
     {
      "op": "execute",
      "input": {
-      "operation": "pointCloudStyle",
+      "operation": "properties",
       "changes": [
        {
         "kind": "update",
@@ -947,7 +947,7 @@
     {
      "op": "execute",
      "input": {
-      "operation": "pointCloudStyle",
+      "operation": "properties",
       "changes": [
        {
         "kind": "update",

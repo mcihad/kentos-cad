@@ -1,4 +1,4 @@
-//! What each panel component does, in one table (plan/eklenti.md ADIM 22, "özellik/olay/eylem/erişilebilirlik
+//! What each panel component does, in one table ("özellik/olay/eylem/erişilebilirlik
 //! şeması"; docs/adr/8057 §71): the value a command gets of it in `ctx.params`, what starts the extension's code from
 //! it, what the running code may change of it (`ctx.panel.set`, `rows`, `focus`), how the keyboard uses it and what
 //! names it.
@@ -269,7 +269,7 @@ pub const TABLE: [Behaviour; 28] = [
     Behaviour {
         sets: TYPED,
         focus: true,
-        note: Some("Haritadan seç noktayı haritada aldırır, kenetlenir."),
+        note: Some("Çizimden seç noktayı çizimde aldırır, kenetlenir."),
         ..holds(
             "pointPicker",
             "[x, y], çizimin biriminde; boşsa None",
@@ -279,9 +279,7 @@ pub const TABLE: [Behaviour; 28] = [
         )
     },
     Behaviour {
-        note: Some(
-            "Haritada çiz şekli haritada çizdirir; panel gösterildikçe şekil haritada durur.",
-        ),
+        note: Some("Çizimde çiz şekli çizimde çizdirir; panel gösterildikçe şekil çizimde durur."),
         ..holds(
             "shapePicker",
             "GeoJSON geometri (LineString ya da Polygon); çizilmemişse None",

@@ -1,4 +1,4 @@
-//! `cad.ifc.inspect` (plan/ifc-uyum.md IFC-12, docs/adr/8073 §6): an IFC file read through `kentos-ifc`'s reading face
+//! `cad.ifc.inspect` (docs/adr/8073 §6): an IFC file read through `kentos-ifc`'s reading face
 //! and described: its schema, records, objects by class, units, storeys, findings, and the object asked for with its
 //! sets as the file writes them. Nothing is written; the drawing is not read. The IFC viewer reads files the same way
 //! (apps/desktop's ifc_viewer.rs); this is the face Python and the tool server use.

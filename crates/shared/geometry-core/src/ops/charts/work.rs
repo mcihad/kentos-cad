@@ -3,10 +3,8 @@
 //! changes. The desktop keeps one in its panels.
 
 use super::data::{DataSet, Read};
-use super::fields::{Detail, Summary, detail, summary};
-use super::layout::{Frame, Layout, element_middle, hit, lay_out, within};
+use super::layout::{Frame, Layout, element_middle, hit, lay_out};
 use super::model::{ChartKind, Input, Model, Spec, build, marks, tip};
-use super::svg::{Palette, svg};
 
 /// A chart's data and what was worked out from it.
 #[derive(Clone, Debug, Default)]
@@ -21,8 +19,6 @@ pub struct Work {
     layout: Option<Layout>,
     frame_font: f32,
     frame_family: String,
-    /// The last field's statistics: its value rows' rows (a click selects them).
-    detail: Option<Detail>,
 }
 
 impl Work {
@@ -61,31 +57,6 @@ impl Work {
                 self.loaded[c] = true;
             }
         }
-    }
-
-    /// A column read (the İstatistik tab reads them one a frame).
-    pub fn read(&mut self, col: usize) -> &Read {
-        self.ensure(&[col]);
-        &self.reads[col]
-    }
-
-    pub fn summary(&mut self, col: usize, rows: &[u32]) -> Summary {
-        self.ensure(&[col]);
-        summary(&self.data.columns[col], &self.reads[col], rows)
-    }
-
-    pub fn detail(&mut self, col: usize, rows: &[u32]) -> &Detail {
-        self.ensure(&[col]);
-        self.detail
-            .insert(detail(&self.data.columns[col], &self.reads[col], rows))
-    }
-
-    /// The rows of the last field's value row `i` (none past its rows).
-    pub fn value_rows(&self, i: usize) -> &[u32] {
-        self.detail
-            .as_ref()
-            .and_then(|d| d.values.get(i))
-            .map_or(&[], |v| v.rows.as_slice())
     }
 
     /// Works a chart out over `rows` (Göster's), marks it by the selection.
@@ -198,41 +169,5 @@ impl Work {
                 .count()
         });
         tip(m, element, selected)
-    }
-
-    /// An element's rows.
-    pub fn element_rows(&self, element: usize) -> &[u32] {
-        self.model
-            .as_ref()
-            .and_then(|m| m.elements.get(element))
-            .map_or(&[], |e| e.rows.as_slice())
-    }
-
-    /// The rows of the points within a rectangle of the last layout.
-    pub fn rows_within(&self, x0: f32, y0: f32, x1: f32, y1: f32) -> Vec<u32> {
-        let (Some(l), Some(m)) = (&self.layout, &self.model) else {
-            return Vec::new();
-        };
-        let mut rows: Vec<u32> = within(l, x0, y0, x1, y1)
-            .into_iter()
-            .filter_map(|e| m.elements.get(e as usize))
-            .flat_map(|e| e.rows.iter().copied())
-            .collect();
-        rows.sort_unstable();
-        rows.dedup();
-        rows
-    }
-
-    /// The chart laid out in a frame of its own, unmarked (a saved picture):
-    /// the cached layout stays the screen's.
-    pub fn plain_layout(&self, frame: &Frame) -> Option<Layout> {
-        self.model.as_ref().map(|m| lay_out(m, &[], frame))
-    }
-
-    /// The chart as an SVG document in a frame of its own (a saved
-    /// picture: the selection is not marked in it).
-    pub fn svg(&self, frame: &Frame, palette: &Palette) -> Option<String> {
-        let model = self.model.as_ref()?;
-        Some(svg(&lay_out(model, &[], frame), palette))
     }
 }

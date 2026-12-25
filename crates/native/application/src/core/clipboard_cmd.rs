@@ -1,5 +1,5 @@
-//! `cad.entities.copy` v1 and `cad.entities.paste` v1 (docs/adr/0309; AutoCAD's COPYCLIP, COPYBASE, PASTECLIP,
-//! PASTEORIG and PASTEBLOCK): a copy of objects with the layers, blocks, styles and library items they use, and that
+//! `cad.entities.copy` v1 and `cad.entities.paste` v1 (docs/adr/0309): a copy of objects with the layers, blocks,
+//! styles and library items they use, and that
 //! copy pasted into a drawing (the same or another) as one undo step “Yapıştır”.
 //!
 //! The rules are the exchange's (`kentos_domain::exchange`, docs/adr/0193, 0199 §7): a copy is the selection's

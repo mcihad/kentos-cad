@@ -1,4 +1,4 @@
-//! Work templates (docs/adr/0346 §1; plan/cad.md `CAD-ARCH-41`): a product package that starts a kind of project — its
+//! Work templates (docs/adr/0346 §1): a product package that starts a kind of project — its
 //! unit, scale, levels, drawing standard, block library, wall styles and sheets — as data (`catalog/v1/templates/`), and
 //! `cad.templates.apply`, which applies one to a drawing, keeping what the drawing already has.
 

@@ -1,4 +1,4 @@
-//! BIM-12's first acceptance (docs/adr/8106; plan/bim-plan.md BIM-12): a column type made from a drawn column, its
+//! BIM-12's first acceptance (docs/adr/8106): a column type made from a drawn column, its
 //! seventeen columns tied to it, one given its own width by an edit (an exception); the type's size changed, sixteen
 //! follow and the one with its own width keeps it, the source of each value said. And IFC-04's next part: the section
 //! building's elements typed by their own values, each type written as its class's IFC type, its elements typed by it;

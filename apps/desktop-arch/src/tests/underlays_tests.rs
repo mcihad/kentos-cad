@@ -315,7 +315,7 @@ fn an_object_is_found_in_the_plan_and_in_3d_and_a_changed_file_is_said() {
     let b = app
         .scene3d_window
         .as_ref()
-        .and_then(|w| w.building.as_ref())
+        .map(|w| &w.building)
         .expect("the building");
     assert_eq!(b.underlays.len(), 1);
     assert!(b.count() >= b.bodies() + l.bodies.len());

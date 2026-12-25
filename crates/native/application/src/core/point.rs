@@ -88,16 +88,6 @@ fn write_execute(cx: &mut ExecutionContext<'_>, input: PointCreate) -> CommandRe
     CommandResult::Completed { output, warnings }
 }
 
-/// Whether a point's name is written as a text that follows it (`nameText`): in a map's and a road's drawing, which
-/// have no labels (docs/adr/9314, 9316); a CBS shows its points' names with labels. The Nokta tool, Noktalar and
-/// Öznitelikler ask it.
-pub fn names_as_texts(doc: &Document) -> bool {
-    matches!(
-        doc.settings().cad_work(),
-        Some(kentos_commands::CadWork::Map | kentos_commands::CadWork::Road)
-    )
-}
-
 /// The point's name as a text (`nameText`, docs/adr/9314), linked to the point `of` (none in a plan). None without
 /// `nameText` or a name.
 fn name_text(doc: &Document, input: &PointCreate, of: Option<EntityId>) -> Option<Entity> {

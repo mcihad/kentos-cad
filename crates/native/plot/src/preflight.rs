@@ -21,51 +21,6 @@ fn finding(item: &str, code: &str, message: String, fix: &str, severity: Severit
         placeholder: false,
     }
 }
-/// A sheet's fixed-view maps that show objects of a drawing that is not up to date (docs/adr/1720; plan/map-cad.md
-/// MAP-20: “güncel olmayan çıktı başarıyla teslim edilmesin”): a road or map project's drawing (a zero line, contours, a
-/// pad in plan, a profile …) stale since a source changed, with an object gone, changed by hand or its source gone,
-/// whose objects lie within the map's ground. An error: the sheet is not delivered until the drawing is drawn again
-/// (Proje ağacı › Hepsini yeniden üret) or the map is moved off it. An atlas map shows another ground on each page and
-/// is left to the atlas's own checks.
-#[cfg(feature = "mod-road")]
-pub(crate) fn outdated_on_maps(doc: &Document, scene: &kentos_sheet::scene::Scene) -> Vec<Finding> {
-    let outdated = kentos_native_application::outdated_drawings(doc);
-    if outdated.is_empty() {
-        return Vec::new();
-    }
-    let mut out = Vec::new();
-    for (item, _) in scene.all() {
-        // The same ground and the same test as the project's graph (road.project.graph, docs/adr/1940).
-        let Some(ground) = kentos_native_application::road_project_graph::map_ground(item) else {
-            continue;
-        };
-        for (d, word, why) in &outdated {
-            if !kentos_native_application::road_project_graph::drawing_within(doc, d, ground) {
-                continue;
-            }
-            out.push(finding(
-                &item.id,
-                "outdated_drawing",
-                format!(
-                    "“{}” haritası {} çizimini gösteriyor ve çizim {word}: {}",
-                    item.name,
-                    d.id,
-                    why.join(" ")
-                ),
-                "Proje ağacından çizimi yeniden üretin (Hepsini yeniden üret) ya da haritayı ondan uzaklaştırın; güncel olmayan çizim teslim edilmez.",
-                Severity::Error,
-            ));
-        }
-    }
-    out
-}
-
-/// A build without road design (and so without mapping) draws no road or map project drawing again, so it finds none
-/// stale (docs/adr/8054 §11); the drawings a full build kept are checked there.
-#[cfg(not(feature = "mod-road"))]
-pub(crate) fn outdated_on_maps(_: &Document, _: &kentos_sheet::scene::Scene) -> Vec<Finding> {
-    Vec::new()
-}
 
 /// The datum families a sheet's text may name, each with the words that name it and the registry's datum id.
 const DATUMS: [(&str, &[&str]); 3] = [
@@ -164,102 +119,6 @@ pub(crate) fn crs_texts(
     out
 }
 
-/// A sheet's texts that read the survey quality while what they print has none (docs/adr/2400; plan/map-cad.md MAP-18):
-/// the `@` value would print empty, so the check says it before the delivery. What a text prints is its map's own
-/// quality, else the sheet's first map's, else the project's (docs/adr/2800). A sheet's, the book's or the project's
-/// own variable of the name comes first and is not said.
-pub(crate) fn quality_texts(
-    book: &SheetBook,
-    sheet: &str,
-    render: &RenderInputs,
-    surveys: &[kentos_sheet::display::MapSurveyInput],
-    scene: &kentos_sheet::scene::Scene,
-) -> Vec<Finding> {
-    let p = &render.project;
-    const NAMES: [&str; 4] = [
-        "konum_dogrulugu",
-        "yukseklik_dogrulugu",
-        "ag_dengelemesi",
-        "olcme_kalitesi",
-    ];
-    let (primary, framed) =
-        kentos_sheet::display::survey_maps(book, sheet, render).unwrap_or_default();
-    // A map's own words, and whether they are a map's.
-    let words_of = |map: Option<&String>| -> ([&str; 4], bool) {
-        match map.and_then(|id| surveys.iter().find(|m| &m.item == id)) {
-            Some(m) => ([&m.position, &m.height, &m.network, &m.note], true),
-            None => (
-                [
-                    &p.position_accuracy,
-                    &p.height_accuracy,
-                    &p.network_adjustment,
-                    &p.survey_quality,
-                ],
-                false,
-            ),
-        }
-    };
-    let own = |name: &str| {
-        let named = |vars: &[kentos_sheet::model::Variable]| {
-            vars.iter().any(|v| v.name.eq_ignore_ascii_case(name))
-        };
-        named(&book.variables)
-            || book.sheet(sheet).is_some_and(|s| named(&s.variables))
-            || p.variables
-                .iter()
-                .any(|v| v.name.eq_ignore_ascii_case(name))
-    };
-    let mut out = Vec::new();
-    for (item, _) in scene.all() {
-        let kentos_sheet::kinds::ItemKind::Text(t) = &item.kind else {
-            continue;
-        };
-        let map = t
-            .map
-            .as_ref()
-            .filter(|id| framed.contains(id))
-            .or(primary.as_ref());
-        let (words, of_map) = words_of(map);
-        let empty: Vec<&str> = NAMES
-            .iter()
-            .zip(words)
-            .filter(|(name, value)| {
-                value.is_empty() && t.content.contains(&format!("@{name}")) && !own(name)
-            })
-            .map(|(name, _)| *name)
-            .collect();
-        if empty.is_empty() {
-            continue;
-        }
-        let (why, fix) = if of_map {
-            (
-                "haritanın içinde GNSS ile kabul edilmiş nokta yok",
-                "Haritayı kabul edilmiş noktaları gösterecek yere getirin ya da kalite notunu pafta değişkeni olarak yazın.",
-            )
-        } else {
-            (
-                "projenin GNSS arşivinde kabul edilmiş nokta yok",
-                "Noktaları GNSS arşivinden kabul edin (Ölçme › GNSS arşivi) ya da kalite notunu pafta değişkeni olarak yazın.",
-            )
-        };
-        // A value that is none prints as its name in angle quotes (design §7), so the words say that.
-        let printed: Vec<String> = empty.iter().map(|n| format!("‹{n}?›")).collect();
-        out.push(finding(
-            &item.id,
-            "survey_quality_missing",
-            format!(
-                "“{}” yazısı ölçme kalitesini okuyor (@{}) ama {why}; yerine {} basılır.",
-                item.name,
-                empty.join(", @"),
-                printed.join(", ")
-            ),
-            fix,
-            Severity::Warning,
-        ));
-    }
-    out
-}
-
 /// Native additions to shared layout checks. All source reads happen in the host's background job.
 pub fn inspect(
     doc: &Document,
@@ -318,21 +177,8 @@ pub(crate) fn inspect_captured(
     let scene = kentos_sheet::scene::Scene::new(book, sheet)
         .map_err(|e| PlotError::new(&e.code, e.message))?;
     out.extend(crs_texts(doc.settings(), &scene));
-    // Each map's own survey quality (docs/adr/2800): the caller's, else worked out from this list's maps.
-    let surveys = if render.map_surveys.is_empty() {
-        crate::survey_scope::map_surveys(doc, Some(&list))
-    } else {
-        Vec::new()
-    };
-    let surveys = if render.map_surveys.is_empty() {
-        &surveys
-    } else {
-        &render.map_surveys
-    };
-    out.extend(quality_texts(book, sheet, render, surveys, &scene));
-    out.extend(outdated_on_maps(doc, &scene));
     let library = crate::book::library_of(doc);
-    let mut line_type_drawer = crate::book::MapDrawer::new(doc, &spatial, &library, None);
+    let mut line_type_drawer = crate::book::MapDrawer::new(doc, &spatial, &library);
     for prim in &list.prims {
         if let Prim::Image(i) = prim
             && let Some(a) = book
@@ -743,7 +589,6 @@ pub fn page_inputs(
         display::display_list(book, id, &render).map_err(|e| PlotError::new(&e.code, e.message))?;
     let data = crate::inputs::sheet_data(doc, &spatial, &library, &[], book, sheet, Some(&list));
     render.tables.extend(data.tables);
-    render.map_surveys.extend(data.surveys);
     render.coordinates.extend(data.coordinates);
     render.legends.extend(data.legends);
     Ok(render)
@@ -834,7 +679,6 @@ mod tests {
             let library = crate::book::library_of(&doc);
             let center = map.view.center.unwrap();
             let src = crate::maps::MapSource {
-                map: None,
                 level: map.level.as_ref(),
                 phase: map.phase,
                 ceiling: map.ceiling,

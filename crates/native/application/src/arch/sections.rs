@@ -1057,7 +1057,7 @@ fn uncut(cuts: &[sec::Cut], span: (f64, f64), z: f64) -> Vec<(f64, f64)> {
 #[path = "sections/tests.rs"]
 mod tests;
 
-// Parts of this file in their own files (plan/bakim.md BK-40), at their old paths.
+// Parts of this file in their own files, at their old paths.
 #[path = "sections/elements.rs"]
 mod elements;
 pub use elements::*;

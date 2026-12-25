@@ -84,29 +84,10 @@ fn builtin_pictures(library: &str) -> Option<&'static HashMap<String, FixturePic
         .get(library)
 }
 
-/// What Kitaplık says of a library KentOS gives.
-struct BuiltinWords {
-    title: &'static str,
-    /// After the count of its blocks.
-    holds: &'static str,
-    none_found: &'static str,
-}
-
-fn builtin_words(library: &str) -> BuiltinWords {
-    if library == kentos_native_application::blocks_library::MAP_SIGNS {
-        BuiltinWords {
-            title: "KentOS harita işaretleri",
-            holds: "işaret: direk, rögar, vana, ağaç, kontrol noktası; kâğıtta ölçülü",
-            none_found: "Aramayla eşleşen işaret bulunamadı.",
-        }
-    } else {
-        BuiltinWords {
-            title: "KentOS temel blokları",
-            holds: "blok: mobilya, donatı",
-            none_found: "Aramayla eşleşen donatı bulunamadı.",
-        }
-    }
-}
+/// The library KentOS gives, with its name and what it holds after the count of its blocks.
+pub(crate) const BUILTIN: &str = "kentos-temel";
+const BUILTIN_TITLE: &str = "KentOS temel blokları";
+const BUILTIN_HOLDS: &str = "blok: mobilya, donatı";
 
 const FORMAT: &str = "kentos.block-libraries";
 const FILE: &str = "blok-kitapliklari.json";
@@ -715,18 +696,11 @@ impl App {
 
     /// A library KentOS gives (UR-024, docs/adr/9386): its blocks by category, the search narrowing them; a click
     /// places one, its definition alone taken in; Tanımlarının hepsini çizime al takes the whole library as one undo
-    /// step. A map sign's size is said at the drawing scale, as Blok ekle puts it.
+    /// step.
     fn library_builtin_view(&self, library: &'static str) -> Element<'_, Message> {
         let lib = &self.cad.blocks_panel.library;
         let shown = crate::fixture_search::library_matches(library, &lib.query);
         let format = self.format();
-        let words = builtin_words(library);
-        // A map sign is drawn at its size on paper: the drawing scale makes it its size on the ground.
-        let paper = (library == kentos_native_application::blocks_library::MAP_SIGNS).then(|| {
-            self.document
-                .as_ref()
-                .map_or(1000.0, |d| d.model.settings().plot_scale)
-        });
         let head = container(
             row![
                 button(label::caption("‹ Kitaplıklar"))
@@ -745,7 +719,7 @@ impl App {
         .width(Fill);
         if shown.is_empty() {
             let empty = column![
-                label::caption(words.none_found),
+                label::caption("Aramayla eşleşen donatı bulunamadı."),
                 button(label::caption("Aramayı temizle"))
                     .on_press(msg(Event::Search(String::new())))
                     .style(style::button::ghost),
@@ -775,18 +749,14 @@ impl App {
             let bounds = picture.and_then(|p| p.bounds);
             let unit = local.map_or(1., |(d, b)| {
                 kentos_native_application::blocks_insert::unit_factor(d, b)
-            }) * paper.unwrap_or(1.0);
+            });
             let size = bounds.map(|[x0, y0, x1, y1]| {
-                let mut size = format!(
+                format!(
                     "{} × {} {}",
                     format.plain((x1 - x0) * unit),
                     format.plain((y1 - y0) * unit),
                     format.length_unit_label()
-                );
-                if let Some(n) = paper {
-                    size.push_str(&format!(" ({})", kentos_interaction::annotative::ratio(n)));
-                }
-                size
+                )
             });
             let side = typography::scaled(THUMB);
             let thumb = Thumb {
@@ -801,8 +771,6 @@ impl App {
             let meta = size.map_or_else(|| family.clone(), |s| format!("{s} · {family}"));
             let hint = if wall_side {
                 "Nokta, blok tabanını gösterir. Renkli kenar duvara bakar."
-            } else if paper.is_some() {
-                "Nokta, işaretin yerini gösterir. Kâğıtta ölçülüdür: çizim ölçeğinde ve Ölçekli konur."
             } else {
                 "Nokta, blok tabanını gösterir."
             };
@@ -820,22 +788,19 @@ impl App {
 
     fn library_roots_view(&self) -> Element<'_, Message> {
         let lib = &self.cad.blocks_panel.library;
-        // The libraries KentOS gives that the module lists (UR-024, docs/adr/9386): opened to look and place one by
-        // one; looking changes no drawing.
-        let builtin = Column::with_children(self.block_libraries().iter().map(|&library| {
-            let words = builtin_words(library);
-            self.library_line(
-                icon(Icon::Folder).size(15.0).into(),
-                words.title.to_owned(),
-                Some(format!(
-                    "{} {}",
-                    crate::fixture_search::library_blocks(library).len(),
-                    words.holds
-                )),
-                msg(Event::Builtin(Some(library))),
-                None,
-            )
-        }));
+        // The library KentOS gives (UR-024, docs/adr/9386): opened to look and place one by one; looking changes no
+        // drawing.
+        let library = crate::blocks_library::BUILTIN;
+        let builtin = self.library_line(
+            icon(Icon::Folder).size(15.0).into(),
+            BUILTIN_TITLE.to_owned(),
+            Some(format!(
+                "{} {BUILTIN_HOLDS}",
+                crate::fixture_search::library_blocks(library).len()
+            )),
+            msg(Event::Builtin(Some(library))),
+            None,
+        );
         if lib.roots.is_empty() {
             return column![
                 builtin,

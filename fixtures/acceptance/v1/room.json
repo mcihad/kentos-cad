@@ -6,8 +6,7 @@
  "source": "plan/cad.md §23.1 K01–K04, K11, K12; TODOS.md CADP-12",
  "project": {
   "name": "Oda",
-  "workspace": "cad",
-  "coords": "local",
+  "srid": 0,
   "drawingUnit": "mm",
   "plotScale": 50
  },

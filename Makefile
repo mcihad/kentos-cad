@@ -4,7 +4,7 @@
 # süreç gruplarında çalışır: PID'leri ve günlükleri .run/ altındadır; `make stop`
 # hepsini (bütün alt süreçleriyle) kapatır, `make status` neyin çalıştığını gösterir.
 #
-# Ağır işler (cargo, Vitest, ölçüm, derleme) /tmp/kentos-heavy.lock kilidiyle
+# Ağır işler (cargo, ölçüm, derleme) /tmp/kentos-heavy.lock kilidiyle
 # sırayla çalışır: iki terminalden aynı anda başlatılırsa ikincisi bekler, makine
 # kilitlenmez (CLAUDE.md §2). Kilitsiz çalıştırmak için: make test-rust HEAVY=
 #
@@ -26,11 +26,10 @@ SVC := $(CURDIR)/scripts/dev/svc.sh
 HEAVY ?= $(SVC) heavy
 
 .PHONY: help doctor \
-		 down  desktop desktop-release showcase stop  stop-desktop stop-showcase \
-		restart status logs  logs-desktop \
-		      \
-		  build-rust build-desktop catalog \
-		check verify guard test-rust  test-desktop test-module check-modules fixtures-changed fixtures-check fmt fmt-check arch ui-snapshots desktop-snapshot \
+		down desktop desktop-release showcase stop stop-desktop stop-showcase \
+		status logs logs-desktop \
+		build-rust build-desktop catalog \
+		check verify guard test-rust test-desktop fixtures-changed fixtures-check fmt fmt-check arch ui-snapshots desktop-snapshot \
 		clean clean-rust
 
 ##@ Yardım
@@ -51,28 +50,24 @@ doctor: ## Araç sürümlerini ve servisleri gösterir
 
 ##@ Servisler (arka planda; durdurmak: make stop, günlükler: make logs)
 
-
 down: stop ## Her şeyi durdurur (make stop ile aynı)
-
 
 desktop: ## Masaüstü programı kentos-cad (FILE=çizim dosyası)
 	@cargo update -q -p acadrust
 	@$(HEAVY) cargo build -q -p kentos-cad
 	@$(SVC) start desktop target/debug/kentos-cad $(FILE)
 
-desktop-release: ## Masaüstü programını release derler (bu Mac'te ~8 dk), modül programlarının bağlantılarını koyar
+desktop-release: ## Masaüstü programını release derler
 	cargo update -q -p acadrust
 	$(HEAVY) cargo build --release -p kentos-cad -j 10
-	python3 scripts/desktop/module_links.py target/release
-	@echo "• target/release/kentos-cad (kentos-mimari)"
+	@echo "• target/release/kentos-cad"
 
 showcase: ## Arayüz bileşenleri vitrini (apps/ui-showcase)
 	@$(HEAVY) cargo build -q -p kentos-ui-showcase
 	@$(SVC) start showcase target/debug/kentos-ui-showcase
 
-stop: ## Bütün servisleri durdurur (API, masaüstü, vitrin; veritabanına dokunmaz)
+stop: ## Bütün servisleri durdurur (masaüstü, vitrin)
 	@$(SVC) stop
-
 
 stop-desktop: ## Masaüstü uygulamasını kapatır
 	@$(SVC) stop desktop
@@ -80,35 +75,20 @@ stop-desktop: ## Masaüstü uygulamasını kapatır
 stop-showcase: ## Arayüz vitrinini kapatır
 	@$(SVC) stop showcase
 
-restart: ## Durdurup API'yi ve masaüstünü yeniden başlatır
-	@$(MAKE) stop
-
-status: ## Çalışan servisler, adresleri ve veritabanı
+status: ## Çalışan servisler
 	@echo "Servisler:"; $(SVC) status
-	@echo "Adresler:"
-	@$(SVC) running api && echo "  API       $(API_URL)/v1/health" || true
 	@echo "Durdurmak: make stop · Günlükler: make logs"
 
 logs: ## Bütün servis günlüklerini izler (Ctrl+C çıkar)
 	@ls .run/*.log >/dev/null 2>&1 || { echo "• henüz günlük yok"; exit 0; }
 	@tail -n 40 -F .run/*.log
 
-
 logs-desktop: ## Masaüstü uygulamasının günlüğü
 	@tail -n 60 -F .run/desktop.log
 
-
-
-
-
-
-
-
 ##@ Derleme
 
-
-
-build-rust: ## Sunucu ve ortak Rust crate'lerini derler (masaüstü hariç)
+build-rust: ## Ortak Rust crate'lerini derler (masaüstü hariç)
 	$(HEAVY) cargo build
 
 build-desktop: ## Masaüstü programını (kentos-cad), arayüz kütüphanesini ve vitrini derler
@@ -120,25 +100,17 @@ catalog: ## Ürün komutu katalogunu yeniden yazar (ADR 0013; farkı okuyup comm
 
 ##@ Test ve denetim (sırayla, ağır iş kilidiyle)
 
-check: ## Hızlı takım: guard + test-rust + test-desktop + 
-	@$(MAKE) guard test-rust test-desktop 
+check: ## Hızlı takım: guard + test-rust + test-desktop
+	@$(MAKE) guard test-rust test-desktop
 
-verify: ## Commit öncesi tam takım: check + portal ve masaüstü derlemesi
-	@$(MAKE) check  build-desktop
+verify: ## Commit öncesi tam takım: check + masaüstü derlemesi
+	@$(MAKE) check build-desktop
 
 test-rust: ## cargo test + clippy + bağımlılık yönü
 	$(HEAVY) npm run -s rust:test
 
-
 test-desktop: ## Arayüz kütüphanesi, vitrin ve masaüstü testleri + clippy
 	$(HEAVY) npm run -s rust:test:desktop
-
-test-module: ## Uygulama katmanı testleri tek modülle: make test-module MOD=arch|map|gis|road (ADR 8054 §11)
-	$(if $(filter $(MOD),arch map gis road),,$(error MOD=arch, map, gis ya da road olmalı))
-	$(HEAVY) cargo test -p kentos-native-application --no-default-features --features mod-$(MOD)
-
-check-modules: ## Tek modüllü derlemeler: uygulama katmanı, başsız konak ve MCP modülsüz ve her modülle tek tek (ADR 8054 §11, 9401 §12)
-	$(HEAVY) scripts/dev/module_builds.sh
 
 fixtures-changed: ## Yalnız değişenin ortak komut durumları (BASE=origin/main, FILES=a,b; eşlenemeyen değişiklikte hepsi)
 	$(HEAVY) node scripts/dev/changed-fixtures.mjs
@@ -162,7 +134,6 @@ GUARDS := "node scripts/arch/deps.mjs" \
 	"python3 scripts/dev/geometry_counts.py" \
 	"python3 scripts/dev/kcad_frozen.py" \
 	"python3 scripts/dev/ribbon_rules.py" \
-	"python3 scripts/ui/ribbon.py --check" \
 	"cargo fmt --all -- --check -l"
 
 guard: ## Derleme istemeyen bütün bekçiler: bağımlılık yönü, kaynak boyu, modül bağları, CAD manifesti, kaldırılanlar, platform matematiği, geometrinin ortak temelden kopyaları, .kcad şemasının donması, şeridin kuralları, biçim (ADR 9390, 9400, 9402, 9403, 9404, 9406)
@@ -185,9 +156,9 @@ desktop-snapshot: ## Masaüstü penceresini görüntüye çizer: .run/desktop.pn
 
 ##@ Temizlik
 
-clean: ## Servisleri durdurur; derleme çıktıları (portal dist) ve .run/ silinir
+clean: ## Servisleri durdurur; .run/ (günlükler, resimler) silinir
 	@$(SVC) stop
-	rm -rf apps/portal/dist dist .run
+	rm -rf .run
 
 clean-rust: ## cargo clean: bütün Rust derleme çıktısı (sonraki derleme uzun sürer)
 	cargo clean

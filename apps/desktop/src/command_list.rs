@@ -45,7 +45,6 @@ pub(crate) static ROWS: &[&[CommandRow]] = &[
     crate::auto_select::ROWS,
     crate::layer_merge::ROWS,
     crate::layer_translate::ROWS,
-    crate::style::apply::ROWS,
     crate::layer_commands::ROWS,
     crate::layer_list::ROWS,
     crate::layer_purge::ROWS,
@@ -84,7 +83,6 @@ pub(crate) static ROWS: &[&[CommandRow]] = &[
     crate::navigation_cards::ROWS,
     crate::navigator::ROWS,
     crate::open_report_window::ROWS,
-    crate::overlap_layers_window::ROWS,
     crate::recover_file::ROWS,
     crate::review_window::ROWS,
     crate::ribbon_keys::ROWS,
@@ -107,62 +105,37 @@ pub(crate) static FAMILIES: &[Family] = &[
             .contains(&tool)
             .then(|| app.start_tool(tool))
     }),
-    // A module's own commands (docs/adr/9199 §3.3): its parts run them.
+    // The architecture package's commands (docs/adr/9199 §3.3): its parts run them.
     Family::new("modules", |app, id| {
-        crate::module_parts::all()
+        crate::module_parts::parts()
             .iter()
             .find_map(|parts| parts.command(app, id))
     })
     .checked(|app, id| {
-        crate::module_parts::all()
+        crate::module_parts::parts()
             .iter()
             .find_map(|parts| parts.checked(app, id))
     })
     .enabled(|app, id| {
-        crate::module_parts::all()
+        crate::module_parts::parts()
             .iter()
             .find_map(|parts| parts.enabled(app, id))
     }),
     // The sheet designer's work from Komut ara and the command line (sheets/commands.rs).
     Family::new("sheet designer", |app, id| app.sheet_command(id))
-    .checked(|app, id| app.sheet_checked(id))
-    .enabled(|app, id| app.sheet_available(id))
-    .why(|app, id| {
-        crate::sheets::COMMANDS
-            .contains(&id)
-            .then(|| app.sheet_why(id))
-            .flatten()
-    }),
+        .checked(|app, id| app.sheet_checked(id))
+        .enabled(|app, id| app.sheet_available(id))
+        .why(|app, id| {
+            crate::sheets::COMMANDS
+                .contains(&id)
+                .then(|| app.sheet_why(id))
+                .flatten()
+        }),
     // The snap kinds one by one and Çizilmekte olan nesneye (snap_menu.rs, docs/adr/0163 §6).
     Family::new("snap settings", |app, id| {
         app.toggle_snap_setting(id).then(Task::none)
     })
     .checked(|app, id| crate::snap_menu::setting(id).map(|key| app.settings.bool(key))),
-    // The project's kind (modes.rs): the kinds are the catalog's.
-    Family::new("work modes", |app, id| {
-        id.starts_with("workspace.").then(|| {
-            app.choose_mode(id);
-            Task::none()
-        })
-    })
-    .checked(|app, id| {
-        id.starts_with("workspace.")
-            .then(|| crate::catalog::mode_command(app.work_mode()) == id)
-    })
-    // A project keeps its type (docs/adr/0622 §1): only one not asked its type yet takes one.
-    .enabled(|app, id| {
-        id.starts_with("workspace.").then(|| {
-            app.document
-                .as_ref()
-                .is_some_and(|d| d.model.settings().project_type().is_none())
-        })
-    })
-    .why(|app, id| {
-        (id.starts_with("workspace.") && !app.available(id)).then(|| {
-            "Proje türü projeyle başlar ve değişmez; CAD ile CBS arasında geçiş ileride dönüştürmeyle olacak."
-                .to_owned()
-        })
-    }),
     // Seçim filtresi's kinds, one command each (selection_commands.rs).
     Family::new("selection kinds", |app, id| {
         let kind = id.strip_prefix("edit.selectFilter.")?;

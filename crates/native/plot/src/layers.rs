@@ -7,7 +7,6 @@
 //! (docs/adr/0252).
 
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicU64, Ordering};
 
 use kentos_contracts::{Entity, LayerNode, LayerNodeType};
 use kentos_geometry_core::Vec2;
@@ -39,11 +38,6 @@ pub struct Look {
     /// Görünüm kipleri (docs/adr/0195): what the build leaves out, and the colours.
     pub view_build: kentos_native_style::View,
     pub view_colors: kentos_native_style::color::ViewColors,
-    /// The unit the layers' renderers read geometry in (`$alan`, `$uzunluk` …):
-    /// the project's drawing unit (docs/adr/0165 §2, the 13 Ekim addendum;
-    /// `kentos_native_style::reading_unit`), the same in the drawing area, a
-    /// sheet's map and the PDF, so a layer is classed alike on all three.
-    pub reading_unit: kentos_native_style::ReadingUnit,
     /// The project's line types and line type scale (docs/adr/0313 §3), as the drawing area draws them.
     pub line_types: std::sync::Arc<kentos_native_style::line_types::LineTypes>,
     /// The project's phase view's looks (docs/adr/0346 §2): the hidden objects left out, the dashed and faded drawn so.
@@ -298,14 +292,6 @@ pub fn shown_layers(nodes: &[LayerNode]) -> Vec<&LayerNode> {
     out
 }
 
-/// Every layer's name by id (`$katman`).
-pub fn names(nodes: &[LayerNode], out: &mut HashMap<String, String>) {
-    for n in nodes {
-        out.insert(n.id.clone(), n.name.clone());
-        names(&n.children, out);
-    }
-}
-
 /// Every layer's look by id: what a block's piece that follows its own layer draws with (docs/adr/0260 §1).
 pub fn styles(nodes: &[LayerNode], out: &mut HashMap<String, kentos_contracts::LayerStyle>) {
     for n in nodes {
@@ -314,11 +300,10 @@ pub fn styles(nodes: &[LayerNode], out: &mut HashMap<String, kentos_contracts::L
     }
 }
 
-/// The layer tree's tables a build reads: every layer's name (`$katman`) and look (a block's piece that follows its
-/// own layer, docs/adr/0260 §1), by id.
+/// The layer tree's table a build reads: every layer's look (a block's piece that follows its own layer,
+/// docs/adr/0260 §1), by id.
 #[derive(Clone, Copy)]
 pub struct LayerTables<'a> {
-    pub names: &'a HashMap<String, String>,
     pub styles: &'a HashMap<String, kentos_contracts::LayerStyle>,
     /// The host's faces, for ground-sized text markers drawn as vectors on the model screen (docs/adr/9245); none
     /// keeps them bitmaps (a sheet, a PDF).
@@ -337,7 +322,6 @@ pub fn build_whole(
     clip: Bounds,
     tables: LayerTables<'_>,
 ) -> Result<StyledLayer, String> {
-    let names = tables.names;
     let opts = BuildOptions {
         line_types: Some(&look.line_types),
         layer_styles: Some(tables.styles),
@@ -350,10 +334,7 @@ pub fn build_whole(
         screen_widths: look.hold_weights && node.data.is_some(),
         clip: Some(clip),
         library,
-        layer_name: &|id: &str| names.get(id).cloned().unwrap_or_else(|| id.to_owned()),
         view: look.view_build,
-        frame: sheet_frame(node, look.symbol_scale),
-        reading_unit: look.reading_unit,
     };
     let phased = kentos_native_style::phases::phased(entities, &look.phasing);
     let entities: Vec<&Entity> = phased.iter().map(|e| e.as_ref()).collect();
@@ -370,25 +351,6 @@ pub fn build_whole(
                 weight_scale: look.weight_scale,
                 text_outlines: tables.text,
             },
-        )
-    })
-}
-
-static SHEET_MADE: AtomicU64 = AtomicU64::new(0);
-
-/// A layer's build on a sheet's map: a view-dependent renderer's
-/// (docs/adr/0213 §3) at the paper's CSS px per ground metre (96 dpi over the scale), a heat map's
-/// picture under a key of its own.
-fn sheet_frame(node: &LayerNode, scale: f64) -> Option<(f64, String)> {
-    let needs = kentos_native_style::renderer::needs_of(node.style.renderer.as_ref());
-    (needs.scale || needs.frame.is_some()).then(|| {
-        (
-            96_000.0 / (25.4 * scale.max(1.0)),
-            format!(
-                "heat:sheet:{}:{}",
-                node.id,
-                SHEET_MADE.fetch_add(1, Ordering::Relaxed) + 1
-            ),
         )
     })
 }

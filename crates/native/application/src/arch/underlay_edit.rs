@@ -1,4 +1,4 @@
-//! `cad.underlay.edit` v1 (“Altlık model”, docs/adr/8101; plan/ifc-uyum.md IFC-09, B18): the drawing's underlay models
+//! `cad.underlay.edit` v1 (“Altlık model”, docs/adr/8101): the drawing's underlay models
 //! (`settings.arch.underlays`) as one undo step: an IFC file added (read for its SHA-256, size and schema, placed by its
 //! map conversion onto the project's system or at the origin when asked), its labels, placement or showing set, its
 //! file read again, the underlay taken away. The shared cases are `fixtures/commands/v1/cad.underlay.edit.json`

@@ -1,4 +1,4 @@
-# M45 2. bölüm (docs/adr/8045 §3), on fixtures/arch/v1/facade-building.kcad (--modul mimari): 1. kat active (Ctrl+Up);
+# M45 2. bölüm (docs/adr/8045 §3), on fixtures/arch/v1/facade-building.kcad: 1. kat active (Ctrl+Up);
 # Korkuluk from the menu search; Çizgi Boşluktan (S, taken as typed); the pointer inside the stair's void in 1. kat's
 # floor slab: the preview along its free sides; a click writes them; Escape; a click on the north side and Korkuluk
 # from the overlapping objects' list: Öznitelikler; a close view; the whole view, then a close view of the south side

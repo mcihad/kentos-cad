@@ -1,36 +1,17 @@
-//! A gallery card acted on and a template used, uploaded, deleted or kept (gallery.rs's Designer).
+//! A gallery card acted on and a template used, deleted or kept (gallery.rs's Designer).
 
 use super::*;
 
 impl Designer {
     /// Does what the gallery offers for the chosen card.
     pub(super) fn act(&mut self, a: TemplateAction) -> Vec<Effect> {
-        let Some((id, source, role, name)) = self.picked_card().map(|c| {
-            (
-                c.id.to_owned(),
-                c.source,
-                c.role,
-                c.template.meta.name.clone(),
-            )
-        }) else {
+        let Some((id, source, name)) = self
+            .picked_card()
+            .map(|c| (c.id.to_owned(), c.source, c.template.meta.name.clone()))
+        else {
             return Vec::new();
         };
-        let view = library::action(source, role, self.library.can(), a);
-        // Paylaş… opens even when it cannot share yet: its window says why (design §13).
-        if a == TemplateAction::Share {
-            return if view.shown {
-                self.open_share(&id)
-            } else {
-                Vec::new()
-            };
-        }
-        if !view.shown {
-            return Vec::new();
-        }
-        if let Some(reason) = view.reason {
-            if let Some(g) = &mut self.gallery {
-                g.note = Some(reason);
-            }
+        if a.label(source).is_none() {
             return Vec::new();
         }
         match a {
@@ -43,23 +24,13 @@ impl Designer {
                     return Vec::new();
                 }
                 self.gallery = None;
-                let own = matches!(source, CardSource::Device | CardSource::Cloud)
-                    || (source == CardSource::Shared && role == Some(TemplateRole::Editor))
-                    || (source == CardSource::Organisation
-                        && matches!(role, Some(TemplateRole::Owner | TemplateRole::Admin)));
-                let said = if own {
-                    format!(
+                let said = match source {
+                    CardSource::Device => format!(
                         "“{name}” paftada açıldı. Değişiklikleri Şablon olarak kaydet → “Bu şablonu güncelle” ile geri yazın."
-                    )
-                } else {
-                    format!(
-                        "“{name}” paftada açıldı. Şablon olarak kaydet ile kendi şablonunuz olarak saklayın; {} değişmez.",
-                        match source {
-                            CardSource::System => "sistem şablonu",
-                            CardSource::Organisation => "kurumun şablonu",
-                            _ => "paylaşılan şablon",
-                        }
-                    )
+                    ),
+                    CardSource::System => format!(
+                        "“{name}” paftada açıldı. Şablon olarak kaydet ile kendi şablonunuz olarak saklayın; sistem şablonu değişmez."
+                    ),
                 };
                 vec![Effect::ShowSheet, Effect::Say(Say::Info, said)]
             }
@@ -74,9 +45,9 @@ impl Designer {
                 t.meta.name = format!("{name} (kopya)");
                 t.meta.created = today.clone();
                 t.meta.updated = today;
-                t.meta.author = self.author();
+                t.meta.author = self.ctx.project.user.clone();
                 let saved = t.meta.name.clone();
-                if !self.keep_template(&new, t, None) {
+                if !self.keep_template(&new, t) {
                     return Vec::new();
                 }
                 // The copy is shown: it is the one to rename or change.
@@ -89,41 +60,12 @@ impl Designer {
                     format!("“{saved}” şablonlarınıza eklendi (Benim, bu cihazda)."),
                 )]
             }
-            TemplateAction::Sync => {
-                if source == CardSource::Device {
-                    self.upload_template(&id)
-                } else {
-                    vec![Effect::Library(LibraryRequest::Sync)]
-                }
-            }
             TemplateAction::Delete => {
-                let organisation = self.picked_card().and_then(|c| c.org).map(str::to_owned);
                 if let Some(g) = &mut self.gallery {
-                    g.asking = Some(Asking::Delete {
-                        id,
-                        name,
-                        cloud: matches!(source, CardSource::Cloud | CardSource::Organisation),
-                        organisation,
-                    });
+                    g.asking = Some(Asking::Delete { id, name });
                 }
                 Vec::new()
             }
-            TemplateAction::Publish => {
-                // Its changes here go up first: the organisation gets the cloud's newest revision.
-                let waiting = self.picked_card().is_some_and(|c| {
-                    c.badges
-                        .iter()
-                        .any(|b| matches!(b, Badge::Unsynced | Badge::Syncing))
-                });
-                if waiting {
-                    if let Some(g) = &mut self.gallery {
-                        g.note = Some(library::texts::PUBLISH_WAIT_SYNC);
-                    }
-                    return vec![Effect::Library(LibraryRequest::Sync)];
-                }
-                self.open_publish(&id)
-            }
-            TemplateAction::Share => Vec::new(),
         }
     }
 
@@ -168,77 +110,28 @@ impl Designer {
         self.ask_then_use(&t, choice, label)
     }
 
-    /// “Buluta eşitle”: a template of this device is marked to go up to the account's library; the host syncs.
-    pub(crate) fn upload_template(&mut self, id: &str) -> Vec<Effect> {
-        let Some(account) = self.library.account.clone() else {
-            return vec![Effect::Say(Say::Warn, library::texts::SIGN_IN.to_owned())];
-        };
-        let Some(r) = self.user_templates.iter().find(|r| r.id == id).cloned() else {
-            return Vec::new();
-        };
-        let name = r.template.meta.name.clone();
-        if r.cloud.is_none()
-            && !self.keep_template(
-                id,
-                r.template,
-                Some(DeviceCloudState::to_upload(&account.id)),
-            )
-        {
-            return Vec::new();
-        }
-        vec![Effect::Library(LibraryRequest::Upload {
-            id: id.to_owned(),
-            name,
-        })]
-    }
-
-    /// Sil, answered: one of this device at once; one of the library everywhere, when the cloud hears of it.
+    /// Sil, answered.
     pub(super) fn delete_template(&mut self, id: &str) -> Vec<Effect> {
-        let Some(r) = self.user_templates.iter().find(|r| r.id == id).cloned() else {
+        let Some(name) = self.kept(id).map(|r| r.template.meta.name.clone()) else {
             return Vec::new();
         };
-        let name = r.template.meta.name.clone();
-        if r.cloud.as_ref().is_some_and(|c| {
-            !(c.role == TemplateRole::Owner
-                || (c.organization.is_some() && c.role == TemplateRole::Admin))
-        }) {
-            return vec![Effect::Say(Say::Warn, library::texts::NOT_OWNER.to_owned())];
+        if let Some(store) = &self.store
+            && let Err(e) = store.remove_template(id)
+        {
+            return vec![Effect::Say(Say::Error, format!("Şablon silinemedi: {e}"))];
         }
-        if let Some(store) = self.store.clone() {
-            let done = match &r.cloud {
-                Some(c) if c.revision > 0 => {
-                    let gone = DeviceCloudState {
-                        deleted: true,
-                        ..c.clone()
-                    };
-                    store.save_template(id, &r.template, Some(&gone))
-                }
-                _ => store.remove_template(id),
-            };
-            if let Err(e) = done {
-                return vec![Effect::Say(Say::Error, format!("Şablon silinemedi: {e}"))];
-            }
-        } else {
-            self.user_templates.retain(|x| x.id != id);
-        }
+        self.user_templates.retain(|x| x.id != id);
         if let Some(g) = &mut self.gallery {
             g.selected = None;
             g.thumbs.remove(id);
         }
-        let mut out = self.library_changed();
-        if r.cloud.is_some() {
-            out.push(Effect::Say(Say::Success, library::texts::deleted(&name)));
-            out.push(Effect::Library(LibraryRequest::Sync));
-        } else {
-            out.push(Effect::Say(
-                Say::Success,
-                format!("“{name}” bu cihazdan silindi."),
-            ));
-        }
-        out
+        vec![Effect::Say(
+            Say::Success,
+            format!("“{name}” bu cihazdan silindi."),
+        )]
     }
 
-    /// A new id for a template of this device: a UUIDv7, as the web's (the cloud gives its own later).
+    /// A new id for a template of this device: a UUIDv7.
     pub(crate) fn new_template_id(&self) -> String {
         uuid::Uuid::now_v7().to_string()
     }
@@ -252,23 +145,10 @@ impl Designer {
         }
     }
 
-    /// Who writes a template: the signed-in account, else the computer's user.
-    pub(crate) fn author(&self) -> String {
-        self.library
-            .account
-            .as_ref()
-            .map_or_else(|| self.ctx.project.user.clone(), |a| a.name.clone())
-    }
-
     /// Keeps a template under `id` (in the store, when there is one); false when it could not be written.
-    pub(crate) fn keep_template(
-        &mut self,
-        id: &str,
-        t: Template,
-        cloud: Option<DeviceCloudState>,
-    ) -> bool {
+    pub(crate) fn keep_template(&mut self, id: &str, t: Template) -> bool {
         if let Some(store) = &self.store
-            && let Err(e) = store.save_template(id, &t, cloud.as_ref())
+            && let Err(e) = store.save_template(id, &t)
         {
             self.error = Some(format!("Şablon kaydedilemedi: {e}"));
             return false;
@@ -278,7 +158,6 @@ impl Designer {
             id: id.to_owned(),
             saved: 0,
             template: t,
-            cloud,
         });
         self.user_templates.sort_by(|a, b| {
             a.template
@@ -338,7 +217,7 @@ impl Designer {
                 .map(|_| self.new_id("ao"))
                 .collect(),
         };
-        // The template's own sheet name, as the web's; one the book has already takes “ 2”, “ 3” … so two sheets
+        // The template's own sheet name; one the book has already takes “ 2”, “ 3” … so two sheets
         // of one template are told apart.
         let taken: std::collections::BTreeSet<&str> =
             self.book.sheets.iter().map(|s| s.name.as_str()).collect();

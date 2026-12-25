@@ -1,9 +1,8 @@
 //! WKT's tree (docs/adr/0168 §5): a definition read into nodes, each a
 //! keyword with its items in brackets or parentheses: quoted texts, numbers,
-//! bare words and inner nodes. WKT 1 and WKT 2 share it; Shapefile's `.prj`
-//! reader (`formats::shp::prj`) recognises the registry's systems on it, and
-//! `crs::text` reads whole systems from it. Hostile text is refused quietly:
-//! a length and a nesting bound, finite numbers only.
+//! bare words and inner nodes. WKT 1 and WKT 2 share it; `crs::text` reads
+//! whole systems from it. Hostile text is refused quietly: a length and a
+//! nesting bound, finite numbers only.
 
 /// A definition longer than this is not a coordinate system (and is not parsed).
 pub const MAX_LEN: usize = 64 * 1024;

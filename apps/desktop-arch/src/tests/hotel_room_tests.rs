@@ -75,7 +75,7 @@ fn row(app: &App) -> O {
 
 fn walk(app: &App) -> f64 {
     let doc = &app.document.as_ref().expect("a drawing").model;
-    let facts = kentos_processing::audit_facts::building::measure(doc).normalized();
+    let facts = kentos_standards::audit_facts::building::measure(doc).normalized();
     facts
         .spaces
         .iter()

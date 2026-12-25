@@ -1,4 +1,4 @@
-//! An extension's map tool (plan/eklenti.md ADIM 19; the manifest's `entrypoints.mapTools`): the user draws the shape
+//! An extension's map tool (the manifest's `entrypoints.mapTools`): the user draws the shape
 //! the tool asks for and the host gives it to the extension's code ([`ViewChange::Captured`]). Snaps and typed
 //! coordinates work as in any command. A point is one click; a line and an area their corners, Enter ending them; a
 //! rectangle two corners; an oriented rectangle with a template (MEBİS's 1,10 × 2,20 m grave) its middle and the
@@ -187,9 +187,9 @@ impl Tool for Capture {
         "Eklenti aracı"
     }
 
-    /// “Tekli mezar: yerleştirme noktasını (orta) gösterin ya da Y,X yazın [Vazgeç (Esc)]”.
+    /// “Tekli mezar: yerleştirme noktasını (orta) gösterin ya da X,Y yazın [Vazgeç (Esc)]”.
     fn prompt(&self) -> Prompt {
-        Prompt::untitled(format!("{}: {} ya da Y,X yazın", self.title, self.step()))
+        Prompt::untitled(format!("{}: {} ya da X,Y yazın", self.title, self.step()))
             .option("Vazgeç", "Esc")
     }
 

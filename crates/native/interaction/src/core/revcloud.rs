@@ -141,9 +141,7 @@ impl RevCloud {
             return;
         }
         let input = self.mark_request(self.frame_of(&pts), cx);
-        if let CommandResult::Completed { output, .. } =
-            revisions::plan_in(cx.doc, Some(cx.spatial.store()), &input)
-        {
+        if let CommandResult::Completed { output, .. } = revisions::plan_in(cx.doc, &input) {
             let Entity::Insert(i) = &output.tag else {
                 return;
             };
@@ -212,7 +210,6 @@ impl RevCloud {
             label: cx.template_label(),
             symbol: cx.template_symbol(),
             expected_revision: None,
-            rules: None,
         }
     }
 
@@ -256,9 +253,6 @@ impl RevCloud {
         match shapes::revcloud_ring(Some(&*cx.doc), &input) {
             Ok((pts, _)) => {
                 let arcs = pts.len();
-                let mut input = input;
-                let rules = points::area_rules(cx, &input.layer_id);
-                input.rules = rules;
                 let mut write = |cx: &mut Context<'_>| {
                     let result = shapes::execute_revcloud(
                         &mut ExecutionContext::with_store(cx.doc, cx.spatial.store()),
@@ -543,7 +537,6 @@ impl Tool for RevCloud {
             label: None,
             symbol: None,
             expected_revision: None,
-            rules: None,
         };
         let stroke = match shapes::revcloud_ring(None, &input) {
             Ok((cloud, bulges)) => Stroke::solid(

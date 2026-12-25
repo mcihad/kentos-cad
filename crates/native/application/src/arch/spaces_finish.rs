@@ -1,4 +1,4 @@
-//! `cad.spaces.finish` v1 (docs/adr/0345 §4; plan/cad.md `CAD-ARCH-39`): a space's floor pattern or ceiling grid, a
+//! `cad.spaces.finish` v1 (docs/adr/0345 §4): a space's floor pattern or ceiling grid, a
 //! hatch tied to the space (its `assoc.outer`) so that it follows the space as its walls change, one hatch for each of
 //! the space's parts, its face in its `Kaplama` attribute (Döşeme, Tavan). A space's earlier hatch of the same face is
 //! replaced. One undo step “Döşeme ve tavan”; the layer, when the call names none and the drawing has none of the

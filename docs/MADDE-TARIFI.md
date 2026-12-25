@@ -5,15 +5,15 @@ Bu belge bir TODOS.md maddesinin hangi sırayla ve nasıl yapıldığını anlat
 Kuralların kaynağı CLAUDE.md'dir. Bu belge onları iş sırasına koyar ve sık atlanan ayrıntıları yineler. Çelişki olursa CLAUDE.md ve
 sahibin son kararı geçerlidir.
 
-> **Yalnız Mimari (sahibin kararı, 25 Aralık 2026).** Web uygulaması ([ADR 9402](adr/9402-web-and-wasm-removed.md)), bulut,
+> **Yalnız Mimari (sahibin kararı, 25 Aralık 2026).** Web uygulaması ([ADR 9500](adr/9500-only-mimari.md)), bulut,
 > Harita, CBS ve Yol sistemden kaldırıldı. Maddeler masaüstünde, Python'da ve MCP'de yapılır; kaldırılan parçalara ait adım
 > yazılmaz.
 
 ## 0. Değişmeyen ilkeler
 
-- **Bir madde tek parçadır:** bir ADR, bir commit (ADR içinde), bir tam takım, bir push ve bir rapor. Madde alt adımlara bölünüp ayrı
+- **Bir madde tek parçadır:** bir karar kaydı, bir commit (karar içinde), bir tam takım, bir push ve bir rapor. Madde alt adımlara bölünüp ayrı
   ayrı commit'lenmez.
-- **Masaüstü (ADR 9402):** madde masaüstünde (Rust/Iced, `apps/desktop` ve `apps/desktop-arch`, `crates/native/*`) yapılır.
+- **Masaüstü:** madde masaüstünde (Rust/Iced, `apps/desktop` ve `apps/desktop-arch`, `crates/native/*`) yapılır.
   Gerekiyorsa otomasyon (Python, MCP) da eklenir. Sahip aksini söylemedikçe platform sorulmaz.
 - **Modüler düzen:** sunum olmayan iş arayüzden ayrı durur (CLAUDE.md §25).
   - Hesap ve kurallar `crates/shared/*`'tadır.
@@ -51,7 +51,7 @@ sahibin son kararı geçerlidir.
    - benzer bir önceki maddenin ADR'sini ve commit'ini. `git show --stat <commit>` hangi dosyalara dokunulduğunu gösterir; bu, en
      iyi kontrol listesidir.
 2. **Adları ve numaraları ayır:**
-   - ADR numarası (`ls docs/adr/`).
+   - Ayrı ADR gerekiyorsa numarası (`docs/adr/README.md`).
    - Gerekiyorsa `.kcad` şeması ve `FORMATS_VERSION`.
    - Yeni fixture, iz, modül ve dosya adları. Her adın boş olduğunu denetle; ADR 0181'in `navigation.json`'u bir kez başka bir izin
      üstüne yazılmıştı.
@@ -61,34 +61,17 @@ sahibin son kararı geçerlidir.
    - Sık kullanılan işleri al; kapsam dışını da yaz.
    - Maddeyi ADR adımlarına böl, ama tek parçada bitir.
 
-## 2. ADR'yi önce yaz (`docs/adr/NNNN-ad.md`)
+## 2. Kararı önce yaz (`docs/adr/<alan>.md`)
 
-Kod yazılmadan önce kararlar yazılır. Kurallar, bağımsız başvuru yalnız ADR'den yazılabilecek kadar kesin olmalıdır: sıralar, eşitlikte
-hangisinin seçildiği, birimler, sınırlar, ret kodları ve iletileri.
+Kod yazılmadan önce kararlar yazılır. Kurallar, bağımsız başvuru yalnız karardan yazılabilecek kadar kesin olmalıdır: sıralar,
+eşitlikte hangisinin seçildiği, birimler, sınırlar, ret kodları ve iletileri.
 
-```markdown
-# ADR NNNN: Başlık
+- Karar, alanının dosyasına kısa maddelerle yazılır (dizin: [docs/adr/README.md](adr/README.md)). Bir madde bir karardır.
+- Alan dosyasına sığmayan, ayrı gerekçe isteyen karar yeni ADR olur; numaralar 9501'den sürer ve dizine eklenir. Bölümleri: Karar
+  (kapsam ve kapsam dışı, veri modeli, kesin kurallar, arayüz, komutlar ve otomasyon, performans) ve Doğrulama.
+- Bağlamın hikâyesi, ölçüm günlüğü ve dosya listesi yazılmaz; onlar commit'tedir.
 
-- **Durum:** kabul edildi (YYYY-AA-GG). Kapsam: sahibin sözleri ya da kararları (alıntıyla); ilke “Performance First”; madde tek parçada biter.
-- **Bağlam belgesi:** TODOS.md `ID`, ilgili ADR'ler.
-
-## Bağlam
-Kullanıcının sorunu, profesyonel araçların karşılığı, KentOS'ta bugün ne olmadığı.
-
-## Karar
-### 1. Kapsam              (ne var, ne yok; kapsam dışı ayrıca)
-### 2. Veri modeli         (sözleşme türleri, kurallar, `.kcad` şeması)
-### 3. … kurallar ve hesaplar (kesin tanımlar)
-### n. Arayüz              (komut kimlikleri, araçlar, pencereler, şerit, kısayol harfleri)
-### n. Komutlar ve otomasyon (ürün komutu, Python, MCP)
-### n. Performans          (nerede çalışır, bütçeler)
-
-## Uygulama
-(madde bitince doldurulur)
-
-## Doğrulama
-(madde bitince doldurulur)
-```
+Aşağıda “ADR” bu kararın yazıldığı dosyadır.
 
 ## 3. Sözleşme (`crates/shared/contracts`, `crates/shared/commands`)
 
@@ -114,7 +97,7 @@ Kullanıcının sorunu, profesyonel araçların karşılığı, KentOS'ta bugün
 
 ## 4. Dosya biçimi (`.kcad`), gerekiyorsa
 
-Belge şeması 257'de dondu ([ADR 9404](adr/9404-kcad-schema-frozen.md), `make guard` denetler): yeni şema numarası
+Belge şeması 257'de dondu ([ADR 9404](adr/dosya-bicimleri.md), `make guard` denetler): yeni şema numarası
 yazılmaz.
 
 - **Bir modülün ya da eklentinin yeni verisi** kendi modül sürümünü yükseltir (belirtim §6.1, `modules`).
@@ -147,7 +130,7 @@ Python) yazılır, şema sabiti yerine uzantının adıyla.
 ## 5. Çekirdek hesap ve bağımsız başvuru
 
 - **Yer:** `crates/shared/geometry-core/src/ops/<konu>.rs` (çoğu zaman), büyükse kendi crate'i (`crates/shared/<konu>`).
-- **Saflık:** DOM, Iced, ağ ve SQL bilmez. Hesap sayısal temelden (`kentos-num`, ADR 9403) ya da, işlevi oraya geçene kadar,
+- **Saflık:** Iced, ağ ve SQL bilmez. Hesap sayısal temelden (`kentos-num`, ADR 9403) ya da, işlevi oraya geçene kadar,
   `libm`'den yapılır; platformun matematik yöntemleri (`x.sin()`, `x.hypot(y)`, `powi`…) yazılmaz, taşımadan kalan yardımcılara
   yeni kullanım eklenmez (CLAUDE.md §14; `make guard` sayar). Kullanıcı girdisinde `unwrap` ve `expect` ile panik üretilmez.
 - **Girdi ve çıktı:** JSON çağrıları (`ops::<konu>::calls`), sıcak yolda tipli tamponlar. Geometri deposunda
@@ -263,25 +246,16 @@ Davranış ortak fixture'larla ve izlerle tutulur; programın yüzeyi modülün 
 
 ## 12. Envanter ve belgeler
 
-- **Arayüz kataloğu:** `catalog/v1/desktop.json` elle düzenlenir (ADR 9400); web'in envanteri ve onu üreten betik kaldırıldı.
+- **Arayüz kataloğu:** `catalog/v1/desktop.json` elle düzenlenir (ADR 9400).
   Değişiklikten sonra `python3 scripts/cad/manifest.py` CAD manifestini yeniden yazar.
-- **ADR'nin Uygulama'sı:** dosyalar ve modüller, katman katman (sözleşme, çekirdek, masaüstü, otomasyon). Seçilen
-  ikonlar adlarıyla, ayrılan ya da sonraya kalanlar nedenleriyle.
-- **ADR'nin Doğrulama'sı:**
-  - bağımsız başvurular ve kapsamları,
-  - `.kcad` denetimleri,
-  - testler ve sayıları,
-  - gerçek servis ya da veriyle denenenler,
-  - görsel incelemede bulunup düzeltilenler,
-  - süreler tablosu,
-  - ölçülmeyenler (açıkça).
-- **TODOS.md:** satır `- [x] \`ID\` … — **G Ay, [ADR NNNN](docs/adr/NNNN-ad.md)** (kapsamın kaynağı): ne yapıldı, bağımsız
+- **Commit iletisi:** dosyalar ve modüller, katman katman; ayrılan ya da sonraya kalanlar nedenleriyle.
+- **Rapor:** bağımsız başvurular ve kapsamları, testler ve sayıları, görsel incelemede düzeltilenler, süreler ve ölçülmeyenler
+  (açıkça).
+- **TODOS.md:** satır `- [x] \`ID\` … — **G Ay, `docs/adr/<alan>.md`** (kapsamın kaynağı): ne yapıldı, bağımsız
   başvurular, kapsam dışı.
 - **CLAUDE.md:**
-  - §0'a kısa bir kayıt;
-  - §2'ye yeni denetim komutları (bağımsız başvuru, resimler, süreler);
-  - §10.1 Devir notunda “Sıradaki …”.
-  - Ayrıntı ADR'dedir, CLAUDE.md'de tekrarlanmaz.
+  - yalnız her oturumda gereken yeni kural; ayrıntı karar dosyasındadır, CLAUDE.md'de tekrarlanmaz.
+- **docs/kilavuz/02-calistirma.md:** yeni denetim komutları (bağımsız başvuru, resimler, süreler).
 
 ## 13. Biçim, takım, commit, push, rapor
 
@@ -292,7 +266,7 @@ Davranış ortak fixture'larla ve izlerle tutulur; programın yüzeyi modülün 
    - Dosyanın HEAD'deki hâli biçimliyse bütün dosya biçimlenebilir; değilse yalnız kendi parçaların.
    - Ardından diff'te silinen `use` ve `mod` satırı olmadığını denetle:
      `git diff -U0 | grep -E "^-\s*(pub(\([a-z]+\))? )?(use|mod) "`.
-2. **Ağır işler sırayla:** aynı anda tek ağır iş (derleme, test, ölçüm, e2e). Bellek sınırı makineyi donmaktan korur:
+2. **Ağır işler sırayla:** aynı anda tek ağır iş (derleme, test, ölçüm). Bellek sınırı makineyi donmaktan korur:
 
    ```sh
    nice -n 10 flock -w 3000 /tmp/kentos-heavy.lock \
@@ -350,8 +324,8 @@ Birden çok ajan aynı makinede çalışırken:
   - `CARGO_TARGET_DIR` paylaşılmaz. Yol bağımlılıkları çakışır, derleme eski çıktıyı kullanır. Her worktree kendi `target/`'ını
     kullanır.
   - Disk dolmasın: `df -h /` denetlenir, biten worktree silinir.
-- **Ağır işler makine boyunca sırayla:** bütün ajanlar `/tmp/kentos-heavy.lock` kilidini kullanır. Aynı anda iki derleme, iki
-  tarayıcı e2e ya da iki ölçüm koşmaz.
+- **Ağır işler makine boyunca sırayla:** bütün ajanlar `/tmp/kentos-heavy.lock` kilidini kullanır. Aynı anda iki derleme
+  ya da iki ölçüm koşmaz.
 - **Numaralar:**
   - **ADR numarası** işe başlarken ayrılır (sahip ya da ana ajan verir). Atlanan numara sorun değildir, çakışan numara sorundur.
   - **`.kcad` şeması ve `FORMATS_VERSION`** birleşme sırasıyla verilir. Okuyucu “şema ≥ N” diye karar verdiği için `main`'de 34
@@ -361,7 +335,7 @@ Birden çok ajan aynı makinede çalışırken:
   - **Stilli çizim hattının sözleşme sürümü** (WGSL) de birleşme sırasıyla verilir.
 - **Çakışan dosyalar:**
   - Elle birleştirilir:
-    - `CLAUDE.md` (§0'ın uzun satırı, §2 ve §10.1),
+    - `CLAUDE.md`, `docs/adr/<alan>.md`, `docs/kilavuz/02-calistirma.md`,
     - `TODOS.md`,
     - `tools/kcad/kcad.py`, `scripts/fixtures/kcad_v2_reference.py`.
   - Birleştirildikten sonra yeniden üretilir, elle birleştirilmez:
@@ -387,7 +361,7 @@ Birden çok ajan aynı makinede çalışırken:
 ## 15. Kontrol listesi
 
 - [ ] TODOS maddesi, ilgili ADR'ler ve önceki benzer commit okundu; numaralar ve adlar ayrıldı
-- [ ] ADR: Bağlam, Karar (kapsam, veri modeli, kesin kurallar, arayüz, otomasyon, performans)
+- [ ] Karar alanının dosyasında (kapsam, veri modeli, kesin kurallar, arayüz, otomasyon, performans)
 - [ ] Sözleşme ve kuralları; katalog üretildi
 - [ ] `.kcad` (gerekiyorsa): kodek, spesifikasyon, Python okuyucusu ve yazıcısı, örnek ve bozuk dosyalar, `FORMATS_VERSION`
 - [ ] Çekirdek hesap ve testleri; bağımsız başvuru (`--check`) ve `fixtures/<konu>/v1`
@@ -399,7 +373,7 @@ Birden çok ajan aynı makinede çalışırken:
 - [ ] Python, MCP (gerekiyorsa)
 - [ ] Release süreleri, ADR'de bütçeyle
 - [ ] Resimler: masaüstü, 1440×900 ve 1100×650, açık ve koyu tema; incelendi, sahibe gönderildi
-- [ ] ADR'nin Uygulama'sı ve Doğrulama'sı, TODOS.md `[x]`, CLAUDE.md §0, §2, §10.1
+- [ ] Karar dosyası, TODOS.md `[x]`, `02-calistirma.md`
 - [ ] Yalnız kendi dosyalarına rustfmt; düşen `use` ve `mod` satırı yok
 - [ ] Tam takım geçti (çıkış kodları okundu)
 - [ ] Commit (dosyalar tek tek), push ya da PR, masaüstü ikilisi, rapor

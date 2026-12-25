@@ -23,8 +23,6 @@ use serde::{Deserialize, Serialize};
 use crate::command::{CommandError, CommandResult, CommandWarning};
 use crate::document::Bounds;
 
-/// The journal's rows (docs/adr/0253 §3).
-pub const CALLS_FORMAT: &str = "kentos.calls/1";
 /// A journal written out to be replayed (docs/adr/0253 §3).
 pub const REPLAY_FORMAT: &str = "kentos.replay/1";
 pub const REPLAY_VERSION: u32 = 1;

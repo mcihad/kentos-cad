@@ -36,6 +36,8 @@ use crate::points;
 use crate::prompt::Prompt;
 use crate::tool::{Context, Cursor, Flow, Marker, MarkerShape, Pointer, Preview, Tag, Tone, Tool};
 
+/// How far apart two arcs' circles may lie and the arcs still be joined when the corner between them is removed, metres.
+pub const JOIN_ARCS: f64 = 0.01;
 /// The vertex tool's id: its command is `tool.vertex`.
 pub const ID: &str = "vertex";
 pub const LABEL: &str = "Köşe ekle/sil";
@@ -197,9 +199,8 @@ impl Tool for Vertex {
             through: None,
             radius: None,
             widths: None,
-            // Two arcs of one circle stay one arc within Topolojik temizlik's tolerance (docs/adr/5000).
-            join_arcs: (action == VertexAction::Remove).then_some(cx.memory.topology_tolerance),
-            topology: None,
+            // Two arcs of one circle stay one arc (docs/adr/5000).
+            join_arcs: (action == VertexAction::Remove).then_some(JOIN_ARCS),
             expected_revision: None,
         };
         let mut ecx = ExecutionContext::with_store(cx.doc, cx.spatial.store());

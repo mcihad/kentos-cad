@@ -30,10 +30,10 @@ kentos-native-application = { path = "../../crates/native/application" }
 kentos-geometry-core = { path = "../../crates/shared/geometry-core" }
 kentos-project = { path = "../../crates/native/project" }
 kentos-ifc = { path = "../../crates/shared/ifc", features = ["view"] }
-kentos-processing = { path = "../../crates/native/processing" }
 kentos-headless = { path = "../../crates/native/headless" }
 kentos-formats = { path = "../../crates/shared/formats" }
 kentos-extensions = { path = "../../crates/shared/extensions" }
+kentos-standards = { path = "../../crates/native/standards" }
 kentos-digital-project = { path = "../../crates/shared/digital-project" }
 kentos-plot = { path = "../../crates/native/plot" }
 iced = { workspace = true, features = ["canvas", "svg", "image-without-codecs"] }
@@ -48,8 +48,6 @@ kentos-kcad = { path = "../../crates/shared/kcad" }
 kentos-sheet = { path = "../../crates/shared/sheet", default-features = false }
 kentos-sheet-ui = { path = "../../crates/sheet-ui" }
 iced_runtime = { workspace = true }
-# What its 3B görünüm, IFC viewer and cloud connection tests read besides the module.
-kentos-postgis = { path = "../../crates/native/postgis" }
 kentos-render-wgpu = { path = "../../crates/render/wgpu" }
 kentos-scene3d = { path = "../../crates/shared/scene3d" }
 kentos-model-view = { path = "../../crates/shared/model-view" }

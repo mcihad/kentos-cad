@@ -6,7 +6,6 @@
 
 use crate::arch::ArchState;
 use crate::arch_ext::*;
-use kentos_launch::Module;
 use serde_json::{Value, json};
 
 use crate::app::{App, Message};
@@ -29,13 +28,7 @@ fn run(app: &mut App, name: &str, input: Value) -> Value {
 
 /// The house, its column declared `column`.
 fn house(column: &str) -> App {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
-        Settings::memory(),
-        Recovery::off(),
-    );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
+    let (mut app, _) = App::start_with(None, Settings::memory(), Recovery::off());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     run(
@@ -113,7 +106,7 @@ fn house(column: &str) -> App {
 fn the_facts_carry_the_elements_ek_3_reads() {
     let app = house("R 30");
     let doc = &app.document.as_ref().expect("a drawing").model;
-    let facts = kentos_processing::audit_facts::building::measure(doc).normalized();
+    let facts = kentos_standards::audit_facts::building::measure(doc).normalized();
     let count = |kind: &str| facts.elements.iter().filter(|e| e.kind == kind).count();
     assert_eq!(
         (count("column"), count("wall"), count("slab"), count("beam")),
@@ -323,7 +316,7 @@ fn a_suspended_ceiling_is_read_by_ek_3_b_11() {
     let mut app = house("R 60");
     let uid = ceiling(&mut app);
     let doc = &app.document.as_ref().expect("a drawing").model;
-    let facts = kentos_processing::audit_facts::building::measure(doc).normalized();
+    let facts = kentos_standards::audit_facts::building::measure(doc).normalized();
     let ceilings: Vec<_> = facts
         .elements
         .iter()

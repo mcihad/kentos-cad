@@ -1,5 +1,4 @@
-//! The contextual Pafta tab of the ribbon (design §11, §11a; the web's
-//! `app/sheet/ribbonTab.ts`), shown while a sheet is in front. Its own
+//! The contextual Pafta tab of the ribbon (design §11, §11a), shown while a sheet is in front. Its own
 //! panels: Pafta (Yeni ▾, Şablondan, Sayfa ayarları, Modele dön), Görünüm
 //! (Sayfayı sığdır, Gerçek boyut) and Çıktı (Ön denetim, Dışa aktar ▾,
 //! Şablon olarak kaydet). Between them the mode's profile's groups as the
@@ -38,7 +37,7 @@ pub fn tool_icon(id: &str) -> Icon {
         "legend" => icons::LEGEND,
         "scaleBar" => icons::SCALE_BAR,
         "northArrow" => icons::NORTH,
-        "table" | "attributeTable" => icons::TABLE,
+        "table" => icons::TABLE,
         "coordinateList" => icons::COORDINATES,
         "titleBlock" => icons::TITLE_BLOCK,
         "border" => icons::BORDER,
@@ -46,7 +45,6 @@ pub fn tool_icon(id: &str) -> Icon {
         "shape" => icons::SHAPE,
         "line" => icons::LINE,
         "grid" => icons::GRID,
-        "atlas" => icons::ATLAS,
         "group" => icons::GROUP,
         _ => icons::LAYOUT,
     }
@@ -100,9 +98,8 @@ impl Designer {
                 .on_press(wrap(Message::Tool(Tool::Hand))),
             "group" => Button::small(icons::GROUP, "Grupla")
                 .on_press_maybe((self.selection.len() > 1).then(|| wrap(Message::Group))),
-            // As the web's: the command's own name (a mode's name for it stays in the tooltip).
+            // The command's own name (a mode's name for it stays in the tooltip).
             "grid" => Button::small(tool_icon(&t.id), "Karelaj"),
-            "atlas" => Button::small(tool_icon(&t.id), "Atlas").on_press(wrap(Message::Atlas)),
             _ if t.item.is_some() => {
                 let active = matches!(&self.tool, Tool::Add { tool, .. } if *tool == t.id);
                 let face = if t.shortcut.is_some() {

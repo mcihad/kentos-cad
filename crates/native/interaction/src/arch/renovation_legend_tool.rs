@@ -133,7 +133,7 @@ impl Tool for RenovationLegendTool {
     }
 
     fn prompt(&self) -> Prompt {
-        Prompt::new(LABEL, "lejantın sol üst köşesine tıklayın ya da Y,X yazın")
+        Prompt::new(LABEL, "lejantın sol üst köşesine tıklayın ya da X,Y yazın")
     }
 
     fn point_count(&self) -> usize {

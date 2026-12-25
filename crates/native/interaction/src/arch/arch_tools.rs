@@ -1,4 +1,4 @@
-//! Aks, Kolon, Merdiven, Rampa and Aksları numarala (docs/adr/0343 §5, plan/cad.md `CAD-ARCH-31`–`36`). The tools say
+//! Aks, Kolon, Merdiven, Rampa and Aksları numarala (docs/adr/0343 §5). The tools say
 //! what was clicked and chosen; `cad.grids.create`, `cad.columns.create`, `cad.stairs.create`, `cad.ramps.create` and
 //! `cad.arch.edit` compute and write, one undo step each, and their plan is the preview.
 //!
@@ -45,7 +45,7 @@ use crate::tool::{
 };
 use crate::tool_settings::Setting;
 
-// Parts of this file in their own files (plan/bakim.md BK-40), at their old paths.
+// Parts of this file in their own files, at their old paths.
 #[path = "arch_tools/column.rs"]
 mod column;
 #[path = "arch_tools/grid_numbers.rs"]

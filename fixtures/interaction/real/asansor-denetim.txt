@@ -1,4 +1,4 @@
-# M45 3. bölüm (docs/adr/8045 §5), on fixtures/arch/v1/facade-building.kcad (--modul mimari): 1. kat; Komut ara
+# M45 3. bölüm (docs/adr/8045 §5), on fixtures/arch/v1/facade-building.kcad: 1. kat; Komut ara
 # "asansor" finds the library's Asansör; Enter takes it in and starts Blok ekle (its layer MM-ASAN-GENEL, its Kabin eni,
 # Kabin derinliği, Kapı genişliği); 5.825,6.7 typed: the hall's north, its door toward the stair's landing. Denetim ›
 # Mevzuat: the riser of a building with no elevator is no longer said. Its Tip TSE Tip 2 110 × 140 in Öznitelikler:

@@ -1,20 +1,15 @@
 //! A CAD project's axes named as its screen shows them (usage review UR-009): X to the right, Y up, in the move's,
-//! copy's and stretch's messages, the dimension's options and keys and a coordinate dimension's value; a CBS project
-//! keeps its Y to the right, X up (the modify and dimension tests hold those).
+//! copy's and stretch's messages, the dimension's options and keys and a coordinate dimension's value.
 
 use crate::common::{self, Bench};
-use kentos_commands::Workspace;
 use kentos_domain::Slot;
 use kentos_interaction::Level;
 
 const OBJECTS: &str = include_str!("../../../../../fixtures/interaction/v1/objects.kcad");
 
-/// The objects drawing as a CAD project, `selected` chosen.
+/// The objects drawing, `selected` chosen.
 fn cad(selected: &[u32]) -> Bench {
     let mut b = Bench::on(OBJECTS);
-    let mut s = b.doc.settings().clone();
-    s.workspace = Some(Workspace::Cad);
-    b.doc.set_settings(s);
     b.draft.snap = false;
     b.selection.set(selected.iter().map(|s| Slot(*s)));
     b
@@ -72,16 +67,9 @@ fn a_dimensions_axes_are_named_and_typed_as_the_cad_screen_shows_them() {
 
 #[test]
 fn a_coordinate_dimension_writes_the_cad_projects_axis() {
-    let mut s = common::Bench::on(OBJECTS).doc.settings().clone();
+    let cad = kentos_interaction::Format::of(common::Bench::on(OBJECTS).doc.settings());
     let look = kentos_commands::DimensionLook::default();
-    let gis = kentos_interaction::Format::of(&s);
-    // The layout's Y= is the east value: a CBS project's Y, a CAD project's X.
-    assert_eq!(
-        gis.dimension_value("Y=", "coordinate", 10.0, &look, None),
-        "Y=10.000"
-    );
-    s.workspace = Some(Workspace::Cad);
-    let cad = kentos_interaction::Format::of(&s);
+    // The layout's Y= is the east value: the drawing's X.
     assert_eq!(
         cad.dimension_value("Y=", "coordinate", 10.0, &look, None),
         "X=10.000"

@@ -1,4 +1,4 @@
-# M45 4. bölüm (docs/adr/8045 §6), on fixtures/arch/v1/parking-building.kcad (--modul mimari): ten flats and a shop
+# M45 4. bölüm (docs/adr/8045 §6), on fixtures/arch/v1/parking-building.kcad: ten flats and a shop
 # ask seven places, the 10 × 10 m Otopark holds five. Denetim › Mevzuat (the list's end by its scroll bar); Komut ara
 # "otopark yeri" takes the library's place in and starts Blok ekle (MM-TEFR-OTOPARK); six places typed and numbered;
 # Denetle: seven asked, six drawn, and six in a garage for five (4/1-ç); P6 made Engelli in Öznitelikler: its 2.40 m

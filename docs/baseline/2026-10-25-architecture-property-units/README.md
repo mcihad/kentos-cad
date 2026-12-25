@@ -44,7 +44,7 @@ gerçek klavyeyle denendi. Son dört Undo genişlik/konum/kasa/lentoyu başlang�
 kapıya tam döndürdü (29). Pencere biçimine geçiş mevcut genel Biçim menüsüdür;
 bu değişim stili otomatik yenilemez ve burada yeni stil davranışı eklenmedi.
 
-![25 cm duvar girişinin 250 mm sonucu](shots/12-after-wall-250mm.jpg)
+25 cm duvar girişinin 250 mm sonucu (`shots/12-after-wall-250mm.jpg`)
 
 ## Bağımsız kayıt kontrolü
 

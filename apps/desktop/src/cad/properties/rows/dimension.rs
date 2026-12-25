@@ -183,8 +183,8 @@ fn common<T: PartialEq>(
     dims[1..].iter().all(|d| of(d) == first).then_some(first)
 }
 
-/// An ordinate's axis: Y for its angle 0 (or none), X for 90.
-pub(crate) fn is_y_axis(angle: Option<f64>) -> bool {
+/// Whether an ordinate reads the east (X): its angle 0 or none; 90 reads the north (Y).
+pub(crate) fn is_east_axis(angle: Option<f64>) -> bool {
     angle.unwrap_or(0.0) == 0.0
 }
 
@@ -270,9 +270,8 @@ pub(super) fn rows(
         .iter()
         .all(|d| d.style == Some(DimensionStyle::Ordinate))
     {
-        // The east axis as the project names it (UR-009): Y in a CBS project, X in a CAD one.
         let (east, north) = (f.east_label(), f.north_label());
-        let axis = common(dims, |d| if is_y_axis(d.angle) { east } else { north });
+        let axis = common(dims, |d| if is_east_axis(d.angle) { east } else { north });
         let text = axis.unwrap_or(MIXED);
         rows.push(Row::text("Koordinat", text).editor(edit(select(
             text,

@@ -1,4 +1,4 @@
-//! Tanımı olmayan öznitelikler DXF'te through a real AI host (plan/map-cad.md MAP-17, docs/adr/3980, 4380): a block
+//! Tanımı olmayan öznitelikler DXF'te through a real AI host (docs/adr/3980, 4380): a block
 //! without attribute definitions inserted with attributes of its own, written by `file.export.dxf`. The attribute whose
 //! name is a DXF tag as it is goes out as an invisible ATTRIB of the INSERT; the one with a space too, its tag with “_”
 //! and its name in KentOS's data, and the export's report says so; the file opened again has every attribute as it was.
@@ -17,7 +17,7 @@ fn an_attribute_without_a_definition_goes_out_as_an_invisible_attrib() {
     let dir = std::env::temp_dir().join(format!("kentos-dxf-extra-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let mut server = Server::new();
-    let new = ok(&mut server, "drawing.new", json!({"workspace": "cad"}));
+    let new = ok(&mut server, "drawing.new", json!({}));
     let (drawing, layer) = (
         new["drawing"].clone(),
         new["summary"]["activeLayer"].clone(),

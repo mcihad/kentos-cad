@@ -250,7 +250,7 @@ def case(name, w, dx, dy, stretched, dependents=(), uids=None, warnings=(), befo
     inp = {"window": window(w), "dx": num(dx), "dy": num(dy)}
     if uids is not None:
         inp["uids"] = [U(i) for i in uids]
-    plan_out = {"stretched": stretched, "followed": [], "revision": "$current"}
+    plan_out = {"stretched": stretched, "revision": "$current"}
     if dependents:
         plan_out["dependents"] = list(dependents)
     plan = {"op": "plan", "input": inp, "result": completed(plan_out, warnings), "expect": {"revision": "same"}}
@@ -258,7 +258,7 @@ def case(name, w, dx, dy, stretched, dependents=(), uids=None, warnings=(), befo
         plan["within"] = WITHIN
     steps = [*before, plan]
     if execute:
-        out = {"stretched": [U(e["id"]) for e in stretched], "followed": [], "revision": "$current"}
+        out = {"stretched": [U(e["id"]) for e in stretched], "revision": "$current"}
         if dependents:
             out["dependents"] = [U(e["id"]) for e in dependents]
         ents = {} if within else {str(e["id"]): e for e in stretched}

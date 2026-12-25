@@ -3,5 +3,4 @@
 //! worker ask the geometry store for them by id (`store::processing`); the
 //! named operations serve single calls and the fixtures.
 
-pub mod edge_lengths;
 pub mod numbering;

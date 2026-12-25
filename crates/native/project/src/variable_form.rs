@@ -10,8 +10,6 @@ use kentos_contracts::{
     variable_key, variable_name_problem,
 };
 
-use crate::definition_form::number;
-
 /// What is said of a row that does not hold.
 pub const NAME_EMPTY: &str = "Bir ad yazın: harf ya da _ ile başlar, harf, rakam ve _ içerir.";
 pub const NUMBER: &str = "Sayı yazın (1.5 ya da 1,5); değeri yoksa boş bırakın.";
@@ -59,6 +57,35 @@ impl Read {
                 .iter()
                 .any(|p| p.name.is_some() || p.value.is_some())
     }
+}
+
+/// A number as the Hesap windows read one: trimmed, its first comma a
+/// point, `^[-+]?(\d+(\.\d*)?|\.\d+)(e[-+]?\d+)?$`; none for anything else.
+fn number(text: &str) -> Option<f64> {
+    let t = text.trim().replacen(',', ".", 1);
+    let b = t.as_bytes();
+    let mut i = usize::from(matches!(b.first(), Some(b'-' | b'+')));
+    let digits = |from: usize| b[from..].iter().take_while(|c| c.is_ascii_digit()).count();
+    let whole = digits(i);
+    i += whole;
+    let mut fraction = 0;
+    if b.get(i) == Some(&b'.') {
+        fraction = digits(i + 1);
+        i += 1 + fraction;
+    }
+    if whole == 0 && fraction == 0 {
+        return None;
+    }
+    if matches!(b.get(i), Some(b'e' | b'E')) {
+        i += 1;
+        i += usize::from(matches!(b.get(i), Some(b'-' | b'+')));
+        let exponent = digits(i);
+        if exponent == 0 {
+            return None;
+        }
+        i += exponent;
+    }
+    (i == b.len()).then(|| t.parse().ok()).flatten()
 }
 
 /// A number as the form writes it: the shortest text that reads back as
@@ -337,7 +364,7 @@ mod tests {
     #[test]
     fn the_built_in_values_are_the_reference_s() {
         use kentos_contracts::ProjectSettings;
-        use kentos_expression::Value as V;
+        use kentos_formula::Value as V;
         let file: Value = serde_json::from_str(FIXTURE).expect("the fixture reads");
         for case in file["builtins"].as_array().expect("builtins") {
             let s = &case["settings"];

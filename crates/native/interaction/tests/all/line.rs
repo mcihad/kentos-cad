@@ -1,6 +1,6 @@
 //! The line tool through the session, over the native document: the
 //! behaviour the interaction traces (`line-chain`) and ADR 0018 fix, one rule
-//! per test (docs/adr/0027). Z ile çiz is draw_z.rs's.
+//! per test (docs/adr/0027). A typed Z is typed_z.rs's.
 
 use crate::common;
 
@@ -16,30 +16,27 @@ fn newest(b: &Bench) -> [[f64; 2]; 2] {
     [rel(line.a), rel(line.b)]
 }
 
-/// The prompts and their options; Z ile çiz (Z) last, every program's here (docs/adr/9407 decision 35).
+/// The prompts and their options.
 #[test]
 fn prompts_say_the_step_and_its_options() {
     let mut b = Bench::new("line");
-    assert_eq!(
-        b.session.prompt().text(),
-        "Çizgi: ilk noktayı belirtin [Z ile çiz (Z)]"
-    );
+    assert_eq!(b.session.prompt().text(), "Çizgi: ilk noktayı belirtin");
     b.click(0.0, 0.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Çizgi: sonraki noktayı belirtin [Bitir (Enter) / Z ile çiz (Z)]"
+        "Çizgi: sonraki noktayı belirtin [Bitir (Enter)]"
     );
     b.click(10.0, 0.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Çizgi: sonraki noktayı belirtin [Geri (G) / Bitir (Enter) / Z ile çiz (Z)]"
+        "Çizgi: sonraki noktayı belirtin [Geri (G) / Bitir (Enter)]"
     );
     b.click(10.0, 10.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Çizgi: sonraki noktayı belirtin [Geri (G) / Kapat (K) / Bitir (Enter) / Z ile çiz (Z)]"
+        "Çizgi: sonraki noktayı belirtin [Geri (G) / Kapat (K) / Bitir (Enter)]"
     );
-    assert_eq!(b.options(), ["G", "K", "Enter", "Z"]);
+    assert_eq!(b.options(), ["G", "K", "Enter"]);
 }
 
 #[test]
@@ -227,7 +224,7 @@ fn a_hidden_layer_takes_each_line_with_a_warning() {
     assert_eq!(
         b.said(before),
         [
-            (Level::Info, "  Y 487005.000  X 4420000.000"),
+            (Level::Info, "  X 487005.000  Y 4420000.000"),
             (
                 Level::Warn,
                 "“Çizim” katmanı gizli; çizilen nesne görünmeyecek."
@@ -260,6 +257,6 @@ fn the_preview_follows_the_cursor_and_measures() {
     assert_eq!(preview.path.len(), 2);
     assert!(preview.ring.is_none());
     let tag = preview.tag.expect("a measurement beside the cursor");
-    assert_eq!(tag.lines, ["12.000 m", "Semt 100.0000 g"]);
+    assert_eq!(tag.lines, ["12.000 m", "Açı 0.0000°"]);
     assert_eq!(b.doc.len(), 0);
 }

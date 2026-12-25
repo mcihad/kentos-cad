@@ -6,7 +6,7 @@ use kentos_commands::{AreaUnit, DrawingUnit, Entity};
 use kentos_domain::{Document, Slot};
 use kentos_geometry_core::ops::compare::Attrs;
 use kentos_geometry_core::ops::table::{self as rules, Cells, Listed, ScheduleKind, Units};
-use kentos_project::format::{Axes, Format};
+use kentos_project::format::Format;
 
 use crate::elevation::paths as elevated_paths;
 use crate::geometry::shape;
@@ -14,7 +14,7 @@ use crate::geometry::shape;
 /// The project's settings a schedule writes its numbers by.
 pub fn units(f: &Format) -> Units {
     Units {
-        cad: f.axes == Axes::Cad,
+        cad: true,
         unit: match f.unit {
             DrawingUnit::Mm => rules::Unit::Mm,
             DrawingUnit::Cm => rules::Unit::Cm,

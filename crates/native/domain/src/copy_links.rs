@@ -1,6 +1,6 @@
 //! The links among objects copied together (docs/adr/0793 §2): a copy, an array's items and a paste write each copy's
 //! link to an object copied with it onto that object's copy, as a room's sources and an opening's wall go (docs/adr/0730
-//! §4). A tag copied with its object tags the copy (Revit's tag goes with its element); a label, an associative
+//! §4). A tag copied with its object tags the copy; a label, an associative
 //! hatch, a coordinate, area or attribute table and an associative dimension the paste keeps (docs/adr/0309 §1) tie
 //! to the copies. A link to an object not copied stays as it was; a view mark names a view, not an object.
 

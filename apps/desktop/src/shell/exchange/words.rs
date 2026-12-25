@@ -265,16 +265,15 @@ pub fn count(counts: &mut Vec<(&'static str, u32)>, kind: &'static str) {
     }
 }
 
-/// Where the data lies, in the project's units and axes (“Kapsam: Y (sağa)
-/// 452 345.123 – …”; a CAD project's “X (sağa)”, docs/adr/0165 §4).
+/// Where the data lies, in the project's units (“Kapsam: X (sağa) 452 345.123 – …”, docs/adr/0165 §4).
 pub fn extent_text(format: &Format, b: &Bounds) -> String {
-    format.axes_text(&format!(
-        "Kapsam: Y (sağa) {} – {}, X (yukarı) {} – {}.",
+    format!(
+        "Kapsam: X (sağa) {} – {}, Y (yukarı) {} – {}.",
         format.coord(b.min_x),
         format.coord(b.max_x),
         format.coord(b.min_y),
         format.coord(b.max_y)
-    ))
+    )
 }
 
 /// A name without its extension (“noktalar.ncn” → “noktalar”).

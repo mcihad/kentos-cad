@@ -33,23 +33,17 @@
       "shell/perf/cursor.rs",
       "shell/perf/frame.rs",
       "shell/perf/large.rs",
-      "shell/perf/stability.rs",
       "shell/preview.rs",
-      "shell/project/custom_crs.rs",
       "shell/project/mod.rs",
       "shell/project/scale.rs",
       "shell/project/settings.rs",
-      "shell/project/wizard/mod.rs",
       "shell/python/echo.rs",
       "shell/ribbon_panels/menus.rs",
       "shell/ribbon_panels/mod.rs",
       "shell/ribbon_search.rs",
       "shell/scene3d_building.rs",
       "shell/scene3d_view.rs",
-      "shell/screen_scale.rs",
       "shell/selection_fit.rs",
-      "shell/settings_sections.rs",
-      "shell/settings_view.rs",
       "shell/split_revision/candidates.rs",
       "shell/split_revision/mod.rs",
       "shell/split_revision/take.rs",
@@ -67,7 +61,7 @@
     "cad->arch": []
   },
   "branches": {
-    "shell": 7,
+    "shell": 0,
     "cad": 0
   }
 }

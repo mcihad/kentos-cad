@@ -1,4 +1,4 @@
-//! `kentos kek verify` (plan/eklenti.md ADIM 21, EKL-06; docs/adr/8057 §18): a package's working folder checked
+//! `kentos kek verify` (docs/adr/8057 §18): a package's working folder checked
 //! without a window, in gates whose every finding an agent can mend in one step.
 //!
 //! - **Gate 1, the package:** everything [`pack`] checks (paths, the manifest and its references, what the
@@ -109,28 +109,10 @@ fn entries(m: &Manifest) -> Vec<Entry<'_>> {
     );
     add(
         &mut out,
-        "processing",
-        "İşlemler aracı",
-        "processing",
-        e.processing
-            .iter()
-            .map(|c| (c.id.as_str(), c.handler.as_str())),
-    );
-    add(
-        &mut out,
         "audit",
         "denetim",
         "audits",
         e.audits.iter().map(|c| (c.id.as_str(), c.handler.as_str())),
-    );
-    add(
-        &mut out,
-        "expr",
-        "ifade işlevi",
-        "expressions",
-        e.expressions
-            .iter()
-            .map(|c| (c.id.as_str(), c.handler.as_str())),
     );
     add(
         &mut out,
@@ -346,11 +328,18 @@ mod tests {
         folder.insert(path.to_owned(), text.replacen(from, to, 1).into_bytes());
     }
 
+    /// The warnings but those of what this KentOS leaves out: the demo extension is of an older one.
+    fn warned(v: &Verification) -> Vec<&'static str> {
+        let mut found = codes(&v.warnings);
+        found.retain(|c| !matches!(*c, "contribution_left_out" | "manifest_modules_left_out"));
+        found
+    }
+
     #[test]
     fn the_demo_extension_passes_every_gate() {
         let v = verify(&vitrin(), &Limits::default());
         assert!(v.is_valid(), "{:#?}", v.problems);
-        assert!(v.warnings.is_empty(), "{:#?}", v.warnings);
+        assert!(warned(&v).is_empty(), "{:#?}", v.warnings);
         assert!(v.digest.is_some_and(|d| d.starts_with("sha256:")));
     }
 
@@ -452,8 +441,12 @@ mod tests {
         );
         let v = verify(&f, &Limits::default());
         assert!(v.is_valid(), "{:#?}", v.problems);
-        assert_eq!(codes(&v.warnings), ["manifest_icon_unknown"]);
-        let w = &v.warnings[0];
+        assert_eq!(warned(&v), ["manifest_icon_unknown"]);
+        let w = v
+            .warnings
+            .iter()
+            .find(|w| w.code == "manifest_icon_unknown")
+            .unwrap();
         assert_eq!(
             w.at.as_deref(),
             Some("/contributions/ribbonTabs/0/panels/0/items/1/icon")
@@ -515,7 +508,7 @@ mod tests {
             "import time\n",
             "import time\nretrieval(1)\n",
         );
-        assert!(verify(&f, &Limits::default()).warnings.is_empty());
+        assert!(warned(&verify(&f, &Limits::default())).is_empty());
     }
 
     /// Installing a package as it runs and changing where Python finds modules keep the package from packing, each on

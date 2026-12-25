@@ -13,9 +13,10 @@ impl App {
                 AppButton::new("Kent")
                     .wordmark()
                     .tail("OS")
-                    .tip(kentos_ui::widget::Tip::new("KentOS").body(
-                        "Uygulama menüsü: yeni, aç, kaydet, içe ve dışa aktar, bulut ve ayarlar.",
-                    ))
+                    .tip(
+                        kentos_ui::widget::Tip::new("KentOS")
+                            .body("Uygulama menüsü: yeni, aç, kaydet, içe ve dışa aktar, ayarlar."),
+                    )
                     .open(self.app_menu.is_some())
                     .on_press(Message::AppMenu(crate::app_menu::Event::Toggle)),
             )
@@ -58,7 +59,6 @@ impl App {
             )
             // Anywhere else on the ribbon: the fold (a tab, a panel's title, empty space).
             .context_menu(move || rows_menu(&ribbon_plan::ribbon_menu(), folded));
-        // The drawing's work mode decides the tabs and their panels (modes.rs).
         // The contextual Pafta tab, open, shows the sheet mode's panels (sheets.rs).
         let sheet_tab = self.sheets.is_active() && self.sheet_tab;
         let shown = if sheet_tab {
@@ -71,11 +71,10 @@ impl App {
         // cut short and Menülerde ara becomes its magnifier, and only then do the tabs that do not fit go into “+N”,
         // the open, contextual and the program's own tab in sight (docs/adr/8005).
         ribbon = ribbon.scrolling_tabs(self.tab_row_end_width());
-        let own_tab = self.program.and_then(program_tab);
         let mut tab_tips = Vec::new();
         for tab in self.ribbon_tabs() {
             tab_tips.push(self.key_tip(&TipKey::Tab(tab.id)));
-            ribbon = if own_tab == Some(tab.id) {
+            ribbon = if tab.id == PROGRAM_TAB {
                 ribbon.pinned_tab(tab.label, tab.id == shown, Message::RibbonTab(tab.id))
             } else {
                 ribbon.tab(tab.label, tab.id == shown, Message::RibbonTab(tab.id))
@@ -104,26 +103,6 @@ impl App {
                     _ => self.selection_tab_label(tab),
                 },
                 self.selection.len().to_string(),
-                tab.id == shown,
-                Message::RibbonTab(tab.id),
-            );
-        } else if let Some(tab) = self.layer_tab() {
-            // The active layer's tab (docs/adr/9185): its name where the selection's count stands.
-            tab_tips.push(self.key_tip(&TipKey::Tab(tab.id)));
-            let layer = self
-                .document
-                .as_ref()
-                .and_then(|d| {
-                    d.model
-                        .layers()
-                        .get(d.model.layers().active())
-                        .map(|n| n.name.clone())
-                })
-                .unwrap_or_default();
-            ribbon = ribbon.contextual_tab(
-                tab.label,
-                typography::elide(&layer, typography::caption(), typography::scaled(120.0))
-                    .into_owned(),
                 tab.id == shown,
                 Message::RibbonTab(tab.id),
             );
@@ -173,7 +152,7 @@ impl App {
             .iter()
             .map(|l| kentos_ui::widget::ribbon::tab_width(l))
             .sum();
-        if let Some(tab) = self.context_tab() {
+        if let Some(tab) = self.selection_tab() {
             // A contextual tab's gap and count beside its name.
             tabs += kentos_ui::widget::ribbon::tab_width(tab.label) + s(34.0);
         }
@@ -205,8 +184,6 @@ impl App {
                     .fold(menu.separator(), |menu, id| self.command_item(menu, id))
             });
         let full = self.fullscreen;
-        // The program's name in Yardım's tip (program.rs).
-        let program = self.program_title();
         // Komut ara between the name and the coordinate system (ribbon_search.rs).
         let query = self.ribbon_search.clone();
         let found = self.search_rows();
@@ -297,7 +274,7 @@ impl App {
             // The area is the tab row's height: the row sits in its middle.
             container(
                 row.push(fullscreen_view(full))
-                    .push(help_button(help.clone(), program)),
+                    .push(help_button(help.clone())),
             )
             .height(Fill)
             .align_y(iced::Center)
@@ -311,10 +288,6 @@ impl App {
     /// seldom used tools under the title's ▾ and its launcher (↘).
     pub fn ribbon_group(&self, tab: &str, panel: &RibbonPanel) -> Option<Group<'static, Message>> {
         use crate::ribbon_keys::{TipKey, folded_id, more_id};
-        // A contextual panel for objects of a role (docs/adr/2480): only when every selected object has it.
-        if !self.roles_hold(panel.roles) {
-            return None;
-        }
         // A command Komut ara shows: its panel's ▾, or the folded panel (ribbon_search.rs).
         let (flash_here, flash_more) = self.flash_in(panel);
         // A panel that draws itself (ribbon_panels.rs, docs/adr/0089), with
@@ -600,11 +573,7 @@ impl App {
     /// Whether this command is the running tool (`tool.line` while Çizgi runs).
     pub(super) fn running(&self, id: &str) -> bool {
         let tool = self.session.tool_id();
-        self.session.is_running()
-            && (id.strip_prefix("tool.") == Some(tool)
-                || (id == "crs.query" && tool == kentos_interaction::coordinate::ID)
-                || (id == "address.reverse" && tool == kentos_interaction::address_reverse::ID)
-                || (id == "pointcloud.query" && tool == kentos_interaction::cloud_query::ID))
+        self.session.is_running() && id.strip_prefix("tool.") == Some(tool)
     }
 
     /// Commands' on or off states for a menu, in its order.

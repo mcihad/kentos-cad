@@ -1,4 +1,5 @@
-//! Blocks, arrays and their libraries through the MCP tools: searches, adoptions, replacements and guarded edits. (mcp.rs holds their helpers; plan/bakim.md BK-40.)
+//! Blocks, arrays and their libraries through the MCP tools: searches, adoptions, replacements and guarded edits.
+//! (mcp.rs holds their helpers.)
 
 use super::*;
 
@@ -314,12 +315,8 @@ fn repeat_recognition_is_read_only_and_exposes_ordered_member_identity_maps_to_a
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("source.kcad");
     let mut server = Server::new();
-    let made = call(
-        &mut server,
-        "drawing.new",
-        json!({"workspace":"cad","drawingUnit":"mm"}),
-    )["structuredContent"]
-        .clone();
+    let made =
+        call(&mut server, "drawing.new", json!({"drawingUnit":"mm"}))["structuredContent"].clone();
     let drawing = made["drawing"].clone();
     let layer = made["summary"]["activeLayer"].clone();
     let mut uids = Vec::new();
@@ -1198,12 +1195,8 @@ fn chosen_repeat_conversion_preserves_dimension_identity_and_a_guarded_single_un
     let source = dir.join("source.kcad");
     let after = dir.join("after.kcad");
     let mut server = Server::new();
-    let made = call(
-        &mut server,
-        "drawing.new",
-        json!({"workspace":"cad","drawingUnit":"mm"}),
-    )["structuredContent"]
-        .clone();
+    let made =
+        call(&mut server, "drawing.new", json!({"drawingUnit":"mm"}))["structuredContent"].clone();
     let drawing = made["drawing"].clone();
     let layer = made["summary"]["activeLayer"].clone();
     let mut ids = Vec::new();

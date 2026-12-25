@@ -1,5 +1,5 @@
-//! An extension's audit rules through the agents' tools (docs/adr/8057 §27, plan/eklenti.md ADIM 20's AI/MCP
-//! `audit.run`): a desktop's rule run by `audit.run`, its last report read by `audit.report`, a finding's fix applied
+//! An extension's audit rules through the agents' tools (docs/adr/8057 §27, `audit.run`): a desktop's rule run by
+//! `audit.run`, its last report read by `audit.report`, a finding's fix applied
 //! by `audit.apply_fix` through the owner's guard. The requests are the desktop's (`audit`, `audit_report`,
 //! `audit_fixed`; `audits` lists the rules for `audit.list_providers`); a host without extensions says where they run.
 
@@ -43,8 +43,8 @@ pub(super) fn extension_describe(host: &mut dyn Host, rule: &str) -> Result<Valu
             HeadlessError::new(
                 "unknown_rule",
                 format!(
-                    "“{rule}” kurulu ve etkin bir eklenti denetimi değil: eklentinin İşlemler aracıysa \
-                     processing.describe tanımlar; denetimleri audit.list_providers söyler."
+                    "“{rule}” kurulu ve etkin bir eklenti denetimi değil: denetimleri audit.list_providers \
+                     söyler."
                 ),
             )
         })?;

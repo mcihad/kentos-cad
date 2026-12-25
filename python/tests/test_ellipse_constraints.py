@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parents[2]
 def drawing():
     raw=json.loads((ROOT/'fixtures/interaction/v1/objects.kcad').read_text())
     raw['name']='CAD-ADV-05 — Elips kısıtları'
-    raw['settings'].update(workspace='cad',cadWork='architecture',srid=0,drawingUnit='m',angleUnit='deg',plotScale=50)
+    raw['settings'].update(cadWork='architecture',srid=0,drawingUnit='m',angleUnit='deg',plotScale=50)
     raw['origin']=dict(x=0,y=0)
     raw['entities']=[dict(kind='ellipse',id=1,layerId='cizim',attrs={'QA':'analytic'},c=dict(x=0,y=0),major=dict(x=4,y=0),ratio=.5,t0=0,t1=0),dict(kind='line',id=2,layerId='cizim',attrs={},a=dict(x=4,y=0),b=dict(x=7,y=0))]
     d=cad.Document.from_bytes(json.dumps(raw).encode()); uids=[r.uid for r in d.entities()]
@@ -112,7 +112,7 @@ class FullEllipseSeam(unittest.TestCase):
                 for length in [1.5, 6.0]:
                     with self.subTest(origin=origin, major_axis=major_axis, length=length):
                         raw = json.loads((ROOT/'fixtures/interaction/v1/objects.kcad').read_text())
-                        raw['settings'].update(workspace='cad', cadWork='architecture')
+                        raw['settings'].update(cadWork='architecture')
                         x,y = origin
                         raw['entities'] = [
                             dict(kind='ellipse',id=1,layerId='cizim',attrs={'QA':'phase'},

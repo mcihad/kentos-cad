@@ -2,7 +2,7 @@
   "format": "kentos.interaction-trace",
   "version": 1,
   "id": "usage-lock-reference",
-  "title": "Kullanım: Referans noktası ve Yapım kipi; çizginin köşesi bir referanstan @dY,dX ile, Yapım kipinde referans tıklanarak ve yazılarak taşınır",
+  "title": "Kullanım: Referans noktası ve Yapım kipi; çizginin köşesi bir referanstan @dX,dY ile, Yapım kipinde referans tıklanarak ve yazılarak taşınır",
   "source": "Kullanım senaryosu (kentos-cad kullan, apps/web/scripts/e2e/use.mjs), ADR 0166 §5",
   "covers": ["HYB-10"],
   "document": "empty.kcad",

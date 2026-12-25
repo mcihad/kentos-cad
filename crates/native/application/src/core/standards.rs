@@ -10,7 +10,7 @@
 //! are `fixtures/commands/v1/cad.standards.{check,apply}.json`
 //! (`scripts/fixtures/standards_cases.py`).
 
-// Parts of this file in their own files (plan/bakim.md BK-40), at their old paths.
+// Parts of this file in their own files, at their old paths.
 #[path = "standards/issues.rs"]
 mod issues;
 pub use issues::*;

@@ -1,23 +1,24 @@
-//! Data-bound values (design §7) through KentOS's expression language
-//! (`kentos-expression`): no language of its own. A sheet adds one thing to
-//! it, `@name` values; they are rewritten as bracketed fields (`[@name]`) and
-//! answered, in this order, by the atlas object, the sheet's variables, the
-//! project's and the built-in ones. Bare names are the object's own fields
-//! (an atlas object, a table's row).
+//! Data-bound values (design §7) through KentOS's small formulas (`kentos-formula`): no language of its own. A
+//! `@name` is answered, in this order, by the sheet's variables, the project's and the built-in ones.
+//! Bare names are the object's own fields (a table's row); `$alan` and `$uzunluk`, which a table of a
+//! layer's objects reads, are fields of their own.
 //!
 //! A value that is not there is never written as empty text: `[% @ada %]`
 //! without a value is `‹ada?›` on the paper, and the preflight says so.
 
-use kentos_expression::exec::Slot;
-use kentos_expression::host::{FieldDef, FieldSource, FieldType, Objects, Schema};
-use kentos_expression::rows::{As, BOOL, EMPTY, NUMBER, TEXT};
-use kentos_expression::{Builtin, Geometry, compile, compile_with};
+use std::borrow::Cow;
+
+use kentos_formula::{FormulaError, Name, Value, compile};
 
 use crate::model::{VarValue, Variable};
 
+/// The object's measures as an expression writes them.
+pub const AREA: &str = "$alan";
+pub const LENGTH: &str = "$uzunluk";
+
 /// A name as it is looked up: Turkish letters folded, case ignored (`@Ölçek` is `@olcek`).
 pub fn fold(name: &str) -> String {
-    kentos_expression::js::text::fold_turkish(name)
+    kentos_formula::text::fold_turkish(name)
 }
 
 /// What answers the names of an expression.
@@ -25,49 +26,44 @@ pub fn fold(name: &str) -> String {
 pub struct Scope {
     /// Names that come first (a grid label's `@deger`, `@eksen`), folded, without `@`.
     pub extra: Vec<(String, VarValue)>,
-    /// The object's fields (bare names, exact) — an atlas object or a table's row.
+    /// The object's fields (bare names, exact), a table's row's; its measures among them ([`AREA`], [`LENGTH`]).
     pub fields: Vec<(String, VarValue)>,
-    /// The atlas object's fields, also answered as `@atlas_<name>`.
-    pub atlas: Vec<(String, VarValue)>,
     pub sheet: Vec<Variable>,
     pub project: Vec<Variable>,
     /// Built-in values (`proje_adi`, `sayfa` …), folded, without `@`.
     pub builtins: Vec<(String, VarValue)>,
-    /// `$alan` and `$uzunluk` of a table's row.
-    pub area: Option<f64>,
-    pub length: Option<f64>,
 }
 
 impl Scope {
     /// The value of `@name` (folded lookup), or of a bare field name (exact).
     pub fn lookup(&self, field: &str) -> Option<&VarValue> {
         if let Some(name) = field.strip_prefix('@') {
-            let f = fold(name);
-            if let Some((_, v)) = self.extra.iter().find(|(n, _)| *n == f) {
-                return Some(v);
-            }
-            if let Some(rest) = f.strip_prefix("ATLAS_")
-                && let Some((_, v)) = self.atlas.iter().find(|(n, _)| fold(n) == rest)
-            {
-                return Some(v);
-            }
-            // A question left unanswered gives way (docs/adr/8037): a sheet's empty `@ada` reads the book's or the
-            // drawing's, and an empty variable a built-in value of its name; with none it stays unanswered.
-            let mut unanswered = None;
-            for vars in [&self.sheet, &self.project] {
-                for v in vars.iter().filter(|v| fold(&v.name) == f) {
-                    if !v.value.is_null() {
-                        return Some(&v.value);
-                    }
-                    unanswered.get_or_insert(&v.value);
-                }
-            }
-            return match self.builtins.iter().find(|(n, _)| *n == f).map(|(_, v)| v) {
-                Some(b) if !b.is_null() => Some(b),
-                b => unanswered.or(b),
-            };
+            return self.named(name);
         }
         self.fields.iter().find(|(n, _)| n == field).map(|(_, v)| v)
+    }
+
+    /// The value of `@name`, its name given without `@`.
+    fn named(&self, name: &str) -> Option<&VarValue> {
+        let f = fold(name);
+        if let Some((_, v)) = self.extra.iter().find(|(n, _)| *n == f) {
+            return Some(v);
+        }
+        // A question left unanswered gives way (docs/adr/8037): a sheet's empty `@ada` reads the book's or the
+        // drawing's, and an empty variable a built-in value of its name; with none it stays unanswered.
+        let mut unanswered = None;
+        for vars in [&self.sheet, &self.project] {
+            for v in vars.iter().filter(|v| fold(&v.name) == f) {
+                if !v.value.is_null() {
+                    return Some(&v.value);
+                }
+                unanswered.get_or_insert(&v.value);
+            }
+        }
+        match self.builtins.iter().find(|(n, _)| *n == f).map(|(_, v)| v) {
+            Some(b) if !b.is_null() => Some(b),
+            b => unanswered.or(b),
+        }
     }
 
     /// Adds a built-in value (name without `@`).
@@ -88,179 +84,93 @@ pub enum Eval {
     Null,
 }
 
-/// `@word` outside quotes and brackets rewritten as `[@word]`.
-pub fn rewrite_at_names(src: &str) -> String {
-    let mut out = String::with_capacity(src.len() + 8);
-    let mut chars = src.chars().peekable();
-    let mut quote: Option<char> = None;
-    let mut bracket = false;
-    while let Some(c) = chars.next() {
-        if let Some(q) = quote {
-            out.push(c);
-            if c == q {
-                if chars.peek() == Some(&q) {
-                    if let Some(n) = chars.next() {
-                        out.push(n);
-                    }
-                } else {
-                    quote = None;
-                }
+/// `$alan` and `$uzunluk` outside quotes and brackets as the fields `[$alan]` and `[$uzunluk]`.
+fn measures_as_fields(source: &str) -> Cow<'_, str> {
+    if !source.contains('$') {
+        return Cow::Borrowed(source);
+    }
+    let mut out = String::with_capacity(source.len() + 4);
+    // What closes the text or the brackets the reading is inside of (a doubled quote closes and opens again).
+    let mut inside: Option<char> = None;
+    let mut rest = source;
+    while let Some(c) = rest.chars().next() {
+        if inside.is_none() && c == '$' {
+            let end = rest[1..]
+                .find(|c: char| !(c.is_alphanumeric() || c == '_'))
+                .map_or(rest.len(), |i| i + 1);
+            let word = &rest[..end];
+            match [AREA, LENGTH].iter().find(|m| fold(m) == fold(word)) {
+                Some(m) => out.extend(["[", m, "]"]),
+                None => out.push_str(word),
             }
+            rest = &rest[end..];
             continue;
         }
-        if bracket {
-            out.push(c);
-            if c == ']' {
-                bracket = false;
-            }
-            continue;
-        }
-        match c {
-            '\'' | '"' => {
-                quote = Some(c);
-                out.push(c);
-            }
-            '[' => {
-                bracket = true;
-                out.push(c);
-            }
-            '@' => {
-                let mut word = String::new();
-                while let Some(&n) = chars.peek() {
-                    if n.is_alphanumeric() || n == '_' {
-                        word.push(n);
-                        chars.next();
-                    } else {
-                        break;
-                    }
-                }
-                if word.is_empty() {
-                    out.push('@');
-                } else {
-                    out.push_str("[@");
-                    out.push_str(&word);
-                    out.push(']');
-                }
-            }
-            c => out.push(c),
-        }
-    }
-    out
-}
-
-/// One row of values as the column engine reads it.
-struct Row<'a> {
-    values: Vec<(String, &'a VarValue)>,
-    area: Option<f64>,
-    length: Option<f64>,
-}
-
-impl<'a> Objects<'a> for Row<'a> {
-    fn len(&self) -> usize {
-        1
-    }
-
-    fn field(&self, name: &str, _ty: FieldType, _start: usize, mut slot: Slot<'_, 'a>) {
-        let v = self.values.iter().find(|(n, _)| n == name).map(|(_, v)| *v);
-        for i in 0..slot.len() {
-            match v {
-                Some(VarValue::Number(x)) => slot.number(i, Some(*x)),
-                Some(VarValue::Bool(b)) => slot.truth(i, Some(*b)),
-                Some(VarValue::Text(t)) => slot.text(i, Some(t.as_str())),
-                _ => slot.text(i, None),
-            }
-        }
-    }
-
-    fn geometry(&self, what: Geometry, _start: usize, mut slot: Slot<'_, 'a>) {
-        let x = match what {
-            Geometry::Area => self.area,
-            Geometry::Length => self.length,
-            _ => None,
+        inside = match inside {
+            Some(close) => (c != close).then_some(close),
+            None if c == '[' => Some(']'),
+            None => matches!(c, '\'' | '"').then_some(c),
         };
-        for i in 0..slot.len() {
-            slot.number(i, x);
-        }
+        out.push(c);
+        rest = &rest[c.len_utf8()..];
     }
-
-    fn builtin(&self, _what: Builtin, _start: usize, mut slot: Slot<'_, 'a>) {
-        for i in 0..slot.len() {
-            slot.text(i, None);
-        }
-    }
+    Cow::Owned(out)
 }
 
-fn field_type(v: &VarValue) -> FieldType {
+fn formula(source: &str) -> Result<kentos_formula::Formula, FormulaError> {
+    compile(&measures_as_fields(source))
+}
+
+fn to_value(v: Option<&VarValue>) -> Value {
     match v {
-        VarValue::Number(_) => FieldType::Number,
-        VarValue::Bool(_) => FieldType::Bool,
-        _ => FieldType::Text,
-    }
-}
-
-/// Evaluates one expression (`@` names allowed); `want` as the column engine takes it.
-fn run(source: &str, scope: &Scope, want: As) -> Eval {
-    let src = rewrite_at_names(source);
-    let first = match compile(&src) {
-        Ok(e) => e,
-        Err(e) => return Eval::Error(e.text()),
-    };
-    let mut values = Vec::with_capacity(first.fields.len());
-    let mut schema = Schema::default();
-    for f in &first.fields {
-        match scope.lookup(f) {
-            Some(v) if !v.is_null() => {
-                schema.fields.push(FieldDef {
-                    name: f.clone(),
-                    ty: field_type(v),
-                    source: FieldSource::User,
-                    description: String::new(),
-                });
-                values.push((f.clone(), v));
-            }
-            _ => return Eval::Missing(f.trim_start_matches('@').to_owned()),
-        }
-    }
-    let expr = match compile_with(&src, &schema) {
-        Ok(e) => e,
-        Err(e) => return Eval::Error(e.text()),
-    };
-    let row = Row {
-        values,
-        area: scope.area,
-        length: scope.length,
-    };
-    let col = expr.evaluate_objects(&row, want);
-    match col.kinds.first().copied() {
-        Some(NUMBER) => col
-            .numbers
-            .first()
-            .map_or(Eval::Null, |x| Eval::Value(VarValue::Number(*x))),
-        Some(BOOL) => col
-            .numbers
-            .first()
-            .map_or(Eval::Null, |x| Eval::Value(VarValue::Bool(*x != 0.0))),
-        Some(TEXT) => Eval::Value(VarValue::Text(col.texts)),
-        Some(EMPTY) | None => Eval::Null,
-        Some(_) => Eval::Null,
+        Some(VarValue::Number(x)) => Value::Num(*x),
+        Some(VarValue::Bool(b)) => Value::Bool(*b),
+        Some(VarValue::Text(t)) => Value::text(t.as_str()),
+        Some(VarValue::Null) | None => Value::Null,
     }
 }
 
 /// The value of an expression: a number, text or true/false.
 pub fn evaluate(source: &str, scope: &Scope) -> Eval {
-    run(source, scope, As::Value)
+    let formula = match formula(source) {
+        Ok(f) => f,
+        Err(e) => return Eval::Error(e.text()),
+    };
+    let missing = |v: Option<&VarValue>| v.is_none_or(VarValue::is_null);
+    // An object without an area (a line) has none to miss.
+    let field = formula
+        .fields
+        .iter()
+        .find(|f| !f.starts_with('$') && missing(scope.lookup(f)));
+    let variable = formula.variables.iter().find(|n| missing(scope.named(n)));
+    if let Some(name) = field.or(variable) {
+        return Eval::Missing(name.trim_start_matches('@').to_owned());
+    }
+    let value = formula.evaluate(&|name| {
+        to_value(match name {
+            Name::Field(f) => scope.lookup(f),
+            Name::Variable(n) => scope.named(n),
+        })
+    });
+    match value {
+        Value::Null => Eval::Null,
+        Value::Num(x) => Eval::Value(VarValue::Number(x)),
+        Value::Bool(b) => Eval::Value(VarValue::Bool(b)),
+        Value::Text(t) => Eval::Value(VarValue::Text(t)),
+    }
 }
 
 /// The value of an expression as text (numbers to 12 significant digits, true/false as “doğru”/“yanlış”).
 pub fn evaluate_text(source: &str, scope: &Scope) -> Eval {
-    run(source, scope, As::Text)
+    match evaluate(source, scope) {
+        Eval::Value(v) => Eval::Value(VarValue::Text(value_text(&v))),
+        other => other,
+    }
 }
 
 /// Whether an expression compiles; the error's text otherwise.
 pub fn check(source: &str) -> Result<(), String> {
-    compile(&rewrite_at_names(source))
-        .map(|_| ())
-        .map_err(|e| e.text())
+    formula(source).map(|_| ()).map_err(|e| e.text())
 }
 
 /// A `[% … %]` part that could not be written.
@@ -320,14 +230,9 @@ pub fn render(content: &str, scope: &Scope) -> Rendered {
     out
 }
 
-/// A value as text, the expression language's way.
+/// A value as text, the formulas' way.
 pub fn value_text(v: &VarValue) -> String {
-    match v {
-        VarValue::Null => String::new(),
-        VarValue::Bool(b) => if *b { "doğru" } else { "yanlış" }.to_owned(),
-        VarValue::Number(x) => kentos_expression::value::number_text(*x),
-        VarValue::Text(t) => t.clone(),
-    }
+    to_value(Some(v)).to_text()
 }
 
 /// Whether a text has `[% … %]` parts.
@@ -356,21 +261,26 @@ mod tests {
         });
         s.builtin("sayfa", VarValue::Number(2.0));
         s.builtin("olcek", VarValue::Text("1/1000".into()));
-        s.atlas
-            .push(("mahalle".into(), VarValue::Text("Kızılay".into())));
         s.fields
             .push(("Nitelik".into(), VarValue::Text("Arsa".into())));
         s
     }
 
     #[test]
-    fn at_names_become_fields_outside_quotes() {
+    fn a_row_s_measures_are_fields_outside_quotes() {
         assert_eq!(
-            rewrite_at_names("@ada || '@x' || [a@b]"),
-            "[@ada] || '@x' || [a@b]"
+            measures_as_fields("$alan || '$alan' || [a$alan] || $Uzunluk || $alanlar"),
+            "[$alan] || '$alan' || [a$alan] || [$uzunluk] || $alanlar"
         );
-        assert_eq!(rewrite_at_names("@ölçek"), "[@ölçek]");
-        assert_eq!(rewrite_at_names("a @ b"), "a @ b");
+        let mut s = scope();
+        s.fields.push((AREA.into(), VarValue::Number(612.48)));
+        s.fields.push((LENGTH.into(), VarValue::Null));
+        assert_eq!(
+            evaluate("yuvarla($alan, 1)", &s),
+            Eval::Value(VarValue::Number(612.5))
+        );
+        assert_eq!(evaluate("$uzunluk", &s), Eval::Null, "nothing to miss");
+        assert!(check("$baska").is_err());
     }
 
     #[test]
@@ -390,7 +300,8 @@ mod tests {
         );
         assert_eq!(
             evaluate("@atlas_mahalle", &s),
-            Eval::Value(VarValue::Text("Kızılay".into()))
+            Eval::Missing("atlas_mahalle".into()),
+            "an older book's atlas is not read"
         );
         assert_eq!(
             evaluate("Nitelik = 'Arsa'", &s),
@@ -421,6 +332,7 @@ mod tests {
             Eval::Value(VarValue::Text("1/1000".into()))
         );
         assert!(matches!(evaluate("1 +", &s), Eval::Error(_)));
+        assert_eq!(evaluate("[@yok] || 'a'", &s), Eval::Missing("yok".into()));
     }
 
     #[test]

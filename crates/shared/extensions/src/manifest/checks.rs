@@ -206,6 +206,21 @@ impl Manifest {
             }
         }
         let ids = self.check_entrypoints(&mut c);
+        for (at, what) in self.left_out() {
+            c.warn(
+                "contribution_left_out",
+                at,
+                format!("Bu KentOS'ta {what} desteklenmiyor: paket açılır, bu katkı yok sayılır."),
+            );
+        }
+        if !m.modules.is_empty() && !m.modules.contains(&Module::Mimari) {
+            c.warn(
+                "manifest_modules_left_out",
+                "/modules",
+                "Eklenti Mimari için yazılmamış: bu KentOS'ta yalnız Mimari vardır, eklentinin öbür programlara \
+                 eklediği sekme ve denetimler görünmez.",
+            );
+        }
         self.check_python(&mut c);
         let requested: BTreeSet<Capability> =
             m.requested_capabilities.iter().map(|r| r.id).collect();
@@ -215,7 +230,7 @@ impl Manifest {
             c.add(
                 "manifest_empty",
                 "",
-                "Paket hiçbir şey eklemiyor: bir komut, form, veri kaynağı ya da yerleşik komuta bağlı bir şerit \
+                "Paket hiçbir şey eklemiyor: bir komut, panel, denetim ya da yerleşik komuta bağlı bir şerit \
                  düğmesi ekleyin.",
             );
         }
@@ -411,14 +426,12 @@ impl Manifest {
             }
         }
         for (i, entry) in e.processing.iter().enumerate() {
-            let at = format!("/entrypoints/processing/{i}");
-            claim(c, at.clone(), &entry.id, Kind::Processing);
-            c.path(
-                &format!("{at}/descriptor"),
-                &entry.descriptor,
-                Some(".tool.json"),
+            claim(
+                c,
+                format!("/entrypoints/processing/{i}"),
+                &entry.id,
+                Kind::Processing,
             );
-            c.handler(&format!("{at}/handler"), &entry.handler);
         }
         for (i, entry) in e.audits.iter().enumerate() {
             let at = format!("/entrypoints/audits/{i}");
@@ -427,13 +440,12 @@ impl Manifest {
             c.handler(&format!("{at}/handler"), &entry.handler);
         }
         for (i, entry) in e.expressions.iter().enumerate() {
-            let at = format!("/entrypoints/expressions/{i}");
-            claim(c, at.clone(), &entry.id, Kind::Expression);
-            if let Some(title) = &entry.title {
-                c.line(&format!("{at}/title"), "Başlık", title, 80);
-            }
-            c.handler(&format!("{at}/handler"), &entry.handler);
-            expression_examples(c, &at, &entry.examples);
+            claim(
+                c,
+                format!("/entrypoints/expressions/{i}"),
+                &entry.id,
+                Kind::Expression,
+            );
         }
         for (i, entry) in e.panels.iter().enumerate() {
             let at = format!("/entrypoints/panels/{i}");
@@ -446,13 +458,7 @@ impl Manifest {
             );
         }
         for (i, entry) in e.forms.iter().enumerate() {
-            let at = format!("/entrypoints/forms/{i}");
-            claim(c, at.clone(), &entry.id, Kind::Form);
-            c.path(
-                &format!("{at}/definition"),
-                &entry.definition,
-                Some(".kform"),
-            );
+            claim(c, format!("/entrypoints/forms/{i}"), &entry.id, Kind::Form);
         }
         for (i, source) in self.contributions.data_sources.iter().enumerate() {
             claim(
@@ -476,7 +482,8 @@ impl Manifest {
             ),
             None => {}
             Some(python) => {
-                if handlers.is_empty() {
+                let e = &self.entrypoints;
+                if handlers.is_empty() && e.processing.is_empty() && e.expressions.is_empty() {
                     c.warn(
                         "manifest_python_unused",
                         "/python",
@@ -627,92 +634,6 @@ impl Manifest {
             }
         }
         reach::check(self, c);
-        let hosts: BTreeSet<&str> = self
-            .requested_capabilities
-            .iter()
-            .filter(|r| r.id == Capability::Network)
-            .flat_map(|r| r.hosts.iter().map(String::as_str))
-            .collect();
-        for (i, source) in contributions.data_sources.iter().enumerate() {
-            let at = format!("/contributions/dataSources/{i}");
-            c.line(&format!("{at}/title"), "Başlık", &source.title, 80);
-            match (source.kind, &source.url, &source.file) {
-                (DataSourceKind::Geopackage, None, Some(file)) => c.path(&format!("{at}/file"), file, Some(".gpkg")),
-                (DataSourceKind::Geopackage, _, _) => c.add(
-                    "manifest_data_source",
-                    &at,
-                    "GeoPackage kaynağı paketteki bir .gpkg dosyasını gösterir: “file” yazın, “url” yazmayın.",
-                ),
-                (_, Some(url), None) => match url_host(url) {
-                    Err(problem) => c.add("manifest_data_source", format!("{at}/url"), problem),
-                    Ok((host, secure)) => {
-                        if !hosts.contains(host.as_str()) {
-                            c.add(
-                                "manifest_data_source_host",
-                                format!("{at}/url"),
-                                format!(
-                                    "Kaynağın sunucusu “{host}” “network” yeteneğinin “hosts” listesinde yok; kullanıcı \
-                                     eklentinin nereye bağlandığını kurmadan önce görmeli. Listeye ekleyin."
-                                ),
-                            );
-                        }
-                        if !secure {
-                            c.warn(
-                                "manifest_link_insecure",
-                                format!("{at}/url"),
-                                format!("“{url}” şifresiz (http); servis https veriyorsa onu yazın."),
-                            );
-                        }
-                        if url.len() > 2000 {
-                            c.add("manifest_data_source", format!("{at}/url"), "Adres en çok 2000 karakter olur.");
-                        }
-                    }
-                },
-                _ => c.add(
-                    "manifest_data_source",
-                    &at,
-                    "Servis kaynağı adresini “url” ile verir; “file” yalnız GeoPackage içindir.",
-                ),
-            }
-            if source.kind.names_layers() && source.layers.is_empty() {
-                c.add(
-                    "manifest_data_source",
-                    format!("{at}/layers"),
-                    "Servisin hangi katmanı açılacak: “layers” listesine en az bir katman adı yazın.",
-                );
-            }
-            for (j, layer) in source.layers.iter().enumerate() {
-                c.line(&format!("{at}/layers/{j}"), "Katman adı", layer, 200);
-            }
-            if let Some(crs) = &source.crs {
-                let ok = crs.split_once(':').is_some_and(|(authority, code)| {
-                    !authority.is_empty()
-                        && authority
-                            .bytes()
-                            .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit())
-                        && !code.is_empty()
-                        && code.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'.')
-                });
-                if !ok {
-                    c.add(
-                        "manifest_data_source",
-                        format!("{at}/crs"),
-                        format!("“{crs}” bir koordinat sistemi kimliği değil (ör. EPSG:5254)."),
-                    );
-                }
-            }
-            if let Some(attribution) = &source.attribution {
-                c.line(
-                    &format!("{at}/attribution"),
-                    "Kaynak gösterme",
-                    attribution,
-                    200,
-                );
-            }
-            if let Some(note) = &source.license_note {
-                c.line(&format!("{at}/licenseNote"), "Lisans notu", note, 500);
-            }
-        }
     }
 
     pub(super) fn check_capabilities(&self, c: &mut Checker<'_>) {
@@ -814,7 +735,10 @@ impl Manifest {
             );
         }
         for (i, request) in self.requested_capabilities.iter().enumerate() {
-            if request.id.is_contribution() && !needed.contains_key(&request.id) {
+            if request.id.is_contribution()
+                && request.id.is_supported()
+                && !needed.contains_key(&request.id)
+            {
                 c.warn(
                     "manifest_capability_unused",
                     format!("/requestedCapabilities/{i}"),
@@ -827,7 +751,7 @@ impl Manifest {
         }
     }
 
-    /// The capabilities what the manifest adds needs, with the reason in words.
+    /// The capabilities what the manifest adds and KentOS runs needs, with the reason in words.
     pub(super) fn needed_capabilities(&self) -> BTreeMap<Capability, &'static str> {
         let e = &self.entrypoints;
         let k = &self.contributions;
@@ -844,28 +768,8 @@ impl Manifest {
                 "sağ tık menüsü",
             ),
             (!e.panels.is_empty(), Capability::UiPanel, "panel"),
-            (
-                !e.processing.is_empty(),
-                Capability::ProcessingProvider,
-                "İşlemler aracı",
-            ),
             (!e.audits.is_empty(), Capability::AuditProvider, "denetim"),
-            (
-                !e.expressions.is_empty(),
-                Capability::ExpressionProvider,
-                "ifade işlevi",
-            ),
             (!e.map_tools.is_empty(), Capability::MapTool, "harita aracı"),
-            (
-                !k.data_sources.is_empty(),
-                Capability::DataSource,
-                "veri kaynağı",
-            ),
-            (
-                k.data_sources.iter().any(|s| s.url.is_some()),
-                Capability::Network,
-                "servis adresi olan veri kaynağı",
-            ),
         ] {
             if yes {
                 needed.insert(capability, why);

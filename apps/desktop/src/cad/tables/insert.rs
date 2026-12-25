@@ -304,7 +304,7 @@ impl App {
                         .settings()
                         .annotation_mm(kentos_commands::AnnotationKind::Table)
                 });
-            self.cad.table_insert.height_mm = kentos_processing::text::js_number(mm);
+            self.cad.table_insert.height_mm = kentos_num::text::shortest(mm);
         }
         self.show(&WINDOW);
     }
@@ -729,28 +729,26 @@ impl App {
             .and_then(|id| settings.text_styles.iter().find(|s| &s.id == id));
         let fixed = style_now.and_then(|s| s.height);
         let mut looks = row![].spacing(18);
-        if kentos_interaction::styles::shown(settings) {
-            let ids: Vec<Option<String>> = std::iter::once(None)
-                .chain(settings.text_styles.iter().map(|s| Some(s.id.clone())))
-                .collect();
-            let names: Vec<Choice> = std::iter::once(Choice::new(kentos_commands::STANDARD_STYLE))
-                .chain(
-                    settings
-                        .text_styles
-                        .iter()
-                        .map(|s| Choice::new(s.name.clone())),
-                )
-                .collect();
-            let at = ids.iter().position(|id| *id == w.style);
-            looks = looks.push(words::field(
-                "Yazı stili",
-                container(Select::new(names, at, move |i| {
-                    msg(Event::Style(ids.get(i).cloned().flatten()))
-                }))
-                .width(Length::Fixed(typography::scaled(220.0))),
-                None,
-            ));
-        }
+        let ids: Vec<Option<String>> = std::iter::once(None)
+            .chain(settings.text_styles.iter().map(|s| Some(s.id.clone())))
+            .collect();
+        let names: Vec<Choice> = std::iter::once(Choice::new(kentos_commands::STANDARD_STYLE))
+            .chain(
+                settings
+                    .text_styles
+                    .iter()
+                    .map(|s| Choice::new(s.name.clone())),
+            )
+            .collect();
+        let at = ids.iter().position(|id| *id == w.style);
+        looks = looks.push(words::field(
+            "Yazı stili",
+            container(Select::new(names, at, move |i| {
+                msg(Event::Style(ids.get(i).cloned().flatten()))
+            }))
+            .width(Length::Fixed(typography::scaled(220.0))),
+            None,
+        ));
         let shown_mm = fixed.or_else(|| number(&w.height_mm)).unwrap_or(0.0);
         let height_hint = format!(
             "Kâğıtta; çizimde {} (1:{}).",

@@ -4,7 +4,6 @@
 //! the answer, one undo step each. The card's own rules are the core's test (mixed_notice_tests.rs).
 
 use iced::Size;
-use kentos_launch::Module;
 use kentos_ui::snapshot::Input;
 use serde_json::{Value, json};
 
@@ -27,16 +26,9 @@ fn settle(app: &mut App, message: Message) {
     drive(app, task);
 }
 
-/// The sample drawing as `module`'s project in its program (a CAD drawing of its first work for a CAD module), a line
-/// from 10 m to 20 m on it; the line's persistent id.
-fn drawn(module: Module) -> (App, String) {
+/// The sample drawing with a line from 10 m to 20 m on it; the line's persistent id.
+fn drawn() -> (App, String) {
     let mut app = app_with_drawing();
-    app.program = Some(module);
-    let model = &mut app.document.as_mut().expect("a drawing").model;
-    let mut s = model.settings().clone();
-    s.workspace = Some(crate::program::type_of(module));
-    s.cad_work = crate::program::works_of(module).first().copied();
-    model.set_settings(s);
     settle(&mut app, Message::WindowResized(SIZE));
     let layer = app
         .document
@@ -98,57 +90,43 @@ fn zs(app: &App, uid: &str) -> (Option<f64>, Option<f64>) {
 
 #[test]
 fn the_program_asks_about_mixed_vertices_and_its_answers_write_one_step() {
-    for module in [Module::Architecture] {
-        let (mut app, uid) = drawn(module);
-        // Çalışma kotu, Proje ayarları › Genel.
-        settle(&mut app, Message::Run("file.settings"));
-        assert!(shows(&app, "Çalışma kotu"), "{module:?}: Genel's row");
-        settle(
-            &mut app,
-            settings_message(SettingsEvent::WorkingElevation(12.5)),
-        );
-        settle(&mut app, settings_message(SettingsEvent::Save));
-        assert_eq!(
-            app.document
-                .as_ref()
-                .expect("a drawing")
-                .settings()
-                .working_elevation,
-            Some(12.5),
-            "{module:?}"
-        );
-        // Asked: nothing written, the card over the drawing.
-        let answer = ask(&mut app, &uid);
-        assert_eq!(answer["status"], "needs_input", "{module:?}: {answer}");
-        assert_eq!(answer["error"]["code"], "mixed_dimensions", "{module:?}");
-        assert_eq!(
-            zs(&app, &uid),
-            (Some(10.0), Some(20.0)),
-            "{module:?}: nothing written"
-        );
-        assert!(shows(&app, TITLE), "{module:?}: the card");
-        // Çalışma kotunu ver: the missing Z the working elevation; one undo step.
-        let f = app.format();
-        click(
-            &mut app,
-            &format!("Çalışma kotunu ver ({})", f.length(12.5)),
-        );
-        assert_eq!(zs(&app, &uid), (Some(12.5), Some(20.0)), "{module:?}");
-        assert!(
-            !shows(&app, TITLE),
-            "{module:?}: the card goes with the answer"
-        );
-        settle(&mut app, Message::Run("edit.undo"));
-        assert_eq!(
-            zs(&app, &uid),
-            (Some(10.0), Some(20.0)),
-            "{module:?}: one undo step"
-        );
-        // Z'siz yaz: the line without Zs, and said.
-        ask(&mut app, &uid);
-        click(&mut app, "Z'siz yaz");
-        assert_eq!(zs(&app, &uid), (None, None), "{module:?}");
-        let said = last_said(&app);
-        assert!(said.contains("1 nesne Z'siz yazıldı"), "{module:?}: {said}");
-    }
+    let (mut app, uid) = drawn();
+    // Çalışma kotu, Proje ayarları › Genel.
+    settle(&mut app, Message::Run("file.settings"));
+    assert!(shows(&app, "Çalışma kotu"), "Genel's row");
+    settle(
+        &mut app,
+        settings_message(SettingsEvent::WorkingElevation(12.5)),
+    );
+    settle(&mut app, settings_message(SettingsEvent::Save));
+    assert_eq!(
+        app.document
+            .as_ref()
+            .expect("a drawing")
+            .settings()
+            .working_elevation,
+        Some(12.5)
+    );
+    // Asked: nothing written, the card over the drawing.
+    let answer = ask(&mut app, &uid);
+    assert_eq!(answer["status"], "needs_input", "{answer}");
+    assert_eq!(answer["error"]["code"], "mixed_dimensions");
+    assert_eq!(zs(&app, &uid), (Some(10.0), Some(20.0)), "nothing written");
+    assert!(shows(&app, TITLE), "the card");
+    // Çalışma kotunu ver: the missing Z the working elevation; one undo step.
+    let f = app.format();
+    click(
+        &mut app,
+        &format!("Çalışma kotunu ver ({})", f.length(12.5)),
+    );
+    assert_eq!(zs(&app, &uid), (Some(12.5), Some(20.0)));
+    assert!(!shows(&app, TITLE), "the card goes with the answer");
+    settle(&mut app, Message::Run("edit.undo"));
+    assert_eq!(zs(&app, &uid), (Some(10.0), Some(20.0)), "one undo step");
+    // Z'siz yaz: the line without Zs, and said.
+    ask(&mut app, &uid);
+    click(&mut app, "Z'siz yaz");
+    assert_eq!(zs(&app, &uid), (None, None));
+    let said = last_said(&app);
+    assert!(said.contains("1 nesne Z'siz yazıldı"), "{said}");
 }

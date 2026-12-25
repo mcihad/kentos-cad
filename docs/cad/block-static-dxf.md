@@ -29,5 +29,5 @@ on ayrı kayıt olarak raporlanmaz.
 
 Düz DXF tekrar açılınca geometrisini düzenleyebilirsiniz; önceki parametre
 panelini geri getirmek için düzenlenebilir KCAD kaynağını kullanın.
-[Karar ve doğrulama](../adr/0851-dynamic-block-default-visibility-and-nested-dxf.md).
-[Yazım öncesi uyarı ve ilişki sınırı](../adr/0865-static-cad-export-behavior-loss-disclosure.md).
+[Karar ve doğrulama](../adr/blok-sembol.md).
+[Yazım öncesi uyarı ve ilişki sınırı](../adr/dosya-bicimleri.md).

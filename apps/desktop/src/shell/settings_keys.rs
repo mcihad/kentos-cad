@@ -8,7 +8,6 @@
 use iced::widget::{Column, button, row, space};
 use iced::{Center, Element, Task};
 use kentos_commands::{ALIASES_SETTING, SHORTCUTS_SETTING};
-use kentos_launch::Module;
 use kentos_ui::widget::app_menu::Item;
 use kentos_ui::widget::list_details::ListDetails;
 use kentos_ui::widget::{Banner, Severity};
@@ -99,22 +98,6 @@ fn shown(chord: &str) -> String {
     crate::shortcuts::chord(chord)
 }
 
-/// The programs that do not offer a command, in a sentence (“KentOS Harita ve KentOS GIS'te”); none when every
-/// program does.
-fn programs_without(id: &str) -> Option<String> {
-    let without: Vec<Module> = Module::ALL
-        .into_iter()
-        .filter(|m| !catalog().module_has(*m, id))
-        .collect();
-    let (last, rest) = without.split_last()?;
-    let rest: Vec<&str> = rest.iter().map(|m| m.title()).collect();
-    Some(if rest.is_empty() {
-        last.in_program().to_owned()
-    } else {
-        format!("{} ve {}", rest.join(", "), last.in_program())
-    })
-}
-
 impl App {
     /// The commands the section lists for the search, the user's first, and how many it found in all: the commands
     /// this program offers that take keys (the drawing's, which the desktop runs); with nothing typed, those with a
@@ -144,7 +127,7 @@ impl App {
         let all: Vec<&'static Command> = catalog()
             .commands()
             .iter()
-            .filter(|c| not_bindable(c).is_none() && self.offers(c.id))
+            .filter(|c| not_bindable(c).is_none())
             .filter(found)
             .collect();
         let total = all.len();
@@ -469,7 +452,7 @@ impl App {
         } else {
             list.into()
         };
-        let foot = self.keys_foot(&map, listed.len(), total);
+        let foot = self.keys_foot(listed.len(), total);
         let details = match page.chosen.and_then(|id| catalog().get(id)) {
             Some(command) => self.keys_details(&map, page, command),
             None => {
@@ -485,34 +468,13 @@ impl App {
         .into()
     }
 
-    /// Under the list: how many it shows, and the user's keys and names this program has no command for.
-    fn keys_foot<'a>(
-        &self,
-        map: &Keymap,
-        shown_count: usize,
-        total: usize,
-    ) -> Element<'a, Message> {
-        let mut words = if shown_count < total {
+    /// Under the list: how many it shows.
+    fn keys_foot<'a>(&self, shown_count: usize, total: usize) -> Element<'a, Message> {
+        let words = if shown_count < total {
             format!("{total} komuttan {shown_count} tanesi; aramayı daraltın.")
         } else {
             format!("{total} komut.")
         };
-        let elsewhere = map
-            .changed()
-            .into_iter()
-            .filter(|c| !self.offers(c.id))
-            .count();
-        if elsewhere > 0 {
-            // “KentOS Harita'da”, “bu CBS projesinde”: where the list is (program.rs).
-            let here = self.here_words();
-            let mut chars = here.chars();
-            let here = chars
-                .next()
-                .map_or(String::new(), |c| c.to_uppercase().chain(chars).collect());
-            words.push_str(&format!(
-                " {here} olmayan {elsewhere} komutun tuşu ya da adı saklı; o komutların olduğu yerde geçerlidir."
-            ));
-        }
         label::caption(words).style(style::text::muted).into()
     }
 }

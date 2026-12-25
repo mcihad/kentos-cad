@@ -60,8 +60,6 @@ pub(crate) struct Step {
 pub(crate) struct Rights {
     pub(crate) ext: String,
     pub(crate) capabilities: Vec<Capability>,
-    /// The extensions it lists as dependencies: their tools it may run.
-    pub(crate) depends: Vec<String>,
     /// Its panels by id, each definition as read from its package (none: unreadable).
     pub(crate) panels: BTreeMap<String, Option<PanelDefinition>>,
 }
@@ -111,12 +109,6 @@ impl App {
         let mut rights = Rights {
             ext: ext.to_owned(),
             capabilities: grant.capabilities.clone(),
-            depends: manifest
-                .dependencies
-                .extensions
-                .iter()
-                .map(|d| d.id.clone())
-                .collect(),
             panels: BTreeMap::new(),
         };
         if commands.is_empty() && map_tools.is_empty() {

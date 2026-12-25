@@ -1,4 +1,4 @@
-//! A PDF page as an external reference's source drawing (docs/adr/0351 §2; plan/cad.md `CAD-REF-17`): the page's
+//! A PDF page as an external reference's source drawing (docs/adr/0351 §2): the page's
 //! paths and texts (`kentos_formats::pdf`) as the drawing's objects, in paper metres from the page's lower left
 //! corner, so the reference's loading, reload, kept local ids, layer group and packaging are the drawing's. Its
 //! optional content groups are its layers (“PDF” for what is in none; a group off in the PDF's default view is a

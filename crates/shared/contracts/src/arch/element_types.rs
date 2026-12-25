@@ -1,4 +1,4 @@
-//! Eleman tipleri (docs/adr/8106; plan/bim-plan.md BIM-12): the project's types of columns, beams, slabs, roofs,
+//! Eleman tipleri (docs/adr/8106): the project's types of columns, beams, slabs, roofs,
 //! railings and stairs, in the order of wall styles and door and window types. A type holds the values of its kind's
 //! type fields; an element that follows it takes them, but those it keeps as its own (its exceptions), and carries the
 //! version it took. The values are the element's own fields by their names on the wire, so one rule serves every kind:
@@ -7,8 +7,6 @@
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 use crate::Entity;
 
@@ -265,7 +263,6 @@ pub struct ElementType {
 /// The type an element follows (docs/adr/8106 §1): its id, the version it took and the fields it keeps its own value
 /// of (its exceptions), in its kind's order.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct TypeLink {
@@ -273,7 +270,6 @@ pub struct TypeLink {
     #[cfg_attr(feature = "schema", schemars(range(min = 1), extend("x-unit" = "count")))]
     pub version: u32,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<String>>", optional))]
     pub overrides: Vec<String>,
 }
 

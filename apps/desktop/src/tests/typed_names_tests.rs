@@ -11,7 +11,7 @@ use crate::tools_scenes::{far_ground, open, run};
 use crate::viewport::Event;
 
 /// Names of tools, and the tool each starts (the session's id for it).
-const TOOL_NAMES: [(&str, &str); 14] = [
+const TOOL_NAMES: [(&str, &str); 13] = [
     ("ALANSOR", "area"),
     ("CETVEL", "measure"),
     ("XYZSOR", "crsQuery"),
@@ -22,7 +22,6 @@ const TOOL_NAMES: [(&str, &str); 14] = [
     ("BICIMBOYA", "matchProperties"),
     ("OBJEBOL", "split"),
     ("PENCEREBUYUT", "zoomWindow"),
-    ("PRIZMA", "stationOffset"),
     ("CITLESEC", "selectFence"),
     ("DAIRESEC", "selectCircle"),
     ("ICEREN", "selectContaining"),
@@ -119,7 +118,7 @@ fn a_method_s_name_starts_its_tool_with_the_method() {
         ("YAYUZUNLUGU", "yay uzunluğu ölçülecek yaya tıklayın"),
         (
             "DIMLIN",
-            "doğrusal ölçünün (ΔY / ΔX) ilk noktasını belirtin",
+            "doğrusal ölçünün (ΔX / ΔY) ilk noktasını belirtin",
         ),
         ("DIMRAD", "yarıçapı ölçülecek daireye ya da yaya tıklayın"),
         ("DAL", "hizalı ölçünün ilk noktasını belirtin"),
@@ -127,7 +126,6 @@ fn a_method_s_name_starts_its_tool_with_the_method() {
             "DJO",
             "kırıklı yarıçapı ölçülecek daireye ya da yaya tıklayın",
         ),
-        ("semt", "semt ölçüsünün başlangıcını gösterin"),
         ("EGIM", "eğim ölçüsünün birinci noktasını gösterin"),
     ] {
         let mut app = app();
@@ -142,7 +140,7 @@ fn a_method_s_name_starts_its_tool_with_the_method() {
     }
     // Every method's name answers to its method alone (one ribbon's splits).
     let methods = catalog()
-        .tabs_in(kentos_commands::Workspace::Cad)
+        .tabs()
         .flat_map(|tab| tab.panels.iter())
         .flat_map(|panel| panel.items.iter())
         .filter_map(|item| match item {

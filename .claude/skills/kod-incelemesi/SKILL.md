@@ -23,4 +23,4 @@ inceleme değildir; sahip böyle çıkarılmış bir planı reddetti.
 5. **Okunmayanı söyleyin.** Kapsanmayan crate ve klasörler raporda açıkça yazılır.
 6. **Düzeltmeleri ayırın.** Önceki bir ölçüm ya da iddia yanlış çıktıysa rapor bunu söyler.
 
-Plan `plan/<ad>.md`'ye (madde kimlikleriyle), kararlar ADR'ye yazılır. Örnek: `plan/bakim.md`, ADR 9400.
+Yapılacaklar `TODOS.md`'ye (madde kimlikleriyle), kararlar alanın karar dosyasına yazılır (`docs/adr/`). Örnek: ADR 9400.

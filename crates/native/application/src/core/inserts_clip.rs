@@ -1,5 +1,5 @@
-//! `cad.inserts.clip` v1 (docs/adr/0351 §1; plan/cad.md `CAD-REF-12`): an insert's clipping boundary (Kırp; AutoCAD's
-//! XCLIP), for a block and an external reference alike. The boundary is given in the drawing, a rectangle or a
+//! `cad.inserts.clip` v1 (docs/adr/0351 §1): an insert's clipping boundary (Kırp), for a block and an external
+//! reference alike. The boundary is given in the drawing, a rectangle or a
 //! polygon, and kept in the definition's coordinates (through the inverse of the insert's placement), so it moves,
 //! turns and scales with the insert; `inverted` keeps the outside, `frame` shows its frame on the screen or plots it.
 //! The content is cut by the core (`kentos_geometry_core::block_clip`). Inserts on a locked layer are left out and

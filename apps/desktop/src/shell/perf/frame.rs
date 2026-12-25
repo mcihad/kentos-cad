@@ -443,7 +443,6 @@ fn view_parts() {
             None,
             app.color_mode(),
             app.label_size(),
-            0.0,
             app.label_engine(),
             None,
         );
@@ -530,7 +529,6 @@ fn edit_parts() {
             None,
             app.color_mode(),
             app.label_size(),
-            0.0,
             app.label_engine(),
             None,
         );

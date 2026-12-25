@@ -127,21 +127,13 @@ impl App {
         }
         let quality = self.scene3d_quality();
         let theme = self.theme();
-        let Some(b) = self
-            .scene3d_window
-            .as_mut()
-            .and_then(|w| w.building.as_mut())
-        else {
+        let Some(b) = self.scene3d_window.as_mut().map(|w| &mut w.building) else {
             return Task::none();
         };
         if b.viewer.view().and_then(|v| v.selected()).is_some() {
             self.building3d_viewer(kentos_model_view_ui::Message::Choose(None));
         }
-        let Some(b) = self
-            .scene3d_window
-            .as_ref()
-            .and_then(|w| w.building.as_ref())
-        else {
+        let Some(b) = self.scene3d_window.as_ref().map(|w| &w.building) else {
             return Task::none();
         };
         let Some((view, size)) = b.viewer.picture(quality) else {

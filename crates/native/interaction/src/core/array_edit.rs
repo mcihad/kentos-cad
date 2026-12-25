@@ -1,4 +1,4 @@
-//! Diziyi düzenle (AutoCAD's ARRAYEDIT, docs/adr/0301): click an item of an associative array (docs/adr/0300); its
+//! Diziyi düzenle (docs/adr/0301): click an item of an associative array (docs/adr/0300); its
 //! items are drawn dashed and the prompt offers the array's own properties:
 //!
 //! - a grid: Satır (S), Sütun (T), Sütun aralığı (A), Satır aralığı (R);

@@ -94,7 +94,7 @@ const RENAMES_SHOWN: usize = 5;
 const FILE_UNIT: &str = "Dosyanın birimi";
 /// What the file's closed polylines become (docs/adr/0258 §1).
 const CLOSED: &str = "Kapalı çoklu çizgiler";
-const CLOSED_HINT: &str = "Alan: kapalı çoklu çizgi kapalı alan olur (parsel, yapı). Kapalı çizgi: çizgi olarak kalır, genişliğiyle. KentOS'un kapalı çizgi diye yazdığı her zaman çizgidir. Değiştirince dosya yeniden okunur.";
+const CLOSED_HINT: &str = "Alan: kapalı çoklu çizgi kapalı alan olur. Kapalı çizgi: çizgi olarak kalır, genişliğiyle. KentOS'un kapalı çizgi diye yazdığı her zaman çizgidir. Değiştirince dosya yeniden okunur.";
 
 /// A choice of the closed polylines as the list says it.
 fn closed_label(c: ClosedPolylines) -> &'static str {
@@ -270,7 +270,7 @@ pub struct State {
     reference_source: String,
     reference_real: String,
     reference_pending: bool,
-    /// What a DXF's closed polylines become (docs/adr/0258 §1); none: the project type's.
+    /// What a DXF's closed polylines become (docs/adr/0258 §1); none: lines.
     closed: Option<ClosedPolylines>,
     crs: CrsQuestion,
     /// What the objects' Zs are and the answer for them, once the move asks (docs/adr/9407 decision 32).
@@ -1157,9 +1157,7 @@ impl App {
     /// While an import goes in, the drawing takes no edit, command, key or
     /// click: they would join its undo step. The view moves; Esc stops it.
     pub(crate) fn while_importing(&mut self, message: &Message) -> Option<Task<Message>> {
-        if self.importing.is_none() {
-            return None;
-        }
+        self.importing.as_ref()?;
         use crate::viewport::Event as V;
         match message {
             Message::Exchange(e) => match &**e {
@@ -1254,7 +1252,7 @@ impl App {
                 .push(
                     row![
                         container(self.unit_field(s)).width(Length::FillPortion(3)),
-                        container(self.closed_field(s)).width(Length::FillPortion(2)),
+                        container(Self::closed_field(s)).width(Length::FillPortion(2)),
                         container(words::field(
                             "Bloklar",
                             words::check(s.explode, EXPLODE, Some(event(Event::Explode))),
@@ -1322,27 +1320,18 @@ impl App {
         )
     }
 
-    /// Kapalı çoklu çizgiler (docs/adr/0258 §1): the project type's choice, or one chosen.
-    fn closed_field<'a>(&'a self, s: &'a State) -> Element<'a, Message> {
-        let by_type = self.document.as_ref().map_or(ClosedPolylines::Area, |d| {
-            file_import::closed_by_type(&d.model)
-        });
+    /// Kapalı çoklu çizgiler (docs/adr/0258 §1): lines, unless areas are chosen.
+    fn closed_field(s: &State) -> Element<'static, Message> {
         let choices = [
-            Choice::new(format!("Projeye göre ({})", closed_label(by_type))),
-            Choice::new(closed_label(ClosedPolylines::Area)),
             Choice::new(closed_label(ClosedPolylines::Line)),
+            Choice::new(closed_label(ClosedPolylines::Area)),
         ];
         let current = match s.closed {
-            None => 0,
+            None | Some(ClosedPolylines::Line) => 0,
             Some(ClosedPolylines::Area) => 1,
-            Some(ClosedPolylines::Line) => 2,
         };
         let select = Select::new(choices, Some(current), |i| {
-            event(Event::Closed(match i {
-                1 => Some(ClosedPolylines::Area),
-                2 => Some(ClosedPolylines::Line),
-                _ => None,
-            }))
+            event(Event::Closed((i == 1).then_some(ClosedPolylines::Area)))
         })
         .searchable(false);
         words::field(CLOSED, select, Some(CLOSED_HINT.to_owned()))

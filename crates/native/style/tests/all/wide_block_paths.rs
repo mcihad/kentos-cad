@@ -5,7 +5,7 @@ use kentos_contracts::{BlockDefinition, Entity, LayerStyle};
 use kentos_geometry_core::Vec2;
 use kentos_geometry_core::store::Store;
 use kentos_native_style::library::StyleLibrary;
-use kentos_native_style::program::{BuildOptions, ReadingUnit, build_layer};
+use kentos_native_style::program::{BuildOptions, build_layer};
 use kentos_scene_query::blocks::core_blocks;
 use kentos_scene_query::geometry::{edit_geometry, entity_of, shape};
 use serde_json::json;
@@ -45,14 +45,11 @@ fn build_pattern(
         screen_widths: false,
         clip: None,
         library: &library,
-        layer_name: &|_| "A".into(),
         view: kentos_native_style::View {
             fills,
             plot_precision,
             ..Default::default()
         },
-        frame: None,
-        reading_unit: ReadingUnit::METRE,
         layer_styles: None,
         line_types: pattern,
     };

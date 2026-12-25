@@ -186,27 +186,6 @@ pub struct MapPrim {
     /// The ground the clip covers: min east, min north, max east, max north.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub extent: Option<[f64; 4]>,
-    /// Clip the content to this atlas object.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub clip_feature: Option<String>,
-}
-
-impl MapPrim {
-    /// The content's corners on the ground (east, north, metres), clockwise from its top left; none for a map with no
-    /// place. The frame's own turn on the paper turns what it shows with it: only the view's turn counts. The host asks
-    /// which accepted points a map shows with them (docs/adr/2800).
-    pub fn ground_corners(&self) -> Option<[[f64; 2]; 4]> {
-        let center = self.view.center?;
-        Some(
-            crate::projection::Transform::paper(
-                &self.clip,
-                center,
-                self.view.scale,
-                self.view.rotation,
-            )
-            .ground_corners(&self.clip),
-        )
-    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -520,7 +499,6 @@ impl Ctx<'_> {
             s.builtin("olcek", VarValue::Text(format!("1/{}", m.scale)));
             s.builtin("olcek_payda", VarValue::Number(m.scale));
             north_builtins(&mut s, self.inputs, id, m);
-            survey_builtins(&mut s, self.inputs, id);
         }
         s
     }
@@ -536,49 +514,6 @@ impl Ctx<'_> {
         }
         r.text
     }
-}
-
-/// The survey quality's built-in names (docs/adr/2400), folded.
-const SURVEY_NAMES: [&str; 4] = [
-    "KONUM_DOGRULUGU",
-    "YUKSEKLIK_DOGRULUGU",
-    "AG_DENGELEMESI",
-    "OLCME_KALITESI",
-];
-
-/// A map's own survey quality into a scope (docs/adr/2800), in place of the project's; a map the host gave none keeps
-/// the project's. An empty value is none, as the project's.
-fn survey_builtins(s: &mut Scope, inputs: &RenderInputs, id: &str) {
-    let Some(m) = inputs.map_surveys.iter().find(|m| m.item == id) else {
-        return;
-    };
-    s.builtins
-        .retain(|(n, _)| !SURVEY_NAMES.contains(&n.as_str()));
-    let text = |t: &str| {
-        if t.trim().is_empty() {
-            VarValue::Null
-        } else {
-            VarValue::Text(t.to_owned())
-        }
-    };
-    s.builtin("konum_dogrulugu", text(&m.position));
-    s.builtin("yukseklik_dogrulugu", text(&m.height));
-    s.builtin("ag_dengelemesi", text(&m.network));
-    s.builtin("olcme_kalitesi", text(&m.note));
-}
-
-/// The maps a sheet's texts read their survey quality from (docs/adr/2800): the sheet's first map (a text tied to no
-/// map reads it, as its scale and north) and every map drawn with a frame (a text tied to one reads that one). The
-/// preflight asks with it which words a text will print.
-pub fn survey_maps(
-    book: &SheetBook,
-    sheet_id: &str,
-    inputs: &RenderInputs,
-) -> Result<(Option<ItemId>, Vec<ItemId>)> {
-    let scene = Scene::new(book, sheet_id)?;
-    let mut notes = Vec::new();
-    let (_, drawn, maps) = sheet_scope(book, &scene, inputs, &mut notes);
-    Ok((primary_of(&drawn, &maps), maps.keys().cloned().collect()))
 }
 
 /// The sheet's first map: the first drawn that shows a map of its own (not an overview) with a frame.
@@ -656,11 +591,6 @@ fn builtins(book: &SheetBook, sheet: &Sheet, inputs: &RenderInputs, scope: &mut 
         "epok",
         project.epoch.map_or(VarValue::Null, VarValue::Number),
     );
-    // The survey quality (docs/adr/2400): the archive's, never typed on the sheet.
-    scope.builtin("konum_dogrulugu", text(&project.position_accuracy));
-    scope.builtin("yukseklik_dogrulugu", text(&project.height_accuracy));
-    scope.builtin("ag_dengelemesi", text(&project.network_adjustment));
-    scope.builtin("olcme_kalitesi", text(&project.survey_quality));
     let (index, count) = match &inputs.page {
         Some(p) => (p.index, p.count),
         None => (
@@ -668,29 +598,9 @@ fn builtins(book: &SheetBook, sheet: &Sheet, inputs: &RenderInputs, scope: &mut 
             book.sheets.len().max(1) as u32,
         ),
     };
-    match &inputs.atlas {
-        Some(a) => {
-            scope.builtin("pafta_adi", text(&a.name));
-            scope.builtin("sayfa", VarValue::Number(f64::from(a.index)));
-            scope.builtin("sayfa_sayisi", VarValue::Number(f64::from(a.count)));
-            scope.builtin("atlas_sayfa", VarValue::Number(f64::from(a.index)));
-            scope.builtin("atlas_sayfa_sayisi", VarValue::Number(f64::from(a.count)));
-            scope.builtin("atlas_adi", text(&a.name));
-            scope.builtin("atlas_kimlik", text(&a.feature.id));
-            scope.atlas = a
-                .feature
-                .attributes
-                .iter()
-                .map(|x| (x.name.clone(), x.value.clone()))
-                .collect();
-            scope.fields = scope.atlas.clone();
-        }
-        None => {
-            scope.builtin("pafta_adi", text(&sheet.name));
-            scope.builtin("sayfa", VarValue::Number(f64::from(index)));
-            scope.builtin("sayfa_sayisi", VarValue::Number(f64::from(count)));
-        }
-    }
+    scope.builtin("pafta_adi", text(&sheet.name));
+    scope.builtin("sayfa", VarValue::Number(f64::from(index)));
+    scope.builtin("sayfa_sayisi", VarValue::Number(f64::from(count)));
     // The drawing set's identity (docs/adr/8037): a title block reads its number, title and revision, never asks them.
     let info = sheet.drawing_info.clone().unwrap_or_default();
     scope.builtin("pafta_no", text(&info.number));
@@ -984,8 +894,6 @@ fn sheet_scope(
             scope.builtin("olcek", VarValue::Text(format!("1/{}", f.scale)));
             scope.builtin("olcek_payda", VarValue::Number(f.scale));
             north_builtins(&mut scope, inputs, &id, &f);
-            // The first map's own survey quality for every text (docs/adr/2800).
-            survey_builtins(&mut scope, inputs, &id);
         }
         None => {
             scope.builtin("olcek", VarValue::Null);

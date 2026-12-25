@@ -1,0 +1,12 @@
+[package]
+name = "kentos-formula"
+description = "The small formulas of a drawing: a dynamic block's worked-out parameters, the values a sheet's texts are filled with and an extension panel's conditions"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+# Pure dependencies only (CLAUDE.md §14).
+[dependencies]
+# The numeric base (docs/adr/9403): correctly rounded functions, the same on every platform.
+kentos-num = { path = "../num" }

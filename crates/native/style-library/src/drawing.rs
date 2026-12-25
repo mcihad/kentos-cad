@@ -9,13 +9,15 @@
 //!   (`apply_svg_params`), its viewBox fitted into the marker's box as `xMidYMid meet`; a path's fill a filled area of
 //!   its rings, its stroke lines at its width; curves cut into 16 chords each, as the plotter cuts them.
 //! - **Text:** a text of the layer's size (a label's size is its text's height, as Etiketleri yazıya çevir writes it),
-//!   aligned at its anchor; an expression's text read from the given attributes, else its fallback.
+//!   aligned at its anchor; a formula's text read from the given attributes, else its fallback.
 //! - **Picture (raster):** left out and named (`left_out`).
 //!
-//! A colour the palette names (`ink`, `fg`…) or an expression gives is the object's layer's (none here).
+//! A colour the palette names (`ink`, `fg`…) or a formula gives is the object's layer's (none here).
 
 use std::collections::BTreeMap;
 
+use kentos_geometry_core::api::json::Json;
+use kentos_style_core::style::{fixed, placed};
 use serde_json::Value;
 
 use crate::picture::{Node, Picture, Segment};
@@ -65,7 +67,7 @@ const CHORDS: usize = 16;
 const LAYER_COLOR: &str = "#010203";
 
 /// `symbol` (a library marker's JSON) as drawing parts; `asset` gives a library drawing's SVG text by its id;
-/// `attrs` the values an expression's text reads. Why not, when it is not a marker.
+/// `attrs` the values a formula's text reads. Why not, when it is not a marker.
 pub fn symbol_drawing(
     symbol: &Value,
     asset: &dyn Fn(&str) -> Option<String>,
@@ -74,10 +76,11 @@ pub fn symbol_drawing(
     if symbol.get("type").and_then(Value::as_str) != Some("marker") {
         return Err("Yalnız nokta sembolü (işaret) yerleştirilir; çizgi ve alan sembolleri bir nesneye verilir.".into());
     }
-    let core = kentos_geometry_core::api::json::Json::parse(&symbol.to_string())
-        .map_err(|_| "Sembolün tanımı okunamadı.".to_owned())?;
-    let size = kentos_style_core::style::placed::natural_size(&core)
-        .ok_or_else(|| "Sembolün kendi boyu yok: boyu bir ifadeyle veriliyor.".to_owned())?;
+    let core =
+        Json::parse(&symbol.to_string()).map_err(|_| "Sembolün tanımı okunamadı.".to_owned())?;
+    let size = placed::natural_size(&core).ok_or_else(|| {
+        "Sembolün kendi boyu yok: katmanlarından hiçbirinin boyu yazılı değil.".to_owned()
+    })?;
     let mut out = SymbolDrawing {
         size,
         ..SymbolDrawing::default()
@@ -110,16 +113,16 @@ fn leave(out: &mut SymbolDrawing, what: &str) {
     }
 }
 
-/// A number of the layer, or an expression's fallback.
+/// A number of the layer, as the renderer reads it: a formula's without attributes, else its fallback.
 fn number(v: Option<&Value>) -> Option<f64> {
     match v? {
         Value::Number(n) => n.as_f64(),
-        Value::Object(o) => o.get("fallback").and_then(Value::as_f64),
+        v @ Value::Object(_) => fixed::number(&Json::parse(&v.to_string()).ok()?),
         _ => None,
     }
 }
 
-/// A colour of the layer as `#rrggbb`; none for the palette's names and expressions (the layer's).
+/// A colour of the layer as `#rrggbb`; none for the palette's names and formulas (the layer's).
 fn hex(v: Option<&Value>) -> Option<String> {
     let s = v?.as_str()?.trim();
     let digits = s.strip_prefix('#')?;
@@ -470,46 +473,6 @@ fn subpaths(segments: &[Segment], to: &dyn Fn([f32; 2]) -> [f64; 2]) -> Vec<(Vec
     out
 }
 
-/// What an expression's text reads: the given attributes.
-struct Attrs<'a> {
-    fields: &'a [String],
-    attrs: &'a BTreeMap<String, String>,
-}
-
-impl kentos_style_core::expr::Scope for Attrs<'_> {
-    fn field(&self, i: usize) -> Option<&str> {
-        self.attrs.get(self.fields.get(i)?).map(String::as_str)
-    }
-    fn measured(&self) -> kentos_style_core::expr::Measured {
-        kentos_style_core::expr::Measured {
-            length: None,
-            area: None,
-            anchor: None,
-        }
-    }
-    fn vertices(&self) -> Option<f64> {
-        Some(1.0)
-    }
-    fn kind(&self) -> &str {
-        "point"
-    }
-    fn layer(&self) -> &str {
-        ""
-    }
-    fn label(&self) -> Option<&str> {
-        None
-    }
-    fn index(&self) -> f64 {
-        1.0
-    }
-    fn id(&self) -> f64 {
-        0.0
-    }
-    fn scale(&self) -> Option<f64> {
-        None
-    }
-}
-
 fn text(layer: &Value, place: &Place, attrs: &BTreeMap<String, String>, out: &mut SymbolDrawing) {
     let words = match layer.get("text") {
         Some(Value::String(s)) => s.clone(),
@@ -517,14 +480,8 @@ fn text(layer: &Value, place: &Place, attrs: &BTreeMap<String, String>, out: &mu
             let read = dd
                 .get("expr")
                 .and_then(Value::as_str)
-                .and_then(|src| kentos_style_core::expr::compile(src).ok())
-                .map(|e| {
-                    let scope = Attrs {
-                        fields: &e.fields,
-                        attrs,
-                    };
-                    kentos_style_core::expr::value::to_text(&e.evaluate(&scope)).into_owned()
-                })
+                .and_then(|source| fixed::worked_out(source, &|f| attrs.get(f).cloned()))
+                .map(|v| v.to_text())
                 .filter(|t| !t.is_empty());
             match read.or_else(|| {
                 dd.get("fallback")
@@ -651,7 +608,7 @@ mod tests {
     }
 
     #[test]
-    fn a_text_reads_its_expression_from_the_given_values() {
+    fn a_text_reads_its_formula_from_the_given_values() {
         let kaks = json!({"type": "marker", "layers": [
             {"type": "shape", "shape": "circle", "size": 18, "stroke": "#000000", "strokeWidth": 0.2},
             {"type": "text", "text": {"expr": "'KAKS=' || [KAKS]"}, "size": 3, "color": "#000000"},
@@ -699,9 +656,10 @@ mod tests {
                     assert!(d.size > 0.0, "{}", item.id());
                     drawn += 1;
                 }
-                Err(why) => assert!(why.contains("ifade"), "{}: {why}", item.id()),
+                Err(why) => panic!("{}: {why}", item.id()),
             }
         }
-        assert!(drawn >= 300, "{drawn}");
+        // The files hold 53 (system) and 179 (general) markers.
+        assert_eq!(drawn, 53 + 179);
     }
 }

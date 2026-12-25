@@ -18,7 +18,6 @@
     deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)
 )]
 
-pub mod atlas;
 pub mod book;
 pub mod fonts;
 mod images;
@@ -33,7 +32,6 @@ pub mod provenance;
 mod raster;
 mod source_images;
 /// Each map's own survey quality (docs/adr/2800).
-pub mod survey_scope;
 mod svg_source;
 pub use raster::{
     MapImage, render_image as render_map_image, render_image_profile as render_map_image_profile,

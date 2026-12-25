@@ -30,7 +30,7 @@ LV = {"level": "zemin"}
 
 
 def project(name: str) -> dict:
-    return {"name": name, "workspace": "cad", "coords": "local", "drawingUnit": "m", "plotScale": 100}
+    return {"name": name, "srid": 0, "drawingUnit": "m", "plotScale": 100}
 
 
 def measures(areas: dict[str, F]) -> dict:

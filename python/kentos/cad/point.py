@@ -31,8 +31,7 @@ class _PointCreate(LocalCommand[PointCreate, PointCreated, PointPlan]):
     kayar, ad değişince metni değişir. Plan yazıyı text'te, çıktı kimliğini textUid ve
     textId'de verir. Katman girdide açıkça verilir: kilitli katmana yazılmaz, gizli
     katmana uyarıyla yazılır. expectedRevision verilmişse ve çizim o sürümde değilse
-    hiçbir şey yazılmaz, sonuç conflict olur. Yerel çizim izin istemez; bulut projesine
-    değişiklik project.changes ile gider.
+    hiçbir şey yazılmaz, sonuç conflict olur.
     """
     __slots__ = ()
     id = "cad.point.create"
@@ -68,14 +67,13 @@ class _PointCreate(LocalCommand[PointCreate, PointCreated, PointPlan]):
         Plan yazıyı text'te, çıktı kimliğini textUid ve textId'de verir. Katman girdide
         açıkça verilir: kilitli katmana yazılmaz, gizli katmana uyarıyla yazılır.
         expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç
-        conflict olur. Yerel çizim izin istemez; bulut projesine değişiklik project.changes
-        ile gider.
+        conflict olur.
 
         Args:
             doc: The drawing it works on.
             layer_id: The layer it goes on: a layer's id (`LayerNode.id`), not a group's.
             p: Where it is: x east (Y), y north (X), in the project's units (m), float64. Unit: length.
-            attrs: GIS attributes, text in v1. Absent: none.
+            attrs: Attributes, text in v1. Absent: none.
             color: Colour override (`EntityBase.color`). Absent: the layer's colour (katmana göre).
             expected_revision: The document revision the input was prepared against, as decimal text
                 (from a plan, or the document). When given and the document is no

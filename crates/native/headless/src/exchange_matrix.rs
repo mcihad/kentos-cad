@@ -1,4 +1,4 @@
-//! Destek matrisi (`file.exchange.matrix` v1; plan/map-cad.md MAP-17, docs/adr/1880): the drawing's round trip through
+//! Destek matrisi (`file.exchange.matrix` v1, docs/adr/1880): the drawing's round trip through
 //! each exchange format asked, as `file.exchange.check` makes it (`exchange_check::run`), and what each format kept,
 //! approximated, converted, added or lost, aspect by aspect: the plan's support matrix “nesne ve özellik düzeyinde”,
 //! for the drawing open rather than for a sample. A cell is read from its format's check by the rules below; the checks
@@ -165,16 +165,10 @@ pub fn rows(checks: &[ExchangeChecked]) -> Vec<ExchangeRow> {
 }
 
 pub fn run(doc: &Document, input: &ExchangeMatrix, op: CallOp) -> CommandResult<Value> {
-    let mut formats: Vec<ExchangeFormat> = Vec::new();
-    for f in if input.formats.is_empty() {
-        ExchangeFormat::ALL.to_vec()
-    } else {
-        input.formats.clone()
-    } {
-        if !formats.contains(&f) {
-            formats.push(f);
-        }
+    if let Some(refusal) = crate::exchange_check::unsupported(&input.formats) {
+        return refusal;
     }
+    let formats = crate::exchange_check::formats(&input.formats);
     let ask = |format: ExchangeFormat| ExchangeCheck {
         format,
         layers: input.layers.clone(),
@@ -268,59 +262,27 @@ mod tests {
             .state
     }
 
-    /// The sample drawing's matrix is ADR 1660's table: every format leaves the text out but DXF, turns the circle
-    /// into another kind, GeoParquet and Shapefile chord the curves, GML and GeoParquet and DXF lose M, only GeoPackage
-    /// and GeoParquet keep the ids.
+    /// The sample drawing's matrix is ADR 1660's table: DXF writes every object and keeps the curves and the vertices'
+    /// places, turns the parcel with a hole into another kind and loses M and the ids.
     #[test]
     fn the_sample_s_matrix_is_adr_1660_s_table() {
         use ExchangeFormat as F;
         use ExchangeState as S;
         let m = matrix(&ExchangeMatrix::default());
-        assert_eq!(m.checks.len(), 6);
+        assert_eq!(m.checks.len(), 1);
         assert_eq!(
             m.rows.iter().map(|r| r.aspect.as_str()).collect::<Vec<_>>(),
             EXCHANGE_ASPECTS
         );
-        for f in [F::Gpkg, F::Parquet, F::Fgb, F::Gml, F::Shp] {
-            assert_eq!(state(&m, "objects", f), S::Lost, "{f:?}");
-        }
-        assert_eq!(state(&m, "objects", F::Dxf), S::Kept);
-        for f in F::ALL {
-            assert_eq!(state(&m, "kinds", f), S::Converted, "{f:?}");
-        }
-        for (f, chorded) in [
-            (F::Gpkg, false),
-            (F::Parquet, true),
-            (F::Fgb, false),
-            (F::Gml, false),
-            (F::Shp, true),
-            (F::Dxf, false),
+        for (aspect, meant) in [
+            ("objects", S::Kept),
+            ("kinds", S::Converted),
+            ("curves", S::Kept),
+            ("m", S::Lost),
+            ("identity", S::Lost),
+            ("position", S::Kept),
         ] {
-            assert_eq!(state(&m, "curves", f) == S::Approximated, chorded, "{f:?}");
-        }
-        for (f, lost) in [
-            (F::Gpkg, false),
-            (F::Parquet, true),
-            (F::Fgb, false),
-            (F::Gml, true),
-            (F::Shp, false),
-            (F::Dxf, true),
-        ] {
-            assert_eq!(state(&m, "m", f) == S::Lost, lost, "{f:?}");
-        }
-        for (f, lost) in [
-            (F::Gpkg, false),
-            (F::Parquet, false),
-            (F::Fgb, true),
-            (F::Gml, true),
-            (F::Shp, true),
-            (F::Dxf, true),
-        ] {
-            assert_eq!(state(&m, "identity", f) == S::Lost, lost, "{f:?}");
-        }
-        // Within the tolerance everywhere: the vertices kept.
-        for f in F::ALL {
-            assert_eq!(state(&m, "position", f), S::Kept, "{f:?}");
+            assert_eq!(state(&m, aspect, F::Dxf), meant, "{aspect}");
         }
     }
 
@@ -329,12 +291,12 @@ mod tests {
     fn formats_asked_once_and_refusals_under_their_path() {
         use ExchangeFormat as F;
         let m = matrix(&ExchangeMatrix {
-            formats: vec![F::Dxf, F::Gpkg, F::Dxf],
+            formats: vec![F::Dxf, F::Dxf],
             ..Default::default()
         });
         assert_eq!(
             m.checks.iter().map(|c| c.format).collect::<Vec<_>>(),
-            [F::Dxf, F::Gpkg]
+            [F::Dxf]
         );
         let bad = ExchangeMatrix {
             tolerance: Some(0.0),

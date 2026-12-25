@@ -1,26 +1,19 @@
 //! Paketle (`file.package`, docs/adr/0506): the project with the files it uses, in one folder. The plan walks the
-//! drawing's snapshot for every linked file (bound GeoPackages, linked images and rasters with their world files,
-//! point cloud files, linked tables, attachments), names each copy once under `veri/`, rewrites the links to the
-//! copies and encodes the project file; the write copies the files into a temporary folder, reads each back against
-//! its SHA-256, writes the project file whole and renames the folder into place. Missing files, databases and
-//! addresses stay as they are, each said.
+//! drawing's snapshot for every linked file (linked images and rasters with their world files, point cloud files, linked
+//! tables, attachments), names each copy once under `veri/`, rewrites the links to the copies and encodes the project
+//! file; the write copies the files into a temporary folder, reads each back against its SHA-256, writes the project
+//! file whole and renames the folder into place. Missing files and addresses stay as they are, each said.
 //!
 //! External references' sources go too (docs/adr/0350 §4), byte for byte so their digests hold; linked images and
 //! rasters, and the sources, are looked for with the project's search paths (`links::find_in`). A text style drawn in a
-//! substitute face is said as left out; KentOS's own faces come with it. The project's data profiles and mappings
-//! (`profiller/` beside the project file) are copied byte for byte under the same name (docs/adr/0558). `paket.json`
-//! lists all of it.
+//! substitute face is said as left out; KentOS's own faces come with it. `paket.json` lists all of it. `leaveOut` keeps
+//! an object's files or an external reference's source out (docs/adr/0596 §3, `package_leave`).
 //!
-//! How the bound sources go is asked (docs/adr/0596): GeoPackages and database tables each copied, kept as linked or
-//! embedded (the link removed in the package's project); a database table is copied as a GeoPackage of the rows its link
-//! reads (`package_sources`). `leaveOut` keeps a link (its layer emptied in the package), an object's files or an
-//! external reference's source out.
+//! A layer of an earlier project bound to a GeoPackage or a database keeps its link as the file says it: its source is
+//! not read, not copied and is said as left.
 //!
-//! Asked (`exchange`, docs/adr/2780), the package's objects go in open formats too, made and tried back in the scratch
-//! folder (`package_exchange`) and copied into `devir/` like the rest; their matrix in the answer and `paket.json`.
-//!
-//! Data layers (docs/adr/9338, `package_data`): a GeoPackage copied under `veri/` or kept, a database table copied as a
-//! GeoPackage or kept; their rows, read from the sources, go into the open files.
+//! Asked (`exchange`, docs/adr/2780), the package's objects go in DXF too, made and tried back in the scratch folder
+//! (`package_exchange`) and copied into `devir/` like the rest; its matrix in the answer and `paket.json`.
 //!
 //! The grids the project names (docs/adr/3180: the datum choices' NTv2 grids, the heights' geoid model, the survey
 //! campaigns' velocity grids) go from the device's grid library into `izgaralar/` under their SHA-256, their notes
@@ -32,9 +25,9 @@ use std::path::{Path, PathBuf};
 
 use kentos_commands::encoding::{sha256_hex, sha256_reader_hex};
 use kentos_commands::{
-    CommandWarning, DocumentSnapshotV2, FontMatch, FontsReport, LeftWhy, MAPPING_SUFFIX,
-    MAX_PACKAGE_NAME, PROFILE_FOLDER, PROFILE_SUFFIX, PackageEmbedded, PackageLeft, PackageProject,
-    PackageWay, PackagedFile, PackagedKind, ProjectPackaged, SourceKind, SourceLink, codes,
+    CommandWarning, DocumentSnapshotV2, FontMatch, FontsReport, LeftWhy, MAX_PACKAGE_NAME,
+    PackageLeft, PackageProject, PackageWay, PackagedFile, PackagedKind, ProjectPackaged,
+    SourceKind, codes,
 };
 use kentos_domain::Document;
 use kentos_native_application::links::find_in;
@@ -42,7 +35,7 @@ use serde_json::Value;
 
 use crate::file_commands::Refused;
 use crate::files;
-use crate::package_sources::{Leave, Scratch, copy_database};
+use crate::package_leave::{Leave, Scratch};
 
 /// The folder the copies go into, in the package.
 const DATA: &str = "veri";
@@ -79,7 +72,7 @@ pub struct Planned {
     manifest: Vec<u8>,
     /// Each copy: the file it is copied from and its path in the package.
     copies: Vec<(PathBuf, String)>,
-    /// The database tables' copies, written for the plan; removed with it (docs/adr/0596 §2).
+    /// The open files, made for the plan; removed with it (docs/adr/2780).
     _scratch: Option<Scratch>,
 }
 
@@ -97,8 +90,6 @@ pub(crate) struct Copies {
     /// Names taken in `veri/`, folded to lower case (a case-insensitive disk keeps them apart too).
     names: BTreeSet<String>,
     list: Vec<(PathBuf, String, PackagedKind, u32)>,
-    /// A database table's copy (its path in the package) → the database's address, the table and its rows.
-    pub(crate) databases: BTreeMap<String, (String, String, u64)>,
     /// An open file made for the package (its path in it, docs/adr/2780) → the command that wrote it.
     made: BTreeMap<String, String>,
 }
@@ -272,7 +263,7 @@ pub fn plan(doc: &Document, input: &PackageProject) -> Result<Planned, Refused> 
     plan_reading(doc, input, true)
 }
 
-/// [`plan`]; `read`: whether database tables are read for their copies (a validate does not, docs/adr/0596 §2).
+/// [`plan`]; `read`: whether the open files are made (a validate makes none, docs/adr/2780).
 pub fn plan_reading(
     doc: &Document,
     input: &PackageProject,
@@ -306,14 +297,26 @@ fn plan_at(
         Some(f) => Some(PathBuf::from(f)),
         None => None,
     };
-    // What is left out (docs/adr/0596 §3): the links' layers emptied in a copy of the drawing.
+    // A bound layer's source is never read here: only its link, kept as it is.
+    for (way, at) in [
+        (input.geopackages, "geopackages"),
+        (input.databases, "databases"),
+    ] {
+        if way.is_some_and(|w| w != PackageWay::Keep) {
+            return Err(refuse(
+                codes::INVALID_INPUT,
+                "Bağlı katmanın kaynağını (GeoPackage, veritabanı) pakete kopyalamak ya da gömmek desteklenmiyor: \
+                 bağ olduğu gibi kalır. Alanı vermeyin ya da keep verin.",
+                at,
+            ));
+        }
+    }
+    // What is left out (docs/adr/0596 §3).
     let leave = Leave::read(doc, &input.leave_out)?;
-    // The open files' question (docs/adr/2780): its tolerance and layers, before any source is read.
+    // The open files' question (docs/adr/2780): its tolerance and layers, before anything is made.
     if let Some(ask) = &input.exchange {
         crate::package_exchange::asked(doc, ask)?;
     }
-    let emptied = leave.emptied(doc);
-    let doc = emptied.as_ref().unwrap_or(doc);
     let snapshot = doc.to_snapshot_v2();
     let mut value = serde_json::to_value(&snapshot)
         .map_err(|e| refuse(codes::FILE_UNWRITABLE, e.to_string(), "path"))?;
@@ -380,174 +383,23 @@ fn plan_at(
             }
         }
     }
-    // Bound layers' sources (docs/adr/0596 §1): copied, kept or embedded; the links left out go with their layers.
-    let links: Vec<SourceLink> = doc.settings().sources.clone();
-    let geopackages = input.geopackages.unwrap_or(PackageWay::Copy);
-    let databases = input.databases.unwrap_or(PackageWay::Keep);
-    // Links removed from the package's project, and links whose bases go (a database's copy has other row ids).
-    let mut gone: BTreeSet<String> = BTreeSet::new();
-    let mut rebased: BTreeSet<String> = BTreeSet::new();
-    let mut embedded: Vec<PackageEmbedded> = Vec::new();
-    let mut scratch: Option<Scratch> = None;
-    if let Some(Value::Array(sources)) = value.pointer_mut("/settings/sources") {
-        for (s, link) in sources.iter_mut().zip(&links) {
-            let id = link.id.clone();
-            if let Some(&objects) = leave.links.get(&id) {
-                left.push(PackageLeft {
-                    kind: PackagedKind::Source,
-                    path: link.path.clone(),
-                    why: LeftWhy::Excluded,
-                    at: id.clone(),
-                    objects: Some(objects),
-                });
-                gone.insert(id);
-                continue;
-            }
-            let database = link.kind == SourceKind::Postgis;
-            let embed = PackageEmbedded {
-                at: id.clone(),
-                layer: link.layer.clone(),
-                path: link.path.clone(),
-                table: link.table.clone(),
-                objects: u32::try_from(doc.by_layer_with_uids(&link.layer).count())
-                    .unwrap_or(u32::MAX),
-            };
-            match (if database { databases } else { geopackages }, database) {
-                (PackageWay::Embed, _) => {
-                    embedded.push(embed);
-                    gone.insert(id);
-                }
-                (PackageWay::Keep, _) => left.push(PackageLeft {
-                    kind: PackagedKind::Source,
-                    path: link.path.clone(),
-                    why: if database {
-                        LeftWhy::Database
-                    } else {
-                        LeftWhy::Kept
-                    },
-                    at: id,
-                    objects: None,
-                }),
-                (PackageWay::Copy, true) => {
-                    if !read {
-                        continue;
-                    }
-                    if scratch.is_none() {
-                        scratch = Some(Scratch::new()?);
-                    }
-                    let dir = scratch.as_ref().map(|d| d.0.clone()).unwrap_or_default();
-                    let Some(copy) = copy_database(doc, link, &dir)? else {
-                        // No row to copy: the layer, empty, is the offline state.
-                        embedded.push(embed);
-                        gone.insert(id);
-                        continue;
-                    };
-                    let rel = copies.take(&copy.file, PackagedKind::Source);
-                    copies.databases.insert(
-                        rel.clone(),
-                        (link.path.clone(), link.table.clone(), copy.rows),
-                    );
-                    let abs = rel.split('/').fold(target.clone(), |p, part| p.join(part));
-                    s["kind"] = Value::String("geopackage".into());
-                    s["path"] = Value::String(abs.display().to_string());
-                    s["relative"] = Value::String(rel);
-                    s["table"] = Value::String(copy.table);
-                    s["revision"] = Value::String(copy.sha256);
-                    match doc.settings().srid {
-                        0 => {
-                            if let Some(m) = s.as_object_mut() {
-                                m.remove("srid");
-                            }
-                        }
-                        srid => s["srid"] = Value::from(srid),
-                    }
-                    rebased.insert(id);
-                }
-                (PackageWay::Copy, false) => {
-                    let relative = s.get("relative").and_then(Value::as_str).map(str::to_owned);
-                    let found = find_in(&link.path, relative.as_deref(), from_ref, &[]).at;
-                    let Some(at) = found else {
-                        left.push(PackageLeft {
-                            kind: PackagedKind::Source,
-                            path: link.path.clone(),
-                            why: LeftWhy::Missing,
-                            at: id,
-                            objects: None,
-                        });
-                        continue;
-                    };
-                    let rel = copies.take(&at, PackagedKind::Source);
-                    let abs = rel.split('/').fold(target.clone(), |p, part| p.join(part));
-                    s["path"] = Value::String(abs.display().to_string());
-                    s["relative"] = Value::String(rel);
-                }
-            }
-        }
-        sources.retain(|s| {
-            !s.get("id")
-                .and_then(Value::as_str)
-                .is_some_and(|id| gone.contains(id))
+    // The links of bound layers in earlier projects, kept as they are and said.
+    for link in &doc.settings().sources {
+        left.push(PackageLeft {
+            kind: PackagedKind::Source,
+            path: link.path.clone(),
+            why: if link.kind == SourceKind::Postgis {
+                LeftWhy::Database
+            } else {
+                LeftWhy::Kept
+            },
+            at: link.id.clone(),
+            objects: None,
         });
     }
-    if let Some(Value::Array(bases)) = value.pointer_mut("/settings/sourceBases") {
-        bases.retain(|b| {
-            !b.get("source")
-                .and_then(Value::as_str)
-                .is_some_and(|id| gone.contains(id) || rebased.contains(id))
-        });
+    if let Some(Value::Array(layers)) = value.get("layers") {
+        data_links(layers, &mut left);
     }
-    // Data layers' sources (docs/adr/9338): a GeoPackage copied under veri/ or kept, a database table copied as a
-    // GeoPackage or kept, each said.
-    if let Some(Value::Array(layers)) = value.get_mut("layers") {
-        let ways = crate::package_data::Ways {
-            geopackages,
-            databases,
-            from: from_ref,
-            target: &target,
-            read,
-        };
-        let mut out = crate::package_data::Planned {
-            copies: &mut copies,
-            left: &mut left,
-            scratch: &mut scratch,
-        };
-        crate::package_data::plan_layers(doc, layers, &ways, &mut out)?;
-    }
-    // A map work item's file (docs/adr/1201 §2): copied, its link the copy, found as a source's is (its relative path,
-    // the search paths); a file a raster also shows is copied once.
-    if let Some(Value::Array(items)) = value.pointer_mut("/settings/mapWork/items") {
-        for item in items.iter_mut() {
-            let id = item
-                .get("id")
-                .and_then(Value::as_str)
-                .unwrap_or_default()
-                .to_owned();
-            let Some(f) = item.get_mut("file").filter(|f| f.is_object()) else {
-                continue;
-            };
-            let path = f
-                .get("path")
-                .and_then(Value::as_str)
-                .unwrap_or_default()
-                .to_owned();
-            let relative = f.get("relative").and_then(Value::as_str).map(str::to_owned);
-            let Some(at) = find_in(&path, relative.as_deref(), from_ref, &search).at else {
-                left.push(PackageLeft {
-                    kind: PackagedKind::WorkFile,
-                    path,
-                    why: LeftWhy::Missing,
-                    at: id,
-                    objects: None,
-                });
-                continue;
-            };
-            let rel = copies.take(&at, PackagedKind::WorkFile);
-            let abs = rel.split('/').fold(target.clone(), |p, part| p.join(part));
-            f["path"] = Value::String(abs.display().to_string());
-            f["relative"] = Value::String(rel);
-        }
-    }
-    profile_files(from_ref, &mut copies, &mut left);
     grid_files(
         &value,
         kentos_native_application::crs_models::device_dir().as_deref(),
@@ -584,17 +436,13 @@ fn plan_at(
     // The open files (docs/adr/2780): the package's objects (what is left out stays out) in each format asked, made and
     // tried back in the scratch folder, then copied like every other file. A validate makes none.
     let mut exchange = None;
+    let mut scratch: Option<Scratch> = None;
     if let (Some(ask), true) = (&input.exchange, read) {
-        if scratch.is_none() {
-            scratch = Some(Scratch::new()?);
-        }
-        let dir = scratch.as_ref().map(|d| d.0.clone()).unwrap_or_default();
+        let dir = scratch.insert(Scratch::new()?).0.clone();
         let stem = Path::new(&name)
             .file_stem()
             .map_or_else(|| "proje".to_owned(), |s| s.to_string_lossy().into_owned());
-        // The data layers' rows from their sources (docs/adr/9338): what the map shows of them is in the open files too.
-        let open = crate::package_data::with_rows(doc)?;
-        let made = crate::package_exchange::make(open.as_ref().unwrap_or(doc), ask, &dir, &stem)?;
+        let made = crate::package_exchange::make(doc, ask, &dir, &stem)?;
         for (file, rel, command) in made.files {
             copies.made.insert(rel.clone(), command);
             copies.list.push((file, rel, PackagedKind::Exchange, 0));
@@ -614,13 +462,12 @@ fn plan_at(
             )
         })?;
         bytes += size;
-        let database = copies.databases.get(rel);
         // A copy names the file it came from; an open file made for the package, the command that wrote it.
-        let source = match (database, copies.made.get(rel)) {
-            (Some(d), _) => d.0.clone(),
-            (None, Some(command)) => command.clone(),
-            (None, None) => from.display().to_string(),
-        };
+        let source = copies
+            .made
+            .get(rel)
+            .cloned()
+            .unwrap_or_else(|| from.display().to_string());
         files_out.push(PackagedFile {
             path: rel.clone(),
             from: source,
@@ -628,8 +475,8 @@ fn plan_at(
             bytes: size,
             sha256: sha,
             links: *links,
-            table: database.map(|d| d.1.clone()),
-            rows: database.map(|d| d.2),
+            table: None,
+            rows: None,
         });
         planned.push((from.clone(), rel.clone()));
     }
@@ -673,7 +520,6 @@ fn plan_at(
         &project_sha256,
         &files_out,
         &left,
-        &embedded,
         &fonts.faces,
         &resources,
         exchange.as_ref(),
@@ -687,7 +533,7 @@ fn plan_at(
             project_sha256,
             files: files_out,
             left,
-            embedded,
+            embedded: Vec::new(),
             manifest: target.join(MANIFEST).display().to_string(),
             manifest_sha256: sha256_hex(&manifest),
             faces: fonts.faces,
@@ -705,47 +551,33 @@ fn plan_at(
     })
 }
 
-/// The project's profiles and mappings (`profiller/<ad>.profil.json`, `<ad>.eslem.json` beside the project file,
-/// docs/adr/0558): each copied byte for byte as `profiller/<same name>`, where the commands look beside the project file
-/// of the package; in the folder's order of names. A file that cannot be opened is left out, said. Nothing is looked for
-/// when the project file's folder is not known.
-fn profile_files(from: Option<&Path>, copies: &mut Copies, left: &mut Vec<PackageLeft>) {
-    let Some(dir) = from.map(|f| f.join(PROFILE_FOLDER)) else {
-        return;
-    };
-    let Ok(read) = fs::read_dir(&dir) else {
-        return;
-    };
-    let mut found: Vec<(String, PathBuf, PackagedKind)> = read
-        .flatten()
-        .filter_map(|e| {
-            let name = e.file_name().to_string_lossy().into_owned();
-            let kind = if name.len() > PROFILE_SUFFIX.len() && name.ends_with(PROFILE_SUFFIX) {
-                PackagedKind::Profile
-            } else if name.len() > MAPPING_SUFFIX.len() && name.ends_with(MAPPING_SUFFIX) {
-                PackagedKind::Mapping
-            } else {
-                return None;
-            };
-            let path = e.path();
-            path.is_file().then_some((name, path, kind))
-        })
-        .collect();
-    found.sort_by(|a, b| a.0.cmp(&b.0));
-    for (name, path, kind) in found {
-        if fs::File::open(&path).is_err() {
-            left.push(PackageLeft {
-                kind,
-                path: path.display().to_string(),
-                why: LeftWhy::Unreadable,
-                at: format!("{PROFILE_FOLDER}:{name}"),
-                objects: None,
-            });
-            continue;
+/// Each data layer of an earlier project in the snapshot's tree (groups' `children` inside): its link stays in the
+/// project file and is said, a GeoPackage as kept, a database as the database it is.
+fn data_links(layers: &[Value], left: &mut Vec<PackageLeft>) {
+    for node in layers {
+        if let Some(Value::Array(children)) = node.get("children") {
+            data_links(children, left);
         }
-        copies
-            .list
-            .push((path, format!("{PROFILE_FOLDER}/{name}"), kind, 0));
+        let Some(data) = node.get("data").filter(|d| d.is_object()) else {
+            continue;
+        };
+        let text = |v: &Value, key: &str| {
+            v.get(key)
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_owned()
+        };
+        left.push(PackageLeft {
+            kind: PackagedKind::Source,
+            path: text(data, "address"),
+            why: if text(data, "driver") == "gpkg" {
+                LeftWhy::Kept
+            } else {
+                LeftWhy::Database
+            },
+            at: format!("veri:{}", text(node, "id")),
+            objects: None,
+        });
     }
 }
 
@@ -849,7 +681,6 @@ fn manifest_of(
     sha256: &str,
     files: &[PackagedFile],
     left: &[PackageLeft],
-    embedded: &[PackageEmbedded],
     faces: &[kentos_commands::DrawingFont],
     resources: &[kentos_commands::PackageResource],
     exchange: Option<&kentos_commands::ExchangeMatrixed>,
@@ -864,10 +695,6 @@ fn manifest_of(
     // The resources' report (docs/adr/1111 §1), only when there are any: a package of none keeps its manifest.
     if !resources.is_empty() {
         manifest["resources"] = serde_json::json!(resources);
-    }
-    // The links embedded (docs/adr/0596 §1), only when there are any: a package of none keeps its manifest.
-    if !embedded.is_empty() {
-        manifest["embedded"] = serde_json::json!(embedded);
     }
     // The open files' matrix and checks (docs/adr/2780), only when asked.
     if let Some(m) = exchange {
@@ -1082,7 +909,7 @@ fn write_at(
         {
             stop()?;
             let to = rel.split('/').fold(temp.clone(), |p, part| p.join(part));
-            // `veri/` and `profiller/`: each folder is made by its first copy.
+            // `veri/`, `devir/`, `izgaralar/`: each folder is made by its first copy.
             if let Some(folder) = to.parent() {
                 fs::create_dir_all(folder)
                     .map_err(|e| fail(format!("{} açılamadı: {e}", folder.display())))?;
@@ -1145,16 +972,16 @@ mod tests {
     fn names_are_taken_once_each() {
         let mut c = Copies::default();
         assert_eq!(
-            c.take(Path::new("/a/kadastro.gpkg"), PackagedKind::Source),
-            "veri/kadastro.gpkg"
+            c.take(Path::new("/a/cephe.png"), PackagedKind::Picture),
+            "veri/cephe.png"
         );
         assert_eq!(
-            c.take(Path::new("/b/KADASTRO.gpkg"), PackagedKind::Source),
-            "veri/KADASTRO-2.gpkg"
+            c.take(Path::new("/b/CEPHE.png"), PackagedKind::Picture),
+            "veri/CEPHE-2.png"
         );
         assert_eq!(
-            c.take(Path::new("/a/kadastro.gpkg"), PackagedKind::Source),
-            "veri/kadastro.gpkg"
+            c.take(Path::new("/a/cephe.png"), PackagedKind::Picture),
+            "veri/cephe.png"
         );
         assert_eq!(c.list[0].3, 2);
         assert_eq!(

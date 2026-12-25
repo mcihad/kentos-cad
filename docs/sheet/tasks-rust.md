@@ -1,6 +1,6 @@
 # Rust görevi: pafta çekirdeği, WASM, sunucu ve masaüstü
 
-Bağlayıcı belge: [ADR 0164](../adr/0164-sheet-layouts.md) (dalda `design.md`). Bağlama kuralları: [integration.md](integration.md). Bu
+Bağlayıcı belge: [ADR 0164](../adr/pafta-yazdirma.md) (dalda `design.md`). Bağlama kuralları: [integration.md](integration.md). Bu
 dosya, Rust ajanının işini sırasıyla ve kabul ölçütleriyle verir. Tasarımdan sapmak gerekirse
 §Sapmalar'a gerekçesiyle yazılır.
 

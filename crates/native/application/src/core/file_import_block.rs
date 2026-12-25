@@ -1,4 +1,4 @@
-//! `file.import.block` v1 (docs/adr/0316 §3; plan/cad.md CAD-BLOCK-07): blocks from a drawing file as one undo step
+//! `file.import.block` v1 (docs/adr/0316 §3): blocks from a drawing file as one undo step
 //! “Dosyadan blok: ad.kcad”, the semantic API of Çizimler arası alışveriş's block works (docs/adr/0193 §2, §3):
 //!
 //! - `drawing`: the file's objects but pictures and tables as one block (Dosyadan blok ekle), its base the lower

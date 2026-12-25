@@ -127,7 +127,7 @@ fn the_plan_s_building_height_and_storey_count_typed_in_the_settings_are_not_pas
             (PlanNoteKey::Storeys, 1.0)
         ]
     );
-    let facts = kentos_processing::audit_facts::building::measure(doc).normalized();
+    let facts = kentos_standards::audit_facts::building::measure(doc).normalized();
     let keys: Vec<&str> = facts.plan_notes.iter().map(|n| n.key.as_str()).collect();
     assert_eq!(keys, ["buildingHeight", "storeys"]);
 
@@ -448,7 +448,7 @@ fn the_plan_s_subasman_notes_come_before_4_1_yyy() {
     plinth_notes(&mut app, &[(PlanNoteKey::PlinthMost, "2,40")]);
     assert!(app.project.is_none(), "saved");
     let doc = &app.document.as_ref().expect("a drawing").model;
-    let facts = kentos_processing::audit_facts::building::measure(doc).normalized();
+    let facts = kentos_standards::audit_facts::building::measure(doc).normalized();
     let keys: Vec<(&str, f64)> = facts
         .plan_notes
         .iter()

@@ -1,60 +1,7 @@
 //! The demo extension, Vitrin (samples/eklenti-vitrini), and what it shows (docs/adr/8057 §11–§24): its tab, the
-//! form's and the model's pins, another extension's tool, an audit's findings, a blueprint installed, a panel.
+//! form's and the model's pins, an audit's findings, a blueprint installed, a panel.
 
 use super::*;
-
-#[test]
-fn a_tool_the_desktop_would_not_make_is_refused_before_kur() {
-    // plan/eklenti.md ADIM 19, "tanımın kurulumda tam denetimi": the package's own check reads the descriptor's format,
-    // version and id; a parameter Python cannot name (`class`) passed it, the install said "kuruldu" and the tool was
-    // found out only when it was listed, in a log line. The review now asks the desktop's own tool check
-    // (`kentos_processing::external::from_descriptor`) and says it before Kur.
-    let root =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/extensions/v1/ornek-imar");
-    let mut files = kentos_extension_host::store::read_files(&root).unwrap();
-    let mut tool: serde_json::Value =
-        serde_json::from_slice(&files["tools/taks.tool.json"]).unwrap();
-    tool["parameters"][0]["name"] = serde_json::json!("class");
-    files.insert(
-        "tools/taks.tool.json".into(),
-        serde_json::to_vec_pretty(&tool).unwrap(),
-    );
-    let bytes = kentos_extensions::pack(&files, &Limits::default())
-        .unwrap_or_else(|p| panic!("the package's own check passes it: {p:#?}"))
-        .bytes;
-    let dir = temp("arac-tanimi");
-    // Not `app`: its extensions_changed writes the process's functions, which other tests read.
-    let (mut gis, _) = App::boot(None);
-    gis.program = Some(Module::Gis);
-    gis.extensions = Extensions::open(&dir, false).0;
-    gis.open_extensions();
-    let _ = gis.extensions_event(Event::Picked(Some(("imar.kek".to_owned(), bytes.clone()))));
-    let review = gis.extensions.review.as_ref().expect("reviewed");
-    let problem = review
-        .review
-        .inspection
-        .problems
-        .iter()
-        .find(|p| p.code == "tool_descriptor")
-        .unwrap_or_else(|| panic!("{:#?}", review.review.inspection.problems));
-    assert_eq!(problem.file.as_deref(), Some("tools/taks.tool.json"));
-    assert!(
-        problem.message.contains("“taks” aracı") && problem.message.contains("class"),
-        "{}",
-        problem.message
-    );
-    assert!(!review.review.installable, "not installable");
-    // Installing the bytes anyway (another way in) is refused the same.
-    let registry = gis.extensions.registry.as_mut().expect("a registry");
-    let source = kentos_extension_host::store::Source {
-        kind: kentos_extension_host::store::SourceKind::File,
-        location: "imar.kek".to_owned(),
-    };
-    let refused = registry
-        .install(&bytes, &source, &kentos_extension_host::Choice::default())
-        .expect_err("refused");
-    assert_eq!(refused[0].code, "tool_descriptor");
-}
 
 /// The demo extension's version, as its manifest says (the tests follow its releases).
 fn vitrin_version() -> String {
@@ -84,7 +31,7 @@ fn the_demo_extension_installs_with_every_contribution_on_its_tab() {
     // samples/eklenti-vitrini: the extension every demo uses (the owner, 14 November 2026). The review asks the
     // desktop's own tool check (its TAKS tool passes), and its tab shows each of its Python contributions.
     let dir = temp("vitrin");
-    let mut gis = app(&dir, Some(Module::Gis));
+    let mut gis = app(&dir);
     install(&mut gis, "vitrin.kek", vitrin_package());
     let tab = gis
         .extension_tabs()
@@ -119,61 +66,6 @@ fn the_demo_extension_installs_with_every_contribution_on_its_tab() {
 }
 
 #[test]
-fn an_extension_runs_another_extensions_tool_only_when_it_depends_on_it() {
-    // PY-RUN-15 (docs/adr/8057 §16): through the broker an extension's code may run its own tools and those of the
-    // extensions its manifest depends on; another's is refused with what to write.
-    let dir = temp("eklentiden-eklentiye");
-    let mut gis = app(&dir, Some(Module::Gis));
-    install(&mut gis, "vitrin.kek", vitrin_package());
-    let run = |tool: &str| {
-        serde_json::json!({
-            "command": "cad.processing.run",
-            "input": { "tool": tool, "parameters": {} },
-            "op": "execute",
-        })
-    };
-    let taks = run("ext.tr.ornek.vitrin.taks");
-    // MEBİS without the dependency: refused, saying where to declare it.
-    install(
-        &mut gis,
-        "mebis.kek",
-        package("mebis", |m| {
-            m["dependencies"]["extensions"] = serde_json::json!([]);
-        }),
-    );
-    let why = gis.calls_refused("tr.ornek.mebis", &taks).expect("refused");
-    assert!(
-        why.contains("“tr.ornek.vitrin”") && why.contains("dependencies.extensions"),
-        "{why}"
-    );
-    // Its own tools and calls that run no extension's tool pass.
-    assert_eq!(gis.calls_refused("tr.ornek.vitrin", &taks), None);
-    assert_eq!(
-        gis.calls_refused("tr.ornek.mebis", &run("attributes.calculate")),
-        None
-    );
-    let entities = serde_json::json!({ "command": "cad.entities.set", "input": {} });
-    assert_eq!(gis.calls_refused("tr.ornek.mebis", &entities), None);
-    // With the dependency declared (the registry keeps Vitrin installed, enabled and of a fitting version): it runs.
-    let _ = gis.extensions_event(Event::Remove("tr.ornek.mebis".into()));
-    install(
-        &mut gis,
-        "mebis.kek",
-        package("mebis", |m| {
-            m["dependencies"]["extensions"] =
-                serde_json::json!([{ "id": "tr.ornek.vitrin", "version": ">=1.0" }]);
-        }),
-    );
-    assert_eq!(gis.calls_refused("tr.ornek.mebis", &taks), None);
-    let batch = serde_json::json!({
-        "command": "cad.processing.batch",
-        "input": { "tool": "ext.tr.ornek.vitrin.taks", "rows": [] },
-    });
-    assert_eq!(gis.calls_refused("tr.ornek.mebis", &batch), None);
-    let _ = std::fs::remove_dir_all(&dir);
-}
-
-#[test]
 fn an_audit_rules_findings_are_listed_shown_and_fixed_as_one_step() {
     // docs/adr/8057 §17 (plan ADIM 20): the rule's answer read into Eklenti denetimi; Göster selects the object, Düzelt
     // writes the rule's fix as one undo step named by it; a fix of an extension not allowed to write is refused.
@@ -181,7 +73,6 @@ fn an_audit_rules_findings_are_listed_shown_and_fixed_as_one_step() {
     const VITRIN: &str = "tr.ornek.vitrin";
     let dir = temp("denetim");
     let mut gis = crate::files_testing::app_with_parcels();
-    gis.program = Some(Module::Gis);
     gis.extensions = Extensions::open(&dir, false).0;
     gis.extensions_changed();
     install(&mut gis, "vitrin.kek", vitrin_package());
@@ -239,10 +130,10 @@ fn an_audit_rules_findings_are_listed_shown_and_fixed_as_one_step() {
         started: std::time::Instant::now(),
     });
     let model = &gis.document.as_ref().unwrap().model;
-    let facts = kentos_processing::audit_job::facts_of(model, &|| false).expect("the facts");
+    let facts = kentos_standards::audit_job::facts_of(model, &|| false).expect("the facts");
     let read = AuditRead {
         cut: false,
-        drawing: kentos_processing::audit_job::drawing_stamp(model),
+        drawing: kentos_standards::audit_job::drawing_stamp(model),
         facts: kentos_commands::audit_job::digest_of(&facts),
     };
     gis.ext_audit_done(AuditDone {
@@ -321,7 +212,7 @@ fn a_blueprint_installs_with_every_contribution_and_passes_the_desktops_own_chec
         name: "Mezarlık bilgi".into(),
         summary: "Mezarlık adalarını ve mezar yerlerini yönetir.".into(),
         vertical: true,
-        module: kentos_extensions::manifest::Module::Cbs,
+        module: kentos_extensions::manifest::Module::Mimari,
         contributions: Contribution::ALL.to_vec(),
     })
     .unwrap();
@@ -333,7 +224,7 @@ fn a_blueprint_installs_with_every_contribution_and_passes_the_desktops_own_chec
         .unwrap_or_else(|p| panic!("{p:#?}"))
         .bytes;
     let dir = temp("iskelet");
-    let mut gis = app(&dir, Some(Module::Gis));
+    let mut gis = app(&dir);
     install(&mut gis, "iskelet.kek", bytes);
     let tab = gis
         .extension_tabs()
@@ -348,23 +239,10 @@ fn a_blueprint_installs_with_every_contribution_and_passes_the_desktops_own_chec
         labels,
         [
             "Katman listesi",
-            "Alan özeti",
             "Adsız nesneler",
-            "Katmanları kur",
-            "Alan çiz",
+            "İşaret koy",
             "Nesne ara"
         ],
-        "with a schema, its command; the map tool draws into its layer (docs/adr/8057 §23)"
-    );
-    // Its portable form, bound to the schema's layer (docs/adr/8057 §112): a form among its parts.
-    let catalog = gis.ext_catalog();
-    assert!(
-        catalog["extensions"][0]["contributions"]
-            .as_array()
-            .is_some_and(|parts| parts
-                .iter()
-                .any(|p| p["kind"] == "form" && p["id"] == "ext.tr.belediye.mezarlik-bilgi.alan")),
-        "{catalog:#}"
     );
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -377,7 +255,7 @@ fn an_extensions_panel_opens_in_the_dock_and_its_table_takes_its_commands_rows()
     use super::panels::{PanelEvent, PanelOrigin};
 
     let dir = temp("panel");
-    let mut gis = app(&dir, Some(Module::Gis));
+    let mut gis = app(&dir);
     install(&mut gis, "vitrin.kek", vitrin_package());
     let tab = gis
         .extension_tabs()
@@ -469,7 +347,7 @@ fn a_panels_pickers_list_the_layers_fields_and_take_the_selection() {
     use super::panels::PanelEvent;
 
     let dir = temp("secici");
-    let mut gis = app(&dir, Some(Module::Gis));
+    let mut gis = app(&dir);
     install(&mut gis, "vitrin.kek", vitrin_package());
     let path =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/eklenti-vitrini/vitrin.kcad");
@@ -579,7 +457,6 @@ fn a_commands_progress_shows_in_its_notice_and_its_panel() {
     );
     let dir = temp("ilerleme");
     let mut gis = crate::files_testing::app_with_drawing();
-    gis.program = Some(Module::Gis);
     gis.extensions = Extensions::open(&dir, false).0;
     gis.extensions_changed();
     install(&mut gis, "vitrin.kek", vitrin_package());
@@ -683,7 +560,7 @@ fn a_panel_opens_on_its_side_and_a_moved_tab_stays() {
     use kentos_ui::widget::docking::{Event as Dock, Side, Slot, Target};
 
     let dir = temp("kenar");
-    let mut gis = app(&dir, Some(Module::Gis));
+    let mut gis = app(&dir);
     install(&mut gis, "vitrin.kek", vitrin_package());
     let side = |gis: &App| match gis.docks.slot(Panel::Extension) {
         Some(Slot::Docked(side, _)) => Some(side),
@@ -723,7 +600,7 @@ fn a_panels_card_shows_a_card_per_row() {
 
     const VITRIN: &str = "tr.ornek.vitrin";
     let dir = temp("kart");
-    let mut gis = app(&dir, Some(Module::Gis));
+    let mut gis = app(&dir);
     install(&mut gis, "vitrin.kek", vitrin_package());
     let _ = gis.extensions_event(Event::OpenPanel(VITRIN.into(), "parsel-paneli".into()));
     assert_eq!(
@@ -785,7 +662,7 @@ fn several_panels_stay_open_in_tabs_each_with_its_own() {
     const VITRIN: &str = "tr.ornek.vitrin";
     const MEBIS: &str = "tr.ornek.mebis";
     let dir = temp("paneller");
-    let mut gis = app(&dir, Some(Module::Gis));
+    let mut gis = app(&dir);
     install(&mut gis, "vitrin.kek", vitrin_package());
     install(
         &mut gis,
@@ -946,7 +823,7 @@ fn an_opened_panels_stack_takes_three_fifths_of_its_side() {
     use kentos_ui::widget::docking::{Event as Dock, Slot};
 
     let dir = temp("pay");
-    let mut gis = app(&dir, Some(Module::Gis));
+    let mut gis = app(&dir);
     install(&mut gis, "vitrin.kek", vitrin_package());
     let share = |gis: &App| -> (usize, f32) {
         let Some(Slot::Docked(side, index)) = gis.docks.slot(Panel::Extension) else {
@@ -999,7 +876,6 @@ fn a_disabled_extensions_panel_and_audit_fixes_go_with_it() {
     const VITRIN: &str = "tr.ornek.vitrin";
     let dir = temp("hayalet-panel");
     let mut gis = crate::files_testing::app_with_drawing();
-    gis.program = Some(Module::Gis);
     gis.extensions = Extensions::open(&dir, false).0;
     gis.extensions_changed();
     install(&mut gis, "vitrin.kek", vitrin_package());
@@ -1060,7 +936,7 @@ fn an_inputs_change_runs_its_command_and_waits_for_a_running_one() {
 
     const VITRIN: &str = "tr.ornek.vitrin";
     let dir = temp("degisince");
-    let mut gis = app(&dir, Some(Module::Gis));
+    let mut gis = app(&dir);
     install(&mut gis, "vitrin.kek", vitrin_package());
     let path =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/eklenti-vitrini/vitrin.kcad");
@@ -1128,13 +1004,11 @@ fn an_inputs_change_runs_its_command_and_waits_for_a_running_one() {
 }
 
 /// docs/adr/8057 §24: an item's `when` is checked as the window is drawn: MEBİS's grave tool waits for its layers
-/// (`layerSchema: mezar_parsel`) and says so; once a layer of that id is in the drawing it can be pressed. Its İşlemler
-/// tool's button reads the tool's own label.
+/// (`layerSchema: mezar_parsel`) and says so; once a layer of that id is in the drawing it can be pressed.
 #[test]
 fn an_items_when_holds_it_back_until_its_layer_is_there() {
     let root = temp("kosul");
     let mut gis = crate::files_testing::app_with_drawing();
-    gis.program = Some(Module::Gis);
     gis.extensions = Extensions::open(&root, false).0;
     gis.extensions_changed();
     // Without its dependency on a base extension the fixtures do not carry: it activates here.
@@ -1156,14 +1030,6 @@ fn an_items_when_holds_it_back_until_its_layer_is_there() {
         .find(|i| i.label == "Tekli mezar")
         .expect("the grave tool")
         .clone();
-    // An İşlemler tool's button reads its descriptor's label, not its id (real window, 14 November 2026).
-    let labels: Vec<&str> = tab
-        .panels
-        .iter()
-        .flat_map(|p| &p.items)
-        .map(|i| i.label.as_str())
-        .collect();
-    assert!(labels.contains(&"Ada bazlı doluluk"), "{labels:?}");
     let why = gis.item_when_why(&grave).expect("held back");
     assert!(why.contains("mezar_parsel"), "{why}");
     assert!(gis.item_on(&grave).is_none());
@@ -1192,7 +1058,7 @@ fn a_workshop_extension_reloads_without_closing_and_its_preview_says_what_the_us
     let base = temp("atolye");
     let root = base.join("eklentiler");
     std::fs::create_dir_all(&root).unwrap();
-    let mut gis = app(&root, Some(Module::Gis));
+    let mut gis = app(&root);
     let workshop = base.join("eklenti-atolyesi");
     let folder = workshop.join(VITRIN);
     // Vitrin's source, as the agent would have written it to its workshop.
@@ -1284,7 +1150,7 @@ fn a_workshop_extension_reloads_without_closing_and_its_preview_says_what_the_us
             .as_array()
             .unwrap()
             .iter()
-            .any(|c| c["id"] == "ext.tr.ornek.vitrin.taks"),
+            .any(|c| c["id"] == "ext.tr.ornek.vitrin.yapi-no"),
         "{preview:#}"
     );
     // A capability the user did not grant: not loaded, back to the review; the installed one as it was.
@@ -1315,7 +1181,7 @@ fn a_panels_command_changes_its_panel_as_it_runs() {
 
     const VITRIN: &str = "tr.ornek.vitrin";
     let dir = temp("panel-oturumu");
-    let mut gis = app(&dir, Some(Module::Gis));
+    let mut gis = app(&dir);
     install(&mut gis, "vitrin.kek", vitrin_package());
     let _ = gis.extensions_event(Event::OpenPanel(VITRIN.into(), "yapi-paneli".into()));
     // Ara pressed (Python is off in tests: the state its press leaves): its call waits for its launch.
@@ -1509,7 +1375,7 @@ fn a_layer_menus_command_gets_the_layer_it_was_run_on() {
 
     const VITRIN: &str = "tr.ornek.vitrin";
     let dir = temp("katman-menusu");
-    let mut gis = app(&dir, Some(Module::Gis));
+    let mut gis = app(&dir);
     install(&mut gis, "vitrin.kek", vitrin_package());
     let item = gis
         .extensions
@@ -1581,84 +1447,5 @@ fn a_layer_menus_command_gets_the_layer_it_was_run_on() {
     ));
     let sent = gis.extensions.test_last_invoke.clone().expect("its call");
     assert_eq!(sent["params"], json!({}), "{sent:#}");
-    let _ = std::fs::remove_dir_all(&dir);
-}
-
-/// docs/adr/8057 §46 (PY-RUN-14): Vitrin's Yapı tamponu runs KentOS's built-in Tampon through the broker, with the
-/// command's own rights: in a run that may write, the five buildings' buffers land on a new layer in the run's undo
-/// step; a run that may only read is refused the tool's write.
-#[test]
-fn an_extensions_command_runs_a_builtin_tool_with_its_own_rights() {
-    use serde_json::json;
-
-    // The desktop registers İşlemler's tools when it starts (lib.rs); a test does it itself.
-    kentos_processing::command::register_as("desktop");
-    const VITRIN: &str = "tr.ornek.vitrin";
-    fn find<'a>(
-        nodes: &'a [kentos_commands::LayerNode],
-        name: &str,
-    ) -> Option<&'a kentos_commands::LayerNode> {
-        nodes.iter().find_map(|n| {
-            (n.name == name)
-                .then_some(n)
-                .or_else(|| find(&n.children, name))
-        })
-    }
-    let buffer = json!({ "command": "cad.processing.run", "op": "execute", "input": {
-        "tool": "geometry.buffer",
-        "parameters": { "input": { "scope": "layer", "layerId": "yapi" }, "distance": 3,
-                        "layer": { "newName": "Yapı tamponu 3 m" } } } });
-    let open = |name: &str, write: bool| {
-        let dir = temp(name);
-        let mut gis = app(&dir, Some(Module::Gis));
-        install(&mut gis, "vitrin.kek", vitrin_package());
-        let path =
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/eklenti-vitrini/vitrin.kcad");
-        let snapshot =
-            kentos_kcad::decode(&std::fs::read(path).unwrap()).expect("the demo drawing");
-        gis.document = Some(crate::document::Document::from_v2(snapshot, None).expect("opens"));
-        let package = gis
-            .extensions
-            .registry
-            .as_ref()
-            .and_then(|r| r.package_dir(VITRIN))
-            .unwrap();
-        let _ = gis.extensions_event(Event::Launch(
-            VITRIN.into(),
-            "command".into(),
-            "yapi-tamponu".into(),
-            Ok(super::runner::Launch::for_test(
-                "/bin/sh".into(),
-                package,
-                "vitrin.logic:yapi_tamponu",
-                "Yapı tamponu",
-                write,
-            )),
-        ));
-        (dir, gis)
-    };
-    // May write: the buffers on a new layer, in the run's step (named after the command).
-    let (dir, mut gis) = open("yerlesik-arac", true);
-    let answer = gis
-        .ext_answer_for_test(VITRIN, "run", &buffer)
-        .expect("the tool ran");
-    assert_eq!(answer["status"], "completed", "{answer}");
-    let model = &gis.document.as_ref().unwrap().model;
-    let layer = find(model.layers().nodes(), "Yapı tamponu 3 m").expect("its new layer");
-    assert_eq!(
-        model.count(&layer.id),
-        5,
-        "a buffer for each of the five buildings"
-    );
-    let _ = std::fs::remove_dir_all(&dir);
-    // May only read: the tool's write is refused, nothing is written.
-    let (dir, mut gis) = open("yerlesik-arac-okur", false);
-    let refused = gis.ext_answer_for_test(VITRIN, "run", &buffer);
-    assert!(
-        matches!(&refused, Err(e) if e.code == "capability" && e.message.contains("document.write")),
-        "{refused:?}"
-    );
-    let model = &gis.document.as_ref().unwrap().model;
-    assert!(find(model.layers().nodes(), "Yapı tamponu 3 m").is_none());
     let _ = std::fs::remove_dir_all(&dir);
 }

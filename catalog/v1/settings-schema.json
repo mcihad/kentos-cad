@@ -18,19 +18,9 @@
       "description": "Tema, vurgu rengi, yazı tipi ve yazı boyutu."
     },
     {
-      "id": "display",
-      "title": "Gösterim",
-      "description": "Koordinatların yazılışı."
-    },
-    {
       "id": "keyboard",
       "title": "Klavye",
       "description": "Komutların kısayolları ve komut satırına yazılan takma adlar: kişinin, her programda aynı."
-    },
-    {
-      "id": "newProjects",
-      "title": "Yeni projeler",
-      "description": "Yeni projelerde önerilen başlangıç değerleri; açık projeyi değiştirmez."
     },
     {
       "id": "graphics",
@@ -40,12 +30,7 @@
     {
       "id": "project",
       "title": "Proje",
-      "description": "Projeyle kaydedilen ayarlar (.kcad, bulut revizyonu); tercihler onları değiştirmez."
-    },
-    {
-      "id": "cloud",
-      "title": "Bulut",
-      "description": "Projelerin saklandığı, paylaşıldığı KentOS sunucusu."
+      "description": "Projeyle kaydedilen ayarlar (.kcad); tercihler onları değiştirmez."
     }
   ],
   "settings": [
@@ -165,21 +150,6 @@
       "apply": "live"
     },
     {
-      "key": "drafting.drawZ",
-      "type": "boolean",
-      "default": false,
-      "scope": "user",
-      "hosts": [
-        "desktop"
-      ],
-      "version": 1,
-      "group": "drafting",
-      "title": "Z ile çiz",
-      "description": "Çizim araçları yeni nesneleri Z'li yazar: her köşe kenetlendiği noktanın Z'sini, kenet Z vermezse çalışma kotunu alır. Araçtaki Z seçeneği bu ayarı değiştirir ve program kapanınca da kalır. Veri katmanında katmanın geometri sütunu karar verir.",
-      "sensitive": false,
-      "apply": "live"
-    },
-    {
       "key": "drafting.cursorInput",
       "type": "boolean",
       "default": true,
@@ -280,22 +250,7 @@
       "version": 1,
       "group": "drafting",
       "title": "Seçimde bağlamsal sekme",
-      "description": "Bir nesne seçilince şeritte türünün sekmesi (Çizgi, Alan, Raster, Nokta bulutu…) eklenir; şerit başlangıç sekmesindeyse öne gelir, başka bir sekme açıksa o sekme yerinde kalır. Seçim kalkınca önceki sekmeye dönülür. Kapalıyken sekme yalnız gösterilir.",
-      "sensitive": false,
-      "apply": "live"
-    },
-    {
-      "key": "drafting.formOnCreate",
-      "type": "boolean",
-      "default": true,
-      "scope": "user",
-      "hosts": [
-        "desktop"
-      ],
-      "version": 1,
-      "group": "drafting",
-      "title": "Çizilen nesnenin formu",
-      "description": "Formu yayınlanmış bir katmana çizim aracıyla tek nesne çizilince formu açılır. Nesne çizilmiş kalır; formun Vazgeç'i yalnız kaydı bırakır.",
+      "description": "Bir nesne seçilince şeritte türünün sekmesi (Çizgi, Alan, Duvar…) eklenir; şerit başlangıç sekmesindeyse öne gelir, başka bir sekme açıksa o sekme yerinde kalır. Seçim kalkınca önceki sekmeye dönülür. Kapalıyken sekme yalnız gösterilir.",
       "sensitive": false,
       "apply": "live"
     },
@@ -341,80 +296,6 @@
       "group": "drafting",
       "title": "Nesne izleme",
       "description": "Bir kenet noktasının üzerinde kısa süre beklenince o noktadan yatay ve dikey kılavuzlar çıkar (Shift+F3).",
-      "sensitive": false,
-      "apply": "live"
-    },
-    {
-      "key": "drafting.topology",
-      "type": "boolean",
-      "default": false,
-      "scope": "session",
-      "hosts": [
-        "desktop"
-      ],
-      "version": 1,
-      "group": "drafting",
-      "title": "Topolojik düzenleme",
-      "description": "Tutamaçla taşınan köşe, kenar ortasından eklenen köşe ve biçimlenen yay, görünen ve kilitsiz katmanlardaki komşu nesnelerin ortak köşe ve kenarlarında da birlikte değişir.",
-      "sensitive": false,
-      "apply": "live"
-    },
-    {
-      "key": "drafting.topologyPoints",
-      "type": "boolean",
-      "default": false,
-      "scope": "session",
-      "hosts": [
-        "desktop"
-      ],
-      "version": 1,
-      "group": "drafting",
-      "title": "Noktalar da",
-      "description": "Topolojik düzenlemede nokta nesneleri de ortak köşe sayılır ve köşeyle birlikte taşınır; kapalıyken ölçü noktaları yerinde kalır.",
-      "sensitive": false,
-      "apply": "live"
-    },
-    {
-      "key": "drafting.topologyStopOnLocked",
-      "type": "boolean",
-      "default": false,
-      "scope": "session",
-      "hosts": [
-        "desktop"
-      ],
-      "version": 1,
-      "group": "drafting",
-      "title": "Kilitli komşuda durdur",
-      "description": "Ortak köşe ya da kenar kilitli katmandaki bir nesneyle paylaşılıyorsa düzenleme yapılmaz ve nedeni söylenir; kapalıyken kilitli komşu yerinde kalır, ortak sınır ayrılır.",
-      "sensitive": false,
-      "apply": "live"
-    },
-    {
-      "key": "drafting.overlap",
-      "type": "enum",
-      "default": "allow",
-      "choices": [
-        {
-          "value": "allow",
-          "label": "Serbest"
-        },
-        {
-          "value": "layer",
-          "label": "Kendi katmanında önle"
-        },
-        {
-          "value": "layers",
-          "label": "Seçili katmanlarda önle"
-        }
-      ],
-      "scope": "session",
-      "hosts": [
-        "desktop"
-      ],
-      "version": 1,
-      "group": "drafting",
-      "title": "Çakışma denetimi",
-      "description": "Çizilen yeni alanın komşu alanlarla örtüşen kısmı: serbest bırakılır ya da yeni alanın katmanındaki veya seçilen katmanlardaki görünen alanlarla örtüşen kısmı çıkarılarak yazılır.",
       "sensitive": false,
       "apply": "live"
     },
@@ -1028,7 +909,7 @@
       "version": 1,
       "group": "appearance",
       "title": "Başlangıç ekranı",
-      "description": "Uygulama açılınca yeni proje, dosya aç, bulut ve son dosyalar gösterilir.",
+      "description": "Uygulama açılınca yeni proje, dosya aç ve son dosyalar gösterilir.",
       "sensitive": false,
       "apply": "live"
     },
@@ -1044,31 +925,6 @@
       "group": "appearance",
       "title": "Açılışta sağlık denetimi",
       "description": "Bir CAD çizimi açılınca T birleşimi, eğik kenar, uzak nesne ve yinelenen blok adaylarını arka planda, en çok 2 saniye arar; çizimi değiştirmez. Sonuç CAD denetimi sekmesindedir.",
-      "sensitive": false,
-      "apply": "live"
-    },
-    {
-      "key": "display.geographic",
-      "type": "enum",
-      "default": "dms",
-      "choices": [
-        {
-          "value": "dms",
-          "label": "Derece, dakika, saniye"
-        },
-        {
-          "value": "dd",
-          "label": "Ondalık derece"
-        }
-      ],
-      "scope": "user",
-      "hosts": [
-        "desktop"
-      ],
-      "version": 1,
-      "group": "display",
-      "title": "Coğrafi koordinatlar",
-      "description": "İkinci koordinat sistemi coğrafiyken enlem ve boylamın yazılışı: 40°45′12.3456″K ya da 40.7534293°K.",
       "sensitive": false,
       "apply": "live"
     },
@@ -1101,192 +957,6 @@
       "group": "keyboard",
       "title": "Takma adlar",
       "description": "Komut satırına yazdığınız adlar: ad ve başlattığı komut. KentOS'un kendi adları değişmez; sizin adlarınız klasik CAD komut adlarından önce gelir.",
-      "sensitive": false,
-      "apply": "live"
-    },
-    {
-      "key": "newProjects.srid",
-      "type": "integer",
-      "default": 5256,
-      "min": 1.0,
-      "max": 999999.0,
-      "scope": "user",
-      "hosts": [
-        "desktop"
-      ],
-      "version": 1,
-      "group": "newProjects",
-      "title": "Koordinat sistemi (EPSG)",
-      "description": "Yeni projelerde önerilen koordinat sistemi; açık projenin sistemi değişmez.",
-      "sensitive": false,
-      "apply": "live"
-    },
-    {
-      "key": "newProjects.workspace",
-      "type": "enum",
-      "default": "gis",
-      "choices": [
-        {
-          "value": "cad",
-          "label": "CAD"
-        },
-        {
-          "value": "gis",
-          "label": "CBS"
-        }
-      ],
-      "scope": "user",
-      "hosts": [
-        "desktop"
-      ],
-      "version": 1,
-      "group": "newProjects",
-      "title": "Proje türü",
-      "description": "Yeni proje sihirbazında önce seçili gelen tür: proje kendi türünü saklar.",
-      "sensitive": false,
-      "apply": "live"
-    },
-    {
-      "key": "newProjects.drawingUnit",
-      "type": "enum",
-      "default": "m",
-      "choices": [
-        {
-          "value": "mm",
-          "label": "Milimetre"
-        },
-        {
-          "value": "cm",
-          "label": "Santimetre"
-        },
-        {
-          "value": "m",
-          "label": "Metre"
-        },
-        {
-          "value": "in",
-          "label": "İnç"
-        },
-        {
-          "value": "ft",
-          "label": "Ayak"
-        }
-      ],
-      "scope": "user",
-      "hosts": [
-        "desktop"
-      ],
-      "version": 1,
-      "group": "newProjects",
-      "title": "Çizim birimi",
-      "description": "Kendi koordinatlı yeni CAD projesinin birimi: metre bir bina, milimetre bir parça; proje kendi birimini saklar.",
-      "sensitive": false,
-      "apply": "live"
-    },
-    {
-      "key": "newProjects.drawingFont",
-      "type": "enum",
-      "default": "arial",
-      "choices": [
-        {
-          "value": "arial",
-          "label": "Arial"
-        },
-        {
-          "value": "times-new-roman",
-          "label": "Times New Roman"
-        },
-        {
-          "value": "barlow",
-          "label": "Barlow"
-        },
-        {
-          "value": "arimo",
-          "label": "Arimo"
-        },
-        {
-          "value": "overpass",
-          "label": "Overpass"
-        },
-        {
-          "value": "quicksand",
-          "label": "Quicksand"
-        },
-        {
-          "value": "architects-daughter",
-          "label": "Architects Daughter"
-        },
-        {
-          "value": "courier-prime",
-          "label": "Courier Prime"
-        },
-        {
-          "value": "plex-mono",
-          "label": "IBM Plex Mono"
-        }
-      ],
-      "font": true,
-      "scope": "user",
-      "hosts": [
-        "desktop"
-      ],
-      "version": 1,
-      "group": "newProjects",
-      "title": "Çizim yazı tipi",
-      "description": "Yeni projelerin çizim yazı tipi; proje kendi yazı tipini saklar.",
-      "sensitive": false,
-      "apply": "live"
-    },
-    {
-      "key": "newProjects.startScale",
-      "type": "integer",
-      "default": 0,
-      "min": 0.0,
-      "max": 100000000.0,
-      "scope": "user",
-      "hosts": [
-        "desktop"
-      ],
-      "version": 1,
-      "group": "newProjects",
-      "title": "CBS başlangıç ölçeği (1:N)",
-      "description": "Yeni CBS projesi bu ölçekte, aşağıdaki noktanın çevresinde açılır. 0: sihirbazda seçilen ilin ya da koordinat sisteminin çalışma alanının ortasında, çizim ölçeğinde. Sihirbazda il seçilirse il önce gelir.",
-      "sensitive": false,
-      "apply": "live"
-    },
-    {
-      "key": "newProjects.startEast",
-      "type": "number",
-      "default": 0,
-      "min": -100000000.0,
-      "max": 100000000.0,
-      "unit": "m",
-      "scope": "user",
-      "hosts": [
-        "desktop"
-      ],
-      "version": 1,
-      "group": "newProjects",
-      "title": "CBS başlangıç noktası Y",
-      "description": "Yeni CBS projesinin açıldığı noktanın Y'si (sağa), yukarıdaki koordinat sisteminde. Proje başka bir sistemde açılırsa nokta o sisteme çevrilir.",
-      "sensitive": false,
-      "apply": "live"
-    },
-    {
-      "key": "newProjects.startNorth",
-      "type": "number",
-      "default": 0,
-      "min": -100000000.0,
-      "max": 100000000.0,
-      "unit": "m",
-      "scope": "user",
-      "hosts": [
-        "desktop"
-      ],
-      "version": 1,
-      "group": "newProjects",
-      "title": "CBS başlangıç noktası X",
-      "description": "Yeni CBS projesinin açıldığı noktanın X'i (yukarı), yukarıdaki koordinat sisteminde.",
       "sensitive": false,
       "apply": "live"
     },
@@ -1496,12 +1166,8 @@
     {
       "key": "graphics.annotationSize",
       "type": "enum",
-      "default": "type",
+      "default": "true",
       "choices": [
-        {
-          "value": "type",
-          "label": "Türe göre"
-        },
         {
           "value": "legible",
           "label": "Kaybolmasın"
@@ -1522,7 +1188,7 @@
       "version": 1,
       "group": "graphics",
       "title": "Yazıların boyu",
-      "description": "Türe göre: CAD projesinde gerçek boy, CBS projesinde kaybolmasın. Gerçek boy: her yazı çizimdeki boyunda, çizgilerle birlikte büyür ve küçülür; okunamayacak kadar küçük kalan ince bir şerit olarak görünür. Kaybolmasın: ekranda 8 pikselden küçük kalan yazı bu boyda ve birbirinin üstüne binmeden çizilir. Ekranda sabit: her yazı kâğıttaki boyunda çizilir. Pafta ve çıktılar gerçek boyu kullanır.",
+      "description": "Gerçek boy: her yazı çizimdeki boyunda, çizgilerle birlikte büyür ve küçülür; okunamayacak kadar küçük kalan ince bir şerit olarak görünür. Kaybolmasın: ekranda 8 pikselden küçük kalan yazı bu boyda ve birbirinin üstüne binmeden çizilir. Ekranda sabit: her yazı kâğıttaki boyunda çizilir. Pafta ve çıktılar gerçek boyu kullanır.",
       "sensitive": false,
       "apply": "live"
     },
@@ -1601,36 +1267,6 @@
       "apply": "live"
     },
     {
-      "key": "graphics.pointLabels",
-      "type": "boolean",
-      "default": false,
-      "scope": "user",
-      "hosts": [
-        "desktop"
-      ],
-      "version": 1,
-      "group": "graphics",
-      "title": "Nokta etiketleri",
-      "description": "Her nokta adıyla etiketlenir: etiketleri açık katmanda katmanın etiketiyle, kapalı katmanda noktanın öntanımlı etiketiyle. Kapalıyken etiketleri katmanların ayarları belirler; çizim değişmez.",
-      "sensitive": false,
-      "apply": "live"
-    },
-    {
-      "key": "graphics.pointCodes",
-      "type": "boolean",
-      "default": false,
-      "scope": "user",
-      "hosts": [
-        "desktop"
-      ],
-      "version": 1,
-      "group": "graphics",
-      "title": "Nokta kodları",
-      "description": "Noktaların etiketlerine kodları (Kod özniteliği) adlarından sonra yazılır; etiketi olmayan noktaya yazılmaz. Çizim değişmez.",
-      "sensitive": false,
-      "apply": "live"
-    },
-    {
       "key": "graphics.transparency",
       "type": "boolean",
       "default": true,
@@ -1642,36 +1278,6 @@
       "group": "graphics",
       "title": "Saydamlık",
       "description": "Yarı saydam dolgular ve resimler saydamlıklarıyla çizilir. Kapalıyken tam örtücü çizilir.",
-      "sensitive": false,
-      "apply": "live"
-    },
-    {
-      "key": "graphics.pinnedLabels",
-      "type": "boolean",
-      "default": false,
-      "scope": "user",
-      "hosts": [
-        "desktop"
-      ],
-      "version": 1,
-      "group": "graphics",
-      "title": "Sabit etiketleri vurgula",
-      "description": "Elle taşınan, döndürülen ya da sabitlenen etiketlerin çevresi vurgu rengiyle çizilir. Çizim değişmez.",
-      "sensitive": false,
-      "apply": "live"
-    },
-    {
-      "key": "graphics.unplacedLabels",
-      "type": "boolean",
-      "default": false,
-      "scope": "user",
-      "hosts": [
-        "desktop"
-      ],
-      "version": 1,
-      "group": "graphics",
-      "title": "Yerleşmeyen etiketleri göster",
-      "description": "Başka etiketlerle ya da engellerle çakıştığı için yer bulamayan etiketler en iyi yerlerinde kırmızı çizilir. Çizim değişmez.",
       "sensitive": false,
       "apply": "live"
     },
@@ -1871,39 +1477,6 @@
       "apply": "live"
     },
     {
-      "key": "project.workspace",
-      "type": "enum",
-      "default": "gis",
-      "choices": [
-        {
-          "value": "cad",
-          "label": "CAD"
-        },
-        {
-          "value": "gis",
-          "label": "CBS"
-        },
-        {
-          "value": "plan3d",
-          "label": "3D Plan"
-        },
-        {
-          "value": "disaster",
-          "label": "Afet analizi"
-        }
-      ],
-      "scope": "project",
-      "hosts": [
-        "desktop"
-      ],
-      "version": 1,
-      "group": "project",
-      "title": "Proje türü",
-      "description": "CAD ya da CBS: sahnesi, eksen ve açı düzeni ve şeridi türe göredir.",
-      "sensitive": false,
-      "apply": "live"
-    },
-    {
       "key": "project.drawingFont",
       "type": "enum",
       "default": "barlow",
@@ -1954,38 +1527,6 @@
       "group": "project",
       "title": "Çizim yazı tipi",
       "description": "Çizimin kendi yazıları: yazı nesneleri, ölçü değerleri, etiketler. Projeyi açan herkes aynı harfleri görür.",
-      "sensitive": false,
-      "apply": "live"
-    },
-    {
-      "key": "cloud.server",
-      "type": "text",
-      "default": "http://127.0.0.1:8787",
-      "max": 2048.0,
-      "scope": "user",
-      "hosts": [
-        "desktop"
-      ],
-      "version": 1,
-      "group": "cloud",
-      "title": "Sunucu adresi",
-      "description": "Bulut projelerinin saklandığı KentOS sunucusu. Bu bilgisayardaki sunucuya http, başka her sunucuya https ile bağlanılır.",
-      "sensitive": false,
-      "apply": "live"
-    },
-    {
-      "key": "cloud.account",
-      "type": "text",
-      "default": "",
-      "max": 64.0,
-      "scope": "user",
-      "hosts": [
-        "desktop"
-      ],
-      "version": 1,
-      "group": "cloud",
-      "title": "Son hesap",
-      "description": "Bu bilgisayarda son giriş yapan hesabın kimliği; bağlantı yokken o hesabın bu cihazdaki projeleri açılır. Oturum ve parola saklanmaz.",
       "sensitive": false,
       "apply": "live"
     }

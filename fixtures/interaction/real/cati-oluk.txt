@@ -1,4 +1,4 @@
-# M44 5. bölüm, oluk ve kar siperliği (docs/adr/8044 §8), on fixtures/arch/v1/facade-building.kcad (--modul mimari):
+# M44 5. bölüm, oluk ve kar siperliği (docs/adr/8044 §8), on fixtures/arch/v1/facade-building.kcad:
 # 1. kat active; Çatı by Binadan near the south wall with its defaults, Oluk 15 cm and Kar siperliği 30 cm (Sivas İmar
 # Yönetmeliği 42/5); the tool's settings; the roof drawn; a close view of the south-west corner: the gutter outside the
 # eaves, the snow guard inside with its ticks; the roof selected: Öznitelikler's "Oluk" and "Kar siperliği".

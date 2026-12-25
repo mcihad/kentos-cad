@@ -1,5 +1,5 @@
 //! The semantic break and join commands of the product command catalog
-//! (docs/adr/0254 §3, §4; plan/cad.md CAD-CMD-01, 05): an object broken
+//! (docs/adr/0254 §3, §4): an object broken
 //! between two points or split at one, and objects meeting end to end
 //! joined, named by persistent ids and the points or the tolerance rather
 //! than the pieces.

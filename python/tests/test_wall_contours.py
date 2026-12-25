@@ -54,7 +54,7 @@ class WallContours(unittest.TestCase):
         for unit in ('m','mm','cm','in','ft'):
             for reverse in (False,True):
                 with self.subTest(unit=unit,reverse=reverse):
-                    doc=cad.Document.new('Kontur',workspace='cad',drawing_unit=unit,plot_scale=100)
+                    doc=cad.Document.new('Kontur',drawing_unit=unit,plot_scale=100)
                     x,y=500000.,4400000.
                     pts=[(x,y),(x+6,y),(x+6,y+2),(x+2,y+2),(x+2,y+5),(x,y+5)]
                     if reverse:pts[1:]=reversed(pts[1:])
@@ -88,7 +88,7 @@ class WallContours(unittest.TestCase):
                         self.assertEqual(back.entity(first.output.uids[0]).entity,made)
                         self.assertEqual(back.info().settings.plot_scale,100)
     def test_holes_source_deletion_and_repeat_are_atomic(self):
-        doc=cad.Document.new('Avlu',workspace='cad',drawing_unit='m',plot_scale=100)
+        doc=cad.Document.new('Avlu',drawing_unit='m',plot_scale=100)
         source=cad.polygon.create(doc,layer_id=doc.active_layer,pts=[(0,0),(10,0),(10,8),(0,8)],holes=[cad.RingGeometry(pts=[(4,3),(6,3),(6,5),(4,5)])]).uid
         original=doc.entity(source).entity
         made=cad.walls.convert(doc,uids=[source],mode='contours',justify='left',keep_sources=False)
@@ -100,7 +100,7 @@ class WallContours(unittest.TestCase):
         self.assertEqual(error.exception.code,'invalid_wall');self.assertEqual(doc.to_bytes(),before)
 
     def test_shared_axes_are_hostable_and_keep_atomic_history_and_persistence(self):
-        doc=cad.Document.new('Ortak duvar',workspace='cad',drawing_unit='mm',plot_scale=100)
+        doc=cad.Document.new('Ortak duvar',drawing_unit='mm',plot_scale=100)
         sources=[cad.polygon.create(doc,layer_id=doc.active_layer,pts=[(x,0),(x+4,0),(x+4,3),(x,3)],attrs={'oda':name}).uid for x,name in [(0,'A'),(4,'B')]]
         before=[doc.entity(u).entity for u in sources]
         args=dict(uids=sources,mode='contours',justify='center',keep_sources=True,width=.2)
@@ -126,7 +126,7 @@ class WallContours(unittest.TestCase):
             self.assertEqual(back.to_bytes(),unchanged)
 
     def test_explicit_levels_are_typed_atomic_and_persist_without_attribute_guessing(self):
-        doc=cad.Document.new('Katlı kontur',workspace='cad',drawing_unit='m',plot_scale=100)
+        doc=cad.Document.new('Katlı kontur',drawing_unit='m',plot_scale=100)
         cad.settings.set(doc,arch=cad.ArchSettings(levels=[
             cad.ArchLevel(id='zemin',name='Zemin kat',elevation=0,height=3),
             cad.ArchLevel(id='kat-1',name='1. kat',elevation=0,height=3)]))

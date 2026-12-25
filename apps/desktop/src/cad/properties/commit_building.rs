@@ -11,9 +11,8 @@ pub(super) fn element(
     field: &Field,
     text: &str,
     f: &kentos_interaction::Format,
-    cad: bool,
 ) -> Option<Vec<String>> {
-    let length = |text: &str| length_in(f, cad, text);
+    let length = |text: &str| length_in(f, text);
     match field {
         Field::OpeningBuild(slot, which) => {
             use kentos_commands::{OpeningChange, OpeningsOperation};
@@ -556,9 +555,8 @@ pub(super) fn arch_field(
     field: &Field,
     text: &str,
     f: &kentos_interaction::Format,
-    cad: bool,
 ) -> Option<Vec<String>> {
-    let length = |text: &str| length_in(f, cad, text);
+    let length = |text: &str| length_in(f, text);
     match field {
         Field::Arch(slot, ArchField::FireRating) => {
             let t = kentos_interaction::trim_white(text);

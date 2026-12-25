@@ -77,10 +77,6 @@ pub(crate) static ROWS: &[CommandRow] = &[
     .enabled(|app, _id| app.session.lock_reference().is_some() && app.locks.any()),
     // Selecting (docs/adr/0029): the pointer selects while no command runs.
     command_row!("tool.select", |app, _id| app.leave_tool()),
-    command_row!("address.reverse", |app, _id| app
-        .start_tool(kentos_interaction::address_reverse::ID)),
-    command_row!("pointcloud.query", |app, _id| app
-        .start_tool(kentos_interaction::cloud_query::ID)),
     command_row!("tool.confirm", |app, _id| app.confirm()),
     command_row!("tool.repeat", |app, _id| app.repeat_last()),
 ];
@@ -276,7 +272,6 @@ impl App {
         self.mixed.asked = None;
         self.panning = false;
         self.pan_recorded = false;
-        self.scale_field = None;
         self.command_input.clear();
         self.asked.clear();
         self.cad.attribute_values = None;
@@ -339,7 +334,6 @@ impl App {
                 view_changes: &mut changes,
                 tracking: &self.tracking,
                 shift: self.modifiers.shift(),
-                overlap_layers: &self.overlap_layers,
                 locks: &mut self.locks,
                 template: self
                     .cad
@@ -356,10 +350,9 @@ impl App {
             self.mixed
                 .note_tool(&doc.model, refused, self.session.runs());
         }
-        // The tool's Z option turned Z ile çiz over: the setting keeps it (docs/adr/9407 decision 49).
-        if self.memory.draw_z != self.settings.bool("drafting.drawZ") {
-            let on = serde_json::Value::Bool(self.memory.draw_z);
-            let _ = self.settings.choose(&[("drafting.drawZ", on)]);
+        // Geçici izleme noktası (docs/adr/0270 §3): the point given is a tracking point now.
+        if let Some(p) = self.session.take_track_point() {
+            self.tracking.acquire_point(p);
         }
         if let Some(group) = group {
             // The objects the tool wrote: the slots given out meanwhile.
@@ -389,15 +382,7 @@ impl App {
                 // Metin dosyası yerleştir's file: the dialog opens after the update (text_file.rs).
                 ViewChange::OpenTextFile => self.asked.push(Ask::TextFile),
                 ViewChange::OpenImageFile => self.asked.push(Ask::ImageFile),
-                // Of the parts the program no longer has: their tools go with them.
-                ViewChange::RasterValues(_)
-                | ViewChange::CloudQuery { .. }
-                | ViewChange::Network(_)
-                | ViewChange::Ran(_)
-                | ViewChange::DataInfo { .. }
-                | ViewChange::DataSelect(_)
-                | ViewChange::AddressAt(_) => {}
-                // A command the tool asks for (Ağlar from the network tools).
+                // A command the tool asks for.
                 ViewChange::Command(id) => self.asked.push(Ask::Command(id)),
                 // Köşelere koordinat yaz's schedule hangs from the cursor (docs/adr/0185 §1).
                 ViewChange::PlaceTable(table, label) => self.place_table(*table, label),
@@ -639,8 +624,6 @@ impl App {
         ) {
             self.close_text_field(true);
             self.close_paragraph(true);
-            // The status bar's scale field closes as a blurred field would (screen_scale.rs).
-            self.scale_field = None;
         }
         // The wheel, the middle button and its double click move the view: the
         // history keeps what they leave (navigation.rs, docs/adr/0141).
@@ -822,11 +805,6 @@ impl App {
             };
             return self.vertices_event(crate::vertices::Event::Finish(Some(walk)));
         }
-        // Esc closes the status bar's scale field first (screen_scale.rs).
-        if self.scale_field.is_some() && press.named() == Some(Named::Escape) {
-            self.scale_field = None;
-            return Task::none();
-        }
         // Esc closes the folded ribbon open over the drawing first.
         if self.ribbon_peek && press.named() == Some(Named::Escape) {
             self.ribbon_peek = false;
@@ -869,13 +847,6 @@ impl App {
             // Tabloyu düzenle's grid takes its keys, Esc too: the bar's words back first (tables/editor.rs).
             if self.shows(&crate::tables::editor::WINDOW)
                 && let Some(task) = self.table_editor_key(&press)
-            {
-                return task;
-            }
-            // Yeni proje's wizard: Enter goes on, ← → choose the type (project/wizard/).
-            if self.shows(&crate::project::PROJECT)
-                && let Some(key) = press.named()
-                && let Some(task) = self.new_project_key(key)
             {
                 return task;
             }

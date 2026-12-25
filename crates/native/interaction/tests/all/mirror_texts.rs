@@ -1,4 +1,4 @@
-//! Aynala's Yazılar (docs/adr/0292, AutoCAD's MIRRTEXT): a text mirrored across a level axis stays readable (its up
+//! Aynala's Yazılar (docs/adr/0292): a text mirrored across a level axis stays readable (its up
 //! turned back: upright, top for baseline) or, aynalı, turns with the drawing (half a turn, right for left); the
 //! choice stays for the session and the grip mode's Aynala shares it. Values worked out by hand.
 

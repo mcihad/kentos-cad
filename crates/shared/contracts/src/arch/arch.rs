@@ -1,4 +1,4 @@
-//! The architectural objects' source model (docs/adr/0339, plan/cad.md §14.1 `CAD-ARCH-01` … `05`, `12`): a wall is
+//! The architectural objects' source model (docs/adr/0339): a wall is
 //! its own kind, the path it was drawn along (its base line), its width, where the body lies across the path and the
 //! components it is built of; its two faces, ends, component lines and hatches are drawn from that, never stored. The
 //! level, phase, construction status and discipline every architectural object carries are typed fields
@@ -8,8 +8,6 @@
 //! (docs/adr/0165 §2, 0256). A wall's left and right are those of its path's travel.
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 use crate::entity::{EntityBase, Vec2};
 
@@ -38,7 +36,6 @@ pub const STANDARD_UP_TO: f64 = 75.0;
 /// Where the wall's body lies across its path (its justification): `Left`, the path is the wall's
 /// left face and the body to its right; `Center`, the path is its middle; `Right`, the path is its right face.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum WallJustify {
@@ -72,7 +69,6 @@ impl WallJustify {
 
 /// Whether an open wall's ends are closed by a line across it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum WallCaps {
@@ -95,7 +91,6 @@ impl WallCaps {
 #[derive(
     Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize,
 )]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum WallDetail {
@@ -134,27 +129,22 @@ impl WallDetail {
 
 /// The lines along a component's sides: its own colour, line weight and line type; absent fields the wall's.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ComponentEdge {
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub color: Option<String>,
     /// Paper mm, 0 to 100.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "paper-mm")))]
     pub line_weight: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub line_type: Option<crate::layer::LineType>,
 }
 
 /// A component's hatch: a pattern of the library or the project by its name (`SOLID` a solid fill), as large on paper
 /// as at 1:1 times `scale` at every drawing scale, turned `angle` degrees along the wall's path, in its own colour.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ComponentHatch {
@@ -165,36 +155,29 @@ pub struct ComponentHatch {
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "deg")))]
     pub angle: f64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub color: Option<String>,
 }
 
 /// One layer of a wall's body, from its left face towards its right (`CAD-ARCH-04`): plaster, brick, insulation.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct WallComponent {
     pub name: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub material: Option<String>,
     /// The project material it binds to (docs/adr/0785, `settings.arch.materials`), by its id: its `material`, `hatch`
     /// and `edge` are the material's and follow it. Absent: its own text material, as before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub material_id: Option<String>,
     /// Its thickness, metres; absent: what the wall's width leaves of the others (one component at most).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub thickness: Option<f64>,
     /// The lines along its sides; absent: the wall's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub edge: Option<ComponentEdge>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub hatch: Option<ComponentHatch>,
     /// The least detail it is drawn at as its own (its lines and hatch); below, it is part of the body.
     #[serde(default)]
@@ -202,14 +185,12 @@ pub struct WallComponent {
     /// Its strength where walls meet (docs/adr/0340 §1), 1 to 9, the smaller the stronger: a joining wall's component
     /// passes the host's weaker ones and stops at the first as strong. Absent: 3 (between a core's 1 and a finish's 5).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(range(min = 1, max = 9), extend("x-unit" = "1")))]
     pub priority: Option<u8>,
     /// Uçta döner (docs/adr/0771 §3): at the wall's free ends and at a door's or a window's jambs this layer turns
     /// across the end (a plaster's or an insulation's return, the end cap and the reveal one meaning), when it is one of
     /// the face's outermost turning layers; the layers inside stop short by its thickness. Absent: it stops square.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub wrap: bool,
 }
 
@@ -219,7 +200,6 @@ pub const DEFAULT_COMPONENT_PRIORITY: u8 = 3;
 /// How one end of a wall joins another (docs/adr/0340 §1, `CAD-ARCH-07`): by the rule; not at all (its end line
 /// drawn); at a corner mitred; butting the other (it stops at the other's face); running through it (the other butts).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum WallJoin {
@@ -253,26 +233,21 @@ impl WallJoin {
 
 /// A wall's start's and end's join.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct WallJoins {
     #[serde(default, skip_serializing_if = "is_auto")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<WallJoin>", optional))]
     pub start: WallJoin,
     #[serde(default, skip_serializing_if = "is_auto")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<WallJoin>", optional))]
     pub end: WallJoin,
     /// Düğüm kararı (docs/adr/0771 §1): where this wall's start tees into another, how many of the host's components
     /// (from its near face) each of this wall's components passes, one number per component (a plain wall one); the
     /// user's decision kept on this wall's end, by its persistent id. Absent: by the components' priorities.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub start_pass: Option<Vec<u8>>,
     /// The same at its end.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub end_pass: Option<Vec<u8>>,
 }
@@ -394,7 +369,6 @@ fn is_auto(j: &WallJoin) -> bool {
 
 /// An architectural object's phase (renovation): what is there, what goes, what is new.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum ArchPhase {
@@ -525,7 +499,6 @@ impl PhaseView {
 
 /// Where an architectural object is in its construction.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum ArchStatus {
@@ -555,7 +528,6 @@ impl ArchStatus {
 
 /// The discipline an architectural object belongs to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum ArchDiscipline {
@@ -595,64 +567,51 @@ impl ArchDiscipline {
 /// What every architectural object carries beside its geometry (`CAD-ARCH-03`): its level (by the project level's
 /// id), phase, construction status and discipline; absent fields are not said.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ArchInfo {
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub level: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub phase: Option<ArchPhase>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub status: Option<ArchStatus>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub discipline: Option<ArchDiscipline>,
     /// Its own fire resistance class (docs/adr/8068, EK-6 `FireRating`), over its type's (a wall style's); absent: its
     /// type's, else none (missing).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub fire_rating: Option<crate::Declared>,
     /// A stair's emergency exit role (docs/adr/8068, EK-6 `FireExit`), or a roof's as an escape route (docs/adr/8090,
     /// BYKHY Ek-3/B 4-a); absent: unknown (missing).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub exit: Option<crate::DeclaredExit>,
     /// A wall's load-bearing role (docs/adr/8090, EK-6 `Pset_WallCommon.LoadBearing`, BYKHY Ek-3/B 2); absent: unknown
     /// (missing).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub load_bearing: Option<crate::DeclaredBearing>,
     /// A wall's or a slab's declared exterior role (docs/adr/8124, EK-6 `IsExternal`), over what the drawing says (a wall
     /// on its storey's outline, a balcony's or a terrace's slab); absent: the drawing's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub external: Option<crate::DeclaredExternal>,
     /// A lift shaft room's declared ventilation and smoke vent or pressurisation (docs/adr/8135, BYKHY 62/4), said for
     /// the whole shaft; absent: unknown (missing).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub shaft_vent: Option<crate::DeclaredShaftVent>,
     /// A shaft room's declared protected role (docs/adr/8136, BYKHY Ek-3/B 8), said for the whole shaft; absent: not
     /// declared (a shaft is protected only when said so).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub protected: Option<crate::DeclaredProtected>,
     /// A wall's or a slab's declared fire stop role (docs/adr/8136, BYKHY 4/pp, Ek-3/B 10); absent: not declared.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub fire_stop: Option<crate::DeclaredFireStop>,
     /// The project's element type it follows (docs/adr/8106; `.kcad` Mimari data 19): a column's, beam's, slab's,
     /// roof's, railing's or stair's, the version it took and the fields it keeps its own value of. Absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub element_type: Option<crate::TypeLink>,
 }
 
-// Empty on nearly every block reference and path (`Lean`, plan/render.md RM-19).
+// Empty on nearly every block reference and path (`Lean`).
 crate::lean_default!(ArchInfo);
 
 impl ArchInfo {
@@ -667,33 +626,27 @@ impl ArchInfo {
 /// ends; its height above its level; its architectural information. Its faces, ends, component lines and hatches are
 /// drawn from these (`geom::wall` of the shared core), at the detail the drawing's scale asks.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct WallEntity {
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub base: EntityBase,
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub wall: Box<WallFields>,
 }
 
 /// A wall's own fields: what a command writes and an edit's geometry carries (`EntityGeometry::Wall`).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct WallFields {
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub pts: Vec<Vec2>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub bulges: Option<Vec<f64>>,
     /// Its path's last vertex joins its first: a ring of wall.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub closed: bool,
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub width: f64,
@@ -701,45 +654,35 @@ pub struct WallFields {
     pub justify: WallJustify,
     /// The base line offset: the justification line is the path moved this far to its left (negative: right).
     #[serde(default, skip_serializing_if = "is_zero")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<f64>", optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub offset: f64,
     /// The project's wall style it was made with, by its id; its components are the style's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub style: Option<String>,
     /// Its body's layers from its left face; none: one plain body.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<WallComponent>>", optional))]
     pub components: Vec<WallComponent>,
     #[serde(default, skip_serializing_if = "is_closed_caps")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<WallCaps>", optional))]
     pub caps: WallCaps,
     /// The body's solid fill when drawn schematically (`#RRGGBB`); absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub fill: Option<String>,
     /// Its height above its level's floor, metres; absent: the level's height.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
     pub height: Option<f64>,
     #[serde(default, skip_serializing_if = "ArchInfo::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<ArchInfo>", optional))]
     pub arch: ArchInfo,
     /// How its ends join (docs/adr/0340 §1); absent: both by the rule.
     #[serde(default, skip_serializing_if = "WallJoins::is_auto")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<WallJoins>", optional))]
     pub joins: WallJoins,
     /// Its components are cleaned up by their priorities where another wall tees into or crosses it; false: the
     /// walls meet at their faces only.
     #[serde(default = "yes", skip_serializing_if = "is_yes")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub cleanup: bool,
     /// Giydirme cephe (docs/adr/8070 §7): its grid of frames and panels; absent: a wall of its components. A curtain
     /// wall has no components and no arcs; its width is its frames' depth.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub curtain: Option<CurtainGrid>,
 }
 
@@ -748,7 +691,6 @@ pub struct WallFields {
 /// the panels of a stretch are equal); a frame on every line of the grid, its ends and its foot and top among them
 /// (dikme along, kayıt across); a panel in each cell.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct CurtainGrid {
@@ -760,16 +702,13 @@ pub struct CurtainGrid {
     pub rows: f64,
     /// A frame's face, metres (a mullion's width along the line, a transom's height); absent: [`CurtainGrid::FRAME`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub frame: Option<f64>,
     /// The panels' material (Cam); absent: not said.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub panel: Option<String>,
     /// The frames' material (Alüminyum); absent: not said.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub frames: Option<String>,
 }
 
@@ -1613,7 +1552,7 @@ mod tests;
 #[path = "arch/plan_cut_tests.rs"]
 mod plan_cut_tests;
 
-// Parts of this file in their own files (plan/bakim.md BK-40), at their old paths.
+// Parts of this file in their own files, at their old paths.
 #[path = "arch/zoning.rs"]
 mod zoning;
 pub use zoning::*;

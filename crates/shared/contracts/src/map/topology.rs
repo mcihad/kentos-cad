@@ -258,17 +258,7 @@ pub enum TopologyScope {
     Objects,
 }
 
-impl TopologyException {
-    /// Whether it is an exception (and not an error mark).
-    pub fn is_exception(&self) -> bool {
-        self.decision != Some(TopologyDecision::Error)
-    }
-
-    /// Whether it covers the finding wherever it is among its objects.
-    pub fn anywhere(&self) -> bool {
-        self.scope == Some(TopologyScope::Objects)
-    }
-}
+impl TopologyException {}
 
 /// A rule's version (docs/adr/1260 §3): the SHA-256 of the engine edition, the kind's key, the layer, the other layer
 /// and the value in effect (the kind's default when the rule names none; as the 16 hexadecimal digits of its IEEE 754

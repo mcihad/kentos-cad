@@ -1,5 +1,5 @@
 //! `cad.sections.query` v1 (docs/adr/8042 §5, read-only): every section mark's section with whether it still is what
-//! the model would draw, as BricsCAD's Project Browser marks a drawing out of sync (red) or never made (orange). A
+//! the model would draw. A
 //! section is current when its block's objects, their ids aside, are what drawing it again gives; stale otherwise; not
 //! drawn when its mark has no block; gone when its block's mark is no longer in the drawing.
 
@@ -113,7 +113,7 @@ pub fn rows(doc: &Document) -> Vec<BuildingSectionRow> {
 
 /// The stale sections the sheets `sheets` of `book` print (docs/adr/8042 §6): a placement of a stale section within a
 /// fixed map's ground, by the sheet's id and the section's name ("B-B kesiti"), in the sheets' order. Publication says
-/// them before it writes, as Archicad's Drawing Manager marks a drawing whose source changed.
+/// them before it writes.
 pub fn stale_on_sheets(
     doc: &Document,
     book: &kentos_sheet::SheetBook,

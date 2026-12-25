@@ -38,7 +38,6 @@ pub(crate) static ALL: &[&dyn DialogWindow] = &[
     &crate::block_parameter_groups::GROUPS,
     &crate::block_type_values::TYPE_VALUES,
     &crate::block_schedule::SCHEDULE,
-    &crate::overlap_layers_window::OVERLAP_LAYERS,
     &crate::drawing_exchange::TAKE_FROM,
     &crate::table_style_window::TABLE_STYLES,
     &crate::blocks_panel::BLOCK_FIND,

@@ -12,7 +12,7 @@ use crate::app::{App, Message};
 use crate::command_rows::{CommandRow, command_row};
 use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words::{self, Kind};
-use crate::road_dialog::{Col, col, num, sheet_chosen};
+use crate::form_dialog::{Col, col, num, sheet_chosen};
 use crate::traces::Control;
 
 /// The commands this file runs (command_rows.rs).

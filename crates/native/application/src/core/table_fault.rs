@@ -1,4 +1,4 @@
-//! A table file's reading refused (plan/bakim.md BK-54): a table the input names that the file lacks, told apart from
+//! A table file's reading refused: a table the input names that the file lacks, told apart from
 //! a file that does not read, so a command answers `table_not_found` at the name's place without reading the words of
 //! the refusal. The words are the same as before: “X” tablosu dosyada yok.
 

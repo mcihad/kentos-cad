@@ -8,7 +8,7 @@
 //! The plan's cut (docs/adr/8012): a window over it is dashed and its wall whole; a slab of the level above is dashed on
 //! the plan below it.
 
-use kentos_commands::{CadWork, DrawingFont, DrawingUnit, Workspace};
+use kentos_commands::{DrawingFont, DrawingUnit};
 use kentos_headless::{NewDrawing, Session};
 use serde_json::{Value, json};
 
@@ -35,13 +35,9 @@ fn a_door_and_a_window_print_by_their_maps_scale() {
         name: "Ölçek".into(),
         srid: 0,
         plot_scale: 100.0,
-        workspace: Workspace::Cad,
         drawing_font: DrawingFont::Barlow,
-        province: None,
         drawing_unit: Some(DrawingUnit::M),
-        annotation: None,
-        cad_work: Some(CadWork::Architecture),
-        heights: None,
+        building: true,
     })
     .expect("a new building");
     // Its pieces by the scale, every object at its own pen (the line groups are their own test, docs/adr/8013).
@@ -166,13 +162,9 @@ fn the_lines_print_by_the_line_group_of_their_maps_scale() {
         name: "Çizgi grubu".into(),
         srid: 0,
         plot_scale: 100.0,
-        workspace: Workspace::Cad,
         drawing_font: DrawingFont::Barlow,
-        province: None,
         drawing_unit: Some(DrawingUnit::M),
-        annotation: None,
-        cad_work: Some(CadWork::Architecture),
-        heights: None,
+        building: true,
     })
     .expect("a new building");
     assert_eq!(
@@ -335,13 +327,9 @@ fn columns_stairs_ramps_and_furniture_print_by_their_maps_scale() {
         name: "Ölçek 2".into(),
         srid: 0,
         plot_scale: 100.0,
-        workspace: Workspace::Cad,
         drawing_font: DrawingFont::Barlow,
-        province: None,
         drawing_unit: Some(DrawingUnit::M),
-        annotation: None,
-        cad_work: Some(CadWork::Architecture),
-        heights: None,
+        building: true,
     })
     .expect("a new building");
     let layer = s.summary()["activeLayer"]
@@ -458,13 +446,9 @@ fn a_window_over_the_cut_leaves_its_wall_whole_on_paper() {
         name: "Kesme".into(),
         srid: 0,
         plot_scale: 50.0,
-        workspace: Workspace::Cad,
         drawing_font: DrawingFont::Barlow,
-        province: None,
         drawing_unit: Some(DrawingUnit::M),
-        annotation: None,
-        cad_work: Some(CadWork::Architecture),
-        heights: None,
+        building: true,
     })
     .expect("a new building");
     let layer = s.summary()["activeLayer"]
@@ -596,13 +580,9 @@ fn an_upper_slab_shows_dashed_on_the_plan_below_it() {
         name: "Çıkma".into(),
         srid: 0,
         plot_scale: 50.0,
-        workspace: Workspace::Cad,
         drawing_font: DrawingFont::Barlow,
-        province: None,
         drawing_unit: Some(DrawingUnit::M),
-        annotation: None,
-        cad_work: Some(CadWork::Architecture),
-        heights: None,
+        building: true,
     })
     .expect("a new building");
     let layer = s.summary()["activeLayer"]
@@ -721,13 +701,9 @@ fn the_materials_print_by_ts_5319() {
         name: "Malzeme".into(),
         srid: 0,
         plot_scale: 50.0,
-        workspace: Workspace::Cad,
         drawing_font: DrawingFont::Barlow,
-        province: None,
         drawing_unit: Some(DrawingUnit::M),
-        annotation: None,
-        cad_work: Some(CadWork::Architecture),
-        heights: None,
+        building: true,
     })
     .expect("a new building");
     let layer = s.summary()["activeLayer"]

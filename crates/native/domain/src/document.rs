@@ -66,10 +66,6 @@ pub struct Document {
     /// Within a step: objects whose associative dimensions follow them by where
     /// their points are, onto the objects listed (`relocate_ties`, docs/adr/0296).
     pub(crate) relocated: std::collections::BTreeMap<Uuid, Vec<Uuid>>,
-    /// What a step may do to the objects (docs/adr/0411 §5, 0766 §3): a Veri girişi's cloud project makes records
-    /// through their layer's live form and changes records' attributes and attachments alone. Not the file's: the
-    /// host sets it from the account's role.
-    pub(crate) object_policy: ObjectPolicy,
     /// Of those, the objects whose ends a point on none of the objects follows by its place (Buda, docs/adr/0320 §2).
     pub(crate) relocated_ends: std::collections::BTreeSet<Uuid>,
     /// Whether writes relax the constraints instead of keeping them (docs/adr/0337 §1): the session's, not the file's.
@@ -89,41 +85,9 @@ pub struct Document {
     /// Whether a step works out the tables' computed cells (docs/adr/0327): not on a dry run's copy that never reads
     /// them (docs/adr/8051 §3).
     pub(crate) works_tables: bool,
-    /// The data layers being edited (docs/adr/9103 §2, data_edits.rs): the session's, not the file's.
-    pub(crate) data_edits: Arc<crate::data_edits::DataEdits>,
-    /// The writes whose commit's answer was lost (docs/adr/9126, data_uncertain.rs): the session's, not the file's.
-    pub(crate) data_uncertain: Arc<crate::data_uncertain::Uncertain>,
-    /// How many times a data layer's changes were written to its table or let go: what is read from a table again when
-    /// it moves.
-    pub(crate) data_written: u64,
-    /// The same count by layer: what the scene reads a data layer's rows again after (gis/data_view.rs).
-    pub(crate) data_written_by: Arc<std::collections::BTreeMap<String, u64>>,
-    /// The objects that left the drawing because they were written to their tables or let go, in order (data_pending.rs).
-    pub(crate) data_left: Arc<Vec<Uuid>>,
-}
-
-/// What a step may do to the drawing's objects (docs/adr/0411 §5).
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum ObjectPolicy {
-    /// Anything.
-    #[default]
-    Free,
-    /// A Veri girişi's (docs/adr/0766): a new record on a layer a live form writes, with the fields its forms show;
-    /// existing objects' attributes and attachments alone. No object removed, nothing else of one changed.
-    AttributesOnly,
 }
 
 impl Document {
-    /// What a step may do to the objects (docs/adr/0411 §5).
-    pub fn object_policy(&self) -> ObjectPolicy {
-        self.object_policy
-    }
-
-    /// Sets what a step may do to the objects: the host's, from the account's role.
-    pub fn set_object_policy(&mut self, policy: ObjectPolicy) {
-        self.object_policy = policy;
-    }
-
     /// Whether a temporary object isolation is active. Layer visibility remains independent.
     pub fn objects_isolated(&self) -> bool {
         self.object_isolation.is_some()
@@ -346,7 +310,6 @@ impl Document {
             store: self.store.clone(),
             next_slot: self.next_slot,
             relocated: Default::default(),
-            object_policy: self.object_policy,
             relocated_ends: Default::default(),
             relax: self.relax,
             history: History::default(),
@@ -359,11 +322,6 @@ impl Document {
             object_isolation: self.object_isolation.clone(),
             isolation_version: self.isolation_version,
             works_tables: self.works_tables,
-            data_edits: self.data_edits.clone(),
-            data_uncertain: self.data_uncertain.clone(),
-            data_written: self.data_written,
-            data_written_by: self.data_written_by.clone(),
-            data_left: self.data_left.clone(),
         }
     }
 
@@ -419,7 +377,7 @@ impl Document {
                     entity.base_mut().attrs.retain(|k, _| !hidden(k));
                     changed = true;
                 }
-                changed |= kentos_forms::hidden_words::hide_in_entity(&mut entity, &values);
+                changed |= crate::hidden_words::hide_in_entity(&mut entity, &values);
                 changed.then(|| crate::store::Stored {
                     uid: s.uid,
                     entity: Arc::new(entity),

@@ -1,16 +1,15 @@
 //! What the host gives the display list (design §8 `RenderInputs`): the
 //! values only it knows — the project's name, the user, the date, the
-//! coordinate system — and the data of legends, tables, coordinate lists
-//! and the atlas page. The core lays it out; the host only paints.
+//! coordinate system — and the data of legends, tables and coordinate
+//! lists. The core lays it out; the host only paints.
 
 use serde::{Deserialize, Serialize};
 
 use crate::geodesy::TmParams;
-use crate::kinds::GroundPoint;
 use crate::model::{ItemId, VarValue, Variable, yes};
 use crate::profile::Capabilities;
 use crate::style::Stroke;
-use crate::units::{Mdeg, Um};
+use crate::units::Um;
 
 /// While designing (every item) or for export (printable items only).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -52,16 +51,6 @@ pub struct ProjectInfo {
     pub epsg: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub epoch: Option<f64>,
-    /// The project's survey quality (docs/adr/2400), each `@` value none when empty: `@konum_dogrulugu`,
-    /// `@yukseklik_dogrulugu`, `@ag_dengelemesi` and `@olcme_kalitesi`.
-    #[serde(default, skip_serializing_if = "String::is_empty")]
-    pub position_accuracy: String,
-    #[serde(default, skip_serializing_if = "String::is_empty")]
-    pub height_accuracy: String,
-    #[serde(default, skip_serializing_if = "String::is_empty")]
-    pub network_adjustment: String,
-    #[serde(default, skip_serializing_if = "String::is_empty")]
-    pub survey_quality: String,
     /// The drawing's own variables (Proje ayarları › Değişkenler, docs/adr/0214
     /// §2.3): `@name` answered after the book's variables of the same name.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -87,24 +76,6 @@ pub struct MapInput {
     /// Degrees; positive where grid north is east of true north.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub convergence: Option<f64>,
-}
-
-/// A map's survey quality in words (docs/adr/2800): what the host worked out of the accepted GNSS points the map's
-/// frame shows on the ground, read by the texts tied to it (and by every text, for the sheet's first map) in place of
-/// the project's (`@konum_dogrulugu`, `@yukseklik_dogrulugu`, `@ag_dengelemesi`, `@olcme_kalitesi`). An empty value
-/// prints nothing, as the project's does.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct MapSurveyInput {
-    pub item: ItemId,
-    #[serde(default)]
-    pub position: String,
-    #[serde(default)]
-    pub height: String,
-    #[serde(default)]
-    pub network: String,
-    #[serde(default)]
-    pub note: String,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -195,9 +166,6 @@ pub struct LegendEntryInput {
     /// Something of it is inside the map's frame.
     #[serde(default = "yes")]
     pub in_map: bool,
-    /// Something of it is on the atlas page's object.
-    #[serde(default = "yes")]
-    pub in_atlas: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -229,8 +197,6 @@ pub struct FeatureInput {
     pub length: Option<f64>,
     #[serde(default = "yes")]
     pub in_map: bool,
-    #[serde(default = "yes")]
-    pub in_atlas: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -272,43 +238,6 @@ pub struct CoordinateInput {
     pub missing: Option<u32>,
 }
 
-/// An atlas object: its id, box and fields.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct AtlasFeature {
-    pub id: String,
-    /// min east, min north, max east, max north.
-    pub bbox: [f64; 4],
-    #[serde(default)]
-    pub attributes: Vec<Attribute>,
-    /// The object's outer ring on the ground, east and north: what a map that cuts its content to the atlas object
-    /// cuts it to (docs/adr/0638 §2); none: the object has no area, or no map cuts.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub outline: Option<Vec<[f64; 2]>>,
-}
-
-/// A map's view on an atlas page.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct AtlasMapView {
-    pub item: ItemId,
-    pub center: GroundPoint,
-    pub scale: u32,
-    pub rotation: Mdeg,
-}
-
-/// The atlas page being drawn: a page of `atlas::plan`.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct AtlasPageInput {
-    pub feature: AtlasFeature,
-    /// 1-based.
-    pub index: u32,
-    pub count: u32,
-    pub name: String,
-    pub maps: Vec<AtlasMapView>,
-}
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PageNumber {
@@ -338,12 +267,6 @@ pub struct RenderInputs {
     pub tables: Vec<TableInput>,
     #[serde(default)]
     pub coordinates: Vec<CoordinateInput>,
-    /// Each map's own survey quality (docs/adr/2800), from the ground its frame covers; a map without one reads the
-    /// project's.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub map_surveys: Vec<MapSurveyInput>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub atlas: Option<AtlasPageInput>,
     /// `@sayfa` and `@sayfa_sayisi`; none: the sheet's place in the book.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub page: Option<PageNumber>,

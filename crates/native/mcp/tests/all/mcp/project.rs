@@ -1,4 +1,4 @@
-//! A project through the MCP tools: its layers, units, imports, views, forms and sources. (mcp.rs holds their helpers; plan/bakim.md BK-40.)
+//! A project through the MCP tools: its layers, units, imports and views. (mcp.rs holds their helpers.)
 
 use super::*;
 
@@ -186,231 +186,6 @@ fn layers_styles_and_settings_go_through_their_tools() {
     assert_eq!(summary["structuredContent"]["settings"]["plotScale"], 100.0);
 }
 
-#[test]
-fn a_layers_time_and_a_scenario_go_through_their_tools() {
-    // The traces' scene (docs/adr/0210): parcels, buildings and breakdowns in
-    // time, a road and a hidden scenario widening it.
-    let scene = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../fixtures/interaction/v1/temporal.kcad"
-    );
-    let mut server = Server::new();
-    let opened = call(&mut server, "drawing.open", json!({ "path": scene }));
-    let drawing = opened["structuredContent"]["drawing"]
-        .as_str()
-        .expect("a handle")
-        .to_owned();
-
-    let timed = call(
-        &mut server,
-        "cad.layers.time",
-        json!({ "drawing": drawing, "layer": "yol", "time": { "start": "acilis_tarihi", "cumulative": true } }),
-    );
-    assert_eq!(timed["isError"], false, "{timed}");
-    assert_eq!(timed["structuredContent"]["output"]["changed"], true);
-    let layers = call(&mut server, "drawing.layers", json!({ "drawing": drawing }));
-    let road = layers["structuredContent"]["layers"]
-        .as_array()
-        .and_then(|l| l.iter().find(|n| n["id"] == "yol"))
-        .expect("the road")
-        .clone();
-    assert_eq!(
-        road["time"],
-        json!({ "start": "acilis_tarihi", "cumulative": true })
-    );
-    let group = call(
-        &mut server,
-        "cad.layers.time",
-        json!({ "drawing": drawing, "layer": "alt-a", "time": { "start": "tarih" } }),
-    );
-    assert_eq!(group["isError"], true);
-    assert_eq!(group["structuredContent"]["error"]["code"], "not_a_layer");
-
-    let made = call(
-        &mut server,
-        "cad.scenarios.edit",
-        json!({ "drawing": drawing, "operation": "create", "name": "Öneri B", "layers": ["parsel"] }),
-    );
-    assert_eq!(made["isError"], false, "{made}");
-    let output = &made["structuredContent"]["output"];
-    assert_eq!(output["objects"], 6);
-    assert_eq!(output["layers"][0]["base"], "parsel");
-    let scenario = output["scenario"].as_str().expect("its group").to_owned();
-    let applied = call(
-        &mut server,
-        "cad.scenarios.edit",
-        json!({ "drawing": drawing, "operation": "apply", "scenario": scenario }),
-    );
-    assert_eq!(applied["isError"], false, "{applied}");
-    assert_eq!(applied["structuredContent"]["output"]["removed"], 6);
-    let undone = call(&mut server, "drawing.undo", json!({ "drawing": drawing }));
-    assert_eq!(undone["isError"], false, "{undone}");
-    assert_eq!(undone["structuredContent"]["step"], "Senaryoyu uygula");
-}
-
-#[test]
-fn a_layers_filter_goes_through_its_tool_and_leaves_the_objects() {
-    // The traces' scene (docs/adr/0211): five parcels and two buildings with attributes.
-    let scene = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../fixtures/interaction/v1/feature-table.kcad"
-    );
-    let mut server = Server::new();
-    let listed = ask(&mut server, 2, "tools/list", json!({}));
-    let tool = listed["result"]["tools"]
-        .as_array()
-        .and_then(|t| t.iter().find(|t| t["name"] == "cad.layers.filter"))
-        .expect("the command")
-        .clone();
-    // A filter is the layer's view: it takes nothing away.
-    assert_eq!(tool["annotations"]["destructiveHint"], false);
-    let opened = call(&mut server, "drawing.open", json!({ "path": scene }));
-    let drawing = opened["structuredContent"]["drawing"]
-        .as_str()
-        .expect("a handle")
-        .to_owned();
-    let filtered = call(
-        &mut server,
-        "cad.layers.filter",
-        json!({ "drawing": drawing, "layer": "parsel", "filter": { "expression": "Ada = '101'" } }),
-    );
-    assert_eq!(filtered["isError"], false, "{filtered}");
-    let output = &filtered["structuredContent"]["output"];
-    assert_eq!(
-        (output["passed"].clone(), output["total"].clone()),
-        (json!(2), json!(5))
-    );
-    let layers = call(&mut server, "drawing.layers", json!({ "drawing": drawing }));
-    let parcels = layers["structuredContent"]["layers"]
-        .as_array()
-        .and_then(|l| l.iter().find(|n| n["id"] == "kadastro"))
-        .and_then(|g| g["children"].as_array())
-        .and_then(|c| c.iter().find(|n| n["id"] == "parsel"))
-        .expect("the parcels")
-        .clone();
-    assert_eq!(parcels["filter"], json!({ "expression": "Ada = '101'" }));
-    // The commands and queries see every object.
-    let page = call(
-        &mut server,
-        "drawing.entities",
-        json!({ "drawing": drawing, "layer": "parsel" }),
-    );
-    assert_eq!(
-        page["structuredContent"]["items"].as_array().map(Vec::len),
-        Some(5)
-    );
-    let refused = call(
-        &mut server,
-        "cad.layers.filter",
-        json!({ "drawing": drawing, "layer": "parsel", "filter": { "expression": "2 >= $sıra" } }),
-    );
-    assert_eq!(refused["isError"], true);
-    assert_eq!(
-        refused["structuredContent"]["error"]["code"],
-        "invalid_expression"
-    );
-    let undone = call(&mut server, "drawing.undo", json!({ "drawing": drawing }));
-    assert_eq!(undone["structuredContent"]["step"], "Katman süzgeci");
-}
-
-/// The label engine's commands as tools (docs/adr/0212 §5): a layer's labelling written in rules, an
-/// object's label pinned by hand, a pin against the rules refused with its reason.
-#[test]
-fn a_layer_is_labelled_by_rules_and_a_label_pinned() {
-    let mut server = Server::new();
-    let made = call(&mut server, "drawing.new", json!({ "srid": 5256 }));
-    let drawing = made["structuredContent"]["drawing"]
-        .as_str()
-        .expect("a handle")
-        .to_owned();
-    let layer = drawing_layer(&mut server, &drawing);
-    let written = call(
-        &mut server,
-        "cad.polygon.create",
-        json!({ "drawing": drawing, "layerId": layer, "pts": square() }),
-    );
-    let uid = written["structuredContent"]["output"]["uid"]
-        .as_str()
-        .expect("the object's id")
-        .to_owned();
-    let labelled = call(
-        &mut server,
-        "cad.layers.labels",
-        json!({ "drawing": drawing, "layer": layer, "labels": { "mode": "rules", "classes": [
-            { "name": "No", "style": { "placement": "center", "size": 10, "text": "$etiket" } }
-        ] } }),
-    );
-    assert_eq!(labelled["isError"], false, "{labelled}");
-    assert_eq!(labelled["structuredContent"]["output"]["changed"], true);
-    let pinned = call(
-        &mut server,
-        "cad.labels.pin",
-        json!({ "drawing": drawing, "pins": [{ "uid": uid, "class": "No", "pin": { "at": { "x": 3, "y": -2 }, "rotation": 15 } }] }),
-    );
-    assert_eq!(pinned["isError"], false, "{pinned}");
-    assert_eq!(pinned["structuredContent"]["output"]["changed"], 1);
-    let refused = call(
-        &mut server,
-        "cad.labels.pin",
-        json!({ "drawing": drawing, "pins": [{ "uid": uid, "pin": { "rotation": 15 } }] }),
-    );
-    assert_eq!(refused["isError"], true);
-    assert_eq!(refused["structuredContent"]["status"], "failed");
-}
-
-/// Katman stili's command as a tool (docs/adr/0213 §5): a layer's heat map written, then taken
-/// away; a renderer the style core's rules refuse says why.
-#[test]
-fn a_layer_takes_a_heat_map_and_gives_it_back() {
-    let mut server = Server::new();
-    let made = call(&mut server, "drawing.new", json!({ "srid": 5256 }));
-    let drawing = made["structuredContent"]["drawing"]
-        .as_str()
-        .expect("a handle")
-        .to_owned();
-    let layer = made["structuredContent"]["summary"]["activeLayer"]
-        .as_str()
-        .expect("a layer")
-        .to_owned();
-    let heat =
-        json!({ "type": "heatmap", "radius": 20, "unit": "px", "ramp": ["#2B83BA00", "#D7191C"] });
-    let written = call(
-        &mut server,
-        "cad.layers.renderer",
-        json!({ "drawing": drawing, "layer": layer, "renderer": heat }),
-    );
-    assert_eq!(written["isError"], false, "{written}");
-    assert_eq!(written["structuredContent"]["output"]["changed"], true);
-    let again = call(
-        &mut server,
-        "cad.layers.renderer",
-        json!({ "drawing": drawing, "layer": layer, "renderer": heat }),
-    );
-    assert_eq!(again["structuredContent"]["output"]["changed"], false);
-    let taken = call(
-        &mut server,
-        "cad.layers.renderer",
-        json!({ "drawing": drawing, "layer": layer, "renderer": null }),
-    );
-    assert_eq!(taken["structuredContent"]["output"]["changed"], true);
-    let refused = call(
-        &mut server,
-        "cad.layers.renderer",
-        json!({ "drawing": drawing, "layer": layer, "renderer": { "type": "heatmap", "radius": 600, "ramp": ["#000000", "#FFFFFF"] } }),
-    );
-    assert_eq!(refused["isError"], true);
-    assert_eq!(
-        refused["structuredContent"]["error"]["code"],
-        "invalid_renderer"
-    );
-    assert!(
-        refused["structuredContent"]["error"]["message"]
-            .as_str()
-            .is_some_and(|m| m.contains("“radius”")),
-        "{refused}"
-    );
-}
-
 /// A CAD project in millimetres (docs/adr/0245): a 4000 × 3000 mm room is
 /// written in metres, measures 12 m², and the project says mm is its unit.
 #[test]
@@ -433,7 +208,7 @@ fn a_millimetre_cad_project_takes_metres_and_says_its_unit() {
     let made = call(
         &mut server,
         "drawing.new",
-        json!({ "name": "Oda", "workspace": "cad", "drawingUnit": "mm" }),
+        json!({ "name": "Oda", "drawingUnit": "mm" }),
     );
     assert_eq!(made["isError"], false, "{made}");
     let summary = &made["structuredContent"]["summary"];
@@ -510,7 +285,7 @@ fn external_cad_opens_through_mcp_without_creating_a_project_first() {
     assert_eq!(content["summary"]["settings"]["drawingUnit"], "mm");
     assert!(content["summary"]["openedCad"]["report"].is_object());
     // The wizard's first work, a building in metres at 1:100 (docs/adr/0626 §1).
-    let made = call(&mut server, "drawing.new", json!({"workspace":"cad"}));
+    let made = call(&mut server, "drawing.new", json!({}));
     assert_eq!(
         made["structuredContent"]["summary"]["units"]["drawing"],
         "m"
@@ -584,7 +359,7 @@ fn an_agent_changes_the_unit_and_measures_in_a_batch() {
     let made = call(
         &mut server,
         "drawing.new",
-        json!({ "name": "Oda", "workspace": "cad", "drawingUnit": "m" }),
+        json!({ "name": "Oda", "drawingUnit": "m" }),
     );
     let summary = &made["structuredContent"]["summary"];
     assert_eq!(
@@ -660,7 +435,7 @@ fn an_agent_imports_a_dxf_in_its_unit() {
     let made = call(
         &mut server,
         "drawing.new",
-        json!({ "name": "Oda", "workspace": "cad", "drawingUnit": "m" }),
+        json!({ "name": "Oda", "drawingUnit": "m" }),
     );
     let drawing = made["structuredContent"]["drawing"]
         .as_str()
@@ -717,7 +492,7 @@ fn an_agent_imports_a_dwg_through_the_pinned_codec() {
     let made = call(
         &mut server,
         "drawing.new",
-        json!({ "name": "Oda", "workspace": "cad", "drawingUnit": "m" }),
+        json!({ "name": "Oda", "drawingUnit": "m" }),
     );
     let drawing = made["structuredContent"]["drawing"]
         .as_str()
@@ -751,7 +526,7 @@ fn an_agent_keeps_and_renames_a_named_view() {
     let made = call(
         &mut server,
         "drawing.new",
-        json!({ "name": "Ada", "workspace": "cad", "drawingUnit": "m" }),
+        json!({ "name": "Ada", "drawingUnit": "m" }),
     );
     let drawing = made["structuredContent"]["drawing"]
         .as_str()
@@ -789,7 +564,7 @@ fn an_agent_sets_a_ucs_and_turns_its_points_explicitly() {
     let made = call(
         &mut server,
         "drawing.new",
-        json!({ "name": "Bina", "workspace": "cad", "drawingUnit": "m" }),
+        json!({ "name": "Bina", "drawingUnit": "m" }),
     );
     let drawing = made["structuredContent"]["drawing"]
         .as_str()
@@ -854,151 +629,12 @@ fn an_agent_sets_a_ucs_and_turns_its_points_explicitly() {
 }
 
 #[test]
-fn an_agent_makes_publishes_and_uses_a_form() {
-    // docs/adr/0401 §9: a layer's form through the catalog's commands, as the desktop's window and Python.
-    let mut server = Server::new();
-    let made = call(
-        &mut server,
-        "drawing.new",
-        json!({ "name": "Mahalle", "workspace": "gis", "srid": 5256 }),
-    );
-    let drawing = made["structuredContent"]["drawing"]
-        .as_str()
-        .expect("a handle")
-        .to_owned();
-    let added = call(
-        &mut server,
-        "cad.layers.edit",
-        json!({ "drawing": drawing, "operation": "add", "name": "Bina", "activate": true }),
-    );
-    assert_eq!(added["isError"], false, "{added}");
-    let layer = added["structuredContent"]["output"]["layer"]
-        .as_str()
-        .expect("the new layer")
-        .to_owned();
-    let fields = call(
-        &mut server,
-        "cad.layers.edit",
-        json!({ "drawing": drawing, "operation": "fields", "layer": layer, "fields": [
-            { "name": "Durum", "kind": "text", "required": true },
-            { "name": "Kat", "kind": "integer", "min": "1" }
-        ] }),
-    );
-    assert_eq!(fields["isError"], false, "{fields}");
-    let form = call(
-        &mut server,
-        "cad.forms.edit",
-        json!({ "drawing": drawing, "edit": { "kind": "create", "name": "Bina denetimi", "layer": layer } }),
-    );
-    assert_eq!(form["isError"], false, "{form}");
-    assert_eq!(
-        form["structuredContent"]["output"]["form"]["id"],
-        "bina-denetimi"
-    );
-    let published = call(
-        &mut server,
-        "cad.forms.edit",
-        json!({ "drawing": drawing, "edit": { "kind": "publish", "id": "bina-denetimi" } }),
-    );
-    assert_eq!(
-        published["structuredContent"]["output"]["forms"][0]["version"],
-        1
-    );
-    let asked = call(
-        &mut server,
-        "cad.forms.validate",
-        json!({ "drawing": drawing, "form": "bina-denetimi" }),
-    );
-    assert_eq!(
-        asked["structuredContent"]["output"]["valid"], true,
-        "{asked}"
-    );
-    let refused = call(
-        &mut server,
-        "cad.forms.submit",
-        json!({ "drawing": drawing, "form": "yok", "uid": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6dffff" }),
-    );
-    assert_eq!(refused["isError"], true, "{refused}");
-}
-
-/// STAC (docs/adr/0528): an agent prepares an item's assets as rasters by address, in one step, and gets the record;
-/// the search is a read-only tool whose bad request is a refusal it can act on, before any network.
-#[test]
-fn an_agent_prepares_a_stac_item_and_a_bad_search_is_a_refusal() {
-    let mut server = Server::new();
-    let tools = ask(&mut server, 2, "tools/list", json!({}));
-    let search = tools["result"]["tools"]
-        .as_array()
-        .and_then(|t| t.iter().find(|t| t["name"] == "cad.stac.search"))
-        .expect("the search tool");
-    assert_eq!(search["annotations"]["readOnlyHint"], true);
-    let made = call(&mut server, "drawing.new", json!({ "srid": 32637 }));
-    let drawing = made["structuredContent"]["drawing"]
-        .as_str()
-        .expect("a handle")
-        .to_owned();
-    let refused = call(
-        &mut server,
-        "cad.stac.search",
-        json!({ "drawing": drawing, "endpoint": "ftp://x.example/v1" }),
-    );
-    assert_eq!(refused["isError"], true);
-    assert_eq!(
-        refused["structuredContent"]["error"]["code"],
-        "invalid_stac_endpoint"
-    );
-    let asset = |key: &str, common: &str| {
-        json!({
-            "key": key, "href": format!("https://h.example/{key}.tif"), "roles": ["data", "reflectance"],
-            "bands": [{ "commonName": common }],
-            "rasterBands": [{ "dataType": "uint16", "nodata": 0, "scale": 0.0001, "offset": -0.1 }],
-            "epsg": 32637, "shape": [100, 200], "transform": [10, 0, 300000, 0, -10, 4400040]
-        })
-    };
-    let item = json!({
-        "catalog": "https://earth-search.aws.element84.com/v1", "collection": "sentinel-2-l2a", "id": "S2A_TEST",
-        "datetime": "2024-07-13T08:29:15Z", "cloudCover": 3.1,
-        "assets": [asset("nir", "nir"), asset("red", "red")]
-    });
-    let planned = call(
-        &mut server,
-        "cad.stac.prepare",
-        json!({ "drawing": drawing, "op": "plan", "item": item, "assets": ["red", "nir"] }),
-    );
-    assert_eq!(planned["isError"], false, "{planned}");
-    let written = call(
-        &mut server,
-        "cad.stac.prepare",
-        json!({ "drawing": drawing, "op": "execute", "item": item, "assets": ["red", "nir"] }),
-    );
-    assert_eq!(written["isError"], false, "{written}");
-    let record = &written["structuredContent"]["output"]["preparation"];
-    assert_eq!(record["format"], "kentos.stac-preparation");
-    assert_eq!(record["bands"][0]["asset"], "red");
-    assert_eq!(record["bands"][0]["scale"], 0.0001);
-    assert_eq!(
-        record["reflectance"],
-        json!({ "scale": 0.0001, "offset": -0.1 })
-    );
-    let page = call(
-        &mut server,
-        "drawing.entities",
-        json!({ "drawing": drawing, "kinds": ["raster"] }),
-    );
-    assert_eq!(
-        page["structuredContent"]["items"].as_array().map(Vec::len),
-        Some(2),
-        "{page}"
-    );
-}
-
-#[test]
 fn an_agent_must_explicitly_accept_a_reported_polyline_loss() {
     let mut server = Server::new();
     let made = call(
         &mut server,
         "drawing.new",
-        json!({"name":"Bütünlük", "workspace":"cad", "drawingUnit":"m"}),
+        json!({"name":"Bütünlük", "drawingUnit":"m"}),
     );
     let drawing = made["structuredContent"]["drawing"]
         .as_str()
@@ -1068,11 +704,7 @@ fn spatial_sources_keep_xyz_through_the_agent_import_and_history_tools() {
     .unwrap();
     let mut server = Server::new();
     for case in data["cases"].as_array().unwrap() {
-        let made = call(
-            &mut server,
-            "drawing.new",
-            json!({"workspace":"cad","drawingUnit":"mm"}),
-        );
+        let made = call(&mut server, "drawing.new", json!({"drawingUnit":"mm"}));
         let drawing = made["structuredContent"]["drawing"].clone();
         let source = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../../fixtures")
@@ -1121,11 +753,7 @@ fn new_cad_defaults_follow_the_wizard_for_every_unit() {
         ("in", 1.0),
         ("ft", 1.0),
     ] {
-        let made = call(
-            &mut server,
-            "drawing.new",
-            json!({"workspace":"cad","drawingUnit":unit}),
-        );
+        let made = call(&mut server, "drawing.new", json!({"drawingUnit":unit}));
         assert_eq!(made["isError"], false, "{made}");
         assert_eq!(
             made["structuredContent"]["summary"]["settings"]["plotScale"], scale,

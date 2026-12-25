@@ -1,10 +1,9 @@
-"""Köşeyi sil joining two arcs of one circle (`cad.entities.vertex` remove with `join_arcs`, docs/adr/5000; plan/map-cad.md
-MAP-07), held by the test's own computation (no KentOS code in the expectations).
+"""Köşeyi sil joining two arcs of one circle (`cad.entities.vertex` remove with `join_arcs`, docs/adr/5000), held by the test's own computation (no KentOS code in the expectations).
 
 The drawing is scripts/fixtures/vertex_command_cases.py's scene. The polyline 19 runs (27225, 0), (17977, 6936),
 (13113, 2184) by two arcs of the circle about (20000, 0), bulges 1/2 and 1/4. Its middle vertex removed with a 1 mm
 tolerance leaves one arc of both sweeps: tan((4·atan ½ + 4·atan ¼)/4), and the arc's centre, from its chord and sagitta,
-is still (20000, 0). The neighbour 23 runs the same arcs the other way and takes the negative. Without the tolerance
+is still (20000, 0). Without the tolerance
 the edge is straight; the polyline 20's second arc is of another circle: straight, with `arcs_not_joined`.
 """
 
@@ -63,12 +62,6 @@ class VertexJoinArcs(unittest.TestCase):
         a, b = [(p["x"] - vc.X, p["y"] - vc.Y) for p in e["pts"]]
         c = centre(a, b, e["bulges"][0])
         self.assertLess(math.dist(c, (20000, 0)), 1e-6, c)
-
-    def test_the_neighbour_along_the_same_arcs_takes_it_too(self) -> None:
-        doc = drawing()
-        out = remove(doc, 19, join_arcs=0.001, topology=cad.StretchTopology())
-        self.assertEqual(list(out.ids), [19, 23])
-        self.assertAlmostEqual(shape(doc, 23)["bulges"][0], -WANT, places=12)
 
     def test_without_the_tolerance_the_edge_is_straight(self) -> None:
         doc = drawing()

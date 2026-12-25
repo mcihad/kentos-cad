@@ -85,83 +85,6 @@ pub struct Column {
     pub cells: Vec<Cell>,
 }
 
-impl Column {
-    /// A geometry measure's column (Alan (m²), Uzunluk (m); docs/adr/0227 §2):
-    /// each value the double's text at 3 fraction digits (its exact binary
-    /// value, half to even); NaN is empty.
-    pub fn of_measures(key: &str, label: &str, values: &[f64]) -> Column {
-        Column {
-            key: key.to_owned(),
-            label: label.to_owned(),
-            kind: Kind::Number,
-            labelled: false,
-            cells: values
-                .iter()
-                .map(|&v| {
-                    if v.is_finite() {
-                        Cell::Value(crate::ops::statistics::fixed(v, 3), None)
-                    } else {
-                        Cell::Empty
-                    }
-                })
-                .collect(),
-        }
-    }
-}
-
-/// The geometry measures' keys (docs/adr/0227 §2).
-pub const AREA_KEY: &str = "$alan";
-pub const LENGTH_KEY: &str = "$uzunluk";
-
-/// The geometry measures' names in a unit `per_metre` of which make a metre
-/// (1, 100, 1000): `Alan (mm²)`, `Uzunluk (mm)` in a local project in
-/// millimetres (docs/adr/0165 §2).
-pub fn measure_labels(per_metre: f64) -> (String, String) {
-    let mark = if per_metre == 1000.0 {
-        "mm"
-    } else if per_metre == 100.0 {
-        "cm"
-    } else {
-        "m"
-    };
-    (format!("Alan ({mark}²)"), format!("Uzunluk ({mark})"))
-}
-
-/// Alan and Uzunluk from the geometry store's measure records
-/// (`store::draw::measure_record`, one a row) in the project's unit,
-/// `per_metre` of which make a metre (docs/adr/0165 §2: the tabs show
-/// readings): an area where the object has one, a length (an area's
-/// perimeter) where it has one, else empty. A column no object has a value
-/// of is left out (a layer of lines has no area, one of points neither).
-pub fn geometry_columns(records: &[f64], per_metre: f64) -> Vec<Column> {
-    use crate::store::draw::{HAS_AREA, HAS_LENGTH, MEASURE_STRIDE};
-    let mut area = Vec::new();
-    let mut length = Vec::new();
-    for r in records.as_chunks::<MEASURE_STRIDE>().0.iter() {
-        let flags = r[0] as u32;
-        area.push(if flags & HAS_AREA != 0 {
-            r[2] * (per_metre * per_metre)
-        } else {
-            f64::NAN
-        });
-        length.push(if flags & HAS_LENGTH != 0 {
-            r[1] * per_metre
-        } else {
-            f64::NAN
-        });
-    }
-    let some = |v: &[f64]| v.iter().any(|x| x.is_finite());
-    let (area_label, length_label) = measure_labels(per_metre);
-    let mut out = Vec::new();
-    if some(&area) {
-        out.push(Column::of_measures(AREA_KEY, &area_label, &area));
-    }
-    if some(&length) {
-        out.push(Column::of_measures(LENGTH_KEY, &length_label, &length));
-    }
-    out
-}
-
 /// A cell read: what the statistics and the charts count with.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Val {
@@ -453,9 +376,4 @@ pub fn top_scale(read: &Read, rows: &[u32]) -> u32 {
 /// `d` at `scale` digits, exactly (none when it does not fit).
 pub fn scaled(d: Dec, scale: u32) -> Option<i128> {
     d.at(scale).map(|d| d.m)
-}
-
-/// A decimal's text at its scale.
-pub fn dec_text(m: i128, scale: u32) -> String {
-    Dec { m, scale }.text()
 }

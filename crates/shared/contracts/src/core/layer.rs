@@ -1,11 +1,8 @@
 //! The layer tree and its simple look (`LayerNode`, `LayerStyle`).
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "lowercase")]
 pub enum LineType {
@@ -312,16 +309,6 @@ pub struct LayerStyle {
 }
 
 impl LayerStyle {
-    /// Whether the layer labels its objects (docs/adr/9311): its labelling turned on (one label or rules), or a label
-    /// style with no labelling set. A layer with neither labels nothing, as a CAD drawing's layer: its names are
-    /// written as text objects, and the labels come on when the layer's labelling is turned on.
-    pub fn labels_on(&self) -> bool {
-        match &self.labels {
-            Some(l) => l.mode != crate::labels::LabelsMode::Off,
-            None => self.label.is_some(),
-        }
-    }
-
     /// The style with its labels off, its label style kept for the day they are turned on.
     pub fn labels_off(mut self) -> Self {
         let obstacle = self.labels.take().and_then(|l| l.obstacle);
@@ -352,25 +339,6 @@ pub enum LayerMobile {
     Show,
     Edit,
     Hide,
-}
-
-/// What the node `id` is on the mobile clients (docs/adr/9198 §2.1), as a mobile client reads `nodes`: hidden when it
-/// or a group above it is hidden, else its own choice (absent: shown); none for a node not in the tree.
-pub fn layer_on_mobile(nodes: &[LayerNode], id: &str) -> Option<LayerMobile> {
-    for n in nodes {
-        let own = n.mobile.unwrap_or(LayerMobile::Show);
-        if n.id == id {
-            return Some(own);
-        }
-        if let Some(below) = layer_on_mobile(&n.children, id) {
-            return Some(if own == LayerMobile::Hide {
-                LayerMobile::Hide
-            } else {
-                below
-            });
-        }
-    }
-    None
 }
 
 /// What a layer holds (docs/adr/0622 §5): GIS's layer type, a layer of points, lines, areas or annotation; absent,

@@ -15,7 +15,7 @@
 //! written as a map bond, so the edge follows when the reference moves (“bu ilişkiyi koru”); Enter keeps the distance
 //! there is now. The reference stays for the next edge while it is parallel.
 
-use kentos_commands::{ConstraintRule, Entity, ShapeWork, ShiftReference, StretchTopology};
+use kentos_commands::{ConstraintRule, Entity, ShapeWork, ShiftReference};
 use kentos_domain::{Document, Slot};
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::ops::arch_bonds::PARALLEL;
@@ -30,9 +30,7 @@ use crate::format::Format;
 use crate::log::Level;
 use crate::points;
 use crate::prompt::{Prompt, upper_tr};
-use crate::tool::{
-    Context, Cursor, Flow, Marker, MarkerShape, Pointer, Preview, Stroke, Tag, Tone, Tool,
-};
+use crate::tool::{Context, Cursor, Flow, Pointer, Preview, Stroke, Tag, Tone, Tool};
 
 /// The tool's id: its command is `tool.edgeShift`.
 pub const ID: &str = "edgeShift";
@@ -91,51 +89,8 @@ enum Amount {
     FromReference(Option<f64>),
 }
 
-/// Where the cursor moves the edge: the place, the distance, the shape moved there (or why not) and, while
-/// Topolojik düzenleme is on, the neighbours moved with it (their shapes, each area's size before and after) and their
-/// vertices that move, where they go (docs/adr/3000).
-type At = (
-    Vec2,
-    f64,
-    Result<Shape, String>,
-    Vec<(Shape, Option<(f64, f64)>)>,
-    Vec<Vec2>,
-);
-
-/// A shape's vertices in order: a point's, a line's ends, a path's or an area's outer ring and holes.
-fn vertices(s: &Shape) -> Vec<Vec2> {
-    match s {
-        Shape::Point { p, .. } => vec![*p],
-        Shape::Line { a, b, .. } => vec![*a, *b],
-        Shape::Polyline { pts, holes, .. } | Shape::Polygon { pts, holes, .. } => {
-            let mut out = pts.to_vec();
-            for h in holes.iter().flatten() {
-                out.extend(h.pts.iter().copied());
-            }
-            out
-        }
-        _ => Vec::new(),
-    }
-}
-
-/// The places a neighbour's vertices move to (docs/adr/3000): each vertex of `now` that is not where `then` had it,
-/// the two shapes having the same vertices in the same order (as the topology's follow writes them).
-fn moved_vertices(then: &Shape, now: &Shape, out: &mut Vec<Vec2>) {
-    let (a, b) = (vertices(then), vertices(now));
-    if a.len() != b.len() {
-        return;
-    }
-    for (p, q) in a.iter().zip(&b) {
-        let gone = (q.x - p.x).abs() > 1e-9 || (q.y - p.y).abs() > 1e-9;
-        if gone
-            && !out
-                .iter()
-                .any(|o| (o.x - q.x).abs() <= 1e-9 && (o.y - q.y).abs() <= 1e-9)
-        {
-            out.push(*q);
-        }
-    }
-}
+/// Where the cursor moves the edge: the place, the distance and the shape moved there (or why not).
+type At = (Vec2, f64, Result<Shape, String>);
 
 pub struct EdgeShift {
     edge: Option<Picking>,
@@ -335,28 +290,11 @@ impl EdgeShift {
             at: points::wire(k.mid),
             distance,
             area: None,
-            topology: cx.draft.topology.then_some(StretchTopology {
-                points: cx.draft.topology_points,
-                stop_on_locked: cx.draft.topology_stop_on_locked,
-            }),
             reference,
         };
         let Some(out) = points::write_shape(work, cx) else {
             return false;
         };
-        if !out.neighbours.is_empty() {
-            let inside = match out.carried {
-                0 => String::new(),
-                n => format!("; kenarın ortasındaki {n} ortak köşe de kenarla kaydı"),
-            };
-            cx.say(
-                Level::Info,
-                format!(
-                    "Topolojik düzenleme: {} komşu nesne de değişti{inside}.",
-                    out.neighbours.len()
-                ),
-            );
-        }
         let moved_area = picking.area.map(|_| out.after);
         let format = cx.format();
         let area = moved_area
@@ -487,56 +425,8 @@ impl Tool for EdgeShift {
             return;
         };
         let k = &picking.picked;
-        let mut moved = rules::shifted(&picking.shape, k.ring, k.edge, d);
-        // The neighbours that go with it while Topolojik düzenleme is on (the command's own rule), the vertices inside
-        // the shared edge too (docs/adr/2600); the command's refusal when one cannot go.
-        let found = match &moved {
-            Ok(after) => crate::neighbours::shifted_neighbours(
-                cx,
-                picking.slot,
-                &picking.shape,
-                after,
-                (k.ring, k.edge),
-            ),
-            Err(_) => Ok(None),
-        };
-        let found = match found {
-            Ok(n) => n,
-            Err(why) => {
-                moved = Err(why.to_owned());
-                None
-            }
-        };
-        let mut carried = Vec::new();
-        let around = match &moved {
-            Ok(_) => found
-                .map(|n| {
-                    n.changes
-                        .iter()
-                        .zip(n.shapes)
-                        .map(|(change, now)| {
-                            let then = match change {
-                                kentos_commands::EntityEdit::Update { uid, .. } => uid
-                                    .parse::<kentos_domain::Uuid>()
-                                    .ok()
-                                    .and_then(|u| cx.doc.slot_of(u))
-                                    .and_then(|s| cx.doc.get(s))
-                                    .map(shape),
-                                _ => None,
-                            };
-                            if let Some(t) = &then {
-                                moved_vertices(t, &now, &mut carried);
-                            }
-                            let sizes = then
-                                .and_then(|t| Some((rules::area_of(&t)?, rules::area_of(&now)?)));
-                            (now, sizes)
-                        })
-                        .collect()
-                })
-                .unwrap_or_default(),
-            Err(_) => Vec::new(),
-        };
-        self.at = Some((p.world, d, moved, around, carried));
+        let moved = rules::shifted(&picking.shape, k.ring, k.edge, d);
+        self.at = Some((p.world, d, moved));
     }
 
     fn pointer_down(&mut self, p: &Pointer, cx: &mut Context<'_>) {
@@ -708,7 +598,7 @@ impl Tool for EdgeShift {
                 tone: Tone::Snap,
             });
         }
-        let Some((at, d, moved, around, carried)) = &self.at else {
+        let Some((at, d, moved)) = &self.at else {
             return out;
         };
         let mut lines = match self.beyond_reference(*at) {
@@ -741,29 +631,6 @@ impl Tool for EdgeShift {
                         format.area(after),
                         signed(format.area_bare(after - before), after - before)
                     ));
-                }
-                // The neighbours moved with it, and a neighbour area's new size (docs/adr/1960).
-                for (now, sizes) in around {
-                    out.strokes
-                        .extend(Outline::of(now, Some([3.0, 3.0]), 1.0, Tone::Snap).strokes);
-                    if let Some((before, after)) = sizes {
-                        lines.push(format!(
-                            "komşu {} ({})",
-                            format.area(*after),
-                            signed(format.area_bare(after - before), after - before)
-                        ));
-                    }
-                }
-                // Where the neighbours' vertices go, each ringed once (docs/adr/3000).
-                for &p in carried {
-                    out.markers.push(Marker {
-                        at: p,
-                        shape: MarkerShape::Ring(5.0),
-                        tone: Tone::Snap,
-                    });
-                }
-                if !carried.is_empty() {
-                    lines.push(format!("komşunun {} köşesi birlikte kayar", carried.len()));
                 }
             }
             Ok(_) => {

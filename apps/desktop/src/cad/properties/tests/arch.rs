@@ -180,21 +180,6 @@ fn cad_element_lengths_keep_physical_units_and_nonlength_fields() {
         );
         assert!(undo_label(&mut app).is_some());
         assert_eq!(snapshot(&app), before);
-        let doc = &mut app.document.as_mut().unwrap().model;
-        let mut settings = doc.settings().clone();
-        settings.workspace = Some(Workspace::Gis);
-        doc.set_settings(settings);
-        let before = snapshot(&app);
-        event(
-            &mut app,
-            Event::Commit(Field::Arch(Slot(column), A::Width), "2 cm".into()),
-        );
-        assert_eq!(
-            serde_json::to_value(entity(&app, column)).unwrap()["width"].as_f64(),
-            Some(f.to_metres(2.))
-        );
-        assert!(undo_label(&mut app).is_some());
-        assert_eq!(snapshot(&app), before);
     }
 }
 

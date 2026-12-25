@@ -1,4 +1,4 @@
-//! External references (docs/adr/0348; plan/cad.md `CAD-REF-05`…`14`): a block definition that is another drawing file,
+//! External references (docs/adr/0348): a block definition that is another drawing file,
 //! its source kept beside its content (`BlockDefinition.xref`, `.kcad` schema 83), and the commands that attach, reload,
 //! unload, repath, detach and bind it (`cad.xrefs.edit`) and list them with their state (`cad.xrefs.list`).
 //!

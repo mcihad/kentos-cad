@@ -59,7 +59,7 @@ fn paths_and_texts_go_to_the_glyph_layer() {
         "every letter placed"
     );
     assert!(texts[2].glyphs.len() >= 7);
-    let at = view.screen_to_map(10.0, 10.0);
+    let at = view.screen_to_world(10.0, 10.0);
     assert_eq!(texts[0].at, [at.x, at.y]);
 }
 

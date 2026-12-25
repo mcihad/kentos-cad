@@ -227,19 +227,13 @@ scales = _AnnotationsScales()
 
 
 class _AnnotationsWrite(LocalCommand[AnnotationsWrite, AnnotationsWritten, EntitiesCreatePlan]):
-    """``cad.annotations.write`` v1. Açıklama yaz: Koordinat ve km yazılarını verilen
-    katmana ekler; yerleşimi komut ortak çekirdekle yapar: Koordinat yaz ve Köşelere
-    koordinat yaz (coordinates: at yerlerine ya da ids nesnelerinin köşelerine; şablon
-    {Y}, {X}, {Z}, {ad}, basamak, kol, yön; yerin kotu ve adı oradaki görünen
-    nesnelerden) ve Km yaz (stations: güzergâhın aralıkla km'si, başlangıç, ters, ölçü,
-    uçlar; yazı, işaret, enkesit, nokta) ve Eğri boyunca yazı (along: yazı eğrinin
+    """``cad.annotations.write`` v1. Açıklama yaz: Yazı ve ölçüleri verilen katmana ekler;
+    yerleşimi komut ortak çekirdekle yapar: Eğri boyunca yazı (along: yazı eğrinin
     tıklanan yere en yakın yolunda, harflerinin kapladığı parçada, hizanın payıyla,
-    okunur yönde), Hızlı ölçü (dimensions: ids'in düz kenarlarına hizalı, yaylarına yay
-    uzunluğu ölçüsü, at'ın uzaklığında ya da distance'ta; style, mask) ve Etiketleri
-    yazıya çevir (labels: ids'in ya da görünen bütün nesnelerin etiketleri etiket
-    motorunun 1:scale'de yerleştirdiği yerde yazı, çağrı çizgileri çizgi; every, mask,
-    linked). Yazının kâğıt yüksekliği mm, çizimde ölçekle çarpılır. Çizimde olmayan
-    standart katman (yazi …) aynı adımda açılır. Tek geri alma adımı, aracın adıyla.
+    okunur yönde) ve Hızlı ölçü (dimensions: ids'in düz kenarlarına hizalı, yaylarına
+    yay uzunluğu ölçüsü, at'ın uzaklığında ya da distance'ta; style, mask). Yazının
+    kâğıt yüksekliği mm, çizimde ölçekle çarpılır. Çizimde olmayan standart katman (yazi
+    …) aynı adımda açılır. Tek geri alma adımı, aracın adıyla.
     """
     __slots__ = ()
     id = "cad.annotations.write"
@@ -265,19 +259,13 @@ class _AnnotationsWrite(LocalCommand[AnnotationsWrite, AnnotationsWritten, Entit
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> AnnotationsWritten:
-        """Açıklama yaz: Koordinat ve km yazılarını verilen katmana ekler; yerleşimi komut
-        ortak çekirdekle yapar: Koordinat yaz ve Köşelere koordinat yaz (coordinates: at
-        yerlerine ya da ids nesnelerinin köşelerine; şablon {Y}, {X}, {Z}, {ad}, basamak,
-        kol, yön; yerin kotu ve adı oradaki görünen nesnelerden) ve Km yaz (stations:
-        güzergâhın aralıkla km'si, başlangıç, ters, ölçü, uçlar; yazı, işaret, enkesit,
-        nokta) ve Eğri boyunca yazı (along: yazı eğrinin tıklanan yere en yakın yolunda,
-        harflerinin kapladığı parçada, hizanın payıyla, okunur yönde), Hızlı ölçü
+        """Açıklama yaz: Yazı ve ölçüleri verilen katmana ekler; yerleşimi komut ortak
+        çekirdekle yapar: Eğri boyunca yazı (along: yazı eğrinin tıklanan yere en yakın
+        yolunda, harflerinin kapladığı parçada, hizanın payıyla, okunur yönde) ve Hızlı ölçü
         (dimensions: ids'in düz kenarlarına hizalı, yaylarına yay uzunluğu ölçüsü, at'ın
-        uzaklığında ya da distance'ta; style, mask) ve Etiketleri yazıya çevir (labels:
-        ids'in ya da görünen bütün nesnelerin etiketleri etiket motorunun 1:scale'de
-        yerleştirdiği yerde yazı, çağrı çizgileri çizgi; every, mask, linked). Yazının kâğıt
-        yüksekliği mm, çizimde ölçekle çarpılır. Çizimde olmayan standart katman (yazi …)
-        aynı adımda açılır. Tek geri alma adımı, aracın adıyla.
+        uzaklığında ya da distance'ta; style, mask). Yazının kâğıt yüksekliği mm, çizimde
+        ölçekle çarpılır. Çizimde olmayan standart katman (yazi …) aynı adımda açılır. Tek
+        geri alma adımı, aracın adıyla.
 
         Args:
             doc: The drawing it works on.

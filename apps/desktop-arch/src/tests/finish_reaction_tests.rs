@@ -11,7 +11,6 @@
 use crate::arch::ArchState;
 use crate::arch_ext::*;
 use kentos_commands::{ArchAuditOutcome as O, ArchAuditState as S};
-use kentos_launch::Module;
 use serde_json::{Value, json};
 
 use crate::app::{App, Message};
@@ -41,13 +40,7 @@ fn p(x: f64, y: f64) -> Value {
 
 /// The building: two storeys, four flats, 1. kat's Salon and Oda; applied on 2.7.2026. The rooms' slots.
 fn building() -> (App, Vec<kentos_domain::Slot>) {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
-        Settings::memory(),
-        Recovery::off(),
-    );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
+    let (mut app, _) = App::start_with(None, Settings::memory(), Recovery::off());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     run(
@@ -194,7 +187,7 @@ fn a_room_s_finishes_are_read_by_their_materials_classes() {
     finished(&mut app, &rooms);
     // The facts: each room's floor and wall finish by name, no material of those names yet.
     let doc = &app.document.as_ref().expect("a drawing").model;
-    let facts = kentos_processing::audit_facts::building::measure(doc).normalized();
+    let facts = kentos_standards::audit_facts::building::measure(doc).normalized();
     let salon = facts
         .spaces
         .iter()

@@ -15,7 +15,7 @@ use std::sync::OnceLock;
 
 use kentos_commands::{
     CommandResult, DrawingUnit, Entity, HeightKind, LengthStyle, LevelView, MAX_PLOT_SCALE,
-    MAX_SHOWN_DECIMALS, ProjectSettings, ScaleChange, SettingsChanged, SettingsSet, Workspace,
+    MAX_SHOWN_DECIMALS, ProjectSettings, ScaleChange, SettingsChanged, SettingsSet,
 };
 use kentos_domain::Document;
 
@@ -189,8 +189,6 @@ fn registered(srid: u32) -> bool {
 
 fn check_input(doc: &Document, input: &SettingsSet) -> Result<(), Stop> {
     let given = input.name.is_some()
-        || input.project_type.is_some()
-        || input.cad_work.is_some()
         || input.srid.is_some()
         || input.second_srid.is_some()
         || input.map_srid.is_some()
@@ -224,16 +222,6 @@ fn check_input(doc: &Document, input: &SettingsSet) -> Result<(), Stop> {
             codes::EMPTY_NAME,
             "Çizimin adı boş olamaz; bir ad yazın.".into(),
             "name",
-        ));
-    }
-    if input
-        .project_type
-        .is_some_and(|t| !matches!(t, Workspace::Cad | Workspace::Gis))
-    {
-        return Err(fail(
-            codes::INVALID_PROJECT_TYPE,
-            "Proje türü cad ya da gis olabilir; öbürleri henüz seçilemez.".into(),
-            "projectType",
         ));
     }
     for (value, path) in [
@@ -402,34 +390,6 @@ fn next_settings(doc: &Document, input: &SettingsSet) -> Result<ProjectSettings,
     let mut s = doc.settings().clone();
     if let Some(documents) = &input.standard_docs {
         s.standard_docs = documents.clone();
-    }
-    if let Some(t) = input.project_type {
-        if s.project_type().is_some_and(|kept| kept != t) {
-            return Err(fail(
-                codes::PROJECT_TYPE_LOCKED,
-                "Proje türü projeyle başlar ve değişmez; CAD ile CBS arasında geçiş ileride projeyi dönüştürerek olacak.".into(),
-                "projectType",
-            ));
-        }
-        s.workspace = Some(t);
-    }
-    // What a CAD project is drawn for (docs/adr/0801): a CAD project's, chosen once.
-    if let Some(w) = input.cad_work {
-        if s.project_type() != Some(Workspace::Cad) {
-            return Err(fail(
-                codes::CAD_WORK_NEEDS_CAD,
-                "İş (cadWork) yalnız CAD projesinin ayarıdır; bu proje CAD projesi değil. Türü seçilmemiş eski projede projectType: cad ile birlikte verin.".into(),
-                "cadWork",
-            ));
-        }
-        if s.cad_work().is_some_and(|kept| kept != w) {
-            return Err(fail(
-                codes::CAD_WORK_LOCKED,
-                "Projenin işi projeyle başlar ve değişmez; Mimari ile Harita arasında geçiş ileride projeyi dönüştürerek olacak.".into(),
-                "cadWork",
-            ));
-        }
-        s.cad_work = Some(w);
     }
     if let Some(srid) = input.srid {
         // An assignment takes the place of a defined system (docs/adr/0168 §1).
@@ -801,8 +761,6 @@ fn write(doc: &mut Document, input: &SettingsSet, next: ProjectSettings) -> Sett
         }
     };
     key(doc.name() != name_before, "name");
-    key(before.workspace != after.workspace, "projectType");
-    key(before.cad_work != after.cad_work, "cadWork");
     key(
         (before.srid, &before.custom_crs) != (after.srid, &after.custom_crs),
         "srid",

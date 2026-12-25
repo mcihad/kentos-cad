@@ -4,7 +4,7 @@
 use super::*;
 
 /// No selection: the drawing's summary; its coordinate system with `crs`.
-pub(super) fn document_section(doc: &Document, crs: bool) -> Section {
+pub(super) fn document_section(doc: &Document) -> Section {
     let s = doc.settings();
     let layers = doc.model.layers();
     let active = layers
@@ -17,10 +17,6 @@ pub(super) fn document_section(doc: &Document, crs: bool) -> Section {
     }
     if let Some(path) = &doc.path {
         rows.push(Row::text("Dosya yolu", path.display().to_string()));
-    }
-    if crs {
-        rows.push(Row::text("Koordinat sistemi", crate::crs::project_name(s)));
-        rows.push(Row::figure("SRID", crate::crs::project_code(s)));
     }
     rows.extend([
         Row::figure("Çizim ölçeği", crate::project::scale_label(s.plot_scale)),

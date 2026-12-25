@@ -12,7 +12,7 @@ the way, and both are counted here; a count never grows:
 2. What is left of the helpers the geometry core was ported from TypeScript with (`kentos_num::port`: `js_cmp`,
    `truthy`, `or`, `stable_sort`, `js_hypot_n`): each waits for a written rule of its own, and no new use is
    written. So do the text helpers that still read and write numbers as JavaScript does (`js_trim`, `js_number`,
-   `js_text`…; plan/bakim.md BK-50). The others have their rules in the numeric base already; the module `jsmath`
+   `js_text`…). The others have their rules in the numeric base already; the module `jsmath`
    is gone.
 
     python3 scripts/dev/platform_math.py           # the check (make guard)

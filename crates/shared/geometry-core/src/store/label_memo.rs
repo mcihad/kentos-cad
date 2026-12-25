@@ -1,6 +1,5 @@
 //! A view's text kept object by object (docs/adr/0786 §1). Under true sizes (and the paper's) no text keeps apart
-//! from another, so what a view shows of one object (its records, how each grows, the boxes its texts hold against
-//! the labels) is its shape's, its block's pieces' and what they are read with (the drawing's typeface, the sizes on
+//! from another, so what a view shows of one object (its records, how each grows) is its shape's, its block's pieces' and what they are read with (the drawing's typeface, the sizes on
 //! screen a text is drawn at, a table's box of cells), nothing of the other objects. While those stay, the object's
 //! part is taken again as it was; an object put again (a change, an undo) has a new stamp and is read again. The
 //! memo is its holder's (the desktop's view of the drawing, `Spatial`): the store stays shareable and unchanged.
@@ -12,14 +11,12 @@ use super::{Expanded, Item};
 use crate::entity::Shape;
 use crate::geometry::Bounds;
 use crate::text::Font;
-use crate::vec2::Vec2;
 
 /// One object's part of a view's text (`Store::labels_shown_parts`): its records, each followed by its factor and
-/// the point it grows about (`LABEL_SHOWN_STRIDE` numbers), and the boxes its texts hold against the labels.
+/// the point it grows about (`LABEL_SHOWN_STRIDE` numbers).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Part {
     pub records: Arc<[f64]>,
-    pub outlines: Arc<[Vec<Vec2>]>,
 }
 
 /// What every object's part is read with: the typeface, the sizes on screen a text is drawn at and its rule (with
@@ -82,17 +79,14 @@ pub struct LabelMemo {
 }
 
 impl LabelMemo {
-    /// What it holds (a measurement's, plan/render.md RM-19): its objects, their parts, their records' numbers, their
-    /// outlines and the outlines' points.
+    /// What it holds (a measurement's, plan/render.md RM-19): its objects, their parts and their records' numbers.
     #[doc(hidden)]
-    pub fn held(&self) -> [usize; 5] {
-        let mut held = [self.kept.len() + self.blank.len(), 0, 0, 0, 0];
+    pub fn held(&self) -> [usize; 3] {
+        let mut held = [self.kept.len() + self.blank.len(), 0, 0];
         for k in self.kept.values() {
             held[1] += k.parts.len();
             for p in &k.parts {
                 held[2] += p.records.len();
-                held[3] += p.outlines.len();
-                held[4] += p.outlines.iter().map(Vec::len).sum::<usize>();
             }
         }
         held
@@ -181,12 +175,7 @@ impl LabelMemo {
             .filter(|p| olds.contains(&p.records.as_ptr()))
             .count();
         self.made += 1;
-        if plain
-            && table.is_none()
-            && parts
-                .iter()
-                .all(|p| p.records.is_empty() && p.outlines.is_empty())
-        {
+        if plain && table.is_none() && parts.iter().all(|p| p.records.is_empty()) {
             self.kept.remove(&key);
             self.blank.insert(
                 key,
@@ -239,7 +228,7 @@ impl LabelMemo {
     }
 }
 
-/// The part of an object that shows no text: one for all of them, its empty buffers shared.
+/// The part of an object that shows no text: one for all of them, its empty buffer shared.
 fn empty_part() -> Part {
     static EMPTY: std::sync::LazyLock<Part> = std::sync::LazyLock::new(Part::default);
     EMPTY.clone()

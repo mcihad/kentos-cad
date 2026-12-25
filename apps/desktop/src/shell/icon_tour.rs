@@ -195,11 +195,6 @@ fn icon_tour() {
                 (1440.0, 900.0)
             };
             let mut app = app_with_drawing();
-            // The drawing's lists in CAD's ribbon, which has them all (CBS leaves dimensions,
-            // arrays and helpers out); the sheet's in CBS's profile (docs/adr/0165).
-            if !scene.sheet {
-                let _ = app.update(Message::Run("workspace.cad"));
-            }
             let _ = app
                 .settings
                 .choose(&[("appearance.theme", serde_json::Value::from(mode))]);

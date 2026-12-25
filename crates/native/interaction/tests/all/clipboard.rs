@@ -427,7 +427,7 @@ fn copy_with_a_base_point_hands_the_copy_to_the_host() {
     b.start("copyBase");
     assert_eq!(
         b.session.prompt().text(),
-        "Taban noktasıyla kopyala: taban noktasına tıklayın ya da Y,X yazın"
+        "Taban noktasıyla kopyala: taban noktasına tıklayın ya da X,Y yazın"
     );
     let revision = b.doc.revision();
     b.click(-20.0, -12.0);

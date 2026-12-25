@@ -131,7 +131,7 @@ impl ArchitectureTemplateApp for App {
                     }
                     self.say(kentos_interaction::Level::Success,
                         format!("Mimari şablonu uygulandı: {count} parça eklendi; birim {}, çizim ölçeği {}. Tek adımda geri alınabilir.",
-                            out.unit.mark(), kentos_project::wizard::scale_text(out.review.as_ref().map_or(100., |r| r.plot_scale))));
+                            out.unit.mark(), kentos_project::scales::scale_text(out.review.as_ref().map_or(100., |r| r.plot_scale))));
                 }
             }
         }
@@ -178,8 +178,8 @@ impl ArchitectureTemplateApp for App {
             )))
             .push(label::body(format!(
                 "Çizim ölçeği: {} → {}",
-                kentos_project::wizard::scale_text(r.previous_plot_scale),
-                kentos_project::wizard::scale_text(r.plot_scale)
+                kentos_project::scales::scale_text(r.previous_plot_scale),
+                kentos_project::scales::scale_text(r.plot_scale)
             )))
             .push(label::body(format!(
                 "Mahal yöntemi: {} → {}",
@@ -270,7 +270,7 @@ impl Package {
         };
         let mut scales: Vec<String> = Vec::new();
         for s in &t.sheets {
-            let text = kentos_project::wizard::scale_text(f64::from(s.scale));
+            let text = kentos_project::scales::scale_text(f64::from(s.scale));
             if !scales.contains(&text) {
                 scales.push(text);
             }
@@ -284,7 +284,7 @@ impl Package {
             settings: format!(
                 "{} / {}",
                 t.unit.mark(),
-                kentos_project::wizard::scale_text(t.plot_scale)
+                kentos_project::scales::scale_text(t.plot_scale)
             ),
             levels: t.levels.len(),
             sheets: t.sheets.len(),

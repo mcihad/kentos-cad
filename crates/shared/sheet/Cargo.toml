@@ -1,6 +1,6 @@
 [package]
 name = "kentos-sheet"
-description = "KentOS sheet layouts (pafta düzeni, docs/sheet/design.md): the model, operations and their inverses, constraint relayout, master pages, snapping, text metrics, data-bound values, the display list, SVG, templates, workspace profiles, preflight, atlas and sync plans; shared by the desktop and the server"
+description = "KentOS sheet layouts (pafta düzeni, docs/sheet/design.md): the model, operations and their inverses, constraint relayout, master pages, snapping, text metrics, data-bound values, the display list, SVG, templates, workspace profiles, preflight and atlas plans"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -14,8 +14,8 @@ kentos-num = { path = "../num" }
 # The project's work mode and type (`Workspace`, `ProjectType`): the profiles and the template
 # gallery read the project's own types, never a copy of them.
 kentos-contracts = { path = "../contracts", default-features = false }
-# Data-bound values and `[% … %]` text (design §7): the expression language, never a new one.
-kentos-expression = { path = "../expression" }
+# Data-bound values and `[% … %]` text (design §7): the small formulas, never a language of its own.
+kentos-formula = { path = "../formula" }
 # The display rule of numbers (docs/adr/0149) and polygon area.
 kentos-geometry-core = { path = "../geometry-core" }
 # Transcendental functions: the same code on every target, so every platform agree bit for bit.
@@ -30,8 +30,7 @@ pdf-writer = { workspace = true }
 subsetter = { workspace = true }
 ttf-parser = { workspace = true }
 miniz_oxide = { workspace = true }
-# Only for the JSON Schemas of the template commands (docs/adr/0013): the server's catalog
-# check builds with it; nothing that ships to the browser does.
+# Only for the JSON Schemas of the commands that carry a sheet (docs/adr/0013).
 schemars = { workspace = true, optional = true }
 
 [dev-dependencies]

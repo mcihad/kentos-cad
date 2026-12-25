@@ -29,7 +29,7 @@ use kentos_geometry_core::geom::hatch_pattern::{
 use kentos_geometry_core::ops::lrs::{Route, RoutePart};
 use kentos_geometry_core::text::face::Face;
 
-// Parts of this file in their own files (plan/bakim.md BK-40), at their old paths.
+// Parts of this file in their own files, at their old paths.
 #[path = "geometry/shapes_in.rs"]
 mod shapes_in;
 pub use shapes_in::*;

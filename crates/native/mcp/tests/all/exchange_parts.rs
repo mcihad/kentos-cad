@@ -1,7 +1,6 @@
 //! The blocks, the tables and the project's relations of the exchange round trip through a real AI host
-//! (plan/map-cad.md MAP-17, docs/adr/2380): fixtures/exchange/v1/devir-blok.json opened as a .kcad file over MCP.
-//! `file.exchange.matrix` keeps the block and the table in DXF alone and the relation in GeoPackage alone;
-//! `file.exchange.check` on DXF names the relation lost.
+//! (docs/adr/2380): fixtures/exchange/v1/devir-blok.json opened as a .kcad file over MCP. `file.exchange.matrix` keeps
+//! the block and the table in DXF and loses the relation; `file.exchange.check` names the relation lost.
 use crate::call;
 use kentos_mcp::Server;
 use serde_json::json;
@@ -41,23 +40,9 @@ fn blocks_tables_and_relations_over_mcp() {
             .unwrap()
             .to_owned()
     };
-    for f in ["gpkg", "parquet", "fgb", "gml", "shp", "dxf"] {
-        assert_eq!(
-            state("blocks", f),
-            if f == "dxf" { "kept" } else { "lost" },
-            "{f}"
-        );
-        assert_eq!(
-            state("tables", f),
-            if f == "dxf" { "kept" } else { "lost" },
-            "{f}"
-        );
-        assert_eq!(
-            state("relations", f),
-            if f == "gpkg" { "kept" } else { "lost" },
-            "{f}"
-        );
-    }
+    assert_eq!(state("blocks", "dxf"), "kept");
+    assert_eq!(state("tables", "dxf"), "kept");
+    assert_eq!(state("relations", "dxf"), "lost");
     let c = call(
         &mut server,
         "file.exchange.check",

@@ -5,8 +5,6 @@
 //! are never in the drawing; only where they are and how they are shown.
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 use crate::EntityBase;
 
@@ -37,13 +35,8 @@ pub const RASTER_RAMPS: [&str; 6] = [
 pub const DEFAULT_AZIMUTH: f64 = 315.0;
 pub const DEFAULT_ALTITUDE: f64 = 45.0;
 pub const DEFAULT_Z_FACTOR: f64 = 1.0;
-/// Yüzde gerdirme's bounds (docs/adr/0204 §4).
-pub const PERCENT_LOW: f64 = 0.02;
-pub const PERCENT_HIGH: f64 = 0.98;
-
 /// A band's samples.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "lowercase")]
 pub enum RasterSample {
@@ -130,7 +123,6 @@ impl RasterSample {
 
 /// How the bands are drawn (docs/adr/0204 §4).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum RasterRender {
@@ -161,16 +153,10 @@ impl RasterRender {
     pub fn ramped(self) -> bool {
         matches!(self, RasterRender::Ramp | RasterRender::RampShade)
     }
-
-    /// Whether it shades a single band as heights.
-    pub fn shaded(self) -> bool {
-        matches!(self, RasterRender::Hillshade | RasterRender::RampShade)
-    }
 }
 
 /// How values are brought to colours (docs/adr/0204 §4).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum RasterStretch {
@@ -187,7 +173,6 @@ pub enum RasterStretch {
 
 /// How a pixel between samples is shown.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum RasterResampling {
@@ -198,7 +183,6 @@ pub enum RasterResampling {
 
 /// A raster's look (docs/adr/0204 §4).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct RasterStyle {
@@ -207,51 +191,40 @@ pub struct RasterStyle {
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "index")))]
     pub bands: Vec<u32>,
     #[serde(default, skip_serializing_if = "is_default")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<RasterStretch>", optional))]
     pub stretch: RasterStretch,
     /// `manual`'s least and most value.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "value")))]
     pub min: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "value")))]
     pub max: Option<f64>,
     /// One of `RASTER_RAMPS`; absent: Gri.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub ramp: Option<String>,
     /// The ramp turned round.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub invert: bool,
     /// Gölgeli kabartma's light: degrees from north, clockwise (0–360).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "azimuth-deg")))]
     pub azimuth: Option<f64>,
     /// Its height above the horizon, degrees (0–90).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "deg")))]
     pub altitude: Option<f64>,
     /// Heights multiplied by it (over 0).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub z_factor: Option<f64>,
     /// The value shown as nothing, in place of the file's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "value")))]
     pub nodata: Option<f64>,
     #[serde(default, skip_serializing_if = "is_default")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<RasterResampling>", optional))]
     pub resampling: RasterResampling,
     /// A mesh's edges drawn over it in this colour (`#RRGGBB`; docs/adr/0243 §5).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub edges: Option<String>,
 }
 
@@ -352,7 +325,6 @@ impl RasterStyle {
 /// index shown, its values (coordinates; moments in milliseconds since 1970
 /// when `time`) and units.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct DatasetDim {
@@ -363,10 +335,8 @@ pub struct DatasetDim {
     pub values: Vec<f64>,
     /// The values are a CF time axis's moments.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub time: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub units: Option<String>,
 }
 
@@ -374,7 +344,6 @@ pub struct DatasetDim {
 /// its tiles read where they are; level 0 is zoom `zoom`'s pixels from (`x`, `y`), counted from the tile matrix set's
 /// top-left corner, and each coarser level the table's zoom of twice the pixel when it has one.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct RasterTiles {
@@ -396,7 +365,6 @@ pub const MAX_TILE_TABLE_NAME: usize = 256;
 /// A NetCDF variable a raster shows (docs/adr/0243 §6): a CF grid's or a
 /// UGRID mesh's dataset, one slice of its other dimensions.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct RasterDataset {
@@ -404,19 +372,15 @@ pub struct RasterDataset {
     pub variable: String,
     /// A vector's y component: its magnitude is shown.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub vector: Option<String>,
     /// The mesh topology it lies on (a UGRID file); absent: a CF grid.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub mesh: Option<String>,
     /// Its slice dimensions in the file's order.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<DatasetDim>>", optional))]
     pub dims: Vec<DatasetDim>,
     /// The step shown follows the time slider (docs/adr/0243 §7).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub follow_time: bool,
 }
 
@@ -439,20 +403,6 @@ impl RasterDataset {
     /// Its time dimension, when it has one.
     pub fn time_dim(&self) -> Option<usize> {
         self.dims.iter().position(|d| d.time)
-    }
-
-    /// The slice shown at moment `t` of the time slider (§7): the time
-    /// dimension's last step at or before `t`; none before its first step.
-    /// Without `followTime` or a moment: the slice as it is.
-    pub fn slice_at(&self, t: Option<f64>) -> Option<Vec<u32>> {
-        let mut out = self.slice();
-        let (Some(k), true, Some(t)) = (self.time_dim(), self.follow_time, t) else {
-            return Some(out);
-        };
-        let values = &self.dims[k].values;
-        let n = values.partition_point(|&v| v <= t);
-        out[k] = u32::try_from(n.checked_sub(1)?).ok()?;
-        Some(out)
     }
 
     /// Why the dataset does not make a raster's, in the commands' words; none when it does.
@@ -515,22 +465,18 @@ impl RasterDataset {
 
 /// A raster (docs/adr/0204 §2).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct RasterEntity {
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub base: EntityBase,
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub raster: Box<RasterFields>,
 }
 
 /// What places and shows a raster: the raster object's own fields, and its
 /// geometry in the commands (`EntityGeometry::Raster`).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct RasterFields {
@@ -550,15 +496,12 @@ pub struct RasterFields {
     /// The project library's asset its file is (embedded); exactly one of
     /// `asset` and `file` is given.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub asset: Option<String>,
     /// The file it shows (linked): absolute, or relative to the drawing's folder.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub file: Option<String>,
     /// An HTTP or HTTPS address read by ranges (a COG; docs/adr/0207 §1).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub url: Option<String>,
     /// The file's coordinate system; 0: the file named none and the user took the project's.
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "epsg")))]
@@ -566,20 +509,16 @@ pub struct RasterFields {
     pub style: RasterStyle,
     /// 0.1 to 1; absent: opaque.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub opacity: Option<f64>,
     /// A NetCDF file's variable and slice it shows (docs/adr/0243 §6).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub dataset: Option<RasterDataset>,
     /// How it was georeferenced (Raster oturt, docs/adr/0518): the points, the source and, resampled, the output grid.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub georef: Option<Box<crate::RasterGeoref>>,
     /// A GeoPackage tile table it shows from `file` (docs/adr/0627 §3).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub tiles: Option<RasterTiles>,
 }
 

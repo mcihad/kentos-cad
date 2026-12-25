@@ -196,8 +196,6 @@ pub(crate) struct Extensions {
     pub(crate) test_last_invoke: Option<serde_json::Value>,
     /// The word the lists are filtered by (browse.rs).
     pub(crate) query: String,
-    /// The program the lists are filtered by; none: every program.
-    pub(crate) program: Option<kentos_extensions::manifest::Module>,
     /// The report card's signal the lists are filtered by (docs/adr/8057 §88).
     pub(crate) signal: browse::Signal,
     /// Each extension's Python environment, by id, once looked for (environment.rs).
@@ -280,7 +278,6 @@ impl Default for Extensions {
             #[cfg(test)]
             test_last_invoke: None,
             query: String::new(),
-            program: None,
             signal: browse::Signal::All,
             envs: std::collections::BTreeMap::new(),
             runners: std::collections::BTreeMap::new(),
@@ -307,28 +304,12 @@ impl Default for Extensions {
     }
 }
 
-/// The registry's options here: the organisation's policy and this KentOS's check of the İşlemler tools (a tool this
-/// host would not make is refused before Kur, not found out when it is first listed). The dry run binds with them
-/// too.
+/// The registry's options here: the organisation's policy. The dry run binds with them too.
 pub(crate) fn registry_options(safe_mode: bool) -> Options {
     let policy_file = kentos_extension_host::places::policy_path();
     Options {
         safe_mode,
         policy: kentos_extension_host::places::load_policy(&policy_file),
-        tools: Some(kentos_extension_host::ToolCheck(std::sync::Arc::new(
-            |m: &kentos_extensions::Manifest, local: &str, value: &serde_json::Value| {
-                let modules: Vec<&str> = m.modules.iter().map(|module| module.id()).collect();
-                kentos_processing::external::from_descriptor(
-                    &m.id,
-                    &m.name,
-                    &m.version.to_string(),
-                    local,
-                    &modules,
-                    value,
-                )
-                .map(|_| ())
-            },
-        ))),
         ..Options::default()
     }
 }
@@ -370,8 +351,6 @@ pub enum Event {
     RunOverdue(String, u64),
     /// An extension's process may have been left unused long enough to close (its generation).
     RunnerIdle(String, u64),
-    /// A look at the labels' answers to the extensions' functions (tools.rs): those that came are drawn.
-    LabelAnswers,
     /// What an extension's process said: extension, its process's generation, what.
     Runner(String, u64, crate::python::host::Said),
     Enable(String),
@@ -424,11 +403,10 @@ pub enum Event {
     Show(String),
     /// A revealed button's outline goes: its tab, panel and place.
     FlashEnd(&'static str, usize, usize),
-    /// The lists' word, and their program filter by its place in browse.rs's `PROGRAMS`.
+    /// The lists' word.
     Query(String),
     /// The catalogs' list on an extension's id: a retired one's replacement looked for (docs/adr/8057 §119).
     Find(String),
-    ProgramFilter(usize),
     /// The report card's filter by its place in browse.rs's `SIGNALS`.
     SignalFilter(usize),
     /// Sorunlu eklentiyi bul (bisect.rs): its window, its start, a round's answer (the problem still seen), leaving,
@@ -707,10 +685,6 @@ impl App {
                 self.extensions.query = id;
                 self.choose_first();
             }
-            Event::ProgramFilter(i) => {
-                self.extensions.program = browse::PROGRAMS.get(i).and_then(|(m, _)| *m);
-                self.choose_first();
-            }
             Event::SignalFilter(i) => {
                 self.extensions.signal = browse::SIGNALS
                     .get(i)
@@ -746,13 +720,6 @@ impl App {
             Event::StopRun(ext) => return self.ext_stop(&ext),
             Event::RunOverdue(ext, id) => self.ext_overdue(&ext, id),
             Event::RunnerIdle(ext, generation) => self.ext_idle(&ext, generation),
-            Event::LabelAnswers => {
-                if self.extensions.tools.labels.take_fresh() {
-                    if let Some(doc) = &self.document {
-                        self.spatial.sync(&doc.model);
-                    }
-                }
-            }
             Event::Runner(ext, generation, said) => return self.ext_said(&ext, generation, said),
             Event::Enable(id) => {
                 let result = self.extensions.registry.as_mut().map(|r| r.enable(&id));

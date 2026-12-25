@@ -1,7 +1,6 @@
-//! What an agent reads of a drawing whose forms keep a field out of examples (docs/adr/0738 §1): the owner of the
-//! drawing reads and writes every value, but no answer through MCP carries the values of a field a form marks
-//! `redact` or a layer marks `withheld`: not the objects' pages, not a record's page, not a refusal's words, not the
-//! journal. The other fields' values are there; the summary names the hidden fields.
+//! What an agent reads of a drawing whose layers withhold a field (docs/adr/0738 §1): the owner of the drawing reads
+//! and writes every value, but no answer through MCP carries the values of a field a layer marks `withheld`: not the
+//! objects' pages, not a refusal's words, not the journal. The other fields' values are there; the summary names the hidden fields.
 
 use kentos_mcp::{MODERN, Server};
 use serde_json::{Value, json};
@@ -42,7 +41,7 @@ fn done(server: &mut Server, drawing: &str, name: &str, mut arguments: Value) ->
     answer["output"].clone()
 }
 
-/// A drawing whose `Bina` layer holds two objects with `Malik` (a form's `redact`) and `TC` (`withheld`): the values
+/// A drawing whose `Bina` layer holds two objects with `Malik` and `TC` (`withheld`): the values
 /// are written first, the fields hidden after (an agent writes no hidden field, docs/adr/0743 §1). The handle, the
 /// layer and the objects' ids.
 fn veiled_drawing(server: &mut Server) -> (String, String, Vec<String>) {
@@ -68,7 +67,7 @@ fn veiled_drawing(server: &mut Server) -> (String, String, Vec<String>) {
     let fields = |withheld: bool| {
         json!({ "operation": "fields", "layer": layer, "fields": [
             { "name": "Ada", "kind": "text" },
-            { "name": "Malik", "kind": "text" },
+            { "name": "Malik", "kind": "text", "withheld": withheld },
             { "name": "TC", "kind": "text", "unique": true, "withheld": withheld }
         ] })
     };
@@ -87,23 +86,11 @@ fn veiled_drawing(server: &mut Server) -> (String, String, Vec<String>) {
         uids.push(out["uid"].as_str().expect("its id").to_owned());
     }
     done(server, &drawing, "cad.layers.edit", fields(true));
-    let body = json!({ "revision": 1, "items": [
-        { "type": "field", "id": "ada", "field": "Ada" },
-        { "type": "field", "id": "malik", "field": "Malik", "redact": true }
-    ] });
-    done(
-        server,
-        &drawing,
-        "cad.forms.edit",
-        json!({ "edit": { "kind": "create", "name": "Bina kaydı", "layer": layer, "id": "bina", "body": body } }),
-    );
-    done(
-        server,
-        &drawing,
-        "cad.forms.edit",
-        json!({ "edit": { "kind": "publish", "id": "bina" } }),
-    );
     (drawing, layer, uids)
+}
+
+fn file_text(path: &std::path::Path) -> String {
+    String::from_utf8_lossy(&std::fs::read(path).expect("the file")).into_owned()
 }
 
 fn square(x: f64) -> Value {
@@ -149,14 +136,6 @@ fn an_agent_reads_no_value_of_a_hidden_field() {
     );
     assert_eq!(one["entity"]["attrs"]["Malik"], HIDDEN);
     assert_eq!(one["entity"]["attrs"]["Ada"], "101");
-    // A read command: the records' page.
-    let records = done(
-        &mut server,
-        &drawing,
-        "cad.records.page",
-        json!({ "layer": layer }),
-    );
-    assert!(records.to_string().contains("\"102\""), "{records}");
     // A write of a hidden field is refused before it runs: a unique field's refusal would tell a value is taken
     // (docs/adr/0743 §1).
     let refused = told(
@@ -188,61 +167,39 @@ fn an_agent_reads_no_value_of_a_hidden_field() {
 #[test]
 fn an_agent_neither_reads_a_hidden_field_nor_writes_one_to_a_file() {
     let mut server = Server::new();
-    let (drawing, layer, _) = veiled_drawing(&mut server);
+    let (drawing, _, _) = veiled_drawing(&mut server);
     let refused = |server: &mut Server, name: &str, mut arguments: Value| -> Value {
         arguments["drawing"] = json!(drawing);
         let answer = told(server, name, arguments);
         assert_eq!(answer["status"], "failed", "{name}: {answer}");
         answer["error"].clone()
     };
-    // An expression that reads the field: the value would be copied to an open one.
+    // A table's recipe that writes the field: the value would be copied into the drawing's words.
+    let recipe = json!({ "name": "Sahipler", "kinds": ["polygon"],
+        "columns": [{ "label": "Sahibi", "value": { "of": "attribute", "tag": "TC" } }] });
     let e = refused(
         &mut server,
-        "cad.fields.write",
-        json!({ "layer": layer, "write": { "kind": "calculate", "field": "Ada", "expression": "upper(Malik)" } }),
-    );
-    assert_eq!(e["code"], "hidden_field");
-    assert_eq!(e["path"], "input.write.expression");
-    // A field in brackets, and a template.
-    let e = refused(
-        &mut server,
-        "cad.fields.write",
-        json!({ "layer": layer, "write": { "kind": "calculate", "field": "Ada", "expression": "[TC] || ''" } }),
+        "cad.extract.run",
+        json!({ "recipe": recipe.clone() }),
     );
     assert_eq!(e["code"], "hidden_field", "{e}");
-    // The name in a quoted text is a text, not the field: the call runs.
-    let fine = told(
-        &mut server,
-        "cad.fields.write",
-        json!({ "drawing": drawing, "layer": layer,
-                "write": { "kind": "calculate", "field": "Ada", "expression": "'Malik'" } }),
-    );
-    assert_eq!(fine["status"], "completed", "{fine}");
-    told(&mut server, "drawing.undo", json!({ "drawing": drawing }));
-    // A processing result to a file would carry the inputs' attributes.
-    let e = refused(
-        &mut server,
-        "cad.processing.run",
-        json!({ "tool": "geometry.buffer", "sink": { "path": "/nowhere/x.gpkg" } }),
-    );
-    assert_eq!(e["code"], "hidden_field_sink");
-    assert_eq!(e["path"], "input.sink");
+    assert_eq!(e["path"], "input.recipe.columns[0].value.tag", "{e}");
 
     // A file the agent writes: made without the hidden fields, its call in the drawing's journal.
     let dir = std::env::temp_dir().join(format!("kentos-perde-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("a folder");
-    let csv = dir.join("bina.csv");
+    let plain = dir.join("bina-alan.dxf");
     let wrote = done(
         &mut server,
         &drawing,
-        "file.export.csv",
-        json!({ "path": csv.display().to_string() }),
+        "file.export.dxf",
+        json!({ "path": plain.display().to_string() }),
     );
     assert!(wrote.is_object(), "{wrote}");
-    let text = std::fs::read_to_string(&csv).expect("the file");
+    let text = file_text(&plain);
     assert!(text.contains("Ada"), "{text}");
     for hidden in ["Malik", "TC"] {
-        assert!(!text.contains(hidden), "the column {hidden}: {text}");
+        assert!(!text.contains(hidden), "the field {hidden}: {text}");
     }
     for secret in SECRETS {
         assert!(!text.contains(secret), "“{secret}” in the file: {text}");
@@ -252,14 +209,14 @@ fn an_agent_neither_reads_a_hidden_field_nor_writes_one_to_a_file() {
         "drawing.journal",
         json!({ "drawing": drawing }),
     );
-    assert!(journal.to_string().contains("file.export.csv"), "{journal}");
+    assert!(journal.to_string().contains("file.export.dxf"), "{journal}");
     // As a job too.
-    let csv2 = dir.join("bina-is.csv");
+    let job_file = dir.join("bina-is.dxf");
     let started = told(
         &mut server,
         "drawing.job.start",
-        json!({ "drawing": drawing, "command": "file.export.csv",
-                "input": { "path": csv2.display().to_string() } }),
+        json!({ "drawing": drawing, "command": "file.export.dxf",
+                "input": { "path": job_file.display().to_string() } }),
     );
     let id = started["id"].as_str().expect("a job").to_owned();
     let waited = told(
@@ -268,7 +225,7 @@ fn an_agent_neither_reads_a_hidden_field_nor_writes_one_to_a_file() {
         json!({ "drawing": drawing, "id": id }),
     );
     assert_eq!(waited["phase"], "done", "{waited}");
-    let text = std::fs::read_to_string(&csv2).expect("the job's file");
+    let text = file_text(&job_file);
     for secret in SECRETS {
         assert!(
             !text.contains(secret),
@@ -280,8 +237,8 @@ fn an_agent_neither_reads_a_hidden_field_nor_writes_one_to_a_file() {
     let refused_job = ask(
         &mut server,
         "drawing.job.start",
-        json!({ "drawing": drawing, "command": "cad.fields.write",
-                "input": { "layer": layer, "write": { "kind": "calculate", "field": "Ada", "expression": "TC" } } }),
+        json!({ "drawing": drawing, "command": "cad.extract.run",
+                "input": { "recipe": recipe } }),
     );
     assert!(
         refused_job.to_string().contains("hidden_field"),

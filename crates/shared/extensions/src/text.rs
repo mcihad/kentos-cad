@@ -1,4 +1,4 @@
-//! A package's text files (plan/eklenti.md §3.1, D11): UTF-8, no character a person reviewing them cannot see, no
+//! A package's text files: UTF-8, no character a person reviewing them cannot see, no
 //! path of the author's computer.
 //!
 //! GlassWorm (2025) hid its code in variation selectors and invisible characters a reviewer saw as nothing; Unicode

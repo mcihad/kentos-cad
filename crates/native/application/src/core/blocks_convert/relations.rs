@@ -1,7 +1,7 @@
 //! Conservative conversion boundaries. Root-only graphs cannot silently turn into block pieces.
 use super::{entity, refuse};
 use crate::checks::Stop;
-use kentos_commands::{Entity, LineType, RepeatDimensionMap, Workspace};
+use kentos_commands::{Entity, LineType, RepeatDimensionMap};
 use kentos_domain::Document;
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
@@ -12,16 +12,6 @@ pub(super) fn appearance(
     layer: &str,
     stopped: &mut impl FnMut() -> bool,
 ) -> Result<(), Stop> {
-    if doc
-        .settings()
-        .project_type()
-        .is_some_and(|w| w != Workspace::Cad)
-    {
-        return Err(refuse(
-            "Tekrarları bloğa dönüştürme 2B CAD çizimleri içindir. CBS nesneleri ve kayıtları dönüştürülmedi.",
-            "source",
-        ));
-    }
     let node = doc
         .layers()
         .get(layer)

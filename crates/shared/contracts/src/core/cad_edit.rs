@@ -3,11 +3,11 @@
 //! followed by new objects made from them, or deleted, as one undo step
 //! named after the modify tool. Ötele, Buda, Uzat, Köşe yuvarla, Pah, Kır,
 //! Birleştir, Patlat, Uzat-kısalt, Köşe ekle/sil and Esnet write through
-//! `cad.entities.edit` on the web and on the
+//! `cad.entities.edit` on the
 //! desktop (`crates/native/application`); so do Öznitelikler's geometry rows
 //! and the in-place text editor (operation `properties`) and the area tools
 //! (Alan birleştir, kesiştir, çıkar, böl, Alana çevir, Çizgiye çevir; docs/adr/0065).
-//! Both pass the shared cases in `fixtures/commands/v1`.
+//! It passes the shared cases in `fixtures/commands/v1`.
 //!
 //! The geometry is given, not computed here: the tools compute it with the
 //! shared geometry core, from what they picked and what the view shows (the
@@ -117,15 +117,6 @@ pub enum EditOperation {
     /// Bul ve değiştir (docs/adr/0145 §6): texts given new words, the step
     /// named after the window; otherwise as `Properties`.
     ReplaceText,
-    /// Topolojik temizlik (docs/adr/0148): line work and area outlines put
-    /// right within a tolerance, objects updated in place, each geometry with
-    /// its elevations as the cleanup carried them.
-    Topology,
-    /// Kenar eşle (docs/adr/0159): the line ends of two sheets put together
-    /// across their common edge, objects updated in place (Parça ekle makes
-    /// a line a polyline), each geometry with its elevations as the core's
-    /// `ops::edgematch` gave them.
-    Edgematch,
     /// Biçim değiştir (docs/adr/0173 §2–§3): an area cut or grown, or a
     /// path's stretch redrawn, by a sketched line; the object updated in
     /// place (a line becomes a polyline).
@@ -165,26 +156,6 @@ pub enum EditOperation {
     TextTurn,
     /// Düzleştir (docs/adr/0196 §4): texts along a curve made straight.
     TextStraighten,
-    /// Kavşak temizle (docs/adr/0198 §3): road areas joined kind by kind, their inner corners rounded.
-    RoadJunctions,
-    /// Refüj kapat (docs/adr/0198 §4): two lines closed into a median, an area.
-    MedianClose,
-    /// Topoloji düzelt (docs/adr/0202 §4): a topology finding fixed, its objects updated in place or deleted.
-    TopologyFix,
-    /// Yatay ağ dengelemesi (docs/adr/0203 §8): points moved to their adjusted places, vertices on them with them.
-    NetworkAdjust,
-    /// Kot ağı dengelemesi (docs/adr/0203 §8): points given their adjusted heights, vertices on them too.
-    LevelAdjust,
-    /// Raster stili (docs/adr/0204 §4): rasters' looks and opacities written in place.
-    RasterStyle,
-    /// Raster oturt (docs/adr/0204 §6): a raster's affine set from control points, or the raster
-    /// put in place of its resampled file, updated in place.
-    RasterGeoref,
-    /// Nokta bulutu stili (docs/adr/0207 §5): clouds' looks and opacities written in place.
-    PointCloudStyle,
-    /// Bulutu konumla (docs/adr/5100): a cloud's files given a place in the drawing (or theirs taken away) without
-    /// writing them again, the cloud updated in place.
-    PointCloudPlace,
     /// Yazı yüksekliklerini uydur (docs/adr/0205 §3): after the plot scale or
     /// an annotation height changed, the texts, leaders, dimensions and
     /// tables still at the old height given the new one

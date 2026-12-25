@@ -16,10 +16,9 @@ mod annotation;
 mod arch;
 mod data;
 mod drawing;
+mod exchange;
 mod files;
-mod gis;
-mod map;
-mod road;
+mod resources;
 
 /// Every object kind, as `Entity` tags it.
 pub const KINDS: [&str; 33] = [
@@ -63,7 +62,6 @@ pub const KINDS: [&str; 33] = [
 pub const PROTOCOL_CODES: &[&str] = &[
     "invalid_call",
     "unknown_command",
-    "server_command",
     "unknown_version",
     "invalid_input",
     "invalid_revision",
@@ -83,17 +81,8 @@ pub const PROTOCOL_CODES: &[&str] = &[
     "not_converged",
     "constraints_removed",
     "constraints_relaxed",
-    // Every write that touches the objects of a network that keeps its subnetworks current (docs/adr/0562 §3).
-    "subnetwork_dirty",
-    // Every write that touches the routes or the events of a link that keeps them on their routes (docs/adr/0569 §3).
-    "events_dirty",
     // Every write that changes or removes a kitchen run's object apart from its run (docs/adr/0727 §5).
     "casework_owned",
-    // Every write that leaves a project's drawings stale while it draws them again by itself (docs/adr/0911 §3,
-    // docs/adr/4740): what was drawn again, left as changed by hand, or could not be drawn.
-    "drawings_rebuilt",
-    "drawing_edited",
-    "drawing_not_rebuilt",
 ];
 
 /// A new object's attributes by its layer's fields (TODOS.md FORM-O, ADR 0199 §2).
@@ -251,12 +240,11 @@ const LOOK: &[&str] = &["invalid_line_weight"];
 /// The table, in its order: its parts (docs/adr/8054 §4).
 const TABLES: &[&[Entry]] = &[
     drawing::ENTRIES,
-    road::ENTRIES,
-    map::ENTRIES,
+    exchange::ENTRIES,
     arch::ENTRIES,
     data::ENTRIES,
     annotation::ENTRIES,
-    gis::ENTRIES,
+    resources::ENTRIES,
     files::ENTRIES,
 ];
 
@@ -299,7 +287,7 @@ fn corner_targets() -> Vec<CommandTarget> {
 }
 
 /// What command `id` takes and how it answers; none for a command the
-/// table does not know (the server's own: their answers are `ApiError`s).
+/// table does not know.
 pub fn capabilities_of(id: &str) -> Option<CommandCapabilities> {
     let entry = entries().find(|e| e.id == id)?;
     let mut refusals: Vec<String> = Vec::new();

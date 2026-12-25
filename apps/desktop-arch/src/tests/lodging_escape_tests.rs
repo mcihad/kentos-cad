@@ -116,7 +116,7 @@ fn row(app: &App) -> O {
 /// A room's walk from its door as the facts carry it.
 fn door_exit(app: &App, name: &str) -> kentos_extensions::audit_facts::building::DoorExitFacts {
     let doc = &app.document.as_ref().expect("a drawing").model;
-    let facts = kentos_processing::audit_facts::building::measure(doc).normalized();
+    let facts = kentos_standards::audit_facts::building::measure(doc).normalized();
     facts
         .spaces
         .iter()
@@ -154,7 +154,7 @@ fn a_hotel_bedroom_is_measured_from_its_door() {
         "one exit: all of it is one way: {a:?}"
     );
     let doc = &app.document.as_ref().expect("a drawing").model;
-    let corridor = kentos_processing::audit_facts::building::measure(doc)
+    let corridor = kentos_standards::audit_facts::building::measure(doc)
         .spaces
         .into_iter()
         .find(|s| s.name == "Koridor")

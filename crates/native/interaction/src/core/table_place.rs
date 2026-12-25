@@ -171,7 +171,7 @@ impl Tool for TablePlace {
     fn prompt(&self) -> Prompt {
         Prompt::new(
             self.label,
-            "tablonun sol üst köşesine tıklayın ya da Y,X yazın",
+            "tablonun sol üst köşesine tıklayın ya da X,Y yazın",
         )
     }
 

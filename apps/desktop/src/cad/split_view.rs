@@ -865,7 +865,7 @@ impl App {
         Some(parts.into())
     }
 
-    /// A view's drawing and text as it shows them (its camera, its theme, its time), or the revision it shows: its own
+    /// A view's drawing and text as it shows them (its camera, its theme), or the revision it shows: its own
     /// drawing and store, its changed objects marked.
     fn other_view<'a>(
         &'a self,
@@ -896,40 +896,33 @@ impl App {
             accent
         };
         let format = kentos_interaction::Format::of(shown.settings());
-        spatial.store().with_window(None, || {
-            let spots = other.spots.last();
-            let area = other.viewport.view(
-                shown,
-                self.canvas(),
-                self.graphics(),
-                selection,
-                accent,
-                Cursor::Pick,
-                Some(crate::viewport::Styling {
-                    labels: spots.as_deref(),
-                    ..self.cad.styles.styling(spatial, &self.settings)
-                }),
-            );
-            let tree = other.viewport.themed_tree(shown);
-            let labels = crate::labels::layer(
-                &shown.model,
-                shown.session,
-                spatial,
-                &other.spots,
-                &other.viewport.camera,
-                self.canvas(),
-                &crate::viewport::palette(self.canvas()),
-                &format,
-                None,
-                None,
-                self.color_mode(),
-                self.label_size(),
-                0.0,
-                crate::labels::Engine::default(),
-                tree.as_deref(),
-            );
-            stack![area, labels].into()
-        })
+        let area = other.viewport.view(
+            shown,
+            self.canvas(),
+            self.graphics(),
+            selection,
+            accent,
+            Cursor::Pick,
+            Some(self.cad.styles.styling(spatial, &self.settings)),
+        );
+        let tree = other.viewport.themed_tree(shown);
+        let labels = crate::labels::layer(
+            &shown.model,
+            shown.session,
+            spatial,
+            &other.spots,
+            &other.viewport.camera,
+            self.canvas(),
+            &crate::viewport::palette(self.canvas()),
+            &format,
+            None,
+            None,
+            self.color_mode(),
+            self.label_size(),
+            crate::labels::Engine::default(),
+            tree.as_deref(),
+        );
+        stack![area, labels].into()
     }
 
     /// What a view that is not active reports: its size, and the wheel and middle button move it; a press makes it

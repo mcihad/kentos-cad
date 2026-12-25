@@ -12,7 +12,7 @@ class SheetViewLinks(unittest.TestCase):
     def test_twenty_links_follow_registry_rename_and_current_cameras_without_rewriting_capture(self):
         for c in DATA:
             with self.subTest(case=c['name']):
-                doc=cad.Document.new('Canlı',workspace='cad');captured=save(doc,c['operation']['source']['view']).views[0].to_json()
+                doc=cad.Document.new('Canlı');captured=save(doc,c['operation']['source']['view']).views[0].to_json()
                 op=copy.deepcopy(c['operation']);op['source']['view']=captured
                 cad.sheets.edit(doc,ops=[{'op':'addSheet','sheet':c['sheet']},op]);before=cad.sheets.set(doc,details=True).book.to_json()
                 viewid=before['sheets'][0]['items'][0]['kind']['source']['view']['id']
@@ -45,7 +45,7 @@ class SheetViewLinks(unittest.TestCase):
                 cad.sheets.edit(doc,ops=[{'op':'setViewport','id':'viewport','source':{'type':'drawing'}}])
 
     def test_viewmark_paper_text_has_the_same_physical_size_at_fifty_and_one_hundred(self):
-        doc=cad.Document.new('İşaret',workspace='cad',plot_scale=50);page=copy.deepcopy(DATA[0]['sheet']);page['items']=[]
+        doc=cad.Document.new('İşaret',plot_scale=50);page=copy.deepcopy(DATA[0]['sheet']);page['items']=[]
         for k,scale in enumerate([50,100]):
             name=f'Görünüm {scale}';v={'name':name,'center':{'x':0.,'y':0.},'width':scale*.12,'height':scale*.08,'twist':0.};captured=save(doc,v).views[-1].to_json()
             item=copy.deepcopy(DATA[0]['sheet']['items'][0]);item['id']=f'v{k}';item['name']=name;item['padding']=0;item['kind']['labelBand']=0;item['frame']={'left':30000+k*170000,'top':60000,'width':120000,'height':100000};item['kind']['source']={'type':'viewLink','view':captured};page['items'].append(item)
@@ -63,11 +63,11 @@ class SheetViewLinks(unittest.TestCase):
             dxf=Path(folder)/'links.dxf'
             with warnings.catch_warnings():
                 warnings.simplefilter('ignore',cad.CommandWarning);cad.file.export.dxf(doc,path=str(dxf))
-                reopened=cad.Document.new('Geri oku',workspace='cad');cad.file.import_.dxf(reopened,path=str(dxf))
+                reopened=cad.Document.new('Geri oku');cad.file.import_.dxf(reopened,path=str(dxf))
             self.assertEqual([f.scale for f in cad.sheets.set(reopened).sheets[0].frames],[50.,100.])
 
     def test_live_camera_outside_physical_scale_budget_cannot_write_an_empty_pdf(self):
-        c=DATA[0];doc=cad.Document.new('Kamera sınırı',workspace='cad')
+        c=DATA[0];doc=cad.Document.new('Kamera sınırı')
         first=copy.deepcopy(c['operation']['source']['view']);captured=save(doc,first).views[0].to_json()
         op=copy.deepcopy(c['operation']);op['source']['view']=captured
         cad.sheets.edit(doc,ops=[{'op':'addSheet','sheet':c['sheet']},op])

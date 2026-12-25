@@ -6,7 +6,7 @@
 use kentos_contracts::{Entity, LayerStyle};
 use kentos_geometry_core::Vec2;
 use kentos_geometry_core::store::Store;
-use kentos_native_style::program::{BuildOptions, ReadingUnit, layer_call};
+use kentos_native_style::program::{BuildOptions, layer_call};
 use kentos_native_style::system;
 use kentos_scene_query::geometry::shape;
 use serde_json::{Value, json};
@@ -33,7 +33,6 @@ fn symbols(e: &Entity) -> serde_json::Map<String, Value> {
     let mut store = Store::new();
     store.put_many([(1.0, "a", false, shape(e))]);
     let library = system::library();
-    let names = |_: &str| "A".to_owned();
     let opts = BuildOptions {
         line_types: None,
         layer_styles: None,
@@ -44,10 +43,7 @@ fn symbols(e: &Entity) -> serde_json::Map<String, Value> {
         screen_widths: false,
         clip: None,
         library: &library,
-        layer_name: &names,
         view: Default::default(),
-        frame: None,
-        reading_unit: ReadingUnit::METRE,
     };
     let call = layer_call(&style, &[e], &opts, &store);
     let program: Value = serde_json::from_str(&call.program).expect("json");

@@ -1,4 +1,4 @@
-//! What a package being installed reads as (plan/eklenti.md ADIM 22A, D13; docs/adr/8059 §14): its name, its id or its
+//! What a package being installed reads as (docs/adr/8057): its name, its id or its
 //! icon read as an installed extension's, or as an entry's of the catalog the desktop read. A `.kek` sent by mail
 //! carries no publisher anyone checked, so every extension but the one it updates is compared and the person
 //! installing it reads what was found before Kur. It never refuses on its own: a catalog's publisher gate keeps

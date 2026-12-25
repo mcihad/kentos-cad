@@ -1,4 +1,4 @@
-//! The user's optional Python (plan/eklenti.md ADIM 18A; EKL-05, PY-OPT-01…14, PY-UV-01…31).
+//! The user's optional Python (docs/adr/8057).
 //!
 //! KentOS runs without Python: CAD, GIS and every Rust tool work for a user who never turns it on, and while it is off
 //! nothing looks for uv or Python and nothing is downloaded (P01). Turned on, uv is found and checked against one

@@ -1407,10 +1407,7 @@ fn panel_stats<'a>(
 
 /// Now as this computer's clock has it: the pickers' today and Şimdi (the forms' too).
 fn local_now() -> kentos_ui::attribute::DateTime {
-    kentos_ui::attribute::DateTime::now(
-        kentos_interaction::time_version::LOCAL_OFFSET.load(std::sync::atomic::Ordering::Relaxed)
-            / 60,
-    )
+    kentos_ui::attribute::DateTime::now(crate::local_time::offset_minutes())
 }
 
 #[cfg(test)]

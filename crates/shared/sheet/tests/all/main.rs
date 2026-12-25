@@ -17,7 +17,7 @@ mod projection;
 
 mod clips;
 
-mod atlas_clip;
+mod old_atlas;
 
 mod map_levels;
 mod permit;

@@ -128,17 +128,17 @@ fn a_base_point_moves_from_where_it_was_given() {
 }
 
 /// Döndür (D) with Referans (R) typed: the selection turns about the grip to the typed angle from the reference,
-/// both in the project's way (docs/adr/0291, 0294): this drawing is a CBS project, so semts in grads.
+/// both in the drawing's unit, grads, counter-clockwise from east (docs/adr/0291, 0294).
 #[test]
 fn rotate_mode_takes_a_reference_and_a_typed_angle() {
     let mut b = bench(&[1]);
     place(&mut b, -24.0, -12.0);
     b.type_text("D");
     b.type_text("R");
-    assert!(b.type_text("100"));
-    assert_eq!(b.last_text(), Some("Referans açı 100.0000g."));
-    // To semt 200g (south) from 100g (east): a quarter turn clockwise about (−24, −12).
-    assert!(b.type_text("200"));
+    assert!(b.type_text("0"));
+    assert_eq!(b.last_text(), Some("Referans açı 0.0000g."));
+    // To 300g (south) from 0 (east): a quarter turn clockwise about (−24, −12).
+    assert!(b.type_text("300"));
     let got = pts(&b, 1);
     assert_eq!(got[0], [-24.0, -12.0]);
     assert!(
@@ -146,10 +146,10 @@ fn rotate_mode_takes_a_reference_and_a_typed_angle() {
         "{got:?}"
     );
     assert_eq!(b.doc.undo().as_deref(), Some("Döndür"));
-    // Without a reference the typed number is a turn: 100g clockwise, the same quarter turn.
+    // Without a reference the typed number is a turn: -100g, the same quarter turn.
     place(&mut b, -24.0, -12.0);
     b.type_text("D");
-    assert!(b.type_text("100"));
+    assert!(b.type_text("-100"));
     let got = pts(&b, 1);
     assert!(
         (got[1][0] + 24.0).abs() < 1e-9 && (got[1][1] + 28.0).abs() < 1e-9,

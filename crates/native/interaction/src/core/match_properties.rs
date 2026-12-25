@@ -1,4 +1,4 @@
-//! Özellik kopyala (docs/adr/0140, 0304; AutoCAD's MATCHPROP): one object's properties given to others.
+//! Özellik kopyala (docs/adr/0140, 0304): one object's properties given to others.
 //!
 //! - Click the source: any object, hovered as the pointer moves; it is
 //!   ringed in the snap colour and the tag beside the cursor says what will be
@@ -7,7 +7,7 @@
 //!   what the box wholly contains, right to left also what it touches). Each
 //!   click or window is one undo step, “Özellik kopyala”; a quick right click
 //!   or Enter ends the tool.
-//! - The prompt's switches choose what is copied (AutoCAD's Settings), kept for the session: Katman (K), Renk (R),
+//! - The prompt's switches choose what is copied, kept for the session: Katman (K), Renk (R),
 //!   Çizgi tipi (T, its factor too), Kalınlık (L), Saydamlık (S), Sembol (M), and the kind's Yazı (Y), Ölçü (Ö),
 //!   Tarama (A), Kılavuz (V). Every one starts on.
 //! - Esc goes back to picking the source; with none picked, it leaves.

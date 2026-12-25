@@ -285,7 +285,7 @@ impl TextAlong {
                 };
                 cx.memory.along_align = align_of(share, next);
             }
-            "S" if styles::shown(cx.doc.settings()) => self.stage = Stage::Style,
+            "S" => self.stage = Stage::Style,
             _ => return false,
         }
         true
@@ -319,7 +319,7 @@ impl Tool for TextAlong {
         let m = self.memory();
         let (share, side) = split(m.along_align);
         let options = |p: Prompt| {
-            p.option_if(self.styles.shown, "Stil", "S", self.styles.chosen.clone())
+            p.option_with("Stil", "S", self.styles.chosen.clone())
                 .option_with(
                     "Yükseklik",
                     "Y",
@@ -470,7 +470,7 @@ impl Tool for TextAlong {
         let m = self.memory();
         let (share, side) = split(m.along_align);
         match key {
-            "S" if self.styles.shown => self
+            "S" => self
                 .styles
                 .choices(styles::TEXT_STYLES_ENTRY, styles::TEXT_STYLES),
             "H" => SHARES
@@ -510,7 +510,7 @@ impl Tool for TextAlong {
     fn choose_option(&mut self, key: &str, typed: &str, cx: &mut Context<'_>) -> bool {
         let (share, side) = split(cx.memory.along_align);
         let taken = match key {
-            "S" if styles::shown(cx.doc.settings()) => {
+            "S" => {
                 if styles::take_text(typed, cx) && self.stage == Stage::Style {
                     self.stage = if self.curve.is_some() {
                         Stage::Place

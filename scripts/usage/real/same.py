@@ -1,5 +1,5 @@
 """Whether an edit's picture taken at once is the picture taken after the wheel went a notch in and back out
-(plan/render.md RM-16, docs/adr/9224): `same.py OUT X,Y,W,H NAME …` compares OUT/NAME.png with OUT/NAME-tekerlek.png
+(docs/adr/9224): `same.py OUT X,Y,W,H NAME …` compares OUT/NAME.png with OUT/NAME-tekerlek.png
 over the region (the drawing area, screen pixels) and writes OUT/NAME-fark.png (white: no match within a pixel, grey:
 not the same) for each pair that differs.
 

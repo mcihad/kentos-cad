@@ -1,12 +1,8 @@
-//! Koordinat oku (`crs.query`, docs/adr/0140): each click reads the point
+//! Koordinat oku (`crs.query`, docs/adr/koordinat.md): each click reads the point
 //! under it, snapped as everywhere, and says it in the message log in the
-//! project's formats: `Y=487012.000, X=4420000.000`, with the elevation
-//! after them when the snapped point is one that has one, a point object or
-//! a vertex of a line, a polyline or an area (docs/adr/0142): `, Z=12.500`.
-//! With a second coordinate system the point is said in it too, with how
-//! sure the values are (docs/adr/0167 §2, §5): `ED50 TM30: Y=…, X=… (±2.1
-//! m, …)`. Kot oku is the same reading with the elevation first (docs/adr/9335): `Kot oku: Z=12.500 (Y=…, X=…)`, or
-//! why the click has none; the rasters under it are said as ever. A snapped click says what it snapped to, its object and its place on it (docs/adr/0272 §3):
+//! project's formats: `X=12.000, Y=8.500`, with the elevation after them when the snapped point is one that has one,
+//! a point object or a vertex of a line, a polyline or an area: `, Z=12.500`. In a UCS that is not the world's it is
+//! said in it too. A snapped click says what it snapped to, its object and its place on it:
 //! `Kenet: Uç nokta · Çizgi 0192f3e7 · başlangıç`. Beside the cursor the same numbers follow it. Nothing is
 //! written; Esc, Enter or a quick right click ends.
 
@@ -17,27 +13,17 @@ use crate::elevation;
 use crate::format::Format;
 use crate::log::Level;
 use crate::prompt::Prompt;
-use crate::second::{Second, point_unreached};
 use crate::tool::{Context, Flow, Marker, MarkerShape, Pointer, Preview, Tag, Tone, Tool};
 use kentos_geometry_core::store::snap::SnapHit;
 
-/// The tool's id; its command is `crs.query` (a menu command, Harita › Koordinatlar).
+/// The tool's id; its command is `crs.query`.
 pub const ID: &str = "crsQuery";
 pub const LABEL: &str = "Koordinat oku";
-/// Kot oku (docs/adr/9335): the same reading with the elevation first, beside Kot noktası ekle; its command is
-/// `tool.readElevation`. Nothing is written.
-pub const ELEVATION_ID: &str = "readElevation";
-pub const ELEVATION_LABEL: &str = "Kot oku";
-
-/// Koordinat oku, and Kot oku.
+/// Koordinat oku.
 #[derive(Clone, Debug, Default)]
 pub struct CrsQuery {
-    /// Kot oku: the elevation said first, or why the click has none.
-    elevation_first: bool,
     /// Where the pointer is, and its elevation when it stands on a point that has one.
     hover: Option<(Vec2, Option<f64>)>,
-    /// The pointer's place in the second coordinate system: its name and values.
-    hover_second: Vec<String>,
     /// The point read last, ringed.
     last: Option<Vec2>,
     format: Format,
@@ -46,14 +32,6 @@ pub struct CrsQuery {
 impl CrsQuery {
     pub fn new() -> Self {
         Self::default()
-    }
-
-    /// Kot oku (docs/adr/9335).
-    pub fn elevation() -> Self {
-        Self {
-            elevation_first: true,
-            ..Self::default()
-        }
     }
 
     /// The elevation of the point, or of the vertex of a line, a polyline or
@@ -90,54 +68,18 @@ impl CrsQuery {
         }
         Some(line)
     }
-
-    /// The tag's lines of `p` in the second coordinate system: its name,
-    /// then its two values; none without one, or where it does not reach.
-    fn second_lines(p: Vec2, cx: &Context<'_>) -> Vec<String> {
-        let Some(second) = Second::of(cx.doc.settings()) else {
-            return Vec::new();
-        };
-        let Ok(t) = second.point(p) else {
-            return Vec::new();
-        };
-        let f = cx.format();
-        let [a, b] = second.values(t.point, &f, cx.draft.geographic);
-        let value = |(name, v): (&str, String)| {
-            if second.geographic() {
-                v
-            } else {
-                format!("{name} {v}")
-            }
-        };
-        vec![second.short(), value(a), value(b)]
-    }
 }
 
 impl Tool for CrsQuery {
     fn id(&self) -> &'static str {
-        if self.elevation_first {
-            ELEVATION_ID
-        } else {
-            ID
-        }
+        ID
     }
 
     fn label(&self) -> &'static str {
-        if self.elevation_first {
-            ELEVATION_LABEL
-        } else {
-            LABEL
-        }
+        LABEL
     }
 
     fn prompt(&self) -> Prompt {
-        if self.elevation_first {
-            return Prompt::new(
-                ELEVATION_LABEL,
-                "kotu okunacak noktaya ya da köşeye tıklayın",
-            )
-            .note("Esc: bitir");
-        }
         Prompt::new(LABEL, "okunacak noktaya tıklayın").note("Esc: bitir")
     }
 
@@ -153,7 +95,6 @@ impl Tool for CrsQuery {
     fn pointer_move(&mut self, p: &Pointer, cx: &mut Context<'_>) {
         self.format = cx.format();
         self.hover = Some((p.world, Self::elevation_at(p.snap, cx)));
-        self.hover_second = Self::second_lines(p.world, cx);
     }
 
     fn pointer_down(&mut self, p: &Pointer, cx: &mut Context<'_>) {
@@ -174,39 +115,8 @@ impl Tool for CrsQuery {
         if let Some(line) = Self::snap_line(p, cx) {
             cx.say(Level::Info, line);
         }
-        // Kot oku: the elevation first, or why there is none here (docs/adr/9335).
-        if self.elevation_first {
-            let at = format!(
-                "{}={}, {}={}",
-                f.east_label(),
-                f.coord(p.world.x),
-                f.north_label(),
-                f.coord(p.world.y)
-            );
-            match z {
-                Some(z) => cx.say(Level::Success, format!("{ELEVATION_LABEL}: Z={} ({at})", f.length_bare(z))),
-                None => cx.say(
-                    Level::Warn,
-                    format!(
-                        "{ELEVATION_LABEL}: tıklanan yerin kotu yok ({at}). Kotlu bir noktaya ya da köşeye kenetleyin; \
-                         altta yükseklik rasteri varsa değeri ayrıca söylenir."
-                    ),
-                ),
-            }
-            *cx.measured = Some(crate::measured::point(
-                cx.doc.settings(),
-                &f,
-                p.world,
-                z,
-                Vec::new(),
-            ));
-            cx.view_changes
-                .push(crate::tool::ViewChange::RasterValues(p.world));
-            self.last = Some(p.world);
-            return;
-        }
         cx.say(Level::Info, text);
-        // The box's rows past the point's own (docs/adr/9328): its UCS and second system values.
+        // The box's rows past the point's own (docs/adr/9328): its UCS values.
         let mut more = Vec::new();
         // In the drawing's UCS too, when it is not the world's (docs/adr/0261 §4).
         let frame = cx.frame();
@@ -231,24 +141,6 @@ impl Tool for CrsQuery {
             ));
             cx.say(Level::Info, line);
         }
-        // The second coordinate system's values, and how sure they are (docs/adr/0167 §2, §5).
-        if let Some(second) = Second::of(cx.doc.settings()) {
-            match second.point(p.world) {
-                Ok(t) => {
-                    let reading = second.reading(t.point, &f, cx.draft.geographic);
-                    let sure = second.accuracy(&t);
-                    more.push((second.short(), format!("{reading} ({sure})")));
-                    cx.say(
-                        Level::Info,
-                        format!("{}: {reading} ({sure})", second.short()),
-                    );
-                }
-                Err(why) => cx.say(
-                    Level::Warn,
-                    format!("{}: {}", second.short(), point_unreached(why)),
-                ),
-            }
-        }
         *cx.measured = Some(crate::measured::point(
             cx.doc.settings(),
             &f,
@@ -256,9 +148,6 @@ impl Tool for CrsQuery {
             z,
             more,
         ));
-        // The rasters' values under the point, said once read (docs/adr/0204 §8).
-        cx.view_changes
-            .push(crate::tool::ViewChange::RasterValues(p.world));
         self.last = Some(p.world);
     }
 
@@ -295,7 +184,6 @@ impl Tool for CrsQuery {
                 if let Some(z) = z {
                     lines.push(format!("Z {}", f.length_bare(z)));
                 }
-                lines.extend(self.hover_second.iter().cloned());
                 Tag { at, lines }
             }),
             ..Preview::default()

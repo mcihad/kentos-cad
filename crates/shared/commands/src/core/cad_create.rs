@@ -45,14 +45,6 @@ pub enum CreateOperation {
     Hatch,
     /// İçine tıklayarak alan: the region clicked inside, as an area. The step is “Alan oluştur”.
     Boundary,
-    /// Poligon hesabı: the traverse's new points (Hesap menu).
-    Traverse,
-    /// Kutupsal alım: the points measured from a station (Hesap menu).
-    PolarSurvey,
-    /// Önden kestirme: the point found from two known points (Hesap menu).
-    ForwardIntersection,
-    /// Geriden kestirme: the station found from three known points (Hesap menu).
-    Resection,
     /// Ara nokta: points on the line between two points (docs/adr/0140).
     PointsBetween,
     /// Kesişim noktası: the point where two distances, two bearings or two lines meet.
@@ -65,26 +57,8 @@ pub enum CreateOperation {
     TextFile,
     /// Kılavuz (docs/adr/0146 §6): a leader drawn by its tool.
     Leader,
-    /// Toplu alan (docs/adr/0151): the regions line work closes, as areas.
-    Polygonize,
-    /// Köşelere nokta (docs/adr/0152): named points at the vertices of lines and areas.
-    VertexPoints,
-    /// Bitişik alan (docs/adr/0162 §3): the region a drawn path closes with
-    /// the neighbouring areas, as one area (its parts and holes as they are).
-    Adjoin,
-    /// Etiketleri yazıya çevir (docs/adr/0175 §2): the layers' labels as
-    /// texts, placed and sized as a sheet at a scale writes them.
-    Labels,
     /// Tablo (docs/adr/0184 §3): a table placed by its tool.
     Table,
-    /// Koordinat yaz (docs/adr/0185): coordinate labels (texts and their
-    /// leaders) at clicked points or at the selection's vertices.
-    Coordinates,
-    /// Km yaz (docs/adr/0189): a route's stations: their ticks, km texts,
-    /// cross-sections and points.
-    Stations,
-    /// Orta hat (docs/adr/0190): the axis between two sides, a polyline.
-    Centerline,
     /// Resim ekle (docs/adr/0192): a picture placed.
     Image,
     /// Eğri boyunca yazı (docs/adr/0196 §4): a text along a curve.
@@ -93,64 +67,10 @@ pub enum CreateOperation {
     TangentLine,
     /// Dördüncü köşe (docs/adr/0197 §2): a parallelogram's fourth corner, a point or the four as an area.
     FourthCorner,
-    /// Menzil halkaları (docs/adr/0197 §3): rings round a centre and rays to the outer one.
-    RangeRings,
-    /// Plan yolu (docs/adr/0198 §2): a road's areas from its axis, and the axis.
-    PlanRoad,
-    /// Yatay ağ dengelemesi (docs/adr/0203 §8): the network's new points the drawing has not.
-    NetworkAdjust,
-    /// Raster ekle (docs/adr/0204 §8): a raster placed.
-    Raster,
-    /// Nokta bulutu ekle (docs/adr/0207 §9): a point cloud added.
-    PointCloud,
     /// Hızlı ölçü (docs/adr/0147 §7): the selection's edges measured at once.
     QuickDimensions,
     /// İç ölçü zinciri (docs/adr/0711): the faces a cut crosses, measured as a chain.
     InteriorDimensions,
-    /// Eş yükselti eğrileri (plan/road.md Y2.5): a terrain surface's contour lines.
-    TerrainContours,
-    /// Sıfır hattı (docs/adr/1620): where two surfaces meet, the cut and fill boundary.
-    TerrainZeroLine,
-    /// Pafta eş yükselti eğrileri (docs/adr/1820): a surface's contour lines and heights drawn by BÖHHBÜY m. 78.
-    SheetContours,
-    /// Kazı ve dolgu bölgeleri (docs/adr/1840): where a comparison surface is below a base and above it, as areas.
-    TerrainCutFill,
-    /// Hat profili (docs/adr/1860): a gravity line's longitudinal profile, its frame, lines and bands.
-    PipeProfile,
-    /// LandXML al (plan/road.md Y2.5): a LandXML surface's points, breaklines and boundaries.
-    LandXml,
-    /// `road.alignments.label` (plan/road.md Y3): an alignment's km ticks and words, “Aks km yazısı”.
-    AlignmentLabels,
-    /// `road.profiles.draw` (plan/road.md Y4): a profile's frame, grid, terrain, design line and bands, “Boykesit çiz”.
-    ProfileDrawing,
-    /// `road.sections.draw` (plan/road.md Y5): a sample line set's section views, “Enkesit çiz”.
-    SectionDrawing,
-    /// `road.corridors.draw` (plan/road.md Y7): a corridor's slope plan, “Şevli plan”.
-    SlopePlan,
-    /// `road.guardrails.draw` (plan/road.md Y11.1): a guardrail's runs in plan, “Otokorkuluk çiz”.
-    Guardrails,
-    /// `road.culverts.draw` (plan/road.md Y11.2): a culvert's barrel in plan, “Menfez çiz”.
-    Culverts,
-    /// `road.walls.draw` (plan/road.md Y11.3): a retaining wall's face and footing in plan, “İstinat duvarı çiz”.
-    RetainingWalls,
-    /// `road.routes.draw` (plan/road.md Y12.1): a preliminary route as a 3D polyline, “Ön güzergâh”.
-    Routes,
-    /// `road.junctions.draw` (plan/road.md Y12.2): a junction's curb returns in plan, “Kavşak çiz”.
-    Junctions,
-    /// `road.platforms.draw` (plan/road.md Y14): a graded pad's boundary, daylight and slope lines, “Platform çiz”.
-    Platforms,
-    /// A terrain's ground points from point clouds (`road.terrains.cloud`, docs/adr/0928).
-    CloudTerrain,
-    /// `road.drainage.draw` (plan/road.md Y16): a catchment's outline and flow path and the ponds, “Drenaj çiz”.
-    Drainage,
-    Swept,
-    /// `road.terrains.lowconfidence` (plan/road.md Y19.2): a surface's estimated areas' outlines, “Düşük güvenli alanları
-    /// çiz”.
-    LowConfidence,
-    /// `road.terrains.sparse` (plan/road.md Y19.3): a density grid's sparse cells' outlines, “Seyrek alanları çiz”.
-    Sparse,
-    /// `cad.scenarios.record` (docs/adr/5060): a comparison written as a table, “Ölçüleri çizime yaz”.
-    ScenarioRecord,
 }
 
 /// One new object: its geometry and what else it carries. The layer is the
@@ -179,7 +99,7 @@ pub struct NewObject {
     /// nearest built-in the object's `lineType` unless one is given. Absent: none (its `lineType`, or its layer's).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line_pattern: Option<String>,
-    /// GIS attributes, text in v1. Absent: none.
+    /// Attributes, text in v1. Absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attrs: Option<BTreeMap<String, String>>,
     /// The text shown beside it (`EntityBase.label`). Absent: none.
@@ -274,11 +194,8 @@ pub struct EntitiesCreate {
     pub layer_id: String,
     /// What is written, at least one, in this order.
     pub objects: Vec<NewObject>,
-    /// The drawing tool or Hesap window the objects come from, when its step
-    /// has its own name: Paralel çizgi, Dik in, Dik çık, Böl, Tarama, Alan
-    /// oluştur, Poligon hesabı, Kutupsal alım, Önden kestirme, Geriden
-    /// kestirme, Toplu alan, Köşelere nokta, Bitişik alan, Etiketleri yazıya
-    /// çevir. Absent: “Ekle”.
+    /// The drawing tool the objects come from, when its step has its own name: Paralel çizgi, Dik in, Dik çık, Böl,
+    /// Tarama, Alan oluştur, Ara nokta, Kesişim noktası, Kılavuz, Tablo …. Absent: “Ekle”.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub operation: Option<CreateOperation>,
     /// The document revision the input was prepared against, as decimal text

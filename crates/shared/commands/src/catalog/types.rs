@@ -1,4 +1,4 @@
-//! What the catalog takes from the table of commands (`crate::command_table`, plan/bakim.md BK-21): a descriptor's
+//! What the catalog takes from the table of commands (`crate::command_table`): a descriptor's
 //! id, version, hosts and three schemas ([`of`]), and the readers the catalog's tests read every example with (an
 //! example's input must parse as its command's input type and its output as its output type, docs/adr/0013). The
 //! same pairing was written by hand in each descriptor and twice more in the tests.
@@ -29,7 +29,6 @@ macro_rules! descriptors {
                 hosts: crate::command_table::hosts(id),
                 headless: false,
                 requires: Vec::new(),
-                permissions: Vec::new(),
                 undo: super::CommandUndo::None,
                 cost: super::CommandCost::Instant,
                 input,

@@ -1,4 +1,4 @@
-//! Teslim kaydı (docs/adr/8099; plan/bim-plan.md BIM-15): the drawing's delivery record, a setting it keeps in its undo
+//! Teslim kaydı (docs/adr/8099): the drawing's delivery record, a setting it keeps in its undo
 //! history, a step of its own (`cad.delivery.edit`).
 
 use kentos_contracts::Delivery;

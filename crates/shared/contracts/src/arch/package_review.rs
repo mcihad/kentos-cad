@@ -1,4 +1,4 @@
-//! Gelen paketi incele (docs/adr/8104; plan/bim-plan.md BIM-18, B20): the administration's reviewer opens a package as
+//! Gelen paketi incele (docs/adr/8104): the administration's reviewer opens a package as
 //! it came — a publication's folder (its `yayin.json`, PDF/A sheets, IFC model and model quality form) or a lone IFC
 //! file another program wrote — and `file.review.package` reads it without the author's drawing: what each file is
 //! measured from its own bytes, and the standards package's rule (`dijital_proje.inceleme`) decides, layer by layer:

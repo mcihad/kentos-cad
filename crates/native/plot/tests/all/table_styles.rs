@@ -159,7 +159,6 @@ fn printed(
         store: spatial.store(),
         library: &library,
         origin: kentos_geometry_core::Vec2::new(c.x, c.y),
-        map: None,
         level: None,
         phase: None,
         ceiling: None,

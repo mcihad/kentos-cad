@@ -54,8 +54,8 @@ impl Fault {
 /// Which tools the server offers (docs/adr/8056 §2).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Profile {
-    /// The v2 surface, what the program starts with: the server's own tools for drawings, desktops and the cloud,
-    /// and the agents' tools (the catalog step by step, a door per part, a write planned first:
+    /// The v2 surface, what the program starts with: the server's own tools for drawings and desktops, and
+    /// the agents' tools (the catalog step by step, a door per part, a write planned first:
     /// `kentos_headless::agent_tools`).
     Compact,
     /// Every catalog command a tool of its own, written at once, as before docs/adr/8056 §2: `--profile full`, and
@@ -82,8 +82,6 @@ impl Profile {
 /// The drawings open in this process, by handle; the handshake a legacy client made.
 pub struct Server {
     pub(crate) drawings: BTreeMap<String, Session>,
-    /// The KentOS server's account, from the environment (cloud.rs).
-    pub(crate) account: crate::cloud::Account,
     /// The desktops attached, by handle (desktop.rs).
     pub(crate) desktops: BTreeMap<String, crate::desktop::Desktop>,
     legacy: Option<String>,
@@ -143,19 +141,7 @@ impl Server {
     }
 
     pub fn with_profile(profile: Profile) -> Self {
-        // Bound layers on PostGIS (docs/adr/0505): the provider, once per process.
-        kentos_postgis::register();
-        // The data drivers a data layer's rows are read and written through (docs/adr/9100, 9103 §3).
-        kentos_data_gpkg::register();
-        kentos_data_postgis::register();
-        // The device's saved passwords for the data drivers too, as the desktop finds them.
-        kentos_postgis::connections::register_secrets();
-        // STAC searches (docs/adr/0528 §2): over the cloud client's HTTP; CBS's (docs/adr/8054 §11).
-        #[cfg(feature = "mod-gis")]
-        kentos_native_application::stac_host::register(Box::new(kentos_cloud::stac::HttpFetch));
-        kentos_native_application::remote_host::register(Box::new(kentos_cloud::range::HttpRemote));
         // EK-9's form answered by the standards package where a command writes it again (Ruhsat takımı).
-        #[cfg(feature = "mod-arch")]
         kentos_headless::quality_form::register();
         let catalog = kentos_headless::catalog();
         let tools = match profile {
@@ -164,7 +150,6 @@ impl Server {
         };
         Self {
             drawings: BTreeMap::new(),
-            account: crate::cloud::Account::default(),
             desktops: BTreeMap::new(),
             legacy: None,
             catalog,
@@ -179,25 +164,6 @@ impl Server {
             workshop_root: kentos_extension_host::places::workshop_root(),
             client: None,
         }
-    }
-
-    /// Offers this process's İşlemler the tools of the extensions installed in its extension folder that declare
-    /// `headless-python` (docs/adr/8057 §70): `cad.processing.tools` lists them and `.run` runs them in their own
-    /// processes, from the environments the desktop prepared; a desktop-only one is refused saying what its descriptor
-    /// must declare. The program's start asks; a server a test makes offers nothing unless it asks. What a run notes
-    /// goes to the extension's log and to standard error. Whether this process runs them.
-    #[cfg(feature = "mod-gis")]
-    pub fn offer_extension_tools(&self) -> bool {
-        // Standard error: the protocol has standard output. The extension's log keeps it too (docs/adr/8057 §73).
-        let note: kentos_extension_tools::headless::Hook =
-            std::sync::Arc::new(|note| eprintln!("{}", note.said()));
-        kentos_extension_tools::headless::offer(self.extensions_root.clone(), note)
-    }
-
-    /// Closes the offered tools' processes: the program ends.
-    pub fn close_extension_tools(&self) {
-        #[cfg(feature = "mod-gis")]
-        kentos_extension_tools::headless::close();
     }
 
     /// The server reading the extensions installed in `root` instead of the user's (a test's registry, a host's).
@@ -378,7 +344,7 @@ impl Server {
     /// `subscriptions/listen` (2026-07-28): of what the client asks, updates of `kentos://extensions/installed` are
     /// honoured; the acknowledgement says which, and is the stream's first message. The stream stays open until the
     /// client cancels it (`notifications/cancelled`) or the process ends; the tool list does not change with the
-    /// extensions yet (their commands are Python's, ADIM 19), so `toolsListChanged` is not taken.
+    /// extensions (their commands are Python's), so `toolsListChanged` is not taken.
     fn listen(&mut self, id: &Value, params: &Value) -> Value {
         let uri = crate::extensions::INSTALLED;
         let watched = params
@@ -451,9 +417,6 @@ impl Server {
         if !self.tools.iter().any(|t| t["name"] == name) {
             return Err(Fault::new(-32602, format!("Unknown tool: {name}")));
         }
-        // The offered extensions' tools as the registry is now (one installed, turned on or off meanwhile).
-        #[cfg(feature = "mod-gis")]
-        kentos_extension_tools::headless::refresh();
         Ok(tools::call(self, name, &arguments))
     }
 }

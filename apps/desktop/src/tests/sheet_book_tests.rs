@@ -34,7 +34,7 @@ fn key_of(doc: &kentos_commands::DocumentSnapshotV2, file: &str) -> String {
     let id = doc
         .project_id
         .map(|p| kentos_domain::Uuid::from_bytes(p.0).to_string());
-    kentos_sheet_ui::project_key(None, id.as_deref(), Some(file), "test").id
+    kentos_sheet_ui::project_key(id.as_deref(), Some(file), "test").id
 }
 
 fn sheet(app: &mut App, m: Sheet) {

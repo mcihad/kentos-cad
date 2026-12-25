@@ -102,7 +102,7 @@ fn context(workspace: Option<kentos_contracts::Workspace>) -> Context {
             plot_scale: Some(1000),
         },
         project: kentos_sheet::display::ProjectInfo {
-            name: "Kızılay Mahallesi Uygulama İmar Planı".into(),
+            name: "Konut projesi".into(),
             user: "Ayşe Yılmaz".into(),
             date: "2026-10-02".into(),
             crs_name: "TUREF / TM33".into(),
@@ -210,9 +210,9 @@ fn screens() {
             };
             w.d.update(Message::InspectorTab(InspectorTab::Page));
             shot(&mut w, size, &out, &format!("{tag}-{px}-3-sayfa"));
-            // 4. The zoning plan on its A1, the preflight's findings.
+            // 4. The permit sheet on its A1, the preflight's findings.
             let mut w = Window {
-                d: with("sys:imar-plani", None, None),
+                d: with("sys:mimari-ruhsat", None, None),
                 mode,
             };
             w.d.update(Message::InspectorTab(InspectorTab::Preflight));
@@ -234,7 +234,7 @@ fn screens() {
             };
             w.d.update(Message::Gallery(GalleryMessage::Open));
             w.d.update(Message::Gallery(GalleryMessage::Pick(
-                "sys:imar-plani".into(),
+                "sys:mimari-ruhsat".into(),
             )));
             shot(&mut w, size, &out, &format!("{tag}-{px}-6-galeri"));
             // 7. A turned map frame: its town, its karelaj and its frame cut to the turned box.
@@ -249,8 +249,8 @@ fn screens() {
 }
 
 /// docs/adr/0206: a map's Çizim ölçeğini al, Görünüme sığdır and Görünümden
-/// al (the project at 1:2500, the map at 1:1000); the aplikasyon sketch's
-/// coordinate list reading a parcel taken from the drawing's choice, what it
+/// al (the project at 1:2500, the map at 1:1000); a sheet's coordinate
+/// list reading a boundary taken from the drawing's choice, what it
 /// gives said, its headings given and drawn so. Tall windows, so that the
 /// inspector shows them; `.run/shots/sheet-desktop/*-0206-*`:
 ///
@@ -279,26 +279,39 @@ fn adr_0206_screens() {
         });
         let mut w = Window { d, mode };
         shot(&mut w, size, &out, &format!("{tag}-0206-1-harita-olcek"));
-        // The coordinate list: a parcel's four corners, its area, its headings.
+        // The coordinate list: a boundary's four corners, its area, its headings.
         let mut d = Designer::new(Context {
             layers: vec![
-                ("parsel".into(), "Parsel".into()),
+                ("sinir".into(), "Sınır".into()),
                 ("bina".into(), "Bina".into()),
             ],
             ..context(Some(kentos_contracts::Workspace::Cad))
         });
-        let t = kentos_sheet::template::system_template("sys:aplikasyon-krokisi")
+        let t = kentos_sheet::template::system_template("sys:genel-a3-yatay")
             .expect("a system template")
             .clone();
         assert!(d.use_template(&t, None));
-        let list = d
-            .open_sheet()
-            .unwrap()
-            .items
-            .iter()
-            .find(|i| i.name == "Koordinat listesi")
-            .map(|i| i.id.clone())
-            .expect("the list");
+        let list = "liste".to_owned();
+        let item = kentos_sheet::model::Item::new(
+            &list,
+            "Koordinat listesi",
+            kentos_sheet::units::RectUm::new(20_000, 20_000, 90_000, 60_000),
+            kentos_sheet::kinds::default_kind("coordinateList").expect("a list"),
+        );
+        let to = kentos_sheet::model::Owner {
+            kind: kentos_sheet::model::OwnerKind::Sheet,
+            id: d.open_sheet().unwrap().id.clone(),
+        };
+        assert!(d.apply(
+            vec![kentos_sheet::ops::Op::AddItems(
+                kentos_sheet::ops::AddItems {
+                    to,
+                    items: vec![item],
+                    index: None,
+                }
+            )],
+            "Koordinat listesi"
+        ));
         d.update(Message::Select(vec![list.clone()]));
         d.update(Message::CoordObjects(vec![
             "0192f6a0-0000-7000-8000-000000000101".into(),

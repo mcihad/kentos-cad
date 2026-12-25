@@ -88,17 +88,16 @@ mod tests {
     fn the_list_is_the_icon_set_s() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
         let mut set: Vec<String> = Vec::new();
-        for file in ["catalog/v1/desktop.json"] {
-            let text = std::fs::read_to_string(root.join(file)).expect(file);
-            let json: serde_json::Value = serde_json::from_str(&text).expect(file);
-            set.extend(
-                json["icons"]
-                    .as_object()
-                    .into_iter()
-                    .flatten()
-                    .map(|(k, _)| k.clone()),
-            );
-        }
+        let file = "catalog/v1/desktop.json";
+        let text = std::fs::read_to_string(root.join(file)).expect(file);
+        let json: serde_json::Value = serde_json::from_str(&text).expect(file);
+        set.extend(
+            json["icons"]
+                .as_object()
+                .into_iter()
+                .flatten()
+                .map(|(k, _)| k.clone()),
+        );
         let mut list: Vec<String> = set.iter().map(|n| dashed(n)).collect();
         list.sort_unstable();
         list.dedup();

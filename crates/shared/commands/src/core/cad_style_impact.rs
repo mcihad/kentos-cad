@@ -1,4 +1,4 @@
-//! What changing a look's source would reach (docs/adr/0314 §4; plan/cad.md CAD-STYLE-15): the read-only
+//! What changing a look's source would reach (docs/adr/0314 §4): the read-only
 //! `cad.styles.impact` names, for a layer, a text or dimension style or a line type, the objects that take it
 //! and those that keep values of their own (and which), those a locked layer keeps as they are, the block pieces that
 //! take it and the inserts that show them, the layer states that keep a look of their own for it, the sheet maps

@@ -1,7 +1,7 @@
 //! `cad.linetypes.edit` v1 (docs/adr/0313 §2): the project's line types with patterns. A LIN file's types taken in
 //! (`load`: a type of a name the project has kept, or replaced with `replace`; the file's lines that do not read said),
 //! one type added or replaced (`add`), one taken away when nothing draws with it (`remove`), the project's line type
-//! scale set (`scale`, AutoCAD's LTSCALE), the types written as a LIN file's text (`export`, writing nothing). The
+//! scale set (`scale`), the types written as a LIN file's text (`export`, writing nothing). The
 //! table is a project setting, as the text styles' (docs/adr/0183): writing it makes the drawing dirty, it is no undo
 //! step. The shared cases are `fixtures/commands/v1/cad.linetypes.edit.json`
 //! (`scripts/fixtures/line_type_cases.py`).

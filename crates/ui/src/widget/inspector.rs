@@ -173,7 +173,7 @@ pub enum Action {
     Change { id: PropertyId, value: Value },
     /// Kullanıcı özelliğin değerini haritadan seçmek istiyor.
     Pick(PropertyId),
-    /// Haritadan seçim iptal edildi.
+    /// Çizimden seçim iptal edildi.
     CancelPick,
     /// Kullanıcı başvurulan nesneye gitmek istiyor.
     Navigate { id: PropertyId, object: ObjectId },
@@ -239,12 +239,12 @@ impl State {
         self.editors.keys().copied().collect()
     }
 
-    /// Haritadan seçim bekleyen özellik.
+    /// Çizimden seçim bekleyen özellik.
     pub fn picking(&self) -> Option<PropertyId> {
         self.picking
     }
 
-    /// Haritadan seçimi bitirir (seçildi ya da iptal edildi).
+    /// Çizimden seçimi bitirir (seçildi ya da iptal edildi).
     pub fn stop_picking(&mut self) {
         self.picking = None;
     }
@@ -1081,7 +1081,7 @@ impl<'a, Message: Clone + 'a> Inspector<'a, Message> {
                     .width(Fill),
                     self.cell_button(
                         Icon::Close,
-                        "Haritadan seçimi iptal et",
+                        "Çizimden seçimi iptal et",
                         Event::Pick(id),
                         false
                     ),
@@ -1120,7 +1120,7 @@ impl<'a, Message: Clone + 'a> Inspector<'a, Message> {
         .cell();
 
         if pickable {
-            select = select.action(Icon::Target, "Haritadan seç", self.emit(Event::Pick(id)));
+            select = select.action(Icon::Target, "Çizimden seç", self.emit(Event::Pick(id)));
         }
 
         if !field.required {

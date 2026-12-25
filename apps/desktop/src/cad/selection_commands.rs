@@ -117,7 +117,6 @@ impl App {
                         .find(|c| c.id.strip_prefix("edit.selectFilter.") == Some(kind))
                         .map(|c| c.id)
                 })
-                .filter(|id| self.offers(id))
                 .collect();
             vec![
                 ("Seçilebilir türler", kinds),
@@ -251,8 +250,7 @@ mod tests {
     #[test]
     fn the_cell_s_menu_lists_every_kind_by_short_name_and_icon_and_stays_open() {
         // KentOS Mimari: every kind, the building's under their own header.
-        let mut cad = app();
-        cad.program = Some(kentos_launch::Module::Architecture);
+        let cad = app();
         let menu = format!("{:?}", cad.select_filter_menu());
         // The kinds by what they are (usage review G30-45: a list of 17 reads by its sections).
         for header in [
@@ -288,22 +286,6 @@ mod tests {
         assert!(menu.contains("RunKept(\"edit.selectFilter.image\")"));
         assert!(menu.contains("RunKept(\"edit.selectFilterNone\")"));
         assert!(!menu.contains("Run(\""), "{menu}");
-        // A map's program and a CBS one: no architectural kind (docs/adr/0802).
-        for module in [kentos_launch::Module::Map, kentos_launch::Module::Gis] {
-            let mut other = app();
-            other.program = Some(module);
-            let menu = format!("{:?}", other.select_filter_menu());
-            assert!(!menu.contains("Mimari nesneler"), "{module:?}: {menu}");
-            assert!(
-                !menu.contains("edit.selectFilter.wall"),
-                "{module:?}: {menu}"
-            );
-            assert!(
-                menu.contains("edit.selectFilter.image"),
-                "{module:?}: {menu}"
-            );
-            assert_eq!(menu.matches("stay: true").count(), 17 + 2, "{module:?}");
-        }
     }
 
     #[test]
@@ -313,23 +295,8 @@ mod tests {
         let titles: Vec<&str> = blocks.iter().map(|(title, _)| *title).collect();
         assert_eq!(
             titles,
-            ["", "Nokta, çizgi ve alan", "Açıklama", "Blok ve resim", ""]
-        );
-        assert_eq!(blocks[0].1, ["edit.selectFilter"]);
-        // The cell's list, row for row: kentos-cad's CBS ribbon before any drawing.
-        let app = app();
-        assert_eq!(blocks[1..], app.select_filter_blocks()[..]);
-        // KentOS Mimari's has the building's kinds in their own block.
-        let mut building = App::boot(None).0;
-        building.program = Some(kentos_launch::Module::Architecture);
-        let titles: Vec<&str> = building
-            .select_filter_blocks()
-            .iter()
-            .map(|(title, _)| *title)
-            .collect();
-        assert_eq!(
-            titles,
             [
+                "",
                 "Nokta, çizgi ve alan",
                 "Açıklama",
                 "Blok ve resim",
@@ -337,6 +304,10 @@ mod tests {
                 ""
             ]
         );
+        assert_eq!(blocks[0].1, ["edit.selectFilter"]);
+        // The cell's list, row for row.
+        let app = app();
+        assert_eq!(blocks[1..], app.select_filter_blocks()[..]);
         let ids: Vec<&str> = blocks
             .iter()
             .flat_map(|(_, ids)| ids.iter().copied())

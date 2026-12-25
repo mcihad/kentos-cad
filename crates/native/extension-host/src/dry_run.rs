@@ -1,4 +1,4 @@
-//! Kapı 3's part that runs no code (plan/eklenti.md ADIM 21, docs/adr/8057 §26): a package bound as KentOS binds it, in a
+//! Kapı 3's part that runs no code (docs/adr/8057 §26): a package bound as KentOS binds it, in a
 //! throwaway registry, and taken away again.
 //!
 //! - **Bound:** installed with everything it asks for granted, its Python contributions too (activation registers them
@@ -76,7 +76,7 @@ fn scratch() -> PathBuf {
     ))
 }
 
-/// Binds `bytes` (a `.kek`) as this `host` would, with `options` (its policy and tool check), then takes it away; nothing
+/// Binds `bytes` (a `.kek`) as this `host` would, with `options` (its policy), then takes it away; nothing
 /// of the package runs.
 pub fn dry_run(bytes: &[u8], host: Host, options: Options) -> DryRun {
     let dir = scratch();

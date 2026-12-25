@@ -671,15 +671,15 @@ fn a_dimensions_rows_write_its_mask_axis_and_elevations() {
     assert_eq!(value(&app, "Geometri", "Zemin"), "Kapalı");
     assert_eq!(value(&app, "Geometri", "Yarıçap"), "10.000 m");
     assert_eq!(value(&app, "Geometri", "Açı"), "100.0000 g");
-    // Two ordinates, the Y's and the X's.
-    let oy = add(
+    // Two ordinates, the X's (the east) and the Y's (the north).
+    let ox = add(
         &mut app,
         Entity::Dimension(Box::new(DimensionEntity {
             angle: Some(0.0),
             ..dimension(Ordinate, [0.0, 60.0], [5.0, 70.0])
         })),
     );
-    let ox = add(
+    let oy = add(
         &mut app,
         Entity::Dimension(Box::new(DimensionEntity {
             angle: Some(90.0),
@@ -687,33 +687,33 @@ fn a_dimensions_rows_write_its_mask_axis_and_elevations() {
             ..dimension(Ordinate, [0.0, 80.0], [-10.0, 85.0])
         })),
     );
-    select(&mut app, &[oy, ox]);
+    select(&mut app, &[ox, oy]);
     assert_eq!(value(&app, "Ölçü", "Zemin"), "Çeşitli");
     assert_eq!(value(&app, "Ölçü", "Koordinat"), "Çeşitli");
     let revision = |app: &App| app.document.as_ref().map_or(0, |d| d.model.revision());
     event(
         &mut app,
-        Event::DimensionAxis(vec![Slot(oy), Slot(ox)], 90.0),
+        Event::DimensionAxis(vec![Slot(ox), Slot(oy)], 90.0),
     );
     assert_eq!(
-        (dimension_of(&app, oy).angle, dimension_of(&app, ox).angle),
+        (dimension_of(&app, ox).angle, dimension_of(&app, oy).angle),
         (Some(90.0), Some(90.0))
     );
-    assert_eq!(value(&app, "Ölçü", "Koordinat"), "X");
+    assert_eq!(value(&app, "Ölçü", "Koordinat"), "Y");
     let before = revision(&app);
     event(
         &mut app,
-        Event::DimensionAxis(vec![Slot(oy), Slot(ox)], 90.0),
+        Event::DimensionAxis(vec![Slot(ox), Slot(oy)], 90.0),
     );
     assert_eq!(revision(&app), before, "nothing written when both have it");
-    // Zemin on: the X's has it already, the Y's alone is written.
+    // Zemin on: the Y's has it already, the X's alone is written.
     event(
         &mut app,
-        Event::DimensionMask(vec![Slot(oy), Slot(ox)], true),
+        Event::DimensionMask(vec![Slot(ox), Slot(oy)], true),
     );
-    assert!(dimension_of(&app, oy).mask && dimension_of(&app, ox).mask);
+    assert!(dimension_of(&app, ox).mask && dimension_of(&app, oy).mask);
     assert_eq!(undo_label(&mut app).as_deref(), Some("Değiştir"));
-    assert!(!dimension_of(&app, oy).mask);
+    assert!(!dimension_of(&app, ox).mask);
     // Two slopes: one first elevation, two second ones.
     let s1 = add(
         &mut app,
@@ -753,7 +753,7 @@ fn a_dimensions_rows_write_its_mask_axis_and_elevations() {
     );
     assert_eq!(revision(&app), before, "not a number: nothing written");
     // An ordinate and a slope: Zemin only; beside another object, counted.
-    select(&mut app, &[oy, s1]);
+    select(&mut app, &[ox, s1]);
     let titles: Vec<String> = rows(&app).into_iter().map(|(t, _)| t).collect();
     assert!(titles.contains(&"Ölçü".to_owned()), "{titles:?}");
     let section = rows(&app)
@@ -765,6 +765,8 @@ fn a_dimensions_rows_write_its_mask_axis_and_elevations() {
     assert_eq!(
         labels,
         [
+            // Their style (docs/adr/0183 §6).
+            "Ölçü stili",
             "İlişki",
             "Zemin",
             // Their options, value's place and breaks (docs/adr/0321).
@@ -785,7 +787,7 @@ fn a_dimensions_rows_write_its_mask_axis_and_elevations() {
         ]
     );
     assert_eq!(value(&app, "Ölçü", "İlişki"), "Serbest");
-    select(&mut app, &[oy, 1]);
+    select(&mut app, &[ox, 1]);
     assert_eq!(value(&app, "Ölçüler (1)", "Zemin"), "Kapalı");
 }
 

@@ -117,11 +117,7 @@ fn cpu_style(layer: &mut StyledLayer, s: &PlotStyle, scale: f64) {
                         *opacity = 1.;
                     }
                 }
-                FillPaintBatch::Tile { opacity, .. }
-                | FillPaintBatch::Image { opacity, .. }
-                | FillPaintBatch::Raster { opacity, .. }
-                | FillPaintBatch::PointCloud { opacity, .. }
-                | FillPaintBatch::Service { opacity, .. } => {
+                FillPaintBatch::Tile { opacity, .. } | FillPaintBatch::Image { opacity, .. } => {
                     if let Some(a) = s.opacity {
                         *opacity = f64::from(a) / 100.;
                     }

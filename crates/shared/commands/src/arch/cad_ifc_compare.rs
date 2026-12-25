@@ -1,4 +1,4 @@
-//! Two revisions of an IFC model compared, nothing written (plan/ifc-uyum.md IFC-10, docs/adr/8103): `cad.ifc.compare`
+//! Two revisions of an IFC model compared, nothing written (docs/adr/8103): `cad.ifc.compare`
 //! matches objects by their GlobalIds alone and says what the newer file added, removed and changed: an object's class,
 //! attributes, container, type, body (moved, resized, one side only) and its sets' values. The comparing is
 //! `kentos-ifc`'s (`kentos_ifc::compare`); the desktop's handler is `crates/native/application/src/arch/ifc_compare.rs`;

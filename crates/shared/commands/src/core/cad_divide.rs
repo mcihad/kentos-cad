@@ -1,5 +1,5 @@
 //! The semantic divide command of the product command catalog
-//! (docs/adr/0254 §5; plan/cad.md CAD-CMD-01, 05): points or a block's
+//! (docs/adr/0254 §5): points or a block's
 //! inserts placed along an object at equal parts or at a step, named by the object and the division rather than the
 //! points; the step's first distance, the object's own ends and the inserts'
 //! alignment are the input's (docs/adr/0299).

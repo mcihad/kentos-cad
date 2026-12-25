@@ -47,7 +47,6 @@ pub const TRANSPARENT: &[&str] = &[
     path::MEASURE_ID,
     angle::ID,
     coordinate::ID,
-    coordinate::ELEVATION_ID,
     crate::view_twist::ID,
 ];
 
@@ -1067,7 +1066,7 @@ impl Session {
         }
     }
 
-    /// What is locked now, on the command line: “Kilit: Uzunluk 12.500 m · Semt 100.0000 g.”
+    /// What is locked now, on the command line: “Kilit: Uzunluk 12.500 m · Açı 45.0000°.”
     fn say_locks(&self, cx: &mut Context<'_>) {
         let words = cx.locks.words(&cx.format());
         cx.say(Level::Info, format!("Kilit: {}.", words.join(" · ")));
@@ -1280,35 +1279,10 @@ impl Session {
         }
         self.settle(cx);
     }
-
-    /// The point XYZ sor's place found (docs/adr/0207 §7), or none.
-    pub fn cloud_found(&mut self, found: Option<[f64; 3]>, cx: &mut Context<'_>) {
-        if let Some(tool) = self.tool.as_mut() {
-            tool.cloud_found(found, cx);
-        }
-        self.settle(cx);
-    }
-
-    /// The data layer's row found under Bilgi's click (docs/adr/9101 §6), or none.
-    pub fn data_found(&mut self, found: Option<&kentos_commands::Entity>, cx: &mut Context<'_>) {
-        if let Some(tool) = self.tool.as_mut() {
-            tool.data_found(found, cx);
-        }
-        self.settle(cx);
-    }
-
     /// The object Bilgi's card went to among the click's hits (docs/adr/9145): the tool rings it.
     pub fn info_shown(&mut self, slot: kentos_domain::Slot, cx: &mut Context<'_>) {
         if let Some(tool) = self.tool.as_mut() {
             tool.info_shown(slot, cx);
-        }
-        self.settle(cx);
-    }
-
-    /// A network's answer goes to the running tool (Ağ analizi, docs/adr/0209 §12).
-    pub fn network_answered(&mut self, reply: crate::network::NetworkReply, cx: &mut Context<'_>) {
-        if let Some(tool) = self.tool.as_mut() {
-            tool.network_answered(reply, cx);
         }
         self.settle(cx);
     }

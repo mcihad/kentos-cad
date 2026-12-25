@@ -51,14 +51,12 @@ fn cad_polygon_create() -> CommandDescriptor {
         title: "Kapalı alan oluştur".into(),
         summary: "Açık çizimde verilen katmana köşeleri, isteğe bağlı yay değerleri ve delikleriyle bir kapalı alan ekler; tek geri alma adımıdır. \
                   Katman girdide açıkça verilir: kilitli katmana yazılmaz, gizli katmana uyarıyla yazılır. \
-                  expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur. \
-                  Yerel çizim izin istemez; bulut projesine değişiklik project.changes ile gider."
+                  expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur."
             .into(),
         aliases: vec![],
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -118,14 +116,12 @@ fn cad_line_create() -> CommandDescriptor {
         summary: "Açık çizimde verilen katmana iki uç noktası arasında düz bir çizgi ekler; tek geri alma adımıdır. \
                   Çizgi aracı zincirin her parçası için bu komutu bir kez çalıştırır: her parça ayrı nesne ve ayrı adımdır. \
                   Katman girdide açıkça verilir: kilitli katmana yazılmaz, gizli katmana uyarıyla yazılır. \
-                  expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur. \
-                  Yerel çizim izin istemez; bulut projesine değişiklik project.changes ile gider."
+                  expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur."
             .into(),
         aliases: vec![],
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -167,14 +163,12 @@ fn cad_polyline_create() -> CommandDescriptor {
                   closed: true son noktayı ilkine bağlar (kapalı çizgi; alan değildir). widths kenar başına başlangıç ve bitiş genişliğidir, \
                   çizimin uzunluğunda; kâğıdın çizgi kalınlığı (lineWeight) ayrıdır. \
                   Katman girdide açıkça verilir: kilitli katmana yazılmaz, gizli katmana uyarıyla yazılır. \
-                  expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur. \
-                  Yerel çizim izin istemez; bulut projesine değişiklik project.changes ile gider."
+                  expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur."
             .into(),
         aliases: vec![],
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -238,14 +232,12 @@ fn cad_entities_delete() -> CommandDescriptor {
         summary: "Açık çizimden kalıcı kimlikleriyle verilen nesneleri siler; tek geri alma adımıdır, geri alma onları aynı kimlikleriyle yerlerine getirir. \
                   Silinecekler girdide açıkça verilir, seçim okunmaz: Sil aracı ve Delete tuşu seçimi ya da tıklanan nesneyi buraya yazar. \
                   Kilitli katmandaki nesneler silinmez: başkaları varsa uyarıyla yerinde kalır, hepsi kilitliyse hiçbir şey silinmez. \
-                  expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey silinmez, sonuç conflict olur. \
-                  Yerel çizim izin istemez; bulut projesine değişiklik project.changes ile gider."
+                  expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey silinmez, sonuç conflict olur."
             .into(),
         aliases: vec![],
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -289,14 +281,12 @@ fn cad_point_create() -> CommandDescriptor {
                   Nokta aracı her nokta için bu komutu bir kez çalıştırır. \
                   nameText açıksa ad (label) noktanın sağ üstüne, projenin kenar ve köşe yazısı yüksekliğiyle Metin nesnesi olarak da yazılır, aynı adımda; yazı noktaya bağlıdır: nokta taşınınca kayar, ad değişince metni değişir. Plan yazıyı text'te, çıktı kimliğini textUid ve textId'de verir. \
                   Katman girdide açıkça verilir: kilitli katmana yazılmaz, gizli katmana uyarıyla yazılır. \
-                  expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur. \
-                  Yerel çizim izin istemez; bulut projesine değişiklik project.changes ile gider."
+                  expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur."
             .into(),
         aliases: vec![],
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -350,7 +340,6 @@ fn cad_symbols_place() -> CommandDescriptor {
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -393,14 +382,12 @@ fn cad_circle_create() -> CommandDescriptor {
         summary: "Açık çizimde verilen katmana merkezi ve yarıçapıyla bir daire ekler; tek geri alma adımıdır. \
                   Daire aracı yöntemlerinin (merkez ve yarıçap ya da çap, iki nokta, üç nokta, iki nesneye teğet ve yarıçap, üç nesneye teğet) dairesini ortak geometri çekirdeğiyle bulur ve bu komutla yazar. \
                   Yarıçap sıfırdan büyük olmalıdır. Katman girdide açıkça verilir: kilitli katmana yazılmaz, gizli katmana uyarıyla yazılır. \
-                  expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur. \
-                  Yerel çizim izin istemez; bulut projesine değişiklik project.changes ile gider."
+                  expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur."
             .into(),
         aliases: vec![],
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -441,14 +428,12 @@ fn cad_arc_create() -> CommandDescriptor {
                   Yay aracı yöntemlerinin (üç nokta; başlangıç, merkez ve bitiş, açı ya da kiriş; başlangıç, bitiş ve merkez, açı, yön ya da yarıçap; önce merkez; son nesneye teğet devam) yayını ortak geometri çekirdeğiyle bulur ve bu komutla yazar. \
                   Yarıçap sıfırdan büyük olmalıdır; açılar verildiği gibi saklanır, eşit açılar tam turdur. \
                   Katman girdide açıkça verilir: kilitli katmana yazılmaz, gizli katmana uyarıyla yazılır. \
-                  expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur. \
-                  Yerel çizim izin istemez; bulut projesine değişiklik project.changes ile gider."
+                  expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur."
             .into(),
         aliases: vec![],
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -497,14 +482,12 @@ fn cad_entities_transform() -> CommandDescriptor {
                   Yerinde değişen nesne yuvasını, kalıcı kimliğini ve öbür alanlarını korur; kopya bütün alanları alır, yeni bir kalıcı kimlik alır. \
                   layerId (Katmana kopyala) yalnız kopyayla verilir: kopyalar o katmana gider, katman yeni nesnenin katmanı gibi denetlenir, adım Katmana kopyala. \
                   Kilitli katmandaki nesne ne değişir ne kopyalanır: öbürleri uyarıyla yazılır, hepsi kilitliyse hiçbir şey yazılmaz. \
-                  expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur. \
-                  Yerel çizim izin istemez; bulut projesine değişiklik project.changes ile gider."
+                  expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur."
             .into(),
         aliases: vec![],
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -581,14 +564,12 @@ fn cad_entities_edit() -> CommandDescriptor {
                   add bir nesneden yeni nesne yapar, katmanını, rengini ve kalınlığını alır; add'e verilen katman, renk, kalınlık, öznitelik ve etiket yeni nesnenin kendisinindir (Patlat bir bloğun nesnelerini kendi katman, renk ve verileriyle böyle çıkarır); remove nesneyi siler. Bir nesne tek bir değişiklikle değişir. Yazının metni boş olamaz; kapalı alanın halkası en az 3 köşelidir, kenarlarından biri yaysa 2. \
                   Kilitli katmandaki nesne değişmez, ondan nesne yapılmaz: böyle bir nesne verilirse hiçbir şey yazılmaz. \
                   Tablonun geometrisindeki tableStyle izlediği tablo stilinin kimliğidir: verilmezse tablonunki kalır, null stili kaldırır, projede olmayan kimlik unknown_style ile reddedilir. \
-                  expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur. \
-                  Yerel çizim izin istemez; bulut projesine değişiklik project.changes ile gider."
+                  expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur."
             .into(),
         aliases: vec![],
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -660,14 +641,12 @@ fn cad_entities_array() -> CommandDescriptor {
                   Dizi, Kutupsal dizi ve Yol boyunca dizi araçları seçimi kimlik listesi olarak verip bu komutla yazar; adım aracın adını taşır. Yerleşim geometri çekirdeğindedir: her nesne türü aynı kuralla kopyalanır. \
                   Kopya aslının bütün alanlarını ve yeni bir kalıcı kimlik alır. Kilitli katmandaki nesnenin kopyası yapılmaz: öbürleri uyarıyla yazılır, hepsi kilitliyse hiçbir şey yazılmaz. \
                   associative ile (ilişkili dizi) nesneler “Dizi n” bloğu olur ve her yere bloğun bir yerleştirmesi konur; dizi çizimde kalır (çıktının array'i) ve cad.arrays.edit ile düzenlenir. \
-                  expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur. \
-                  Yerel çizim izin istemez; bulut projesine değişiklik project.changes ile gider."
+                  expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur."
             .into(),
         aliases: vec![],
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -715,7 +694,7 @@ fn cad_drawing_inspect() -> CommandDescriptor {
         title: "CAD çizim denetimi".into(),
         summary: "Kaynak geometriyi değiştirmeden CAD sınırlarını ve tarama bağlarını denetler. checks yok/boşsa boundaries, hatches ve annotations; uids yoksa görünür çizim, boşsa boş kapsam. includeHidden gizli/donmuş katmanları açıkça ekler. Doğru/dairesel yay topolojisinde açık uç, maxGap mesafesindeki açık uç çifti, yinelenen kenar, kendi kendini kesme, kesişim ve teğet teması dünya noktalarıyla raporlanır. Bağımsız nesnelerin kesişimi hata sayılmaz; açık uç kapalı yüz dışındaki uzantı da olabilir. Elips/NURBS/spline kesin topoloji kapsamı dışındaysa unsupported içinde açıkça belirtilir; temizmiş gibi sunulmaz. Taramanın ilişkili/ilişkisiz/kayıp kaynak durumunu, kaynak UUID'lerini, alanını ve desen orijinini verir. annotations ölçülerin gerçek measured değeri, shown yazısı, override ve bağ durumunu dimensions içinde verir; kopuk/kısmi/serbest ölçüleri, sabit yazı override'larını ve kılavuzların bütün kollarındaki kopuk/serbest uçları işaretler. Anotasyon bulgusunun uids listesinde önce anotasyon, sonra kaynakları gelir; eksik kaynak kimliği de korunur. maxGap metre, varsayılan 0.01, 0..1000; bu bir teşhis eşiğidir, uçları onarmaz ve tarama toleransını değiştirmez. En çok 50000 nesne, 20000 kenar, iki milyon iş ve limit kadar bulgu (1..1000, varsayılan 200); sınırlarda truncated ve inspection_truncated. Uzun iş durdurulabilir. Sınır onarımı ve tarama yeniden bağlama ayrı plan/komut gerektirir. Hiçbir nesne, UUID, seçim, birim veya Undo kaydı değiştirilmez.".into(),
         aliases:vec![], effect:CommandEffect::Query, headless:true,
-        requires:vec![CommandRequirement::Document], permissions:vec![], undo:CommandUndo::None,
+        requires:vec![CommandRequirement::Document], undo:CommandUndo::None,
         cost:CommandCost::Interactive,
         capabilities:None,
         examples:vec![CommandExample {title:"Kaynakları değiştirmeden 1 cm altı açıklıkları incele".into(),input:json!({"maxGap":0.01}),output:None}],
@@ -728,7 +707,7 @@ fn cad_arrays_find() -> CommandDescriptor {
         title: "Blok dizi örüntülerini bul".into(),
         summary: "Kaynak statik blok yerleştirmesini içeren örüntüleri yazısız bulur. kind verilmezse line, grid seçilirse dünya X/Y dikdörtgen düzeni aranır. Aynı statik blok tanımı, katman, görünüş, ayna ve ölçekteki verisiz yerleştirmeler aranır. polar açık tam çember yorumudur; en az dört dolu yer, gözlenen açısal komşuluk ve sabit veya merkezle dönen yönler doğrulanır. path için mevcut 2B kılavuz UUID zorunludur; kaynak kılavuz başlangıcındadır. Kayıtlı yönde gözlenen sabit yay uzunluğu aralıkları ve sabit veya teğeti izleyen yönler aranır. Son dolu yerin ötesi, ters yön ve başlangıç kayması varsayılmaz. lattice açık seçimi, bağımsız gözlenmiş iki yönde dönük/eğik düzeni arar; öğe yönleri değişmez. Lattice en çok 32768 çift ve 96 farklı eksen vektörü inceler, sınırlar kısmi bildirilir. Doğrusal için en az üç dolu yer ve gözlenen bir komşu çift; grid için en az iki satır, iki sütun, dört dolu yer, iki eksende gözlenen komşu çift ve dolu bir sınır köşesi gerekir. Her ikinci yer doluysa gizli ara yer varsayılmaz. Aday adoption girdisi cad.arrays.adopt ile yeniden incelenip açıkça uygulanabilir; arama hiçbir nesne, seçim veya dizi kaydı değiştirmez. Eksik yerler boş kalır; eşleşmeyen öğe kendiliğinden kept olmaz. eligible ve UUID→ret nedeni excluded listeleri kapsamı açıklar. Birbiriyle çakışan adaylar overlaps ile belirtilir. uids yoksa belge, boşsa yalnız kaynak aranır; en çok 2048 nesne. Tolerans metre, varsayılan 0.000001, en çok 0.001; limit 1..100. İki milyon karşılaştırma veya aday sınırı kısmi arama truncated üretir. Grid aralık keşfi 500000 çift ya da bir eksende 128 aralık adayına ulaşırsa da kısmi bildirilir. Uzun arama native Job ile durdurulabilir. expectedRevision eskiyse yazısız ret.".into(),
         aliases:vec![], effect:CommandEffect::Query, headless:true,
-        requires:vec![CommandRequirement::Document], permissions:vec![], undo:CommandUndo::None,
+        requires:vec![CommandRequirement::Document], undo:CommandUndo::None,
         cost:CommandCost::Interactive,
         capabilities:None,
         examples:vec![CommandExample {title:"Seçili bloğun doğrusal tekrarlarını incele".into(),
@@ -742,7 +721,7 @@ fn cad_arrays_adopt() -> CommandDescriptor {
         title: "Mevcut blokları diziye bağla".into(),
         summary: "İncelenen mevcut blok yerleştirmelerini verilen grid, bağımsız yönlü lattice, doğru, kutupsal veya yol düzenine bağlar. Örüntü tahmin etmez: source sıfır numaralı normal öğe, items her yer için bir kayıt olmalı. Boş kayıt eksik öğe; kept açıkça korunan elle değiştirilmiş öğedir. En az iki normal öğe gereklidir. Yalnız ilişkili dizi kaydı eklenir; geometri, UUID, çizim sırası, blok tanımı ve mevcut bağlar değişmez. Normal öğelerin bloğu, aynası, ölçeği ve yönü düzene uymalıdır; konum toleransı metre (varsayılan 0.000001), açı toleransı 1e-10 rad, ölçek toleransı 1e-12 bağıl. Sapma kendiliğinden düzeltilmez. İlk kapsam ortak görünüşlü, verisiz, tekdüze ölçekli statik blok yerleştirmeleri; dinamik/dış referanslı/öznitelik tanımlı blok, mimari kayıt, kırpma, farklı katman/görünüş veya başka dizinin öğesi açıkça reddedilir. Mevcut cad.arrays.edit sayı/aralık/korunan/silinmiş/reset semantiği kullanılır. İnceleme yazısız, uygulama tek geri alma adımıdır. expectedRevision eskiyse hiçbir şey yazılmaz.".into(),
         aliases: vec![], effect: CommandEffect::Document, headless: true,
-        requires: vec![CommandRequirement::Document], permissions: vec![], undo: CommandUndo::Step,
+        requires: vec![CommandRequirement::Document], undo: CommandUndo::Step,
         cost: CommandCost::Interactive,
         capabilities: None,
         examples: vec![CommandExample { title: "İki mevcut blok ve bir eksik yeri bağla".into(),
@@ -767,7 +746,6 @@ fn cad_arrays_edit() -> CommandDescriptor {
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -800,7 +778,6 @@ fn cad_constraints_edit() -> CommandDescriptor {
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -839,7 +816,6 @@ fn cad_parameters_edit() -> CommandDescriptor {
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -862,7 +838,6 @@ fn cad_constraints_query() -> CommandDescriptor {
         effect: CommandEffect::Query,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::None,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -890,7 +865,6 @@ fn cad_entities_explode() -> CommandDescriptor {
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -921,7 +895,6 @@ fn cad_curves_edit() -> CommandDescriptor {
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -954,7 +927,6 @@ fn cad_entities_match() -> CommandDescriptor {
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -987,7 +959,6 @@ fn cad_entities_cleanup() -> CommandDescriptor {
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -1020,7 +991,6 @@ fn cad_entities_copy() -> CommandDescriptor {
         effect: CommandEffect::Query,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::None,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -1049,7 +1019,6 @@ fn cad_entities_paste() -> CommandDescriptor {
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -1085,7 +1054,6 @@ fn cad_drawing_audit() -> CommandDescriptor {
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -1122,7 +1090,6 @@ fn cad_drawing_compare() -> CommandDescriptor {
         effect: CommandEffect::Query,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::None,
         cost: CommandCost::Interactive,
         capabilities: None,
@@ -1155,7 +1122,6 @@ fn cad_drawing_repair() -> CommandDescriptor {
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -1181,7 +1147,6 @@ fn cad_drawing_take() -> CommandDescriptor {
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Interactive,
         capabilities: None,
@@ -1207,7 +1172,6 @@ fn cad_review_notes_edit() -> CommandDescriptor {
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -1239,7 +1203,6 @@ fn cad_review_notes_list() -> CommandDescriptor {
         effect: CommandEffect::Query,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::None,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -1261,14 +1224,12 @@ fn cad_entities_offset() -> CommandDescriptor {
                   Çizgi, çoklu çizgi (yaylarıyla, çok parçalısı parça parça), kapalı alan, daire, yay, elips, fit eğrisi, NURBS ve yardımcı çizgi ile ışın ötelenir; diğer türler not_offsettable ile reddedilir. Elips/fit/NURBS için approximation.tolerance (metre, pozitif) ile yaklaşık çoklu çizgi üretimine açık onay gerekir; verilmezse invalid_tolerance ile reddedilir. Sonuç approximations raporu kaynak UID, created/entities dizinindeki copyIndex, istenen tolerans, türev sınırı ve f64 payından errorBound, köşe ve kendi kesişim sayısını verir. Görüntü LOD'u hesap toleransı değildir. Tekil normal, içe katlanma, teğetsiz birleşim ve hesap bütçesi aşımı yaklaşık işlemin tamamını atomik reddeder. Rapor kaynak izidir; sonraki kaynak değişikliğini izleyen bir kısıt değildir. Kopyayı ortak geometri çekirdeği hesaplar: Ötele aracı, Python ve ajan aynı nesneyi aynı mesafeyle öteleyince aynı kopyayı bulur. \
                   Kopya kaynağının katmanını, rengini ve çizgi kalınlığını alır; özniteliklerini, etiketini, simgesini ve eklerini almaz; köşeler kaynağın köşelerinin kotunu ve ölçüsünü (M) taşır. \
                   Yapılamayan kopya (merkezini geçen daire, içe dönen yay) offset_failed uyarısıyla atlanır; hiçbir kopya yapılamazsa hiçbir şey yazılmaz. Kilitli katmandaki nesne ötelenmez: hiçbir şey yazılmaz. \
-                  expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur. Plan yazmadan kopyaları gösterir; planın sürümüyle yazma planı yazar. \
-                  Yerel çizim izin istemez; bulut projesine değişiklik project.changes ile gider."
+                  expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur. Plan yazmadan kopyaları gösterir; planın sürümüyle yazma planı yazar."
             .into(),
         aliases: vec![],
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -1325,7 +1286,6 @@ fn cad_entities_flatten() -> CommandDescriptor {
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -1359,7 +1319,6 @@ fn cad_entities_order() -> CommandDescriptor {
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -1408,7 +1367,6 @@ fn cad_annotations_scales() -> CommandDescriptor {
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
@@ -1458,7 +1416,6 @@ fn cad_nurbs_create() -> CommandDescriptor {
         effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
-        permissions: vec![],
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,

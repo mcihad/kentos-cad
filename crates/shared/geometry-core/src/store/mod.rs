@@ -21,7 +21,6 @@ pub mod draw;
 pub mod grid;
 #[cfg(test)]
 mod inserts;
-pub mod label_audit;
 pub mod label_memo;
 pub mod labels;
 pub mod legible;
@@ -29,10 +28,7 @@ pub mod overview;
 mod pack;
 mod param_grips;
 pub mod pick;
-pub mod placing;
 pub mod polygon;
-pub mod processing;
-pub mod proximity;
 pub mod quick;
 pub mod rtree;
 mod select;
@@ -225,47 +221,6 @@ type IdSet = QuickSet<u64>;
 /// Rebuild the tree when this many objects changed since the last build (or a sixteenth of all, if more).
 const REBUILD_AFTER: usize = 256;
 
-/// A view's own time window, in force inside `Store::with_window` (docs/adr/0576 §1), kept in atomics so the store
-/// stays shareable across the threads that build a scene: set before them and restored after them, read by them.
-#[derive(Default)]
-struct ViewWindow {
-    /// 0: none in force; 1: in force, no window; 2: an instant; 3: a range.
-    kind: std::sync::atomic::AtomicU8,
-    a: std::sync::atomic::AtomicU64,
-    b: std::sync::atomic::AtomicU64,
-}
-
-impl ViewWindow {
-    fn get(&self) -> Option<Option<crate::time::Window>> {
-        use crate::time::Window;
-        use std::sync::atomic::Ordering::Relaxed;
-        let (a, b) = (
-            f64::from_bits(self.a.load(Relaxed)),
-            f64::from_bits(self.b.load(Relaxed)),
-        );
-        match self.kind.load(Relaxed) {
-            0 => None,
-            1 => Some(None),
-            2 => Some(Some(Window::Instant(a))),
-            _ => Some(Some(Window::Range(a, b))),
-        }
-    }
-
-    fn set(&self, v: Option<Option<crate::time::Window>>) {
-        use crate::time::Window;
-        use std::sync::atomic::Ordering::Relaxed;
-        let (kind, a, b) = match v {
-            None => (0, 0.0, 0.0),
-            Some(None) => (1, 0.0, 0.0),
-            Some(Some(Window::Instant(a))) => (2, a, 0.0),
-            Some(Some(Window::Range(a, b))) => (3, a, b),
-        };
-        self.a.store(a.to_bits(), Relaxed);
-        self.b.store(b.to_bits(), Relaxed);
-        self.kind.store(kind, Relaxed);
-    }
-}
-
 /// The Tadilat projesi view's marks (docs/adr/8039 §5; `Store::set_renovation`): every wall drawn without its solid
 /// fill (mevcut a plain outline), `added`'s walls with their bodies hatched (ilave), `infill`'s openings drawn as their
 /// wall's infill (a closed opening, hatched; the store leaves them out of the cuts too, `set_option_out`), `cut_in`'s
@@ -372,27 +327,10 @@ pub struct Store {
     opening_loose: IdSet,
     /// The drawing's block definitions, flattened (`set_blocks`).
     blocks: Blocks,
-    /// The objects whose label a text writes (`set_text_labelled`, docs/adr/0175 §4).
-    text_labelled: IdSet,
     /// The spaces that have a tag (`set_tagged_spaces`, docs/adr/0344's 27 October addendum): drawn without their label.
     tagged_spaces: IdSet,
     /// The spaces' fills by the colour plan (`set_space_fills`, docs/adr/8176): each its colour, drawn under its rings.
     space_fills: IdMap<String>,
-    /// The times of the temporal layers' timed objects (`set_times`, docs/adr/0210 §4); a timeless or
-    /// another layer's object has none.
-    times: IdMap<crate::time::Time>,
-    /// The time slider's window (`set_time_window`); none, no object is left out by its time.
-    time_window: Option<crate::time::Window>,
-    /// A view's own window, in force inside `with_window` (docs/adr/0576 §1): none, the slider's; some, that
-    /// view's (whose own may be none: every object shows).
-    view_window: ViewWindow,
-    /// The system times of the objects of layers recording their versions (`set_recorded`, docs/adr/0537): none, a
-    /// version never recorded.
-    recorded: IdMap<Option<(f64, f64)>>,
-    /// The day the drawing is shown as known (`set_known_at`); none, no version is left out by it.
-    known_at: Option<f64>,
-    /// The objects their layer's filter leaves out (`set_filtered`, docs/adr/0211 §3).
-    filtered: IdSet,
     /// Optional explicit viewport membership; a set of original model ids, never copied objects.
     scope_visible: Option<IdSet>,
     /// The areas that are masks (`set_masks`, docs/adr/0310 §4): picked by their boundary only.
@@ -406,15 +344,6 @@ pub struct Store {
     renovation: Option<Renovation>,
     /// The objects drawn faint under the active level (`set_unpicked`, docs/adr/0715 §2): snapped to, never picked.
     unpicked: IdSet,
-    /// What the label engine reads (docs/adr/0212 §3.1): the layers' labelling, the kinds' defaults, the
-    /// objects' texts and pins.
-    labelling: placing::Labels,
-    /// Obstacle-only neighbours (`set_ghosts`, docs/adr/0578 §1): objects of a bound layer's table just outside the
-    /// part the drawing holds. They hold room for the labels near the part's edge as the layer's own objects do, are
-    /// never drawn, picked, snapped to or labelled, and have ids no object has (below zero).
-    ghosts: Vec<Item>,
-    /// The neighbours' times, beside them (docs/adr/0636 §3): one on a temporal layer shows as its object would.
-    ghost_times: Vec<Option<crate::time::Time>>,
 }
 
 /// An object read from the document's JSON: its id, layer, label and geometry.
@@ -508,91 +437,6 @@ impl Store {
         n
     }
 
-    /// The neighbours of a layer's part that only hold room for labels (docs/adr/0578 §1): replaces the layer's
-    /// earlier ones; none takes them away. The layer's labelling decides, as for its own objects, which of them are
-    /// obstacles (its points, and its objects when it is an obstacle layer).
-    pub fn set_ghosts(&mut self, layer_id: &str, shapes: impl IntoIterator<Item = Shape>) {
-        self.set_ghosts_timed(layer_id, shapes.into_iter().map(|s| (s, None)));
-    }
-
-    /// [`Store::set_ghosts`] with each neighbour's time (docs/adr/0636 §3): the time slider's window leaves out the
-    /// ones it would leave out of the layer, as it does the layer's own objects.
-    pub fn set_ghosts_timed(
-        &mut self,
-        layer_id: &str,
-        ghosts: impl IntoIterator<Item = (Shape, Option<crate::time::Time>)>,
-    ) {
-        let layer = self.layer_index(layer_id);
-        let kept: Vec<(Item, Option<crate::time::Time>)> = std::mem::take(&mut self.ghosts)
-            .into_iter()
-            .zip(std::mem::take(&mut self.ghost_times))
-            .filter(|(g, _)| g.layer != layer)
-            .collect();
-        (self.ghosts, self.ghost_times) = kept.into_iter().unzip();
-        for (shape, time) in ghosts {
-            let (expanded, bounds) = self.expansion(&shape);
-            let veiled = expanded.as_deref().and_then(|x| self.veil(x));
-            self.ghosts.push(Item {
-                id: 0.0,
-                shape,
-                layer,
-                bounds,
-                label: false,
-                expanded,
-                veiled,
-                order: 0,
-                stamp: stamp(),
-            });
-            self.ghost_times.push(time);
-        }
-        // Their ids come from their place in the list: no object has a negative one.
-        for (i, g) in self.ghosts.iter_mut().enumerate() {
-            g.id = -(i as f64) - 1.0;
-        }
-    }
-
-    /// A layer's neighbours with their times, as they were given (a copy of the drawing at another scale takes them).
-    pub fn ghosts_of(&self, layer_id: &str) -> Vec<(Shape, Option<crate::time::Time>)> {
-        let Some(&layer) = self.layer_ids.get(layer_id) else {
-            return Vec::new();
-        };
-        self.ghosts
-            .iter()
-            .zip(&self.ghost_times)
-            .filter(|(g, _)| g.layer == layer)
-            .map(|(g, t)| (g.shape.clone(), *t))
-            .collect()
-    }
-
-    /// Whether the time slider's window shows the `i`th neighbour.
-    pub(crate) fn ghost_time_shown(&self, i: usize) -> bool {
-        let Some(w) = self.time_window() else {
-            return true;
-        };
-        self.ghost_times
-            .get(i)
-            .copied()
-            .flatten()
-            .is_none_or(|t| crate::time::shows(&t, &w))
-    }
-
-    /// Takes every obstacle-only neighbour away (a drawing closed or another opened).
-    pub fn clear_ghosts(&mut self) {
-        self.ghosts.clear();
-        self.ghost_times.clear();
-    }
-
-    /// How many obstacle-only neighbours the store holds, of `layer_id` or of every layer.
-    pub fn ghost_count(&self, layer_id: Option<&str>) -> usize {
-        match layer_id {
-            None => self.ghosts.len(),
-            Some(id) => self
-                .layer_ids
-                .get(id)
-                .map_or(0, |l| self.ghosts.iter().filter(|g| g.layer == *l).count()),
-        }
-    }
-
     /// Adds or replaces one object. The tree is not built again here: a host
     /// putting many objects calls `put_many` (or a packed form), which does.
     pub fn put(&mut self, id: f64, layer_id: &str, label: bool, shape: Shape) {
@@ -653,9 +497,6 @@ impl Store {
         self.note_column(id, Some(&shape));
         let veiled = expanded.as_deref().and_then(|x| self.veil(x));
         let key = id.to_bits();
-        // Its labels' texts and pins come again with it (docs/adr/0212 §3.1).
-        self.labelling.objects.remove(&key);
-        self.labelling.pins.remove(&key);
         let slot = match self.by_id.get(&key) {
             Some(&s) => {
                 let order = self.slots[s as usize].as_ref().map_or(0, |it| it.order);
@@ -725,14 +566,10 @@ impl Store {
             self.note_wall(*id, None);
             self.note_column(*id, None);
             self.forget_opening(*id);
-            self.times.remove(&id.to_bits());
-            self.filtered.remove(&id.to_bits());
             self.masks.remove(&id.to_bits());
             self.phase_hidden.remove(&id.to_bits());
             self.option_out.remove(&id.to_bits());
             self.unpicked.remove(&id.to_bits());
-            self.labelling.objects.remove(&id.to_bits());
-            self.labelling.pins.remove(&id.to_bits());
             if let Some(s) = self.by_id.remove(&id.to_bits()) {
                 if let Some(it) = &self.slots[s as usize] {
                     self.vacated.insert(id.to_bits(), it.order);
@@ -1205,9 +1042,7 @@ impl Store {
         self.font
     }
 
-    /// Empties the store (the layer table, label defaults, block definitions
-    /// and the time slider's window stay; the objects' times and filter marks
-    /// go with them).
+    /// Empties the store (the layer table and the block definitions stay).
     pub fn clear(&mut self) {
         let layers = (
             std::mem::take(&mut self.layer_ids),
@@ -1216,28 +1051,11 @@ impl Store {
         let font = self.font;
         let wall_view = self.wall_view;
         let blocks = std::mem::take(&mut self.blocks);
-        let window = self.time_window;
-        let known_at = self.known_at;
-        let labelling = placing::Labels {
-            layers: std::mem::take(&mut self.labelling.layers),
-            defaults: std::mem::take(&mut self.labelling.defaults),
-            ..Default::default()
-        };
         *self = Store::default();
         (self.layer_ids, self.flags) = layers;
-        self.labelling = labelling;
         self.font = font;
         self.wall_view = wall_view;
         self.blocks = blocks;
-        self.time_window = window;
-        self.known_at = known_at;
-    }
-
-    /// The objects whose label a text writes (docs/adr/0175 §4): `labels`
-    /// leaves their own out, the text is their label now. Replaces the list
-    /// sent before; `clear` empties it with the objects.
-    pub fn set_text_labelled(&mut self, ids: &[f64]) {
-        self.text_labelled = ids.iter().map(|id| id.to_bits()).collect();
     }
 
     /// The spaces that have a tag (docs/adr/0344's 27 October addendum): their tag is their label, they are drawn
@@ -1320,97 +1138,6 @@ impl Store {
         self.maybe_rebuild();
     }
 
-    /// Objects' times (docs/adr/0210 §4): a time is kept, none forgets the
-    /// object's (timeless, or no longer on a temporal layer). The host sends
-    /// them as a layer's time setting or an object's attributes change.
-    pub fn set_times(
-        &mut self,
-        entries: impl IntoIterator<Item = (f64, Option<crate::time::Time>)>,
-    ) {
-        for (id, t) in entries {
-            match t {
-                Some(t) => {
-                    self.times.insert(id.to_bits(), t);
-                }
-                None => {
-                    self.times.remove(&id.to_bits());
-                }
-            }
-        }
-    }
-
-    /// Forgets every object's time (the drawing reloaded, or its last temporal layer gone).
-    pub fn clear_times(&mut self) {
-        self.times.clear();
-        self.recorded.clear();
-    }
-
-    /// Objects' system times (docs/adr/0537): an object of a layer that records its versions has its interval, or
-    /// none when it was never recorded; an object left out (`forget`) is of no such layer.
-    pub fn set_recorded(
-        &mut self,
-        entries: impl IntoIterator<Item = (f64, Option<(f64, f64)>)>,
-        forget: impl IntoIterator<Item = f64>,
-    ) {
-        for (id, r) in entries {
-            self.recorded.insert(id.to_bits(), r);
-        }
-        for id in forget {
-            self.recorded.remove(&id.to_bits());
-        }
-    }
-
-    /// The day the drawing is shown as known (docs/adr/0537): queries leave out the versions not known then; none
-    /// ends it.
-    pub fn set_known_at(&mut self, at: Option<f64>) {
-        self.known_at = at;
-    }
-
-    pub fn known_at(&self) -> Option<f64> {
-        self.known_at
-    }
-
-    /// The time slider's window (docs/adr/0210 §5): queries leave out the
-    /// temporal layers' objects it does not show; none ends the filter.
-    pub fn set_time_window(&mut self, window: Option<crate::time::Window>) {
-        self.time_window = window;
-    }
-
-    /// The window the queries read now: the view's own inside [`Store::with_window`], else the slider's.
-    pub fn time_window(&self) -> Option<crate::time::Window> {
-        self.view_window.get().unwrap_or(self.time_window)
-    }
-
-    /// Runs `f` with `window` as the window of every query and filter (docs/adr/0576 §1): a split area's view
-    /// with a time of its own is drawn, its labels placed and its marks found as that time shows the drawing, the
-    /// slider's window and the drawing untouched. Nested calls restore the outer one. The window is set and
-    /// restored on this thread around `f`; threads `f` starts and joins read it.
-    pub fn with_window<R>(&self, window: Option<crate::time::Window>, f: impl FnOnce() -> R) -> R {
-        struct Restore<'a>(&'a ViewWindow, Option<Option<crate::time::Window>>);
-        impl Drop for Restore<'_> {
-            fn drop(&mut self) {
-                self.0.set(self.1);
-            }
-        }
-        let before = self.view_window.get();
-        self.view_window.set(Some(window));
-        let _restore = Restore(&self.view_window, before);
-        f()
-    }
-
-    /// The objects their layer's filter leaves out (docs/adr/0211 §3): `true`
-    /// marks one left out, `false` lets it in again. The host sends them as a
-    /// layer's filter or an object changes.
-    pub fn set_filtered(&mut self, entries: impl IntoIterator<Item = (f64, bool)>) {
-        for (id, out) in entries {
-            if out {
-                self.filtered.insert(id.to_bits());
-            } else {
-                self.filtered.remove(&id.to_bits());
-            }
-        }
-    }
-
     /// Marks areas as masks or not (docs/adr/0310 §4): a mask is picked by its boundary, not its inside, as an
     /// image (docs/adr/0192), so what it covers stays reachable. `clear` and `remove` forget the marks.
     pub fn set_masks(&mut self, entries: impl IntoIterator<Item = (f64, bool)>) {
@@ -1428,8 +1155,7 @@ impl Store {
         !self.masks.is_empty() && self.masks.contains(&id.to_bits())
     }
 
-    /// The objects the project's phase view hides (docs/adr/0346 §2), all of them: they are not picked nor snapped to,
-    /// as a layer's filter leaves its objects out.
+    /// The objects the project's phase view hides (docs/adr/0346 §2), all of them: they are not picked nor snapped to.
     pub fn set_phase_hidden(&mut self, ids: impl IntoIterator<Item = f64>) {
         self.phase_hidden.clear();
         for id in ids {
@@ -1462,88 +1188,20 @@ impl Store {
         self.shown(it) && (self.unpicked.is_empty() || !self.unpicked.contains(&it.id.to_bits()))
     }
 
-    /// Lets every object in again (the drawing reloaded, or its last filter gone).
-    pub fn clear_filtered(&mut self) {
-        self.filtered.clear();
-    }
-
-    /// Whether the object passes its layer's filter (always without one).
-    pub fn filter_shown(&self, id: f64) -> bool {
-        self.filtered.is_empty() || !self.filtered.contains(&id.to_bits())
-    }
-
     /// Restrict queries to original ids from an explicit viewport, or restore ordinary visibility.
     pub fn set_scope_visible(&mut self, ids: Option<Vec<f64>>) {
         self.scope_visible = ids.map(|ids| ids.into_iter().map(f64::to_bits).collect());
     }
 
-    /// Whether the view shows the object: viewport, layer filter, time and phase together.
+    /// Whether the view shows the object: viewport and phase together.
     pub fn view_shown(&self, id: f64) -> bool {
         self.scope_visible
             .as_ref()
             .is_none_or(|ids| ids.contains(&id.to_bits()))
-            && self.filter_shown(id)
-            && self.time_shown(id)
             && (self.phase_hidden.is_empty() || !self.phase_hidden.contains(&id.to_bits()))
     }
 
-    /// For each of `ids`, 1 when the view shows it (a renderer's filter, in one call).
-    pub fn view_mask(&self, ids: &[f64]) -> Vec<u8> {
-        ids.iter()
-            .map(|&id| u8::from(self.view_shown(id)))
-            .collect()
-    }
-
-    /// Whether the object shows at the slider's window: always without a window or a time of its own.
-    pub fn time_shown(&self, id: f64) -> bool {
-        // Known on the day asked (docs/adr/0537): an object of a layer recording its versions.
-        if let Some(at) = self.known_at
-            && let Some(r) = self.recorded.get(&id.to_bits())
-            && !crate::time::known(*r, at)
-        {
-            return false;
-        }
-        let window = self.time_window();
-        let Some(w) = &window else {
-            return true;
-        };
-        self.times
-            .get(&id.to_bits())
-            .is_none_or(|t| crate::time::shows(t, w))
-    }
-
-    /// How many objects on shown layers have a time and the extent of their
-    /// finite starts and ends (the time slider's range, docs/adr/0210 §5).
-    pub fn time_summary(&self) -> (usize, Option<(f64, f64)>) {
-        let mut count = 0;
-        let shown = self
-            .times
-            .iter()
-            .filter(|(id, _)| {
-                !self.filtered.contains(*id)
-                    && self
-                        .by_id
-                        .get(*id)
-                        .and_then(|s| self.slots[*s as usize].as_ref())
-                        .is_some_and(|it| self.flags(it).visible)
-            })
-            .map(|(_, t)| {
-                count += 1;
-                t
-            });
-        let extent = crate::time::extent(shown);
-        (count, extent)
-    }
-
-    /// For each of `ids`, 1 when it shows at the slider's window (a renderer's filter, in one call).
-    pub fn time_mask(&self, ids: &[f64]) -> Vec<u8> {
-        ids.iter()
-            .map(|&id| u8::from(self.time_shown(id)))
-            .collect()
-    }
-
-    /// Whether queries see the object: its layer is shown, it passes the
-    /// layer's filter and its time shows (docs/adr/0210 §6, 0211 §3). A record
+    /// Whether queries see the object: its layer is shown and the view shows it. A record
     /// without a geometry is in no place (docs/adr/0410 §1): no query by place sees it.
     pub fn shown(&self, it: &Item) -> bool {
         !matches!(it.shape, Shape::Record {}) && self.flags(it).visible && self.view_shown(it.id)
@@ -1778,6 +1436,24 @@ impl Store {
         self.ordered
             .iter()
             .filter_map(|&e| self.ordered_item(e))
+            .collect()
+    }
+
+    /// Ids of objects whose box overlaps `r` and of the infinite lines (whose box cannot say), in the document's
+    /// order: what a map of the box may draw, found through the tree instead of every layer's objects
+    /// (docs/adr/0638 §4).
+    pub fn reaching(&self, r: &Bounds) -> Vec<f64> {
+        self.candidates(&padded(*r, 0.0))
+            .into_iter()
+            .filter(|it| {
+                let b = &it.bounds;
+                matches!(it.shape, Shape::Xline { .. } | Shape::Ray { .. })
+                    || (b.min_x <= r.max_x
+                        && b.max_x >= r.min_x
+                        && b.min_y <= r.max_y
+                        && b.max_y >= r.min_y)
+            })
+            .map(|it| it.id)
             .collect()
     }
 

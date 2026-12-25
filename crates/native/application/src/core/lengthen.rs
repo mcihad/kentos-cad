@@ -1,5 +1,4 @@
-//! `cad.entities.lengthen` v1, Uzat-kısalt (docs/adr/0298; AutoCAD's
-//! LENGTHEN): an object's length changed at one end by a difference, a
+//! `cad.entities.lengthen` v1, Uzat-kısalt (docs/adr/0298): an object's length changed at one end by a difference, a
 //! percentage, a total, an arc's included angle or toward a point, as one undo
 //! step “Uzat-kısalt”. The desktop's handler over the native document, run by
 //! the Uzat-kısalt tool (its preview is [`entities_lengthen::plan_in`]), the

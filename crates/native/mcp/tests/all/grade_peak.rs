@@ -1,4 +1,4 @@
-//! Eğimle kot ver's high point through a real AI host (plan/map-cad.md MAP-06, docs/adr/3380): the shared cases'
+//! Eğimle kot ver's high point through a real AI host (docs/adr/3380): the shared cases'
 //! drawing opened as a .kcad file over MCP; the plan of 3 % ahead and 2 % back on the polyline gives the case's point
 //! (on the arc, added, high) and writes nothing; execute adds the vertex, and the saved file holds it with the case's
 //! place, elevations and the arc's two halves.

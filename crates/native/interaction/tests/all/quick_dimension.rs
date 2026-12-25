@@ -61,7 +61,7 @@ fn every_edge_of_the_selection_at_once_the_shared_one_once_out_of_the_areas() {
     b.start("quickDimension");
     assert_eq!(
         b.session.prompt().text(),
-        "Hızlı ölçü: ölçülerin yerini gösterin ya da uzaklık yazın [Zemin (Z): kapalı]"
+        "Hızlı ölçü: ölçülerin yerini gösterin ya da uzaklık yazın [Stil (S): Standart / Zemin (Z): kapalı]"
     );
     assert!(
         !b.session.tracks(),
@@ -116,7 +116,12 @@ fn a_typed_distance_and_zemin() {
     b.selection.set([west]);
     b.start("quickDimension");
     assert!(b.type_text("Z"));
-    assert!(b.session.prompt().text().ends_with("[Zemin (Z): açık]"));
+    assert!(
+        b.session
+            .prompt()
+            .text()
+            .ends_with("[Stil (S): Standart / Zemin (Z): açık]")
+    );
     // Not a distance: refused.
     assert!(!b.type_text("12,5"));
     b.move_to(10.0, 15.0);

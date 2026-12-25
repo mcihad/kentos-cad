@@ -1,17 +1,14 @@
 //! The Bilgi tool's card (docs/adr/0225 §5):
 //! the object `App::info_card` names, beside the drawing's point it was
-//! clicked at and following the view, never outside the drawing. Its layer's
-//! card's title, rows and text; the object's photos (a click opens the
-//! viewer) and other attachments; its layer's actions as buttons. A broken
-//! template's error is said under the title. × closes it, as Esc and a click
-//! on nothing do. The card's body is the Bilgi kartı window's preview too.
+//! clicked at and following the view, never outside the drawing. The object's
+//! kind, layer and values; its photos (a click opens the viewer) and other
+//! attachments. × closes it, as Esc and a click on nothing do.
 //! Seç puts the object in the drawing's selection (docs/adr/9341); Bilgi itself never changes the selection.
 
 use iced::widget::text::Wrapping;
 use iced::widget::{Column, Row, button, column, container, row};
 use iced::{Center, Element, Fill, Length, Padding, Point, Vector};
 use kentos_domain::Slot;
-use kentos_expression::template::TargetKind;
 use kentos_ui::icon::icon;
 use kentos_ui::theme::typography;
 use kentos_ui::widget::{Pairs, beside};
@@ -20,7 +17,7 @@ use kentos_ui::{label, style};
 use crate::app::{App, Message};
 use crate::attachments::{self, AttachmentView};
 use crate::icons::from_web;
-use crate::object_info::{ObjectAction, ObjectCard};
+use crate::object_info::ObjectCard;
 use crate::photo_view::{self, Fit};
 
 /// The card's width, as the web's.
@@ -32,10 +29,6 @@ pub enum Event {
     Close,
     /// One of the object's attachments, opened (a photo in the viewer).
     Attachment(Slot, usize),
-    /// One of its layer's actions, by its place in the list.
-    Action(Slot, usize),
-    /// An action's target to the system's clipboard (Öznitelikler's Kopyala).
-    Copy(String),
     /// Sonraki: the next of the objects under the click (docs/adr/9145).
     Next,
     /// Seç: the card's object chosen (docs/adr/9341).
@@ -51,13 +44,11 @@ fn msg(e: Event) -> Message {
     Message::Cad(crate::cad::Event::InfoCard(e))
 }
 
-/// The card's body: the title with the close button,
-/// the error, the rows, the text, the attachments of an object and the actions.
-pub(crate) fn card_body<'a>(
+/// The card's body: the title with the close button, the rows and the object's attachments.
+fn card_body<'a>(
     app: &'a App,
     card: &ObjectCard,
     (slot, views): (Slot, Vec<AttachmentView>),
-    actions: &[ObjectAction],
 ) -> Element<'a, Message> {
     let size = typography::caption();
     let mut head = Row::new().spacing(8).push(
@@ -69,18 +60,11 @@ pub(crate) fn card_body<'a>(
             .padding(kentos_ui::theme::metrics::icon_small(14.0))
             .style(style::button::ghost),
     );
-    let mut body = Column::new().spacing(8).push(head);
-    if let Some((line, waits)) = &card.source {
-        let l = label::caption(line.clone()).wrapping(Wrapping::WordOrGlyph);
-        body = body.push(if *waits {
-            l.style(style::text::warning)
-        } else {
-            l.style(style::text::muted)
-        });
-    }
-    if let Some(error) = &card.error {
-        body = body.push(label::caption(error.clone()).style(style::text::warning));
-    }
+    let mut body = Column::new().spacing(8).push(head).push(
+        label::caption(card.about.clone())
+            .wrapping(Wrapping::WordOrGlyph)
+            .style(style::text::muted),
+    );
     if !card.rows.is_empty() {
         let rows = card.rows.iter().fold(
             Pairs::new().spacing_x(10.0).spacing_y(2.0),
@@ -104,91 +88,24 @@ pub(crate) fn card_body<'a>(
         );
         body = body.push(rows);
     }
-    if let Some(text) = &card.text {
-        body = body.push(
-            label::body(text.clone())
-                .size(size)
-                .wrapping(Wrapping::WordOrGlyph),
-        );
-    }
-    if card.attachments {
-        let (photos, others): (Vec<_>, Vec<_>) = views.into_iter().partition(|v| v.key.is_some());
-        if !photos.is_empty() {
-            let mut strip = Row::new().spacing(6);
-            for v in photos {
-                strip = strip.push(
-                    button(photo_view::photo(
-                        app.photo_picture(v.key.as_deref()),
-                        84.0,
-                        63.0,
-                        Fit::Cover,
-                    ))
-                    .on_press(msg(Event::Attachment(slot, v.index)))
-                    .padding(0)
-                    .style(style::button::ghost),
-                );
-            }
-            body = body.push(
-                iced::widget::scrollable(strip).direction(
-                    iced::widget::scrollable::Direction::Horizontal(
-                        iced::widget::scrollable::Scrollbar::new()
-                            .width(4)
-                            .scroller_width(4),
-                    ),
-                ),
-            );
-        }
-        for v in others {
-            body = body.push(
-                button(
-                    row![
-                        icon(from_web(Some(attachments::kind_icon(v.kind)))).size(14.0),
-                        label::body(v.attachment.name.clone()).size(size),
-                    ]
-                    .spacing(6)
-                    .align_y(Center),
-                )
+    let (photos, others): (Vec<_>, Vec<_>) = views.into_iter().partition(|v| v.key.is_some());
+    if !photos.is_empty() {
+        let mut strip = Row::new().spacing(6);
+        for v in photos {
+            strip = strip.push(
+                button(photo_view::photo(
+                    app.photo_picture(v.key.as_deref()),
+                    84.0,
+                    63.0,
+                    Fit::Cover,
+                ))
                 .on_press(msg(Event::Attachment(slot, v.index)))
-                .padding([2, 6])
+                .padding(0)
                 .style(style::button::ghost),
             );
         }
-    }
-    // The object's own action (docs/adr/9341).
-    body = body.push(
-        button(label::caption("Seç"))
-            .on_press(msg(Event::Choose))
-            .padding(kentos_ui::theme::metrics::action_small())
-            .style(style::button::secondary),
-    );
-    if card.actions && !actions.is_empty() {
-        let slot = app.info_card.map(|(s, _)| s);
-        let mut buttons = Row::new().spacing(6);
-        for (i, a) in actions.iter().enumerate() {
-            let glyph = if a.kind == TargetKind::File {
-                "document"
-            } else {
-                "externalOpen"
-            };
-            let on = match (slot, a.error.is_none()) {
-                (Some(slot), true) => Some(msg(Event::Action(slot, i))),
-                _ => None,
-            };
-            let face = row![
-                icon(from_web(Some(glyph))).size(14.0),
-                label::body(a.name.clone()).size(size)
-            ]
-            .spacing(6)
-            .align_y(Center);
-            buttons = buttons.push(
-                button(face)
-                    .on_press_maybe(on)
-                    .padding(kentos_ui::theme::metrics::action_small())
-                    .style(style::button::secondary),
-            );
-        }
         body = body.push(
-            iced::widget::scrollable(buttons).direction(
+            iced::widget::scrollable(strip).direction(
                 iced::widget::scrollable::Direction::Horizontal(
                     iced::widget::scrollable::Scrollbar::new()
                         .width(4)
@@ -197,6 +114,28 @@ pub(crate) fn card_body<'a>(
             ),
         );
     }
+    for v in others {
+        body = body.push(
+            button(
+                row![
+                    icon(from_web(Some(attachments::kind_icon(v.kind)))).size(14.0),
+                    label::body(v.attachment.name.clone()).size(size),
+                ]
+                .spacing(6)
+                .align_y(Center),
+            )
+            .on_press(msg(Event::Attachment(slot, v.index)))
+            .padding([2, 6])
+            .style(style::button::ghost),
+        );
+    }
+    // The object's own action (docs/adr/9341).
+    body = body.push(
+        button(label::caption("Seç"))
+            .on_press(msg(Event::Choose))
+            .padding(kentos_ui::theme::metrics::action_small())
+            .style(style::button::secondary),
+    );
     body.into()
 }
 
@@ -205,13 +144,8 @@ impl App {
     pub(crate) fn info_card_view(&self) -> Option<Element<'_, Message>> {
         let (slot, at) = self.info_card?;
         let card = self.slot_card(slot)?;
-        let actions = if card.actions {
-            self.slot_actions(slot)
-        } else {
-            Vec::new()
-        };
         let views = self.attachment_views(slot);
-        let body = card_body(self, &card, (slot, views), &actions);
+        let body = card_body(self, &card, (slot, views));
         // Overlapping objects under the click: how many, which, and the next (docs/adr/9145).
         let body = self.with_place(body);
         let [x, y] = self.viewport.camera.world_to_screen(at);
@@ -287,18 +221,6 @@ impl App {
             }
             Event::Attachment(slot, index) => {
                 return self.attachment_event(attachments::Event::Open(slot, index));
-            }
-            Event::Action(slot, index) => {
-                if let Some(a) = self.slot_actions(slot).get(index).cloned() {
-                    self.run_action(&a);
-                }
-            }
-            Event::Copy(text) => {
-                self.say(
-                    kentos_interaction::Level::Info,
-                    "Eylemin hedefi panoya kopyalandı.",
-                );
-                return iced::clipboard::write(text);
             }
         }
         iced::Task::none()

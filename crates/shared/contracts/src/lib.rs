@@ -1,25 +1,13 @@
 //! Versioned KentOS contracts (CLAUDE.md §14): the shapes that cross a
-//! boundary between the programs, the API, the cloud portal and stored files.
+//! boundary between the programs and stored files.
 //! They are defined once, here.
 //!
-//! TypeScript is generated for the cloud portal alone (docs/adr/9402): a type
-//! derives `TS` when the portal uses it or it is part of one the portal uses,
-//! and carries `ts(export)` when the portal names it
-//! (`apps/portal/src/api/types.ts`). `cargo test -p kentos-contracts` writes
-//! those types to `apps/portal/src/api/generated/` (ts-rs, the `ts` feature, on
-//! by default so that the test run keeps them current). Libraries and programs
-//! that only need the Rust types (formats, the server, the desktop app)
-//! depend on this crate with `default-features = false` and never build ts-rs.
-//!
-//! The `schema` feature (also on by default) derives JSON Schema for every
+//! The `schema` feature (on by default) derives JSON Schema for every
 //! contract type; the product command catalog (`catalog`, docs/adr/0013) is
 //! built from it.
 //!
 //! `settings` (docs/adr/0023) is the typed settings schema and the rules every
 //! host validates, resolves and stores settings by.
-//!
-//! `project_catalog` (docs/adr/0028) is the cloud's project catalog: project
-//! types, catalog metadata, the lifecycle commands and the per-person lists.
 //!
 //! Rules (docs/adr/0002-contracts-fixtures.md):
 //! - every stored or sent document carries `format` and `version`; readers
@@ -30,15 +18,13 @@
 
 #[path = "gis/address.rs"]
 pub mod address;
-// A value most objects leave at its default, held apart (plan/render.md RM-19).
+// A value most objects leave at its default, held apart.
 #[path = "core/annotation.rs"]
 pub mod annotation;
 #[path = "core/annotation_scale.rs"]
 pub mod annotation_scale;
 #[path = "core/annotative.rs"]
 pub mod annotative;
-#[path = "core/api.rs"]
-pub mod api;
 #[path = "arch/arch.rs"]
 pub mod arch;
 #[path = "arch/arch_elements.rs"]
@@ -83,10 +69,6 @@ pub mod casework;
 pub mod catalog;
 #[path = "core/change_effects.rs"]
 pub mod change_effects;
-#[path = "core/checkpoints.rs"]
-pub mod checkpoints;
-#[path = "core/cloud.rs"]
-pub mod cloud;
 #[path = "core/codes.rs"]
 pub mod codes;
 #[path = "core/command.rs"]
@@ -107,8 +89,6 @@ pub mod crs;
 pub mod data_layer;
 #[path = "gis/data_text.rs"]
 pub mod data_text;
-#[path = "gis/data_uncertain.rs"]
-pub mod data_uncertain;
 #[path = "gis/dataset.rs"]
 pub mod dataset;
 #[path = "arch/deliveries.rs"]
@@ -123,8 +103,6 @@ pub mod domains;
 pub mod ek4;
 #[path = "arch/element_types.rs"]
 pub mod element_types;
-#[path = "gis/form_schema.rs"]
-pub mod form_schema;
 #[path = "map/heights.rs"]
 pub mod heights;
 #[path = "gis/images.rs"]
@@ -189,10 +167,6 @@ pub mod project_standards;
 pub mod railing;
 #[path = "gis/raster_georef.rs"]
 pub mod raster_georef;
-#[path = "gis/raster_mosaic.rs"]
-pub mod raster_mosaic;
-#[path = "gis/raster_reproject.rs"]
-pub mod raster_reproject;
 #[path = "arch/review_notes.rs"]
 pub mod review_notes;
 pub mod road;
@@ -222,81 +196,34 @@ pub mod zoning_plan;
 #[path = "core/drawing_font.rs"]
 pub mod drawing_font;
 // Programs signing in with bearer tokens (docs/adr/9000 §12).
-#[path = "core/access_keys.rs"]
-pub mod access_keys;
-#[path = "core/cloud_files.rs"]
-pub mod cloud_files;
-#[path = "core/fees.rs"]
-pub mod fees;
-#[path = "core/notification_settings.rs"]
-pub mod notification_settings;
-#[path = "core/retention.rs"]
-pub mod retention;
-#[path = "core/signing.rs"]
-pub mod signing;
-#[path = "core/statistics.rs"]
-pub mod statistics;
-// The cloud portal (docs/adr/9000): accounts, catalog, organisations and platform administration; dossiers.
 #[path = "gis/audit_job.rs"]
 pub mod audit_job;
-#[path = "gis/cad_stac.rs"]
-pub mod cad_stac;
-#[path = "core/dossier.rs"]
-pub mod dossier;
 #[path = "core/encoding.rs"]
 pub mod encoding;
 #[path = "core/entity.rs"]
 pub mod entity;
 #[path = "core/entity_arch.rs"]
 mod entity_arch;
-#[path = "core/entity_merge.rs"]
-pub mod entity_merge;
 #[path = "gis/extraction.rs"]
 pub mod extraction;
 #[path = "gis/fields.rs"]
 pub mod fields;
-#[path = "gis/file_atlas.rs"]
-pub mod file_atlas;
-#[path = "gis/file_csv.rs"]
-pub mod file_csv;
 #[path = "gis/file_exchange.rs"]
 pub mod file_exchange;
 #[path = "gis/file_export.rs"]
 pub mod file_export;
-#[path = "gis/file_fgb.rs"]
-pub mod file_fgb;
-#[path = "gis/file_gis.rs"]
-pub mod file_gis;
-#[path = "gis/file_gml.rs"]
-pub mod file_gml;
-#[path = "gis/file_gpkg.rs"]
-pub mod file_gpkg;
 #[path = "gis/file_import.rs"]
 pub mod file_import;
-#[path = "gis/file_import_gis.rs"]
-pub mod file_import_gis;
-#[path = "gis/file_maplibre.rs"]
-pub mod file_maplibre;
 #[path = "gis/file_package.rs"]
 pub mod file_package;
-#[path = "gis/file_parquet.rs"]
-pub mod file_parquet;
 #[path = "gis/file_pdf.rs"]
 pub mod file_pdf;
 #[path = "gis/file_preflight.rs"]
 pub mod file_preflight;
 #[path = "gis/file_publish.rs"]
 pub mod file_publish;
-#[path = "gis/file_qml.rs"]
-pub mod file_qml;
 #[path = "gis/file_recover.rs"]
 pub mod file_recover;
-#[path = "gis/file_shp.rs"]
-pub mod file_shp;
-#[path = "gis/file_sld.rs"]
-pub mod file_sld;
-#[path = "core/form_deployment.rs"]
-pub mod form_deployment;
 #[path = "core/formats.rs"]
 pub mod formats;
 #[path = "gis/forms.rs"]
@@ -307,12 +234,6 @@ pub mod hatch;
 pub mod identity;
 #[path = "gis/image.rs"]
 pub mod image;
-#[path = "core/import_merge.rs"]
-pub mod import_merge;
-#[path = "core/invitations.rs"]
-pub mod invitations;
-#[path = "core/job.rs"]
-pub mod job;
 #[path = "core/labels.rs"]
 pub mod labels;
 #[path = "core/layer.rs"]
@@ -327,28 +248,16 @@ pub mod layer_info;
 pub mod look;
 #[path = "map/network.rs"]
 pub mod network;
-#[path = "core/numeric.rs"]
-pub mod numeric;
 #[path = "core/nurbs.rs"]
 pub mod nurbs;
 #[path = "gis/pointcloud.rs"]
 pub mod pointcloud;
-#[path = "core/portal.rs"]
-pub mod portal;
-#[path = "gis/processing_job.rs"]
-pub mod processing_job;
-#[path = "gis/project_audit.rs"]
-pub mod project_audit;
-#[path = "core/project_catalog.rs"]
-pub mod project_catalog;
-#[path = "core/project_files.rs"]
-pub mod project_files;
+#[path = "core/project_type.rs"]
+pub mod project_type;
 #[path = "gis/raster.rs"]
 pub mod raster;
 #[path = "arch/schedule.rs"]
 pub mod schedule;
-#[path = "core/server_jobs.rs"]
-pub mod server_jobs;
 #[path = "gis/service.rs"]
 pub mod service;
 #[path = "core/settings/mod.rs"]
@@ -384,12 +293,10 @@ pub mod variables;
 #[path = "arch/viewmark.rs"]
 pub mod viewmark;
 
-pub use access_keys::*;
 pub use address::*;
 pub use annotation::*;
 pub use annotation_scale::*;
 pub use annotative::*;
-pub use api::*;
 pub use arch::*;
 pub use arch_elements::*;
 pub use arch_modules::*;
@@ -405,15 +312,11 @@ pub use cad_array::*;
 pub use cad_blocks::*;
 pub use cad_edit::*;
 pub use cad_properties::*;
-pub use cad_stac::*;
 pub use cad_ucs::*;
 pub use cad_views::*;
 pub use casework::*;
 pub use catalog::*;
 pub use change_effects::{CHANGE_EFFECTS, CatalogEffect, ChangeEffect, EffectPart, EffectUndo};
-pub use checkpoints::*;
-pub use cloud::*;
-pub use cloud_files::*;
 pub use command::*;
 pub use command_call::*;
 pub use constraint_expr::*;
@@ -423,44 +326,26 @@ pub use covering::*;
 pub use crs::*;
 pub use data_layer::*;
 pub use data_text::*;
-pub use data_uncertain::*;
 pub use dataset::*;
 pub use deliveries::*;
 pub use dimension_set::*;
 pub use document::*;
 pub use domains::*;
-pub use dossier::*;
 pub use ek4::*;
 pub use element_types::*;
 pub use entity::*;
-pub use entity_merge::*;
-pub use fees::*;
 pub use fields::*;
-pub use file_atlas::*;
-pub use file_csv::*;
 pub use file_exchange::*;
 pub use file_export::*;
-pub use file_fgb::*;
-pub use file_gis::*;
-pub use file_gml::*;
-pub use file_gpkg::*;
 pub use file_import::*;
-pub use file_import_gis::*;
-pub use file_maplibre::*;
 pub use file_package::*;
-pub use file_parquet::*;
 pub use file_pdf::*;
 pub use file_preflight::*;
 pub use file_publish::*;
-pub use file_qml::*;
 pub use file_recover::*;
-pub use file_shp::*;
-pub use file_sld::*;
-pub use form_schema::*;
 pub use forms::*;
 pub use heights::*;
 pub use images::*;
-pub use import_merge::*;
 pub use inserts_clip::*;
 pub use join_view::*;
 pub use land_share::*;
@@ -477,31 +362,24 @@ pub use mass::*;
 pub use materials::*;
 pub use member::*;
 pub use monitoring_reviews::*;
-pub use notification_settings::*;
 pub use opening::*;
 pub use opening_types::*;
 pub use package_review::*;
 pub use parcel_register::*;
 pub use performance::*;
-pub use portal::*;
 pub use profile_files::*;
 pub use program::*;
 pub use program_share::*;
 pub use project_standards::*;
 pub use railing::*;
 pub use raster_georef::*;
-pub use raster_mosaic::*;
-pub use raster_reproject::*;
-pub use retention::*;
 pub use review_notes::*;
 pub use road::*;
 pub use roof::*;
-pub use signing::*;
 pub use slab::*;
 pub use sources::*;
 pub use space::*;
 pub use standard_exceptions::*;
-pub use statistics::*;
 pub use subtypes::*;
 pub use survey_records::*;
 pub use table_style_defs::*;
@@ -513,13 +391,10 @@ pub use zoning_plan::*;
 #[path = "gis/file_cad.rs"]
 mod file_cad;
 pub use file_cad::*;
-pub use form_deployment::*;
 pub use formats::*;
 pub use hatch::*;
 pub use identity::*;
 pub use image::*;
-pub use invitations::*;
-pub use job::*;
 pub use labels::*;
 pub use layer::*;
 pub use layer_compose::*;
@@ -527,13 +402,10 @@ pub use layer_filter::*;
 pub use layer_info::*;
 pub use look::*;
 pub use network::*;
-pub use numeric::*;
 pub use nurbs::*;
 pub use pointcloud::*;
-pub use project_catalog::*;
-pub use project_files::*;
+pub use project_type::*;
 pub use raster::*;
-pub use server_jobs::*;
 pub use service::*;
 pub use settings::*;
 pub use sheets::*;

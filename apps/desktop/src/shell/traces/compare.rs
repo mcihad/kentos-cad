@@ -346,9 +346,6 @@ pub fn compare(expect: &Expect, got: &Observation, trace: &Trace) -> Vec<String>
                 w.id.is_none_or(|id| h.id == id)
                     && w.title.as_ref().is_none_or(|t| h.title == *t)
                     && w.rows.as_ref().is_none_or(|r| h.rows == *r)
-                    && w.text.as_ref().is_none_or(|t| h.text == *t)
-                    && w.actions.as_ref().is_none_or(|a| h.actions == *a)
-                    && w.targets.as_ref().is_none_or(|t| h.targets == *t)
                     && w.attachments.is_none_or(|n| h.attachments == n)
             }
             _ => false,

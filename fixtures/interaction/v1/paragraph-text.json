@@ -35,12 +35,13 @@
         "tool": "mtext",
         "points": 0,
         "options": [
+          "S",
           "Y",
           "A",
           "R",
           "Z"
         ],
-        "prompt": "Çok satırlı yazı: yazı kutusunun ilk köşesine tıklayın [Yükseklik (Y): 2.5 mm / Açı (A): 0° / Satır aralığı (R): 1 / Zemin (Z): kapalı]",
+        "prompt": "Çok satırlı yazı: yazı kutusunun ilk köşesine tıklayın [Stil (S): Standart / Yükseklik (Y): 2.5 mm / Açı (A): 0° / Satır aralığı (R): 1 / Zemin (Z): kapalı]",
         "entities": 0
       }
     },
@@ -75,7 +76,7 @@
     {
       "key": "Enter",
       "expect": {
-        "prompt": "Çok satırlı yazı: yazı kutusunun ilk köşesine tıklayın [Yükseklik (Y): 2.5 mm / Açı (A): 0° / Satır aralığı (R): 1.5 / Zemin (Z): kapalı]"
+        "prompt": "Çok satırlı yazı: yazı kutusunun ilk köşesine tıklayın [Stil (S): Standart / Yükseklik (Y): 2.5 mm / Açı (A): 0° / Satır aralığı (R): 1.5 / Zemin (Z): kapalı]"
       }
     },
     {
@@ -163,7 +164,7 @@
         "logged": [
           "Çok satırlı yazı eklendi: “Parsel 101 …”"
         ],
-        "prompt": "Çok satırlı yazı: yazı kutusunun ilk köşesine tıklayın [Yükseklik (Y): 2.5 mm / Açı (A): 0° / Satır aralığı (R): 1.5 / Zemin (Z): kapalı]"
+        "prompt": "Çok satırlı yazı: yazı kutusunun ilk köşesine tıklayın [Stil (S): Standart / Yükseklik (Y): 2.5 mm / Açı (A): 0° / Satır aralığı (R): 1.5 / Zemin (Z): kapalı]"
       }
     },
     {
@@ -224,7 +225,7 @@
       "note": "Vazgeç: yazılmaz, araç yeni kutuyu bekler.",
       "expect": {
         "entities": 2,
-        "prompt": "Çok satırlı yazı: yazı kutusunun ilk köşesine tıklayın [Yükseklik (Y): 2.5 mm / Açı (A): 0° / Satır aralığı (R): 1.5 / Zemin (Z): kapalı]"
+        "prompt": "Çok satırlı yazı: yazı kutusunun ilk köşesine tıklayın [Stil (S): Standart / Yükseklik (Y): 2.5 mm / Açı (A): 0° / Satır aralığı (R): 1.5 / Zemin (Z): kapalı]"
       }
     },
     {
@@ -240,7 +241,7 @@
       "key": "Enter",
       "note": "Satır aralığı varsayılana döner: aynı tarayıcıdaki sonraki koşu baştan başlar.",
       "expect": {
-        "prompt": "Çok satırlı yazı: yazı kutusunun ilk köşesine tıklayın [Yükseklik (Y): 2.5 mm / Açı (A): 0° / Satır aralığı (R): 1 / Zemin (Z): kapalı]"
+        "prompt": "Çok satırlı yazı: yazı kutusunun ilk köşesine tıklayın [Stil (S): Standart / Yükseklik (Y): 2.5 mm / Açı (A): 0° / Satır aralığı (R): 1 / Zemin (Z): kapalı]"
       }
     },
     {

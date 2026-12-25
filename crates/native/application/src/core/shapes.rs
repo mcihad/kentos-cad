@@ -1,4 +1,5 @@
-//! `cad.rectangle.create`, `cad.polygon.regular` (docs/adr/0290) and `cad.sector.create` v1 (docs/adr/0622 §9): a rectangle by two corners, a corner with a
+//! `cad.rectangle.create`, `cad.polygon.regular` (docs/adr/0290) and `cad.sector.create` v1 (docs/adr/0622 §9): a
+//! rectangle by two corners, a corner with a
 //! size or an area, or an edge with a width, its corners sharp, rounded or cut; a regular polygon by its centre and
 //! first corner or first edge's middle, or by an edge. The ring is the shared core's (`geom::shapes`,
 //! `ops::fillet::corners_of_ring`), here only; the tools draw their previews from [`rectangle_ring`] and
@@ -243,7 +244,6 @@ fn rectangle_polygon(input: &RectangleCreate, (pts, bulges): Ring) -> PolygonCre
         label: input.label.clone(),
         symbol: input.symbol.clone(),
         expected_revision: input.expected_revision.clone(),
-        rules: input.rules.clone(),
     }
 }
 
@@ -268,7 +268,6 @@ fn regular_polygon_input(input: &RegularPolygonCreate, pts: Vec<Vec2>) -> Polygo
         label: input.label.clone(),
         symbol: input.symbol.clone(),
         expected_revision: input.expected_revision.clone(),
-        rules: input.rules.clone(),
     }
 }
 
@@ -390,7 +389,6 @@ fn sector_polygon(input: &SectorCreate, (pts, bulges): Ring) -> PolygonCreate {
         label: input.label.clone(),
         symbol: input.symbol.clone(),
         expected_revision: input.expected_revision.clone(),
-        rules: input.rules.clone(),
     }
 }
 
@@ -632,7 +630,6 @@ pub(crate) fn revcloud_polygon(input: &RevcloudCreate, (pts, bulges): Ring) -> P
         label: input.label.clone(),
         symbol: input.symbol.clone(),
         expected_revision: input.expected_revision.clone(),
-        rules: input.rules.clone(),
     }
 }
 

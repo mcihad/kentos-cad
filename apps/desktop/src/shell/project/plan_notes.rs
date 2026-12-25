@@ -40,7 +40,7 @@ pub fn rows(notes: &[PlanNote]) -> Vec<Note> {
         .iter()
         .map(|n| Note {
             key: n.key,
-            value: kentos_processing::text::js_number(n.value),
+            value: kentos_num::text::shortest(n.value),
             source: n.source.clone(),
         })
         .collect()

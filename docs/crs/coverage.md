@@ -1,8 +1,8 @@
 # KentOS'un koordinat sistemleri
 
-Bu sayfa `scripts/crs/coverage.py` ile kayıttan ve çekirdekten üretilir; elle düzenlemeyin ([ADR 0630](../adr/0630-map-system-pictures-and-crs-coverage.md) §4).
+Bu sayfa `scripts/crs/coverage.py` ile kayıttan ve çekirdekten üretilir; elle düzenlemeyin ([Koordinat kararları](../adr/koordinat.md)).
 
-KentOS koordinatları kendi Rust motoruyla (geometry-core'un `crs`'i) dönüştürür; PROJ kullanmaz. Masaüstü, başsız sunucu, Python ve MCP aynı motoru ve aynı kaydı kullanır. Kayıttaki sistemler PROJ'la bağımsız olarak denetlenir (`crs_transform_cases.py`, `crs_sweep.py`, `map_warp_cases.py`).
+KentOS koordinatları kendi Rust motoruyla (geometry-core'un `crs`'i) dönüştürür; PROJ kullanmaz. Masaüstü, başsız sunucu, Python ve MCP aynı motoru ve aynı kaydı kullanır. Kayıttaki sistemler PROJ'la bağımsız olarak denetlenir (`crs_transform_cases.py`, `crs_sweep.py`).
 
 ## Sistem türleri
 

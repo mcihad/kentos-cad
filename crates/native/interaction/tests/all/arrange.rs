@@ -85,7 +85,7 @@ fn stretch_asks_for_its_window_then_its_points() {
     let preview = b.session.preview(&Default::default()).expect("a preview");
     assert_eq!(preview.strokes.len(), 2, "the window and the line");
     b.click(24.0, 16.0);
-    assert_eq!(step(&b), "Esnet: hedef noktayı belirtin ya da @dY,dX yazın");
+    assert_eq!(step(&b), "Esnet: hedef noktayı belirtin ya da @dX,dY yazın");
     b.move_to(26.0, 15.0);
     let preview = b.session.preview(&Default::default()).expect("a preview");
     assert_eq!(
@@ -97,7 +97,7 @@ fn stretch_asks_for_its_window_then_its_points() {
     assert!(near(&line(&b, 2), &[[0.0, 4.0], [26.0, 15.0]]));
     assert_eq!(
         b.last_text(),
-        Some("1 nesne esnetildi: ΔY 2.000  ΔX -1.000")
+        Some("1 nesne esnetildi: ΔX 2.000  ΔY -1.000")
     );
     assert_eq!(b.doc.undo(), Some("Esnet".into()));
 }
@@ -169,7 +169,7 @@ fn a_dimension_a_hatch_and_an_arc_stretch_in_one_step() {
     );
     b.click(-20.0, 0.0);
     assert!(b.type_text("@2,0"));
-    assert_eq!(b.last_text(), Some("3 nesne esnetildi: ΔY 2.000  ΔX 0.000"));
+    assert_eq!(b.last_text(), Some("3 nesne esnetildi: ΔX 2.000  ΔY 0.000"));
     let Some(Entity::Hatch(h)) = b.doc.get(Slot(8)) else {
         panic!("the hatch");
     };
@@ -250,7 +250,7 @@ fn the_array_reads_its_counts_and_spacing_as_the_web_does() {
     assert!(b.type_text("1.6;2.4"));
     assert_eq!(
         b.session.prompt().text(),
-        "Dizi: sütun ve satır aralığını yazın dY,dX (Enter: 10,10) ya da iki nokta gösterin [İlişkili (İ): hayır]"
+        "Dizi: sütun ve satır aralığını yazın dX,dY (Enter: 10,10) ya da iki nokta gösterin [İlişkili (İ): hayır]"
     );
     // A typed point is not a spacing either.
     assert!(!b.type_text("@4,4"));

@@ -142,7 +142,6 @@ pub(super) fn check_resolved(doc: &Document, input: &EntitiesEdit) -> Result<Che
         created: Vec::new(),
         removed: Vec::new(),
         warnings: Vec::new(),
-        lineage: Vec::new(),
     };
     // The routes' measures of the objects the edit names, for what it writes (docs/adr/0224 §2); nothing to carry
     // when none has one. Zs are not carried: the geometry has them (docs/adr/9407 §3).
@@ -446,7 +445,6 @@ pub(super) fn check_resolved(doc: &Document, input: &EntitiesEdit) -> Result<Che
         )));
     }
     follow_policies(doc, input.operation, &mut checked, &pieces, &gone, &before);
-    checked.lineage = lineage_of(doc, input.operation, &checked, &pieces, &gone);
     if lost > 0 {
         checked.warnings.push(CommandWarning {
             code: codes::ELEVATION_LOST.into(),

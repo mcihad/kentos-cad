@@ -31,7 +31,7 @@ class WallDimensionSets(unittest.TestCase):
 
     def seed(self, unit="m", origin=(0., 0.)):
         x, y = origin
-        doc = cad.Document.new("Duvar ölçüleri", workspace="cad", drawing_unit=unit, plot_scale=50)
+        doc = cad.Document.new("Duvar ölçüleri", drawing_unit=unit, plot_scale=50)
         host = cad.walls.create(doc, layer_id=doc.active_layer, walls=[
             cad.NewWall(pts=[(x, y), (x + 10, y)], width=.2, closed=False)]).uids[0]
         opening = cad.openings.create(doc, layer_id=doc.active_layer, openings=[
@@ -168,7 +168,7 @@ class SheetScales(unittest.TestCase):
     out on a 1:100 sheet as on the drawing's 1:50 (twice in the model), and go with them; one undo step each."""
 
     def test_sheet_scales_write_and_take_back_the_representations(self):
-        doc = cad.Document.new("Pafta ölçekleri", workspace="cad", drawing_unit="m", plot_scale=50)
+        doc = cad.Document.new("Pafta ölçekleri", drawing_unit="m", plot_scale=50)
         host = cad.walls.create(doc, layer_id=doc.active_layer, walls=[
             cad.NewWall(pts=[(0., 0.), (10., 0.)], width=.2, closed=False)]).uids[0]
         cad.openings.create(doc, layer_id=doc.active_layer, openings=[

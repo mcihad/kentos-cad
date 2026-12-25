@@ -1,4 +1,4 @@
-"""The 2+1 apartment's acceptance flow from Python (plan/architecture-advanced.md ADV-07, docs/adr/0776): the shared
+"""The 2+1 apartment's acceptance flow from Python (docs/adr/0776): the shared
 scenario (fixtures/acceptance/v1/flat.json, worked out by scripts/fixtures/acceptance_flat.py without KentOS code)
 replayed through kentos.cad. Every write step is undone and redone (one step, its name, the drawing back); every
 refusal's code is the scenario's; after the reopening every bound object is the same by the same id. With
@@ -34,8 +34,7 @@ def replay(test: unittest.TestCase, scenario: dict[str, Any], out_name: str) -> 
     """Replays ``scenario`` (a ``kentos.acceptance`` file) through kentos.cad and holds every step to it; with
     ``KENTOS_ACCEPTANCE_OUT`` the drawing is saved there as ``out_name``."""
     p = scenario["project"]
-    doc = cad.Document.new(p["name"], workspace=p["workspace"], coords=p["coords"],
-                           drawing_unit=p["drawingUnit"], plot_scale=p["plotScale"])
+    doc = cad.Document.new(p["name"], drawing_unit=p["drawingUnit"], plot_scale=p["plotScale"])
     names: dict[str, str] = {"layer": doc.active_layer}
     # The scenario's files by name, absolute (a command reads an absolute path); not objects.
     files = {k: str(ROOT / v) for k, v in scenario.get("files", {}).items()}

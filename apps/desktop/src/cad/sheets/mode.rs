@@ -139,19 +139,12 @@ impl App {
         let crs = settings
             .filter(|s| s.has_system())
             .map(crate::crs::project_name);
-        let c = self.viewport.camera.world_center();
+        let c = self.viewport.camera.center;
         Context {
-            // The type the interface shows: a project not asked its type is CBS (docs/adr/0165).
-            workspace: doc.map(|_| self.work_mode()),
-            // The module's type in a module's program (module_surfaces.rs): its templates first, as the profile
-            // lists them; kentos-cad's drawing carries none yet.
-            project_type: self.sheet_project_type(),
-            // A module's program's own catalog types (docs/adr/0802): a new sheet starts with its own template and
-            // the gallery shows its types' templates and those made for no type; kentos-cad's, none (every type).
-            project_types: self
-                .program
-                .map(crate::program::project_types_of)
-                .unwrap_or_default(),
+            workspace: doc.map(|_| kentos_commands::Workspace::Cad),
+            // The gallery's templates: a building's first.
+            project_type: Some(kentos_commands::ProjectType::Architecture),
+            project_types: vec![kentos_commands::ProjectType::Architecture],
             exact_plot_scale: settings
                 .map(|s| s.plot_scale)
                 .filter(|s| s.is_finite() && (1e-6..=1e8).contains(s)),
@@ -180,11 +173,10 @@ impl App {
                     }
                     cached.1.clone()
                 }),
-                // The coordinate facts (docs/adr/1680) and the survey quality (docs/adr/2400), as the printed sheet
+                // The coordinate facts (docs/adr/1680), as the printed sheet
                 // has them.
                 ..settings.map_or_else(ProjectInfo::default, |s| {
                     let f = kentos_project::facts::coordinate_facts(s);
-                    let q = kentos_project::survey_facts::survey_facts(s);
                     ProjectInfo {
                         datum: f.datum,
                         ellipsoid: f.ellipsoid,
@@ -193,10 +185,6 @@ impl App {
                         second_crs: f.second,
                         epsg: f.epsg,
                         epoch: f.epoch,
-                        position_accuracy: q.position,
-                        height_accuracy: q.height,
-                        network_adjustment: q.network,
-                        survey_quality: q.note,
                         ..ProjectInfo::default()
                     }
                 })
@@ -282,7 +270,6 @@ impl App {
             .map(|n| n.to_string_lossy().into_owned());
         let session = doc.map_or(0, |d| d.session);
         kentos_sheet_ui::project_key(
-            None,
             project_id.as_deref(),
             file.as_deref(),
             &format!("{}-{session}", std::process::id()),
@@ -402,8 +389,6 @@ impl App {
             tables: data.tables,
             coordinates: data.coordinates,
             legends: data.legends,
-            // Each map's own survey quality (docs/adr/2800).
-            map_surveys: data.surveys,
             ..kentos_sheet_ui::empty_inputs()
         };
         self.sheets.set_data(inputs);
@@ -685,15 +670,11 @@ impl App {
                 Effect::HostAction(action) if action == "project.crs" => {
                     task = Task::done(Message::Run("crs.set"));
                 }
-                // Atlas: the atlas's window (docs/adr/0534), the preview and the PDF with a page for each object.
                 Effect::HostAction(action) if action == "sheet.preflight" => {
                     task = Task::done(Message::Run("file.preflight.sheets"));
                 }
                 Effect::HostAction(action) if action == "sheet.publish" => {
                     task = Task::done(Message::Run("file.publish.sheets"));
-                }
-                Effect::HostAction(action) if action == "sheet.atlas" => {
-                    task = Task::done(Message::Run("file.export.atlas"));
                 }
                 Effect::HostAction(action) => self.warn(format!(
                     "Bu düzeltme ({action}) masaüstünde bu sürümde yok."
@@ -708,8 +689,6 @@ impl App {
                     },
                     text,
                 ),
-                // The template library is this computer's own: nothing is synced.
-                Effect::Library(_) => {}
                 Effect::FocusRename => {
                     task = iced::widget::operation::focus(kentos_ui::widget::tree_view::RENAME);
                 }

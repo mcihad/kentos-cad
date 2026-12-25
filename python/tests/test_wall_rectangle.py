@@ -17,7 +17,7 @@ class RectangularWalls(unittest.TestCase):
             for origin in ((0.0, 0.0), (500000.0, 4400000.0)):
                 for reference, expected in (('inner', 12.0), ('outer', 9.36), ('center', 10.64)):
                     with self.subTest(unit=unit, origin=origin, reference=reference):
-                        doc = cad.Document.new('Oda', workspace='cad', drawing_unit=unit, plot_scale=100)
+                        doc = cad.Document.new('Oda', drawing_unit=unit, plot_scale=100)
                         x, y = origin
                         frame = cad.CornersRectangleFrame(a=(x, y), b=(x + 4, y + 3))
                         planned = cad.walls.rectangle.plan(
@@ -54,7 +54,7 @@ class RectangularWalls(unittest.TestCase):
                                                    expected, delta=1e-8)
 
     def test_opening_and_space_follow_the_original_wall_without_replacement(self):
-        doc = cad.Document.new('Dış ölçülü oda', workspace='cad')
+        doc = cad.Document.new('Dış ölçülü oda')
         made = cad.walls.rectangle(doc, layer_id=doc.active_layer,
                                    frame=cad.SizeRectangleFrame(corner=(0, 0), length=4, width=3,
                                                                 toward=(5, 4)),
@@ -75,7 +75,7 @@ class RectangularWalls(unittest.TestCase):
         self.assertAlmostEqual(cad.spaces.quantities(doc).spaces[0].area, 9.36)
 
     def test_stale_preview_and_closed_interior_are_atomic_refusals(self):
-        doc = cad.Document.new(workspace='cad')
+        doc = cad.Document.new()
         frame = cad.CornersRectangleFrame(a=(0, 0), b=(4, 3))
         planned = cad.walls.rectangle.plan(doc, layer_id=doc.active_layer, frame=frame)
         cad.point.create(doc, layer_id=doc.active_layer, p=(20, 20))

@@ -1,5 +1,5 @@
 //! A panel's coordinate system picker (docs/adr/8057 §45): its value `EPSG:<code>` of the systems KentOS knows, the
-//! registry the web and the desktop read (`fixtures/crs/v1/registry.json`), local (0) left out: a picker asks for a
+//! registry KentOS reads (`fixtures/crs/v1/registry.json`), local (0) left out: a picker asks for a
 //! system, not for none.
 
 use std::sync::OnceLock;

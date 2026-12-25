@@ -11,7 +11,7 @@ def command(local: str) -> Callable[[F], F]:
 
 
 def processing(local: str) -> Callable[[F], F]:
-    """An İşlemler tool (``entrypoints.processing``)."""
+    """An İşlemler tool (``entrypoints.processing``): KentOS does not run it; the module's other functions work."""
 
 
 def audit(local: str) -> Callable[[F], F]:
@@ -23,7 +23,7 @@ def map_tool(local: str) -> Callable[[F], F]:
 
 
 def expr(local: str) -> Callable[[F], F]:
-    """An expression function (``entrypoints.expressions``)."""
+    """An expression function (``entrypoints.expressions``): KentOS does not run it; the module's other functions work."""
 
 
 def marked(fn: Any) -> tuple[str, str] | None:
@@ -63,14 +63,6 @@ class PanelSession:
         """Closes the panel (its values with it)."""
 
 
-def layer_input(layer: str, kinds: Sequence[str] | None = None) -> dict[str, Any]:
-    """The objects of ``layer`` (its id) for ``ctx.run_tool``; ``kinds`` narrows them (``["polygon"]``)."""
-
-
-def new_layer(name: str) -> dict[str, Any]:
-    """A new layer ``name`` for ``ctx.run_tool``'s output."""
-
-
 class CommandContext:
     """What a command is given: the drawing, its settings and parameters, and its run's controls."""
     #: The drawing open in KentOS (kentos.cad.Document); none when no drawing is open.
@@ -100,13 +92,13 @@ class CommandContext:
     def cancelled(self) -> CommandResult:
         """What a run that saw Durdur returns; its writes are taken back."""
     def run_tool(self, tool: str, /, **parameters: Any) -> Any:
-        """Runs a KentOS tool with this command's rights, in its undo step."""
+        """KentOS has no İşlemler tools to run: always :class:`NotAvailable`, so an extension written for them ends with those words rather than an error of its own."""
     def apply_declarative_schema(self, path: str = "schema.json") -> CommandResult:
-        """Sets up the layers, value lists and relations the package's ``schema.json`` declares, in the run's one undo step, and says what it did, a row each."""
+        """Sets up the layers the package's ``schema.json`` declares, in the run's one undo step, and says what it did, a row each."""
 
 
 class Feature:
-    """An object a tool was given, as it was when the run began: its persistent id (``uid``), its kind, its layer's name, its attributes (texts, as KentOS keeps them) and its shape as GeoJSON (``geometry``; arcs tessellated as the drawing draws them)."""
+    """An object an audit rule reads, as it was when the audit began: its persistent id (``uid``), its kind, its layer's name, its attributes (texts, as KentOS keeps them) and its shape as GeoJSON (``geometry``; arcs tessellated as the drawing draws them)."""
     uid: str
     kind: str
     layer: str
@@ -129,14 +121,6 @@ class Feature:
         """An attribute as a number (``12,5`` read as 12.5); ``default`` when it is empty or not a number."""
 
 
-class FeatureInput(Sequence[Feature]):
-    """A features parameter's objects, in the order KentOS resolved them, and how it described them (``"12 kapalı alan; seçili nesneler"``)."""
-    description: str
-    @property
-    def __geo_interface__(self) -> dict[str, Any]:
-        ...
-
-
 def point(x: float, y: float) -> dict[str, Any]:
     """A point, GeoJSON, in metres."""
 
@@ -147,39 +131,6 @@ def polyline(pts: Iterable[Any]) -> dict[str, Any]:
 
 def polygon(pts: Iterable[Any], holes: Iterable[Iterable[Any]] = ()) -> dict[str, Any]:
     """An area, GeoJSON: its outline's vertices and its holes', each ring closed as GeoJSON writes it."""
-
-
-@dataclass
-class NewFeature:
-    """An object a tool writes to an output layer: a shape of its own (``geometry``: a GeoJSON geometry, from :func:`point`, :func:`polyline`, :func:`polygon`, or anything with ``__geo_interface__``, a shapely shape) or the shape of one of its inputs (``source``: the :class:`Feature`, or its ``uid``), with its attributes; an input's attributes come with it unless ``keep_attrs`` is false."""
-    attrs: dict[str, Any] = field(default_factory=dict)
-    geometry: Any = None
-    source: Feature | str | None = None
-    keep_attrs: bool = True
-    label: str | None = None
-
-
-class ProcessingContext(CommandContext):
-    """What an İşlemler tool is given besides its parameters: its run's controls (``check``, ``progress``, ``log``) and its settings."""
-    def read_features(self, features: FeatureInput) -> Iterator[Feature]:
-        """A features parameter's objects one by one, Durdur answered between them."""
-    def summary(self, text: str) -> None:
-        """The run's one line in İşlemler' history, in place of KentOS's own ("12 nesne eklendi")."""
-    def select(self, features: Iterable[Feature | str]) -> None:
-        """Leaves these inputs selected in the drawing when the run ends (a session result, not a change)."""
-    def update(self, feature: Feature | str, /, **attrs: Any) -> None:
-        """Writes ``attrs`` into an input object of this tool, one that ``writes: true``."""
-    def run_tool(self, tool: str, /, **parameters: Any) -> ToolAnswer:
-        """Runs a KentOS built-in tool on objects this tool holds, never on the drawing."""
-
-
-class ToolAnswer:
-    """What a tool's ``ctx.run_tool`` gave back: ``summary``, ``warnings``, ``layers``."""
-    summary: str
-    warnings: list[Any]
-    layers: dict[str, list[Feature]]
-    def features(self) -> list[Feature]:
-        """Every object it made, its layers one after another."""
 
 
 class Shape:
@@ -212,7 +163,7 @@ class GisAuditFacts:
     def layers(self) -> list[tuple[str, str]]:
         """The layers holding objects, ``(id, name)``, in the layer tree's order."""
     def features(self, layer: str) -> list[Feature]:
-        """A layer's objects, by its id or its name (KentOS's GIS template: ``parsel``, ``yapi``); none when no layer has it."""
+        """A layer's objects, by its id or its name; none when no layer has it."""
     def all_features(self) -> list[Feature]:
         """Every object given, layer by layer."""
     def group_related(self, layer: str, foreign_key: str) -> dict[str, list[Feature]]:
@@ -220,7 +171,7 @@ class GisAuditFacts:
 
 
 class ProjectAuditFacts:
-    """What KentOS measured in the drawing for an audit (``kentos.auditFacts`` 1, the SDK's ``factsSchema``): each layer's objects by geometry, its invalid geometries, the overlaps of its areas and the gaps their union closes in, worked out once in Rust at the project's topology tolerance, the same on the desktop and in a cloud job."""
+    """What KentOS measured in the drawing for an audit (``kentos.auditFacts`` 1, the SDK's ``factsSchema``): each layer's objects by geometry, its invalid geometries, the overlaps of its areas and the gaps their union closes in, worked out once in Rust at the project's topology tolerance."""
     #: The project's topology tolerance (m): areas nearer than it touch, a piece no wider is no overlap or gap.
     tolerance: float
     #: KentOS measured only the first objects of a very large drawing (by persistent id): a rule may say so.

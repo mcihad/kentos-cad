@@ -26,12 +26,9 @@ impl Document {
                 Op::DimensionSetViolation { uid } => uids.contains(uid),
                 Op::LayerStyle { .. }
                 | Op::LayerFields { .. }
-                | Op::LayerService { .. }
                 | Op::LayerTemporal { .. }
                 | Op::LayerFilter { .. }
                 | Op::LayerInfo { .. }
-                | Op::LayerCompose { .. }
-                | Op::LayerSourceCrs { .. }
                 | Op::LayerGeometry { .. }
                 | Op::LayerTableStyles { .. }
                 | Op::LayerSubtypes { .. }
@@ -57,7 +54,6 @@ impl Document {
                 | Op::ImportMetadata { .. }
                 | Op::TemplateSettings { .. }
                 | Op::ReviewNotes { .. }
-                | Op::SourceLinks { .. }
                 | Op::PatternTables { .. }
                 | Op::ApprovedSheetTemplates { .. }
                 | Op::StyleTables(_)
@@ -65,19 +61,10 @@ impl Document {
                 | Op::Units { .. }
                 | Op::PlotScale { .. }
                 | Op::Pens { .. }
-                | Op::Road(_)
-                | Op::Map(_)
                 | Op::Arch(_)
-                | Op::Gis(_)
                 | Op::Constraints { .. } => false,
             })
         };
-        self.history.undo.retain(|step| !touches(step));
-        self.history.redo.retain(|step| !touches(step));
-    }
-
-    /// Drops the undo and redo steps for which `touches` holds.
-    pub(crate) fn forget_steps(&mut self, touches: impl Fn(&Step) -> bool) {
         self.history.undo.retain(|step| !touches(step));
         self.history.redo.retain(|step| !touches(step));
     }

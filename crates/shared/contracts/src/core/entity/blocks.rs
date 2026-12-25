@@ -10,11 +10,9 @@ use super::*;
 /// becoming the exact ellipse of its image. The insert's own attributes
 /// carry the values of the definition's attribute definitions.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct InsertEntity {
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub base: EntityBase,
     /// The definition's id.
     pub block: crate::identity::BlockId,
@@ -27,7 +25,6 @@ pub struct InsertEntity {
     /// The factor along the definition's y axis when it is not `scale` (docs/adr/0315 §3), positive and finite;
     /// absent: `scale`. A negative factor of a DXF is a mirror and a turn here.
     #[serde(default, rename = "yScale", skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional, rename = "yScale"))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub y_scale: Option<f64>,
     /// Radians, counter-clockwise from east.
@@ -35,11 +32,9 @@ pub struct InsertEntity {
     pub rotation: f64,
     /// Mirrored in the definition's x axis, before the turn.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub mirror: bool,
     /// Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
     pub z: Option<f64>,
     /// Where this insert shows a movable attribute (docs/adr/0317 §1): its tag's text at this point of the
@@ -50,42 +45,24 @@ pub struct InsertEntity {
         rename = "attributePlaces",
         skip_serializing_if = "BTreeMap::is_empty"
     )]
-    #[cfg_attr(
-        feature = "ts",
-        ts(
-            as = "Option<BTreeMap<String, Vec2>>",
-            optional,
-            rename = "attributePlaces"
-        )
-    )]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub attribute_places: BTreeMap<String, Vec2>,
     /// Its dynamic block's parameter values that differ from their defaults (docs/adr/0318 §3), by parameter name;
     /// a lookup's is not kept (its row's values are).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    #[cfg_attr(
-        feature = "ts",
-        ts(
-            as = "Option<BTreeMap<String, crate::block_dynamic::ParamValue>>",
-            optional
-        )
-    )]
     pub parameters: BTreeMap<String, crate::block_dynamic::ParamValue>,
     /// Its clipping boundary (docs/adr/0351 §1): only the part of its content inside (or outside) the boundary is
     /// drawn, picked and snapped to.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub clipping: Option<crate::InsertClip>,
     /// Its level and phase (docs/adr/0733 §1): a fixture's (furniture, a sanitary fixture, a kitchen module), as a
     /// level view, a sheet's map and a phase view read them; absent: on no level, shown on every one (`.kcad` schema
     /// 131).
     #[serde(default, skip_serializing_if = "crate::ArchInfo::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<crate::ArchInfo>", optional))]
     pub arch: crate::Lean<crate::ArchInfo>,
     /// Its scales (Ölçekli, docs/adr/9385): an insert sized on paper keeps its paper size at every scale it takes part
     /// in; when the drawing's scale changes its own size follows (`rebase_annotative`). Absent: one size at every scale.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub annotative: Option<Box<crate::Annotative>>,
 }
 

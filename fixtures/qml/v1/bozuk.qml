@@ -1,1 +1,0 @@
-<qgis><renderer-v2

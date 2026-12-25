@@ -81,7 +81,7 @@ struct StyledAt {
 const STYLED_KEPT: usize = 4;
 
 /// The drawing (its session and state), the scale and annotation scale, whether the screen's store draws otherwise
-/// than paper, the bands' rows it took (docs/adr/0636 §2) and the level whose plan it is when that shows stairs from
+/// than paper and the level whose plan it is when that shows stairs from
 /// above, and the wall detail its linked view asks for (docs/adr/0781 §1).
 /// The design options it shows come last (docs/adr/0788 §3).
 type ScaledKey = (
@@ -90,14 +90,9 @@ type ScaledKey = (
     u64,
     u64,
     bool,
-    usize,
     Option<(String, bool)>,
     Option<kentos_commands::WallDetail>,
     Vec<kentos_commands::OptionChoice>,
-    // The map's content turn (docs/adr/0982: a road's texts read left to right on it).
-    kentos_sheet::units::Mdeg,
-    // A road's map: its centre and size, which keep the curves' data inside it (docs/adr/0984).
-    Option<(u64, u64, i32, i32)>,
     // A map showing a phase other than the drawing's (docs/adr/8039 §2).
     Option<kentos_commands::PhaseView>,
 );
@@ -161,8 +156,6 @@ impl SheetMaps {
         &self,
         drawing: &Document,
         view: &kentos_sheet::display::MapViewPrim,
-        // The map's content rectangle (paper micrometres): a road's curve data stays inside it (docs/adr/0984).
-        clip: Option<(i32, i32)>,
         level: Option<&kentos_sheet::kinds::MapLevel>,
         detail: Option<kentos_commands::WallDetail>,
         options: &[kentos_commands::OptionChoice],
@@ -193,20 +186,12 @@ impl SheetMaps {
             .and_then(|a| a.phase_view)
             .unwrap_or_default();
         let phased = phase.filter(|v| *v != drawn);
-        let axes = kentos_native_application::road_plan_axes::has_axes(&drawing.model);
-        let room = match (axes, view.center, clip) {
-            (true, Some(c), Some((w, h))) => Some(
-                kentos_native_application::road_plan_axes::Room::of_map([c.x, c.y], w, h, scale),
-            ),
-            _ => None,
-        };
         let key = (
             drawing.session,
             drawing.model.generation(),
             scale.to_bits(),
             annotation.to_bits(),
             unscoped,
-            main.ghost_total(),
             // A level's plan showing the stairs under it from above (docs/adr/0724 §4) or the slabs over it dashed
             // (docs/adr/8012, step 3).
             level
@@ -216,19 +201,9 @@ impl SheetMaps {
             detail,
             // A linked view's design options (docs/adr/0788 §3): their walls join, the primaries' do not.
             options.to_vec(),
-            // A road project's alignments, drawn for the map's paper turn (docs/adr/0982).
-            view.rotation,
-            room.map(|r| {
-                (
-                    r.center[0].to_bits(),
-                    r.center[1].to_bits(),
-                    clip.map_or(0, |c| c.0),
-                    clip.map_or(0, |c| c.1),
-                )
-            }),
             phased,
         );
-        let upper = key.6.is_some().then_some(level).flatten();
+        let upper = key.5.is_some().then_some(level).flatten();
         let kept = self.scaled.borrow().iter().find(|s| s.key == key).cloned();
         let at = kept.unwrap_or_else(|| {
             let at = scale.max(1e-6);
@@ -242,7 +217,6 @@ impl SheetMaps {
                 .or_else(|| {
                     (walls
                         || unscoped
-                        || axes
                         || upper.is_some()
                         || !options.is_empty()
                         || phased.is_some())
@@ -251,18 +225,6 @@ impl SheetMaps {
                 .map(|model| match phased {
                     Some(v) => model.with_phase_view(v),
                     None => model,
-                })
-                // A road project's alignments on a layer of their own (docs/adr/0982): the model has no object for them.
-                .map(|model| {
-                    if !axes {
-                        return model;
-                    }
-                    let turn = f64::from(view.rotation) / 1000.0;
-                    let kept = model.reading_copy();
-                    kentos_native_application::road_plan_axes::with_axes_on(
-                        model, annotation, turn, room,
-                    )
-                    .unwrap_or(kept)
                 })
                 .map(|model| {
                     let mut spatial = Spatial::new();
@@ -277,15 +239,6 @@ impl SheetMaps {
                             kentos_plot::layers::level_view(l),
                             Some(l.id.clone()),
                         );
-                    }
-                    // The rows round a bound layer's part hold room in the copy too (docs/adr/0636 §2).
-                    for link in model
-                        .settings()
-                        .sources
-                        .iter()
-                        .filter(|l| l.extent.is_some())
-                    {
-                        spatial.set_ghosts(&link.layer, main.ghosts_of(&link.layer));
                     }
                     let copy = Document {
                         model,
@@ -417,7 +370,6 @@ impl SheetMaps {
                 ..Default::default()
             },
             view_colors: Default::default(),
-            reading_unit: kentos_native_style::reading_unit(doc.model.settings()),
             phasing: std::sync::Arc::new({
                 // A level's plan (docs/adr/0716): the level under it faint; a linked view's phase and categories
                 // (docs/adr/0774 §3).
@@ -456,8 +408,6 @@ impl SheetMaps {
                 }
             },
         );
-        let mut names = std::collections::HashMap::new();
-        crate::style::scene::names(doc.model.layers().nodes(), &mut names);
         let mut styles = std::collections::HashMap::new();
         kentos_plot::layers::styles(doc.model.layers().nodes(), &mut styles);
         let mut layers = Vec::new();
@@ -487,7 +437,6 @@ impl SheetMaps {
                 &look,
                 clip,
                 kentos_plot::layers::LayerTables {
-                    names: &names,
                     styles: &styles,
                     text: None,
                 },
@@ -723,7 +672,6 @@ impl MapPainter for SheetPainter<'_> {
                 return false;
             };
             let src = kentos_plot::maps::MapSource {
-                map: None,
                 level: primitive.level.as_ref(),
                 phase: primitive.phase,
                 ceiling: primitive.ceiling,
@@ -787,11 +735,9 @@ impl MapPainter for SheetPainter<'_> {
             format!("{:?}", self.format),
         )
             .hash(&mut h);
-        // The drawing and the sources its bound layers last matched (docs/adr/0533 §4): the labels of a map are
-        // placed against them, at the map's own scale (the request's).
+        // The labels of a map are placed against the drawing, at the map's own scale (the request's).
         if let Some(d) = self.drawing {
             (d.session, d.model.generation()).hash(&mut h);
-            crate::labels::sources_key(&d.model).hash(&mut h);
         }
         h.finish()
     }
@@ -837,7 +783,6 @@ impl MapPainter for SheetPainter<'_> {
             r.extent,
         );
         let src = kentos_plot::maps::MapSource {
-            map: None,
             level,
             phase: r.primitive.and_then(|p| p.phase),
             ceiling: r.primitive.and_then(|p| p.ceiling),
@@ -924,9 +869,8 @@ impl SheetPainter<'_> {
         let options = r.primitive.map_or(&[][..], |m| &m.options[..]);
         let phase = r.primitive.and_then(|m| m.phase);
         *keep = self.drawing.and_then(|d| {
-            let clip = r.primitive.map(|m| (m.clip.width, m.clip.height));
             self.maps
-                .scaled(d, r.view, clip, level, detail, options, phase, self.spatial)
+                .scaled(d, r.view, level, detail, options, phase, self.spatial)
         });
         match keep.as_ref().and_then(|s| s.view.as_ref()) {
             Some((d, sp)) => (Some(d), sp),
@@ -1056,10 +1000,6 @@ impl SheetPainter<'_> {
             .filter(|(id, ..)| only.is_none_or(|l| l.contains(id)))
             .map(|(_, _, layer)| layer)
             .collect();
-        // The pictures its builds made (heat maps, docs/adr/0213 §2.6).
-        for layer in &layers {
-            self.images.put_made(&layer.pictures);
-        }
         let Some(rgba) = paint(pw, ph, &view, &layers, self.images) else {
             return false;
         };
@@ -1152,8 +1092,6 @@ impl SheetPainter<'_> {
         let up = |v: f64| ((v * 1000.0).round() / 1000.0).ceil();
         let (bw, bh) = (up(w * co + h * s), up(w * s + h * co));
         let camera = Camera {
-            map: None,
-            map_ratio: 1.0,
             metres_per_unit: 1.0,
             center: Vec2::new(c.x, c.y),
             // CSS pixels per ground metre on the paper.
@@ -1177,7 +1115,6 @@ impl SheetPainter<'_> {
             Vec2::new(view.min_x, view.min_y),
             Vec2::new(view.max_x, view.max_y),
             camera.scale,
-            Default::default(),
             &|id| drawn.contains(id),
         );
         let fence = crate::labels::Fence {

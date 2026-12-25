@@ -12,22 +12,14 @@ use crate::app::App;
 /// a menu item), which the user meets with the contributions they hold.
 pub(crate) fn kind_words(kind: ContributionKind) -> Option<(&'static str, &'static str)> {
     Some(match kind {
-        ContributionKind::Processing => (
-            "tool",
-            "İşlemler aracı: processing.describe tanımlar, processing.run çalıştırır (bir modelin adımı da olur).",
-        ),
         ContributionKind::Audit => (
             "rule",
             "Denetim kuralı: audit.run çalıştırır, audit.apply_fix bulgusunu onarır.",
         ),
-        ContributionKind::Expression => (
-            "expression",
-            "İfade işlevi: süzgeç ve hesap ifadelerinde adıyla çağrılır.",
-        ),
         ContributionKind::Command => ("command", "Eklenti komutu: kullanıcı şeritten çalıştırır."),
         ContributionKind::Panel => ("panel", "Panel: kullanıcının ekranında açılır."),
         ContributionKind::Form => ("form", "Form: kullanıcı nesnenin formunda doldurur."),
-        ContributionKind::MapTool => ("mapTool", "Harita aracı: kullanıcı haritada kullanır."),
+        ContributionKind::MapTool => ("mapTool", "Çizim aracı: kullanıcı çizimde kullanır."),
         ContributionKind::DataSource => (
             "dataSource",
             "Veri kaynağı: kullanıcı Veri ekle'den bağlar.",

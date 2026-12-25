@@ -1,4 +1,4 @@
-//! Altlık modeli denetle (docs/adr/8102; plan/bim-plan.md BIM-17): the declared section building on TUREF / TM33
+//! Altlık modeli denetle (docs/adr/8102): the declared section building on TUREF / TM33
 //! (fixtures/arch/v1/ifc/kesit-binasi-tam.ifc is its model) against its structural model written by IfcOpenShell
 //! (scripts/fixtures/structural_underlay.py): aligned, every column, beam and slab has its match and nothing clashes;
 //! with the ground floor's column on A-1 moved 40 cm east and "1. Kat" said at 3.15 m, both are findings; on another

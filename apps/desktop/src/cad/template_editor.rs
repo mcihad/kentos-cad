@@ -12,7 +12,6 @@
 
 use iced::widget::{Column, Id, button, column, container, row};
 use iced::{Center, Element, Fill, Length, Task};
-use kentos_expression::js::number;
 use kentos_native_style::library::{ItemKind, Source, new_item_id};
 use kentos_native_style::object_template::{
     CLOSED_TOOLS, GROUP_TOOLS, TEMPLATE_TOOLS, from_object, listed, member_issues, preview_symbol,
@@ -132,16 +131,6 @@ fn msg(event: Event) -> Message {
     Message::Cad(crate::cad::Event::TemplateWork(
         crate::template_work::Event::TemplateEditor(event),
     ))
-}
-
-/// The tools a template draws with, as the select lists them: Blok ekle where the program has blocks (KentOS GIS
-/// has none, docs/adr/0802), and the template's own tool whatever it is.
-pub fn tool_choices(blocks: bool, current: &str) -> Vec<(&'static str, &'static str)> {
-    TEMPLATE_TOOLS
-        .iter()
-        .filter(|(id, _)| blocks || *id != "blockInsert" || *id == current)
-        .copied()
-        .collect()
 }
 
 /// A text's alignments by their names, the left of the baseline first.
@@ -316,7 +305,7 @@ impl App {
                         .ok()
                         .and_then(|v| v.as_str().map(str::to_owned))
                         .unwrap_or_default();
-                    f.layer_weight = number::to_string(node.style.line_weight);
+                    f.layer_weight = kentos_num::text::shortest(node.style.line_weight);
                 }
             }
             Event::LayerColor(c) => f.layer_color = c,
@@ -649,12 +638,9 @@ impl App {
         .align_y(iced::alignment::Vertical::Top);
         // The tool and its method as wide as their words need.
         let narrow = |e: Element<'static, Message>| container(e).width(Length::Fixed(240.0));
-        let blocks = self.offers_tool_option(kentos_interaction::ToolOption::Blocks);
         let mut tool_row = row![narrow(labelled(
             "Araç",
-            form_fields::select(&tool_choices(blocks, &f.tool), &f.tool, |t| {
-                msg(Event::Tool(t))
-            }),
+            form_fields::select(&TEMPLATE_TOOLS, &f.tool, |t| { msg(Event::Tool(t)) }),
             None
         ))]
         .spacing(12);

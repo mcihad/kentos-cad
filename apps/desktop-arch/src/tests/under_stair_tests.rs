@@ -12,7 +12,6 @@
 
 use crate::arch::ArchState;
 use crate::arch_ext::*;
-use kentos_launch::Module;
 use serde_json::{Value, json};
 
 use crate::app::{App, Message};
@@ -42,13 +41,7 @@ fn by_hand() -> (f64, f64) {
 
 /// The duplex flat: its ground storey's room named `name`, its upper one Yatak odası.
 fn duplex(name: &str) -> App {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
-        Settings::memory(),
-        Recovery::off(),
-    );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
+    let (mut app, _) = App::start_with(None, Settings::memory(), Recovery::off());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     let mut settings = app
@@ -156,7 +149,7 @@ fn the_place_under_a_stair_lower_than_1_80_is_out_of_the_flat_s_net_area() {
         "{nets:?}"
     );
     // The facts name the room its space opens into.
-    let facts = kentos_processing::audit_facts::building::measure(doc).normalized();
+    let facts = kentos_standards::audit_facts::building::measure(doc).normalized();
     let under = &facts.under_stairs[0];
     assert_eq!(under.rooms.len(), 1, "{under:?}");
     assert!(

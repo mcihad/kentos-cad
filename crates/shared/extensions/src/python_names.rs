@@ -1,5 +1,4 @@
-//! Python package names that imitate well-known ones (plan/eklenti.md ADIM 22A, the dependency gate's "names that
-//! imitate known ones"; docs/adr/8057 §81): `reqeusts` for `requests`, `shapley` for `shapely`. A package index takes
+//! Python package names that imitate well-known ones (docs/adr/8057 §81): `reqeusts` for `requests`, `shapley` for `shapely`. A package index takes
 //! any free name, and a name one letter from a popular package's is how a mistyped `uv add`, or a name an AI model
 //! made up, installs someone else's code. `kentos kek verify`, the install review and the catalog's package gate say
 //! it (a warning: an honest small package may sit one letter from a famous one, `pyaml` beside `pyyaml`).

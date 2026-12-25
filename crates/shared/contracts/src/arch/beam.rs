@@ -13,8 +13,6 @@
 //!   its thickness. Written as an `IfcFooting` (Dijital Hazırlama Yön. EK-5 Tablo 5.1 sıra 34; EK-6 Tablo 6.34).
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 use crate::entity::{EntityBase, Vec2};
 use crate::{ArchInfo, WallJustify};
@@ -37,7 +35,6 @@ fn is_center(j: &WallJustify) -> bool {
 /// What a beam is (docs/adr/8041 §3): a beam of the frame (kiriş), a lintel over an opening (lento, TBDY 2018 11.5.3) or
 /// a bond beam in a wall (hatıl, TBDY 2018 7.12, 11.3.7).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum BeamRole {
@@ -87,7 +84,6 @@ fn is_zero(v: &f64) -> bool {
 
 /// A beam's own fields (docs/adr/8041 §1).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct BeamFields {
@@ -102,52 +98,42 @@ pub struct BeamFields {
     pub height: f64,
     /// How it lies on its axis: its middle (absent), its left face or its right face, as a wall's.
     #[serde(default, skip_serializing_if = "is_center")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<WallJustify>", optional))]
     pub justify: WallJustify,
     /// Its top over where it hangs (the structure's top of the slab over its storey, else its storey's top), metres;
     /// absent: 0.
     #[serde(default, skip_serializing_if = "is_zero")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<f64>", optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
     pub offset: f64,
     /// What it is (docs/adr/8041 §3): a beam (absent), a lintel or a bond beam.
     #[serde(default, skip_serializing_if = "BeamRole::is_beam")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<BeamRole>", optional))]
     pub role: BeamRole,
     /// Its underside's height over its storey's floor, metres (docs/adr/8041 §3): a lintel's at its opening's head;
     /// absent: it hangs from where its top is (a beam's). Not with an offset.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub base_offset: Option<f64>,
     /// Its number ("K101").
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub tag: Option<String>,
     /// Its material; absent: Betonarme.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub material: Option<String>,
     /// A rail (docs/adr/8070 §8): a member of its type, written as an `IfcMember`; absent: the frame's beam. Only a
     /// beam's (not a lintel's or a bond beam's).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub member: Option<crate::Member>,
     /// How much higher its axis's end is than its start, metres (docs/adr/8130): a sloped member (a rafter, a brace)
     /// rising evenly along its straight axis, its start where a level one's is, its depth across its axis as a level
     /// one's; absent: level. Only a member's, on two points; never 0.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
     pub rise: Option<f64>,
     /// A profile (docs/adr/8173): a band covering a wall — a facade moulding (silme), a coping (harpuşta) — written as
     /// an `IfcCovering` of its type; absent: the frame's beam. It stands at its base (`baseOffset`) and is no
     /// structure: walls, columns and slabs do not stop at it, the frame's joins pass it by.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub covering: Option<crate::Covering>,
     #[serde(default, skip_serializing_if = "ArchInfo::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<ArchInfo>", optional))]
     pub arch: ArchInfo,
 }
 
@@ -367,15 +353,12 @@ pub fn needs_beam_roles(e: &crate::Entity) -> bool {
 
 /// A beam (docs/adr/8041 §1).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct BeamEntity {
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub base: EntityBase,
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub beam: Box<BeamFields>,
 }
 

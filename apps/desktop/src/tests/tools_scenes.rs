@@ -1304,20 +1304,6 @@ pub(crate) fn islands_ground() -> Objects {
     o
 }
 
-/// A road along a slope with a parcel at one side and a line at the other.
-pub(crate) fn station_ground() -> Objects {
-    let mut o = Objects::new();
-    o.line("yol", [4.0, 8.0], [54.0, 26.0]);
-    o.path(
-        "parsel",
-        &[[4.0, 14.0], [22.0, 14.0], [22.0, 30.0], [4.0, 30.0]],
-        true,
-    );
-    o.line("cizim", [30.0, 4.0], [58.0, 4.0]);
-    o.point("cizim", [40.0, 32.0], None);
-    o
-}
-
 /// A parcel in a block in a district, one closed object round the other.
 pub(crate) fn nested_ground() -> Objects {
     let mut o = Objects::new();
@@ -1330,7 +1316,7 @@ pub(crate) fn nested_ground() -> Objects {
 
 // ── docs/adr/0141: the scenes ───────────────────────────────────────────────
 
-/// Kapsam denetimi, Mesafe ölç's fixed first point, İçine tıkla and Alan olarak çiz, Dik ayak ölç.
+/// Kapsam denetimi, Mesafe ölç's fixed first point, İçine tıkla and Alan olarak çiz.
 fn query_scenes() -> Vec<Scene> {
     vec![
         ("kapsam-sonuc", |app| {
@@ -1382,29 +1368,6 @@ fn query_scenes() -> Vec<Scene> {
             click(app, [4.0, 16.0]);
             typed(app, "a");
             hover(app, [34.0, 10.0]);
-        }),
-        ("dik-ayak-cizgi", |app| {
-            open(app, station_ground());
-            run(app, "tool.stationOffset");
-            click(app, [4.0, 8.0]);
-            hover(app, [40.0, 22.0]);
-        }),
-        ("dik-ayak-onizleme", |app| {
-            open(app, station_ground());
-            run(app, "tool.stationOffset");
-            click(app, [4.0, 8.0]);
-            click(app, [54.0, 26.0]);
-            hover(app, [46.0, 12.0]);
-        }),
-        ("dik-ayak-sonuc", |app| {
-            open(app, station_ground());
-            run(app, "tool.stationOffset");
-            click(app, [4.0, 8.0]);
-            click(app, [54.0, 26.0]);
-            forget(app);
-            click(app, [22.0, 14.0]);
-            click(app, [22.0, 30.0]);
-            hover(app, [46.0, 12.0]);
         }),
         ("cit-sec-onizleme", |app| {
             open(app, fence_roads());

@@ -49,7 +49,7 @@ MCP'de aynı `cad.blocks.replace` aracı `drawing`, `from`, `to`, `library`,
 gönderilir. Önizlemeden sonra kaynak metnini değiştirip eski planı uygulamak
 reddedilir. Kaynak kimliğiyle hedef çizim UUID'sinin aynı olmasını beklemeyin;
 sonucun `target` alanını kullanın. Eski tanımları koruyan bu kipte `purge`
-verilmez. [Karar ve kabul kapsamı](../adr/0857-selected-block-publication-upgrade.md).
+verilmez. [Karar ve kabul kapsamı](../adr/blok-sembol.md).
 
 Kitaplık metni yayın kimliği için sürüm 2, ortak tip değerleri taşıyorsa
 sürüm 3 kullanır. Masaüstü Kitaplık yüzeyi ve `cad.blocks.edit export`

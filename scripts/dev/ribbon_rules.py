@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""The ribbon's rules, read from the catalog (usage review G30-44 … G30-49, docs/adr/9390). In each module's program
-(Mimari, Harita, Yol, CBS) every tab of the ribbon, as its works show it:
+"""The ribbon's rules, read from the catalog (docs/adr/arayuz.md). Every tab of the ribbon:
 
 - holds at most 40 commands: its buttons (a split or a drop-down is one) and the commands under its groups' corners;
 - has no group of a single button: a group is large buttons or full columns of three small ones;
@@ -29,21 +28,12 @@ LONG = 12
 def load():
     ribbon = json.loads((CATALOG / "ribbon.json").read_text(encoding="utf-8"))
     desktop = json.loads((CATALOG / "desktop.json").read_text(encoding="utf-8"))
-    modules = json.loads((CATALOG / "modules.json").read_text(encoding="utf-8"))["modules"]
     commands = {c["id"]: c for c in desktop["commands"]}
     # A tool's methods join a split that holds it, and make its plain button a split (reading.rs `place_methods`).
     methods = {}
     for m in desktop["methods"]:
         methods.setdefault(m["command"], []).append(m)
-    return ribbon, desktop["layout"]["splits"], commands, modules, methods
-
-
-def shows(works, work):
-    return work is None or not works or work in works
-
-
-def in_mode(modes, mode):
-    return not modes or mode in modes
+    return ribbon, desktop["layout"]["splits"], commands, methods
 
 
 def name(commands, cid):
@@ -54,45 +44,26 @@ def name(commands, cid):
 
 
 class Ribbon:
-    """One module's ribbon as its program shows it."""
+    """The ribbon as the program shows it."""
 
-    def __init__(self, module, ribbon, splits, commands, methods):
-        self.id = module["id"]
+    def __init__(self, ribbon, splits, commands, methods):
         self.methods = methods
-        self.mode = "gis" if module.get("projectType") == "gis" else "cad"
-        works = module.get("cadWorks") or []
-        self.work = works[0] if works else None
         self.splits = splits
         self.commands = commands
-        self.tabs = [self.tab(t) for t in ribbon["tabs"][self.mode] if shows(t.get("works", []), self.work)]
-        self.tabs = [t for t in self.tabs if t["groups"]]
-        contextual = [c for c in ribbon["contextual"] if in_mode(c.get("modes", []), self.mode)]
-        self.contextual = [t for t in (self.tab(c) for c in contextual) if t["groups"]]
-
-    def keeps(self, thing):
-        return shows(thing.get("works", []), self.work) and in_mode(thing.get("modes", []), self.mode)
+        self.tabs = [self.tab(t) for t in ribbon["tabs"]]
+        self.contextual = [self.tab(c) for c in ribbon["contextual"]]
 
     def tab(self, raw):
         groups = []
         for panel in raw["panels"]:
-            if not self.keeps(panel):
-                continue
-            items = [i for i in (self.item(x) for x in panel["items"] if self.keeps(x)) if i]
+            items = [i for i in (self.item(x) for x in panel["items"]) if i]
             corner = []
             for entry in panel.get("overflow", []):
                 if isinstance(entry, str):
                     corner.append(("command", entry))
-                elif "header" in entry:
+                else:
                     corner.append(("header", entry["header"]))
-                elif self.keeps(entry):
-                    corner.append(("command", entry["command"]))
-            # A header with nothing under it in this program goes.
-            corner = [e for k, e in enumerate(corner)
-                      if e[0] == "command" or (k + 1 < len(corner) and corner[k + 1][0] == "command")]
-            if not items and not any(k == "command" for k, _ in corner):
-                continue
-            label = panel.get("workLabels", {}).get(self.work, panel["label"])
-            groups.append({"label": label, "items": items, "corner": corner})
+            groups.append({"label": panel["label"], "items": items, "corner": corner})
         return {"id": raw["id"], "label": raw["label"], "groups": groups}
 
     def item(self, raw):
@@ -109,11 +80,6 @@ class Ribbon:
         if "split" in raw:
             split = raw["split"]
             entries = self.splits[split]["split"] if isinstance(split, str) else split
-            entry_works = raw.get("entryWorks", {})
-            entries = [e for e in entries if shows(entry_works.get(e.get("label"), e.get("works", [])), self.work)
-                       and in_mode(e.get("modes", []), self.mode)]
-            if not entries:
-                return None
             # A family the program shows with one tool and no methods is that tool's plain button (reading.rs).
             if len(entries) == 1 and not entries[0].get("option") and not any(
                     m.get("option") for m in self.methods.get(entries[0]["command"], [])):
@@ -146,13 +112,9 @@ class Ribbon:
         if "menu" in raw:
             rows = []
             for block in raw.get("blocks", []):
-                if not self.keeps(block):
-                    continue
                 if block["label"]:
                     rows.append(("header", block["label"]))
                 rows.extend(("command", i) for i in block["items"])
-            if not any(k == "command" for k, _ in rows):
-                return None
             return {"kind": "menu", "label": raw["menu"], "size": raw["size"], "list": rows}
         return None
 
@@ -162,10 +124,10 @@ def count(tab):
 
 
 def broken(ribbon, contextual=False):
-    """Each broken rule of a module's ribbon, said."""
+    """Each broken rule, said."""
     out = []
     for tab in ribbon.contextual if contextual else ribbon.tabs:
-        where = f"{ribbon.id} › {tab['label']}"
+        where = f"{tab['label']}"
         total = count(tab)
         if not contextual and total > MOST:
             out.append(f"{where}: {total} komut (en çok {MOST})")
@@ -209,20 +171,17 @@ def report(ribbon):
 
 
 def main() -> int:
-    raw, splits, commands, modules, methods = load()
-    ribbons = [Ribbon(m, raw, splits, commands, methods) for m in modules]
+    raw, splits, commands, methods = load()
+    ribbon = Ribbon(raw, splits, commands, methods)
     if "--report" in sys.argv:
-        for ribbon in ribbons:
-            print(ribbon.id)
-            report(ribbon)
-    wrong = [w for r in ribbons for w in broken(r) + broken(r, contextual=True)]
-    wrong = list(dict.fromkeys(wrong))
+        report(ribbon)
+    wrong = list(dict.fromkeys(broken(ribbon) + broken(ribbon, contextual=True)))
     if wrong:
-        print("Şeridin kuralları çiğnendi (scripts/ui/ribbon.py, ADR 9390):", file=sys.stderr)
+        print("Şeridin kuralları çiğnendi (catalog/v1/ribbon.json, docs/adr/arayuz.md):", file=sys.stderr)
         for w in wrong:
             print(f"  {w}", file=sys.stderr)
         return 1
-    print(f"Şerit: {len(ribbons)} modülün her sekmesi kurallara uyuyor.")
+    print("Şerit: her sekme kurallara uyuyor.")
     return 0
 
 

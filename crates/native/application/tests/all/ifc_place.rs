@@ -12,7 +12,6 @@ use kentos_commands::{
 };
 use kentos_domain::Document;
 use kentos_native_application::{ExecutionContext, arch_ifc, ifc_system, registry};
-use kentos_project::definition_form::{FitRow, PlaneKind, fit_plane};
 use serde_json::{Value, json};
 
 const CASE: &str = include_str!("../../../../../fixtures/arch/v1/ifc/yerel-sistem.json");
@@ -25,26 +24,12 @@ fn f(v: &Value) -> f64 {
     v.as_f64().unwrap()
 }
 
-/// The section building in the case's local system: its plane fitted from the control points as the Özel koordinat
-/// sistemi window fits it (then given to `plane`), Antalya heights, ±0.00 at `datum`.
+/// The section building in the case's local system: its plane the reference's least squares fit of the
+/// control points (then given to `plane`), Antalya heights, ±0.00 at `datum`.
 fn placed(plane: impl Fn(CrsPlane) -> CrsPlane, datum: Option<f64>) -> Document {
     let c = case();
-    let rows: Vec<FitRow> = c["points"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|p| {
-            let typed: Vec<String> = p["typed"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .map(|v| v.as_str().unwrap().to_owned())
-                .collect();
-            typed.try_into().unwrap()
-        })
-        .collect();
-    let fit =
-        fit_plane(&rows, PlaneKind::Similarity).expect("three control points fit a similarity");
+    let fitted: CrsPlane =
+        serde_json::from_value(c["plane"].clone()).expect("the fitted similarity");
     let snap: DocumentSnapshotV2 = kentos_kcad::decode(include_bytes!(
         "../../../../../fixtures/arch/v1/section-building.kcad"
     ))
@@ -59,7 +44,7 @@ fn placed(plane: impl Fn(CrsPlane) -> CrsPlane, datum: Option<f64>) -> Document 
                 srid: Some(5256),
                 definition: None,
             },
-            plane: plane(fit.plane),
+            plane: plane(fitted),
         }),
     });
     settings.heights = Some(HeightReference {

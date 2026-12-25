@@ -246,7 +246,8 @@ def select(h, c, vp, ex, limit, ready):
 
     for r in h["roots"]:
         visit(r)
-    asks.sort(key=lambda a: (-a[0], a[1]))
+    # To a 1024th of a pixel: two tiles as far from the eye are ordered by their keys, not by a rounding.
+    asks.sort(key=lambda a: (-math.floor(a[0] * 1024 + 0.5), a[1]))
     wanted = []
     for _, _, i in asks:
         if i not in wanted:

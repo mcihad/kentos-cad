@@ -1,4 +1,4 @@
-//! Gelen paketi incele (docs/adr/8104; plan/bim-plan.md BIM-18, B20): `file.review.package` reads a package as it came,
+//! Gelen paketi incele (docs/adr/8104): `file.review.package` reads a package as it came,
 //! without the author's drawing, and measures what each file is from its own bytes; the standards package's rule
 //! (`dijital_proje.inceleme`) decides on those facts (K10: the checks are Python rules over what Rust measures).
 //!

@@ -5,7 +5,6 @@
 
 use crate::arch::ArchState;
 use crate::arch_ext::*;
-use kentos_launch::Module;
 use serde_json::{Value, json};
 
 use crate::app::{App, Message};
@@ -28,13 +27,7 @@ fn run(app: &mut App, name: &str, input: Value) -> Value {
 
 /// The office's storey: the boiler room's wall declared `boiler`, the office's door `door` (none: not declared).
 fn storey(boiler: &str, door: Option<&str>) -> App {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
-        Settings::memory(),
-        Recovery::off(),
-    );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
+    let (mut app, _) = App::start_with(None, Settings::memory(), Recovery::off());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     run(
@@ -112,7 +105,7 @@ fn storey(boiler: &str, door: Option<&str>) -> App {
 fn the_facts_say_what_separates_each_two_rooms() {
     let app = storey("EI 30", None);
     let doc = &app.document.as_ref().expect("a drawing").model;
-    let facts = kentos_processing::audit_facts::building::measure(doc).normalized();
+    let facts = kentos_standards::audit_facts::building::measure(doc).normalized();
     let name = |uid: &str| {
         facts
             .spaces

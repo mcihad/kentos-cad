@@ -1,7 +1,7 @@
 //! `cad.entities.vertex` v1 (docs/adr/0279): Köşeyi sil, Ortasına köşe ekle, Düz kenar yap and Yaya dönüştür on an
 //! object named by its persistent id and a place on it. The geometry is the shared core's (`ops::vertex`'s
 //! `remove_vertex_joining`, `insert_vertex`; the bulges set here as the grip menu always set them); an area's holes and a
-//! multi-part area's other parts stay; with Topolojik düzenleme the neighbours follow (`topology_follow`, as Esnet);
+//! multi-part area's other parts stay;
 //! the write is `cad.entities.edit`'s operation of the action, one undo step. The shared cases are
 //! `fixtures/commands/v1/cad.entities.vertex.json` (`scripts/fixtures/vertex_command_cases.py`).
 //!
@@ -23,7 +23,6 @@ use kentos_geometry_core::ops::curve_cuts::Geometry;
 use kentos_geometry_core::ops::offset::path_like;
 use kentos_geometry_core::ops::subref::point;
 use kentos_geometry_core::ops::vertex::{ArcJoin, insert_vertex, remove_vertex_joining};
-use kentos_geometry_core::store::Store;
 use kentos_geometry_core::vec2::Vec2;
 
 use crate::checks::{self, Stop, error, is_uid_text};
@@ -32,7 +31,7 @@ use crate::{ExecutionContext, codes, edit};
 
 /// Checks `input`.
 pub fn validate(cx: &ExecutionContext<'_>, input: &EntitiesVertex) -> CommandResult<()> {
-    match check(cx.doc, cx.store, input) {
+    match check(cx.doc, input) {
         Ok(c) => CommandResult::Completed {
             output: (),
             warnings: c.warnings,
@@ -46,7 +45,7 @@ pub fn plan(
     cx: &ExecutionContext<'_>,
     input: &EntitiesVertex,
 ) -> CommandResult<EntitiesVertexPlan> {
-    let checked = match check(cx.doc, cx.store, input) {
+    let checked = match check(cx.doc, input) {
         Ok(c) => c,
         Err(stop) => return stop.into(),
     };
@@ -89,7 +88,7 @@ fn write_execute(
     cx: &mut ExecutionContext<'_>,
     input: EntitiesVertex,
 ) -> CommandResult<EntitiesVertexed> {
-    let checked = match check(cx.doc, cx.store, &input) {
+    let checked = match check(cx.doc, &input) {
         Ok(c) => c,
         Err(stop) => return stop.into(),
     };
@@ -166,7 +165,7 @@ fn path_of(s: &Shape) -> Option<PathOf<'_>> {
     }
 }
 
-fn check(doc: &Document, store: Option<&Store>, input: &EntitiesVertex) -> Result<Checked, Stop> {
+fn check(doc: &Document, input: &EntitiesVertex) -> Result<Checked, Stop> {
     if !is_uid_text(&input.uid) {
         return Err(refuse(
             codes::INVALID_UID,
@@ -179,10 +178,10 @@ fn check(doc: &Document, store: Option<&Store>, input: &EntitiesVertex) -> Resul
     }
     checks::revision(doc, input.expected_revision.as_deref())?;
     options(input)?;
-    let Some((slot, e)) = Uuid::parse_str(&input.uid)
+    let Some(e) = Uuid::parse_str(&input.uid)
         .ok()
         .and_then(|u| doc.slot_of(u))
-        .and_then(|s| Some((s, doc.get(s)?)))
+        .and_then(|s| doc.get(s))
     else {
         return Err(refuse(
             codes::ENTITY_NOT_FOUND,
@@ -402,37 +401,8 @@ fn check(doc: &Document, store: Option<&Store>, input: &EntitiesVertex) -> Resul
     } else {
         edited
     };
-    let follow = match (input.topology, store) {
-        (Some(t), Some(store)) => crate::topology_follow::neighbours(
-            doc,
-            store,
-            t.points,
-            &[(slot, whole.clone(), edited.clone())],
-        ),
-        (Some(t), None) => {
-            let own = crate::geometry_store::store_of(doc);
-            crate::topology_follow::neighbours(
-                doc,
-                &own,
-                t.points,
-                &[(slot, whole.clone(), edited.clone())],
-            )
-        }
-        (None, _) => None,
-    };
-    // Kilitli komşuda durdur (docs/adr/1261): the boundary is not split; nothing is written.
-    if let (Some(t), Some(n)) = (input.topology, &follow)
-        && t.stop_on_locked
-        && n.locked > 0
-    {
-        return Err(refuse(
-            codes::SHARED_BOUNDARY_LOCKED,
-            crate::stretch::shared_locked(n.locked),
-            "topology",
-        ));
-    }
     let geometry = edit_geometry(edited).ok_or_else(no_place)?;
-    let mut changes = vec![EntityEdit::Update {
+    let changes = vec![EntityEdit::Update {
         uid: input.uid.clone(),
         geometry,
     }];
@@ -446,31 +416,7 @@ fn check(doc: &Document, store: Option<&Store>, input: &EntitiesVertex) -> Resul
             path: Some("joinArcs".into()),
         });
     }
-    if let Some(n) = follow {
-        changes.extend(n.changes);
-        if n.locked > 0 {
-            warnings.push(CommandWarning {
-                code: codes::NEIGHBOUR_LOCKED.into(),
-                message: format!(
-                    "Kilitli katmandaki {} komşu nesne değişmedi; ortak sınır ayrıldı.",
-                    n.locked
-                ),
-                path: None,
-            });
-        }
-        if n.invalid > 0 {
-            warnings.push(CommandWarning {
-                code: codes::NEIGHBOUR_INVALID.into(),
-                message: format!(
-                    "{} komşu nesne geçersiz kalacağı için değişmedi (açık yolda 2'den, halkada 3'ten az köşe).",
-                    n.invalid
-                ),
-                path: None,
-            });
-        }
-    }
-    // Keep validate/plan/execute consistent for constrained paths, including a
-    // topological neighbour. Reuse the edit's role policy before advertising a valid edit.
+    // Keep validate/plan/execute consistent for constrained paths. Reuse the edit's role policy before advertising a valid edit.
     for change in &changes {
         if let EntityEdit::Update { uid, geometry } = change
             && let Some(source) = Uuid::parse_str(uid)

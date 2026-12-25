@@ -1,24 +1,23 @@
 //! An SVG drawing read into the atlas's vector picture (docs/adr/0090):
 //! what the browser does when the web's atlas draws a library SVG with
 //! Canvas2D. The file is parsed with roxmltree; colours, transforms, lengths,
-//! the viewBox and path data are the SVG core's readers (`kentos-svg-core`),
-//! the same the editor's importer uses.
+//! the viewBox and path data are read by `svg_values` and `svg_path`.
 //!
 //! Read: `<svg>` with its viewBox, `<g>`, `<use>` (href and xlink:href),
 //! `<defs>`, `<symbol>`, luminance `<mask>`s, every basic shape, paths and
 //! texts (glyph outlines from the host's text system); presentation
 //! attributes and `style` with inheritance, `opacity`, `fill-opacity`,
 //! `stroke-opacity`, dashes, caps, joins and the fill rule. Style sheets,
-//! gradients, patterns, clip paths, filters and embedded images are left out
-//! (the web's editor imports them the same way: sheets aside, they become flat
-//! colours or are skipped); the pictograms KentOS ships use none of them.
+//! gradients, patterns, clip paths, filters and embedded images are left out;
+//! the pictograms KentOS ships use none of them.
 
 use std::collections::HashMap;
 
 use crate::picture::{Fill, LineCap, LineJoin, Matrix, Node, Picture, Segment, Stroke};
-use kentos_svg_core::path::{self, IDENTITY, multiply, parse_path_data};
-use kentos_svg_core::shape::SubPath;
-use kentos_svg_core::values::{parse_decls, read_color, read_transform, to_user, view_box_of};
+use crate::svg_path::{self, IDENTITY, SubPath, multiply, parse_path_data};
+use crate::svg_values::{
+    parse_decls, read_color, read_transform, to_user, view_box_of, view_box_transform,
+};
 
 /// Glyph outlines for SVG texts: the text, its font stack, weight and italic,
 /// giving the outline at its reference size (see `TextOutline`).
@@ -176,7 +175,7 @@ fn paint(value: Option<&str>, color: &str, opacity: f64) -> Option<[u8; 4]> {
     ])
 }
 
-fn to_f32(m: &path::Matrix) -> Matrix {
+fn to_f32(m: &svg_path::Matrix) -> Matrix {
     m.map(|x| x as f32)
 }
 
@@ -321,7 +320,7 @@ impl<'a, 'input> Reader<'a, 'input> {
         &self,
         node: roxmltree::Node<'a, 'input>,
         p: &Props,
-        m: &path::Matrix,
+        m: &svg_path::Matrix,
     ) -> Option<Node> {
         let segments = match node.tag_name().name() {
             "path" => segments(&parse_path_data(node.attribute("d").unwrap_or(""))),
@@ -379,7 +378,12 @@ impl<'a, 'input> Reader<'a, 'input> {
     }
 
     /// A text as glyph outlines at its place and anchor.
-    fn text(&self, node: roxmltree::Node<'a, 'input>, p: &Props, m: &path::Matrix) -> Option<Node> {
+    fn text(
+        &self,
+        node: roxmltree::Node<'a, 'input>,
+        p: &Props,
+        m: &svg_path::Matrix,
+    ) -> Option<Node> {
         let content: String = node
             .descendants()
             .filter(|n| n.is_text())
@@ -420,7 +424,7 @@ impl<'a, 'input> Reader<'a, 'input> {
         &mut self,
         node: roxmltree::Node<'a, 'input>,
         parent: &Props,
-        m: &path::Matrix,
+        m: &svg_path::Matrix,
         out: &mut Vec<Node>,
     ) {
         let name = node.tag_name().name();
@@ -470,7 +474,7 @@ impl<'a, 'input> Reader<'a, 'input> {
                     let h = node.attribute("height").and_then(number).unwrap_or(vb[3]);
                     m = multiply(
                         &m,
-                        &kentos_svg_core::values::view_box_transform(
+                        &view_box_transform(
                             &vb,
                             w,
                             h,

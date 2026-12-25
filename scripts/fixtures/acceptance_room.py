@@ -384,7 +384,7 @@ def build() -> dict:
         "id": "room",
         "title": "Oda: çiz, ölç, düzelt ve tara; pafta, PDF ve DXF; başka ortamda aç (K01–K04, K11, K12)",
         "source": "plan/cad.md §23.1 K01–K04, K11, K12; TODOS.md CADP-12",
-        "project": {"name": "Oda", "workspace": "cad", "coords": "local", "drawingUnit": "mm", "plotScale": 50},
+        "project": {"name": "Oda", "srid": 0, "drawingUnit": "mm", "plotScale": 50},
         "tolerance": 1e-9,
         "steps": steps,
     }

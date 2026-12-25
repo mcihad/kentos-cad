@@ -149,7 +149,7 @@ fn cell(text: String) -> Element<'static, Message> {
 
 impl App {
     pub(crate) fn open_cad_inspection(&mut self) -> Task<Message> {
-        if self.document.is_none() || !self.cad_axes() {
+        if self.document.is_none() {
             self.output("Önce bir CAD çizimi açın.");
             return Task::none();
         }

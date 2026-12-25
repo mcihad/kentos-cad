@@ -356,20 +356,14 @@ fn scenes() -> Vec<Scene> {
     all.extend(crate::leader_scenes::scenes());
     all.extend(crate::dimension_scenes::scenes());
     all.extend(crate::table_scenes::scenes());
-    all.extend(crate::coordinate_scenes::scenes());
     all.extend(crate::hatch_scenes::scenes());
     all.extend(crate::hatch_boundary_scenes::scenes());
     all.extend(crate::hatch_pattern_scenes::scenes());
     all.extend(crate::hatch_look_scenes::scenes());
     all.extend(crate::selection_scenes::scenes());
     all.extend(crate::point_calc_scenes::scenes());
-    all.extend(crate::stationing_scenes::scenes());
-    all.extend(crate::centerline_scenes::scenes());
     all.extend(crate::edge_shift_scenes::scenes());
     all.extend(crate::edge_shift_bond_scenes::scenes());
-    all.extend(crate::edge_shift_junction_scenes::scenes());
-    all.extend(crate::topology_inner_scenes::scenes());
-    all.extend(crate::arc_join_scenes::scenes());
     all.extend(crate::offset_scenes::scenes());
     all.extend(crate::stretch_scenes::scenes());
     all.extend(crate::lengthen_scenes::scenes());
@@ -400,7 +394,6 @@ fn scenes() -> Vec<Scene> {
     all.extend(crate::quality_scenes::scenes());
     all.extend(crate::opening_scenes::scenes());
     all.extend(crate::derived_elevation_scenes::scenes());
-    all.extend(crate::draw_z_scenes::scenes());
     all.extend(crate::axis_z_scenes::scenes());
     all.extend(crate::recess_scenes::scenes());
     all.extend(crate::level_state_scenes::scenes());

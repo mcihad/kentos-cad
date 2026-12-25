@@ -137,24 +137,24 @@ Yay desteği, birimler, yazı/ölçü boyları ve render/zoom hattı bu dilimde 
 metre / 1:100; 100 bin uzak duvar ve 12 yerel kesişen duvar. `XDG_CONFIG_HOME`
 ve `XDG_DATA_HOME` test dizinidir. Kurtarma kopyası **Sonra** ile korundu.
 
-- Önceki davranış: [ilk açılış](01-before-open.png), [Mimari](02-before-architecture.png),
-  [duvar oluşturma](03-before-interaction.png), [tek geri alma](04-before-undo.png),
-  [sağ tık menüsü](05-before-preview-menu.png), [salt önizleme](06-before-preview.png).
+- Önceki davranış: ilk açılış (`01-before-open.png`), Mimari (`02-before-architecture.png`),
+  duvar oluşturma (`03-before-interaction.png`), tek geri alma (`04-before-undo.png`),
+  sağ tık menüsü (`05-before-preview-menu.png`), salt önizleme (`06-before-preview.png`).
   İlk sürükleme duvarı yazdı; geri alındı. Sürükleme salt önizleme kanıtı sayılmadı.
   Sonraki gerçek sağ tıkla imleç taşıma + menüyü Escape ile kapatma yalnız önizleme oluşturdu.
-- Güncel sürüm: [kurtarma korunumu](07-own-recovery-preserved.png),
-  [100012 nesne](08-after-open.png), [aynı 5.068×4.592 m önizleme](09-after-preview.png).
-  [İkinci imleç](10-after-second-pointer-edit.png): 4.202×4.072 m, nesne sayısı aynı.
-- [Boşluklu birim girdisi reddedildi](11-invalid-spaced-unit-rejected.png);
-  eski değer ve belge korundu. `0.300m` ile [kalınlık 0.300 m oldu](12-after-width-preview.png),
+- Güncel sürüm: kurtarma korunumu (`07-own-recovery-preserved.png`),
+  100012 nesne (`08-after-open.png`), aynı 5.068×4.592 m önizleme (`09-after-preview.png`).
+  İkinci imleç (`10-after-second-pointer-edit.png`): 4.202×4.072 m, nesne sayısı aynı.
+- Boşluklu birim girdisi reddedildi (`11-invalid-spaced-unit-rejected.png`);
+  eski değer ve belge korundu. `0.300m` ile kalınlık 0.300 m oldu (`12-after-width-preview.png`),
   çizim hâlâ 100012 nesne ve temiz. Bu deneyin bulduğu boşluklu birim kullanım kusuru
   ayrı takip işidir; bu performans diliminde parser sessizce değiştirilmedi.
-- [Onayla/bitir](13-after-finish-menu.png) bir kez tıklandı:
-  [araç çıktı, yarım taslak kalktı, nesne eklenmedi](14-after-one-finish.png).
-- İki gerçek sol tıkla [bir duvar yazıldı: 100013](15-after-create.png).
-  [Bir undo: 100012](16-after-undo.png); [bir redo: 100013](17-after-redo.png).
-  `Cmd+S` sonrası başlık temizlendi. [Yakınlaştır](18-after-zoom-in.png) /
-  [uzaklaştır](19-after-zoom-out.png) sonrası birim/çizim ölçeği değişmedi.
+- Onayla/bitir (`13-after-finish-menu.png`) bir kez tıklandı:
+  araç çıktı, yarım taslak kalktı, nesne eklenmedi (`14-after-one-finish.png`).
+- İki gerçek sol tıkla bir duvar yazıldı: 100013 (`15-after-create.png`).
+  Bir undo: 100012 (`16-after-undo.png`); bir redo: 100013 (`17-after-redo.png`).
+  `Cmd+S` sonrası başlık temizlendi. Yakınlaştır (`18-after-zoom-in.png`) /
+  uzaklaştır (`19-after-zoom-out.png`) sonrası birim/çizim ölçeği değişmedi.
   Bu iki resim FPS veya titreme yokluğu sertifikası değildir.
 
 1–6 önceki debug GUI SHA-256 `ce53498b5932f8eaf6af1d2a43ffa96faa76c46a4ab9cf288e78d594c3625583`;

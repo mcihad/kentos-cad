@@ -4,7 +4,7 @@
 //! `Surface::section`), its heights relative to ±0.00: the natural ground light and dashed, the graded ground heavy.
 //! Without them the graded ground lies flat at ±0.00, as before. Neither runs through what is cut.
 
-use kentos_road::surface::Surface;
+use kentos_terrain::surface::Surface;
 
 use super::*;
 

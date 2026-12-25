@@ -5,7 +5,7 @@ Başlangıç kaynak: `bb1f3ffd0`; plan önce ayrı `aec97afa7` commit'inde kayde
 Bu klasör aynı dalın ilk `ARCH-DRAW-01` uygulamasının kanıtıdır. Tüm mimari yol
 haritasının, tüm DWG dosyalarının veya render performansının kabulü değildir.
 
-Plan ve [ADR 0656](../../adr/0656-rectangular-architectural-walls.md)
+Plan ve [ADR 0656](../../adr/mimari-duvar-aciklik.md)
 kapsamı, veri sözleşmesini ve açık işleri tanımlar. Ticari örnekler üretici
 belgelerinden incelendi; bu bilgisayarda çalıştırılmadı.
 
@@ -18,12 +18,12 @@ yerel pencereye uygulandı; aşağıdaki görüntüler otomatik sahne çıktıs�
 
 | Kanıt | İşlem ve doğrudan gözlenen sonuç |
 | --- | --- |
-| [Önce](before-free-wall.png), [before.kcad](before.kcad) | Başlangıç derlemesinde Mimari metre/1:100; serbest Duvar ile 4×3 m eksen çevresi, 200 mm kalınlık, fareyle kapı/pencere/mahal. Eksen referansından net alan **10.64 m²**. Mahal geri al/yinele: 3→4 nesne. |
-| [Sonra](after-inner-room.png), [after.kcad](after.kcad) | Yeni şerit düğmesi, İç net referansı, B ile 4×3 m ve 200 mm duvar. Önizleme belgeye yazmadı. Tamamlanınca tek kapalı duvar; tek geri al 0, yinele 1. Mevcut kapı/pencere/mahal ile **12.00 m²**, toplam 4 nesne. Ayrı kaydet/aç sonrasında aynı sonuç ve 1:100 görüldü. |
-| [Açık tema / 18 px](options-light-18px.png) | Diğer menüsünden referans, stil, kalınlık, boy ve açı seçeneklerine erişim. Mevcut `8"` ile `12',10'` söz dizimi ve 30° döndürme yalnız önizlemede denendi; kalıcı yeni nesne oluşmadı. |
-| [Sol üst önizleme](preview-upper-left.png) | Son araç sürümünde 4×3 m sayısal boyla sol üst çeyreğe açılma. Etiket **4.000 × 3.000 m** kaldı; CCW yol normalleştirmesi etiketi 3×4'e çevirmedi. Önceden kaydedilmiş dört nesne değişmedi. |
-| [Son derlemede açma](final-reopen-18px.png) | Son test/derleme kontrollerinden sonra kaydedilmiş dosya tekrar açıldı, Tümünü göster ile sığdırıldı. 18 px açık temada dört nesne, kapı/pencere, 12.00 m² ve 1:100 görüldü. |
-| [Mevcut özellik paneli](property-width-250mm.png) | Duvar seçilince mevcut Duvar bağlam sekmesi açıldı. Genişlik hücresinde 0.200→0.250 m yazılıp Enter ile uygulandı; duvar dışa kalınlaştı, iki açıklık ve 12.00 m² net alan korundu. Şeritte tek geri al ile 0.200 m ve eski gövde geri geldi; dosyaya kaydedilmedi. |
+| Önce (`before-free-wall.png`), [before.kcad](before.kcad) | Başlangıç derlemesinde Mimari metre/1:100; serbest Duvar ile 4×3 m eksen çevresi, 200 mm kalınlık, fareyle kapı/pencere/mahal. Eksen referansından net alan **10.64 m²**. Mahal geri al/yinele: 3→4 nesne. |
+| Sonra (`after-inner-room.png`), [after.kcad](after.kcad) | Yeni şerit düğmesi, İç net referansı, B ile 4×3 m ve 200 mm duvar. Önizleme belgeye yazmadı. Tamamlanınca tek kapalı duvar; tek geri al 0, yinele 1. Mevcut kapı/pencere/mahal ile **12.00 m²**, toplam 4 nesne. Ayrı kaydet/aç sonrasında aynı sonuç ve 1:100 görüldü. |
+| Açık tema / 18 px (`options-light-18px.png`) | Diğer menüsünden referans, stil, kalınlık, boy ve açı seçeneklerine erişim. Mevcut `8"` ile `12',10'` söz dizimi ve 30° döndürme yalnız önizlemede denendi; kalıcı yeni nesne oluşmadı. |
+| Sol üst önizleme (`preview-upper-left.png`) | Son araç sürümünde 4×3 m sayısal boyla sol üst çeyreğe açılma. Etiket **4.000 × 3.000 m** kaldı; CCW yol normalleştirmesi etiketi 3×4'e çevirmedi. Önceden kaydedilmiş dört nesne değişmedi. |
+| Son derlemede açma (`final-reopen-18px.png`) | Son test/derleme kontrollerinden sonra kaydedilmiş dosya tekrar açıldı, Tümünü göster ile sığdırıldı. 18 px açık temada dört nesne, kapı/pencere, 12.00 m² ve 1:100 görüldü. |
+| Mevcut özellik paneli (`property-width-250mm.png`) | Duvar seçilince mevcut Duvar bağlam sekmesi açıldı. Genişlik hücresinde 0.200→0.250 m yazılıp Enter ile uygulandı; duvar dışa kalınlaştı, iki açıklık ve 12.00 m² net alan korundu. Şeritte tek geri al ile 0.200 m ve eski gövde geri geldi; dosyaya kaydedilmedi. |
 
 Ek gerçek etkileşim: birinci köşesi girilmiş yarım taslakta sağ tuş menüsünün
 **Onayla/bitir** seçeneği tek tıklamada aracı bitirdi, ek nesne üretmedi. Eski

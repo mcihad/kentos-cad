@@ -1,4 +1,4 @@
-//! `cad.blocks.insert` v1 (docs/adr/0315 §4; plan/cad.md CAD-BLOCK-04): a block placed, named by its id or its
+//! `cad.blocks.insert` v1 (docs/adr/0315 §4): a block placed, named by its id or its
 //! name, as one undo step (“Ekle”). Blok ekle writes through it; the headless server, Python and MCP run it from
 //! the catalog. The shared cases are `fixtures/commands/v1/cad.blocks.insert.json`
 //! (`scripts/fixtures/block_insert_cases.py`).
@@ -221,7 +221,7 @@ fn check(doc: &Document, input: &BlocksInsert) -> Result<Checked, Stop> {
             Some(format!("attributes.{tag}")),
         )));
     }
-    let fields = crate::blocks_sync::fields_of(doc, &block.attributes, &|_| {
+    let fields = crate::blocks_sync::fields_of(&block.attributes, &|_| {
         if input.block.is_some() {
             "block"
         } else {
@@ -323,28 +323,19 @@ fn check(doc: &Document, input: &BlocksInsert) -> Result<Checked, Stop> {
     // Its fields filled with its values and place, those not given (docs/adr/0317 §1).
     let mut insert = insert;
     if !fields.is_empty() {
-        let shapes = [crate::geometry::shape(&insert)];
-        let layer_name = |id: &str| {
-            doc.layers()
-                .get(id)
-                .map_or_else(|| id.to_owned(), |n| n.name.clone())
-        };
-        let mut filled = Vec::new();
-        for (tag, template) in &fields {
-            if input
-                .attributes
-                .as_ref()
-                .is_some_and(|v| v.contains_key(tag))
-            {
-                continue;
-            }
-            let text = template
-                .texts(&[&insert], &layer_name, &|k| shapes.get(k), &|_| None)
-                .pop()
-                .unwrap_or_default();
-            filled.push((tag.clone(), text));
-        }
+        let per_metre = doc.settings().unit().per_metre();
         if let Entity::Insert(i) = &mut insert {
+            let given = |tag: &String| {
+                input
+                    .attributes
+                    .as_ref()
+                    .is_some_and(|v| v.contains_key(tag))
+            };
+            let filled: Vec<(String, String)> = fields
+                .iter()
+                .filter(|(tag, _)| !given(tag))
+                .map(|(tag, f)| (tag.clone(), f.fill(i, per_metre)))
+                .collect();
             i.base.attrs.extend(filled);
         }
     }

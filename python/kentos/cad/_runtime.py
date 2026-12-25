@@ -25,7 +25,6 @@ from .errors import (
 )
 
 if TYPE_CHECKING:
-    from .connection import ProjectRef, TenantRef
     from .document import Document
 
 
@@ -82,7 +81,7 @@ def _enum_out(value: Any) -> Any:
 
 
 def _enum_in(cls: type[Enum], value: Any) -> Any:
-    # A name this package does not know (a newer server) stays the plain text.
+    # A name this package does not know (a newer KentOS) stays the plain text.
     try:
         return cls(value)
     except ValueError:
@@ -266,7 +265,7 @@ def _variant(table: Mapping[str, type[_U]], union: str, tag: str, data: Mapping[
         name = data.get(tag) if isinstance(data, Mapping) else data
         raise DecodeError(
             "decode",
-            f"{union}: “{name!s}” bilinen bir {tag} değil. Paket sunucudan eski olabilir; güncelleyin.",
+            f"{union}: “{name!s}” bilinen bir {tag} değil. Paket KentOS'tan eski olabilir; güncelleyin.",
         ) from None
 
 
@@ -295,7 +294,7 @@ def decode(cls: type[Any], data: Any, where: str) -> Any:
         raise DecodeError(
             "decode",
             f"{where}: yanıt {cls.__name__} olarak okunamadı ({type(e).__name__}: {e}). "
-            "Paket sunucudan ya da yerel modülden eski olabilir; güncelleyin.",
+            "Paket yerel modülden eski olabilir; güncelleyin.",
         ) from e
 
 
@@ -499,40 +498,3 @@ class LocalCommand(Generic[I, O, P]):
     def __repr__(self) -> str:
         return f"<kentos.cad {self.id} v{self.version}: {self.title}>"
 
-
-class ServerCommand(Generic[I, O]):
-    """A command the KentOS server runs (``project.*``), through a
-    :class:`kentos.cad.Connection`; the server checks the account's rights."""
-
-    __slots__ = ()
-    id: ClassVar[str]
-    version: ClassVar[int]
-    title: ClassVar[str]
-    scope: ClassVar[str]
-    input_type: ClassVar[type[Any]]
-    output_type: ClassVar[type[Any]]
-
-    def execute_input(
-        self,
-        target: ProjectRef | TenantRef,
-        input: I,
-        /,
-        *,
-        expected_versions: Mapping[str, str] | None = None,
-        idempotency_key: str | None = None,
-    ) -> O:
-        if not isinstance(input, self.input_type):
-            raise TypeError(f"{self.id} girdisi {self.input_type.__name__} olmalı, {type(input).__name__} değil.")
-        payload = input.to_json()
-        version = self.version
-        # This additive metadata field cannot safely cross a v1 server. Keep
-        # legacy requests on v1; [] is an explicit clear and still requires v2.
-        if self.id == "project.changes":
-            project = payload.get("project")
-            if isinstance(project, Mapping) and "dimensionSets" in project:
-                version = 2
-        data = target._command(self.id, version, payload, expected_versions, idempotency_key)
-        return decode(self.output_type, data, self.id)  # type: ignore[no-any-return]
-
-    def __repr__(self) -> str:
-        return f"<kentos.cad {self.id} v{self.version}: {self.title} (sunucu)>"

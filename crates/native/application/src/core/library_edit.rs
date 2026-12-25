@@ -1,4 +1,4 @@
-//! `cad.library.edit` v1 (docs/adr/0314 §3; plan/cad.md CAD-STYLE-14): the project's style library through a
+//! `cad.library.edit` v1 (docs/adr/0314 §3): the project's style library through a
 //! command: items created, updated, copied, renamed, moved and removed, a `.kstil` file's items taken in and given
 //! out, a symbol given to objects or a layer. The library is a project part outside the undo steps (an edit,
 //! docs/adr/0092); giving a symbol is one undo step through `cad.entities.set` (“Sembol ata”) or
@@ -7,7 +7,7 @@
 //! `fixtures/commands/v1/cad.library.edit.json` (`scripts/fixtures/library_command_cases.py`).
 
 use kentos_commands::{
-    CommandResult, Entity, LayerNode, LayersRenderer, LibraryConflict, LibraryEdit, LibraryEdited,
+    CommandResult, Entity, LayerNode, LibraryConflict, LibraryEdit, LibraryEdited,
     LibraryOperation, ProjectStyles,
 };
 use kentos_domain::Document;
@@ -165,13 +165,11 @@ fn needs(input: &LibraryEdit) -> Result<(), Stop> {
             "Alınacak .kstil dosyasının metnini verin (kstil).".into(),
             "kstil",
         )),
-        Op::Assign if input.uids.as_ref().is_none_or(Vec::is_empty) && input.layer.is_none() => {
-            Err(fail(
-                codes::NO_TARGETS,
-                "Sembolün verileceği nesneleri (uids) ya da katmanı (layer) verin.".into(),
-                "uids",
-            ))
-        }
+        Op::Assign if input.uids.as_ref().is_none_or(Vec::is_empty) => Err(fail(
+            codes::NO_TARGETS,
+            "Sembolün verileceği nesneleri verin (uids).".into(),
+            "uids",
+        )),
         _ => Ok(()),
     }
 }
@@ -190,7 +188,6 @@ fn edited(doc: &Document, input: &LibraryEdit) -> Result<(StyleLibrary, LibraryE
         removed: Vec::new(),
         kstil: None,
         objects: Vec::new(),
-        layer: None,
         revision: doc.revision().to_string(),
     };
     let id = input.id.clone().unwrap_or_default();
@@ -460,19 +457,6 @@ fn edited(doc: &Document, input: &LibraryEdit) -> Result<(StyleLibrary, LibraryE
     Ok((lib, out))
 }
 
-/// The layer's renderer with the symbol in its single renderer's slot of the symbol's kind.
-fn single_with(old: Option<&Value>, slot: &str, id: &str) -> Value {
-    let mut renderer = match old {
-        Some(r) if r.get("type").and_then(Value::as_str) == Some("single") => r.clone(),
-        _ => json!({ "type": "single", "symbols": {} }),
-    };
-    if !renderer.get("symbols").is_some_and(Value::is_object) {
-        renderer["symbols"] = json!({});
-    }
-    renderer["symbols"][slot] = json!({ "ref": id });
-    renderer
-}
-
 pub fn validate(cx: &ExecutionContext<'_>, input: &LibraryEdit) -> CommandResult<()> {
     checks::passed(edited(cx.doc, input))
 }
@@ -514,12 +498,6 @@ fn write(cx: &mut ExecutionContext<'_>, input: LibraryEdit) -> CommandResult<Lib
     let mut warnings = Vec::new();
     if input.operation == LibraryOperation::Assign {
         let id = input.id.clone().unwrap_or_default();
-        let slot = lib
-            .symbol(&id)
-            .and_then(|s| s.get("type"))
-            .and_then(Value::as_str)
-            .unwrap_or("marker")
-            .to_owned();
         if let Some(uids) = input.uids.clone().filter(|u| !u.is_empty()) {
             let set = serde_json::from_value(
                 json!({ "uids": uids, "symbol": id, "operation": "symbol" }),
@@ -543,32 +521,7 @@ fn write(cx: &mut ExecutionContext<'_>, input: LibraryEdit) -> CommandResult<Lib
                 other => return crate::trim::relay(other),
             }
         }
-        if let Some(layer) = input.layer.clone() {
-            let old = find(cx.doc.layers().nodes(), &layer).and_then(|n| n.style.renderer.clone());
-            let renderer = single_with(old.as_ref(), &slot, &id);
-            let rendered = crate::layers_renderer::execute(
-                cx,
-                LayersRenderer {
-                    layer: layer.clone(),
-                    renderer: Some(renderer),
-                    expected_revision: None,
-                },
-            );
-            match rendered {
-                CommandResult::Completed { warnings: w, .. } => {
-                    out.layer = Some(layer);
-                    warnings.extend(w);
-                }
-                CommandResult::Failed { mut error } => {
-                    if error.path.as_deref() == Some("layer") || error.path.is_none() {
-                        error.path = Some("layer".into());
-                    }
-                    return CommandResult::Failed { error };
-                }
-                other => return crate::trim::relay(other),
-            }
-        }
-        out.changed = !out.objects.is_empty() || out.layer.is_some();
+        out.changed = !out.objects.is_empty();
     } else {
         let styles = styles_of(&lib);
         if styles != *cx.doc.styles() {
@@ -581,14 +534,4 @@ fn write(cx: &mut ExecutionContext<'_>, input: LibraryEdit) -> CommandResult<Lib
         output: out,
         warnings,
     }
-}
-
-fn find<'a>(nodes: &'a [LayerNode], id: &str) -> Option<&'a LayerNode> {
-    nodes.iter().find_map(|n| {
-        if n.id == id {
-            Some(n)
-        } else {
-            find(&n.children, id)
-        }
-    })
 }

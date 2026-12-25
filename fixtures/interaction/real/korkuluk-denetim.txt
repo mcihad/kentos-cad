@@ -1,4 +1,4 @@
-# M45 2. bölüm (docs/adr/8045 §4), on fixtures/arch/v1/facade-building.kcad (--modul mimari): 1. kat; Denetim ›
+# M45 2. bölüm (docs/adr/8045 §4), on fixtures/arch/v1/facade-building.kcad: 1. kat; Denetim ›
 # Mevzuat says the stair void's 4.47 m without a railing (PAİY 38/1); Korkuluk Boşluktan in the void; Denetle again: the
 # finding is gone.
 fit KentOS Mimari — Görünüş binası

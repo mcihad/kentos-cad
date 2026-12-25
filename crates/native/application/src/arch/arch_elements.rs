@@ -1,7 +1,6 @@
 //! `cad.grids.create`, `cad.columns.create`, `cad.stairs.create`, `cad.ramps.create`, `cad.railings.create` (docs/adr/8045
 //! §3) and `cad.beams.create` (docs/adr/8041
-//! §1) v1 (docs/adr/0343 §4, plan/cad.md
-//! `CAD-ARCH-31`–`36`): grids, columns, stairs and ramps on a named layer, each call one undo step named for its kind
+//! §1) v1 (docs/adr/0343 §4): grids, columns, stairs and ramps on a named layer, each call one undo step named for its kind
 //! (“Aks”, “Kolon”, “Merdiven”, “Rampa”). The tools preview the plan's objects and write through `execute`; Python and
 //! an agent give the same points and values and get the same objects. The shared cases are
 //! `fixtures/commands/v1/cad.{grids,columns,stairs,ramps}.create.json`.
@@ -943,7 +942,7 @@ pub fn arch_of(e: &Entity) -> Option<&ArchInfo> {
 #[path = "masses.rs"]
 mod masses;
 
-// Parts of this file in their own files (plan/bakim.md BK-40), at their old paths.
+// Parts of this file in their own files, at their old paths.
 #[path = "arch_elements/grids.rs"]
 mod grids;
 use grids::*;

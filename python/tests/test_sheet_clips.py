@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[2]
 DATA=json.loads((ROOT/'fixtures/sheet/v1/viewport-clips.json').read_text())['cases']
 VALID=[c for c in DATA if 'error' not in c['expected']]
 def make(case):
-    doc=cad.Document.new('Kırpma',workspace='cad',drawing_unit='mm')
+    doc=cad.Document.new('Kırpma',drawing_unit='mm')
     cad.sheets.edit(doc,ops=[dict(op='addSheet',sheet=case['sheet'])]);return doc
 
 class SheetClips(unittest.TestCase):
@@ -66,7 +66,7 @@ class SheetClips(unittest.TestCase):
                         warnings.simplefilter('ignore',cad.CommandWarning)
                         if kind=='dwg':
                             path=Path(folder)/'clip.dwg';cad.file.export.dwg(doc,path=str(path),version=cad.DwgVersion.AC1032)
-                        reopened=cad.Document.new('Oku',workspace='cad');getattr(cad.file.import_,kind)(reopened,path=str(path))
+                        reopened=cad.Document.new('Oku');getattr(cad.file.import_,kind)(reopened,path=str(path))
                     items=cad.sheets.set(reopened,details=True).book.to_json()['sheets'][0]['items'];self.assertEqual(len(items),1)
                     self.assertEqual(items[0]['kind']['clip']['points'],expected_points)
                     self.assertEqual(items[0]['kind'].get('framePlot',True),case['expected']['framePlot'])
@@ -74,8 +74,8 @@ class SheetClips(unittest.TestCase):
     def test_actual_pdf_pixels_keep_concave_void_and_triangle_outside_empty(self):
         for name in ['Triangle','Concave L']:
             case=next(c for c in VALID if c['name']==name);doc=make(case);cad.sheets.edit(doc,ops=[case['operation']])
-            cad.layers.renderer(doc,layer=doc.active_layer,renderer={'type':'single','symbols':{'fill':{'type':'fill','layers':[{'id':'red','type':'simpleFill','color':'#ff0000'}]}}})
             cad.polygon.create(doc,layer_id=doc.active_layer,pts=[(-10,-10),(10,-10),(10,10),(-10,10)])
+            cad.entities.hatch(doc,layer_id=doc.active_layer,pattern=cad.HatchPatternSpec(name='Dolu'),color='#ff0000',region=cad.PointHatchRegion(at=cad.Vec2(0,0)))
             with self.subTest(shape=name),tempfile.TemporaryDirectory() as folder:
                 pdf=Path(folder)/'clip.pdf';prefix=Path(folder)/'clip';doc.export_pdf(pdf)
                 subprocess.run(['pdftoppm','-r','127','-singlefile',str(pdf),str(prefix)],check=True,capture_output=True)
@@ -87,4 +87,5 @@ class SheetClips(unittest.TestCase):
                     if name=='Concave L' and (abs(x-.4)<.02 or abs(y-.6)<.02):continue
                     px=int((f['left']+x*f['width'])*.005);py=int((f['top']+y*f['height'])*.005)
                     at=(py*width+px)*3;r,g,b=pixels[at:at+3]
-                    self.assertEqual(r>220 and g<60 and b<60,inside,f'{name}: {x},{y}, pixel={r,g,b}')
+                    # A solid hatch prints its red over the white paper at the drawing's fill opacity; outside is bare paper.
+                    self.assertEqual(r>220 and g<170 and b<170,inside,f'{name}: {x},{y}, pixel={r,g,b}')

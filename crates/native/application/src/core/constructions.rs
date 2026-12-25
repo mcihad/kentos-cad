@@ -17,7 +17,7 @@ use kentos_geometry_core::geometry::dist;
 use kentos_geometry_core::tools::construct::{Between, bearing_bearing, points_between};
 use kentos_geometry_core::tools::drawing::{radial_point, xline_direction, xline_offset};
 use kentos_geometry_core::tools::drawing_extras::{
-    Round, chosen_tangent, common_tangents, fourth_corner, range_rings,
+    Round, chosen_tangent, common_tangents, fourth_corner,
 };
 use kentos_geometry_core::vec2::Vec2;
 
@@ -326,54 +326,6 @@ fn objects(c: &Construction) -> Result<(Vec<EntityGeometry>, Option<CreateOperat
                 dot(d)
             };
             Ok((vec![g], Some(CreateOperation::FourthCorner)))
-        }
-        Construction::RangeRings {
-            centre,
-            spacing,
-            count,
-            rays,
-        } => {
-            let c = point(*centre, "Merkezin", &at("centre"))?;
-            let s = number(*spacing, "Aralık", &at("spacing"))?;
-            if s <= 0.0 {
-                return Err(refuse(
-                    codes::INVALID_DISTANCE,
-                    "Halkaların aralığı sıfırdan büyük olmalı.",
-                    &at("spacing"),
-                ));
-            }
-            if !(1..=100).contains(count) {
-                return Err(refuse(
-                    codes::INVALID_COUNT,
-                    "Halka sayısı 1 ile 100 arasında olmalı.",
-                    &at("count"),
-                ));
-            }
-            if *rays > 360 {
-                return Err(refuse(
-                    codes::INVALID_COUNT,
-                    "Işın sayısı 0 ile 360 arasında olmalı.",
-                    &at("rays"),
-                ));
-            }
-            let rings = range_rings(c, s, *count, *rays).ok_or_else(|| {
-                refuse(
-                    codes::INVALID_COUNT,
-                    "Halka sayısı 1 ile 100 arasında olmalı.",
-                    &at("count"),
-                )
-            })?;
-            let mut out: Vec<EntityGeometry> = rings
-                .radii
-                .iter()
-                .map(|r| EntityGeometry::Circle {
-                    c: w(c),
-                    r: *r,
-                    z: None,
-                })
-                .collect();
-            out.extend(rings.rays.iter().map(|end| line(c, *end)));
-            Ok((out, Some(CreateOperation::RangeRings)))
         }
         Construction::PointsBetween {
             a,

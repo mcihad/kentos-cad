@@ -1,5 +1,4 @@
-//! A template's questions (design §12, “kullanırken sorulacaklar”; the web's
-//! `TemplateQuestions`): asked before a sheet is made from a template (Kullan
+//! A template's questions (design §12, “kullanırken sorulacaklar”): asked before a sheet is made from a template (Kullan
 //! in the gallery, Yeni pafta), one field per question of its kind — a line,
 //! several lines when the template's value has them, a number, a date,
 //! yes/no — filled with the template's own value. What is left empty is
@@ -23,7 +22,6 @@ use crate::designer::{Designer, Dialog as Window, Effect};
 use crate::message::Message;
 use crate::variables::{shown, value_of};
 
-/// The web's words (`QUESTION_TEXTS`).
 pub mod texts {
     pub const TITLE: &str = "Paftanın bilgileri";
     pub fn intro(name: &str) -> String {

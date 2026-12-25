@@ -25,7 +25,7 @@ fn array_schema_plan_write_undo_and_number_conflict_use_the_real_host() {
         .unwrap();
     assert!(tool["inputSchema"]["$defs"]["OpeningArrayLayout"].is_object());
     assert!(tool["inputSchema"]["$defs"]["OpeningArrayNumbering"].is_object());
-    let d = call(&mut s, "drawing.new", json!({"workspace":"cad"}));
+    let d = call(&mut s, "drawing.new", json!({}));
     let drawing = d["structuredContent"]["drawing"].clone();
     let layer = d["structuredContent"]["summary"]["activeLayer"].clone();
     let host = call(&mut s,"cad.walls.create",json!({"drawing":drawing,"layerId":layer,"walls":[{"pts":[{"x":0,"y":0},{"x":20,"y":0}],"width":0.2,"closed":false}]}))["structuredContent"]["output"]["uids"][0].clone();

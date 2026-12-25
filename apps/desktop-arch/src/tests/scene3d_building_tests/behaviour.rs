@@ -9,7 +9,7 @@ fn the_section_building_shows_the_bodies_its_ifc_file_holds() {
     // Beside the plan, in a window of its own (scene3d_view.rs): nothing over the drawing.
     assert!(app.dialog.is_none() && app.surface_wanted(crate::windows::Surface::Scene3d));
     let w = app.scene3d_window.as_ref().expect("the window");
-    let b = w.building.as_ref().expect("a building");
+    let b = &w.building;
     let (bodies, rooms, zones, storeys) = (
         b.bodies(),
         b.with_body_of("IfcSpace"),
@@ -41,7 +41,7 @@ fn the_section_building_shows_the_bodies_its_ifc_file_holds() {
     let b = app
         .scene3d_window
         .as_ref()
-        .and_then(|w| w.building.as_ref())
+        .map(|w| &w.building)
         .expect("a building");
     assert!(!b.viewer.rows().is_empty(), "the tree");
     assert!(
@@ -69,15 +69,6 @@ fn the_section_building_shows_the_bodies_its_ifc_file_holds() {
             .scene_sources(),
         all
     );
-    // The building is seen as it is: no vertical exaggeration.
-    assert_eq!(
-        app.scene3d_window
-            .as_ref()
-            .expect("the window")
-            .exaggeration()
-            .factor,
-        1.0
-    );
 }
 
 #[test]
@@ -100,18 +91,11 @@ fn a_click_on_a_wall_selects_it_in_the_plan_and_the_plan_s_selection_shows_in_3d
     );
     let w = app.scene3d_window.as_ref().expect("the window");
     assert_eq!(w.parts_of(&wall), vec![SELECTED], "the wall drawn selected");
-    let v = w
-        .building
-        .as_ref()
-        .and_then(|b| b.viewer.view())
-        .expect("the model shown");
+    let v = w.building.viewer.view().expect("the model shown");
     let chosen = v.selected().expect("chosen in the viewer");
     assert_eq!(v.input().objects[chosen].class, "IfcWall");
     assert!(
-        w.building
-            .as_ref()
-            .and_then(|b| b.viewer.details())
-            .is_some(),
+        w.building.viewer.details().is_some(),
         "its details read from the model"
     );
     // The sky empties the selection, as a click on nothing in the plan does.
@@ -160,8 +144,6 @@ fn a_click_on_a_wall_selects_it_in_the_plan_and_the_plan_s_selection_shows_in_3d
         .as_ref()
         .expect("the window")
         .building
-        .as_ref()
-        .expect("a building")
         .bodies();
     let doc = &mut app.document.as_mut().expect("the building").model;
     let answer = kentos_native_application::registry::run(
@@ -174,10 +156,7 @@ fn a_click_on_a_wall_selects_it_in_the_plan_and_the_plan_s_selection_shows_in_3d
     assert_eq!(answer["status"], "completed", "{answer}");
     send(&mut app, W::Fit);
     let w = app.scene3d_window.as_ref().expect("the window");
-    assert_eq!(
-        w.building.as_ref().expect("a building").bodies(),
-        before - 1
-    );
+    assert_eq!(w.building.bodies(), before - 1);
     assert!(w.parts_of(&wall).is_empty(), "the wall is gone from 3D");
 }
 
@@ -202,7 +181,7 @@ fn an_edit_makes_the_model_again_and_the_view_stays() {
         let b = app
             .scene3d_window
             .as_ref()
-            .and_then(|w| w.building.as_ref())
+            .map(|w| &w.building)
             .expect("a building");
         (
             b.viewer.orbit,
@@ -240,7 +219,7 @@ fn an_edit_makes_the_model_again_and_the_view_stays() {
     let b = app
         .scene3d_window
         .as_ref()
-        .and_then(|w| w.building.as_ref())
+        .map(|w| &w.building)
         .expect("a building");
     assert_eq!(b.bodies(), before.4 - 1, "made again from the drawing");
     assert_eq!(b.viewer.orbit, before.0, "the camera stays");
@@ -279,7 +258,7 @@ fn the_sun_lights_the_building_by_the_shadow_tool_s_place_and_steps_its_hours() 
         let b = app
             .scene3d_window
             .as_ref()
-            .and_then(|w| w.building.as_ref())
+            .map(|w| &w.building)
             .expect("a building");
         (b.sun, b.viewer.sun)
     };
@@ -359,7 +338,7 @@ fn masses_open_in_3d_each_a_body_and_join_a_building_s_bodies_outside_its_ifc_fi
     let b = app
         .scene3d_window
         .as_ref()
-        .and_then(|w| w.building.as_ref())
+        .map(|w| &w.building)
         .expect("masses alone are a model to look at");
     let input = b.viewer.view().expect("shown").input();
     let masses: Vec<_> = input
@@ -441,7 +420,7 @@ fn masses_open_in_3d_each_a_body_and_join_a_building_s_bodies_outside_its_ifc_fi
     let b = app
         .scene3d_window
         .as_ref()
-        .and_then(|w| w.building.as_ref())
+        .map(|w| &w.building)
         .expect("a building");
     let input = b.viewer.view().expect("shown").input();
     let bounds = |of: Category| {
@@ -515,7 +494,7 @@ fn two_rooms_of_one_storey_that_share_ground_are_found_and_red_in_3d() {
     let w = app.scene3d_window.as_ref().expect("the window");
     assert_eq!(w.parts_of(&first), vec![FOUND_ROOM]);
     assert_eq!(w.parts_of(&square), vec![FOUND_ROOM]);
-    let b = w.building.as_ref().expect("a building");
+    let b = &w.building;
     assert!(b.legend().iter().any(|(name, _)| *name == "Bulgulu mahal"));
     assert!(
         !w.scene_parts().contains(&FOUND),
@@ -546,7 +525,7 @@ fn aksonometri_turns_the_camera_and_paftaya_koy_asks_for_a_sheet_in_front() {
     let b = app
         .scene3d_window
         .as_ref()
-        .and_then(|w| w.building.as_ref())
+        .map(|w| &w.building)
         .expect("a building");
     assert!(matches!(
         b.viewer.camera().projection,

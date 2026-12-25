@@ -77,7 +77,6 @@ pub mod search;
 pub mod selecting;
 pub(crate) mod selection_chip;
 pub(crate) mod selection_commands;
-pub(crate) mod selection_roles;
 pub(crate) mod sheet_book;
 pub(crate) mod sheet_details_window;
 pub(crate) mod sheet_model;

@@ -1,4 +1,4 @@
-//! Kesit, Görünüş, Detay, Döşeme deseni and Tavan ızgarası (docs/adr/0345 §5, plan/cad.md `CAD-ARCH-37`–`40`). The
+//! Kesit, Görünüş, Detay, Döşeme deseni and Tavan ızgarası (docs/adr/0345 §5). The
 //! tools say what was clicked and chosen; `cad.viewmarks.create` and `cad.spaces.finish` compute and write, one undo
 //! step each, and their plan is the preview.
 //!

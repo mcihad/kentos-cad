@@ -143,13 +143,8 @@ impl App {
     /// What the drawing area is drawn on.
     pub fn canvas(&self) -> Canvas {
         match self.backdrop {
-            // A CAD project's drawing is dark whatever the theme (docs/adr/0165 §5).
-            Backdrop::ByType
-                if self.work_mode() == kentos_commands::Workspace::Cad
-                    && self.mode == Mode::Light =>
-            {
-                Canvas::Slate
-            }
+            // The drawing is dark whatever the theme (docs/adr/0165 §5).
+            Backdrop::ByType if self.mode == Mode::Light => Canvas::Slate,
             Backdrop::ByType | Backdrop::Theme => Canvas::from(self.mode),
             Backdrop::Slate => Canvas::Slate,
             Backdrop::Black => Canvas::Black,
@@ -174,7 +169,6 @@ pub(crate) mod tests {
     use kentos_ui::theme::{Accent, Mode};
     use serde_json::Value;
 
-    use super::Backdrop;
     use crate::app::{App, Message};
     use crate::files_testing::app_with_drawing;
     use crate::viewport::Canvas;
@@ -217,35 +211,6 @@ pub(crate) mod tests {
         );
         choose(&mut app, "appearance.uiFont", Value::from("jakarta"));
         assert_eq!(typography::current(), Typography::DEFAULT);
-    }
-
-    /// “Türe göre”, the default (docs/adr/0165 §5): a CAD project's drawing is
-    /// dark whatever the theme, a CBS project's the theme's own.
-    #[test]
-    fn the_drawing_ground_follows_the_projects_type() {
-        let mut app = app_with_drawing();
-        assert_eq!(app.backdrop, Backdrop::ByType);
-        app.set_theme(Mode::Light);
-        assert_eq!(app.canvas(), Canvas::Paper, "a CBS project: the theme's");
-        app.choose_mode("workspace.cad");
-        assert_eq!(
-            app.canvas(),
-            Canvas::Slate,
-            "a CAD project: slate on a light theme"
-        );
-        app.set_theme(Mode::Night);
-        assert_eq!(app.canvas(), Canvas::Night, "and a dark theme's own");
-        app.set_theme(Mode::Light);
-        choose(
-            &mut app,
-            "appearance.drawingBackground",
-            Value::from("theme"),
-        );
-        assert_eq!(
-            app.canvas(),
-            Canvas::Paper,
-            "Temaya uy: the theme's whatever the type"
-        );
     }
 
     #[test]

@@ -1,4 +1,4 @@
-//! The selection as one explicit query (docs/adr/0275; plan/cad.md CAD-INPUT-11): a window, a crossing box, a
+//! The selection as one explicit query (docs/adr/0275): a window, a crossing box, a
 //! fence, a polygon, a circle, the closed shapes around a point, a click's candidates, every object, objects given
 //! (Önceki seçim is the list the caller kept), their inverse, the objects like given ones; with the selection
 //! filter's kinds and a list of layers. Every selection tool asks it, and Python and an agent ask the same. It reads
@@ -66,7 +66,7 @@ impl Default for SimilarCriteria {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum SelectRegion {
-    /// Refine a geometric/list scope with CAD properties and the existing expression language.
+    /// Refine a geometric/list scope with CAD properties.
     /// Targets are drawing objects (inserts, not their definition members). Filters cannot be nested.
     Properties {
         source: Box<SelectRegion>,
@@ -144,15 +144,14 @@ pub enum SelectRegion {
     },
 }
 
-/// All present criteria must match. Heights are real model metres; expression readings
-/// use the project's drawing unit, just as layer filters do. No drawing or selection is written.
+/// All present criteria must match. Heights are real model metres. No drawing or selection is written.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SelectProperties {
     /// Optional picked block-piece path (zero-based definition indexes, as cad.entities.pick returns).
     /// Colour criteria inspect that piece through each placement; the result is the owning insert UID.
-    /// Never edits a definition. Height/expression criteria cannot be combined with this path.
+    /// Never edits a definition. Height criteria cannot be combined with this path.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "index")))]
     pub block_path: Vec<u32>,
@@ -168,8 +167,6 @@ pub struct SelectProperties {
     /// CAD paint after layer inheritance, before theme palette conversion. This is not a GIS thematic pixel colour.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub displayed_color: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub expression: Option<String>,
 }
 
 /// A kind the selection filter holds (docs/adr/0187 §5): a NURBS curve is an Eğri (`spline`).
@@ -402,83 +399,6 @@ pub struct PickedEntity {
 pub struct EntitiesPicked {
     pub picks: Vec<PickedEntity>,
     pub left_out: SelectLeftOut,
-    /// The document's revision the objects were read at, as decimal text.
-    #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
-    pub revision: String,
-}
-
-/// The standard relations between objects (docs/adr/0501).
-pub const CAD_ENTITIES_RELATE: &str = "cad.entities.relate";
-pub const CAD_ENTITIES_RELATE_VERSION: u32 = 1;
-
-/// At most this many pairs of `a` and `b` (docs/adr/0501 §3).
-pub const MAX_RELATE_PAIRS: usize = 1_000_000;
-
-/// A predicate of the standard profile (OGC SFA 1.2.1 §6.1.15.3, as PostGIS reads it); not Konuma göre seç's
-/// relations, which allow 1 mm.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase")]
-pub enum RelatePredicate {
-    Intersects,
-    Disjoint,
-    Contains,
-    Within,
-    Covers,
-    CoveredBy,
-    Touches,
-    Crosses,
-    Overlaps,
-    Equals,
-}
-
-/// Input of `cad.entities.relate` v1 (docs/adr/0501): how each object of `a` stands to each of `b` by the standard
-/// DE-9IM profile, exact up to the floating point. With `predicate` or `pattern` (a nine-letter `ST_Relate` pattern of
-/// `T`, `F`, `*`, `0`, `1`, `2`) only the pairs it holds for are answered; with neither, every pair and its matrix. An
-/// object is read as a query reads it: its areas with their holes (arcs exact), its open paths or its points; Z is not
-/// read. Hidden and locked objects are read as well: the ids are given.
-///
-/// Refusals (`CommandError.code`), in this order: `no_objects` (`a` or `b` empty), `invalid_input` (both `predicate`
-/// and `pattern`), `invalid_pattern` (`pattern`), `entity_not_found` (an id the drawing lacks), `too_many_pairs` (more
-/// than 1 000 000 pairs).
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase")]
-pub struct EntitiesRelate {
-    /// The objects related, by their lasting ids.
-    #[cfg_attr(feature = "schema", schemars(inner(regex(pattern = UID_TEXT))))]
-    pub a: Vec<String>,
-    /// The objects they are related to.
-    #[cfg_attr(feature = "schema", schemars(inner(regex(pattern = UID_TEXT))))]
-    pub b: Vec<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub predicate: Option<RelatePredicate>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub pattern: Option<String>,
-}
-
-/// A pair and its matrix.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase")]
-pub struct RelatedPair {
-    #[cfg_attr(feature = "schema", schemars(regex(pattern = UID_TEXT)))]
-    pub a: String,
-    #[cfg_attr(feature = "schema", schemars(regex(pattern = UID_TEXT)))]
-    pub b: String,
-    /// The DE-9IM matrix as `ST_Relate` writes it (`F`, `0`, `1`, `2`; II, IB, IE, BI, BB, BE, EI, EB, EE).
-    pub matrix: String,
-}
-
-/// Output of `cad.entities.relate` v1, and its plan: the pairs in `a`'s then `b`'s order, the objects the profile
-/// does not read (a construction line, a ray), the revision.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase")]
-pub struct EntitiesRelated {
-    pub pairs: Vec<RelatedPair>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub unread: Vec<String>,
     /// The document's revision the objects were read at, as decimal text.
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub revision: String,

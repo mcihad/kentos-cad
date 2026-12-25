@@ -1,5 +1,5 @@
 //! The semantic fillet and chamfer commands of the product command catalog
-//! (docs/adr/0250; plan/cad.md CAD-CMD-04): a corner rounded with a radius
+//! (docs/adr/0250): a corner rounded with a radius
 //! (Köşe yuvarla) or cut with two distances (Pah), named by what it is: a
 //! path's vertex, two lines each keeping the side it was picked on, or every
 //! corner of paths (Tüm köşeleri yuvarla, Tüm köşelere pah).

@@ -1,13 +1,13 @@
 """The shared cases of the drawing extras (docs/adr/0197): the common tangents
 of two circles or arcs and the one the clicks choose, a parallelogram's fourth
-corner, range rings and their rays.
+corner.
 
     python3 scripts/fixtures/drawing_extras_cases.py           # writes the file
     python3 scripts/fixtures/drawing_extras_cases.py --check   # writes nothing; compares
 
 Writes fixtures/drawing-extras/v1/cases.json. The rules are written here from the ADR on their own, not from an
 implementation's output; the geometry core (crates/shared/geometry-core, `tools::drawing_extras`, on every platform:
-`commonTangents`, `chosenTangent`, `fourthCorner`, `rangeRings`) is held to them within 1e-9.
+`commonTangents`, `chosenTangent`, `fourthCorner`) is held to them within 1e-9.
 
 - Two circles: centres C1, C2, radii r1, r2, d = |C2 − C1|, u = (C2 − C1)/d,
   n = (−u.y, u.x). Outer tangents when d > |r1 − r2|: c = (r1 − r2)/d, for
@@ -20,8 +20,6 @@ implementation's output; the geometry core (crates/shared/geometry-core, `tools:
 - The one chosen for clicks P1 (on the first) and P2 (on the second): the
   least |P1 − A| + |P2 − B|, the first in order on a tie.
 - Fourth corner: D = A + C − B.
-- Range rings: radii k·s for k = 1 … n; ray j ends at M + n·s·(sin θ, cos θ),
-  θ = 2π·j/m, j = 0 … m − 1.
 """
 import json
 import math
@@ -81,15 +79,6 @@ def chosen(sols, p1, p2):
     return best[1] if best else None
 
 
-def rings(m, s, n, rays):
-    radii = [k * s for k in range(1, n + 1)]
-    ends = []
-    for j in range(rays):
-        t = 2 * math.pi * j / rays
-        ends.append(P(m[0] + n * s * math.sin(t), m[1] + n * s * math.cos(t)))
-    return {"radii": radii, "rays": ends}
-
-
 def circle(c, r):
     return {"kind": "circle", "c": P(*c), "r": r}
 
@@ -123,11 +112,6 @@ FOURTH = [
     ("uzak", P(487000.125, 4420000.5), P(487020.25, 4420003.75), P(487018.5, 4420021.125)),
 ]
 
-RINGS = [
-    ("beş-halka", (0, 0), 10, 5, 0),
-    ("ışınlı", (487000, 4420000), 25, 4, 8),
-    ("tek-halka-üç-ışın", (5, -3), 7.5, 1, 3),
-]
 
 
 def centre(e):
@@ -149,7 +133,6 @@ def build():
         sols = tangents(centre(a), a["r"], centre(b), b["r"], span(a), span(b))
         choice_cases.append({"name": n, "first": a, "second": b, "p1": P(*p1), "p2": P(*p2), "want": chosen(sols, p1, p2)})
     fourth_cases = [{"name": n, "a": a, "b": b, "c": c, "want": P(a["x"] + c["x"] - b["x"], a["y"] + c["y"] - b["y"])} for n, a, b, c in FOURTH]
-    ring_cases = [{"name": n, "center": P(*m), "spacing": s, "count": k, "rays": r, "want": rings(m, s, k, r)} for n, m, s, k, r in RINGS]
     return {
         "format": "kentos.drawing-extras-cases",
         "version": 1,
@@ -159,7 +142,6 @@ def build():
         "tangents": tangent_cases,
         "choices": choice_cases,
         "fourth": fourth_cases,
-        "rings": ring_cases,
     }
 
 

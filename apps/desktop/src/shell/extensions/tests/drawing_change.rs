@@ -15,7 +15,6 @@ const TITLE: &str = "MEBİS katmanlarını kur";
 /// The app with a drawing and MEBİS installed, its command running; the runner's generation and the run's id.
 fn running(root: &std::path::Path) -> (App, u64, u64) {
     let mut gis = crate::files_testing::app_with_drawing();
-    gis.program = Some(Module::Gis);
     gis.extensions = Extensions::open(root, false).0;
     gis.extensions_changed();
     install(

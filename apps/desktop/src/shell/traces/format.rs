@@ -56,17 +56,6 @@ pub struct DraftSpec {
     pub(super) polar: bool,
     #[serde(default)]
     pub(super) tracking: bool,
-    /// Topological editing and its Noktalar da (docs/adr/0160).
-    #[serde(default)]
-    pub(super) topology: bool,
-    #[serde(default)]
-    pub(super) topology_points: bool,
-    /// The overlap control's mode (`allow`, `layer`, `layers`) and Seçili
-    /// katmanlarda önle's layers (docs/adr/0162); absent: Serbest, none.
-    #[serde(default)]
-    pub(super) overlap: Option<String>,
-    #[serde(default)]
-    pub(super) overlap_layers: Vec<String>,
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -319,19 +308,14 @@ pub struct NamedViewExpect {
     pub(super) height: f64,
 }
 
-/// Bilgi's card as a step expects it: the object, its title, its rows (“ad: değer”), its text (`null`
-/// none), its actions' names and how many attachments it has.
+/// Bilgi's card as a step expects it: the object, its title, its rows (“ad: değer”) and how
+/// many attachments it has.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct InfoCardExpect {
     pub(super) id: Option<u32>,
     pub(super) title: Option<String>,
     pub(super) rows: Option<Vec<String>>,
-    #[serde(default, deserialize_with = "present")]
-    pub(super) text: Option<Option<String>>,
-    pub(super) actions: Option<Vec<String>>,
-    /// Its actions' targets filled for the object (a broken template: why).
-    pub(super) targets: Option<Vec<String>>,
     pub(super) attachments: Option<usize>,
 }
 

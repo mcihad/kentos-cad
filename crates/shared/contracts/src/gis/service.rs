@@ -343,27 +343,6 @@ pub struct ServiceConnection {
     pub scope: Option<String>,
 }
 
-/// A connection's secrets as the device keeps them, never in a drawing:
-/// the values of its names in order, a user name and a password, a token,
-/// a client's id and secret, Google's key.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ConnectionSecret {
-    pub id: String,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub values: Vec<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub user: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub password: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub token: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub client_id: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub client_secret: Option<String>,
-}
-
 /// Why `text` is not an HTTP or HTTPS address of at most the longest
 /// length without control characters, in the commands' words; `what` names it.
 pub fn http_problem(what: &str, text: &str) -> Option<String> {
@@ -618,11 +597,6 @@ impl ServiceLayer {
         }
         None
     }
-
-    /// Its tile side, pixels.
-    pub fn tile_side(&self) -> u32 {
-        self.tile_size.unwrap_or(256)
-    }
 }
 
 impl FeatureFeed {
@@ -804,32 +778,6 @@ pub fn origin_problem(origin: &str) -> Option<String> {
     })
 }
 
-/// The origin of an address: its scheme, host and port in lower case
-/// (`https://ornek.gov.tr`, the scheme's own port left out); none for what
-/// is not an HTTP or HTTPS address.
-pub fn origin_of(url: &str) -> Option<String> {
-    let text = url.trim();
-    let colon = text.find("://")?;
-    let scheme = text[..colon].to_ascii_lowercase();
-    if scheme != "http" && scheme != "https" {
-        return None;
-    }
-    let rest = &text[colon + 3..];
-    let authority = &rest[..rest.find(['/', '?', '#']).unwrap_or(rest.len())];
-    // A user's name and password in the address are not part of its origin.
-    let authority = authority.rsplit_once('@').map_or(authority, |(_, h)| h);
-    let (host, port) = split_authority(authority)?;
-    if host.is_empty() {
-        return None;
-    }
-    let host = host.to_ascii_lowercase();
-    let default = if scheme == "https" { "443" } else { "80" };
-    Some(match port {
-        Some(p) if p != default && !p.is_empty() => format!("{scheme}://{host}:{p}"),
-        _ => format!("{scheme}://{host}"),
-    })
-}
-
 /// Why the project's connections are not ones: a connection's own rules,
 /// the most there may be, a repeated id; none when they are.
 pub fn connections_problem(list: &[ServiceConnection]) -> Option<String> {
@@ -1008,26 +956,13 @@ mod tests {
     }
 
     #[test]
-    fn origins_are_read_and_checked() {
-        assert_eq!(
-            origin_of("HTTPS://Kbs.Belediye.gov.tr:443/arcgis/rest?f=json").as_deref(),
-            Some("https://kbs.belediye.gov.tr")
-        );
-        assert_eq!(
-            origin_of("http://user:pw@10.0.0.5:8080/geoserver/wms").as_deref(),
-            Some("http://10.0.0.5:8080")
-        );
-        assert_eq!(origin_of("ftp://x"), None);
+    fn origins_are_checked() {
         assert_eq!(origin_problem("https://ornek.gov.tr"), None);
         assert_eq!(origin_problem("http://10.0.0.5:8080"), None);
         assert!(origin_problem("https://ornek.gov.tr/wms").is_some());
         assert!(origin_problem("https://Ornek.gov.tr").is_some());
         assert!(origin_problem("https://ornek.gov.tr:0").is_some());
         assert_eq!(origin_problem("http://[::1]:8080"), None);
-        assert_eq!(
-            origin_of("http://[::1]:8080/wms").as_deref(),
-            Some("http://[::1]:8080")
-        );
     }
 
     #[test]

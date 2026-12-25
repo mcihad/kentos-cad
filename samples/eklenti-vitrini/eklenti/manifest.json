@@ -23,7 +23,7 @@
   ],
   "kind": "vertical",
   "modules": [
-    "cbs"
+    "mimari"
   ],
   "runtimes": [
     "desktop",
@@ -190,14 +190,14 @@
       {
         "id": "yapi-no",
         "title": "Yapı numarası",
-        "domain": "cbs",
+        "domain": "mimari",
         "handler": "vitrin.logic:yapi_no",
         "examples": "audits/yapi-no.examples.json"
       },
       {
         "id": "parsel-cakisma",
         "title": "Parsel çakışması",
-        "domain": "cbs",
+        "domain": "mimari",
         "handler": "vitrin.logic:parsel_cakisma",
         "examples": "audits/parsel-cakisma.examples.json"
       }
@@ -253,7 +253,7 @@
       {
         "id": "vitrin",
         "label": "Vitrin",
-        "module": "cbs",
+        "module": "mimari",
         "panels": [
           {
             "label": "Komutlar",
@@ -402,7 +402,7 @@
     {
       "id": "document.write",
       "scope": "current-project",
-      "reason": "Katmanları okur, yapıları numaralar, haritada gösterilen yere yapı yazar, kendi katman şemasını kurar."
+      "reason": "Katmanları okur, yapıları numaralar, çizimde gösterilen yere yapı yazar, kendi katman şemasını kurar."
     },
     {
       "id": "processing.provider",

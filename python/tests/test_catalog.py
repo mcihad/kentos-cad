@@ -12,7 +12,7 @@ from typing import Any
 import kentos.cad as cad
 from kentos import _native
 from kentos.cad import types
-from kentos.cad._runtime import LocalCommand, ServerCommand
+from kentos.cad._runtime import LocalCommand
 
 CATALOG = json.loads(_native.catalog())
 COMMANDS = CATALOG["commands"]
@@ -47,22 +47,14 @@ class Coverage(unittest.TestCase):
             # A Python keyword gets a trailing underscore (cad.entities.break: entities.break_).
             name = parts[-1] + "_" if keyword.iskeyword(parts[-1]) else parts[-1]
             self.assertIs(getattr(obj, name), w, c["id"])
-            versions = tuple(sorted(entry["version"] for entry in COMMANDS if entry["id"] == c["id"]))
-            if len(versions) > 1:
-                self.assertEqual(c["id"], "project.changes")
-                self.assertEqual(w.version, 1)
-                self.assertEqual(w.supported_versions, versions)
-            else:
-                self.assertEqual((w.id, w.version, w.title), (c["id"], c["version"], c["title"]))
+            self.assertEqual((w.id, w.version, w.title), (c["id"], c["version"], c["title"]))
             self.assertEqual(w.input_type.__name__, c["input"]["title"])
             self.assertEqual(w.output_type.__name__, c["output"]["title"])
-            local = "desktop" in c["hosts"]
-            self.assertIsInstance(w, LocalCommand if local else ServerCommand, c["id"])
-            if local:
-                self.assertEqual(w.plan_type.__name__, c["plan"]["title"])
+            self.assertIsInstance(w, LocalCommand, c["id"])
+            self.assertEqual(w.plan_type.__name__, c["plan"]["title"])
 
-    def test_the_native_host_runs_exactly_the_local_wrappers(self) -> None:
-        local = sorted((w.id, w.version) for w in cad.COMMANDS.values() if isinstance(w, LocalCommand))
+    def test_the_native_host_runs_exactly_the_wrappers(self) -> None:
+        local = sorted((w.id, w.version) for w in cad.COMMANDS.values())
         self.assertEqual(local, sorted(_native.local_commands()))
 
     def test_every_type_of_the_catalog_is_here(self) -> None:

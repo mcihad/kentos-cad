@@ -505,7 +505,7 @@ fn default_size(tool: &str) -> (f64, f64) {
         "legend" => (50.0, 60.0),
         "scaleBar" => (60.0, 12.0),
         "northArrow" => (14.0, 20.0),
-        "table" | "attributeTable" | "coordinateList" => (90.0, 40.0),
+        "table" | "coordinateList" => (90.0, 40.0),
         "titleBlock" => (120.0, 40.0),
         "picture" => (40.0, 30.0),
         "line" => (60.0, 1.0),

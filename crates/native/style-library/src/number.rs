@@ -3,7 +3,7 @@
 /// `Number(text)`: blanks around ignored, empty text 0, decimal, `0x`/`0o`/`0b`
 /// integers and `Infinity`; anything else NaN.
 pub fn js_number(text: &str) -> f64 {
-    let t = kentos_style_core::js::text::trim(text);
+    let t = kentos_formula::text::trim(text);
     if t.is_empty() {
         return 0.0;
     }

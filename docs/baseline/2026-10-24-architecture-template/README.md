@@ -24,24 +24,24 @@ Ayrı test uygulaması ve `.run/architecture-ux03/` test kopyaları kullanıldı
 Kurtarma kopyaları Sonra ile korundu; test için geri yüklenmedi/silinmedi.
 Açık tema, 18 px yazı; 1440×900 ve 1100×650 pencere içerikleri (Retina ekranları 2×).
 
-- [Varsayılan önizleme](01-default-preview.png): m→m, 1:100→1:100 ve eklenecek
-  parça adları. [Yerel ofis seçimi](02-office-preview.png): m→cm / 1:100→1:50.
-  [Vazgeç](03-cancel-unchanged.png): aynı üç nesne, 48 m² ve 1:100.
-- [Dar önizleme](04-narrow-preview.png) ve [fareyle kaydırılmış liste](05-narrow-scroll-and-actions.png):
-  paftalar erişilir, Vazgeç/Uygula sabit görünür. [Bir tık Uygula](06-applied-keep.png):
+- Varsayılan önizleme (`01-default-preview.png`): m→m, 1:100→1:100 ve eklenecek
+  parça adları. Yerel ofis seçimi (`02-office-preview.png`): m→cm / 1:100→1:50.
+  Vazgeç (`03-cancel-unchanged.png`): aynı üç nesne, 48 m² ve 1:100.
+- Dar önizleme (`04-narrow-preview.png`) ve fareyle kaydırılmış liste (`05-narrow-scroll-and-actions.png`):
+  paftalar erişilir, Vazgeç/Uygula sabit görünür. Bir tık Uygula (`06-applied-keep.png`):
   aynı 48 m², üç yeni pafta ve 1:100.
-- [Tek geri alma](07-one-undo.png) paftaları kaldırdı; [tek yeniden yapma](08-one-redo.png)
-  geri getirdi. [İkinci önizleme](09-existing-definitions.png) bütün eklemeleri sıfır
-  gösterir. [Korunan tanımlar](10-preserved-list-before-width-fix.png).
-  İkinci uygulamadan sonra [bir geri alma](11-repeat-then-one-undo.png) yine bütün
-  paketi kaldırdı: boş history adımı eklenmedi. [Kaydet](12-saved-package.png).
+- Tek geri alma (`07-one-undo.png`) paftaları kaldırdı; tek yeniden yapma (`08-one-redo.png`)
+  geri getirdi. İkinci önizleme (`09-existing-definitions.png`) bütün eklemeleri sıfır
+  gösterir. Korunan tanımlar (`10-preserved-list-before-width-fix.png`).
+  İkinci uygulamadan sonra bir geri alma (`11-repeat-then-one-undo.png`) yine bütün
+  paketi kaldırdı: boş history adımı eklenmedi. Kaydet (`12-saved-package.png`).
 - Liste genişliğinin içeriğe göre daraldığı bu denemede görüldü ve düzeltildi.
-  [Kaydet/aç](13-reopened-package.png), [tam genişlik](14-final-full-width-preview.png)
-  ve [listenin sağ tarafından çalışan kaydırma](15-final-right-side-scroll.png).
-- Son projeksiyon düzeltmesi: [EPSG:5256, 48 m² / 1:100](16-projected-start.png);
-  [ofis önizlemesi m→m / 1:100→1:50](17-projected-office-preview.png);
-  [Uygula: aynı 48 m² / 1:50](18-projected-applied-50.png);
-  [bir geri alma: paftalar kalktı, 1:100 geri geldi](19-projected-one-undo-100.png).
+  Kaydet/aç (`13-reopened-package.png`), tam genişlik (`14-final-full-width-preview.png`)
+  ve listenin sağ tarafından çalışan kaydırma (`15-final-right-side-scroll.png`).
+- Son projeksiyon düzeltmesi: EPSG:5256, 48 m² / 1:100 (`16-projected-start.png`);
+  ofis önizlemesi m→m / 1:100→1:50 (`17-projected-office-preview.png`);
+  Uygula: aynı 48 m² / 1:50 (`18-projected-applied-50.png`);
+  bir geri alma: paftalar kalktı, 1:100 geri geldi (`19-projected-one-undo-100.png`).
 
 İlk 1–12 resimleri SHA-256 `7fd9041f7334f8f8e0fbf02fda3aa645cacc4920388bfb648facfac04ab9a2f4`,
 13–15 `ccbf0ae71564251bac25586b4e2f444ae3db3453fe9083745bdfffc5e3359695` derlemesinden.
@@ -74,7 +74,7 @@ snapshot'ını kodlayıp açar; bu kontrol yalnız ekrandaki alan metnine dayanm
   geçici `bindings/` çıktıları Git'e eklenmedi. Web UI geliştirilmedi.
 - Python: **269 geçti**, 247.238 s; dört yeni SDK testi dahil. Gerçek yerel native
   modül yeniden derlendi (`projected-python`); SDK ve Python crate clippy geçti.
-- [GPU matrisi](gpu/): **16 görüntü**, 66.63 s. Varsayılan 13 px ve 18 px, 18 px
+- GPU matrisi (`gpu/`): **16 görüntü**, 66.63 s. Varsayılan 13 px ve 18 px, 18 px
   ofis/mevcut tanım pencereleri; iki genişlik ve iki tema. Her konfigürasyon gözden
   geçirildi; son projeksiyon düzeltmesinde etkilenen dört ofis görüntüsü tekrar
   incelendi. Otomatik görüntüler yukarıdaki gerçek fare testinden ayrı kanıttır.

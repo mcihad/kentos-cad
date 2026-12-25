@@ -1,6 +1,6 @@
 # Ürün komutu fixture'ları (`kentos.command-cases` v1)
 
-TODOS.md `CMD-04..07`, [ADR 0013](../../docs/adr/0013-product-command-contract.md), [ADR 0022](../../docs/adr/0022-first-product-command.md), [ADR 0027](../../docs/adr/0027-line-and-polyline-commands.md), [ADR 0029](../../docs/adr/0029-desktop-selection-and-snap.md), [ADR 0032](../../docs/adr/0032-desktop-drawing-tools.md), [ADR 0037](../../docs/adr/0037-desktop-modify-tools.md), [ADR 0047](../../docs/adr/0047-desktop-edit-tools.md), [ADR 0057](../../docs/adr/0057-desktop-drawing-tools-3.md). Bir ürün komutunun doğrulama (`validate`), plan (`plan`) ve yürütme (`execute`) davranışını durum durum yazar: sonucun durumu, hata kodu, alan yolu, ileti ve uyarılar; yürütmeden sonra da belgenin hâli.
+TODOS.md `CMD-04..07`, [ADR 0013](../../docs/adr/komutlar.md), [ADR 0022](../../docs/adr/komutlar.md), [ADR 0027](../../docs/adr/komutlar.md), [ADR 0029](../../docs/adr/cekirdek-belge.md), [ADR 0032](../../docs/adr/cizim-araclari.md), [ADR 0037](../../docs/adr/cizim-araclari.md), [ADR 0047](../../docs/adr/cizim-araclari.md), [ADR 0057](../../docs/adr/cizim-araclari.md). Bir ürün komutunun doğrulama (`validate`), plan (`plan`) ve yürütme (`execute`) davranışını durum durum yazar: sonucun durumu, hata kodu, alan yolu, ileti ve uyarılar; yürütmeden sonra da belgenin hâli.
 
 Durumları uygulama katmanının koşucusu koşar: `crates/native/application/tests/all/fixtures/` (`kentos_domain::Document`, `cargo test -p kentos-native-application`); Python SDK'sının sınamaları aynı dosyaları kendi yolundan koşar (`pnpm py:test`). İkisi de bütün durumları geçmelidir. Kayıttaki her komutun bir dosyası vardır; her dosyada en az 20 durum bulunur.
 
@@ -72,7 +72,7 @@ Her dosyanın durum sayısı dosyanın kendisindedir (`cases`); burada yazılmaz
 
 Masaüstüne özgü dosyaların durumlarını KentOS kodu olmadan sözleşmenin ve işlemlerin tanımından şu betikler yazar (`--check` farkı arar): `edge_command_cases.py` (Buda, Uzat, Köşe yuvarla, Pah), `offset_command_cases.py`, `reshape_command_cases.py` (Esnet, Kır, Birleştir, Böl), `region_command_cases.py` (Alan oluştur, Tarama), `dimension_create_cases.py` (Ölçü ekle), `units_change_cases.py` (Birimi değiştir), `changeset_command_cases.py` (değişiklik kümesi) ve öbürlerinin kendi betikleri (`scripts/fixtures/`).
 
-**Yalnız masaüstünün durumları** `v1/desktop/`'tadır ([ADR 0207](../../docs/adr/0207-point-clouds-and-large-data.md) §10): nokta bulutunu masaüstü ekler, çizer ve işler (sahibin kararı, 8 Ekim 2026). Biçim aynıdır; masaüstünün koşucusu (`the_desktops_own_cases_match_its_handlers`) dosya başına 20 durum aramaz. Durumları KentOS kodu olmadan sözleşmenin kurallarından `scripts/fixtures/pointcloud_command_cases.py` yazar (`--check` farkı arar).
+**Yalnız masaüstünün durumları** `v1/desktop/`'tadır (ADR 0207 §10): nokta bulutunu masaüstü ekler, çizer ve işler (sahibin kararı, 8 Ekim 2026). Biçim aynıdır; masaüstünün koşucusu (`the_desktops_own_cases_match_its_handlers`) dosya başına 20 durum aramaz. Durumları KentOS kodu olmadan sözleşmenin kurallarından `scripts/fixtures/pointcloud_command_cases.py` yazar (`--check` farkı arar).
 
 | Dosya | Komut |
 |---|---|

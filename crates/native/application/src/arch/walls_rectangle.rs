@@ -1,4 +1,4 @@
-//! `cad.walls.rectangle` v1 (plan/architecture.md ARCH-DRAW-01): a sharp rectangle on an explicit
+//! `cad.walls.rectangle` v1: a sharp rectangle on an explicit
 //! inner/outer/centre reference, written as one ordinary closed wall. The shape and wall command
 //! paths are reused; the free wall, rectangle, renderer and project-unit rules are unchanged.
 
@@ -98,7 +98,6 @@ fn request(input: &WallsRectangle) -> Result<WallsCreate, Box<CommandError>> {
         attrs: None,
         label: None,
         symbol: None,
-        rules: None,
         expected_revision: None,
     };
     let (mut ring, _) = shapes::rectangle_ring(&rectangle)?;

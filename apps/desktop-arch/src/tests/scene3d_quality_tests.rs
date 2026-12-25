@@ -147,7 +147,7 @@ fn measured_roof(app: &mut App) {
     let b = app
         .scene3d_window
         .as_mut()
-        .and_then(|w| w.building.as_mut())
+        .map(|w| &mut w.building)
         .expect("a building");
     let scene = b.viewer.scene().clone();
     let mut top: Option<(f64, usize, usize)> = None;
@@ -215,7 +215,7 @@ fn probe_bodies() {
     let b = app
         .scene3d_window
         .as_ref()
-        .and_then(|w| w.building.as_ref())
+        .map(|w| &w.building)
         .expect("a building");
     let v = b.viewer.view().expect("the model");
     let input = v.input();

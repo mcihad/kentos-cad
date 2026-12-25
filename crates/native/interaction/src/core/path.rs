@@ -51,7 +51,7 @@
 //!
 //! - Mesafe ölç's Sabit ilk nokta (S) measures every new point from the first
 //!   (a ruler, rays instead of a chain): the tag and the log say
-//!   the distance and semt of each ray, and no total is said. It is offered
+//!   the distance and angle of each ray, and no total is said. It is offered
 //!   before the first point and while it is on; Yay and Uzunluk do not apply.
 //! - Alan hesapla's İçine tıkla (I) measures the region a click is inside, as
 //!   İçine tıklayarak alan finds it: the visible line work's face, closed
@@ -63,7 +63,7 @@
 //! The web's messages are kept word for word. Every calculation is the
 //! shared core's (`kentos-geometry-core`); none is written here.
 
-use kentos_commands::{ParcelsCreate, PolygonCreate, PolylineCreate, RingGeometry};
+use kentos_commands::{Coord, PolygonCreate, PolylineCreate, RingGeometry};
 use kentos_domain::Slot;
 use kentos_geometry_core::entity::polygon_ring;
 use kentos_geometry_core::geom::arc::DEFAULT_STEP;
@@ -82,13 +82,12 @@ use kentos_geometry_core::tools::drawing::{
 use kentos_geometry_core::tools::locks::square_corner;
 use kentos_geometry_core::tools::point_input::Tracking;
 use kentos_geometry_core::tools::point_text::trim_white;
-use kentos_native_application::{ExecutionContext, parcels, polygon, polyline};
+use kentos_native_application::{ExecutionContext, polygon, polyline};
 use kentos_num::{PI, hypot};
 
 use crate::Vec2;
-use crate::adjoin;
 use crate::continuation;
-use crate::draw_z::{self, Snapped, ZMode};
+use crate::draw_z;
 use crate::faces;
 use crate::format::Format;
 use crate::ground;
@@ -97,16 +96,15 @@ use crate::log::Level;
 use crate::points::{self, SAME, wire, wire_all};
 use crate::prompt::{Prompt, upper_tr};
 use crate::reshape_by;
-use crate::second::Second;
 use crate::tool::{
-    Area, Context, Flow, Label, Marker, MarkerShape, Memory, Offers, Pointer, Preview, Stroke, Tag,
-    Tone, Tool, ToolOption,
+    Area, Context, Flow, Label, Marker, MarkerShape, Memory, Pointer, Preview, Stroke, Tag, Tone,
+    Tool,
 };
 use crate::trace_work::WorkCache;
 use crate::wall;
 use kentos_geometry_core::coords::Coords;
 
-// The type's methods by topic (plan/bakim.md BK-40).
+// The type's methods by topic.
 #[path = "path/clicks.rs"]
 mod clicks;
 #[path = "path/finishing.rs"]
@@ -128,9 +126,6 @@ pub const MEASURE_LABEL: &str = "Mesafe ölç";
 /// Alan hesapla: `tool.area`.
 pub const AREA_ID: &str = "area";
 pub const AREA_LABEL: &str = "Alan hesapla";
-/// Parsel oluştur: `tool.parcel`. Its prompt names it “Parsel”, as the web's tool.
-pub const PARCEL_ID: &str = "parcel";
-pub const PARCEL_LABEL: &str = "Parsel";
 /// The layer parcels go on and are numbered by.
 pub const PARCEL_LAYER: &str = "parsel";
 /// Alan olarak çiz's undo step (docs/adr/0141).
@@ -160,10 +155,6 @@ pub enum Shape {
     MeasureLength,
     /// Alan hesapla: a closed ring measured, nothing written.
     MeasureArea,
-    /// Parsel oluştur: a closed area on the parcel layer, numbered.
-    Parcel,
-    /// Bitişik alan: an open path; the region it closes with the neighbouring areas is written.
-    Adjoin,
     /// Delik ekle: a ring cut from the area its first point is in (docs/adr/0173 §5).
     Hole,
     /// Sürdür: a path from an end of a line or a polyline, added to it (docs/adr/0173 §4).
@@ -183,8 +174,6 @@ impl Shape {
             Shape::Open => POLYLINE_ID,
             Shape::MeasureLength => MEASURE_ID,
             Shape::MeasureArea => AREA_ID,
-            Shape::Parcel => PARCEL_ID,
-            Shape::Adjoin => adjoin::ID,
             Shape::Hole => holes::ADD_ID,
             Shape::Continue => continuation::ID,
             Shape::Reshape => reshape_by::ID,
@@ -199,8 +188,6 @@ impl Shape {
             Shape::Open => POLYLINE_LABEL,
             Shape::MeasureLength => MEASURE_LABEL,
             Shape::MeasureArea => AREA_LABEL,
-            Shape::Parcel => PARCEL_LABEL,
-            Shape::Adjoin => adjoin::LABEL,
             Shape::Hole => holes::ADD_LABEL,
             Shape::Continue => continuation::LABEL,
             Shape::Reshape => reshape_by::LABEL,
@@ -213,7 +200,7 @@ impl Shape {
     fn closed(self) -> bool {
         matches!(
             self,
-            Shape::Closed | Shape::MeasureArea | Shape::Parcel | Shape::Hole | Shape::Wipeout
+            Shape::Closed | Shape::MeasureArea | Shape::Hole | Shape::Wipeout
         )
     }
 
@@ -339,15 +326,6 @@ pub struct Path {
     pressed_at: Option<[f64; 2]>,
     /// What the session remembered, as of the last call (the prompt sees no context).
     memory: Memory,
-    /// Who decides whether Çoklu çizgi's and Kapalı alan's object has Zs, as of the last call; off for the other
-    /// shapes (docs/adr/9407 decision 35).
-    z_mode: ZMode,
-    /// The Zs the shape's points snapped to.
-    snapped: Snapped,
-    /// The Z the cursor's point would take, when the object has Zs.
-    hover_z: Option<f64>,
-    /// The options the program offers, as of the last call: Genişlik is a CAD's (docs/adr/0802).
-    offers: Offers,
     /// The project's units, as of the last call (Adım boyu's value in the prompt).
     format: Format,
     /// A geographic project's system (GIS-040): Mesafe ölç and Alan hesapla measure on its ellipsoid.
@@ -363,11 +341,6 @@ pub struct Path {
     /// İzle's way from the last point to the cursor, for the preview: its two
     /// ends and the way (the preview has no context to find it).
     way: Option<(Vec2, Vec2, Traced)>,
-    /// Bitişik alan: the neighbouring areas in view, kept while the view, the drawing and the layers stand.
-    neighbours: adjoin::NeighbourCache,
-    /// Bitişik alan: the region the preview fills (the path to the cursor, or
-    /// as the last click left it when the neighbours are many).
-    region: Vec<Region>,
     /// Delik ekle: the area the ring goes into, found at its first point.
     target: Option<Slot>,
     /// Delik ekle: that area's rings (or the one a click would take), lightly filled in the preview.
@@ -425,10 +398,6 @@ impl Path {
             closing: 0.0,
             pressed_at: None,
             memory: Memory::default(),
-            z_mode: ZMode::Off,
-            snapped: Snapped::default(),
-            hover_z: None,
-            offers: Offers::ALL,
             format: Format::default(),
             geographic: None,
             inside: None,
@@ -436,8 +405,6 @@ impl Path {
             measured: None,
             work: WorkCache::default(),
             way: None,
-            neighbours: adjoin::NeighbourCache::default(),
-            region: Vec::new(),
             target: None,
             target_rings: Vec::new(),
             cont: None,
@@ -499,8 +466,6 @@ impl Path {
             level.follow_where_walls(cx.level, cx.doc);
         }
         self.memory = *cx.memory;
-        self.offers = cx.draft.offers;
-        self.z_mode = self.z_mode_now(cx);
         self.format = cx.format();
         self.geographic = matches!(self.shape, Shape::MeasureLength | Shape::MeasureArea)
             .then(|| ground::geographic_system(cx.doc.settings()))
@@ -528,10 +493,9 @@ impl Path {
             .map(|m| (m.ellipsoid_length, m.ellipsoid_area))
     }
 
-    /// Whether Çoklu çizgi offers Genişlik (docs/adr/0258): not a room's separator, nor where the program has no
-    /// polyline widths (KentOS GIS, docs/adr/0802).
+    /// Whether Çoklu çizgi offers Genişlik (docs/adr/0258): not a room's separator.
     fn takes_widths(&self) -> bool {
-        self.separator_level.is_none() && self.offers.has(ToolOption::Widths)
+        self.separator_level.is_none()
     }
 
     /// Duvar: the wall the path to the cursor would make, from the command's plan.
@@ -635,37 +599,17 @@ impl Path {
         self.shape == Shape::MeasureLength && self.memory.measure_fixed
     }
 
-    /// Who decides whether the vertices given have Zs: Z ile çiz (or the data layer) for a new path; for Sürdür and
-    /// Biçim değiştir once the object is picked, the same on its layer where it has Zs, and none where it has none
-    /// (docs/adr/9407 decision 48: an edit keeps the object's dimension); none otherwise.
-    pub(super) fn z_mode_now(&self, cx: &Context<'_>) -> ZMode {
+    /// Whether the vertices given go to an object without Zs (Sürdür and Biçim değiştir once it is picked; docs/adr/9407
+    /// decision 48: an edit keeps the object's dimension).
+    fn edits_flat(&self, cx: &Context<'_>) -> bool {
         let edited = match self.shape {
-            Shape::Open | Shape::Closed if self.separator_level.is_none() => return ZMode::of(cx),
             Shape::Continue => self.cont.as_ref().map(|t| t.slot),
             Shape::Reshape => self.reshape_target.as_ref().map(|t| t.slot),
             _ => None,
         };
-        match edited.and_then(|slot| cx.doc.get(slot)) {
-            Some(e) if kentos_native_application::elevation::has_any(e) => {
-                ZMode::on_layer(&e.base().layer_id, cx)
-            }
-            Some(_) => ZMode::Flat,
-            None => ZMode::Off,
-        }
-    }
-
-    /// İzle and Akış (docs/adr/9407 decision 48): a vertex given on the visible line work takes the line work's Z
-    /// there, where the vertices take Zs and no snap gave it one; one off it keeps none (the working elevation).
-    pub(super) fn note_traced(&mut self, pts: &[Vec2], cx: &Context<'_>) {
-        if !self.z_mode.on() {
-            return;
-        }
-        for &q in pts {
-            if self.snapped.at(q).is_none() {
-                let z = self.work.z_at(q, cx);
-                self.snapped.note(q, z);
-            }
-        }
+        edited
+            .and_then(|slot| cx.doc.get(slot))
+            .is_some_and(|e| !kentos_native_application::elevation::has_any(e))
     }
 
     /// Alan hesapla with İçine tıkla on: a click measures the region it is inside.
@@ -782,7 +726,6 @@ impl Path {
         self.width_start = None;
         self.on_point(p, cx);
         self.sync_widths(cx);
-        self.refill(false, cx);
         self.redraw_wall(cx);
     }
 
@@ -875,26 +818,6 @@ impl Path {
         }
     }
 
-    /// Bitişik alan: the region the preview fills. `live`, the path goes on
-    /// to the cursor, unless the neighbours are too many to cut through at
-    /// every move (then the region stays as the last click left it).
-    fn refill(&mut self, live: bool, cx: &Context<'_>) {
-        if self.shape != Shape::Adjoin {
-            return;
-        }
-        let (pts, bulges) = if live {
-            self.preview_path()
-        } else {
-            (self.pts.clone(), self.bulges.clone())
-        };
-        let neighbours = self.neighbours.get(cx);
-        if live && neighbours.edge_count() > adjoin::PREVIEW_EDGES {
-            return;
-        }
-        let region = adjoin::fill(neighbours, &pts, &bulges);
-        self.region = region;
-    }
-
     /// The path as the preview draws it: the points given, then İzle's way to
     /// the cursor, or the segment to it (none while a value is waited for).
     fn preview_path(&self) -> (Vec<Vec2>, Vec<f64>) {
@@ -930,12 +853,6 @@ impl Path {
     }
 }
 
-/// The perimeter of a region as İçine tıkla says it: its outer ring's and its
-/// islands', as a polygon's (`measure::polygon_perimeter`, holes included as in
-/// GIS): the region drawn with Alan olarak çiz shows the same in Öznitelikler.
-/// Mesafe ölç's and Alan hesapla's measure on the ellipsoid and on the ground
-/// (docs/adr/0171 §4a), then in the second system's plane, or why there is
-/// none, when the project has a second system (docs/adr/0167 §2).
 /// A geographic project's measure (GIS-040): its drawing is in degrees, so the path's length or the area and its
 /// perimeter are taken on the system's ellipsoid and said so, in metres; none in a projected project.
 fn measured_on_ellipsoid(rings: &[Ring], closed: bool, cx: &Context<'_>) -> Option<String> {
@@ -963,15 +880,10 @@ fn area_and_perimeter(rings: &[Ring], area: f64, perimeter: f64, cx: &Context<'_
     }
 }
 
-/// [`say_second`]'s lines as the box's rows (docs/adr/9328): the ellipsoid's and the ground's measures of a projected
-/// project with a ground height, and the second system's.
-fn second_rows(rings: &[Ring], closed: bool, cx: &Context<'_>) -> Vec<(String, String)> {
-    let f = cx.format();
-    let mut lines = ground::lines(cx.doc.settings(), rings, closed, &f);
-    if let Some(second) = Second::of(cx.doc.settings()) {
-        lines.push(second.measures_line(rings, closed, &f));
-    }
-    lines
+/// [`say_ground`]'s lines as the box's rows (docs/adr/9328): the ellipsoid's and the ground's measures of a projected
+/// project with a ground height.
+fn ground_rows(rings: &[Ring], closed: bool, cx: &Context<'_>) -> Vec<(String, String)> {
+    ground::lines(cx.doc.settings(), rings, closed, &cx.format())
         .into_iter()
         .map(|l| match l.split_once(": ") {
             Some((what, value)) => (what.to_owned(), value.to_owned()),
@@ -980,16 +892,16 @@ fn second_rows(rings: &[Ring], closed: bool, cx: &Context<'_>) -> Vec<(String, S
         .collect()
 }
 
-fn say_second(rings: &[Ring], closed: bool, cx: &mut Context<'_>) {
+/// Mesafe ölç's and Alan hesapla's measure on the ellipsoid and on the ground (docs/adr/0171 §4a), said.
+fn say_ground(rings: &[Ring], closed: bool, cx: &mut Context<'_>) {
     for line in ground::lines(cx.doc.settings(), rings, closed, &cx.format()) {
-        cx.say(Level::Info, line);
-    }
-    if let Some(second) = Second::of(cx.doc.settings()) {
-        let line = second.measures_line(rings, closed, &cx.format());
         cx.say(Level::Info, line);
     }
 }
 
+/// The perimeter of a region as İçine tıkla says it: its outer ring's and its
+/// islands', as a polygon's (`measure::polygon_perimeter`, holes included):
+/// the region drawn with Alan olarak çiz shows the same in Öznitelikler.
 fn perimeter(region: &Region) -> f64 {
     std::iter::once(&region.outer)
         .chain(&region.holes)
@@ -1043,7 +955,7 @@ impl Path {
     }
 
     /// Sabit ilk nokta: the rays from the first point, each numbered as the
-    /// log numbers it, and the cursor's own with its distance and semt.
+    /// log numbers it, and the cursor's own with its distance and angle.
     fn fixed_preview(&self, format: &Format) -> Preview {
         let Some(first) = self.pts.first().copied() else {
             return Preview::default();
@@ -1117,13 +1029,7 @@ impl Path {
 }
 
 impl Path {
-    /// Whether the step takes the points the user gives, where Z ile çiz is offered (docs/adr/9407 decision 35): the
-    /// first and the next points of straight edges, not a question for a typed value nor an arc's steps.
-    pub(super) fn z_step(&self) -> bool {
-        !(self.ask_length || self.ask_step || self.ask_width || self.arc_mode)
-    }
-
-    /// The shape's own prompt, before Z ile çiz's chip.
+    /// The shape's own prompt.
     fn shape_prompt(&self) -> Prompt {
         let label = self.label();
         let n = self.pts.len();
@@ -1135,12 +1041,6 @@ impl Path {
         }
         if let Some(ask) = self.wall_ask {
             return wall::asked(ask);
-        }
-        if n == 0 && self.shape == Shape::Adjoin {
-            return Prompt::new(
-                label,
-                "ilk noktayı komşu alanın içinde ya da sınırında belirtin",
-            );
         }
         if n == 0 && self.shape == Shape::Wipeout && self.memory.wipeout_object {
             return self.first_chips(Prompt::new(label, "maske yapılacak kapalı alana tıklayın"));
@@ -1396,24 +1296,18 @@ impl Tool for Path {
                     self.pts = vec![t.end()];
                     self.bulges.clear();
                     self.cont = Some(t);
-                    self.z_mode = self.z_mode_now(cx);
                 }
                 Err(Some(why)) => cx.say(Level::Warn, why),
                 Err(None) => {}
             }
         }
-        // Biçim değiştir: the object selected beforehand, one alone; Topoloji
-        // leaves the neighbours as they are (docs/adr/0173 §6).
+        // Biçim değiştir: the object selected beforehand, one alone.
         if self.shape == Shape::Reshape && self.reshape_target.is_none() {
-            if cx.draft.topology {
-                cx.say(Level::Info, reshape_by::TOPOLOGY);
-            }
             match (cx.selection.len(), selected) {
                 (0, _) => {}
                 (_, Some(one)) => match reshape_by::Target::of(one, cx) {
                     Ok(t) => {
                         self.reshape_target = Some(t);
-                        self.z_mode = self.z_mode_now(cx);
                     }
                     Err(Some(why)) => cx.say(Level::Warn, why),
                     Err(None) => {}
@@ -1446,13 +1340,8 @@ impl Tool for Path {
         }
     }
 
-    /// The shape's prompt with Z ile çiz's chip where the object's Zs are the user's (docs/adr/9407 decision 35).
     fn prompt(&self) -> Prompt {
-        if self.z_step() {
-            self.z_mode.chip(self.shape_prompt())
-        } else {
-            self.shape_prompt()
-        }
+        self.shape_prompt()
     }
 
     fn point_count(&self) -> usize {
@@ -1589,12 +1478,6 @@ impl Tool for Path {
         }
         let point = self.constrain(p, cx);
         self.hover = Some(point);
-        let traced = self.tracing() || self.streaming();
-        self.hover_z = self.z_mode.on().then(|| {
-            draw_z::snapped(point, p.snap, cx)
-                .or_else(|| traced.then(|| self.work.z_at(point, cx)).flatten())
-                .unwrap_or_else(|| cx.doc.settings().working_elevation())
-        });
         // Akış: the pointer leaves a vertex every step it goes, where it is.
         if self.streaming()
             && let Some(last) = self.last()
@@ -1602,7 +1485,6 @@ impl Tool for Path {
         {
             self.pts.push(p.raw);
             self.bulges.push(0.0);
-            self.note_traced(&[p.raw], cx);
         }
         // İzle's way to the cursor, for the preview.
         let end = self.end_for(point);
@@ -1629,7 +1511,6 @@ impl Tool for Path {
             cx.selection.set_hover(area);
             self.target_rings = area.map_or_else(Vec::new, |slot| holes::rings_of(slot, cx));
         }
-        self.refill(true, cx);
         self.redraw_wall(cx);
     }
 
@@ -1637,10 +1518,6 @@ impl Tool for Path {
         self.see(cx);
         self.pressed_at = Some(p.screen);
         let point = self.constrain(p, cx);
-        self.snapped.note(point, draw_z::snapped(point, p.snap, cx));
-        if self.tracing() || self.streaming() {
-            self.note_traced(&[point], cx);
-        }
         self.accept(point, cx);
         self.pressed_at = None;
     }
@@ -1747,29 +1624,15 @@ impl Tool for Path {
                 return true;
             }
         }
-        // A point typed with its Z (plan/geometri.md GM-42), or why the Z is not taken: Çoklu çizgi and Kapalı alan by
-        // their Z mode; a wall's Z is its storey's; Sürdür and Biçim değiştir by the picked object's (decision 48). The
-        // other shapes read three numbers as no point, as before.
+        // A third number is a Z the vertices do not take: a wall's is its storey's; Sürdür and Biçim değiştir keep the
+        // picked object's (docs/adr/9407 decision 48). The other shapes read three numbers as no point, as before.
         let edits = (self.shape == Shape::Continue && self.cont.is_some())
             || (self.shape == Shape::Reshape && self.reshape_target.is_some());
-        let typed_z = match self.shape {
-            Shape::Open | Shape::Closed | Shape::Wall => {
-                draw_z::typed(text, self.z_mode, self.base(), self.hover, cx)
-            }
-            _ if edits => draw_z::typed(text, self.z_mode, self.base(), self.hover, cx),
-            _ => None,
-        };
-        match typed_z {
-            Some(Ok((p, z))) => {
-                self.snapped.note(p, Some(z));
-                self.accept(p, cx);
-                return true;
-            }
-            Some(Err(why)) => {
-                cx.say(Level::Warn, why);
-                return true;
-            }
-            None => {}
+        if (edits || matches!(self.shape, Shape::Open | Shape::Closed | Shape::Wall))
+            && let Some(why) = draw_z::refused(text, self.edits_flat(cx))
+        {
+            cx.say(Level::Warn, why);
+            return true;
         }
         // Object tracking has no line on the desktop yet: a bare number follows the cursor.
         match cx.typed_point(text, self.base(), self.hover) {
@@ -1927,25 +1790,13 @@ impl Tool for Path {
                 if let Some(why) = &self.wall_drawn.why {
                     lines.push(why.clone());
                 }
-                // The Z the cursor's point takes, when the object has Zs (docs/adr/9407 decision 35).
-                if let Some(z) = self.hover_z {
-                    lines.push(format!("Z {}", format.length_bare(z)));
-                }
-                // Bitişik alan: the path's length and the region's area.
-                if self.shape == Shape::Adjoin {
-                    let length = bulge_path_length(&pts, Some(&bulges), false);
-                    lines.push(format!("Yol {}", format.length(length)));
-                    if !self.region.is_empty() {
-                        let area: f64 = self.region.iter().map(net_area).sum();
-                        lines.push(format!("Alan {}", format.area(area)));
-                    }
-                }
                 Some(Tag { at: hover, lines })
             }
             _ => None,
         };
         // The area last measured stays in view, dashed, until the next
-        // measurement starts; Bitişik alan's region is filled.
+        // measurement starts.
+        let reshaped_area = self.reshaped.as_ref().and_then(|r| r.area.clone());
         // Delik ekle: the area the ring goes into, lightly filled under the ring.
         let target = (!self.target_rings.is_empty()).then(|| Area {
             rings: self.target_rings.clone(),
@@ -1954,7 +1805,6 @@ impl Tool for Path {
             dash: None,
             fill_tone: Tone::Accent,
         });
-        let reshaped_area = self.reshaped.as_ref().and_then(|r| r.area.clone());
         let areas = target
             .into_iter()
             .chain(reshaped_area)
@@ -1963,7 +1813,6 @@ impl Tool for Path {
                     .iter()
                     .map(|region| region_area(region, 0.1, Some([5.0, 4.0]))),
             )
-            .chain(self.region.iter().map(|r| region_area(r, 0.16, None)))
             .chain(self.band_preview(&pts, &bulges))
             .chain(self.wall_drawn.areas.iter().cloned())
             .collect();

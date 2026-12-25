@@ -1,17 +1,17 @@
 //! An extension's audit rules (`entrypoints.audits`, `@ext.audit`; docs/adr/8057 §17, plan/eklenti.md ADIM 20).
 //!
 //! Pressed on the ribbon, a rule runs in its extension version's process on the drawing's layers as data
-//! (`kentos_processing::external::audit_facts`: what a tool's inputs give, hidden fields masked) and on what KentOS
-//! measured in it (`facts.project`, `kentos_processing::audit_facts`, docs/adr/8057 §36: invalid geometries, overlaps,
+//! (`kentos_standards::audit_job::facts_of`, hidden fields masked) and on what KentOS
+//! measured in it (`facts.project`, `kentos_standards::audit_facts`, docs/adr/8057 §36: invalid geometries, overlaps,
 //! gaps), worked out on a reading copy on the run's own thread before the rule is asked. It has no drawing:
 //! the pool refuses its requests, so it reads and answers, never writes. Its findings go to the bottom panel's
 //! Eklenti denetimi tab, each with its severity, words and object: Göster selects the object and brings it into view;
 //! Düzelt applies the rule's fix, a KentOS command, as one undo step named by the fix, and only for an extension
 //! allowed to write (`document.write`): the fix is the extension's words, the press is the user's.
 //!
-//! The facts, the answer's reading and the provenance are a cloud job's own (docs/adr/8057 §42):
-//! `kentos_processing::audit_job` (`facts_of`, `message`, `drawing_stamp`) and `kentos_contracts::audit_job`
-//! (`findings_of`, `counts`, `digest_of`), so a rule run here and in a job on the same drawing reports alike.
+//! The facts, the answer's reading and the provenance are shared (docs/adr/8057 §42):
+//! `kentos_standards::audit_job` (`facts_of`, `message`, `drawing_stamp`) and `kentos_contracts::audit_job`
+//! (`findings_of`, `counts`, `digest_of`).
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -23,7 +23,7 @@ pub(crate) use kentos_commands::audit_job::Severity;
 use kentos_commands::audit_job::digest_of;
 use kentos_extensions::manifest::Capability;
 use kentos_interaction::Level;
-use kentos_processing::audit_job;
+use kentos_standards::audit_job;
 use kentos_ui::icon::{Tone, icon};
 use kentos_ui::{label, style};
 use serde_json::{Value, json};
@@ -33,7 +33,7 @@ use crate::app::{App, Message};
 use crate::icons::from_web;
 use kentos_ui::widget::Toast;
 
-/// The most objects a rule is given: past it the facts are cut and the rule is told (`facts.cut`); a cloud job's.
+/// The most objects a rule is given: past it the facts are cut and the rule is told (`facts.cut`).
 pub(crate) const MOST_OBJECTS: usize = audit_job::MOST_FEATURES;
 
 /// The findings the tab lists; the rest are counted under it.
@@ -115,7 +115,7 @@ pub struct AuditDone {
     pub(crate) read: Option<AuditRead>,
 }
 
-/// A rule's answer (`done`) read as a cloud job reads it (`kentos_contracts::audit_job::findings_of`): its findings
+/// A rule's answer (`done`) read whole (`kentos_contracts::audit_job::findings_of`): its findings
 /// and how many were past the most kept, or why it gave none and its traceback.
 pub(crate) fn findings_of(done: &Value) -> Result<(Vec<Finding>, usize), (String, Option<String>)> {
     let (found, dropped) = kentos_commands::audit_job::findings_of(done)?;

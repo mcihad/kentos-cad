@@ -1,4 +1,4 @@
-//! Kırpma çerçevesi (docs/adr/0789 §2; Revit's crop region grips and Size Crop, Archicad's drawing frame): the named
+//! Kırpma çerçevesi (docs/adr/0789 §2): the named
 //! views' areas drawn on the model as frames, the chosen one with nine grips: four corners, four edges' middles and the
 //! middle. A grip dragged (pressed, moved, let go), or pressed, let go and pressed again where it goes, gives the view
 //! its new area; a corner moves two edges, an edge one, the opposite ones staying; the middle moves the whole frame. The

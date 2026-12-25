@@ -1,4 +1,4 @@
-//! The semantic opening commands of the product command catalog (docs/adr/0341 §4, plan/cad.md `CAD-ARCH-15`, `19`):
+//! The semantic opening commands of the product command catalog (docs/adr/0341 §4):
 //! doors, windows and bare openings put in walls (`cad.openings.create`) and changed (`cad.openings.edit`). Each is one
 //! undo step.
 //!

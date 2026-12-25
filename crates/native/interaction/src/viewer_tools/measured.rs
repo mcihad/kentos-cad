@@ -202,14 +202,14 @@ pub fn angle(settings: &ProjectSettings, f: &Format, inner: f64, outer: f64) -> 
     }
 }
 
-/// Koordinat oku's point: its east and north by their names and its Z (the third axis is Z in every module,
-/// docs/adr/9407 decision 36), then its place in the second system.
+/// Koordinat oku's point: its east and north by their names and its Z, then `more` (its place in the
+/// drawing's UCS).
 pub fn point(
     settings: &ProjectSettings,
     f: &Format,
     at: Vec2,
     z: Option<f64>,
-    second: Vec<(String, String)>,
+    more: Vec<(String, String)>,
 ) -> Measurement {
     let mut rows = vec![
         (format!("{} (doğu)", f.east_label()), f.coord(at.x)),
@@ -218,7 +218,7 @@ pub fn point(
     if let Some(z) = z {
         rows.push(("Z".to_owned(), f.length_bare(z)));
     }
-    rows.extend(second);
+    rows.extend(more);
     Measurement {
         tool: crate::coordinate::ID,
         title: "Koordinat",
@@ -306,16 +306,15 @@ mod tests {
         assert!(m.rows[0].1.starts_with("100"), "{}", m.rows[0].1);
         assert_eq!(m.units, "gon (bir tur 400 g)");
         let p = point(&s, &f, Vec2::new(500_000.0, 4_320_000.0), None, Vec::new());
-        assert_eq!(p.rows[0].0, "Y (doğu)");
-        assert_eq!(p.rows[1].0, "X (kuzey)");
+        assert_eq!(p.rows[0].0, "X (doğu)");
+        assert_eq!(p.rows[1].0, "Y (kuzey)");
     }
 
-    /// The third axis is Z after the module's two (docs/adr/9407 decision 36): Y, X, Z in a Harita or CBS project,
-    /// X, Y, Z in a Mimari or Yol one; a point without Z has two rows.
+    /// The third axis is Z after the plan's two (docs/adr/9407 decision 36): X, Y, Z; a point without Z has two rows.
     #[test]
-    fn a_point_s_rows_end_with_its_z_in_the_module_s_order() {
+    fn a_point_s_rows_end_with_its_z() {
         let s = tm36();
-        let mut f = Format::of(&s);
+        let f = Format::of(&s);
         let at = Vec2::new(500_000.0, 4_320_000.0);
         let names = |f: &Format, z| -> Vec<String> {
             point(&s, f, at, z, Vec::new())
@@ -324,14 +323,12 @@ mod tests {
                 .map(|(name, _)| name)
                 .collect()
         };
-        assert_eq!(names(&f, Some(812.4)), ["Y (doğu)", "X (kuzey)", "Z"]);
+        assert_eq!(names(&f, Some(812.4)), ["X (doğu)", "Y (kuzey)", "Z"]);
         assert_eq!(
             point(&s, &f, at, Some(812.4), Vec::new()).rows[2].1,
             f.length_bare(812.4)
         );
-        assert_eq!(names(&f, None), ["Y (doğu)", "X (kuzey)"]);
-        f.axes = crate::format::Axes::Cad;
-        assert_eq!(names(&f, Some(812.4)), ["X (doğu)", "Y (kuzey)", "Z"]);
+        assert_eq!(names(&f, None), ["X (doğu)", "Y (kuzey)"]);
     }
 
     /// A geographic project reckons on its ellipsoid and says so: a second of arc along the equator is about 30.92 m on

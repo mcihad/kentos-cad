@@ -63,7 +63,7 @@ class SheetProjection(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             for index,case in enumerate(cases):
                 with self.subTest(case=case['name']):
-                    doc=cad.Document.new('Fiziksel ölçek',workspace='cad',drawing_unit=case['unit'])
+                    doc=cad.Document.new('Fiziksel ölçek',drawing_unit=case['unit'])
                     line=cad.line.create(doc,layer_id=doc.active_layer,a=case['world'][0],b=case['world'][1],color='#ff0000',line_weight=.25)
                     before=doc.entity(line.uid).entity.to_json()
                     with doc.group('Kâğıt'):
@@ -89,7 +89,7 @@ class SheetProjection(unittest.TestCase):
                 layout=source.layouts.new('Units');layout.page_setup(size=(420,297),margins=(0,0,0,0),units='mm')
                 layout.add_viewport(center=(210,150),size=(200,100),view_center_point=(0,0),view_height=3.75*factor,dxfattribs={'flags':32768})
                 path=Path(folder)/'units.dxf';source.saveas(path)
-                doc=cad.Document.new('Oku',workspace='cad',drawing_unit='ft' if unit!='ft' else 'mm')
+                doc=cad.Document.new('Oku',drawing_unit='ft' if unit!='ft' else 'mm')
                 cad.file.import_.dxf(doc,path=str(path))
                 model=[r.entity.to_json() for r in doc.entities() if r.entity.to_json()['kind']=='line'];self.assertEqual(len(model),1)
                 self.assertAlmostEqual(math.dist([model[0]['a']['x'],model[0]['a']['y']],[model[0]['b']['x'],model[0]['b']['y']]),5,places=9)
@@ -98,7 +98,7 @@ class SheetProjection(unittest.TestCase):
                 bounds=page.frames[0].bounds;self.assertAlmostEqual(bounds[2]-bounds[0],7.5,places=9);self.assertAlmostEqual(bounds[3]-bounds[1],3.75,places=9)
 
     def test_a_long_model_line_is_visibly_clipped_to_the_two_hundred_mm_frame(self):
-        case=DATA['cases'][0];doc=cad.Document.new('Kırp',workspace='cad',drawing_unit='mm')
+        case=DATA['cases'][0];doc=cad.Document.new('Kırp',drawing_unit='mm')
         cad.line.create(doc,layer_id=doc.active_layer,a=(-10,0),b=(10,0),color='#ff0000',line_weight=.25)
         cad.sheets.edit(doc,ops=[dict(op='addSheet',sheet=sheet_of(case))])
         with tempfile.TemporaryDirectory() as folder:

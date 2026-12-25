@@ -337,6 +337,11 @@ pub fn ago_ms(ms: u64) -> String {
     }
 }
 
+/// This computer's offset east of UTC now, minutes.
+pub fn offset_minutes() -> i32 {
+    Zone::system().offset_at(now_ms() / 1000) / 60
+}
+
 /// The device's time now, in milliseconds since 1970.
 pub fn now_ms() -> i64 {
     std::time::SystemTime::now()

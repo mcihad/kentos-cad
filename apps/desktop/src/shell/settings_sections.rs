@@ -14,12 +14,10 @@ use kentos_ui::{label, style};
 use serde_json::Value;
 
 use crate::app::{App, Message};
-use crate::module_surfaces::AppSetting;
 use crate::settings::schema;
 use crate::settings_look as look;
 use crate::settings_view::{
-    Edit, METRES, PX, SCALE, SNAP_KINDS, SettingsDraft, action, choices, crs_choice, listed,
-    presets, range,
+    Edit, METRES, PX, SCALE, SNAP_KINDS, SettingsDraft, action, choices, presets, range,
 };
 
 /// A section of the window.
@@ -28,7 +26,6 @@ pub enum Section {
     #[default]
     Appearance,
     Snap,
-    NewProjects,
     Engine,
     /// Kısayollar: the user's keys and names for the commands (settings_keys.rs, docs/adr/9308).
     Shortcuts,
@@ -40,10 +37,9 @@ pub enum Section {
 }
 
 impl Section {
-    pub const ALL: [Section; 8] = [
+    pub const ALL: [Section; 7] = [
         Self::Appearance,
         Self::Snap,
-        Self::NewProjects,
         Self::Engine,
         Self::Shortcuts,
         Self::Ai,
@@ -56,7 +52,6 @@ impl Section {
         match self {
             Self::Appearance => "Görünüm",
             Self::Snap => "Kenetleme",
-            Self::NewProjects => "Yeni projeler",
             Self::Engine => "Çizim motoru",
             Self::Shortcuts => "Kısayollar",
             Self::Ai => "Yapay zekâ",
@@ -69,7 +64,6 @@ impl Section {
         match self {
             Self::Appearance => Icon::Contrast,
             Self::Snap => Icon::Magnet,
-            Self::NewProjects => Icon::DocumentNew,
             Self::Engine => Icon::Cube,
             Self::Shortcuts => crate::icons::from_web(Some("keyboard")),
             Self::Ai => crate::icons::from_web(Some("assistant")),
@@ -83,7 +77,6 @@ impl Section {
         match self {
             Self::Appearance => "Görünüm",
             Self::Snap => "Kenetleme ve seçim",
-            Self::NewProjects => "Yeni proje varsayılanları",
             Self::Engine => "Çizim motoru",
             Self::Shortcuts => "Kısayollar ve takma adlar",
             Self::Ai => "Yapay zekâ ajanları",
@@ -96,19 +89,16 @@ impl Section {
     pub fn lead(self) -> &'static str {
         match self {
             Self::Appearance => {
-                "Tema, vurgu rengi, yazı tipi, yazı boyutu, çizim zemini, artı imleç, coğrafi koordinatlar, fare yardımcıları, şeridin bağlamsal sekmeleri, sağ tık, komut satırının klasik CAD komut adları, çizilen nesnenin formu ve işlemlerin Python kodu."
+                "Tema, vurgu rengi, yazı tipi, yazı boyutu, çizim zemini, artı imleç, fare yardımcıları, şeridin bağlamsal sekmeleri, sağ tık, komut satırının klasik CAD komut adları ve işlemlerin Python kodu."
             }
             Self::Snap => {
                 "İmlecin hangi noktalara yapışacağı ve nesneleri ne kadar yakından yakalayacağı; bu oturumun çizim yardımcıları."
-            }
-            Self::NewProjects => {
-                "Oluşturacağınız her yeni projede başlangıçta önerilecek proje türü, çizim birimi, çizim yazı tipi ve koordinat sistemi; yeni CBS projesinin açıldığı nokta ve ölçek."
             }
             Self::Engine => {
                 "Çizim alanını ekran kartında çizerken kenar yumuşatma, çözünürlük, sembol boyutu ve çizgi kalınlığı. Bu cihaza özgüdür; menüler, paneller ve pencereler her zaman tam kalitede çizilir."
             }
             Self::Shortcuts => {
-                "Komutlara kendi tuşlarınızı ve komut satırı adlarınızı verin. Sizindir: her programda ve her projede aynıdır, ayar dosyasıyla taşınır; Kaydet ile hemen geçerli olur."
+                "Komutlara kendi tuşlarınızı ve komut satırı adlarınızı verin. Sizindir: her projede aynıdır, ayar dosyasıyla taşınır; Kaydet ile hemen geçerli olur."
             }
             Self::Ai => {
                 "Asistan panelinin konuştuğu yapay zekâ ajanları: sağlayıcı, model ve kendi API anahtarınız. Biri varsayılandır. Bu bölüm kendi Kaydet'iyle hemen yazılır; ayar dosyasıyla dışa aktarılmaz."
@@ -117,7 +107,7 @@ impl Section {
                 "Python ve Python'lu eklentiler isteğe bağlıdır; açınca KentOS uv'yi arar, sürümünü denetler. Bu bölüm hemen yazılır; ayar dosyasıyla dışa aktarılmaz."
             }
             Self::File => {
-                "Ayarları bir dosyaya aktarın, başka bir bilgisayardan ya da web uygulamasından alın, varsayılanlara döndürün."
+                "Ayarları bir dosyaya aktarın, başka bir bilgisayardan alın, varsayılanlara döndürün."
             }
         }
     }
@@ -135,7 +125,6 @@ impl Section {
                 "appearance.shadows",
                 "appearance.crosshair",
                 "appearance.drawingBackground",
-                "display.geographic",
                 "drafting.cursorInput",
                 "drafting.commandBar",
                 "drafting.hoverInfo",
@@ -143,7 +132,6 @@ impl Section {
                 "drafting.contextualTabs",
                 "drafting.rightClickEnter",
                 "drafting.pythonEcho",
-                "drafting.formOnCreate",
                 "appearance.startScreen",
                 "appearance.openHealthCheck",
             ],
@@ -169,19 +157,9 @@ impl Section {
                 "drafting.snapAperture",
                 "drafting.pickAperture",
                 "drafting.polarIncrement",
-                "drafting.drawZ",
                 "drafting.ortho",
                 "drafting.polar",
                 "drafting.snap",
-            ],
-            Self::NewProjects => &[
-                "newProjects.workspace",
-                "newProjects.drawingUnit",
-                "newProjects.drawingFont",
-                "newProjects.srid",
-                "newProjects.startScale",
-                "newProjects.startEast",
-                "newProjects.startNorth",
             ],
             Self::Engine => &[
                 "graphics.msaa",
@@ -197,8 +175,6 @@ impl Section {
                 "graphics.fills",
                 "graphics.areaEdges",
                 "graphics.originAxes",
-                "graphics.pointLabels",
-                "graphics.pointCodes",
                 "graphics.transparency",
                 "graphics.highlightColor",
                 "graphics.highlightWidth",
@@ -249,7 +225,6 @@ impl<'a> Fields<'a> {
         }
     }
 
-    /// A whole number of pixels.
     /// Metres to a millimetre, written with a point (Karelaj's spacings; DESIGN.md §10.3).
     fn metres(&self, key: &'static str, fallback: f64) -> NumberInput<'a, Message> {
         NumberInput::new(self.value(key).as_f64().unwrap_or(fallback), move |v| {
@@ -261,19 +236,6 @@ impl<'a> Fields<'a> {
         .decimals(3)
         .point()
         .width(120)
-    }
-
-    /// A coordinate in metres to a millimetre, written with a point: wide enough for a northing.
-    fn coordinate(&self, key: &'static str) -> NumberInput<'a, Message> {
-        NumberInput::new(self.value(key).as_f64().unwrap_or(0.0), move |v| {
-            Message::Settings(Edit::Value(key, Value::from(v)))
-        })
-        .units(METRES)
-        .range(range(key))
-        .step(1.0)
-        .decimals(3)
-        .point()
-        .width(170)
     }
 
     /// A screen scale's denominator, 0 no limit (the snap's scale range).
@@ -312,47 +274,14 @@ impl<'a> Fields<'a> {
 }
 
 impl App {
-    /// What a section holds, in a sentence, as this program shows it (module_surfaces.rs): a module's program
-    /// leaves out what it does not show.
-    fn settings_lead(&self, section: Section) -> &'static str {
-        match section {
-            Section::Appearance
-                if !self.shows_setting(AppSetting::Geographic)
-                    && !self.shows_setting(AppSetting::FormOnCreate) =>
-            {
-                "Tema, vurgu rengi, yazı tipi, yazı boyutu, çizim zemini, artı imleç, fare yardımcıları, şeridin bağlamsal sekmeleri, sağ tık, komut satırının klasik CAD komut adları ve işlemlerin Python kodu."
-            }
-            // A map's programs: their works are in metres (docs/adr/0802).
-            Section::NewProjects
-                if !self.shows_setting(AppSetting::NewProjectUnit)
-                    && self.shows_setting(AppSetting::NewProjectStart) =>
-            {
-                "Oluşturacağınız her yeni projede başlangıçta önerilecek çizim yazı tipi ve koordinat sistemi; yeni CBS projesinin açıldığı nokta ve ölçek."
-            }
-            Section::NewProjects if !self.shows_setting(AppSetting::NewProjectUnit) => {
-                "Oluşturacağınız her yeni projede başlangıçta önerilecek çizim yazı tipi ve koordinat sistemi."
-            }
-            Section::NewProjects if !self.shows_setting(AppSetting::NewProjectType) => {
-                "Oluşturacağınız her yeni projede başlangıçta önerilecek çizim birimi, çizim yazı tipi ve koordinat sistemi."
-            }
-            _ => section.lead(),
-        }
-    }
-
     /// The window: the sections, the one chosen, and its buttons.
     pub(crate) fn settings_dialog(&self) -> Element<'_, Message> {
         let Some(draft) = &self.settings_draft else {
             return text("").into();
         };
-        // The program's own sections (module_surfaces.rs): KentOS Mimari has no Yeni projeler.
-        let current = if self.shows_settings_section(draft.section) {
-            draft.section
-        } else {
-            Section::Appearance
-        };
+        let current = draft.section;
         let list = Section::ALL
             .iter()
-            .filter(|section| self.shows_settings_section(**section))
             .fold(Column::new().spacing(2), |list, section| {
                 list.push(
                     button(
@@ -390,12 +319,7 @@ impl App {
         let fields = Fields { app: self, draft };
         let page = match current {
             Section::Appearance => self.appearance_section(&fields),
-            Section::Snap => snap_section(
-                &fields,
-                self.grid_titles(),
-                self.shows_setting(AppSetting::DrawZ),
-            ),
-            Section::NewProjects => self.new_projects_section(&fields),
+            Section::Snap => snap_section(&fields),
             Section::Engine => self.engine_section(&fields),
             Section::Shortcuts => self.shortcuts_section(draft),
             Section::Ai => self.ai_section(),
@@ -406,7 +330,7 @@ impl App {
             text(current.title())
                 .font(typography::ui_strong())
                 .size(typography::heading()),
-            label::caption(self.settings_lead(current)).style(style::text::muted),
+            label::caption(current.lead()).style(style::text::muted),
             // The page scrolls; the buttons stay in view whatever the window's height.
             scrollable(page)
                 .direction(style::field::body_scrollbar())
@@ -519,17 +443,6 @@ impl App {
                 choices("appearance.crosshair", &f.value("appearance.crosshair")),
             )
             .help(Fields::help("appearance.crosshair"));
-        // How a geographic second system's values are written (docs/adr/0167 §1): a map's programs' (module_surfaces.rs).
-        let rest = if self.shows_setting(AppSetting::Geographic) {
-            rest.section("Koordinatlar")
-                .field(
-                    Fields::title("display.geographic"),
-                    choices("display.geographic", &f.value("display.geographic")),
-                )
-                .help(Fields::help("display.geographic"))
-        } else {
-            rest
-        };
         let rest = [
             "drafting.cursorInput",
             "drafting.commandBar",
@@ -537,19 +450,12 @@ impl App {
         ]
         .into_iter()
         .fold(rest, |form, key| f.switch_field(form, key, None));
-        // The ribbon's contextual tabs, the right button and the drawn object's form (docs/adr/0622 §4, §6); the
-        // form is a map's programs' (module_surfaces.rs).
-        let form_on_create = self.shows_setting(AppSetting::FormOnCreate);
-        let rest = [
-            "drafting.contextualTabs",
-            "drafting.rightClickEnter",
-            "drafting.formOnCreate",
-        ]
-        .into_iter()
-        .filter(|key| form_on_create || *key != "drafting.formOnCreate")
-        .fold(rest.section("Şerit ve fare"), |form, key| {
-            f.switch_field(form, key, None)
-        });
+        // The ribbon's contextual tabs and the right button (docs/adr/0622 §4, §6).
+        let rest = ["drafting.contextualTabs", "drafting.rightClickEnter"]
+            .into_iter()
+            .fold(rest.section("Şerit ve fare"), |form, key| {
+                f.switch_field(form, key, None)
+            });
         // The classic CAD command names in the command line (alias_profile.rs, docs/adr/0282).
         let rest = f.switch_field(
             rest.section("Komut satırı"),
@@ -562,84 +468,6 @@ impl App {
         // A read-only health check of an opened CAD drawing (docs/adr/1009).
         let rest = f.switch_field(rest, "appearance.openHealthCheck", None);
         column![theme, accent, typeface, rest].spacing(18).into()
-    }
-
-    fn new_projects_section<'a>(&self, f: &Fields<'a>) -> Element<'a, Message> {
-        let form = Form::new().label_width(170.0).section("Önerilenler");
-        // A module's program fixes its projects' type (module_surfaces.rs): the choice is kentos-cad's.
-        let form = if self.shows_setting(AppSetting::NewProjectType) {
-            form.field(
-                Fields::title("newProjects.workspace"),
-                choices("newProjects.workspace", &f.value("newProjects.workspace")),
-            )
-            .help(Fields::help("newProjects.workspace"))
-        } else {
-            form
-        };
-        // The unit where the program's works take one: a map's are in metres (module_surfaces.rs).
-        let form = if self.shows_setting(AppSetting::NewProjectUnit) {
-            form.field(
-                Fields::title("newProjects.drawingUnit"),
-                choices(
-                    "newProjects.drawingUnit",
-                    &f.value("newProjects.drawingUnit"),
-                ),
-            )
-            .help(Fields::help("newProjects.drawingUnit"))
-        } else {
-            form
-        };
-        let mut form = form
-            .field(
-                Fields::title("newProjects.drawingFont"),
-                listed(
-                    "newProjects.drawingFont",
-                    &f.value("newProjects.drawingFont"),
-                ),
-            )
-            .help(Fields::help("newProjects.drawingFont"))
-            .field(
-                Fields::title("newProjects.srid"),
-                crs_choice(
-                    u32::try_from(f.value("newProjects.srid").as_u64().unwrap_or(5256))
-                        .unwrap_or(5256),
-                ),
-            )
-            .help(Fields::help("newProjects.srid"));
-        // Where a new CBS project opens (docs/adr/0886 §4): the scale, then Y and X in the system above.
-        if self.shows_setting(AppSetting::NewProjectStart) {
-            form = form
-                .section("Yeni CBS projesinin başlangıcı")
-                .field(
-                    Fields::title("newProjects.startScale"),
-                    f.scale("newProjects.startScale"),
-                )
-                .help(Fields::help("newProjects.startScale"))
-                .field(
-                    Fields::title("newProjects.startEast"),
-                    f.coordinate("newProjects.startEast"),
-                )
-                .help(Fields::help("newProjects.startEast"))
-                .field(
-                    Fields::title("newProjects.startNorth"),
-                    f.coordinate("newProjects.startNorth"),
-                )
-                .help(Fields::help("newProjects.startNorth"));
-        }
-        // The open project keeps its own system: said, with the way to it.
-        if let Some(doc) = &self.document {
-            let name = crate::crs::project_title(doc.settings());
-            form = form
-                .section("Açık proje")
-                .field(
-                    "Bu projenin sistemi",
-                    action("Proje ayarlarını aç", Edit::OpenProject),
-                )
-                .help(format!(
-                    "{name}. Proje ayarlarından değiştirilir ve proje dosyasına kaydedilir."
-                ));
-        }
-        form.into()
     }
 
     fn engine_section<'a>(&'a self, f: &Fields<'a>) -> Element<'a, Message> {
@@ -666,13 +494,6 @@ impl App {
         let form = f.switch_field(form, "graphics.fills", None);
         let form = f.switch_field(form, "graphics.areaEdges", None);
         let form = f.switch_field(form, "graphics.originAxes", None);
-        // Nokta etiketleri and Nokta kodları where labels are, a CBS's (docs/adr/9316).
-        let form = if self.shows_setting(AppSetting::PointLabels) {
-            let form = f.switch_field(form, "graphics.pointLabels", None);
-            f.switch_field(form, "graphics.pointCodes", None)
-        } else {
-            form
-        };
         let form = f
             .switch_field(form, "graphics.transparency", None)
             .field(
@@ -764,55 +585,24 @@ impl App {
     }
 }
 
-/// Karelaj's spacings' titles and helps, east then north, named by the program's axes (docs/adr/0802): a CAD's X
-/// east and Y north, a CBS's Y east and X north; the settings' keys stay.
-pub(crate) type GridTitles = [(&'static str, &'static str); 2];
-
-const CAD_GRID: GridTitles = [
-    (
-        "Karelaj aralığı X (doğu)",
-        "Karelaj düğümleri arasındaki doğu (X) uzaklığı; düğümler bu aralığın katı olan koordinatlardadır.",
-    ),
-    (
-        "Karelaj aralığı Y (kuzey)",
-        "Karelaj düğümleri arasındaki kuzey (Y) uzaklığı; düğümler bu aralığın katı olan koordinatlardadır.",
-    ),
-];
-
-const GIS_GRID: GridTitles = [
-    (
-        "Karelaj aralığı Y (doğu)",
-        "Karelaj düğümleri arasındaki doğu (Y) uzaklığı; düğümler bu aralığın katı olan koordinatlardadır.",
-    ),
-    (
-        "Karelaj aralığı X (kuzey)",
-        "Karelaj düğümleri arasındaki kuzey (X) uzaklığı; düğümler bu aralığın katı olan koordinatlardadır.",
-    ),
-];
-
-impl App {
-    /// Karelaj's spacings' titles and helps here (module_surfaces.rs `cad_axes`).
-    pub fn grid_titles(&self) -> GridTitles {
-        if self.cad_axes() { CAD_GRID } else { GIS_GRID }
-    }
-}
-
-/// Kenetleme; Kot's Z ile çiz where the program's drawing tools offer it (`draw_z`, docs/adr/9407 decision 49).
-fn snap_section<'a>(
-    f: &Fields<'a>,
-    [east, north]: GridTitles,
-    draw_z: bool,
-) -> Element<'a, Message> {
+/// Kenetleme.
+fn snap_section<'a>(f: &Fields<'a>) -> Element<'a, Message> {
     let form = Form::new().label_width(170.0).section("Kenet türleri");
     let form = SNAP_KINDS
         .iter()
         .fold(form, |form, key| f.switch_field(form, key, None))
         // Karelaj's spacings and where snapping works (docs/adr/0163 §1, §3, §5).
         .section("Karelaj")
-        .field(east.0, f.metres("snap.gridEast", 1.0))
-        .help(east.1)
-        .field(north.0, f.metres("snap.gridNorth", 1.0))
-        .help(north.1)
+        .field(
+            Fields::title("snap.gridEast"),
+            f.metres("snap.gridEast", 1.0),
+        )
+        .help(Fields::help("snap.gridEast"))
+        .field(
+            Fields::title("snap.gridNorth"),
+            f.metres("snap.gridNorth", 1.0),
+        )
+        .help(Fields::help("snap.gridNorth"))
         .section("Kenedin kapsamı");
     let form = f
         .switch_field(form, "snap.self", None)
@@ -840,11 +630,6 @@ fn snap_section<'a>(
             ),
         )
         .help(Fields::help("drafting.polarIncrement"));
-    let form = if draw_z {
-        f.switch_field(form.section("Kot"), "drafting.drawZ", None)
-    } else {
-        form
-    };
     // Orto, Kutupsal izleme and Kenetleme hold for this session (the status bar's toggles).
     let form = form.section("Bu oturum");
     ["drafting.ortho", "drafting.polar", "drafting.snap"]

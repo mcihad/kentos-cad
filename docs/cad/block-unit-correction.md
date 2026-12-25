@@ -36,4 +36,4 @@ Yalnız etiketi değiştirmek için `rescale=False` kullanılır. MCP'de
 `cad.blocks.edit` aynı `operation`, `block`, `units`, `rescale`, `op` ve
 `expected.plan` alanlarını alır; çizim `drawing` ile belirtilir. Plan ve
 validate yazmaz. Ret durumunda çizim değişmez. Bu düzeltme yeni komut
-veya dosya şeması eklemez; teknik karar [ADR 0859](../adr/0859-scoped-dynamic-block-unit-correction.md).
+veya dosya şeması eklemez; teknik karar [ADR 0859](../adr/blok-sembol.md).

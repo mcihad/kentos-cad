@@ -4,7 +4,7 @@ CAD-ADV-05'in tekrar kullanılabilir çizimi:
 `fixtures/interaction/v1/constraint-technical-plate.kcad`. Dokuz nesne,
 24 bağ, yedi parametre ve dört serbestlik vardır. Plaka, eşit delikler ve
 üst teğet çizgi tam kısıtlıdır; elips/izleyen çizginin dört serbestliği
-kalır. Birimler bu örnekte metredir. Ayrıntı: [ADR 0843](../adr/0843-combined-parametric-plate-and-readable-bars.md).
+kalır. Birimler bu örnekte metredir. Ayrıntı: [ADR 0843](../adr/kisit-parametre.md).
 
 ## Arayüz
 

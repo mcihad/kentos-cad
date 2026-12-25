@@ -1,4 +1,4 @@
-//! Real MCP host, the BIM permit package end to end (docs/adr/8075, 8077; plan/bim-plan.md BIM-14): an agent opens the
+//! Real MCP host, the BIM permit package end to end (docs/adr/8075, 8077): an agent opens the
 //! declared section building (fixtures/arch/v1/kesit-binasi-tam.kcad: the künye, the system, the parcel, the fire
 //! classes and the permit set made, no answer given), publishes and is stopped by the questions left to the author,
 //! answers them with `cad.form.answer`, and publishes the package whole: the model beside the sheets, the form's record

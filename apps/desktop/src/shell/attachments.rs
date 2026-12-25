@@ -305,9 +305,7 @@ impl App {
                         let missing = !path.exists();
                         (path, missing)
                     });
-                let source = if a.cloud_id().is_some() {
-                    "Bulutta saklanan fotoğraf".to_owned()
-                } else if let Some(asset) = &a.asset {
+                let source = if let Some(asset) = &a.asset {
                     let item = doc.model.styles().items.iter().find(|it| {
                         it.get("kind").and_then(|k| k.as_str()) == Some("asset")
                             && it.get("id").and_then(|k| k.as_str()) == Some(asset)
@@ -1056,8 +1054,7 @@ impl App {
             ))
             .action(words::secondary(
                 "Düzenle",
-                (editable && !missing && shown.attachment.cloud_id().is_none())
-                    .then(|| msg(Event::EditPhoto(v.slot, v.index))),
+                (editable && !missing).then(|| msg(Event::EditPhoto(v.slot, v.index))),
             ))
             .action(words::secondary(
                 "Dışarıda aç",

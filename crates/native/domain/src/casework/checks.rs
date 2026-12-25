@@ -1,4 +1,4 @@
-//! The checks of a kitchen run's recipe before it is laid (casework.rs's `lay_casework`; plan/bakim.md BK-40): its
+//! The checks of a kitchen run's recipe before it is laid (casework.rs's `lay_casework`): its
 //! level, its ends and corners, its legs, its depth and its modules' settings. A refusal names the input's path.
 
 use super::*;

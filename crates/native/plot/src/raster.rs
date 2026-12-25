@@ -112,9 +112,6 @@ fn render_image_captured(
         Some(sources) => Images::captured(src.doc, drawing, sources),
         None => Images::new(src.doc, drawing),
     };
-    for (_, _, layer) in &built {
-        images.made(layer);
-    }
     let mut pixmap = if let Some(profile) = profile {
         crate::plot_ink::render(
             w,

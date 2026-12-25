@@ -13,7 +13,6 @@ use std::path::PathBuf;
 
 use kentos_commands::{ArchChange, ArchOperation, Entity, type_link};
 use kentos_domain::Slot;
-use kentos_launch::Module;
 
 use crate::app::{App, Message};
 use crate::element_types_window::Event;
@@ -27,13 +26,7 @@ fn send(app: &mut App, e: Event) {
 }
 
 fn opened() -> App {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
-        Settings::memory(),
-        Recovery::off(),
-    );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
+    let (mut app, _) = App::start_with(None, Settings::memory(), Recovery::off());
     let snapshot = kentos_kcad::decode(include_bytes!(
         "../../../../fixtures/arch/v1/section-building.kcad"
     ))

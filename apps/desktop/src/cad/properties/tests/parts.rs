@@ -5,17 +5,9 @@ use kentos_commands::capabilities::KINDS;
 use kentos_commands::{DocumentSnapshotV2, Workspace};
 
 use super::super::arrange::{FACTS, arrange, changes, main_measures};
-use super::super::rows::{Panel, Section, Shown, panel};
+use super::super::rows::{Panel, Section, panel};
 use super::*;
 use crate::document::Document;
-
-/// Every row any program shows.
-const ALL: Shown = Shown {
-    crs: true,
-    widths: true,
-    mask: true,
-    separators: true,
-};
 
 /// The samples' drawings as projects of `workspace`, each with its file's name.
 fn samples(workspace: Workspace) -> impl Iterator<Item = (String, Document)> {
@@ -39,10 +31,10 @@ fn samples(workspace: Workspace) -> impl Iterator<Item = (String, Document)> {
 /// Every object of the samples with its panel, as a drawing project's and as a GIS one's: `each` is told the project's
 /// kind, the sample and the object.
 fn every_object(mut each: impl FnMut(Workspace, &str, &Entity, &Panel)) {
-    for workspace in [Workspace::Cad, Workspace::Gis] {
+    for workspace in [Workspace::Cad] {
         for (name, doc) in samples(workspace) {
             for e in doc.model.entities() {
-                let shown = panel(&doc, &[Slot(e.base().id)], |_| (0.0, 0.0), ALL);
+                let shown = panel(&doc, &[Slot(e.base().id)], |_| (0.0, 0.0));
                 each(workspace, &name, e, &shown);
             }
         }
@@ -52,7 +44,7 @@ fn every_object(mut each: impl FnMut(Workspace, &str, &Entity, &Panel)) {
 /// Several objects of the samples selected together with their panel, as [`every_object`]: all of a kind, and all a
 /// sample has. `each` is told what is selected.
 fn every_several(mut each: impl FnMut(String, &Panel)) {
-    for workspace in [Workspace::Cad, Workspace::Gis] {
+    for workspace in [Workspace::Cad] {
         for (name, doc) in samples(workspace) {
             let mut kinds: BTreeMap<&'static str, Vec<Slot>> = BTreeMap::new();
             for e in doc.model.entities() {
@@ -61,7 +53,7 @@ fn every_several(mut each: impl FnMut(String, &Panel)) {
             let all = kinds.values().flatten().copied().collect();
             for (what, slots) in kinds.into_iter().chain([("all", all)]) {
                 if slots.len() > 1 {
-                    let shown = panel(&doc, &slots, |_| (1.0, 1.0), ALL);
+                    let shown = panel(&doc, &slots, |_| (1.0, 1.0));
                     each(format!("{workspace:?} {name} {what}"), &shown);
                 }
             }
@@ -361,7 +353,7 @@ fn a_value_set_elsewhere_keeps_its_place_and_says_by_what() {
     );
     let doc = app.document.as_ref().expect("open");
     for (kind, slot) in [("wall", styled), ("wall", plain), ("roof", roof)] {
-        hear(kind, &panel(doc, &[Slot(slot)], |_| (0.0, 0.0), ALL));
+        hear(kind, &panel(doc, &[Slot(slot)], |_| (0.0, 0.0)));
     }
     for (kind, label, by) in [
         ("wall", "Kalınlık", "Stilden"),
@@ -383,7 +375,7 @@ fn a_value_set_elsewhere_keeps_its_place_and_says_by_what() {
 /// why. What was only an action (Ekle) is not offered.
 #[test]
 fn a_locked_object_keeps_its_rows_where_they_were() {
-    for workspace in [Workspace::Cad, Workspace::Gis] {
+    for workspace in [Workspace::Cad] {
         for (kind, mut app) in every_kind(workspace) {
             let of = |app: &App| {
                 let doc = app.document.as_ref().expect("open");
@@ -586,7 +578,7 @@ fn listing() {
             .collect();
         all.join(" | ")
     };
-    for workspace in [Workspace::Cad, Workspace::Gis] {
+    for workspace in [Workspace::Cad] {
         for (kind, app) in every_kind(workspace) {
             let doc = app.document.as_ref().expect("open");
             let parts = arrange(app.properties_panel(doc).sections);

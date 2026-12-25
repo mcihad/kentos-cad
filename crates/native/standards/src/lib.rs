@@ -1,5 +1,5 @@
-//! The standards packages' rules called from Rust (catalog/standards; plan/bim-plan.md K10, docs/adr/8063, 8075 §2.6):
-//! the rule is Python, the same script a cloud job, the audit and the permit package run, and KentOS hands it data. One
+//! The standards packages' rules called from Rust (catalog/standards, docs/adr/8063, 8075 §2.6):
+//! the rule is Python, the same script the audit and the permit package run, and KentOS hands it data. One
 //! call is one short process: `python -I -B -c <bootstrap> <package's src>`, the arguments as JSON on its input, the
 //! function's answer as JSON on its output, stopped past [`MOST_TIME`]. The interpreter is [`interpreter`]: the rule
 //! needs nothing beyond Python itself. Shared by the desktop, the sheet publication and the command line, so a rule is
@@ -7,6 +7,13 @@
 //!
 //! The package is found under `KENTOS_STANDARDS_DIR`, else in the checkout's `catalog/standards` above the program (a
 //! test's program deeper in `target/` too), else, in a development build, in the checkout it was built from.
+//!
+//! What a rule is asked about is measured here too: a drawing's facts ([`audit_facts`]) and what an extension's audit
+//! rule is sent of it ([`audit_job`]).
+
+pub mod audit_facts;
+pub mod audit_job;
+pub mod geojson;
 
 use std::io::{Read, Write};
 use std::path::PathBuf;

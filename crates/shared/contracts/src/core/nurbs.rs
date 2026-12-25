@@ -4,10 +4,7 @@
 //! through, their end tangents and tolerance) kept beside them. KentOS's own
 //! Catmull–Rom curve (`spline`) is another kind and stays as it is.
 
-#[cfg(feature = "ts")]
-use ts_rs::TS;
-
-#[cfg(any(feature = "ts", feature = "schema"))]
+#[cfg(feature = "schema")]
 use crate::entity::Coord;
 use crate::entity::{EntityBase, Vec2};
 
@@ -19,12 +16,9 @@ pub const MAX_NURBS_POINTS: usize = 100_000;
 /// Its points' elevations are in its points on the wire (docs/adr/9407 decision 18, `curve_wire.rs`): the control
 /// points' and the fit points', each list its own.
 #[derive(Clone, Debug, PartialEq)]
-#[cfg_attr(feature = "ts", derive(TS))]
-#[cfg_attr(feature = "ts", ts(rename_all = "camelCase"))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[cfg_attr(feature = "schema", schemars(rename_all = "camelCase"))]
 pub struct NurbsEntity {
-    #[cfg_attr(feature = "ts", ts(flatten))]
     #[cfg_attr(feature = "schema", schemars(flatten))]
     pub base: EntityBase,
     /// The polynomial degree, 1 to 11.
@@ -33,7 +27,6 @@ pub struct NurbsEntity {
     pub degree: u32,
     /// The control points, at least `degree + 1`, each with its elevation when the curve has any (`null` for a point
     /// without one).
-    #[cfg_attr(feature = "ts", ts(as = "Vec<Coord>"))]
     #[cfg_attr(
         feature = "schema",
         schemars(with = "Vec<Coord>", extend("x-unit" = "length"))
@@ -44,7 +37,6 @@ pub struct NurbsEntity {
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub knots: Vec<f64>,
     /// Each control point's weight, above 0; absent: all 1 (not rational).
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(
         feature = "schema",
         schemars(
@@ -55,14 +47,12 @@ pub struct NurbsEntity {
     )]
     pub weights: Option<Vec<f64>>,
     /// Its ends meet; the source's word, kept as written.
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     #[cfg_attr(
         feature = "schema",
         schemars(default, skip_serializing_if = "std::ops::Not::not")
     )]
     pub closed: bool,
     /// Periodic: kept as written.
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     #[cfg_attr(
         feature = "schema",
         schemars(default, skip_serializing_if = "std::ops::Not::not")
@@ -70,7 +60,6 @@ pub struct NurbsEntity {
     pub periodic: bool,
     /// The points it was drawn through, kept with it, each with its elevation when they have any; the control points
     /// are the source.
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<Coord>>", optional))]
     #[cfg_attr(
         feature = "schema",
         schemars(
@@ -82,7 +71,6 @@ pub struct NurbsEntity {
     )]
     pub fit: Option<Vec<Vec2>>,
     /// The fit points' start and end tangent directions; null where none was given.
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(
         feature = "schema",
         schemars(
@@ -93,7 +81,6 @@ pub struct NurbsEntity {
     )]
     pub tangents: Option<[Option<Vec2>; 2]>,
     /// How far the curve may pass from its fit points, ≥ 0.
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(
         feature = "schema",
         schemars(
@@ -104,11 +91,9 @@ pub struct NurbsEntity {
     )]
     pub fit_tolerance: Option<f64>,
     /// The control points' elevations, as many as `ctrl`; on the wire each control point's `z`.
-    #[cfg_attr(feature = "ts", ts(skip))]
     #[cfg_attr(feature = "schema", schemars(skip))]
     pub zs: Option<Vec<Option<f64>>>,
     /// The fit points' elevations, as many as `fit`; on the wire each fit point's `z`.
-    #[cfg_attr(feature = "ts", ts(skip))]
     #[cfg_attr(feature = "schema", schemars(skip))]
     pub fit_zs: Option<Vec<Option<f64>>>,
 }

@@ -92,12 +92,6 @@
 // The read-only viewer core's modules, under their old paths (docs/adr/8054 §8).
 pub use kentos_scene_query::{level_view, spatial};
 
-#[path = "map/address_form.rs"]
-pub mod address_form;
-#[path = "map/address_reverse.rs"]
-pub mod address_reverse;
-#[path = "map/adjoin.rs"]
-pub mod adjoin;
 #[path = "core/align.rs"]
 pub mod align;
 #[path = "core/align_distribute.rs"]
@@ -126,32 +120,22 @@ pub mod block_define;
 pub mod block_insert;
 #[path = "core/blocks.rs"]
 pub mod blocks;
-#[path = "map/boundary.rs"]
+#[path = "core/boundary.rs"]
 pub mod boundary;
 #[path = "core/breaking.rs"]
 pub mod breaking;
-#[path = "gis/calc.rs"]
-pub mod calc;
 #[path = "viewer_tools/capture.rs"]
 pub mod capture;
-#[path = "road/centerline.rs"]
-pub mod centerline;
-#[path = "viewer_tools/chart_data.rs"]
-pub mod chart_data;
 #[path = "core/circle.rs"]
 pub mod circle;
 #[path = "core/cleanup.rs"]
 pub mod cleanup;
 #[path = "core/clipboard.rs"]
 pub mod clipboard;
-#[path = "viewer_tools/cloud_query.rs"]
-pub mod cloud_query;
 #[path = "core/construction.rs"]
 pub mod construction;
 #[path = "core/continuation.rs"]
 pub mod continuation;
-#[path = "viewer_tools/coordinate.rs"]
-pub mod coordinate;
 // Ölçü kutusu: the last measurement as the host's box shows it (docs/adr/9328).
 #[path = "core/annotative.rs"]
 pub mod annotative;
@@ -161,8 +145,8 @@ pub mod area_cut;
 pub mod constraint_marks;
 #[path = "core/constraint_tool.rs"]
 pub mod constraint_tool;
-#[path = "viewer_tools/coordinate_labels.rs"]
-pub mod coordinate_labels;
+#[path = "viewer_tools/coordinate.rs"]
+pub mod coordinate;
 #[path = "core/copy_base.rs"]
 pub mod copy_base;
 #[path = "core/corner/mod.rs"]
@@ -203,55 +187,25 @@ pub mod ellipse;
 pub mod erase;
 #[path = "core/faces.rs"]
 mod faces;
-#[path = "viewer_tools/feature_table.rs"]
-pub mod feature_table;
 #[path = "viewer_tools/fence.rs"]
 mod fence;
 #[path = "core/find_replace.rs"]
 pub mod find_replace;
+#[path = "core/holes.rs"]
+pub mod holes;
 #[path = "viewer_tools/measured.rs"]
 pub mod measured;
-#[path = "map/plan_block.rs"]
-pub mod plan_block;
-#[path = "map/plan_brush.rs"]
-pub mod plan_brush;
-#[path = "map/plan_conditions.rs"]
-pub mod plan_conditions;
-#[path = "map/plan_legend.rs"]
-pub mod plan_legend;
-#[path = "map/plan_parcels.rs"]
-pub mod plan_parcels;
-#[path = "map/plan_part.rs"]
-pub mod plan_part;
-#[path = "map/plan_road_along.rs"]
-mod plan_road_along;
-#[path = "map/plan_road_axis.rs"]
-pub mod plan_road_axis;
-#[path = "map/plan_road_edit.rs"]
-pub mod plan_road_edit;
-#[path = "map/plan_road_grid.rs"]
-pub mod plan_road_grid;
-#[path = "map/plan_road_parallel.rs"]
-pub mod plan_road_parallel;
-#[path = "map/plan_setbacks.rs"]
-pub mod plan_setbacks;
-#[path = "map/plan_use.rs"]
-pub mod plan_use;
 #[path = "core/symbol_place.rs"]
 pub mod symbol_place;
-#[path = "map/zoning_sign.rs"]
-pub mod zoning_sign;
 /// Numbers as the user reads them: the project crate's (the headless host formats the same).
 mod format {
     pub use kentos_project::format::*;
 }
-#[path = "map/gnss.rs"]
-pub mod gnss;
 #[path = "core/grip_edit.rs"]
 pub mod grip_edit;
 #[path = "core/grip_menu.rs"]
 pub mod grip_menu;
-#[path = "map/ground.rs"]
+#[path = "core/ground.rs"]
 pub mod ground;
 #[path = "core/hatch.rs"]
 pub mod hatch;
@@ -261,20 +215,14 @@ pub mod hatch_edit;
 pub mod hatch_options;
 #[path = "core/hatch_selected.rs"]
 pub mod hatch_selected;
-#[path = "map/holes.rs"]
-pub mod holes;
 #[path = "viewer_tools/identify.rs"]
 pub mod identify;
-#[path = "gis/image_clip.rs"]
+#[path = "core/image_clip.rs"]
 pub mod image_clip;
-#[path = "gis/image_insert.rs"]
+#[path = "core/image_insert.rs"]
 pub mod image_insert;
 #[path = "core/insert_clip.rs"]
 pub mod insert_clip;
-#[path = "core/label_tools.rs"]
-pub mod label_tools;
-#[path = "core/labels_to_text.rs"]
-pub mod labels_to_text;
 #[path = "core/layer_move.rs"]
 pub mod layer_move;
 #[path = "core/layer_tools.rs"]
@@ -303,10 +251,6 @@ pub mod modify;
 pub mod move_copy;
 #[path = "viewer_tools/navigate.rs"]
 pub mod navigate;
-#[path = "viewer_tools/neighbours.rs"]
-pub mod neighbours;
-#[path = "gis/network/mod.rs"]
-pub mod network;
 #[path = "core/nurbs_tool.rs"]
 pub mod nurbs_tool;
 #[path = "core/object.rs"]
@@ -319,15 +263,13 @@ pub mod offset;
 pub mod opening_codes_tool;
 #[path = "core/outlines.rs"]
 mod outlines;
-#[path = "map/overlap.rs"]
-mod overlap;
 #[path = "core/paragraph.rs"]
 pub mod paragraph;
 #[path = "core/parallel.rs"]
 pub mod parallel;
 #[path = "core/param_grip.rs"]
 mod param_grip;
-#[path = "map/parcel_tool.rs"]
+#[path = "arch/parcel_tool.rs"]
 pub mod parcel_tool;
 #[path = "core/paste.rs"]
 pub mod paste;
@@ -335,24 +277,18 @@ pub mod paste;
 pub mod path;
 #[path = "core/perpendicular.rs"]
 pub mod perpendicular;
-#[path = "gis/photos.rs"]
-pub mod photos;
 #[path = "viewer_tools/pick.rs"]
 pub mod pick;
 #[path = "viewer_tools/pick_objects.rs"]
 pub mod pick_objects;
-#[path = "road/plan_road.rs"]
-pub mod plan_road;
 #[path = "core/point.rs"]
 pub mod point;
-#[path = "map/point_calc/mod.rs"]
+#[path = "core/point_calc/mod.rs"]
 pub mod point_calc;
-#[path = "map/points.rs"]
+#[path = "core/points.rs"]
 mod points;
 #[path = "core/polar.rs"]
 pub mod polar;
-#[path = "map/polygonize.rs"]
-pub mod polygonize;
 #[path = "core/prompt.rs"]
 mod prompt;
 #[path = "core/properties.rs"]
@@ -367,8 +303,6 @@ pub mod regular;
 pub mod reshape;
 #[path = "core/reshape_by.rs"]
 pub mod reshape_by;
-#[path = "viewer_tools/scale_summary.rs"]
-pub mod scale_summary;
 // Parsel alan çizelgesini yerleştir: the window's table hung from the cursor (docs/adr/9306).
 #[path = "arch/arch_layer.rs"]
 pub mod arch_layer;
@@ -378,8 +312,6 @@ pub mod escape_tool;
 pub mod joinery_list_tool;
 #[path = "core/named_points.rs"]
 mod named_points;
-#[path = "map/parcel_table_place.rs"]
-pub mod parcel_table_place;
 #[path = "arch/plan_dimensions.rs"]
 pub mod plan_dimensions;
 #[path = "arch/renovation_legend_tool.rs"]
@@ -394,8 +326,6 @@ pub mod rotate;
 pub mod rotated;
 #[path = "core/scale.rs"]
 pub mod scale;
-#[path = "map/second.rs"]
-pub mod second;
 #[path = "core/sector.rs"]
 pub mod sector;
 #[path = "core/segment_edit.rs"]
@@ -424,18 +354,12 @@ mod session_hooks;
 pub mod set_elevation;
 #[path = "viewer_tools/snap_names.rs"]
 pub mod snap_names;
-#[path = "gis/sources.rs"]
-pub mod sources;
 #[path = "core/spline.rs"]
 pub mod spline;
 #[path = "core/split.rs"]
 pub mod split;
 #[path = "core/standard_layer.rs"]
 mod standard_layer;
-#[path = "road/station_labels.rs"]
-pub mod station_labels;
-#[path = "viewer_tools/station_offset.rs"]
-pub mod station_offset;
 #[path = "core/stretch.rs"]
 pub mod stretch;
 #[path = "arch/symbols.rs"]
@@ -482,24 +406,18 @@ pub mod text_along;
 pub mod text_file;
 #[path = "core/text_layout.rs"]
 pub mod text_layout;
-#[path = "gis/time_version.rs"]
-pub mod time_version;
 #[path = "core/tool.rs"]
 mod tool;
 #[path = "core/tool_layer.rs"]
 pub mod tool_layer;
 #[path = "core/tool_memory.rs"]
 mod tool_memory;
-#[path = "gis/topology.rs"]
-pub mod topology;
-#[path = "road/trace_work.rs"]
+#[path = "core/trace_work.rs"]
 mod trace_work;
 #[path = "core/trim.rs"]
 pub mod trim;
 #[path = "core/vertex.rs"]
 pub mod vertex;
-#[path = "map/vertex_points.rs"]
-pub mod vertex_points;
 #[path = "viewer_tools/view_history.rs"]
 pub mod view_history;
 #[path = "viewer_tools/view_twist.rs"]
@@ -534,7 +452,7 @@ pub mod color_legend_tool;
 pub mod covering_tool;
 #[path = "arch/footing_tools.rs"]
 pub mod footing_tools;
-#[path = "map/grid_system.rs"]
+#[path = "arch/grid_system.rs"]
 pub mod grid_system;
 #[path = "arch/ground_level_tool.rs"]
 pub mod ground_level_tool;
@@ -595,13 +513,11 @@ pub mod tool_settings;
 pub mod plan_recognize;
 
 pub use clipboard::Clipboard;
-pub use format::{Axes, Format, fixed};
+pub use format::{Format, fixed};
 pub use kentos_geometry_core::Vec2;
 /// Measures of a vertex list, from the shared core (the coordinate list's).
 pub use kentos_geometry_core::geometry::{angle_deg, bearing_grad, dist, path_length, signed_area};
 pub use kentos_geometry_core::store::snap::{SnapHit, SnapKind};
-/// The surveying computations the Hesap windows call (docs/adr/0070).
-pub use kentos_geometry_core::survey;
 pub use kentos_geometry_core::tools::point_input::Tracking;
 /// JavaScript's `trim()`, as typed input is read (the shared grammar).
 pub use kentos_geometry_core::tools::point_text::{is_white, trim_white};
@@ -621,10 +537,9 @@ pub use spatial::{
 };
 pub use tool::{Area, CellGhost, ImageFile, InputPreview, Label, TextGhost, frame_of};
 pub use tool::{
-    Context, Corners, Cursor, DataRegion, DimensionMode, Draft, DraftColor, Flow, LengthenMode,
-    Marker, MarkerShape, Memory, Name, Offers, OptionChoice, Overlap, ParagraphField, Pointer,
-    Preview, Stroke, Tag, TextField, Tone, Tool, ToolOption, View, ViewChange, default_snap_kinds,
-    screen_scale, snap_kinds,
+    Context, Corners, Cursor, DimensionMode, Draft, DraftColor, Flow, LengthenMode, Marker,
+    MarkerShape, Memory, OptionChoice, ParagraphField, Pointer, Preview, Stroke, Tag, TextField,
+    Tone, Tool, View, ViewChange, default_snap_kinds, screen_scale, snap_kinds,
 };
 pub use view_history::{ViewHistory, Viewpoint};
 

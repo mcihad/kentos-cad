@@ -195,7 +195,7 @@ pub struct BimPackaged {
     /// KentOS's own record beside `yayin.json`, which names it with its digest.
     pub model: String,
     pub form: String,
-    /// The five results, each apart (plan/ifc-uyum.md §1): the file reads, the schema, Turkey's profile, the model and
+    /// The five results, each apart: the file reads, the schema, Turkey's profile, the model and
     /// the sheets agree, the administration's acceptance (KentOS does not say it).
     pub results: Vec<PackageResult>,
     /// The form's 21 rows: the official answer (KentOS's evidence, the author's where KentOS leaves it) and the evidence.

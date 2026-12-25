@@ -1,4 +1,4 @@
-//! Denetle's rules (docs/adr/0306; AutoCAD's AUDIT and PURGE): what a drawing carries broken, how each object is
+//! Denetle's rules (docs/adr/0306): what a drawing carries broken, how each object is
 //! repaired, and which named styles nothing uses. The reader already refuses an object on a layer the file does not
 //! have and an insert of a block it does not define (`snapshot.rs`); what it lets through is found here:
 //!

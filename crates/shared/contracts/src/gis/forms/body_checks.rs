@@ -2,24 +2,6 @@
 
 use super::*;
 
-/// The digest a release keeps of its body: the first 32 hex digits of the SHA-256 of its
-/// canonical JSON (docs/adr/0253 §2's rule).
-/// The digest of the layer's fields `body` binds, in the layer's order (docs/adr/0444 §2): the first 32 hex
-/// digits of the SHA-256 of their canonical JSON.
-pub fn bound_fields_digest(body: &FormBody, fields: &[crate::LayerField]) -> String {
-    let keys: std::collections::BTreeSet<&str> = body
-        .walk()
-        .into_iter()
-        .filter_map(|(_, i)| match i {
-            FormItem::Field(f) => Some(f.field.as_str()),
-            _ => None,
-        })
-        .collect();
-    let bound: Vec<&crate::LayerField> = fields.iter().filter(|f| keys.contains(f.key())).collect();
-    let value = serde_json::to_value(&bound).unwrap_or(serde_json::Value::Null);
-    crate::canonical::id_of(&value)
-}
-
 pub fn body_digest(body: &FormBody) -> String {
     let value = serde_json::to_value(body).unwrap_or(serde_json::Value::Null);
     crate::canonical::id_of(&value)
@@ -474,7 +456,7 @@ pub(super) fn rule_problem(id: &str) -> String {
     format!("“{id}” öğesinin kuralı boş olamaz ve en çok {MOST_FORM_RULE} karakterdir.")
 }
 
-/// What is wrong with a project's forms by their shape, for a reader (KCAD, the server); none when
+/// What is wrong with a project's forms by their shape, for a reader (KCAD); none when
 /// they hold: at most 100, ids and names that hold, unique ids, bodies that hold, releases numbered
 /// 1, 2, … with the digest of their body, at most 50, `enforce` only with a release.
 pub fn forms_problem(forms: &[ProjectForm]) -> Option<String> {
@@ -584,15 +566,3 @@ pub fn forms_of_layer<'a>(forms: &'a [ProjectForm], layer: &str) -> Vec<&'a Proj
 }
 
 // A form's change between two versions (`cad.forms.compare`, docs/adr/0427): `kentos_forms::compare` writes them.
-/// What happened to an item from one version to the other.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase")]
-pub enum FormChangeKind {
-    Added,
-    Removed,
-    /// Under another tab or group, or elsewhere among its siblings.
-    Moved,
-    /// Its own properties (its items aside).
-    Changed,
-}

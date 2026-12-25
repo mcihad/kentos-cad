@@ -1,4 +1,4 @@
-//! Künyenin kişisel bilgileri (docs/adr/8100; plan/bim-plan.md BIM-15; 6698 sayılı Kanun md. 3/1-d): the permit set's
+//! Künyenin kişisel bilgileri (docs/adr/8100; 6698 sayılı Kanun md. 3/1-d): the permit set's
 //! künye variables that name or identify people — the building's owner and its land registry record, the contractor, the
 //! architect and the office, those who designed, drew and checked it, the supervisors — wherever a project keeps `@`
 //! variables (its settings, its sheet book and each sheet), and the name of whoever delivered a package

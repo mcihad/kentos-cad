@@ -1,11 +1,10 @@
-//! One layer through the style engine (the web's `buildStyledLayer`,
-//! `render/styledLayer.ts`; docs/STYLE.md §6): each object gets its own
-//! symbol, else its layer's renderer, else the layer's simple look. This
+//! One layer through the style engine (docs/STYLE.md §6): each object gets its own
+//! symbol, else its layer's symbols, else the layer's simple look. This
 //! side says how each object is drawn (four numbers: the mode, the set or
-//! own symbol, the simple look's set, the colour), gives the core the
-//! symbols, sets and assets they refer to and the objects' values for the
-//! expressions; the core compiles and packs the batches next to the geometry
-//! store (`kentos_style_core::style::build::build_layer`). A block's insert
+//! own symbol, the simple look's set, the colour) and gives the core the
+//! symbols, sets and assets they refer to; the core compiles and packs the
+//! batches next to the geometry store
+//! (`kentos_style_core::style::build::build_layer_with`). A block's insert
 //! (docs/adr/0144) also says, for each piece of its block, the set its simple
 //! look draws the piece with: the piece's own colour and line weight, else
 //! the insert's, else the layer's; a hatch piece its pattern.
@@ -21,20 +20,18 @@ use kentos_geometry_core::store::Store;
 use kentos_num::{maximum, round_half_up};
 use kentos_style_core::style::batch::Batches;
 use kentos_style_core::style::build::{
-    LayerObjects, MODE_DIMENSION, MODE_IMAGE, MODE_OWN, MODE_POINTCLOUD, MODE_RASTER,
-    MODE_RENDERER, MODE_SET, MODE_SKIP, Program, View, ViewFrame, build_layer_in as core_build,
+    LayerObjects, MODE_DIMENSION, MODE_FRAME, MODE_IMAGE, MODE_OWN, MODE_RENDERER, MODE_SET,
+    MODE_SKIP, Program, View, build_layer_with as core_build,
 };
 use serde_json::{Map, Value, json};
 
-/// The unit a layer's renderer reads geometry in, and the project's: see [`BuildOptions::reading_unit`].
-pub use kentos_scene_query::expression_unit::{Unit as ReadingUnit, reading_unit};
 use kentos_scene_query::geometry::{edit_geometry, entity_of};
 
 use crate::library::StyleLibrary;
+use crate::renderer::{ref_id, symbols_of};
 use crate::simple::{Stroke, hatch_symbol_of, leader_symbols_of, symbols_of_layer_style};
-use crate::table::{ExprTable, expr_table};
 
-/// Metres of paper per CSS pixel at 96 dpi (0.26458 mm), as the web's `METRES_PER_PX`.
+/// Metres of paper per CSS pixel at 96 dpi (0.26458 mm).
 pub const METRES_PER_PX: f64 = 0.00026458;
 
 /// The scale paper-mm symbol sizes are compiled at (`symbolScaleOf`): the
@@ -66,23 +63,8 @@ pub struct BuildOptions<'a> {
     /// The box construction lines are clipped to.
     pub clip: Option<Bounds>,
     pub library: &'a StyleLibrary,
-    /// A layer's name by id (`$katman`).
-    pub layer_name: &'a dyn Fn(&str) -> String,
     /// What Görünüm kipleri leave out (docs/adr/0195): fills, areas' edges.
     pub view: View,
-    /// A view-dependent renderer's view (docs/adr/0213 §3): the view's logical
-    /// px per metre in quarter octaves, and the key of a heat map's picture.
-    pub frame: Option<(f64, String)>,
-    /// The unit the layer's renderer reads geometry in where it compares what
-    /// Öznitelikler shows (`$alan`, `$uzunluk`, `$y` … in a category's or a
-    /// class's value, a rule's condition, a colour's, a size's, a weight's
-    /// number): the project's drawing unit (`reading_unit` of its settings;
-    /// docs/adr/0165 §2, the 13 Ekim addendum), so the classes Katman stili made
-    /// from the values it listed meet the values the layer draws by. A symbol's
-    /// own expressions (data-defined sizes, distances, the geometry generator)
-    /// stay in metres, and so does a preview on a sample object
-    /// (`ReadingUnit::METRE`).
-    pub reading_unit: ReadingUnit,
     /// The layers' looks by id, for a block's pieces that follow their own
     /// layer (`byLayer`, docs/adr/0260 §1); none: they take the insert's.
     pub layer_styles: Option<&'a std::collections::HashMap<String, LayerStyle>>,
@@ -90,8 +72,8 @@ pub struct BuildOptions<'a> {
     pub line_types: Option<&'a crate::line_types::LineTypes>,
 }
 
-/// What the page gives the core for a layer: the program's JSON, the
-/// objects' four numbers each, the value table. Kept for the fixtures,
+/// What this side gives the core for a layer: the program's JSON and the
+/// objects' four numbers each. Kept for the fixtures,
 /// which hold both platforms to the same call.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LayerCall {
@@ -99,91 +81,14 @@ pub struct LayerCall {
     pub objects: Vec<i32>,
     /// Every insert's pieces' sets, insert after insert (`LayerObjects::pieces`).
     pub pieces: Vec<i32>,
-    pub table: ExprTable,
-    /// An expression reads an object's place in the run (`$sıra`): the
-    /// layer's objects must be built as one run to draw as they do.
-    pub reads_index: bool,
 }
 
-/// The library symbols a renderer's sets refer to (`rendererRefs`).
-fn renderer_refs(r: &Value, out: &mut Vec<String>) {
-    fn set(s: &Value, out: &mut Vec<String>) {
-        for slot in ["marker", "line", "fill"] {
-            if let Some(id) = s
-                .get(slot)
-                .and_then(|v| v.get("ref"))
-                .and_then(Value::as_str)
-            {
-                out.push(id.to_owned());
-            }
+/// The library symbols a set refers to.
+fn set_refs(set: &Value, out: &mut Vec<String>) {
+    for slot in ["marker", "line", "fill"] {
+        if let Some(id) = set.get(slot).and_then(ref_id) {
+            out.push(id.to_owned());
         }
-    }
-    fn rules(list: &Value, out: &mut Vec<String>) {
-        for r in list.as_array().into_iter().flatten() {
-            if let Some(s) = r.get("symbols") {
-                set(s, out);
-            }
-            if let Some(children) = r.get("children") {
-                rules(children, out);
-            }
-        }
-    }
-    let each = |k: &str, out: &mut Vec<String>| {
-        for c in r.get(k).and_then(Value::as_array).into_iter().flatten() {
-            if let Some(s) = c.get("symbols") {
-                set(s, out);
-            }
-        }
-    };
-    match r.get("type").and_then(Value::as_str) {
-        Some("single") => {
-            if let Some(s) = r.get("symbols") {
-                set(s, out);
-            }
-        }
-        Some("categorized") => {
-            each("categories", out);
-            if let Some(s) = r.get("other") {
-                set(s, out);
-            }
-        }
-        Some("graduated") => each("classes", out),
-        Some("rules") => {
-            if let Some(list) = r.get("rules") {
-                rules(list, out);
-            }
-        }
-        // The thematic renderers (docs/adr/0213): their sets, a cluster's and a displacement's own symbol and inner renderer.
-        Some("unclassed" | "proportional" | "bivariate") => {
-            for k in ["symbols", "other"] {
-                if let Some(s) = r.get(k) {
-                    set(s, out);
-                }
-            }
-        }
-        Some("dotDensity" | "chart" | "inverted") => {
-            if let Some(s) = r.get("symbols") {
-                set(s, out);
-            }
-        }
-        Some(kind @ ("cluster" | "displacement")) => {
-            let own = if kind == "cluster" {
-                "symbol"
-            } else {
-                "center"
-            };
-            if let Some(id) = r
-                .get(own)
-                .and_then(|v| v.get("ref"))
-                .and_then(Value::as_str)
-            {
-                out.push(id.to_owned());
-            }
-            if let Some(inner) = r.get("renderer") {
-                renderer_refs(inner, out);
-            }
-        }
-        _ => {}
     }
 }
 
@@ -407,8 +312,8 @@ fn mask_bands(entities: &[&Entity]) -> Vec<i32> {
         .collect()
 }
 
-/// The page's part of a layer build: the program, the objects' numbers and
-/// the value table; `store` holds the inserts' pieces.
+/// This side's part of a layer build: the program and the objects' numbers;
+/// `store` holds the inserts' pieces.
 pub fn layer_call(
     style: &LayerStyle,
     entities: &[&Entity],
@@ -420,6 +325,8 @@ pub fn layer_call(
         ..Interned::default()
     };
     let mut objects = Vec::with_capacity(4 * entities.len());
+    // The layer's own symbols; none, or a renderer that no longer draws: its simple look.
+    let own_set = style.renderer.as_ref().and_then(symbols_of);
     let mut pieces = Vec::new();
     // Most objects take the layer's colour and weight: the last ones' indices are kept, not looked up again.
     let mut last: Option<(&str, u64, i32, i32)> = None;
@@ -578,9 +485,8 @@ pub fn layer_call(
                 Entity::Dimension(_) => (MODE_DIMENSION, 0),
                 // Its own bytes over its frame, its frame a hairline (docs/adr/0192 §3).
                 Entity::Image(_) => (MODE_IMAGE, 0),
-                // Its tiles over its frame, its frame a hairline (docs/adr/0204 §5).
-                Entity::Raster(_) => (MODE_RASTER, 0),
-                Entity::PointCloud(_) => (MODE_POINTCLOUD, 0),
+                // Kept from older files, not drawn: its frame a hairline.
+                Entity::Raster(_) | Entity::PointCloud(_) => (MODE_FRAME, 0),
                 Entity::Hatch(h) => (
                     MODE_SET,
                     it.set(stroke.apply(json!({ "fill": hatch_symbol_of(h, color, opts.origin) }))),
@@ -604,8 +510,7 @@ pub fn layer_call(
                         )),
                     )
                 }
-                // A wide polyline's band solid in its colour, its edges without width its line, as
-                // AutoCAD draws one; its widths are its look (docs/adr/0258 §2).
+                // A wide polyline's band solid in its colour, its edges without width its line, its widths are its look (docs/adr/0258 §2).
                 Entity::Polyline(p) if p.widths.is_some() => {
                     (
                         MODE_SET,
@@ -637,15 +542,15 @@ pub fn layer_call(
                             (MODE_OWN, it.own_derived(id, t, place))
                         }
                     }
-                    None if style.renderer.is_none() => (MODE_SET, s),
+                    None if own_set.is_none() => (MODE_SET, s),
                     None => (MODE_RENDERER, 0),
                 },
             };
         objects.extend([mode, a, s, c]);
     }
     let mut used = it.refs.clone();
-    if let Some(r) = &style.renderer {
-        renderer_refs(r, &mut used);
+    if let Some(set) = own_set {
+        set_refs(set, &mut used);
     }
     let mut seen = HashSet::new();
     let mut symbols = Map::new();
@@ -666,7 +571,7 @@ pub fn layer_call(
     }
     let symbols = Value::Object(symbols);
     let sets = Value::Array(it.sets);
-    let renderer = style.renderer.clone().unwrap_or(Value::Null);
+    let renderer = own_set.and(style.renderer.clone()).unwrap_or(Value::Null);
     let mut tiled = Vec::new();
     tiled_assets(&symbols, &mut tiled);
     tiled_assets(&sets, &mut tiled);
@@ -685,7 +590,7 @@ pub fn layer_call(
         "colors": it.colors,
         "assets": assets,
     });
-    // Kalınlık off takes a dimension's own weights too (docs/adr/0205 §6); written as the web's page writes it.
+    // Kalınlık off takes a dimension's own weights too (docs/adr/0205 §6).
     if opts.hairlines {
         program["hairlines"] = json!(true);
     }
@@ -697,8 +602,6 @@ pub fn layer_call(
         program,
         objects,
         pieces,
-        table: ExprTable::default(),
-        reads_index: false,
     }
 }
 
@@ -707,17 +610,15 @@ fn color_of<'a>(base: &'a kentos_contracts::EntityBase, style: &'a LayerStyle) -
     base.color.as_deref().unwrap_or(&style.color)
 }
 
-/// Builds one layer: the page's call and the core's batches, in draw order.
+/// Builds one layer: this side's call and the core's batches, in draw order.
 pub fn build_layer(
     store: &Store,
     style: &LayerStyle,
     entities: &[&Entity],
     opts: &BuildOptions,
 ) -> Result<(LayerCall, Batches), String> {
-    let mut call = layer_call(style, entities, opts, store);
-    let program = Program::read_in(&call.program, opts.reading_unit)?;
-    call.reads_index = program.needs.index;
-    call.table = expr_table(&program.fields, program.needs, entities, opts.layer_name);
+    let call = layer_call(style, entities, opts, store);
+    let program = Program::read(&call.program)?;
     let ids: Vec<f64> = entities.iter().map(|e| f64::from(e.base().id)).collect();
     // The draw order bands (docs/adr/0260 §3), only when an object has its own order or is a mask.
     let bands: Vec<i32> = if entities.iter().any(|e| e.base().look.wipeout.is_some()) {
@@ -735,14 +636,7 @@ pub fn build_layer(
         ids: &ids,
         objects: &call.objects,
         pieces: &call.pieces,
-        texts: &call.table.texts,
-        text_lens: &call.table.lens,
-        numbers: &call.table.numbers,
     };
-    let frame = opts.frame.as_ref().map(|(px_per_m, picture)| ViewFrame {
-        px_per_m: *px_per_m,
-        picture,
-    });
     let batches = core_build(
         store,
         &program,
@@ -755,7 +649,6 @@ pub fn build_layer(
             position_low: true,
             ..opts.view
         },
-        frame,
     )?;
     Ok((call, batches))
 }

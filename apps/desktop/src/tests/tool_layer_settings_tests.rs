@@ -61,19 +61,13 @@ fn a_tools_layer_is_chosen_saved_and_reset() {
 }
 
 #[test]
-fn only_a_cad_project_shows_the_tools_layers() {
+fn the_project_s_settings_show_the_tools_layers() {
     let size = Size::new(1280.0, 4000.0);
-    for cad in [false, true] {
-        let mut app = app_with_drawing();
-        if cad {
-            make_cad(&mut app);
-        }
-        units(&mut app);
-        let mut snapshot = offscreen(size);
-        snapshot.settle(&mut app, App::view, &mut update);
-        let found = !find_texts(&mut snapshot, &app, "Araç katmanları").is_empty();
-        assert_eq!(found, cad, "cad: {cad}");
-    }
+    let mut app = app_with_drawing();
+    units(&mut app);
+    let mut snapshot = offscreen(size);
+    snapshot.settle(&mut app, App::view, &mut update);
+    assert!(!find_texts(&mut snapshot, &app, "Araç katmanları").is_empty());
 }
 
 /// The group with a text's layer chosen, in both themes (`.run/gui-evidence/kullanim-UR-003/`).

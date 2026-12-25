@@ -7,9 +7,7 @@
 
 use crate::common;
 
-use common::{Bench, rel};
-use kentos_commands::Entity;
-use kentos_domain::Slot;
+use common::Bench;
 use kentos_interaction::Level;
 
 const AREAS: &str = include_str!("../../../../../fixtures/interaction/v1/areas.kcad");
@@ -45,7 +43,7 @@ fn measure_says_the_total_length_and_writes_nothing() {
     // The tag adds the whole path's length, the cursor's segment included.
     b.move_to(-8.0, 10.0);
     let tag = tag(&b);
-    assert_eq!(tag, ["6.000 m", "Semt 100.0000 g", "Toplam 12.000 m"]);
+    assert_eq!(tag, ["6.000 m", "Açı 0.0000°", "Toplam 12.000 m"]);
     b.click(-8.0, 10.0);
     // A measure never closes: the first point again is one more point.
     b.click(-14.0, 4.0);
@@ -86,101 +84,6 @@ fn area_says_the_area_and_perimeter_and_closes_on_its_first_corner() {
         Some("Alan hesapla için en az 3 nokta gerekir.")
     );
     assert_eq!(b.points(), 0);
-}
-
-#[test]
-fn a_parcel_is_numbered_on_the_parcel_layer_and_selected() {
-    let mut b = bench("parcel");
-    assert_eq!(b.session.prompt().text(), "Parsel: ilk noktayı belirtin");
-    let count = b.doc.entities().count();
-    clicks(
-        &mut b,
-        &[
-            [-14.0, 12.0],
-            [-8.0, 12.0],
-            [-8.0, 18.0],
-            [-14.0, 18.0],
-            [-14.0, 12.0],
-        ],
-    );
-    assert_eq!(b.doc.entities().count(), count + 1);
-    let Entity::Polygon(p) = b.newest().clone() else {
-        panic!("a closed area");
-    };
-    assert_eq!(p.base.layer_id, "parsel", "whatever the active layer");
-    assert_eq!(p.base.label.as_deref(), Some("4"));
-    let attrs: Vec<(&str, &str)> = p
-        .base
-        .attrs
-        .iter()
-        .map(|(k, v)| (k.as_str(), v.as_str()))
-        .collect();
-    // The deed area is the title deed's, left empty (CLAUDE.md §7, §23).
-    assert_eq!(
-        attrs,
-        [
-            ("Ada", ""),
-            ("Mahalle", ""),
-            ("Nitelik", "Arsa"),
-            ("Pafta", ""),
-            ("Parsel", "4"),
-            ("Tapu alanı (m²)", ""),
-        ]
-    );
-    let corners: Vec<[f64; 2]> = p.pts.iter().map(|&q| rel(q)).collect();
-    assert_eq!(
-        corners,
-        [[-14.0, 12.0], [-8.0, 12.0], [-8.0, 18.0], [-14.0, 18.0]]
-    );
-    assert_eq!(b.selected(), [p.base.id]);
-    assert_eq!(
-        b.last_text(),
-        Some(
-            "Parsel 4 oluşturuldu; geometrik alanı 36.00 m². Ada, mahalle ve tapu alanı bilgisini Öznitelikler panelinden girin."
-        )
-    );
-    assert_eq!(b.doc.undo().as_deref(), Some("Ekle"));
-}
-
-#[test]
-fn parcel_numbers_are_read_as_parseint_reads_them() {
-    let mut b = bench("parcel");
-    // “12/1” is 12; a text without leading digits counts as 0.
-    let slots: Vec<Slot> = b
-        .doc
-        .entities()
-        .filter(|e| e.base().layer_id == "parsel")
-        .map(|e| Slot(e.base().id))
-        .collect();
-    for (slot, number) in slots.iter().zip(["12/1", " 7", "ada"]) {
-        let mut e = b.doc.get(*slot).cloned().expect("a parcel");
-        e.base_mut().attrs.insert("Parsel".into(), number.into());
-        b.doc.update(*slot, e);
-    }
-    clicks(
-        &mut b,
-        &[[-14.0, 12.0], [-8.0, 12.0], [-8.0, 18.0], [-14.0, 12.0]],
-    );
-    assert_eq!(b.newest().base().label.as_deref(), Some("13"));
-}
-
-#[test]
-fn a_locked_parcel_layer_is_said_in_the_tools_own_words() {
-    let mut b = bench("parcel");
-    b.doc.toggle_layer_locked("parsel");
-    let count = b.doc.entities().count();
-    clicks(
-        &mut b,
-        &[[-14.0, 12.0], [-8.0, 12.0], [-8.0, 18.0], [-14.0, 12.0]],
-    );
-    assert_eq!(b.doc.entities().count(), count);
-    assert_eq!(
-        b.last_text(),
-        Some(
-            "“Parseller” katmanı kilitli; Parsel bu katmana yazar. Kilidi Katmanlar panelinden açın."
-        )
-    );
-    assert_eq!(b.last_level(), Some(Level::Warn));
 }
 
 #[test]

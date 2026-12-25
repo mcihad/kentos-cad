@@ -2,7 +2,7 @@
 
 24 Ekim 2026 · dal `codex/architecture-2d-workflows` · önceki taban `10ab270c9`.
 Plan ARCH-UX-01 ve ARCH-DRAW-02'nin düz dilimi;
-[ADR 0657](../../adr/0657-visible-architecture-settings-and-measured-partitions.md).
+[ADR 0657](../../adr/mimari-tasarim-akisi.md).
 
 ## Gerçek masaüstü denemesi
 
@@ -52,13 +52,13 @@ pencerede ayrıca yürütüldüğü iddia edilmez.
 
 | Ekran | Gösterdiği sonuç |
 | --- | --- |
-| [01](01-before-48m2.png) | Kapılı, 48 m² ilk oda |
-| [02](02-between-preview.png) | Net/eksen önizlemesi ve görünür ayarlar |
-| [03](03-single-confirm-menu.png) | Tek Onayla / bitir seçeneği |
-| [04](04-after-24m2.png) | Sonuç, dört nesne, 24 m² ve korunan kapı |
-| [05](05-undo-48m2.png) | Tek undo sonrası 48 m² |
-| [06](06-axis-both-directions.png) | Eksen ölçüsü, verilen boy ve iki yön |
-| [07](07-invalid-width-keeps-250mm.png) | Geçersiz kalınlık önceki değeri korur |
+| 01 (`01-before-48m2.png`) | Kapılı, 48 m² ilk oda |
+| 02 (`02-between-preview.png`) | Net/eksen önizlemesi ve görünür ayarlar |
+| 03 (`03-single-confirm-menu.png`) | Tek Onayla / bitir seçeneği |
+| 04 (`04-after-24m2.png`) | Sonuç, dört nesne, 24 m² ve korunan kapı |
+| 05 (`05-undo-48m2.png`) | Tek undo sonrası 48 m² |
+| 06 (`06-axis-both-directions.png`) | Eksen ölçüsü, verilen boy ve iki yön |
+| 07 (`07-invalid-width-keeps-250mm.png`) | Geçersiz kalınlık önceki değeri korur |
 
 ## Otomasyonla doğrulanan kapsam
 
@@ -109,7 +109,7 @@ büyütülmedi: yerelde **1e-12**, uzakta **1e-8**.
 
 ### GPU ekranları ve görsel sınırlar
 
-[gpu/](gpu/) altında üç sahne × iki boyut (1440×900, 1100×650) × açık/koyu =
+gpu/ altında üç sahne × iki boyut (1440×900, 1100×650) × açık/koyu =
 **12 görüntü** vardır. Bunlar gerçek Iced/wgpu ekran testinden alınmış,
 gözle incelenmiş görüntülerdir; fiziksel pencereyi fareyle kullanma kanıtı
 yukarıdaki 01–07'dir. İki sahne 13 px, büyük yazı sahnesi 18 px kullanır.

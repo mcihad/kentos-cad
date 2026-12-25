@@ -5,9 +5,7 @@
 //! code is found by the print check; one that names the project's datum beside another (a conversion note) is not; a
 //! project's own variable `datum` comes before the fact.
 
-use kentos_contracts::{
-    DocumentSnapshotV1, DrawingFont, GeoidModel, HeightKind, HeightReference, Workspace,
-};
+use kentos_contracts::{DocumentSnapshotV1, DrawingFont, GeoidModel, HeightKind, HeightReference};
 use kentos_domain::Document;
 use kentos_plot::book::base_inputs;
 use kentos_project::new_project::{NewProject, new_project};
@@ -25,13 +23,9 @@ fn drawing(own_datum: bool) -> Document {
         name: "Ada 101".into(),
         srid: 5256,
         plot_scale: 1000.0,
-        workspace: Workspace::Cad,
         drawing_font: DrawingFont::Barlow,
-        province: None,
         drawing_unit: None,
-        annotation: None,
-        cad_work: None,
-        heights: None,
+        building: false,
     })
     .expect("a new project");
     snapshot.settings.heights = Some(HeightReference {

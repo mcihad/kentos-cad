@@ -111,32 +111,19 @@ fn a_typed_layer_takes_only_its_kind() {
     );
 }
 
-/// The refusal's way out (docs/adr/9320): a CBS project's objects are rows of tables of one kind, so it names a data
-/// layer of the kind and never offers the layer made of any kind; a CAD project may still make it Karışık.
+/// The refusal's way out (docs/adr/9320): another layer, or the layer made of any kind.
 #[test]
-fn a_cbs_refusal_names_a_data_layer_and_a_cad_one_may_make_the_layer_karisik() {
-    let point = json!({"layerId": "parsel", "p": {"x": 487003.0, "y": 4420003.0}});
-    let mut gis = drawing();
-    let refused = run(&mut gis, "cad.point.create", point.clone());
-    let message = refused["error"]["message"]
-        .as_str()
-        .unwrap_or_default()
-        .to_owned();
+fn a_refusal_offers_to_make_the_layer_karisik() {
+    let mut doc = drawing();
+    let refused = run(
+        &mut doc,
+        "cad.point.create",
+        json!({"layerId": "parsel", "p": {"x": 487003.0, "y": 4420003.0}}),
+    );
     assert_eq!(
         refused["error"]["code"], "layer_geometry_mismatch",
         "{refused}"
     );
-    assert!(
-        message
-            .ends_with("nokta bu katmana yazılmaz. Nesneyi türüne uyan bir veri katmanına yazın."),
-        "{message}"
-    );
-    assert!(!message.contains("Karışık"), "{message}");
-    let mut cad = drawing();
-    let mut settings = cad.settings().clone();
-    settings.workspace = Some(kentos_commands::Workspace::Cad);
-    cad.set_settings(settings);
-    let refused = run(&mut cad, "cad.point.create", point);
     let message = refused["error"]["message"].as_str().unwrap_or_default();
     assert!(
         message.ends_with("ya da katmanın türünü Karışık yapın."),

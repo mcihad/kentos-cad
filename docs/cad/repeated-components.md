@@ -47,8 +47,8 @@ API uzunlukları metre, dönüşü radyan, ölçeği birimsiz çarpanla alır.
 Arka plan işi: `doc.start("cad.blocks.find", cad.BlocksFind(source=source,
 mirrors=True))`; `Job.cancel()`/`Job.wait()` mevcut iş arayüzüdür. MCP aynı
 `cad.blocks.find` komutunu, `op=plan`, `drawing.job.start/status/cancel`
-yüzeylerini kullanır. [Karar ve kapsam](../adr/0866-repeated-2d-candidate-recognition.md).
-[Çoklu çizgi eşlemesi](../adr/0867-analytic-polyline-repeat-recognition.md).
+yüzeylerini kullanır. [Karar ve kapsam](../adr/blok-sembol.md).
+[Çoklu çizgi eşlemesi](../adr/blok-sembol.md).
 
 ## Seçilmiş adayları dönüştürme
 
@@ -81,7 +81,7 @@ Ters/döngüsel kenara bağlı ölçünün yeri ve oranı da açıkça eşlenir;
 köşe numarası rastgele seçilmez. Uzun işler için `doc.start("cad.blocks.convert",
 cad.BlocksConvert(**args))` kullanılabilir. MCP aynı komutta `op=plan`,
 korunan plan kimliği ve `drawing.job.*` iş yüzeylerini sunar.
-[Karar, sınırlar ve ilişki denetimi](../adr/0871-selected-repeat-conversion-and-topological-maps.md).
+[Karar, sınırlar ve ilişki denetimi](../adr/blok-sembol.md).
 
 ## Mevcut yerleştirmeleri diziye bağlama
 
@@ -113,7 +113,7 @@ bir nesne ve yeni UUID oluşturur. Silinen üyeye ait eski kimlik yeniden
 kullanılmaz; bu, silme işlemini Undo ile geri almaktan farklıdır.
 `doc.start("cad.arrays.adopt", cad.ArraysAdopt(**args))` durdurulabilir
 iştir. MCP aynı komutta `op=plan` ve plan beklentisini kullanır.
-[Kapsam ve atomiklik](../adr/0873-existing-insert-array-adoption.md).
+[Kapsam ve atomiklik](../adr/blok-sembol.md).
 
 ## Mevcut bloklarda doğrusal örüntü arama
 
@@ -155,7 +155,7 @@ Bağlanan doğru düzenini **Diziyi düzenle → Aralık** ile değiştirebilirs
 Pozitif birimli uzunluk iki komşu yer arasındaki gerçek uzaklıktır; yön
 korunur. Adet değişimi ayrı seçenektir. Mevcut `fit` düzeninin toplam boyu
 aralıkla birlikte yeniden hesaplanır; yerinde tutulan öğeler taşınmaz.
-[Yöntem, belirsizlik ve iş sınırları](../adr/0874-read-only-linear-array-patterns.md).
+[Yöntem, belirsizlik ve iş sınırları](../adr/blok-sembol.md).
 
 
 ## Masaüstünde doğrusal dizileri inceleme
@@ -180,7 +180,7 @@ kaynağı yeniden seçip arayın. Kısmi sonuç, ortak öğe, ret ve iptal gör�
 Python işlem çıktısı açıksa arama aynı `cad.arrays.find` girdileriyle yazılır;
 uygulama aynı native `cad.arrays.adopt` işini kullanır. Yerleştirmeleri
 bağladıktan sonra mevcut **Diziyi düzenle → Aralık/Adet** kullanılabilir.
-[Arayüz, iptal ve kabul kararı](../adr/0875-linear-array-review-panel.md).
+[Arayüz, iptal ve kabul kararı](../adr/blok-sembol.md).
 
 
 ## Dünya X/Y dikdörtgen örüntüleri
@@ -211,14 +211,14 @@ kind=cad.ArrayFindKind.GRID))` ve MCP aynı durdurulabilir sorgudur. İki
 milyonluk iş bütçesine ek olarak grid aralık keşfi 500 000 çift veya bir
 eksende 128 aralık adayını aşarsa sonuç **kısmidir**. Uyarıyı tam tarama
 gibi yorumlamayın. Dönük/eğik grid ve yol tanıma bu kapsamda bulunmaz. Kutupsal tanıma
-aşağıdaki ayrı açık aile seçimidir. [Karar ve sınırlar](../adr/0876-axis-aligned-grid-pattern-review.md).
+aşağıdaki ayrı açık aile seçimidir. [Karar ve sınırlar](../adr/blok-sembol.md).
 
 Büyük koordinatlarda kısa aralıkların tek komşu farkındaki yuvarlaması bütün
 sıraya çoğaltılmaz: toplam gözlenen açıklık da denenir ve uç üyelik yeniden
 taranır. Aday yine aynı gerçek yerleşim doğrulayıcısından, verdiğiniz mutlak
 toleransla geçer; bloklar taşınmaz. Koordinatın temsil aralığının altındaki
 toleranslarda bütün desenleri bulma garantisi yoktur; tolerans otomatik
-büyütülmez. [Sayısal düzeltme ve ölçülen sınırlar](../adr/0877-full-span-pattern-spacing-validation.md).
+büyütülmez. [Sayısal düzeltme ve ölçülen sınırlar](../adr/blok-sembol.md).
 
 
 ## Tam çemberde kutupsal tekrarlar
@@ -246,7 +246,7 @@ Kaymış öğe kendiliğinden hangi boş yere ait sayılmaz. Açık atama, boş 
 `kept=True` bağlar; kök taşınmaz. Dolu yerin üzerine yazılmaz. Adet değişince
 boş/korunan yer ve mevcut UUID'ler mevcut dizi kurallarınca korunur;
 Sıfırla ayrı kullanıcı kararıdır. Python Job ve MCP aynı komutu kullanır.
-[Yöntem, sayısal sınırlar ve gerçek kabul](../adr/0879-full-circle-pattern-recognition.md).
+[Yöntem, sayısal sınırlar ve gerçek kabul](../adr/blok-sembol.md).
 
 
 ## Açık kılavuz boyunca sabit aralıklı tekrarlar
@@ -280,7 +280,7 @@ done = cad.arrays.adopt(doc, **args)
 Bu arama sabit aralık önerir; yolu adede göre bölme veya uzayınca yeni öğe
 ekleme niyetini kendiliğinden çıkarmaz. Mevcut **Diziyi düzenle → Aralık/Adet**
 ayrı işlemdir. Tek Undo/Redo, Python Job ve MCP aynı native uygulamadır.
-[Karar ve gerçek kabul](../adr/0880-explicit-guide-pattern-recognition.md).
+[Karar ve gerçek kabul](../adr/blok-sembol.md).
 
 
 ## Yazı çeşitleri ve iç bloklar
@@ -312,7 +312,7 @@ normal SubRef yaprağı değildir. Özniteliğe dönüştürülen yazıya bağl�
 bu nedenle reddedilir. Mevcut iç geometrinin ölçü yollarına yeni parça yolu
 eklenir ve dünya noktası tekrar denetlenir. Aynı örnek `doc.start` ile iş,
 MCP ile `op=plan`/korunan `expected.plan` olarak kullanılabilir.
-[Karar ve kesin sınırlar](../adr/0881-repeat-text-values-and-nested-blocks.md).
+[Karar ve kesin sınırlar](../adr/blok-sembol.md).
 
 
 ## Dönük/eğik ızgara

@@ -1,4 +1,4 @@
-"""The delivery package's grids (`file.package`, docs/adr/3180; plan/map-cad.md MAP-17) against an independent reading.
+"""The delivery package's grids (`file.package`, docs/adr/3180) against an independent reading.
 
 The drawing is fixtures/exchange/v1/devir.json with three settings naming grids: the datum choice's NTv2 grid
 (fixtures/geodesy/v1/ntv2/tr.gsb), the heights' geoid model (fixtures/geoid/v1/tg.gtx, with a note) and two survey

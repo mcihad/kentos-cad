@@ -1,4 +1,4 @@
-//! A PDF page into the drawing (docs/adr/0352, plan/cad.md CAD-IO-21–26): the page's strokes, fills and texts as the
+//! A PDF page into the drawing (docs/adr/0352): the page's strokes, fills and texts as the
 //! drawing's own objects, scaled from paper and placed, as one undo step named after the file. A PDF holds what was
 //! printed, not the drawing it was printed from: a dimension, a leader or a table comes as its lines and texts.
 

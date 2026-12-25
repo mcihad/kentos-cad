@@ -46,4 +46,4 @@ sonucu istediğinde kullanmalıdır. Aynı işlemde tek Undo değerleri getirir.
 
 Bu dilim masaüstü/native/Python/MCP kabulüdür. Web öznitelik penceresinin
 eşitleme kapsamı, iç içe güncelleme önizlemesi ve bileşen sürüm yönetimi
-CAD-ADV-06'da henüz açıktır. [ADR 0844](../adr/0844-block-attribute-rename-identity.md).
+CAD-ADV-06'da henüz açıktır. [ADR 0844](../adr/blok-sembol.md).

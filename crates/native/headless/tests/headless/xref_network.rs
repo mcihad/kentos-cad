@@ -1,4 +1,4 @@
-//! CAD-ADV-14's acceptance (docs/adr/1060; plan/cad-advanced.md): a drawing with a reference network three deep, two
+//! CAD-ADV-14's acceptance (docs/adr/1060): a drawing with a reference network three deep, two
 //! different drawings of one name and a PDF underlay. The source moved and renamed is found by its content, never
 //! by its name; changed, its reload is previewed (what changes, which ties follow, which break) and one undo brings
 //! the model back; a PDF page whose stroke went keeps the other strokes' ties by content, not by their places. The
@@ -16,13 +16,9 @@ fn cad_drawing() -> Session {
         name: "Kaynak".into(),
         srid: 0,
         plot_scale: 50.0,
-        workspace: Workspace::Cad,
         drawing_font: DrawingFont::Barlow,
-        province: None,
         drawing_unit: None,
-        annotation: None,
-        cad_work: None,
-        heights: None,
+        building: false,
     })
     .expect("a new drawing")
 }

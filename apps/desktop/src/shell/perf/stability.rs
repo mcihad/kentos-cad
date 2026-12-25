@@ -6,8 +6,8 @@
 //!   texts, dimensions, hatch patterns and blocks anchored to the world, none swimming. Compared in the middle of the
 //!   drawing area (the overlays at its corners are fixed to the screen), far, near (1:200) and close (1:20).
 //! - **Ayrıntı geçişi:** a zoom of one part in ten million across the curves' band boundary (`lod::build_band`) and
-//!   across the styled layers' quarter-octave step (`quarter_scale`), against the same zoom inside one band: what
-//!   changes beyond the control is a jump.
+//!   across the styled curves' first level, against the same zoom inside one band: what changes beyond the control is a
+//!   jump.
 //! - **Yakınlaştırırken:** two wheel ticks while the view moves (in, out, out with a wider picture kept, and a long
 //!   zoom in then out) scale the last sharp picture (docs/adr/1068); settled, the frame must be the same pixels as the
 //!   same frames drawn whole without the scaling.
@@ -370,19 +370,17 @@ fn stability() {
         println!("yakınlaştırırken {row}");
         out.push(row);
     }
-    // Detail steps: across the curves' band and the styled quarter octave near 1:200, against a step inside one.
+    // Detail steps: across the curves' band near 1:200, against a step inside one.
     let tol = RenderSettings::new(kentos_render_wgpu::Rgba8([0, 0, 0, 255])).curve_tolerance_px;
     let near = 1.0 / (200.0 * 0.000_264_58);
     let band = lod::build_band(near, tol);
     // band = floor(log2(tol / s)) − 1 changes where tol / s is a power of two.
     let band_edge = tol / kentos_num::powi(2f64, band + 1);
-    let quarter_edge = kentos_num::pow(2f64, ((kentos_num::log2(near) * 4.0).floor() + 0.5) / 4.0);
     let step = 1e-7;
     // The styled curves' first coarser level's ceiling (docs/adr/1063 §3): the fine chords above, the coarse below.
     let level_edge = kentos_native_style::batches::CURVE_LEVELS[0];
     for (name, edge) in [
         ("eğri bandı", band_edge),
-        ("çeyrek oktav", quarter_edge),
         ("eğri düzeyi", level_edge),
     ] {
         let below = shot(&mut app, &mut h, mid, edge * (1.0 - step));
@@ -391,7 +389,6 @@ fn stability() {
         let row = json!({
             "step": name, "pxPerM": edge,
             "bands": [lod::build_band(edge * (1.0 - step), tol), lod::build_band(edge * (1.0 + step), tol)],
-            "quarters": [crate::style::scene::quarter_scale(edge * (1.0 - step)), crate::style::scene::quarter_scale(edge * (1.0 + step))],
             "across": compare(&below, &above, r, 0, 0), "inside": compare(&above, &further, r, 0, 0),
         });
         println!("ayrıntı {row}");

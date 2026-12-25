@@ -1,4 +1,4 @@
-//! Altlık modeller (docs/adr/8101; plan/ifc-uyum.md IFC-09, plan/bim-plan.md B18): other disciplines' IFC models a
+//! Altlık modeller (docs/adr/8101): other disciplines' IFC models a
 //! project shows read-only under its drawing. A record names the file as it is — its path, its SHA-256 (the revision
 //! shown) and size, its schema — with the discipline and revision the user gives it, how it is placed (by its map
 //! conversion onto the project's system, or at the origin by the user's choice) and whether it is shown. The model is

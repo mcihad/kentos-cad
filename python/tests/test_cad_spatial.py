@@ -34,7 +34,7 @@ class CadSpatial(unittest.TestCase):
                 with self.subTest(name=case['name']):
                     source = ROOT/'fixtures'/case['source']
                     before = source.read_bytes()
-                    doc = cad.Document.new(workspace='cad',drawing_unit='mm')
+                    doc = cad.Document.new(drawing_unit='mm')
                     result = cad.file.import_.dxf(doc,path=str(source),explode_blocks=True)
                     self.assertEqual(result.objects,len(case['expected']))
                     self.compare(self.entities(doc),case['expected'])

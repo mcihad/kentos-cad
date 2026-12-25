@@ -1,4 +1,4 @@
-//! The building program's commands (docs/adr/0773; plan/architecture-advanced.md ADV-04): the program written —
+//! The building program's commands (docs/adr/0773): the program written —
 //! buildings, wings, units, common and outdoor areas and the design brief — with the spaces it groups
 //! (`cad.program.edit`), and the program read against the drawing (`cad.program.check`, read-only): each group's totals
 //! without a space summed twice, each space's measures against its brief, and the findings. A brief is the designer's

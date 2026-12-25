@@ -242,13 +242,9 @@ mod tests {
         .expect("program");
         let ids = [1.0];
         let how = [MODE_SET, 0, 0, 0];
-        let lens = vec![-1; program.fields.len()];
         let o = LayerObjects {
             ids: &ids,
             objects: &how,
-            texts: "",
-            text_lens: &lens,
-            numbers: &[],
             pieces: &[0; 8],
             bands: &[],
         };

@@ -175,7 +175,6 @@ fn the_cpu_print_picture_has_the_same_stroke_ink_and_keeps_large_coordinate_came
         };
         let library = kentos_plot::book::library_of(&doc);
         let source = kentos_plot::maps::MapSource {
-            map: None,
             level: m.level.as_ref(),
             phase: None,
             ceiling: None,
@@ -354,7 +353,6 @@ fn a_wide_plot_pen_collects_geometry_outside_the_unstyled_view_box() {
         spatial.reload(doc);
         let library = kentos_plot::book::library_of(doc);
         let src = kentos_plot::maps::MapSource {
-            map: None,
             level: m.level.as_ref(),
             phase: None,
             ceiling: None,

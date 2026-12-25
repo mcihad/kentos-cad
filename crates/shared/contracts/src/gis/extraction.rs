@@ -1,4 +1,4 @@
-//! Veri çıkarımı (docs/adr/1030, plan/cad-advanced.md `CAD-ADV-13`): a reusable recipe that reads drawings (the open
+//! Veri çıkarımı (docs/adr/1030): a reusable recipe that reads drawings (the open
 //! one and, read only, others), takes their objects by kind, block and layer within a declared counting scope (nested
 //! blocks, associative arrays, hidden parts, external references), writes each occurrence's fields (its words, or a
 //! quantity with its unit), groups, sorts, totals and joins a description table by a key. The recipe is kept on the
@@ -12,8 +12,6 @@
 //! the end (`display::fixed`, half away from zero after the noise is rounded away at 7 decimals).
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 use crate::table_cells::SourceOverrides;
 
@@ -82,7 +80,6 @@ fn is_true(b: &bool) -> bool {
 
 /// A data extraction recipe (docs/adr/1030 §2).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ExtractionRecipe {
@@ -90,75 +87,60 @@ pub struct ExtractionRecipe {
     pub name: String,
     /// The open drawing is read (default yes).
     #[serde(default = "yes", skip_serializing_if = "is_true")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub current: bool,
     /// Other drawings read (read only: never saved nor changed): `.kcad` or KentOS JSON paths, absolute or from the
     /// drawing's folder; each once, at most [`MAX_EXTRACT_DRAWINGS`].
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<String>>", optional))]
     pub drawings: Vec<String>,
     /// The kinds taken ([`EXTRACT_KINDS`]); none named: inserts.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<String>>", optional))]
     pub kinds: Vec<String>,
     /// The blocks whose inserts are taken, by name (Turkish case folded as block names are); none named: every block.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<String>>", optional))]
     pub blocks: Vec<String>,
     /// The layers whose objects are taken, by name (an object's effective layer: a block's piece on the block's layer
     /// is on its insert's); none named: every layer.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<String>>", optional))]
     pub layers: Vec<String>,
     /// What is counted (docs/adr/1030 §3).
     #[serde(default, skip_serializing_if = "CountScope::is_default")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<CountScope>", optional))]
     pub scope: CountScope,
     /// The columns, in order; at least one, at most [`MAX_EXTRACT_COLUMNS`].
     pub columns: Vec<ExtractColumn>,
     /// Alike rows one (Benzer satırları birleştir): rows whose word columns read the same, their quantities summed.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub group: bool,
     /// The rows' order: by these columns in turn; ties keep the reading order.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<ExtractSort>>", optional))]
     pub sort: Vec<ExtractSort>,
     /// A last row, Toplam, with every quantity column's sum.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub total: bool,
     /// A description table joined by a key (Dış veriyle eşle).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub join: Option<ExtractJoin>,
 }
 
 /// What a recipe counts (docs/adr/1030 §3): each choice open, none implied.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct CountScope {
     /// İç içe bloklar: a block's objects are looked into, its nested inserts counted (each by its path), its pieces'
     /// lengths and areas measured as placed. Off: the drawing's own objects alone.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub nested: bool,
     /// How an associative array counts.
     #[serde(default, skip_serializing_if = "ArrayCount::is_items")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<ArrayCount>", optional))]
     pub arrays: ArrayCount,
     /// Görünmeyen parçalar: a dynamic block's pieces its visibility state hides and the objects on a hidden or frozen
     /// layer are counted too. Off: left out (the report says how many).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub hidden: bool,
     /// Dış referanslar: an external reference's content is looked into as a nested block's (its objects by their
     /// source ids). Off: an external reference is one insert. A reference to a drawing the recipe reads itself is
     /// never looked into: that drawing is counted once, as its own.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub xrefs: bool,
 }
 
@@ -170,7 +152,6 @@ impl CountScope {
 
 /// How an associative array counts (docs/adr/1030 §3).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum ArrayCount {
@@ -189,7 +170,6 @@ impl ArrayCount {
 
 /// One column of a recipe.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ExtractColumn {
@@ -199,7 +179,6 @@ pub struct ExtractColumn {
     /// A quantity's decimals; absent: the project's (lengths' for a length or a dimension, areas' for an area, 0 for
     /// a count, the column's it multiplies for a computed one).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(range(max = 10)))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub decimals: Option<u32>,
@@ -207,7 +186,6 @@ pub struct ExtractColumn {
 
 /// What a column writes of an occurrence (docs/adr/1030 §4).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(tag = "of", rename_all = "camelCase")]
 pub enum ExtractValue {
@@ -229,19 +207,16 @@ pub enum ExtractValue {
     /// Uzunluk: a curve's length (a closed one's perimeter, an area's with its holes), placed as it is drawn.
     Length {
         #[serde(default, skip_serializing_if = "ExtractLengthUnit::is_metre")]
-        #[cfg_attr(feature = "ts", ts(as = "Option<ExtractLengthUnit>", optional))]
         unit: ExtractLengthUnit,
     },
     /// Alan: a closed object's area net of its holes, placed as it is drawn.
     Area {
         #[serde(default, skip_serializing_if = "ExtractAreaUnit::is_square_metre")]
-        #[cfg_attr(feature = "ts", ts(as = "Option<ExtractAreaUnit>", optional))]
         unit: ExtractAreaUnit,
     },
     /// Gerçek ölçü: a length dimension's measured value from its geometry (never its written text).
     Measured {
         #[serde(default, skip_serializing_if = "ExtractLengthUnit::is_metre")]
-        #[cfg_attr(feature = "ts", ts(as = "Option<ExtractLengthUnit>", optional))]
         unit: ExtractLengthUnit,
     },
     /// Yazılan: a dimension's text as shown (words, never summed).
@@ -277,7 +252,6 @@ impl ExtractValue {
 
 /// A length's unit.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "lowercase")]
 pub enum ExtractLengthUnit {
@@ -316,7 +290,6 @@ impl ExtractLengthUnit {
 
 /// An area's unit (CLAUDE.md §5: a dönüm 1000 m², a hectare 10000 m²).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "lowercase")]
 pub enum ExtractAreaUnit {
@@ -351,28 +324,24 @@ impl ExtractAreaUnit {
 
 /// A sort key: a column by index, up or down.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ExtractSort {
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "index")))]
     pub column: u32,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub descending: bool,
 }
 
 /// A description table joined to the rows (docs/adr/1030 §5): a CSV, XLSX or ODS file's sheet whose first row names
 /// its columns; its row whose `key` column reads as a row's `on` column is that row's.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ExtractJoin {
     /// Its path, absolute or from the drawing's folder.
     pub path: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub sheet: Option<String>,
     /// The file's key column's heading: its words unique and not empty on every row.
     pub key: String,
@@ -384,7 +353,6 @@ pub struct ExtractJoin {
 /// A source an extraction table was written from, as last read: a drawing or the joined file by its path as the
 /// recipe gives it and the SHA-256 of its bytes.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ExtractRead {
@@ -394,28 +362,23 @@ pub struct ExtractRead {
 
 /// What an extraction table keeps (`TableSource::Extraction`, docs/adr/1030 §6).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ExtractionSource {
     pub recipe: ExtractionRecipe,
     /// The other drawings and the joined file as last read.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<ExtractRead>>", optional))]
     pub read: Vec<ExtractRead>,
     /// Each data row's key as last extracted, in the rows' order: a grouped row's word cells, an ungrouped row's
     /// occurrence path; unique.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<String>>", optional))]
     pub keys: Vec<String>,
     /// The extracted cells as last written (heading, data rows, total): a cell of them that the table reads otherwise
     /// was changed by hand. Only the recipe's columns: the table's further columns are the user's.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<Vec<String>>>", optional))]
     pub copy: Vec<Vec<String>>,
     /// What Tabloyu güncelle does with a cell changed by hand whose source changed too.
     #[serde(default, skip_serializing_if = "SourceOverrides::is_keep")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<SourceOverrides>", optional))]
     pub overrides: SourceOverrides,
 }
 

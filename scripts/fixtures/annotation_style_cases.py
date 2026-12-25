@@ -417,7 +417,8 @@ def dimension_value(measured, look, project):
     else:
         unit = look.get("unit", project["unit"])
         number = shown(measured["value"] * PER_METRE[unit], look.get("decimals", project["lengthDecimals"]))
-    return look.get("prefix", "") + measured["prefix"] + number + look.get("suffix", "")
+    axis = {"Y=": "X=", "X=": "Y="}.get(measured["prefix"], measured["prefix"])  # the core names the east Y=, the drawing X=
+    return look.get("prefix", "") + axis + number + look.get("suffix", "")
 
 
 def cases():

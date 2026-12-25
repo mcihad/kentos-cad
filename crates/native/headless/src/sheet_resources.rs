@@ -86,10 +86,16 @@ impl Prepared {
             .map(|l| {
                 let why = match l.why {
                     kentos_commands::LeftWhy::Missing => "dosya bulunamadı",
-                    kentos_commands::LeftWhy::Kept => "kaynak yalnız bağlantı olarak bırakıldı",
                     kentos_commands::LeftWhy::Excluded => "kaynak paketin dışında bırakıldı",
-                    kentos_commands::LeftWhy::Database => {
-                        "veritabanı kaynağını önce yerel dosyaya aktarın"
+                    // An earlier project's bound layer: its objects are the drawing's, so the delivery is whole.
+                    kentos_commands::LeftWhy::Kept | kentos_commands::LeftWhy::Database => {
+                        return SheetPublishIssue {
+                            error: false,
+                            ..issue(format!(
+                                "“{}” eski bir veri bağlantısı: nesneleri çizimdedir, kaynağı teslime konmadı.",
+                                l.path
+                            ))
+                        };
                     }
                     kentos_commands::LeftWhy::Address => "ağ kaynağını önce yerel dosyaya kaydedin",
                     kentos_commands::LeftWhy::Substituted => {
@@ -120,14 +126,6 @@ impl Prepared {
                 && actual != x.digest
             {
                 issues.push(issue(format!("“{}” dış referansının dosyası, çizimde saklanan sürümden farklı. Önce referansı yenileyin veya saklanan içeriği bağlayın; farklı sürümler tek teslimde birleştirilmeyecek.",b.name)));
-            }
-        }
-        for source in &doc.settings().sources {
-            if source.kind == kentos_commands::SourceKind::Geopackage
-                && let Some(actual) = planned_hash(&source.path, source.relative.as_deref(), &[])
-                && actual != source.revision
-            {
-                issues.push(issue(format!("“{}” veri kaynağının dosyası, çizimdeki çalışma kopyasının sürümünden farklı; önce kaynağı eşitleyin.",source.id)));
             }
         }
         for layer in doc.layers().leaves() {

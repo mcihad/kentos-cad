@@ -5,8 +5,8 @@
 Bu not plan/bim-plan.md ile plan/ifc-uyum.md'nin dayanağıdır. Plana giren
 her iddianın nereden, nasıl okunduğu burada yazılıdır. Önceki notlar: [W4 mevzuat](2026-11-07-mimari/W4-mevzuat-standart.md)
 (§2.17), [W2 BIM yazılımları](2026-11-07-mimari/W2-bim-mimari.md); önceki sayfa okumaları ADR
-[8008](../adr/8008-ek4-layer-key.md), [8027](../adr/8027-ek3-room-numbers-and-ellipse-tags.md),
-[8037](../adr/8037-turkish-title-block-sheet-sets-pdfa.md), [8047](../adr/8047-ifc-building-export.md).
+[8008](../adr/mimari-tasarim-akisi.md), [8027](../adr/mimari-mahal-ruhsat.md),
+[8037](../adr/mimari-mahal-ruhsat.md), [8047](../adr/mimari-3b-ifc.md).
 
 ## 0. Yöntem, erişim ve işaretler
 
@@ -211,7 +211,7 @@ Yukarıdaki tablonun şu satırları sayfadan okundu:
 - **15 (IfcZone) yarı açık.** Tablo 6.68 yalnız genel tanımı verir (mekanların, kısmi mekanların ya da başka zonların
   gruplanması) ve `LongName`, `Name`, `ObjectType` ister; neyi temsil edeceğini söylemez.
 
-**17 noktanın hepsi karara bağlandı (15 Kasım 2026):** [ADR 8062](../adr/8062-digital-project-rule-catalog.md) §6.1,
+**17 noktanın hepsi karara bağlandı (15 Kasım 2026):** [ADR 8062](../adr/mimari-denetim.md) §6.1,
 K01…K17. Altısı idarenin ya da Bakanlığın cevabını bekliyor (4, 9, 11, 12, 13, 16); parametreleri boş tutulur.
 
 Eklerden yeni çıkan ve plana girecek ayrıntılar: Tablo 2.11'deki zemin öge kodları üç harflidir (IKS, KZK, ZTE) oysa EK-2

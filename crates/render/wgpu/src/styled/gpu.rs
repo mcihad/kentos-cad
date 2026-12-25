@@ -1,5 +1,5 @@
 //! The styled layers on the GPU:
-//! the six pipelines of the shared styled WGSL per sample count, the atlas
+//! the pipelines of the shared styled WGSL per sample count, the atlas
 //! texture, and each layer's buffers: its batches' numbers in one vertex
 //! high/low buffer pair and their style blocks in one uniform buffer read at a dynamic
 //! offset, so a batch costs a bind and a draw, never a buffer of its own.
@@ -13,9 +13,7 @@ use std::hash::{Hash, Hasher};
 use std::ops::Range;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use kentos_native_style::batches::{
-    BatchKind, FillPaintBatch, Picture, StyledBatch, StyledLayer, Unit,
-};
+use kentos_native_style::batches::{BatchKind, FillPaintBatch, StyledBatch, StyledLayer, Unit};
 use wgpu::util::DeviceExt;
 
 use super::atlas::{Atlas, PAGE};
@@ -37,7 +35,7 @@ use super::uniform::{STYLE_BYTES, StyleBlock, StyledFrameUniform, style_block};
 pub struct StyledLayerPart {
     /// Unique per build: a layer the view has not drawn under this id is uploaded.
     pub id: u64,
-    /// Its batches, pictures and counts; its numbers are in `numbers`.
+    /// Its batches and counts; its numbers are in `numbers`.
     layer: StyledLayer,
     numbers: Mutex<Option<Numbers>>,
     /// Whether the GPU lets its numbers go once it has them.
@@ -85,16 +83,6 @@ impl StyledLayerPart {
 
     pub fn batches(&self) -> &[StyledBatch] {
         &self.layer.batches
-    }
-
-    /// The pictures its build made (a heat map's, docs/adr/0213 §2.6).
-    pub fn pictures(&self) -> &[Picture] {
-        &self.layer.pictures
-    }
-
-    /// Dots of Nokta yoğunluğu left out over the layer's limit (docs/adr/0213 §2.4).
-    pub fn dropped(&self) -> u64 {
-        self.layer.dropped
     }
 
     /// Markers and waves left out over a path's limit (plan/render.md RM-11).
@@ -161,7 +149,7 @@ pub struct StyledScene {
 pub struct StyledFrame {
     /// Camera centre relative to the layers' origin, metres.
     pub center: [f64; 2],
-    /// The layers' origin in the world (a cloud's nodes are placed in the world; docs/adr/0207 §6).
+    /// The layers' origin in the world (a glyph layer has its own).
     pub origin: [f64; 2],
     /// Logical pixels per metre.
     pub scale: f64,
@@ -173,9 +161,6 @@ pub struct StyledFrame {
     pub scale_denominator: f64,
     /// The view's twist, radians (docs/adr/0285 §2); 0 with the north up.
     pub twist: f64,
-    /// The map's system the layers were built in (docs/adr/0583 §3), the layers' origin its point: rasters and
-    /// point clouds, which stay the project's, are moved onto it as they are drawn (docs/adr/0630).
-    pub map: Option<&'static kentos_geometry_core::crs::map::MapProjection>,
 }
 
 /// The world box round a view of half size `hw` × `hh` (world units along the screen's axes)
@@ -206,8 +191,6 @@ enum Pipe {
     Marker,
     Gradient,
     Image,
-    Raster,
-    Cloud,
     /// A block definition's strokes and solid areas drawn per insert (docs/adr/1063 §2).
     StrokeInstanced,
     SolidInstanced,
@@ -224,8 +207,6 @@ struct Pipelines {
     marker: wgpu::RenderPipeline,
     gradient: wgpu::RenderPipeline,
     image: wgpu::RenderPipeline,
-    raster: wgpu::RenderPipeline,
-    cloud: wgpu::RenderPipeline,
     stroke_instanced: wgpu::RenderPipeline,
     solid_instanced: wgpu::RenderPipeline,
     tile_vector: wgpu::RenderPipeline,
@@ -242,8 +223,6 @@ impl Pipelines {
             Pipe::Marker => &self.marker,
             Pipe::Gradient => &self.gradient,
             Pipe::Image => &self.image,
-            Pipe::Raster => &self.raster,
-            Pipe::Cloud => &self.cloud,
             Pipe::StrokeInstanced => &self.stroke_instanced,
             Pipe::SolidInstanced => &self.solid_instanced,
             Pipe::TileVector => &self.tile_vector,
@@ -293,7 +272,6 @@ const STROKE_ATTRIBUTES: [wgpu::VertexAttribute; 2] =
 const AREA_ATTRIBUTES: [wgpu::VertexAttribute; 1] = wgpu::vertex_attr_array![0 => Float32x2];
 const MARKER_ATTRIBUTES: [wgpu::VertexAttribute; 2] =
     wgpu::vertex_attr_array![0 => Float32x4, 1 => Float32];
-const RASTER_ATTRIBUTES: [wgpu::VertexAttribute; 1] = wgpu::vertex_attr_array![0 => Float32x4];
 
 /// `KENTOS_DIAG_ITEMS` (a measurement's, plan/render.md RM-10): whether a frame's drawn items are printed by kind.
 fn diag_items_asked() -> bool {
@@ -407,8 +385,6 @@ pub static DRAWN_INSTANCES: std::sync::atomic::AtomicU64 = std::sync::atomic::At
 pub const STROKE_FLOATS: usize = 6;
 pub const AREA_FLOATS: usize = 2;
 pub const MARKER_FLOATS: usize = 5;
-/// Floats per raster quad vertex: x, y from the batch's tile, u, v (docs/adr/0204 §5).
-pub const RASTER_FLOATS: usize = 4;
 /// Floats per instance of an instanced batch on the GPU (docs/adr/1063 §2): the linear part by columns, the
 /// translation's high and low parts, the uniform scale and a zero.
 const INSTANCE_GPU_FLOATS: usize = 10;
@@ -441,11 +417,6 @@ const MARKER_BUFFER: wgpu::VertexBufferLayout<'static> = wgpu::VertexBufferLayou
     array_stride: (MARKER_FLOATS * 4) as u64,
     step_mode: wgpu::VertexStepMode::Instance,
     attributes: &MARKER_ATTRIBUTES,
-};
-const RASTER_BUFFER: wgpu::VertexBufferLayout<'static> = wgpu::VertexBufferLayout {
-    array_stride: (RASTER_FLOATS * 4) as u64,
-    step_mode: wgpu::VertexStepMode::Vertex,
-    attributes: &RASTER_ATTRIBUTES,
 };
 
 /// A styled pipeline as the contract describes it (`styled.layout.json` → `pipelines`).
@@ -494,8 +465,8 @@ impl StyledPipelineSpec {
     }
 }
 
-/// The contract's pipelines, in its order: stroke, solid, hatch, pattern, tile, marker, gradient, image, raster, cloud.
-pub const STYLED_PIPELINES: [StyledPipelineSpec; 10] = [
+/// The contract's pipelines, in its order: stroke, solid, hatch, pattern, tile, marker, gradient, image.
+pub const STYLED_PIPELINES: [StyledPipelineSpec; 8] = [
     StyledPipelineSpec {
         name: "stroke",
         vertex: "strokeVs",
@@ -560,22 +531,6 @@ pub const STYLED_PIPELINES: [StyledPipelineSpec; 10] = [
         blend: PREMULTIPLIED,
         buffer: AREA_BUFFER,
     },
-    StyledPipelineSpec {
-        name: "raster",
-        vertex: "rasterVs",
-        fragment: "rasterFs",
-        vertex_count: None,
-        blend: PREMULTIPLIED,
-        buffer: RASTER_BUFFER,
-    },
-    StyledPipelineSpec {
-        name: "cloud",
-        vertex: "areaVs",
-        fragment: "cloudFs",
-        vertex_count: None,
-        blend: PREMULTIPLIED,
-        buffer: AREA_BUFFER,
-    },
 ];
 
 /// The styled pipelines, layouts and atlas of one device.
@@ -592,12 +547,6 @@ pub struct StyledGpu {
     pub(crate) atlas: Atlas,
     /// The drawing's pictures (docs/adr/0192 §3).
     pictures: super::pictures::PictureTextures,
-    /// The rasters' tiles (docs/adr/0204 §5).
-    rasters: super::raster_tiles::RasterAtlas,
-    /// The point clouds' nodes and pictures (docs/adr/0207 §6).
-    points: super::points::PointsGpu,
-    /// Map services' tile meshes (docs/adr/0208 §3).
-    meshes: super::service_tiles::Meshes,
     /// The device's alignment of dynamic uniform offsets.
     align: u64,
     /// Colours are sRGB-encoded as written; an sRGB target would encode them twice.
@@ -702,9 +651,6 @@ impl StyledGpu {
         let align = (STYLE_BYTES as u64).next_multiple_of(min_align);
         StyledGpu {
             pictures: super::pictures::PictureTextures::new(device),
-            rasters: super::raster_tiles::RasterAtlas::new(device),
-            points: super::points::PointsGpu::new(device, format.is_srgb()),
-            meshes: super::service_tiles::Meshes::default(),
             format,
             module,
             frame_layout,
@@ -789,18 +735,7 @@ impl StyledGpu {
                 })
             };
             let pipe = |spec: &StyledPipelineSpec| pipe_as(spec, None);
-            let [
-                stroke,
-                solid,
-                hatch,
-                pattern,
-                tile,
-                marker,
-                gradient,
-                image,
-                raster,
-                cloud,
-            ] = &STYLED_PIPELINES;
+            let [stroke, solid, hatch, pattern, tile, marker, gradient, image] = &STYLED_PIPELINES;
             let instanced = |name: &'static str,
                              vertex: &'static str,
                              fragment: &'static str,
@@ -867,8 +802,6 @@ impl StyledGpu {
                 marker: pipe(marker),
                 gradient: pipe(gradient),
                 image: pipe(image),
-                raster: pipe(raster),
-                cloud: pipe(cloud),
             }
         })
     }
@@ -892,9 +825,6 @@ impl StyledGpu {
         block
     }
 }
-
-/// Vector tiles kept on the GPU at most before those not drawn lately go.
-const VECTOR_LAYERS: usize = 384;
 
 /// A frame's uniform: the camera centre in two float32 parts (docs/adr/0157
 /// §2), so the shader takes it from each batch's tile without losing digits.
@@ -983,17 +913,6 @@ struct GpuBatch {
     level: usize,
     /// An instanced batch whose definition this frame draws as its far proxy (docs/adr/1065 §2).
     proxied: bool,
-    /// A raster's paint (docs/adr/0204 §5): its tiles in view are drawn instead of its frame.
-    raster: Option<super::raster_tiles::RasterPaint>,
-    /// A map service's paint (docs/adr/0208 §3, §9): its picture tiles are
-    /// drawn as the raster's quads, its vector tiles' layers in `vector`.
-    service: Option<super::service_tiles::ServicePaint>,
-    /// The vector tiles this frame draws for the service, by their layers' ids.
-    vector: Vec<u64>,
-    /// A cloud's paint (docs/adr/0207 §6): its picture is shown over its plan.
-    cloud: Option<super::points::CloudPaint>,
-    /// The vertices of the view's raster quads this frame's tiles take.
-    quads: Range<u32>,
     /// A picture's key (docs/adr/0192 §3): its texture is bound in group 0 for it.
     picture: Option<String>,
     pipe: Pipe,
@@ -1204,21 +1123,6 @@ pub struct ViewStyled {
     /// picture is drawn again with them.
     pictures_rev: u64,
     lens_pictures: HashMap<String, (Arc<wgpu::TextureView>, wgpu::BindGroup)>,
-    /// The rasters' quads this frame and their buffer; the raster atlas bound
-    /// with the frame uniform and with the lens's (docs/adr/0204 §5).
-    quads: super::raster_tiles::RasterQuads,
-    quad_buffer: Option<wgpu::Buffer>,
-    raster_binds: Option<super::raster_tiles::RasterBinds>,
-    lens_raster_binds: Option<super::raster_tiles::RasterBinds>,
-    /// The clouds' pictures by their paint's key, each bound with the frame
-    /// uniform; a count of their drawing, for the kept picture (docs/adr/0207 §6).
-    cloud_targets: HashMap<String, super::points::CloudTarget>,
-    cloud_binds: HashMap<String, (Arc<wgpu::TextureView>, wgpu::BindGroup)>,
-    cloud_rev: u64,
-    /// The services' vector tiles on the GPU by their layers' ids, each with
-    /// the frame it was last drawn in (docs/adr/0208 §9).
-    vector_layers: HashMap<u64, (GpuLayer, u64)>,
-    vector_frame: u64,
 }
 
 impl ViewStyled {
@@ -1241,15 +1145,6 @@ impl ViewStyled {
             pictures: HashMap::new(),
             pictures_rev: 0,
             lens_pictures: HashMap::new(),
-            quads: Default::default(),
-            quad_buffer: None,
-            raster_binds: None,
-            lens_raster_binds: None,
-            cloud_targets: HashMap::new(),
-            cloud_binds: HashMap::new(),
-            cloud_rev: 0,
-            vector_layers: HashMap::new(),
-            vector_frame: 0,
         }
     }
 
@@ -1266,14 +1161,6 @@ impl ViewStyled {
             c.hash_into(hasher);
         }
         bytemuck::bytes_of(&self.uniform).hash(hasher);
-        // The rasters' tiles drawn and where they sit in the atlas (docs/adr/0204 §5).
-        for f in &self.quads.data {
-            f.to_bits().hash(hasher);
-        }
-        // A cloud's picture is drawn again each frame it shows (docs/adr/0207 §6).
-        if !self.cloud_targets.is_empty() {
-            self.cloud_rev.hash(hasher);
-        }
         for layer in &self.layers {
             layer.id.hash(hasher);
             for b in &layer.batches {
@@ -1282,27 +1169,13 @@ impl ViewStyled {
                     generation.hash(hasher);
                     uv.map(f32::to_bits).hash(hasher);
                 }
-                // A service's vector tiles drawn, and what of each shows (docs/adr/0208 §9).
-                for id in &b.vector {
-                    id.hash(hasher);
-                    if let Some((tile, _)) = self.vector_layers.get(id) {
-                        for g in &tile.batches {
-                            g.visible.hash(hasher);
-                            if let Some((generation, uv)) = g.placed {
-                                generation.hash(hasher);
-                                uv.map(f32::to_bits).hash(hasher);
-                            }
-                        }
-                    }
-                }
             }
         }
     }
 
     /// What the view shows but for the camera's place (docs/adr/1067 §2), into `hasher`: its key without the camera's
     /// centre or which batches the view's box meets; false (nothing hashed of note) when a moved picture of it would
-    /// not be its picture at another place: a raster's or a service's tiles (they are fetched for the view), a cloud
-    /// (drawn for the camera), effect groups (composed), or a pattern or hatch laid on the screen.
+    /// not be its picture at another place: effect groups (composed), or a pattern or hatch laid on the screen.
     pub(crate) fn shift_key(&self, hasher: &mut impl Hasher) -> bool {
         self.content_key(hasher, true)
     }
@@ -1315,8 +1188,7 @@ impl ViewStyled {
     }
 
     fn content_key(&self, hasher: &mut impl Hasher, scale: bool) -> bool {
-        if !self.cloud_targets.is_empty() || !self.compose.is_empty() || !self.quads.data.is_empty()
-        {
+        if !self.compose.is_empty() {
             return false;
         }
         self.under.hash(hasher);
@@ -1339,12 +1211,7 @@ impl ViewStyled {
             for b in &layer.batches {
                 let on_screen =
                     matches!(b.pipe, Pipe::Hatch | Pipe::Pattern | Pipe::Tile) && b.block.u[0] == 1;
-                if !b.vector.is_empty()
-                    || b.raster.is_some()
-                    || b.service.is_some()
-                    || b.cloud.is_some()
-                    || on_screen
-                {
+                if on_screen {
                     return false;
                 }
                 if let Some((generation, uv)) = b.placed.filter(|_| scale) {
@@ -1370,7 +1237,7 @@ impl ViewStyled {
         let layer = self.layers.get(l as usize)?;
         let g = layer.batches.get(b as usize)?;
         let source = layer.source.layer.batches.get(b as usize)?;
-        let drawn = g.visible && (g.count > 0 || !g.quads.is_empty() || !g.vector.is_empty());
+        let drawn = g.visible && g.count > 0;
         let effect = if source.group > 0 {
             source.effect.as_ref()
         } else {
@@ -1562,7 +1429,7 @@ impl ViewStyled {
                 close(k, &mut start, &mut items);
                 continue;
             };
-            if !(g.visible && (g.count > 0 || !g.quads.is_empty() || !g.vector.is_empty())) {
+            if !g.visible || g.count == 0 {
                 continue;
             }
             if whole_pixels(g, source) {

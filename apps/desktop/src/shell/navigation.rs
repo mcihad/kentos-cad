@@ -92,9 +92,7 @@ impl App {
         let Some(doc) = &self.document else {
             return;
         };
-        let model = !self.sheet_tab
-            && self.sheets.model_scope().is_none()
-            && doc.model.settings().workspace == Some(kentos_commands::Workspace::Cad);
+        let model = !self.sheet_tab && self.sheets.model_scope().is_none();
         let automatic = doc
             .model
             .settings()

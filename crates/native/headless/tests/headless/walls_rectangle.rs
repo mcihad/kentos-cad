@@ -1,6 +1,6 @@
 //! The additive ARCH-DRAW-01 command uses the same native registry through the headless host.
 
-use kentos_commands::{DrawingFont, Workspace};
+use kentos_commands::DrawingFont;
 use kentos_headless::{NewDrawing, Op, Session};
 use serde_json::json;
 
@@ -10,13 +10,9 @@ fn rectangular_walls_use_the_native_command_with_a_nonmutating_plan_and_one_undo
         name: "Dikdörtgen mimari duvar".into(),
         srid: 0,
         plot_scale: 100.0,
-        workspace: Workspace::Cad,
         drawing_font: DrawingFont::Barlow,
-        province: None,
         drawing_unit: None,
-        annotation: None,
-        cad_work: None,
-        heights: None,
+        building: false,
     })
     .unwrap();
     let layer = session.summary()["activeLayer"]
@@ -53,13 +49,9 @@ fn measured_partition_uses_explicit_source_and_clear_spacing_through_headless() 
         name: "Bölme kabulü".into(),
         srid: 0,
         plot_scale: 100.0,
-        workspace: Workspace::Cad,
         drawing_font: DrawingFont::Barlow,
-        province: None,
         drawing_unit: None,
-        annotation: None,
-        cad_work: None,
-        heights: None,
+        building: false,
     })
     .unwrap();
     let layer = session.summary()["activeLayer"].clone();

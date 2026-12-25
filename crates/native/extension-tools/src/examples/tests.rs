@@ -1,24 +1,13 @@
-//! The examples checked: a tool's values, attribute sets and words; a rule's findings.
+//! A rule's examples checked against its findings.
 
 use kentos_extensions::audit_examples::AuditExample;
 use serde_json::json;
 
 use super::*;
 
-/// Numbers compare as numbers (text too, a comma for the point), text as written; an object holds an attribute set
-/// when every key matches.
+/// How many passed, without a suffix after the number.
 #[test]
-fn an_expected_value_is_met_as_a_number_or_as_text() {
-    assert!(same(&json!(1), &json!(1.0)));
-    assert!(same(&json!("0,4"), &json!(0.4)));
-    assert!(!same(&json!(2), &json!(1)));
-    assert!(same(&json!("aşıyor"), &json!("aşıyor")) && !same(&json!("uygun"), &json!("aşıyor")));
-    let attrs: Map<String, Value> =
-        serde_json::from_value(json!({ "durum": "aşıyor", "taks": "0.5" })).unwrap();
-    assert!(has(&attrs, &json!({ "durum": "aşıyor", "taks": 0.5 })));
-    assert!(!has(&attrs, &json!({ "durum": "uygun" })));
-    assert!(!has(&attrs, &json!({ "yok": 1 })));
-    // How many passed, without a suffix after the number.
+fn how_many_passed_is_said_without_a_suffix() {
     assert_eq!(said(2, 2), "2 örneğin hepsi geçti.");
     assert_eq!(said(3, 2), "3 örnekten 2 tanesi geçti, 1 tanesi kaldı.");
     assert_eq!(said(1, 1), "Örnek geçti.");
@@ -102,64 +91,4 @@ fn a_rules_example_is_checked_against_its_findings() {
         "{row}"
     );
     assert!(row["detail"].as_str().unwrap().contains("Traceback"));
-}
-
-/// An expression function's example: each call runs as a label calls it (a row of arguments) and its value is the one
-/// expected; a call that gives another says both, a call whose code fails says why. A call without a title is named
-/// as an expression writes it.
-#[test]
-fn an_expressions_example_is_checked_against_its_value() {
-    use kentos_extensions::manifest::ExpressionExample;
-    let example = |args: Value, expect: Value| -> ExpressionExample {
-        serde_json::from_value(json!({ "args": args, "expect": expect })).expect("an example")
-    };
-    // The stand-in function: "ada/parsel", none when either is missing; "0" fails as its code would.
-    let function = Expression {
-        id: "ext.tr.ornek.x.ada-parsel".into(),
-        title: "Ada/parsel".into(),
-        examples: vec![
-            example(json!(["101", "1"]), json!("101/1")),
-            example(json!([null, "1"]), json!(null)),
-            example(json!(["1", "2"]), json!("9/9")),
-            example(json!(["0", "0"]), json!("0/0")),
-        ],
-        run: Box::new(|invoke: Value| {
-            assert_eq!(invoke["kind"], "expression");
-            let row = &invoke["rows"][0];
-            if row[0] == "0" {
-                return Ok(
-                    json!({ "ok": true, "result": { "kind": "values", "values": [null],
-                                  "failed": 1, "error": "ValueError: sıfır" } }),
-                );
-            }
-            let value = match (row[0].as_str(), row[1].as_str()) {
-                (Some(a), Some(p)) => json!(format!("{a}/{p}")),
-                _ => Value::Null,
-            };
-            Ok(json!({ "ok": true, "result": { "kind": "values", "values": [value] } }))
-        }),
-    };
-    let report = run(
-        &Examples {
-            expressions: vec![function],
-            ..Examples::default()
-        },
-        json!({}),
-        &AtomicBool::new(false),
-    );
-    assert_eq!(
-        report["summary"], "4 örnekten 2 tanesi geçti, 2 tanesi kaldı.",
-        "{report}"
-    );
-    let rows = report["examples"].as_array().unwrap();
-    assert_eq!(
-        rows[0]["title"],
-        "ext.tr.ornek.x.ada-parsel(\"101\", \"1\")"
-    );
-    assert_eq!(rows[1]["status"], "passed", "null as expected");
-    assert_eq!(rows[2]["problems"][0], "\"9/9\" beklendi, \"1/2\" geldi");
-    assert_eq!(
-        rows[3]["problems"][0],
-        "işlev hata verdi: ValueError: sıfır"
-    );
 }

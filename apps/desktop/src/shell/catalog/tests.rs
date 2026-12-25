@@ -23,7 +23,7 @@ fn no_typed_name_names_two_things() {
                 .push(c.id.to_owned());
         }
     }
-    for tab in super::catalog().every_tab() {
+    for tab in super::catalog().tabs() {
         for panel in &tab.panels {
             for item in &panel.items {
                 if let super::Item::Split { entries, .. } = item {
@@ -92,9 +92,8 @@ fn the_embedded_catalog_reads_and_every_ribbon_command_is_known() {
 #[test]
 fn split_entries_keep_their_methods() {
     let catalog = Catalog::load(CATALOG_FILE, RIBBON).expect("the catalog loads");
-    // Whichever project type's ribbon shows them (CBS has no Dikdörtgen).
     let splits: Vec<&Vec<Entry>> = catalog
-        .every_tab()
+        .tabs()
         .flat_map(|tab| tab.panels.iter())
         .flat_map(|panel| panel.items.iter())
         .filter_map(|item| match item {
@@ -234,37 +233,23 @@ fn the_catalog_file_holds() {
             c.status == kentos_commands::UiStatus::Implemented
         );
     }
-    // Adres (docs/adr/0622 §3): Adres ara in CBS's Harita › Sorgu and a CAD map's Ölçme › Sorgu, the address data
-    // in CBS's Analiz › Adres.
-    use kentos_commands::Workspace;
-    let holds = |mode: Workspace, tab: &str, panel: &str, id: &str| {
-        catalog
-            .tabs_in(mode)
-            .find(|t| t.id == tab)
-            .and_then(|t| t.panels.iter().find(|p| p.label == panel))
-            .is_some_and(|p| p.commands().contains(&id))
-    };
-    assert!(holds(Workspace::Gis, "map", "Sorgu", "address.search"));
-    assert!(holds(Workspace::Cad, "survey", "Sorgu", "address.search"));
-    assert!(holds(Workspace::Gis, "analysis", "Adres", "address.data"));
-    // A project not asked its type shows CBS's ribbon.
-    assert!(catalog.tabs().any(|t| t.id == "map"));
 }
 
 /// The running commands that have no place of their own: they run by their name, their key or a place the program
 /// builds itself (the account's menu, a tool's own bar). A new command is placed in the ribbon, or is added here on
 /// purpose; one that gets a place leaves the list.
 const BY_NAME: [&str; 22] = [
-    "analysis.slope",
     "arch.colorPlan.off",
     "arch.moduleAddMembers",
     "arch.moduleExcept",
     "arch.moduleRemoveMembers",
     "arch.moduleRestore",
-    "cloud.signIn",
-    "cloud.signOut",
+    // The coordinate system is the status bar's; the layers' own commands are the layer panel's menu.
+    "crs.set",
     "layer.duplicate",
-    "map.contours",
+    "layer.new",
+    "layer.newGroup",
+    "layer.showAll",
     "template.apply",
     "template.draw",
     "template.fromSelection",
@@ -291,7 +276,7 @@ fn every_running_command_has_a_place() {
     use std::collections::BTreeSet;
     let catalog = Catalog::load(CATALOG_FILE, RIBBON).expect("the catalog loads");
     let mut now: BTreeSet<&str> = BTreeSet::new();
-    for tab in catalog.mode_tabs.iter().flat_map(|(_, tabs)| tabs.iter()) {
+    for tab in catalog.tabs().chain(catalog.contextual()) {
         for panel in &tab.panels {
             now.extend(panel.overflow.iter().copied());
             if let Some(Launcher {
@@ -320,12 +305,8 @@ fn every_running_command_has_a_place() {
     now.insert("view.commandSearch");
     // The ribbon's own corner: folding it, and the theme.
     now.extend(["view.ribbonCollapse", "view.theme.toggle"]);
-    // The scene tool's id opens the Aplikasyon the ribbon places as calc.stakeout (UR2-053).
-    if now.contains("calc.stakeout") {
-        now.insert("tool.stakeout");
-    }
     let elsewhere = |id: &str| {
-        ["sheet.", "draft.", "processing.run.", "workspace."]
+        ["sheet.", "draft."]
             .iter()
             .any(|family| id.starts_with(family))
     };

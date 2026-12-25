@@ -40,8 +40,6 @@ pub const NOT_SHAPE: &str = "Biçim değiştir alan, çizgi ve çoklu çizgi iç
 pub const MANY: &str = "Biçimi değişecek tek alan ya da çizgi seçin.";
 /// A click on no object.
 pub const NO_OBJECT: &str = "Biçimi değişecek alana ya da çizgiye tıklayın.";
-/// Topoloji on: the neighbours stay as they are (docs/adr/0173 §6).
-pub const TOPOLOGY: &str = "Topoloji açık: komşular Biçim değiştir'le değişmez.";
 
 /// The object being reshaped.
 #[derive(Clone, Copy, Debug, PartialEq)]

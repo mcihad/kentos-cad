@@ -2,7 +2,7 @@
 //! to show the drawing area's view, worked out by hand: a frame 200 × 150 mm
 //! shows 0.2 × 0.15 m of paper.
 
-use kentos_sheet::atlas::fit_view_scale;
+use kentos_sheet::fit::fit_view_scale;
 use kentos_sheet::units::RectUm;
 
 const FRAME: RectUm = RectUm {

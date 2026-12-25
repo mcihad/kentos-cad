@@ -1,4 +1,4 @@
-//! Opening a `.kek` package **without running any of its code**, and making one (plan/eklenti.md ADIM 16; PY-KEK-03…09,
+//! Opening a `.kek` package **without running any of its code**, and making one (PY-KEK-03…09,
 //! P08): the same checks on the author's computer (`kentos kek pack`), in an agent's repair loop
 //! (`extension.verify`), at install and in the catalog. Every broken rule is a [`Problem`]; no input panics.
 //!
@@ -9,7 +9,7 @@
 //! 3. nothing a package must not carry: environments, caches, version control, secrets, AI tool settings, native
 //!    code (by name and by its first bytes), nested archives, a computer's junk;
 //! 4. the content: `integrity.json` against every file, `manifest.json` and its rules, every file it names, each
-//!    as what it is (an icon, a form, a tool descriptor, a GeoPackage …), the handlers' modules, the Python project
+//!    as what it is (an icon, a panel, an audit's examples …), the handlers' modules, the Python project
 //!    against its lock, and every text file for invisible characters, a user's home path and a key written in it
 //!    (a warning, `secrets.rs`).
 //!
@@ -703,69 +703,6 @@ fn check_references(manifest: &Manifest, files: &BTreeMap<String, Vec<u8>>, out:
                         .extend(crate::l10n::check(path, &translation, &texts));
                 }
             },
-            FileRole::ToolDescriptor => {
-                let id = manifest
-                    .entrypoints
-                    .processing
-                    .iter()
-                    .find(|p| p.descriptor == path)
-                    .map(|p| p.id.as_str())
-                    .unwrap_or_default();
-                match json(data) {
-                    Err(why) => out
-                        .problems
-                        .push(problem("tool_descriptor", format!("Araç tanımı {why}."))),
-                    Ok(value) => {
-                        let field = |k: &str| value.get(k);
-                        if field("format").and_then(|f| f.as_str()) != Some("kentos.processingTool")
-                            || field("schemaVersion").and_then(serde_json::Value::as_u64) != Some(1)
-                        {
-                            out.problems.push(problem(
-                                "tool_descriptor",
-                                "Araç tanımı “kentos.processingTool” sürüm 1 değil (format, schemaVersion).".to_owned(),
-                            ));
-                        } else if field("id").and_then(|f| f.as_str()) != Some(id) {
-                            out.problems.push(problem(
-                                "tool_descriptor",
-                                format!("Araç tanımının kimliği (id) manifestteki “{id}” ile aynı olmalı."),
-                            ));
-                        }
-                    }
-                }
-            }
-            FileRole::Form => {
-                let package = std::str::from_utf8(data)
-                    .map_err(|_| "UTF-8 değil".to_owned())
-                    .and_then(|t| {
-                        serde_json::from_str::<kentos_commands::FormPackage>(t).map_err(|e| {
-                            format!(
-                                "okunamadı: {} (satır {})",
-                                e.to_string().split(" at line ").next().unwrap_or_default(),
-                                e.line()
-                            )
-                        })
-                    });
-                match package {
-                    Err(why) => out
-                        .problems
-                        .push(problem("form_invalid", format!("Form paketi {why}."))),
-                    Ok(form) => {
-                        if let Some((place, why)) = form.problem() {
-                            out.problems.push(problem("form_invalid", why).at(place));
-                        } else {
-                            form_preflight(path, &form, out);
-                        }
-                    }
-                }
-            }
-            FileRole::GeoPackage => {
-                if !data.starts_with(b"SQLite format 3\0") {
-                    out.problems.push(problem(
-                        "geopackage_invalid",
-                        "Dosya bir GeoPackage (SQLite) değil.".to_owned(),
-                    ));
-                }
-            }
             FileRole::AuditExamples => {
                 // Read without running anything (audit_examples.rs): what the rule is given, the findings it must give.
                 let rule = manifest
@@ -829,44 +766,6 @@ fn check_references(manifest: &Manifest, files: &BTreeMap<String, Vec<u8>>, out:
                 .file(manifest::FILE)
                 .at(at),
             );
-        }
-    }
-}
-
-/// The form core's preflight over the package's own fields (docs/adr/0401 §4): its errors are problems, but those
-/// that need the project the form is installed into (a list from another layer, a relation) and its warnings are
-/// warnings; the same check runs again there.
-fn form_preflight(path: &str, form: &kentos_commands::FormPackage, out: &mut Inspection) {
-    use kentos_forms::codes;
-    for issue in kentos_forms::preflight(&form.body, &form.fields, &[]) {
-        let needs_project = matches!(
-            issue.code.as_str(),
-            codes::LOOKUP_LAYER
-                | codes::LOOKUP_FIELD
-                | codes::LOOKUP_TYPE
-                | codes::RELATION_UNKNOWN
-        );
-        let error = issue.severity == kentos_commands::FormSeverity::Error && !needs_project;
-        let at: Vec<&str> = [issue.item.as_deref(), issue.rule.as_deref()]
-            .into_iter()
-            .flatten()
-            .collect();
-        let mut problem = Problem::new(
-            if error {
-                "form_preflight"
-            } else {
-                "form_preflight_warning"
-            },
-            format!("{} ({})", issue.message, issue.code),
-        )
-        .file(path.to_owned());
-        if !at.is_empty() {
-            problem = problem.at(at.join("/"));
-        }
-        if error {
-            out.problems.push(problem);
-        } else {
-            out.warnings.push(problem);
         }
     }
 }

@@ -1,5 +1,5 @@
-//! Teslim paketinin devir dosyaları (`file.package`'s `exchange`; plan/map-cad.md MAP-17, docs/adr/2780): the package's
-//! own project written by KentOS's writer in each exchange format asked, into the plan's scratch folder
+//! Teslim paketinin devir dosyaları (`file.package`'s `exchange`, docs/adr/2780): the package's
+//! own project written by KentOS's writer in each exchange format asked (DXF), into the plan's scratch folder
 //! (`devir/<name>.<extension>`), and read back from there as `file.exchange.check` reads its file, so the losses said are
 //! those of the very file the package delivers. The checks give the support matrix (`exchange_matrix::rows`); for people
 //! the matrix goes in words into `devir/devir-raporu.csv`. The files are then copied into the package byte for byte like
@@ -17,6 +17,7 @@ use kentos_commands::{
 use kentos_domain::Document;
 use serde_json::Value;
 
+use crate::exchange_check::{formats, unsupported};
 use crate::file_commands::Refused;
 
 /// The open files' folder in the package.
@@ -61,21 +62,6 @@ fn unwritable(message: String) -> Refused {
     })
 }
 
-/// The formats asked, once each, in their order; none: all six.
-fn formats(ask: &ExchangeMatrix) -> Vec<ExchangeFormat> {
-    let mut out: Vec<ExchangeFormat> = Vec::new();
-    for f in if ask.formats.is_empty() {
-        ExchangeFormat::ALL.to_vec()
-    } else {
-        ask.formats.clone()
-    } {
-        if !out.contains(&f) {
-            out.push(f);
-        }
-    }
-    out
-}
-
 fn check_of(ask: &ExchangeMatrix, format: ExchangeFormat) -> ExchangeCheck {
     ExchangeCheck {
         format,
@@ -84,9 +70,12 @@ fn check_of(ask: &ExchangeMatrix, format: ExchangeFormat) -> ExchangeCheck {
     }
 }
 
-/// The question's own refusals as the check says them (the tolerance, then the layers), under `exchange.`.
+/// The question's own refusals as the check says them (the formats, the tolerance, then the layers), under `exchange.`.
 pub(crate) fn asked(doc: &Document, ask: &ExchangeMatrix) -> Result<(), Refused> {
-    let Some(&f) = formats(ask).first() else {
+    if let Some(refusal) = unsupported(&ask.formats) {
+        return Err(failed(refusal, "exchange"));
+    }
+    let Some(&f) = formats(&ask.formats).first() else {
         return Ok(());
     };
     crate::exchange_check::asked(doc, &check_of(ask, f)).map_err(|r| failed(r, "exchange"))
@@ -117,7 +106,7 @@ pub(crate) fn make(
         .map_err(|e| unwritable(format!("{} açılamadı: {e}", folder.display())))?;
     let mut checks = Vec::new();
     let mut files = Vec::new();
-    for (i, f) in formats(ask).into_iter().enumerate() {
+    for (i, f) in formats(&ask.formats).into_iter().enumerate() {
         let before = listed(&folder);
         let file = folder.join(format!("{stem}.{}", f.extension()));
         let checked = crate::exchange_check::trip(doc, &check_of(ask, f), &file)
@@ -237,48 +226,29 @@ mod tests {
             tolerance: 0.001,
             rows: vec![ExchangeRow {
                 aspect: "objects".into(),
-                cells: vec![
-                    ExchangeCell {
-                        format: ExchangeFormat::Gpkg,
-                        state: ExchangeState::Lost,
-                        count: 1,
-                        detail: Some("text 1".into()),
-                    },
-                    ExchangeCell {
-                        format: ExchangeFormat::Dxf,
-                        state: ExchangeState::Kept,
-                        count: 0,
-                        detail: None,
-                    },
-                ],
+                cells: vec![ExchangeCell {
+                    format: ExchangeFormat::Dxf,
+                    state: ExchangeState::Lost,
+                    count: 1,
+                    detail: Some("text 1".into()),
+                }],
             }],
-            checks: vec![checked(ExchangeFormat::Gpkg), checked(ExchangeFormat::Dxf)],
+            checks: vec![checked(ExchangeFormat::Dxf)],
         };
-        assert_eq!(
-            words(&m),
-            "Özellik;GeoPackage;DXF\nNesneler;Kaybolur: yazı 1;Korunur\n"
-        );
+        assert_eq!(words(&m), "Özellik;DXF\nNesneler;Kaybolur: yazı 1\n");
         let w = losses(&m).expect("a loss");
         assert_eq!(w.code, "export_losses");
-        assert!(
-            w.message.contains("(GeoPackage: nesneler)"),
-            "{}",
-            w.message
-        );
+        assert!(w.message.contains("(DXF: nesneler)"), "{}", w.message);
         assert_eq!(field("a;b \"c\""), "\"a;b \"\"c\"\"\"");
     }
 
     #[test]
     fn a_format_asked_twice_is_written_once() {
         let ask = ExchangeMatrix {
-            formats: vec![
-                ExchangeFormat::Dxf,
-                ExchangeFormat::Gpkg,
-                ExchangeFormat::Dxf,
-            ],
+            formats: vec![ExchangeFormat::Dxf, ExchangeFormat::Dxf],
             ..Default::default()
         };
-        assert_eq!(formats(&ask), [ExchangeFormat::Dxf, ExchangeFormat::Gpkg]);
-        assert_eq!(formats(&ExchangeMatrix::default()), ExchangeFormat::ALL);
+        assert_eq!(formats(&ask.formats), [ExchangeFormat::Dxf]);
+        assert_eq!(formats(&[]), [ExchangeFormat::Dxf]);
     }
 }

@@ -1,5 +1,5 @@
 //! What a reading copy, a settings change and an ordinary edit cost on a project whose settings and style library are
-//! heavy (plan/argon-tavsiye.md ADIM 01): bound sources' bases (a base's fields may be 8 MiB), a symbol library. A
+//! heavy: bound sources' bases (a base's fields may be 8 MiB), a symbol library. A
 //! reading copy is taken for every plan, every follower preview of a grip drag and every background job. Measurement
 //! only; nothing is written.
 //!

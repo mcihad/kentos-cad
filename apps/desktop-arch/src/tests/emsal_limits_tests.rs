@@ -14,7 +14,6 @@
 
 use crate::arch::ArchState;
 use crate::arch_ext::*;
-use kentos_launch::Module;
 use serde_json::{Value, json};
 
 use crate::app::{App, Message};
@@ -39,13 +38,7 @@ pub(crate) fn command(app: &mut App, name: &str, input: Value) {
 /// and grouped as `basement` says (`e1` flat 1's storage annex, `o` the common area, `k` the caretaker flat), the ground
 /// storey's flat 1, stair hall and flat 2; the parcel's zoning (400 m², emsal 1.50, TAKS 0.40).
 pub(crate) fn building(basement: [(&str, &str); 3], floor: f64) -> App {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
-        Settings::memory(),
-        Recovery::off(),
-    );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
+    let (mut app, _) = App::start_with(None, Settings::memory(), Recovery::off());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     let mut arch = app
@@ -344,7 +337,7 @@ fn the_residents_common_rooms_under_the_ground_are_out_up_to_5_percent_of_katlar
     );
     // The facts carry the limit for the standards package.
     let doc = &app.document.as_ref().expect("a drawing").model;
-    let facts = kentos_processing::audit_facts::building::measure(doc).normalized();
+    let facts = kentos_standards::audit_facts::building::measure(doc).normalized();
     let amenity: Vec<(usize, f64, f64, f64, bool)> = facts
         .limits
         .iter()

@@ -1,5 +1,5 @@
 //! Explicit xref reload of CAD files; no nested path is automatically opened.
-use kentos_commands::{DocumentSnapshotV2, DrawingFont, DrawingUnit, DxfReadOptions, Workspace};
+use kentos_commands::{DocumentSnapshotV2, DrawingFont, DrawingUnit, DxfReadOptions};
 use kentos_domain::Document;
 use std::path::Path;
 
@@ -34,13 +34,9 @@ pub fn drawing(bytes: &[u8], path: &Path) -> Result<DocumentSnapshotV2, String> 
             ),
             srid: 0,
             plot_scale: 1000.,
-            workspace: Workspace::Cad,
             drawing_font: DrawingFont::Barlow,
-            province: None,
             drawing_unit: Some(DrawingUnit::M),
-            annotation: None,
-            cad_work: None,
-            heights: None,
+            building: false,
         })?;
     let mut doc = Document::from_snapshot(snapshot)?;
     let input: kentos_commands::ImportDxf =

@@ -1,9 +1,8 @@
 //! Görünümü döndür (docs/adr/0285 §2): the view turned so a direction of the
-//! world lies horizontal on the screen, as AutoCAD's view twist. Two points
+//! world lies horizontal on the screen. Two points
 //! give the direction that becomes the screen's x axis (left to right); a
-//! typed angle is the turn itself, in the project's unit and way (CAD
-//! counter-clockwise, CBS clockwise); UCS'e göre (U) lays the UCS's x axis
-//! horizontal, as AutoCAD's PLAN; Kuzey yukarı (K) turns it back. The view is
+//! typed angle is the turn itself, in the drawing's unit,
+//! counter-clockwise; UCS'e göre (U) lays the UCS's x axis horizontal; Kuzey yukarı (K) turns it back. The view is
 //! the host's camera ([`ViewChange::Twist`]): nothing reaches the drawing,
 //! so the tool runs over a command without ending it (docs/adr/0283).
 
@@ -64,15 +63,10 @@ impl ViewTwist {
         self.twist(atan2(p.y - a.y, p.x - a.x), cx);
     }
 
-    /// A typed angle as the turn: the project's unit, counter-clockwise in CAD,
-    /// clockwise in CBS (its directions run that way).
+    /// A typed angle as the turn: the project's unit, counter-clockwise.
     fn typed_turn(text: &str, f: &Format) -> Option<f64> {
         let v = kentos_geometry_core::tools::point_text::parse_number(text)?;
-        let rad = f.angle_from_typed(v);
-        Some(match f.axes {
-            crate::format::Axes::Cad => rad,
-            crate::format::Axes::Survey => -rad,
-        })
+        Some(f.angle_from_typed(v))
     }
 }
 

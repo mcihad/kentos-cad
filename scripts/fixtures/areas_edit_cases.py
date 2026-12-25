@@ -6,7 +6,7 @@
 
 Writes fixtures/commands/v1/cad.areas.edit.json. Every area here has straight edges along east and north on whole
 metres, so the reference works on the unit cells of the plane, without KentOS code and without a single rounding
-(the machinery of area_rules_cases.py):
+(the machinery of cellwork.py):
 
 - an area is the set of cells whose centres are inside it; a union is the union of the cells, an overlap their
   intersection, a cut their difference, a hole a ring's cells taken out;
@@ -31,7 +31,7 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/commands/v1"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import area_rules_cases as cellwork  # noqa: E402  (cells, corners, groups, holes: no KentOS code)
+import cellwork  # noqa: E402  (cells, corners, groups, holes: no KentOS code)
 import mixed_dimensions_cases as mixed  # noqa: E402  (an area with Zs joined to one without: docs/adr/9407 §4)
 import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 

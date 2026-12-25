@@ -20,13 +20,9 @@ fn plan(unit: DrawingUnit) -> Session {
         name: "Daire".into(),
         srid: 0,
         plot_scale: 50.0,
-        workspace: Workspace::Cad,
         drawing_font: DrawingFont::Barlow,
-        province: None,
         drawing_unit: Some(unit),
-        annotation: None,
-        cad_work: None,
-        heights: None,
+        building: false,
     })
     .expect("a new plan")
 }

@@ -195,7 +195,7 @@ git rebase origin/main            # ya da: git merge origin/main
    yeniden kurulur (`sqlx` uygulanmış sürümü numarasıyla tanır). Üretim veritabanında dal hiç
    çalışmadı.
 3. **ADR numarası:** `docs/sheet/design.md` → `docs/adr/NNNN-sheet-layouts.md` (ilk boş numara; 3 Ekim'de
-   [ADR 0164](../adr/0164-sheet-layouts.md) oldu, eski yerinde bir yönlendirme kaldı).
+   [ADR 0164](../adr/pafta-yazdirma.md) oldu, eski yerinde bir yönlendirme kaldı).
    Başlığa numarayı yaz, `docs/sheet/README.md`'deki bağlantıyı güncelle. Diğer belgeler
    `docs/sheet/`'te kalabilir.
 4. **TODOS.md:** `CAD-07`, `CAD-08`, `OUT-01`, `OUT-02`, `OUT-03` satırlarına ADR numarasını ve
@@ -243,7 +243,7 @@ cargo test -p kentos-desktop sheet_comparison_screens -- --ignored # gerçek uyg
 Dalda bilerek yapılmayanlar. `main`'in merkezi biçimlerine dokundukları için ayrı adımlardır:
 
 1. **`.kcad` 2.x `sheets` alanı.** Pafta kitabı proje dosyasına girer. — **Masaüstünde yapıldı (13 Ekim,
-   [ADR 0251](../adr/0251-sheet-book-in-the-project-file.md)):** belge şeması 44 (`minReaderMinor` yerine şema sürümü: eski okuyucu
+   [ADR 0251](../adr/pafta-yazdirma.md)):** belge şeması 44 (`minReaderMinor` yerine şema sürümü: eski okuyucu
    `schema_version` verir), örnek `sheets.kcad` ve dokuz bozuk dosya, belgenin kitabı, uygulama veri klasöründen projeye alma ve
    kaydedince kenara ayırma. Web'inki TODOS.md §0.2'de.
 2. **Veritabanı projeleri:** sunucuda proje başına pafta kitabı. — **Yapıldı (ADR 0251 §6):** `project.sheets` (göç 0017),

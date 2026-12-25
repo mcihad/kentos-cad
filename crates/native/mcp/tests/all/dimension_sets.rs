@@ -113,7 +113,7 @@ fn member_map(set: &Value) -> BTreeMap<String, Value> {
         .collect()
 }
 fn setup(server: &mut Server) -> (Value, Value, Value, Value) {
-    let new = tool(server, "drawing.new", json!({"workspace":"cad"}));
+    let new = tool(server, "drawing.new", json!({}));
     let drawing = new["drawing"].clone();
     let layer = new["summary"]["activeLayer"].clone();
     let wall = output(

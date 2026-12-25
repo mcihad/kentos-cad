@@ -1,5 +1,4 @@
-//! A spline's and a NURBS curve's points as the contract writes and reads them (docs/adr/9407 decision 18,
-//! plan/geometri.md GM-27): `pts`, `ctrl` and `fit` each one list of `{x, y, z?}` by the rule of `coord.rs`, the
+//! A spline's and a NURBS curve's points as the contract writes and reads them (docs/adr/9407 decision 18): `pts`, `ctrl` and `fit` each one list of `{x, y, z?}` by the rule of `coord.rs`, the
 //! object's and the edit geometry's (`EntityGeometry::Spline`, `::Nurbs`). In memory they keep their places and their
 //! Zs side by side, as a path does (`wire.rs`). A text that must stay as it was writes the Zs beside their places
 //! (`zs_beside`): a spline's and the control points' `zs`, the fit points' `fitZs`, read back and turned.

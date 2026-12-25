@@ -1,5 +1,5 @@
 //! The style engine's own rules: units, marker places, waves, the inside
-//! point of an area, renderers and the layer build (batches, levels,
+//! point of an area and the layer build (batches, levels,
 //! dimension hairlines). The frozen answers of random symbols and layers
 //! are held in `tests/style.rs` (fixtures/style/v1/cases.json).
 
@@ -46,7 +46,6 @@ fn units_turn_paper_mm_into_metres_and_keep_px_for_drawn_sizes() {
         screen: false,
         screen_widths: false,
         cad_phase: false,
-        moment: None,
     };
     assert_eq!(to_world(1.0, Unit::Mm, &env(1000.0)), 1.0);
     assert_eq!(to_world(2.0, Unit::Mm, &env(500.0)), 1.0);
@@ -68,7 +67,6 @@ fn screen_sized_symbols_draw_paper_mm_as_px_and_keep_placement_in_metres() {
         screen: true,
         screen_widths: false,
         cad_phase: false,
-        moment: None,
     };
     // Drawn sizes: 25.4 mm is 96 px whatever the scale, so zooming does not change them.
     let (w, u) = to_drawn(25.4, Unit::Mm, &env);
@@ -84,20 +82,8 @@ fn screen_sized_symbols_draw_paper_mm_as_px_and_keep_placement_in_metres() {
 /// width thins with the world as before.
 #[test]
 fn a_data_layers_line_widths_on_the_model_screen_are_drawn_in_px() {
-    use super::compile::{Values, stroke_style};
-    use super::model::{Base, Dd, SimpleLine};
-    struct Nothing;
-    impl Values for Nothing {
-        fn number(&self, _: usize) -> Option<f64> {
-            None
-        }
-        fn text(&self, _: usize) -> Option<String> {
-            None
-        }
-        fn truth(&self, _: usize) -> Option<bool> {
-            None
-        }
-    }
+    use super::compile::stroke_style;
+    use super::model::{Base, SimpleLine};
     let line = |unit: Unit, width: f64| SimpleLine {
         base: Base {
             enabled: None,
@@ -105,8 +91,8 @@ fn a_data_layers_line_widths_on_the_model_screen_are_drawn_in_px() {
             unit,
             effects: None,
         },
-        color: Some(Dd::Fixed("#C0392B".into())),
-        width: Some(Dd::Fixed(width)),
+        color: Some("#C0392B".into()),
+        width: Some(width),
         dash: Some(vec![2.0, 1.0]),
         dash_offset: None,
         line_type_loss: None,
@@ -126,10 +112,9 @@ fn a_data_layers_line_widths_on_the_model_screen_are_drawn_in_px() {
         screen: false,
         screen_widths,
         cad_phase: false,
-        moment: None,
     };
     // 0.7 mm: 2.65 px whatever the scale; its dashes too.
-    let st = stroke_style(&line(Unit::Mm, 0.7), 0.0, &Nothing, &env(true)).expect("a stroke");
+    let st = stroke_style(&line(Unit::Mm, 0.7), 0.0, &env(true)).expect("a stroke");
     assert!(
         close(st.width, 0.7 / super::compile::MM_PER_PX) && st.unit == PrimUnit::Px,
         "{} {:?}",
@@ -142,10 +127,10 @@ fn a_data_layers_line_widths_on_the_model_screen_are_drawn_in_px() {
             && close(dash[1], 1.0 / super::compile::MM_PER_PX)
     );
     // A width on the ground stays in metres.
-    let st = stroke_style(&line(Unit::M, 0.7), 0.0, &Nothing, &env(true)).expect("a stroke");
+    let st = stroke_style(&line(Unit::M, 0.7), 0.0, &env(true)).expect("a stroke");
     assert!(close(st.width, 0.7) && st.unit == PrimUnit::World);
     // Without the flag (a drawing layer, a sheet): paper mm in the world, 0.7 m at 1:1000.
-    let st = stroke_style(&line(Unit::Mm, 0.7), 0.0, &Nothing, &env(false)).expect("a stroke");
+    let st = stroke_style(&line(Unit::Mm, 0.7), 0.0, &env(false)).expect("a stroke");
     assert!(close(st.width, 0.7) && st.unit == PrimUnit::World);
 }
 
@@ -359,8 +344,8 @@ fn a_layer_build_says_the_markers_and_waves_its_paths_left_out() {
     let out = build_out(
         &p,
         &[
-            line((0.0, 0.0), (1_000_100.0, 0.0), &[], [MODE_SET, 0, 0, 0]),
-            line((0.0, 0.0), (600_000.0, 0.0), &[], [MODE_SET, 1, 0, 0]),
+            line((0.0, 0.0), (1_000_100.0, 0.0), [MODE_SET, 0, 0, 0]),
+            line((0.0, 0.0), (600_000.0, 0.0), [MODE_SET, 1, 0, 0]),
         ],
         v(0.0, 0.0),
         &[],
@@ -369,7 +354,6 @@ fn a_layer_build_says_the_markers_and_waves_its_paths_left_out() {
     assert_eq!(out.markers_left, 202);
     // Waves of 5 mm on paper, 5 m at 1:1000: 120 000 fit, 50 000 drawn.
     assert_eq!(out.waves_left, 70_000);
-    assert_eq!(out.dropped, 0);
 }
 
 fn wave(
@@ -462,19 +446,13 @@ fn finds_a_point_inside_any_area_never_in_a_hole() {
 
 // ── Layers ─────────────────────────────────────────────────────────────
 
-/// One object of a layer build: its geometry, attributes and how it is drawn (mode, set or symbol, simple set, colour).
+/// One object of a layer build: its geometry and how it is drawn (mode, set or symbol, simple set, colour).
 struct Obj {
     shape: Shape,
-    attrs: &'static [(&'static str, &'static str)],
     how: [i32; 4],
 }
 
-fn line(
-    a: (f64, f64),
-    b: (f64, f64),
-    attrs: &'static [(&'static str, &'static str)],
-    how: [i32; 4],
-) -> Obj {
+fn line(a: (f64, f64), b: (f64, f64), how: [i32; 4]) -> Obj {
     Obj {
         shape: Shape::Line {
             a: v(a.0, a.1),
@@ -482,12 +460,11 @@ fn line(
             za: None,
             zb: None,
         },
-        attrs,
         how,
     }
 }
 
-/// Builds a layer as the page does: the store, the program and the table of the fields its expressions read.
+/// Builds a layer as the page does: the store and the program.
 fn build(program: &str, objects: &[Obj], origin: Vec2) -> (Vec<Json>, Vec<f32>) {
     build_banded(program, objects, origin, &[])
 }
@@ -512,39 +489,15 @@ fn build_out(program: &str, objects: &[Obj], origin: Vec2, bands: &[i32]) -> Bat
     let mut store = Store::new();
     let mut ids = Vec::new();
     let mut how = Vec::new();
-    let mut texts = String::new();
-    let mut lens = Vec::new();
-    let mut numbers = Vec::new();
     for (i, o) in objects.iter().enumerate() {
         let id = (i + 1) as f64;
         store.put(id, "k", false, o.shape.clone());
         ids.push(id);
         how.extend_from_slice(&o.how);
-        for f in &program.fields {
-            match o.attrs.iter().find(|(k, _)| k == f) {
-                Some((_, value)) => {
-                    texts.push_str(value);
-                    lens.push(value.encode_utf16().count() as i32);
-                }
-                None => lens.push(-1),
-            }
-        }
-        assert!(
-            !program.needs.label
-                && !program.needs.layer
-                && !program.needs.kind
-                && !program.needs.vertices
-        );
-        if program.needs.id {
-            numbers.push(id);
-        }
     }
     let objects = LayerObjects {
         ids: &ids,
         objects: &how,
-        texts: &texts,
-        text_lens: &lens,
-        numbers: &numbers,
         pieces: &[],
         bands,
     };
@@ -570,190 +523,87 @@ const RED: &str =
 const BLUE: &str =
     r##"{"type":"line","layers":[{"id":"b","type":"simpleLine","color":"#0000FF","width":0.3}]}"##;
 
-/// The stroke batches' colours and scale ranges, in draw order.
-fn strokes(batches: &[Json]) -> Vec<(String, Option<f64>, Option<f64>)> {
+/// The stroke batches' colours, in draw order.
+fn strokes(batches: &[Json]) -> Vec<String> {
     batches
         .iter()
         .filter(|b| text(b.get("kind")) == "stroke")
-        .map(|b| {
-            (
-                text(b.get("style").get("color")).to_string(),
-                number(b.get("minScale")),
-                number(b.get("maxScale")),
-            )
-        })
+        .map(|b| text(b.get("style").get("color")).to_string())
         .collect()
 }
 
 fn program(renderer: &str) -> String {
     format!(
-        r##"{{"symbols":{{}},"renderer":{renderer},"sets":[],"refs":[],"colors":["#000000"],"assets":{{}}}}"##
+        r##"{{"symbols":{{}},"renderer":{renderer},"sets":[{{"line":{BLUE}}}],"refs":[],"colors":["#000000"],"assets":{{}}}}"##
     )
 }
 
+/// A layer's own symbols draw every object; a renderer of an older file that changed one set of symbols by a value draws
+/// that set, any other (one that chose by a value, one for the whole layer, an unknown one) the layer's simple look.
 #[test]
-fn categorized_graduated_and_single_renderers() {
-    let cat = program(&format!(
-        r#"{{"type":"categorized","expr":"Tur","categories":[{{"value":"yol","label":"Yol","symbols":{{"line":{RED}}}}}],"other":{{"line":{BLUE}}}}}"#
-    ));
-    let draw = |p: &str, attrs: &'static [(&'static str, &'static str)]| {
+fn a_layer_draws_its_one_set_of_symbols_or_its_simple_look() {
+    let draw = |renderer: &str| {
         strokes(
             &build(
-                p,
-                &[line(
-                    (0.0, 0.0),
-                    (1.0, 0.0),
-                    attrs,
-                    [MODE_RENDERER, 0, -1, 0],
-                )],
+                &program(renderer),
+                &[line((0.0, 0.0), (1.0, 0.0), [MODE_RENDERER, 0, 0, 0])],
                 v(0.0, 0.0),
             )
             .0,
         )
     };
-    assert_eq!(
-        draw(&cat, &[("Tur", "yol")]),
-        [("#FF0000".into(), None, None)]
-    );
-    assert_eq!(
-        draw(&cat, &[("Tur", "dere")]),
-        [("#0000FF".into(), None, None)]
-    );
-    // A switched-off category draws its objects with nothing, not with the
-    // others; a later category of the same value does not take them either.
-    let off = program(&format!(
-        r#"{{"type":"categorized","expr":"Tur","categories":[{{"value":"yol","label":"Yol","symbols":{{"line":{RED}}},"enabled":false}},{{"value":"yol","label":"Yol 2","symbols":{{"line":{RED}}}}}],"other":{{"line":{BLUE}}}}}"#
-    ));
-    assert_eq!(draw(&off, &[("Tur", "yol")]), []);
-    assert_eq!(
-        draw(&off, &[("Tur", "dere")]),
-        [("#0000FF".into(), None, None)]
-    );
-    // 10 is in the last class: its max is included.
-    let grad = program(&format!(
-        r#"{{"type":"graduated","expr":"$uzunluk * 10","classes":[{{"min":0,"max":5,"label":"kısa","symbols":{{"line":{RED}}}}},{{"min":5,"max":10,"label":"uzun","symbols":{{"line":{BLUE}}}}}]}}"#
-    ));
-    assert_eq!(draw(&grad, &[]), [("#0000FF".into(), None, None)]);
-    // Switched off in the layer tree (docs/adr/9105 §3): the class keeps its object and draws nothing, the class
-    // before it does not take it.
-    let grad_off = program(&format!(
-        r#"{{"type":"graduated","expr":"$uzunluk * 10","classes":[{{"min":0,"max":5,"label":"kısa","symbols":{{"line":{RED}}}}},{{"min":5,"max":10,"label":"uzun","symbols":{{"line":{BLUE}}},"enabled":false}}]}}"#
-    ));
-    assert_eq!(draw(&grad_off, &[]), []);
-    // “Diğer değerler” switched off: a value no category holds draws nothing; a category's value still draws.
-    let other_off = program(&format!(
-        r#"{{"type":"categorized","expr":"Tur","categories":[{{"value":"yol","label":"Yol","symbols":{{"line":{RED}}}}}],"other":{{"line":{BLUE}}},"otherEnabled":false}}"#
-    ));
-    assert_eq!(draw(&other_off, &[("Tur", "dere")]), []);
-    assert_eq!(
-        draw(&other_off, &[("Tur", "yol")]),
-        [("#FF0000".into(), None, None)]
-    );
-    let single = program(&format!(
-        r#"{{"type":"single","symbols":{{"line":{RED}}}}}"#
-    ));
-    assert_eq!(draw(&single, &[]).len(), 1);
-}
-
-#[test]
-fn rules_draw_every_match_narrow_scales_and_catch_the_rest() {
-    let rules = program(&format!(
-        r#"{{"type":"rules","rules":[
-            {{"id":"1","label":"Anayol","filter":"Tur = 'ana'","symbols":{{"line":{RED}}},"maxScale":5000,"children":[{{"id":"1a","label":"Yakın","minScale":100,"maxScale":2000,"symbols":{{"line":{BLUE}}}}}]}},
-            {{"id":"2","label":"Hepsi","symbols":{{"line":{BLUE}}}}},
-            {{"id":"3","label":"Diğer","isElse":true,"symbols":{{"line":{RED}}}}}]}}"#
-    ));
-    let (batches, _) = build(
-        &rules,
-        &[line(
-            (0.0, 0.0),
-            (1.0, 0.0),
-            &[("Tur", "ana")],
-            [MODE_RENDERER, 0, -1, 0],
-        )],
-        v(0.0, 0.0),
-    );
-    assert_eq!(
-        strokes(&batches),
-        [
-            ("#FF0000".into(), None, Some(5000.0)),
-            ("#0000FF".into(), Some(100.0), Some(2000.0)),
-            ("#0000FF".into(), None, None)
-        ]
-    );
-    let else_only = program(&format!(
-        r#"{{"type":"rules","rules":[{{"id":"x","label":"x","filter":"yanlış","symbols":{{"line":{BLUE}}}}},{{"id":"y","label":"y","isElse":true,"symbols":{{"line":{RED}}}}}]}}"#
-    ));
-    let (batches, _) = build(
-        &else_only,
-        &[line((0.0, 0.0), (1.0, 0.0), &[], [MODE_RENDERER, 0, -1, 0])],
-        v(0.0, 0.0),
-    );
-    assert_eq!(strokes(&batches), [("#FF0000".into(), None, None)]);
-}
-
-#[test]
-fn a_rule_calls_an_extensions_function_answered_without_waiting() {
-    // docs/adr/8057 §8: a rule's condition calls an extension's function; the host answers what it has at once and
-    // an answer it does not have yet is empty (the rule draws nothing, the else rule takes the object); built again
-    // after the answers came, the rule takes it. Without the function registered the condition does not compile.
-    use crate::expr::external::{Arg, ExternalCalls, ExternalDef};
-    use std::sync::Arc;
-    use std::sync::atomic::{AtomicBool, Ordering};
-    const NAME: &str = "ext.tr.ornek.imar-denetim.ada-parsel";
-    struct Host(AtomicBool);
-    impl ExternalCalls for Host {
-        fn call(&self, name: &str, rows: &[Vec<Arg>]) -> Vec<Arg> {
-            assert_eq!(name, NAME);
-            rows.iter()
-                .map(|r| match (&r[0], &r[1], self.0.load(Ordering::Relaxed)) {
-                    (Arg::Text(a), Arg::Text(p), true) => Arg::Text(format!("{a}/{p}")),
-                    _ => Arg::Null,
-                })
-                .collect()
-        }
+    for own in [
+        "single",
+        "unclassed",
+        "proportional",
+        "bivariate",
+        "dotDensity",
+        "chart",
+    ] {
+        let r = format!(r#"{{"type":"{own}","expr":"Tur","symbols":{{"line":{RED}}}}}"#);
+        assert_eq!(draw(&r), ["#FF0000"], "{own}");
     }
-    let rules = program(&format!(
-        r#"{{"type":"rules","rules":[
-            {{"id":"1","label":"101/2","filter":"{NAME}(ada, parsel) = '101/2'","symbols":{{"line":{RED}}}}},
-            {{"id":"2","label":"Diğer","isElse":true,"symbols":{{"line":{BLUE}}}}}]}}"#
-    ));
-    let host = Arc::new(Host(AtomicBool::new(false)));
-    super::externals::set_externals(
-        vec![ExternalDef {
-            name: NAME.into(),
-            description: "Ada/parsel".into(),
-            refused: None,
-        }],
-        host.clone(),
+    for simple in [
+        "null".to_owned(),
+        r#"{"type":"chart","fields":[]}"#.to_owned(),
+        r#"{"type":"single","symbols":{}}"#.to_owned(),
+        r#"{"type":"single","symbols":{"line":{"ref":"yok"}}}"#.to_owned(),
+        format!(
+            r#"{{"type":"categorized","expr":"Tur","categories":[{{"value":"yol","symbols":{{"line":{RED}}}}}]}}"#
+        ),
+        format!(
+            r#"{{"type":"graduated","expr":"$uzunluk","classes":[{{"min":0,"max":5,"symbols":{{"line":{RED}}}}}]}}"#
+        ),
+        format!(
+            r#"{{"type":"rules","rules":[{{"id":"1","filter":"yanlış","symbols":{{"line":{RED}}}}}]}}"#
+        ),
+        r#"{"type":"heatmap","radius":10}"#.to_owned(),
+        format!(
+            r#"{{"type":"cluster","distance":10,"renderer":{{"type":"single","symbols":{{"line":{RED}}}}}}}"#
+        ),
+        r#"{"type":"displacement"}"#.to_owned(),
+        format!(r#"{{"type":"inverted","symbols":{{"fill":{RED}}}}}"#),
+        r#"{"type":"bilinmeyen"}"#.to_owned(),
+    ] {
+        assert_eq!(draw(&simple), ["#0000FF"], "{simple}");
+    }
+}
+
+/// What an older file wrote over attributes draws the same on every object: its value without attributes.
+#[test]
+fn a_symbol_s_formulas_draw_their_value_without_attributes() {
+    let own = r##"{"type":"line","layers":[{"id":"r","type":"simpleLine","enabled":{"expr":"[Var]"},
+        "color":{"expr":"[Renk]"},"width":{"expr":"varsayılan([En], 2) * 2"}}]}"##;
+    let (batches, _) = build(
+        &program(&format!(
+            r#"{{"type":"single","symbols":{{"line":{own}}}}}"#
+        )),
+        &[line((0.0, 0.0), (1.0, 0.0), [MODE_RENDERER, 0, 0, 0])],
+        v(0.0, 0.0),
     );
-    let draw = || {
-        strokes(
-            &build(
-                &rules,
-                &[line(
-                    (0.0, 0.0),
-                    (1.0, 0.0),
-                    &[("ada", "101"), ("parsel", "2")],
-                    [MODE_RENDERER, 0, -1, 0],
-                )],
-                v(0.0, 0.0),
-            )
-            .0,
-        )
-    };
-    assert_eq!(
-        draw(),
-        [("#0000FF".into(), None, None)],
-        "not answered yet: the else rule"
-    );
-    host.0.store(true, Ordering::Relaxed);
-    super::externals::answers_changed();
-    assert_eq!(
-        draw(),
-        [("#FF0000".into(), None, None)],
-        "answered: the rule"
-    );
+    assert_eq!(strokes(&batches), ["ink"]);
+    // 4 mm at 1:1000.
+    assert_eq!(number(batches[0].get("style").get("width")), Some(4.0));
 }
 
 #[test]
@@ -765,13 +615,11 @@ fn equal_styles_share_a_batch_of_origin_relative_segments() {
         line(
             (486010.0, 4420010.0),
             (486020.0, 4420010.0),
-            &[],
             [MODE_SET, 0, 0, 0],
         ),
         line(
             (486020.0, 4420010.0),
             (486020.0, 4420030.0),
-            &[],
             [MODE_SET, 0, 0, 0],
         ),
     ];
@@ -808,7 +656,6 @@ fn a_pattern_runs_on_along_a_path_past_its_vertices() {
             closed,
             widths: None,
         },
-        attrs: &[],
         how: [MODE_SET, 0, 0, 0],
     };
     let (_, data) = build(&p, &[path(false)], v(0.0, 0.0));
@@ -841,10 +688,9 @@ fn a_pattern_runs_on_along_a_path_past_its_vertices() {
 }
 
 #[test]
-fn dimensions_keep_their_hairlines_at_every_scale() {
-    // A rule with a scale range comes first; the dimension after it is not limited by that range.
-    let rules = program(&format!(
-        r#"{{"type":"rules","rules":[{{"id":"1","label":"Yakın","maxScale":500,"symbols":{{"line":{RED}}}}}]}}"#
+fn dimensions_keep_their_hairlines_beside_the_layers_symbols() {
+    let single = program(&format!(
+        r#"{{"type":"single","symbols":{{"line":{RED}}}}}"#
     ));
     let dim = Obj {
         shape: Shape::Dimension {
@@ -861,21 +707,16 @@ fn dimensions_keep_their_hairlines_at_every_scale() {
             zb: None,
             look: Default::default(),
         },
-        attrs: &[],
         how: [MODE_DIMENSION, 0, -1, 0],
     };
     let (batches, _) = build(
-        &rules,
-        &[
-            line((0.0, 0.0), (1.0, 0.0), &[], [MODE_RENDERER, 0, -1, 0]),
-            dim,
-        ],
+        &single,
+        &[line((0.0, 0.0), (1.0, 0.0), [MODE_RENDERER, 0, -1, 0]), dim],
         v(0.0, 0.0),
     );
     let s = strokes(&batches);
-    assert_eq!(s.len(), 2);
-    assert_eq!(s[0], ("#FF0000".into(), None, Some(500.0)));
-    assert_eq!(s[1], ("#000000".into(), None, None));
+    assert_eq!(s, ["#FF0000", "#000000"]);
+    assert_eq!(number(batches[1].get("style").get("width")), Some(0.0));
 }
 
 /// A dimension's lines in its look's colours, weights and types (docs/adr/0205 §6): the extension lines
@@ -911,7 +752,6 @@ fn a_dimension_draws_its_lines_as_its_look_names_them() {
                 zb: None,
                 look: Box::new(look),
             },
-            attrs: &[],
             how: [MODE_DIMENSION, 0, -1, 0],
         };
         let p = format!(
@@ -1055,7 +895,6 @@ fn a_leader_strokes_its_lines_and_fills_its_arrowhead() {
             mask: None,
             z: None,
         },
-        attrs: &[],
         how: [MODE_SET, 0, 0, 0],
     };
     let kinds = |batches: &[Json]| {
@@ -1073,7 +912,7 @@ fn a_leader_strokes_its_lines_and_fills_its_arrowhead() {
     assert!(!data.is_empty());
     let (open, _) = build(&p, &[leader(Some("open"))], v(0.0, 0.0));
     assert_eq!(kinds(&open), ["stroke"]);
-    assert_eq!(strokes(&open), [("#FF0000".into(), None, None)]);
+    assert_eq!(strokes(&open), ["#FF0000"]);
 }
 
 /// Draw order bands (docs/adr/0260 §3): without them a layer's fills draw
@@ -1097,7 +936,6 @@ fn an_object_brought_to_the_front_draws_its_fill_over_the_strokes_behind() {
             mask: None,
             z: None,
         },
-        attrs: &[],
         how: [MODE_SET, 0, 0, 0],
     };
     let kinds = |batches: &[Json]| {
@@ -1149,7 +987,6 @@ fn a_multi_point_object_draws_every_point() {
     );
     let obj = |shape: Shape| Obj {
         shape,
-        attrs: &[],
         how: [MODE_SET, 0, 0, 0],
     };
     let one = pts.map(|p| {

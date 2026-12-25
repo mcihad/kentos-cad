@@ -111,21 +111,6 @@ impl std::hash::Hash for LineageRecord {
     }
 }
 
-/// The records `records` with `added` after them, the oldest dropped past [`MOST_LINEAGE_RECORDS`], and an
-/// added record that is already there kept once.
-pub fn lineage_with(records: &[LineageRecord], added: &[LineageRecord]) -> Vec<LineageRecord> {
-    let mut out: Vec<LineageRecord> = records.to_vec();
-    for a in added {
-        if !out.contains(a) {
-            out.push(a.clone());
-        }
-    }
-    if out.len() > MOST_LINEAGE_RECORDS {
-        out.drain(..out.len() - MOST_LINEAGE_RECORDS);
-    }
-    out
-}
-
 /// The parents of `uid` and theirs, nearest first, each once: what the records say it came from.
 pub fn ancestors_of(records: &[LineageRecord], uid: EntityId) -> Vec<EntityId> {
     let mut out: Vec<EntityId> = Vec::new();
@@ -137,21 +122,6 @@ pub fn ancestors_of(records: &[LineageRecord], uid: EntityId) -> Vec<EntityId> {
                     out.push(*p);
                     next.insert(0, *p);
                 }
-            }
-        }
-    }
-    out
-}
-
-/// The objects that came from `uid` and theirs, nearest first, each once.
-pub fn descendants_of(records: &[LineageRecord], uid: EntityId) -> Vec<EntityId> {
-    let mut out: Vec<EntityId> = Vec::new();
-    let mut next = vec![uid];
-    while let Some(u) = next.pop() {
-        for r in records.iter().filter(|r| r.parents.contains(&u)) {
-            if r.child != uid && !out.contains(&r.child) {
-                out.push(r.child);
-                next.insert(0, r.child);
             }
         }
     }
@@ -191,7 +161,7 @@ mod tests {
     }
 
     #[test]
-    fn ancestors_and_descendants_walk_the_records() {
+    fn ancestors_walk_the_records() {
         // 1 split into 2 and 3; 3 and 4 merged into 5.
         let records = vec![
             rec(2, &[1], LineageOperation::Split),
@@ -199,7 +169,6 @@ mod tests {
             rec(5, &[3, 4], LineageOperation::Merge),
         ];
         assert_eq!(ancestors_of(&records, id(5)), vec![id(3), id(4), id(1)]);
-        assert_eq!(descendants_of(&records, id(1)), vec![id(2), id(3), id(5)]);
         assert!(ancestors_of(&records, id(1)).is_empty());
     }
 }

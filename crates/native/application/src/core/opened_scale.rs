@@ -16,7 +16,7 @@ pub const SCALES: [f64; 18] = [
 
 /// The scale for `entities` (heights in metres): the middle of their texts', dimensions' and leaders' heights
 /// over [`PAPER_TEXT`], snapped to the nearest of [`SCALES`] (by ratio); none of them, the unit's own
-/// (`kentos_project::wizard::cad_default_scale`) or 1:1000 on a coordinate system.
+/// (`kentos_project::scales::default_scale`) or 1:1000 on a coordinate system.
 pub fn opened_scale(entities: &[Entity], unit: DrawingUnit, on_system: bool) -> f64 {
     let mut heights: Vec<f64> = entities
         .iter()
@@ -32,7 +32,7 @@ pub fn opened_scale(entities: &[Entity], unit: DrawingUnit, on_system: bool) -> 
         return if on_system {
             1000.0
         } else {
-            kentos_project::wizard::cad_default_scale(unit)
+            kentos_project::scales::default_scale(unit)
         };
     }
     heights.sort_by(f64::total_cmp);

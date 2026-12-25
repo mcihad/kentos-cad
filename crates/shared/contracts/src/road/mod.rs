@@ -1,7 +1,7 @@
-//! A road project's own settings (plan/road.md Y2.2, docs/adr/0900 §10): its terrain surfaces' definitions. A surface
+//! A road project's own settings (docs/adr/0900 §10): its terrain surfaces' definitions. A surface
 //! is kept as what it is made of, not as its triangles: the layers and objects its points and breaklines come from,
 //! its boundary and voids, its height tolerance and edge method. Its triangles are made again from the drawing when it
-//! is read (`kentos-road`'s `kentos.cdt/1`: exact and fast), so a surface never disagrees with its sources; `built`
+//! is read (`kentos-terrain`'s `kentos.cdt/1`: exact and fast), so a surface never disagrees with its sources; `built`
 //! keeps the digest of the sources it was last made and accepted from, and a surface whose sources' digest differs
 //! is out of date. Kept with the project's settings (`road`, `.kcad`
 //! schema 158, the road project's schema).
@@ -53,7 +53,7 @@ pub const MAX_VOLUME_FACTORS: usize = 1000;
 /// At most so many ended approvals in a volume's history (docs/adr/0950).
 pub const MAX_VOLUME_HISTORY: usize = 200;
 
-/// At most so many approved stretches: a corridor's stations at most (`kentos_road::corridor::MAX_STATIONS`).
+/// At most so many approved stretches: a corridor's stations at most (`kentos_terrain::corridor::MAX_STATIONS`).
 pub const MAX_VOLUME_ROWS: usize = 20000;
 pub const MAX_SECTION_STATIONS: usize = 10_000;
 /// The widest a sample line reaches on a side, m.

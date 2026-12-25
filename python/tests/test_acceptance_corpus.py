@@ -1,4 +1,4 @@
-"""The acceptance corpus's other samples from Python (plan/architecture-advanced.md ADV-07, docs/adr/0798): a
+"""The acceptance corpus's other samples from Python (docs/adr/0798): a
 measured change on an existing plan, a two-storey house, a curved plan with a shaft and a renovation over a DXF
 underlay, each a shared scenario (fixtures/acceptance/v1/<id>.json, worked out by
 scripts/fixtures/acceptance_corpus.py without KentOS code) replayed as the 2+1 apartment's is

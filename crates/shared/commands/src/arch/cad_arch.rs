@@ -1,4 +1,4 @@
-//! The semantic commands of grids, columns, stairs and ramps (docs/adr/0343 §4, plan/cad.md `CAD-ARCH-31`–`36`): each
+//! The semantic commands of grids, columns, stairs and ramps (docs/adr/0343 §4): each
 //! kind made (`cad.grids.create`, `cad.columns.create`, `cad.stairs.create`, `cad.ramps.create`) and changed
 //! (`cad.arch.edit`). Each is one undo step.
 //!

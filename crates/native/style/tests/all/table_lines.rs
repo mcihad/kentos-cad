@@ -7,7 +7,7 @@ use kentos_contracts::{Entity, LayerStyle};
 use kentos_geometry_core::Vec2;
 use kentos_geometry_core::store::Store;
 use kentos_native_style::library::StyleLibrary;
-use kentos_native_style::program::{BuildOptions, ReadingUnit, build_layer};
+use kentos_native_style::program::{BuildOptions, build_layer};
 use kentos_scene_query::geometry::shape;
 use serde_json::json;
 
@@ -36,7 +36,6 @@ fn batches(e: &Entity) -> (usize, usize) {
     let mut store = Store::new();
     store.put_many([(1.0, "a", false, shape(e))]);
     let library = StyleLibrary::default();
-    let names = |_: &str| "A".to_owned();
     let opts = BuildOptions {
         line_types: None,
         layer_styles: None,
@@ -47,10 +46,7 @@ fn batches(e: &Entity) -> (usize, usize) {
         screen_widths: false,
         clip: None,
         library: &library,
-        layer_name: &names,
         view: Default::default(),
-        frame: None,
-        reading_unit: ReadingUnit::METRE,
     };
     let (_, batches) = build_layer(&store, &style, &[e], &opts).expect("a build");
     // The batches' JSON names each batch's kind.

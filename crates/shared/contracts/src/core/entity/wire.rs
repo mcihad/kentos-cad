@@ -1,5 +1,4 @@
-//! The objects whose points carry Zs as the contract writes and reads them (docs/adr/9407 §5 and decision 16,
-//! plan/geometri.md GM-26): a point, a line, a path (a polyline's or an area's) with its holes and parts, a dimension,
+//! The objects whose points carry Zs as the contract writes and reads them (docs/adr/9407 §5 and decision 16): a point, a line, a path (a polyline's or an area's) with its holes and parts, a dimension,
 //! and a geometry's point, line, polyline, polygon and dimension (`EntityGeometry`). In memory they keep their places
 //! and their Zs side by side; here the Zs are written into the points and read out of them by the rule of `coord.rs`,
 //! the old fields read and turned.

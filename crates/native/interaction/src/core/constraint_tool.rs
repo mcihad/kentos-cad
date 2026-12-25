@@ -1,4 +1,4 @@
-//! Kısıt (docs/adr/0335; AutoCAD's GEOMCONSTRAINT and DIMCONSTRAINT): a constraint added by clicking the parts it
+//! Kısıt (docs/adr/0335): a constraint added by clicking the parts it
 //! names. The kind is chosen first (the ribbon's methods, or its letters typed); each click takes the part of an
 //! object under the pointer the kind wants: a point (an end, a vertex, a centre, a point object), a straight edge or
 //! a circle. Before the last click the drawing as the constraint would solve it follows the pointer, dashed, with the
@@ -469,7 +469,7 @@ impl ConstraintTool {
     }
 
     fn input_of(rule: ConstraintRule, value: Option<String>, reference: bool) -> ConstraintsEdit {
-        // AutoCAD's rule: the object picked first stays, the other is adjusted to it (when there are two).
+        // The object picked first stays, the other is adjusted to it (when there are two).
         let objects: Vec<EntityId> =
             rule.elements()
                 .iter()

@@ -202,8 +202,6 @@ class Plan:
     def __init__(self) -> None:
         self.doc = Document.new(
             "3+1 Müstakil Konut",
-            workspace="cad",
-            coords="local",
             drawing_unit="cm",
             plot_scale=100,
         )

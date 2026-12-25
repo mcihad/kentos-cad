@@ -14,7 +14,7 @@ kalan ortak kapılar beklenir;
 Live-3'ün yalnız aşağıda listelenen akışları doğrulanır. Tamamlanmamış
 kapılara başarı yazılmaz.
 
-Karar ve veri modeli [ADR0695](../../adr/0695-associative-wall-dimension-sets.md),
+Karar ve veri modeli [ADR0695](../../adr/mimari-duvar-aciklik.md),
 açık plan architecture.md içindedir. Çalışma
 `main` üzerinde, dondurulmuş GUI kayıtlarının tabanı
 `b793dd770c85d7357b0e7f2ad6277600df79f81d` ve o anda kaydedilmiş kaynak

@@ -1,6 +1,5 @@
 //! The digitizing locks through the session (docs/adr/0166 §1–§2, §6), on
-//! the polyline tool over the empty drawing (a project not asked its type:
-//! CBS, grads): a locked length and a typed direction hold the next point,
+//! the polyline tool over the empty drawing (grads): a locked length and a typed direction hold the next point,
 //! one-shot locks go once it is placed and kept ones follow, Sapma turns
 //! from the last edge, Esc lets the locks go before anything else.
 
@@ -42,10 +41,10 @@ fn a_locked_length_holds_the_next_point_and_goes_once_it_is_placed() {
 fn a_typed_angle_locks_the_direction_one_way() {
     let mut b = Bench::new("polyline");
     b.click(0.0, 0.0);
-    // A CBS project's semt in grads: 100 is east.
-    assert!(b.type_text("<100"));
-    assert_eq!(b.locks.toward, Some(Toward::Angle(100.0)));
-    assert_eq!(b.last_text(), Some("Kilit: Semt 100.0000 g."));
+    // From east, in grads: 0 is east.
+    assert!(b.type_text("<0"));
+    assert_eq!(b.locks.toward, Some(Toward::Angle(0.0)));
+    assert_eq!(b.last_text(), Some("Kilit: Açı 0.0000 g."));
     b.move_to(20.0, 7.0);
     // A bare distance follows the locked direction (the cursor's place on it).
     assert!(b.type_text("15"));
@@ -57,7 +56,7 @@ fn a_typed_angle_locks_the_direction_one_way() {
 fn a_cursor_behind_a_one_way_direction_gives_the_reference() {
     let mut b = Bench::new("polyline");
     b.click(0.0, 0.0);
-    assert!(b.type_text("<100"));
+    assert!(b.type_text("<0"));
     b.click(-20.0, 3.0);
     assert_eq!(b.points(), 1, "no edge of no length");
     assert!(b.locks.any(), "the lock waits for its point");
@@ -98,8 +97,8 @@ fn a_deflection_turns_from_the_last_edge() {
         )]
     );
     b.click(10.0, 0.0);
-    // A CBS project turns clockwise: 100 grads right of east is south.
-    assert!(b.run(|s, cx| s.lock_toward(Toward::Deflection(100.0), cx)));
+    // −100 grads from east is south.
+    assert!(b.run(|s, cx| s.lock_toward(Toward::Deflection(-100.0), cx)));
     b.click(13.0, -20.0);
     b.confirm();
     assert!(near(points(&b)[2], [10.0, -20.0]), "{:?}", points(&b));
@@ -121,7 +120,7 @@ fn no_lock_before_the_first_point() {
     let mut b = Bench::new("polyline");
     let before = b.log.len();
     assert!(!b.run(|s, cx| s.lock_length(12.0, cx)));
-    assert!(b.type_text("<100"), "lock text is understood, and refused");
+    assert!(b.type_text("<0"), "lock text is understood, and refused");
     assert_eq!(
         b.said(before),
         [
@@ -286,7 +285,7 @@ fn a_direction_locked_by_hand_comes_before_dik_aci() {
     b.draft.right_angle = true;
     b.click(0.0, 0.0);
     b.click(10.0, 0.0);
-    // Square to the first edge would be north–south; a semt of 50 grads wins.
+    // Square to the first edge would be north–south; a direction of 50 grads wins.
     assert!(b.type_text("<50"));
     b.click(20.0, 9.0);
     b.confirm();
@@ -315,7 +314,7 @@ fn a_reference_point_measures_typed_points_and_goes_with_the_corner() {
     assert_eq!(b.points(), 1);
     assert_eq!(
         b.last_text(),
-        Some("Referans noktası: Y 487010.000  X 4420005.000")
+        Some("Referans noktası: X 487010.000  Y 4420005.000")
     );
     // Relative input from the reference; the corner placed, the reference goes.
     assert!(b.type_text("@0,4"));
@@ -399,8 +398,7 @@ fn a_locked_east_holds_the_point_on_its_line_and_the_cursor_gives_the_north() {
     b.click(0.0, 0.0);
     assert!(b.run(|s, cx| s.lock_coordinate(false, common::E + 10.0, cx)));
     assert!(b.locks.coordinates());
-    // A CBS project: the east is Y.
-    assert_eq!(b.last_text(), Some("Kilit: Y 487010.000 m."));
+    assert_eq!(b.last_text(), Some("Kilit: X 487010.000 m."));
     b.click(3.0, 7.0);
     assert!(!b.locks.any(), "a one-shot lock goes with the point");
     b.confirm();
@@ -455,9 +453,9 @@ fn a_direction_and_a_coordinate_are_never_held_together() {
     let mut b = Bench::new("polyline");
     b.click(0.0, 0.0);
     assert!(b.run(|s, cx| s.lock_coordinate(true, common::N + 6.0, cx)));
-    assert!(b.type_text("<100"));
+    assert!(b.type_text("<0"));
     assert!(!b.locks.coordinates(), "the angle lets the coordinate go");
-    assert_eq!(b.locks.toward, Some(Toward::Angle(100.0)));
+    assert_eq!(b.locks.toward, Some(Toward::Angle(0.0)));
     assert!(b.run(|s, cx| s.lock_coordinate(false, common::E + 1.0, cx)));
     assert_eq!(b.locks.toward, None, "the coordinate lets the angle go");
 }
@@ -469,7 +467,7 @@ fn in_a_ucs_the_coordinates_are_the_ucs_ones_and_say_so() {
     turned(&mut b);
     b.click(0.0, 0.0);
     assert!(b.run(|s, cx| s.lock_coordinate(false, 6.0, cx)));
-    assert_eq!(b.last_text(), Some("Kilit: Y 6.000 m (UCS)."));
+    assert_eq!(b.last_text(), Some("Kilit: X 6.000 m (UCS)."));
     b.click(-4.0, 1.0);
     b.confirm();
     assert!(near(points(&b)[1], [-4.0, 6.0]), "{:?}", points(&b));

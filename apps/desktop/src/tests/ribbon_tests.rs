@@ -36,10 +36,8 @@ fn every_tab_fits_1100_pixels_without_scrolling() {
     // The interface's own typefaces, as the app has them (main.rs): alone, without them, the
     // words are measured in a fallback face some 8 % narrower than in the whole run.
     typography::load();
-    // In every project type: each has its own ribbon (modes.rs), and keeps it (docs/adr/0622 §1).
-    for mode in ["workspace.cad", "workspace.gis"] {
-        let mut app = app_with_drawing();
-        let _ = app.update(Message::Run(mode));
+    {
+        let app = app_with_drawing();
         let tabs: Vec<&'static str> = app
             .ribbon_tabs()
             .chain(app.contextual_tabs())
@@ -47,41 +45,36 @@ fn every_tab_fits_1100_pixels_without_scrolling() {
             .collect();
         for tab in tabs {
             let (levels, overflow) = fitted(&app, tab, 1100.0);
-            assert!(!overflow, "{mode} {tab}: does not fit 1100 px ({levels:?})");
+            assert!(!overflow, "{tab}: does not fit 1100 px ({levels:?})");
             // At 1440 every button keeps its name: no panel down to icons (docs/adr/0622 §3); the tab's main tools are
-            // large, and at most one less important panel folds into its named button (docs/adr/9300: CBS's Düzenle
-            // folds Şablonlar, its last).
+            // large, and at most one less important panel folds into its named button.
             let (levels, _) = fitted(&app, tab, 1440.0);
             let keep: Vec<bool> = groups(&app, tab).iter().map(Group::keeps).collect();
             assert!(
                 levels.iter().all(|&l| l != 2),
-                "{mode} {tab}: icons only at 1440 px ({levels:?})"
+                "{tab}: icons only at 1440 px ({levels:?})"
             );
             assert!(
                 levels.iter().zip(&keep).all(|(&l, &kept)| !kept || l == 0),
-                "{mode} {tab}: main tools small at 1440 px ({levels:?})"
+                "{tab}: main tools small at 1440 px ({levels:?})"
             );
             assert!(
                 levels.iter().filter(|&&l| l == 3).count() <= 1,
-                "{mode} {tab}: panels folded at 1440 px ({levels:?})"
+                "{tab}: panels folded at 1440 px ({levels:?})"
             );
-            // Wide windows show every panel as designed. CBS's Veri, with Alt türler and Değer
-            // bileşimleri (docs/adr/0422, 0423), is 3474 px in the interface's typefaces; its
-            // Harita, twelve panels with Adres (docs/adr/0229 §13), 3292 px; Veri with the bound layers'
-            // three buttons in Dosya alışverişi (docs/adr/0503 §5) 3647 px; with CSV, STAC, Toplu çevir's and
-            // Standart's additions (docs/adr/0522, 0528, 0541) 4524 px; with the bound layers' later buttons 4618 px.
+            // Wide windows show every panel as designed.
             let (wide, _) = fitted(&app, tab, 4700.0);
             let full: f32 = groups(&app, tab).iter().map(|g| g.widths()[0]).sum();
             assert!(
                 wide.iter().all(|&l| l == 0),
-                "{mode} {tab}: {wide:?} ({full} px)"
+                "{tab}: {wide:?} ({full} px)"
             );
         }
     }
 }
 
 /// No ribbon button is an icon alone (DESIGN.md §7.3.1, the owner's rule of 7 November 2026: “Sadece ikon olmasın
-/// ribon üzerinde, muhakkak başlık da gözüksün”): every panel of every tab, in every project type, is as wide at the
+/// ribon üzerinde, muhakkak başlık da gözüksün”): every panel of every tab is as wide at the
 /// icon-only level as with its labels, so the fit skips that level and folds a panel that does not fit into its named
 /// button instead.
 #[test]
@@ -89,14 +82,13 @@ fn no_ribbon_button_is_an_icon_alone() {
     let _typography = crate::appearance::tests::TYPOGRAPHY.lock();
     typography::set(Typography::DEFAULT);
     typography::load();
-    for mode in ["workspace.cad", "workspace.gis"] {
-        let mut app = app_with_drawing();
-        let _ = app.update(Message::Run(mode));
+    {
+        let app = app_with_drawing();
         let tabs: Vec<&'static str> = app.ribbon_tabs().chain(app.contextual_tabs()).map(|t| t.id).collect();
         for tab in tabs {
             for group in groups(&app, tab) {
                 let w = group.widths();
-                assert!((w[2] - w[1]).abs() < 0.01, "{mode} {tab}: a panel steps down to icons ({w:?})");
+                assert!((w[2] - w[1]).abs() < 0.01, "{tab}: a panel steps down to icons ({w:?})");
             }
         }
     }
@@ -138,42 +130,6 @@ fn panels_step_down_from_the_right_and_giris_keeps_its_drawing_tools() {
     for width in [1100.0, 1440.0] {
         let (levels, _) = ribbon::fit(&widths, &keep, width);
         assert_eq!(levels[0], 0, "Çizim at {width} px: {levels:?}");
-    }
-}
-
-/// CBS's Düzenle draws a layer's four kinds of object with four large tools, Nokta, Çizgi, Çoklu çizgi and Kapalı alan
-/// (the owner's word of 24 November 2026), large at 1440 px: Oluştur is one of the tab's kept panels. The changes are
-/// Değiştir's tab since the usage review (G30-48), so at 1100 px the session's Düzenlemeyi başlat and the four stay
-/// large too (docs/adr/9301): nothing is drawn on a closed layer.
-#[test]
-fn cbs_draws_a_layers_four_kinds_with_large_tools() {
-    use crate::catalog::{Item, Size};
-    let _typography = crate::appearance::tests::TYPOGRAPHY.lock();
-    typography::set(Typography::DEFAULT);
-    typography::load();
-    let mut app = app_with_drawing();
-    let _ = app.update(Message::Run("workspace.gis"));
-    let tab = app.ribbon_tabs().find(|t| t.id == "edit").expect("Düzenle");
-    let shown: Vec<_> = tab.panels.iter().filter(|p| app.ribbon_group("edit", p).is_some()).collect();
-    let at = shown.iter().position(|p| p.label == "Oluştur").expect("Oluştur");
-    // Each kind its family's large button (usage review G30-44): Nokta ▾, Çizgi ▾ and Kapalı alan ▾ hold their kind's
-    // other ways to draw.
-    let large: Vec<&str> = shown[at]
-        .items
-        .iter()
-        .filter_map(|i| match i {
-            Item::Command { id, size: Size::Large } => Some(*id),
-            Item::Split { entries, size: Size::Large, .. } => Some(entries[0].id),
-            _ => None,
-        })
-        .collect();
-    assert_eq!(large, ["tool.point", "tool.line", "tool.polyline", "tool.polygon"]);
-    // Both kept panels stay large at 1440 and 1100 px; Katmanlar folds first.
-    let session = shown.iter().position(|p| p.label == "Düzenleme").expect("Düzenleme");
-    for width in [1440.0, 1100.0] {
-        let (levels, overflow) = fitted(&app, "edit", width);
-        assert!(!overflow, "{width}: {levels:?}");
-        assert_eq!((levels[session], levels[at]), (0, 0), "Düzenleme and Oluştur at {width} px: {levels:?}");
     }
 }
 
@@ -275,22 +231,21 @@ fn screens() {
         println!("{}", file.display());
     };
     let picture = |app: &mut App, name: &str, width: f32| sized(app, name, width, 900.0);
-    // Every tab of each project type's ribbon (docs/adr/0165 §6).
+    // Every tab.
     for (mode, suffix) in [("dark", ""), ("light", "-acik")] {
-        for (kind, command) in [("cad", "workspace.cad"), ("cbs", "workspace.gis")] {
+        {
             let mut app = app_with_drawing();
             let _ = app
                 .settings
                 .choose(&[("appearance.theme", serde_json::Value::from(mode))]);
             app.apply_settings();
-            let _ = app.update(Message::Run(command));
             let tabs: Vec<&'static str> = app.ribbon_tabs().map(|t| t.id).collect();
             for tab in tabs {
                 app.tab = tab;
                 for width in [1440.0, 1100.0] {
                     picture(
                         &mut app,
-                        &format!("serit-{kind}-{tab}-{width}{suffix}"),
+                        &format!("serit-{tab}-{width}{suffix}"),
                         width,
                     );
                 }
@@ -329,8 +284,6 @@ fn screens() {
         ("file.start", "baslangic"),
         ("help.shortcuts", "kisayollar"),
         ("help.about", "hakkinda"),
-        ("cloud.signIn", "bulut-giris"),
-        ("cloud.open", "bulut-projeleri"),
     ] {
         let mut app = app_with_drawing();
         let _ = app.update(Message::Run(id));
@@ -354,46 +307,6 @@ fn screens() {
                 width,
                 height,
             );
-        }
-    }
-}
-
-/// The ribbon at 1100 px with every button's name (DESIGN.md §7.3.1, 7 November 2026), in
-/// `.run/gui-evidence/serit-basliklar/`:
-///
-/// ```text
-/// cargo test -p kentos-desktop ribbon_tests::label_screens -- --ignored --nocapture
-/// ```
-#[test]
-#[ignore = "pictures for the owner, run by hand"]
-fn label_screens() {
-    use kentos_ui::snapshot::Snapshot;
-
-    let _typography = crate::appearance::tests::TYPOGRAPHY.lock();
-    typography::set(Typography::DEFAULT);
-    typography::load();
-    let out = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.run/gui-evidence/serit-basliklar");
-    std::fs::create_dir_all(&out).expect("a folder for the pictures");
-    for (mode, tabs) in [("workspace.cad", &["home", "survey", "terrain", "annotate"][..]), ("workspace.gis", &["analysis", "data"][..])] {
-        let mut app = app_with_drawing();
-        let _ = app.settings.choose(&[("appearance.theme", serde_json::Value::from("dark"))]);
-        app.apply_settings();
-        let _ = app.update(Message::Run(mode));
-        for tab in tabs {
-            if app.ribbon_tabs().all(|t| t.id != *tab) {
-                continue;
-            }
-            app.tab = tab;
-            for width in [1100.0, 1280.0, 1440.0] {
-                let mut snapshot = Snapshot::new(Size::new(width, 260.0)).expect("a renderer");
-                let mut update = |app: &mut App, message| {
-                    let _ = app.update(message);
-                };
-                snapshot.settle(&mut app, App::view, &mut update);
-                let file = out.join(format!("{}-{tab}-{width}.png", if mode == "workspace.cad" { "cad" } else { "cbs" }));
-                snapshot.render(app.view(), &app.theme()).save(&file).expect("writes the picture");
-                println!("{}", file.display());
-            }
         }
     }
 }
@@ -474,7 +387,7 @@ fn a_menu_s_rows_do_not_repeat_its_name() {
     assert_eq!(row_title("Tadilat: ", Some("Tadilat")), "Tadilat: ");
     // Every menu of the ribbon: no row repeats its menu's name.
     let mut seen = 0;
-    for tab in catalog().every_tab() {
+    for tab in catalog().tabs() {
         for item in tab.panels.iter().flat_map(|p| p.items.iter()) {
             let crate::catalog::Item::Menu { label, ids, .. } = item else {
                 continue;
@@ -495,17 +408,16 @@ fn a_menu_s_rows_do_not_repeat_its_name() {
     assert!(seen >= 7, "{seen}");
 }
 
-/// Each module's ribbon for the owner (the owner's rule of 24 November 2026: the main tools large, no room between
-/// buttons): CBS, Mimari, Harita and Yol, three of their tabs each at 1100, 1440 and 1600 px, light, into
-/// `.run/gui-evidence/kullanim-9300/<KENTOS_SHOT_STAGE or sonra>/`:
+/// The whole ribbon for the owner (the owner's rule of 24 November 2026: the main tools large, no room between
+/// buttons): every tab at 1100, 1440 and 1600 px, light, into `.run/gui-evidence/kullanim-9300/<KENTOS_SHOT_STAGE or
+/// sonra>/`:
 ///
 /// ```text
-/// cargo test -p kentos-desktop --lib ribbon_tests::module_screens -- --ignored --nocapture
+/// cargo test -p kentos-desktop --lib ribbon_tests::tab_screens -- --ignored --nocapture
 /// ```
 #[test]
 #[ignore = "pictures for the owner, run by hand"]
-fn module_screens() {
-    use kentos_commands::{CadWork, Workspace};
+fn tab_screens() {
     use kentos_ui::snapshot::Snapshot;
 
     let _typography = crate::appearance::tests::TYPOGRAPHY.lock();
@@ -516,28 +428,12 @@ fn module_screens() {
         .join("../../.run/gui-evidence/kullanim-9300")
         .join(stage);
     std::fs::create_dir_all(&out).expect("a folder for the pictures");
-    let modules: [(&str, Workspace, Option<CadWork>, &[&str]); 4] = [
-        ("cbs", Workspace::Gis, None, &["map", "edit", "data"]),
-        ("mimari", Workspace::Cad, Some(CadWork::Architecture), &["home", "modify", "arch"]),
-        ("harita", Workspace::Cad, Some(CadWork::Map), &["home", "plan", "survey"]),
-        ("yol", Workspace::Cad, Some(CadWork::Road), &["home", "terrain", "alignment"]),
-    ];
-    for (name, workspace, work, tabs) in modules {
+    {
         let mut app = app_with_drawing();
         let _ = app.settings.choose(&[("appearance.theme", serde_json::Value::from("light"))]);
         app.apply_settings();
-        {
-            let doc = app.document.as_mut().expect("a drawing");
-            let mut settings = doc.settings().clone();
-            settings.workspace = Some(workspace);
-            settings.cad_work = work;
-            doc.model.set_settings(settings);
-        }
+        let tabs: Vec<&'static str> = app.ribbon_tabs().map(|t| t.id).collect();
         for tab in tabs {
-            if app.ribbon_tabs().all(|t| t.id != *tab) {
-                println!("{name}: no {tab} tab");
-                continue;
-            }
             app.tab = tab;
             for width in [1100.0, 1440.0, 1600.0] {
                 let size = Size::new(width, 240.0);
@@ -547,7 +443,7 @@ fn module_screens() {
                     let _ = app.update(message);
                 };
                 snapshot.settle(&mut app, App::view, &mut update);
-                let file = out.join(format!("{name}-{tab}-{width}.png"));
+                let file = out.join(format!("{tab}-{width}.png"));
                 snapshot.render(app.view(), &app.theme()).save(&file).expect("writes the picture");
                 println!("{}", file.display());
             }

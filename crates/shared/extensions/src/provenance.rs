@@ -1,4 +1,4 @@
-//! Who wrote a package an agent made (plan/eklenti.md ADIM 21, D17; docs/adr/8057 §76): the manifest's `generated`,
+//! Who wrote a package an agent made (docs/adr/8057 §76): the manifest's `generated`,
 //! written by KentOS, not by the agent.
 //!
 //! - **KentOS's word, not the agent's:** the agents' workshop (`extension.workshop.review`, `.reload`) writes it into

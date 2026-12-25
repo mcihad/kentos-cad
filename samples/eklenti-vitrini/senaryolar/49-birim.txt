@@ -13,9 +13,9 @@ click 843 20    # Vitrin
 wait 1200
 click 638 111   # Yakın yapılar (şeritte, Panel grubunda)
 wait 2500
-click 1413 327  # Haritadan seç (hedef düğmesi)
+click 1413 327  # Çizimden seç (hedef düğmesi)
 wait 800
-click 700 600   # haritada bir nokta: yapıların arasında
+click 700 600   # çizimde bir nokta: yapıların arasında
 wait 9000
 shot 49-metre
 click 1310 364  # Uzaklık

@@ -1,8 +1,9 @@
 //! Proje ayarları › Birim ve ölçek (docs/adr/0626 §4, 9365): the lengths' unit and decimals, the drawing scale, the
-//! areas', the angle's in the project's own terms (a CBS project's semt, a CAD project's angle from east), the preview,
+//! areas', the angle's (from east), the preview,
 //! how a point is typed, the heights; and the annotation tools' layers.
 
 use super::*;
+use kentos_ui::widget::Banner;
 
 /// Birim ve ölçek (docs/adr/0626 §4): the lengths' unit and decimals, the drawing scale (`scale`), the areas'
 /// and the angles', the preview, then the annotations' heights on paper (`heights`).
@@ -95,16 +96,8 @@ pub(super) fn units<'a>(
                 .spacing(8),
             )
             .push(
-                // A CBS project's semt, a CAD project's angle from east (docs/adr/9365): as its line and its labels say.
                 row![
-                    container(label::caption(
-                        if f.axes == kentos_interaction::Axes::Survey {
-                            "Semt"
-                        } else {
-                            "Açı"
-                        }
-                    ))
-                    .width(90),
+                    container(label::caption(f.direction_name())).width(90),
                     label::mono(f.direction(132.452_137))
                 ]
                 .spacing(8),
@@ -149,7 +142,7 @@ pub(super) fn units<'a>(
     if f.unit == DrawingUnit::M {
         areas = areas.push(setting(
             "Alan birimi",
-            Some("Parsel ve kapalı alanlarda gösterilen birim. Metrekare her zaman öznitelik panelinde de yer alır."),
+            Some("Kapalı alanlarda gösterilen birim. Metrekare her zaman öznitelik panelinde de yer alır."),
             area,
         ));
     }
@@ -170,31 +163,25 @@ pub(super) fn units<'a>(
         .push(preview)
         .push(Banner::info(axes_words(&f)))
         .push(heights);
-    // Kalem kalınlıkları in every project (docs/adr/9369): CBS's drawing and annotation layers are weighted too.
+    // Kalem kalınlıkları in (docs/adr/9369).
     let column = column.push(group("Kalem kalınlıkları", super::pens::view(&s.pens)));
-    if crate::catalog::effective_mode(d.workspace).id == Workspace::Cad {
-        column.push(group("Araç katmanları", tool_layers(s))).into()
-    } else {
-        column.into()
-    }
+    column.push(group("Araç katmanları", tool_layers(s))).into()
 }
 
-/// How the project's angles run, in its own terms (docs/adr/9365): a CBS project's semt from north clockwise, a CAD
-/// project's angle from east anticlockwise, as its command line and labels read them.
+/// How the project's angles run (docs/adr/9365): from east anticlockwise, as its command line and labels read them.
 fn angle_words(f: &Format) -> &'static str {
-    match (f.axes, f.angle_unit) {
-        (kentos_interaction::Axes::Survey, _) => "Semt açıları kuzeyden saat yönünde ölçülür.",
-        (_, kentos_commands::AngleUnit::Grad) => {
+    match f.angle_unit {
+        kentos_commands::AngleUnit::Grad => {
             "Açılar doğudan (X ekseninden) saat yönünün tersine ölçülür; sağa yatay çizgi 0 g, yukarı 100 g."
         }
-        (_, kentos_commands::AngleUnit::Deg) => {
+        kentos_commands::AngleUnit::Deg => {
             "Açılar doğudan (X ekseninden) saat yönünün tersine ölçülür; sağa yatay çizgi 0°, yukarı 90°."
         }
     }
 }
 
 /// How a point is typed in the project, its axes named as its status bar and command line name them (docs/adr/9365):
-/// `Y,X` with Y east in a CBS project, `X,Y` with X east in a CAD one.
+/// `X,Y` with X east.
 fn axes_words(f: &Format) -> String {
     format!(
         "Ondalık ayırıcı her zaman noktadır; komut satırına aynı biçimde yazılabilir ({} virgülle ayrılır: {} doğu, {} \

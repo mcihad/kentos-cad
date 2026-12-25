@@ -5,14 +5,13 @@
 //!
 //! - The catalog is found step by step: `catalog.categories` (each part's families and counts), `catalog.search` (a
 //!   query's commands, a line each), `catalog.describe` (one command's whole input schema). An agent never carries
-//!   the five hundred schemas at once.
-//! - A command runs through its part's door: `cad.run` (the core's, every module's), `arch.run`, `map.run`, `gis.run`
-//!   and `road.run`; `command.batch` runs steps as one undo step (`cad.changeset.apply`). A command another part
+//!   the hundreds of schemas at once.
+//! - A command runs through its part's door: `cad.run` (the drawing's core) and `arch.run`; `command.batch` runs steps
+//! as one undo step (`cad.changeset.apply`). A command another part
 //!   answers is sent to its door, a command the host does not offer is refused (`not_offered`, docs/adr/8056 §1).
-//! - The checks and the processing tools have doors of their own, for finding them: `audit.list_providers` (every
-//!   `*.check` and `*.audit` command and the repair that fixes its findings), `audit.run`, `audit.apply_fix`;
-//!   `processing.list`, `processing.describe`, `processing.run`, `processing.batch` (İşlemler, docs/adr/0508).
-//! - **An extension's audit rules (docs/adr/8057 §27, plan/eklenti.md ADIM 20's AI/MCP `audit.run`):** a desktop lists
+//! - The checks have doors of their own, for finding them: `audit.list_providers` (every `*.check` and `*.audit`
+//!   command and the repair that fixes its findings), `audit.run`, `audit.apply_fix`.
+//! - **An extension's audit rules (docs/adr/8057 §27, `audit.run`):** a desktop lists
 //!   its installed extensions' rules among the checks (`ext.<extension>.<rule>`) and runs one as its ribbon button
 //!   does, in the extension's own process, the bottom panel's Eklenti denetimi tab filling as the user watches;
 //!   `audit.report` reads the last run, `audit.apply_fix` applies a finding's fix through the owner's guard. The
@@ -35,23 +34,18 @@ use crate::HeadlessError;
 mod discover;
 mod extension_audits;
 mod link_workshop;
-mod long_calls;
-mod processing_list;
-mod tool_problems;
-pub use tool_problems::with_tool_problems;
 mod workshop_trial;
 
-pub use long_calls::{LongCall, finish as finish_long, job_answer};
 pub use workshop_trial::{
     MOST_COMMANDS as TRIAL_MOST_COMMANDS, MOST_FEATURES as TRIAL_MOST_FEATURES,
-    MOST_TOOLS as TRIAL_MOST_TOOLS, steps_given as trial_steps_given, trial_outcome,
+    steps_given as trial_steps_given, trial_outcome,
 };
 
-pub use link_workshop::{link_preview, link_reload, link_review_workshop, link_submit};
+pub use link_workshop::{link_preview, link_reload, link_review_workshop};
 
 pub use extension_audits::audit_outcome;
 
-// Parts of this file in their own files (plan/bakim.md BK-40), at their old paths.
+// Parts of this file in their own files, at their old paths.
 #[path = "agent_tools/workshop.rs"]
 mod workshop;
 use extension_audits::{
@@ -116,16 +110,6 @@ pub trait Host {
         None
     }
 
-    /// Opens the user's Kataloğa gönder window on the extension `id` the user installed from the workshop
-    /// (docs/adr/8057 §107): the user chooses the catalog and sends; the agent sends nothing.
-    fn submit_extension(&mut self, _id: &str) -> Result<Value, HeadlessError> {
-        Err(HeadlessError::new(
-            "not_offered",
-            "Bu bağlantı kataloğa gönderme penceresini açamaz: ajanı KentOS masaüstüne bağlayın (desktop.attach) ya da \
-             masaüstünün Asistan'ında çalışın.",
-        ))
-    }
-
     /// Why this host's agent may run no Python it wrote (docs/adr/8057 §104, PY-AI-11: its own trusted Python a class
     /// apart from its tool calls): the user's choice for the agent, the organisation's policy. None: it may; whether
     /// each run waits for the user is the host's matter. The tools that run it ([`PYTHON_RUNS`]) are then not offered,
@@ -150,8 +134,8 @@ pub trait Host {
         None
     }
 
-    /// What the user sees of an installed extension (plan ADIM 21's `preview_render`): its ribbon tab, panels, tools
-    /// and menus as the app lays them out, in words.
+    /// What the user sees of an installed extension (plan ADIM 21's `preview_render`): its ribbon tab, panels and
+    /// menus as the app lays them out, in words.
     fn preview_extension(&mut self, _id: &str) -> Result<Value, HeadlessError> {
         Err(HeadlessError::new(
             "not_offered",
@@ -163,26 +147,6 @@ pub trait Host {
     /// another thread than the desktop's (an agent on its link) asks `audit_report` until the run is not `running`,
     /// for at most [`AUDIT_WAIT`]; the desktop's own chat cannot wait on its interface thread, so it answers the call
     /// when the run ends instead.
-    /// A long command's job (an extension's Python tool, docs/adr/8057 §27) once it ended: its answer as a call's. A
-    /// host on another thread than the desktop's asks `job` until then (at most [`JOB_WAIT`]); the desktop's own chat
-    /// cannot wait on its interface thread: it answers none, and the call when the job ends ([`finish_long`]).
-    fn job_wait(&mut self, long: &LongCall) -> Result<Option<Value>, HeadlessError> {
-        let began = std::time::Instant::now();
-        loop {
-            let status = self.request("job", &json!({ "id": long.job }))?;
-            if let Some(answer) = job_answer(&status) {
-                return Ok(Some(answer));
-            }
-            if began.elapsed() > JOB_WAIT {
-                return Err(HeadlessError::new(
-                    "timeout",
-                    "Eklentinin aracı beklenenden uzun sürdü: iş arka planda sürüyor.",
-                ));
-            }
-            std::thread::sleep(std::time::Duration::from_millis(250));
-        }
-    }
-
     fn audit_wait(&mut self, rule: &str) -> Result<Value, HeadlessError> {
         let began = std::time::Instant::now();
         loop {
@@ -201,7 +165,7 @@ pub trait Host {
     }
 
     /// The report of the trial `trial` started (Kapı 3's part that runs code, docs/adr/8057 §37), once it ran: a host
-    /// on another thread than the desktop's asks `trial_report` until it is not `running` (at most [`JOB_WAIT`]); the
+    /// on another thread than the desktop's asks `trial_report` until it is not `running` (at most [`TRIAL_WAIT`]); the
     /// desktop's own chat answers the call when the trial ends instead.
     fn trial_wait(&mut self) -> Result<Value, HeadlessError> {
         let began = std::time::Instant::now();
@@ -210,7 +174,7 @@ pub trait Host {
             if report["status"] != "running" {
                 return Ok(report);
             }
-            if began.elapsed() > JOB_WAIT {
+            if began.elapsed() > TRIAL_WAIT {
                 return Err(HeadlessError::new(
                     "timeout",
                     "Deneme koşusu beklenenden uzun sürdü: eklentinin kodu arka planda sürüyor.",
@@ -221,22 +185,19 @@ pub trait Host {
     }
 }
 
-/// How long an agent on the link waits for a long command's job (an extension's Python tool): an extension tool's own
-/// limit (ten minutes by default) and a margin.
-pub const JOB_WAIT: std::time::Duration = std::time::Duration::from_secs(610);
+/// How long an agent on the link waits for a trial: ten minutes and a margin.
+pub const TRIAL_WAIT: std::time::Duration = std::time::Duration::from_secs(610);
 
 /// How long an agent on the link waits for an extension audit: the desktop's own limit (two minutes) and a margin.
 pub const AUDIT_WAIT: std::time::Duration = std::time::Duration::from_secs(130);
 
 /// Commands that change or take away what is there (the MCP tools' `destructiveHint`); the rest add. Deleting, editing,
-/// moving and setting, a block's changes, cutting and rounding, a processing tool's write.
+/// moving and setting, a block's changes, cutting and rounding.
 pub const DESTRUCTIVE: &[&str] = &[
     "cad.entities.delete",
     "cad.entities.edit",
     "cad.entities.transform",
     "cad.entities.set",
-    // A topology repair recipe changes and deletes the findings' objects (docs/adr/1260 §4).
-    "cad.topology.repair",
     "cad.blocks.define",
     "cad.blocks.edit",
     // It moves inserts to another block and may purge the first (docs/adr/0317 §3).
@@ -272,16 +233,8 @@ pub const DESTRUCTIVE: &[&str] = &[
     "cad.areas.edit",
     // The shape edits change the objects in place (docs/adr/0622 §9).
     "cad.shapes.edit",
-    "cad.roads.edit",
     // Resmi kırp changes the picture in place (docs/adr/0622 §9).
     "cad.images.clip",
-    "cad.time.version",
-    // A duplicate's last policy ends or changes the observation there (docs/adr/0646 §4).
-    "cad.sensors.ingest",
-    // It writes over the doors' names (docs/adr/0647 §2).
-    "cad.addresses.normalize",
-    // The adjustment moves the drawing's points of its new points' names (docs/adr/0622 §9).
-    "cad.survey.adjust",
     "cad.entities.break",
     "cad.entities.join",
     // Yönü çevir turns the objects in place (docs/adr/0296).
@@ -318,22 +271,6 @@ pub const DESTRUCTIVE: &[&str] = &[
     "cad.legends.materials",
     // A colour plan legend takes the drawing's old one away (docs/adr/8176 §3.3).
     "cad.legends.colors",
-    // Adaları numarala writes over the blocks' numbers (docs/adr/9255 §32).
-    "cad.zoning.blocks.number",
-    // Ada opens the plan's layers when the drawing lacks them (docs/adr/9255 §29).
-    "cad.zoning.blocks.define",
-    // Plan notları takes the drawing's old notes block away (docs/adr/9255 §27).
-    "cad.zoning.notes.write",
-    // Planın ayarları changes the corner rule; the blocks are cut again (docs/adr/9255 §25).
-    "cad.zoning.design.set",
-    // Yol düzenle changes drawn roads' widths; the blocks follow (docs/adr/9255 §22).
-    "cad.zoning.roads.edit",
-    // İmar planı lejandı takes the drawing's old zoning legend away (docs/adr/9255 §21).
-    "cad.zoning.legend",
-    // Yol alanları takes the old road areas away (docs/adr/9255 §47).
-    "cad.zoning.roads.areas",
-    // Analizi çizime işaretle takes the old analysis marks away (docs/adr/9255 §43).
-    "cad.zoning.marks.write",
     // Kaçış yolları takes the drawing's old escape marks away (docs/adr/8035 §2).
     "cad.arch.escapes",
     // Gölge takes the drawing's old shadows away (docs/adr/8177 §3).
@@ -357,39 +294,7 @@ pub const DESTRUCTIVE: &[&str] = &[
     // (docs/adr/1290, 3780, 4180).
     "cad.entities.grade",
     "cad.entities.raise",
-    "cad.entities.drape",
-    // Sembolü karardan ver writes over the decision areas' symbols (docs/adr/4240).
-    "cad.zoning.symbolize",
-    // Plan değişikliği taslağı replaces the project's draft of the id, or takes it out (docs/adr/5040).
-    "cad.zoning.draft",
-    // A plan's roads and parts: the blocks they leave are worked out again in the same step, reshaped, joined or taken
-    // away, and Plandaki yeri changes the objects it is given (docs/adr/9255).
-    "cad.zoning.roads.create",
-    "cad.zoning.parts.set",
-    "cad.zoning.roads.grid",
-    // Parsellere böl takes the block's parcels of before away (docs/adr/9255 §18).
-    "cad.zoning.parcels.layout",
-    // Yapı yaklaşma sınırı takes the parcels' lines of before away (docs/adr/9255 §19).
-    "cad.zoning.setbacks.draw",
-    // Kullanım and Yapılaşma koşulu write over the blocks' uses, conditions and symbols (docs/adr/9255 §12).
-    "cad.zoning.areas.assign",
-    // With overwrite it writes over an existing VRT file (docs/adr/0517 §4).
-    "cad.rasters.mosaic",
-    // With overwrite it writes over an existing GeoTIFF (docs/adr/0644 §3).
-    "cad.rasters.reproject",
-    // With overwrite they write over an existing GeoTIFF or GeoPackage; mode add changes a GeoPackage that is
-    // there (docs/adr/0556 §3, §4).
-    "cad.rasters.gpkgread",
-    "cad.rasters.gpkgwrite",
-    // An import writes over a profile or a mapping of the same name with overwrite (or a newer release); a
-    // migration renames fields and layers and rewrites values (docs/adr/0558); a removal takes the drawing's
-    // copy out of it (docs/adr/0735).
-    "cad.profiles.import",
-    "cad.profiles.migrate",
-    "cad.profiles.remove",
     "cad.inserts.clip",
-    // It moves a raster, or points it at a resampled file, and replaces its record (docs/adr/0518).
-    "cad.rasters.georef",
     // An associative array replaces its source objects by a block's inserts (docs/adr/0300).
     "cad.entities.array",
     // It moves, replaces and deletes an array's items (docs/adr/0301).
@@ -410,71 +315,10 @@ pub const DESTRUCTIVE: &[&str] = &[
     "cad.entities.paste",
     // Keeping the numbers scales every object of the drawing (docs/adr/0256 §1).
     "cad.units.change",
-    // Its remove takes a service layer away (docs/adr/0208 §15).
-    "cad.layers.service",
-    // Its remove takes a network's definition away (docs/adr/0209 §11).
-    "cad.network.define",
-    // Its remove takes an event link away (docs/adr/0569 §2).
-    "cad.linearref.define",
-    // Its remove takes a terrain surface's definition away; its set changes one (plan/road.md Y2.3).
-    "road.terrains.edit",
-    // Its set and reverse change an alignment, its remove takes one away (docs/adr/0901).
-    "road.alignments.edit",
-    "road.profiles.edit",
-    "road.templates.edit",
-    "road.sections.edit",
-    "road.superelevations.edit",
-    "road.corridors.edit",
-    "road.volumes.edit",
-    "road.volumes.approve",
-    "road.hauls.edit",
-    "road.guardrails.edit",
-    "road.culverts.edit",
-    "road.walls.edit",
-    "road.platforms.edit",
-    "road.terrains.cloud",
-    "road.pay.edit",
-    "road.junctions.edit",
-    "road.project.rebuild",
-    // Its remove takes an item of a map's work away, its forget a derivation record; its relink points rasters
-    // and images at another file (docs/adr/1200 §3).
-    "map.work.edit",
-    // Its remove takes records of the GNSS archive away, its exclude leaves a solution out, its regenerate
-    // moves an accepted point (docs/adr/1340 §4).
-    "map.survey.edit",
-    // It overwrites the attribute's values and takes them away from what no subnetwork reaches (docs/adr/0557 §2).
-    "cad.subnetworks.update",
-    // Its remove takes address data's definition away (docs/adr/0229 §14).
-    "cad.addresses.define",
-    // Without a time it takes a layer's away; apply removes a scenario's
-    // layers and the base layers' objects (docs/adr/0210 §11).
-    "cad.layers.time",
-    "cad.scenarios.edit",
-    // Null takes a labelling or a label's pin away (docs/adr/0212 §5).
-    "cad.layers.labels",
-    "cad.labels.pin",
-    // Null takes a layer's renderer away (docs/adr/0213 §5).
-    "cad.layers.renderer",
-    // Without actions or a card it takes a layer's away (docs/adr/0225 §4, §5).
-    "cad.layers.info",
-    // Without opacity, mode or mask it takes a layer's composition away (docs/adr/0226 §3, §4).
-    "cad.layers.compose",
-    // An empty list takes a layer's table rules away (docs/adr/0413 §2).
-    "cad.layers.table",
-    "cad.layers.subtypes",
-    "cad.layers.contingents",
-    "cad.layers.rules",
-    "cad.layers.indexes",
-    // Its unmark takes the project's topology exceptions away (docs/adr/0589 §3).
-    "cad.topology.exceptions",
     // Its unmark and prune take Mimari denetim's exceptions away (docs/adr/0732 §3).
     "cad.arch.exceptions",
     // It replaces the building program and takes groups and spaces' memberships away (docs/adr/0773).
     "cad.program.edit",
-    // Without srid it takes a layer's source system record away; reproject moves every object of the
-    // layer (docs/adr/0583 §2).
-    "cad.layers.crs",
-    "cad.layers.reproject",
     // The layer tree's, the styles' and the settings' commands remove layers,
     // groups, objects, definitions, states and styles, hide and rename, and
     // assign a coordinate system (docs/adr/0248).
@@ -496,21 +340,6 @@ pub const DESTRUCTIVE: &[&str] = &[
     "cad.ucs.set",
     // Its delete takes a named view away, its save writes over one (docs/adr/0285 §1).
     "cad.views.edit",
-    // Its remove takes a form away, its update writes over the draft (docs/adr/0401 §9).
-    "cad.forms.edit",
-    // It writes over a record's attributes (docs/adr/0401 §9).
-    "cad.forms.submit",
-    // It writes over many records' attributes (docs/adr/0403 §5).
-    "cad.forms.fill",
-    "cad.forms.recompute",
-    "cad.forms.transition",
-    "cad.domains.edit",
-    "cad.fields.migrate",
-    "cad.forms.import",
-    // Its remove takes a relation away, its update writes over one (docs/adr/0405 §3).
-    "cad.relations.edit",
-    "cad.joins.edit",
-    "cad.datasets.edit",
     // It removes sheets and their items as the designer does (docs/adr/0252 §2).
     "cad.sheets.edit",
     "cad.sheets.fit",
@@ -524,57 +353,9 @@ pub const DESTRUCTIVE: &[&str] = &[
     "file.export.pdf",
     "file.publish.sheets",
     "file.export.block",
-    "file.export.gpkg",
-    "file.export.shp",
-    "file.export.sld",
-    "file.import.sld",
-    "file.export.qml",
-    "file.import.qml",
-    "file.export.maplibre",
-    "file.import.maplibre",
-    "file.export.csv",
-    "file.export.fgb",
-    "file.export.parquet",
-    "file.export.gml",
-    "file.export.xyz",
-    "file.export.landxml",
-    "file.export.ifc",
     "cad.arch.ifc",
-    "file.export.gltf",
-    "road.stakeout.send",
-    "file.export.atlas",
-    "file.import.csv",
-    "file.import.fgb",
-    "file.import.parquet",
-    "file.import.shp",
-    "file.import.geojson",
-    "file.import.kml",
-    "file.import.gml",
-    // A derived dataset's file is written over with `overwrite` (docs/adr/0530).
-    "file.export.gis",
-    "cad.gis.takeback",
-    // It breaks a derived file's tables' links in the file (docs/adr/0634 §2).
-    "cad.gis.detach",
     // With `replace` it redefines the drawing's blocks of the file's names (docs/adr/0316 §3).
     "file.import.block",
-    // A bound layer's binding changes; a sync writes its table or replaces its objects (docs/adr/0503).
-    "cad.sources.edit",
-    "cad.sources.sync",
-    // It takes the table's side into the layer and writes the layer's to the table (docs/adr/0538).
-    "cad.sources.reconcile",
-    // It writes a many-to-many reference's mapping table into the file or takes it out (docs/adr/0532 §2).
-    "cad.sources.relate",
-    // It writes over the attributes of many objects (docs/adr/0507).
-    "cad.fields.write",
-    // A processing tool writes what it computes (docs/adr/0508).
-    "cad.processing.run",
-    "cad.processing.batch",
-    // It writes a data layer's changes to its table and deletes rows; a row written is not unwritten (docs/adr/9103 §3).
-    "cad.layers.session",
-    // It adds columns to a data layer's table, which stay there; a refresh takes fields off the layer (docs/adr/9318).
-    "cad.layers.columns",
-    // It takes a layer's objects out of the drawing into a table, and a bound layer's bind away (docs/adr/9196 §6).
-    "cad.layers.migrate",
     // It writes over the form's answers or takes them away (docs/adr/8077).
     "cad.form.answer",
     // It writes over a delivery's answer or takes a record away (docs/adr/8099).
@@ -605,31 +386,16 @@ struct Door {
     words: &'static str,
 }
 
-const DOORS: [Door; 5] = [
+const DOORS: [Door; 2] = [
     Door {
         tool: "cad.run",
         part: Discipline::Core,
-        words: "çizimin çekirdeğinin (her modülün)",
+        words: "çizimin çekirdeğinin",
     },
     Door {
         tool: "arch.run",
         part: Discipline::Arch,
         words: "mimarinin",
-    },
-    Door {
-        tool: "map.run",
-        part: Discipline::Map,
-        words: "haritanın",
-    },
-    Door {
-        tool: "gis.run",
-        part: Discipline::Gis,
-        words: "CBS'nin",
-    },
-    Door {
-        tool: "road.run",
-        part: Discipline::Road,
-        words: "yolun",
     },
 ];
 
@@ -642,16 +408,10 @@ fn part_of(command: &str) -> Discipline {
     discipline_of(command).unwrap_or(Discipline::Core)
 }
 
-/// The catalog's commands an agent may run: every one a host may run, the server's own left out.
+/// The catalog's commands, which an agent may run.
 fn catalog() -> &'static [CommandDescriptor] {
     static COMMANDS: OnceLock<Vec<CommandDescriptor>> = OnceLock::new();
-    COMMANDS.get_or_init(|| {
-        kentos_commands::catalog::catalog()
-            .commands
-            .into_iter()
-            .filter(|c| !matches!(c.effect, CommandEffect::Project | CommandEffect::Admin))
-            .collect()
-    })
+    COMMANDS.get_or_init(|| kentos_commands::catalog::catalog().commands)
 }
 
 fn descriptor(command: &str) -> Option<&'static CommandDescriptor> {
@@ -660,7 +420,7 @@ fn descriptor(command: &str) -> Option<&'static CommandDescriptor> {
 
 /// The tools `host` offers: [`tools`] without the door of a part none of whose commands it runs (a module's program,
 /// docs/adr/8056 §1). The desktop's assistant offers these (§4): a door that could only answer `not_offered` costs the
-/// model tokens and a wrong turn. MCP lists every door, its drawings being of every module.
+/// model tokens and a wrong turn.
 /// The tools that run Python the agent wrote, on this computer with the user's rights (docs/adr/8057 §104): its
 /// extension tried on a synthetic drawing, and its changes loaded over the extension the user installed (they run at
 /// the next call). Reading, verifying and planning run none.
@@ -733,32 +493,6 @@ pub fn call_words(name: &str, args: &Value) -> String {
                 .and_then(Value::as_array)
                 .map_or(0, Vec::len);
             words.push(format!("{steps} adım"));
-        }
-        "processing.describe" => {
-            words.push(title.to_owned());
-            words.extend(text(args, "tool").ok().map(str::to_owned));
-        }
-        "processing.list" => {
-            words.push(title.to_owned());
-            words.extend(text(args, "query").ok().map(|q| format!("“{q}”")));
-        }
-        // The tool it runs, or a model written for the run by its name and steps (docs/adr/8057 §108).
-        "processing.run" | "processing.batch" => {
-            words.push(title.to_owned());
-            let input = args.get("input").unwrap_or(args);
-            if let Some(model) = input.get("model").filter(|m| m.is_object()) {
-                let name = ["label", "id"]
-                    .iter()
-                    .find_map(|k| model.get(*k).and_then(Value::as_str))
-                    .unwrap_or("adsız");
-                let steps = model
-                    .get("steps")
-                    .and_then(Value::as_array)
-                    .map_or(0, Vec::len);
-                words.push(format!("model “{name}”, {steps} adım"));
-            } else {
-                words.extend(text(input, "tool").ok().map(str::to_owned));
-            }
         }
         // An extension's rule by its own id (its title is the desktop's), a finding by its place.
         "audit.run" if text(args, "command").is_ok_and(is_extension_rule) => {
@@ -892,7 +626,7 @@ pub fn tools() -> Vec<Tool> {
         Tool {
             name: "catalog.categories",
             title: "Komut kategorileri",
-            description: "Komutların bölümleri (çekirdek, mimari, harita, CBS, yol), her bölümün kapısı (cad.run …) \
+            description: "Komutların bölümleri (çekirdek, mimari), her bölümün kapısı (cad.run …) \
                           ve aileleri (cad.walls, cad.layers …) sayılarıyla. Keşfin ilk adımı."
                 .into(),
             input: object(json!({}), &[]),
@@ -903,18 +637,17 @@ pub fn tools() -> Vec<Tool> {
             name: "catalog.search",
             title: "Katalogda ara",
             description: "Sözcüklerle ortak katalogda arar: komutlar (kimlik, başlık, bölüm, kapı, yazıp yazmadığı; \
-                          ardından catalog.describe) ve others'ta İşlemler araçları, kurulu eklentiler ve parçaları \
-                          (denetim, panel, form, ifade işlevi …) ile yanıt kodları; her birinin next'i sıradaki \
-                          çağrıyı söyler. kinds aramayı daraltır; yanıt kodları kod gibi yazılan sözcükle \
+                          ardından catalog.describe) ve others'ta kurulu eklentiler ve parçaları (denetim, \
+                          panel …) ile yanıt kodları; her birinin next'i sıradaki çağrıyı söyler. kinds aramayı daraltır; yanıt kodları kod gibi yazılan sözcükle \
                           (plan_changed) ya da kinds: [\"code\"] ile aranır."
                 .into(),
             input: object(
                 json!({
                     "query": { "type": "string", "description": "Arananlar, ör. \"duvar dikdörtgen\"." },
-                    "part": { "type": "string", "enum": ["cad", "arch", "map", "gis", "road"] },
+                    "part": { "type": "string", "enum": ["cad", "arch"] },
                     "kinds": { "type": "array", "items": { "type": "string",
-                               "enum": ["command", "tool", "extension", "code"] },
-                               "description": "Yalnız bu türler (verilmezse komut, araç ve eklenti)." },
+                               "enum": ["command", "extension", "code"] },
+                               "description": "Yalnız bu türler (verilmezse komut ve eklenti)." },
                     "limit": { "type": "integer", "minimum": 1, "maximum": 50, "default": 20 },
                     "offset": { "type": "integer", "minimum": 0, "default": 0,
                                 "description": "Sonraki sayfa: önceki yanıtın next.offset'i." }
@@ -951,9 +684,6 @@ pub fn tools() -> Vec<Tool> {
             title: match door.part {
                 Discipline::Core => "Çizim komutu çalıştır",
                 Discipline::Arch => "Mimari komutu çalıştır",
-                Discipline::Map => "Harita komutu çalıştır",
-                Discipline::Gis => "CBS komutu çalıştır",
-                Discipline::Road => "Yol komutu çalıştır",
             },
             description: format!(
                 "{} komutlarından birini çalıştırır. Yazan komut önce mode: plan ile planlanır (ne eklenecek, \
@@ -967,21 +697,10 @@ pub fn tools() -> Vec<Tool> {
             destructive: true,
         });
     }
-    let guarded_input = |what: &str| {
-        object(
-            json!({
-                "input": { "type": "object", "description": what },
-                "mode": { "type": "string", "enum": ["plan", "execute", "validate"], "default": "plan" },
-                "planId": { "type": "string" }
-            }),
-            &["input"],
-        )
-    };
     list.push(Tool {
         name: "audit.list_providers",
         title: "Denetimler",
-        description: "Çalıştırılabilecek denetimler (mimari denetim, topoloji, imar, parsel, boru, yol ekseni …): \
-                      komut, başlık, kapı ve bulgularını onaran komut (varsa). KentOS masaüstünde kurulu eklentilerin \
+        description: "Çalıştırılabilecek denetimler (mimari denetim, çizim denetimi, yazı denetimi …): komut, başlık, kapı ve bulgularını onaran komut (varsa). KentOS masaüstünde kurulu eklentilerin \
                       denetimleri de (ext. ile başlayan komut, eklentisi ve Python'unun hazır olup olmadığı)."
             .into(),
         input: object(json!({}), &[]),
@@ -1020,7 +739,7 @@ pub fn tools() -> Vec<Tool> {
     list.push(Tool {
         name: "audit.apply_fix",
         title: "Bulguları onar",
-        description: "Bir onarım komutunu (cad.drawing.repair, cad.topology.repair, road.terrains.repair) çalıştırır; \
+        description: "Bir onarım komutunu (cad.drawing.repair) çalıştırır; \
                       ya da bir eklenti bulgusunun düzeltmesini (rule: eklenti denetiminin komutu, finding: bulgunun \
                       numarası). Önce mode: plan, sonra planId ile execute; eklenti bulgusunun düzeltmesi yalnız \
                       eklentiye yazma izni verilmişse ve denetlenen çizim öndeyse uygulanır."
@@ -1045,8 +764,7 @@ pub fn tools() -> Vec<Tool> {
         title: "Eklenti SDK'sı",
         description: "Bir KentOS eklentisi yazmak için gereken her şey tek okumada (MCP'de kentos://sdk/ai-kek-pack): \
                       rehber, kentos.ext'in imzaları (api.stub), yetenekler ve kapsamları, katkılar (işaret, manifest \
-                      anahtarı, istediği yetenek), İşlemler aracı tanımının parametre ve çıktı türleri, extension.verify \
-                      kodlarının anlamı, istekten pakete adımlar ve her katkının çalışan örneği. Eklenti yazmadan önce \
+                      anahtarı, istediği yetenek), extension.verify kodlarının anlamı, istekten pakete adımlar ve her katkının çalışan örneği. Eklenti yazmadan önce \
                       okuyun; part ile tek bölüm alınır."
             .into(),
         input: object(
@@ -1061,10 +779,8 @@ pub fn tools() -> Vec<Tool> {
         name: "extension.blueprint",
         title: "Eklenti iskeleti",
         description: "Yeni bir eklentinin çalışma klasörünü verir (dosya yolu → içerik): manifest, Python projesi ve \
-                      kilidi, ikon, lisans ve istenen her katkının küçük, çalışan bir örneği (command, processing, \
-                      audit, expression, mapTool; schema: katmanları, değer listesini ve grubu kuran schema.json ile \
-                      komutu, harita aracı da varsa o katmana çizer; panel: aramayı panelin değeriyle çalıştıran \
-                      düğmeli panel; form: şemanın katmanının nesnelerini açan taşınabilir form, şemayı da getirir). \
+                      kilidi, ikon, lisans ve istenen her katkının küçük, çalışan bir örneği (command, audit, \
+                      mapTool; panel: aramayı panelin değeriyle çalıştıran düğmeli panel). \
                       İskelet extension.verify'dan sorunsuz geçer. Hiçbir şey yazmaz: dosyaları siz yazar, örnekleri \
                       isteğe göre değiştirip doğrularsınız."
             .into(),
@@ -1075,9 +791,8 @@ pub fn tools() -> Vec<Tool> {
                 "summary": { "type": "string", "description": "Ne yaptığını söyleyen tek cümle" },
                 "kind": { "type": "string", "enum": ["vertical", "utility"], "default": "vertical",
                           "description": "vertical kendi şerit sekmesini açar, utility KentOS'unkilere araç ekler" },
-                "module": { "type": "string", "enum": ["cbs", "harita", "mimari", "yol"], "default": "cbs" },
                 "contributions": { "type": "array", "items": { "type": "string",
-                    "enum": ["command", "processing", "audit", "expression", "mapTool", "schema", "panel", "form"] } }
+                    "enum": ["command", "audit", "mapTool", "panel"] } }
             }),
             &["id", "name", "contributions"],
         ),
@@ -1154,8 +869,7 @@ pub fn tools() -> Vec<Tool> {
         name: "extension.workshop.preview",
         title: "Görünüşünü oku",
         description: "Kurulu eklentinin kullanıcının gördüğü hâli, yazıyla: şerit sekmesi (gruplar, düğmeler, kapalıysa \
-                      nedeni), panelleri (başlık, yer, bileşenleri ve düğmelerin komutları), İşlemler araçları, sağ tık \
-                      öğeleri ve durumu (etkin mi, Python ortamı hazır mı). Kanıt olarak: ekrana bakmadan neyin \
+                      nedeni), panelleri (başlık, yer, bileşenleri ve düğmelerin komutları), sağ tık öğeleri ve durumu (etkin mi, Python ortamı hazır mı). Kanıt olarak: ekrana bakmadan neyin \
                       çıktığını gösterir. Hiçbir şey çalıştırmaz."
             .into(),
         input: object(
@@ -1163,21 +877,6 @@ pub fn tools() -> Vec<Tool> {
             &["id"],
         ),
         read_only: true,
-        destructive: false,
-    });
-    list.push(Tool {
-        name: "extension.workshop.submit",
-        title: "Kataloğa göndermeyi öner",
-        description: "Kullanıcının atölyeden kurduğu eklenti için Kataloğa gönder penceresini açar: kullanıcı kataloğu \
-                      (kişisel, kurum, genel) seçer ve gönderir; paket klasörden yeniden paketlenir, taslak olarak \
-                      yüklenir ve incelemeye gönderilir. Ajan bir şey göndermez; onay ve yayın kataloğun \
-                      inceleyicisinindir. Kullanıcı yayın istediğinde kullanın."
-            .into(),
-        input: object(
-            json!({ "id": { "type": "string", "description": "Eklentinin kimliği" } }),
-            &["id"],
-        ),
-        read_only: false,
         destructive: false,
     });
     // Kapı 3's part that runs code: the installed extension on a synthetic drawing (docs/adr/8057 §37).
@@ -1214,69 +913,6 @@ pub fn tools() -> Vec<Tool> {
         ),
         read_only: true,
         destructive: false,
-    });
-    list.push(Tool {
-        name: "processing.list",
-        title: "İşlem araçları",
-        description: "İşlemler'in araçlarının dizini (tampon, kesişim, birleştirme …, kurulu eklentilerinkiler de): \
-                      kimlik, ad, kategori ve ne yaptığı; sayfa sayfa (total, next.offset). query Türkçe sözcükle \
-                      süzer (tampon, birleştir), category bir kategoriyi verir, models kayıtlı modelleri de ekler. Bir \
-                      aracın parametrelerini processing.describe verir."
-            .into(),
-        input: object(
-            json!({
-                "query": { "type": "string", "description": "Aracın adında, kimliğinde ya da anahtar sözcüklerinde \
-                           geçen sözcük (tampon, kesişim, birleştir …)." },
-                "category": { "type": "string", "description": "Kategorinin kimliği." },
-                "models": { "type": "boolean", "description": "Kayıtlı modeller de listelensin." },
-                "limit": { "type": "integer", "minimum": 1, "maximum": 200, "default": 50 },
-                "offset": { "type": "integer", "minimum": 0, "default": 0,
-                            "description": "Sonraki sayfa: önceki yanıtın next.offset'i." }
-            }),
-            &[],
-        ),
-        read_only: true,
-        destructive: false,
-    });
-    list.push(Tool {
-        name: "processing.describe",
-        title: "İşlem aracının tanımı",
-        description:
-            "Bir İşlemler aracının parametreleri ve çıktıları (outputs: bir modelde sonraki adımın \
-                      bağlandığı adlar)."
-                .into(),
-        input: object(
-            json!({ "tool": { "type": "string", "description": "Aracın kimliği." } }),
-            &["tool"],
-        ),
-        read_only: true,
-        destructive: false,
-    });
-    list.push(Tool {
-        name: "processing.run",
-        title: "İşlem aracını çalıştır",
-        description: "Bir İşlemler aracını çalıştırır (cad.processing.run'ın girdisiyle); sonucunu çizime yazar: önce \
-                      mode: plan, sonra planId ile execute. Birkaç aracı zincirlemek için kayıtlı bir model gerekmez: \
-                      input.model'e adımları yazılmış bir model verin (id, label, inputs: [] ya da [{name, label, \
-                      type}], steps: [{id, tool, values}], outputs: []; her değer {kind: input, name} | {kind: output, \
-                      step, output} | {kind: value, value}). \
-                      Bir adımın çıktılarının adlarını processing.describe'ın outputs'u verir. Hazır ve eklenti \
-                      araçları aynı modelde zincirlenir, tek geri alma adımıdır, kaydedilmez; tool alanına \"model:\" \
-                      yazın, parameters modelin girdileridir."
-            .into(),
-        input: guarded_input("cad.processing.run'ın girdisi."),
-        read_only: false,
-        destructive: true,
-    });
-    list.push(Tool {
-        name: "processing.batch",
-        title: "İşlem araçlarını sırayla çalıştır",
-        description: "İşlemler araçlarını sırayla çalıştırır (cad.processing.batch'in girdisiyle): önce plan, sonra \
-                      planId ile execute."
-            .into(),
-        input: guarded_input("cad.processing.batch'in girdisi."),
-        read_only: false,
-        destructive: true,
     });
     list.push(Tool {
         name: "command.batch",
@@ -1444,7 +1080,6 @@ pub fn call(
             args.get("offset").and_then(Value::as_u64).unwrap_or(0),
         ),
         "audit.apply_fix" => audit(host, guard, args, true),
-        "processing.list" => processing_list::list(host, args),
         "extension.verify" => extension_verify(host, args),
         "extension.report" => discover::report(host, text(args, "id")?),
         "extension.workshop.write" => workshop_write(host, args),
@@ -1452,19 +1087,9 @@ pub fn call(
         "extension.workshop.review" => workshop_review(host, args),
         "extension.workshop.reload" => workshop_reload(host, args),
         "extension.workshop.preview" => host.preview_extension(text(args, "id")?),
-        "extension.workshop.submit" => host.submit_extension(text(args, "id")?),
         "extension.workshop.trial" => workshop_trial::trial(host, args),
         "extension.blueprint" => extension_blueprint(host, args),
         "extension.sdk" => extension_sdk(args),
-        "processing.describe" => {
-            let tool = text(args, "tool")?;
-            let tools = processing_tools(host)?;
-            find_processing_tool(&tools, tool)
-                .cloned()
-                .ok_or_else(|| HeadlessError::new("unknown_tool", not_a_processing_tool(tool)))
-        }
-        "processing.run" => processing(host, guard, args, "cad.processing.run"),
-        "processing.batch" => processing(host, guard, args, "cad.processing.batch"),
         tool => match DOORS.iter().find(|d| d.tool == tool) {
             Some(door) => run(host, guard, door, args),
             None => Err(HeadlessError::new(
@@ -1544,8 +1169,6 @@ fn guarded(
 ) -> Result<Value, HeadlessError> {
     let mode = args.get("mode").and_then(Value::as_str).unwrap_or("plan");
     let call = |op: &str, input: &Value| json!({ "command": command, "op": op, "input": input });
-    // An extension's Python tool: its plan and execution compute it, as jobs off the host's thread (§27).
-    let long = long_calls::is_long(command, &input);
     match (mode, reads) {
         ("validate", _) => host.request("call", &call("validate", &input)),
         ("plan" | "execute", true) => host.request("call", &call("execute", &input)),
@@ -1554,10 +1177,6 @@ fn guarded(
                 .as_str()
                 .unwrap_or_default()
                 .to_owned();
-            if long {
-                let request = call("plan", &input);
-                return long_calls::send(host, guard, &request, command, &input, &revision, true);
-            }
             let mut answer = host.request("call", &call("plan", &input))?;
             if let Some(plan) = answer
                 .get("planId")
@@ -1565,7 +1184,10 @@ fn guarded(
                 .map(str::to_owned)
             {
                 guard.remember(&plan, command, &input, &revision);
-                answer["next"] = json!(long_calls::plan_next(&plan));
+                answer["next"] = json!(format!(
+                    "Yazmak için aynı komut ve girdiyle mode: \"execute\", planId: \"{plan}\". Çizim bu arada \
+                     değişirse plan geçersizdir."
+                ));
             }
             Ok(answer)
         }
@@ -1580,9 +1202,6 @@ fn guarded(
             let revision = guard.take(plan, command, &input)?;
             let mut request = call("execute", &input);
             request["expected"] = json!({ "plan": plan, "revision": revision });
-            if long {
-                return long_calls::send(host, guard, &request, command, &input, &revision, false);
-            }
             host.request("call", &request)
         }
         (other, _) => Err(HeadlessError::new(
@@ -1601,9 +1220,6 @@ fn part_id(part: Discipline) -> &'static str {
     match part {
         Discipline::Core => "cad",
         Discipline::Arch => "arch",
-        Discipline::Map => "map",
-        Discipline::Gis => "gis",
-        Discipline::Road => "road",
     }
 }
 
@@ -1711,7 +1327,7 @@ fn search(host: &mut dyn Host, args: &Value) -> Result<Value, HeadlessError> {
             })
         })
         .collect();
-    // The common catalog (docs/adr/8057 §109): İşlemler's tools, the installed extensions and their parts, the codes.
+    // The common catalog (docs/adr/8057 §109): the installed extensions and their parts, the codes.
     let (others, others_total, notes) = discover::others(host, &owned, kinds, offset, limit);
     let mut answer = json!({ "commands": commands, "total": total, "others": others, "othersTotal": others_total });
     let end = offset + limit;
@@ -1760,7 +1376,7 @@ fn is_check(id: &str) -> bool {
 }
 
 /// The repair that fixes a check's findings, when there is one: the same family's `*.repair`
-/// (`cad.topology.check` → `cad.topology.repair`), else the drawing's own (`cad.drawing.audit` → `cad.drawing.repair`).
+/// (`cad.drawing.audit` → `cad.drawing.repair`).
 fn repair_of(check: &str) -> Option<&'static str> {
     let checked = family(check);
     catalog()
@@ -1837,55 +1453,4 @@ fn audit(
         ));
     }
     run(host, guard, door_of(part_of(command)), args)
-}
-
-/// İşlemler's tools as `cad.processing.tools` gives them.
-fn processing_tools(host: &mut dyn Host) -> Result<Value, HeadlessError> {
-    processing_tools_with(host, json!({}))
-}
-
-/// `cad.processing.tools` with its `input` (`query`, `category`, `models`).
-fn processing_tools_with(host: &mut dyn Host, input: Value) -> Result<Value, HeadlessError> {
-    let command = "cad.processing.tools";
-    if let Some(why) = host.not_offered(command) {
-        return Err(HeadlessError::new("not_offered", why));
-    }
-    host.request(
-        "call",
-        &json!({ "command": command, "op": "execute", "input": input }),
-    )
-}
-
-/// Why `tool` is not one to describe: an installed extension's tool this host does not run says why and what its
-/// descriptor must declare (a headless host's desktop-only tool, docs/adr/8057 §70); anything else, where the list is.
-fn not_a_processing_tool(tool: &str) -> String {
-    #[cfg(feature = "mod-gis")]
-    if let Some(why) = kentos_processing::external::unavailable(tool) {
-        return why;
-    }
-    format!("“{tool}” diye bir işlem aracı yok: processing.list.")
-}
-
-/// A tool of `cad.processing.tools`' answer by its id, wherever the answer keeps its list.
-fn find_processing_tool<'a>(answer: &'a Value, id: &str) -> Option<&'a Value> {
-    let list = answer
-        .pointer("/output/tools")
-        .or_else(|| answer.get("tools"))
-        .and_then(Value::as_array)?;
-    list.iter()
-        .find(|t| t.get("id").and_then(Value::as_str) == Some(id))
-}
-
-/// A processing run or batch through the guard, its command offered by the host.
-fn processing(
-    host: &mut dyn Host,
-    guard: &mut Guard,
-    args: &Value,
-    command: &str,
-) -> Result<Value, HeadlessError> {
-    if let Some(why) = host.not_offered(command) {
-        return Err(HeadlessError::new("not_offered", why));
-    }
-    let input = args.get("input").cloned().unwrap_or_else(|| json!({}));
-    guarded(host, guard, command, false, input, args)
 }

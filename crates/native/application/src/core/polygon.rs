@@ -40,8 +40,8 @@ const MIN_CORNERS: usize = 3;
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &PolygonCreate) -> CommandResult<()> {
-    match ruled(cx.doc, cx.store, input) {
-        Ok((warnings, _, _)) => CommandResult::Completed {
+    match checked(cx.doc, input) {
+        Ok((warnings, _)) => CommandResult::Completed {
             output: (),
             warnings,
         },
@@ -52,8 +52,8 @@ pub fn validate(cx: &ExecutionContext<'_>, input: &PolygonCreate) -> CommandResu
 /// What execute would write now, and the revision to expect for exactly
 /// that; writes nothing.
 pub fn plan(cx: &ExecutionContext<'_>, input: &PolygonCreate) -> CommandResult<PolygonPlan> {
-    match ruled(cx.doc, cx.store, input) {
-        Ok((warnings, entity, _)) => CommandResult::Completed {
+    match checked(cx.doc, input) {
+        Ok((warnings, entity)) => CommandResult::Completed {
             output: PolygonPlan {
                 entity,
                 revision: cx.doc.revision().to_string(),
@@ -93,115 +93,36 @@ fn write_execute(
     cx: &mut ExecutionContext<'_>,
     input: PolygonCreate,
 ) -> CommandResult<PolygonCreated> {
-    match ruled(cx.doc, cx.store, &input) {
-        Ok(ruled) => write_ruled(cx, ruled),
+    match checked(cx.doc, &input) {
+        Ok(checked) => write_checked(cx, checked),
         Err(stop) => stop.into(),
     }
 }
 
-/// The checks, then the rules (Çakışma, Topoloji; docs/adr/0622 §9): the warnings, the polygon as the document will
-/// store it (id 0) and the neighbours' corners.
-pub(crate) fn ruled(
-    doc: &Document,
-    store: Option<&kentos_geometry_core::store::Store>,
-    input: &PolygonCreate,
-) -> Result<Ruled, Stop> {
-    let (pts, zs) = new_zs::split(&input.pts);
-    let area =
-        crate::area_rules::area_of(&pts, zs, input.bulges.as_deref(), input.holes.as_deref());
-    ruled_areas(doc, store, input, vec![area])
+/// The warnings and the polygon to store (id 0).
+pub(crate) type Checked = (Vec<CommandWarning>, Entity);
+
+/// The checks: the warnings and the polygon as the document will store it (id 0).
+pub(crate) fn checked(doc: &Document, input: &PolygonCreate) -> Result<Checked, Stop> {
+    let warnings = check(doc, input)?;
+    Ok((warnings, polygon(settled(doc, input.clone()), 0)))
 }
 
-/// The warnings, the polygon to store (id 0) and the neighbours' corners.
-pub(crate) type Ruled = (
-    Vec<CommandWarning>,
-    Entity,
-    Vec<kentos_commands::EntityEdit>,
-);
-
-/// [`ruled`] for an area of several parts (Bitişik alan's region, docs/adr/0622 §9): `input` gives its first part's
-/// rings, which the checks read, and its look; `areas` every part, written as one object.
-pub(crate) fn ruled_areas(
-    doc: &Document,
-    store: Option<&kentos_geometry_core::store::Store>,
-    input: &PolygonCreate,
-    areas: Vec<kentos_geometry_core::geom::arrangement::Area>,
-) -> Result<Ruled, Stop> {
-    let mut warnings = check(doc, input)?;
-    crate::area_rules::check(doc, input.rules.as_ref())?;
-    let rules = crate::area_rules::apply(doc, store, areas.clone(), input.rules.as_ref())?;
-    let mut entity = polygon(settled(doc, input.clone()), 0);
-    let mut edits = Vec::new();
-    let areas = match rules {
-        Some(rules) => {
-            warnings.extend(rules.warnings);
-            edits = rules.edits;
-            rules.areas
-        }
-        None => areas,
-    };
-    // An area with Zs keeps them through the rules: a corner they make takes the Z of the edge it lies on
-    // (docs/adr/9407 decision 50); one with none (an XY neighbour's corner the cut keeps) is not made up.
-    let with_zs = has_zs(input);
-    if with_zs {
-        let missing = crate::area_rules::missing_zs(&areas);
-        if missing > 0 {
-            return Err(Stop::failed(error(
-                codes::INVALID_INPUT,
-                format!(
-                    "Z'li alan Z'siz bir komşu alanla kırpılınca {missing} köşesi komşunun Z'siz köşesine düşüyor; \
-                     o köşelerin Z'si yok ve uydurulmaz. Komşu alana Z verin, o katmandan kaçınmayın (Çakışma) ya da \
-                     alanı Z'siz çizin."
-                ),
-                Some("rules.avoid".into()),
-            )));
-        }
-    }
-    if let (Entity::Polygon(p), Some((pts, bulges, holes, parts, zs))) =
-        (&mut entity, crate::area_rules::fields(&areas))
-    {
-        p.pts = pts;
-        p.bulges = bulges;
-        p.holes = holes;
-        p.parts = parts;
-        // An XY area's rules write it XY, as before (Bitişik alan's region among them).
-        p.zs = zs.filter(|_| with_zs);
-        if !with_zs {
-            for ring in p.holes.iter_mut().flatten() {
-                ring.zs = None;
-            }
-            for part in p.parts.iter_mut().flatten() {
-                part.zs = None;
-                for ring in part.holes.iter_mut().flatten() {
-                    ring.zs = None;
-                }
-            }
-        }
-    }
-    Ok((warnings, entity, edits))
-}
-
-/// Writes what [`ruled_areas`] made into the open step: the polygon, then the neighbours' corners.
-pub(crate) fn write_ruled(
+/// Writes what [`checked`] made into the open step.
+pub(crate) fn write_checked(
     cx: &mut ExecutionContext<'_>,
-    ruled: Ruled,
+    (warnings, entity): Checked,
 ) -> CommandResult<PolygonCreated> {
-    let (warnings, entity, edits) = ruled;
-    let (id, uid, _) = match checks::add(cx.doc, entity) {
-        Ok(added) => added,
-        Err(stop) => return stop.into(),
-    };
-    // Topoloji: the neighbours take the new area's corners in the same step (docs/adr/0162 §4).
-    if let Err(stop) = crate::area_rules::write_neighbours(cx, edits) {
-        return stop.into();
-    }
-    CommandResult::Completed {
-        output: PolygonCreated {
-            uid,
-            id,
-            revision: cx.doc.revision().to_string(),
+    match checks::add(cx.doc, entity) {
+        Ok((id, uid, _)) => CommandResult::Completed {
+            output: PolygonCreated {
+                uid,
+                id,
+                revision: cx.doc.revision().to_string(),
+            },
+            warnings,
         },
-        warnings,
+        Err(stop) => stop.into(),
     }
 }
 

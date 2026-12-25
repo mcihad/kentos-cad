@@ -7,8 +7,6 @@
 //! reader does not know the language).
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 use crate::layer::{LabelStyle, LayerNode, LayerNodeType};
 
@@ -306,27 +304,22 @@ pub struct LayerLabels {
 /// A label moved, turned, pinned or hidden by hand (an object's
 /// `labelPins`, docs/adr/0212 §3.7).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct LabelPin {
     /// The class's name; absent, the object's first label.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub class: Option<String>,
     /// Where the label's middle is from the object's anchor, metres; absent, the engine places it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub at: Option<crate::Vec2>,
     /// Degrees counter-clockwise from east; only with `at`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "deg")))]
     pub rotation: Option<f64>,
     /// Not drawn; written only as `true`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub hidden: Option<bool>,
 }
 

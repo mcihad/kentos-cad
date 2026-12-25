@@ -94,7 +94,7 @@ tek iş kilidi yeni bir aday işçisi başlatılmasını engeller.
 
 ## Seçilen farkları alma ve inceleme notları
 
-[ADR 1000](../adr/1000-review-notes-and-taking-revision-differences.md):
+[ADR 1000](../adr/komutlar.md):
 `cad.drawing.take` seçilen kalıcı kimlikleri öbür hâlden açık çizime alır —
 yalnız orada olan aynı kimlikle eklenir, yalnız açık çizimde olan silinir,
 farklı olan değiştirilir; hepsi ya da hiçbiri, tek Undo “Farkları al”.

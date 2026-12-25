@@ -16,7 +16,7 @@ fn a_click_asks_for_the_field_and_enter_adds_the_text() {
     let mut b = Bench::new("text");
     assert_eq!(
         b.session.prompt().text(),
-        "Yazı: yazının başlangıcına tıklayın [Yükseklik (Y): 2.5 mm / Açı (A): 0° / Hiza (H): sol taban / Genişlik (G): 1 / Zemin (Z): kapalı / Artır (R): kapalı]"
+        "Yazı: yazının başlangıcına tıklayın [Stil (S): Standart / Yükseklik (Y): 2.5 mm / Açı (A): 0° / Hiza (H): sol taban / Genişlik (G): 1 / Zemin (Z): kapalı / Artır (R): kapalı]"
     );
     b.click(4.0, 2.0);
     // The field opens where the text starts: 2.5 mm at 1:1000 is 2.5 m.
@@ -99,7 +99,7 @@ fn height_and_angle_are_typed_or_shown_and_kept() {
     b.click(0.0, -10.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Yazı: yazının başlangıcına tıklayın [Yükseklik (Y): 3.5 mm / Açı (A): 45° / Hiza (H): sol taban / Genişlik (G): 1 / Zemin (Z): kapalı / Artır (R): kapalı]"
+        "Yazı: yazının başlangıcına tıklayın [Stil (S): Standart / Yükseklik (Y): 3.5 mm / Açı (A): 45° / Hiza (H): sol taban / Genişlik (G): 1 / Zemin (Z): kapalı / Artır (R): kapalı]"
     );
     // Kept for the next run.
     b.confirm();
@@ -109,7 +109,7 @@ fn height_and_angle_are_typed_or_shown_and_kept() {
         b.session
             .prompt()
             .text()
-            .contains("[Yükseklik (Y): 3.5 mm / Açı (A): 45° / Hiza")
+            .contains("[Stil (S): Standart / Yükseklik (Y): 3.5 mm / Açı (A): 45° / Hiza")
     );
 }
 
@@ -222,7 +222,7 @@ fn hiza_genişlik_zemin_and_artır_are_kept_and_written() {
     let mut b = Bench::new("text");
     assert_eq!(
         b.session.prompt().text(),
-        "Yazı: yazının başlangıcına tıklayın [Yükseklik (Y): 2.5 mm / Açı (A): 0° / Hiza (H): sol taban / Genişlik (G): 1 / Zemin (Z): kapalı / Artır (R): kapalı]"
+        "Yazı: yazının başlangıcına tıklayın [Stil (S): Standart / Yükseklik (Y): 2.5 mm / Açı (A): 0° / Hiza (H): sol taban / Genişlik (G): 1 / Zemin (Z): kapalı / Artır (R): kapalı]"
     );
     // Hiza: its name typed together, with or without the Turkish marks.
     assert!(b.type_text("H"));
@@ -483,7 +483,6 @@ fn unicode_text_caches_one_complete_glyph_plan_while_zooming_and_legacy_text_sta
             Vec2::new(500100., 4400100.),
             scale,
             LabelSize::True,
-            Default::default(),
             true,
             None,
             None,
@@ -529,7 +528,6 @@ fn unicode_text_caches_one_complete_glyph_plan_while_zooming_and_legacy_text_sta
         Vec2::new(500100., 4400100.),
         45.,
         LabelSize::True,
-        Default::default(),
         true,
         None,
         None,
@@ -543,7 +541,6 @@ fn unicode_text_caches_one_complete_glyph_plan_while_zooming_and_legacy_text_sta
         Vec2::new(500100., 4400100.),
         45.,
         LabelSize::True,
-        Default::default(),
         true,
         None,
         None,
@@ -560,7 +557,6 @@ fn unicode_text_caches_one_complete_glyph_plan_while_zooming_and_legacy_text_sta
         Vec2::new(499900., 4399900.),
         Vec2::new(500100., 4400100.),
         30.,
-        Default::default(),
         &|_| true,
     );
     assert!(

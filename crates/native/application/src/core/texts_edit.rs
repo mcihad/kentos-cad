@@ -1,4 +1,4 @@
-//! `cad.texts.edit` v1 (docs/adr/0325 §3): Bul ve değiştir, Numarala (AutoCAD's TCOUNT), Yazıları birleştir
+//! `cad.texts.edit` v1 (docs/adr/0325 §3): Bul ve değiştir, Numarala, Yazıları birleştir
 //! (TXT2MTXT) and Satırlara ayır, each as one undo step named after the edit. Letters are counted as Unicode scalar
 //! values; a text's runs and fields move with its letters by the document's rule (`kentos_domain::text_fields`). The
 //! web is paused (docs/adr/0228): the desktop's handler alone, passing `fixtures/commands/v1/cad.texts.edit.json`.

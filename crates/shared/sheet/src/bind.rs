@@ -121,7 +121,7 @@ fn text(v: &VarValue) -> Option<String> {
     match v {
         VarValue::Null => None,
         VarValue::Text(t) => Some(t.clone()),
-        VarValue::Number(x) => Some(kentos_expression::js::number::to_string(*x)),
+        VarValue::Number(x) => Some(kentos_formula::number::to_string(*x)),
         VarValue::Bool(b) => Some(if *b { "doğru" } else { "yanlış" }.to_owned()),
     }
 }

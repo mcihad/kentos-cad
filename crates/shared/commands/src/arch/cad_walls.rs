@@ -1,4 +1,4 @@
-//! The semantic wall commands of the product command catalog (docs/adr/0339 §5, plan/cad.md `CAD-ARCH-05`, `09`):
+//! The semantic wall commands of the product command catalog (docs/adr/0339 §5):
 //! walls along paths as drawn (`cad.walls.create`), walls from the drawing's lines (`cad.walls.convert`) and a
 //! wall's own fields changed (`cad.walls.edit`). Each is one undo step.
 //!
@@ -84,7 +84,7 @@ impl WallRectangleReference {
     }
 }
 
-/// Input of `cad.walls.rectangle` v1 (plan/architecture.md ARCH-DRAW-01).
+/// Input of `cad.walls.rectangle` v1.
 /// Coordinates and lengths are metres; rotation is radians. The rectangle is the inner clear face
 /// unless `reference` says otherwise. Its first vertex stays first; its winding is normalized
 /// counter-clockwise independently of the quadrant clicked. One ordinary closed wall is written,
@@ -179,7 +179,7 @@ pub struct NewWall {
     /// Its level (a project level's id), phase, construction status and discipline. Absent: none said.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub arch: Option<ArchInfo>,
-    /// GIS attributes, text in v1. Absent: none.
+    /// Attributes, text in v1. Absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attrs: Option<BTreeMap<String, String>>,
     /// The text shown beside it. Absent: none.

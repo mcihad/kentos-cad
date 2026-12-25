@@ -640,7 +640,7 @@
           "type": "object"
         },
         {
-          "description": "A point of the drawing (docs/adr/8057 §57): typed as `x, y` or picked on the map with \"Haritadan seç\" (snaps\napply); its value `[x, y]` in the drawing's plane, metres, none when empty.",
+          "description": "A point of the drawing (docs/adr/8057 §57): typed as `x, y` or picked on the map with \"Çizimden seç\" (snaps\napply); its value `[x, y]` in the drawing's plane, metres, none when empty.",
           "properties": {
             "id": {
               "type": "string"
@@ -704,7 +704,7 @@
           "type": "object"
         },
         {
-          "description": "A line or an area drawn on the map (docs/adr/8057 §62): \"Haritada çiz\" draws it with KentOS's capture (snaps\napply, Esc leaves the field as it was), its ✕ empties it; its value the shape as GeoJSON in the drawing's plane\n(a rectangle a Polygon of its corners, a circle a Polygon of 64 chords with `circle`), none when empty.",
+          "description": "A line or an area drawn on the map (docs/adr/8057 §62): \"Çizimde çiz\" draws it with KentOS's capture (snaps\napply, Esc leaves the field as it was), its ✕ empties it; its value the shape as GeoJSON in the drawing's plane\n(a rectangle a Polygon of its corners, a circle a Polygon of 64 chords with `circle`), none when empty.",
           "properties": {
             "id": {
               "type": "string"

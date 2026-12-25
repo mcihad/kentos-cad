@@ -19,14 +19,10 @@ libm = { workspace = true }
 # canonical text, UUIDv5 over SHA-1. Pure Rust, every target.
 sha1 = { workspace = true }
 sha2 = { workspace = true }
-# Only for generating the cloud portal's TypeScript types (apps/portal/src/api/generated,
-# docs/adr/9402); the desktop app and the server build without it.
-ts-rs = { workspace = true, optional = true }
-# JSON Schema of the contract types (the product command catalog, docs/adr/0013); like
-# `ts`, on by default and left out by libraries that only need the Rust types.
+# JSON Schema of the contract types (the product command catalog, docs/adr/0013); on by default and left out by
+# libraries that only need the Rust types.
 schemars = { workspace = true, optional = true }
 
 [features]
-default = ["ts", "schema"]
-ts = ["dep:ts-rs"]
+default = ["schema"]
 schema = ["dep:schemars"]

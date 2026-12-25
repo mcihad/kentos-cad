@@ -1,4 +1,4 @@
-//! Planı tanı (plan/architecture-advanced.md M48, docs/adr/8048, `cad.arch.recognize` v1): an exploded plan read
+//! Planı tanı (docs/adr/8048, `cad.arch.recognize` v1): an exploded plan read
 //! back as walls and their openings, one undo step “Planı tanı”. The geometry is
 //! `kentos_geometry_core::ops::plan_recognition`'s; here the selection's objects become its lines by their layers'
 //! roles, and what it reads becomes walls (`walls::build`, as a drawn wall is checked) and openings of KentOS's types

@@ -1,5 +1,4 @@
-//! Keys written into a package's text (plan/eklenti.md ADIM 22A, "sır taraması (AI araç yapılandırmaları dahil)";
-//! PY-CLOUD-05; D11): an API key, a token or a private key in a file a package may carry (`.py`, JSON, TOML, Markdown
+//! Keys written into a package's text (docs/adr/8057): an API key, a token or a private key in a file a package may carry (`.py`, JSON, TOML, Markdown
 //! …). A file that holds secrets by its kind is left out by its name (`archive.rs`, `content_secret`: `.env`, `.pem`,
 //! `id_rsa`, AI tools' settings); this reads inside the others. An agent that writes an extension may put the key it
 //! was given in the code; a published package hands it to everyone.
@@ -11,8 +10,6 @@
 //!
 //! On packing and installing a found key is a warning (`secret_in_text`): a person's own package for an internal
 //! service may carry its key on purpose. The catalog's secret gate blocks it (`secret_found`, docs/adr/8059 §15).
-
-use std::collections::BTreeMap;
 
 use crate::problem::Problem;
 use crate::text;
@@ -230,7 +227,7 @@ pub fn found(text: &str) -> Vec<Found> {
 }
 
 /// `text` with every key in it written as hidden (‹API anahtarı gizlendi›): a report sent to a publisher or to an
-/// agent carries no key the extension or its error wrote (plan/eklenti.md ADIM 21, ECO-API-14; docs/adr/8057 §110).
+/// agent carries no key the extension or its error wrote (docs/adr/8057 §110).
 pub fn masked(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut at = 0;
@@ -331,32 +328,6 @@ pub(crate) fn scan(path: &str, data: &[u8], warnings: &mut Vec<Problem>) {
             .at(format!("satır {}", key.line)),
         );
     }
-}
-
-/// The catalog's secret gate: every key in the package's text files, with its file and line, as the gate's findings
-/// say them (`secret_found`). None: the rule found nothing, which proves nothing of the gate a scanner keeps.
-pub fn gate_findings(files: &BTreeMap<String, Vec<u8>>) -> Vec<(String, usize, String)> {
-    let mut out = Vec::new();
-    for (path, data) in files {
-        if text::kind(path).is_none() {
-            continue;
-        }
-        let Ok(text) = std::str::from_utf8(data) else {
-            continue;
-        };
-        for key in found(text) {
-            out.push((
-                path.clone(),
-                key.line,
-                format!(
-                    "Satır {}: {} gibi görünen bir değer var. Değeri paketten çıkarın, anahtarı yenileyin ve sürümü \
-                     yeniden gönderin.",
-                    key.line, key.words
-                ),
-            ));
-        }
-    }
-    out
 }
 
 fn upper_first(words: &str) -> String {
@@ -502,11 +473,6 @@ mod tests {
                 }],
                 "{text}"
             );
-            assert!(
-                !gate_findings(&BTreeMap::from([("a.py".to_owned(), text.into_bytes())]))[0]
-                    .2
-                    .contains(&secret)
-            );
         }
         for text in [
             "postgresql://cbs:${PGPASSWORD}@db/kent",
@@ -565,17 +531,6 @@ mod tests {
         scan("assets/simge.png", code.as_bytes(), &mut none);
         scan("src/temiz.py", b"print('merhaba')\n", &mut none);
         assert!(none.is_empty());
-        let files = BTreeMap::from([
-            (
-                "README.md".to_owned(),
-                format!("Anahtar: {key}\n").into_bytes(),
-            ),
-            ("src/temiz.py".to_owned(), b"x = 1\n".to_vec()),
-        ]);
-        let gate = gate_findings(&files);
-        assert_eq!(gate.len(), 1);
-        assert_eq!((gate[0].0.as_str(), gate[0].1), ("README.md", 1));
-        assert!(gate[0].2.contains("Anthropic API anahtarı") && !gate[0].2.contains(&key));
     }
 
     /// A report's text with its keys written as hidden, the rest as it was (docs/adr/8057 §110): a provider's key, a

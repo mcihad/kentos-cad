@@ -7,19 +7,12 @@ use crate::files_testing::drive;
 use crate::recovery::Recovery;
 use crate::settings::Settings;
 use kentos_domain::Slot;
-use kentos_launch::Module;
 use serde_json::{Value, json};
 
 /// A new KentOS Mimari project: a 5 × 4 m room of Dış duvar 25 on its first storey, a door K1 in the first wall and
 /// the room 101 Salon; the first wall's, the door's and the room's slots.
 fn building() -> (App, [Slot; 3]) {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
-        Settings::memory(),
-        Recovery::off(),
-    );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
+    let (mut app, _) = App::start_with(None, Settings::memory(), Recovery::off());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     let doc = &app.document.as_ref().expect("a drawing").model;

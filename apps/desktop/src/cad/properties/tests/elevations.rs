@@ -127,15 +127,15 @@ fn a_line_shows_the_elevation_of_each_end_and_its_length_in_space() {
     assert_eq!(
         labels,
         [
-            "Başlangıç Y",
             "Başlangıç X",
+            "Başlangıç Y",
             "Z (başlangıç)",
-            "Bitiş Y",
             "Bitiş X",
+            "Bitiş Y",
             "Z (bitiş)",
             "Uzunluk",
             "3B uzunluk",
-            "Semt"
+            "Açı"
         ]
     );
     // An end without one says so, and there is no length in space.
@@ -692,20 +692,11 @@ fn screens() {
     }
 }
 
-/// UR-009: in a CAD project a line's ends read X to the right and Y up, as the status bar and the axes' icon do;
-/// a CBS project's rows keep Y to the right.
+/// UR-009: a line's ends read X to the right and Y up, as the status bar and the axes' icon do.
 #[test]
-fn a_cad_projects_line_names_its_ends_x_to_the_right() {
+fn a_line_names_its_ends_x_to_the_right() {
     let mut app = objects();
     let line = line_z(&mut app, None, None);
-    select(&mut app, &[line]);
-    assert_eq!(
-        value(&app, "Geometri", "Başlangıç Y"),
-        app.document.as_ref().map_or(String::new(), |d| {
-            kentos_interaction::Format::of(d.settings()).length_bare(E)
-        })
-    );
-    crate::files_testing::make_cad(&mut app);
     select(&mut app, &[line]);
     let f = kentos_interaction::Format::of(app.document.as_ref().expect("a drawing").settings());
     assert_eq!(

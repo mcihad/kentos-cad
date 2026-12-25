@@ -90,8 +90,7 @@ fn number<'a>(
     }
 }
 
-/// A number of the inspector: written by the display rule (ADR 0149: a point,
-/// as the web's), its label's drag one undo step from start to release.
+/// A number of the inspector: written by the display rule (ADR 0149: a point), its label's drag one undo step from start to release.
 fn dragged<'a>(n: NumberInput<'a, Message>) -> NumberInput<'a, Message> {
     n.point()
         .on_drag(Message::GestureStart)
@@ -234,18 +233,6 @@ impl Designer {
         ]
         .spacing(6)
         .padding([4, 12]);
-        let mut notes: Vec<String> = chosen
-            .iter()
-            .filter_map(|i| profile::item_note(self.ctx.workspace, i))
-            .collect();
-        notes.dedup();
-        for n in notes {
-            head = head.push(
-                container(label::caption(n))
-                    .padding(6)
-                    .style(style::container::bordered),
-            );
-        }
         if chosen.iter().any(|i| i.locked) {
             head = head.push(
                 label::caption("Kilitli öğe taşınmaz ve boyutlanmaz; kilidi öğe ağacından açın.")
@@ -354,7 +341,7 @@ impl Designer {
                     col = col.push(row);
                 }
                 // A north arrow's declination part stands after “Biçim”, the value typed by hand
-                // and its year after it with their hint, as the web's does.
+                // and its year after it with their hint.
                 let north = self.north_part(&chosen, editable);
                 let len = self.kind_fields.len();
                 let after_style = self

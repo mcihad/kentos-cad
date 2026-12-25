@@ -55,21 +55,10 @@ impl App {
     fn info_record_panel(&self, doc: &Document) -> Option<Panel> {
         let (slot, _) = self.info_card?;
         let kind = doc.model.get(slot)?.kind();
-        let shown = rows::Shown {
-            crs: self.shows_property_rows(crate::module_surfaces::PropertyRows::Crs),
-            widths: self.offers_tool_option(kentos_interaction::ToolOption::Widths),
-            mask: self.shows_property_rows(crate::module_surfaces::PropertyRows::Mask),
-            separators: self.shows_property_rows(crate::module_surfaces::PropertyRows::Separators),
-        };
-        let mut panel = rows::panel(
-            doc,
-            &[slot],
-            |ids| {
-                let ids: Vec<f64> = ids.iter().map(|s| f64::from(s.0)).collect();
-                self.spatial.store().measure(&ids)
-            },
-            shown,
-        );
+        let mut panel = rows::panel(doc, &[slot], |ids| {
+            let ids: Vec<f64> = ids.iter().map(|s| f64::from(s.0)).collect();
+            self.spatial.store().measure(&ids)
+        });
         panel.types = vec![(kind, 1)];
         panel.total = 1;
         Some(panel)
@@ -157,23 +146,11 @@ impl App {
                 total,
             };
         }
-        // The program's own rows (module_surfaces.rs).
-        let shown = rows::Shown {
-            crs: self.shows_property_rows(crate::module_surfaces::PropertyRows::Crs),
-            widths: self.offers_tool_option(kentos_interaction::ToolOption::Widths),
-            mask: self.shows_property_rows(crate::module_surfaces::PropertyRows::Mask),
-            separators: self.shows_property_rows(crate::module_surfaces::PropertyRows::Separators),
-        };
-        let mut panel = rows::panel(
-            doc,
-            &selected,
-            |ids| {
-                // Summed by the geometry store, as the web sums them: a selection can be large.
-                let ids: Vec<f64> = ids.iter().map(|s| f64::from(s.0)).collect();
-                self.spatial.store().measure(&ids)
-            },
-            shown,
-        );
+        let mut panel = rows::panel(doc, &selected, |ids| {
+            // Summed by the geometry store, as the web sums them: a selection can be large.
+            let ids: Vec<f64> = ids.iter().map(|s| f64::from(s.0)).collect();
+            self.spatial.store().measure(&ids)
+        });
         panel.types = types.into_iter().collect();
         panel.total = panel.types.iter().map(|(_, n)| n).sum();
         if self.properties_kind(doc).is_some() {
@@ -352,7 +329,7 @@ impl App {
         let tells = parts.tells();
         let mut sheet = PropertySheet::new();
         for section in parts.change {
-            sheet = self.sheet_section(doc, sheet, section);
+            sheet = self.sheet_section(sheet, section);
         }
         if tells {
             let open = !self.props_closed.contains(arrange::FACTS_ID);
@@ -366,10 +343,10 @@ impl App {
             );
             if open {
                 for row in parts.facts {
-                    sheet = self.sheet_line(doc, sheet, row);
+                    sheet = self.sheet_line(sheet, row);
                 }
                 for section in parts.told {
-                    sheet = self.sheet_section(doc, sheet, section);
+                    sheet = self.sheet_section(sheet, section);
                 }
             }
         }
@@ -391,7 +368,6 @@ impl App {
     /// A section of the sheet: its head, which folds it, and its rows while it is open.
     fn sheet_section<'a>(
         &'a self,
-        doc: &Document,
         sheet: PropertySheet<'a, Message>,
         section: rows::Section,
     ) -> PropertySheet<'a, Message> {
@@ -409,7 +385,7 @@ impl App {
         );
         if open {
             for row in section.rows {
-                sheet = self.sheet_line(doc, sheet, row);
+                sheet = self.sheet_line(sheet, row);
             }
         }
         sheet
@@ -418,7 +394,6 @@ impl App {
     /// A row of the sheet: its name and its value, or a note under the row above it.
     fn sheet_line<'a>(
         &'a self,
-        doc: &Document,
         sheet: PropertySheet<'a, Message>,
         mut row: Row,
     ) -> PropertySheet<'a, Message> {
@@ -426,8 +401,7 @@ impl App {
         if row.note {
             return sheet.note(self.cell(row));
         }
-        if doc.settings().workspace == Some(kentos_commands::Workspace::Cad)
-            && row.numeric
+        if row.numeric
             && row.editor.is_none()
             && row.thumb.is_none()
             && row.source.is_none()
@@ -614,12 +588,10 @@ impl App {
             Event::Schedule(a) => Some(crate::module_parts::PropertiesAsk::Schedule(a)),
             _ => None,
         };
-        if let Some(ask) = ask {
-            for parts in crate::module_parts::all() {
-                if parts.properties_ask(self, ask) {
-                    return;
-                }
-            }
+        if let Some(ask) = ask
+            && crate::module_parts::parts().is_some_and(|parts| parts.properties_ask(self, ask))
+        {
+            return;
         }
         if let Event::Kind(kind) = event {
             self.cad.properties_scope.kind = self
@@ -996,7 +968,7 @@ impl App {
             Event::DimensionAxis(slots, angle) => {
                 let y = angle == 0.0;
                 properties::change_dimensions(model, &slots, |d| {
-                    (rows::is_y_axis(d.angle) != y).then(|| DimensionEntity {
+                    (rows::is_east_axis(d.angle) != y).then(|| DimensionEntity {
                         angle: Some(angle),
                         ..d.clone()
                     })

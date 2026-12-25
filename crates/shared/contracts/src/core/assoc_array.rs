@@ -10,7 +10,7 @@
 //!
 //! The array is the document's (`DocumentSnapshotV2.arrays`, `.kcad` schema
 //! 53, docs/specs/kcad-v2.md §6.14), as the blocks are; its rules are
-//! [`arrays_problem`], held by the file format, the documents and the server.
+//! [`arrays_problem`], held by the file format and the documents.
 
 use serde::{Deserialize, Serialize};
 
@@ -90,12 +90,6 @@ pub fn arrays_problem(
     blocks: &[BlockId],
 ) -> Option<(ArrayFault, &'static str)> {
     problem(arrays, Some(blocks))
-}
-
-/// [`arrays_problem`] but for the blocks: what a server holding the arrays as a project's metadata checks, the
-/// blocks and the objects being the document's (docs/adr/0300 §5).
-pub fn arrays_shape_problem(arrays: &[AssocArray]) -> Option<(ArrayFault, &'static str)> {
-    problem(arrays, None)
 }
 
 /// The arrays as a drawing made of `blocks` and the objects `uids` can keep them: an array whose block is gone

@@ -44,7 +44,7 @@ use crate::identity::{Slot, Uuid, new_uid};
 use crate::integrity::Fault;
 use crate::store::Stored;
 
-// The recipe's checks before it is laid (plan/bakim.md BK-40).
+// The recipe's checks before it is laid.
 mod checks;
 
 /// The undo step names of a run's own edits.

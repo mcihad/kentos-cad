@@ -41,7 +41,7 @@ FILES = {
     "egri-bina-referans": "fixtures/arch/v1/ifc/egri-bina-referans.ifc",
     "katmanli-cati": "fixtures/arch/v1/ifc/katmanli-cati.ifc",
     "yerel-sistem": "fixtures/arch/v1/ifc/yerel-sistem.ifc",
-    "yol": "fixtures/road/v1/ifc/out/yol.ifc",
+    "yol": "fixtures/ifc/v1/okuma/yol.ifc",
     # Another writer's files (scripts/fixtures/ifc_other_writer_cases.py): IFC4 and IFC 4.3.
     "ifcopenshell-ifc4": "fixtures/ifc/v1/acik/ifcopenshell-ifc4.ifc",
     "ifcopenshell-ifc4x3": "fixtures/ifc/v1/acik/ifcopenshell-ifc4x3.ifc",

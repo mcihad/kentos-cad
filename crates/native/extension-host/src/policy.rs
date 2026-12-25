@@ -1,4 +1,4 @@
-//! What the organisation allows and what has been withdrawn (plan/eklenti.md ADIM 17; D14, D15).
+//! What the organisation allows and what has been withdrawn.
 //!
 //! The **policy** is IT's file in a system folder the user cannot write (`kentos.extension-policy` v1): sources,
 //! publishers and extensions allowed, extensions and capabilities blocked, the least version of an extension, whether
@@ -9,8 +9,8 @@
 //!
 //! The **revocation list** (`kentos.extension-revocations` v1) names versions withdrawn for a reason (malware, a
 //! dangerous bug); syncing it stops them, never deletes the user's data. Its signature is checked by the catalog's
-//! trust root before it gets here (ADIM 22A); offline, the last list applied holds. Its format is the shared crate's,
-//! the same the catalog writes the list with (`kentos_extensions::revocations`); it is named here as before.
+//! trust root before it gets here; offline, the last list applied holds. Its format is the shared crate's
+//! (`kentos_extensions::revocations`); it is named here as before.
 
 use kentos_extensions::Problem;
 use kentos_extensions::manifest::{Capability, Manifest};
@@ -71,8 +71,8 @@ pub struct Policy {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub allowed_package_indexes: Option<Vec<String>>,
     /// The organisation's own Python packages and the one index each may come from: a name, or a prefix ending in `*`
-    /// (`belediye-*`), → the index (plan/eklenti.md PY-UV-26: "özel paket adı başka genel dizinden sessizce
-    /// çözülmez"; docs/adr/8057 §118). A lock taking such a name from anywhere else is refused: the same name published
+    /// (`belediye-*`), → the index (docs/adr/8057 §118). A lock taking such a name from anywhere else is refused: the
+    /// same name published
     /// on a public index is how a dependency confusion attack gets in, and an index list allowing both cannot tell.
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub pinned_package_indexes: std::collections::BTreeMap<String, String>,
@@ -80,15 +80,13 @@ pub struct Policy {
     /// file's `upload-time` in the lock): a malicious release is usually found and taken down within days (D18).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub minimum_package_age_days: Option<u32>,
-    /// Whether an extension's code may be sent from this computer to run on the KentOS server: an İşlemler tool of an
-    /// extension run as a server job (docs/adr/8057 §96, PY-OPT-12); not written: yes. The user's choice of the place
-    /// does not widen it.
+    /// Read and not used: a policy file written for an older KentOS may say whether an extension's code went to the
+    /// server. Without the field the whole policy would be refused as unreadable.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub allow_extensions_on_server: Option<bool>,
     /// The organisation's folder of Python wheels (a network share), for computers that reach no package index
     /// (docs/adr/8057 §123, PY-UV-27): when written, an extension's environment is prepared from it alone, offline,
-    /// each wheel the one the lock names for this computer and checked against its hash, nothing built from a source,
-    /// as the KentOS server prepares one (§66).
+    /// each wheel the one the lock names for this computer and checked against its hash, nothing built from a source.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wheel_folder: Option<String>,
     /// The policy file is there but cannot be read: everything is refused with this reason (fail closed).
@@ -200,20 +198,6 @@ impl Policy {
 }
 
 impl Policy {
-    /// Why the policy keeps the İşlemler tool `tool` off the KentOS server, in a few words for the place's row
-    /// (docs/adr/8057 §96): an extension's tool (`ext.…`) when extensions' code may not go there, or when the policy
-    /// cannot be read (fail closed); none for KentOS's own tools and when it may.
-    pub fn server_refusal(&self, tool: &str) -> Option<&'static str> {
-        if !tool.starts_with("ext.") {
-            return None;
-        }
-        if self.broken.is_some() {
-            return Some("kurum ilkesi okunamıyor");
-        }
-        (self.allow_extensions_on_server == Some(false))
-            .then_some("kurum ilkesi eklenti kodunun sunucuda çalışmasına izin vermiyor")
-    }
-
     /// Why the policy keeps the desktop's AI agent `name` from sending a drawing to `address` (docs/adr/8056 §7); none
     /// when it may. An agent on this computer (`local`) sends nothing out and is never refused; a policy that cannot be
     /// read refuses every other.
@@ -570,31 +554,5 @@ mod tests {
             "yz.ornek.bel.tr",
             "https://yz.ornek.bel.tr"
         ));
-    }
-
-    /// `allowExtensionsOnServer: false` keeps an extension's tool off the server, KentOS's own tools not; not written,
-    /// they go; an unreadable policy keeps an extension's code here (docs/adr/8057 §96).
-    #[test]
-    fn the_policy_says_whether_an_extension_s_code_goes_to_the_server() {
-        let open = policy(r#"{"format": "kentos.extension-policy", "schemaVersion": 1}"#);
-        assert_eq!(open.server_refusal("ext.tr.ornek.vitrin.taks"), None);
-        let closed = policy(
-            r#"{"format": "kentos.extension-policy", "schemaVersion": 1, "allowExtensionsOnServer": false}"#,
-        );
-        assert_eq!(
-            closed.server_refusal("ext.tr.ornek.vitrin.taks"),
-            Some("kurum ilkesi eklenti kodunun sunucuda çalışmasına izin vermiyor")
-        );
-        assert_eq!(closed.server_refusal("annotation.edgeLengths"), None);
-        let allowed = policy(
-            r#"{"format": "kentos.extension-policy", "schemaVersion": 1, "allowExtensionsOnServer": true}"#,
-        );
-        assert_eq!(allowed.server_refusal("ext.tr.ornek.vitrin.taks"), None);
-        let broken = Policy::broken("okunamadı".to_owned());
-        assert_eq!(
-            broken.server_refusal("ext.tr.ornek.vitrin.taks"),
-            Some("kurum ilkesi okunamıyor")
-        );
-        assert_eq!(broken.server_refusal("annotation.edgeLengths"), None);
     }
 }

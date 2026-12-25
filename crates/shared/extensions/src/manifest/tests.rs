@@ -1,4 +1,4 @@
-//! The manifest v1's rules (plan/eklenti.md §3.2): the golden manifests pass; every broken rule is one structural
+//! The manifest v1's rules: the golden manifests pass; every broken rule is one structural
 //! Turkish problem at its JSON pointer.
 
 use serde_json::{Value, json};
@@ -62,6 +62,9 @@ fn found(value: &Value) -> Vec<(&'static str, String)> {
     }
 }
 
+/// The warnings of what this KentOS leaves out: the golden manifests are of an older one.
+const LEFT_OUT: [&str; 2] = ["contribution_left_out", "manifest_modules_left_out"];
+
 /// Exactly one problem, this one.
 #[track_caller]
 fn refused(value: &Value, code: &str, at: &str) {
@@ -71,7 +74,8 @@ fn refused(value: &Value, code: &str, at: &str) {
 
 fn warnings(value: &Value) -> Vec<&'static str> {
     let manifest = Manifest::read(&value.to_string()).unwrap();
-    manifest.check().1.into_iter().map(|p| p.code).collect()
+    let codes = manifest.check().1.into_iter().map(|p| p.code);
+    codes.filter(|c| !LEFT_OUT.contains(c)).collect()
 }
 
 #[test]
@@ -80,13 +84,16 @@ fn the_golden_manifests_pass_and_round_trip() {
         let manifest = Manifest::parse(text).unwrap_or_else(|p| panic!("{p:#?}"));
         let again = Manifest::parse(&serde_json::to_string(&manifest).unwrap()).unwrap();
         assert_eq!(again, manifest);
-        assert_eq!(manifest.check().1, Vec::new(), "no warnings");
+        let warned = manifest.check().1;
+        assert!(
+            warned.iter().all(|p| LEFT_OUT.contains(&p.code)),
+            "{warned:#?}"
+        );
     }
     let m = Manifest::parse(MEBIS).unwrap();
     assert_eq!(m.kind, ExtensionKind::Vertical);
-    // init-schema, search (its panel's button, docs/adr/8057 §24), the map tool, the two İşlemler tools (a table, a
-    // layer), the audit, the expression function.
-    assert_eq!(m.handlers().len(), 7);
+    // init-schema, search (its panel's button, docs/adr/8057 §24), the map tool, the audit.
+    assert_eq!(m.handlers().len(), 4);
     assert!(!m.is_preview());
     assert_eq!(m.capabilities().len(), 10);
     let roles: Vec<FileRole> = m.references().iter().map(|r| r.role).collect();
@@ -98,9 +105,7 @@ fn the_golden_manifests_pass_and_round_trip() {
         FileRole::Translation,
         FileRole::PythonProject,
         FileRole::PythonLock,
-        FileRole::ToolDescriptor,
         FileRole::PanelDefinition,
-        FileRole::Form,
     ] {
         assert!(roles.contains(&role), "{role:?}");
     }
@@ -109,6 +114,63 @@ fn the_golden_manifests_pass_and_round_trip() {
         altlik.python.is_none() && altlik.handlers().is_empty(),
         "the smallest package has no Python"
     );
+}
+
+/// What an older package adds that this KentOS does not run is read, left out and said, each at its place; a broken
+/// one of them does not keep the package from opening.
+#[test]
+fn what_kentos_does_not_run_is_left_out_with_a_warning() {
+    let said = |value: &Value| -> Vec<(String, String)> {
+        let manifest = Manifest::parse(&value.to_string()).unwrap_or_else(|p| panic!("{p:#?}"));
+        manifest
+            .check()
+            .1
+            .into_iter()
+            .filter(|p| LEFT_OUT.contains(&p.code))
+            .map(|p| (p.at.unwrap_or_default(), p.message))
+            .collect()
+    };
+    let found = said(&mebis());
+    let places: Vec<&str> = found.iter().map(|(at, _)| at.as_str()).collect();
+    assert_eq!(
+        places,
+        [
+            "/entrypoints/processing/0",
+            "/entrypoints/processing/1",
+            "/entrypoints/expressions/0",
+            "/entrypoints/forms/0",
+            "/entrypoints/forms/1",
+            "/contributions/dataSources/0"
+        ]
+    );
+    assert_eq!(
+        found[0].1,
+        "Bu KentOS'ta İşlemler aracı desteklenmiyor: paket açılır, bu katkı yok sayılır."
+    );
+    // Another program's name still reads; a package for others alone is said to be, Mimari among them ends that.
+    let elsewhere = with(mebis(), "/contributions/ribbonTabs/0/module", json!("cbs"));
+    let elsewhere = with(elsewhere, "/modules", json!(["harita", "cbs"]));
+    let places: Vec<String> = said(&elsewhere).into_iter().map(|(at, _)| at).collect();
+    assert_eq!(places.len(), 7, "{places:?}");
+    assert_eq!(places[6], "/modules");
+    let everywhere = with(
+        mebis(),
+        "/modules",
+        json!(["harita", "cbs", "yol", "mimari"]),
+    );
+    assert_eq!(said(&everywhere).len(), 6);
+    let odd = with(
+        mebis(),
+        "/entrypoints/forms/0/definition",
+        json!("forms/x.json"),
+    );
+    let odd = with(
+        odd,
+        "/contributions/dataSources/0/url",
+        json!("https://tiles.example.org/wmts"),
+    );
+    assert_eq!(said(&odd).len(), 6);
+    assert!(!Capability::ProcessingProvider.is_supported() && Capability::MapTool.is_supported());
 }
 
 #[test]
@@ -550,20 +612,20 @@ fn contributions_point_at_what_exists() {
     refused(
         &with(
             mebis(),
-            "/entrypoints/forms/0/definition",
-            json!("../forms/x.kform"),
+            "/entrypoints/panels/0/definition",
+            json!("../ui/x.panel.json"),
         ),
         "manifest_path",
-        "/entrypoints/forms/0/definition",
+        "/entrypoints/panels/0/definition",
     );
     refused(
         &with(
             mebis(),
-            "/entrypoints/forms/0/definition",
-            json!("forms/x.json"),
+            "/entrypoints/panels/0/definition",
+            json!("ui/x.json"),
         ),
         "manifest_path",
-        "/entrypoints/forms/0/definition",
+        "/entrypoints/panels/0/definition",
     );
 }
 
@@ -633,42 +695,6 @@ fn capabilities_carry_a_reason_a_scope_and_the_hosts() {
         p[0].message.contains("ui.ribbonTab (şerit sekmesi)"),
         "{}",
         p[0].message
-    );
-    let elsewhere = with(
-        mebis(),
-        "/contributions/dataSources/0/url",
-        json!("https://tiles.example.org/wmts"),
-    );
-    refused(
-        &elsewhere,
-        "manifest_data_source_host",
-        "/contributions/dataSources/0/url",
-    );
-    let secret = with(
-        mebis(),
-        "/contributions/dataSources/0/url",
-        json!("https://kullanici:parola@harita.ornek.bel.tr/wmts"),
-    );
-    refused(
-        &secret,
-        "manifest_data_source",
-        "/contributions/dataSources/0/url",
-    );
-    let no_layers = with(mebis(), "/contributions/dataSources/0/layers", json!([]));
-    refused(
-        &no_layers,
-        "manifest_data_source",
-        "/contributions/dataSources/0/layers",
-    );
-    let gpkg_with_url = with(
-        mebis(),
-        "/contributions/dataSources/0/kind",
-        json!("geopackage"),
-    );
-    refused(
-        &gpkg_with_url,
-        "manifest_data_source",
-        "/contributions/dataSources/0",
     );
     for capability in Capability::ALL {
         let id: Capability = serde_json::from_value(json!(capability.id())).unwrap();

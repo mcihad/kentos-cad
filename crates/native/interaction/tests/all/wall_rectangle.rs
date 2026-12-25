@@ -252,12 +252,9 @@ fn numeric_preview_keeps_length_width_order_in_every_quadrant() {
 }
 
 #[test]
-fn a_direct_tool_call_cannot_put_architectural_walls_on_a_typed_gis_layer() {
+fn a_direct_tool_call_cannot_put_architectural_walls_on_a_typed_layer() {
     for geometry in kentos_commands::LAYER_GEOMETRIES {
         let mut b = local(DrawingUnit::M);
-        let mut settings = b.doc.settings().clone();
-        settings.workspace = Some(Workspace::Gis);
-        b.doc.set_settings(settings);
         let layer = b.doc.layers().active().to_owned();
         b.doc
             .set_layer_geometry(&layer, Some(geometry), "Katman türü")

@@ -2,11 +2,11 @@
 //! (docs/adr/0037), with the rules of docs/adr/0291:
 //!
 //! - the objects (the selection, or picked first), a base point, then the
-//!   target: clicked, or typed (`@dY,dX` from the base, a distance along the
+//!   target: clicked, or typed (`@dX,dY` from the base, a distance along the
 //!   cursor);
 //! - Yer değiştirme (Y), or Enter at the base point: the displacement typed
-//!   at once (`dY,dX` or `@dY,dX`, a polar `@d<a` in the project's way; a
-//!   third number its rise, `dY,dX,dZ`, docs/adr/9407 decision 34), Enter the
+//!   at once (`dX,dY` or `@dX,dY`, a polar `@d<a` in the project's way; a
+//!   third number its rise, `dX,dY,dZ`, docs/adr/9407 decision 34), Enter the
 //!   last one used; Enter with none the tool leaves;
 //! - Taşı moves the selection there and leaves; Kopyala leaves a copy at
 //!   every point until a confirm (Bitir, Enter), or one only with Kip (P)
@@ -134,7 +134,7 @@ impl Move {
         }
     }
 
-    /// A displacement typed as `dY,dX`, `@dY,dX` or `@d<a`: the vector from the origin; with a third number, `dY,dX,dZ`,
+    /// A displacement typed as `dX,dY`, `@dX,dY` or `@d<a`: the vector from the origin; with a third number, `dX,dY,dZ`,
     /// its rise in the project's unit (docs/adr/9407 decision 34), else 0.
     fn typed_displacement(text: &str, cx: &mut Context<'_>) -> Option<[f64; 3]> {
         let (plan, dz) = match split_rise(text) {
@@ -195,7 +195,7 @@ impl Stages for Move {
             };
             return Prompt::new(
                 label,
-                format!("yer değiştirmeyi yazın: dY,dX ya da dY,dX,dZ{last}"),
+                format!("yer değiştirmeyi yazın: dX,dY ya da dX,dY,dZ{last}"),
             )
             .option(
                 if self.last.is_some() {
@@ -229,11 +229,11 @@ impl Stages for Move {
                 }
             }
             Some(_) if self.copy => {
-                Prompt::new(label, "kopyanın yerini belirtin ya da @dY,dX yazın")
+                Prompt::new(label, "kopyanın yerini belirtin ya da @dX,dY yazın")
                     .option("Dizi", "A")
                     .option("Bitir", "Enter")
             }
-            Some(_) => Prompt::new(label, "hedef noktayı belirtin ya da @dY,dX yazın")
+            Some(_) => Prompt::new(label, "hedef noktayı belirtin ya da @dX,dY yazın")
                 .option("Taşımadan bitir", "Enter"),
         }
     }

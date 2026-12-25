@@ -110,8 +110,8 @@ pub fn is_derived(id: u128) -> bool {
     (id >> 76) & 0xF == 0x8 && (id >> 62) & 0x3 == 0x2
 }
 
-/// The file's instances as they are added (#1, #2, …), and its GlobalIds' seed for a writer that still numbers them
-/// ([`Step::gid`], the road's alignment file).
+/// The file's instances as they are added (#1, #2, …), and its GlobalIds' seed for a root without one of its own
+/// ([`Step::gid`]).
 pub(crate) struct Step {
     pub(crate) lines: Vec<String>,
     pub(crate) seed: String,

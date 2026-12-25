@@ -288,8 +288,8 @@ impl App {
         self.cad.blocks_panel.library_shown = true;
         self.cad.blocks_panel.library.at = None;
         self.cad.blocks_panel.library.open = None;
-        // The module's first library opened (docs/adr/9386): Mimari's furniture, Harita's map signs.
-        self.cad.blocks_panel.library.builtin = self.block_libraries().first().copied();
+        // KentOS's own library opened (docs/adr/9386).
+        self.cad.blocks_panel.library.builtin = Some(crate::blocks_library::BUILTIN);
     }
 
     /// A library KentOS gives › Tanımlarının hepsini çizime al: the shown library's definitions in one undo step,

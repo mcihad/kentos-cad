@@ -1,12 +1,11 @@
-//! The modules of this folder (plan/bakim.md BK-34): every program's commands: the drawing's objects, layers, blocks, text, dimensions, sheets, the project and its files. Each is named from the crate's root as
+//! The modules of this folder: every program's commands: the drawing's objects, layers, blocks, text, dimensions,
+//! sheets, the project and its files. Each is named from the crate's root as
 //! before (`crate::registry`, not this module's path): lib.rs re-exports what is declared here.
 //!
 //! A new file of the folder is declared here, in its place by name, behind the discipline's feature unless every
 //! program reaches it (tests/all/module_features.rs lists those).
 
-pub mod adjoin_cmd;
 pub mod annotation_follow;
-pub(crate) mod annotation_labels;
 pub mod annotations_scales;
 pub mod annotations_write;
 // Parselin plan kararları (docs/adr/8072 §5): the zoning plan read for the building's parcel, Mimari's.
@@ -20,6 +19,7 @@ pub mod arrays_edit;
 pub mod arrays_find;
 pub mod assets_check;
 pub mod audit_cmd;
+pub(crate) mod block_fields;
 pub mod block_params;
 pub mod block_values;
 pub mod block_variants;
@@ -84,41 +84,27 @@ pub mod drawing_repair;
 pub mod drawing_take;
 pub(crate) mod edge_commands;
 pub mod edit;
-#[cfg(feature = "terrain")]
-pub mod entities_drape;
 pub mod entities_flatten;
 pub mod entities_grade;
 pub mod entities_order;
 pub mod entities_pick;
 pub mod entities_raise;
-pub mod entities_relate;
 pub mod entities_select;
 pub mod entities_vertex;
 pub(crate) mod exchange_files;
 pub mod exchange_write;
 pub mod explode;
-pub mod export_zs;
 // The fonts folders, read once when a program starts (docs/adr/9313).
+pub mod attachments_inspect;
 /// Veri çıkarımı (docs/adr/1030).
 pub mod extract;
 pub mod field_policy;
-pub mod file_digest;
+pub mod fields_edit;
 pub mod file_import;
 pub mod file_import_block;
-pub mod file_import_csv;
 pub mod file_import_dwg;
-pub mod file_import_fgb;
-pub mod file_import_geojson;
-pub mod file_import_gis;
-pub mod file_import_gml;
-pub mod file_import_gpkg;
-pub mod file_import_kml;
-#[cfg(feature = "terrain")]
-pub mod file_import_landxml;
 pub mod file_import_ncz;
-pub mod file_import_parquet;
 pub mod file_import_pdf;
-pub mod file_import_shp;
 pub mod file_place;
 pub mod fixture_audit;
 pub mod font_folders;
@@ -128,14 +114,17 @@ pub(crate) mod hatch_pattern_tile;
 pub mod hatch_patterns_edit;
 pub mod hatch_tiles_export;
 pub mod hatches_edit;
+pub mod images_clip;
+pub mod images_edit;
 pub mod import_apply;
-pub mod import_merge;
 pub(crate) mod import_zs;
 pub mod inserts_clip;
 pub mod jobs;
-pub mod labels_pin;
-pub mod labels_report;
-pub mod layer_kind;
+pub mod layers_edit;
+pub mod layers_find;
+pub mod layers_set;
+pub mod layers_states;
+pub mod layers_translate;
 pub mod leaders_edit;
 pub mod lengthen;
 pub mod library_edit;
@@ -143,7 +132,7 @@ pub mod library_refs;
 pub(crate) mod library_symbols;
 pub mod line;
 pub mod line_types_edit;
-pub mod lineage;
+pub mod links;
 pub mod marks;
 pub mod match_props;
 /// Vertices with Zs and vertices without in one object: the input's choice or a refusal (docs/adr/9407 §4).
@@ -152,23 +141,18 @@ pub mod navigator;
 /// A new object's Zs from its input's points: all or none (docs/adr/9407 decision 35).
 pub(crate) mod new_zs;
 pub mod nurbs;
-pub mod objects_derive;
 pub mod offset;
 /// The drawing scale an opened CAD drawing takes from its texts (docs/adr/0626 §5).
 pub mod opened_scale;
 pub mod parameters_edit;
 pub mod pdf_underlay;
+pub mod photos_edit;
 pub mod plot_styles_import;
 pub mod point;
 pub mod points_construct;
 pub mod polygon;
 pub mod polyline;
-pub mod profile_files;
-pub mod profiles;
-pub mod profiles_carry;
-pub mod profiles_compare;
-pub mod profiles_names;
-pub mod provider;
+pub mod project_grids;
 pub mod python_call;
 pub mod region;
 pub mod registry;
@@ -187,6 +171,7 @@ pub mod sheets_levels;
 pub mod sheets_set;
 pub mod sheets_sources;
 pub mod snap_find;
+pub mod source_places;
 pub mod standard_libraries;
 pub mod standards;
 pub mod standards_exceptions;
@@ -205,8 +190,6 @@ pub mod tables_edit;
 pub mod text_curves;
 pub mod texts_check;
 pub mod texts_edit;
-#[cfg(test)]
-pub(crate) mod told_tests;
 pub mod transform;
 pub mod trim;
 pub mod ucs_set;

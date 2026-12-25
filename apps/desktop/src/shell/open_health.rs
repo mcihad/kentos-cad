@@ -101,12 +101,12 @@ pub(crate) fn words(found: &DrawingInspected, again: bool) -> String {
 }
 
 impl App {
-    /// After a drawing opened: the check, when asked for and the drawing is a CAD one.
+    /// After a drawing opened: the check, when asked for.
     pub(crate) fn open_health_check(&mut self) -> Task<Message> {
         let opening = &mut self.cad.cad_inspection.opening;
         opening.cancel.store(true, Ordering::Relaxed);
         opening.token = opening.token.wrapping_add(1);
-        if !self.settings.bool("appearance.openHealthCheck") || !self.cad_axes() {
+        if !self.settings.bool("appearance.openHealthCheck") {
             return Task::none();
         }
         let Some(doc) = self.document.as_ref() else {

@@ -2,7 +2,7 @@
 //! `cad.dimensions.create`'s `centerMark`, `centerLine` or `elevation` as its own undo step (“Ekle”), on the active
 //! layer. The preview is the command's own computation (`measured_in`).
 //!
-//! - **Merkez işareti** (AutoCAD's CENTERMARK): a click on a circle, an arc or a path's arc segment puts the cross
+//! - **Merkez işareti**: a click on a circle, an arc or a path's arc segment puts the cross
 //!   at its centre; the tool stays for the next.
 //! - **Eksen çizgisi** (CENTERLINE): a click on one straight edge, then on another, puts the axis between them.
 //! - **Kot**: a click on a point (snapped to a vertex, it follows it and its elevation), then where the value goes;

@@ -6,7 +6,7 @@
 //! PNG the host draws of it (the core draws no SVG; [`svg_sizes`] says at
 //! what size, [`findings`] says it was done), each map's content from the
 //! host (the drawing's vectors, one optional content group a layer, or a
-//! picture), and a geographic viewport per map frame (GDAL, QGIS and Acrobat
+//! picture), and a geographic viewport per map frame (PDF and map readers
 //! read coordinates off the map).
 //!
 //! The same inputs give the same bytes on every target: no clock is read
@@ -29,9 +29,7 @@ use serde::{Deserialize, Serialize};
 
 pub use geo::{TmCrs, tm_wkt};
 
-use crate::display::{
-    AtlasPageInput, CoordinateInput, LegendInput, Prim, RenderInputs, TableInput,
-};
+use crate::display::{Prim, RenderInputs};
 use crate::error::{Result, SheetError};
 use crate::model::{AssetKind, ItemId, SheetBook, SheetId};
 use crate::preflight::{Finding, Severity};
@@ -83,8 +81,7 @@ pub struct PdfFace {
     pub italic: bool,
 }
 
-/// A face's TrueType file (the desktop's `paket/fonts/cizim/*.ttf`; the web loads
-/// the same files): `data` is base64 in JSON.
+/// A face's TrueType file (the desktop's `paket/fonts/cizim/*.ttf`): `data` is base64 in JSON.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PdfFont {
@@ -326,36 +323,6 @@ pub struct PdfCrs {
     pub epsg: Option<u32>,
 }
 
-/// One atlas page of a sheet (docs/adr/0534): what the page's own object changes in the sheet's inputs.
-/// Every atlas map shows the page's ground, so each page has its maps' content, and the tables, coordinate
-/// lists and legends that read “inside the map” or “of the atlas object” are the page's too.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct PdfAtlasPage {
-    /// The page `atlas::atlas_plan` gave: the object, its name, its maps' views.
-    pub atlas: AtlasPageInput,
-    /// The page's maps' content, by item; an item it lacks falls back to `PdfInputs.maps`.
-    #[serde(default)]
-    pub maps: Vec<PdfMap>,
-    #[serde(default)]
-    pub tables: Vec<TableInput>,
-    #[serde(default)]
-    pub coordinates: Vec<CoordinateInput>,
-    #[serde(default)]
-    pub legends: Vec<LegendInput>,
-    /// The page's maps' own survey quality (docs/adr/2800): each page's ground is its own.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub surveys: Vec<crate::display::MapSurveyInput>,
-}
-
-/// A sheet that is written as one page for each of the atlas's objects (docs/adr/0534).
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct PdfAtlas {
-    pub sheet: SheetId,
-    pub pages: Vec<PdfAtlasPage>,
-}
-
 /// What a PDF is made of besides the book.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -376,9 +343,6 @@ pub struct PdfInputs {
     /// For GeoPDF; none: no geographic viewport is written.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub crs: Option<PdfCrs>,
-    /// A sheet written as one page for each atlas object; the sheet takes its place among the chosen sheets.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub atlas: Option<PdfAtlas>,
     /// The file's keywords (its information dictionary): where an output says what it was made from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub keywords: Option<String>,
@@ -452,7 +416,7 @@ pub fn fonts_needed(
     write::faces_of(book, inputs, &sheets)
 }
 
-/// A stroke thinner than this on the paper is reported as a thin line (mm; ISO 128 / AutoCAD's thinnest weight).
+/// A stroke thinner than this on the paper is reported as a thin line (mm; ISO 128 / the thinnest line weight).
 pub const THIN_LINE_MM: f64 = 0.05;
 
 /// What one written page paints (docs/adr/1090 §4), counted while it is written, and its content digest.

@@ -8,7 +8,7 @@ bulur.
 | Klasör | Ne | Kurulumda |
 |---|---|---|
 | `fonts/` | Bütün yazı tipleri ve lisansları: `cizim/`, `arayuz/`, `yedek/`; listeler buradan kurulur (ADR 9313) | `<kaynak>/fonts/` |
-| `eklentiler/` | KentOS ile gelen eklentiler, her biri bir klasör (örnek Python işlem aracı: `ornek-isleme/`) | `<kaynak>/eklentiler/` |
+| `eklentiler/` | KentOS ile gelen eklentiler, her biri bir klasör; bugün yok | `<kaynak>/eklentiler/` |
 | `betikler/` | Örnek Python betikleri | `<kaynak>/betikler/` |
 
 Buraya konmayanlar ve yerleri (CLAUDE.md §26): programlar `<program>/`; standart kural paketleri

@@ -184,10 +184,7 @@ impl ZoningTexts {
             arch.and_then(|a| a.performance.as_ref())
                 .and_then(|p| p.fire_protection_class.as_ref())
         };
-        let t = |v: Option<f64>| {
-            v.map(kentos_processing::text::js_number)
-                .unwrap_or_default()
-        };
+        let t = |v: Option<f64>| v.map(kentos_num::text::shortest).unwrap_or_default();
         Self {
             parcel: t(z.map(|z| z.parcel_area)),
             far: t(z.and_then(|z| z.far)),
@@ -238,64 +235,6 @@ impl ZoningTexts {
         }
     }
 
-    /// A zoning plan decision's values taken (docs/adr/8140): its emsal and TAKS into İmar durumu with their source, the
-    /// plan's building height and storey count into Plan notları, each into its measure's row (a new row when none gives
-    /// it). Nothing is saved: Kaydet writes them, Vazgeç leaves the project as it was.
-    pub fn take(&mut self, t: &crate::zoning_badge::PlanTake) {
-        let text = kentos_processing::text::js_number;
-        if let Some(v) = t.far {
-            self.far = text(v);
-            self.far_source.clone_from(&t.source);
-        }
-        if let Some(v) = t.coverage {
-            self.coverage = text(v);
-            self.coverage_source.clone_from(&t.source);
-        }
-        if let Some(l) = t.layout {
-            self.layout = Some(l);
-        }
-        if let Some(z) = t.zone {
-            self.zone = Some(z);
-        }
-        for (key, v) in [
-            (kentos_commands::PlanNoteKey::BuildingHeight, t.height),
-            (kentos_commands::PlanNoteKey::Storeys, t.storeys),
-        ] {
-            let Some(v) = v else { continue };
-            match self.plan_notes.iter_mut().find(|n| n.key == key) {
-                Some(n) => {
-                    n.value = text(v);
-                    n.source.clone_from(&t.source);
-                }
-                None => self.plan_notes.push(super::plan_notes::Note {
-                    key,
-                    value: text(v),
-                    source: t.source.clone(),
-                }),
-            }
-        }
-    }
-
-    /// Whether the form holds a decision's values with its source, as [`ZoningTexts::take`] writes them.
-    pub fn holds(&self, t: &crate::zoning_badge::PlanTake) -> bool {
-        let same = |typed: &str, v: f64| number(typed) == Ok(Some(v));
-        let note = |key, v: Option<f64>| {
-            v.is_none_or(|v| {
-                self.plan_notes
-                    .iter()
-                    .any(|n| n.key == key && same(&n.value, v) && n.source.trim() == t.source)
-            })
-        };
-        t.far
-            .is_none_or(|v| same(&self.far, v) && self.far_source.trim() == t.source)
-            && t.coverage
-                .is_none_or(|v| same(&self.coverage, v) && self.coverage_source.trim() == t.source)
-            && t.layout.is_none_or(|l| self.layout == Some(l))
-            && t.zone.is_none_or(|z| self.zone == Some(z))
-            && note(kentos_commands::PlanNoteKey::BuildingHeight, t.height)
-            && note(kentos_commands::PlanNoteKey::Storeys, t.storeys)
-    }
-
     /// The building's fire protection class typed (docs/adr/8124), its basis one line: none when the class is empty.
     pub fn performance(&self) -> Result<Option<kentos_commands::BuildingPerformance>, String> {
         let value = self.fire_class.trim();
@@ -341,9 +280,7 @@ impl ZoningTexts {
 }
 
 /// İmar durumu (docs/adr/8030): the fields, the emsal's and the TAKS's source under each (docs/adr/8140) and, when the
-/// drawing has a zoning, its ratios: each line's words, value and whether it passes its limit; the zoning plan's
-/// decisions on the parcel, each that gives a value with its Değerlerini al.
-#[allow(clippy::too_many_arguments)]
+/// drawing has a zoning, its ratios: each line's words, value and whether it passes its limit.
 pub(super) fn zoning_view<'a>(
     t: &'a ZoningTexts,
     on: impl Fn(ZoningField, String) -> Message + Copy + 'a,
@@ -351,9 +288,6 @@ pub(super) fn zoning_view<'a>(
     on_zone: impl Fn(Option<kentos_commands::Zone>) -> Message + 'a,
     on_layout: impl Fn(Option<kentos_commands::BuildingLayout>) -> Message + 'a,
     summary: Vec<(String, String, bool)>,
-    plan: Vec<(String, bool)>,
-    takes: Vec<(usize, crate::zoning_badge::PlanTake)>,
-    on_take: impl Fn(crate::zoning_badge::PlanTake) -> Message + 'a,
 ) -> Element<'a, Message> {
     let wrong = |s: &str| number(s).is_err();
     let line = |name: &'static str, holder: &'static str, value: &'a str, f: ZoningField| {
@@ -469,46 +403,6 @@ pub(super) fn zoning_view<'a>(
             ]
             .spacing(8),
         );
-    }
-    // The zoning plan's decisions on the parcel (docs/adr/8072 §5): with their source; a decision's values go into the
-    // fields only by its Değerlerini al, and are saved only by Kaydet (docs/adr/8140).
-    if !plan.is_empty() {
-        body = body.push(label::body("Parselin plan kararları").font(typography::ui_strong()));
-        for (i, (words, warn)) in plan.into_iter().enumerate() {
-            let line = label::body(words);
-            body = body.push(if warn {
-                line.style(kentos_ui::style::text::warning)
-            } else {
-                line
-            });
-            for (_, take) in takes.iter().filter(|(after, _)| *after == i) {
-                let held = t.holds(take);
-                let take_button = button(
-                    row![
-                        icon(crate::icons::from_web(Some("import"))).size(13.0),
-                        label::body("Değerlerini al")
-                    ]
-                    .spacing(5)
-                    .align_y(Center),
-                )
-                .on_press_maybe((!held).then(|| on_take(take.clone())))
-                .padding([4, 10])
-                .style(style::button::secondary);
-                body = body.push(
-                    row![take_button, label::caption(take.words(held)).width(Fill)]
-                        .spacing(8)
-                        .align_y(Center),
-                );
-            }
-        }
-        body = body.push(label::caption(
-            "Belediyenin CBS'inden gelen imar planı katmanlarından, parselle kesişimiyle okunur. Bir kesişim tek başına \
-             hukuki karar değildir: değerleri imar durum belgesiyle karşılaştırın. Değerlerini al, kararın sayıyla \
-             yazılmış emsalini ve TAKS'ını kaynağıyla (plan, onay günü, karar), yapı nizamını ve kullanımını (Bölge) \
-             yukarıya, bina yüksekliğini (Hmax) ve kat adedini Plan notları'na yazar; Kaydet onaylar, Vazgeç bırakır. \
-             Planı belli olmayan kararın değeri alınmaz; zemin katında ticaret yapılabilen konut alanının planda kodu \
-             yoktur, elle seçilir.",
-        ));
     }
     super::group::<Message>("İmar durumu", body)
 }

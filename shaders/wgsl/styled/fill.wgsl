@@ -69,29 +69,6 @@ fn areaVertex(p: vec2f, low: vec2f) -> AreaOut {
   if (st.b.w > 0.5) { t = 1.0 - t; }
   return textureSample(atlasTex, atlasSmp, vec2f(s, 1.0 - t)) * st.b.z;
 }
-// Raster (docs/adr/0204 §5): its tiles, quads of q = (position from the batch's tile, metres; u, v in the raster atlas
-// group 0 holds for it, premultiplied, one level, sampled linearly or nearest); b.z = opacity. Premultiplied out.
-struct RasterOut {
-  @invariant @builtin(position) pos: vec4f,
-  @location(0) uv: vec2f,
-};
-@vertex fn rasterVs(@location(0) q: vec4f) -> RasterOut {
-  var o: RasterOut;
-  o.pos = pxToClip(toPx(q.xy));
-  o.uv = q.zw;
-  return o;
-}
-@fragment fn rasterFs(i: RasterOut) -> @location(0) vec4f {
-  return textureSampleLevel(atlasTex, atlasSmp, i.uv, 0.0) * st.b.z;
-}
-// Point cloud (docs/adr/0207 §6): its plan's area shows the cloud's own picture, which the points pass drew with
-// this frame's camera (points/points.wgsl), where the fragment lies; group 0 then holds the picture; b.z = opacity.
-// Premultiplied out.
-@fragment fn cloudFs(i: AreaOut) -> @location(0) vec4f {
-  let px = toPx(i.world);
-  let uv = vec2f(px.x / frame.viewport.x + 0.5, 0.5 - px.y / frame.viewport.y);
-  return textureSampleLevel(atlasTex, atlasSmp, uv, 0.0) * st.b.z;
-}
 // Tile: rect, a = (tile.x, tile.y, cos, sin), b = (shift.x, shift.y, opacity, 0), flags.x = unit. Premultiplied out.
 @fragment fn tileFs(i: AreaOut) -> @location(0) vec4f {
   var p = i.world;

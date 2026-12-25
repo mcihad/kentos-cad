@@ -38,4 +38,4 @@ hiçbir kısmi geometri yazılmaz. Katman kilidi ve beklenen sürüm denetimi
 normal `cad.entities.edit` ile aynıdır. Geçici sürükleme hedefi kaydedilen
 kısıt sayısına/serbestliğine eklenmez.
 
-[Uygulama kararı ve kabul](../adr/0842-explicit-full-ellipse-axis-grip-targets.md).
+[Uygulama kararı ve kabul](../adr/kisit-parametre.md).

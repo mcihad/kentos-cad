@@ -265,21 +265,15 @@ mod tests {
 /// The text a hidden value is written as (docs/adr/0443 §2): the document core's, one for every cut.
 pub use kentos_domain::HIDDEN;
 
-/// The layer fields' keys and names the project's forms keep out of the recorder's examples, a table's
-/// file, a statistic, a chart and an atlas (a field item's `redact`, in any form's draft or release):
-/// the one resolver's list (`kentos_forms::reach::redacted_names`, docs/adr/0550), the same one the
-/// server cuts a copy by. A local drawing's owner reads every value on screen; what leaves is cut.
+/// The names of the fields marked `withheld` (docs/adr/0638 §5): their values stay in the drawing and are kept out
+/// of the recorder's examples and what a caller outside the program reads.
 pub fn redacted_names(doc: &kentos_domain::Document) -> Vec<String> {
-    let layers = doc.layers();
-    let empty: &[kentos_commands::LayerField] = &[];
-    let mut names = kentos_forms::reach::redacted_names(&doc.settings().forms, |layer| {
-        layers.get(layer).map_or(empty, |n| n.fields.as_slice())
-    });
-    // A field marked `withheld` stays in the drawing as a redacted one does (docs/adr/0638 §5).
-    let leaves = layers.leaves();
-    for n in kentos_forms::reach::withheld_names(leaves.iter().flat_map(|l| l.fields.iter())) {
-        if !names.contains(&n) {
-            names.push(n);
+    let mut names: Vec<String> = Vec::new();
+    for node in doc.layers().leaves() {
+        for f in node.fields.iter().filter(|f| f.withheld) {
+            if !names.contains(&f.name) {
+                names.push(f.name.clone());
+            }
         }
     }
     names

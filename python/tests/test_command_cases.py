@@ -26,10 +26,6 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-# STAC searches are answered from the recorded folder (docs/adr/0528 §2): no network in a shared case. The native
-# module reads the variable when it loads, so it is set before the import.
-os.environ.setdefault("KENTOS_STAC_RECORDED", str(Path(__file__).resolve().parents[2] / "fixtures/services/v1/stac"))
-
 # The geoid models and velocity grids of the shared cases (docs/adr/0631), as a device's grid folder keeps them: under
 # their SHA-256. The native module reads `KENTOS_GRID_DIR` when a call names one.
 _GRIDS = Path(tempfile.mkdtemp(prefix="kentos-grids-"))
@@ -58,33 +54,6 @@ ONLY = [w for w in os.environ.get("KENTOS_CASES_ONLY", "").split(",") if w]
 FILES = sorted(p for p in (ROOT / "fixtures/commands/v1").glob("*.json") if not ONLY or any(w in p.name for w in ONLY))
 # The folder `$tmp:name` files are written in (a command that writes a file, docs/adr/0517): the run's own.
 TMP = Path(tempfile.mkdtemp(prefix="kentos-cases-"))
-
-
-def kml_styles(text: str) -> dict[str, Any]:
-    """A KML file's styles and its placemarks' (docs/adr/9112 §4), as the Rust runner sums them up: each style's icon
-    colour and scale, line colour and width, polygon colour, fill and outline as written; each placemark's style URL."""
-    import xml.etree.ElementTree as ET
-
-    k = "{http://www.opengis.net/kml/2.2}"
-    root = ET.fromstring(text)
-
-    def text_of(node: Any, name: str) -> str | None:
-        found = node.find(k + name)
-        return None if found is None else (found.text or "")
-
-    styles: dict[str, Any] = {}
-    for st in root.iter(k + "Style"):
-        entry: dict[str, Any] = {}
-        icon, line, poly = st.find(k + "IconStyle"), st.find(k + "LineStyle"), st.find(k + "PolyStyle")
-        if icon is not None:
-            entry["icon"] = {"color": text_of(icon, "color"), "scale": text_of(icon, "scale")}
-        if line is not None:
-            entry["line"] = {"color": text_of(line, "color"), "width": text_of(line, "width")}
-        if poly is not None:
-            entry["poly"] = {"color": text_of(poly, "color"), "fill": text_of(poly, "fill"), "outline": text_of(poly, "outline")}
-        styles[st.get("id") or ""] = entry
-    placemarks = [text_of(p, "styleUrl") for p in root.iter(k + "Placemark")]
-    return {"styles": styles, "placemarks": placemarks}
 
 
 def paths(value: str) -> str:
@@ -243,26 +212,6 @@ class Case:
                 target = Path(paths(step["to"]))
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(paths(step["from"]), target)
-            elif op == "moveFile":
-                # A file moved, deleted or put back between two steps (a source not where its link says, docs/adr/0740).
-                assert step["from"].startswith("$tmp:") and step["to"].startswith("$tmp:"), f"{at}: not $tmp: files"
-                target = Path(paths(step["to"]))
-                target.parent.mkdir(parents=True, exist_ok=True)
-                os.replace(paths(step["from"]), target)
-            elif op == "readFile":
-                # A file a command wrote, read back (docs/adr/9106): its text whole, its JSON, or its Windows-1254 text.
-                data = Path(paths(step["from"])).read_bytes()
-                kind = step.get("as", "text")
-                if kind == "json":
-                    got: Any = json.loads(data)
-                elif kind == "windows1254":
-                    got = data.decode("cp1254")
-                elif kind == "kmlStyles":
-                    got = kml_styles(data.decode("utf-8"))
-                else:
-                    got = data.decode("utf-8")
-                # With `within`, its numbers within it (a position the reference moves by another pipeline).
-                same(got, step["returns"], f"{at}: {step['from']}", step.get("within"))
             elif op == "captureBlock":
                 block = self.block_named(step["name"])
                 assert block is not None, f"{at}: no block {step['name']}"
@@ -491,14 +440,6 @@ class Case:
             elif key == "layers":
                 # The layer tree, every node whole; `$layer` the one a command added (docs/adr/0208 §15).
                 same(json.loads(self.doc._session.layers()), self.fill(want, at), f"{at}: layers")
-            elif key == "connections":
-                # The project's connections (docs/adr/0208 §2).
-                settings = json.loads(self.doc._session.summary())["settings"]
-                same(settings.get("connections", []), want, f"{at}: connections")
-            elif key == "networks":
-                # The project's networks (docs/adr/0209 §2).
-                settings = json.loads(self.doc._session.summary())["settings"]
-                same(settings.get("networks", []), want, f"{at}: networks")
             elif key in ("activeLayer", "name"):
                 # The active layer and the drawing's name (docs/adr/0248 §2, §5).
                 same(json.loads(self.doc._session.summary())[key], self.fill(want, at), f"{at}: {key}")
@@ -542,22 +483,6 @@ class Case:
                         if isinstance(got, dict):
                             got = {k: v for k, v in got.items() if k != "objects"}
                     same(got, self.block_ids(w, at), f"{at}: {name} dış başvurusu")
-            elif key == "road":
-                # A road project's terrain surfaces' definitions (plan/road.md Y2.3); None: none.
-                settings = json.loads(self.doc._session.summary())["settings"]
-                road = settings.get("road")
-                # What the road commands drew (docs/adr/0911 §1) is compared only where a case names it.
-                if isinstance(road, dict) and not (isinstance(want, dict) and ("drawings" in want or "autoRebuild" in want)):
-                    road = {k: v for k, v in road.items() if k not in ("drawings", "autoRebuild")} or None
-                same(road, want, f"{at}: road", within)
-            elif key == "linearEvents":
-                # The project's links of event layers to their routes (docs/adr/0569 §2).
-                settings = json.loads(self.doc._session.summary())["settings"]
-                same(settings.get("linearEvents", []), want, f"{at}: linearEvents")
-            elif key == "addressLocators":
-                # The project's address data (docs/adr/0229 §2).
-                settings = json.loads(self.doc._session.summary())["settings"]
-                same(settings.get("addressLocators", []), want, f"{at}: addressLocators")
             elif key == "shapes":
                 # An area's shape whatever corner its rings start from (docs/adr/0622 §9).
                 slots = self.slots()

@@ -1,4 +1,4 @@
-//! `cad.drawing.audit` v1 (docs/adr/0306; AutoCAD's AUDIT and PURGE, Denetle): what the drawing carries broken and
+//! `cad.drawing.audit` v1 (docs/adr/0306): what the drawing carries broken and
 //! the named resources nothing uses, reported; with `fix` the broken objects repaired as one undo step “Denetle”, with
 //! `purge` the unused styles removed (a project setting). The rules are the document's (`kentos_domain::audit`,
 //! `layer_purge`); the shared cases are `fixtures/commands/v1/cad.drawing.audit.json`.

@@ -1,4 +1,4 @@
-//! Altlık modeller (docs/adr/8101; plan/ifc-uyum.md IFC-09): the drawing's underlay models, a setting it keeps in its
+//! Altlık modeller (docs/adr/8101): the drawing's underlay models, a setting it keeps in its
 //! undo history, a step of its own (`cad.underlay.edit`).
 
 use kentos_contracts::ModelUnderlay;

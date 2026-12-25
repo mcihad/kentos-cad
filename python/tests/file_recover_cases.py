@@ -73,7 +73,7 @@ def play(case: dict[str, Any], doc: cad.Document, work: Path) -> None:
 
 def run_fixture(fx: dict[str, Any]) -> int:
     assert fx["command"] == "file.recover" and len(fx["cases"]) >= 20
-    doc = cad.Document.new(workspace="cad", coords="local")
+    doc = cad.Document.new()
     for case in fx["cases"]:
         try:
             with tempfile.TemporaryDirectory(prefix="kentos-recover-python-") as name:

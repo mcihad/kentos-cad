@@ -1,6 +1,6 @@
 """What KentOS measured in a drawing's architecture for an audit rule (``facts.project.architecture``; docs/adr/8057
 §39): the facts KentOS's Rust worked out on fixtures/audit-facts/v1/mimari.kcad (a two-storey building drawn with
-KentOS's commands by scripts/fixtures/audit_facts_mimari.py; ``kentos_processing::audit_facts`` keeps mimari.json byte
+KentOS's commands by scripts/fixtures/audit_facts_mimari.py; ``kentos_standards::audit_facts`` keeps mimari.json byte
 for byte) read through the SDK's typed helpers."""
 
 from __future__ import annotations

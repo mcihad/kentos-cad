@@ -17,7 +17,6 @@
 use crate::arch::ArchState;
 use crate::arch_ext::*;
 use kentos_commands::{ArchAuditOutcome as O, ArchAuditState as S};
-use kentos_launch::Module;
 use serde_json::{Value, json};
 
 use crate::app::{App, Message};
@@ -47,13 +46,7 @@ fn p(x: f64, y: f64) -> Value {
 /// The building: two storeys, the three materials, a hip roof over 1. kat in five layers sitting on a REI 60 slab (the
 /// slab's top at 1. kat's top, docs/adr/8139); applied on 2.7.2026.
 fn building() -> App {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
-        Settings::memory(),
-        Recovery::off(),
-    );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
+    let (mut app, _) = App::start_with(None, Settings::memory(), Recovery::off());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     run(
@@ -127,13 +120,7 @@ fn seat(app: &mut App, level: &str) -> String {
 /// An eight-storey tower (storeys of 3.00 m: bina yüksekliği 24.00 m, a high building), its roof over 7. kat of hiç
 /// yanmaz tiles (BROOF(t1)) and steel rafters, nothing under it; applied on 2.7.2026.
 fn tower() -> App {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
-        Settings::memory(),
-        Recovery::off(),
-    );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
+    let (mut app, _) = App::start_with(None, Settings::memory(), Recovery::off());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     let levels: Vec<Value> = (0..8)
@@ -248,7 +235,7 @@ fn declared(app: &mut App, name: &str, reaction: Option<&str>, roof: Option<&str
 fn a_roof_s_covering_and_layers_are_read_by_28_2_and_28_3() {
     let mut app = building();
     let doc = &app.document.as_ref().expect("a drawing").model;
-    let facts = kentos_processing::audit_facts::building::measure(doc).normalized();
+    let facts = kentos_standards::audit_facts::building::measure(doc).normalized();
     let layers: Vec<(&str, Option<&str>)> = facts
         .roofs
         .iter()
@@ -377,7 +364,7 @@ fn the_building_s_layout_decides_28_3_in_a_building_that_is_not_high() {
         doc.settings().arch.as_ref().and_then(|a| a.layout),
         Some(Attached)
     );
-    let facts = kentos_processing::audit_facts::building::measure(doc).normalized();
+    let facts = kentos_standards::audit_facts::building::measure(doc).normalized();
     assert_eq!(facts.layout.as_deref(), Some("attached"));
     checked(&mut app);
     let (second, third, found) = said(&app);
@@ -421,7 +408,7 @@ fn a_high_building_s_roof_sits_on_a_horizontal_fire_stop() {
     );
     let slab = seat(&mut app, "k07");
     let doc = &app.document.as_ref().expect("a drawing").model;
-    let facts = kentos_processing::audit_facts::building::measure(doc).normalized();
+    let facts = kentos_standards::audit_facts::building::measure(doc).normalized();
     assert_eq!(
         facts
             .roofs

@@ -12,7 +12,6 @@
 use crate::arch::ArchState;
 use crate::arch_ext::*;
 use kentos_commands::{ArchAuditOutcome as O, ArchAuditState as S};
-use kentos_launch::Module;
 use serde_json::{Value, json};
 
 use crate::app::{App, Message};
@@ -39,13 +38,7 @@ fn p(x: f64, y: f64) -> Value {
 
 /// The office's two storeys, no floor slab yet; applied for on 2.7.2026.
 fn office() -> App {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
-        Settings::memory(),
-        Recovery::off(),
-    );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
+    let (mut app, _) = App::start_with(None, Settings::memory(), Recovery::off());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     run(
@@ -189,7 +182,7 @@ fn a_gallery_joins_two_storeys_into_one_compartment_and_is_an_atrium_but_a_stair
     // The floor slab with its gallery: one link, the two offices.
     gallery(&mut app);
     let doc = &app.document.as_ref().expect("a drawing").model;
-    let facts = kentos_processing::audit_facts::building::measure(doc).normalized();
+    let facts = kentos_standards::audit_facts::building::measure(doc).normalized();
     let ofis = |level: &str| {
         facts
             .spaces
@@ -228,7 +221,7 @@ fn a_gallery_joins_two_storeys_into_one_compartment_and_is_an_atrium_but_a_stair
     // A stair arriving through the hole: a stair well, no atrium; the storeys still joined.
     stair(&mut app);
     let doc = &app.document.as_ref().expect("a drawing").model;
-    let facts = kentos_processing::audit_facts::building::measure(doc).normalized();
+    let facts = kentos_standards::audit_facts::building::measure(doc).normalized();
     let kinds: Vec<(&str, bool)> = facts
         .links
         .iter()

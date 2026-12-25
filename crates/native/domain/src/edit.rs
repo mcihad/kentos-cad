@@ -21,7 +21,7 @@ use kentos_contracts::{
 };
 
 use crate::document::Document;
-use crate::history::{LayerPlace, Op, Served, ServedBy};
+use crate::history::{LayerPlace, Op};
 use crate::identity::{Slot, new_uid};
 use crate::layers::NewLayer;
 use crate::store::Stored;
@@ -33,7 +33,6 @@ pub mod labels {
     pub const CHANGE: &str = "Değiştir";
     pub const LAYER_STYLE: &str = "Katman stili";
     pub const LAYER_FIELDS: &str = "Alanlar";
-    pub const LAYER_SERVICE: &str = "Servis katmanı";
     pub const LAYER_REMOVE: &str = "Katman sil";
     pub const LAYER_ADD: &str = "Katman ekle";
     pub const GROUP_ADD: &str = "Grup ekle";
@@ -340,19 +339,12 @@ impl Document {
                 node.name
             )));
         }
-        // A key that a form, a list or a relation names stays (docs/adr/0414 §2).
-        let mut keyed = kentos_forms::field_refs::keyed(&self.settings, id);
-        for k in kentos_forms::field_refs::node_keyed(node) {
-            if !keyed.contains(&k) {
-                keyed.push(k);
-            }
-        }
         let fields = keep_field_ids(
             &node.fields,
             fields,
             renames,
             &kentos_contracts::forms_of_layer(&self.settings.forms, id),
-            &keyed,
+            &[],
         );
         // A linked field's values are its list's (docs/adr/0430): a new link to a list the project lacks
         // or one the field cannot take is refused, a list gone leaves the copy.
@@ -408,14 +400,7 @@ impl Document {
                 changes.push((Slot(e.base().id), entity));
             }
         }
-        // The places that name a renamed field by its name, in an expression or in a template follow
-        // it (docs/adr/0414 §2): the layer's own in the same step, the forms' drafts in the settings.
         let mut next_node = node.clone();
-        let mut next_settings = (*self.settings).clone();
-        for (old, new) in renames.iter().filter(|(old, new)| old != new) {
-            kentos_forms::field_refs::rename_node(&mut next_node, old, new);
-            kentos_forms::field_refs::rename_settings(&mut next_settings, id, old, new);
-        }
         // The subtypes follow the fields (docs/adr/0422 §1): what is gone leaves them.
         next_node.subtypes = node
             .subtypes
@@ -450,195 +435,6 @@ impl Document {
             doc.update_many(changes, labels::LAYER_FIELDS);
             Ok::<(), Refusal>(())
         });
-        self.set_settings(next_settings);
-        Ok(true)
-    }
-
-    /// Gives a layer its map service and its source as one undo step named
-    /// `label` (docs/adr/0208 §2, §10): `next` is what the layer is drawn from
-    /// or took its objects from afterwards (an empty one: neither); `rename`,
-    /// a new name in the same step. Refused with nothing changed (the web's
-    /// `setLayerService`): a group, a blank name, both at once, a service or
-    /// a source with a problem (the contract's `problem`s), a service on a
-    /// layer that holds objects. That a connection named is the project's is
-    /// the command's to check (`cad.layers.service`). An unknown id changes
-    /// nothing; returns whether it changed.
-    pub fn set_layer_service(
-        &mut self,
-        id: &str,
-        next: ServedBy,
-        rename: Option<&str>,
-        label: &str,
-    ) -> Result<bool, Refusal> {
-        let Some(node) = self.layers.get(id) else {
-            return Ok(false);
-        };
-        let name = &node.name;
-        if rename.is_some_and(|n| n.trim().is_empty()) {
-            return Err(Refusal("Katmanın adı boş olamaz; bir ad verin.".into()));
-        }
-        if node.kind == LayerNodeType::Group {
-            return Err(Refusal(format!(
-                "“{name}” bir grup; servis ve veri kaynağı yalnız katmanın olur."
-            )));
-        }
-        if usize::from(next.service.is_some())
-            + usize::from(next.feed.is_some())
-            + usize::from(next.data.is_some())
-            > 1
-        {
-            return Err(Refusal(format!(
-                "“{name}” katmanı tek bir yerden gelir: bir harita servisinden, bir servisin nesnelerinden ya da bir veri tablosundan; ikisi birden olmaz."
-            )));
-        }
-        let problem = next
-            .service
-            .as_ref()
-            .and_then(|s| s.problem())
-            .or_else(|| next.feed.as_ref().and_then(|f| f.problem()))
-            .or_else(|| next.data.as_ref().and_then(|d| d.problem()));
-        if let Some(problem) = problem {
-            return Err(Refusal(problem));
-        }
-        if next.service.is_some() && self.holds_objects(id) {
-            return Err(Refusal(format!(
-                "“{name}” katmanında nesne var; servis katmanı nesne tutmaz. Servisi yeni bir katmana ekleyin."
-            )));
-        }
-        if next.data.is_some() && self.holds_objects(id) {
-            return Err(Refusal(format!(
-                "“{name}” katmanında nesne var; veri katmanı nesne tutmaz, satırları kaynağında kalır. Tabloyu yeni bir katman olarak ekleyin."
-            )));
-        }
-        let before = Served {
-            name: node.name.clone(),
-            by: ServedBy {
-                service: node.service.clone(),
-                feed: node.feed.clone(),
-                data: node.data.clone(),
-            },
-        };
-        let next = Served {
-            name: rename.map_or_else(|| node.name.clone(), |n| n.trim().to_owned()),
-            by: next,
-        };
-        if before == next {
-            return Ok(false);
-        }
-        let op = Op::LayerService {
-            layer: id.to_owned(),
-            before: Box::new(before),
-            after: Box::new(next),
-        };
-        self.record(vec![op], label);
-        Ok(true)
-    }
-
-    /// Gives a node its time setting, scenario and base layer (docs/adr/0210
-    /// §2) as one undo step named `label`. Refused with nothing changed (the
-    /// web's `setLayerTemporal`): a time or a base layer on a group, a
-    /// scenario on a layer, a time on a layer drawn from a service, a setting
-    /// or a note with a problem, a tree the change would break
-    /// (`scenarios_problem`). An unknown id changes nothing; returns whether it changed.
-    pub fn set_layer_temporal(
-        &mut self,
-        id: &str,
-        next: crate::history::Temporal,
-        label: &str,
-    ) -> Result<bool, Refusal> {
-        let Some(node) = self.layers.get(id) else {
-            return Ok(false);
-        };
-        let name = &node.name;
-        let group = node.kind == LayerNodeType::Group;
-        if group && next.time.is_some() {
-            return Err(Refusal(format!(
-                "“{name}” bir grup; zaman yalnız katmanın olur."
-            )));
-        }
-        if group && next.replaces.is_some() {
-            return Err(Refusal(format!(
-                "“{name}” bir grup; yalnız katman bir katmanın yerine geçer."
-            )));
-        }
-        if !group && next.scenario.is_some() {
-            return Err(Refusal(format!(
-                "“{name}” bir katman; yalnız grup senaryo olur."
-            )));
-        }
-        if next.time.is_some() && node.service.is_some() {
-            return Err(Refusal(format!(
-                "“{name}” servisten çizilir; nesnesi olmayan katmanın zamanı olmaz."
-            )));
-        }
-        if let Some(problem) = next.time.as_ref().and_then(|t| t.problem()) {
-            return Err(Refusal(format!("Katmanın zamanı: {problem}.")));
-        }
-        if let Some(problem) = next.scenario.as_ref().and_then(|s| s.problem()) {
-            return Err(Refusal(format!("Senaryo: {problem}.")));
-        }
-        let before = crate::history::Temporal {
-            time: node.time.clone(),
-            scenario: node.scenario.clone(),
-            replaces: node.replaces.clone(),
-        };
-        if before == next {
-            return Ok(false);
-        }
-        // The tree as the change would leave it keeps its rules.
-        let mut tree = self.layers.clone();
-        tree.replace_temporal(id, &next);
-        if let Some(problem) = kentos_contracts::scenarios_problem(tree.nodes()) {
-            return Err(Refusal(format!("Katman ağacı: {problem}.")));
-        }
-        let op = Op::LayerTemporal {
-            layer: id.to_owned(),
-            before: Box::new(before),
-            after: Box::new(next),
-        };
-        self.record(vec![op], label);
-        Ok(true)
-    }
-
-    /// Gives a layer its filter (docs/adr/0211 §2), or takes it away, as one
-    /// undo step named `label`. Refused with nothing changed (the web's
-    /// `setLayerFilter`): a filter on a group or on a layer drawn from a
-    /// service, a filter with a problem. Whether its condition compiles is the
-    /// command's. An unknown id changes nothing; returns whether it changed.
-    pub fn set_layer_filter(
-        &mut self,
-        id: &str,
-        next: Option<kentos_contracts::LayerFilter>,
-        label: &str,
-    ) -> Result<bool, Refusal> {
-        let Some(node) = self.layers.get(id) else {
-            return Ok(false);
-        };
-        let name = &node.name;
-        if next.is_some() {
-            if node.kind == LayerNodeType::Group {
-                return Err(Refusal(format!(
-                    "“{name}” bir grup; süzgeç yalnız katmanın olur."
-                )));
-            }
-            if node.service.is_some() {
-                return Err(Refusal(format!(
-                    "“{name}” servisten çizilir; nesnesi olmayan katmanın süzgeci olmaz."
-                )));
-            }
-        }
-        if let Some(problem) = next.as_ref().and_then(|f| f.problem()) {
-            return Err(Refusal(format!("Katmanın süzgeci: {problem}.")));
-        }
-        if node.filter == next {
-            return Ok(false);
-        }
-        let op = Op::LayerFilter {
-            layer: id.to_owned(),
-            before: node.filter.clone().map(Box::new),
-            after: next.map(Box::new),
-        };
-        self.record(vec![op], label);
         Ok(true)
     }
 
@@ -720,254 +516,6 @@ impl Document {
         Ok(true)
     }
 
-    /// A layer's composition (docs/adr/0226 §3, §4) as one undo step `label`;
-    /// None, or one that says nothing (opaque, normal, no mask), takes it
-    /// away. Refused with nothing changed on a
-    /// group or when broken by the contract's rule; whether its mask's
-    /// targets are the tree's other layers is the command's. An unknown id
-    /// changes nothing; returns whether it changed.
-    /// A layer's table rules (Koşullu biçim, docs/adr/0413 §2) as one undo step `label`; whether
-    /// they changed. A group, or rules that break the contract's rule, are refused.
-    pub fn set_layer_table_styles(
-        &mut self,
-        id: &str,
-        next: Vec<kentos_contracts::TableStyle>,
-        label: &str,
-    ) -> Result<bool, Refusal> {
-        let Some(node) = self.layers.get(id) else {
-            return Ok(false);
-        };
-        if !next.is_empty() && node.kind == LayerNodeType::Group {
-            return Err(Refusal(format!(
-                "“{}” bir grup; koşullu biçim yalnız katmanın olur.",
-                node.name
-            )));
-        }
-        if let Some((_, problem)) = kentos_contracts::table_styles_problem(&next) {
-            return Err(Refusal(format!("Koşullu biçim: {problem}")));
-        }
-        if node.table_styles == next {
-            return Ok(false);
-        }
-        let op = Op::LayerTableStyles {
-            layer: id.to_owned(),
-            before: node.table_styles.clone(),
-            after: next,
-        };
-        self.record(vec![op], label);
-        Ok(true)
-    }
-
-    /// A layer's subtypes (Alt türler, docs/adr/0422) as one undo step `label`; whether they
-    /// changed. A group, or subtypes that do not fit the layer's fields, are refused.
-    pub fn set_layer_subtypes(
-        &mut self,
-        id: &str,
-        next: Option<kentos_contracts::LayerSubtypes>,
-        label: &str,
-    ) -> Result<bool, Refusal> {
-        let Some(node) = self.layers.get(id) else {
-            return Ok(false);
-        };
-        if next.is_some() && node.kind == LayerNodeType::Group {
-            return Err(Refusal(format!(
-                "“{}” bir grup; alt türler yalnız katmanın olur.",
-                node.name
-            )));
-        }
-        if let Some(s) = &next
-            && let Some((_, problem)) = kentos_contracts::subtypes_problem(&node.fields, s)
-        {
-            return Err(Refusal(format!("Alt türler: {problem}")));
-        }
-        if node.subtypes == next {
-            return Ok(false);
-        }
-        // A row naming a subtype gone goes with it (docs/adr/0423 §1).
-        let groups =
-            kentos_contracts::follow_contingents(&node.contingents, &node.fields, next.as_ref());
-        let mut ops = vec![Op::LayerSubtypes {
-            layer: id.to_owned(),
-            before: node.subtypes.clone().map(Box::new),
-            after: next.map(Box::new),
-        }];
-        if groups != node.contingents {
-            ops.push(Op::LayerContingents {
-                layer: id.to_owned(),
-                before: node.contingents.clone(),
-                after: groups,
-            });
-        }
-        self.record(ops, label);
-        Ok(true)
-    }
-
-    /// A layer's record rules (Kayıt kuralları, docs/adr/0438 §1) as one undo step `label`; whether
-    /// they changed. Rules that do not fit the layer's fields are refused (their expressions are the
-    /// command's to compile).
-    pub fn set_layer_rules(
-        &mut self,
-        id: &str,
-        next: Vec<kentos_contracts::LayerRule>,
-        label: &str,
-    ) -> Result<bool, Refusal> {
-        let Some(node) = self.layers.get(id) else {
-            return Ok(false);
-        };
-        if !next.is_empty() && node.kind == LayerNodeType::Group {
-            return Err(Refusal(format!(
-                "“{}” bir grup; kayıt kuralları yalnız katmanın olur.",
-                node.name
-            )));
-        }
-        if let Some((_, problem)) = kentos_contracts::layer_rules_problem(&node.fields, &next) {
-            return Err(Refusal(format!("Kayıt kuralları: {problem}")));
-        }
-        if node.rules == next {
-            return Ok(false);
-        }
-        let op = Op::LayerRules {
-            layer: id.to_owned(),
-            before: node.rules.clone(),
-            after: next,
-        };
-        self.record(vec![op], label);
-        Ok(true)
-    }
-
-    /// A layer's indexes (Dizinler, docs/adr/0758) as one undo step `label`; whether they changed. Indexes that do
-    /// not fit the layer's fields are refused (the records a unique one would find twice are the command's to say).
-    pub fn set_layer_indexes(
-        &mut self,
-        id: &str,
-        next: Vec<kentos_contracts::LayerIndex>,
-        label: &str,
-    ) -> Result<bool, Refusal> {
-        let Some(node) = self.layers.get(id) else {
-            return Ok(false);
-        };
-        if !next.is_empty() && node.kind == LayerNodeType::Group {
-            return Err(Refusal(format!(
-                "“{}” bir grup; dizinler yalnız katmanın olur.",
-                node.name
-            )));
-        }
-        if let Some((_, problem)) = kentos_contracts::layer_indexes_problem(&node.fields, &next) {
-            return Err(Refusal(format!("Dizinler: {problem}")));
-        }
-        if node.indexes == next {
-            return Ok(false);
-        }
-        let op = Op::LayerIndexes {
-            layer: id.to_owned(),
-            before: node.indexes.clone(),
-            after: next,
-        };
-        self.record(vec![op], label);
-        Ok(true)
-    }
-
-    /// A layer's value combinations (Değer bileşimleri, docs/adr/0423) as one undo step `label`;
-    /// whether they changed. A group, or groups that do not fit the layer's fields, are refused.
-    pub fn set_layer_contingents(
-        &mut self,
-        id: &str,
-        next: Vec<kentos_contracts::FieldGroup>,
-        label: &str,
-    ) -> Result<bool, Refusal> {
-        let Some(node) = self.layers.get(id) else {
-            return Ok(false);
-        };
-        if !next.is_empty() && node.kind == LayerNodeType::Group {
-            return Err(Refusal(format!(
-                "“{}” bir grup; değer bileşimleri yalnız katmanın olur.",
-                node.name
-            )));
-        }
-        if let Some((_, problem)) =
-            kentos_contracts::contingents_problem(&node.fields, node.subtypes.as_ref(), &next)
-        {
-            return Err(Refusal(format!("Değer bileşimleri: {problem}")));
-        }
-        if node.contingents == next {
-            return Ok(false);
-        }
-        let op = Op::LayerContingents {
-            layer: id.to_owned(),
-            before: node.contingents.clone(),
-            after: next,
-        };
-        self.record(vec![op], label);
-        Ok(true)
-    }
-
-    pub fn set_layer_compose(
-        &mut self,
-        id: &str,
-        next: Option<kentos_contracts::LayerCompose>,
-        label: &str,
-    ) -> Result<bool, Refusal> {
-        let Some(node) = self.layers.get(id) else {
-            return Ok(false);
-        };
-        let next = next.and_then(|c| c.normalized());
-        if let Some(c) = &next {
-            if node.kind == LayerNodeType::Group {
-                return Err(Refusal(format!(
-                    "“{}” bir grup; katman çizimi yalnız katmanın olur.",
-                    node.name
-                )));
-            }
-            if let Some(problem) = c.problem() {
-                return Err(Refusal(format!("Katman çizimi: {problem}.")));
-            }
-        }
-        if node.compose == next {
-            return Ok(false);
-        }
-        let op = Op::LayerCompose {
-            layer: id.to_owned(),
-            before: node.compose.clone().map(Box::new),
-            after: next.map(Box::new),
-        };
-        self.record(vec![op], label);
-        Ok(true)
-    }
-
-    /// A layer's source system record (docs/adr/0583 §1) as one undo step `label`; refused on a group, or a record
-    /// the rules refuse. False when it is as given (nothing written).
-    pub fn set_layer_source_crs(
-        &mut self,
-        id: &str,
-        next: Option<kentos_contracts::LayerSourceCrs>,
-        label: &str,
-    ) -> Result<bool, Refusal> {
-        let Some(node) = self.layers.get(id) else {
-            return Ok(false);
-        };
-        if let Some(c) = &next {
-            if node.kind == LayerNodeType::Group {
-                return Err(Refusal(format!(
-                    "“{}” bir grup; kaynak sistemi yalnız katmanın olur.",
-                    node.name
-                )));
-            }
-            if let Some(problem) = kentos_contracts::layer_crs_problem(c) {
-                return Err(Refusal(format!("Kaynak sistemi: {problem}.")));
-            }
-        }
-        if node.source_crs == next {
-            return Ok(false);
-        }
-        let op = Op::LayerSourceCrs {
-            layer: id.to_owned(),
-            before: node.source_crs.clone().map(Box::new),
-            after: next.map(Box::new),
-        };
-        self.record(vec![op], label);
-        Ok(true)
-    }
-
     /// A layer's type (docs/adr/0622 §5) as one undo step `label`; none: any kind. Refused on a group and when an
     /// object on the layer is of a kind the type does not hold (the command says which, by its own code). False when
     /// it is as given (nothing written).
@@ -1011,20 +559,6 @@ impl Document {
         };
         self.record(vec![op], label);
         Ok(true)
-    }
-
-    /// A layer's time setting (docs/adr/0210 §2) as one undo step `label`,
-    /// its scenario fields as they are: [`Document::set_layer_temporal`].
-    pub fn set_layer_time(
-        &mut self,
-        id: &str,
-        time: Option<kentos_contracts::LayerTime>,
-        label: &str,
-    ) -> Result<bool, Refusal> {
-        let Some(now) = self.layers.temporal_of(id) else {
-            return Ok(false);
-        };
-        self.set_layer_temporal(id, crate::history::Temporal { time, ..now }, label)
     }
 
     /// Deletes a layer, or a group with everything under it, and the objects
@@ -1152,41 +686,6 @@ impl Document {
     pub fn set_layer_plot(&mut self, id: &str, plot: bool) -> bool {
         let (framed, base) = (self.before_part(ProjectPart::LayerFlags), self.edits);
         let changed = self.layers.set_plot(id, plot);
-        self.flags_written(framed, changed, base);
-        changed
-    }
-
-    /// Mobilde (docs/adr/9198): a layer's or group's place on the mobile clients; an edit when it changes, never an undo
-    /// step, as Yazdır. Whether it changed.
-    pub fn set_layer_mobile(&mut self, id: &str, mobile: kentos_contracts::LayerMobile) -> bool {
-        let (framed, base) = (self.before_part(ProjectPart::LayerFlags), self.edits);
-        let changed = self.layers.set_mobile(id, mobile);
-        self.flags_written(framed, changed, base);
-        changed
-    }
-
-    /// A layer's style classes switched on or off in the tree (docs/adr/9105 §3): its renderer as given, an edit when
-    /// it changes, never an undo step, as the eye. Whether it changed.
-    pub fn set_layer_class_switches(&mut self, id: &str, renderer: serde_json::Value) -> bool {
-        let (framed, base) = (self.before_part(ProjectPart::LayerFlags), self.edits);
-        let changed = self.layers.set_class_switches(id, renderer);
-        self.flags_written(framed, changed, base);
-        changed
-    }
-
-    /// A data layer's GeoPackage found at its path from the project when the project was opened (docs/adr/9107 §3): an
-    /// edit when it changes, never an undo step, as a bound source moved with its project. Whether it changed.
-    pub fn set_layer_data_address(&mut self, id: &str, address: &str) -> bool {
-        let (framed, base) = (self.before_part(ProjectPart::LayerFlags), self.edits);
-        let changed = self.layers.set_data_address(id, address);
-        self.flags_written(framed, changed, base);
-        changed
-    }
-
-    /// Nesne sayısını göster (docs/adr/9105 §4): an edit when it changes, never an undo step. Whether it changed.
-    pub fn set_layer_class_counts(&mut self, id: &str, on: bool) -> bool {
-        let (framed, base) = (self.before_part(ProjectPart::LayerFlags), self.edits);
-        let changed = self.layers.set_class_counts(id, on);
         self.flags_written(framed, changed, base);
         changed
     }

@@ -239,11 +239,6 @@ impl Store {
         !self.links.is_empty()
     }
 
-    /// The points whose symbol reads the object with persistent id `of`, in slot order (docs/adr/9378).
-    pub fn bound_to(&self, of: Uuid) -> impl Iterator<Item = Slot> + '_ {
-        self.bound.get(&of).into_iter().flatten().copied()
-    }
-
     /// Whether any point's symbol reads another object.
     pub fn has_bound(&self) -> bool {
         !self.bound.is_empty()
@@ -257,11 +252,6 @@ impl Store {
     /// Whether any object has a part in the zoning plan.
     pub fn has_plan(&self) -> bool {
         !self.plan.is_empty()
-    }
-
-    /// The persistent ids of the objects whose label a text writes.
-    pub fn linked_objects(&self) -> impl Iterator<Item = Uuid> + '_ {
-        self.links.keys().copied()
     }
 
     /// The hatches whose region follows the object with persistent id `of`, in slot order.

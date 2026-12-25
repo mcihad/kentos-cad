@@ -589,53 +589,6 @@ mod tests {
         );
     }
 
-    /// Docs/adr/9383: a double click on a zoning sign bound to its decision area selects the area and shows
-    /// Öznitelikler, where its values are written.
-    #[test]
-    fn a_double_click_on_a_bound_sign_selects_its_area() {
-        let cases: serde_json::Value = serde_json::from_str(include_str!(
-            "../../../../fixtures/commands/v1/cad.zoning.symbols.place.json"
-        ))
-        .expect("cases");
-        let snapshot: kentos_commands::DocumentSnapshotV2 =
-            serde_json::from_value(cases["setup"].clone()).expect("reads");
-        let (mut app, _) = App::boot(None);
-        let doc = crate::document::Document::from_v2(snapshot, None).expect("opens");
-        let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
-        let at = kentos_interaction::Vec2::new(487_030.0, 4_420_040.0);
-        let area = app
-            .document
-            .as_ref()
-            .expect("open")
-            .model
-            .uid(kentos_domain::Slot(2))
-            .expect("K1")
-            .to_string();
-        crate::files_testing::command(
-            &mut app,
-            "cad.zoning.symbols.place",
-            serde_json::json!({ "layerId": "isaret", "kind": "settlement", "areas": [area],
-                                "at": [{ "x": at.x, "y": at.y }] }),
-        );
-        app.spatial
-            .sync(&app.document.as_ref().expect("open").model);
-        app.docks.close(crate::app::Panel::Properties);
-        app.maybe_edit_text(at);
-        app.maybe_edit_text(at);
-        assert!(
-            app.selection.contains(kentos_domain::Slot(2)),
-            "the area chosen"
-        );
-        assert!(app.docks.is_shown(crate::app::Panel::Properties));
-        assert!(app.cad.text_field.is_none());
-        assert!(
-            crate::files_testing::last_said(&app)
-                .starts_with("İmar sembolünün bağlı nesnesi seçildi"),
-            "{}",
-            crate::files_testing::last_said(&app)
-        );
-    }
-
     /// The sample with a leader on `cizim` (shown) away from its other
     /// objects: the tip, a vertex up and to the right, the note “Mevcut bina”.
     fn with_leader(app: &mut App) -> kentos_domain::Slot {

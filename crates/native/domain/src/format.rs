@@ -23,8 +23,6 @@ pub struct Format {
     /// The unit lengths are typed and read in: metres, or a local project's
     /// drawing unit (docs/adr/0165 §2). Geometry stays in metres.
     pub unit: DrawingUnit,
-    /// The project's axes and the way its angles run (docs/adr/0165 §4).
-    pub axes: Axes,
     /// The drawing's user coordinate system, its origin's x and y and its
     /// angle (docs/adr/0261): where the status bar reads the pointer and how
     /// the axes' icon turns. Points are given in the world all the same.
@@ -34,16 +32,6 @@ pub struct Format {
     pub style: Style,
 }
 
-/// A project's axes and the way its angles run (docs/adr/0165 §4, 9397): the surveyor's, Y east and X north, its
-/// directions bearings (semt) from north, clockwise, in a CBS project and a Harita one; a Mimari or Yol project's X
-/// east and Y north, its angles from east, counter-clockwise. A project not asked its type is shown as CBS.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum Axes {
-    #[default]
-    Survey,
-    Cad,
-}
-
 impl Default for Format {
     /// A new project's settings.
     fn default() -> Self {
@@ -51,9 +39,8 @@ impl Default for Format {
             length_decimals: 3,
             area_decimals: 2,
             area_unit: AreaUnit::M2,
-            angle_unit: AngleUnit::Grad,
+            angle_unit: AngleUnit::Deg,
             unit: DrawingUnit::M,
-            axes: Axes::Survey,
             ucs: None,
             style: Style::Decimal,
         }
@@ -68,12 +55,6 @@ impl Format {
             area_unit: settings.area_unit,
             angle_unit: settings.angle_unit,
             unit: settings.unit(),
-            // The surveyor's in a CBS and a Harita project (docs/adr/9397).
-            axes: if settings.survey_axes() {
-                Axes::Survey
-            } else {
-                Axes::Cad
-            },
             ucs: settings.ucs.map(|u| [u.origin.x, u.origin.y, u.angle]),
             style: match settings.length_style {
                 Some(kentos_contracts::LengthStyle::Architectural)
@@ -104,68 +85,40 @@ impl Format {
         }
     }
 
-    /// How a typed polar angle runs and its unit: the project's type and
-    /// angle unit (docs/adr/0165 §4).
+    /// How a typed polar angle runs, from east, counter-clockwise, and its unit (docs/adr/0165 §4).
     pub fn angles(&self) -> Angles {
         Angles {
-            from: match self.axes {
-                Axes::Cad => AngleFrom::East,
-                Axes::Survey => AngleFrom::North,
-            },
+            from: AngleFrom::East,
             grads: self.angle_unit == AngleUnit::Grad,
         }
     }
 
-    /// The same settings in the surveyor's terms: the Hesap windows' (field
-    /// measurements are metres whatever a local project's unit, read as Y, X
-    /// and semt whatever its type; docs/adr/0165 §2, §4).
-    pub fn metric(self) -> Self {
-        Self {
-            unit: DrawingUnit::M,
-            axes: Axes::Survey,
-            ..self
-        }
-    }
-
-    /// The east axis's name: Y in the surveyor's axes (a CBS and a Harita project), X in a Mimari or Yol one (docs/adr/0165
-    /// §4, 9397).
+    /// The east axis's name (docs/adr/0165 §4, 9397).
     pub fn east_label(&self) -> &'static str {
-        match self.axes {
-            Axes::Survey => "Y",
-            Axes::Cad => "X",
-        }
+        "X"
     }
 
-    /// The north axis's name: X in the surveyor's axes, Y in a Mimari or Yol project.
+    /// The north axis's name.
     pub fn north_label(&self) -> &'static str {
-        match self.axes {
-            Axes::Survey => "X",
-            Axes::Cad => "Y",
-        }
+        "Y"
     }
 
-    /// A point as it is typed: `Y,X` in the surveyor's axes, `X,Y` in a Mimari or Yol project;
-    /// east first in both.
-    pub fn pair_label(&self) -> String {
-        format!("{},{}", self.east_label(), self.north_label())
+    /// A point as it is typed: `X,Y`, east first.
+    pub fn pair_label(&self) -> &'static str {
+        "X,Y"
     }
 
-    /// A relative point as it is typed: `@dY,dX` or `@dX,dY`.
-    pub fn relative_label(&self) -> String {
-        format!("@d{},d{}", self.east_label(), self.north_label())
+    /// A relative point as it is typed.
+    pub fn relative_label(&self) -> &'static str {
+        "@dX,dY"
     }
 
-    /// A polar point as it is typed: a CBS project's `@mesafe<semt`, a CAD
-    /// project's `@mesafe<açı`.
+    /// A polar point as it is typed.
     pub fn polar_label(&self) -> &'static str {
-        match self.axes {
-            Axes::Survey => "@mesafe<semt",
-            Axes::Cad => "@mesafe<açı",
-        }
+        "@mesafe<açı"
     }
 
-    /// The value field's hint: “mesafe · Y,X ·
-    /// @dY,dX · @mesafe<semt” in the project's axes.
+    /// The value field's hint.
     pub fn input_hint(&self) -> String {
         format!(
             "mesafe · {} · {} · {}",
@@ -173,19 +126,6 @@ impl Format {
             self.relative_label(),
             self.polar_label()
         )
-    }
-
-    /// Words written in a CBS project's terms (`Y,X`, `@dY,dX`, `Y (sağa)`,
-    /// `X (yukarı)`) in the project's axes: a tool's steps, a column's
-    /// heading.
-    pub fn axes_text(&self, text: &str) -> String {
-        if self.axes == Axes::Survey {
-            return text.to_owned();
-        }
-        text.replace("dY,dX", "dX,dY")
-            .replace("Y,X", "X,Y")
-            .replace("Y (sağa)", "X (sağa)")
-            .replace("X (yukarı)", "Y (yukarı)")
     }
 
     /// A length or coordinate typed in the unit, in metres (what the geometry
@@ -263,7 +203,7 @@ impl Format {
         self.unit.mark()
     }
 
-    /// A grid coordinate (Y or X) without a unit.
+    /// A coordinate (X or Y) without a unit.
     pub fn coord(&self, v: f64) -> String {
         self.styled(v)
     }
@@ -334,7 +274,7 @@ impl Format {
         }
     }
 
-    /// A bearing given in grads (the surveying semt), in the project's angle unit.
+    /// An angle given in grads, in the project's angle unit.
     pub fn bearing(&self, grad: f64) -> String {
         match self.angle_unit {
             AngleUnit::Deg => format!("{}°", fixed(grad / GRAD_PER_DEG, 4)),
@@ -342,7 +282,7 @@ impl Format {
         }
     }
 
-    /// A bearing without its unit (the web's `bearing(g, false)`), for a
+    /// The same without its unit, for a
     /// column whose heading names the unit ([`Format::angle_unit_label`]).
     pub fn bearing_bare(&self, grad: f64) -> String {
         match self.angle_unit {
@@ -351,32 +291,24 @@ impl Format {
         }
     }
 
-    /// A direction's reading's name: a CBS project's `Semt`, a CAD project's
-    /// `Açı` (docs/adr/0165 §4).
+    /// A direction's reading's name (docs/adr/0165 §4).
     pub fn direction_name(&self) -> &'static str {
-        match self.axes {
-            Axes::Survey => "Semt",
-            Axes::Cad => "Açı",
-        }
+        "Açı"
     }
 
-    /// A direction given as its semt in grads, as the project's type reads
-    /// it: the semt, or a CAD project's angle from east, counter-clockwise
-    /// (100 − semt grads), in the project's angle unit.
-    pub fn direction(&self, semt_grad: f64) -> String {
-        self.bearing(self.direction_grads(semt_grad))
+    /// A direction given as its bearing in grads (from north, clockwise), as it is read: from east, counter-clockwise,
+    /// in the project's angle unit.
+    pub fn direction(&self, bearing_grad: f64) -> String {
+        self.bearing(Self::direction_grads(bearing_grad))
     }
 
     /// The same without its unit, for a column whose heading names it.
-    pub fn direction_bare(&self, semt_grad: f64) -> String {
-        self.bearing_bare(self.direction_grads(semt_grad))
+    pub fn direction_bare(&self, bearing_grad: f64) -> String {
+        self.bearing_bare(Self::direction_grads(bearing_grad))
     }
 
-    fn direction_grads(&self, semt_grad: f64) -> f64 {
-        if self.axes == Axes::Survey {
-            return semt_grad;
-        }
-        let mut g = 100.0 - semt_grad;
+    fn direction_grads(bearing_grad: f64) -> f64 {
+        let mut g = 100.0 - bearing_grad;
         if g < 0.0 {
             g += 400.0;
         }
@@ -400,7 +332,8 @@ impl Format {
         self.bearing((rad * 200.0) / std::f64::consts::PI)
     }
 
-    /// An angle typed in the project's angle unit (a direction, a bearing), in radians.
+    /// An angle typed in the project's angle unit (a turn, or a direction from east), in radians counter-clockwise
+    /// (docs/adr/0291).
     pub fn angle_from_typed(&self, typed: f64) -> f64 {
         match self.angle_unit {
             AngleUnit::Deg => (typed * std::f64::consts::PI) / 180.0,
@@ -408,47 +341,19 @@ impl Format {
         }
     }
 
-    /// A turn typed in the project's angle unit, in radians counter-clockwise: as typed in a CAD project,
-    /// clockwise in a CBS one, its directions running that way (docs/adr/0291, as Görünümü döndür's and UCS's).
-    pub fn turn_from_typed(&self, typed: f64) -> f64 {
-        let rad = self.angle_from_typed(typed);
-        match self.axes {
-            Axes::Cad => rad,
-            Axes::Survey => -rad,
-        }
-    }
-
-    /// A direction typed in the project's way, as a geometry angle in radians (counter-clockwise from east): a
-    /// CAD project's from east counter-clockwise, a CBS project's a semt, from north clockwise (docs/adr/0291).
-    pub fn direction_from_typed(&self, typed: f64) -> f64 {
-        let rad = self.angle_from_typed(typed);
-        match self.axes {
-            Axes::Cad => rad,
-            Axes::Survey => std::f64::consts::FRAC_PI_2 - rad,
-        }
-    }
-
-    /// A turn (radians counter-clockwise) as the project reads it, four decimals and the unit: degrees or grads,
-    /// counter-clockwise in a CAD project, clockwise in a CBS one (docs/adr/0291).
+    /// A turn (radians counter-clockwise) as it is read, four decimals and the unit: degrees or grads,
+    /// counter-clockwise (docs/adr/0291).
     pub fn turn(&self, rad: f64) -> String {
-        let way = match self.axes {
-            Axes::Cad => rad,
-            Axes::Survey => -rad,
-        };
         let v = match self.angle_unit {
-            AngleUnit::Deg => (way * 180.0) / std::f64::consts::PI,
-            AngleUnit::Grad => (way * 200.0) / std::f64::consts::PI,
+            AngleUnit::Deg => (rad * 180.0) / std::f64::consts::PI,
+            AngleUnit::Grad => (rad * 200.0) / std::f64::consts::PI,
         };
         format!("{}{}", fixed(v, 4), self.angle_unit_label())
     }
 
-    /// How a typed turn runs, as a prompt says it: “derece, saat yönü tersine” or “grad, saat yönünde”.
+    /// How a typed turn runs, as a prompt says it: “derece, saat yönü tersine”.
     pub fn turn_words(&self) -> String {
-        let way = match self.axes {
-            Axes::Cad => "saat yönü tersine",
-            Axes::Survey => "saat yönünde",
-        };
-        format!("{}, {way}", self.angle_unit_name())
+        format!("{}, saat yönü tersine", self.angle_unit_name())
     }
 
     /// The project's angle unit as a prompt says it: `derece` or `grad`.
@@ -530,11 +435,10 @@ impl Format {
         look: &kentos_contracts::DimensionLook,
         text: Option<&str>,
     ) -> String {
-        // A coordinate's axis by the project's name for it (UR-009): the east axis is Y= in a CBS project, X= in a
-        // CAD one; the layout keeps the CBS name.
-        let prefix = match (self.axes, prefix) {
-            (Axes::Cad, "Y=") => "X=",
-            (Axes::Cad, "X=") => "Y=",
+        // The layout names a coordinate's axis in the surveyor's order; it is read as the drawing's (UR-009).
+        let prefix = match prefix {
+            "Y=" => "X=",
+            "X=" => "Y=",
             _ => prefix,
         };
         let written = if matches!(unit, "length" | "coordinate") {
@@ -640,8 +544,7 @@ impl Format {
         text
     }
 
-    /// `Y 487012.000  X 4420000.000`: east first (CLAUDE.md §5), a CAD
-    /// project's `X 120.000  Y 45.500` (docs/adr/0165 §4).
+    /// `X 120.000  Y 45.500`: east first (CLAUDE.md §5, docs/adr/0165 §4).
     pub fn point(&self, p: Vec2) -> String {
         format!(
             "{} {}  {} {}",
@@ -716,161 +619,50 @@ mod tests {
         let f = Format::default();
         assert_eq!(
             f.point(Vec2::new(487012.0, 4420000.0)),
-            "Y 487012.000  X 4420000.000"
+            "X 487012.000  Y 4420000.000"
         );
         assert_eq!(f.length(12.0), "12.000 m");
         assert_eq!(f.area(96.0), "96.00 m²");
-        assert_eq!(f.bearing(100.0), "100.0000 g");
+        assert_eq!(f.bearing(100.0), "90.0000°");
         assert_eq!(f.coord(-0.0), "0.000");
         let other = Format {
             area_unit: AreaUnit::Donum,
-            angle_unit: AngleUnit::Deg,
+            angle_unit: AngleUnit::Grad,
             ..f
         };
         assert_eq!(other.area(1500.0), "1.50 dönüm");
-        assert_eq!(other.bearing(100.0), "90.0000°");
+        assert_eq!(other.bearing(100.0), "100.0000 g");
     }
 
-    /// The type's axes (docs/adr/0165 §4): a CAD project names east X and
-    /// north Y, its polar angles from east; a CBS project and one not asked
-    /// its type the surveyor's Y and X and semt. The Hesap windows' stay the
-    /// surveyor's.
+    /// The axes and the angles (docs/adr/0165 §4, 9397): east is X, north Y, angles from east, counter-clockwise,
+    /// whatever type an old project's file names.
     #[test]
-    fn a_projects_type_names_its_axes() {
-        let mut settings = ProjectSettings {
-            map_srid: None,
-            auto_select: None,
-            edit_grouping: None,
-            leader_styles: Vec::new(),
-            wall_styles: Vec::new(),
-            arch: None,
-            line_type_scale: None,
-            line_types: Vec::new(),
-            length_style: None,
-            xref_paths: Vec::new(),
-            profile_files: Vec::new(),
-            standard_docs: Vec::new(),
-            approved_sheet_templates: Vec::new(),
-            table_styles: Vec::new(),
-            standard_exceptions: Vec::new(),
-            review_notes: Vec::new(),
-            heights: None,
-            coordinate_epoch: None,
-            working_elevation: None,
-            road: None,
-            map_work: None,
-            map_survey: None,
-            parcel_register: None,
-            zoning_plan: None,
-            survey_adjustments: Vec::new(),
-            monitoring_reviews: Vec::new(),
-            tool_layers: Vec::new(),
-            pens: Vec::new(),
-            named_ucs: Vec::new(),
-            named_views: Vec::new(),
-            view_templates: Vec::new(),
-            forms: Vec::new(),
-            relations: Vec::new(),
-            join_views: Vec::new(),
-            linear_events: Vec::new(),
-            lineage: Vec::new(),
-            source_bases: Vec::new(),
-            ucs: None,
-            srid: 5256,
-            length_decimals: 3,
-            area_decimals: 2,
-            area_unit: AreaUnit::M2,
-            angle_unit: AngleUnit::Deg,
-            plot_scale: 1000.0,
-            workspace: Some(Workspace::Cad),
-            cad_work: None,
-            drawing_font: None,
-            drawing_unit: None,
-            second_srid: None,
-            custom_crs: None,
-            second_custom_crs: None,
-            datum_transforms: Vec::new(),
-            layer_states: Vec::new(),
-            survey: None,
-            dimension_styles: Vec::new(),
-            topology: None,
-            annotation: None,
-            text_styles: Vec::new(),
-            connections: Vec::new(),
-            networks: Vec::new(),
-            variables: Vec::new(),
-            address_locators: Vec::new(),
-            domains: Vec::new(),
-            hatch_patterns: Vec::new(),
-            sources: Vec::new(),
-        };
-        let cad = Format::of(&settings);
-        assert_eq!(cad.point(Vec2::new(120.0, 45.5)), "X 120.000  Y 45.500");
-        assert_eq!(cad.input_hint(), "mesafe · X,Y · @dX,dY · @mesafe<açı");
+    fn east_is_x_and_angles_run_from_it() {
+        let mut settings: ProjectSettings = serde_json::from_value(serde_json::json!({
+            "srid": 5256, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "deg",
+            "plotScale": 1000.0
+        }))
+        .expect("settings");
+        for workspace in [None, Some(Workspace::Cad), Some(Workspace::Gis)] {
+            settings.workspace = workspace;
+            let f = Format::of(&settings);
+            assert_eq!(f.point(Vec2::new(120.0, 45.5)), "X 120.000  Y 45.500");
+            assert_eq!(f.input_hint(), "mesafe · X,Y · @dX,dY · @mesafe<açı");
+            assert_eq!(
+                f.angles(),
+                Angles {
+                    from: AngleFrom::East,
+                    grads: false
+                }
+            );
+        }
+        // A bearing of 0 g (north) is 90° from east, 300 g (west) 180°, 100 g (east) 0°.
+        let f = Format::of(&settings);
         assert_eq!(
-            cad.axes_text(
-                "Taban noktasına tıklayın ya da Y,X yazın; aralık dY,dX. Y (sağa), X (yukarı)"
-            ),
-            "Taban noktasına tıklayın ya da X,Y yazın; aralık dX,dY. X (sağa), Y (yukarı)"
-        );
-        // Taşı's displacement with its rise: X, Y, Z in a Mimari or Yol project, Z last in every module
-        // (docs/adr/9407 decision 36).
-        assert_eq!(
-            cad.axes_text("yer değiştirmeyi yazın: dY,dX ya da dY,dX,dZ"),
-            "yer değiştirmeyi yazın: dX,dY ya da dX,dY,dZ"
-        );
-        assert_eq!(
-            cad.angles(),
-            Angles {
-                from: AngleFrom::East,
-                grads: false
-            }
-        );
-        assert_eq!(cad.metric().pair_label(), "Y,X", "the surveyor's");
-        // A direction from east, counter-clockwise: semt 0 g (north) is 90°, 300 g (west) 180°.
-        assert_eq!(
-            (
-                cad.direction_name(),
-                cad.direction(0.0),
-                cad.direction(300.0)
-            ),
+            (f.direction_name(), f.direction(0.0), f.direction(300.0)),
             ("Açı", "90.0000°".to_owned(), "180.0000°".to_owned())
         );
-        assert_eq!(cad.direction_bare(100.0), "0.0000");
-        settings.workspace = Some(Workspace::Gis);
-        settings.angle_unit = AngleUnit::Grad;
-        let gis = Format::of(&settings);
-        assert_eq!(
-            (gis.direction_name(), gis.direction(300.0)),
-            ("Semt", "300.0000 g".to_owned())
-        );
-        assert_eq!(gis.input_hint(), "mesafe · Y,X · @dY,dX · @mesafe<semt");
-        assert_eq!(gis.axes_text("Y,X"), "Y,X");
-        assert_eq!(
-            gis.angles(),
-            Angles {
-                from: AngleFrom::North,
-                grads: true
-            }
-        );
-        settings.workspace = Some(Workspace::LegacyHybrid);
-        assert_eq!(Format::of(&settings).axes, Axes::Survey, "not asked: CBS");
-        // A Harita project speaks the surveyor's axes, as a CBS one; Mimari and Yol the CAD ones (docs/adr/9397).
-        settings.workspace = Some(Workspace::Cad);
-        for (work, axes) in [
-            (Some(kentos_contracts::CadWork::Map), Axes::Survey),
-            (Some(kentos_contracts::CadWork::Architecture), Axes::Cad),
-            (Some(kentos_contracts::CadWork::Road), Axes::Cad),
-            (None, Axes::Cad),
-        ] {
-            settings.cad_work = work;
-            assert_eq!(Format::of(&settings).axes, axes, "{work:?}");
-        }
-        settings.cad_work = Some(kentos_contracts::CadWork::Map);
-        let map = Format::of(&settings);
-        assert_eq!(map.point(Vec2::new(120.0, 45.5)), "Y 120.000  X 45.500");
-        assert_eq!(map.input_hint(), "mesafe · Y,X · @dY,dX · @mesafe<semt");
-        assert_eq!(map.angles().from, AngleFrom::North);
+        assert_eq!(f.direction_bare(100.0), "0.0000");
     }
 
     /// A local project's drawing unit (docs/adr/0165 §2): lengths, coordinates
@@ -878,73 +670,11 @@ mod tests {
     /// a coordinate system is in metres whatever unit it once had.
     #[test]
     fn a_local_project_reads_in_its_unit() {
-        let mut settings = ProjectSettings {
-            map_srid: None,
-            auto_select: None,
-            edit_grouping: None,
-            leader_styles: Vec::new(),
-            wall_styles: Vec::new(),
-            arch: None,
-            line_type_scale: None,
-            line_types: Vec::new(),
-            length_style: None,
-            xref_paths: Vec::new(),
-            profile_files: Vec::new(),
-            standard_docs: Vec::new(),
-            approved_sheet_templates: Vec::new(),
-            table_styles: Vec::new(),
-            standard_exceptions: Vec::new(),
-            review_notes: Vec::new(),
-            heights: None,
-            coordinate_epoch: None,
-            working_elevation: None,
-            road: None,
-            map_work: None,
-            map_survey: None,
-            parcel_register: None,
-            zoning_plan: None,
-            survey_adjustments: Vec::new(),
-            monitoring_reviews: Vec::new(),
-            tool_layers: Vec::new(),
-            pens: Vec::new(),
-            named_ucs: Vec::new(),
-            named_views: Vec::new(),
-            view_templates: Vec::new(),
-            forms: Vec::new(),
-            relations: Vec::new(),
-            join_views: Vec::new(),
-            linear_events: Vec::new(),
-            lineage: Vec::new(),
-            source_bases: Vec::new(),
-            ucs: None,
-            srid: 0,
-            length_decimals: 3,
-            area_decimals: 2,
-            area_unit: AreaUnit::M2,
-            angle_unit: AngleUnit::Grad,
-            plot_scale: 100.0,
-            workspace: None,
-            cad_work: None,
-            drawing_font: None,
-            drawing_unit: Some(DrawingUnit::Mm),
-            second_srid: None,
-            custom_crs: None,
-            second_custom_crs: None,
-            datum_transforms: Vec::new(),
-            layer_states: Vec::new(),
-            survey: None,
-            dimension_styles: Vec::new(),
-            topology: None,
-            annotation: None,
-            text_styles: Vec::new(),
-            connections: Vec::new(),
-            networks: Vec::new(),
-            variables: Vec::new(),
-            address_locators: Vec::new(),
-            domains: Vec::new(),
-            hatch_patterns: Vec::new(),
-            sources: Vec::new(),
-        };
+        let mut settings: ProjectSettings = serde_json::from_value(serde_json::json!({
+            "srid": 0, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "grad",
+            "plotScale": 100.0, "drawingUnit": "mm"
+        }))
+        .expect("settings");
         let f = Format::of(&settings);
         assert_eq!(f.coord(0.1), "100.000");
         assert_eq!(f.length(0.12), "120.000 mm");
@@ -957,8 +687,6 @@ mod tests {
             (f.plain(1e-6), f.length_unit_name()),
             ("0.001".to_owned(), "milimetre")
         );
-        // The Hesap windows stay in metres.
-        assert_eq!(f.metric().length(0.12), "0.120 m");
         settings.drawing_unit = Some(DrawingUnit::Cm);
         assert_eq!(Format::of(&settings).area(0.0001), "1.00 cm²");
         settings.srid = 5254;

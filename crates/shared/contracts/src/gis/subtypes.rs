@@ -220,44 +220,6 @@ pub fn new_record_defaults(
     }
 }
 
-/// The values of a record of `subtype` its subtype does not allow (docs/adr/0422 §2): each field
-/// (in the fields' order) whose value holds codes the subtype does not offer, with those codes.
-pub fn subtype_misfits<'a, V: AsRef<str>>(
-    fields: &'a [LayerField],
-    subtype: Option<&Subtype>,
-    value_of: impl Fn(&str) -> Option<V>,
-) -> Vec<(&'a LayerField, Vec<String>)> {
-    let Some(t) = subtype else {
-        return Vec::new();
-    };
-    let mut out = Vec::new();
-    for f in fields {
-        let Some(rule) = t.fields.iter().find(|r| r.field == f.key()) else {
-            continue;
-        };
-        let Some(keep) = &rule.values else { continue };
-        let Some(value) = value_of(&f.name) else {
-            continue;
-        };
-        let value = value.as_ref();
-        let codes: Vec<&str> = if f.holds_many() {
-            f.codes_of(value)
-        } else {
-            let v = crate::fields::trim_white(value);
-            if v.is_empty() { vec![] } else { vec![v] }
-        };
-        let bad: Vec<String> = codes
-            .into_iter()
-            .filter(|c| !keep.iter().any(|k| k == c))
-            .map(str::to_owned)
-            .collect();
-        if !bad.is_empty() {
-            out.push((f, bad));
-        }
-    }
-    out
-}
-
 /// `subtypes` after the layer's fields became `fields` (docs/adr/0422 §1): a field gone takes its
 /// subtype rules with it, a code gone from a list leaves the subtypes and their values, a default that
 /// no longer fits is dropped; none when the subtype field is gone or no subtype is left.
@@ -558,8 +520,6 @@ mod tests {
             3,
             "a held value stays offered"
         );
-        let bad = subtype_misfits(&fields, t, |n| (n == "Malzeme").then_some("ahsap"));
-        assert_eq!(bad[0].1, ["ahsap"]);
         assert_eq!(subtypes.label_of(&fields, &subtypes.types[0]), "SANAYI");
         let mut wrong = subtypes.clone();
         wrong.types[0].fields[0].default = Some("ahsap".into());

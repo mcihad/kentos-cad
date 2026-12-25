@@ -2,8 +2,8 @@
 //! `cad.blocks.define` makes a definition from a drawing's objects,
 //! `cad.blocks.edit` renames, redefines, moves the base point of, deletes and
 //! purges definitions. Each is one undo step. Blok oluştur and the Bloklar
-//! panel write through them on the web and on the
-//! desktop (`crates/native/application`); both pass the shared cases in
+//! panel write through them on the
+//! desktop (`crates/native/application`); it passes the shared cases in
 //! `fixtures/commands/v1`. An insert is made with `cad.entities.create`
 //! (geometry `insert`) and exploded with `cad.entities.edit` (Patlat).
 //!
@@ -273,7 +273,7 @@ pub struct BlocksEdit {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub block: Option<BlockId>,
     /// `rename`: the new name; `import`: the name of a library KentOS gives instead of `library`: `kentos-temel`
-    /// (furniture and fixtures), `kentos-ofis`, `kentos-harita` (map signs at their size on paper).
+    /// (furniture and fixtures), `kentos-ofis`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
     /// `redefine`: the objects it is made of now, by persistent id.

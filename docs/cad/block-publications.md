@@ -73,4 +73,4 @@ kendiliğinden üretilmez; yeni alan yoksa önceki dosya baytları korunur. Bu
 bilgi bir imza veya yayın içeriğinin değişmediği garantisi değildir.
 Seçilmiş yayın yükseltmesi [kitaplık yükseltme rehberinde](block-publication-upgrade.md)
 anlatılır; [tip–örnek parametreleri](block-type-values.md) aynı yayın
-kimliğine sahip eski ve yeni çizim tanımlarını birbirine bağlamaz. [Karar ve kabul kapsamı](../adr/0856-block-component-publication-identity.md).
+kimliğine sahip eski ve yeni çizim tanımlarını birbirine bağlamaz. [Karar ve kabul kapsamı](../adr/blok-sembol.md).

@@ -1,4 +1,4 @@
-"""KentOS'un standart kural paketleri Python'dan (catalog/standards; plan/bim-plan.md K10, docs/adr/8063).
+"""KentOS'un standart kural paketleri Python'dan (catalog/standards, docs/adr/8063).
 
 Ruhsat takımı penceresinin ve denetimin çalıştırdığı kural burada da aynıdır: paket Python betiğidir, KentOS ona veri
 verir. Paketler ``KENTOS_STANDARDS_DIR`` altında, yoksa KentOS deposunun ``catalog/standards`` klasöründe aranır.

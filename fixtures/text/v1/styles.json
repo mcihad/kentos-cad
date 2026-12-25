@@ -2298,7 +2298,7 @@
     "unit": "m",
     "lengthDecimals": 3
    },
-   "expect": "X=12046"
+   "expect": "Y=12046"
   },
   {
    "name": "Koordinatın eksi değeri",
@@ -2315,7 +2315,7 @@
     "unit": "m",
     "lengthDecimals": 3
    },
-   "expect": "Y=0.000"
+   "expect": "X=0.000"
   },
   {
    "name": "Eğim: basamak yoksa 2",

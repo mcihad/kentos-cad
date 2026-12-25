@@ -333,15 +333,6 @@ PARCEL = {"kind": "polygon", "pts": [P(487100, 4420000), P(487120, 4420000), P(4
 COURT = {"kind": "polygon", "pts": [P(487120, 4420000), P(487140, 4420000), P(487140, 4420015), P(487120, 4420015)],
          "holes": [{"pts": [P(487125, 4420005), P(487125, 4420010), P(487130, 4420010), P(487130, 4420005)]}]}
 
-cases.append({
-    "name": "Toplu alan: bölgeler öznitelikleri ve kotlarıyla tek adımda yazılır, adı “Toplu alan”",
-    "steps": [
-        {"op": "execute", "input": {"layerId": "yapi", "operation": "polygonize", "objects": [O(PARCEL, attrs={"Ad": "101/1"}), O(COURT)]}, "result": done([3, 4]),
-         "expect": {"ids": IDS + [3, 4], "entities": {"3": made(O(PARCEL, attrs={"Ad": "101/1"}), 3), "4": made(O(COURT), 4)}, "revision": "changed"}},
-        {"op": "undo", "returns": "Toplu alan", "expect": {"ids": IDS, "canUndo": False, "canRedo": True}},
-        {"op": "redo", "returns": "Toplu alan", "expect": {"ids": IDS + [3, 4]}},
-    ],
-})
 
 # Köşelere nokta (docs/adr/0152): named points at a parcel's corners, the code as an attribute, the corners'
 # elevations; one without an elevation.
@@ -351,14 +342,6 @@ VERTEX_POINTS = [
     {"kind": "point", "p": P(487120, 4420055), "z": 101.8},
 ]
 
-cases.append({
-    "name": "Köşelere nokta: adlı noktalar kodları ve kotlarıyla tek adımda yazılır, adı “Köşelere nokta”",
-    "steps": [
-        {"op": "execute", "input": {"layerId": "yapi", "operation": "vertexPoints", "objects": [O(g, label=f"10{i + 1}", attrs={"Kod": "SN"}) for i, g in enumerate(VERTEX_POINTS)]}, "result": done([3, 4, 5]),
-         "expect": {"ids": IDS + [3, 4, 5], "entities": {str(3 + i): made(O(g, label=f"10{i + 1}", attrs={"Kod": "SN"}), 3 + i) for i, g in enumerate(VERTEX_POINTS)}, "revision": "changed"}},
-        {"op": "undo", "returns": "Köşelere nokta", "expect": {"ids": IDS, "canUndo": False, "canRedo": True}},
-    ],
-})
 
 # Etiketleri yazıya çevir (docs/adr/0175 §2): labels as texts, as the core placed them at 1:1000: a parcel's number
 # centred, a block's number from its box's corner with a mask, a street's name along it, turned to read upright.
@@ -368,15 +351,6 @@ LABEL_TEXTS = [
     {"kind": "text", "p": P(487130.0, 4420040.0), "text": "Cumhuriyet Cd.", "height": 2.6458333333333335, "rotation": -26.565051177077994, "align": "middleCenter"},
 ]
 
-cases.append({
-    "name": "Etiketleri yazıya çevir: etiketler hizaları, dönüşleri ve zeminleriyle yazı olarak tek adımda yazılır, adı “Etiketleri yazıya çevir”",
-    "steps": [
-        {"op": "execute", "input": {"layerId": "yapi", "operation": "labels", "objects": [O(g) for g in LABEL_TEXTS]}, "result": done([3, 4, 5]),
-         "expect": {"ids": IDS + [3, 4, 5], "entities": {str(3 + i): made(O(g), 3 + i) for i, g in enumerate(LABEL_TEXTS)}, "revision": "changed"}},
-        {"op": "undo", "returns": "Etiketleri yazıya çevir", "expect": {"ids": IDS, "canUndo": False, "canRedo": True}},
-        {"op": "redo", "returns": "Etiketleri yazıya çevir", "expect": {"ids": IDS + [3, 4, 5]}},
-    ],
-})
 
 # Nesneye bağlı (docs/adr/0175 §4): the text knows the object whose label it writes (the line in slot 1, by its
 # persistent id) and the scale it was written at; the command writes it as given and checks the link.
@@ -405,12 +379,12 @@ cases.append({
     "name": "Nesneye bağlı: yazı etiketini yazdığı nesnenin kalıcı kimliğini ve ölçeğini taşır; plan gösterir, yazma yazar, geri alma ve yineleme",
     "note": "ADR 0175 §4. Bağlı yazı 1 yuvasındaki çizginin etiketini 1:1000'de yazar.",
     "steps": [
-        {"op": "plan", "input": {"layerId": "yapi", "operation": "labels", "objects": [O(LINKED_TEXT, labelOf=uid(1), labelScale=1000)]},
+        {"op": "plan", "input": {"layerId": "yapi", "objects": [O(LINKED_TEXT, labelOf=uid(1), labelScale=1000)]},
          "result": {"status": "completed", "output": {"entities": [made(O(LINKED_TEXT, labelOf=uid(1), labelScale=1000), 0)], "revision": "$current"}, "warnings": []}, "expect": NOTHING},
-        {"op": "execute", "input": {"layerId": "yapi", "operation": "labels", "objects": [O(LINKED_TEXT, labelOf=uid(1), labelScale=1000), O(LABEL_TEXTS[0])]}, "result": done([3, 4]),
-         "expect": {"ids": IDS + [3, 4], "entities": {"3": made(O(LINKED_TEXT, labelOf=uid(1), labelScale=1000), 3), "4": made(O(LABEL_TEXTS[0]), 4)}, "revision": "changed"}},
-        {"op": "undo", "returns": "Etiketleri yazıya çevir", "expect": {"ids": IDS, "canUndo": False, "canRedo": True}},
-        {"op": "redo", "returns": "Etiketleri yazıya çevir", "expect": {"ids": IDS + [3, 4], "entities": {"3": made(O(LINKED_TEXT, labelOf=uid(1), labelScale=1000), 3)}}},
+        {"op": "execute", "input": {"layerId": "yapi", "objects": [O(LINKED_TEXT, labelOf=uid(1), labelScale=1000), O(LINKED_TEXT)]}, "result": done([3, 4]),
+         "expect": {"ids": IDS + [3, 4], "entities": {"3": made(O(LINKED_TEXT, labelOf=uid(1), labelScale=1000), 3), "4": made(O(LINKED_TEXT), 4)}, "revision": "changed"}},
+        {"op": "undo", "returns": "Ekle", "expect": {"ids": IDS, "canUndo": False, "canRedo": True}},
+        {"op": "redo", "returns": "Ekle", "expect": {"ids": IDS + [3, 4], "entities": {"3": made(O(LINKED_TEXT, labelOf=uid(1), labelScale=1000), 3)}}},
     ],
 })
 
@@ -467,15 +441,6 @@ ADJOINED = {"kind": "polygon",
             "parts": [{"pts": [P(487130, 4420060), P(487140, 4420060), P(487140, 4420075), P(487130, 4420075)],
                        "bulges": [0, 0.25, 0, 0]}]}
 
-cases.append({
-    "name": "Bitişik alan: komşularla kapanan bölge parçaları ve delikleriyle tek nesne olarak yazılır, adı “Bitişik alan”",
-    "steps": [
-        {"op": "execute", "input": {"layerId": "yapi", "operation": "adjoin", "objects": [O(ADJOINED, color="#E5484D")]}, "result": done([3]),
-         "expect": {"ids": IDS + [3], "entities": {"3": made(O(ADJOINED, color="#E5484D"), 3)}, "revision": "changed"}},
-        {"op": "undo", "returns": "Bitişik alan", "expect": {"ids": IDS, "canUndo": False, "canRedo": True}},
-        {"op": "redo", "returns": "Bitişik alan", "expect": {"ids": IDS + [3]}},
-    ],
-})
 
 cases.append({
     "name": "kapalı alanın halkası 2 köşeli olabilir, iki kenarından biri yaysa; iki kenarı düzse reddedilir, delik de öyle; taramanın halkası en az 3 köşelidir",
@@ -502,24 +467,6 @@ POLAR = [survey_point(487030.5, 4420060.25, "101", "Alım noktası", 12.345)]
 FORWARD = [survey_point(487070.125, 4420015.5, "K1", "Kestirme noktası")]
 RESECTION = [survey_point(487080.75, 4420035.125, "S1", "Kestirme noktası")]
 
-cases.append({
-    "name": "Hesap pencereleri: Poligon hesabı, Kutupsal alım, Önden ve Geriden kestirme noktalarını adlarıyla yazar; her biri tek adımdır, adı hesabın adıdır",
-    "steps": [
-        {"op": "execute", "input": {"layerId": "yapi", "operation": "traverse", "objects": TRAVERSE}, "result": done([3, 4]),
-         "expect": {"ids": IDS + [3, 4], "entities": {"3": made(TRAVERSE[0], 3), "4": made(TRAVERSE[1], 4)}, "uids": {"3": "new", "4": "new"}, "revision": "changed"}},
-        {"op": "execute", "input": {"layerId": "yapi", "operation": "polarSurvey", "objects": POLAR}, "result": done([5]),
-         "note": "Kotu bulunan nokta: z geometride, “Z (m)” öznitelikte.", "expect": {"entities": {"5": made(POLAR[0], 5)}, "revision": "changed"}},
-        {"op": "execute", "input": {"layerId": "yapi", "operation": "forwardIntersection", "objects": FORWARD}, "result": done([6]),
-         "expect": {"entities": {"6": made(FORWARD[0], 6)}, "revision": "changed"}},
-        {"op": "execute", "input": {"layerId": "yapi", "operation": "resection", "objects": RESECTION}, "result": done([7]),
-         "expect": {"ids": IDS + [3, 4, 5, 6, 7], "entities": {"7": made(RESECTION[0], 7)}, "revision": "changed"}},
-        {"op": "undo", "returns": "Geriden kestirme", "expect": {"ids": IDS + [3, 4, 5, 6]}},
-        {"op": "undo", "returns": "Önden kestirme", "expect": {"ids": IDS + [3, 4, 5]}},
-        {"op": "undo", "returns": "Kutupsal alım", "expect": {"ids": IDS + [3, 4]}},
-        {"op": "undo", "returns": "Poligon hesabı", "expect": {"ids": IDS, "canUndo": False, "canRedo": True}},
-        {"op": "redo", "returns": "Poligon hesabı", "expect": {"ids": IDS + [3, 4]}},
-    ],
-})
 
 # The drawing tools of ADR 0140 that add through this command name their steps.
 BETWEEN = [O(point(487005, 4420000)), O(point(487010, 4420000))]
@@ -544,13 +491,6 @@ cases.append({
     ],
 })
 
-cases.append({
-    "name": "Hesap penceresi gizli katmana da yazar, uyarıyla",
-    "steps": [
-        {"op": "execute", "input": {"layerId": "gizli", "operation": "polarSurvey", "objects": POLAR}, "result": done([3], [hidden("Gizli katman")]),
-         "expect": {"entities": {"3": made(POLAR[0], 3, "gizli")}, "revision": "changed"}},
-    ],
-})
 
 marked = [
     O({"kind": "point", "p": P(487060, 4420010), "z": 12.5}, color="#E5484D", attrs={"Tür": "Kot noktası", "Z (m)": "12.500"}, label="12.50"),
@@ -1181,59 +1121,11 @@ cases.append({
 
 # ── Koordinat yaz (docs/adr/0185 §1) ────────────────────────────────────
 
-coordinate_labels = [
-    O({"kind": "polyline", "pts": [P(487000, 4420000), P(487003, 4420003), P(487010.5, 4420003)]}),
-    O({"kind": "text", "p": P(487003.5, 4420003.4), "text": "487000.000", "height": 1, "rotation": 0}),
-    O({"kind": "text", "p": P(487003.5, 4420002.6), "text": "4420000.000", "height": 1, "rotation": 0, "align": "topLeft"}),
-    O({"kind": "text", "p": P(486996.5, 4420003.4), "text": "101", "height": 1, "rotation": 0, "align": "baselineRight", "textStyle": ADA_STYLE}),
-]
-cases.append({
-    "name": "Koordinat yaz: kolu ve satırları tek adımda yazılır, adı “Koordinat yaz” (ADR 0185 §1)",
-    "setup": S_SETUP,
-    "steps": [
-        {"op": "execute", "input": {"layerId": "yapi", "operation": "coordinates", "objects": coordinate_labels}, "result": done([3, 4, 5, 6]),
-         "expect": {"ids": IDS + [3, 4, 5, 6], "entities": {str(3 + i): made(o, 3 + i) for i, o in enumerate(coordinate_labels)},
-                    "uids": {"3": "new", "4": "new", "5": "new", "6": "new"}, "revision": "changed"}},
-        {"op": "undo", "returns": "Koordinat yaz", "expect": {"ids": IDS, "canUndo": False, "canRedo": True}},
-        {"op": "redo", "returns": "Koordinat yaz", "expect": {"ids": IDS + [3, 4, 5, 6]}},
-    ],
-})
-
 
 # ── Km yaz (docs/adr/0189 §5) ───────────────────────────────────────────
 
-stations = [
-    O({"kind": "line", "a": P(487020, 4420001), "b": P(487020, 4419999)}),
-    O({"kind": "text", "p": P(487020, 4420002), "text": "0+020", "height": 2, "rotation": 90, "align": "middleLeft"}),
-    O({"kind": "line", "a": P(487020, 4420010), "b": P(487020, 4419990)}, attrs={"Km": "0+020"}),
-    O({"kind": "point", "p": P(487020, 4419997)}, attrs={"Km": "0+020"}),
-]
-cases.append({
-    "name": "Km yaz: bir istasyonun işareti, yazısı, enkesiti ve noktası tek adımda yazılır, adı “Km yaz” (ADR 0189 §5)",
-    "setup": S_SETUP,
-    "steps": [
-        {"op": "execute", "input": {"layerId": "yapi", "operation": "stations", "objects": stations}, "result": done([3, 4, 5, 6]),
-         "expect": {"ids": IDS + [3, 4, 5, 6], "entities": {str(3 + i): made(o, 3 + i) for i, o in enumerate(stations)},
-                    "uids": {"3": "new", "4": "new", "5": "new", "6": "new"}, "revision": "changed"}},
-        {"op": "undo", "returns": "Km yaz", "expect": {"ids": IDS, "canUndo": False, "canRedo": True}},
-        {"op": "redo", "returns": "Km yaz", "expect": {"ids": IDS + [3, 4, 5, 6]}},
-    ],
-})
-
 
 # ── Orta hat (docs/adr/0190 §3) ─────────────────────────────────────────
-
-axis = [O({"kind": "polyline", "pts": [P(487000, 4420003), P(487020, 4420003), P(487030, 4420013)], "bulges": [0, 0.41421356237309503]})]
-cases.append({
-    "name": "Orta hat: eksen yaylı kenarıyla bir çoklu çizgi olarak tek adımda yazılır, adı “Orta hat” (ADR 0190 §3)",
-    "setup": S_SETUP,
-    "steps": [
-        {"op": "execute", "input": {"layerId": "yapi", "operation": "centerline", "objects": axis}, "result": done([3]),
-         "expect": {"ids": IDS + [3], "entities": {"3": made(axis[0], 3)}, "uids": {"3": "new"}, "revision": "changed"}},
-        {"op": "undo", "returns": "Orta hat", "expect": {"ids": IDS, "canUndo": False, "canRedo": True}},
-        {"op": "redo", "returns": "Orta hat", "expect": {"ids": IDS + [3]}},
-    ],
-})
 
 
 # ── Resim ekle (docs/adr/0192 §6) ───────────────────────────────────────
@@ -1304,7 +1196,7 @@ cases.append({
 })
 
 
-# ── Raster ekle (docs/adr/0204 §9) ──────────────────────────────────────
+# ── The rules of a raster an older file holds (docs/adr/0204 §9) ─────────
 
 RASTER_ID = "raster-0011223344556677"
 RASTER_ITEM = {"kind": "asset", "id": RASTER_ID, "name": "dem", "path": ["Rasterler"], "format": "tiff", "data": "data:image/tiff;base64,SUkqAA==", "width": 50, "height": 40}
@@ -1312,15 +1204,6 @@ R_SETUP = {**SETUP, "styles": {"items": [RASTER_ITEM, PICTURE, {**PICTURE, "id":
 RGB = {"render": "rgb", "bands": [1, 2, 3]}
 RASTER = {"kind": "raster", "affine": [487000, 0.5, 0, 4420800, 0, -0.5], "width": 2000, "height": 1500, "bands": 3, "sample": "u8",
           "file": "orto/pafta-12.tif", "srid": 5256, "style": RGB}
-rasters = [
-    O(RASTER),
-    O({"kind": "raster", "affine": [487000, 0.25, 0, 4420100, 0, -0.25], "width": 50, "height": 40, "bands": 1, "sample": "i8", "asset": RASTER_ID,
-       "srid": 5256, "style": {"render": "rampShade", "bands": [1], "stretch": "manual", "min": -20, "max": 90, "ramp": "Arazi", "invert": True,
-                               "azimuth": 300, "altitude": 40, "zFactor": 2.5, "nodata": -128, "resampling": "nearest"}, "opacity": 0.7},
-      attrs={"Kaynak": "HGM"}),
-    # The defaults written out: no stretch, not inverted, bilinear; a band of three in grey; the project's system.
-    O({**RASTER, "srid": 0, "style": {"render": "gray", "bands": [2], "stretch": "none", "invert": False, "resampling": "bilinear"}}),
-]
 
 
 def raster_message(kind, *given):
@@ -1342,9 +1225,6 @@ def raster_message(kind, *given):
     }[kind]
 
 
-URL_RASTER = {**{k: v for k, v in RASTER.items() if k != "file"}, "url": "https://ornek.org/kentos/orto.tif"}
-
-
 def unknown_raster(asset):
     return f"“{asset}” kimlikli raster projenin kitaplığında yok: silinmiş ya da başka bir çizimin olabilir. Projenin kitaplığındaki bir GeoTIFF, PNG, JPEG ya da NetCDF'in kimliğini verin."
 
@@ -1353,25 +1233,6 @@ def raster_with(**style):
     return {**RASTER, "style": {**RGB, **style}}
 
 
-cases.append({
-    "name": "Raster ekle: bağlı ve gömülü raster, görünüşü, donukluğu ve sistemiyle tek adımda yazılır, adı “Raster ekle”; görünüşün varsayılanları alan değildir (ADR 0204 §9)",
-    "setup": R_SETUP,
-    "steps": [
-        {"op": "execute", "input": {"layerId": "yapi", "operation": "raster", "objects": rasters}, "result": done([3, 4, 5]),
-         "expect": {"ids": IDS + [3, 4, 5], "entities": {str(3 + i): made(o, 3 + i) for i, o in enumerate(rasters)},
-                    "uids": {"3": "new", "4": "new", "5": "new"}, "revision": "changed"}},
-        {"op": "undo", "returns": "Raster ekle", "expect": {"ids": IDS, "canUndo": False, "canRedo": True}},
-        {"op": "redo", "returns": "Raster ekle", "expect": {"ids": IDS + [3, 4, 5]}},
-    ],
-})
-cases.append({
-    "name": "Raster ekle: adresten okunan raster (url, docs/adr/0207 §1) tek adımda yazılır; adres yazıldığı gibi kalır",
-    "setup": R_SETUP,
-    "steps": [
-        {"op": "execute", "input": {"layerId": "yapi", "operation": "raster", "objects": [O(URL_RASTER)]}, "result": done([3]),
-         "expect": {"ids": IDS + [3], "entities": {"3": made(O(URL_RASTER), 3)}, "uids": {"3": "new"}, "revision": "changed"}},
-    ],
-})
 cases.append({
     "name": "rasterin kuralları sırayla: invalid_raster, yolu nesnenin geometrisi; sonlu olmayan önce not_finite; gömülü rasterin dosyası projenin kitaplığında GeoTIFF, PNG ya da JPEG olmalı: unknown_asset (ADR 0204 §9)",
     "setup": R_SETUP,
@@ -1429,7 +1290,6 @@ DS_GRID = {"kind": "raster", "affine": [32.875, 0.25, 0, 36.625, 0, -0.25], "wid
 DS_MESH = {"kind": "raster", "affine": [500000, 0.125, 0, 4420040, 0, -0.125], "width": 320, "height": 320, "bands": 1, "sample": "f32",
            "file": "taskin.nc", "srid": 5256, "style": {"render": "ramp", "bands": [1], "stretch": "minMax", "ramp": "Viridis", "edges": "#2B3440"},
            "dataset": {"variable": "ucx", "vector": "ucy", "mesh": "mesh", "dims": [{"name": "time", "index": 0, "values": HOURS, "time": True}]}}
-datasets = [O(DS_GRID), O(DS_MESH)]
 
 
 def with_dataset(base=DS_GRID, **change):
@@ -1442,16 +1302,6 @@ def with_dims(*dims, base=DS_GRID):
 
 TIME = {"name": "time", "index": 0, "values": HOURS, "time": True}
 
-cases.append({
-    "name": "NetCDF ızgarasının ve mesh'in rasteri veri setiyle (değişken, vektör, ağ, dilim boyutları, zaman sürgüsünü izleme) ve ağ çizgileriyle tek adımda yazılır (ADR 0243 §6)",
-    "setup": R_SETUP,
-    "steps": [
-        {"op": "execute", "input": {"layerId": "yapi", "operation": "raster", "objects": datasets}, "result": done([3, 4]),
-         "expect": {"ids": IDS + [3, 4], "entities": {str(3 + i): made(o, 3 + i) for i, o in enumerate(datasets)},
-                    "uids": {"3": "new", "4": "new"}, "revision": "changed"}},
-        {"op": "undo", "returns": "Raster ekle", "expect": {"ids": IDS, "canUndo": False, "canRedo": True}},
-    ],
-})
 cases.append({
     "name": "veri setinin kuralları sırayla, invalid_raster ile: adlar, boyut sayısı, boyutun adı ve değerleri, gösterilen değer, azalmayan zaman, tek zaman boyutu, izlemek için zaman; tek bant; ağ çizgileri yalnız mesh'te ve #RRGGBB (ADR 0243 §6)",
     "setup": R_SETUP,
@@ -1540,15 +1390,6 @@ cases.append({
 extras = [
     ("tangentLine", "İki daireye teğet", [O({"kind": "line", "a": P(487000, 4420004), "b": P(487024, 4420006)})]),
     ("fourthCorner", "Dördüncü köşe", [O({"kind": "polygon", "pts": [P(487000, 4420000), P(487012, 4420000), P(487014, 4420006), P(487002, 4420006)]})]),
-    ("rangeRings", "Menzil halkaları", [O({"kind": "circle", "c": P(487050, 4420050), "r": 10}), O({"kind": "circle", "c": P(487050, 4420050), "r": 20}),
-                                        O({"kind": "line", "a": P(487050, 4420050), "b": P(487050, 4420070)}),
-                                        O({"kind": "line", "a": P(487050, 4420050), "b": P(487050, 4420030)})]),
-    # Plan yolu (docs/adr/0198 §2): the road, its carriageway and its axis, their kinds and widths as attributes.
-    ("planRoad", "Plan yolu", [O({"kind": "polygon", "pts": [P(487000, 4420095), P(487060, 4420095), P(487060, 4420105), P(487000, 4420105)]},
-                                 attrs={"Tür": "Yol", "Genişlik": "10"}),
-                               O({"kind": "polygon", "pts": [P(487000, 4420097), P(487060, 4420097), P(487060, 4420103), P(487000, 4420103)]},
-                                 attrs={"Tür": "Taşıt yolu", "Genişlik": "6"}),
-                               O({"kind": "polyline", "pts": [P(487000, 4420100), P(487060, 4420100)]}, attrs={"Tür": "Yol ekseni"})]),
 ]
 for operation, step, objects in extras:
     new = [3 + i for i in range(len(objects))]
@@ -1562,21 +1403,6 @@ for operation, step, objects in extras:
             {"op": "redo", "returns": step, "expect": {"ids": IDS + new}},
         ],
     })
-
-# Yatay ağ dengelemesi's new points (docs/adr/0203 §8): named, their kind “Ağ noktası”, one step named after the window.
-network_points = [O({"kind": "point", "p": P(487040.0123, 4420040.0456)}, label="Y2", attrs={"Ad": "Y2", "Tür": "Ağ noktası"}),
-                  O({"kind": "point", "p": P(487060.5, 4420020.25)}, label="Y3", attrs={"Ad": "Y3", "Tür": "Ağ noktası"})]
-new = [3 + i for i in range(len(network_points))]
-cases.append({
-    "name": "Yatay ağ dengelemesi: yeni noktalar adlarıyla ve “Ağ noktası” türüyle tek adımda yazılır, adı “Yatay ağ dengelemesi” (ADR 0203 §8)",
-    "steps": [
-        {"op": "execute", "input": {"layerId": "yapi", "operation": "networkAdjust", "objects": network_points}, "result": done(new),
-         "expect": {"ids": IDS + new, "entities": {str(i): made(o, i) for i, o in zip(new, network_points)}, "uids": {str(i): "new" for i in new},
-                    "revision": "changed"}},
-        {"op": "undo", "returns": "Yatay ağ dengelemesi", "expect": {"ids": IDS, "canUndo": False, "canRedo": True}},
-        {"op": "redo", "returns": "Yatay ağ dengelemesi", "expect": {"ids": IDS + new}},
-    ],
-})
 
 
 # ── Kılavuz (docs/adr/0146) ─────────────────────────────────────────────

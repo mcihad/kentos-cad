@@ -205,127 +205,6 @@ fn select_first_area(app: &mut App) {
     }
 }
 
-/// What a new 1:1000 project in metres gives its dimensions and texts.
-#[test]
-#[ignore = "a probe for the owner's scale report, run by hand"]
-fn scale_probe() {
-    use kentos_commands::{DrawingFont, Workspace};
-    use kentos_project::new_project::NewProject;
-    for (cad, srid) in [(true, 0u32), (true, 5256), (false, 5256)] {
-        let doc = crate::project::wizard::new_document(&NewProject {
-            name: "Ölçek".to_owned(),
-            srid,
-            plot_scale: 1000.0,
-            workspace: if cad { Workspace::Cad } else { Workspace::Gis },
-            drawing_font: DrawingFont::Barlow,
-            province: None,
-            drawing_unit: Some(kentos_commands::DrawingUnit::M),
-            annotation: None,
-            cad_work: None,
-            heights: None,
-        })
-        .expect("a new project");
-        let (mut app, _) = App::boot(None);
-        let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
-        let s = app.document.as_ref().expect("a drawing").settings().clone();
-        println!(
-            "cad={cad} srid={srid} plot_scale={} unit={:?} dim_height={} text_height={}",
-            s.plot_scale,
-            s.unit(),
-            s.annotation_height(kentos_commands::AnnotationKind::Dimension),
-            s.annotation_height(kentos_commands::AnnotationKind::Text)
-        );
-        let origin = app.document.as_ref().map(|d| d.model.origin()).expect("origin");
-        let at = |app: &App, x: f64, y: f64| {
-            let [sx, sy] = app
-                .viewport
-                .camera
-                .world_to_screen(kentos_render_wgpu::Vec2::new(origin.x + x, origin.y + y));
-            Point::new(sx as f32, sy as f32)
-        };
-        let _ = app.update(Message::RunMethod {
-            id: "tool.dimension",
-            option: "H",
-            label: "",
-        });
-        for (x, y) in [(0.0, 0.0), (10.0, 0.0), (5.0, 3.0)] {
-            let p = at(&app, x, y);
-            let _ = app.update(Message::Viewport(crate::viewport::Event::Moved(p)));
-            let _ = app.update(Message::Viewport(crate::viewport::Event::Pressed(p)));
-            let _ = app.update(Message::Viewport(crate::viewport::Event::Released(p)));
-        }
-        let doc = app.document.as_ref().expect("a drawing");
-        for e in doc.model.entities() {
-            if let kentos_commands::Entity::Dimension(d) = e {
-                println!("  dimension height={} style={:?}", d.height, d.style);
-            }
-        }
-        println!("  said: {}", crate::files_testing::last_said(&app));
-    }
-}
-
-/// The new project's scale and heights (docs/adr/0622 §2): a local CAD plan
-/// in metres starts at 1:1000 and says what its texts are in the drawing;
-/// the opened project's status bar with its drawing scale and its type,
-/// which says it and offers no switch: `duzen-olcek-*`.
-#[test]
-#[ignore = "pictures for the owner, run by hand"]
-fn scale_and_type() {
-    use kentos_commands::Workspace;
-
-    use crate::project::Event as ProjectEvent;
-    use crate::project::wizard::Event as W;
-
-    fn send(app: &mut App, e: W) {
-        let _ = app.update(Message::Project(Box::new(ProjectEvent::New(e))));
-    }
-    let out = out();
-    for (size, theme, suffix) in frames() {
-        let name = format!("duzen-olcek-sihirbaz{suffix}");
-        if wanted(&name) {
-            let mut app = booted(theme, false);
-            let _ = app.update(Message::Run("file.new"));
-            send(&mut app, W::Type(Workspace::Cad));
-            send(&mut app, W::Next);
-            // Harita / imar planı (docs/adr/0626 §1): metres, 1:1000, on the province's system.
-            send(&mut app, W::Work(1));
-            send(&mut app, W::Next);
-            send(&mut app, W::Name("İmar planı".into()));
-            let mut snapshot = Snapshot::new(size).expect("a renderer");
-            snapshot.settle(&mut app, App::view, &mut update);
-            save(&mut snapshot, &app, &out, &name);
-            // Oluştur: the new project, its status bar.
-            let name = format!("duzen-olcek-proje{suffix}");
-            send(&mut app, W::Next);
-            let mut snapshot = Snapshot::new(size).expect("a renderer");
-            snapshot.settle(&mut app, App::view, &mut update);
-            save(&mut snapshot, &app, &out, &name);
-            // The status bar's drawing scale, open.
-            let name = format!("duzen-olcek-menu{suffix}");
-            if let Some(at) = crate::files_testing::find_text(&mut snapshot, &app, "1:1000") {
-                snapshot.input(&mut app, App::view, &mut update, Input::Click(at.center()));
-            }
-            save(&mut snapshot, &app, &out, &name);
-        }
-        // A CBS project's one scale, its view's (docs/adr/0626 §3).
-        let name = format!("duzen-olcek-cbs{suffix}");
-        if wanted(&name) {
-            let mut app = booted(theme, false);
-            let mut snapshot = Snapshot::new(size).expect("a renderer");
-            snapshot.settle(&mut app, App::view, &mut update);
-            save(&mut snapshot, &app, &out, &name);
-        }
-        let name = format!("duzen-tur-ayarlar{suffix}");
-        if wanted(&name) {
-            let mut app = booted(theme, true);
-            let _ = app.update(Message::Run("file.settings"));
-            let mut snapshot = Snapshot::new(size).expect("a renderer");
-            snapshot.settle(&mut app, App::view, &mut update);
-            save(&mut snapshot, &app, &out, &name);
-        }
-    }
-}
-
 /// Each tab's panels' widths at their four levels (labels … icons), for
 /// fitting the ribbon to 1440 and 1100 pixels (docs/adr/0622 §3).
 #[test]
@@ -413,18 +292,6 @@ fn contextual_tabs() {
                 snapshot.settle(&mut app, App::view, &mut update);
                 save(&mut snapshot, &app, &out, &name);
             }
-            let name = format!("duzen-baglam-{kind}-raster{suffix}");
-            if wanted(&name) {
-                let mut app = booted(theme, cad);
-                open_rasters(&mut app);
-                if cad {
-                    make_cad(&mut app);
-                }
-                select_kind(&mut app, "raster");
-                let mut snapshot = Snapshot::new(size).expect("a renderer");
-                snapshot.settle(&mut app, App::view, &mut update);
-                save(&mut snapshot, &app, &out, &name);
-            }
         }
     }
 }
@@ -434,41 +301,6 @@ fn select_ids(app: &mut App, ids: &[u32]) {
     app.selection
         .set(ids.iter().map(|id| kentos_domain::Slot(*id)));
     app.follow_selection_tab();
-}
-
-/// The drawing's first object of a kind selected; the tab follows.
-fn select_kind(app: &mut App, kind: &str) {
-    let slot = app.document.as_ref().and_then(|doc| {
-        doc.model
-            .entities()
-            .find(|e| e.kind() == kind)
-            .map(|e| kentos_domain::Slot(e.base().id))
-    });
-    if let Some(slot) = slot {
-        app.selection.set(vec![slot]);
-    }
-    app.follow_selection_tab();
-}
-
-/// The rasters' shared drawing (fixtures/interaction/v1/rasters.kcad) beside its files, fitted.
-fn open_rasters(app: &mut App) {
-    const DRAWING: &str = include_str!("../../../../fixtures/interaction/v1/rasters.kcad");
-    let snapshot =
-        kentos_commands::DocumentSnapshotV1::from_json(DRAWING).expect("the drawing reads");
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../fixtures/interaction/v1/rasters.kcad");
-    let doc = crate::document::Document::new(snapshot, Some(path)).expect("opens");
-    let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
-    let (x0, y0) = (487_200.0, 4_420_600.0);
-    app.viewport.camera.fit(
-        &kentos_render_wgpu::Bounds {
-            min_x: x0 - 360.0,
-            min_y: y0 - 540.0,
-            max_x: x0 + 800.0,
-            max_y: y0 + 20.0,
-        },
-        24.0,
-    );
 }
 
 /// The right button as AutoCAD's (docs/adr/0622 §6): the menu with nothing

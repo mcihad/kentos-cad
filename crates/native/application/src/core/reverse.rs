@@ -1,4 +1,4 @@
-//! `cad.entities.reverse` v1, Yönü çevir (docs/adr/0296; AutoCAD's REVERSE):
+//! `cad.entities.reverse` v1, Yönü çevir (docs/adr/0296):
 //! objects turned the other way round, the same outline, as one undo step
 //! “Yönü çevir”. The desktop's handler over the native document, run by the
 //! Yönü çevir tool, the headless server, Python and MCP. The shared cases are

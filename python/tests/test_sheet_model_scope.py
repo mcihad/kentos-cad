@@ -7,7 +7,7 @@ class SheetModelScope(unittest.TestCase):
     def test_navigation_and_explicit_model_scope_preserve_one_source_and_undo(self):
         for case in DATA:
             with self.subTest(case=case['name']):
-                doc=cad.Document.new('Kapsam',workspace='cad');cad.sheets.edit(doc,ops=[{'op':'addSheet','sheet':case['sheet']}])
+                doc=cad.Document.new('Kapsam');cad.sheets.edit(doc,ops=[{'op':'addSheet','sheet':case['sheet']}])
                 before=cad.sheets.set(doc,details=True).book.to_json()
                 nav=cad.NavigateViewportPaperOp.from_json(case['operation'])
                 cad.sheets.edit(doc,ops=[nav]);after=cad.sheets.set(doc,details=True).book.to_json()

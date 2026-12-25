@@ -6,8 +6,7 @@
  "source": "plan/architecture-advanced.md ADV-07 (kabul korpusu); docs/adr/0798",
  "project": {
   "name": "Konut",
-  "workspace": "cad",
-  "coords": "local",
+  "srid": 0,
   "drawingUnit": "m",
   "plotScale": 100
  },

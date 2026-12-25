@@ -34,44 +34,30 @@ from . import review
 class _FilePackage(LocalCommand[PackageProject, ProjectPackaged, ProjectPackaged]):
     """``file.package`` v1. Paketle: Projeyi kullandığı dosyalarla path klasörüne toplar,
     başka bilgisayarda açılsın diye: klasörde proje dosyası (name, yoksa çizimin adı) ve
-    veri/ altında bağlı katmanların GeoPackage'larının, bağlı resim ve rasterlerin
-    (dünya dosyalarıyla), nokta bulutu dosyalarının, bağlı tabloların ve eklerin
-    kopyaları; her dosya bir kez, aynı adlılar numaralanarak. Projedeki bağlar kopyalara
-    yazılır: bağlı dosyalar klasöre göre göreli (veri/…), bağlı katmanın kaynağı kopyası
-    (göreli yolu veri/…, klasör nereye giderse açılışta bulunur). Göreli bağlar from
-    klasöründen okunur. Projenin kendi veri profilleri ve eşlemeleri de (from
-    klasöründeki profiller/<ad>.profil.json ve <ad>.eslem.json) paketteki profiller/
-    altına bayt bayt kopyalanır, proje dosyasının yanında durduğundan komutlar onları
-    orada bulur; okunamayan dosya kopyalanmaz ve package_left söyler. Adres ve yerinde
-    olmayan dosya kopyalanmaz; bağları olduğu gibi kalır, package_left her birini
-    söyler. Parola ve belirteç projede olmadığından pakete girmez. Bağlı kaynakların
-    yolu seçilir: geopackages (varsayılan copy) ve databases (varsayılan keep) her biri
-    copy, keep ya da embed. copy kaynağı pakete kopyalar: GeoPackage bayt bayt,
-    veritabanı tablosu bağın okuduğu satırlarla (alanla bağlıda yalnız alanınkiler)
-    projenin sisteminde, kalıcı kimlikleriyle bir GeoPackage olarak
-    (veri/<şema>-<tablo>.gpkg; tablo katmanın son eşleşmesinden beri değiştiyse
-    source_changed, ulaşılamazsa source_unreachable); bağ kopyayı gösterir, uzlaştırma
-    tabanı düşer. keep bağı olduğu gibi bırakır (package_left: kept ya da database).
-    embed paketin projesinde bağı kaldırır, katman nesneleriyle projenin kendi katmanı
-    olur (cevabın embedded'ı). leaveOut pakete girmeyecekleri söyler: bir bağ (kaynak-N;
-    katmanın nesneleri paketten çıkar), bir nesnenin kalıcı kimliği (dosyaları
-    kopyalanmaz) ya da xref:<ad> (dış başvurunun kaynağı kopyalanmaz); package_left
-    excluded der, var olmayanı gösteren öğe invalid_input. validate veritabanını okumaz.
-    Klasör bütün yapılır ya da hiç: geçici adla yazılır, her kopya geri okunup
-    SHA-256'sı karşılaştırılır, proje dosyası doğrulanır, sonra tek adımla yerine konur;
-    path var olan ve boş olmayan bir klasörse reddedilir (file_exists). Cevabın
-    resources'ı çizimin ve dış başvurularının kullandığı her yazı stili yüzünü, SHX
-    şekil dosyasını, çizgi tipini, tarama desenini ve baskı profilini nasıl taşıdığıyla
-    söyler: builtIn (KentOS'la gelir), embedded (proje dosyasında), carried (yalnız
-    pakete kopyalanan dış başvuru kaynağında; bu çizimde yok), substituted (yerine başka
-    yüzle çizilir) ya da missing; kimin kullandığı (users) ve nesne sayısıyla; eksik ve
-    yalnız kaynakta olanlar package_resources uyarısıdır, paket.json'a da yazılır.
-    exchange istenince paketin nesneleri açık biçimlerde de devir/ altına yazılır
-    (biçimler boşsa altısı): her dosya teslim edildiği hâliyle KentOS'un okuyucusuyla
-    geri okunur, destek matrisi ve her biçimin denetimi cevabın ve paket.json'un
-    exchange'ine, matrisin Türkçesi devir/devir-raporu.csv'ye yazılır; korunmayan
-    özellikler export_losses uyarısıdır. Proje dosyası kaynaktır. plan yazmadan
-    yazılacak olanı söyler. Çizimi değiştirmez ve geri alma adımı değildir.
+    veri/ altında bağlı resimlerin (dünya dosyalarıyla), bağlı tabloların, dış başvuru
+    kaynaklarının ve eklerin kopyaları; her dosya bir kez, aynı adlılar numaralanarak.
+    Projedeki bağlar kopyalara yazılır: bağlı dosyalar klasöre göre göreli (veri/…).
+    Göreli bağlar from klasöründen okunur. Adres ve yerinde olmayan dosya kopyalanmaz;
+    bağları olduğu gibi kalır, package_left her birini söyler. Parola ve belirteç
+    projede olmadığından pakete girmez. Önceki projelerin bağlı katmanlarının kaynağı
+    kopyalanmaz, bağı olduğu gibi kalır (package_left: kept ya da database). leaveOut
+    pakete girmeyecekleri söyler: bir nesnenin kalıcı kimliği (dosyaları kopyalanmaz) ya
+    da xref:<ad> (dış başvurunun kaynağı kopyalanmaz); package_left excluded der, var
+    olmayanı gösteren öğe invalid_input. Klasör bütün yapılır ya da hiç: geçici adla
+    yazılır, her kopya geri okunup SHA-256'sı karşılaştırılır, proje dosyası doğrulanır,
+    sonra tek adımla yerine konur; path var olan ve boş olmayan bir klasörse reddedilir
+    (file_exists). Cevabın resources'ı çizimin ve dış başvurularının kullandığı her yazı
+    stili yüzünü, SHX şekil dosyasını, çizgi tipini, tarama desenini ve baskı profilini
+    nasıl taşıdığıyla söyler: builtIn (KentOS'la gelir), embedded (proje dosyasında),
+    carried (yalnız pakete kopyalanan dış başvuru kaynağında; bu çizimde yok),
+    substituted (yerine başka yüzle çizilir) ya da missing; kimin kullandığı (users) ve
+    nesne sayısıyla; eksik ve yalnız kaynakta olanlar package_resources uyarısıdır,
+    paket.json'a da yazılır. exchange istenince paketin nesneleri açık biçimlerde de
+    devir/ altına yazılır (biçimler boşsa hepsi: DXF): her dosya teslim edildiği hâliyle
+    KentOS'un okuyucusuyla geri okunur, destek matrisi ve her biçimin denetimi cevabın
+    ve paket.json'un exchange'ine, matrisin Türkçesi devir/devir-raporu.csv'ye yazılır;
+    korunmayan özellikler export_losses uyarısıdır. Proje dosyası kaynaktır. plan
+    yazmadan yazılacak olanı söyler. Çizimi değiştirmez ve geri alma adımı değildir.
     """
     __slots__ = ()
     id = "file.package"
@@ -99,61 +85,44 @@ class _FilePackage(LocalCommand[PackageProject, ProjectPackaged, ProjectPackaged
     ) -> ProjectPackaged:
         """Paketle: Projeyi kullandığı dosyalarla path klasörüne toplar, başka bilgisayarda
         açılsın diye: klasörde proje dosyası (name, yoksa çizimin adı) ve veri/ altında
-        bağlı katmanların GeoPackage'larının, bağlı resim ve rasterlerin (dünya
-        dosyalarıyla), nokta bulutu dosyalarının, bağlı tabloların ve eklerin kopyaları; her
-        dosya bir kez, aynı adlılar numaralanarak. Projedeki bağlar kopyalara yazılır: bağlı
-        dosyalar klasöre göre göreli (veri/…), bağlı katmanın kaynağı kopyası (göreli yolu
-        veri/…, klasör nereye giderse açılışta bulunur). Göreli bağlar from klasöründen
-        okunur. Projenin kendi veri profilleri ve eşlemeleri de (from klasöründeki
-        profiller/<ad>.profil.json ve <ad>.eslem.json) paketteki profiller/ altına bayt bayt
-        kopyalanır, proje dosyasının yanında durduğundan komutlar onları orada bulur;
-        okunamayan dosya kopyalanmaz ve package_left söyler. Adres ve yerinde olmayan dosya
-        kopyalanmaz; bağları olduğu gibi kalır, package_left her birini söyler. Parola ve
-        belirteç projede olmadığından pakete girmez. Bağlı kaynakların yolu seçilir:
-        geopackages (varsayılan copy) ve databases (varsayılan keep) her biri copy, keep ya
-        da embed. copy kaynağı pakete kopyalar: GeoPackage bayt bayt, veritabanı tablosu
-        bağın okuduğu satırlarla (alanla bağlıda yalnız alanınkiler) projenin sisteminde,
-        kalıcı kimlikleriyle bir GeoPackage olarak (veri/<şema>-<tablo>.gpkg; tablo katmanın
-        son eşleşmesinden beri değiştiyse source_changed, ulaşılamazsa source_unreachable);
-        bağ kopyayı gösterir, uzlaştırma tabanı düşer. keep bağı olduğu gibi bırakır
-        (package_left: kept ya da database). embed paketin projesinde bağı kaldırır, katman
-        nesneleriyle projenin kendi katmanı olur (cevabın embedded'ı). leaveOut pakete
-        girmeyecekleri söyler: bir bağ (kaynak-N; katmanın nesneleri paketten çıkar), bir
-        nesnenin kalıcı kimliği (dosyaları kopyalanmaz) ya da xref:<ad> (dış başvurunun
-        kaynağı kopyalanmaz); package_left excluded der, var olmayanı gösteren öğe
-        invalid_input. validate veritabanını okumaz. Klasör bütün yapılır ya da hiç: geçici
-        adla yazılır, her kopya geri okunup SHA-256'sı karşılaştırılır, proje dosyası
-        doğrulanır, sonra tek adımla yerine konur; path var olan ve boş olmayan bir klasörse
-        reddedilir (file_exists). Cevabın resources'ı çizimin ve dış başvurularının
-        kullandığı her yazı stili yüzünü, SHX şekil dosyasını, çizgi tipini, tarama desenini
-        ve baskı profilini nasıl taşıdığıyla söyler: builtIn (KentOS'la gelir), embedded
-        (proje dosyasında), carried (yalnız pakete kopyalanan dış başvuru kaynağında; bu
-        çizimde yok), substituted (yerine başka yüzle çizilir) ya da missing; kimin
-        kullandığı (users) ve nesne sayısıyla; eksik ve yalnız kaynakta olanlar
-        package_resources uyarısıdır, paket.json'a da yazılır. exchange istenince paketin
-        nesneleri açık biçimlerde de devir/ altına yazılır (biçimler boşsa altısı): her
-        dosya teslim edildiği hâliyle KentOS'un okuyucusuyla geri okunur, destek matrisi ve
-        her biçimin denetimi cevabın ve paket.json'un exchange'ine, matrisin Türkçesi
-        devir/devir-raporu.csv'ye yazılır; korunmayan özellikler export_losses uyarısıdır.
-        Proje dosyası kaynaktır. plan yazmadan yazılacak olanı söyler. Çizimi değiştirmez ve
-        geri alma adımı değildir.
+        bağlı resimlerin (dünya dosyalarıyla), bağlı tabloların, dış başvuru kaynaklarının
+        ve eklerin kopyaları; her dosya bir kez, aynı adlılar numaralanarak. Projedeki
+        bağlar kopyalara yazılır: bağlı dosyalar klasöre göre göreli (veri/…). Göreli bağlar
+        from klasöründen okunur. Adres ve yerinde olmayan dosya kopyalanmaz; bağları olduğu
+        gibi kalır, package_left her birini söyler. Parola ve belirteç projede olmadığından
+        pakete girmez. Önceki projelerin bağlı katmanlarının kaynağı kopyalanmaz, bağı
+        olduğu gibi kalır (package_left: kept ya da database). leaveOut pakete
+        girmeyecekleri söyler: bir nesnenin kalıcı kimliği (dosyaları kopyalanmaz) ya da
+        xref:<ad> (dış başvurunun kaynağı kopyalanmaz); package_left excluded der, var
+        olmayanı gösteren öğe invalid_input. Klasör bütün yapılır ya da hiç: geçici adla
+        yazılır, her kopya geri okunup SHA-256'sı karşılaştırılır, proje dosyası doğrulanır,
+        sonra tek adımla yerine konur; path var olan ve boş olmayan bir klasörse reddedilir
+        (file_exists). Cevabın resources'ı çizimin ve dış başvurularının kullandığı her yazı
+        stili yüzünü, SHX şekil dosyasını, çizgi tipini, tarama desenini ve baskı profilini
+        nasıl taşıdığıyla söyler: builtIn (KentOS'la gelir), embedded (proje dosyasında),
+        carried (yalnız pakete kopyalanan dış başvuru kaynağında; bu çizimde yok),
+        substituted (yerine başka yüzle çizilir) ya da missing; kimin kullandığı (users) ve
+        nesne sayısıyla; eksik ve yalnız kaynakta olanlar package_resources uyarısıdır,
+        paket.json'a da yazılır. exchange istenince paketin nesneleri açık biçimlerde de
+        devir/ altına yazılır (biçimler boşsa hepsi: DXF): her dosya teslim edildiği hâliyle
+        KentOS'un okuyucusuyla geri okunur, destek matrisi ve her biçimin denetimi cevabın
+        ve paket.json'un exchange'ine, matrisin Türkçesi devir/devir-raporu.csv'ye yazılır;
+        korunmayan özellikler export_losses uyarısıdır. Proje dosyası kaynaktır. plan
+        yazmadan yazılacak olanı söyler. Çizimi değiştirmez ve geri alma adımı değildir.
 
         Args:
             doc: The drawing it works on.
             path: The folder to make, an absolute path; it must not be there, or be an empty folder.
-            databases: How the bound database tables go (docs/adr/0596 §1): their links kept (none: the default), each table copied
-                into a GeoPackage in `veri/` (only the rows the link reads), or embedded.
+            databases: The bound database tables of an earlier project: only `keep` (or none), as above.
             exchange: The open exchange formats the package delivers its project in (docs/adr/2780), as `file.exchange.matrix` asks
-                them (`formats` empty: all six; `layers`, `tolerance`): each written into `devir/<name>.<extension>`, the
+                them (`formats` empty: every one; `layers`, `tolerance`): each written into `devir/<name>.<extension>`, the
                 matrix and the checks carried. None: no open file.
             from_: The project file's folder, an absolute path: linked files written relative to it are read from there. None:
                 a relative link is not found (the drawing was never saved).
-            geopackages: How the bound GeoPackages go (docs/adr/0596 §1): copied into `veri/` (none: the default), their links kept as
-                they are, or embedded (the link removed, the layer keeps its objects as the project's own).
-            leave_out: What is not to go into the package (docs/adr/0596 §3), each a bound layer's link (`kaynak-N`: the link and the
-                layer's objects are taken out), an object's lasting id (its files are not copied, its links stay) or an
-                external reference (`xref:` and its name: its source is not copied). It comes before `geopackages` and
-                `databases`.
+            geopackages: The bound GeoPackages of an earlier project: their links are kept as they are, so only `keep` (or none) is
+                taken.
+            leave_out: What is not to go into the package (docs/adr/0596 §3), each an object's lasting id (its files are not copied,
+                its links stay) or an external reference (`xref:` and its name: its source is not copied).
             name: The project file's name in it (`.kcad` added when missing); none: the drawing's name.
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).

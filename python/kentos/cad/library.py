@@ -63,7 +63,6 @@ class _LibraryEdit(LocalCommand[LibraryEdit, LibraryEdited, LibraryEdited]):
         item: Any | Unset = UNSET,
         items: Sequence[Any] | None | Unset = UNSET,
         kstil: str | None | Unset = UNSET,
-        layer: str | None | Unset = UNSET,
         name: str | None | Unset = UNSET,
         new_id: str | None | Unset = UNSET,
         patch: Any | Unset = UNSET,
@@ -98,7 +97,6 @@ class _LibraryEdit(LocalCommand[LibraryEdit, LibraryEdited, LibraryEdited]):
             item: `create`: the item as the library keeps it (`id`, `kind`, `name`, `path`, the kind's fields).
             items: `replace`: every item of the project's library, in order.
             kstil: `import`: a `.kstil` file's text.
-            layer: `assign`: the layer whose single symbol it becomes.
             name: `rename`, `duplicate`: the name.
             new_id: `duplicate`: the copy's id.
             patch: `update`: the fields to set; null takes one away.
@@ -126,7 +124,6 @@ class _LibraryEdit(LocalCommand[LibraryEdit, LibraryEdited, LibraryEdited]):
             item=item,
             items=_opt(items, lambda x: list(x)),
             kstil=kstil,
-            layer=layer,
             name=name,
             new_id=new_id,
             patch=patch,
@@ -148,7 +145,6 @@ class _LibraryEdit(LocalCommand[LibraryEdit, LibraryEdited, LibraryEdited]):
         item: Any | Unset = UNSET,
         items: Sequence[Any] | None | Unset = UNSET,
         kstil: str | None | Unset = UNSET,
-        layer: str | None | Unset = UNSET,
         name: str | None | Unset = UNSET,
         new_id: str | None | Unset = UNSET,
         patch: Any | Unset = UNSET,
@@ -168,7 +164,6 @@ class _LibraryEdit(LocalCommand[LibraryEdit, LibraryEdited, LibraryEdited]):
             item=item,
             items=_opt(items, lambda x: list(x)),
             kstil=kstil,
-            layer=layer,
             name=name,
             new_id=new_id,
             patch=patch,
@@ -190,7 +185,6 @@ class _LibraryEdit(LocalCommand[LibraryEdit, LibraryEdited, LibraryEdited]):
         item: Any | Unset = UNSET,
         items: Sequence[Any] | None | Unset = UNSET,
         kstil: str | None | Unset = UNSET,
-        layer: str | None | Unset = UNSET,
         name: str | None | Unset = UNSET,
         new_id: str | None | Unset = UNSET,
         patch: Any | Unset = UNSET,
@@ -210,7 +204,6 @@ class _LibraryEdit(LocalCommand[LibraryEdit, LibraryEdited, LibraryEdited]):
             item=item,
             items=_opt(items, lambda x: list(x)),
             kstil=kstil,
-            layer=layer,
             name=name,
             new_id=new_id,
             patch=patch,
@@ -232,7 +225,6 @@ class _LibraryEdit(LocalCommand[LibraryEdit, LibraryEdited, LibraryEdited]):
         item: Any | Unset = UNSET,
         items: Sequence[Any] | None | Unset = UNSET,
         kstil: str | None | Unset = UNSET,
-        layer: str | None | Unset = UNSET,
         name: str | None | Unset = UNSET,
         new_id: str | None | Unset = UNSET,
         patch: Any | Unset = UNSET,
@@ -257,7 +249,6 @@ class _LibraryEdit(LocalCommand[LibraryEdit, LibraryEdited, LibraryEdited]):
             item=item,
             items=_opt(items, lambda x: list(x)),
             kstil=kstil,
-            layer=layer,
             name=name,
             new_id=new_id,
             patch=patch,

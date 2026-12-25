@@ -1,4 +1,4 @@
-//! The semantic commands of tags and schedules (docs/adr/0344 §4, plan/cad.md `CAD-ARCH-20`–`22`, `39`): tags put on
+//! The semantic commands of tags and schedules (docs/adr/0344 §4): tags put on
 //! objects (`cad.tags.create`), the tags and numbers checked (`cad.tags.check`, read-only), a schedule placed
 //! (`cad.schedules.create`) and edited (`cad.schedules.edit`: a cell written to its objects, or its spec changed). Each
 //! that writes is one undo step.

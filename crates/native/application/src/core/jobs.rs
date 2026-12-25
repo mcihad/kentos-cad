@@ -79,7 +79,7 @@ impl Progress {
 
     /// The progress as a sink a running tool reports to from its own thread (an extension's Python tool's
     /// `ctx.progress`, docs/adr/8057 §27): the same counters and span as [`Progress::set`].
-    pub fn sink(&self) -> crate::processing_host::ProgressSink {
+    pub fn sink(&self) -> Arc<dyn Fn(u64, u64) + Send + Sync> {
         let (done, total, range) = (Arc::clone(&self.done), Arc::clone(&self.total), self.range);
         Arc::new(move |d, t| store(&done, &total, range, d, t))
     }

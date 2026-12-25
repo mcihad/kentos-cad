@@ -193,7 +193,7 @@ impl App {
             .empty(if !panel.text.trim().is_empty() && !rows.asks {
                 texts::NO_FIELDS.to_owned()
             } else if panel.text.trim().is_empty() {
-                format.axes_text(texts::NO_QUERY)
+                texts::NO_QUERY.to_owned()
             } else if rows.index.records.is_empty() {
                 texts::NO_DATA.to_owned()
             } else {
@@ -217,13 +217,9 @@ impl App {
         let panel = &self.cad.search;
         let some = !self.selection.is_empty();
         // The words: as wide as their place, the box's own width ran under Katman.
-        // The coordinate order is the open drawing's type's (Y,X, X,Y in a CAD project).
-        let format = self.format();
-        let words = SearchBox::new(
-            panel.text.clone(),
-            format.axes_text(texts::PLACEHOLDER),
-            |t| msg(Event::Text(t)),
-        )
+        let words = SearchBox::new(panel.text.clone(), texts::PLACEHOLDER, |t| {
+            msg(Event::Text(t))
+        })
         .id(iced::widget::Id::new(SEARCH_FIELD))
         .on_enter(msg(Event::Submit))
         .fill();
@@ -254,7 +250,7 @@ impl App {
         let first = row![
             container(tip(
                 words,
-                Tip::new(texts::SEARCH).body(format.axes_text(texts::SEARCH_HINT)),
+                Tip::new(texts::SEARCH).body(texts::SEARCH_HINT),
                 iced::widget::tooltip::Position::Top,
             ))
             .width(Length::Fixed(typography::scaled(250.0))),

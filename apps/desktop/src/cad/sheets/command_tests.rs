@@ -2,10 +2,9 @@
 //! Karelaj, each as the designer's own message; while no sheet is in front it is off, Komut ara says what to do, and
 //! each module's program offers them, Atlas only where maps are.
 
-use kentos_launch::Module;
 use kentos_sheet::kinds::ItemKind;
-use kentos_sheet_ui::Message as Sheet;
 use kentos_sheet_ui::questions::QuestionsMessage;
+use kentos_sheet_ui::{Message as Sheet, StageEvent, Tool};
 
 use super::COMMANDS;
 use crate::app::{App, Message};
@@ -42,10 +41,51 @@ fn run(app: &mut App, id: &'static str) {
     let _ = app.update(Message::Run(id));
 }
 
+/// A legend put on the paper with the designer's own tool.
+pub(super) fn put_legend(app: &mut App) {
+    let _ = app.update(Message::Sheet(Sheet::Tool(Tool::Add {
+        tool: "legend".to_owned(),
+        preset: None,
+    })));
+    let at = [60.0, 60.0];
+    let size = iced::Size::new(1000.0, 800.0);
+    for event in [
+        StageEvent::Press {
+            at,
+            px: iced::Point::new(300.0, 300.0),
+            size,
+            shift: false,
+            ctrl: false,
+            alt: false,
+        },
+        StageEvent::Release {
+            at,
+            shift: false,
+            ctrl: false,
+            alt: false,
+        },
+    ] {
+        let _ = app.update(Message::Sheet(Sheet::Stage(event)));
+    }
+}
+
 /// The chosen items, all of the sheet's that are not locked and in no group (Ctrl+A's).
 fn choose_all(app: &mut App) -> usize {
     run(app, "sheet.selectAll");
     app.sheets.selection().len()
+}
+
+/// Of the chosen items, those that are no group.
+fn choose_single(app: &mut App) {
+    let single: Vec<String> = app.sheets.open_sheet().map_or_else(Vec::new, |s| {
+        s.items
+            .iter()
+            .filter(|i| !i.is_group() && app.sheets.selection().contains(&i.id))
+            .map(|i| i.id.clone())
+            .collect()
+    });
+    assert!(single.len() >= 2, "{single:?}");
+    let _ = app.update(Message::Sheet(Sheet::Select(single)));
 }
 
 /// Every sheet command of the catalog runs on the desktop but those the designer cannot do yet (Karelaj); the ones
@@ -151,11 +191,12 @@ fn each_command_is_the_designer_s_own_message() {
         assert_eq!(app.why_disabled(id).as_deref(), Some(why), "{id}");
         assert!(!app.available(id), "{id}");
     }
+    // The template's free items twice over, and a legend of another width: three are needed to space them evenly.
+    choose_all(&mut app);
+    run(&mut app, "sheet.duplicateItems");
+    put_legend(&mut app);
     let chosen = choose_all(&mut app);
-    assert!(
-        chosen >= 3,
-        "the template's sheet has several free items: {chosen}"
-    );
+    assert!(chosen >= 3, "several free items: {chosen}");
 
     for (id, step) in [
         ("sheet.align.left", "Hizala"),
@@ -164,15 +205,21 @@ fn each_command_is_the_designer_s_own_message() {
         ("sheet.matchSize.width", "Aynı boy"),
         ("sheet.order.front", "Öne getir"),
     ] {
+        // A group keeps its own size: the sizes are matched among the single items.
+        if id == "sheet.matchSize.width" {
+            choose_single(&mut app);
+        }
         run(&mut app, id);
-        let label = app.sheets.undo_label().unwrap_or_default().to_owned();
-        assert!(label.starts_with(step), "{id}: {label}");
         assert!(
             app.sheets.error().is_none(),
             "{id}: {:?}",
             app.sheets.error()
         );
+        let label = app.sheets.undo_label().unwrap_or_default().to_owned();
+        assert!(label.starts_with(step), "{id}: {label}");
     }
+
+    choose_all(&mut app);
 
     // Gizle ya da göster, Kilitle ya da aç: every chosen item, one step each way.
     let flags = |app: &App, lock: bool| -> Vec<bool> {
@@ -202,8 +249,10 @@ fn each_command_is_the_designer_s_own_message() {
     assert!(flags(&app, true).iter().all(|l| !*l));
 
     // Grupla and Grubu çöz; Çoğalt and Sil.
+    choose_single(&mut app);
     let before = count(&app);
     run(&mut app, "sheet.group");
+    assert_eq!(app.sheets.error(), None);
     assert_eq!(count(&app), before + 1, "a group item");
     assert!(app.available("sheet.ungroup"));
     run(&mut app, "sheet.ungroup");
@@ -218,6 +267,7 @@ fn each_command_is_the_designer_s_own_message() {
     )));
     assert!(app.available("sheet.renameItem"));
     run(&mut app, "sheet.duplicateItems");
+    assert_eq!(app.sheets.error(), None);
     assert_eq!(count(&app), before + 1);
     run(&mut app, "sheet.deleteItems");
     assert_eq!(count(&app), before);
@@ -369,33 +419,6 @@ fn komut_ara_runs_a_sheet_command_or_says_why_it_is_off() {
             .unwrap_or_default()
             .starts_with("Hizala")
     );
-}
-
-/// The modules' decision: every module's program has sheets (its Çıktı › Pafta) and offers the designer's commands;
-/// Atlas, a page for each object of a coverage layer, is KentOS Harita's and KentOS GIS's.
-#[test]
-fn each_module_offers_the_sheet_commands_and_atlas_where_maps_are() {
-    for module in Module::ALL {
-        for id in COMMANDS {
-            let atlas = *id == "sheet.atlas";
-            let expected = !atlas || matches!(module, Module::Map | Module::Gis);
-            assert_eq!(
-                catalog().module_has(module, id),
-                expected,
-                "{module:?} {id}"
-            );
-        }
-        assert!(
-            catalog().module_has(module, "sheet.new"),
-            "{module:?} makes sheets"
-        );
-    }
-    let (mut app, _) = App::boot(None);
-    app.program = Some(Module::Architecture);
-    let why = app
-        .why_disabled("sheet.atlas")
-        .expect("not KentOS Mimari's");
-    assert!(why.contains("Harita") && why.contains("GIS"), "{why}");
 }
 
 /// Pictures for the owner: Komut ara offering Sola hizala with a sheet in front, and the paper's Yakınlaştır dimmed

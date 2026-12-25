@@ -1,4 +1,4 @@
-//! The building's elements, grids, rooms, the künye and the standard properties in IFC (arch_ifc.rs holds their helpers; plan/bakim.md BK-40.)
+//! The building's elements, grids, rooms, the künye and the standard properties in IFC (arch_ifc.rs holds their helpers.)
 
 use super::*;
 
@@ -759,7 +759,8 @@ fn the_grids_are_one_rectangular_ifc_grid_and_one_direction_alone_is_left_out() 
 /// on the section building are an IfcTransportElement ELEVATOR (its rated capacity from its KISI and YUK attributes), an
 /// IfcSanitaryTerminal WASHHANDBASIN, an IfcFurniture TABLE and an IfcFurniture USERDEFINED named for its block; each a
 /// box over its drawn outline from its floor up its card's height (the lift's 1.20 × 1.50 m cabin drawn with its walls,
-/// doors and counterweight: x 0.17 to 1.43, y 0.015 (the landing door's face) to 1.96 (the counterweight's back)); the Kot işareti, no building element, is none. The section model has their
+/// doors and counterweight: x 0.17 to 1.43, y 0.015 (the landing door's face) to 1.96 (the counterweight's back)); the
+/// Kot işareti, no building element, is none. The section model has their
 /// boxes on Tefriş's and Asansör's layers. The file writes the kilogram and the lift's capacity.
 #[test]
 fn the_library_s_fixtures_are_their_ifc_classes_with_their_bodies() {

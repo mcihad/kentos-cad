@@ -13,8 +13,6 @@ use std::borrow::Cow;
 use std::sync::Mutex;
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 /// The most letters a folder family's name may have.
 pub const MAX_FONT_FAMILY: usize = 64;
@@ -79,8 +77,6 @@ fn intern(name: &str) -> Option<&'static str> {
 /// The drawing's typeface: one of KentOS's own faces or a family from a fonts folder (module docs). Ordered as the
 /// contract numbers the own faces, the folder families after them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
-#[cfg_attr(feature = "ts", derive(TS))]
-#[cfg_attr(feature = "ts", ts(type = "string"))]
 pub enum DrawingFont {
     Barlow,
     Arimo,

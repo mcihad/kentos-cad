@@ -23,7 +23,6 @@ use kentos_commands::{
     ALIASES_SETTING, SHORTCUTS_SETTING, alias_entries, normalize_alias, normalize_chord,
     reserved_key, shortcut_entries,
 };
-use kentos_launch::Module;
 use serde_json::Value;
 
 use crate::app::{App, fold};
@@ -326,7 +325,7 @@ impl Keymap {
     }
 }
 
-/// Why a typed name is KentOS's or a module program's (a command's own name, title or key; a module's names),
+/// Why a typed name is KentOS's (a command's own name, title or key; the program's names),
 /// none when it is free.
 fn kentos_name(kept: &str) -> Option<String> {
     if let Some(id) = crate::alias_profile::kentos_meaning(kept) {
@@ -335,16 +334,13 @@ fn kentos_name(kept: &str) -> Option<String> {
             "“{kept}” KentOS'ta {title} komutunun adı; başka bir ad seçin."
         ));
     }
-    Module::ALL.into_iter().find_map(|m| {
-        let name = crate::module_names::of(m)?.find(kept)?;
-        let title = catalog()
-            .get(name.command)
-            .map_or(name.command, |c| c.title);
-        Some(format!(
-            "“{kept}” {} {title} komutunun adı; başka bir ad seçin.",
-            m.in_program()
-        ))
-    })
+    let name = crate::module_names::names().find(kept)?;
+    let title = catalog()
+        .get(name.command)
+        .map_or(name.command, |c| c.title);
+    Some(format!(
+        "“{kept}” KentOS'ta {title} komutunun adı; başka bir ad seçin."
+    ))
 }
 
 // ── The keymap in use ─────────────────────────────────────────────────────────────────────────────────────────────

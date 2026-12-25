@@ -13,11 +13,11 @@ Resimler Git'e eklenmez; `.run/shots/` ya da `.run/gui-evidence/` altına yazıl
 - **Bir pencerenin kendi resimleri:** o pencerenin `#[ignore]`'lu `screens` sınaması. Bul:
   `git grep -n 'fn screens' -- apps/<paket>/src | grep <pencere>`. Koş:
   `scripts/dev/svc.sh heavy cargo test -p <paket> --lib -j 10 -- <modül>::screens --ignored --nocapture`
-  (`kentos-desktop`, modül pencereleri `kentos-desktop-arch|map|road|cbs`). Çıktıdaki `.png` satırları resimlerdir.
+  (`kentos-desktop`, Mimari'nin pencereleri `kentos-desktop-arch`). Çıktıdaki `.png` satırları resimlerdir.
 - **Araçlar ve sahneler:** `tools_screens` tek sınamadır; yalnız istenen sahneler `KENTOS_SHOTS_ONLY=ad1,ad2`
   (adlar `apps/desktop/src/tests/*_scenes.rs`'tedir). Çıktı `.run/shots/arac-<ad>-<genişlik>.png`.
 - **Başlangıç ve Hakkında:** `brand_tests` (`.run/gui-evidence/logo-boyutlari/`).
-- **Programlar arası (yüzey matrisi, katman menüsü):** `cargo test -p kentos-cad`'in resim sınamaları.
+- **Programın bütünü:** `cargo test -p kentos-cad`'in resim sınamaları.
 
 ## Bakma
 

@@ -147,7 +147,7 @@ fn two_sheets_with_turkish_titles_pass_the_glyph_check_and_print_as_two_pages() 
     assert_eq!(pages, 2, "one page a sheet");
 }
 
-/// The legend of a new sheet carries the shown layers alone, by their names: the sample drawing's Çizim is hidden,
+/// A legend put on a new sheet carries the shown layers alone, by their names: the sample drawing's Çizim is hidden,
 /// Parsel and Bina are shown.
 #[test]
 fn the_legend_carries_the_shown_layers_by_name() {
@@ -155,6 +155,8 @@ fn the_legend_carries_the_shown_layers_by_name() {
     let _ = app.update(Message::Sheet(Sheet::NewSheet));
     ask(&mut app, QuestionsMessage::Extent(Extent::Drawing));
     ask(&mut app, QuestionsMessage::Make);
+    // The architectural template has no legend: the designer's own tool puts one on the paper.
+    super::command_tests::put_legend(&mut app);
     let legend = |app: &App| -> Vec<(String, String)> {
         app.sheets
             .data()

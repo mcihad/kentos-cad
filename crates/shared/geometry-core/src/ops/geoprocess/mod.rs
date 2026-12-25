@@ -13,7 +13,6 @@
 pub mod buffer;
 pub mod calls;
 pub mod clip;
-pub mod reproject;
 pub mod validity;
 
 use crate::coords::Coords;

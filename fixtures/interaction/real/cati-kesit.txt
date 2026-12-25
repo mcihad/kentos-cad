@@ -1,4 +1,4 @@
-# M44 2. bölüm (docs/adr/8044 §5), on fixtures/arch/v1/facade-building.kcad ("Görünüş binası", --modul mimari): 1. kat
+# M44 2. bölüm (docs/adr/8044 §5), on fixtures/arch/v1/facade-building.kcad ("Görünüş binası"): 1. kat
 # active, Çatı by Binadan near the south wall (Kot farkı empty: its underside on +6.00 at the walls' outer faces), Kesit
 # çıkar on B-B's line inside the building (its bubble is not its line), placed right of the plan and everything fitted:
 # the section's roof bands hatched as wood, "%33" over each, "+6.00 Saçak" and "+7.78 Mahya" at the left, the heights at

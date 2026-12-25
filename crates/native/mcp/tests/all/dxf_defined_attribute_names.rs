@@ -1,4 +1,4 @@
-//! Tanımlı özniteliğin boşluklu etiketinin geri adı through a real AI host (plan/map-cad.md MAP-17, docs/adr/4800): a
+//! Tanımlı özniteliğin boşluklu etiketinin geri adı through a real AI host (docs/adr/4800): a
 //! block whose attribute definition is named “Kol boyu”, inserted with its value, written by `file.export.dxf`. The
 //! ATTDEF and the ATTRIB go out as “Kol_boyu”, the ATTDEF holding the name in KentOS's data, and the report says the
 //! name comes back; the file opened again has the definition's tag and the insert's value under “Kol boyu”.
@@ -17,7 +17,7 @@ fn a_definition_named_with_a_space_comes_back_by_its_name() {
     let dir = std::env::temp_dir().join(format!("kentos-dxf-defined-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let mut server = Server::new();
-    let new = ok(&mut server, "drawing.new", json!({"workspace": "cad"}));
+    let new = ok(&mut server, "drawing.new", json!({}));
     let (drawing, layer) = (
         new["drawing"].clone(),
         new["summary"]["activeLayer"].clone(),

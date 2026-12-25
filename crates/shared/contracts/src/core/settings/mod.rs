@@ -10,8 +10,7 @@
 //! - the schema ([`settings_schema`]), validation ([`SettingDescriptor::validate`],
 //!   [`check_write`]), resolution ([`resolve`]) and the stored document
 //!   ([`SettingsFile`]) are data and pure functions, with no storage;
-//! - where a host keeps its layers (the browser's localStorage, the desktop's
-//!   file), migrations from its older stores and what it can do (the GPU's
+//! - where a host keeps its layers (the desktop's file), migrations from its older stores and what it can do (the GPU's
 //!   sample counts) are the host's (docs/adr/0023).
 //!
 //! `cargo test -p kentos-contracts` compares the schema with
@@ -58,7 +57,7 @@ pub enum SettingScope {
     User,
     /// This device only (the GPU, the window); a project never carries it to another device.
     Device,
-    /// Saved with the project (`.kcad`, cloud revision); no preference overrides it.
+    /// Saved with the project (`.kcad`); no preference overrides it.
     Project,
     /// Until the app closes; never saved.
     Session,
@@ -382,7 +381,7 @@ pub enum ResolveReason {
     OrganizationLocked,
     /// The policy bounds the value.
     OrganizationLimit,
-    /// The device cannot use the value (8× MSAA where it has 4×, WebGPU in a browser without it).
+    /// The device cannot use the value (8× MSAA where it has 4×).
     DeviceUnsupported,
     /// The device refused the value when it was applied; the last working one is in use.
     DeviceFailed,

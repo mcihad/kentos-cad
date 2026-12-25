@@ -1,6 +1,6 @@
 # Büyük karma 2B çizim: kaydırırken tutulan resmin taşınması (6 Kasım 2026)
 
-`plan/cad-advanced.md` CAD-ADV-19, [ADR 1067](../adr/1067-moved-picture-while-panning.md). Ölçüm düzeni ve veri seti ADR
+`plan/cad-advanced.md` CAD-ADV-19, [ADR 1067](../adr/render.md). Ölçüm düzeni ve veri seti ADR
 1062'ninkidir. Ham veri: [önce](large-desktop-adr1067-once-2026-11-06.json) (`origin/main` `483a4cc09` ikilisi),
 [sonra](large-desktop-adr1067-sonra-2026-11-06.json) (bu dalın ikilisi). İkisi aynı makinede arka arkaya, aynı sabit izle,
 ikisi de sembol tablosu korunarak derlendi (kod aynı); tablolar `scripts/perf/large_report.py` ile üretildi, elle sayı

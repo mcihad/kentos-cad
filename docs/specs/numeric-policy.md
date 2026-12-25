@@ -10,7 +10,7 @@ Kaynaklar:
 - ADR 9403 (sayısal temel: doğru yuvarlanan işlevler);
 - [kcad-v2.md](kcad-v2.md).
 
-Bu belge onları birbirine bağlar. Kural değiştiren her iş buraya da yazılır (plan/cad.md `CAD-DATA-24`).
+Bu belge onları birbirine bağlar. Kural değiştiren her iş buraya da yazılır.
 
 ## 1. Dört tür sayı
 
@@ -119,7 +119,7 @@ başvuruyla (aynı tanım) toleranssız, bit bit karşılaştırılır.
   `scripts/fixtures/numeric_hypot.py`).
 - **Saklanan çıktılar** (ürünün kendi yanıtının dondurulduğu dosyalar): bir kural bilerek değişince yeniden yazılmadan
   önce farkları okunur (`scripts/fixtures/ulp_diff.py`): sayı dışında hiçbir şey değişmemiş ve hiçbir sayı sınırdan
-  uzağa gitmemiş olmalıdır. Kaydedicisi kalmamış dosyalar (web'in kaydettikleri) sınamanın yazdığı yamalarla yerinde
+  uzağa gitmemiş olmalıdır. Kaydedicisi kalmamış dosyalar (kaldırılan web uygulamasının kaydettikleri) sınamanın yazdığı yamalarla yerinde
   güncellenir (`KENTOS_WRITE_FROZEN=<klasör>`, sonra `ulp_diff.py --apply`); araç sayı dışı farkı ve sınırı aşan sayıyı
   reddeder. Bağımsız başvurudan gelen beklenen değer bu yolla değiştirilmez.
 - Küçük ayrıntı ve büyük koordinat birlikte sınanır (`CAD-DATA-25`):

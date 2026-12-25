@@ -1,8 +1,7 @@
-//! `extension.blueprint` (plan/eklenti.md ADIM 21; docs/adr/8057 §19): a new extension's working folder, valid by
+//! `extension.blueprint` (docs/adr/8057 §19): a new extension's working folder, valid by
 //! construction (`verify` passes it without a problem or a warning), with one small example of each contribution
-//! asked for: a command that reads the layers, an İşlemler tool with its descriptor and an example, an audit rule with
-//! a fix and its examples (`kentos kek test` runs both, §48, §75), an expression function, a map tool, a layer schema,
-//! a panel and a portable form bound to the schema's layer (§112). An agent or a person grows it from there.
+//! asked for: a command that reads the layers, an audit rule with a fix and its examples (`kentos kek test` runs them,
+//! §75), a map tool and a panel. An agent or a person grows it from there.
 //!
 //! KentOS gives the files; the caller writes them (an agent's read-only tool writes nothing). The Python project has
 //! no dependency and its lock is uv's own for that (uv 0.11): adding a library is `uv add` in the folder, which writes
@@ -34,45 +33,29 @@ pub struct Ask {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Contribution {
     Command,
-    Processing,
     Audit,
-    Expression,
     MapTool,
-    /// A layer schema (`schema.json`, docs/adr/8057 §23) and the command that sets it up on the drawing.
-    Schema,
     /// A panel (`ui/nesne-ara.panel.json`, docs/adr/8057 §24) whose button runs a search command.
     Panel,
-    /// A portable form (`forms/alan.kform`, docs/adr/8057 §112) the schema's layer opens its objects with: the layer's
-    /// fields, its list of values from the schema's domain. Asked alone, it brings the schema.
-    Form,
 }
 
 impl Contribution {
-    /// Its name in an agent's call (`command`, `processing`, `audit`, `expression`, `mapTool`, `schema`, `panel`,
-    /// `form`).
+    /// Its name in an agent's call (`command`, `audit`, `mapTool`, `panel`).
     pub fn parse(name: &str) -> Option<Contribution> {
         match name {
             "command" => Some(Contribution::Command),
-            "processing" => Some(Contribution::Processing),
             "audit" => Some(Contribution::Audit),
-            "expression" => Some(Contribution::Expression),
             "mapTool" => Some(Contribution::MapTool),
-            "schema" => Some(Contribution::Schema),
             "panel" => Some(Contribution::Panel),
-            "form" => Some(Contribution::Form),
             _ => None,
         }
     }
 
-    pub const ALL: [Contribution; 8] = [
+    pub const ALL: [Contribution; 4] = [
         Contribution::Command,
-        Contribution::Processing,
         Contribution::Audit,
-        Contribution::Expression,
         Contribution::MapTool,
-        Contribution::Schema,
         Contribution::Panel,
-        Contribution::Form,
     ];
 }
 
@@ -93,16 +76,10 @@ pub fn blueprint(ask: &Ask) -> Result<BTreeMap<String, String>, String> {
         return Err("Özet boş olamaz ve en çok 200 karakterdir (tek cümle).".to_owned());
     }
     let mut asked = ask.contributions.clone();
-    // A form opens the schema's layer's objects: it brings the schema.
-    if asked.contains(&Contribution::Form) {
-        asked.push(Contribution::Schema);
-    }
     asked.sort();
     asked.dedup();
     if asked.is_empty() {
-        return Err(
-            "En az bir katkı seçin: command, processing, audit, expression, mapTool, schema, panel, form.".to_owned(),
-        );
+        return Err("En az bir katkı seçin: command, audit, mapTool, panel.".to_owned());
     }
     let last = ask.id.rsplit('.').next().unwrap_or("eklenti");
     let package = last.replace('-', "_");
@@ -115,9 +92,6 @@ pub fn blueprint(ask: &Ask) -> Result<BTreeMap<String, String>, String> {
     let mut commands = Vec::new();
     let mut python = vec![HEADER.replace("{NAME}", name)];
     let mut files = BTreeMap::new();
-    let schema = has(Contribution::Schema);
-    // The schema's layer: its id in the drawing, what the map tool draws into when there is one.
-    let layer = format!("{package}_alan");
     if has(Contribution::Command) {
         commands.push(
             json!({ "id": "katman-listesi", "title": "Katman listesi", "handler": format!("{package}.logic:katman_listesi") }),
@@ -128,63 +102,6 @@ pub fn blueprint(ask: &Ask) -> Result<BTreeMap<String, String>, String> {
             json!({ "command": "katman-listesi", "size": "large", "icon": "assets/eklenti.svg" }),
         );
         python.push(COMMAND.to_owned());
-    }
-    if has(Contribution::Processing) {
-        entrypoints.insert(
-            "processing".into(),
-            json!([{ "id": "alan-ozeti", "descriptor": "tools/alan-ozeti.tool.json", "handler": format!("{package}.logic:alan_ozeti") }]),
-        );
-        capabilities.push(
-            json!({ "id": "processing.provider", "scope": "plugin-owned",
-                                  "reason": "Alan özetini İşlemler'e ekler." }),
-        );
-        items.push(json!({ "processing": "alan-ozeti", "label": "Alan özeti", "size": "large", "icon": "assets/eklenti.svg" }));
-        let descriptor = json!({
-            "format": "kentos.processingTool",
-            "schemaVersion": 1,
-            "id": "alan-ozeti",
-            "version": "0.1.0",
-            "label": "Alan özeti",
-            "description": "Seçilen kapalı alanların sayısını ve toplam alanını verir.",
-            "modelDescription": "Kapalı alanların (parsel, yapı, ada …) sayısını ve toplam alanını m² olarak öğrenmek \
-                                 için kullanın. alanlar: kapalı alanlar. Tablo (her alanın sırası ve alanı) ve toplam \
-                                 döner; çizime bir şey yazmaz.",
-            "keywords": ["alan", "özet"],
-            "parameters": [{
-                "name": "alanlar",
-                "label": "Alanlar",
-                "type": "features",
-                "kinds": ["polygon"],
-                "scopes": ["layer", "selection", "visible", "all"],
-                "description": "Alanı toplanacak kapalı alanlar."
-            }],
-            "outputs": [
-                { "name": "tablo", "label": "Alan tablosu", "type": "table" },
-                { "name": "toplam", "label": "Toplam alan (m²)", "type": "number" }
-            ],
-            "feedback": { "progress": true, "cancel": true },
-            // On the desktop and in the headless hosts (MCP, Python) alike (docs/adr/8057 §70).
-            "capabilities": { "runtimes": ["desktop-python", "headless-python"] },
-            // What it gives on objects of its own (docs/adr/8057 §48): Örnekleri çalıştır and kentos kek test check it.
-            "examples": [{
-                "title": "İki kare alan",
-                "features": [
-                    { "layer": "alan", "geometry": { "type": "Polygon",
-                      "coordinates": [[[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0], [0.0, 0.0]]] } },
-                    { "layer": "alan", "geometry": { "type": "Polygon",
-                      "coordinates": [[[20.0, 0.0], [40.0, 0.0], [40.0, 20.0], [20.0, 20.0], [20.0, 0.0]]] } }
-                ],
-                "params": { "alanlar": { "scope": "layer", "layerId": "alan" } },
-                "expect": { "outputs": { "toplam": 500.0 }, "summary": "2 alan" }
-            }]
-        });
-        let mut descriptor = descriptor;
-        // With a schema, the tool opens on the extension's own layer (not the active one).
-        if schema {
-            descriptor["parameters"][0]["default"] = json!({ "scope": "layer", "layerId": layer });
-        }
-        files.insert("tools/alan-ozeti.tool.json".to_owned(), pretty(&descriptor));
-        python.push(PROCESSING.to_owned());
     }
     if has(Contribution::Audit) {
         entrypoints.insert(
@@ -212,60 +129,6 @@ pub fn blueprint(ask: &Ask) -> Result<BTreeMap<String, String>, String> {
                                   "reason": "Adı olmayan nesneleri bulur ve ad yazan bir düzeltme önerir." }));
         items.push(json!({ "audit": "adsiz", "size": "large", "icon": "assets/eklenti.svg" }));
         python.push(AUDIT.to_owned());
-    }
-    if has(Contribution::Expression) {
-        entrypoints.insert(
-            "expressions".into(),
-            json!([{ "id": "buyuk-harf", "title": "Türkçe büyük harf", "handler": format!("{package}.logic:buyuk_harf"),
-                     // A call and its value (docs/adr/8057 §78): kentos kek test runs them.
-                     "examples": [{ "args": ["istanbul"], "expect": "İSTANBUL" },
-                                  { "args": ["ılık"], "expect": "ILIK" },
-                                  { "args": [null], "expect": null }] }]),
-        );
-        capabilities.push(
-            json!({ "id": "expression.provider", "scope": "plugin-owned",
-                                  "reason": "İfadelere Türkçe büyük harf işlevini ekler." }),
-        );
-        python.push(EXPRESSION.replace("{ID}", &ask.id));
-    }
-    if schema {
-        // The layers it needs, set up by its own command (docs/adr/8057 §23).
-        commands.push(
-            json!({ "id": "katmanlari-kur", "title": "Katmanları kur", "handler": format!("{package}.logic:katmanlari_kur") }),
-        );
-        items.push(json!({ "command": "katmanlari-kur", "size": "large", "icon": "layer-add" }));
-        let layer_schema = json!({
-            "format": crate::layer_schema::FORMAT,
-            "version": crate::layer_schema::VERSION,
-            "group": { "id": package, "name": name },
-            "domains": [{
-                "id": format!("{package}_durum"),
-                "name": "Durum",
-                "kind": "text",
-                "values": [{ "code": "ETKIN", "label": "Etkin" }, { "code": "KAPALI", "label": "Kapalı" }]
-            }],
-            "layers": [{
-                "name": layer,
-                "title": format!("{name} alanı"),
-                "geometry": "area",
-                "fields": [
-                    { "name": "ad", "kind": "text", "alias": "Ad" },
-                    { "name": "durum", "kind": "text", "alias": "Durum", "domain": format!("{package}_durum") }
-                ]
-            }]
-        });
-        let mut layer_schema = layer_schema;
-        if has(Contribution::Form) {
-            // The layer opens its objects with the form; installing binds it to the layer by its name.
-            layer_schema["layers"][0]["form"] = json!(FORM_FILE);
-            entrypoints.insert(
-                "forms".into(),
-                json!([{ "id": "alan", "definition": FORM_FILE }]),
-            );
-            files.insert(FORM_FILE.to_owned(), pretty(&form_package(name, &package)));
-        }
-        files.insert("schema.json".to_owned(), pretty(&layer_schema));
-        python.push(SCHEMA.to_owned());
     }
     let panel = has(Contribution::Panel);
     if panel {
@@ -304,40 +167,27 @@ pub fn blueprint(ask: &Ask) -> Result<BTreeMap<String, String>, String> {
     }
     let map_tool = has(Contribution::MapTool);
     if map_tool {
-        // With a schema, the tool draws an area into the schema's layer; without one, a point into the template's.
-        let (id, title, capture, function) = if schema {
-            ("alan-ciz", "Alan çiz", "rectangle", "alan_ciz")
-        } else {
-            ("isaret-koy", "İşaret koy", "point", "isaret_koy")
-        };
         entrypoints.insert(
             "mapTools".into(),
-            json!([{ "id": id, "title": title, "capture": capture, "handler": format!("{package}.logic:{function}") }]),
+            json!([{ "id": "isaret-koy", "title": "İşaret koy", "capture": "point", "handler": format!("{package}.logic:isaret_koy") }]),
         );
         capabilities.push(json!({ "id": "mapTool", "scope": "plugin-owned",
-                                  "reason": format!("Haritaya “{title}” aracını ekler.") }));
-        items.push(json!({ "mapTool": id, "size": "large", "icon": "assets/eklenti.svg" }));
-        python.push(if schema {
-            MAP_TOOL_SCHEMA.replace("{LAYER}", &layer)
-        } else {
-            MAP_TOOL.to_owned()
-        });
+                                  "reason": "Çizime “İşaret koy” aracını ekler." }));
+        items.push(
+            json!({ "mapTool": "isaret-koy", "size": "large", "icon": "assets/eklenti.svg" }),
+        );
+        python.push(MAP_TOOL.to_owned());
     }
     if panel {
         items.push(json!({ "panel": "nesne-paneli", "size": "large", "icon": "search" }));
     }
     // Reading and writing the drawing: one capability, the stronger when anything writes.
-    if map_tool || schema {
-        let what = match (map_tool, schema) {
-            (true, true) => "eklentinin katmanlarını kurar ve harita aracıyla çizilen alanı yazar",
-            (false, true) => "eklentinin katmanlarını kurar",
-            _ => "harita aracıyla gösterilen yere işaret yazar",
-        };
+    if map_tool {
         capabilities.retain(|c| c["id"] != "document.read");
         capabilities.insert(
             0,
             json!({ "id": "document.write", "scope": "current-project",
-                    "reason": format!("Açık çizimi okur; {what}.") }),
+                    "reason": "Açık çizimi okur; araçla gösterilen yere işaret yazar." }),
         );
     }
     let mut contributions = serde_json::Map::new();
@@ -349,13 +199,6 @@ pub fn blueprint(ask: &Ask) -> Result<BTreeMap<String, String>, String> {
             json!([{ "id": last, "label": name, "module": module, "panels": [{ "label": name, "items": items }] }]),
         );
     }
-    // Its tool's and its expression function's code runs in MCP and the Python library too (docs/adr/8057 §70, §80);
-    // a command, a map tool, a panel need the desktop.
-    let runtimes = if has(Contribution::Processing) || has(Contribution::Expression) {
-        json!(["desktop", "headless"])
-    } else {
-        json!(["desktop"])
-    };
     let mut manifest = json!({
         "format": "kentos.extension",
         "schemaVersion": 1,
@@ -370,7 +213,7 @@ pub fn blueprint(ask: &Ask) -> Result<BTreeMap<String, String>, String> {
         "changelogFile": "CHANGELOG.md",
         "kind": if ask.vertical { "vertical" } else { "utility" },
         "modules": [module],
-        "runtimes": runtimes,
+        "runtimes": ["desktop"],
         "compatibility": {
             "sdkProtocol": { "min": 1, "max": 1 },
             "kentos": { "min": "0.1.0" },
@@ -383,18 +226,12 @@ pub fn blueprint(ask: &Ask) -> Result<BTreeMap<String, String>, String> {
     if !contributions.is_empty() {
         manifest["contributions"] = Value::Object(contributions);
     }
-    if schema {
-        manifest["schemaFile"] = json!("schema.json");
-    }
     files.insert("manifest.json".to_owned(), pretty(&manifest));
     files.insert(format!("src/{package}/__init__.py"), String::new());
     files.insert(format!("src/{package}/logic.py"), python.concat());
     // Its own tests (docs/adr/8057 §87): `kentos kek test`, Örnekleri çalıştır and an agent's trial run them with
     // Python's unittest in its environment.
-    files.insert(
-        "tests/test_logic.py".to_owned(),
-        tests(&package, has(Contribution::Expression)),
-    );
+    files.insert("tests/test_logic.py".to_owned(), tests(&package));
     files.insert("pyproject.toml".to_owned(), pyproject(last, name));
     files.insert("uv.lock".to_owned(), lock(last));
     files.insert("assets/eklenti.svg".to_owned(), ICON.to_owned());
@@ -489,30 +326,6 @@ def katman_listesi(ctx: ext.CommandContext) -> ext.CommandResult:
     return ctx.report(satirlar, title="Katman listesi", message=f"{len(satirlar)} katmanda nesne var.")
 "#;
 
-const PROCESSING: &str = r#"
-
-def _alan(halka: list) -> float:
-    """Bir halkanın alanı (shoelace), metrekare."""
-    toplam = 0.0
-    for (x1, y1), (x2, y2) in zip(halka, halka[1:] + halka[:1]):
-        toplam += x1 * y2 - x2 * y1
-    return abs(toplam) / 2
-
-
-@ext.processing("alan-ozeti")
-def alan_ozeti(ctx: ext.ProcessingContext, alanlar: ext.FeatureInput) -> dict:
-    """Kapalı alanların tablosu ve toplamı: bir İşlemler aracının örneği (girdiler veri olarak gelir, çıktılar
-    adlarıyla döner)."""
-    tablo = []
-    for sira, alan in enumerate(ctx.read_features(alanlar), start=1):
-        sekil = alan.geometry or {}
-        halka = sekil.get("coordinates", [[]])[0] if sekil.get("type") == "Polygon" else []
-        tablo.append({"sıra": sira, "alan (m²)": round(_alan([tuple(p) for p in halka]), 2)})
-    toplam = round(sum(s["alan (m²)"] for s in tablo), 2)
-    ctx.summary(f"{len(tablo)} alan, toplam {toplam} m².")
-    return {"tablo": tablo, "toplam": toplam}
-"#;
-
 const AUDIT: &str = r#"
 
 @ext.audit("adsiz")
@@ -538,43 +351,15 @@ def adsiz(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]:
     return bulgular
 "#;
 
-const EXPRESSION: &str = r#"
-
-@ext.expr("buyuk-harf")
-def buyuk_harf(metin) -> str | None:
-    """Metnin Türkçe büyük harfi (i → İ, ı → I): bir ifade işlevinin örneği; etikette, stil kuralında, süzgeçte
-    ext.{ID}.buyuk-harf(ad)."""
-    if metin is None:
-        return None
-    return str(metin).replace("i", "İ").replace("ı", "I").upper()
-"#;
-
-/// The package's own tests (docs/adr/8057 §87): its code imports; with an expression function, the function's answers.
-fn tests(package: &str, expression: bool) -> String {
-    let mut out = format!(
+/// The package's own tests (docs/adr/8057 §87): its code imports.
+fn tests(package: &str) -> String {
+    format!(
         "\"\"\"Eklentinin kendi sınamaları: `kentos kek test`, Örnekleri çalıştır ve ajanın denemesi onları eklentinin \
          ortamında Python'un\nunittest'iyle çalıştırır (kod src'den). Sınamalar unittest.TestCase sınıfında yazılır.\"\"\"\n\n\
          import unittest\n\nfrom {package} import logic\n\n\nclass Mantik(unittest.TestCase):\n    def test_kod_yuklenir(self):\n        \
-         self.assertTrue(hasattr(logic, \"ext\"))\n"
-    );
-    if expression {
-        out.push_str(
-            "\n    def test_buyuk_harf(self):\n        self.assertEqual(logic.buyuk_harf(\"istanbul\"), \"İSTANBUL\")\n        \
-             self.assertEqual(logic.buyuk_harf(\"ılık\"), \"ILIK\")\n        self.assertIsNone(logic.buyuk_harf(None))\n",
-        );
-    }
-    out.push_str("\n\nif __name__ == \"__main__\":\n    unittest.main()\n");
-    out
+         self.assertTrue(hasattr(logic, \"ext\"))\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+    )
 }
-
-const SCHEMA: &str = r#"
-
-@ext.command("katmanlari-kur")
-def katmanlari_kur(ctx: ext.CommandContext) -> ext.CommandResult:
-    """schema.json'daki grubu, değer listesini ve katmanları açık çizime kurar: var olana dokunmaz, yalnız eksiği ekler
-    (ikinci çalıştırma bir şey değiştirmez); tek geri alma adımıdır."""
-    return ctx.apply_declarative_schema("schema.json")
-"#;
 
 const PANEL: &str = r#"
 
@@ -602,50 +387,14 @@ def nesne_ara(ctx: ext.CommandContext) -> ext.CommandResult:
     return ctx.report(satirlar, title="Nesne ara", message=f"{len(satirlar)} nesne bulundu.")
 "#;
 
-const MAP_TOOL_SCHEMA: &str = r#"
-
-@ext.map_tool("alan-ciz")
-def alan_ciz(ctx: ext.MapToolContext, sekil: ext.Shape) -> ext.CommandResult:
-    """Kullanıcının çizdiği dikdörtgeni eklentinin katmanına bir alan olarak yazar (önce Katmanları kur)."""
-    return ctx.add_feature("{LAYER}", sekil, {"ad": "yeni", "durum": "ETKIN"})
-"#;
-
 const MAP_TOOL: &str = r#"
 
 @ext.map_tool("isaret-koy")
 def isaret_koy(ctx: ext.MapToolContext, sekil: ext.Shape) -> ext.CommandResult:
-    """Kullanıcının gösterdiği noktaya bir işaret yazar: bir harita aracının örneği (şekli KentOS çizer, kod
+    """Kullanıcının gösterdiği noktaya bir işaret yazar: bir çizim aracının örneği (şekli KentOS çizer, kod
     yerleştirir)."""
     return ctx.add_feature("taslak", sekil, {"ad": "işaret"})
 "#;
-
-/// The blueprint's form in the package.
-const FORM_FILE: &str = "forms/alan.kform";
-
-/// The portable form of the schema's layer (`kentos.form-package` 1): its two fields, the name required, the state
-/// from the schema's domain, so the form and the layer say the same thing (docs/adr/8057 §112).
-fn form_package(name: &str, package: &str) -> Value {
-    let values =
-        json!([{ "code": "ETKIN", "label": "Etkin" }, { "code": "KAPALI", "label": "Kapalı" }]);
-    let domain = format!("{package}_durum");
-    json!({
-        "format": "kentos.form-package",
-        "version": 1,
-        "name": format!("{name} alanı"),
-        "body": {
-            "revision": 1,
-            "items": [
-                { "type": "field", "id": "ad", "field": "ad", "required": true },
-                { "type": "field", "id": "durum", "field": "durum" }
-            ]
-        },
-        "fields": [
-            { "name": "ad", "kind": "text" },
-            { "name": "durum", "kind": "text", "values": values, "domain": domain }
-        ],
-        "domains": [{ "id": domain, "name": "Durum", "kind": "text", "values": values }]
-    })
-}
 
 #[cfg(test)]
 mod tests {
@@ -656,9 +405,9 @@ mod tests {
         Ask {
             id: "tr.belediye.mezarlik-bilgi".into(),
             name: "Mezarlık bilgi".into(),
-            summary: "Mezarlık adalarını ve mezar yerlerini yönetir.".into(),
+            summary: "Mezarlık yapılarını listeler ve denetler.".into(),
             vertical,
-            module: Module::Cbs,
+            module: Module::Mimari,
             contributions: contributions.to_vec(),
         }
     }
@@ -723,7 +472,7 @@ mod tests {
             "{}",
             String::from_utf8_lossy(&out.stderr)
         );
-        assert!(logic.contains("ext.tr.belediye.mezarlik-bilgi.buyuk-harf(ad)"));
+        assert!(logic.contains("@ext.map_tool(\"isaret-koy\")"));
     }
 
     #[test]
@@ -737,5 +486,10 @@ mod tests {
         assert_eq!(Contribution::parse("mapTool"), Some(Contribution::MapTool));
         assert_eq!(Contribution::parse("panel"), Some(Contribution::Panel));
         assert_eq!(Contribution::parse("dialog"), None);
+        assert_eq!(
+            Contribution::parse("processing"),
+            None,
+            "what KentOS does not run has no example"
+        );
     }
 }

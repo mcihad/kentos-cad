@@ -4,7 +4,6 @@
 
 use crate::arch::ArchState;
 use crate::arch_ext::*;
-use kentos_launch::Module;
 use serde_json::{Value, json};
 
 use crate::app::{App, Message};
@@ -145,13 +144,7 @@ fn the_apartment_s_doors_are_narrower_than_the_regulation_asks() {
 /// 12.8.2023); without a date 3.60 or 4.00 by the day, eksik veri.
 #[test]
 fn a_small_dwelling_s_rooms_corridor_kitchen_and_storey_are_said() {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
-        Settings::memory(),
-        Recovery::off(),
-    );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
+    let (mut app, _) = App::start_with(None, Settings::memory(), Recovery::off());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     run(
@@ -311,13 +304,7 @@ fn a_small_dwelling_s_rooms_corridor_kitchen_and_storey_are_said() {
 
 /// A blank Mimari drawing.
 fn blank() -> App {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
-        Settings::memory(),
-        Recovery::off(),
-    );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
+    let (mut app, _) = App::start_with(None, Settings::memory(), Recovery::off());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     app

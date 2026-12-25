@@ -20,25 +20,24 @@ fn newest(b: &Bench) -> (Vec<[f64; 2]>, Option<Vec<f64>>) {
     )
 }
 
-/// The prompts and their options; Z ile çiz (Z) last where corners are given, every program's here
-/// (docs/adr/9407 decision 35), none in an arc's steps nor a typed value's.
+/// The prompts and their options.
 #[test]
 fn prompts_say_the_step_and_its_options() {
     let mut b = Bench::new("polygon");
     assert_eq!(
         b.session.prompt().text(),
-        "Kapalı alan: ilk noktayı belirtin [Z ile çiz (Z)]"
+        "Kapalı alan: ilk noktayı belirtin"
     );
-    assert_eq!(b.options(), ["Z"]);
+    assert!(b.options().is_empty());
     b.click(0.0, 0.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Kapalı alan: sonraki noktayı belirtin [Yay (Y) / Uzunluk (U) / İzle (İ) / Akış (A) / Geri (G) / Z ile çiz (Z)]"
+        "Kapalı alan: sonraki noktayı belirtin [Yay (Y) / Uzunluk (U) / İzle (İ) / Akış (A) / Geri (G)]"
     );
     b.click(10.0, 0.0);
     b.click(10.0, 10.0);
     // A ring of three corners offers Dik kapat (docs/adr/0166 §4).
-    assert_eq!(b.options(), ["Y", "U", "İ", "A", "D", "G", "Enter", "Z"]);
+    assert_eq!(b.options(), ["Y", "U", "İ", "A", "D", "G", "Enter"]);
     assert!(b.type_text("y"));
     assert_eq!(
         b.session.prompt().text(),
@@ -368,7 +367,7 @@ fn the_preview_follows_the_cursor_and_measures() {
     assert_eq!(preview.path.len(), 2);
     assert!(preview.ring.is_none());
     let tag = preview.tag.expect("a measurement beside the cursor");
-    assert_eq!(tag.lines, ["12.000 m", "Semt 100.0000 g"]);
+    assert_eq!(tag.lines, ["12.000 m", "Açı 0.0000°"]);
     b.click(12.0, 0.0);
     b.move_to(12.0, 8.0);
     let preview = b.session.preview(&format).expect("a tool runs");

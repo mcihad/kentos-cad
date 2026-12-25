@@ -15,7 +15,7 @@ fn an_extensions_python_buttons_say_why_by_the_users_python() {
 
     let root = temp("python");
     let python_root = temp("python-ayar");
-    let mut gis = app(&root, Some(Module::Gis));
+    let mut gis = app(&root);
     gis.python_setup.root = Some(python_root.clone());
     // Without its dependency on another example extension: MEBİS alone runs.
     install(
@@ -257,7 +257,7 @@ fn the_personal_environment_is_made_previewed_changed_and_removed() {
 
     let root = temp("kisisel");
     let python_root = temp("kisisel-ayar");
-    let mut gis = app(&root, Some(Module::Gis));
+    let mut gis = app(&root);
     gis.python_setup.root = Some(python_root.clone());
     let edit = |app: &mut App, e: PersonalEdit| {
         let _ = app.python_edit(PythonEdit::Personal(e));
@@ -587,7 +587,7 @@ fn an_extensions_python_environment_is_previewed_prepared_and_removed() {
     const MEBIS: &str = "tr.ornek.mebis";
     let root = temp("ortam");
     let python_root = temp("ortam-python");
-    let mut gis = app(&root, Some(Module::Gis));
+    let mut gis = app(&root);
     gis.python_setup.root = Some(python_root.clone());
     install(
         &mut gis,
@@ -825,7 +825,6 @@ fn an_extensions_command_runs_in_its_own_process_through_the_broker() {
     let root = temp("yurutucu");
     let python_root = temp("yurutucu-python");
     let mut gis = crate::files_testing::app_with_drawing();
-    gis.program = Some(Module::Gis);
     gis.extensions = Extensions::open(&root, false).0;
     gis.extensions_changed();
     gis.python_setup.root = Some(python_root.clone());
@@ -1103,7 +1102,6 @@ fn an_extensions_dialog_asks_the_user_and_answers_its_code() {
     const MEBIS: &str = "tr.ornek.mebis";
     let root = temp("pencere");
     let mut gis = crate::files_testing::app_with_drawing();
-    gis.program = Some(Module::Gis);
     gis.extensions = Extensions::open(&root, false).0;
     gis.extensions_changed();
     install(
@@ -1273,7 +1271,6 @@ fn an_extensions_writes_are_one_undo_step_and_the_drawing_waits_for_them() {
     const MEBIS: &str = "tr.ornek.mebis";
     let root = temp("yazan");
     let mut gis = crate::files_testing::app_with_drawing();
-    gis.program = Some(Module::Gis);
     gis.extensions = Extensions::open(&root, false).0;
     gis.extensions_changed();
     install(

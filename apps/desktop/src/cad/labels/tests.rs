@@ -105,28 +105,8 @@ fn a_zoom_out_while_moving_places_the_labels_again() {
     );
 }
 
-/// The contract's default label styles are the frozen reference's (fixtures/labels/v1/defaults.json,
-/// docs/adr/0175 §4): every kind it lists, and no kind beside them.
-#[test]
-fn the_default_labels_are_the_reference_s() {
-    let reference: serde_json::Value = serde_json::from_str(include_str!(
-        "../../../../../fixtures/labels/v1/defaults.json"
-    ))
-    .expect("the reference reads");
-    let defaults = reference["defaults"].as_object().expect("its defaults");
-    assert_eq!(defaults.len(), 5, "{:?}", defaults.keys());
-    for (kind, style) in defaults {
-        let style: kentos_commands::LabelStyle =
-            serde_json::from_value(style.clone()).expect("a label style");
-        assert_eq!(default_label(kind), Some(style), "{kind}");
-    }
-    for other in ["arc", "text", "insert", "hatch"] {
-        assert_eq!(default_label(other), None, "{other}");
-    }
-}
-
 /// The owner's choice (docs/adr/8053 §14): a CAD drawing's texts in their own colours, else their layers'; a
-/// block's text in its own, not the insert's; a GIS drawing's every text in the label colour, as before.
+/// block's text in its own, not the insert's.
 #[test]
 fn a_cad_drawings_texts_take_their_own_colours() {
     let mut raw: serde_json::Value = serde_json::from_str(include_str!(
@@ -155,17 +135,13 @@ fn a_cad_drawings_texts_take_their_own_colours() {
     insert["id"] = 3.into();
     raw["entities"] =
         serde_json::json!([text(1, 0.0, Some("#FF0000")), text(2, 4.0, None), insert]);
-    let painted = |workspace: &str| {
-        let mut raw = raw.clone();
-        raw["settings"]["workspace"] = workspace.into();
+    let painted = {
         let snapshot = kentos_commands::DocumentSnapshotV1::from_json(&raw.to_string())
             .expect("the drawing reads");
         let doc = crate::document::Document::new(snapshot, None).expect("opens");
         let mut spatial = Spatial::new();
         spatial.reload(&doc.model);
         let camera = Camera {
-            map: None,
-            map_ratio: 1.0,
             metres_per_unit: 1.0,
             center: kentos_render_wgpu::Vec2::new(3.0, 3.0),
             scale: 40.0,
@@ -178,7 +154,6 @@ fn a_cad_drawings_texts_take_their_own_colours() {
             Vec2::new(view.min_x, view.min_y),
             Vec2::new(view.max_x, view.max_y),
             camera.scale,
-            Default::default(),
         );
         let mut texts: Vec<(String, String)> =
             texts_on_screen(&doc.model, spots, camera, paper_colors())
@@ -189,28 +164,21 @@ fn a_cad_drawings_texts_take_their_own_colours() {
         texts.sort();
         texts
     };
-    let label = crate::sheet_pdf::hex_of(paper_colors().label).to_lowercase();
     assert_eq!(
-        painted("cad"),
+        painted,
         [
             ("P1".to_owned(), "#00ff00".to_owned()),
             ("T1".to_owned(), "#ff0000".to_owned()),
             ("T2".to_owned(), "#c8a165".to_owned()),
         ]
     );
-    assert_eq!(
-        painted("gis"),
-        [
-            ("P1".to_owned(), label.clone()),
-            ("T1".to_owned(), label.clone()),
-            ("T2".to_owned(), label),
-        ]
-    );
 }
 
 #[test]
 fn the_sample_drawing_shows_its_texts_labels_and_dimensions() {
-    let app = crate::files_testing::app_with_drawing();
+    let mut app = crate::files_testing::app_with_drawing();
+    // Its texts and dimensions are on Çizim, hidden in the file.
+    let _ = app.update(crate::app::Message::Run("layer.showAll"));
     let doc = &app.document.as_ref().expect("open").model;
     let mut spatial = Spatial::new();
     spatial.reload(doc);
@@ -219,7 +187,6 @@ fn the_sample_drawing_shows_its_texts_labels_and_dimensions() {
         Vec2::new(extent.min_x, extent.min_y),
         Vec2::new(extent.max_x, extent.max_y),
         4.0,
-        Default::default(),
     );
     assert!(!spots.is_empty());
     for slot in slots(&spots) {

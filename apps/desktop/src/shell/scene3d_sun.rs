@@ -72,7 +72,7 @@ impl App {
         let Some(now) = self
             .scene3d_window
             .as_ref()
-            .and_then(|w| w.building.as_ref())
+            .map(|w| &w.building)
             .map(|b| b.sun)
         else {
             return;
@@ -118,11 +118,7 @@ impl App {
     }
 
     fn set_building3d_sun(&mut self, at: Option<SunAt>, towards: Option<[f64; 3]>) {
-        if let Some(b) = self
-            .scene3d_window
-            .as_mut()
-            .and_then(|w| w.building.as_mut())
-        {
+        if let Some(b) = self.scene3d_window.as_mut().map(|w| &mut w.building) {
             b.sun = at;
             b.viewer.sun = towards;
         }

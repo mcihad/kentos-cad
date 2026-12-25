@@ -1,5 +1,4 @@
-//! `cad.constraints.edit` v1 (docs/adr/0335; AutoCAD's GEOMCONSTRAINT, DIMCONSTRAINT, DELCONSTRAINT, the reference
-//! parameter and the flip of a constraint's solution): constraints added to or taken from the drawing, a dimension
+//! `cad.constraints.edit` v1 (docs/adr/0335): constraints added to or taken from the drawing, a dimension
 //! made to drive or only to measure, a constraint's other solution, or the drawing solved again; every object the
 //! solve moves and the constraints themselves in one undo step “Kısıtlar”. Objects on locked layers do not move.
 //!

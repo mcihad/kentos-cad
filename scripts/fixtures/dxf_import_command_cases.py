@@ -119,7 +119,6 @@ def setup(unit: str | None = "m", duvar: str | None = "Duvar", duvar_locked: boo
                 "plotScale": 100, "workspace": "cad"}
     if unit is None:
         settings["srid"] = 5256
-        settings["workspace"] = "gis"
     elif unit != "m":
         settings["drawingUnit"] = unit
     layers = [layer("cizim", "Çizim")]
@@ -342,8 +341,8 @@ def completed(rel: str, doc: dict, project: str, *, file_unit: str | None = None
     if blocks and doc.get("blocks") and block == "KAPI":
         block = "KAPI (2)"
         renamed = [{"from": "KAPI", "to": block}]
-    # Closed polylines: as asked, else a CAD project's closed lines, any other's areas (docs/adr/0258 §1).
-    choice = closed or ("line" if doc["settings"].get("workspace") == "cad" else "area")
+    # Closed polylines: as asked, else closed lines (docs/adr/0258 §1).
+    choice = closed or "line"
     output = {
         "file": name, "bytes": len(text), "sha256": hashlib.sha256(text).hexdigest(), "unit": unit,
         "closedPolylines": choice,
@@ -462,11 +461,11 @@ def cases() -> list:
     case("Kapalı ve genişlikli çoklu çizgiler CAD projesine: kapalı çizgi kalır, genişlikleri metrede",
          [completed(closed_dxf, m, "m")[0]])
     crs = setup(None)
-    case("Kapalı çoklu çizgiler koordinat sistemli (CBS) projeye: alan olur, genişliği alınmaz; açık çizgi genişliğiyle",
-         [completed(closed_dxf, crs, "crs", allow_polyline_loss=True)[0]], crs)
-    case("closedPolylines line: CBS projesinde de kapalı çizgi, genişliğiyle",
-         [completed(closed_dxf, crs, "crs", closed="line")[0]], crs)
-    case("closedPolylines area: CAD projesinde de alan",
+    case("Kapalı çoklu çizgiler koordinat sistemli projeye: orada da kapalı çizgi, genişliğiyle",
+         [completed(closed_dxf, crs, "crs")[0]], crs)
+    case("closedPolylines area, koordinat sistemli projede: alan olur, genişliği alınmaz; açık çizgi genişliğiyle",
+         [completed(closed_dxf, crs, "crs", closed="area", allow_polyline_loss=True)[0]], crs)
+    case("closedPolylines area, yerel projede: alan",
          [completed(closed_dxf, m, "m", closed="area", allow_polyline_loss=True)[0]])
     # The Zs of a move into the project's system (docs/adr/9407 decision 32).
     case("Z'li DXF ED50 / TM36'dan TUREF'e çevrilirken datum değişiyor; kotlar söylenmediğinden sorar", [failed(

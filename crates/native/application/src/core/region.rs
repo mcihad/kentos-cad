@@ -39,12 +39,12 @@ use kentos_geometry_core::tools::hatch::{Options, choice_named, colour_of, patte
 use kentos_geometry_core::vec2::Vec2;
 
 use crate::ExecutionContext;
+use crate::checks::slot;
 use crate::checks::{self, Stop, error, is_uid_text};
 use crate::codes;
 use crate::creating;
 use crate::geometry::{contract_pattern, core_pattern, drawing_font, edit_geometry, shape};
 use crate::geometry_store::store_of;
-use crate::topology_follow::slot;
 
 /// The largest Ölçek a pattern takes (the tool's).
 pub const MOST_SCALE: f64 = 10_000.0;

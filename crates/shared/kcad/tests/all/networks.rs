@@ -91,7 +91,6 @@ fn networks_come_back_bit_for_bit() {
     );
     let nets = &again.settings.networks;
     assert_eq!(nets.len(), 3);
-    assert_eq!(nets[0].cost_names(), vec!["Uzunluk", "Süre", "Ücret"]);
     assert_eq!(nets[1].junctions.len(), 3);
     match &nets[2].direction {
         NetworkDirection::Field {

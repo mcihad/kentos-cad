@@ -1,6 +1,6 @@
 # CAD dosya değişimi: karar, kapsam ve koruma kuralları
 
-22 Ekim 2026. CAD-IO-01/02/03/06/08/16/18/19 için kaynak ve kabul kaydı. Uygulanan sağlayıcı seçimi [ADR 0586](../adr/0586-dwg-opencadcodec-git.md). “Sağlayıcı destekliyor”, KentOS'ta denenmiş veya kayıpsız demek değildir. Bu belge sağlayıcı lisansının yerine geçmez.
+22 Ekim 2026. CAD-IO-01/02/03/06/08/16/18/19 için kaynak ve kabul kaydı. Uygulanan sağlayıcı seçimi [ADR 0586](../adr/dosya-bicimleri.md). “Sağlayıcı destekliyor”, KentOS'ta denenmiş veya kayıpsız demek değildir. Bu belge sağlayıcı lisansının yerine geçmez.
 
 ## Sağlayıcı karar matrisi
 
@@ -38,7 +38,7 @@ RealDWG'nin C++/.NET arayüzü ve güncel Windows gereksinimi [Autodesk'in ürü
 
 Bu tablo tam yetenek iddiası değildir; satırların uygulanmış davranışı, kayıp/ret ve testleri `crates/shared/formats/tests/all/cad_io.rs`, DWG adaptör korpusu, native ortak durumlar ve dosya entegrasyonu ile birlikte değerlendirilir. Komut kataloğundaki makinece okunabilir format kapsamı aynı ayrımları Python/AI'a sunar.
 
-## Görüntü ve düzenlenebilirlik: nesne ve özellik düzeyi (5 Kasım 2026, [ADR 1061](../adr/1061-exchange-geometry-elevation-and-source-guard.md))
+## Görüntü ve düzenlenebilirlik: nesne ve özellik düzeyi (5 Kasım 2026, [ADR 1061](../adr/dosya-bicimleri.md))
 
 “Görüntü” çizilen şeklin korunmasıdır; “düzenlenebilirlik” analitik ya da ilişkisel modelin (yay, NURBS, ölçünün
 ölçtüğü, bloğun parametresi) korunmasıdır. İkisi ayrı sonuçlanır. Kanıt sütunu satırı sınayan testi gösterir; AutoCAD
@@ -88,7 +88,7 @@ DXF yazma: ASCII AC1021, UTF-8; hedef DWG bunun üzerinden açıkça seçilen ye
 
 ## Kâğıt çizgileri ve blok birimleri (22 Ekim 2026)
 
-Yatay/düşey ve 1 mm altı çizgi/poligonun pafta seçme çerçevesi geometri büyütülmeden tamamlanır. Blok tanımları kendi açık birimleriyle metreye çevrilir; mevcut ve iç içe INSERT X/Y faktörleri telafi edilerek dünya geometrisi korunur. Dosyanın birimini seçmek, birimli blok tanımını ikinci kez büyütmez. Kaynağın yanlış `$INSUNITS` bildirimi tahminle düzeltilmez; açık dosya birimi seçilir. [ADR 0589](../adr/0589-cad-paper-frames-and-block-units.md) sınırları ve 20 kâğıt / 28 birim örneğini belgeler.
+Yatay/düşey ve 1 mm altı çizgi/poligonun pafta seçme çerçevesi geometri büyütülmeden tamamlanır. Blok tanımları kendi açık birimleriyle metreye çevrilir; mevcut ve iç içe INSERT X/Y faktörleri telafi edilerek dünya geometrisi korunur. Dosyanın birimini seçmek, birimli blok tanımını ikinci kez büyütmez. Kaynağın yanlış `$INSUNITS` bildirimi tahminle düzeltilmez; açık dosya birimi seçilir. [ADR 0589](../adr/dosya-bicimleri.md) sınırları ve 20 kâğıt / 28 birim örneğini belgeler.
 
 ## İçe aktarma fiziksel ölçeği (23 Ekim 2026)
 
@@ -105,4 +105,4 @@ Dosyanın gerçek birimi bilinmiyorsa fiziksel boy tahmin edilmez. Birimli blok
 kendi fiziksel boyunu korur; kaynakta ölçek 0,1 ile yerleştirilmiş bir örnek,
 yeni ölçek 1 örnekten farklı olabilir. Model kapsamı artık gerçek yay aralığı
 ve yerleştirilmiş bloklardan hesaplanır; kağıt ve kullanılmayan tanım kapsamı
-büyütmez. Ayrıntılar ve gerçek kullanıcı dosyasının belirsizliği [ADR 0621](../adr/0621-cad-import-physical-scale.md)'dedir.
+büyütmez. Ayrıntılar ve gerçek kullanıcı dosyasının belirsizliği [ADR 0621](../adr/dosya-bicimleri.md)'dedir.

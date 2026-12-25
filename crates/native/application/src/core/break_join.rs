@@ -33,12 +33,12 @@ use kentos_geometry_core::store::Store;
 use kentos_geometry_core::vec2::Vec2;
 
 use crate::ExecutionContext;
+use crate::checks::slot;
 use crate::checks::{self, Stop, error, is_uid_text};
 use crate::codes;
 use crate::edit;
 use crate::geometry::{edit_geometry, shape};
 use crate::geometry_store::store_of;
-use crate::topology_follow::slot;
 use crate::trim::relay;
 
 /// The objects whose associative dimensions follow them by where their points are, onto which

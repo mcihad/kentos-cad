@@ -4,8 +4,6 @@
 //! (docs/specs/kcad-v2.md), with every object's persistent id.
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 use crate::crs::{CrsDefinition, DatumTransform, choices_problem};
 use crate::entity::{Entity, Vec2};
@@ -18,7 +16,6 @@ pub const DOCUMENT_VERSION: u32 = 1;
 pub const DOCUMENT_VERSION_2: u32 = 2;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "lowercase")]
 pub enum AreaUnit {
@@ -73,7 +70,7 @@ impl Workspace {
 /// What a CAD project is drawn for (docs/adr/0801, 0802; the Yeni proje
 /// wizard's works, docs/adr/0626 §1): a building or a map and zoning plan, the
 /// two CAD programs KentOS has (the owner: “bizde iki tür cad var mimari ve
-/// harita”); and a road (plan/road.md), KentOS Yol's. It decides the KentOS
+/// harita”); and a road, KentOS Yol's. It decides the KentOS
 /// program the project belongs to (KentOS Mimari, KentOS Harita, KentOS Yol)
 /// and the ribbon's tabs and panels; it never changes
 /// what the data means, and every command still runs. Only a CAD project has one; one written before works has none and the
@@ -86,7 +83,7 @@ pub enum CadWork {
     Architecture,
     /// Harita / imar planı: site plans, zoning, surveys and infrastructure.
     Map,
-    /// Yol projesi: terrain, alignments, profiles, sections and earthworks (plan/road.md; `.kcad` schema 158).
+    /// Yol projesi: terrain, alignments, profiles, sections and earthworks (`.kcad` schema 158).
     Road,
 }
 
@@ -116,13 +113,6 @@ impl CadWork {
             CadWork::Road => "Yol projesi",
         }
     }
-
-    /// Whether the work speaks the surveyor's axes (docs/adr/0165 §4, 9397): Y east and X north, directions as semt
-    /// from north clockwise, angles in grads to begin with. Harita's, as a CBS project's (the owner's word, 1 December
-    /// 2026); Mimari and Yol keep the CAD axes, X east and Y north, angles from east anticlockwise.
-    pub const fn survey_axes(self) -> bool {
-        matches!(self, CadWork::Map)
-    }
 }
 
 // The drawing's typeface is `drawing_font.rs` (docs/adr/9313); its path stays here.
@@ -133,7 +123,6 @@ pub use crate::drawing_font::{DrawingFont, FontFamily, MAX_FONT_FAMILIES, MAX_FO
 /// (typed and shown lengths, coordinates and areas, DXF's `$INSUNITS`). A
 /// project with a coordinate system has the system's unit.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "lowercase")]
 pub enum DrawingUnit {
@@ -187,7 +176,6 @@ impl DrawingUnit {
 /// How lengths are written (docs/adr/0262 §2); none (no setting) is decimal
 /// in the drawing's unit. The three are an inch or foot drawing's.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "lowercase")]
 pub enum LengthStyle {
@@ -401,26 +389,26 @@ pub struct ProjectSettings {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
     pub working_elevation: Option<f64>,
-    /// A road project's own settings (plan/road.md Y2.2): its terrain surfaces' definitions; absent: none. Only a CAD
+    /// A road project's own settings: its terrain surfaces' definitions; absent: none. Only a CAD
     /// project drawn for a road has them (`.kcad` schema 158); a map project's terrain surfaces are kept here too,
     /// nothing else of a road (`.kcad` schema 195, docs/adr/1520).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub road: Option<crate::RoadSettings>,
-    /// A map project's work structure (plan/map-cad.md MAP-01, docs/adr/1200): its items and what the objects were
+    /// A map project's work structure (docs/adr/1200): its items and what the objects were
     /// derived from; absent: none. Only a CAD project drawn for a map has it (`.kcad` schema 188).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub map_work: Option<crate::MapWork>,
-    /// A map project's GNSS campaign archive (plan/map-cad.md MAP-03, docs/adr/1340): campaigns, sessions, solutions,
+    /// A map project's GNSS campaign archive (docs/adr/1340): campaigns, sessions, solutions,
     /// accepted points and what was made from them; absent: none. Only a CAD project drawn for a map has it (`.kcad`
     /// schema 194).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub map_survey: Option<crate::MapSurvey>,
-    /// The parcel register (plan/map-cad.md MAP-08, docs/adr/4220): the documents that made and closed parcels, each
+    /// The parcel register (docs/adr/4220): the documents that made and closed parcels, each
     /// parcel as its document made it and the boundaries the parcels share, apart from the areas that draw them;
     /// absent: none (`.kcad` schema 216).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub parcel_register: Option<crate::ParcelRegister>,
-    /// The adjustments the project keeps (plan/map-cad.md MAP-18, docs/adr/5200); absent: none (`.kcad` schema 252).
+    /// The adjustments the project keeps (docs/adr/5200); absent: none (`.kcad` schema 252).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub survey_adjustments: Vec<crate::KeptAdjustment>,
     /// The layer each annotation tool draws on (usage review UR-003); absent: the active layer (`.kcad` schema 255).
@@ -430,11 +418,11 @@ pub struct ProjectSettings {
     /// extension `kentos.pens`).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub pens: Vec<crate::Pen>,
-    /// The reviews the project keeps of its monitoring jobs (plan/map-cad.md MAP-19, docs/adr/5220); absent: none
+    /// The reviews the project keeps of its monitoring jobs (docs/adr/5220); absent: none
     /// (`.kcad` schema 253).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub monitoring_reviews: Vec<crate::MonitoringReview>,
-    /// A zoning plan's kept symbol choices and plan change drafts (plan/map-cad.md MAP-09, docs/adr/5040); absent: none
+    /// A zoning plan's kept symbol choices and plan change drafts (docs/adr/5040); absent: none
     /// (`.kcad` schema 250).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub zoning_plan: Option<crate::ZoningPlanData>,
@@ -503,7 +491,7 @@ pub struct SurveySettings {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reduce_to_grid: Option<bool>,
     /// A direction's a priori standard deviation, radians (docs/adr/0203 §1;
-    /// schema 28); absent: [`SIGMA_DEFAULTS`]'s.
+    /// schema 28).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "rad")))]
     pub sigma_direction: Option<f64>,
@@ -528,32 +516,6 @@ pub struct SurveySettings {
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
     pub sigma_levelling: Option<f64>,
 }
-
-/// The a priori standard deviations of a network's observations
-/// (docs/adr/0203 §1): a direction's and a zenith angle's (radians), a
-/// distance's constant part (m) and its part per million, each end's
-/// centering (m), geometric levelling's per √km (m).
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct SurveySigmas {
-    pub direction: f64,
-    pub distance: f64,
-    pub ppm: f64,
-    pub centering: f64,
-    pub zenith: f64,
-    pub levelling: f64,
-}
-
-/// The a priori standard deviations a project names none of (docs/adr/0203
-/// §1): a 3″ total station's (10 cc, 2 mm + 2 ppm, 1 mm centering) and
-/// engineering levelling's (2 mm/√km). The owner gives a project's own.
-pub const SIGMA_DEFAULTS: SurveySigmas = SurveySigmas {
-    direction: std::f64::consts::PI / 200_000.0,
-    distance: 0.002,
-    ppm: 2.0,
-    centering: 0.001,
-    zenith: std::f64::consts::PI / 200_000.0,
-    levelling: 0.002,
-};
 
 /// The lowest and the highest mean ellipsoidal height a project may name (m;
 /// docs/adr/0171 §2): below the Dead Sea's shore, above the highest summit.
@@ -617,19 +579,6 @@ impl SurveySettings {
             || self.sigma_centering.is_some()
             || self.sigma_zenith.is_some()
             || self.sigma_levelling.is_some()
-    }
-
-    /// The a priori standard deviations: the project's, else [`SIGMA_DEFAULTS`]'.
-    pub fn sigmas(&self) -> SurveySigmas {
-        let d = SIGMA_DEFAULTS;
-        SurveySigmas {
-            direction: self.sigma_direction.unwrap_or(d.direction),
-            distance: self.sigma_distance.unwrap_or(d.distance),
-            ppm: self.sigma_ppm.unwrap_or(d.ppm),
-            centering: self.sigma_centering.unwrap_or(d.centering),
-            zenith: self.sigma_zenith.unwrap_or(d.zenith),
-            levelling: self.sigma_levelling.unwrap_or(d.levelling),
-        }
     }
 
     /// What is wrong with the settings as a file holds them: none of them,
@@ -752,18 +701,10 @@ impl ProjectSettings {
             .filter(|_| self.project_type() == Some(Workspace::Cad))
     }
 
-    /// Whether the project speaks the surveyor's axes (docs/adr/0165 §4, 9397): a CBS project, a Harita one, and a
-    /// project not asked its type (shown as CBS); a Mimari or Yol project, or a CAD one not asked its work, the CAD axes.
-    pub fn survey_axes(&self) -> bool {
-        self.project_type() != Some(Workspace::Cad)
-            || self.cad_work().is_some_and(CadWork::survey_axes)
-    }
-
     /// Whether any shown layer's objects are selected, or only the active layer's (docs/adr/0622 §5): the project's
-    /// choice, else off in a CBS project and on otherwise (a project not yet asked its type selects as it did).
+    /// choice, else on.
     pub fn auto_select(&self) -> bool {
-        self.auto_select
-            .unwrap_or(self.project_type() != Some(Workspace::Gis))
+        self.auto_select.unwrap_or(true)
     }
 
     /// How the data layers' edit sessions go together (docs/adr/9104 §2): the project's, else each layer alone.
@@ -789,14 +730,6 @@ impl ProjectSettings {
     /// (docs/adr/0171 §2); none when it names none.
     pub fn ground_height(&self) -> Option<f64> {
         self.survey.as_ref().and_then(|s| s.ground_height)
-    }
-
-    /// The a priori standard deviations of a network's observations: the
-    /// project's, else the defaults (docs/adr/0203 §1).
-    pub fn sigmas(&self) -> SurveySigmas {
-        self.survey
-            .as_ref()
-            .map_or(SIGMA_DEFAULTS, SurveySettings::sigmas)
     }
 
     /// Whether the survey windows take lengths between the ground and the
@@ -971,7 +904,6 @@ impl ProjectSettings {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct Bounds {

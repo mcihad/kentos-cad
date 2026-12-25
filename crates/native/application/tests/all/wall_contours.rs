@@ -224,15 +224,6 @@ fn layer_lock_hidden_type_and_readonly_policy_keep_atomicity_and_elevated_source
         "gizli"
     );
     let mut doc = drawing(json!([a.clone()]), "m");
-    doc.set_object_policy(kentos_domain::ObjectPolicy::AttributesOnly);
-    let request = input(&doc, "left", false);
-    let before = doc.to_snapshot_v2();
-    assert!(!matches!(
-        walls_from_lines::execute(&mut ExecutionContext::new(&mut doc), request),
-        CommandResult::Completed { .. }
-    ));
-    assert_eq!(doc.to_snapshot_v2(), before);
-    let mut doc = drawing(json!([a.clone()]), "m");
     doc.set_layer_geometry("duvar", Some(LayerGeometry::Point), "Test target type")
         .unwrap(); // explicit incompatible target must fail in plan too
     let mut request = input(&doc, "left", false);

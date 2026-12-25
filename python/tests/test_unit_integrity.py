@@ -49,7 +49,7 @@ class UnitIntegrity(unittest.TestCase):
         for layout in [cad.GridArrayLayout(rows=2, cols=2, dx=5, dy=4),
                        cad.PolarArrayLayout(center=(0, 0), count=4, fill=360, rotate=True)]:
             with self.subTest(layout=layout):
-                doc = cad.Document.new("Dizi", workspace="cad", drawing_unit="m")
+                doc = cad.Document.new("Dizi", drawing_unit="m")
                 line = cad.line.create(doc, layer_id=doc.active_layer, a=(0, 0), b=(1, 0))
                 cad.entities.array(doc, uids=[line.uid], layout=layout, associative=True)
                 before = doc.to_bytes()
@@ -65,7 +65,7 @@ class UnitIntegrity(unittest.TestCase):
                 doc.redo(); self.assertEqual(doc.to_bytes(), scaled)
 
     def test_corrected_wall_recipe_keeps_members_and_follows_later_edits(self):
-        doc = cad.Document.new("Duvar", workspace="cad", drawing_unit="m", plot_scale=50)
+        doc = cad.Document.new("Duvar", drawing_unit="m", plot_scale=50)
         wall = cad.walls.create(doc, layer_id=doc.active_layer,
             walls=[cad.NewWall(pts=[(10, 20), (20, 20)], width=.2, closed=False)]).uids[0]
         cad.dimensionsets.create(doc, layer_id=doc.active_layer, wall=wall, at=(15, 19),
@@ -134,14 +134,14 @@ class UnitIntegrity(unittest.TestCase):
         for source_unit, width, depth in [("mm", 4000, 3000), ("m", 4, 3), ("in", 4/.0254, 3/.0254)]:
             for target_unit in ["mm", "m", "in"]:
                 with self.subTest(source=source_unit, target=target_unit):
-                    source = cad.Document.new("Kaynak", workspace="cad", drawing_unit=source_unit)
+                    source = cad.Document.new("Kaynak", drawing_unit=source_unit)
                     w, d = source.units.to_metres(width), source.units.to_metres(depth)
                     room = cad.polygon.create(source, layer_id=source.active_layer,
                                               pts=[(0, 0), (w, 0), (w, d), (0, d)])
                     line = cad.line.create(source, layer_id=source.active_layer, a=(0, 0),
                                            b=(source.units.to_metres(1 / source.units.to_metres(1)), 0))
                     clip = cad.entities.copy(source, uids=[room.uid, line.uid], base=(0, 0))
-                    target = cad.Document.new("Hedef", workspace="cad", drawing_unit=target_unit)
+                    target = cad.Document.new("Hedef", drawing_unit=target_unit)
                     with warnings.catch_warnings():
                         warnings.simplefilter("ignore", cad.CommandWarning)
                         cad.entities.paste(target, clip=clip, at=(500000, 4400000))
@@ -166,7 +166,7 @@ class UnitIntegrity(unittest.TestCase):
         # Declared mm is respected on ordinary open; an explicit override has the same result as import.
         mm = ROOT / "fixtures/formats/v1/dxf-units/mm.dxf"
         direct = cad.Document.open(mm, file_unit="cm")
-        imported = cad.Document.new("Hedef", workspace="cad", drawing_unit="in")
+        imported = cad.Document.new("Hedef", drawing_unit="in")
         imported.import_dxf(mm, file_unit="cm")
         direct_line = next(r.entity for r in direct.entities() if r.entity.kind == "line")
         imported_line = next(r.entity for r in imported.entities() if r.entity.kind == "line")
@@ -211,7 +211,7 @@ class UnitIntegrity(unittest.TestCase):
         doc.redo(); self.assertEqual(doc.to_bytes(), scaled)
 
     def source_drawing(self, unit):
-        doc = cad.Document.new("4x3 oda " + unit, workspace="cad", drawing_unit=unit, plot_scale=50)
+        doc = cad.Document.new("4x3 oda " + unit, drawing_unit=unit, plot_scale=50)
         cad.polygon.create(doc, layer_id=doc.active_layer, pts=[(0, 0), (4, 0), (4, 3), (0, 3)])
         line = cad.line.create(doc, layer_id=doc.active_layer, a=(0, 4), b=(1, 4))
         block = cad.blocks.define(doc, name="1m-" + unit, base=(0, 4), uids=[line.uid],
@@ -240,7 +240,7 @@ class UnitIntegrity(unittest.TestCase):
                 self.assertAlmostEqual(area, 12.)
                 for target_unit in ["mm", "m", "in"]:
                     with self.subTest(source=source_unit, target=target_unit):
-                        doc = cad.Document.new("Aktarım", workspace="cad", drawing_unit=target_unit)
+                        doc = cad.Document.new("Aktarım", drawing_unit=target_unit)
                         doc.import_dxf(path)
                         block = next(b for b in doc.blocks() if b.name == "1m-" + source_unit)
                         line = next(e for e in block.entities if e.kind == "line")
@@ -252,7 +252,7 @@ class UnitIntegrity(unittest.TestCase):
                         self.assertEqual(cad.Document.from_bytes(before).to_bytes(), before)
 
     def test_unit_correction_preserves_a_recipe_on_a_multiedge_wall(self):
-        doc = cad.Document.new("Çok kenarlı duvar", workspace="cad", drawing_unit="m", plot_scale=50)
+        doc = cad.Document.new("Çok kenarlı duvar", drawing_unit="m", plot_scale=50)
         wall = cad.walls.create(doc, layer_id=doc.active_layer, walls=[cad.NewWall(
             pts=[(10, 20), (20, 20), (20, 25), (10, 25)], width=.2, closed=True)]).uids[0]
         cad.dimensionsets.create(doc, layer_id=doc.active_layer, wall=wall, edge=1,

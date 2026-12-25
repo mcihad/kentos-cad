@@ -2,7 +2,7 @@
   "format": "kentos.interaction-trace",
   "version": 1,
   "id": "move-copy",
-  "title": "Taşı ve Kopyala: seçim yokken araç önce seçer (tıklama ve pencere, sağ tıkla devam); temel nokta uç noktaya kenetlenir; yazılan @dY,dX ile taşıma, tek adımda geri alma; seçim varken kopyalama temel noktadan başlar, her tık bir kopya, kilitli katmandaki nesne kopyalanmaz, Bitir (Enter)",
+  "title": "Taşı ve Kopyala: seçim yokken araç önce seçer (tıklama ve pencere, sağ tıkla devam); temel nokta uç noktaya kenetlenir; yazılan @dX,dY ile taşıma, tek adımda geri alma; seçim varken kopyalama temel noktadan başlar, her tık bir kopya, kilitli katmandaki nesne kopyalanmaz, Bitir (Enter)",
   "source": "Web'in SelectionFirstTool, MoveTool ('tool.move', 'tool.copy') ve cad.entities.transform kuralları, ADR 0037",
   "covers": ["UX-01", "UX-07", "UX-09", "CMD-04", "CMD-07"],
   "document": "objects.kcad",

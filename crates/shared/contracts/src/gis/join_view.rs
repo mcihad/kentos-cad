@@ -8,9 +8,6 @@
 
 use serde::{Deserialize, Serialize};
 
-/// The key that is the object's persistent id (a relation's parent; docs/adr/0405).
-pub const UID_KEY: &str = "$uid";
-
 /// The most join views a project holds, and the most fields a view names.
 pub const MOST_JOIN_VIEWS: usize = 50;
 pub const MOST_JOIN_FIELDS: usize = 200;
@@ -225,7 +222,7 @@ fn address_has_password(path: &str) -> bool {
         .is_some_and(|(user, _)| user.contains(':'))
 }
 
-/// What is wrong with a project's views (KCAD, the server): at most 50, each holding, ids unique.
+/// What is wrong with a project's views (KCAD): at most 50, each holding, ids unique.
 pub fn join_views_problem(views: &[JoinView]) -> Option<String> {
     if views.len() > MOST_JOIN_VIEWS {
         return Some(format!(

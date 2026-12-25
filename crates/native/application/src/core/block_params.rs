@@ -21,8 +21,8 @@ use kentos_commands::{
     CommandWarning, DynamicBlock, Entity, InsertParameters, ParamValue, ParametersOperation,
 };
 use kentos_domain::{Document, Slot};
-use kentos_expression::host::{Schema, Variable};
-use kentos_expression::{Scope, Value, compile_with};
+use kentos_formula::text::fold_turkish;
+use kentos_formula::{Name, Value, compile};
 
 use crate::ExecutionContext;
 use crate::checks::{self, Stop, error};
@@ -37,6 +37,9 @@ pub type Refusal = (&'static str, String, String);
 fn refusal(code: &'static str, path: impl Into<String>, words: String) -> Refusal {
     (code, path.into(), words)
 }
+
+/// A number parameter's name and value.
+type Variable = (String, f64);
 
 /// The number parameters' values as `@` names, the defaults where `values` has none.
 fn variables(d: &DynamicBlock, values: &BTreeMap<String, ParamValue>) -> Vec<Variable> {
@@ -57,69 +60,41 @@ fn variables(d: &DynamicBlock, values: &BTreeMap<String, ParamValue>) -> Vec<Var
                 ) => x,
                 _ => return None,
             };
-            Some(Variable {
-                name: p.name().to_owned(),
-                value: Value::Num(n),
-                description: String::new(),
-            })
+            Some((p.name().to_owned(), n))
         })
         .collect()
 }
 
-/// An expression's value with these variables; why not, when it gives no number or names an unknown one.
-fn computed(source: &str, vars: Vec<Variable>) -> Result<f64, String> {
-    struct Nothing;
-    impl Scope for Nothing {
-        fn field(&self, _: usize) -> Option<&str> {
-            None
-        }
-        fn measured(&self) -> kentos_expression::Measured {
-            kentos_expression::Measured::default()
-        }
-        fn vertices(&self) -> Option<f64> {
-            None
-        }
-        fn kind(&self) -> &str {
-            ""
-        }
-        fn layer(&self) -> &str {
-            ""
-        }
-        fn label(&self) -> Option<&str> {
-            None
-        }
-        fn index(&self) -> f64 {
-            1.0
-        }
-        fn id(&self) -> f64 {
-            0.0
-        }
-        fn scale(&self) -> Option<f64> {
-            None
-        }
-    }
-    let schema = Schema {
-        variables: vars,
-        ..Schema::default()
-    };
-    let e = compile_with(source, &schema).map_err(|e| format!("ifade okunamadı: {}", e.message))?;
-    if let Some(name) = e.unknown_variables.first() {
+/// The value of `@name` among `vars`: names are matched as the interface matches them, the first one counts.
+fn named(vars: &[Variable], name: &str) -> Option<f64> {
+    let name = fold_turkish(name);
+    vars.iter()
+        .find(|(n, _)| fold_turkish(n) == name)
+        .map(|(_, x)| *x)
+}
+
+/// A formula's value with these variables; why not, when it gives no number or names an unknown one.
+fn computed(source: &str, vars: &[Variable]) -> Result<f64, String> {
+    let formula = compile(source).map_err(|e| format!("ifade okunamadı: {}", e.message))?;
+    if let Some(name) = formula.variables.iter().find(|n| named(vars, n).is_none()) {
         return Err(format!("ifadedeki “@{name}” bir sayı parametresi değil"));
     }
-    if !e.fields.is_empty() {
+    if !formula.fields.is_empty() {
         return Err("ifade yalnız parametreleri (@ad) okur".into());
     }
-    match e.evaluate(&Nothing) {
+    let read = |name: Name<'_>| match name {
+        Name::Variable(n) => named(vars, n).map_or(Value::Null, Value::Num),
+        Name::Field(_) => Value::Null,
+    };
+    match formula.evaluate(&read) {
         Value::Num(x) if x.is_finite() => Ok(x),
         _ => Err("ifade bir sayı vermiyor".into()),
     }
 }
 
-/// Stable dependency order, using the expression host's own name comparison.
+/// Stable dependency order, by the formulas' own name comparison.
 /// A reference inside a string is not a dependency; a polar point is not a numeric input.
 fn formula_order(d: &DynamicBlock) -> Result<Vec<usize>, (String, String)> {
-    use kentos_expression::js::text::fold_turkish;
-    use kentos_expression::lexer::{Tok, tokenize};
     use std::collections::BTreeSet;
     let mut numeric = HashMap::new();
     let mut derived = BTreeSet::new();
@@ -128,7 +103,7 @@ fn formula_order(d: &DynamicBlock) -> Result<Vec<usize>, (String, String)> {
             p,
             BlockParameter::Linear { .. } | BlockParameter::Angle { .. }
         ) {
-            // Schema::variable uses the first matching numeric name as well.
+            // `named` takes the first matching name as well.
             numeric.entry(fold_turkish(p.name())).or_insert(i);
         }
         if p.rule().is_some_and(|r| r.expression.is_some()) {
@@ -142,16 +117,14 @@ fn formula_order(d: &DynamicBlock) -> Result<Vec<usize>, (String, String)> {
             .rule()
             .and_then(|r| r.expression.as_deref())
             .unwrap_or_default();
-        let tokens = tokenize(source).map_err(|e| {
+        let read = compile(source).map_err(|e| {
             (
                 d.parameters[i].name().to_owned(),
                 format!("ifade okunamadı: {}", e.message),
             )
         })?;
-        for token in tokens {
-            if let Tok::At(name) = token.t
-                && let Some(&j) = numeric.get(&fold_turkish(&name))
-            {
+        for name in &read.variables {
+            if let Some(&j) = numeric.get(&fold_turkish(name)) {
                 if d.is_type_parameter(d.parameters[i].name())
                     && !d.is_type_parameter(d.parameters[j].name())
                 {
@@ -243,7 +216,7 @@ fn derive(
             )
         })?;
         let name = parameter.name();
-        let x = computed(source, variables(d, values)).map_err(|m| (name.to_string(), m))?;
+        let x = computed(source, &variables(d, values)).map_err(|m| (name.to_string(), m))?;
         if let Some(m) = number_problem(rule, x) {
             return Err((name.to_string(), format!("ifadenin sonucu {x}: {m}")));
         }
@@ -611,29 +584,20 @@ pub(crate) fn formula_inputs_changed(
             .collect()
     }
     fn inputs(d: Option<&DynamicBlock>) -> BTreeMap<String, Option<ParamValue>> {
-        use kentos_expression::lexer::{Tok, tokenize};
         let Some(d) = d else {
             return BTreeMap::new();
         };
-        let schema = Schema {
-            variables: variables(d, &BTreeMap::new()),
-            ..Schema::default()
-        };
+        let vars = variables(d, &BTreeMap::new());
         let mut out = BTreeMap::new();
         for source in d
             .parameters
             .iter()
             .filter_map(|p| p.rule()?.expression.as_deref())
         {
-            if let Ok(tokens) = tokenize(source) {
-                for token in tokens {
-                    if let Tok::At(name) = token.t {
-                        let value = schema.variable(&name).and_then(|v| match v.value {
-                            Value::Num(n) => Some(ParamValue::Number(n)),
-                            _ => None,
-                        });
-                        out.insert(name, value);
-                    }
+            if let Ok(formula) = compile(source) {
+                for name in formula.variables {
+                    let value = named(&vars, &name).map(ParamValue::Number);
+                    out.insert(name, value);
                 }
             }
         }

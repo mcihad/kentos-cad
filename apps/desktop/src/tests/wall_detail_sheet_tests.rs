@@ -62,7 +62,7 @@ fn sheet(scale: f64) -> Value {
 /// A CAD project at 1:100 whose walls' detail follows the scale: the L of Dış duvar 25 and the four sheets, open in the
 /// desktop with its area 1100 × 700 px.
 fn walls_on_sheets(dir: &std::path::Path) -> App {
-    let project = json!({ "name": "Duvar", "workspace": "cad", "coords": "local", "drawingUnit": "m", "plotScale": 100 });
+    let project = json!({ "name": "Duvar", "srid": 0, "drawingUnit": "m", "plotScale": 100 });
     let choices = kentos_headless::new_drawing(&project).expect("the choices");
     let made = kentos_headless::Session::new(&choices).expect("a new project");
     let path = dir.join("duvar.kcad");

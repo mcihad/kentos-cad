@@ -431,7 +431,7 @@ fn a_wall_style_s_load_bearing_role_reaches_its_walls() {
     );
     let facts = |app: &App| {
         let doc = &app.document.as_ref().expect("the building").model;
-        let f = kentos_processing::audit_facts::building::measure(doc).normalized();
+        let f = kentos_standards::audit_facts::building::measure(doc).normalized();
         f.elements
             .iter()
             .find(|e| e.uid == uid)

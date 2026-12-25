@@ -1,4 +1,4 @@
-# M44 3. bölüm (docs/adr/8044 §6), on fixtures/arch/v1/facade-building.kcad ("Görünüş binası", --modul mimari): 1. kat
+# M44 3. bölüm (docs/adr/8044 §6), on fixtures/arch/v1/facade-building.kcad ("Görünüş binası"): 1. kat
 # active, Çatı by Binadan near the south wall (eaves +6.085, ridge +7.78). "baca" in the menu search finds Baca (the
 # wall flue) and Çatı bacası. Çatı bacası: its preview on the north face (tag: top and ridge), a chimney typed on B-B's
 # line at (5.2, 6.5) (top +8.58, 0.80 over the ridge); T (a letter acts at once; Enter would end the tool) makes it Hava

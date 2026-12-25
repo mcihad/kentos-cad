@@ -8,7 +8,7 @@ use kentos_native_application::geometry::shape;
 
 use crate::properties::change_texts;
 
-/// A column's gap when columns are first given, in the text's height (AutoCAD's own is a little under one).
+/// A column's gap when columns are first given, in the text's height.
 pub const COLUMN_GAP: f64 = 1.0;
 
 /// The texts in `slots` with their layout changed by `change`; one with nothing left has none (an empty layout

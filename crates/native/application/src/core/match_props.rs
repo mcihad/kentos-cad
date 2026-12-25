@@ -1,4 +1,4 @@
-//! `cad.entities.match` v1 (docs/adr/0304; AutoCAD's MATCHPROP, Özellik kopyala): the properties chosen of one object
+//! `cad.entities.match` v1 (docs/adr/0304): the properties chosen of one object
 //! given to others, as one undo step “Özellik kopyala”. The shared cases are
 //! `fixtures/commands/v1/cad.entities.match.json`.
 //!

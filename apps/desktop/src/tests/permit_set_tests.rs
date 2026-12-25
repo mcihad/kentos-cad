@@ -5,7 +5,6 @@
 // core's tests use is left unused there.
 #![cfg_attr(not(test), allow(dead_code, unused_imports))]
 
-use kentos_launch::Module;
 use serde_json::{Value, json};
 
 use crate::app::{App, Message};
@@ -28,13 +27,10 @@ fn run(app: &mut App, name: &str, input: Value) -> Value {
 
 /// A 15 × 6 m building of two storeys, each a flat, a stair hall and a flat; a 400 m² parcel of emsal 1.50, TAKS 0.40.
 pub fn building() -> App {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
+    let (mut app, _) = App::start_with(None,
         Settings::memory(),
         Recovery::off(),
     );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     run(

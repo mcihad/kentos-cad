@@ -1,12 +1,14 @@
-//! Kapı, Pencere, Boşluk and the openings' edits by a click (docs/adr/0341 §5, plan/cad.md `CAD-ARCH-15`, `19`). The
+//! Kapı, Pencere, Boşluk and the openings' edits by a click (docs/adr/0341 §5, `19`). The
 //! tools say what was clicked and chosen; `cad.openings.create` and `cad.openings.edit` compute and write, one undo
 //! step each, and the plan is the preview.
 //!
 //! - Kapı, Pencere, Boşluk, Niş, Baca (docs/adr/0719): with the pointer by a wall, the opening the command would put
 //!   there is drawn; a click writes it and the tool stays. A niche or flue takes its face from the side of the wall
 //!   the pointer is on (Yüz, Y), its depth (Derinlik, D), a flue its distance from that face (Yüzden, Z; Ortada:
-//!   centred); a bare opening, a niche or a flue its sill and head (Alt, L; Üst, Ü), which say whether plan cuts it. Numara (N, docs/adr/0714): Otomatik numbers it after the last numbered opening of
-//!   its form (K3 → K4; none yet: K1, P1, B1), a number typed starts there, Yok leaves it unnumbered. Tür (T) the type, Genişlik (E) a width over the type's, Yan (Y) the side it opens
+//!   centred); a bare opening, a niche or a flue its sill and head (Alt, L; Üst, Ü), which say whether plan cuts it.
+//!   Numara (N, docs/adr/0714): Otomatik numbers it after the last numbered opening of
+//!   its form (K3 → K4; none yet: K1, P1, B1), a number typed starts there, Yok leaves it unnumbered. Tür (T) the type,
+//!   Genişlik (E) a width over the type's, Yan (Y) the side it opens
 //!   to (Otomatik: the pointer's side), Menteşe (M) its hinge's end, Uzaklık (U) its near jamb that far from the
 //!   wall's near end (a number; 0 or Esc takes it off), Orta (O) centred on the edge.
 //! - Açıklığı çevir: a click turns the side it opens to, Shift+click its hinge.

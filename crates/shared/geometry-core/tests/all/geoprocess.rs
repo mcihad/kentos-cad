@@ -1,7 +1,7 @@
 //! Geometri işlemleri (docs/adr/0201) against the independent reference in `fixtures/geoprocess/v1/cases.json`
 //! (`scripts/fixtures/geoprocess_cases.py`, no KentOS code): Tampon's pieces (closed-form areas, places inside and
-//! outside), Kes, the overlays, Birleştir, the problems Geçerliliği denetle finds and where, Onar, Sadeleştir,
-//! Koordinat sistemine dönüştür (PROJ's vertices) and Alan oranıyla paylaştır; by name. A result's vertices carry their
+//! outside), Kes, the overlays, Birleştir, the problems Geçerliliği denetle finds and where, Onar, Sadeleştir and Alan
+//! oranıyla paylaştır; by name. A result's vertices carry their
 //! Zs as the reference gives them (docs/adr/9407 §3): `corners` in no order, a vertex list in order.
 
 use kentos_geometry_core::api::json::{FromJson, Json};
@@ -399,35 +399,6 @@ fn simplifying_keeps_the_far_vertices() {
                 tol(&f, "point"),
             );
         }
-    }
-}
-
-#[test]
-fn reprojection_moves_every_vertex_as_proj() {
-    let f = cases();
-    for c in f["reproject"].as_array().expect("reproject") {
-        let name = format!("dönüştür {}", c["id"]);
-        let got = &call(
-            "geoReproject",
-            json!([[c["shape"]], c["from"], c["to"], null]),
-        )[0];
-        let want = &c["expect"];
-        if let Some(e) = want["error"].as_str() {
-            assert_eq!(got["error"], json!(e), "{name}: neden");
-            assert!(got["shape"].is_null(), "{name}: şekil olmamalı");
-            continue;
-        }
-        assert!(got["error"].is_null(), "{name}: {}", got["error"]);
-        assert_eq!(
-            got["chorded"], want["chorded"],
-            "{name}: doğru parçalarına çevrilen yay"
-        );
-        same_points(
-            &name,
-            &vertices(&got["shape"]),
-            &want["points"],
-            tol(&f, "point"),
-        );
     }
 }
 

@@ -192,57 +192,24 @@ fn files_are_linked_beside_the_drawing_and_a_photo_is_embedded() {
 }
 
 #[test]
-fn the_card_and_the_actions_are_filled_for_the_object() {
+fn the_card_is_filled_for_the_object() {
     let app = scene();
-    let doc = app.document.as_ref().expect("open");
     let card = app.slot_card(Slot(1)).expect("a card");
-    assert_eq!(card.title, "Parsel 101/5");
+    assert_eq!(card.title, "Kapalı alan 101/5");
     assert_eq!(
         card.rows,
         vec![
+            ("Ada".to_owned(), "101".to_owned()),
             ("Mahalle".to_owned(), "Kızılay".to_owned()),
-            ("Nitelik".to_owned(), "Kargir ev ve bahçesi".to_owned()),
             ("Malik".to_owned(), "Özel".to_owned()),
+            ("Nitelik".to_owned(), "Kargir ev ve bahçesi".to_owned()),
+            ("Parsel".to_owned(), "5".to_owned()),
         ]
     );
-    assert_eq!(
-        card.text.as_deref(),
-        Some("Hesaplanan alan: 320 m²\nÇevre: 72 m")
-    );
-    // The layer without a card: the kind, the label and the record's name (docs/adr/9160), every attribute by name.
+    // Without a label: the kind, every attribute by name.
     let road = app.slot_card(Slot(8)).expect("a card");
-    assert_eq!(road.title, "Çoklu çizgi · Gül Sokak");
+    assert_eq!(road.title, "Çoklu çizgi");
     assert_eq!(road.rows, vec![("Ad".to_owned(), "Gül Sokak".to_owned())]);
-    // The place is WGS 84's: the address encodes nothing it does not have to.
-    let actions = app.slot_actions(Slot(1));
-    assert_eq!(actions.len(), 2);
-    let e = doc.model.get(Slot(1)).expect("the parcel");
-    let (lat, lon) = app.place_of(e).expect("a place");
-    assert!(
-        (39.9..40.0).contains(&lat) && (32.8..32.9).contains(&lon),
-        "{lat} {lon}"
-    );
-    let lat = kentos_geometry_core::display::fixed(lat, 8);
-    let lon = kentos_geometry_core::display::fixed(lon, 8);
-    assert_eq!(
-        actions[0].target.as_deref(),
-        Some(
-            format!("https://www.openstreetmap.org/?mlat={lat}&mlon={lon}#map=19/{lat}/{lon}")
-                .as_str()
-        )
-    );
-    assert_eq!(
-        actions[0].kind,
-        kentos_expression::template::TargetKind::Address
-    );
-    assert_eq!(
-        actions[1].target.as_deref(),
-        Some("belgeler/tapu-101-5.pdf")
-    );
-    assert_eq!(
-        actions[1].kind,
-        kentos_expression::template::TargetKind::File
-    );
     // Documents and pictures open; a program does not.
     assert!(crate::object_info::opens(std::path::Path::new(
         "belgeler/tapu-101-5.pdf"
@@ -255,19 +222,8 @@ fn the_card_and_the_actions_are_filled_for_the_object() {
 }
 
 #[test]
-fn a_target_that_is_no_address_and_no_file_is_not_opened() {
+fn a_program_is_not_opened() {
     let mut app = scene();
-    let action = crate::object_info::ObjectAction {
-        name: "Betik".to_owned(),
-        target: Some("javascript:alert(1)".to_owned()),
-        error: None,
-        kind: kentos_expression::template::target_kind("javascript:alert(1)"),
-    };
-    app.run_action(&action);
-    assert_eq!(
-        last_said(&app),
-        "“Betik” eyleminin hedefi açılmadı: “javascript:alert(1)” http, https ya da mailto adresi ya da dosya yolu değil."
-    );
     app.open_document("Kurulum", "kur.exe");
     assert!(
         last_said(&app).starts_with("“Kurulum” açılmadı: "),
@@ -276,20 +232,7 @@ fn a_target_that_is_no_address_and_no_file_is_not_opened() {
     );
 }
 
-#[test]
-fn the_drawing_menu_offers_the_layers_actions() {
-    let mut app = scene();
-    let hover = |app: &mut App, p: [f64; 2]| crate::tools_scenes::hover(app, p);
-    hover(&mut app, [-6.0, 2.0]);
-    assert_eq!(app.selection.hover(), Some(Slot(1)));
-    assert!(app.menu_actions().is_some());
-    // The building's layer has none.
-    hover(&mut app, [-14.0, 8.0]);
-    assert_eq!(app.selection.hover(), Some(Slot(5)));
-    assert!(app.menu_actions().is_none());
-}
-
-/// One card opened: its title, rows and text, its actions and its attachments
+/// One card opened: its title, rows and its attachments
 /// (docs/adr/0225 §7: ≤ 16 ms; release, by hand).
 #[test]
 #[ignore = "timing; run with --ignored --nocapture in release"]
@@ -299,9 +242,8 @@ fn a_card_opens_in_a_frame() {
     for _ in 0..200 {
         let start = std::time::Instant::now();
         let card = app.slot_card(Slot(1)).expect("a card");
-        let actions = app.slot_actions(Slot(1));
         let views = app.attachment_views(Slot(1));
-        std::hint::black_box((card, actions, views));
+        std::hint::black_box((card, views));
         best = best.min(start.elapsed().as_secs_f64() * 1e3);
     }
     println!("Bilgi kartı: bir kartın açılması {best:.3} ms");

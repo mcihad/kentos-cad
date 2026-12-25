@@ -3,7 +3,7 @@
 //! door's; its swing, the window's glass and the boundaries inside a wall at half (ISO 128-23's narrow line, Table 2's
 //! 1:2). Before, every piece of an opening had the opening's one weight.
 
-use kentos_commands::{CadWork, DrawingFont, DrawingUnit, Workspace};
+use kentos_commands::{DrawingFont, DrawingUnit};
 use kentos_headless::{NewDrawing, Session};
 use serde_json::{Value, json};
 
@@ -21,13 +21,9 @@ fn a_1_50_sheet_draws_cut_walls_wide_doors_narrow_and_their_swings_at_half() {
         name: "Kalem".into(),
         srid: 0,
         plot_scale: 50.0,
-        workspace: Workspace::Cad,
         drawing_font: DrawingFont::Barlow,
-        province: None,
         drawing_unit: Some(DrawingUnit::M),
-        annotation: None,
-        cad_work: Some(CadWork::Architecture),
-        heights: None,
+        building: true,
     })
     .expect("a new building");
     let layer = s.summary()["activeLayer"]

@@ -56,7 +56,7 @@ fn a_new_parcel_closes_along_its_neighbours_boundary() {
     assert!(b.type_text("İ"));
     assert_eq!(
         b.session.prompt().text(),
-        "Kapalı alan: sonraki noktayı belirtin [Yay (Y) / Uzunluk (U) / İzle (İ): açık / Akış (A) / Geri (G) / Z ile çiz (Z)]"
+        "Kapalı alan: sonraki noktayı belirtin [Yay (Y) / Uzunluk (U) / İzle (İ): açık / Akış (A) / Geri (G)]"
     );
     // Free corners: no line within the aperture, straight edges.
     b.click(40.0, 20.0);
@@ -103,7 +103,10 @@ fn sabit_ilk_nokta_rays_follow_nothing() {
     let said: Vec<&str> = b.said(before).into_iter().map(|(_, t)| t).collect();
     assert_eq!(
         said,
-        ["  Y 487010.000  X 4420006.000", "1: 5.000 m, semt 0.0000 g"]
+        [
+            "  X 487010.000  Y 4420006.000",
+            "1: 5.000 m, açı 100.0000 g"
+        ]
     );
 }
 
@@ -117,7 +120,7 @@ fn icine_tikla_measures_the_region_clicked_in() {
     // 1 m inside the southern edge: the click stays inside, the parcel is measured.
     b.click(10.0, 1.0);
     let said: Vec<&str> = b.said(before).into_iter().map(|(_, t)| t).collect();
-    assert_eq!(said[0], "  Y 487010.000  X 4420001.000");
+    assert_eq!(said[0], "  X 487010.000  Y 4420001.000");
     assert!(said[1].starts_with("Alan 220.00 m²"), "{said:?}");
 }
 

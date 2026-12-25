@@ -15,13 +15,11 @@ use crate::query::{self, Filter, Measure, Page};
 /// (`kentos_project::new_project`).
 pub use kentos_project::new_project::NewProject as NewDrawing;
 
-/// A new drawing's choices asked by name (docs/adr/0245): `name`, `workspace`,
-/// `coords`, `srid`, `province`, `drawingUnit`, `plotScale`, `drawingFont`;
-/// the wizard's rules make the project (`kentos_project::new_request`) and
-/// its refusals are the wizard's words.
+/// A new drawing's choices asked by name (docs/adr/0245): `name`, `srid`, `drawingUnit`, `plotScale`, `drawingFont`
+/// (`kentos_project::new_request`). The project is an architectural drawing, local or on a coordinate system.
 pub fn new_drawing(input: &Value) -> Result<NewDrawing, HeadlessError> {
     kentos_project::new_request::NewRequest::read(input)
-        .and_then(|r| r.project())
+        .and_then(|request| request.project())
         .map_err(|r| HeadlessError::new(r.code, r.message))
 }
 
@@ -36,25 +34,8 @@ pub struct Session {
     opened_cad: Option<Value>,
     group: Option<Group>,
     jobs: crate::rpc::Jobs,
-    /// What opening found of the bound files (docs/adr/0506).
-    located: kentos_native_application::source_places::Located,
     /// The grids the project names and where opening found them (docs/adr/3580): a package's `izgaralar/` read in.
     grids: Vec<kentos_native_application::project_grids::GridFound>,
-    /// The data source project it is (docs/adr/9107, 9116): a save without a path writes there.
-    stored: Option<Stored>,
-    /// A project made of a GeoPackage's tables and kept nowhere yet (docs/adr/9122): a save without a path keeps it in
-    /// that file, under that name; opening wrote nothing.
-    offered: Option<Stored>,
-    /// What opening a GeoPackage found (docs/adr/9116): the project kept or made, kept in the file or not, the notes.
-    opened_gpkg: Option<Value>,
-}
-
-/// A project kept in a data source: its address, its schema in a database and its name.
-#[derive(Clone, Debug)]
-struct Stored {
-    address: String,
-    schema: Option<String>,
-    name: String,
 }
 
 impl Session {
@@ -68,78 +49,9 @@ impl Session {
         Ok(Self::of(doc, None, false))
     }
 
-    /// A `.kcad` file (v2/v1), a DWG/DXF/NCZ opened as a new CAD drawing, or a GeoPackage opened as a project
-    /// ([`Session::open_geopackage`]).
+    /// A `.kcad` file (v2/v1), or a DWG/DXF/NCZ opened as a new CAD drawing.
     pub fn open(path: &Path) -> Result<Self, HeadlessError> {
         Self::open_in(path, None)
-    }
-
-    /// A GeoPackage opened as a project (docs/adr/9116): the project named `project`, or its only one; a file of none
-    /// opens as a new project of its tables, made in memory: the file is not written (docs/adr/9122), and a save
-    /// without a path keeps the project in it. A file of several projects and none named is refused with their names
-    /// (`several_projects`).
-    #[cfg(feature = "mod-gis")]
-    pub fn open_geopackage(path: &Path, project: Option<&str>) -> Result<Self, HeadlessError> {
-        use kentos_native_application::gpkg_open::{self, Opened};
-        let address = gpkg_open::address_of(path);
-        let file = path.file_name().map_or_else(
-            || path.display().to_string(),
-            |n| n.to_string_lossy().into_owned(),
-        );
-        match gpkg_open::open(path, project)
-            .map_err(|e| HeadlessError::new("source_unreadable", e))?
-        {
-            Opened::Kept { name, .. } => {
-                let mut session = Self::open_from_source(&address, None, &name)?;
-                session.opened_gpkg = Some(
-                    json!({"geoPackage": address, "project": name, "made": false, "kept": true}),
-                );
-                Ok(session)
-            }
-            Opened::Several(kept) => Err(HeadlessError::new(
-                "several_projects",
-                format!(
-                    "“{file}” içinde birden çok proje var: {}. Açılacak projenin adını verin.",
-                    kept.iter()
-                        .map(|p| format!("“{}”", p.name))
-                        .collect::<Vec<_>>()
-                        .join(", ")
-                ),
-            )),
-            Opened::Built(built) => {
-                let gpkg_open::Built {
-                    document,
-                    name,
-                    notes,
-                } = *built;
-                let mut session = Self::of(document, None, false);
-                let notes: Vec<Value> = notes
-                    .iter()
-                    .map(|n| json!({"code": n.code, "text": n.text}))
-                    .collect();
-                session.opened_gpkg = Some(
-                    json!({"geoPackage": address, "project": name, "made": true, "kept": false, "notes": notes}),
-                );
-                session.offered = Some(Stored {
-                    address,
-                    schema: None,
-                    name,
-                });
-                Ok(session)
-            }
-        }
-    }
-
-    /// Without the CBS module a GeoPackage is not opened as a project (docs/adr/8054 §11).
-    #[cfg(not(feature = "mod-gis"))]
-    pub fn open_geopackage(path: &Path, _project: Option<&str>) -> Result<Self, HeadlessError> {
-        Err(HeadlessError::new(
-            "module_not_built",
-            format!(
-                "{}: GeoPackage'ı proje olarak açmak KentOS CBS modülüyle gelir; bu yapıda yok.",
-                path.display()
-            ),
-        ))
     }
 
     /// Open with an explicit source unit. Unitless external sources require a decision,
@@ -148,9 +60,6 @@ impl Session {
         path: &Path,
         file_unit: Option<kentos_commands::FileUnit>,
     ) -> Result<Self, HeadlessError> {
-        if file_unit.is_none() && kentos_native_application::project_store::is_geopackage(path) {
-            return Self::open_geopackage(path, None);
-        }
         let native_content = (|| {
             use std::io::Read;
             let mut prefix = [0u8; 64];
@@ -193,20 +102,12 @@ impl Session {
                 "KCAD dosyasının kaynak birimi değiştirilemez; kayıtlı model uzunlukları metredir. cad.units.change kullanın.",
             ));
         }
-        let (mut doc, legacy) = files::read(path)?;
-        // Bound GeoPackages moved with the project are found again (docs/adr/0506).
-        let located = kentos_native_application::source_places::relocate(&mut doc, path);
+        let (doc, legacy) = files::read(path)?;
         // The grids it names found beside it too: a delivery package's izgaralar/ (docs/adr/3580).
         let grids = kentos_native_application::project_grids::find(&doc, path);
         let mut session = Self::of(doc, Some(path.to_path_buf()), legacy);
-        session.located = located;
         session.grids = grids;
         Ok(session)
-    }
-
-    /// What opening found of the bound files: moved to their relative path, missing, another content there.
-    pub fn located(&self) -> &kentos_native_application::source_places::Located {
-        &self.located
     }
 
     /// A drawing from a file's bytes (no path: a save names one).
@@ -216,9 +117,6 @@ impl Session {
     }
 
     fn of(doc: Document, path: Option<PathBuf>, legacy: bool) -> Self {
-        // İşlemler's tools for cad.processing.tools and .run (docs/adr/0508), CBS's (docs/adr/8054 §11).
-        #[cfg(feature = "mod-gis")]
-        kentos_processing::command::register();
         Self {
             doc,
             path,
@@ -227,11 +125,7 @@ impl Session {
             opened_cad: None,
             group: None,
             jobs: crate::rpc::Jobs::default(),
-            located: Default::default(),
             grids: Vec::new(),
-            stored: None,
-            offered: None,
-            opened_gpkg: None,
         }
     }
 
@@ -259,120 +153,6 @@ impl Session {
     /// Saves as `.kcad` v2 to `path`, or where it was read from. A v1 file
     /// is not written over: its drawing goes to a new path. The drawing is
     /// clean afterwards; the answer says where and how much.
-    /// A CBS project's file holds no drawing's or bound layer's objects (docs/adr/9196 §2, CLAUDE.md §25 rule 5): the
-    /// save is refused, the layers named and `cad.layers.migrate` said; the same rule as the desktop's.
-    fn cbs_file_check(&self) -> Result<(), HeadlessError> {
-        let held = kentos_native_application::layer_kind::held_in_file(&self.doc);
-        if held.is_empty() {
-            return Ok(());
-        }
-        Err(HeadlessError::new(
-            kentos_native_application::codes::DATA_HELD_IN_FILE,
-            kentos_native_application::layer_kind::held_words(&held),
-        ))
-    }
-
-    /// Saves the drawing as a project kept in a data source (docs/adr/9107): a GeoPackage file's or a PostgreSQL
-    /// schema's `kentos_projects` table, written and read back; a GeoPackage's file is where its relative paths start
-    /// from. The answer: where, the bytes, the revision.
-    pub fn save_to_source(
-        &mut self,
-        address: &str,
-        schema: Option<&str>,
-        name: &str,
-    ) -> Result<Value, HeadlessError> {
-        if self.group.is_some() {
-            return Err(HeadlessError::new(
-                "busy",
-                "Açık bir işlem grubu varken kaydedilmez: önce grubu bitirin ya da iptal edin.",
-            ));
-        }
-        self.cbs_file_check()?;
-        let revision = self.doc.revision();
-        let mut snapshot = self.doc.to_snapshot_v2();
-        kentos_native_application::project_store::with_relative(&mut snapshot, address);
-        let bytes = kentos_kcad::encode_verified(&snapshot).map_err(|e| {
-            HeadlessError::new(
-                "file_unwritable",
-                format!("çizim KCAD v2'ye yazılamadı: {e}"),
-            )
-        })?;
-        kentos_native_application::project_store::write(address, schema, name, &bytes)
-            .map_err(|e| HeadlessError::new("source_unwritable", e))?;
-        self.doc.mark_saved(revision);
-        self.stored = Some(Stored {
-            address: address.to_owned(),
-            schema: schema.map(str::to_owned),
-            name: name.trim().to_owned(),
-        });
-        self.offered = None;
-        self.path = None;
-        #[cfg_attr(not(feature = "mod-gis"), allow(unused_mut))]
-        let mut saved = json!({
-            "address": address,
-            "schema": schema,
-            "name": name.trim(),
-            "bytes": bytes.len(),
-            "revision": revision.to_string(),
-        });
-        // A GeoPackage's data layers give their looks to its style table (docs/adr/9117 §4).
-        #[cfg(feature = "mod-gis")]
-        if let Some(file) = kentos_native_application::project_store::file_of(address) {
-            match kentos_native_application::gpkg_looks::write(&self.doc, &file) {
-                Ok(looks) => {
-                    saved["looks"] = json!(looks.written);
-                    if !looks.left.is_empty() {
-                        saved["looksLeft"] = json!(looks.left);
-                    }
-                }
-                Err(why) => saved["looksUnwritten"] = json!(why),
-            }
-        }
-        Ok(saved)
-    }
-
-    /// A project kept in a data source (docs/adr/9107), opened: a GeoPackage's data layers and bound files found from
-    /// that file when they are not at their addresses.
-    pub fn open_from_source(
-        address: &str,
-        schema: Option<&str>,
-        name: &str,
-    ) -> Result<Self, HeadlessError> {
-        let bytes = kentos_native_application::project_store::read(address, schema, name)
-            .map_err(|e| HeadlessError::new("source_unreadable", e))?;
-        // A GeoPackage's linked rasters and pictures written relative to it come back absolute (docs/adr/9117 §3).
-        let snapshot =
-            kentos_native_application::project_store::decode(address, &bytes).map_err(|e| {
-                HeadlessError::new("file_unreadable", format!("KCAD v2 dosyası okunamadı: {e}"))
-            })?;
-        let mut doc = Document::from_snapshot_v2(snapshot)
-            .map_err(|e| HeadlessError::new("file_unreadable", e))?;
-        let legacy = false;
-        let located = match kentos_native_application::project_store::place_of(address) {
-            Some(place) => kentos_native_application::source_places::relocate(&mut doc, &place),
-            None => Default::default(),
-        };
-        let mut session = Self::of(doc, None, legacy);
-        session.located = located;
-        session.stored = Some(Stored {
-            address: address.to_owned(),
-            schema: schema.map(str::to_owned),
-            name: name.trim().to_owned(),
-        });
-        Ok(session)
-    }
-
-    /// The projects kept in a data source: name, who wrote it last and when, its bytes.
-    pub fn projects_in(address: &str, schema: Option<&str>) -> Result<Value, HeadlessError> {
-        let list = kentos_native_application::project_store::list(address, schema)
-            .map_err(|e| HeadlessError::new("source_unreadable", e))?;
-        Ok(Value::Array(
-            list.into_iter()
-                .map(|p| json!({"name": p.name, "modified": p.modified, "user": p.user, "bytes": p.size}))
-                .collect(),
-        ))
-    }
-
     pub fn save(&mut self, path: Option<&Path>) -> Result<Value, HeadlessError> {
         if self.group.is_some() {
             return Err(HeadlessError::new(
@@ -385,14 +165,6 @@ impl Session {
                 "invalid_file_path",
                 "Kaydet yalnız KentOS (.kcad) biçimindedir. DWG/DXF/NCZ kaynağı üzerine yazılmaz; yeni bir .kcad yolu verin.",
             ));
-        }
-        // A data source project is written there again (docs/adr/9107, 9116); one made of a GeoPackage's tables is kept
-        // in that file now, by this save (docs/adr/9122).
-        if path.is_none()
-            && self.path.is_none()
-            && let Some(at) = self.stored.clone().or_else(|| self.offered.clone())
-        {
-            return self.save_to_source(&at.address, at.schema.as_deref(), &at.name);
         }
         let target = match (path, &self.path) {
             (Some(p), _) => p.to_path_buf(),
@@ -413,16 +185,11 @@ impl Session {
                 ));
             }
         };
-        // Where it goes is said first; then what a CBS project's file may hold.
-        self.cbs_file_check()?;
         let revision = self.doc.revision();
         let bytes = files::write(&self.doc, &target)?;
         self.doc.mark_saved(revision);
         self.path = Some(target.clone());
         self.legacy = false;
-        // Saved to a file, the drawing is that file's from now on.
-        self.stored = None;
-        self.offered = None;
         Ok(json!({
             "path": target.display().to_string(),
             "bytes": bytes,
@@ -495,7 +262,7 @@ impl Session {
     }
 
     /// [`Session::call`] for an agent (docs/adr/0743): refused when it names a field the drawing hides from
-    /// agents or sends a processing result to a file; a file it writes holds none of those fields.
+    /// agents; a file it writes holds none of those fields.
     pub fn call_for_agent(&mut self, envelope: Value) -> Result<Value, HeadlessError> {
         let mut envelope = crate::rpc::envelope(&envelope)?;
         dispatch::with_own_file(&envelope.command, &mut envelope.input, self.path.as_deref());
@@ -593,15 +360,6 @@ impl Session {
             fields.insert("legacy".into(), json!(self.legacy));
             if let Some(source) = &self.opened_cad {
                 fields.insert("openedCad".into(), source.clone());
-            }
-            if let Some(at) = &self.stored {
-                fields.insert("project".into(), json!({"address": at.address, "schema": at.schema, "name": at.name, "kept": true}));
-            } else if let Some(at) = &self.offered {
-                // Made of the file's tables, kept nowhere yet: a save without a path keeps it there (docs/adr/9122).
-                fields.insert("project".into(), json!({"address": at.address, "schema": at.schema, "name": at.name, "kept": false}));
-            }
-            if let Some(opened) = &self.opened_gpkg {
-                fields.insert("openedGeoPackage".into(), opened.clone());
             }
             // Docs/adr/3580: the grids the project names and where opening found them.
             if !self.grids.is_empty() {
@@ -714,9 +472,6 @@ impl Session {
         Ok(self.redo())
     }
 
-    /// Opens a group: every command until [`end_group`](Self::end_group) is
-    /// one undo step named `label` (TODOS.md PY-14); [`cancel_group`](Self::cancel_group)
-    /// takes all of it back.
     /// Whether the writes relax the constraints (docs/adr/0337 §1): on until set off.
     pub fn relax(&mut self, on: bool) {
         self.doc.set_relax(if on {
@@ -726,6 +481,9 @@ impl Session {
         });
     }
 
+    /// Opens a group: every command until [`end_group`](Self::end_group) is
+    /// one undo step named `label` (TODOS.md PY-14); [`cancel_group`](Self::cancel_group)
+    /// takes all of it back.
     pub fn begin_group(&mut self, label: &str) -> Result<(), HeadlessError> {
         if self.group.is_some() {
             return Err(HeadlessError::new(

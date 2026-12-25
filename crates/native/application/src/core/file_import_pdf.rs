@@ -1,4 +1,4 @@
-//! `file.import.pdf` v1 (docs/adr/0352, plan/cad.md CAD-IO-21–26): a PDF page's strokes, fills and texts taken into
+//! `file.import.pdf` v1 (docs/adr/0352): a PDF page's strokes, fills and texts taken into
 //! the drawing as its own objects, one undo step “PDF: ad.pdf”. The page is read by our own reader
 //! (`kentos_formats::pdf`, docs/adr/0351 §2) in points from its lower left corner as it shows; a point goes into the
 //! drawing at `at + p · (0.0254 / 72) · scale`. A stroke is a line or a polyline (its colour, its width on paper, its
@@ -163,7 +163,7 @@ fn read_file(input: &ImportPdf) -> Result<Read, Stop> {
             ),
             "page",
         ),
-        // The refusal's kind (plan/bakim.md BK-54): not a PDF, encrypted, broken.
+        // The refusal's kind: not a PDF, encrypted, broken.
         e => refuse(
             match e {
                 PdfError::NotPdf(_) => codes::IMPORT_WRONG_FORMAT,

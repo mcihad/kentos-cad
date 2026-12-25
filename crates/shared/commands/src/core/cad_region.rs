@@ -1,5 +1,5 @@
 //! The semantic area and hatch commands of the product command catalog
-//! (docs/adr/0254 §6, §7; plan/cad.md CAD-CMD-01, 05): a region found by a
+//! (docs/adr/0254 §6, §7): a region found by a
 //! point inside it (or a closed object) made an area or hatched, named by
 //! the point, the boundaries and the pattern rather than the rings.
 //!
@@ -43,7 +43,7 @@ pub struct NewLook {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "paper-mm")))]
     pub line_weight: Option<f64>,
-    /// GIS attributes, text in v1. Absent: none.
+    /// Attributes, text in v1. Absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attrs: Option<BTreeMap<String, String>>,
     /// The text shown beside it. Absent: none.

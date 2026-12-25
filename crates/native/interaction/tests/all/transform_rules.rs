@@ -1,9 +1,9 @@
 //! Taşı, Kopyala, Döndür and Ölçekle with the rules of docs/adr/0291:
 //! Yer değiştirme (typed, or Enter at the base point, Enter again the last one; a third number its rise, docs/adr/9407
 //! decision 34), Kopyala's Kip (one copy) and Dizi
-//! (a count along the displacement, Sığdır sharing it), a turn typed in the project's way (a CAD project's degrees
-//! counter-clockwise, a CBS project's grads clockwise; Referans's directions a semt there), Referans's Noktalar for
-//! the new direction and the new length. The drawing is the traces' `objects.kcad` (a CBS project, grads): line 1
+//! (a count along the displacement, Sığdır sharing it), a turn typed in the drawing's angle
+//! unit, counter-clockwise (Referans's directions from east), Referans's Noktalar for
+//! the new direction and the new length. The drawing is the traces' `objects.kcad` (grads): line 1
 //! from (−24, −12) to (−8, −12), the point 5. Expected values are worked out by hand.
 
 use crate::common;
@@ -66,14 +66,14 @@ fn a_displacement_is_typed_or_taken_again_with_enter() {
     assert!(b.type_text("yer"));
     assert_eq!(
         b.session.prompt().text(),
-        "Taşı: yer değiştirmeyi yazın: dY,dX ya da dY,dX,dZ [İşlem yapmadan bitir (Enter)]"
+        "Taşı: yer değiştirmeyi yazın: dX,dY ya da dX,dY,dZ [İşlem yapmadan bitir (Enter)]"
     );
     let before = b.log.len();
     assert!(b.type_text("12.5,-7.25"));
     assert!(near(line(&b, 1), [[-11.5, -19.25], [4.5, -19.25]]));
     assert_eq!(
         b.said(before),
-        [(Level::Success, "1 nesne taşındı: ΔY 12.500  ΔX -7.250")]
+        [(Level::Success, "1 nesne taşındı: ΔX 12.500  ΔY -7.250")]
     );
     assert_eq!(b.session.tool_id(), "select", "a typed displacement leaves");
 
@@ -82,14 +82,14 @@ fn a_displacement_is_typed_or_taken_again_with_enter() {
     b.confirm();
     assert_eq!(
         b.session.prompt().text(),
-        "Taşı: yer değiştirmeyi yazın: dY,dX ya da dY,dX,dZ (Enter: 12.500,-7.250) [Son yer değiştirmeyi uygula (Enter)]"
+        "Taşı: yer değiştirmeyi yazın: dX,dY ya da dX,dY,dZ (Enter: 12.500,-7.250) [Son yer değiştirmeyi uygula (Enter)]"
     );
     b.confirm();
     assert!(near(line(&b, 1), [[1.0, -26.5], [17.0, -26.5]]));
-    // A polar displacement in the project's way: a CBS project's semt (100g east), 4 m.
+    // A polar displacement: 0 is east, 4 m.
     b.start("move");
     assert!(b.type_text("Y"));
-    assert!(b.type_text("@4<100"));
+    assert!(b.type_text("@4<0"));
     assert!(near(line(&b, 1), [[5.0, -26.5], [21.0, -26.5]]));
 }
 
@@ -125,7 +125,7 @@ fn a_typed_rise_raises_the_zs_and_says_the_objects_without() {
             ),
             (
                 Level::Success,
-                "2 nesne taşındı: ΔY 12.500  ΔX -7.250  ΔZ 1.500"
+                "2 nesne taşındı: ΔX 12.500  ΔY -7.250  ΔZ 1.500"
             )
         ]
     );
@@ -134,7 +134,7 @@ fn a_typed_rise_raises_the_zs_and_says_the_objects_without() {
     b.confirm();
     assert_eq!(
         b.session.prompt().text(),
-        "Taşı: yer değiştirmeyi yazın: dY,dX ya da dY,dX,dZ (Enter: 12.500,-7.250,1.500) [Son yer değiştirmeyi uygula (Enter)]"
+        "Taşı: yer değiştirmeyi yazın: dX,dY ya da dX,dY,dZ (Enter: 12.500,-7.250,1.500) [Son yer değiştirmeyi uygula (Enter)]"
     );
     b.confirm();
     let Some(Entity::Line(l)) = b.doc.get(Slot(1)) else {
@@ -256,21 +256,21 @@ fn a_cad_project_turns_by_degrees_counter_clockwise() {
 }
 
 #[test]
-fn a_cbs_project_turns_by_grads_clockwise_and_reads_semts() {
+fn a_drawing_in_grads_turns_by_grads_and_reads_directions_from_east() {
     let mut b = bench(&[1]);
     b.start("rotate");
     b.click(-24.0, -12.0);
     assert!(b.type_text("100"));
     assert!(
-        near(line(&b, 1), [[-24.0, -12.0], [-24.0, -28.0]]),
-        "a quarter clockwise"
+        near(line(&b, 1), [[-24.0, -12.0], [-24.0, 4.0]]),
+        "a quarter counter-clockwise"
     );
-    // Referans typed: the line runs east (semt 100g); the new direction north (0).
+    // Referans typed: the line runs north (100g); the new direction east (0).
     b.start("rotate");
     b.click(-24.0, -12.0);
     assert!(b.type_text("R"));
-    assert!(b.type_text("200"), "south: the line's direction now");
-    assert!(b.type_text("100"), "east");
+    assert!(b.type_text("100"), "north: the line's direction now");
+    assert!(b.type_text("0"), "east");
     assert!(
         near(line(&b, 1), [[-24.0, -12.0], [-8.0, -12.0]]),
         "back east"

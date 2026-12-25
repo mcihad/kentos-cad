@@ -1,24 +1,10 @@
-//! The drawing's fixed marks, drawn after its text (labels.rs) as the web's overlay draws them (`drawNorthArrow`,
-//! `drawScaleBar`):
-//!
-//! - grid north at the top right: an arrow half filled, half outlined, in
-//!   the drawing's ink, “K” (Kuzey) above it with a halo;
-//! - the scale bar at the bottom right: 1, 2 or 5 times a power of ten,
-//!   whichever is nearest 120 px on screen, in four alternating parts, “0”
-//!   and its length above its ends.
-//!
-//! A CAD project has neither: its scene shows the coordinate axes' icon
-//! instead (docs/adr/0165 §5), X to the right and
-//! Y up from a small square, always at the bottom left (the owner's wish of
-//! 12 Oct: it stood on the origin when 0,0 was on screen, in the middle of a
-//! local drawing). Being fixed, it was read as the origin (usage review
-//! UR-005): the real 0,0 has a mark of its own when it is in the view, a
-//! ringed cross with “0,0” beside it, never the corner icon's arrows.
+//! The drawing's fixed marks, drawn after its text: the coordinate axes' icon at the bottom left, X to the right and
+//! Y up from a small square (docs/adr/0165 §5). Being fixed, it was read as the origin (usage review UR-005): the real
+//! 0,0 has a mark of its own when it is in the view, a ringed cross with “0,0” beside it, never the corner icon's
+//! arrows.
 //!
 //! With the coordinate axes drawn as ghost lines through 0,0 (Eksenler, docs/adr/9396; the lines are the GPU's, under
-//! the drawing) their names stand where their positive sides leave the view, in the project's axes: X and Y in a Mimari
-//! or Yol project, the surveyor's Y (east) and X (north) in a CBS and a Harita one (docs/adr/9397); 0,0's mark goes
-//! with them in a CBS project too.
+//! the drawing) their names stand where their positive sides leave the view.
 //!
 //! They depend only on the view, so they are kept with the text's cached
 //! picture.
@@ -27,15 +13,11 @@ use iced::alignment::Vertical;
 use iced::widget::canvas::{Path, Stroke, Text};
 use iced::widget::text;
 use iced::{Color, Font, Pixels, Point, Size, Vector};
-use kentos_interaction::Axes;
 use kentos_render_wgpu::Camera;
 use kentos_ui::theme::typography;
 
 use crate::labels::Colors;
-use kentos_geometry_core::coords::Coords;
 
-/// How far on screen the scale bar aims to reach, pixels.
-const TARGET: f64 = 120.0;
 /// The halo's width each side, as the text's (labels.rs).
 const HALO: f32 = 1.5;
 
@@ -48,29 +30,20 @@ const UCS_PAD: f32 = 6.0;
 /// Half a name's box (an 11 px letter with its halo).
 const UCS_NAME: f32 = 7.0;
 
-/// What the drawing area's marks are drawn for (docs/adr/0165 §5, 9396, 9397).
+/// What the drawing area's marks are drawn for (docs/adr/0165 §5, 9396).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Marks {
-    /// A CBS project's map (grid north and the scale bar), else a CAD project's coordinate axes' icon; a project not
-    /// asked its type is a map.
-    pub map: bool,
-    /// The axes' names: the surveyor's (Y east, X north) in a CBS and a Harita project, else the CAD ones.
-    pub axes: Axes,
     /// The user coordinate system's origin's x and y and its angle (docs/adr/0261 §4); none, the world's.
     pub ucs: Option<[f64; 3]>,
-    /// The axes are drawn as ghost lines (docs/adr/9396): their names and 0,0's mark go with them.
+    /// The axes are drawn as ghost lines (docs/adr/9396): their names go with them.
     pub ghost: bool,
-    /// How far the scale bar is lifted over the map services' credits (docs/adr/0208 §3).
-    pub lift: f32,
-    /// Metres a unit: a geographic project's degree on its ellipsoid (GIS-040), else 1.
-    pub per_unit: f64,
 }
 
-/// Draws a CBS project's grid north and scale bar over the drawing, or a CAD project's coordinate axes (docs/adr/0165
-/// §5); the scale bar `lift` pixels higher, over the map services' credits (docs/adr/0208 §3). A user coordinate system
-/// (docs/adr/0261 §4) turns the icon with its axes: the CAD project's always, a CBS project's shows it beside its marks
-/// when it is not the world's. With the ghost axes their names and 0,0's mark go with them (docs/adr/9396), named in
-/// the project's axes: a Harita project's are the surveyor's, its scene a CAD one's (docs/adr/9397).
+/// The axes' names.
+const NAMES: [&str; 2] = ["X", "Y"];
+
+/// Draws the coordinate axes' icon and 0,0's mark over the drawing (docs/adr/0165 §5). A user coordinate system
+/// (docs/adr/0261 §4) turns the icon with its axes. With the ghost axes their names go with them (docs/adr/9396).
 pub fn paint(
     frame: &mut impl crate::gpu_frame::Paint,
     camera: &Camera,
@@ -78,50 +51,23 @@ pub fn paint(
     marks: &Marks,
 ) {
     let size = frame.size();
-    // A twisted view (docs/adr/0285 §2): grid north and the axes turn with the drawing.
+    // A twisted view (docs/adr/0285 §2): the axes turn with the drawing.
     let twist = camera.twist;
-    let names = match marks.axes {
-        Axes::Cad => ["X", "Y"],
-        Axes::Survey => ["Y", "X"],
-    };
     let ucs = marks.ucs;
     // Places on the drawing: they move with it while the view moves (docs/adr/9214).
-    if marks.ghost || !marks.map {
-        let ghost = marks.ghost;
-        frame.on_map_of(camera, |frame| {
-            origin_marks(frame, camera, colors, ucs, ghost.then_some(names));
-        });
-    }
+    frame.on_map_of(camera, |frame| {
+        origin_marks(frame, camera, colors, ucs, marks.ghost.then_some(NAMES));
+    });
     let angle = ucs.map(|u| u[2]);
-    if marks.map {
-        north_arrow(frame, size, colors, twist);
-        // Pixels per metre: a geographic project's degree is metres on its ellipsoid (GIS-040).
-        scale_bar(
-            frame,
-            camera.scale / marks.per_unit,
-            Size::new(size.width, size.height - marks.lift),
-            colors,
-        );
-        if let Some(a) = angle {
-            ucs_icon(
-                frame,
-                ucs_origin(size, a - twist),
-                colors,
-                a - twist,
-                names,
-                false,
-            );
-        }
-    } else {
-        ucs_icon(
-            frame,
-            ucs_origin(size, angle.unwrap_or(0.0) - twist),
-            colors,
-            angle.unwrap_or(0.0) - twist,
-            names,
-            angle.is_none(),
-        );
-    }
+    let turn = angle.unwrap_or(0.0) - twist;
+    ucs_icon(
+        frame,
+        ucs_origin(size, turn),
+        colors,
+        turn,
+        NAMES,
+        angle.is_none(),
+    );
 }
 
 /// The origin's mark: its ring's radius, and how far its short cross reaches when no ghost axes cross it, pixels.
@@ -194,7 +140,7 @@ pub fn name_place(
 ) -> Option<Point> {
     let [x0, y0] = camera.world_to_screen(at);
     // A step on the ground that is about a hundred pixels on screen gives the axis's way on screen.
-    let step = 100.0 / camera.map_px();
+    let step = 100.0 / camera.scale;
     let [x1, y1] = camera.world_to_screen(kentos_render_wgpu::Vec2::new(
         at.x + dir.0 * step,
         at.y + dir.1 * step,
@@ -382,155 +328,6 @@ fn ucs_icon(
     }
 }
 
-/// The scale bar's length in metres and what its right end says, for a view
-/// of `scale` pixels a metre: 1, 2, 5 or 10 times the power of ten below
-/// 120 px, the nearest to 120 px (the first among equals); “2 km”, “50 m”,
-/// “5.0 cm”, and below a centimetre in millimetres and micrometres
-/// (docs/adr/9327: the deepest zoom said “0.0010 cm”), “5.0 mm”, “10 µm”.
-pub fn scale_length(scale: f64) -> (f64, String) {
-    let raw = TARGET / scale;
-    let p = kentos_num::pow(10f64, kentos_num::log10(raw).floor());
-    let mut best = p;
-    for m in [2.0, 5.0, 10.0] {
-        let v = m * p;
-        if (v * scale - TARGET).abs() < (best * scale - TARGET).abs() {
-            best = v;
-        }
-    }
-    // The series' steps, a power of ten times 1, 2 or 5, in the unit they read whole in; the float's last bits off.
-    let at = |per_metre: f64| (best * per_metre * 1e6).round() / 1e6;
-    let unit = if best >= 1000.0 {
-        format!("{} km", at(1e-3))
-    } else if best >= 1.0 {
-        format!("{} m", at(1.0))
-    } else if best >= 0.01 {
-        format!("{} cm", two_digits(at(100.0)))
-    } else if best >= 0.001 {
-        format!("{} mm", two_digits(at(1000.0)))
-    } else {
-        format!("{} µm", two_digits(at(1e6)))
-    };
-    (best, unit)
-}
-
-/// Metres a drawing unit is along the screen's width at the view's middle (GIS-040): 1 but in a geographic project
-/// drawn in its own degrees, where it is the geodesic along the middle latitude across the scale bar's reach, over the
-/// degrees it spans (WGS 84 at 36° N: about 90.2 km a degree of longitude, at 60° N about 55.8 km).
-pub fn metres_per_unit(settings: &kentos_commands::ProjectSettings, camera: &Camera) -> f64 {
-    if camera.map.is_some() || !(camera.scale.is_finite() && camera.scale > 0.0) {
-        return 1.0;
-    }
-    let Some(system) = kentos_interaction::ground::geographic_system(settings) else {
-        return 1.0;
-    };
-    let half = TARGET / 2.0 / camera.scale;
-    let c = camera.center;
-    let ring = kentos_geometry_core::crs::measure::Ring {
-        pts: Coords::plane(vec![
-            kentos_geometry_core::Vec2::new(c.x - half, c.y),
-            kentos_geometry_core::Vec2::new(c.x + half, c.y),
-        ]),
-        bulges: None,
-    };
-    match kentos_geometry_core::crs::ground::ground_measures(&system, &[ring], false, None) {
-        Ok(m) if m.ellipsoid_length > 0.0 => m.ellipsoid_length / (2.0 * half),
-        _ => 1.0,
-    }
-}
-
-/// A number with two significant digits, as JavaScript's `toPrecision(2)`
-/// writes one below 100: “50”, “5.0”, “0.50”.
-fn two_digits(v: f64) -> String {
-    if v == 0.0 || !v.is_finite() {
-        return format!("{v:.1}");
-    }
-    let exponent = kentos_num::log10(v.abs()).floor() as i32;
-    let decimals = (1 - exponent).max(0) as usize;
-    format!("{v:.decimals$}")
-}
-
-fn north_arrow(frame: &mut impl crate::gpu_frame::Paint, size: Size, colors: &Colors, twist: f64) {
-    if twist != 0.0 {
-        // Turned about its middle as the view turns the north (clockwise on the screen).
-        let middle = Vector::new(size.width - 30.0, 22.0 + 17.0);
-        frame.with_save(|f| {
-            f.translate(middle);
-            f.rotate(twist as f32);
-            f.translate(Vector::new(-middle.x, -middle.y));
-            north_arrow(f, size, colors, 0.0);
-        });
-        return;
-    }
-    let (x, y) = (size.width - 30.0, 22.0);
-    let filled = Path::new(|b| {
-        b.move_to(Point::new(x, y + 6.0));
-        b.line_to(Point::new(x + 6.0, y + 28.0));
-        b.line_to(Point::new(x, y + 23.0));
-        b.close();
-    });
-    frame.fill(&filled, colors.fg);
-    let outlined = Path::new(|b| {
-        b.move_to(Point::new(x, y + 6.0));
-        b.line_to(Point::new(x - 6.0, y + 28.0));
-        b.line_to(Point::new(x, y + 23.0));
-        b.close();
-    });
-    frame.stroke(
-        &outlined,
-        Stroke::default().with_color(colors.fg).with_width(1.0),
-    );
-    haloed(
-        frame,
-        Mark {
-            text: "K",
-            at: Point::new(x, y + 3.0),
-            size: 11.0,
-            font: typography::ui_strong(),
-            align: text::Alignment::Center,
-            color: colors.fg,
-        },
-        colors.halo,
-    );
-}
-
-fn scale_bar(frame: &mut impl crate::gpu_frame::Paint, scale: f64, size: Size, colors: &Colors) {
-    if !(scale.is_finite() && scale > 0.0) {
-        return;
-    }
-    let (length, unit) = scale_length(scale);
-    let px = (length * scale) as f32;
-    let (x0, y0) = (size.width - 20.0 - px, size.height - 22.0);
-    for i in 0..4 {
-        let color = if i % 2 == 1 { colors.halo } else { colors.fg };
-        frame.fill_rectangle(
-            Point::new(x0 + px / 4.0 * i as f32, y0),
-            Size::new(px / 4.0, 4.0),
-            color,
-        );
-    }
-    frame.stroke(
-        &Path::rectangle(Point::new(x0 + 0.5, y0 + 0.5), Size::new(px, 4.0)),
-        Stroke::default().with_color(colors.fg).with_width(1.0),
-    );
-    for (label, x, align) in [
-        ("0", x0, text::Alignment::Left),
-        (unit.as_str(), x0 + px, text::Alignment::Right),
-    ] {
-        haloed(
-            frame,
-            Mark {
-                text: label,
-                at: Point::new(x, y0 - 3.0),
-                size: 10.5,
-                font: typography::ui(),
-                align,
-                color: colors.label,
-            },
-            colors.halo,
-        );
-    }
-}
-
 /// A mark's text: its bottom on `at`, aligned there as `align` says.
 struct Mark<'t> {
     text: &'t str,
@@ -594,39 +391,6 @@ mod tests {
                 assert!(x >= 0.0 && y <= size.height, "{deg}°: tip at {x}, {y}");
             }
         }
-    }
-
-    #[test]
-    fn the_scale_bar_takes_the_webs_length_and_words() {
-        // 8 px a metre: 10 m is 80 px and 20 m 160 px, as near; the first stays.
-        assert_eq!(scale_length(8.0), (10.0, "10 m".to_owned()));
-        // 1 px a metre: 100 m is nearest 120 px.
-        assert_eq!(scale_length(1.0), (100.0, "100 m".to_owned()));
-        // 0.05 px a metre: 2 km is 100 px.
-        assert_eq!(scale_length(0.05), (2000.0, "2 km".to_owned()));
-        // 2000 px a metre: 5 cm is 100 px, written with two digits as the web's.
-        let (length, unit) = scale_length(2000.0);
-        assert!((length - 0.05).abs() < 1e-12, "{length}");
-        assert_eq!(unit, "5.0 cm");
-        // 400 px a metre: 20 cm is 80 px, 50 cm 200 px.
-        assert_eq!(scale_length(400.0).1, "20 cm");
-    }
-
-    /// docs/adr/9327: below a centimetre the bar says millimetres, then micrometres, never “0.0010 cm”; at the camera's
-    /// deepest zoom 10 µm.
-    #[test]
-    fn the_scale_bar_says_small_lengths_in_their_unit() {
-        // 20 000 px a metre: 5 mm is 100 px.
-        assert_eq!(scale_length(20_000.0).1, "5.0 mm");
-        // 120 000 px a metre: 1 mm is 120 px.
-        assert_eq!(scale_length(120_000.0).1, "1.0 mm");
-        // 400 000 px a metre: 200 µm is 80 px, 500 µm 200 px.
-        assert_eq!(scale_length(400_000.0).1, "200 µm");
-        let (length, words) = scale_length(kentos_render_wgpu::camera::MAX_SCALE);
-        assert!((length - 1e-5).abs() < 1e-15, "{length}");
-        assert_eq!(words, "10 µm");
-        // A kilometre's steps read whole too.
-        assert_eq!(scale_length(0.024).1, "5 km");
     }
 
     /// The ghost axes' names (docs/adr/9396): each where its positive side leaves the view, just inside it and beside
@@ -733,11 +497,9 @@ mod tests {
                 true,
             );
             open(&mut app, o);
-            crate::files_testing::make_cad(&mut app);
             let doc = app.document.as_mut().expect("a drawing");
             let mut settings = doc.settings().clone();
             settings.srid = 0;
-            settings.second_srid = None;
             doc.model.set_settings(settings);
             let _ = app.update(Message::Run("view.zoomExtents"));
             let size = Size::new(1280.0, 800.0);
@@ -752,36 +514,7 @@ mod tests {
                 .save(&file)
                 .expect("writes");
             println!("{}", file.display());
-            // The same drawing as a Harita project (docs/adr/9397): the surveyor's axes, Y right and X up, in a CAD
-            // scene; the status bar reads Y first.
-            let doc = app.document.as_mut().expect("a drawing");
-            let mut settings = doc.settings().clone();
-            settings.cad_work = Some(kentos_commands::CadWork::Map);
-            doc.model.set_settings(settings);
-            snapshot.input(
-                &mut app,
-                App::view,
-                &mut update,
-                kentos_ui::snapshot::Input::Move(iced::Point::new(700.0, 300.0)),
-            );
-            snapshot.settle(&mut app, App::view, &mut update);
-            let harita = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                .join("../../.run/gui-evidence/kullanim-9397");
-            std::fs::create_dir_all(&harita).expect("a folder");
-            let file = harita.join(format!("harita-eksenler-{name}.png"));
-            snapshot
-                .render(app.view(), &app.theme())
-                .save(&file)
-                .expect("writes");
-            println!("{}", file.display());
         }
-    }
-
-    #[test]
-    fn two_digits_are_javascripts_to_precision() {
-        assert_eq!(two_digits(50.0), "50");
-        assert_eq!(two_digits(5.0), "5.0");
-        assert_eq!(two_digits(0.5), "0.50");
     }
 }
 
@@ -794,7 +527,6 @@ mod ucs_screens {
     fn screens() {
         crate::files_testing::usage_shots("084", "ucs-206", || {
             let mut app = crate::files_testing::app_with_drawing();
-            crate::files_testing::make_cad(&mut app);
             let doc = &mut app.document.as_mut().expect("a drawing").model;
             let mut settings = doc.settings().clone();
             settings.ucs = Some(
@@ -808,81 +540,4 @@ mod ucs_screens {
             app
         });
     }
-
-    /// GIS-040 (docs/adr/1097): in a geographic project a drawing unit is a degree, so the scale bar takes the metres a
-    /// degree of longitude is at the view's middle latitude: across the bar's reach (0.12° at 1 000 px a degree) about
-    /// 90 163.682 m at 36° N and 55 799.994 m at 60° N (pyproj's Geod, WGS 84: 90163.68212811717 and
-    /// 55799.99392349242); 1 in a projected project.
-    #[test]
-    fn a_geographic_view_s_scale_bar_is_in_metres() {
-        let settings = |srid: u32| -> kentos_commands::ProjectSettings {
-            serde_json::from_value(
-                serde_json::json!({ "srid": srid, "lengthDecimals": 3, "areaDecimals": 2,
-                "areaUnit": "m2", "angleUnit": "deg", "plotScale": 1000 }),
-            )
-            .expect("settings")
-        };
-        let at = |lat: f64| kentos_render_wgpu::Camera {
-            center: kentos_render_wgpu::Vec2::new(32.0, lat),
-            scale: 1000.0,
-            width: 800.0,
-            height: 600.0,
-            ..kentos_render_wgpu::Camera::default()
-        };
-        for (lat, want) in [(36.0, 90163.68212811717), (60.0, 55799.99392349242)] {
-            let got = super::metres_per_unit(&settings(4326), &at(lat));
-            assert!((got - want).abs() < 1e-3, "{lat}: {got}");
-        }
-        assert_eq!(super::metres_per_unit(&settings(5256), &at(36.0)), 1.0);
-        // At 1 000 px a degree, 120 px are about 10.8 km: the bar is 10 km, not 5 cm.
-        let (length, words) =
-            super::scale_length(1000.0 / super::metres_per_unit(&settings(4326), &at(36.0)));
-        assert_eq!((length, words.as_str()), (10000.0, "10 km"));
-    }
-}
-
-/// GIS-040: a geographic project's view, its scale bar in kilometres; picture `gis-040-olcek-cubugu`.
-#[cfg(test)]
-#[test]
-fn a_geographic_project_s_scale_bar_on_the_screen() {
-    use crate::app::{App, Message};
-    let mut drawing: serde_json::Value = serde_json::from_str(include_str!(
-        "../../../../fixtures/interaction/v1/empty.kcad"
-    ))
-    .expect("the drawing");
-    drawing["settings"]["srid"] = serde_json::json!(4326);
-    drawing["settings"]["workspace"] = serde_json::json!("gis");
-    let pts: Vec<serde_json::Value> = [(32.0, 36.0), (32.2, 36.0), (32.2, 36.2), (32.0, 36.2)]
-        .iter()
-        .map(|(x, y)| serde_json::json!({"x": x, "y": y}))
-        .collect();
-    let layer = drawing["activeLayer"].clone();
-    drawing["entities"] = serde_json::json!([{ "kind": "polygon", "id": 1, "layerId": layer, "attrs": {}, "pts": pts }]);
-    let snapshot =
-        kentos_commands::DocumentSnapshotV1::from_json(&drawing.to_string()).expect("reads");
-    let doc = crate::document::Document::new(snapshot, None).expect("opens");
-    let (mut app, _) = App::boot(None);
-    let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
-    let _ = app.update(Message::QuickAccess("view.zoomExtents".into(), true));
-    let per = metres_per_unit(
-        app.document.as_ref().expect("open").model.settings(),
-        &app.viewport.camera,
-    );
-    assert!(per > 80_000.0, "{per}");
-    // The status bar's 1:N is of metres too, and 1:100 000 chosen gives it back (the camera's deepest zoom, 10⁴
-    // pixels a unit, is about 1:42 000 in degrees).
-    assert!(app.view_scale() > 10_000.0, "{}", app.view_scale());
-    let _ = app.update(Message::ScreenScale(crate::screen_scale::Event::Choose(
-        100_000.0,
-    )));
-    assert!(
-        (app.view_scale() - 100_000.0).abs() < 100.0,
-        "{}",
-        app.view_scale()
-    );
-    let mut shot = crate::files_testing::pictured(iced::Size::new(1440., 900.));
-    shot.settle(&mut app, App::view, &mut |app: &mut App, m| {
-        drop(app.update(m))
-    });
-    crate::files_testing::evidence(&mut shot, &app, "cbs-kullanim", "gis-040-olcek-cubugu");
 }

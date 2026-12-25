@@ -1,4 +1,4 @@
-//! `cad.bcf.write` and `cad.bcf.read` v1 (plan/ifc-uyum.md IFC-10, docs/adr/8103): issues exchanged as BCF through
+//! `cad.bcf.write` and `cad.bcf.read` v1 (docs/adr/8103): issues exchanged as BCF through
 //! `kentos-ifc`'s BCF (`kentos_ifc::bcf`). Writing reads the IFC file the topics' objects are in, for their bodies (the
 //! viewpoint's camera) and its project's GlobalId; the drawing does not change. Reading leads each selected object to
 //! the IFC file named and to the drawing's object a KentOS GlobalId stands for.

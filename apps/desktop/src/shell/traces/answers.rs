@@ -54,7 +54,7 @@ impl App {
         self.dialog.map(|d| match d {
             Dialog::Cad(kind) => self.cad_dialog_title(kind),
             // A module's window: its title is the module's (docs/adr/9199 §3.3).
-            Dialog::Module(d) => match crate::module_parts::parts(d.module) {
+            Dialog::Module(d) => match crate::module_parts::parts() {
                 Some(parts) => parts.dialog_title(d.kind),
                 None => format!("{other:?}", other = Dialog::Module(d)),
             },
@@ -73,7 +73,7 @@ impl App {
         match self.dialog {
             Some(Dialog::Cad(kind)) => self.cad_dialog_control(kind, control),
             Some(Dialog::Own(w)) => w.0.control(self, control),
-            Some(Dialog::Module(d)) => match crate::module_parts::parts(d.module) {
+            Some(Dialog::Module(d)) => match crate::module_parts::parts() {
                 Some(parts) => parts.dialog_control(self, d.kind, control),
                 None => Err(format!(
                     "{:?} penceresi izden yanıtlanamıyor",

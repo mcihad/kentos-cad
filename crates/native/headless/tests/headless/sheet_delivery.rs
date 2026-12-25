@@ -170,11 +170,20 @@ fn inventory(fx: &Value, c: &Value, target: &Path, r: &SheetsPublished) {
     let doc = kentos_kcad::decode(&bytes).unwrap();
     assert!(doc.sheets.is_some());
 }
+/// The fixture's cases of what KentOS no longer has (docs/adr/9500): the project's data profiles, bound sources.
+const GONE: [&str; 2] = [
+    "project data profile and mapping",
+    "bound GeoPackage stays portable",
+];
+
 #[test]
 fn sheet_package_independent_complete_deliveries_keep_resources_hashes_and_replay_integrity() {
     let fx: Value = serde_json::from_str(FX).unwrap();
     assert!(fx["cases"].as_array().unwrap().len() >= 20);
     for (n, c) in fx["cases"].as_array().unwrap().iter().enumerate() {
+        if GONE.iter().any(|name| c["name"] == *name) {
+            continue;
+        }
         let dir =
             std::env::temp_dir().join(format!("kentos-sheet-package-{}-{n}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);

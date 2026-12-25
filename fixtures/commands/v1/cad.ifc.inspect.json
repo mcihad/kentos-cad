@@ -674,49 +674,6 @@
    ]
   },
   {
-   "name": "Özet: Yolun ekseni ve boykesiti (KentOS)",
-   "steps": [
-    {
-     "op": "execute",
-     "input": {
-      "path": "$fixture:road/v1/ifc/out/yol.ifc"
-     },
-     "result": {
-      "status": "completed",
-      "output": {
-       "path": "$fixture:road/v1/ifc/out/yol.ifc",
-       "schema": "IFC4X3_ADD2",
-       "records": 382,
-       "objects": 44,
-       "classes": {
-        "IfcAlignment": 4,
-        "IfcAlignmentHorizontal": 3,
-        "IfcAlignmentSegment": 29,
-        "IfcAlignmentVertical": 4,
-        "IfcProject": 1,
-        "IfcReferent": 3
-       },
-       "units": {
-        "length": "METRE",
-        "area": "SQUARE_METRE",
-        "volume": null,
-        "planeAngle": "RADIAN"
-       },
-       "storeys": [],
-       "findings": []
-      },
-      "warnings": []
-     },
-     "expect": {
-      "canUndo": false,
-      "canRedo": false,
-      "dirty": false,
-      "revision": "same"
-     }
-    }
-   ]
-  },
-  {
    "name": "Özet: Başka bir programın IFC4 dosyası",
    "steps": [
     {

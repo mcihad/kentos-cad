@@ -1,13 +1,11 @@
-//! A path's vertices and edges as a product command (docs/adr/0279; plan/cad.md CAD-INPUT-15): Köşeyi sil, Ortasına
+//! A path's vertices and edges as a product command (docs/adr/0279): Köşeyi sil, Ortasına
 //! köşe ekle, Düz kenar yap and Yaya dönüştür on an object named by its persistent id and a place on it (docs/adr/0249),
-//! the geometry the command's, as one undo step; with Topolojik düzenleme, the neighbours sharing what changes go
-//! in the same step (docs/adr/0160). The grip menu writes through it; Python and an agent ask the same.
+//! the geometry the command's, as one undo step. The grip menu writes through it; Python and an agent ask the same.
 
 use serde::{Deserialize, Serialize};
 
 #[cfg(feature = "schema")]
 use crate::cad::{REVISION_TEXT, UID_TEXT};
-use crate::cad_stretch::StretchTopology;
 use crate::entity::Vec2;
 use crate::subref::SubPlace;
 
@@ -86,9 +84,6 @@ pub struct EntitiesVertex {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub join_arcs: Option<f64>,
-    /// Topolojik düzenleme: the visible, unlocked neighbours sharing the changed vertices and edges follow.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub topology: Option<StretchTopology>,
     /// The document revision the input was prepared against, as decimal text.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]

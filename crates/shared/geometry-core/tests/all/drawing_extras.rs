@@ -71,7 +71,7 @@ fn the_clicks_choose_the_references_tangent() {
 }
 
 #[test]
-fn fourth_corners_and_range_rings_are_the_references() {
+fn fourth_corners_are_the_references() {
     let all = cases();
     for c in all["fourth"].as_array().expect("fourth") {
         let name = c["name"].as_str().expect("name");
@@ -81,28 +81,4 @@ fn fourth_corners_and_range_rings_are_the_references() {
             name,
         );
     }
-    for c in all["rings"].as_array().expect("rings") {
-        let name = c["name"].as_str().expect("name");
-        let got = run(
-            "rangeRings",
-            json!([c["center"], c["spacing"], c["count"], c["rays"]]),
-        );
-        let radii = got["radii"].as_array().expect("radii");
-        let want = c["want"]["radii"].as_array().expect("radii");
-        assert_eq!(radii.len(), want.len(), "{name}");
-        for (g, w) in radii.iter().zip(want) {
-            let (g, w) = (g.as_f64().expect("radius"), w.as_f64().expect("radius"));
-            let tolerance = 1e-9 * kentos_num::maximum(w.abs(), 1.0);
-            assert!((g - w).abs() <= tolerance, "{name}: {g} ≠ {w}");
-        }
-        let rays = got["rays"].as_array().expect("rays");
-        let want = c["want"]["rays"].as_array().expect("rays");
-        assert_eq!(rays.len(), want.len(), "{name}");
-        for (i, (g, w)) in rays.iter().zip(want).enumerate() {
-            near(g, w, &format!("{name} ray {i}"));
-        }
-    }
-    // Out of range: none.
-    assert!(run("rangeRings", json!([{"x": 0, "y": 0}, 0, 5, 0])).is_null());
-    assert!(run("rangeRings", json!([{"x": 0, "y": 0}, 10, 2.5, 0])).is_null());
 }

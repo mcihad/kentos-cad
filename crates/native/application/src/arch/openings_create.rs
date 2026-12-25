@@ -1,4 +1,4 @@
-//! `cad.openings.create` v1 (docs/adr/0341 §4, plan/cad.md `CAD-ARCH-15`): doors, windows, bare openings, niches and
+//! `cad.openings.create` v1 (docs/adr/0341 §4): doors, windows, bare openings, niches and
 //! flues (docs/adr/0719) put in their walls on a named layer, one undo step named for the first's form (“Kapı”,
 //! “Pencere”, “Boşluk”, “Niş”, “Baca”). The door,
 //! window and opening tools preview the plan's openings and write through `execute`; Python and an agent give the wall

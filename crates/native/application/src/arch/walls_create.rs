@@ -1,4 +1,4 @@
-//! `cad.walls.create` v1 (docs/adr/0339 §5, plan/cad.md `CAD-ARCH-05`): walls on a named layer along their paths as
+//! `cad.walls.create` v1 (docs/adr/0339 §5): walls on a named layer along their paths as
 //! drawn, one undo step “Duvar”. The wall tool previews the plan's walls and writes through `execute`; Python and an
 //! agent give the same path and get the same walls. The shared cases are `fixtures/commands/v1/cad.walls.create.json`.
 //!

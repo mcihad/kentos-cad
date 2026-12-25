@@ -31,7 +31,7 @@ use kentos_ui::widget::{Banner, Form};
 
 use crate::app::{App, Message};
 use crate::arch;
-use crate::road_dialog::{self, RoadDialog, col};
+use crate::form_dialog::{self, FormDialog, col};
 use crate::traces::Control;
 
 /// The window's title, which a trace names it by.
@@ -418,7 +418,7 @@ impl DigitalRulesApp for App {
                 kentos_ui::widget::text_field("sınıf, özellik, kod, sayfa…", &w.filter.words).on_input(|t| msg(Event::Words(t))),
             );
         let open = w.open_decisions();
-        let mut d = RoadDialog::new(TITLE, form, msg(Event::Close))
+        let mut d = FormDialog::new(TITLE, form, msg(Event::Close))
             .form_width(310.0)
             .width(1240.0)
             .figure("Kural", w.rules.len().to_string())
@@ -467,10 +467,10 @@ impl DigitalRulesApp for App {
                 "Süzgece uyan şema farkı yok.",
             ),
         };
-        let table = road_dialog::sheet_chosen(cols, w.rows(), empty, 330.0, w.chosen, |k| {
+        let table = form_dialog::sheet_chosen(cols, w.rows(), empty, 330.0, w.chosen, |k| {
             msg(Event::Choose(k))
         });
-        d = d.detail(road_dialog::detail_choice(
+        d = d.detail(form_dialog::detail_choice(
             [Listed::Rules, Listed::Decisions, Listed::Findings],
             w.list,
             |l| msg(Event::List(l)),

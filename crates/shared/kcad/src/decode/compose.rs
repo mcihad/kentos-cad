@@ -4,7 +4,7 @@
 //! not written (canonical bytes): an opacity of 1, the normal mode, a mask's
 //! switch written off. The tree's own rule (`composes_problem`: not on a
 //! group) is checked once the tree is read; a mask's targets the tree does not
-//! have are kept (they are skipped when drawn, `mask_targets`).
+//! have are kept (they are skipped when drawn).
 
 use kentos_contracts::{BlendMode, LayerCompose, LayerMask};
 

@@ -130,7 +130,7 @@ class _DimensionsCreate(LocalCommand[DimensionsCreate, EntitiesCreated, Entities
             measure:
             at: Where the dimension goes: its line, its arc or its leader through it. Unit: length.
             layer_id: The layer the dimension goes to.
-            attrs: GIS attributes, text in v1. Absent: none.
+            attrs: Attributes, text in v1. Absent: none.
             color: Colour override, `#RRGGBB`. Absent: the layer's colour (katmana göre).
             dimension_style: The project's dimension style by its name (docs/adr/0183); absent or
                 “Standart”: Standart.
@@ -511,7 +511,7 @@ class _DimensionsInterior(LocalCommand[DimensionsInterior, EntitiesCreated, Enti
             to: The cut's end. Unit: length.
             layer_id: The layer the dimensions go to.
             at: Where the chain's line goes: through this point, along the cut; absent: on the cut. Unit: length.
-            attrs: GIS attributes, text in v1. Absent: none.
+            attrs: Attributes, text in v1. Absent: none.
             color: Colour override, `#RRGGBB`. Absent: the layer's colour (katmana göre).
             columns: A crossed column's sides (`ends`, absent), its centre (`centers`) or nothing (`none`).
             dimension_style: The project's dimension style by its name (docs/adr/0183); absent or “Standart”: Standart.

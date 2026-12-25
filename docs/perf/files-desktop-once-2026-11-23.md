@@ -7,7 +7,7 @@
 - Derleme: `--release` (lto thin).
 - Pencere: 1440×900. Sahibin ayarları geçerliydi: gerçek boyutlu yazılar, çizgi kalınlıkları açık, MSAA 1.
 
-**Ölçüm:** `apps/desktop/src/shell/perf/files.rs` (plan/render.md RM-01, [ADR 9201](../adr/9201-render-measurement.md)). Ham
+**Ölçüm:** `apps/desktop/src/shell/perf/files.rs` (plan/render.md RM-01, [ADR 9201](../adr/render.md)). Ham
 sonuç: `files-desktop-once-2026-11-23.json`.
 
 **Sütunların anlamı:**

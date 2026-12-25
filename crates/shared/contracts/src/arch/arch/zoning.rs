@@ -394,7 +394,6 @@ impl Zoning {
 
 /// How a room counts for the floor area ratio (docs/adr/8030; Planlı Alanlar İmar Yönetmeliği 5/8, 21, 22).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum EmsalCount {
@@ -448,17 +447,15 @@ impl EmsalCount {
 /// The longest basis a room's emsal state gives, in letters.
 pub const MAX_EMSAL_BASIS: usize = 200;
 
-/// A room's own emsal state (docs/adr/8125; plan/bim-plan.md BIM-08 "elle düzeltilir"): over what its brief and its
+/// A room's own emsal state (docs/adr/8125): over what its brief and its
 /// words say, with the basis it rests on (an article, a plan note, the administration's decision). An emsal increase
 /// (`bonus`, EK-6's `DIGER`) needs its basis: the model writes it as the zone's description.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SpaceEmsal {
     pub count: EmsalCount,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub basis: Option<String>,
 }
 
@@ -621,21 +618,18 @@ fn fold_tr(s: &str) -> String {
         .to_lowercase()
 }
 
-/// The profile `imar-plani`'s uses (`plan-kullanim`), code and label, read once from the catalog the program is built
-/// with (the commands crate reads the same file as the built-in profile).
+/// The zoning uses (code and label), read once from the catalog the program is built with.
 fn plan_uses() -> &'static [(String, String)] {
     static USES: std::sync::OnceLock<Vec<(String, String)>> = std::sync::OnceLock::new();
     USES.get_or_init(|| {
-        let profile: serde_json::Value = serde_json::from_str(include_str!(
-            "../../../../../../catalog/v1/profiles/imar-plani.json"
+        let file: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../../../../catalog/v1/imar-kullanimlari.json"
         ))
         .unwrap_or_default();
-        profile["domains"]
+        file["uses"]
             .as_array()
             .into_iter()
             .flatten()
-            .filter(|d| d["id"] == "plan-kullanim")
-            .flat_map(|d| d["values"].as_array().into_iter().flatten())
             .filter_map(|v| {
                 Some((
                     v["code"].as_str()?.to_owned(),

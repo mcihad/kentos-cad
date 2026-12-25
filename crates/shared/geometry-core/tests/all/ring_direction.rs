@@ -5,7 +5,6 @@
 
 use kentos_geometry_core::Vec2;
 use kentos_geometry_core::geometry::{ring_area, signed_area};
-use kentos_geometry_core::ops::seam_network::signed2;
 
 /// A 12 × 12 mm square, counter-clockwise, in a 3° Transverse Mercator zone.
 const SQUARE: [[f64; 2]; 4] = [
@@ -22,9 +21,6 @@ fn a_small_ring_runs_the_way_it_was_drawn() {
     assert!((ring_area(&SQUARE) * 2.0 - exact).abs() < 1e-12);
     let corners: Vec<Vec2> = SQUARE.iter().map(|p| Vec2::new(p[0], p[1])).collect();
     assert!(signed_area(&corners) > 0.0);
-    // The seam network turns its rings by this sign.
-    assert!(signed2(&SQUARE) > 0.0, "{}", signed2(&SQUARE));
-    let mut clockwise = SQUARE;
-    clockwise.reverse();
-    assert!(signed2(&clockwise) < 0.0, "{}", signed2(&clockwise));
+    let clockwise: Vec<Vec2> = corners.into_iter().rev().collect();
+    assert!(signed_area(&clockwise) < 0.0);
 }

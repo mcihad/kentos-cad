@@ -66,7 +66,6 @@ codes! {
     SERVICE_LAYER = "service_layer", Failed, false, "Katman bir harita servisinden çizilir; nesne tutmaz.";
     /// A warning: the layer is hidden, by itself or a group above it.
     LAYER_HIDDEN = "layer_hidden", Warning, false, "Katman ya da üstündeki bir grup gizli; yazılan görünmez.";
-    NO_REGION = "no_region", Failed, false, "Yol komşu alanlarla kapalı bir bölge oluşturmuyor.";
     /// An object that encloses no area where an area operation needs one (docs/adr/0622 §9).
     NOT_AN_AREA = "not_an_area", Failed, false, "Nesne alan değil ya da işleme uygun alan yok: kapalı alan, daire, elips ya da kapalı eğri verin.";
     /// Areas with nothing in common, a cut that cuts nothing (docs/adr/0622 §9).
@@ -87,21 +86,9 @@ codes! {
     NO_ELEVATION = "no_elevation", Failed, false, "Nesnelerin hiçbirinde kot yok; fark eklenecek bir şey yok.";
     /// A derivation that finds nothing to write: every vertex already has a point, every region is an area already.
     NOTHING_DERIVED = "nothing_derived", Failed, false, "Yazılacak nesne bulunamadı; hiçbir şey değişmedi.";
-    /// A side of objects that do not join end to end into one path (Orta hat).
-    SIDE_NOT_JOINED = "side_not_joined", Failed, false, "Kenarın nesneleri uç uca tek bir yol olmuyor.";
-    /// A closed path where an open one is needed (Orta hat's sides).
-    NOT_OPEN = "not_open", Failed, false, "Kapalı yol verildi; açık bir yol gerekir.";
-    /// An object without a single path to walk along (a point, a text, a multi-part object).
-    NO_ROUTE = "no_route", Failed, false, "Nesnenin üzerinde yürünecek tek bir yolu yok.";
     NO_INTERSECTION = "no_intersection", Failed, false, "Aranan teğet ya da kesişim yok: daireler, uzaklıklar, doğrultular ya da bölünecek nesneler buluşmuyor.";
-    INVALID_PARCEL_NUMBER = "invalid_parcel_number", Failed, false, "Parsel numarası boş.";
-    PARCEL_NUMBER_TAKEN = "parcel_number_taken", Warning, false, "Verilen parsel numarası başka bir parselde de var; yine verildi.";
-    AREA_COVERED = "area_covered", Failed, false, "Yeni alan kaçınılan katmanların alanlarının içinde kalıyor; yazılacak bir kısmı yok.";
     AREA_CLIPPED = "area_clipped", Warning, false, "Çakışma: yeni alanın kaçınılan katmanların alanlarıyla örtüşen kısmı çıkarıldı.";
     CORNERS_JOINED = "corners_joined", Warning, false, "Topoloji: yeni alan komşularıyla köşe köşe bağlandı; komşular aynı adımda değişti.";
-    NEIGHBOURS_LOCKED = "neighbours_locked", Warning, false, "Topoloji: kilitli katmandaki komşulara köşe eklenmedi.";
-    /// A renderer the style core's rules refuse (`cad.layers.renderer`, docs/adr/0213 §5).
-    INVALID_RENDERER = "invalid_renderer", Failed, false, "İşleyici stil çekirdeğinin kurallarına uymuyor.";
 
     // ── Objects ─────────────────────────────────────────────────────────
     /// The desktop only: every slot (`u32`) of the document has been given out.
@@ -285,115 +272,13 @@ codes! {
     TEMPLATE_DETACHED = "template_detached", Warning, false, "Şablon kaldırıldı; ona bağlı görünümler tarifini kendi tarifi olarak tutar.";
 
     // ── Forms (docs/adr/0401) ───────────────────────────────────────────
-    /// A form id that is not 1–64 letters, digits, `-`, `_` or `.`.
-    INVALID_FORM_ID = "invalid_form_id", Failed, false, "Form kimliği 1–64 harf, rakam, -, _ ya da . olmalı.";
-    /// A form name empty, longer than 64 characters or with control characters.
-    INVALID_FORM_NAME = "invalid_form_name", Failed, false, "Form adı boş, 64 karakterden uzun ya da denetim karakterli.";
-    /// A form body that breaks the contract's rules (ids, tabs, depth, lengths).
-    INVALID_FORM = "invalid_form", Failed, false, "Formun yapısı kurallarına uymuyor (öğe kimlikleri, sekmeler, derinlik, uzunluklar).";
-    /// A form the project has not.
-    UNKNOWN_FORM = "unknown_form", Failed, false, "Bu kimlikle bir form yok.";
-    /// A form without a workflow asked for a step (docs/adr/0428).
-    NO_WORKFLOW = "no_workflow", Failed, false, "Formun iş akışı yok.";
-    /// A step the workflow has not (docs/adr/0428).
-    UNKNOWN_STEP = "unknown_step", Failed, false, "İş akışında bu adım yok.";
-    /// A step not taken from the record's state (docs/adr/0428).
-    STEP_NOT_ALLOWED = "step_not_allowed", Failed, false, "Bu adım kaydın durumundan atılmaz.";
-    /// Values written to a record its state locks (docs/adr/0428).
-    RECORD_LOCKED = "record_locked", Failed, false, "Kayıt durumu gereği değiştirilemez.";
     /// A step's reason not given (docs/adr/0428).
     REASON_REQUIRED = "reason_required", Failed, false, "Adımın gerekçesi yazılmalı.";
-    /// A release version the form has not (docs/adr/0427).
-    UNKNOWN_RELEASE = "unknown_release", Failed, false, "Formun bu sürümde bir yayını yok.";
-    /// A scenario name the form's body has not (docs/adr/0420).
-    UNKNOWN_TEST = "unknown_test", Failed, false, "Formda bu adla bir senaryo yok.";
-    /// A new form with the id of another.
-    FORM_EXISTS = "form_exists", Failed, false, "Bu kimlikle başka bir form var.";
-    /// A 101st form.
-    TOO_MANY_FORMS = "too_many_forms", Failed, false, "Projede en çok 100 form olur.";
-    /// A draft saved over a revision it was not made on.
-    FORM_DRAFT_CHANGED = "form_draft_changed", Conflict, true, "Formun taslağı girdi hazırlandıktan sonra değişti; hiçbir şey yazılmadı. Taslağı yeniden okuyun.";
-    /// A form whose preflight has an error: it is not published, a record is not written through it.
-    FORM_PREFLIGHT = "form_preflight", Failed, false, "Formun ön denetiminde hata var (olmayan alan, uymayan öğe, okunamayan kural, gizlenebilen zorunlu alan).";
-    /// A form never published, where a release is needed.
-    FORM_UNPUBLISHED = "form_unpublished", Failed, false, "Form hiç yayınlanmadı; önce yayınlayın ya da taslağı kullanın.";
-    /// An object that is not on the form's layer.
-    FORM_LAYER_MISMATCH = "form_layer_mismatch", Failed, false, "Nesne formun katmanında değil.";
-    /// A record the form refuses: a required field empty, a value or a check that does not hold, a
-    /// hidden or read-only field changed.
-    FORM_INVALID = "form_invalid", Failed, false, "Kayıt formun kurallarına uymuyor: zorunlu alan boş, değer ya da denetim uymuyor, gizli ya da salt okunur alan değişti.";
-    /// An attribute write that breaks the rules of a form the layer enforces (`cad.entities.set`).
-    FORM_RULES = "form_rules", Failed, false, "Yazma, katmanın uyguladığı formun kurallarına uymuyor.";
     /// A relation whose id, name, layers or field break its rules (docs/adr/0405).
     INVALID_RELATION = "invalid_relation", Failed, false, "İlişkinin kimliği, adı, katmanları ya da alanı kurallarına uymuyor.";
-    /// A relation the project has not.
-    UNKNOWN_RELATION = "unknown_relation", Failed, false, "Bu kimlikle bir ilişki yok.";
-    /// A new relation with the id of another.
-    RELATION_EXISTS = "relation_exists", Failed, false, "Bu kimlikle başka bir ilişki var.";
-    /// A 101st relation.
-    TOO_MANY_RELATIONS = "too_many_relations", Failed, false, "Projede en çok 100 ilişki olur.";
-    /// A join view by its shape (docs/adr/0527), or a query naming neither or both of a kept one and a definition.
-    INVALID_JOIN_VIEW = "invalid_join_view", Failed, false, "Birleşik görünümün kimliği, adı, katmanları, anahtarları ya da alanları kurallarına uymuyor.";
-    /// A join view the project has not.
-    UNKNOWN_JOIN_VIEW = "unknown_join_view", Failed, false, "Bu kimlikle bir birleşik görünüm yok.";
-    /// A new join view with the id of another.
-    JOIN_VIEW_EXISTS = "join_view_exists", Failed, false, "Bu kimlikle başka bir birleşik görünüm var.";
-    /// A 51st join view.
-    TOO_MANY_JOIN_VIEWS = "too_many_join_views", Failed, false, "Projede en çok 50 birleşik görünüm olur.";
-    /// A relation's child field the child layer has not.
-    RELATION_FIELD_UNKNOWN = "relation_field_unknown", Failed, false, "İlişkinin alanı alt katmanda yok.";
-    /// A parent a `restrict` relation keeps from being deleted while it has children.
-    RELATION_RESTRICTED = "relation_restricted", Failed, false, "Nesnenin ilişkili alt kayıtları var; ilişki silinmesine izin vermiyor.";
-    /// A relation would change or delete children on a locked layer (docs/adr/0440 §1).
-    RELATION_LOCKED = "relation_locked", Failed, false, "İlişkinin değiştireceği alt kayıtlar kilitli katmanda.";
-    /// A delete whose relations would reach too many children for one step (docs/adr/0440 §1).
-    RELATION_TOO_LARGE = "relation_too_large", Failed, false, "İlişkilerin izleyeceği alt kayıtlar tek adım için çok fazla.";
-    /// Compositions that delete each other in a circle, or a chain deeper than allowed (docs/adr/0440 §3).
-    RELATION_CYCLE = "relation_cycle", Failed, false, "Bileşik ilişkiler döngü kuruyor ya da zincir çok derin.";
-    /// A relation's child layer or field changed while children hold its links (docs/adr/0440 §3).
-    RELATION_IN_USE = "relation_in_use", Failed, false, "Alt kayıtlar ilişkinin bağlarını tutuyor.";
-    /// A submission's child through a relation whose parent is not the form's layer (docs/adr/0440 §2).
-    RELATION_MISMATCH = "relation_mismatch", Failed, false, "İlişkinin üst katmanı formun katmanı değil.";
-    /// A submission's child doing what the form's related items do not offer (docs/adr/0762 §3).
-    FORM_RELATED_ACTION = "form_related_action", Failed, false, "Formun ilişkili kayıtlar öğesi bu eylemi sunmuyor.";
-    /// A release past the fiftieth: the oldest was dropped.
-    FORM_RELEASE_DROPPED = "form_release_dropped", Warning, false, "Form en çok 50 yayın tutar; en eskisi kaldırıldı.";
     /// A publish whose scenarios fail (docs/adr/0442 §1).
     /// A folder given that is not an absolute path (docs/adr/0442 §7).
     INVALID_FOLDER = "invalid_folder", Failed, false, "Klasör mutlak bir yol değil.";
-    /// The form is withdrawn: no record is written through it (docs/adr/0445 §1).
-    FORM_WITHDRAWN = "form_withdrawn", Failed, false, "Form yayından kaldırıldı.";
-    /// The form's rules are enforced: it is not withdrawn (docs/adr/0445 §1).
-    FORM_ENFORCED = "form_enforced", Failed, false, "Formun kuralları uygulanıyor.";
-    /// A page cursor this listing did not give (docs/adr/0443 §1).
-    INVALID_CURSOR = "invalid_cursor", Failed, false, "Sayfa imleci bu listenin değil.";
-    FORM_TESTS_FAILED = "form_tests_failed", Failed, false, "Formun senaryolarından biri tutmuyor; yayınlanmadı.";
-    /// A release that some records held by the earlier one do not hold (docs/adr/0442 §2).
-    FORM_BREAKING = "form_breaking", Warning, false, "Önceki yayına uyan bazı kayıtlar yeni yayına uymuyor.";
-    /// A comment on an item the form's draft has not (docs/adr/0441 §5).
-    FORM_ITEM_UNKNOWN = "form_item_unknown", Failed, false, "Formun taslağında bu öğe yok.";
-    /// A comment number the form has not.
-    FORM_COMMENT_UNKNOWN = "form_comment_unknown", Failed, false, "Formda bu numaralı yorum yok.";
-    /// A moment that is not a date or a date and a local time (`cad.forms.validate`, `.submit`).
-    INVALID_MOMENT = "invalid_moment", Failed, false, "An bir tarih ya da tarih ve yerel saat değil (2026-10-16T14:30:00 gibi).";
-    /// A user's name empty, longer than 64 characters or with control characters.
-    INVALID_USER = "invalid_user", Failed, false, "Kullanıcının adı boş, 64 karakterden uzun ya da denetim karakterli.";
-    /// A soft check of the form that is not true: the record is written all the same.
-    FORM_CHECK_WARNING = "form_check_warning", Warning, false, "Formun uyarı denetimlerinden biri doğru değil; kayıt yine yazıldı.";
-    /// A warning rule of the layer the record breaks, said through a form (docs/adr/0438 §1).
-    FORM_LAYER_RULE = "form_layer_rule", Warning, false, "Katmanın uyarı kurallarından biri kayıtta tutmuyor; kayıt yine yazıldı.";
-    /// A form package that does not hold (docs/adr/0435).
-    INVALID_PACKAGE = "invalid_package", Failed, false, "Form paketi okunamıyor ya da kurallarına uymuyor.";
-    /// A package's binding that names a field the package lacks (docs/adr/0435).
-    INVALID_MAP = "invalid_map", Failed, false, "Eşleme paketin olmayan bir alanını anıyor.";
-    /// A package field bound to a field of another kind (docs/adr/0435).
-    FIELD_KIND_MISMATCH = "field_kind_mismatch", Failed, false, "Paketin alanı başka türde bir alana bağlanıyor.";
-    /// Package fields the layer lacks, not to be added (docs/adr/0435).
-    FORM_FIELDS_MISSING = "form_fields_missing", Failed, false, "Paketin alanlarından bazıları katmanda yok.";
-    /// A package's value list kept as the project has it (docs/adr/0435).
-    DOMAIN_KEPT = "domain_kept", Warning, false, "Projede aynı kimlikli değer listesi vardı; projeninki kullanıldı.";
-    /// A draft's field the form requires left empty (docs/adr/0432): the record is written.
-    FORM_REQUIRED = "form_required", Warning, false, "Taslak kaydın formca zorunlu bir alanı boş; kayıt yine yazıldı.";
 
     // ── Properties, texts, links ────────────────────────────────────────
     /// A text whose text is empty or only white space.
@@ -405,9 +290,6 @@ codes! {
     INVALID_ATTRIBUTE = "invalid_attribute", Failed, false, "Öznitelik adı boş ya da değer katmanın alanının kuralına uymuyor.";
     /// A required field of the layer written empty or taken away (docs/adr/0199 §2).
     ATTRIBUTE_REQUIRED = "attribute_required", Failed, false, "Katmanın zorunlu alanı boş yazıldı ya da kaldırıldı.";
-    /// A kept record's value written anew in a field the bound table always makes itself: a generated column or an
-    /// identity it always numbers (docs/adr/0754 §3).
-    ATTRIBUTE_GENERATED = "attribute_generated", Failed, false, "Alanın değerini bağlı tablo kendisi yapıyor (GENERATED ALWAYS: hesaplanan sütun ya da her zaman numaralanan kimlik); kaydın değeri değiştirilemez, tabloya yazılınca tablodan gelir.";
     /// A line weight that is not a number from 0 to 100 mm (docs/adr/0139).
     INVALID_LINE_WEIGHT = "invalid_line_weight", Failed, false, "Çizgi kalınlığı 0 ile 100 mm arasında bir sayı olmalı.";
     /// A new object's link to the object whose label it writes that cannot

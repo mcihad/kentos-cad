@@ -14,8 +14,6 @@ use std::path::PathBuf;
 use kentos_commands::BlockId;
 use kentos_commands::DocumentSnapshotV1;
 use kentos_domain::{Document, Slot, Uuid};
-#[cfg(feature = "mod-gis")]
-use kentos_native_application::stac_host;
 use kentos_native_application::{DESKTOP_COMMANDS, ExecutionContext};
 use serde_json::{Value, json};
 
@@ -37,9 +35,6 @@ struct State {
     /// their number (`$layer:1`, `$layer:2` …, docs/adr/0210 §11).
     fresh: Vec<String>,
 }
-
-/// What a step of a command this build leaves out answers (docs/adr/8054 §11), the application's own words.
-const LEFT_OUT: &str = "bu derlemede yok";
 
 const STEP_KEYS: &[&str] = &[
     "op",
@@ -457,13 +452,8 @@ fn run_op(
     step: &Value,
     at: &str,
 ) -> Outcome<Value> {
-    // The step's input, read as the command's type, with its non-finite numbers put in. A command of a discipline
-    // this build leaves out (docs/adr/8054 §11) has no handler here: the step stops the case and the case is left
-    // out, not failed.
+    // The step's input, read as the command's type, with its non-finite numbers put in.
     macro_rules! run {
-        (@left_out $module:literal) => {
-            return Err(format!("{at}: {command} {LEFT_OUT}"))
-        };
         ($module:ident, $input:ty) => {{
             run_typed::<$input, _, _, _>(
                 op,
@@ -675,7 +665,7 @@ fn node_with_parent<'a>(
     None
 }
 
-/// What a step that writes nothing leaves as it was (docs/adr/0741 §1, plan/gis.md CBS-41): a plan or a validation, a
+/// What a step that writes nothing leaves as it was (docs/adr/0741 §1): a plan or a validation, a
 /// query's execute and a refused one change neither the drawing's revision nor its dirty flag, its undo and redo (the
 /// calls' journal may note them: it is the record, not the drawing).
 #[derive(Debug, PartialEq)]
@@ -1348,18 +1338,6 @@ fn check(
                     serde_json::to_value(doc.layers().nodes()).map_err(|e| format!("{at}: {e}"))?;
                 expect_same(&got, &fill(want, doc, state, at)?, "katmanlar", at)?;
             }
-            // The project's connections (docs/adr/0208 §2).
-            "connections" => {
-                let got = serde_json::to_value(&doc.settings().connections)
-                    .map_err(|e| format!("{at}: {e}"))?;
-                expect_same(&got, want, "bağlantılar", at)?;
-            }
-            // The project's networks (docs/adr/0209 §2).
-            "networks" => {
-                let got = serde_json::to_value(&doc.settings().networks)
-                    .map_err(|e| format!("{at}: {e}"))?;
-                expect_same(&got, want, "ağlar", at)?;
-            }
             // The active layer and the drawing's name (docs/adr/0248 §2, §5).
             "activeLayer" => expect_same(
                 &json!(doc.layers().active()),
@@ -1451,45 +1429,6 @@ fn check(
                 let got = serde_json::to_value(doc.origin()).map_err(|e| format!("{at}: {e}"))?;
                 expect_same(&got, want, "çapa", at)?;
             }
-            // The project's address data (docs/adr/0229 §2).
-            "addressLocators" => {
-                let got = serde_json::to_value(&doc.settings().address_locators)
-                    .map_err(|e| format!("{at}: {e}"))?;
-                expect_same(&got, &fill(want, doc, state, at)?, "adres verileri", at)?;
-            }
-            // A road project's terrain surfaces' definitions (plan/road.md Y2.3); null: none.
-            "road" => {
-                let mut got =
-                    serde_json::to_value(&doc.settings().road).map_err(|e| format!("{at}: {e}"))?;
-                let wanted = fill(want, doc, state, at)?;
-                // What the road commands drew (docs/adr/0911 §1) is compared only where a case names it.
-                for key in ["drawings", "autoRebuild", "rebuildWhole"] {
-                    if wanted.get(key).is_none()
-                        && let Some(o) = got.as_object_mut()
-                    {
-                        o.remove(key);
-                    }
-                }
-                if got.as_object().is_some_and(serde_json::Map::is_empty) {
-                    got = Value::Null;
-                }
-                match within {
-                    // An alignment fitted to a line (docs/adr/0908 §12): its PIs within the step's `within`.
-                    Some(w) if !close(&got, &wanted, w) => {
-                        return Err(format!(
-                            "{at}: yol ayarları (±{w}): beklenen {wanted}, bulunan {got}"
-                        ));
-                    }
-                    Some(_) => {}
-                    None => expect_same(&got, &wanted, "yol ayarları", at)?,
-                }
-            }
-            // The project's links of event layers to their routes (docs/adr/0569 §2).
-            "linearEvents" => {
-                let got = serde_json::to_value(&doc.settings().linear_events)
-                    .map_err(|e| format!("{at}: {e}"))?;
-                expect_same(&got, &fill(want, doc, state, at)?, "olay bağları", at)?;
-            }
             // An area's shape whatever corner its rings start from (Çakışma and Topoloji's results, docs/adr/0622 §9):
             // every corner of every ring sorted, the net area, the parts and holes; its edges straight.
             "shapes" => {
@@ -1560,12 +1499,6 @@ fn register_crs_models() {
 }
 
 fn run_case(command: &str, setup: &Value, case: &Value, at: &str) -> Outcome<()> {
-    // İşlemler's tools, as every host that has them registers them (docs/adr/0508).
-    kentos_processing::command::register();
-    // STAC searches are answered from the recorded folder (docs/adr/0528 §2): no network in a shared case.
-    stac_host::register(Box::new(stac_host::Recorded::open(
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../fixtures/services/v1/stac"),
-    )));
     // The geoid models and velocity grids of the shared cases (docs/adr/0631), as a device's library gives them.
     register_crs_models();
     let setup = &setup_paths(setup);
@@ -1617,8 +1550,6 @@ fn only_cases() -> Option<Vec<String>> {
 }
 
 fn run_folder(dir: &std::path::Path, least: usize) -> (Vec<String>, usize, Vec<String>) {
-    // cad.layers.rows reads its GeoPackage through the driver a host registers (docs/adr/9102 §4).
-    kentos_data_gpkg::register();
     let only = only_cases();
     let mut files: Vec<PathBuf> = std::fs::read_dir(dir)
         .unwrap_or_else(|e| panic!("{}: {e}", dir.display()))
@@ -1674,19 +1605,12 @@ fn run_folder(dir: &std::path::Path, least: usize) -> (Vec<String>, usize, Vec<S
         commands.push(command.0.to_owned());
         let listed = fixture["cases"].as_array().expect("cases");
         assert!(listed.len() >= least, "{file}: {} cases", listed.len());
-        // A command of a discipline this build leaves out (docs/adr/8054 §11): its cases run in a build with it.
-        if kentos_native_application::registry::left_out(command.0) {
-            continue;
-        }
         for case in listed {
             cases += 1;
             let name = case["name"].as_str().unwrap_or("?");
             let setup = case.get("setup").unwrap_or(&fixture["setup"]);
             if let Err(problem) = run_case(command.0, setup, case, &format!("{file} › {name}")) {
-                // A case that steps through such a command too; a build with every module never says so.
-                if !problem.contains(LEFT_OUT) {
-                    problems.push(problem);
-                }
+                problems.push(problem);
             }
         }
     }
@@ -1712,8 +1636,8 @@ fn every_command_case_matches_the_desktop_handlers() {
     }
 }
 
-/// The desktop's own cases (fixtures/commands/v1/desktop, docs/adr/0207 §10):
-/// point clouds, which only the desktop adds yet.
+/// Cases of the kinds no tool draws (fixtures/commands/v1/desktop, docs/adr/0207 §10): an older drawing's point
+/// clouds, and what the other commands of that folder do with theirs.
 #[test]
 fn the_desktops_own_cases_match_its_handlers() {
     let dir =

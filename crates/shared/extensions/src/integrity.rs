@@ -1,4 +1,4 @@
-//! `integrity.json` (plan/eklenti.md §3.1, PY-KEK-09): every content file's path, size and SHA-256; not itself. A file
+//! `integrity.json`: every content file's path, size and SHA-256; not itself. A file
 //! in the package and not in the list, in the list and not in the package, or whose bytes do not match makes the
 //! package invalid.
 //!

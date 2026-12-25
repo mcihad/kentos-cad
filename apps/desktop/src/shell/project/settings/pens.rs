@@ -4,6 +4,7 @@
 
 use super::*;
 use kentos_commands::Pen;
+use kentos_ui::widget::Banner;
 
 /// A pen's row as typed.
 #[derive(Debug, Clone, Default, PartialEq)]

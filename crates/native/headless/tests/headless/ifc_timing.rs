@@ -1,5 +1,5 @@
-//! The building's IFC file and the model quality control form's facts at 1, 20 and 100 apartments (plan/bim-plan.md
-//! §7's baseline, docs/adr/8074 §6): the 2+1 apartment of the acceptance flow copied into rows of ten (`flat_timing`),
+//! The building's IFC file and the model quality control form's facts at 1, 20 and 100 apartments: the 2+1 apartment of
+//! the acceptance flow copied into rows of ten (`flat_timing`),
 //! its model taken as `cad.arch.ifc` takes it, written, read back with its bodies and its facts (what the Mimari audit
 //! hands the standards package), and the package's form answered on them; time and the resident memory's peak. Beside
 //! them what 3B görünüm makes on its own thread after the model and its text (docs/adr/8119): the file read again with

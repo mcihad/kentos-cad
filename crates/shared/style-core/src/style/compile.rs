@@ -1,6 +1,6 @@
 //! Symbol × geometry × object → drawing primitives (formerly the TypeScript
 //! `style/compile.ts`, now its facade): units are converted (mm on paper → metres at the
-//! plot scale), data-defined values are evaluated, parallel offsets and
+//! plot scale), parallel offsets and
 //! marker places along lines are computed in float64.
 
 use std::collections::HashMap;
@@ -11,8 +11,8 @@ use kentos_num::{PI, cos, hypot, maximum, minimum, round_half_up, sin};
 
 use super::generate::{self, Gen};
 use super::model::{
-    Base, Dd, GeometryGenerator, Glow, Layer, MarkerKind, MarkerLayer, MarkerLine, Shadow,
-    SimpleLine, Symbol, SymbolType, Unit,
+    Base, GeometryGenerator, Glow, Layer, MarkerKind, MarkerLayer, MarkerLine, Shadow, SimpleLine,
+    Symbol, SymbolType, Unit,
 };
 use super::place::{
     PlaceGroup, WaveSpec, centroid_of, interior_point, line_middle, place_along_counted, positive,
@@ -22,9 +22,7 @@ use super::prim::{
     Common, EffectSpec, FillPaint, GlowSpec, Look, MarkerStyle, PrimUnit, ShadowSpec, Sink,
     StrokeStyle, Tile,
 };
-use crate::expr::Value;
-use crate::expr::value::{into_text, to_number, truthy};
-use crate::js::text::{trim, utf16_len};
+use kentos_formula::text::utf16_len;
 
 /// A CSS pixel on paper (96 dpi), where a length in px must become geometry.
 pub const MM_PER_PX: f64 = 25.4 / 96.0;
@@ -43,35 +41,6 @@ pub enum Geom {
     Fills(Vec<Vec<Vec<Vec2>>>),
 }
 
-/// The object's values for its symbol's expressions, as each use reads them.
-pub trait Values {
-    /// As a number (None: empty, or not a number).
-    fn number(&self, expr: usize) -> Option<f64>;
-    /// As text (None: empty).
-    fn text(&self, expr: usize) -> Option<String>;
-    /// As true or false (None: empty).
-    fn truth(&self, expr: usize) -> Option<bool>;
-}
-
-/// The three readings of an expression's value (an expression that does not compile is empty).
-pub fn read_number(v: Value<'_>) -> Option<f64> {
-    to_number(&v)
-}
-
-pub fn read_text(v: Value<'_>) -> Option<String> {
-    match v {
-        Value::Null => None,
-        v => Some(into_text(v).into_owned()),
-    }
-}
-
-pub fn read_truth(v: Value<'_>) -> Option<bool> {
-    match v {
-        Value::Null => None,
-        v => Some(truthy(&v)),
-    }
-}
-
 pub struct Env<'a> {
     /// Denominator of the project's plot scale (1000 for 1:1000).
     pub plot_scale: f64,
@@ -87,75 +56,6 @@ pub struct Env<'a> {
     pub screen_widths: bool,
     /// The build's `View::cad_phase` (docs/adr/1122): a CAD line type's dash along the source curve.
     pub cad_phase: bool,
-    /// The time slider's moment (ms since 1970) a raster following it shows (docs/adr/0243 §7): an
-    /// instant window's moment, a ranged one's end (exclusive); none while the slider is closed.
-    pub moment: Option<f64>,
-}
-
-// ── Data-defined values ────────────────────────────────────────────────
-
-pub(super) fn dd_number(v: &Option<Dd<f64>>, t: &dyn Values, fallback: f64) -> f64 {
-    match v {
-        None => fallback,
-        Some(Dd::Fixed(x)) => *x,
-        Some(Dd::Expr { expr, fallback: f }) => {
-            expr.and_then(|e| t.number(e)).or(*f).unwrap_or(fallback)
-        }
-    }
-}
-
-/// The value as text (None: empty).
-fn text_of(t: &dyn Values, expr: Option<usize>) -> Option<String> {
-    t.text(expr?)
-}
-
-fn dd_text(v: &Option<Dd<String>>, t: &dyn Values) -> String {
-    match v {
-        None => String::new(),
-        Some(Dd::Fixed(s)) => s.clone(),
-        Some(Dd::Expr { expr, fallback }) => text_of(t, *expr)
-            .or_else(|| fallback.clone())
-            .unwrap_or_default(),
-    }
-}
-
-pub(super) fn dd_bool(v: &Option<Dd<bool>>, t: &dyn Values) -> bool {
-    match v {
-        None => true,
-        Some(Dd::Fixed(b)) => *b,
-        Some(Dd::Expr { expr, fallback }) => match expr.and_then(|e| t.truth(e)) {
-            None => fallback.unwrap_or(true),
-            Some(b) => b,
-        },
-    }
-}
-
-/// `/^(#[0-9a-f]{6}([0-9a-f]{2})?|ink|paper|fg|fg-dim)$/i`.
-fn is_color(s: &str) -> bool {
-    match s.strip_prefix('#') {
-        Some(hex) => {
-            (hex.len() == 6 || hex.len() == 8) && hex.bytes().all(|b| b.is_ascii_hexdigit())
-        }
-        None => ["ink", "paper", "fg", "fg-dim"]
-            .iter()
-            .any(|c| s.eq_ignore_ascii_case(c)),
-    }
-}
-
-fn dd_color(v: &Option<Dd<String>>, t: &dyn Values) -> Option<String> {
-    match v {
-        None => None,
-        Some(Dd::Fixed(s)) => Some(s.clone()),
-        Some(Dd::Expr { expr, fallback }) => {
-            let r = text_of(t, *expr).unwrap_or_default();
-            let r = trim(&r);
-            if is_color(r) {
-                Some(r.to_string())
-            } else {
-                fallback.clone()
-            }
-        }
-    }
 }
 
 // ── Units ──────────────────────────────────────────────────────────────
@@ -196,17 +96,12 @@ fn truthy_num(x: f64) -> bool {
 
 // ── Markers ────────────────────────────────────────────────────────────
 
-pub fn marker_style(
-    layer: &MarkerLayer,
-    level: f64,
-    t: &dyn Values,
-    env: &Env,
-) -> Option<MarkerStyle> {
-    if !dd_bool(&layer.base.enabled, t) {
+pub fn marker_style(layer: &MarkerLayer, level: f64, env: &Env) -> Option<MarkerStyle> {
+    if layer.base.enabled == Some(false) {
         return None;
     }
     let unit = layer.base.unit;
-    let (size, size_unit) = to_drawn(dd_number(&layer.size, t, 2.0), unit, env);
+    let (size, size_unit) = to_drawn(layer.size.unwrap_or(2.0), unit, env);
     let off = layer.offset.unwrap_or([0.0, 0.0]);
     let conv = |v: f64| {
         if size_unit == PrimUnit::Px {
@@ -220,7 +115,7 @@ pub fn marker_style(
         opacity: layer.base.opacity.unwrap_or(1.0),
         offset: [conv(off[0]), conv(off[1])],
         anchor: layer.anchor.clone().unwrap_or_else(|| "center".into()),
-        rotation: dd_number(&layer.rotation, t, 0.0) * DEG,
+        rotation: layer.rotation.unwrap_or(0.0) * DEG,
         level,
     };
     let look = match &layer.kind {
@@ -238,8 +133,8 @@ pub fn marker_style(
             shape: shape.clone(),
             size,
             height: height.map_or(size, conv),
-            fill: dd_color(fill, t),
-            stroke: dd_color(stroke, t),
+            fill: fill.clone(),
+            stroke: stroke.clone(),
             stroke_width: stroke_width.map_or(0.0, conv),
             params: [
                 minimum(0.95, maximum(0.0, hole.unwrap_or(0.0))),
@@ -255,8 +150,8 @@ pub fn marker_style(
         } => Look::Svg {
             asset: asset.clone(),
             size,
-            fill: dd_color(fill, t),
-            stroke: dd_color(stroke, t),
+            fill: fill.clone(),
+            stroke: stroke.clone(),
         },
         MarkerKind::Raster { asset } => Look::Raster {
             asset: asset.clone(),
@@ -270,7 +165,7 @@ pub fn marker_style(
             color,
             halo,
         } => {
-            let text = dd_text(text, t);
+            let text = text.clone().unwrap_or_default();
             if text.is_empty() {
                 return None;
             }
@@ -280,7 +175,7 @@ pub fn marker_style(
                 font: font.clone().unwrap_or_else(|| "ui".into()),
                 weight: weight.unwrap_or(400.0),
                 italic: italic.unwrap_or(false),
-                color: dd_color(color, t).unwrap_or_else(|| "ink".into()),
+                color: color.clone().unwrap_or_else(|| "ink".into()),
                 halo: halo.as_ref().map(|(c, w)| (c.clone(), conv(*w))),
             }
         }
@@ -293,11 +188,10 @@ fn emit_marker(
     at: Vec2,
     angle: f64,
     level: f64,
-    t: &dyn Values,
     env: &Env,
     sink: &mut dyn Sink,
 ) {
-    if let Some(style) = marker_style(layer, level, t, env) {
+    if let Some(style) = marker_style(layer, level, env) {
         sink.marker(&style, at, angle);
     }
 }
@@ -315,13 +209,12 @@ fn emit_marker_symbol(
     at: Vec2,
     angle: f64,
     level: f64,
-    t: &dyn Values,
     env: &Env,
     sink: &mut dyn Sink,
 ) {
     for (j, l) in layers.iter().enumerate() {
         if let Some(l) = l {
-            emit_marker(l, at, angle, sub_level(level, j), t, env, sink);
+            emit_marker(l, at, angle, sub_level(level, j), env, sink);
         }
     }
 }
@@ -374,15 +267,10 @@ fn turned_text(st: &MarkerStyle) -> MarkerStyle {
 
 // ── Lines ──────────────────────────────────────────────────────────────
 
-pub(super) fn stroke_style(
-    layer: &SimpleLine,
-    level: f64,
-    t: &dyn Values,
-    env: &Env,
-) -> Option<StrokeStyle> {
-    let color = dd_color(&layer.color, t).filter(|c| !c.is_empty())?;
+pub(super) fn stroke_style(layer: &SimpleLine, level: f64, env: &Env) -> Option<StrokeStyle> {
+    let color = layer.color.clone().filter(|c| !c.is_empty())?;
     let unit = layer.base.unit;
-    let width = dd_number(&layer.width, t, 0.0);
+    let width = layer.width.unwrap_or(0.0);
     let (width, width_unit) = if env.screen_widths && unit == Unit::Mm {
         (to_px(width, unit), PrimUnit::Px)
     } else {
@@ -424,18 +312,16 @@ pub(super) fn emit_line_layer(
     pts: &[Vec2],
     closed: bool,
     level: f64,
-    t: &dyn Values,
     env: &Env,
     sink: &mut dyn Sink,
 ) {
-    emit_line_layer_on(layer, (pts, closed), level, t, env, sink, None);
+    emit_line_layer_on(layer, (pts, closed), level, env, sink, None);
 }
 
 pub(super) fn emit_line_layer_on(
     layer: &Layer,
     (pts, closed): (&[Vec2], bool),
     level: f64,
-    t: &dyn Values,
     env: &Env,
     sink: &mut dyn Sink,
     route: Option<&super::cad_marks::Route>,
@@ -445,10 +331,10 @@ pub(super) fn emit_line_layer_on(
         Layer::MarkerLine(l) => (&l.base, &l.offset),
         _ => return,
     };
-    if !dd_bool(&base.enabled, t) {
+    if base.enabled == Some(false) {
         return;
     }
-    let off = dd_number(offset, t, 0.0);
+    let off = offset.unwrap_or(0.0);
     let d = if truthy_num(off) {
         to_world(off, base.unit, env)
     } else {
@@ -476,7 +362,7 @@ pub(super) fn emit_line_layer_on(
     }
     match layer {
         Layer::SimpleLine(l) => {
-            let Some(mut style) = stroke_style(l, level, t, env) else {
+            let Some(mut style) = stroke_style(l, level, env) else {
                 return;
             };
             let marks = l.cad_marks.as_ref().map(|marks| match marks {
@@ -535,7 +421,7 @@ pub(super) fn emit_line_layer_on(
                 }
             }
         }
-        Layer::MarkerLine(l) => emit_markers_along(l, &path, closed, level, t, env, sink),
+        Layer::MarkerLine(l) => emit_markers_along(l, &path, closed, level, env, sink),
         _ => {}
     }
 }
@@ -545,7 +431,6 @@ fn emit_markers_along(
     path: &[Vec2],
     closed: bool,
     level: f64,
-    t: &dyn Values,
     env: &Env,
     sink: &mut dyn Sink,
 ) {
@@ -566,7 +451,7 @@ fn emit_markers_along(
         .enumerate()
         .filter_map(|(j, m)| {
             m.as_ref()
-                .and_then(|m| marker_style(m, sub_level(level, j), t, env))
+                .and_then(|m| marker_style(m, sub_level(level, j), env))
         })
         .collect();
     if styles.is_empty() {
@@ -681,40 +566,23 @@ fn effect_spec(base: &Base, env: &Env) -> Option<EffectSpec> {
 
 /// A geometry generator's result drawn with its symbol, its layers at
 /// sub-levels of `level`.
-fn emit_generator(
-    g: &GeometryGenerator,
-    geom: &Geom,
-    level: f64,
-    t: &dyn Values,
-    env: &Env,
-    sink: &mut dyn Sink,
-) {
-    if !dd_bool(&g.base.enabled, t) {
+fn emit_generator(g: &GeometryGenerator, geom: &Geom, level: f64, env: &Env, sink: &mut dyn Sink) {
+    if g.base.enabled == Some(false) {
         return;
     }
     let Some(symbol) = &g.symbol else {
         return;
     };
-    match generate::run(&g.steps, Gen::of(geom), t, env, g.base.unit) {
+    match generate::run(&g.steps, Gen::of(geom), env, g.base.unit) {
         Gen::Points(points) => {
             for p in points {
-                compile_layers(
-                    symbol,
-                    &Geom::Marker(p),
-                    t,
-                    env,
-                    sink,
-                    level,
-                    SUB_LEVEL,
-                    false,
-                );
+                compile_layers(symbol, &Geom::Marker(p), env, sink, level, SUB_LEVEL, false);
             }
         }
         Gen::Lines(paths) if !paths.is_empty() => {
             compile_layers(
                 symbol,
                 &Geom::Line(paths),
-                t,
                 env,
                 sink,
                 level,
@@ -728,7 +596,7 @@ fn emit_generator(
                 1 => Geom::Fill(parts.remove(0)),
                 _ => Geom::Fills(parts),
             };
-            compile_layers(symbol, &g, t, env, sink, level, SUB_LEVEL, false);
+            compile_layers(symbol, &g, env, sink, level, SUB_LEVEL, false);
         }
         Gen::Lines(_) => {}
     }
@@ -737,14 +605,7 @@ fn emit_generator(
 /// The level between the layers of a symbol inside a generator (as inside a marker line).
 const SUB_LEVEL: f64 = 1.0 / 256.0;
 
-fn emit_fill_layer(
-    layer: &Layer,
-    rings: &[Vec<Vec2>],
-    level: f64,
-    t: &dyn Values,
-    env: &Env,
-    sink: &mut dyn Sink,
-) {
+fn emit_fill_layer(layer: &Layer, rings: &[Vec<Vec2>], level: f64, env: &Env, sink: &mut dyn Sink) {
     if let Layer::SimpleLine(SimpleLine { rings: which, .. })
     | Layer::MarkerLine(MarkerLine { rings: which, .. }) = layer
     {
@@ -753,14 +614,14 @@ fn emit_fill_layer(
             if (which == "exterior" && i > 0) || (which == "interior" && i == 0) {
                 continue;
             }
-            emit_line_layer(layer, r, true, level, t, env, sink);
+            emit_line_layer(layer, r, true, level, env, sink);
         }
         return;
     }
     let Some(base) = base_of(layer) else {
         return;
     };
-    if !dd_bool(&base.enabled, t) {
+    if base.enabled == Some(false) {
         return;
     }
     let opacity = base.opacity.unwrap_or(1.0);
@@ -775,7 +636,7 @@ fn emit_fill_layer(
     let unit = if px { PrimUnit::Px } else { PrimUnit::World };
     match layer {
         Layer::SimpleFill { color, .. } => {
-            if let Some(color) = dd_color(color, t).filter(|c| !c.is_empty()) {
+            if let Some(color) = color.clone().filter(|c| !c.is_empty()) {
                 sink.fill(
                     &FillPaint::Solid {
                         color,
@@ -787,7 +648,7 @@ fn emit_fill_layer(
             }
         }
         Layer::HatchFill(h) => {
-            let Some(color) = dd_color(&h.color, t).filter(|c| !c.is_empty()) else {
+            let Some(color) = h.color.clone().filter(|c| !c.is_empty()) else {
                 return;
             };
             if !positive(h.spacing) {
@@ -817,8 +678,8 @@ fn emit_fill_layer(
         // nearest and farthest points, or its box's middle and half its diagonal.
         Layer::GradientFill(g) => {
             let (Some(color), Some(color2)) = (
-                dd_color(&g.color, t).filter(|c| !c.is_empty()),
-                dd_color(&g.color2, t).filter(|c| !c.is_empty()),
+                g.color.clone().filter(|c| !c.is_empty()),
+                g.color2.clone().filter(|c| !c.is_empty()),
             ) else {
                 return;
             };
@@ -872,7 +733,7 @@ fn emit_fill_layer(
             let markers: Vec<MarkerStyle> = p
                 .marker
                 .iter()
-                .filter_map(|m| m.as_ref().and_then(|m| marker_style(m, level, t, env)))
+                .filter_map(|m| m.as_ref().and_then(|m| marker_style(m, level, env)))
                 .collect();
             if markers.is_empty() {
                 return;
@@ -996,7 +857,7 @@ fn emit_fill_layer(
                 interior_point(rings)
             };
             if let Some(at) = at {
-                emit_marker_symbol(marker, at, 0.0, level, t, env, sink);
+                emit_marker_symbol(marker, at, 0.0, level, env, sink);
             }
         }
         _ => {}
@@ -1016,12 +877,11 @@ fn emit_fill_layer(
 pub fn compile_symbol(
     symbol: &Symbol,
     geom: &Geom,
-    t: &dyn Values,
     env: &Env,
     sink: &mut dyn Sink,
     level_base: f64,
 ) {
-    compile_layers(symbol, geom, t, env, sink, level_base, 1.0, true);
+    compile_layers(symbol, geom, env, sink, level_base, 1.0, true);
 }
 
 /// A symbol's layers on a geometry, layer `i` at `level_base + i · step`;
@@ -1034,7 +894,6 @@ pub fn compile_symbol(
 fn compile_layers(
     symbol: &Symbol,
     geom: &Geom,
-    t: &dyn Values,
     env: &Env,
     sink: &mut dyn Sink,
     level_base: f64,
@@ -1057,21 +916,13 @@ fn compile_layers(
                 None => false,
             };
         match (l, geom) {
-            (Layer::GeometryGenerator(g), _) => emit_generator(g, geom, level, t, env, sink),
+            (Layer::GeometryGenerator(g), _) => emit_generator(g, geom, level, env, sink),
             (_, Geom::Fills(parts)) => {
                 for rings in parts {
-                    layer_on(
-                        symbol.kind,
-                        l,
-                        &Geom::Fill(rings.clone()),
-                        level,
-                        t,
-                        env,
-                        sink,
-                    );
+                    layer_on(symbol.kind, l, &Geom::Fill(rings.clone()), level, env, sink);
                 }
             }
-            _ => layer_on(symbol.kind, l, geom, level, t, env, sink),
+            _ => layer_on(symbol.kind, l, geom, level, env, sink),
         }
         if grouped {
             sink.effects(None, level);
@@ -1080,15 +931,7 @@ fn compile_layers(
 }
 
 /// One layer of a symbol of class `kind` on a geometry of one part.
-fn layer_on(
-    kind: SymbolType,
-    l: &Layer,
-    geom: &Geom,
-    level: f64,
-    t: &dyn Values,
-    env: &Env,
-    sink: &mut dyn Sink,
-) {
+fn layer_on(kind: SymbolType, l: &Layer, geom: &Geom, level: f64, env: &Env, sink: &mut dyn Sink) {
     match kind {
         SymbolType::Marker => {
             let at = match geom {
@@ -1098,7 +941,7 @@ fn layer_on(
                 Geom::Fills(_) => None,
             };
             if let (Some(at), Layer::Marker(m)) = (at, l) {
-                emit_marker(m, at, 0.0, level, t, env, sink);
+                emit_marker(m, at, 0.0, level, env, sink);
             }
         }
         SymbolType::Line => {
@@ -1112,14 +955,14 @@ fn layer_on(
                 Geom::Marker(_) | Geom::Fills(_) => &[],
             };
             for (pts, closed) in paths {
-                emit_line_layer(l, pts, *closed, level, t, env, sink);
+                emit_line_layer(l, pts, *closed, level, env, sink);
             }
         }
         SymbolType::Fill => {
             // A point stands for an area at the area's own point (an NCZ plan's legend mark, docs/adr/9218): a fill
             // symbol on it draws its centroid marks there, its fills nothing.
             if let (Geom::Marker(at), Layer::CentroidMarker { marker, .. }) = (geom, l) {
-                emit_marker_symbol(marker, *at, 0.0, level, t, env, sink);
+                emit_marker_symbol(marker, *at, 0.0, level, env, sink);
                 return;
             }
             let closed;
@@ -1136,7 +979,7 @@ fn layer_on(
                 Geom::Marker(_) | Geom::Fills(_) => &[],
             };
             if !rings.is_empty() {
-                emit_fill_layer(l, rings, level, t, env, sink);
+                emit_fill_layer(l, rings, level, env, sink);
             }
         }
     }

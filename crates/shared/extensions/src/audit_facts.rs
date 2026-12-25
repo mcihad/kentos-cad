@@ -1,5 +1,4 @@
-//! What KentOS measures in a drawing for an audit rule: `ProjectAuditFacts`, `kentos.auditFacts` 1 (plan/eklenti.md
-//! ADIM 20, docs/adr/8057 §36). "Geometriyi Rust çıkarır, kararı aynı Python betiği verir": the geometry is worked out
+//! What KentOS measures in a drawing for an audit rule: `ProjectAuditFacts`, `kentos.auditFacts` 1 (docs/adr/8057 §36). "Geometriyi Rust çıkarır, kararı aynı Python betiği verir": the geometry is worked out
 //! once, in Rust (each layer's objects counted by their geometry, its invalid geometries, the overlaps of its areas and
 //! the gaps their union closes in), and a rule's Python reads the summary (`facts.project`) instead of measuring it
 //! again. The desktop and a cloud job give it byte for byte the same.
@@ -22,7 +21,7 @@
 //! rules count a building by (each storey's rooms by group, its elevators; the units), [`building`] (docs/adr/8078):
 //! absent when the project has no storey.
 //!
-//! Pure, as the crate: the producer (`kentos_processing::audit_facts`) measures with the geometry core; this module
+//! Pure, as the crate: the producer (`kentos_standards::audit_facts`) measures with the geometry core; this module
 //! holds the shape, its rules and its JSON Schema (`sdk/kentos-audit-facts.schema.json`, the SDK's `factsSchema`).
 
 use std::cmp::Ordering;

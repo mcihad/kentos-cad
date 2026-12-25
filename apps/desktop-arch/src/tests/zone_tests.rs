@@ -139,7 +139,7 @@ fn the_zone_chosen_in_the_settings_reads_the_storeys_by_its_article() {
         doc.settings().arch.as_ref().and_then(|a| a.zone),
         Some(Zone::Commercial)
     );
-    let facts = kentos_processing::audit_facts::building::measure(doc).normalized();
+    let facts = kentos_standards::audit_facts::building::measure(doc).normalized();
     assert_eq!(facts.zone.as_deref(), Some("commercial"));
     checked(&mut app);
     let (found, rows) = storeys(&app);

@@ -1,4 +1,4 @@
-//! The review of external references (docs/adr/1060; plan/cad-advanced.md `CAD-ADV-14`): what `cad.xrefs.list`'s
+//! The review of external references (docs/adr/1060): what `cad.xrefs.list`'s
 //! `review` says of each reference (its revision, its depth in the network, what the drawing shows of it, what it
 //! brought, the layer states naming its layers, the files that may be its moved source), what a reload's or a
 //! repath's `diff` says it changes (its pieces and the objects tied into them), the layers' looks set back to the

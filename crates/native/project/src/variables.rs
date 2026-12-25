@@ -1,16 +1,21 @@
-//! The `@` values an expression of the project reads (docs/adr/0214 §2.3):
-//! the project's own variables first, then the built-in ones: the project's
-//! name, its coordinate system and EPSG code, its scale, the date and the
-//! moment (the caller's clock, the same through one evaluation) and the
-//! user. `@katman_adi` is the object's own layer: the language resolves it.
-//! The web's `expressionVariables` (model/projectVariables.ts) gives the same.
+//! The `@` values a sheet's texts read (docs/adr/0214 §2.3): the project's own variables first, then the built-in
+//! ones: the project's name, its coordinate system and EPSG code, its scale, the date and the moment (the caller's
+//! clock, the same through one drawing) and the user.
 
 use kentos_contracts::{BUILTIN_VARIABLES, ProjectSettings, VariableKind, VariableValue};
-use kentos_expression::{Value, Variable};
+use kentos_formula::Value;
 use kentos_geometry_core::time;
 
 use crate::crs::LOCAL_SRID;
 use crate::systems;
+
+/// An `@` value of the project: its name, its value and what it is, for a list.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Variable {
+    pub name: String,
+    pub value: Value,
+    pub description: String,
+}
 
 /// What a built-in variable holds, for the builder's list.
 fn described(name: &str) -> String {
@@ -73,7 +78,7 @@ pub fn expression_variables_of(
         .then_some(f64::from(settings.srid));
     let second = (now / 1000.0).floor() * 1000.0;
     let day = (now / 86_400_000.0).floor() * 86_400_000.0;
-    let builtins: [(&str, Value<'static>); 8] = [
+    let builtins: [(&str, Value); 8] = [
         ("proje_adi", Value::text(name.to_owned())),
         (
             "koordinat_sistemi",

@@ -1,6 +1,6 @@
 # Büyük karma 2B çizim: açılış, kare, yazı girişi, komut, iptal, bellek (6 Kasım 2026)
 
-`plan/cad-advanced.md` CAD-ADV-19, [ADR 1062](../adr/1062-large-2d-drawing-fluency-and-stability.md). Ham veri:
+`plan/cad-advanced.md` CAD-ADV-19, [ADR 1062](../adr/render.md). Ham veri:
 [önce](large-desktop-once-2026-11-05.json) (düzeltmeden önceki ikili, aynı ölçüm kodu),
 [sonra](large-desktop-sonra-2026-11-05.json) (ADR 1062 §4 ile). JSON'ların adındaki tarih UTC'dir. Tablolar
 `scripts/perf/large_report.py` ile üretildi; elle sayı girilmedi.

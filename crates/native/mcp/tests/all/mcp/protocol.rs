@@ -1,4 +1,5 @@
-//! The MCP server's protocol: the handshake, the resources, the refusals, the journal and the desktop's link. (mcp.rs holds their helpers; plan/bakim.md BK-40.)
+//! The MCP server's protocol: the handshake, the resources, the refusals, the journal and the desktop's link. (mcp.rs
+//! holds their helpers.)
 
 use super::*;
 
@@ -28,24 +29,13 @@ fn the_read_only_hint_follows_the_catalogs_effect() {
             assert_eq!(tool["annotations"]["destructiveHint"], false, "{id}");
         }
     }
-    // The audit's 41 commands without the hint are among them (cad.topology.check, cad.texts.check …).
-    assert!(reads >= 50, "{reads}");
-    for id in [
-        "cad.topology.check",
-        "cad.texts.check",
-        "cad.sources.query",
-        "cad.time.query",
-    ] {
+    // The checks and the queries are among them.
+    assert!(reads >= 20, "{reads}");
+    for id in ["cad.texts.check", "cad.blocks.find", "cad.xrefs.list"] {
         let tool = tools.iter().find(|t| t["name"] == id).expect("the command");
         assert_eq!(tool["annotations"]["readOnlyHint"], true, "{id}");
     }
-    for id in [
-        "file.export.dxf",
-        "file.package",
-        "cad.layers.edit",
-        "cad.profiles.import",
-        "cad.rasters.gpkgwrite",
-    ] {
+    for id in ["file.export.dxf", "file.package", "cad.layers.edit"] {
         let tool = tools.iter().find(|t| t["name"] == id).expect("the command");
         assert_eq!(tool["annotations"]["readOnlyHint"], false, "{id}");
     }
@@ -77,15 +67,6 @@ fn a_modern_client_discovers_lists_and_draws_a_measured_polygon_it_saves_and_rea
         "cad.polygon.create",
         "cad.entities.set",
         "cad.entities.offset",
-        "cad.layers.service",
-        "cad.network.define",
-        "cad.linearref.define",
-        "cad.addresses.define",
-        "cad.layers.time",
-        "cad.scenarios.edit",
-        "cad.layers.labels",
-        "cad.labels.pin",
-        "cad.layers.renderer",
         "cad.layers.edit",
         "cad.layers.set",
         "cad.layers.states",
@@ -94,34 +75,15 @@ fn a_modern_client_discovers_lists_and_draws_a_measured_polygon_it_saves_and_rea
     ] {
         assert!(names.contains(&name), "{name}");
     }
-    // A map service layer's command removes a layer too (docs/adr/0208 §15), a network's its definition (0209 §11),
-    // a layer's time its time and a scenario's apply its layers (0210 §11), a labelling or a pin with null (0212 §5),
-    // a renderer with null (0213 §5), address data's definition (0229 §14), Ötele's deleteSource its sources (0246).
+    // They take away what is there: a layer, a style, a state or a view, Ötele's deleteSource its sources (0246).
     for name in [
         "cad.entities.offset",
-        "cad.layers.service",
-        "cad.network.define",
-        "cad.linearref.define",
-        "cad.addresses.define",
-        "cad.layers.time",
-        "cad.scenarios.edit",
-        "cad.layers.labels",
-        "cad.labels.pin",
-        "cad.layers.renderer",
         "cad.layers.edit",
         "cad.layers.set",
         "cad.layers.states",
         "cad.styles.edit",
         "cad.settings.set",
         "cad.views.edit",
-        "cad.forms.edit",
-        "cad.forms.submit",
-        "cad.forms.fill",
-        "cad.relations.edit",
-        "cad.rasters.gpkgread",
-        "cad.rasters.gpkgwrite",
-        "cad.profiles.import",
-        "cad.profiles.migrate",
     ] {
         let tool = tools
             .iter()
@@ -129,47 +91,6 @@ fn a_modern_client_discovers_lists_and_draws_a_measured_polygon_it_saves_and_rea
             .expect("the command");
         assert_eq!(tool["annotations"]["destructiveHint"], true, "{name}");
     }
-    for name in [
-        "project.list",
-        "project.open",
-        "project.share",
-        "project.create",
-        "project.rename",
-        "jobs.start",
-        "jobs.status",
-        "jobs.cancel",
-        "jobs.result",
-    ] {
-        assert!(names.contains(&name), "{name}");
-    }
-    // Asking for a job may write the project (a commit); reading one and taking its result do not.
-    for (name, read_only) in [
-        ("jobs.start", false),
-        ("jobs.status", true),
-        ("jobs.cancel", false),
-        ("jobs.result", true),
-    ] {
-        let tool = tools.iter().find(|t| t["name"] == name).expect("the tool");
-        assert_eq!(tool["annotations"]["readOnlyHint"], read_only, "{name}");
-        assert_eq!(tool["annotations"]["openWorldHint"], true, "{name}");
-        assert_eq!(tool["inputSchema"]["required"][0], "tenant");
-        assert_eq!(tool["inputSchema"]["required"][1], "project");
-    }
-    let share = tools
-        .iter()
-        .find(|t| t["name"] == "project.share")
-        .expect("the command");
-    assert_eq!(share["inputSchema"]["required"][0], "tenant");
-    assert_eq!(share["inputSchema"]["required"][1], "project");
-    assert_eq!(share["annotations"]["openWorldHint"], true);
-    let create = tools
-        .iter()
-        .find(|t| t["name"] == "project.create")
-        .expect("the command");
-    assert!(
-        create["inputSchema"]["properties"].get("project").is_none(),
-        "a new project has none yet"
-    );
     let polygon = tools
         .iter()
         .find(|t| t["name"] == "cad.polygon.create")
@@ -190,7 +111,7 @@ fn a_modern_client_discovers_lists_and_draws_a_measured_polygon_it_saves_and_rea
     let made = call(
         &mut server,
         "drawing.new",
-        json!({ "name": "Ada 101", "srid": 5256, "workspace": "cad" }),
+        json!({ "name": "Ada 101", "srid": 5256}),
     );
     let drawing = made["structuredContent"]["drawing"]
         .as_str()
@@ -313,11 +234,19 @@ fn refusals_a_model_can_act_on_are_results_and_malformed_requests_are_errors() {
         unknown["structuredContent"]["error"]["code"],
         "unknown_drawing"
     );
-    let no_crs = call(&mut server, "drawing.new", json!({ "name": "CRS'siz" }));
-    assert_eq!(
-        no_crs["structuredContent"]["error"]["code"],
-        "invalid_input"
-    );
+    // Only an architectural drawing is made: another type or work is not a choice, nor is a province's system guessed.
+    for asked in [
+        json!({ "workspace": "cad", "srid": 5256 }),
+        json!({ "cadWork": "architecture", "srid": 5256 }),
+        json!({ "province": 58 }),
+        json!({ "srid": 5256, "drawingUnit": "mm" }),
+    ] {
+        let no = call(&mut server, "drawing.new", asked.clone());
+        assert_eq!(
+            no["structuredContent"]["error"]["code"], "invalid_input",
+            "{asked}: {no}"
+        );
+    }
 
     // Unsaved work is not thrown away unasked.
     let layer = drawing_layer(&mut server, &drawing);
@@ -367,7 +296,7 @@ fn refusals_a_model_can_act_on_are_results_and_malformed_requests_are_errors() {
     assert_eq!(no_capabilities["error"]["code"], -32602);
 }
 
-/// The installed extensions an agent reads and is told about (plan/eklenti.md ADIM 18): a 2026-07-28 stream and a
+/// The installed extensions an agent reads and is told about: a 2026-07-28 stream and a
 /// legacy subscription each hear once when the desktop disables one; the registry written back the same says nothing;
 /// a cancelled stream hears nothing more; the tool list is the build's and is not offered.
 #[test]
@@ -713,37 +642,6 @@ fn the_process_speaks_json_lines_on_stdio() {
     let _ = child.wait();
 }
 
-#[test]
-fn the_servers_tools_need_the_account_the_environment_names() {
-    if std::env::var_os("KENTOS_URL").is_some() {
-        return; // A developer's own server is named: this test is about none.
-    }
-    let mut server = Server::new();
-    let listed = call(&mut server, "project.list", json!({}));
-    assert_eq!(listed["isError"], true);
-    assert_eq!(
-        listed["structuredContent"]["error"]["code"],
-        "not_configured"
-    );
-    let job = call(
-        &mut server,
-        "jobs.status",
-        json!({ "tenant": "01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e5f", "project": "01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e5f",
-                "job": "01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e5f" }),
-    );
-    assert_eq!(job["structuredContent"]["error"]["code"], "not_configured");
-    let shared = call(
-        &mut server,
-        "project.share",
-        json!({ "tenant": "01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e5f", "project": "01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e5f",
-                "userId": "01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e5f", "role": "viewer" }),
-    );
-    assert_eq!(
-        shared["structuredContent"]["error"]["code"],
-        "not_configured"
-    );
-}
-
 #[cfg(unix)]
 #[test]
 fn a_desktop_handle_sends_the_tools_to_the_drawing_on_the_screen() {
@@ -823,63 +721,36 @@ fn a_desktop_handle_sends_the_tools_to_the_drawing_on_the_screen() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
-/// docs/adr/0802: every KentOS program opens a link of its own beside the others, and `desktop.attach` names the
-/// program; none named, kentos-cad's. `path` stands for every program's, and so does `KENTOS_DESKTOP` (the real
-/// process, its environment of its own: a runtime folder made here).
+/// `desktop.attach` takes the desktop's link in the user's runtime folder, `KENTOS_DESKTOP`'s when it is set, and the
+/// call's `path` before both (the real process, its environment of its own: a runtime folder made here).
 #[cfg(unix)]
 #[test]
-fn desktop_attach_names_the_program_whose_link_it_takes() {
+fn desktop_attach_takes_the_runtime_folder_s_link() {
     // Under /tmp, not the temporary folder: a Unix socket's path holds at most 104 bytes on macOS (108 on Linux), and
-    // macOS's long default TMPDIR (/var/folders/…/T/) put `…/kentos-cad/masaustu-harita.sock` past it.
+    // macOS's long default TMPDIR (/var/folders/…/T/) goes past it.
     let base = std::path::Path::new("/tmp").join(format!("kmcp-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&base);
     let folder = base.join("kentos-cad");
     std::fs::create_dir_all(&folder).expect("a folder");
-    named_link(&folder.join("masaustu.sock"), "kentos-cad'in çizimi", 1);
-    named_link(
-        &folder.join("masaustu-harita.sock"),
-        "KentOS Harita'nın çizimi",
-        2,
-    );
+    named_link(&folder.join("masaustu.sock"), "Ekrandaki çizim", 1);
+    let other = folder.join("baska.sock");
+    named_link(&other, "Başka bağlantı", 2);
 
-    // In the process: a program it does not know is refused; a path wins, the refusal says where to open it.
+    // In the process: a link that is not there says where to open it.
     let mut server = Server::new();
-    let unknown = call(&mut server, "desktop.attach", json!({ "program": "detay" }));
-    assert_eq!(unknown["isError"], true);
-    assert_eq!(
-        unknown["structuredContent"]["error"]["code"],
-        "invalid_input"
-    );
-    let message = unknown["structuredContent"]["error"]["message"]
-        .as_str()
-        .expect("why");
-    assert!(
-        message.contains("mimari") && message.contains("cbs"),
-        "{message}"
-    );
     let none = call(
         &mut server,
         "desktop.attach",
-        json!({ "program": "mimari", "path": folder.join("yok.sock") }),
+        json!({ "path": folder.join("yok.sock") }),
     );
     assert_eq!(none["structuredContent"]["error"]["code"], "no_desktop");
     let message = none["structuredContent"]["error"]["message"]
         .as_str()
         .expect("why");
     assert!(
-        message.contains("yok.sock") && message.contains("KentOS Mimari'de Python sekmesinden"),
+        message.contains("yok.sock")
+            && message.contains("KentOS masaüstünde Python sekmesinden “Ajanlara aç”"),
         "{message}"
-    );
-    // The tool says it takes a program, one of the four.
-    let listed = ask(&mut server, 2, "tools/list", json!({}));
-    let attach = listed["result"]["tools"]
-        .as_array()
-        .and_then(|t| t.iter().find(|t| t["name"] == "desktop.attach"))
-        .expect("the tool")
-        .clone();
-    assert_eq!(
-        attach["inputSchema"]["properties"]["program"]["enum"],
-        json!(["mimari", "harita", "cbs", "yol"])
     );
 
     // The real process in a runtime folder of its own.
@@ -912,45 +783,14 @@ fn desktop_attach_names_the_program_whose_link_it_takes() {
         let _ = child.wait();
         out
     };
-    let answers = run(
-        None,
-        &[
-            json!({}),
-            json!({ "program": "harita" }),
-            json!({ "program": "cbs" }),
-        ],
-    );
-    assert_eq!(answers[0]["isError"], false, "{}", answers[0]);
-    assert_eq!(
-        answers[0]["structuredContent"]["desktop"]["name"], "kentos-cad'in çizimi",
-        "none named: kentos-cad's"
-    );
-    assert_eq!(answers[1]["isError"], false, "{}", answers[1]);
-    assert_eq!(
-        answers[1]["structuredContent"]["desktop"]["name"],
-        "KentOS Harita'nın çizimi"
-    );
-    // KentOS GIS's link is not open: the refusal names its socket and where to open it.
-    assert_eq!(
-        answers[2]["structuredContent"]["error"]["code"],
-        "no_desktop"
-    );
-    let message = answers[2]["structuredContent"]["error"]["message"]
-        .as_str()
-        .expect("why");
-    assert!(
-        message.contains(&folder.join("masaustu-cbs.sock").display().to_string())
-            && message.contains("KentOS GIS'te Python sekmesinden"),
-        "{message}"
-    );
-    // KENTOS_DESKTOP stands for every program's link.
-    let harita = folder.join("masaustu-harita.sock");
-    let answers = run(Some(&harita), &[json!({ "program": "cbs" })]);
-    assert_eq!(
-        answers[0]["structuredContent"]["desktop"]["name"], "KentOS Harita'nın çizimi",
-        "{}",
-        answers[0]
-    );
+    let name = |answer: &Value| {
+        assert_eq!(answer["isError"], false, "{answer}");
+        answer["structuredContent"]["desktop"]["name"].clone()
+    };
+    assert_eq!(name(&run(None, &[json!({})])[0]), "Ekrandaki çizim");
+    let answers = run(Some(&other), &[json!({}), json!({ "path": other })]);
+    assert_eq!(name(&answers[0]), "Başka bağlantı", "KENTOS_DESKTOP's");
+    assert_eq!(name(&answers[1]), "Başka bağlantı", "the path's");
     let _ = std::fs::remove_dir_all(base);
 }
 

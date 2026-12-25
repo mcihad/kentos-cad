@@ -1,16 +1,10 @@
-//! The template gallery, “Pafta şablonları” (docs/sheet/design.md §11, §11a,
-//! §12, §13; the web's `ui/sheet/TemplateGallery.ts`, `galleryDetails.ts`,
-//! `galleryPlan.ts`): the sections on the left, Sistem · Benim · Kurumum ·
-//! Benimle paylaşılanlar, each saying why when it has nothing to give now,
-//! and the library's line (synced, offline …); in the middle the cards, each
-//! the template's own plan drawn small as Kullan would make it, on this
-//! project's drawing (the host's [`MapPainter`](crate::MapPainter)), with
-//! its badges, searched and filtered by paper and kind; on the right the
-//! chosen template: its picture, badges, how it stands with the project, its
-//! actions with their reasons, what it needs that the project lacks, and
-//! what it is. The order is the core's for the project (`rank_templates`:
-//! its type's templates first, then its mode's, then the common ones);
-//! “Bütün türlerin şablonları” shows the others too, badged with their type.
+//! The template gallery, “Pafta şablonları” (docs/sheet/design.md §11, §11a, §12, §13): the sections on the left,
+//! Sistem · Benim; in the middle the cards, each the template's own plan drawn small as Kullan would make it, on this
+//! project's drawing (the host's [`MapPainter`](crate::MapPainter)), with its badge, searched and filtered by paper
+//! and kind; on the right the chosen template: its picture, how it stands with the project, its actions, what it needs
+//! that the project lacks, and what it is. The order is the core's for the project (`rank_templates`: its type's
+//! templates first, then its mode's, then the common ones); “Bütün türlerin şablonları” shows the others too, badged
+//! with their type.
 
 use std::cell::Cell;
 use std::collections::BTreeMap;
@@ -19,7 +13,6 @@ use std::rc::Rc;
 use iced::widget::{button, canvas, column, container, responsive, row, scrollable, space, stack};
 use iced::{Center, Element, Fill, Point, Rectangle, Renderer, Size, Theme, Vector, mouse};
 use kentos_contracts::{ProjectType, Workspace};
-use kentos_sheet::cloud::{DeviceCloudState, TemplateRole};
 use kentos_sheet::display::{self, DisplayList, Prim, RenderMode};
 use kentos_sheet::model::{Orientation, Paper, SheetBook};
 use kentos_sheet::preflight::Finding;
@@ -36,13 +29,11 @@ use kentos_ui::theme::{Tokens, typography};
 use kentos_ui::widget::{Choice, Confirm, Dialog, InputField, Select, Switch, Tip, overlay, tip};
 
 use crate::designer::{Designer, Effect, Say};
-use crate::library::{self, Badge, CardSource, LibraryRequest, TemplateAction};
+use crate::library::{CardSource, TemplateAction};
 use crate::message::Message;
 use crate::paint::{self, Maps, Options, Xf};
 use crate::painter::Painter;
 use crate::pictures::{self, Raster};
-use crate::publish_template::PublishDialog;
-use crate::share_template::ShareDialog;
 use crate::store::StoredTemplate;
 
 // The type's methods by topic (plan/bakim.md BK-40).
@@ -54,25 +45,16 @@ pub enum Source {
     #[default]
     System,
     Mine,
-    Organisation,
-    Shared,
 }
 
 impl Source {
-    pub const ALL: [Source; 4] = [
-        Source::System,
-        Source::Mine,
-        Source::Organisation,
-        Source::Shared,
-    ];
+    pub const ALL: [Source; 2] = [Source::System, Source::Mine];
 
     /// The section a card is listed in.
     pub fn of(s: CardSource) -> Source {
         match s {
             CardSource::System => Source::System,
-            CardSource::Organisation => Source::Organisation,
-            CardSource::Shared => Source::Shared,
-            CardSource::Device | CardSource::Cloud => Source::Mine,
+            CardSource::Device => Source::Mine,
         }
     }
 
@@ -80,8 +62,6 @@ impl Source {
         match self {
             Source::System => Icon::Lock,
             Source::Mine => crate::icons::STYLES,
-            Source::Organisation => Icon::Layers,
-            Source::Shared => crate::icons::SHARE,
         }
     }
 }
@@ -91,21 +71,8 @@ impl std::fmt::Display for Source {
         f.write_str(match self {
             Source::System => "Sistem",
             Source::Mine => "Benim",
-            Source::Organisation => "Kurumum",
-            Source::Shared => "Benimle paylaşılanlar",
         })
     }
-}
-
-/// Whether a section has its cards, and why not.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum State {
-    Ready,
-    /// It cannot list now: the reason, said in the list.
-    Unavailable(&'static str),
-    /// It is announced and comes later.
-    #[allow(dead_code)]
-    Soon(&'static str),
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -129,14 +96,8 @@ pub enum GalleryMessage {
 /// A question the gallery asks before it acts.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Asking {
-    /// Sil: a template of this device, or one of the cloud library everywhere (an organisation's:
-    /// from every member's list).
-    Delete {
-        id: String,
-        name: String,
-        cloud: bool,
-        organisation: Option<String>,
-    },
+    /// Sil: a template of this device.
+    Delete { id: String, name: String },
     /// Kullan, though the project lacks what the template needs.
     Needs {
         id: String,
@@ -178,13 +139,7 @@ pub struct Gallery {
     pub all_modes: bool,
     pub selected: Option<String>,
     pub use_paper: Option<PaperChoice>,
-    /// What the gallery says at its foot (why an action cannot run).
-    pub note: Option<&'static str>,
     pub asking: Option<Asking>,
-    /// Şablonu paylaş, over the gallery.
-    pub share: Option<ShareDialog>,
-    /// Kuruma yayımla, over the gallery.
-    pub publish: Option<PublishDialog>,
     pub(crate) thumbs: BTreeMap<String, Thumb>,
 }
 
@@ -193,23 +148,14 @@ pub(crate) struct Card<'a> {
     pub id: &'a str,
     pub template: &'a Template,
     pub source: CardSource,
-    pub badges: Vec<Badge>,
-    /// Another mode's badge (“CBS şablonu”), from the core.
+    /// Another type's or mode's badge (“İmar planı şablonu”), from the core.
     pub mode: Option<String>,
     pub fit: TemplateFit,
     /// Shown without “Bütün türlerin şablonları”.
     pub matches: bool,
-    /// Who shared it, for one shared with the account.
-    pub shared_by: Option<&'a str>,
-    /// The account's role in one of its cloud library.
-    pub role: Option<TemplateRole>,
-    /// A copy a conflict kept.
-    pub conflict: bool,
-    /// The organisation whose library it is in.
-    pub org: Option<&'a str>,
 }
 
-/// Text in the warning tone (a badge that waits, why an action cannot run, a declination not known).
+/// Text in the warning tone (a template file that does not read, a declination not known).
 pub(crate) fn warning(theme: &Theme) -> iced::widget::text::Style {
     iced::widget::text::Style {
         color: Some(Tokens::of(theme).warning),
@@ -222,7 +168,6 @@ pub struct CardView {
     pub id: String,
     pub name: String,
     pub source: CardSource,
-    pub badges: Vec<Badge>,
 }
 
 /// How a card stands with the project.
@@ -271,7 +216,7 @@ fn paper_mm(c: &PaperChoice) -> Option<(f64, f64)> {
     Some((f64::from(s.width) / 1000.0, f64::from(s.height) / 1000.0))
 }
 
-/// A category as the gallery writes it: “kadastro” → “Kadastro”, “imar” → “İmar”.
+/// A category as the gallery writes it: “teknik” → “Teknik”, “imar” → “İmar”.
 pub(crate) fn category_label(c: &str) -> String {
     let mut chars = c.chars();
     match chars.next() {
@@ -281,15 +226,16 @@ pub(crate) fn category_label(c: &str) -> String {
     }
 }
 
-/// A project type's name; one not asked yet, or announced, shows as CBS (docs/adr/0165).
+/// A project's mode by name (an older project's or template's may be CBS).
 fn mode_label(w: Option<Workspace>) -> &'static str {
     match w {
-        Some(Workspace::Cad) => "CAD",
-        _ => "CBS",
+        None | Some(Workspace::Cad) => "CAD",
+        Some(_) => "CBS",
     }
 }
 
-fn type_label(t: ProjectType) -> &'static str {
+/// A project type's name (an older template's among them).
+pub(crate) fn type_label(t: ProjectType) -> &'static str {
     match t {
         ProjectType::Cad => "Genel CAD",
         ProjectType::Gis => "CBS",
@@ -342,45 +288,11 @@ fn condition_text(w: &kentos_sheet::model::VariantCondition) -> String {
     parts.join("; ")
 }
 
-/// Where a template is kept, and the account's place in it.
-fn where_text(c: &Card<'_>) -> String {
-    match c.source {
-        CardSource::System => "Uygulamayla gelir; web ve masaüstünde aynı.".to_owned(),
-        CardSource::Device => {
-            "Yalnız bu cihazda. Buluta eşitleyince web ve masaüstünde aynı olur ve paylaşılabilir."
-                .to_owned()
-        }
-        CardSource::Shared => format!(
-            "{} · {}. Son indirilen sürümü bu cihazda; bağlantı yokken de kullanılır.",
-            c.shared_by.map_or_else(
-                || "Sizinle paylaşıldı".to_owned(),
-                |by| format!("{by} paylaştı")
-            ),
-            if c.role == Some(TemplateRole::Editor) {
-                "düzenleyebilirsiniz"
-            } else {
-                "görüntüleyebilirsiniz"
-            }
-        ),
-        CardSource::Organisation => format!(
-            "“{}” kurumunun şablonu, revizyon {}{}. Kurumun etkin üyeleri görür ve kullanır; yayımlayan ve kurum yöneticileri düzenler. Son sürümü bu cihazda; bağlantı yokken de kullanılır.",
-            c.org.unwrap_or_default(),
-            c.template.meta.revision,
-            match (c.role, c.shared_by) {
-                (Some(TemplateRole::Owner), _) => " · siz yayımladınız".to_owned(),
-                (_, Some(by)) => format!(" · {by} yayımladı"),
-                _ => String::new(),
-            }
-        ),
-        CardSource::Cloud => format!(
-            "Bulut hesabınızda (kişisel alan), revizyon {}{}. Son sürümü bu cihazda; bağlantı yokken de kullanılır.",
-            c.template.meta.revision,
-            if c.badges.contains(&Badge::Shared) {
-                " · paylaşıldı"
-            } else {
-                ""
-            }
-        ),
+/// Where a template is kept.
+fn where_text(s: CardSource) -> &'static str {
+    match s {
+        CardSource::System => "Uygulamayla gelir.",
+        CardSource::Device => "Bu cihazda.",
     }
 }
 
@@ -475,45 +387,27 @@ impl Designer {
     }
 
     /// Every card the gallery has, in the core's order for the project: the
-    /// system's, and the templates kept here that the viewer sees.
+    /// system's, and the templates kept here.
     fn every_card(&self) -> Vec<Card<'_>> {
-        let busy = &self.library.busy;
+        let card = |id, template, source| {
+            Some(Card {
+                id,
+                template,
+                source,
+                mode: None,
+                fit: TemplateFit::Common,
+                matches: true,
+            })
+        };
         let mut cards: Vec<Option<Card<'_>>> = system_templates()
             .iter()
-            .map(|t| Card {
-                id: t.meta.id.as_str(),
-                template: t,
-                source: CardSource::System,
-                badges: vec![Badge::System],
-                mode: None,
-                fit: TemplateFit::Common,
-                matches: true,
-                shared_by: None,
-                role: None,
-                conflict: false,
-                org: None,
-            })
-            .map(Some)
+            .map(|t| card(t.meta.id.as_str(), t, CardSource::System))
+            .chain(
+                self.user_templates
+                    .iter()
+                    .map(|r| card(r.id.as_str(), &r.template, CardSource::Device)),
+            )
             .collect();
-        for r in library::visible(&self.user_templates, self.library.viewer.as_deref()) {
-            cards.push(Some(Card {
-                id: r.id.as_str(),
-                template: &r.template,
-                source: CardSource::of(r),
-                badges: library::badges_of(r, busy),
-                mode: None,
-                fit: TemplateFit::Common,
-                matches: true,
-                shared_by: r.cloud.as_ref().and_then(|c| c.owner_name.as_deref()),
-                role: r.cloud.as_ref().map(|c| c.role),
-                conflict: r.cloud.as_ref().is_some_and(|c| c.conflict_of.is_some()),
-                org: r
-                    .cloud
-                    .as_ref()
-                    .and_then(|c| c.organization.as_ref())
-                    .map(|o| o.name.as_str()),
-            }));
-        }
         let metas: Vec<_> = cards
             .iter()
             .flatten()
@@ -523,7 +417,7 @@ impl Designer {
                 m
             })
             .collect();
-        // A program of some types (a KentOS module's, docs/adr/0802) ranks by them; kentos-cad by the project's type.
+        // A program of some types (docs/adr/0802) ranks by them; one of every type by the project's.
         let ranked: Vec<RankedTemplate> = if self.ctx.project_types.is_empty() {
             rank_templates(&metas, self.ctx.workspace, self.ctx.project_type)
         } else {
@@ -591,14 +485,8 @@ impl Designer {
                 id: c.id.to_owned(),
                 name: c.template.meta.name.clone(),
                 source: c.source,
-                badges: c.badges,
             })
             .collect()
-    }
-
-    /// What the host said last of the account's cloud library.
-    pub fn library(&self) -> &crate::library::Library {
-        &self.library
     }
 
     /// Whether the template gallery is open.
@@ -606,50 +494,14 @@ impl Designer {
         self.gallery.is_some()
     }
 
-    /// What the open gallery says at its foot now (why an action cannot run).
-    pub fn gallery_note(&self) -> Option<&'static str> {
-        self.gallery.as_ref().and_then(|g| g.note)
-    }
-
     /// The question the open gallery asks now (Sil, Kullan with what the project lacks).
     pub fn gallery_asking(&self) -> Option<&Asking> {
         self.gallery.as_ref().and_then(|g| g.asking.as_ref())
     }
 
-    /// Şablonu paylaş, while it is open.
-    pub fn sharing(&self) -> Option<&ShareDialog> {
-        self.gallery.as_ref().and_then(|g| g.share.as_ref())
-    }
-
     /// The templates kept on this device, as the sheet mode read them last.
     pub fn device_templates(&self) -> &[StoredTemplate] {
         &self.user_templates
-    }
-
-    /// Whether a section has its cards now, and why not.
-    fn section_state(&self, s: Source, every: &[Card<'_>]) -> State {
-        let org_cards = || every.iter().any(|c| c.source == CardSource::Organisation);
-        match s {
-            Source::Organisation if self.library.viewer.is_none() && !org_cards() => {
-                State::Unavailable(library::texts::ORGANISATION_SIGN_IN)
-            }
-            // Signed in, the library read, in no organisation (its copies would still be listed).
-            Source::Organisation
-                if self.library.account.is_some()
-                    && self.library.organizations.is_empty()
-                    && matches!(self.library.status, library::SyncStatus::Synced(_))
-                    && !org_cards() =>
-            {
-                State::Unavailable(library::texts::NO_ORGANISATION)
-            }
-            Source::Shared
-                if self.library.viewer.is_none()
-                    && !every.iter().any(|c| c.source == CardSource::Shared) =>
-            {
-                State::Unavailable(library::texts::SHARED_SIGN_IN)
-            }
-            _ => State::Ready,
-        }
     }
 
     /// The card the gallery shows on the right.
@@ -711,59 +563,10 @@ impl Designer {
         }
     }
 
-    /// The templates kept here, read again (a sync changed them; one was saved or deleted here).
-    pub fn library_changed(&mut self) -> Vec<Effect> {
+    /// The templates kept here, read again (one was saved or deleted).
+    pub(crate) fn read_templates(&mut self) {
         if let Some(store) = &self.store {
-            let (records, refused) = store.records();
-            self.user_templates = records;
-            self.refused = refused;
-        }
-        let known =
-            |id: &str| id.starts_with("sys:") || self.user_templates.iter().any(|r| r.id == id);
-        let stale = self
-            .gallery
-            .as_ref()
-            .and_then(|g| g.selected.as_deref())
-            .is_some_and(|id| !known(id));
-        if stale && let Some(g) = &mut self.gallery {
-            g.selected = None;
-        }
-        self.ensure_thumbs();
-        self.follow_share(&[])
-    }
-
-    /// The host's word on the cloud library, and its answers to the share window.
-    pub fn library_event(&mut self, e: library::LibraryEvent) -> Vec<Effect> {
-        use library::LibraryEvent as E;
-        match e {
-            E::State(l) => {
-                let before = self.library.why();
-                self.library = l;
-                if self.gallery.is_some() && before != self.library.why() {
-                    return self.follow_share(&[]);
-                }
-                Vec::new()
-            }
-            E::Changed => self.library_changed(),
-            E::Created(pairs) => {
-                if let Some(g) = &mut self.gallery
-                    && let Some((_, new)) = pairs
-                        .iter()
-                        .find(|(old, _)| g.selected.as_deref() == Some(old.as_str()))
-                {
-                    g.selected = Some(new.clone());
-                }
-                // Read again first: the window follows its template to the id the cloud gave it.
-                let mut out = self.library_changed();
-                out.extend(self.follow_share(&pairs));
-                out
-            }
-            E::NotUploaded(id) => {
-                self.share_not_uploaded(&id);
-                Vec::new()
-            }
-            E::Published { id, result } => self.publish_answer(&id, result),
-            other => self.share_answer(other),
+            (self.user_templates, self.refused) = store.records();
         }
     }
 
@@ -776,19 +579,14 @@ impl Designer {
                     selected: Some(preferred),
                     ..Gallery::default()
                 });
-                // What changed on the device since (a sync while the gallery was closed).
-                if let Some(store) = &self.store {
-                    let (records, refused) = store.records();
-                    self.user_templates = records;
-                    self.refused = refused;
-                }
+                // What changed on the device since (another window of the program).
+                self.read_templates();
             }
             GalleryMessage::Close => self.gallery = None,
             GalleryMessage::Source(s) => {
                 if let Some(g) = &mut self.gallery {
                     g.source = s;
                     g.selected = None;
-                    g.note = None;
                     g.paper = None;
                     g.kind = None;
                 }
@@ -817,7 +615,6 @@ impl Designer {
                 if let Some(g) = &mut self.gallery {
                     g.selected = Some(id);
                     g.use_paper = None;
-                    g.note = None;
                 }
             }
             GalleryMessage::UsePaper(p) => {
@@ -1026,8 +823,8 @@ fn thumb<'a>(
     thumb_stack(g, id, painter, width, height, true)
 }
 
-/// The gallery's size in the room the window gives it: the web's at its
-/// largest (1240 wide, a body 580 high), smaller in a smaller window, the
+/// The gallery's size in the room the window gives it: 1240 wide with
+/// a body 580 high at its largest, smaller in a smaller window, the
 /// cards two to a row when three would be too narrow.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Fitted {
@@ -1068,33 +865,16 @@ fn thumb_fill<'a>(
     thumb_stack(g, id, painter, Fill, height, false)
 }
 
-fn badge<'a>(b: Badge) -> Element<'a, Message> {
-    badge_text(b, b.label().to_owned())
-}
-
-/// A badge with its own words (“Kurum: Harita Bürosu”).
-fn badge_text<'a>(b: Badge, text: String) -> Element<'a, Message> {
-    tip(
-        container(label::caption(text).style(if b.warns() {
-            warning
-        } else {
-            style::text::muted
-        }))
-        .padding([1, 6])
-        .style(style::container::badge),
+fn badges<'a>(c: &Card<'_>) -> Element<'a, Message> {
+    let b = c.source.badge();
+    let mut r = row![tip(
+        container(label::caption(b.label()).style(style::text::muted))
+            .padding([1, 6])
+            .style(style::container::badge),
         Tip::new(b.tip()),
         iced::widget::tooltip::Position::Top,
-    )
-}
-
-fn badges<'a>(c: &Card<'_>) -> Element<'a, Message> {
-    let mut r = row![].spacing(4);
-    for b in &c.badges {
-        r = r.push(match (b, c.org) {
-            (Badge::Organisation, Some(org)) => badge_text(*b, library::texts::organisation(org)),
-            _ => badge(*b),
-        });
-    }
+    )]
+    .spacing(4);
     if let Some(m) = &c.mode {
         r = r.push(
             container(label::caption(m.clone()).style(style::text::muted))
@@ -1109,24 +889,10 @@ fn badges<'a>(c: &Card<'_>) -> Element<'a, Message> {
 fn question(asking: &Asking) -> Element<'_, Message> {
     let gm = Message::Gallery;
     let (title, message, detail, confirm) = match asking {
-        Asking::Delete {
-            name,
-            cloud,
-            organisation,
-            ..
-        } => (
+        Asking::Delete { name, .. } => (
             "Şablonu sil",
-            match (organisation, *cloud) {
-                (Some(org), _) => format!("“{name}” “{org}” kurumunun şablonlarından silinsin mi?"),
-                (None, true) => format!("“{name}” bulut hesabınızdan silinsin mi?"),
-                (None, false) => format!("“{name}” bu cihazdan silinsin mi?"),
-            },
-            match (organisation, *cloud) {
-                (Some(_), _) => "Kurumun bütün üyelerinin listesinden kalkar. Ondan yapılmış paftalar kalır: onlar şablonun kopyasıdır.".to_owned(),
-                (None, true) => "Web ve masaüstündeki bütün cihazlarınızdan, paylaştığınız kişilerin listesinden de kalkar. Ondan yapılmış paftalar kalır: onlar şablonun kopyasıdır."
-                    .to_owned(),
-                (None, false) => "Ondan yapılmış paftalar kalır: onlar şablonun kopyasıdır.".to_owned(),
-            },
+            format!("“{name}” bu cihazdan silinsin mi?"),
+            "Ondan yapılmış paftalar kalır: onlar şablonun kopyasıdır.".to_owned(),
             "Sil",
         ),
         Asking::Needs { name, needs, .. } => (
@@ -1151,7 +917,7 @@ fn question(asking: &Asking) -> Element<'_, Message> {
 }
 
 impl Designer {
-    /// The gallery and what stands over it (Şablonu paylaş, a question).
+    /// The gallery and the question over it.
     pub(crate) fn gallery_window<'a>(
         &'a self,
         g: &'a Gallery,
@@ -1166,26 +932,6 @@ impl Designer {
             )
         })
         .into();
-        if let Some(d) = &g.share {
-            return stack![
-                base,
-                overlay::modal(
-                    self.share_window(d),
-                    Message::Share(crate::share_template::ShareMessage::Close)
-                )
-            ]
-            .into();
-        }
-        if let Some(d) = &g.publish {
-            return stack![
-                base,
-                overlay::modal(
-                    self.publish_window(d),
-                    Message::Publish(crate::publish_template::PublishMessage::Close)
-                )
-            ]
-            .into();
-        }
         if let Some(a) = &g.asking {
             return stack![
                 base,
@@ -1205,37 +951,22 @@ impl Designer {
     ) -> Element<'a, Message> {
         let gm = Message::Gallery;
         let every = self.every_card();
-        // The sections, each with its count or why it has none.
+        // The sections, each with its count.
         let mut nav = column![].spacing(2).width(214);
         for s in Source::ALL {
-            let state = self.section_state(s, &every);
             let shown = every
                 .iter()
                 .filter(|c| Source::of(c.source) == s && (g.all_modes || c.matches))
                 .count();
-            let mut lines = column![
-                row![
-                    icon(s.glyph()).size(15.0),
-                    label::body(s.to_string()).width(Fill),
-                    label::caption(if state == State::Ready {
-                        shown.to_string()
-                    } else {
-                        String::new()
-                    })
-                    .style(style::text::muted)
-                ]
-                .spacing(8)
-                .align_y(Center)
+            let line = row![
+                icon(s.glyph()).size(15.0),
+                label::body(s.to_string()).width(Fill),
+                label::caption(shown.to_string()).style(style::text::muted)
             ]
-            .spacing(2);
-            match state {
-                State::Ready => {}
-                State::Soon(why) | State::Unavailable(why) => {
-                    lines = lines.push(label::caption(why).style(style::text::muted));
-                }
-            }
+            .spacing(8)
+            .align_y(Center);
             nav = nav.push(
-                button(lines)
+                button(line)
                     .on_press(gm(GalleryMessage::Source(s)))
                     .width(Fill)
                     .padding([6, 10])
@@ -1255,22 +986,14 @@ impl Designer {
             ))
             .style(style::text::muted),
         );
-        let line = self.library.line();
-        if !line.is_empty() {
-            nav = nav.push(space().height(6));
-            nav = nav.push(
-                row![
-                    icon(crate::icons::CLOUD).size(14.0),
-                    label::caption(line).style(style::text::muted)
-                ]
-                .spacing(6),
-            );
-        }
         if g.source == Source::Mine {
             for r in &self.refused {
                 nav = nav.push(
-                    label::caption(library::texts::device_refused(&r.file, &r.reason))
-                        .style(warning),
+                    label::caption(format!(
+                        "Bu cihazdaki “{}” şablonu okunamadı: {} Kayıt olduğu gibi korunuyor.",
+                        r.file, r.reason
+                    ))
+                    .style(warning),
                 );
             }
         }
@@ -1315,7 +1038,7 @@ impl Designer {
             .and_then(|k| kinds.iter().position(|x| x == k))
             .map_or(0, |i| i + 1);
         let filters = row![
-            InputField::new("Şablon ara: ifraz, imar, rapor…", &g.query)
+            InputField::new("Şablon ara: ruhsat, antet, rapor…", &g.query)
                 .on_input(move |q| gm(GalleryMessage::Query(q)))
                 .icon(Icon::Search)
                 .clear(gm(GalleryMessage::Query(String::new())))
@@ -1352,7 +1075,6 @@ impl Designer {
 
         // The cards, three a row.
         let cards = self.cards(g);
-        let state = self.section_state(g.source, &every);
         let hidden = if g.all_modes {
             0
         } else {
@@ -1361,11 +1083,11 @@ impl Designer {
                 .filter(|c| Source::of(c.source) == g.source && !c.matches)
                 .count()
         };
-        let mut head = row![label::caption(if state == State::Ready {
-            format!("{}: {} şablon", g.source, cards.len())
-        } else {
-            g.source.to_string()
-        })]
+        let mut head = row![label::caption(format!(
+            "{}: {} şablon",
+            g.source,
+            cards.len()
+        ))]
         .spacing(6);
         if hidden > 0 {
             head = head.push(
@@ -1377,40 +1099,20 @@ impl Designer {
         }
         let searching = !g.query.trim().is_empty() || g.paper.is_some() || g.kind.is_some();
         let body: Element<'a, Message> = if cards.is_empty() {
-            let (glyph, title, sub): (Icon, &str, &str) = match state {
-                State::Soon(why) => (crate::icons::HISTORY, "Yakında", why),
-                State::Unavailable(why) => (Icon::Info, "Şimdi listelenemiyor", why),
-                State::Ready if searching => (
-                    crate::icons::TEMPLATE,
+            let (title, sub) = match g.source {
+                _ if searching => (
                     "Eşleşen şablon yok",
                     "Aramayı ya da kâğıt ve tür süzgeçlerini değiştirin; başka türlerin şablonları için “Bütün türlerin şablonları”nı açın.",
                 ),
-                State::Ready => match g.source {
-                    Source::System => (
-                        crate::icons::TEMPLATE,
-                        "Sistem şablonu yok",
-                        "Sistem şablonları uygulamayla gelir.",
-                    ),
-                    Source::Mine => (
-                        crate::icons::TEMPLATE,
-                        "Henüz şablonunuz yok",
-                        "Bir paftayı şeridin Pafta sekmesinde “Şablon olarak kaydet” ile buraya alın; önce bu cihazda saklanır.",
-                    ),
-                    Source::Shared => (
-                        crate::icons::TEMPLATE,
-                        "Sizinle paylaşılan şablon yok",
-                        "Biri bir şablonu sizinle paylaştığında burada görünür.",
-                    ),
-                    Source::Organisation => (
-                        crate::icons::TEMPLATE,
-                        "Kurum şablonu yok",
-                        "Kurumunuzun yayımladığı şablonlar burada görünür.",
-                    ),
-                },
+                Source::System => ("Sistem şablonu yok", "Sistem şablonları uygulamayla gelir."),
+                Source::Mine => (
+                    "Henüz şablonunuz yok",
+                    "Bir paftayı şeridin Pafta sekmesinde “Şablon olarak kaydet” ile buraya alın; bu cihazda saklanır.",
+                ),
             };
             container(
                 column![
-                    icon(glyph).size(28.0),
+                    icon(crate::icons::TEMPLATE).size(28.0),
                     label::strong(title),
                     label::muted(sub)
                 ]
@@ -1422,74 +1124,44 @@ impl Designer {
             .into()
         } else {
             let mut grid = column![].spacing(12);
-            // Kurumum: under each organisation's name (by name, as the list gives them).
-            let groups: Vec<(Option<&str>, Vec<&Card<'_>>)> = if g.source == Source::Organisation {
-                let mut by: BTreeMap<(String, String), Vec<&Card<'_>>> = BTreeMap::new();
-                for c in &cards {
-                    let name = c.org.unwrap_or_default();
-                    by.entry((crate::text::fold(name), name.to_owned()))
-                        .or_default()
-                        .push(c);
-                }
-                by.into_iter()
-                    .map(|((_, name), list)| {
-                        let head = list
+            for chunk in cards.chunks(fit.columns) {
+                let mut r = row![].spacing(12);
+                for c in chunk {
+                    let selected = g.selected.as_deref() == Some(c.id);
+                    let meta = format!(
+                        "{} · {}",
+                        c.template
+                            .meta
+                            .papers
                             .first()
-                            .and_then(|c| c.org)
-                            .filter(|_| !name.is_empty());
-                        (head, list)
-                    })
-                    .collect()
-            } else {
-                vec![(None, cards.iter().collect())]
-            };
-            for (head, list) in groups {
-                if let Some(h) = head {
-                    grid = grid.push(
-                        row![icon(Icon::Layers).size(14.0), label::strong(h)]
-                            .spacing(6)
-                            .align_y(Center),
+                            .map(paper_text)
+                            .unwrap_or_default(),
+                        category_label(&c.template.meta.category)
+                    );
+                    // Three to a row, each a third of the list's width.
+                    let card = column![
+                        container(thumb_fill(g, c.id, &painter, 124.0))
+                            .width(Fill)
+                            .style(style::container::bordered),
+                        label::strong(c.template.meta.name.clone()),
+                        label::caption(meta).style(style::text::muted),
+                        badges(c),
+                    ]
+                    .spacing(4)
+                    .width(Fill);
+                    r = r.push(
+                        button(card)
+                            .on_press(gm(GalleryMessage::Pick(c.id.to_owned())))
+                            .padding(5)
+                            .width(Fill)
+                            .style(style::button::library_tile(selected)),
                     );
                 }
-                for chunk in list.chunks(fit.columns) {
-                    let mut r = row![].spacing(12);
-                    for c in chunk.iter().copied() {
-                        let selected = g.selected.as_deref() == Some(c.id);
-                        let meta = format!(
-                            "{} · {}",
-                            c.template
-                                .meta
-                                .papers
-                                .first()
-                                .map(paper_text)
-                                .unwrap_or_default(),
-                            category_label(&c.template.meta.category)
-                        );
-                        // Three to a row, each a third of the list's width.
-                        let card = column![
-                            container(thumb_fill(g, c.id, &painter, 124.0))
-                                .width(Fill)
-                                .style(style::container::bordered),
-                            label::strong(c.template.meta.name.clone()),
-                            label::caption(meta).style(style::text::muted),
-                            badges(c),
-                        ]
-                        .spacing(4)
-                        .width(Fill);
-                        r = r.push(
-                            button(card)
-                                .on_press(gm(GalleryMessage::Pick(c.id.to_owned())))
-                                .padding(5)
-                                .width(Fill)
-                                .style(style::button::library_tile(selected)),
-                        );
-                    }
-                    // A short last row keeps the cards' width.
-                    for _ in chunk.len()..fit.columns {
-                        r = r.push(space().width(Fill));
-                    }
-                    grid = grid.push(r);
+                // A short last row keeps the cards' width.
+                for _ in chunk.len()..fit.columns {
+                    r = r.push(space().width(Fill));
                 }
+                grid = grid.push(r);
             }
             scrollable(container(grid).padding(iced::Padding::from([4, 2]).right(14)))
                 .height(Fill)
@@ -1509,22 +1181,12 @@ impl Designer {
         ]
         .spacing(12);
 
-        // At the foot: why the chosen action cannot run, the paper Kullan uses, Kapat, Kullan.
+        // At the foot: the paper Kullan uses, Kapat, Kullan.
         let picked = self.picked_card();
         let mut window = Dialog::new("Pafta şablonları")
             .on_close(Message::Gallery(GalleryMessage::Close))
             .hint("Esc")
             .push(content);
-        if let Some(note) = g.note {
-            window = window.aside(
-                row![
-                    icon(Icon::Warning).size(14.0),
-                    label::caption(note).style(warning)
-                ]
-                .spacing(6)
-                .align_y(Center),
-            );
-        }
         if let Some(c) = &picked
             && !c.template.meta.papers.is_empty()
         {
@@ -1585,7 +1247,7 @@ impl Designer {
             .into()
     }
 
-    /// The chosen card on the right: picture, badges, fit, actions, needs, what it is.
+    /// The chosen card on the right: picture, badge, fit, actions, needs, what it is.
     fn details_view<'a>(&'a self, g: &'a Gallery, painter: &Painter<'a>) -> Element<'a, Message> {
         let gm = Message::Gallery;
         let Some(c) = self.picked_card() else {
@@ -1594,7 +1256,7 @@ impl Designer {
                     icon(crate::icons::TEMPLATE).size(28.0),
                     label::strong("Bir şablon seçin"),
                     label::muted(
-                        "Sistem şablonları salt okunurdur: kullanılır, kopyalanır, kopyası düzenlenir. Kendi şablonlarınız önce bu cihazda saklanır; buluta eşitlenince paylaşılır."
+                        "Sistem şablonları salt okunurdur: kullanılır, kopyalanır, kopyası düzenlenir. Kendi şablonlarınız bu cihazda saklanır."
                     ),
                 ]
                 .spacing(6)
@@ -1603,40 +1265,29 @@ impl Designer {
             .center(Fill)
             .into();
         };
-        let can = self.library.can();
         let mut actions = row![].spacing(6);
         for a in TemplateAction::DETAILS {
-            let v = library::action(c.source, c.role, can, a);
-            if !v.shown {
+            let Some(name) = a.label(c.source) else {
                 continue;
-            }
+            };
             let glyph = match a {
                 TemplateAction::Duplicate => crate::icons::COPY,
                 TemplateAction::Edit => crate::icons::EDIT,
-                TemplateAction::Share => crate::icons::SHARE,
-                TemplateAction::Publish => Icon::Layers,
-                TemplateAction::Sync => crate::icons::CLOUD,
                 TemplateAction::Use | TemplateAction::Delete => crate::icons::TRASH,
             };
-            // Paylaş… opens even when it cannot share yet: its window says why (design §13).
-            let on = v.reason.is_none() || a == TemplateAction::Share;
             let b = button(
-                row![icon(glyph).size(14.0), label::caption(v.label)]
+                row![icon(glyph).size(14.0), label::caption(name)]
                     .spacing(4)
                     .align_y(Center),
             )
-            .on_press_maybe(on.then(|| gm(GalleryMessage::Act(a))))
+            .on_press(gm(GalleryMessage::Act(a)))
             .padding(kentos_ui::theme::metrics::action())
             .style(if a == TemplateAction::Delete {
                 style::button::danger_outline
             } else {
                 style::button::secondary
             });
-            // The reason it cannot run now, under what it does.
-            let t = Tip::new(v.label).body(match v.reason {
-                Some(reason) => format!("{}\n{reason}", a.tip()),
-                None => a.tip().to_owned(),
-            });
+            let t = Tip::new(name).body(a.tip());
             actions = actions.push(tip(b, t, iced::widget::tooltip::Position::Top));
         }
         let m = &c.template.meta;
@@ -1673,21 +1324,6 @@ impl Designer {
                             "Projede eksik: {} Kullanmadan önce sorulur.",
                             said.join(" ")
                         ))
-                    ]
-                    .spacing(6),
-                )
-                .padding(8)
-                .style(style::container::bordered),
-            );
-        }
-        if c.conflict {
-            col = col.push(
-                container(
-                    row![
-                        icon(Icon::Info).size(14.0),
-                        label::caption(
-                            "Çakışmada ayrılan kopya. Siz bu cihazda değiştirirken şablon bulutta da değişmişti: bu, sizin sürümünüz; bulutun sürümü asıl adıyla ayrıca duruyor. İkisini karşılaştırıp birini silebilirsiniz."
-                        )
                     ]
                     .spacing(6),
                 )
@@ -1758,8 +1394,8 @@ impl Designer {
                 )
             },
         ));
-        fields = fields.push(field("Saklandığı yer", where_text(&c)));
-        if !m.author.is_empty() && c.source != CardSource::Shared {
+        fields = fields.push(field("Saklandığı yer", where_text(c.source).to_owned()));
+        if !m.author.is_empty() {
             fields = fields.push(field("Yazar", m.author.clone()));
         }
         fields = fields.push(field("Kimlik", c.id.to_owned()));
@@ -1938,7 +1574,7 @@ mod tests {
 
     #[test]
     fn categories_are_written_with_a_turkish_capital() {
-        assert_eq!(category_label("kadastro"), "Kadastro");
+        assert_eq!(category_label("teknik"), "Teknik");
         assert_eq!(category_label("imar"), "İmar");
         assert_eq!(category_label(""), "");
     }
@@ -1953,7 +1589,7 @@ mod tests {
         assert_eq!(paper_text(&c), "A3 yatay");
     }
 
-    /// The web's size in a large window; in a laptop's, inside it with a
+    /// Its largest size in a large window; in a laptop's, inside it with a
     /// margin, the cards two to a row.
     #[test]
     fn the_gallery_fits_the_window() {

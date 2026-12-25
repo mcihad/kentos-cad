@@ -1,4 +1,4 @@
-//! `cad.xrefs.edit` v1 and `cad.xrefs.list` v1 (docs/adr/0348; plan/cad.md `CAD-REF-05`…`14`): external references —
+//! `cad.xrefs.edit` v1 and `cad.xrefs.list` v1 (docs/adr/0348): external references —
 //! another drawing file as a block definition that keeps its source, attached (or overlaid), reloaded, unloaded,
 //! repathed, detached and bound, each one undo step; and the references listed with their state, read-only. The
 //! content rule is `kentos_domain::xref`'s; the shared cases are `fixtures/commands/v1/cad.xrefs.{edit,list}.json`.

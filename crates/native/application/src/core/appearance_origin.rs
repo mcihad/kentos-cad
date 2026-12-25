@@ -1,4 +1,4 @@
-//! “Bu değer nereden geliyor?” (docs/adr/1100 §5; plan/cad-advanced.md CAD-ADV-12): for one drawn object, where its
+//! “Bu değer nereden geliyor?” (docs/adr/1100 §5): for one drawn object, where its
 //! colour, line type, line weight and text style come from — the object's own value, its layer, the block that draws
 //! it (BYBLOCK parts), a sheet viewport's layer override — and whether the bound office standard defines that layer or
 //! style the same way. Each part also says what resetting its override would give and to how many objects or
@@ -419,7 +419,8 @@ pub fn explain(doc: &Document, slot: Slot) -> Vec<Explained> {
 
 /// A block's own parts (docs/adr/1018): for colour, line type and line weight, how many of the definition's objects
 /// draw their own value, the insert's (ByBlock) or their layer's (a `byLayer` part; an object on the block's layer
-/// `""` takes the insert's layer), and the values each source gives through this insert. The rule is `resolve_look`'s, the renderer's. A nested insert is counted as one part, as it draws itself;
+/// `""` takes the insert's layer), and the values each source gives through this insert. The rule is `resolve_look`'s,
+/// the renderer's. A nested insert is counted as one part, as it draws itself;
 /// its own parts are explained by selecting it in the block editor. None for a definition without objects.
 fn block_parts(
     doc: &Document,

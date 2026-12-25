@@ -1,4 +1,4 @@
-//! A path inside a package (plan/eklenti.md §3.1): what a ZIP entry, an `integrity.json` line and a manifest field may
+//! A path inside a package: what a ZIP entry, an `integrity.json` line and a manifest field may
 //! name. ASCII letters, digits, `.`, `_`, `-` and `/` only, so Unicode normalisation, look-alike letters and case
 //! folding differ nowhere; relative, no `.`, `..` or empty segment, no segment Windows would change on extraction (a
 //! trailing dot, a device name as `CON` or `aux.txt`). The case-folded form finds two names a case-insensitive file

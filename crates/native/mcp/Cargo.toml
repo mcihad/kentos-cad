@@ -11,9 +11,8 @@ publish.workspace = true
 [lints.rust]
 linker_messages = "allow"
 
-# Rust over stdin and stdout (scripts/arch/deps.mjs, group `mcp`): no UI or database. The
-# drawing tools are pure; the server's go through the desktop's cloud client (its own runtime,
-# docs/adr/0134). JSON-RPC and MCP are written here from the specification (docs/adr/0133).
+# Rust over stdin and stdout: no UI or database. JSON-RPC and MCP are written here from the specification
+# (docs/adr/0133).
 
 [[bin]]
 name = "kentos-mcp"
@@ -22,38 +21,20 @@ path = "src/main.rs"
 [dependencies]
 # The numeric base (docs/adr/9403): correctly rounded functions, the same on every platform.
 kentos-num = { path = "../../shared/num" }
-kentos-postgis = { path = "../postgis" }
-# The data drivers of data layers (docs/adr/9100): registered at the start, as the desktop registers them.
-kentos-data-gpkg = { path = "../data-gpkg" }
-kentos-data-postgis = { path = "../data-postgis" }
 kentos-commands = { path = "../../shared/commands", default-features = false, features = ["schema"] }
 kentos-domain = { path = "../domain" }
-kentos-headless = { path = "../headless", default-features = false }
-# STAC searches (docs/adr/0528 §2): the host registers the cloud client's HTTP fetcher with the commands.
-kentos-native-application = { path = "../application", default-features = false }
-# The server's commands (docs/adr/0134): the desktop's cloud client, on its own runtime.
+kentos-headless = { path = "../headless" }
 # The installed extensions an agent reads and hears about (kentos://extensions/installed, plan/eklenti.md ADIM 18): the
 # user's registry, read only; no extension code runs here.
 kentos-extension-host = { path = "../extension-host" }
 # What an agent writing an extension reads first (kentos://sdk/ai-kek-pack, docs/adr/8057 §20); the shared extension
 # fixture the tests install comes from it too.
 kentos-extensions = { path = "../../shared/extensions" }
-# The installed extensions' İşlemler tools that declare headless-python, run in their own processes as on the desktop
-# (docs/adr/8057 §70): offered at the program's start; CBS's, as İşlemler is.
-kentos-extension-tools = { path = "../extension-tools", optional = true }
 serde_json = { workspace = true }
 
-[features]
-# The disciplines whose commands the server offers (docs/adr/8054 §11): a server built for one module compiles the core
-# and that discipline; the catalog stays whole and another's command answers that it is not in this build.
-default = ["mod-arch", "mod-map", "mod-gis", "mod-road"]
-mod-arch = ["kentos-headless/mod-arch", "kentos-native-application/mod-arch"]
-mod-map = ["kentos-headless/mod-map", "kentos-native-application/mod-map"]
-mod-gis = ["kentos-headless/mod-gis", "kentos-native-application/mod-gis", "dep:kentos-extension-tools"]
-mod-road = ["kentos-headless/mod-road", "kentos-native-application/mod-road"]
-
 [dev-dependencies]
-# Writing a shared cases' drawing to a file the tools open (tests/road_structures.rs).
+kentos-native-application = { path = "../application" }
+# Writing a shared cases' drawing to a file the tools open.
 kentos-kcad = { path = "../../shared/kcad" }
 # Inflating the PDF's streams in the acceptance test's own reader (the plotter's tests/support/files.rs).
 miniz_oxide = { workspace = true }

@@ -8,8 +8,7 @@
 //!   `execute`, its input and answer as JSON (the catalog's schemas). The
 //!   commands are the desktop's own handlers (`kentos_native_application`),
 //!   so a script, an agent and the window write alike, one undo step each.
-//! - [`catalog`]: every command with its schemas, hosts and examples; the
-//!   ones the server runs are listed too, and refused here with the reason.
+//! - [`catalog`]: every command with its schemas, hosts and examples.
 //! - Queries ([`Session::layers`], [`Session::entities`], [`Session::entity`])
 //!   and measures ([`Session::measure`]) read without writing.
 //! - [`Session::export_dxf`]: the drawing as a DXF file, as the desktop's
@@ -19,20 +18,9 @@
 //!   desktop's open drawing, asked by its Python console).
 //!
 //! JSON crosses the boundary on purpose: the Python SDK (`kentos.cad`) and
-//! the MCP server speak the catalog's own wire form, which the web and the
-//! server speak too. Objects are named by their persistent ids (UUID text),
+//! the MCP server speak the catalog's own wire form. Objects are named by their persistent ids (UUID text),
 //! never by their slots, which mean nothing once a drawing is closed.
 #![forbid(unsafe_code)]
-// A build without every module (docs/adr/8054 §11) leaves helpers only the missing ones call.
-#![cfg_attr(
-    not(all(
-        feature = "mod-arch",
-        feature = "mod-map",
-        feature = "mod-gis",
-        feature = "mod-road"
-    )),
-    allow(dead_code, unused_imports)
-)]
 #![cfg_attr(
     not(test),
     deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)
@@ -50,34 +38,25 @@ mod exchange_parts;
 pub mod export;
 pub mod file_commands;
 pub mod files;
-pub mod gis_export;
 pub mod package;
-mod package_data;
 /// The delivery package's open files and their losses (docs/adr/2780).
 pub mod package_exchange;
+mod package_leave;
 mod package_resources;
-#[cfg(feature = "mod-arch")]
 mod package_review;
-mod package_sources;
 pub mod publish;
-#[cfg(all(feature = "mod-arch", feature = "mod-gis"))]
 mod publish_bim;
 mod publish_status;
 mod publish_update;
-#[cfg(feature = "mod-arch")]
 pub mod quality_form;
 pub mod recover;
-#[cfg(feature = "mod-gis")]
 pub mod regulation;
 pub mod sheet_preflight;
 mod sheet_resources;
 use kentos_scene_query::query;
-pub mod maplibre_export;
 pub mod rpc;
 pub mod selection;
 mod session;
-pub mod shp_export;
-pub mod sprite;
 pub mod veil;
 
 pub use dispatch::{Op, call_envelope, commands, with_own_file};
@@ -97,7 +76,7 @@ pub fn load_fonts() {
 
 /// The command catalog as JSON: every product command, its version, title,
 /// summary, hosts, permissions, input and output schemas and examples
-/// (`kentos_commands::catalog`, the file the web and the server read).
+/// (`kentos_commands::catalog`).
 pub fn catalog() -> serde_json::Value {
     serde_json::to_value(kentos_commands::catalog::catalog()).unwrap_or(serde_json::Value::Null)
 }

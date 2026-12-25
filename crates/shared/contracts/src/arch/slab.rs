@@ -5,8 +5,6 @@
 //! `excluded`.
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 use crate::ArchInfo;
 use crate::entity::{EntityBase, Vec2};
@@ -36,7 +34,6 @@ pub const MAX_SLAB_GRADE: f64 = 1.0;
 /// the top is the slab's `offset` over its level) to its head `to`, by `rise` metres there (negative: down); the same
 /// plane runs on past both ends. Its thicknesses are measured square to its top; its sides stand upright on its outline.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SlabSlope {
@@ -119,7 +116,6 @@ impl SlabSlope {
 /// finish, screed, insulation; a terrace's waterproofing too) and the ceiling's plaster under it. The finish is PAİY
 /// 4(1)(ıı)'s "taban döşeme kaplaması", the plaster its "tavan kaplaması".
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum SlabLayerKind {
@@ -157,7 +153,6 @@ impl SlabLayerKind {
 
 /// A layer of a slab besides its structure (docs/adr/8040 §2).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SlabLayer {
@@ -167,7 +162,6 @@ pub struct SlabLayer {
     pub thickness: f64,
     /// What it is made of (Seramik, Laminat parke …); absent: not said.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub material: Option<String>,
 }
 
@@ -175,15 +169,12 @@ pub struct SlabLayer {
 /// structure (kaplama, şap, yalıtım) and those under it (sıva). Its top (its level's elevation and offset) is the top of
 /// the first over the structure: the finished floor the storey's height is measured from (PAİY 4(1)(rr)).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SlabLayers {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<SlabLayer>>", optional))]
     pub over: Vec<SlabLayer>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<SlabLayer>>", optional))]
     pub under: Vec<SlabLayer>,
 }
 
@@ -284,7 +275,6 @@ impl SlabLayers {
 
 /// What a slab is.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum SlabRole {
@@ -351,7 +341,6 @@ impl SlabRole {
 
 /// What runs along a slab's free sides.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum SlabEdgeKind {
@@ -398,14 +387,12 @@ impl SlabEdgeKind {
 
 /// A run of a slab's free sides: an open polyline along its outline, one bulge per edge when an edge is an arc.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SlabRun {
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub pts: Vec<Vec2>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub bulges: Option<Vec<f64>>,
 }
@@ -413,7 +400,6 @@ pub struct SlabRun {
 /// The edge a slab carries along its free sides: its kind, its width inward from the outline and the runs it is drawn
 /// along (the document's: every edge of the outline whose middle no wall's face on the slab's level runs through).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SlabEdge {
@@ -422,7 +408,6 @@ pub struct SlabEdge {
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub width: f64,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<SlabRun>>", optional))]
     pub runs: Vec<SlabRun>,
 }
 
@@ -433,7 +418,6 @@ fn is_zero(v: &f64) -> bool {
 /// What a bound slab's outline comes from (docs/adr/0771 §4): the walls round a point (their outer faces, a storey's
 /// floor; or a room's inner faces), or a space's rings (a floor finish, a wet room's slab).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum SlabSourceKind {
@@ -458,7 +442,6 @@ impl SlabSourceKind {
 
 /// Which of the walls' faces a bound slab runs along (the command's `SlabBoundary`, kept with the slab).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum SlabFace {
@@ -471,7 +454,6 @@ pub enum SlabFace {
 
 /// Why a bound slab's outline is not what its source says: the last one kept as it was.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum SlabBreak {
@@ -504,42 +486,33 @@ impl SlabBreak {
 /// the face rule (walls) or the space's persistent id, the edge offset, and, the document's, the walls that bound it
 /// when it was last found and why it is broken. Absent on a slab: its outline is its own (Bağımsız kontur).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SlabBound {
     pub source: SlabSourceKind,
     /// The point the walls are read round (walls).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub seed: Option<Vec2>,
     #[serde(default, skip_serializing_if = "is_outline")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<SlabFace>", optional))]
     pub face: SlabFace,
     /// The space, by its persistent id (space).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub space: Option<String>,
     /// Every edge moved by this much, out when positive; at most 10 m either way. Absent: 0.
     #[serde(default, skip_serializing_if = "is_zero")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<f64>", optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub offset: f64,
     /// The walls whose faces bound it when it was last found, by their persistent ids (the document's).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<String>>", optional))]
     pub uids: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub broken: Option<SlabBreak>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub edges: Option<SlabEdgeBindings>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SlabEdgeBindings {
@@ -548,7 +521,6 @@ pub struct SlabEdgeBindings {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SlabEdgeLink {
@@ -559,7 +531,6 @@ pub struct SlabEdgeLink {
     pub segment: u32,
     /// Wall component boundary index from its left face. No index means the outer right face.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub face: Option<u32>,
     /// Outwards relative to the slab contour, in metres.
@@ -661,74 +632,59 @@ impl SlabBound {
 
 /// A slab's own fields: what a command writes (the edge's runs the document's).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SlabFields {
     /// Its outline: one part or more, each an outer ring and its holes (a courtyard, a hole for a lowered wet room).
     pub parts: Vec<SpacePart>,
     #[serde(default, skip_serializing_if = "SlabRole::is_floor")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<SlabRole>", optional))]
     pub role: SlabRole,
     /// Metres, above 0 and at most 5.
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub thickness: f64,
     /// Its top above its level's elevation, metres (negative: below it); at most 100 either way. Absent: 0.
     #[serde(default, skip_serializing_if = "is_zero")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<f64>", optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
     pub offset: f64,
     #[serde(default, skip_serializing_if = "ArchInfo::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<ArchInfo>", optional))]
     pub arch: ArchInfo,
     /// What it is made of (Betonarme); absent: not said.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub material: Option<String>,
     /// The project material it binds to (docs/adr/0785), by its id: its `material` is the material's name and follows
     /// it. Absent: its own text material.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub material_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub edge: Option<SlabEdge>,
     /// Left out of the quantities' totals: listed, not summed.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub excluded: bool,
     /// Kaynağa bağlı sınır (docs/adr/0771 §4): its outline found again from its source whenever that changes; absent:
     /// an outline of its own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub bound: Option<SlabBound>,
     /// Its layers besides its structure (docs/adr/8040 §2): kaplama, şap, yalıtım over it, sıva under it; absent: the
     /// structure alone, its top the finished floor.
     #[serde(default, skip_serializing_if = "SlabLayers::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<SlabLayers>", optional))]
     pub layers: SlabLayers,
     /// A covering (docs/adr/8070 §10): a plate covering another element (a suspended ceiling, a floor covering drawn by
     /// hand), written as an `IfcCovering` of its type; no floor of the building. Absent: a slab.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub covering: Option<crate::Covering>,
     /// Its slope (docs/adr/8071 §6): a sloped slab rises along its arrow; absent: level.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub slope: Option<SlabSlope>,
 }
 
 /// A slab (docs/adr/0722).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct SlabEntity {
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub base: EntityBase,
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub slab: Box<SlabFields>,
 }
 

@@ -2,7 +2,7 @@
 //! tool's last values, its options and the session's toggles. The host keeps one [`Memory`]; a tool reads and writes
 //! it through its context.
 
-use crate::kept::{Heights, Name, Values};
+use crate::kept::{Heights, Values};
 use crate::tool::{Corners, DimensionMode, LengthenMode};
 
 /// What the drawing tools keep from one run to the next (docs/adr/0032, 0047): the host keeps it for as long as the
@@ -106,67 +106,6 @@ pub struct Memory {
     /// Dördüncü köşe's Çıktı: the four corners as an area, else the fourth as a point
     /// (`FourthCornerTool.area`, docs/adr/0197 §4).
     pub fourth_area: bool,
-    /// Menzil halkaları's Aralık (metres), Sayı and Işın (`RangeRingsTool.spacing`,
-    /// `.count`, `.rays`; docs/adr/0197 §4).
-    pub ring_spacing: f64,
-    pub ring_count: u32,
-    pub ring_rays: u32,
-    /// Plan yolu's kind (an index of `plan_road::ROAD_KINDS`), each kind's
-    /// width, the kerbs and the median (metres, 0 none) and Eksen
-    /// (`PlanRoadTool.kind`, `.widths`, `.kerb`, `.median`, `.axis`; docs/adr/0198 §2).
-    pub road_kind: u8,
-    pub road_widths: [f64; 3],
-    pub road_kerb: f64,
-    pub road_median: f64,
-    pub road_axis: bool,
-    /// Yol's width (metres), kind (an index of `ZoningRoadKind::ALL`) and turning circle at a free end (metres, 0
-    /// none), docs/adr/9255.
-    pub plan_road_width: f64,
-    pub plan_road_kind: u8,
-    /// Yol ızgarası's block length and depth, m (between the roads' edges), and whether it draws roads on its border.
-    pub plan_grid_length: f64,
-    pub plan_grid_depth: f64,
-    pub plan_grid_edges: bool,
-    /// Whether Yol and Yol ızgarası place each road's width sign on the active layer.
-    pub plan_road_signs: bool,
-    /// Whether Yol düzenle trims the parcels a wider road cuts into.
-    pub plan_trim_parcels: bool,
-    /// Whether Yol ends a road at a point that meets a road or the plan boundary (“Değince bitir”); off until tried in
-    /// the real window (plan/imar.md).
-    pub plan_road_finish_on_touch: bool,
-    /// Yol düzenle's sidewalk, median and bicycle lane, m (docs/adr/9255 §46); below 0: left as the road has it, 0:
-    /// taken away.
-    pub plan_road_sidewalk: f64,
-    pub plan_road_median: f64,
-    pub plan_road_cycle: f64,
-    /// Parsellere böl's frontage, m, its rows (1 or 2), its remainder (an index of `plan_parcels::REMAINDERS`) and whether
-    /// the edge nearest the cursor is the front.
-    pub plan_parcel_frontage: f64,
-    /// Parsellere böl's parcel area, m²; 0: by the frontage.
-    pub plan_parcel_area: f64,
-    /// Whether Parsellere böl widens the strips at a block end that faces a road (a corner parcel's front garden).
-    pub plan_parcel_corner: bool,
-    /// Whether Parsellere böl lays out by the box method (docs/adr/9255 §51) instead of strips.
-    pub plan_parcel_box: bool,
-    /// Whether Parsellere böl lays out by the skeleton method (docs/adr/9255 §54); before the box method.
-    pub plan_parcel_skeleton: bool,
-    pub plan_parcel_rows: u8,
-    pub plan_parcel_remainder: u8,
-    pub plan_parcel_near: bool,
-    pub plan_road_turn: f64,
-    /// Plandaki yeri's part (an index of `plan_part::PARTS`); none chosen yet: the plan's boundary while it has none.
-    pub plan_part: Option<u8>,
-    /// Kullanım's use: an index of the profile's use list, `plan_use::NO_USE` for Kullanımsız; none chosen yet: the first
-    /// use the plan's level offers.
-    pub plan_use: Option<u8>,
-    /// Yapılaşma koşulu's brush.
-    pub plan_conditions: crate::plan_conditions::Kept,
-    /// Kavşak temizle's Ada köşesi and Kaldırım köşesi, metres (0: not
-    /// rounded; `RoadJunctionsTool.ada`, `.kerb`; docs/adr/0198 §3).
-    pub junction_ada: f64,
-    pub junction_kerb: f64,
-    /// Refüj kapat's Uç: half circles, else straight (`MedianCloseTool.round`, docs/adr/0198 §4).
-    pub median_round: bool,
     /// Çok satırlı yazı's line spacing (`ParagraphTextTool.lineSpacing`, docs/adr/0182 §4): 1 none.
     pub paragraph_spacing: f64,
     /// Kılavuz's arrowhead (none: the filled triangle), its size in the
@@ -237,7 +176,7 @@ pub struct Memory {
     /// `.arcPartial`; docs/adr/0147 §7).
     pub ordinate_lock: Option<f64>,
     pub arc_partial: bool,
-    /// Semt's and Eğim's Kenardan: an edge clicked gives the two points
+    /// Eğim's Kenardan: an edge clicked gives the two points
     /// (`DimensionTool.byEdge`; docs/adr/0147 §7).
     pub dimension_by_edge: bool,
     /// Ölçülendirme's Zemin (Z): the value written over the drawing's
@@ -343,9 +282,6 @@ pub struct Memory {
     /// The path tools' İzle: the next segments follow the visible line work
     /// (docs/adr/0161 §1).
     pub trace: bool,
-    /// Z ile çiz (docs/adr/9407 §4, decision 35): Çizgi, Çoklu çizgi and Kapalı alan write their new objects with Zs,
-    /// each vertex the Z of what it snapped to or the working elevation; off at start, the objects as before.
-    pub draw_z: bool,
     /// The path tools' Akış and its step, metres: the pointer leaves a vertex
     /// every step it goes (docs/adr/0161 §3).
     pub stream: bool,
@@ -414,90 +350,17 @@ pub struct Memory {
     pub block_to_wall: bool,
     /// Sembol yerleştir's symbol, size, unit, turn and form (docs/adr/9377).
     pub symbol_place: crate::symbol_place::Kept,
-    /// İmar sembolü's kind, size and turn (docs/adr/9378).
-    pub zoning_sign: crate::zoning_sign::Kept,
-    /// Topolojik temizlik's tolerance, metres, and its four works
-    /// (`TopologyTool.tolerance`, `.works`; docs/adr/0148 §3).
-    pub topology_tolerance: f64,
-    pub topology_works: kentos_geometry_core::ops::topology::TopoWorks,
-    /// Toplu alan's Adalar and the attribute its labels go to
-    /// (`PolygonizeTool.islands`, `.attribute`; docs/adr/0151 §3, §4).
-    pub polygonize_islands: bool,
-    pub polygonize_attribute: Name,
-    /// Nokta's Ad, Kod and Kot: the next point's name (it moves on by
-    /// Artır), the points' code and elevation; Köşelere nokta starts from
-    /// the name and gives its code (`SurveyPointTool.next`, `.code`, `.z`;
-    /// docs/adr/0152 §2, §5).
-    pub point_name: Name,
-    pub point_code: Name,
+    /// Nokta's Kot: the next points' elevation, metres (docs/adr/0152 §2).
     pub point_z: Option<f64>,
-    /// Nokta's Katman (docs/adr/9364): the active layer (true) instead of the drawing's standard Nokta layer, as chosen
-    /// for the session; without that layer the points go to the active one anyway.
-    pub point_active: bool,
-    /// Etiketleri yazıya çevir's Örtüşenler de, Zemin, Katman (the active
-    /// layer instead of the text layer) and Nesneye bağlı
-    /// (`LabelsToTextTool.every`, `.mask`, `.active`, `.linked`; docs/adr/0175 §3).
-    pub labels_every: bool,
-    pub labels_mask: bool,
-    pub labels_active: bool,
-    pub labels_linked: bool,
-    /// Koordinat yaz's Kollu, Yön, Şablon (empty: the project type's) and
-    /// Basamak (none: the project's), and Köşelere koordinat yaz's Çizelge
-    /// (`coordinateOptions`; docs/adr/0185 §5); its Yükseklik is `heights`'.
-    pub coordinate_leader: bool,
-    pub coordinate_direction: kentos_geometry_core::ops::coordinate_labels::Direction,
-    pub coordinate_template: Name,
-    pub coordinate_decimals: Option<u8>,
-    pub coordinate_schedule: bool,
     /// Nokta hesapla's Km ve sapma: the route's first km, metres
     /// (`PointCalcTool.kmStart`; docs/adr/0188 §2).
     pub calc_km_start: f64,
-    /// Km yaz's options (`StationLabelTool`'s statics; docs/adr/0189): Aralık
-    /// and Başlangıç (metres of km), Yazı's side (none: no text), İşaret,
-    /// Enkesit's half width and Nokta's offset (metres; 0 and none: none),
-    /// Uçlar; its Yükseklik is `heights`'.
-    pub station_interval: f64,
-    pub station_start: f64,
-    pub station_text: Option<kentos_geometry_core::ops::stationing::Side>,
-    pub station_tick: bool,
-    pub station_section: f64,
-    pub station_point: Option<f64>,
-    pub station_ends: bool,
-    /// Orta hat's options (`centerlineOptions`; docs/adr/0190): Adım
-    /// (metres) and Zincir.
-    pub centerline_step: f64,
-    pub centerline_chain: bool,
     /// Resim ekle's Bağlı and Resmi kırp's Çokgen (docs/adr/0192 §5).
     pub image_linked: bool,
     pub image_clip_polygon: bool,
     /// Kırpma çerçevesi's view by its place among the named views (docs/adr/0789 §2): the one the Görünümler window
     /// chose for it; taken once.
     pub view_crop: Option<usize>,
-    /// Ağ analizi's tools (docs/adr/0209 §10):
-    /// the network last chosen by its id (empty: the first of the tool's
-    /// kind), the cost by its name (empty or one the network lacks:
-    /// Uzunluk), Sıra; Hizmet alanı's breaks for each kind of cost (length,
-    /// speed, field; empty: the kind's own), Yön (toward the facilities),
-    /// Biçim (rings), Birleşik's opposite (one area each), Kenar payı
-    /// (metres) and Çizgiler; Şebeke izleme's Tür.
-    pub network: Name,
-    pub network_cost: Name,
-    pub network_reorder: kentos_geometry_core::ops::network::Reorder,
-    /// Saat (docs/adr/0521 §4): the time of day the network tools ask at, minutes; none, every hour alike.
-    pub network_time: Option<u32>,
-    /// Araç profili and Tarih (docs/adr/0567): the vehicle (a profile's name; empty, none) and the day (days since
-    /// 1970-01-01) the network tools ask for.
-    pub network_profile: Name,
-    pub network_day: Option<i64>,
-    pub network_breaks: [Values; 3],
-    pub network_toward: bool,
-    pub network_rings: bool,
-    pub network_separate: bool,
-    pub network_trim: f64,
-    pub network_lines: bool,
-    /// Hizmet alanı writes its approximate areas (the second round's T35): off, only the reached ways.
-    pub network_areas: bool,
-    pub network_trace: kentos_geometry_core::ops::network::TraceKind,
     /// Gölge's place typed, time zone, day and hours (docs/adr/8177 §3.3).
     pub sun_shadow: crate::shadow_tool::Kept,
 }
@@ -510,17 +373,15 @@ impl Memory {
         self.heights = Heights::default();
     }
 
-    /// Nokta's name series, code and height, taken from the memory (UR2-060: one drawing's series, code and measured
-    /// height went on in another's points): a drawing set aside keeps them, another starts with none.
-    pub fn take_point(&mut self) -> (Name, Name, Option<f64>) {
-        let kept = (self.point_name, self.point_code, self.point_z);
-        (self.point_name, self.point_code, self.point_z) = (Name::EMPTY, Name::EMPTY, None);
-        kept
+    /// Nokta's height, taken from the memory (UR2-060: one drawing's went on in another's points): a drawing set
+    /// aside keeps it, another starts with none.
+    pub fn take_point(&mut self) -> Option<f64> {
+        self.point_z.take()
     }
 
     /// A drawing's Nokta memory back (its tab in front again).
-    pub fn give_point(&mut self, (name, code, z): (Name, Name, Option<f64>)) {
-        (self.point_name, self.point_code, self.point_z) = (name, code, z);
+    pub fn give_point(&mut self, z: Option<f64>) {
+        self.point_z = z;
     }
 }
 
@@ -580,41 +441,7 @@ impl Default for Memory {
             text_increment: false,
             along_align: kentos_commands::TextAlign::BottomCenter,
             fourth_area: false,
-            ring_spacing: 5.0,
-            ring_count: 3,
-            ring_rays: 0,
-            road_kind: 0,
-            road_widths: [10.0, 5.0, 2.5],
-            road_kerb: 0.0,
             // The spatial plans regulation's narrowest traffic road in a development area (m.26/6-c).
-            plan_road_width: 10.0,
-            plan_road_kind: 0,
-            plan_grid_length: 100.0,
-            plan_grid_depth: 40.0,
-            plan_grid_edges: false,
-            plan_road_signs: true,
-            plan_trim_parcels: true,
-            plan_road_finish_on_touch: false,
-            plan_road_sidewalk: -1.0,
-            plan_road_median: -1.0,
-            plan_road_cycle: -1.0,
-            plan_parcel_frontage: 15.0,
-            plan_parcel_area: 0.0,
-            plan_parcel_corner: false,
-            plan_parcel_box: false,
-            plan_parcel_skeleton: false,
-            plan_parcel_rows: 2,
-            plan_parcel_remainder: 0,
-            plan_parcel_near: false,
-            plan_road_turn: 0.0,
-            plan_part: None,
-            plan_use: None,
-            plan_conditions: crate::plan_conditions::Kept::default(),
-            road_median: 0.0,
-            road_axis: false,
-            junction_ada: 5.0,
-            junction_kerb: 8.0,
-            median_round: true,
             paragraph_spacing: 1.0,
             leader_arrow: None,
             leader_arrow_size: None,
@@ -712,7 +539,6 @@ impl Default for Memory {
             polygon_select: kentos_geometry_core::store::polygon::PolygonMode::Inside,
             similar: crate::select_similar::Criteria::ALL,
             trace: false,
-            draw_z: false,
             stream: false,
             stream_step: 1.0,
             polyline_width: 0.0,
@@ -748,53 +574,12 @@ impl Default for Memory {
             block_paper: false,
             block_annotative: false,
             symbol_place: crate::symbol_place::Kept::default(),
-            zoning_sign: crate::zoning_sign::Kept::default(),
             block_to_wall: false,
-            topology_tolerance: crate::topology::FIRST_TOLERANCE,
-            topology_works: crate::topology::FIRST_WORKS,
-            polygonize_islands: true,
-            polygonize_attribute: Name::new(crate::polygonize::FIRST_ATTRIBUTE)
-                .unwrap_or(Name::EMPTY),
-            point_name: Name::EMPTY,
-            point_code: Name::EMPTY,
             point_z: None,
-            point_active: false,
-            labels_every: false,
-            labels_mask: false,
-            labels_active: false,
-            labels_linked: false,
-            coordinate_leader: true,
-            coordinate_direction: kentos_geometry_core::ops::coordinate_labels::Direction::Auto,
-            coordinate_template: Name::EMPTY,
-            coordinate_decimals: None,
-            coordinate_schedule: false,
             calc_km_start: 0.0,
-            station_interval: crate::station_labels::FIRST_INTERVAL,
-            station_start: 0.0,
-            station_text: Some(kentos_geometry_core::ops::stationing::Side::Left),
-            station_tick: true,
-            station_section: 0.0,
-            station_point: None,
-            station_ends: true,
-            centerline_step: crate::centerline::FIRST_STEP,
-            centerline_chain: true,
             image_linked: false,
             image_clip_polygon: false,
             view_crop: None,
-            network: Name::EMPTY,
-            network_cost: Name::EMPTY,
-            network_reorder: kentos_geometry_core::ops::network::Reorder::None,
-            network_time: None,
-            network_profile: Name::EMPTY,
-            network_day: None,
-            network_breaks: [Values::default(); 3],
-            network_toward: false,
-            network_rings: false,
-            network_separate: false,
-            network_trim: crate::network::FIRST_TRIM,
-            network_lines: false,
-            network_areas: true,
-            network_trace: kentos_geometry_core::ops::network::TraceKind::Connected,
             sun_shadow: crate::shadow_tool::Kept::DEFAULT,
         }
     }

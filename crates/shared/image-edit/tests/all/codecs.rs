@@ -24,7 +24,13 @@ fn picture(w: u32, h: u32) -> Raster {
 fn psnr(a: &Raster, b: &Raster) -> f64 {
     let mut sum = 0.0;
     let mut n = 0.0;
-    for (p, q) in a.rgba.chunks_exact(4).zip(b.rgba.chunks_exact(4)) {
+    for (p, q) in a
+        .rgba
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .zip(b.rgba.as_chunks::<4>().0)
+    {
         for k in 0..3 {
             let d = f64::from(p[k]) - f64::from(q[k]);
             sum += d * d;

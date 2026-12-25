@@ -4,7 +4,7 @@ Sahibin sözü (7 Kasım 2026): “mouse ile kullanmak ile kod testleri arasınd
 (`kentos-cad kullan`, `snapshot`, `cargo test … traces`) Iced olaylarını uygulamaya doğrudan verir. Gerçek kullanımda
 devreye giren şeyler orada yoktur: işletim sisteminin imleci, gerçek pencere, sahibin ayarları (açık tema, Kenet ve
 Izgara açık), Başlangıç penceresi, şerit. Bu dizin uygulamayı gerçek pencerede, gerçek fare ve klavye olaylarıyla
-sınar ([ADR 8000](../../../docs/adr/8000-real-window-acceptance.md)).
+sınar ([ADR 8000](../../../docs/adr/mimari-tasarim-akisi.md)).
 
 ## Nasıl çalışır
 
@@ -33,7 +33,7 @@ sınar ([ADR 8000](../../../docs/adr/8000-real-window-acceptance.md)).
 
 ```sh
 scripts/dev/svc.sh heavy cargo build -p kentos-cad --bin kentos-cad
-scripts/usage/real/session.sh fixtures/interaction/real/daire-2p1.txt .run/gui-evidence/gercek-2p1 --modul mimari
+scripts/usage/real/session.sh fixtures/interaction/real/daire-2p1.txt .run/gui-evidence/gercek-2p1
 python3 scripts/usage/real/count.py fixtures/interaction/real/daire-2p1.txt
 ```
 
@@ -54,7 +54,7 @@ Her satır bir el hareketidir; `#` ile başlayan satır ve ` #`'ten sonrası aç
 | Satır | Ne yapar |
 |---|---|
 | `fit KentOS Mimari` | O başlıklı pencereyi ekranı kaplayacak biçimde büyütür, öbür pencerelerin önüne alır ve klavyeyi ona verir (pencere yöneticisi yok). Dosyayla açılan pencerenin başlığı dosyanın adını da taşır: `fit KentOS Mimari — Kesme`; değişmiş dosyanın başlığı sonunda • taşır: `fit KentOS Mimari — Kesme •` |
-| `fit BAŞLIK X Y GEN YÜK` | Aynı pencereyi ekranın o bölgesine koyar (sol üst köşesi X Y, genişliği, yüksekliği) ve klavyeyi ona verir. Geniş bir ekran yan yana iki ekranın yerini tutar: `KENTOS_REAL_SIZE=2880x900` ile `fit KentOS GIS — Vitrin 0 0 1440 900` soldaki, `fit Tampon — KentOS GIS 1440 0 1440 900` sağdaki ekrandır ([ADR 8060](../../../docs/adr/8060-secondary-os-windows.md)). Son dört sözcük sayıysa bölgedir; sayıyla biten bir başlık bu yüzden yazılamaz |
+| `fit BAŞLIK X Y GEN YÜK` | Aynı pencereyi ekranın o bölgesine koyar (sol üst köşesi X Y, genişliği, yüksekliği) ve klavyeyi ona verir. Geniş bir ekran yan yana iki ekranın yerini tutar: `KENTOS_REAL_SIZE=2880x900` ile `fit KentOS GIS — Vitrin 0 0 1440 900` soldaki, `fit Tampon — KentOS GIS 1440 0 1440 900` sağdaki ekrandır ([ADR 8060](../../../docs/adr/mimari-3b-ifc.md)). Son dört sözcük sayıysa bölgedir; sayıyla biten bir başlık bu yüzden yazılamaz |
 | `wait MS` | Bekler |
 | `move X Y` | İmleci aradaki noktalardan geçirerek götürür |
 | `click X Y [right\|middle]`, `dclick X Y`, `drag X1 Y1 X2 Y2` | Tık, çift tık, sürükleme |
@@ -65,8 +65,8 @@ Her satır bir el hareketidir; `#` ile başlayan satır ve ` #`'ten sonrası aç
 | `shot AD` | Ekranın resmi: `ÇIKTI/AD.png` |
 | `glide X1 Y1 X2 Y2 N MS` | İmleci bir doğru boyunca N adımda, adımlar arası MS ile götürür (duvar boyunca gezdirilen araç) |
 | `settle MS` | Uygulama boşa çıkana dek bekler (çeyrek saniyede bir çekirdeğin onda birinden az iş), en çok MS |
-| `cpu AD` … `cpu AD end` | İki işaret arasında uygulamanın işlemci ve duvar saati süresini yazar ([ADR 8051](../../../docs/adr/8051-large-project-fluency.md)) |
-| `memory AD` | Uygulamanın o anki yerleşik belleğini, bunun yığın payını ve açılıştan beri tepesini `AD` adıyla yazar ([plan/render.md](../../../plan/render.md) RM-19) |
+| `cpu AD` … `cpu AD end` | İki işaret arasında uygulamanın işlemci ve duvar saati süresini yazar ([ADR 8051](../../../docs/adr/performans.md)) |
+| `memory AD` | Uygulamanın o anki yerleşik belleğini, bunun yığın payını ve açılıştan beri tepesini `AD` adıyla yazar (plan/render.md RM-19) |
 
 **Yazım kuralları:**
 - Noktalar ekran pikselidir. Çizimdeki bir noktanın pikseli, görünüm bilinen bir duruma getirilince (Home) ölçülür. Ölçek ve

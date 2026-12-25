@@ -489,41 +489,7 @@
     }
   ],
   "format": "kentos.service-rules",
-  "note": "The rules of a layer's map service, a feed and the project's connections (docs/adr/0208 §2), each case with the contract's words; null where the value is one. Rust (crates/shared/contracts/tests/all/service_rules.rs, KENTOS_WRITE_SERVICE_RULES=1 writes the words) and TypeScript (apps/web/src/model/serviceRules.test.ts) give the same words; tools/kcad/kcad.py (scripts/fixtures/service_rules_cases.py --check) refuses the same cases. `origins` are the origins of addresses (null: none).",
-  "origins": [
-    {
-      "origin": "https://atlas.harita.gov.tr",
-      "url": "https://Atlas.Harita.gov.tr:443/wms?x=1"
-    },
-    {
-      "origin": "http://cbs.example.gov.tr:8080",
-      "url": "http://ali:gizli@cbs.example.gov.tr:8080/geoserver"
-    },
-    {
-      "origin": "https://[::1]:8443",
-      "url": "https://[::1]:8443/a"
-    },
-    {
-      "origin": "http://example.com",
-      "url": "HTTP://example.com:80"
-    },
-    {
-      "origin": "https://example.com",
-      "url": "https://example.com:"
-    },
-    {
-      "origin": null,
-      "url": "ftp://example.com/a"
-    },
-    {
-      "origin": null,
-      "url": "example.com/a"
-    },
-    {
-      "origin": null,
-      "url": "https://:8080/a"
-    }
-  ],
+  "note": "The rules of a layer's map service, a feed and the project's connections (docs/adr/0208 §2), each case with the contract's words; null where the value is one. Rust (crates/shared/contracts/tests/all/service_rules.rs, KENTOS_WRITE_SERVICE_RULES=1 writes the words) gives the words; tools/kcad/kcad.py (scripts/fixtures/service_rules_cases.py --check) refuses the same cases.",
   "services": [
     {
       "name": "osm",

@@ -14,7 +14,8 @@
 //!   children not ready are asked for, and they replace it on a later frame (SCENE-STREAM-05: no hole while they come;
 //!   SCENE-STREAM-04: never the parent and the children together).
 //! - A tile refined additively is drawn with its children.
-//! - The asks are ordered by their error, largest first, then by key: what the view misses most comes first.
+//! - The asks are ordered by their error to a 1024th of a pixel, largest first, then by key: what the view misses
+//!   most comes first, and two tiles as far from the eye keep their order whatever the last digit of their distances.
 
 use crate::camera::{Camera, Exaggeration, Projection, Viewport, Visibility};
 use crate::tile::{ContentRef, Hierarchy, Refine};
@@ -91,7 +92,8 @@ impl<F: Fn(&ContentRef) -> bool> Walk<'_, F> {
     }
 
     fn ask(&mut self, i: u32, error: f64) {
-        self.asks.push((error, self.h.tiles[i as usize].key.0, i));
+        self.asks
+            .push(((error * 1024.0).round(), self.h.tiles[i as usize].key.0, i));
     }
 
     /// Whether a tile in view can cover its part now: its content ready, or none and every child in view can.

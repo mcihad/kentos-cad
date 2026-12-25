@@ -119,17 +119,10 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "invalid_uid",
                 "entity_not_found",
                 "nothing_to_stretch",
-                "shared_boundary_locked",
             ],
             REVISION,
         ],
-        warnings: &[
-            "outside_window",
-            "follows_object",
-            "locked_skipped",
-            "neighbour_locked",
-            "neighbour_invalid",
-        ],
+        warnings: &["outside_window", "follows_object", "locked_skipped"],
         targets: || {
             vec![target(
                 None,

@@ -5,8 +5,6 @@
 //!   arc), outer then inner, left then right; and the one two clicks choose,
 //!   its tangent points nearest them (AutoCAD's deferred tangent).
 //! - **Dördüncü köşe**: a parallelogram's corner opposite the middle one of three.
-//! - **Menzil halkaları**: rings at equal spacing round a centre, and rays
-//!   from it to the outer ring, from north clockwise.
 //!
 //! The tools pick and preview. The independent reference is
 //! `scripts/fixtures/drawing_extras_cases.py` (`fixtures/drawing-extras/v1/cases.json`).
@@ -16,11 +14,7 @@ use crate::entity::{Entity, Shape};
 use crate::geom::arc::{ON_ARC_EPS, on_arc, sweep};
 use crate::op;
 use crate::vec2::Vec2;
-use kentos_num::{PI, atan2, cos, hypot, sin};
-
-/// Most rings and rays (§3).
-pub const MAX_RINGS: u32 = 100;
-pub const MAX_RAYS: u32 = 360;
+use kentos_num::{atan2, hypot};
 
 /// A common tangent of two circles: from its point on the first to its point
 /// on the second. `kind` is `outerLeft`, `outerRight`, `innerLeft` or
@@ -129,36 +123,6 @@ pub fn fourth_corner(a: Vec2, b: Vec2, c: Vec2) -> Vec2 {
     Vec2::new(a.x + c.x - b.x, a.y + c.y - b.y)
 }
 
-/// Range rings (§3): the rings' radii and where the rays end.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Rings {
-    pub radii: Vec<f64>,
-    pub rays: Vec<Vec2>,
-}
-
-crate::json_struct!(out Rings { radii, rays });
-
-/// Rings `count` (1 to 100) at `spacing` metres (above zero) round
-/// `center`, and `rays` (0 to 360) from it to the outer ring, the first due
-/// north, the rest clockwise at equal angles. None for values out of range.
-pub fn range_rings(center: Vec2, spacing: f64, count: u32, rays: u32) -> Option<Rings> {
-    let fits = spacing > 0.0 && spacing.is_finite() && (1..=MAX_RINGS).contains(&count);
-    if !fits || rays > MAX_RAYS {
-        return None;
-    }
-    let n = f64::from(count);
-    let outer = n * spacing;
-    Some(Rings {
-        radii: (1..=count).map(|k| f64::from(k) * spacing).collect(),
-        rays: (0..rays)
-            .map(|j| {
-                let t = 2.0 * PI * f64::from(j) / f64::from(rays);
-                Vec2::new(center.x + outer * sin(t), center.y + outer * cos(t))
-            })
-            .collect(),
-    })
-}
-
 fn rounds(first: &Entity, second: &Entity) -> Option<(Round, Round)> {
     Some((Round::of(&first.shape)?, Round::of(&second.shape)?))
 }
@@ -179,15 +143,6 @@ pub(crate) static OPS: &[Op] = &[
         a, b, c
     )),
     // Null for a spacing not above zero, a count not 1 to 100, rays above 360.
-    op!("rangeRings", |center: Vec2,
-                       spacing: f64,
-                       count: f64,
-                       rays: f64| {
-        let whole = |x: f64| (x.fract() == 0.0 && (0.0..=1e6).contains(&x)).then_some(x as u32);
-        whole(count)
-            .zip(whole(rays))
-            .and_then(|(n, m)| range_rings(center, spacing, n, m))
-    }),
 ];
 
 #[cfg(test)]
@@ -234,16 +189,5 @@ mod tests {
         let low = chosen_tangent(&t, v(0.0, -5.5), v(30.0, -5.5)).expect("one");
         assert_eq!(low.kind, "outerRight");
         assert!(chosen_tangent(&[], v(0.0, 0.0), v(1.0, 1.0)).is_none());
-    }
-
-    #[test]
-    fn rings_refuse_values_out_of_range() {
-        assert!(range_rings(v(0.0, 0.0), 0.0, 5, 0).is_none());
-        assert!(range_rings(v(0.0, 0.0), 10.0, 0, 0).is_none());
-        assert!(range_rings(v(0.0, 0.0), 10.0, 101, 0).is_none());
-        assert!(range_rings(v(0.0, 0.0), 10.0, 5, 361).is_none());
-        let r = range_rings(v(0.0, 0.0), 10.0, 2, 4).expect("rings");
-        assert_eq!(r.radii, [10.0, 20.0]);
-        assert!((r.rays[1].x - 20.0).abs() < 1e-12 && r.rays[1].y.abs() < 1e-12);
     }
 }

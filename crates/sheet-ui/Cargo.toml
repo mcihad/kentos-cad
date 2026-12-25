@@ -23,7 +23,7 @@ kentos-contracts = { path = "../shared/contracts", default-features = false }
 kentos-geometry-core = { path = "../shared/geometry-core" }
 serde = { workspace = true }
 serde_json = { workspace = true }
-# A template made on this device gets a UUIDv7, as the web's do (its cloud id comes later).
+# A template made on this device gets a UUIDv7.
 uuid = { workspace = true }
 # A PNG export written in strips, and the PNG pictures of a sheet.
 png = { workspace = true }

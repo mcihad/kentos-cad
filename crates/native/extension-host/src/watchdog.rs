@@ -1,6 +1,6 @@
-//! The watchdog's threshold and "Sorunlu eklentiyi bul" (plan/eklenti.md ADIM 17; D6).
+//! The watchdog's threshold and "Sorunlu eklentiyi bul".
 //!
-//! QGIS keeps a plugin that failed to load enabled and fails it again at every start. Here crashes in a row are
+//! An extension that failed to load is not kept enabled to fail again at every start. Crashes in a row are
 //! counted (`report_crash`); at [`CRASHES_TO_FAIL`] the extension goes to a **lasting** error with its reason and is not
 //! tried at start-up until the user retries. A start without extensions is the registry's safe mode; when the window
 //! misbehaves and no extension is named, [`Bisection`] finds it: first a start with none (is it an extension's at

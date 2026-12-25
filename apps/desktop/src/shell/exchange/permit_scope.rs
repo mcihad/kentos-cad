@@ -4,7 +4,7 @@
 //! PDF/A from the model, e-PYS — starts when for this project, by which article, or what it still needs. The decision
 //! is the standards package's Python rule (`dijital_proje.kapsam.karar`, bim-plan K10), the one the audit runs; KentOS
 //! hands it the facts — the particulars, the building's yapı inşaat alanı and storeys measured from the drawing
-//! (`kentos_processing::audit_facts::permit`) — and the calendar (`kentos_digital_project::scope`). Every edit asks
+//! (`kentos_standards::audit_facts::permit`) — and the calendar (`kentos_digital_project::scope`). Every edit asks
 //! again; an answer to an older edit (its generation) is dropped.
 
 use std::collections::BTreeMap;
@@ -19,7 +19,7 @@ use serde_json::Value;
 use super::permit_set::Event;
 use super::{Event as Exchange, Window, message};
 use crate::app::{App, Message};
-use crate::road_dialog::{self, col};
+use crate::form_dialog::{self, col};
 
 /// The standards package and its function.
 const PACKAGE: &str = "dijital-proje";
@@ -81,8 +81,8 @@ pub struct Line {
 impl Scope {
     /// The particulars as the drawing's variables hold them and the drawing's measures.
     pub fn of(doc: &kentos_domain::Document) -> Scope {
-        let have = kentos_processing::audit_facts::permit::particulars(doc);
-        let measured = kentos_processing::audit_facts::permit::facts(doc, BTreeMap::new());
+        let have = kentos_standards::audit_facts::permit::particulars(doc);
+        let measured = kentos_standards::audit_facts::permit::facts(doc, BTreeMap::new());
         Scope {
             fields: scope::inputs()
                 .iter()
@@ -110,7 +110,7 @@ impl Scope {
             .filter(|f| !f.value.trim().is_empty())
             .map(|f| (f.name.clone(), f.value.trim().to_owned()))
             .collect();
-        serde_json::to_value(kentos_processing::audit_facts::permit::facts(
+        serde_json::to_value(kentos_standards::audit_facts::permit::facts(
             doc,
             particulars,
         ))
@@ -341,7 +341,7 @@ impl App {
                     .chosen
                     .or_else(|| given.rows.iter().position(|l| l.state == "confirm"))
                     .or(Some(0));
-                body = body.push(road_dialog::sheet_chosen(
+                body = body.push(form_dialog::sheet_chosen(
                     cols,
                     rows,
                     "Karar yok",

@@ -89,7 +89,7 @@ fn the_window_says_which_obligation_starts_when_and_the_set_keeps_its_particular
     };
     assert_eq!(var("kullanim"), Some(kentos_commands::VariableValue::Text("konut".into())));
     assert_eq!(var("il_nufusu"), Some(kentos_commands::VariableValue::Text("650.000".into())));
-    let facts = kentos_processing::audit_facts::project_facts(doc, kentos_processing::audit_facts::MOST_OBJECTS, &|| false)
+    let facts = kentos_standards::audit_facts::project_facts(doc, kentos_standards::audit_facts::MOST_OBJECTS, &|| false)
         .expect("facts");
     let permit = facts.permit.expect("the permit section");
     assert_eq!(permit.particulars.get("belediye_nufusu").map(String::as_str), Some("400000"));

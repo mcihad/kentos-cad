@@ -276,7 +276,7 @@ pub(super) fn complex_linetype_timing(gpu: &mut Gpu) {
         batches::{DecodeOptions, decode},
         library::StyleLibrary,
         line_types::LineTypes,
-        program::{BuildOptions, ReadingUnit, build_layer},
+        program::{BuildOptions, build_layer},
     };
     use serde_json::{Value, json};
     use std::time::Instant;
@@ -382,10 +382,7 @@ pub(super) fn complex_linetype_timing(gpu: &mut Gpu) {
             screen_widths: false,
             clip: None,
             library: &library,
-            layer_name: &|_| "A".into(),
             view: View::default(),
-            frame: None,
-            reading_unit: ReadingUnit::METRE,
             layer_styles: None,
             line_types: Some(&types),
         };

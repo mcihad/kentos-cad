@@ -6,7 +6,6 @@
 use crate::arch::ArchState;
 use crate::arch_ext::*;
 use kentos_commands::{ArchAuditOutcome, ArchAuditState};
-use kentos_launch::Module;
 use serde_json::{Value, json};
 
 use crate::app::{App, Message};
@@ -36,13 +35,7 @@ pub(crate) fn basement_with_annexes() -> App {
 /// over a basement holding `basement`'s rooms, each named and in its program group (`e1`, `e2`: the first two flats'
 /// annexes; `o`: the common area).
 fn building(basement: &[(&str, &str)], upper: usize) -> App {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
-        Settings::memory(),
-        Recovery::off(),
-    );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
+    let (mut app, _) = App::start_with(None, Settings::memory(), Recovery::off());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     let level = |id: &str, name: &str, z: f64| json!({ "id": id, "name": name, "elevation": z, "height": 3.0 });
@@ -412,13 +405,7 @@ fn an_expert_s_approval_of_a_package_finding_is_kept_until_the_finding_changes()
 /// north of it, the escape stair's room north of that; the room's door opening to `side` (left: out to the corridor),
 /// the stair's door declared `rating`.
 fn office_storey(side: &str, rating: &str) -> App {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
-        Settings::memory(),
-        Recovery::off(),
-    );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
+    let (mut app, _) = App::start_with(None, Settings::memory(), Recovery::off());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     run(

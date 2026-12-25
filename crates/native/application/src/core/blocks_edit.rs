@@ -433,9 +433,7 @@ fn check(doc: &Document, input: &BlocksEdit) -> Result<Checked, Stop> {
             if let Some(r) = &input.renames {
                 crate::blocks_sync::renames_ok(&next, r)?;
             }
-            crate::blocks_sync::fields_of(doc, &next.attributes, &|i| {
-                format!("attributes[{i}].field")
-            })?;
+            crate::blocks_sync::fields_of(&next.attributes, &|i| format!("attributes[{i}].field"))?;
         }
         BlockEditOperation::Redefine => {
             let named = checks::named(doc, uids)?;

@@ -52,7 +52,7 @@ impl Stages for BlockDefine {
     }
 
     fn prompt(&self, _n: usize) -> Prompt {
-        Prompt::new(LABEL, "taban noktasına tıklayın ya da Y,X yazın")
+        Prompt::new(LABEL, "taban noktasına tıklayın ya da X,Y yazın")
     }
 
     /// The base point: the window that names the block opens, the tool leaves.

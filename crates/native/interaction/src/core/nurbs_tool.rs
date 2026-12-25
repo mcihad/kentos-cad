@@ -1,5 +1,5 @@
 //! NURBS eğrisi (docs/adr/0259 §6): a NURBS curve by the points it passes
-//! through (Geçiş noktaları, AutoCAD's SPLINE by fit points) or by its
+//! through (Geçiş noktaları, by fit points) or by its
 //! control points (Denetim noktaları, SPLINE by control vertices), open or
 //! closed, of the degree asked.
 //!

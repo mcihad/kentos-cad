@@ -1,21 +1,14 @@
 //! Yazı ve ölçü stilleri in the tools (docs/adr/0183 §4): Yazı, Çok satırlı yazı, Metin dosyası yerleştir and every
 //! dimension tool write in the style the session chose (`Memory::text_style`, `::dimension_style`), Stil (S) in their
-//! prompt, its menu the project's styles and the styles' window. A CAD project's interface only: a CBS project's tools
-//! write as they always did (§4).
+//! prompt, its menu the project's styles and the styles' window.
 
 use kentos_commands::{
     DimensionLook, DimensionStyleDef, ProjectSettings, STANDARD_STYLE, TextFace, TextStyleDef,
-    Workspace,
 };
 use kentos_domain::Uuid;
 
 use crate::log::Level;
 use crate::tool::{Context, Memory, OptionChoice};
-
-/// Whether the tools show the styles: a CAD project's (docs/adr/0183 §4).
-pub fn shown(settings: &ProjectSettings) -> bool {
-    settings.project_type() == Some(Workspace::Cad)
-}
 
 /// A style's id as the session keeps it; none for an id that is no UUID.
 fn uuid(id: &str) -> Option<Uuid> {
@@ -43,21 +36,19 @@ pub fn dimension_style<'s>(
         .find(|s| uuid(&s.id) == Some(id))
 }
 
-/// What a tool shows of its style: whether it shows one, its name, and each
+/// What a tool shows of its style: its name, and each
 /// style's name with whether it is the chosen one (Standart first).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Seen {
-    pub shown: bool,
     pub chosen: String,
     pub names: Vec<(String, bool)>,
 }
 
 impl Seen {
-    fn of<'s>(shown: bool, chosen: Option<&'s str>, names: impl Iterator<Item = &'s str>) -> Seen {
+    fn of<'s>(chosen: Option<&'s str>, names: impl Iterator<Item = &'s str>) -> Seen {
         let mut all = vec![(STANDARD_STYLE.to_owned(), chosen.is_none())];
         all.extend(names.map(|n| (n.to_owned(), Some(n) == chosen)));
         Seen {
-            shown,
             chosen: chosen.unwrap_or(STANDARD_STYLE).to_owned(),
             names: all,
         }
@@ -67,11 +58,7 @@ impl Seen {
     pub fn text(cx: &Context<'_>) -> Seen {
         let settings = cx.doc.settings();
         let chosen = text_style(cx.memory, settings).map(|s| s.name.as_str());
-        Seen::of(
-            shown(settings),
-            chosen,
-            settings.text_styles.iter().map(|s| s.name.as_str()),
-        )
+        Seen::of(chosen, settings.text_styles.iter().map(|s| s.name.as_str()))
     }
 
     /// The dimension styles as a tool shows them.
@@ -79,7 +66,6 @@ impl Seen {
         let settings = cx.doc.settings();
         let chosen = dimension_style(cx.memory, settings).map(|s| s.name.as_str());
         Seen::of(
-            shown(settings),
             chosen,
             settings.dimension_styles.iter().map(|s| s.name.as_str()),
         )
@@ -197,30 +183,26 @@ pub fn take_dimension(typed: &str, cx: &mut Context<'_>) -> bool {
     }
 }
 
-/// The face a new text has: its style's in a CAD project, else none.
+/// The face a new text has: its style's, else none.
 pub fn text_face(cx: &Context<'_>) -> TextFace {
     let settings = cx.doc.settings();
     match text_style(cx.memory, settings) {
-        Some(s) if shown(settings) => s.face(),
+        Some(s) => s.face(),
         _ => TextFace::default(),
     }
 }
 
-/// A new multi-line text's width factor: its style's in a CAD project
-/// (Çok satırlı yazı has no Genişlik of its own), else none.
+/// A new multi-line text's width factor: its style's (Çok satırlı yazı has no Genişlik of its own), else none.
 pub fn text_width_factor(cx: &Context<'_>) -> Option<f64> {
     let settings = cx.doc.settings();
-    text_style(cx.memory, settings)
-        .filter(|_| shown(settings))
-        .and_then(|s| s.width_factor)
+    text_style(cx.memory, settings).and_then(|s| s.width_factor)
 }
 
-/// A new dimension's look and value height: its style's in a CAD project,
-/// else none and `standard` (the tool's own height, metres).
+/// A new dimension's look and value height: its style's, else none and `standard` (the tool's own height, metres).
 pub fn dimension_look(cx: &Context<'_>, standard: f64) -> (DimensionLook, f64) {
     let settings = cx.doc.settings();
     match dimension_style(cx.memory, settings) {
-        Some(s) if shown(settings) => (s.look(), s.height_at(settings.plot_scale)),
+        Some(s) => (s.look(), s.height_at(settings.plot_scale)),
         _ => (DimensionLook::default(), standard),
     }
 }

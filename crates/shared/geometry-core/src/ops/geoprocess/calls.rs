@@ -4,7 +4,6 @@
 
 use super::buffer::{Side, buffer};
 use super::clip::{Piece, difference, dissolve, intersection, sym_difference, union, within};
-use super::reproject::reproject;
 use super::validity::{Kind, problems, repair};
 use super::{
     Class, areas_measure, class_of, paths_measure, shape_of, subtract_all, union_all,
@@ -12,7 +11,6 @@ use super::{
 };
 use crate::api::Op;
 use crate::api::json::{ToJson, field};
-use crate::crs::{Choice, System, Unreached};
 use crate::entity::{Entity, Shape};
 use crate::geom::arrangement::Area;
 use crate::op;
@@ -447,17 +445,6 @@ struct SimplifyOut {
 
 crate::json_struct!(out SimplifyOut { shape, changed, vertices, area, deviation });
 
-/// Koordinat sistemine dönüştür's answer for an object: its shape, or why
-/// it could not be (the first vertex that could not be); the arcs that
-/// became chords.
-struct ReprojectOut {
-    shape: Option<Entity>,
-    error: Option<&'static str>,
-    chorded: usize,
-}
-
-crate::json_struct!(out ReprojectOut { shape, error, chorded });
-
 pub(crate) const OPS: &[Op] = &[
     op!("geoBuffer", |entities: Vec<Entity>,
                       distances: Vec<Option<String>>,
@@ -550,23 +537,6 @@ pub(crate) const OPS: &[Op] = &[
             })
             .collect::<Vec<SimplifyOut>>()
     }),
-    op!(
-        "geoReproject",
-        |entities: Vec<Entity>, from: System, to: System, choices: Option<Vec<Choice>>| {
-            let choices = choices.unwrap_or_default();
-            entities
-                .iter()
-                .map(|e| {
-                    let r = reproject(&e.shape, &from, &to, &choices);
-                    ReprojectOut {
-                        shape: r.shape.map(Entity::new),
-                        error: r.error.map(Unreached::as_str),
-                        chorded: r.chorded,
-                    }
-                })
-                .collect::<Vec<ReprojectOut>>()
-        }
-    ),
     op!("geoMeasure", |entities: Vec<Entity>| {
         entities
             .iter()

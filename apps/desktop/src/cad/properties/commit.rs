@@ -307,13 +307,9 @@ pub(super) fn own_fire_rating(
 
 /// A length cell's text in metres. Only a CAD project's physical lengths take units and expressions; angles, paper
 /// sizes, coordinates and a CBS project's cells keep the plain number.
-pub(super) fn length_in(f: &kentos_interaction::Format, cad: bool, text: &str) -> Option<f64> {
-    if cad {
-        kentos_geometry_core::tools::point_text::parse_length(text)
-            .map(|value| value.metres(|v| f.to_metres(v)))
-    } else {
-        Some(f.to_metres(web_number(text)))
-    }
+pub(super) fn length_in(f: &kentos_interaction::Format, text: &str) -> Option<f64> {
+    kentos_geometry_core::tools::point_text::parse_length(text)
+        .map(|value| value.metres(|v| f.to_metres(v)))
 }
 
 /// A cell's text into the drawing, as the web's editors take it; what they
@@ -324,11 +320,9 @@ pub(super) fn commit(
     text: &str,
 ) -> Vec<String> {
     let f = kentos_interaction::Format::of(model.settings());
-    // Only physical architectural length cells opt in. Angles, paper sizes,
-    // coordinates and the legacy GIS readers keep their existing grammar.
-    let cad = model.settings().workspace == Some(kentos_commands::Workspace::Cad);
-    let length = |text: &str| length_in(&f, cad, text);
-    if cad && let Field::TextHeight(slot) = field {
+    // Only physical architectural length cells opt in: angles, paper sizes and coordinates keep their own grammar.
+    let length = |text: &str| length_in(&f, text);
+    if let Field::TextHeight(slot) = field {
         let Some(height) = length(text).filter(|h| h.is_finite() && *h > 0.0) else {
             return vec![
                 "Yazı yüksekliği sıfırdan büyük bir uzunluk olmalı (örnek: 2.5 mm).".into(),
@@ -464,10 +458,10 @@ pub(super) fn commit(
         };
     }
     // The building's cells are apart (commit_building.rs): its elements' sizes and the architectural fields.
-    if let Some(said) = commit_building::element(model, field, text, &f, cad) {
+    if let Some(said) = commit_building::element(model, field, text, &f) {
         return said;
     }
-    if let Some(said) = commit_building::arch_field(model, field, text, &f, cad) {
+    if let Some(said) = commit_building::arch_field(model, field, text, &f) {
         return said;
     }
     match field {
@@ -744,8 +738,6 @@ pub(super) fn commit(
         let mut input = set_input(model, &[*slot], PropertiesOperation::Attributes);
         input.attrs = Some(BTreeMap::from([(key.clone(), Some(text.to_owned()))]));
         input.label = follows.then(|| Some(text.to_owned()));
-        // A map's or a road's point without its name's text gets one (docs/adr/9316).
-        input.name_text = follows && kentos_native_application::point::names_as_texts(model);
         return properties::set_properties(model, input);
     }
     let n = web_number(text);
@@ -774,8 +766,6 @@ pub(super) fn commit(
         | Field::ImageHeight(s)
         | Field::ImageTurn(s)
         | Field::ImageClear(s)
-        | Field::RasterClear(s)
-        | Field::CloudClear(s)
         | Field::Attribute(s, _) => *s,
         // Taken above; a data layer's row is the window's (`App::properties_event`).
         Field::WallWidth(_)
@@ -965,14 +955,6 @@ pub(super) fn commit(
         }
         (Field::ImageClear(_), Entity::Image(i)) if finite && (0.0..=90.0).contains(&n) => {
             i.image.opacity = (n > 0.0).then(|| 1.0 - n / 100.0);
-            true
-        }
-        (Field::RasterClear(_), Entity::Raster(r)) if finite && (0.0..=90.0).contains(&n) => {
-            r.raster.opacity = (n > 0.0).then(|| 1.0 - n / 100.0);
-            true
-        }
-        (Field::CloudClear(_), Entity::PointCloud(c)) if finite && (0.0..=90.0).contains(&n) => {
-            c.cloud.opacity = (n > 0.0).then(|| 1.0 - n / 100.0);
             true
         }
         _ => false,

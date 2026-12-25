@@ -111,6 +111,29 @@ fn a_join_a_conflict_and_a_statistic_hide_the_field() {
     );
 }
 
+/// An extraction (docs/adr/1030): a recipe whose column reads the field names it; the owner's saved recipe, run without
+/// naming it, answers with its values hidden in the cells, the rows' keys and the join's unfound keys.
+#[test]
+fn an_extraction_reads_no_hidden_field() {
+    let recipe = json!({ "recipe": { "name": "Liste", "columns": [
+        { "label": "Ada", "value": { "of": "attribute", "tag": "Ada" } },
+        { "label": "Sahibi", "value": { "of": "attribute", "tag": "Malik" } }] } });
+    assert_eq!(
+        veil().named_in(&recipe),
+        Some(("recipe.columns[1].value.tag".to_owned(), "Malik".to_owned()))
+    );
+    // A written value stays content.
+    assert_eq!(veil().named_in(&json!({ "value": "Malik" })), None);
+    let got = veil().cut(json!({
+        "headings": ["Ada", "Sahibi"],
+        "rows": [{ "key": "101\u{1f}Ali Yılmaz", "cells": ["101", "Ali Yılmaz"], "values": [null, null] }],
+        "notes": { "unmatched": ["12345678901", "102"] }
+    }));
+    assert_eq!(got["rows"][0]["cells"], json!(["101", HIDDEN]));
+    assert_eq!(got["rows"][0]["key"], format!("101\u{1f}{HIDDEN}"));
+    assert_eq!(got["notes"]["unmatched"], json!([HIDDEN, "102"]));
+}
+
 /// Every field hidden (docs/adr/8057 §103): every value in an attribute map; a value standing as words in a free text
 /// (three letters and more, quoted or not, the longest first), never in what names an answer's parts; a call naming a
 /// field refused with why, writing a value not. The fields a drawing hides keep their rules: only quoted values in
@@ -207,43 +230,4 @@ fn an_identifier_names_a_thing_not_a_field() {
         "input": { "kind": "value",
             "value": { "scope": "layer", "layerId": "parsel", "filter": "parsel > 3" } } } }] } });
     assert!(v.named_in(&input).is_some());
-}
-
-/// An İşlemler tool's expression and field parameters read by their kind, wherever they stand: Hesapla's expression
-/// under `value`, a dissolve's sums with commas, a model's step, a batch's row (docs/adr/8057 §108).
-#[cfg(feature = "mod-gis")]
-#[test]
-fn a_tools_expression_and_fields_read_wherever_they_stand() {
-    let v = Veil::new(vec!["Malik".into()], ["Ali Yılmaz".to_owned()]);
-    let read = |input: Value| super::reads::processing_read(&v, "cad.processing.run", &input);
-    let calculate = json!({ "tool": "attributes.calculate",
-        "parameters": { "field": "kopya", "value": "upper(Malik)" } });
-    assert_eq!(
-        read(calculate),
-        Some(("parameters.value".into(), "Malik".into()))
-    );
-    let sums = json!({ "tool": "geometry.dissolve", "parameters": { "sums": "alan, Malik" } });
-    assert_eq!(read(sums).map(|(at, _)| at), Some("parameters.sums".into()));
-    let model = json!({ "tool": "model:", "model": { "steps": [{ "id": "h", "tool": "attributes.calculate",
-        "values": { "field": { "kind": "value", "value": "kopya" },
-            "value": { "kind": "value", "value": "Malik" } } }] } });
-    assert_eq!(
-        read(model).map(|(at, _)| at),
-        Some("model.steps[0].values.value.value".into())
-    );
-    let batch = json!({ "tool": "attributes.calculate", "parameters": { "field": "kopya" },
-        "rows": [{ "parameters": { "value": "'sabit'" } }, { "parameters": { "value": "Malik || ''" } }] });
-    assert_eq!(
-        super::reads::processing_read(&v, "cad.processing.batch", &batch).map(|(at, _)| at),
-        Some("rows[1].parameters.value".into())
-    );
-    // An expression that reads no hidden field, and another command, pass.
-    let fixed = json!({ "tool": "attributes.calculate",
-        "parameters": { "field": "kopya", "value": "yuvarla($alan, 2)" } });
-    assert_eq!(read(fixed), None);
-    let other = json!({ "tool": "attributes.calculate", "parameters": { "value": "Malik" } });
-    assert_eq!(
-        super::reads::processing_read(&v, "cad.entities.set", &other),
-        None
-    );
 }

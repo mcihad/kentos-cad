@@ -60,16 +60,10 @@ fn groups() -> Vec<SettingGroup> {
             "Görünüm",
             "Tema, vurgu rengi, yazı tipi ve yazı boyutu.",
         ),
-        group("display", "Gösterim", "Koordinatların yazılışı."),
         group(
             "keyboard",
             "Klavye",
             "Komutların kısayolları ve komut satırına yazılan takma adlar: kişinin, her programda aynı.",
-        ),
-        group(
-            "newProjects",
-            "Yeni projeler",
-            "Yeni projelerde önerilen başlangıç değerleri; açık projeyi değiştirmez.",
         ),
         group(
             "graphics",
@@ -79,12 +73,7 @@ fn groups() -> Vec<SettingGroup> {
         group(
             "project",
             "Proje",
-            "Projeyle kaydedilen ayarlar (.kcad, bulut revizyonu); tercihler onları değiştirmez.",
-        ),
-        group(
-            "cloud",
-            "Bulut",
-            "Projelerin saklandığı, paylaşıldığı KentOS sunucusu.",
+            "Projeyle kaydedilen ayarlar (.kcad); tercihler onları değiştirmez.",
         ),
     ]
 }
@@ -142,14 +131,6 @@ fn settings() -> Vec<SettingDescriptor> {
                 "Seçim yarıçapı",
                 "Tıklamanın bir çizgiyi yakalaması için gereken yakınlık.",
             ),
-        // Z ile çiz (docs/adr/9407 decision 35, 49): the person's choice, kept between runs; the tools' Z option turns
-        // it over. Shown where the program offers the option (a map's and a road's).
-        boolean("drafting.drawZ", false)
-            .hosts(&[Desktop])
-            .text(
-                "Z ile çiz",
-                "Çizim araçları yeni nesneleri Z'li yazar: her köşe kenetlendiği noktanın Z'sini, kenet Z vermezse çalışma kotunu alır. Araçtaki Z seçeneği bu ayarı değiştirir ve program kapanınca da kalır. Veri katmanında katmanın geometri sütunu karar verir.",
-            ),
         boolean("drafting.cursorInput", true)
             .hosts(&[Desktop])
             .text(
@@ -200,15 +181,7 @@ fn settings() -> Vec<SettingDescriptor> {
             .hosts(&[Desktop])
             .text(
                 "Seçimde bağlamsal sekme",
-                "Bir nesne seçilince şeritte türünün sekmesi (Çizgi, Alan, Raster, Nokta bulutu…) eklenir; şerit başlangıç sekmesindeyse öne gelir, başka bir sekme açıksa o sekme yerinde kalır. Seçim kalkınca önceki sekmeye dönülür. Kapalıyken sekme yalnız gösterilir.",
-            ),
-        // On by default (docs/adr/0403 §4): a drawing tool's new object on a layer with a
-        // published form opens its form; the desktop only while the web waits (ADR 0228).
-        boolean("drafting.formOnCreate", true)
-            .hosts(&[Desktop])
-            .text(
-                "Çizilen nesnenin formu",
-                "Formu yayınlanmış bir katmana çizim aracıyla tek nesne çizilince formu açılır. Nesne çizilmiş kalır; formun Vazgeç'i yalnız kaydı bırakır.",
+                "Bir nesne seçilince şeritte türünün sekmesi (Çizgi, Alan, Duvar…) eklenir; şerit başlangıç sekmesindeyse öne gelir, başka bir sekme açıksa o sekme yerinde kalır. Seçim kalkınca önceki sekmeye dönülür. Kapalıyken sekme yalnız gösterilir.",
             ),
         boolean("drafting.snap", true)
             .scope(SettingScope::Session)
@@ -228,45 +201,6 @@ fn settings() -> Vec<SettingDescriptor> {
                 "Nesne izleme",
                 "Bir kenet noktasının üzerinde kısa süre beklenince o noktadan yatay ve dikey kılavuzlar çıkar (Shift+F3).",
             ),
-        // Topological editing (docs/adr/0160 §1): off at the start of every session.
-        boolean("drafting.topology", false)
-            .scope(SettingScope::Session)
-            .hosts(&[Desktop])
-            .text(
-                "Topolojik düzenleme",
-                "Tutamaçla taşınan köşe, kenar ortasından eklenen köşe ve biçimlenen yay, görünen ve kilitsiz katmanlardaki komşu nesnelerin ortak köşe ve kenarlarında da birlikte değişir.",
-            ),
-        boolean("drafting.topologyPoints", false)
-            .scope(SettingScope::Session)
-            .hosts(&[Desktop])
-            .text(
-                "Noktalar da",
-                "Topolojik düzenlemede nokta nesneleri de ortak köşe sayılır ve köşeyle birlikte taşınır; kapalıyken ölçü noktaları yerinde kalır.",
-            ),
-        // docs/adr/1261: a locked neighbour stops the edit instead of the boundary splitting.
-        boolean("drafting.topologyStopOnLocked", false)
-            .scope(SettingScope::Session)
-            .hosts(&[Desktop])
-            .text(
-                "Kilitli komşuda durdur",
-                "Ortak köşe ya da kenar kilitli katmandaki bir nesneyle paylaşılıyorsa düzenleme yapılmaz ve nedeni söylenir; kapalıyken kilitli komşu yerinde kalır, ortak sınır ayrılır.",
-            ),
-        // The overlap control (docs/adr/0162 §1): Serbest at the start of every session.
-        choice(
-            "drafting.overlap",
-            "allow",
-            &[
-                ("allow", "Serbest"),
-                ("layer", "Kendi katmanında önle"),
-                ("layers", "Seçili katmanlarda önle"),
-            ],
-        )
-        .scope(SettingScope::Session)
-        .hosts(&[Desktop])
-        .text(
-            "Çakışma denetimi",
-            "Çizilen yeni alanın komşu alanlarla örtüşen kısmı: serbest bırakılır ya da yeni alanın katmanındaki veya seçilen katmanlardaki görünen alanlarla örtüşen kısmı çıkarılarak yazılır.",
-        ),
         // The selection filter (docs/adr/0187 §5): off at the start of every session; its kinds are the session's.
         boolean("drafting.selectFilter", false)
             .scope(SettingScope::Session)
@@ -523,7 +457,7 @@ fn settings() -> Vec<SettingDescriptor> {
             .hosts(&[Desktop])
             .text(
                 "Başlangıç ekranı",
-                "Uygulama açılınca yeni proje, dosya aç, bulut ve son dosyalar gösterilir.",
+                "Uygulama açılınca yeni proje, dosya aç ve son dosyalar gösterilir.",
             ),
         // A read-only health check of an opened CAD drawing (docs/adr/1009): off unless asked.
         boolean("appearance.openHealthCheck", false)
@@ -532,19 +466,6 @@ fn settings() -> Vec<SettingDescriptor> {
                 "Açılışta sağlık denetimi",
                 "Bir CAD çizimi açılınca T birleşimi, eğik kenar, uzak nesne ve yinelenen blok adaylarını arka planda, en çok 2 saniye arar; çizimi değiştirmez. Sonuç CAD denetimi sekmesindedir.",
             ),
-        // ── Display ─────────────────────────────────────────────────────
-        // How a geographic second system's latitude and longitude are written
-        // (docs/adr/0167 §1): fixed digits, not the project's angle digits.
-        choice(
-            "display.geographic",
-            "dms",
-            &[("dms", "Derece, dakika, saniye"), ("dd", "Ondalık derece")],
-        )
-        .hosts(&[Desktop])
-        .text(
-            "Coğrafi koordinatlar",
-            "İkinci koordinat sistemi coğrafiyken enlem ve boylamın yazılışı: 40°45′12.3456″K ya da 40.7534293°K.",
-        ),
         // ── Keyboard ────────────────────────────────────────────────────
         // The user's keys and typed names (docs/adr/9308): the person's, every program and module alike; what an
         // entry means is read where it is used, so one this version cannot read is kept, not lost.
@@ -559,72 +480,6 @@ fn settings() -> Vec<SettingDescriptor> {
             .text(
                 "Takma adlar",
                 "Komut satırına yazdığınız adlar: ad ve başlattığı komut. KentOS'un kendi adları değişmez; sizin adlarınız klasik CAD komut adlarından önce gelir.",
-            ),
-        // ── New projects ────────────────────────────────────────────────
-        integer("newProjects.srid", 5256)
-            .range(1.0, 999_999.0)
-            .hosts(&[Desktop])
-            .text(
-                "Koordinat sistemi (EPSG)",
-                "Yeni projelerde önerilen koordinat sistemi; açık projenin sistemi değişmez.",
-            ),
-        choice(
-            "newProjects.workspace",
-            "gis",
-            &[("cad", "CAD"), ("gis", "CBS")],
-        )
-        .hosts(&[Desktop])
-        .text(
-            "Proje türü",
-            "Yeni proje sihirbazında önce seçili gelen tür: proje kendi türünü saklar.",
-        ),
-        choice(
-            "newProjects.drawingUnit",
-            "m",
-            &[
-                ("mm", "Milimetre"),
-                ("cm", "Santimetre"),
-                ("m", "Metre"),
-                ("in", "İnç"),
-                ("ft", "Ayak"),
-            ],
-        )
-        .hosts(&[Desktop])
-        .text(
-            "Çizim birimi",
-            "Kendi koordinatlı yeni CAD projesinin birimi: metre bir bina, milimetre bir parça; proje kendi birimini saklar.",
-        ),
-        choice("newProjects.drawingFont", "arial", DRAWING_FONTS)
-            .font()
-            .hosts(&[Desktop])
-            .text(
-                "Çizim yazı tipi",
-                "Yeni projelerin çizim yazı tipi; proje kendi yazı tipini saklar.",
-            ),
-        // A new CBS project's first view: a point (Y, X in the system above) and a scale; 0 leaves it to the province or
-        // the zone's work area.
-        integer("newProjects.startScale", 0)
-            .range(0.0, 100_000_000.0)
-            .hosts(&[Desktop])
-            .text(
-                "CBS başlangıç ölçeği (1:N)",
-                "Yeni CBS projesi bu ölçekte, aşağıdaki noktanın çevresinde açılır. 0: sihirbazda seçilen ilin ya da koordinat sisteminin çalışma alanının ortasında, çizim ölçeğinde. Sihirbazda il seçilirse il önce gelir.",
-            ),
-        number("newProjects.startEast", 0)
-            .range(-100_000_000.0, 100_000_000.0)
-            .unit("m")
-            .hosts(&[Desktop])
-            .text(
-                "CBS başlangıç noktası Y",
-                "Yeni CBS projesinin açıldığı noktanın Y'si (sağa), yukarıdaki koordinat sisteminde. Proje başka bir sistemde açılırsa nokta o sisteme çevrilir.",
-            ),
-        number("newProjects.startNorth", 0)
-            .range(-100_000_000.0, 100_000_000.0)
-            .unit("m")
-            .hosts(&[Desktop])
-            .text(
-                "CBS başlangıç noktası X",
-                "Yeni CBS projesinin açıldığı noktanın X'i (yukarı), yukarıdaki koordinat sisteminde.",
             ),
         // ── Graphics ────────────────────────────────────────────────────
         integer("graphics.msaa", 4)
@@ -725,9 +580,8 @@ fn settings() -> Vec<SettingDescriptor> {
         // How the drawing's text is sized on the screen (docs/adr/0205 §5): never what it holds.
         choice(
             "graphics.annotationSize",
-            "type",
+            "true",
             &[
-                ("type", "Türe göre"),
                 ("legible", "Kaybolmasın"),
                 ("true", "Gerçek boy"),
                 ("screen", "Ekranda sabit"),
@@ -736,7 +590,7 @@ fn settings() -> Vec<SettingDescriptor> {
         .hosts(&[Desktop])
         .text(
             "Yazıların boyu",
-            "Türe göre: CAD projesinde gerçek boy, CBS projesinde kaybolmasın. Gerçek boy: her yazı çizimdeki boyunda, çizgilerle birlikte büyür ve küçülür; okunamayacak kadar küçük kalan ince bir şerit olarak görünür. Kaybolmasın: ekranda 8 pikselden küçük kalan yazı bu boyda ve birbirinin üstüne binmeden çizilir. Ekranda sabit: her yazı kâğıttaki boyunda çizilir. Pafta ve çıktılar gerçek boyu kullanır.",
+            "Gerçek boy: her yazı çizimdeki boyunda, çizgilerle birlikte büyür ve küçülür; okunamayacak kadar küçük kalan ince bir şerit olarak görünür. Kaybolmasın: ekranda 8 pikselden küçük kalan yazı bu boyda ve birbirinin üstüne binmeden çizilir. Ekranda sabit: her yazı kâğıttaki boyunda çizilir. Pafta ve çıktılar gerçek boyu kullanır.",
         ),
         // Görünüm kipleri (docs/adr/0195): how the drawing is shown, never what it holds.
         choice(
@@ -768,38 +622,11 @@ fn settings() -> Vec<SettingDescriptor> {
                 "Eksenler",
                 "Koordinat eksenleri sıfır noktasından geçen soluk çizgilerle çizilir: artı yönleri düz, eksi yönleri noktalı, adları artı uçlarında. Kullanıcı koordinat sistemi varsa onun eksenleri çizilir; derece birimli haritada çizilmez.",
             ),
-        // Every point labelled with its name, and its code (docs/adr/1540, 9316): labels are a CBS's, a CAD drawing
-        // writes its points' names as texts.
-        boolean("graphics.pointLabels", false)
-            .hosts(&[Desktop])
-            .text(
-                "Nokta etiketleri",
-                "Her nokta adıyla etiketlenir: etiketleri açık katmanda katmanın etiketiyle, kapalı katmanda noktanın öntanımlı etiketiyle. Kapalıyken etiketleri katmanların ayarları belirler; çizim değişmez.",
-            ),
-        boolean("graphics.pointCodes", false)
-            .hosts(&[Desktop])
-            .text(
-                "Nokta kodları",
-                "Noktaların etiketlerine kodları (Kod özniteliği) adlarından sonra yazılır; etiketi olmayan noktaya yazılmaz. Çizim değişmez.",
-            ),
         boolean("graphics.transparency", true)
             .hosts(&[Desktop])
             .text(
                 "Saydamlık",
                 "Yarı saydam dolgular ve resimler saydamlıklarıyla çizilir. Kapalıyken tam örtücü çizilir.",
-            ),
-        // The label engine's views (docs/adr/0212 §4): what was moved or pinned by hand, what found no place.
-        boolean("graphics.pinnedLabels", false)
-            .hosts(&[Desktop])
-            .text(
-                "Sabit etiketleri vurgula",
-                "Elle taşınan, döndürülen ya da sabitlenen etiketlerin çevresi vurgu rengiyle çizilir. Çizim değişmez.",
-            ),
-        boolean("graphics.unplacedLabels", false)
-            .hosts(&[Desktop])
-            .text(
-                "Yerleşmeyen etiketleri göster",
-                "Başka etiketlerle ya da engellerle çakıştığı için yer bulamayan etiketler en iyi yerlerinde kırmızı çizilir. Çizim değişmez.",
             ),
         choice(
             "graphics.highlightColor",
@@ -887,22 +714,6 @@ fn settings() -> Vec<SettingDescriptor> {
                 "Çalışma kotu",
                 "Z'li ve Z'siz köşeler bir nesnede birleşince, istenirse Z'siz köşelerin aldığı kot (çizimin biriminde).",
             ),
-        choice(
-            "project.workspace",
-            "gis",
-            &[
-                ("cad", "CAD"),
-                ("gis", "CBS"),
-                ("plan3d", "3D Plan"),
-                ("disaster", "Afet analizi"),
-            ],
-        )
-        .scope(SettingScope::Project)
-        .hosts(&[Desktop])
-        .text(
-            "Proje türü",
-            "CAD ya da CBS: sahnesi, eksen ve açı düzeni ve şeridi türe göredir.",
-        ),
         choice("project.drawingFont", "barlow", DRAWING_FONTS)
             .font()
             .scope(SettingScope::Project)
@@ -910,23 +721,6 @@ fn settings() -> Vec<SettingDescriptor> {
             .text(
                 "Çizim yazı tipi",
                 "Çizimin kendi yazıları: yazı nesneleri, ölçü değerleri, etiketler. Projeyi açan herkes aynı harfleri görür.",
-            ),
-        // ── Cloud ───────────────────────────────────────────────────────
-        // The web talks to the server it was loaded from; the desktop is told
-        // which (docs/adr/0041). Plain http only to this computer (kentos-cloud).
-        text("cloud.server", "http://127.0.0.1:8787", 2048)
-            .hosts(&[Desktop])
-            .text(
-                "Sunucu adresi",
-                "Bulut projelerinin saklandığı KentOS sunucusu. Bu bilgisayardaki sunucuya http, başka her sunucuya https ile bağlanılır.",
-            ),
-        // The last signed-in account's id (not a secret; the session never is kept): the
-        // projects this device keeps for it open without a connection (docs/adr/0043).
-        text("cloud.account", "", 64)
-            .hosts(&[Desktop])
-            .text(
-                "Son hesap",
-                "Bu bilgisayarda son giriş yapan hesabın kimliği; bağlantı yokken o hesabın bu cihazdaki projeleri açılır. Oturum ve parola saklanmaz.",
             ),
     ]
     .into_iter()

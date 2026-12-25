@@ -37,8 +37,6 @@ pub struct SheetData {
     pub tables: Vec<TableInput>,
     pub coordinates: Vec<CoordinateInput>,
     pub legends: Vec<LegendInput>,
-    /// Each map's own survey quality, from the ground its frame covers (docs/adr/2800).
-    pub surveys: Vec<kentos_sheet::display::MapSurveyInput>,
 }
 
 /// A coordinate system with its transverse Mercator parameters, from the
@@ -246,14 +244,6 @@ impl LegendSources for Sources<'_> {
             .collect()
     }
 
-    /// A data layer's rows are its source's: its table's geometry says what they are drawn as (docs/adr/9177).
-    fn declared(&self, layer: &str) -> Option<kentos_native_style::classify::Present> {
-        self.doc
-            .layers()
-            .get(layer)
-            .and_then(kentos_native_style::classify::data_layer_present)
-    }
-
     fn symbol(&self, id: &str) -> Option<Value> {
         self.library.symbol(id).cloned()
     }
@@ -381,40 +371,28 @@ fn inside(
 }
 
 /// What a sheet's tables and legends may read of the drawing besides what is shown (docs/adr/0534 §4): the
-/// attribute names no output carries (a form's `redact`), the coverage layer's own carried names, and the
-/// atlas page's object.
+/// attribute names no output carries.
 #[derive(Clone, Debug, Default)]
 pub struct Permit {
     /// Attribute names of every layer that are kept out.
     pub redacted: HashSet<String>,
-    /// The coverage layer and the only attribute names of it that go out; none: no atlas.
-    pub coverage: Option<(String, HashSet<String>)>,
-    /// The atlas page's object's box, minimum east, north, maximum east, north: what is “of the atlas object”.
-    pub atlas_box: Option<[f64; 4]>,
 }
 
 impl Permit {
-    /// Whether the attribute `name` of an object of `layer` may be read.
-    pub fn allows(&self, layer: &str, name: &str) -> bool {
-        if self.redacted.contains(name) {
-            return false;
-        }
-        match &self.coverage {
-            Some((l, carried)) if l == layer => carried.contains(name),
-            _ => true,
-        }
+    /// Whether the attribute `name` may be read.
+    pub fn allows(&self, name: &str) -> bool {
+        !self.redacted.contains(name)
     }
 }
 
 /// A layer table's rows: every object of the layer the view shows, with the attributes that may go out, its
-/// measures, whether it is in the table's map and in the atlas object.
+/// measures and whether it is in the table's map.
 fn features(
     doc: &Document,
     spatial: &Spatial,
     layer: &str,
     shown: Option<&HashSet<Slot>>,
     permit: &Permit,
-    atlas: Option<&HashSet<Slot>>,
 ) -> Vec<FeatureInput> {
     doc.by_layer(layer)
         .filter(|e| spatial.view_shown(Slot(e.base().id)))
@@ -426,7 +404,7 @@ fn features(
                 attributes: base
                     .attrs
                     .iter()
-                    .filter(|(name, _)| permit.allows(layer, name))
+                    .filter(|(name, _)| permit.allows(name))
                     .map(|(name, value)| Attribute {
                         name: name.clone(),
                         value: attr_value(value),
@@ -435,7 +413,6 @@ fn features(
                 area: area.filter(|a| *a > 0.0),
                 length: length.filter(|l| *l > 0.0),
                 in_map: shown.is_none_or(|s| s.contains(&Slot(base.id))),
-                in_atlas: atlas.is_some_and(|s| s.contains(&Slot(base.id))),
             }
         })
         .collect()
@@ -538,7 +515,6 @@ fn legend_entries(
     spatial: &Spatial,
     layers: &MapLayers,
     shown: Option<&HashSet<Slot>>,
-    atlas: Option<&HashSet<Slot>>,
 ) -> Vec<LegendEntryInput> {
     let tree = doc.layers();
     let leaves: Vec<(LegendLayer<'_>, bool)> = tree
@@ -577,10 +553,6 @@ fn legend_entries(
             doc.by_layer(&g.layer_id)
                 .any(|e| s.contains(&Slot(e.base().id)))
         });
-        let in_atlas = atlas.is_some_and(|s| {
-            doc.by_layer(&g.layer_id)
-                .any(|e| s.contains(&Slot(e.base().id)))
-        });
         let many = g.entries.len() > 1;
         for entry in &g.entries {
             out.push(LegendEntryInput {
@@ -597,7 +569,6 @@ fn legend_entries(
                 },
                 symbol: symbol_of(entry.symbol.as_ref()),
                 in_map,
-                in_atlas,
             });
         }
     }
@@ -626,7 +597,7 @@ pub fn sheet_data(
     )
 }
 
-/// [`sheet_data`] for an output that keeps attributes out and knows the atlas page's object (docs/adr/0534 §4).
+/// [`sheet_data`] for an output that keeps attributes out (docs/adr/0534 §4).
 #[allow(clippy::too_many_arguments)]
 pub fn sheet_data_in(
     doc: &Document,
@@ -639,17 +610,8 @@ pub fn sheet_data_in(
     permit: &Permit,
 ) -> SheetData {
     let items = items_of(book, sheet);
-    let atlas: Option<HashSet<Slot>> = permit.atlas_box.map(|b| {
-        spatial
-            .in_rect(Vec2::new(b[0], b[1]), Vec2::new(b[2], b[3]), true)
-            .into_iter()
-            .collect()
-    });
     let extents = extents_of(list);
-    let mut out = SheetData {
-        surveys: crate::survey_scope::map_surveys(doc, list),
-        ..SheetData::default()
-    };
+    let mut out = SheetData::default();
     for it in &items {
         match &it.kind {
             ItemKind::Table(t) => {
@@ -659,14 +621,7 @@ pub fn sheet_data_in(
                     let shown = inside(spatial, &extents, src.only_in_map.as_deref());
                     out.tables.push(TableInput {
                         item: it.id.clone(),
-                        features: features(
-                            doc,
-                            spatial,
-                            &layer,
-                            shown.as_ref(),
-                            permit,
-                            atlas.as_ref(),
-                        ),
+                        features: features(doc, spatial, &layer, shown.as_ref(), permit),
                     });
                 }
             }
@@ -691,14 +646,7 @@ pub fn sheet_data_in(
                 let shown = inside(spatial, &extents, l.map.as_deref());
                 out.legends.push(LegendInput {
                     item: it.id.clone(),
-                    entries: legend_entries(
-                        doc,
-                        library,
-                        spatial,
-                        &layers,
-                        shown.as_ref(),
-                        atlas.as_ref(),
-                    ),
+                    entries: legend_entries(doc, library, spatial, &layers, shown.as_ref()),
                 });
             }
             _ => {}
@@ -824,7 +772,7 @@ mod tests {
             .find(|l| doc.by_layer(&l.id).any(|e| matches!(e, Entity::Polygon(_))))
             .map(|l| l.id.clone())
             .expect("a layer of areas");
-        let all = features(doc, &spatial, &layer, None, &Permit::default(), None);
+        let all = features(doc, &spatial, &layer, None, &Permit::default());
         assert!(!all.is_empty());
         assert!(all.iter().any(|f| f.area.is_some_and(|a| a > 0.0)));
         assert!(all.iter().all(|f| f.in_map));
@@ -832,16 +780,9 @@ mod tests {
         let far = BTreeMap::from([("m".to_owned(), [0.0, 0.0, 10.0, 10.0])]);
         let shown = inside(&spatial, &far, Some("m"));
         assert!(
-            features(
-                doc,
-                &spatial,
-                &layer,
-                shown.as_ref(),
-                &Permit::default(),
-                None
-            )
-            .iter()
-            .all(|f| !f.in_map)
+            features(doc, &spatial, &layer, shown.as_ref(), &Permit::default(),)
+                .iter()
+                .all(|f| !f.in_map)
         );
     }
 }

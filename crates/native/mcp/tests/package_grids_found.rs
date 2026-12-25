@@ -1,9 +1,9 @@
-//! A project opened from its delivery package finds its grids there, through a real AI host (plan/map-cad.md MAP-17,
-//! docs/adr/3580). The scale factors' TM36 project, its heights orthometric on a geoid model of its own (TG-20 with its
+//! A project opened from its delivery package finds its grids there, through a real AI host (docs/adr/3580). The
+//! open-files sample (fixtures/exchange/v1/devir.json), its heights orthometric on a geoid model of its own (TG-20 with
+//! its
 //! last node moved a millimetre, so no other run holds it) and a datum choice shifting by the Türkiye NTv2 grid, is
 //! packed over MCP with both grids in the device's library. With the library empty: the project file alone names
-//! both missing and `cad.crs.factors` is refused (`geoid_missing`); the package's file finds both in `izgaralar/`
-//! (its SHA-256 checked) and the command answers, the library left unwritten.
+//! both missing; the package's file finds both in `izgaralar/` (its SHA-256 checked), the library left unwritten.
 use kentos_mcp::{MODERN, Server};
 use serde_json::{Value, json};
 
@@ -51,28 +51,12 @@ fn the_package_s_grids_are_found_when_it_is_opened_over_mcp() {
     std::fs::write(library.join(format!("{ntv2}.gsb")), &ntv2_bytes).unwrap();
     // This binary's one test: the library is read where every host reads it, KENTOS_GRID_DIR.
     unsafe { std::env::set_var("KENTOS_GRID_DIR", &library) };
-    let cases: Value = serde_json::from_str(
-        &std::fs::read_to_string(root.join("fixtures/commands/v1/cad.crs.factors.json")).unwrap(),
-    )
-    .unwrap();
-    let case = cases["cases"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|c| {
-            c["name"]
-                .as_str()
-                .unwrap()
-                .starts_with("Ortometrik kotlar ve TG-20 geoidi")
-        })
-        .unwrap()
-        .clone();
-    let mut v1 = case["setup"].clone();
-    v1["settings"]["heights"]["geoid"] = json!({"name": "TG-20 (paket)", "sha256": geoid});
-    v1["settings"]["datumTransforms"] = json!([{ "from": "ED50", "to": "TUREF", "name": "Bölge 7", "grid": { "id": ntv2, "file": "tr.gsb", "size": ntv2_bytes.len() } }]);
-    let v1: kentos_commands::DocumentSnapshotV1 = serde_json::from_value(v1).unwrap();
-    let snapshot = kentos_commands::migrate_v1(v1).unwrap();
-    let path = dir.join("harita.kcad");
+    let mut drawing: Value =
+        serde_json::from_str(include_str!("../../../../fixtures/exchange/v1/devir.json")).unwrap();
+    drawing["settings"]["heights"] = json!({ "kind": "orthometric", "verticalSrid": 5775, "geoid": { "name": "TG-20 (paket)", "sha256": geoid } });
+    drawing["settings"]["datumTransforms"] = json!([{ "from": "ED50", "to": "TUREF", "name": "Bölge 7", "grid": { "id": ntv2, "file": "tr.gsb", "size": ntv2_bytes.len() } }]);
+    let snapshot: kentos_commands::DocumentSnapshotV2 = serde_json::from_value(drawing).unwrap();
+    let path = dir.join("ada.kcad");
     std::fs::write(&path, kentos_kcad::encode(&snapshot).unwrap()).unwrap();
     let mut server = Server::new();
     let opened = call(&mut server, "drawing.open", json!({"path": path}));
@@ -88,20 +72,19 @@ fn the_package_s_grids_are_found_when_it_is_opened_over_mcp() {
     let r = call(
         &mut server,
         "file.package",
-        json!({"drawing": opened["structuredContent"]["drawing"], "path": out, "name": "harita"}),
+        json!({"drawing": opened["structuredContent"]["drawing"], "path": out, "name": "ada"}),
     );
     assert_eq!(r["isError"], false, "{r}");
     // Another machine: its library holds neither.
     unsafe { std::env::set_var("KENTOS_GRID_DIR", &empty) };
-    let mut input = case["steps"][0]["input"].clone();
-    // The project file alone: both missing, the command refused.
+    // The project file alone: both missing.
     let alone = dir.join("tek");
     std::fs::create_dir_all(&alone).unwrap();
-    std::fs::copy(out.join("harita.kcad"), alone.join("harita.kcad")).unwrap();
+    std::fs::copy(out.join("ada.kcad"), alone.join("ada.kcad")).unwrap();
     let opened = call(
         &mut server,
         "drawing.open",
-        json!({"path": alone.join("harita.kcad")}),
+        json!({"path": alone.join("ada.kcad")}),
     );
     assert_eq!(
         places(&opened),
@@ -110,15 +93,11 @@ fn the_package_s_grids_are_found_when_it_is_opened_over_mcp() {
             ("geoid".into(), "missing".into())
         ]
     );
-    input["drawing"] = opened["structuredContent"]["drawing"].clone();
-    let r = call(&mut server, "cad.crs.factors", input.clone());
-    assert_eq!(r["isError"], true, "{r}");
-    assert!(r.to_string().contains("geoid_missing"), "{r}");
-    // The package's file: both found beside it, the command answers.
+    // The package's file: both found beside it.
     let opened = call(
         &mut server,
         "drawing.open",
-        json!({"path": out.join("harita.kcad")}),
+        json!({"path": out.join("ada.kcad")}),
     );
     assert_eq!(opened["isError"], false, "{opened}");
     assert_eq!(
@@ -127,15 +106,6 @@ fn the_package_s_grids_are_found_when_it_is_opened_over_mcp() {
             ("ntv2".into(), "package".into()),
             ("geoid".into(), "package".into())
         ]
-    );
-    input["drawing"] = opened["structuredContent"]["drawing"].clone();
-    let r = call(&mut server, "cad.crs.factors", input);
-    assert_eq!(r["isError"], false, "{r}");
-    assert!(
-        r["structuredContent"]["output"]["points"][0]["undulation"]
-            .as_f64()
-            .is_some(),
-        "{r}"
     );
     assert_eq!(
         std::fs::read_dir(&empty).unwrap().count(),

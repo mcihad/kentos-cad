@@ -1,9 +1,8 @@
 //! Bağlı görünümlerin bağı ve ölçeği (docs/adr/0576 §2): how the other view of a split area follows the active one
-//! (nothing, the centre, the centre with the scale and the twist), the screen scale a view shows as 1:N, and the
-//! time position a view's own moment stands at (§1). The desktop keeps these rules; the cases are
+//! (nothing, the centre, the centre with the scale and the twist), and the screen scale a view shows as 1:N.
+//! The desktop keeps these rules; the cases are
 //! `fixtures/views/v1/links.json` (scripts/fixtures/view_link_cases.py).
 
-use crate::time::{Step, Window, nearest, position};
 use crate::vec2::Vec2;
 
 /// Metres of paper a CSS pixel is at 96 dpi, the status bar's “Ekran 1:N”: the one rule (`crate::scale`).
@@ -63,17 +62,4 @@ pub fn follow(link: Link, active: Frame, other: Frame) -> Frame {
 /// A scale in pixels per metre as 1:N on a 96 dpi screen.
 pub fn screen_scale(scale: f64) -> f64 {
     crate::scale::denominator(scale)
-}
-
-/// The window a view with a time of its own shows (docs/adr/0576 §1): the position of the slider's grid nearest
-/// `moment`, a moment or up to the next position.
-pub fn own_window(anchor: f64, step: Step, last: i64, ranged: bool, moment: f64) -> Window {
-    Window::at(anchor, step, nearest(anchor, step, last, moment), ranged)
-}
-
-/// The position `by` steps from the one nearest `moment`, within the grid: where ◀ and ▶ of a view's own time
-/// take it; its moment.
-pub fn own_step(anchor: f64, step: Step, last: i64, moment: f64, by: i64) -> f64 {
-    let k = (nearest(anchor, step, last, moment) + by).clamp(0, last);
-    position(anchor, step, k)
 }

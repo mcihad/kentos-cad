@@ -38,7 +38,7 @@ pub struct Foot {
 
 /// What material names are compared as: trimmed and folded, so "BETONARME" and "Betonarme" are one material.
 pub fn material_key(name: &str) -> String {
-    crate::ops::geocode::fold::fold(name.trim())
+    crate::text::fold::fold(name.trim())
 }
 
 impl Foot {

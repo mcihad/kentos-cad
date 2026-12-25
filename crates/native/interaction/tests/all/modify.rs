@@ -191,7 +191,7 @@ fn a_selection_moves_by_its_base_and_target_in_one_step() {
     b.click(-24.0, -12.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Taşı: hedef noktayı belirtin ya da @dY,dX yazın [Taşımadan bitir (Enter)]"
+        "Taşı: hedef noktayı belirtin ya da @dX,dY yazın [Taşımadan bitir (Enter)]"
     );
     // The preview: the line's ghost where it would go, dashed, and the line from the base.
     b.move_to(-20.0, -10.0);
@@ -212,7 +212,7 @@ fn a_selection_moves_by_its_base_and_target_in_one_step() {
     assert!(near(line(&b, 1), [[-11.5, -19.25], [4.5, -19.25]]));
     assert_eq!(
         b.said(before),
-        [(Level::Success, "1 nesne taşındı: ΔY 12.500  ΔX -7.250")]
+        [(Level::Success, "1 nesne taşındı: ΔX 12.500  ΔY -7.250")]
     );
     assert_eq!(b.session.tool_id(), "select", "the move leaves");
     assert_eq!(b.selected(), [1], "the selection stays");
@@ -227,7 +227,7 @@ fn copies_are_left_at_every_point_until_enter() {
     b.click(20.0, -8.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Kopyala: kopyanın yerini belirtin ya da @dY,dX yazın [Dizi (A) / Bitir (Enter)]"
+        "Kopyala: kopyanın yerini belirtin ya da @dX,dY yazın [Dizi (A) / Bitir (Enter)]"
     );
     assert_eq!(b.options(), ["A", "Enter"]);
     assert!(b.type_text("@0,4"));
@@ -239,7 +239,7 @@ fn copies_are_left_at_every_point_until_enter() {
     assert_eq!(rel(p.p), [20.0, 0.0], "each copy from the base");
     assert_eq!(
         b.last_text(),
-        Some("1 nesne kopyalandı: ΔY 0.000  ΔX 8.000")
+        Some("1 nesne kopyalandı: ΔX 0.000  ΔY 8.000")
     );
     assert_eq!(b.session.tool_id(), "copy", "still copying");
     b.confirm();
@@ -261,16 +261,16 @@ fn rotate_by_a_typed_angle_or_as_a_copy() {
     b.click(-24.0, -12.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Döndür: açıyı yazın (grad, saat yönünde) ya da bir nokta gösterin [Referans (R) / Kopya (K): kapalı]"
+        "Döndür: açıyı yazın (grad, saat yönü tersine) ya da bir nokta gösterin [Referans (R) / Kopya (K): kapalı]"
     );
     assert!(b.type_text("k"), "Kopya turns on");
     assert!(b.session.prompt().text().ends_with("Kopya (K): açık]"));
-    // A CBS project's turn is grads clockwise (docs/adr/0291): -100g is a quarter turn counter-clockwise.
+    // The drawing's angles are grads: 100g is a quarter turn counter-clockwise.
     let before = b.log.len();
-    assert!(b.type_text("-100"));
+    assert!(b.type_text("100"));
     assert_eq!(
         b.said(before),
-        [(Level::Success, "1 nesne -100.0000g döndürüldü (kopya).")]
+        [(Level::Success, "1 nesne 100.0000g döndürüldü (kopya).")]
     );
     assert_eq!(b.doc.len(), 8, "a copy");
     let Entity::Line(l) = b.newest() else {
@@ -301,8 +301,8 @@ fn rotate_by_a_reference_direction() {
         b.session.prompt().text(),
         "Döndür: yeni doğrultuyu gösterin ya da yeni açıyı yazın [Noktalar (N) / Kopya (K): kapalı]"
     );
-    // A CBS project's direction is a semt (docs/adr/0291): 0 is north.
-    assert!(b.type_text("0"));
+    // Directions are from east in grads: 100 is north.
+    assert!(b.type_text("100"));
     let [a, e] = line(&b, 2);
     assert!((a[0] - 0.0).abs() < 1e-9 && (a[1] - 4.0).abs() < 1e-9);
     assert!(e[0].abs() < 1e-9, "north of the centre: {e:?}");
@@ -404,7 +404,7 @@ fn locked_objects_stay_and_alone_are_refused() {
                 Level::Warn,
                 "1 nesne kilitli katmanda olduğu için atlandı. Değiştirmek için katmanın kilidini Katmanlar panelinden açın."
             ),
-            (Level::Success, "1 nesne kopyalandı: ΔY 0.000  ΔX 4.000"),
+            (Level::Success, "1 nesne kopyalandı: ΔX 0.000  ΔY 4.000"),
         ]
     );
     assert_eq!(b.doc.len(), 8, "only the unlocked one is copied");

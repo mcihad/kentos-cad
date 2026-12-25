@@ -378,7 +378,7 @@ fn a_locked_layer_refuses_in_the_commands_own_words_and_the_tool_stays_at_the_nu
 fn the_elevation_removal_is_named_kotu_kaldir() {
     use crate::catalog::{Item, catalog};
     let labels: Vec<&str> = catalog()
-        .every_tab()
+        .tabs()
         .flat_map(|t| t.panels.iter())
         .flat_map(|p| p.items.iter())
         .filter_map(|i| match i {

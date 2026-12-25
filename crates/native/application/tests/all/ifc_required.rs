@@ -1,4 +1,4 @@
-//! The section building declared whole (docs/adr/8076; plan/ifc-uyum.md IFC-02): its künye with the postal box and its
+//! The section building declared whole (docs/adr/8076): its künye with the postal box and its
 //! use, the parcel's İmar durumu and Vaziyet planı, the author's fire classes and exit roles (`cad.arch.performance`,
 //! docs/adr/8068) and the rooms' finishes. Every mandatory row of the catalog for a class the model writes is then
 //! carried: the required check finds no gap. The storeys' structural slab levels and heights come from their slabs, the

@@ -1,4 +1,4 @@
-//! What a selected associative dimension is bound to (docs/adr/0320 §4, plan/cad.md `CAD-ANNO-04`): for each of its
+//! What a selected associative dimension is bound to (docs/adr/0320 §4): for each of its
 //! live references, the place on the object and the object's edges (the piece's, when the place is inside an
 //! insert), for the drawing to show over the selection. Read from the document; nothing is written.
 

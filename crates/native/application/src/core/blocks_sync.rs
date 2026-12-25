@@ -7,7 +7,7 @@
 //! - a value under a tag no attribute has any more (or named by `removeTags`) is taken off;
 //! - a constant attribute's own value is taken off (the definition's shows);
 //! - a place of an attribute no longer movable is dropped;
-//! - a field's value is filled again (its template with the insert's values, `info_templates`).
+//! - a field's value is filled again (its template with the insert's values, `block_fields`).
 //!
 //! The definition's tags an insert has no value of are reported (`added`): the insert shows their default. Only the
 //! drawing's inserts are synced by default; an insert inside another definition keeps its values. The explicit
@@ -24,9 +24,9 @@ use kentos_commands::{
 };
 use kentos_domain::{Document, Slot};
 
+use crate::block_fields::Field;
 use crate::checks::{Stop, error};
 use crate::codes;
-use crate::info_templates::{CompiledTemplate, compile_template};
 
 /// The inserts' changes and what they did.
 pub(crate) struct Synced {
@@ -41,24 +41,22 @@ pub const SYNC: &str = "Öznitelikleri eşitle";
 pub const FIELDS: &str = "Alanları güncelle";
 pub const PLACE: &str = "Öznitelik konumu";
 
-/// The fields of `attributes` compiled, each with its tag; the first that does not compile refuses (`invalid_field`),
+/// The fields of `attributes` read, each with its tag; the first that does not read refuses (`invalid_field`),
 /// said at `path(i)` (the input's attribute, or the block the input names).
 pub(crate) fn fields_of(
-    doc: &Document,
     attributes: &[AttributeDefinition],
     path: &dyn Fn(usize) -> String,
-) -> Result<Vec<(String, CompiledTemplate)>, Stop> {
-    let unit = crate::expression_unit::reading_unit(doc.settings());
+) -> Result<Vec<(String, Field)>, Stop> {
     let mut out = Vec::new();
     for (i, a) in attributes.iter().enumerate() {
         let Some(text) = &a.options.field else {
             continue;
         };
-        let compiled = compile_template(text, unit).map_err(|why| {
+        let compiled = Field::read(text).map_err(|why| {
             Stop::failed(error(
                 codes::INVALID_FIELD,
                 format!(
-                    "“{}” özniteliğinin alanı okunamadı: {why} Alanı {{ifade}} parçalı bir şablon olarak yazın.",
+                    "“{}” özniteliğinin alanı okunamadı: {why} Alanı {{ETİKET}} parçalı bir şablon olarak yazın.",
                     a.tag
                 ),
                 Some(path(i)),
@@ -93,7 +91,7 @@ pub(crate) fn sync(
         }
     }
     let fields = if fill {
-        fields_of(doc, &next.attributes, &|i| format!("attributes[{i}].field"))?
+        fields_of(&next.attributes, &|i| format!("attributes[{i}].field"))?
     } else {
         Vec::new()
     };
@@ -155,27 +153,15 @@ pub(crate) fn sync(
         fitted.push((Slot(i.base.id), i, changed));
     }
     // Fields, filled with the insert's values as they are now.
-    if !fields.is_empty() && !fitted.is_empty() {
-        let entities: Vec<Entity> = fitted
-            .iter()
-            .map(|(_, i, _)| Entity::Insert(i.clone()))
-            .collect();
-        let shapes: Vec<kentos_geometry_core::entity::Shape> =
-            entities.iter().map(crate::geometry::shape).collect();
-        let list: Vec<&Entity> = entities.iter().collect();
-        let layer_name = |id: &str| {
-            doc.layers()
-                .get(id)
-                .map_or_else(|| id.to_owned(), |n| n.name.clone())
-        };
-        for (tag, template) in &fields {
-            let texts = template.texts(&list, &layer_name, &|k| shapes.get(k), &|_| None);
-            for ((_, i, changed), text) in fitted.iter_mut().zip(texts) {
-                if i.base.attrs.get(tag) != Some(&text) {
-                    i.base.attrs.insert(tag.clone(), text);
-                    *changed = true;
-                    report.fields += 1;
-                }
+    let per_metre = doc.settings().unit().per_metre();
+    for (_, i, changed) in &mut fitted {
+        // Every field reads the insert's values as they were before any of them was filled.
+        let texts: Vec<String> = fields.iter().map(|(_, f)| f.fill(i, per_metre)).collect();
+        for ((tag, _), text) in fields.iter().zip(texts) {
+            if i.base.attrs.get(tag) != Some(&text) {
+                i.base.attrs.insert(tag.clone(), text);
+                *changed = true;
+                report.fields += 1;
             }
         }
     }

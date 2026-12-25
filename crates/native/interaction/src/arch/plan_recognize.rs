@@ -1,4 +1,4 @@
-//! Planı tanı (plan/architecture-advanced.md M48, docs/adr/8048 §4): an office's exploded plan — its walls, doors and
+//! Planı tanı (docs/adr/8048 §4): an office's exploded plan — its walls, doors and
 //! windows come in as lines and arcs — read back as walls and their openings, selection first as the modify tools
 //! (`modify`).
 //!

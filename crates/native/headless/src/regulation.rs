@@ -1,4 +1,4 @@
-//! The national regulation's Python rules in a headless audit (docs/adr/8078; plan/bim-plan.md BIM-13, K10):
+//! The national regulation's Python rules in a headless audit (docs/adr/8078):
 //! `cad.arch.audit` over MCP and Python gives the standards package's findings (catalog/standards/mimari-mevzuat:
 //! PAİY 34/1 and 34/8 by the application date's version) beside the Rust ones, and its rule set, as the desktop's
 //! Denetim tab does. An article moved to Python is never taken from an agent.
@@ -36,8 +36,8 @@ fn asks(input: &Value) -> bool {
 /// The facts the rule reads: the permit's particulars and the building's.
 pub fn facts(doc: &Document) -> Value {
     let mut facts = ProjectAuditFacts::new(0.0, Vec::new(), false)
-        .with_building(kentos_processing::audit_facts::building::measure(doc));
-    if let Some(permit) = kentos_processing::audit_facts::permit::measure(doc) {
+        .with_building(kentos_standards::audit_facts::building::measure(doc));
+    if let Some(permit) = kentos_standards::audit_facts::permit::measure(doc) {
         facts = facts.with_permit(permit);
     }
     serde_json::to_value(facts).unwrap_or(Value::Null)

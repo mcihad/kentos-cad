@@ -4,9 +4,7 @@
 //! `KENTOS_WRITE_SERVICE_RULES=1` writes the words; read the diff before
 //! committing it.
 
-use kentos_contracts::{
-    FeatureFeed, ServiceConnection, ServiceLayer, connections_problem, service::origin_of,
-};
+use kentos_contracts::{FeatureFeed, ServiceConnection, ServiceLayer, connections_problem};
 use serde_json::Value;
 
 const PATH: &str = concat!(
@@ -43,15 +41,6 @@ fn every_case_has_the_contracts_words() {
             } else if got != want {
                 wrong.push(format!("{group}/{}: {got:?} ≠ {want:?}", case["name"]));
             }
-        }
-    }
-    for case in cases["origins"].as_array_mut().expect("a list") {
-        let got = origin_of(case["url"].as_str().expect("an address"));
-        let want = case["origin"].as_str().map(str::to_owned);
-        if write {
-            case["origin"] = got.map_or(Value::Null, Value::String);
-        } else if got != want {
-            wrong.push(format!("origins/{}: {got:?} ≠ {want:?}", case["url"]));
         }
     }
     if write {

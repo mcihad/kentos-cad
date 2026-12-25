@@ -45,7 +45,7 @@ pub struct TemplateMeta {
     pub name: String,
     #[serde(default)]
     pub description: String,
-    /// The gallery's kind filter: “genel”, “kadastro”, “imar”, “teknik”, “mimari”, “tematik”, “atlas”, “rapor” …
+    /// The gallery's kind filter: “genel”, “kadastro”, “imar”, “teknik”, “mimari”, “rapor” …
     #[serde(default)]
     pub category: String,
     #[serde(default)]
@@ -727,14 +727,6 @@ const SYSTEM: &[&str] = &[
     include_str!("../templates/cad-mimari.json"),
     // The Turkish architectural sheet (docs/adr/8037): the MO title block, read from the drawing.
     include_str!("../templates/mimari-ruhsat.json"),
-    include_str!("../templates/aplikasyon-krokisi.json"),
-    include_str!("../templates/ifraz-paftasi.json"),
-    include_str!("../templates/ayirma-capi.json"),
-    include_str!("../templates/imar-plani.json"),
-    include_str!("../templates/gis-tematik.json"),
-    include_str!("../templates/gis-atlas.json"),
-    include_str!("../templates/yol-plan-boykesit.json"),
-    include_str!("../templates/yol-plan-boykesit-kgm.json"),
     include_str!("../templates/baski-kalibrasyonu.json"),
 ];
 
@@ -799,7 +791,7 @@ mod tests {
     fn migration_refuses_what_it_cannot_read() {
         let v = serde_json::json!({ "schema": "kentos.sheet.template/2" });
         assert_eq!(migrate(v).unwrap_err().code, "newer_schema");
-        let v = serde_json::json!({ "schema": "qgis" });
+        let v = serde_json::json!({ "schema": "baska" });
         assert_eq!(migrate(v).unwrap_err().code, "unknown_schema");
         let v = serde_json::json!({ "schema": "kentos.sheet.template/1", "x": 1 });
         assert_eq!(migrate(v.clone()).unwrap(), v);

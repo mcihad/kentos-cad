@@ -11,12 +11,12 @@
   "prefs": { "cursorInput": true },
   "clickTolerance": 0.125,
   "steps": [
-    { "run": "tool.point", "note": "Çizimin standart Nokta katmanı var: Katman (T) (ADR 9364).", "expect": { "tool": "point", "points": 0, "options": ["A", "K", "Z", "T"], "entities": 7 } },
+    { "run": "tool.point", "expect": { "tool": "point", "points": 0, "options": ["Z"], "entities": 7 } },
     { "move": [-23.5, -11.625], "note": "Nokta aracı kenetlenir: 1 numaralı çizginin başlangıcı.", "expect": { "snap": "endpoint" } },
     { "click": [-23.5, -11.625], "note": "Nokta kenet noktasına tam oturur; tek ileti noktanın yankısıdır.", "expect": { "entities": 8, "newest": { "kind": "point", "points": [[-24, -12]] }, "points": 0, "log": "info", "canUndo": true } },
     { "click": [12, -6], "expect": { "entities": 9, "newest": { "kind": "point", "points": [[12, -6]] }, "points": 0, "tool": "point" } },
     { "text": "487003,4419990", "expect": { "dynamicInput": "487003,4419990" } },
-    { "key": "Enter", "note": "Yazılan Y,X koordinatı.", "expect": { "entities": 10, "newest": { "kind": "point", "points": [[3, -10]] }, "dynamicInput": null } },
+    { "key": "Enter", "note": "Yazılan X,Y koordinatı.", "expect": { "entities": 10, "newest": { "kind": "point", "points": [[3, -10]] }, "dynamicInput": null } },
     { "key": "Ctrl+Z", "note": "Ctrl+Z en yeni noktayı geri alır; araç sürer.", "expect": { "entities": 9, "tool": "point", "canRedo": true } },
     { "key": "Enter", "note": "Nokta aracı nokta tutmaz: Enter araçtan çıkar.", "expect": { "tool": "select", "entities": 9 } }
   ]

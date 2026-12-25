@@ -5,35 +5,22 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use crate::{
-    app, blocks_library, dialog_sizes, grids, layout, local_time, program, python, python_setup,
-    recent, recovery, settings, sheets, snapshot, style, usage, windows,
+    app, blocks_library, dialog_sizes, layout, program, python, python_setup, recent, recovery,
+    settings, sheets, snapshot, style, usage, windows,
 };
 
-use kentos_launch::Module;
 use kentos_ui::theme::typography;
 
 /// The exit code of a command line the program could not read.
 const BAD_ARGUMENTS: u8 = 2;
 
-/// The program's entry (docs/adr/0802 §1): by the name it was started under (`args`' first word), a
-/// module's own program (`kentos-mimari`, a link to this one file) or `kentos-cad`, every module.
+/// The program's entry: its own words first (`snapshot`, `kullan`), then `[--eklentisiz] [dosya]` (kentos-launch's
+/// command line). A command line it cannot read is said on stderr, with exit code 2.
 pub fn program_main(args: impl IntoIterator<Item = OsString>) -> ExitCode {
     // The fonts folders' faces, and the operating system's own Arial and Times New Roman, before the first text is
     // laid out (docs/adr/9311, 9313).
     crate::drawing_fonts::load_font_folders();
-    let mut args = args.into_iter();
-    let named = args.next();
-    match named.as_deref().and_then(Module::of_program_name) {
-        Some(module) => module_program(module, args),
-        None => all_in_one(args),
-    }
-}
-
-/// `kentos-cad`: its own words first (`snapshot`, `kullan`), then
-/// `[--modul <id>] [dosya]` (kentos-launch's command line). A command line it
-/// cannot read is said on stderr, with exit code 2.
-pub fn all_in_one(args: impl IntoIterator<Item = OsString>) -> ExitCode {
-    let args: Vec<OsString> = args.into_iter().collect();
+    let args: Vec<OsString> = args.into_iter().skip(1).collect();
     let words = || {
         args.iter()
             .skip(1)
@@ -47,16 +34,7 @@ pub fn all_in_one(args: impl IntoIterator<Item = OsString>) -> ExitCode {
         _ => {}
     }
     match kentos_launch::args::parse(args) {
-        Ok(launch) => run(launch.module, launch.path),
-        Err(why) => refused(&why),
-    }
-}
-
-/// A module's own program (`kentos-mimari [dosya]`, the one file under the module's name): `--modul` may
-/// name only this module, any other is refused with the program to start instead.
-pub fn module_program(module: Module, args: impl IntoIterator<Item = OsString>) -> ExitCode {
-    match program::fixed_launch(module, args) {
-        Ok(path) => run(Some(module), path),
+        Ok(launch) => run(launch.path),
         Err(why) => refused(&why),
     }
 }
@@ -77,9 +55,8 @@ fn refused(why: &str) -> ExitCode {
     ExitCode::from(BAD_ARGUMENTS)
 }
 
-/// The window: `program` the module it works as (none: every module, kentos-cad's
-/// own), `path` the drawing it opens at once.
-fn run(program: Option<Module>, path: Option<PathBuf>) -> ExitCode {
+/// The window; `path` the drawing it opens at once.
+fn run(path: Option<PathBuf>) -> ExitCode {
     // An extension package double-clicked (PY-KEK-15, docs/adr/8057 §3) is not a drawing: its review opens over
     // Eklentiler, nothing is installed until the user says Kur.
     let (path, package) = match path {
@@ -91,18 +68,9 @@ fn run(program: Option<Module>, path: Option<PathBuf>) -> ExitCode {
     // EK-9's form answered by the standards package where a command writes it again (Ruhsat takımı).
     kentos_headless::quality_form::register();
 
-    // Today's midnight for Yeni sürüm oluştur and Sona erdir is the device's (docs/adr/0210 §7).
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs() as i64);
-    kentos_interaction::time_version::LOCAL_OFFSET.store(
-        local_time::Zone::system().offset_at(now),
-        std::sync::atomic::Ordering::Relaxed,
-    );
-
     // One daemon whose windows the app opens (windows/, docs/adr/8060): the main window at once, with the settings it
     // always had, and a window of its own for a dialog taken out of it. A daemon does not end with its last window:
-    // the main window's close ends the program (cloud/leaving.rs).
+    // the main window's close ends the program (leaving.rs).
     let result = iced::daemon(
         // The user's settings file (docs/adr/0023); in memory where no configuration folder is known.
         move || {
@@ -117,11 +85,9 @@ fn run(program: Option<Module>, path: Option<PathBuf>) -> ExitCode {
                     Some(Err(error)) => recovery::Recovery::unavailable(error),
                     None => recovery::Recovery::off(),
                 };
-            let (mut app, task) = app::App::start_in(program, path.clone(), settings, recovery);
+            let (mut app, task) = app::App::start_with(path.clone(), settings, recovery);
             // The sheets' books, by the project's key, beside them (docs/sheet/design.md §10).
             app.sheet_store = sheets::default_store();
-            // The device's NTv2 grids for the projects' datum choices (docs/adr/0168 §4).
-            app.grids.library = grids::Library::device();
             // The user's AI agents, in a file of their own beside the settings, readable by the user alone
             // (docs/adr/8056 §4).
             let own = settings::Settings::config_dir();
@@ -168,8 +134,8 @@ fn run(program: Option<Module>, path: Option<PathBuf>) -> ExitCode {
                 app.cad.blocks_panel.library = blocks_library::Library::open(&folder);
                 // The personal hatch patterns, in the user's folder (docs/adr/9389).
                 app.cad.personal_patterns = kentos_launch::install::user_patterns();
-                // What the modules keep beside them: Malzemeler's library folders (docs/adr/0791).
-                for parts in crate::module_parts::all() {
+                // What the package keeps beside them: Malzemeler's library folders (docs/adr/0791).
+                if let Some(parts) = crate::module_parts::parts() {
                     parts.device(&mut app, &folder);
                 }
                 // The Python tab's unsaved script, kept beside them (docs/adr/0136).
@@ -181,8 +147,7 @@ fn run(program: Option<Module>, path: Option<PathBuf>) -> ExitCode {
             {
                 app.warn(problem);
             }
-            // The layout kept last time (yerlesim.json beside the settings, docs/adr/0115), each program's
-            // own (docs/adr/0802).
+            // The layout kept last time (yerlesim.json beside the settings, docs/adr/0115).
             if let Some(dir) = settings::Settings::config_dir() {
                 if let Some(problem) = app.cad.template_work.templates_panel.open_personal(&dir) {
                     app.warn(problem);
@@ -195,7 +160,7 @@ fn run(program: Option<Module>, path: Option<PathBuf>) -> ExitCode {
                 app.dialog_sizes = dialog_sizes::Keeper::open(&dir);
                 // Which dialogs open in a window of their own, and its size (ayri-pencereler.json, docs/adr/8060).
                 app.windows.memory = windows::Memory::open(&dir);
-                app.layout = layout::Keeper::open_for(&dir, program);
+                app.layout = layout::Keeper::open(&dir);
                 app.apply_layout();
             }
             // Without a drawing named, the start screen (when the preference wants it).
@@ -203,7 +168,7 @@ fn run(program: Option<Module>, path: Option<PathBuf>) -> ExitCode {
                 app.start_at_launch();
             }
             // The main window, opened first: the app's first tasks run once it is there, as with one window.
-            let (main, opened) = iced::window::open(main_window(program));
+            let (main, opened) = iced::window::open(main_window());
             app.windows.set_main(main);
             // The main window's device pixels per logical pixel: the brand's pictures are chosen by it.
             let scale = iced::window::scale_factor(main).map(app::Message::DeviceScale);
@@ -242,7 +207,7 @@ fn run(program: Option<Module>, path: Option<PathBuf>) -> ExitCode {
 const WAITS_FOR_THE_SCREEN: bool = !cfg!(windows);
 
 /// The main window: the program's icon, 1440 × 900, its class to the desktop; a close asks first.
-fn main_window(_program: Option<Module>) -> iced::window::Settings {
+fn main_window() -> iced::window::Settings {
     iced::window::Settings {
         icon: kentos_ui::widget::brand::window_icon(),
         size: iced::Size::new(1440.0, 900.0),
@@ -251,11 +216,10 @@ fn main_window(_program: Option<Module>) -> iced::window::Settings {
         min_size: Some(iced::Size::new(1100.0, 650.0)),
         // A drawing with unsaved changes asks before the window closes.
         exit_on_close_request: false,
-        // Each program is an application of its own to the desktop (docs/adr/0802): its window's class and
-        // Wayland application id is its program's name, as its .desktop file is named (apps/desktop/packaging).
+        // Its window's class and Wayland application id is the program's name, as its .desktop file is named (apps/desktop/packaging).
         #[cfg(target_os = "linux")]
         platform_specific: iced::window::settings::PlatformSpecific {
-            application_id: _program.map_or("kentos-cad", Module::program).to_owned(),
+            application_id: program::PROGRAM.to_owned(),
             ..Default::default()
         },
         ..iced::window::Settings::default()

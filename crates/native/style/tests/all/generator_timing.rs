@@ -1,7 +1,7 @@
 //! ADR 0226 §7's budget for Geometri üretici on a synthetic layer, built as
 //! the desktop builds one (the page's call and the style core's batches,
 //! decoded for the GPU): 10 000 photo points whose symbol has a two-step
-//! generator (a 2 mm buffer, then a slice of their view from Yön) besides its
+//! generator (a 2 mm buffer, then a slice of their view) besides its
 //! dot, against the same points with the dot alone; and 10 000 parcels with
 //! a generator of their centroid's regular hexagon. The cost is the
 //! difference. Prints each time (the fastest of ten, after one to warm up)
@@ -18,7 +18,7 @@ use kentos_geometry_core::Vec2;
 use kentos_geometry_core::store::Store;
 use kentos_native_style::batches::{DecodeOptions, StyledLayer, decode};
 use kentos_native_style::library::StyleLibrary;
-use kentos_native_style::program::{BuildOptions, ReadingUnit, build_layer};
+use kentos_native_style::program::{BuildOptions, build_layer};
 use kentos_native_style::{StylePalette, View};
 use kentos_scene_query::geometry::shape;
 use serde_json::{Value, json};
@@ -26,14 +26,14 @@ use serde_json::{Value, json};
 const X0: f64 = 487_000.0;
 const Y0: f64 = 4_420_000.0;
 
-/// `n` points on a 2 km square, each with its Yön (a fixed walk, no randomness).
+/// `n` points on a 2 km square.
 fn points(n: u32) -> Vec<Entity> {
     let side = f64::from(n).sqrt().ceil() as u32;
     (0..n)
         .map(|i| {
             let (c, r) = (i % side, i / side);
             let e = json!({ "kind": "point", "id": i + 1, "layerId": "k",
-                "attrs": { "Yön": ((i * 37) % 360).to_string() },
+                "attrs": {},
                 "p": { "x": X0 + f64::from(c) * 20.0, "y": Y0 + f64::from(r) * 20.0 } });
             serde_json::from_value(e).expect("a point")
         })
@@ -73,7 +73,6 @@ fn single(symbols: Value) -> LayerStyle {
 
 fn build(entities: &[Entity], store: &Store, style: &LayerStyle) -> StyledLayer {
     let library = StyleLibrary::default();
-    let names = |_: &str| "Katman".to_owned();
     let opts = BuildOptions {
         line_types: None,
         layer_styles: None,
@@ -84,10 +83,7 @@ fn build(entities: &[Entity], store: &Store, style: &LayerStyle) -> StyledLayer 
         screen_widths: false,
         clip: None,
         library: &library,
-        layer_name: &names,
         view: View::default(),
-        frame: None,
-        reading_unit: ReadingUnit::METRE,
     };
     let list: Vec<&Entity> = entities.iter().collect();
     let (_, batches) = build_layer(store, style, &list, &opts).expect("the core builds");
@@ -138,7 +134,7 @@ fn generator_timing() {
         { "id": "g", "type": "geometryGenerator",
           "steps": [
               { "kind": "buffer", "distance": 2 },
-              { "kind": "wedge", "direction": { "expr": "[Yön]", "fallback": 0 }, "width": 60, "radius": 8 }
+              { "kind": "wedge", "direction": 30, "width": 60, "radius": 8 }
           ],
           "symbol": { "type": "fill", "layers": [
               { "id": "f", "type": "simpleFill", "color": "#E5484D40" },

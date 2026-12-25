@@ -92,7 +92,7 @@ impl Panel {
         }
     }
 
-    /// The panels sharing Katmanlar' slot, in their order: Bloklar, Şablonlar, Gezgin and Asistan beside Katmanlar. A panel a module closed comes back to its place in it (module_surfaces.rs).
+    /// The panels sharing Katmanlar' slot, in their order: Bloklar, Şablonlar, Gezgin and Asistan beside Katmanlar.
     pub(crate) const TOP_SLOT: [Panel; 5] = [
         Panel::Layers,
         Panel::Blocks,
@@ -101,16 +101,13 @@ impl Panel {
         Panel::Assistant,
     ];
 
-    /// The dock at start: `program`'s panels (none: kentos-cad's, every one; docs/adr/0802 §5).
-    fn layout(program: Option<kentos_launch::Module>) -> Docks<Panel> {
+    /// The dock at start.
+    fn layout() -> Docks<Panel> {
         let mut docks = Docks::new();
         docks.dock(Panel::Layers, Side::Right);
         // The others of the top slot, Katmanlar in front.
         for panel in &Self::TOP_SLOT[1..] {
-            let panel = *panel;
-            if crate::module_surfaces::shows_panel_in(program, panel) {
-                docks.dock(panel, Side::Right);
-            }
+            docks.dock(*panel, Side::Right);
         }
         docks.update(kentos_ui::widget::docking::Event::Selected(Panel::Layers));
         docks.split(Panel::Properties, Side::Right);
@@ -239,11 +236,6 @@ pub enum Message {
     BottomReset,
     /// Geçmişi temizle (the bottom panel's tab row).
     HistoryCleared,
-    /// The status bar's type of a project not asked its type yet, pressed:
-    /// the question (docs/adr/0622 §1).
-    AskProjectType,
-    /// The status bar's type of a CAD project not asked its work yet, pressed: the question (docs/adr/0801).
-    AskCadWork,
     /// A frame of the status bar's message fading, or the moment it goes (message_log.rs).
     LogFrame,
     /// The bottom panel's log list scrolled: whether new lines follow to its end.
@@ -380,25 +372,14 @@ pub enum Message {
     AppMenu(crate::app_menu::Event),
     /// Başlangıç (start.rs).
     Start(crate::start::Event),
-    /// The interface's look from the Görünüm tab (appearance.rs).
-    /// A layer ticked or unticked on the Çakışma cell's menu (docs/adr/0162 §1).
-    OverlapLayer(String),
-    /// Seçili katmanlarda önle's window closed (overlap_layers_window.rs, GIS-050).
-    OverlapLayersDone,
-    /// Seçili katmanlarda önle from the Çakışma cell's menu: the mode alone, its layers beside it in the menu.
-    OverlapLayersMode,
     /// Sıradakini seç's list: the chip's candidate to choose (docs/adr/0187 §1).
     CycleTo(usize),
     /// The candidate the pointer rests on in that list: highlighted in the drawing.
     CycleHover(Option<kentos_domain::Slot>),
-    /// The status bar's scale selector (screen_scale.rs, docs/adr/0165 §5).
-    ScreenScale(crate::screen_scale::Event),
     /// A notice closed, by its ×, its time or Tümünü kapat (toasts.rs).
     ToastClosed(kentos_ui::widget::toast::Id),
     /// Nokta hesapla: a construction over the running command (point_calc.rs, docs/adr/0083).
     PointCalc(kentos_interaction::point_calc::CalcKind),
-    /// The NTv2 grids the project names, looked for in the device's library (grids.rs).
-    GridsLooked(Vec<crate::grids::Looked>),
     /// A discipline's own messages (docs/adr/8054 §6), handled by its `state.rs`.
     /// A module's own message (docs/adr/9199 §3.4), handled by its parts.
     Module(crate::module_parts::ModuleEvent),
@@ -493,7 +474,7 @@ pub struct App {
     /// Where the windows' sizes are written (docs/adr/0746).
     pub(crate) dialog_sizes: crate::dialog_sizes::Keeper,
     /// The main window and the windows of their own beside it (windows/, docs/adr/8060).
-    pub(crate) windows: crate::windows::Windows,
+    pub windows: crate::windows::Windows,
     pub window_size: iced::Size,
     pub command_input: String,
     pub command_expanded: bool,
@@ -564,8 +545,6 @@ pub struct App {
     pub(crate) view_history: kentos_interaction::ViewHistory,
     /// The Kaydır tool's drag has recorded the view it left (navigation.rs).
     pub(crate) pan_recorded: bool,
-    /// The scale typed in the status bar's scale selector, while it is open (screen_scale.rs).
-    pub(crate) scale_field: Option<String>,
     /// The time the wheel's passes are told by: the clock's, unless a test sets it (navigation.rs).
     pub(crate) view_clock: Option<std::time::Duration>,
     /// The object whose rollover card shows (hover_card.rs).
@@ -574,9 +553,6 @@ pub struct App {
     pub hover_seen: u64,
     /// Nesne izleme: the points acquired by resting on a snap and the cursor's lock (tracking.rs, docs/adr/0085).
     pub tracking: kentos_interaction::object_tracking::ObjectTracking,
-    /// Seçili katmanlarda önle's layers, by id (docs/adr/0162 §1): the
-    /// session's, not a setting; the tools see them in their context.
-    pub(crate) overlap_layers: Vec<String>,
     /// The last write the bonds refused (docs/adr/0790 §2): its card over the drawing offers the way through.
     pub(crate) bonds_refused: Option<kentos_commands::CommandError>,
     /// The last call that asked about vertices with Zs and vertices without in one object (docs/adr/9407 §4): its card
@@ -631,8 +607,6 @@ pub struct App {
     pub(crate) window_pick: Option<(Dialog, Vec<kentos_domain::Slot>)>,
     /// Genel bakış and Büyüteç's session state (navigation_cards.rs, docs/adr/0181).
     pub(crate) navigation: crate::navigation_cards::Navigation,
-    /// The mode the Çakışma cell's click turns on again: the last that avoided overlap.
-    pub(crate) overlap_last: kentos_interaction::Overlap,
     /// The command the tracking points belong to, and the last rest whose wait began.
     pub(crate) tracking_tool: &'static str,
     pub(crate) tracking_waited: u64,
@@ -699,12 +673,6 @@ pub struct App {
     pub fullscreen: bool,
     /// The side panels' layout while F4 hides them, put back as it was.
     pub hidden_docks: Option<Docks<Panel>>,
-    /// The panels closed because the active module does not show them (module_surfaces.rs, docs/adr/9195 §2): they
-    /// come back where they were with a project whose module shows them. One the user closed is not here.
-    pub(crate) surface_closed: Vec<Panel>,
-    /// The active module the surfaces were last kept for (module_surfaces.rs): when it changes, the layout's kept
-    /// bottom tab and panel in front come back if this module shows them. None before the first keeping.
-    pub(crate) surfaces_of: Option<Option<kentos_launch::Module>>,
     // Sheet layouts (sheets.rs, docs/sheet/design.md §11).
     pub sheets: kentos_sheet_ui::Designer,
     /// The contextual Pafta tab is open (a sheet is in front).
@@ -725,16 +693,9 @@ pub struct App {
     pub(crate) sheet_data_key: Option<u64>,
     /// The window's notices in its corner (toasts.rs): a save that closed its window, a copy.
     pub toasts: kentos_ui::widget::Toasts<Message>,
-    /// The module this program works as (docs/adr/0801): KentOS Mimari, Harita or GIS; none in kentos-cad, every
-    /// module at once.
-    pub program: Option<kentos_launch::Module>,
-    /// Starts the program a file belongs to (program.rs); a test puts one of its own here.
-    pub hand_over: fn(kentos_launch::Module, &std::path::Path) -> Result<String, String>,
-    /// Etkin kat (active_level.rs, docs/adr/0715): the level drawn on, every module's that has levels.
+    /// Etkin kat (active_level.rs, docs/adr/0715): the level drawn on.
     pub active_level: crate::active_level::Chosen,
-    /// The device's NTv2 grid library and the grids looked for (grids.rs, docs/adr/0168 §4).
-    pub grids: crate::grids::Grids,
-    /// The modules' own state, each as its module keeps it (docs/adr/9199 §3.4; map/state.rs `MapState`).
+    /// The modules' own state, as the package keeps it (docs/adr/9199 §3.4).
     pub modules: crate::module_parts::ModuleStates,
     /// The states of the shell's own windows (dialogs.rs), each as its window keeps it.
     pub dialogs: crate::dialogs::DialogStates,
@@ -743,23 +704,14 @@ pub struct App {
 }
 
 impl App {
+    /// The window's title: “KentOS Mimari — Konut.kcad”.
     pub fn title(&self) -> String {
-        // A module's program says its own name first (docs/adr/0801): “KentOS Mimari — Konut.kcad”.
-        if let Some(program) = self.program {
-            let Some(doc) = &self.document else {
-                return program.title().to_owned();
-            };
-            let dot = if doc.dirty() { " •" } else { "" };
-            return format!("{} — {}{dot}", program.title(), doc.display_name());
-        }
-        match &self.document {
-            Some(doc) => format!(
-                "{}{} — KentOS CAD",
-                doc.display_name(),
-                if doc.dirty() { " •" } else { "" }
-            ),
-            None => "KentOS CAD".to_owned(),
-        }
+        let title = crate::program::TITLE;
+        let Some(doc) = &self.document else {
+            return title.to_owned();
+        };
+        let dot = if doc.dirty() { " •" } else { "" };
+        format!("{title} — {}{dot}", doc.display_name())
     }
 
     /// How the open drawing's numbers read (its units and its type's axes);

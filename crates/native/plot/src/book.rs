@@ -83,7 +83,6 @@ pub fn base_inputs(doc: &Document, user: &str, date: &str) -> RenderInputs {
     let settings = doc.settings();
     let name = crs_name(settings);
     let facts = kentos_project::facts::coordinate_facts(settings);
-    let survey = kentos_project::survey_facts::survey_facts(settings);
     RenderInputs {
         mode: RenderMode::Export,
         named_views: settings.drawn_views(),
@@ -99,10 +98,6 @@ pub fn base_inputs(doc: &Document, user: &str, date: &str) -> RenderInputs {
             second_crs: facts.second,
             epsg: facts.epsg,
             epoch: facts.epoch,
-            position_accuracy: survey.position,
-            height_accuracy: survey.height,
-            network_adjustment: survey.network,
-            survey_quality: survey.note,
             // The drawing's own variables, read after the book's (docs/adr/0214 §2.3), and what the drawing says of
             // itself for a title block (docs/adr/8037).
             variables: crate::inputs::drawing_variables(doc),
@@ -153,83 +148,44 @@ type ScaledKey = (
     Option<(String, bool)>,
     Option<kentos_commands::WallDetail>,
     Vec<kentos_commands::OptionChoice>,
-    // The map's content turn (docs/adr/0982: a road's texts read left to right on it).
-    kentos_sheet::units::Mdeg,
-    // A road's map: its centre and size, which keep the curves' data inside it (docs/adr/0984).
-    Option<(u64, u64, i32, i32)>,
     // A map showing a phase other than the drawing's (docs/adr/8039 §2): its walls joined and cut as it stands; the
     // view's name.
     Option<&'static str>,
 );
 
-/// Draws the maps of a book's pages as vectors (the book PDF's and the atlas's): each map of a display
+/// Draws the maps of a book's pages as vectors (the book PDF's): each map of a display
 /// list its content at its scale, what could not be said told in `finish`.
 pub(crate) struct MapDrawer<'a> {
     doc: &'a Document,
     spatial: &'a Spatial,
     library: &'a StyleLibrary,
-    /// The moment the temporal layers show at (docs/adr/0534 §3); none: no time cut.
-    window: Option<kentos_geometry_core::time::Window>,
     /// The drawing as the maps at a scale draw it (docs/adr/0323 §2): a copy per scale where an annotative
     /// object draws otherwise there; per scale and level where the level's plan shows the stairs under it from above
     /// (docs/adr/0724 §4).
     annotative: bool,
-    /// A road project with alignments (docs/adr/0982): every map draws a copy with them.
-    axes: bool,
     scaled: std::collections::HashMap<ScaledKey, Option<(Document, Spatial)>>,
     pub(crate) notes: Vec<String>,
     errors: Vec<String>,
     pub(crate) drawing: Option<String>,
     pub(crate) raster_only: bool,
     pub(crate) sources: Option<std::sync::Arc<crate::source_images::SourceImages>>,
-    /// The paper's system when it is not the project's (docs/adr/0638 §1): the maps' ground is in it.
-    pub(crate) map: Option<&'static kentos_geometry_core::crs::map::MapProjection>,
     /// Inspect the exact prepared source without producing any map pixels.
     line_type_check: Option<Result<Vec<String>, String>>,
 }
 
-/// The rows round each bound layer's part, given to `spatial` as obstacle-only neighbours (docs/adr/0636 §2): the
-/// labels near a part's edge sit in the book's PDF as on the screen. What could not be read, in words.
-pub fn with_bands(doc: &Document, spatial: &mut Spatial) -> Vec<String> {
-    let mut notes = Vec::new();
-    for link in doc.settings().sources.iter().filter(|l| l.extent.is_some()) {
-        let Some((_, rows)) = kentos_native_application::sources::band_objects(doc, link) else {
-            continue;
-        };
-        match rows {
-            Ok(ghosts) => spatial.set_ghosts(&link.layer, ghosts),
-            Err(why) => notes.push(format!(
-                "{}: parçanın çevresindeki komşular okunamadı ({why}); etiketler yalnız parçanın nesnelerine göre yerleşti.",
-                doc.layers()
-                    .get(&link.layer)
-                    .map_or(link.layer.as_str(), |n| n.name.as_str())
-            )),
-        }
-    }
-    notes
-}
-
 impl<'a> MapDrawer<'a> {
-    pub(crate) fn new(
-        doc: &'a Document,
-        spatial: &'a Spatial,
-        library: &'a StyleLibrary,
-        window: Option<kentos_geometry_core::time::Window>,
-    ) -> Self {
+    pub(crate) fn new(doc: &'a Document, spatial: &'a Spatial, library: &'a StyleLibrary) -> Self {
         Self {
             doc,
             spatial,
             library,
-            window,
             annotative: doc.has_annotative(),
-            axes: has_axes(doc),
             scaled: std::collections::HashMap::new(),
             notes: Vec::new(),
             errors: Vec::new(),
             drawing: None,
             raster_only: false,
             sources: None,
-            map: None,
             line_type_check: None,
         }
     }
@@ -283,23 +239,12 @@ impl<'a> MapDrawer<'a> {
             m.wall_detail,
             // A linked view's design options (docs/adr/0788 §3): their walls join, the primaries' do not.
             m.options.to_vec(),
-            // A road project's alignments, drawn for the map's paper turn (docs/adr/0982).
-            m.view.rotation,
-            self.axes.then(|| {
-                (
-                    center.x.to_bits(),
-                    center.y.to_bits(),
-                    m.clip.width,
-                    m.clip.height,
-                )
-            }),
             phased.map(kentos_contracts::PhaseView::name),
         );
         // Walls at a detail other than the drawing's (docs/adr/0339 §4) want a copy of their own too.
         let walls = Spatial::walls_differ_with(doc, at, m.wall_detail);
         let options = !m.options.is_empty();
-        let axes = self.axes;
-        let copied = walls || axes || upper.is_some() || options || phased.is_some();
+        let copied = walls || upper.is_some() || options || phased.is_some();
         if (self.annotative || copied) && !self.scaled.contains_key(&key) {
             let copy = self
                 .annotative
@@ -309,25 +254,7 @@ impl<'a> MapDrawer<'a> {
                 .map(|copy| match phased {
                     Some(view) => copy.with_phase_view(view),
                     None => copy,
-                })
-                // A road project's alignments on a layer of their own (docs/adr/0982): the model has no object for them.
-                .map(|copy| {
-                    if !axes {
-                        return copy;
-                    }
-                    let turn = f64::from(m.view.rotation) / 1000.0;
-                    with_axes(
-                        copy,
-                        annotation,
-                        turn,
-                        [center.x, center.y],
-                        m.clip.width,
-                        m.clip.height,
-                        at,
-                    )
                 });
-            let window = self.window;
-            let main = self.spatial;
             let copy = copy.map(|copy| {
                 let mut spatial = Spatial::new();
                 spatial.ignore_object_isolation();
@@ -338,16 +265,6 @@ impl<'a> MapDrawer<'a> {
                 if let Some(l) = upper {
                     spatial.set_level_view(&copy, crate::layers::level_view(l), Some(l.id.clone()));
                 }
-                spatial.set_time_window(window);
-                // The bands' rows hold room in the copy too (docs/adr/0636 §2).
-                for link in copy
-                    .settings()
-                    .sources
-                    .iter()
-                    .filter(|l| l.extent.is_some())
-                {
-                    spatial.set_ghosts(&link.layer, main.ghosts_of(&link.layer));
-                }
                 (copy, spatial)
             });
             self.scaled.insert(key.clone(), copy);
@@ -356,7 +273,6 @@ impl<'a> MapDrawer<'a> {
         let src = match self.scaled.get(&key) {
             Some(Some((copy, spatial))) => {
                 own = MapSource {
-                    map: self.map,
                     level: m.level.as_ref(),
                     phase: m.phase,
                     ceiling: m.ceiling,
@@ -372,7 +288,6 @@ impl<'a> MapDrawer<'a> {
                 &own
             }
             _ => &MapSource {
-                map: self.map,
                 level: m.level.as_ref(),
                 phase: m.phase,
                 ceiling: m.ceiling,
@@ -394,23 +309,7 @@ impl<'a> MapDrawer<'a> {
             Some(Some((_, spatial))) => spatial,
             _ => self.spatial,
         };
-        // On paper of another system the texts are laid out in the project's and moved there (docs/adr/0638 §1).
-        let labels = match self.map {
-            None => crate::labels::map_labels(src.doc, label_spatial, m),
-            Some(map) => crate::labels::labels_in_view(
-                src.doc,
-                label_spatial,
-                &m.view,
-                &m.layers,
-                &m.layer_overrides,
-                m.level.as_ref(),
-                (m.phase, &m.hidden, &m.pens, m.mono, &m.options, m.ceiling),
-                crate::maps::project_box(Some(map), extent),
-            )
-            .into_iter()
-            .filter_map(|l| crate::labels::moved(l, map))
-            .collect(),
-        };
+        let labels = crate::labels::map_labels(src.doc, label_spatial, m);
         let vector = if self.raster_only {
             Err(Vec::new())
         } else {
@@ -625,7 +524,6 @@ pub(crate) fn prepare_captured(
     let mut spatial = Spatial::new();
     spatial.ignore_object_isolation();
     spatial.reload(doc);
-    let band_notes = with_bands(doc, &mut spatial);
     let library = library_of(doc);
     let mut render = base_inputs(doc, user, date);
     for id in &chosen {
@@ -660,13 +558,11 @@ pub(crate) fn prepare_captured(
         render.tables.extend(data.tables);
         render.coordinates.extend(data.coordinates);
         render.legends.extend(data.legends);
-        render.map_surveys.extend(data.surveys);
     }
     if chosen.is_empty() {
         return Err(PlotError::new("no_sheets", "Pafta kitabında pafta yok."));
     }
-    let mut drawer = MapDrawer::new(doc, &spatial, &library, None);
-    drawer.notes.extend(band_notes);
+    let mut drawer = MapDrawer::new(doc, &spatial, &library);
     drawer.raster_only = raster_only;
     drawer.drawing = drawing.map(str::to_owned);
     drawer.sources = sources.clone();
@@ -715,7 +611,6 @@ pub(crate) fn prepare_captured(
         assets,
         maps,
         crs: pdf_crs(srid),
-        atlas: None,
         keywords: None,
     };
     let options = PdfOptions {
@@ -742,43 +637,6 @@ pub fn current_user() -> String {
     std::env::var("USER")
         .or_else(|_| std::env::var("USERNAME"))
         .unwrap_or_default()
-}
-
-/// Whether the drawing has a road project's alignments to show on its maps (docs/adr/0982). A build without road
-/// design shows none (docs/adr/8054 §11).
-#[cfg(feature = "mod-road")]
-fn has_axes(doc: &Document) -> bool {
-    kentos_native_application::road_plan_axes::has_axes(doc)
-}
-
-#[cfg(not(feature = "mod-road"))]
-fn has_axes(_: &Document) -> bool {
-    false
-}
-
-/// `copy` with the road project's alignments on a layer of their own, for a map at `center`, `width_um` × `height_um`
-/// on paper at `at`, turned `turn` (docs/adr/0982): the model has no object for them. `copy` as it was when they do
-/// not draw.
-#[cfg(feature = "mod-road")]
-fn with_axes(
-    copy: Document,
-    annotation: f64,
-    turn: f64,
-    center: [f64; 2],
-    width_um: i32,
-    height_um: i32,
-    at: f64,
-) -> Document {
-    let kept = copy.reading_copy();
-    let room =
-        kentos_native_application::road_plan_axes::Room::of_map(center, width_um, height_um, at);
-    kentos_native_application::road_plan_axes::with_axes_on(copy, annotation, turn, Some(room))
-        .unwrap_or(kept)
-}
-
-#[cfg(not(feature = "mod-road"))]
-fn with_axes(copy: Document, _: f64, _: f64, _: [f64; 2], _: i32, _: i32, _: f64) -> Document {
-    copy
 }
 
 #[cfg(test)]
@@ -831,7 +689,7 @@ mod phase_tests {
             "the drawing: Mevcut durum"
         );
         let library = library_of(&doc);
-        let mut maps = MapDrawer::new(&doc, &spatial, &library, None);
+        let mut maps = MapDrawer::new(&doc, &spatial, &library);
         let map = |phase: Option<&str>| -> kentos_sheet::display::MapPrim {
             let mut m = serde_json::json!({
                 "item": "m1",
@@ -917,7 +775,7 @@ mod phase_tests {
         let doc = Document::from_snapshot_v2(serde_json::from_value(snapshot).unwrap()).unwrap();
         let spatial = Spatial::of(&doc);
         let library = library_of(&doc);
-        let mut maps = MapDrawer::new(&doc, &spatial, &library, None);
+        let mut maps = MapDrawer::new(&doc, &spatial, &library);
         let book = SheetBook::default();
         // The layers a map of `phase` draws something on.
         let mut drawn = |phase: Option<&str>| -> Vec<String> {

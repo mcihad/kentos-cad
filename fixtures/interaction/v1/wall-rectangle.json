@@ -5,7 +5,7 @@
   "title": "Dikdörtgen duvar: iç net boyutlar, komut planı, tek geri alma, dış ölçü ve eksik taslağı yazmadan bitirme",
   "source": "plan/architecture.md ARCH-DRAW-01",
   "covers": ["ARCH-DRAW-01"],
-  "document": "empty.kcad",
+  "document": "empty-walls.kcad",
   "view": { "center": [487000, 4420000], "metresPerPixel": 0.02 },
   "draft": { "snap": false, "grid": false, "ortho": false, "polar": false, "tracking": false },
   "prefs": { "cursorInput": true },

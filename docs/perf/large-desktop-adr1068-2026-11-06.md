@@ -1,6 +1,6 @@
 # Büyük karma 2B çizim: tekerlek dönerken ölçeklenen resim (6 Kasım 2026)
 
-`plan/cad-advanced.md` CAD-ADV-19, [ADR 1068](../adr/1068-zoomed-picture-while-the-wheel-turns.md). Ölçüm düzeni ve veri seti ADR
+`plan/cad-advanced.md` CAD-ADV-19, [ADR 1068](../adr/render.md). Ölçüm düzeni ve veri seti ADR
 1062'ninkidir. Ham veri: [önce](large-desktop-adr1067-sonra-2026-11-06.json) (ADR 1067'nin “sonra”sı, `483a4cc09` dalının
 ikilisi), [sonra](large-desktop-adr1068-sonra-2026-11-06.json) (bu dalın ikilisi, `a2f6c8646` üstünde), aynı ikiliyle iki
 tekrar: [1](large-desktop-adr1068-tekrar1-2026-11-06.json), [2](large-desktop-adr1068-tekrar2-2026-11-06.json). Tablolar

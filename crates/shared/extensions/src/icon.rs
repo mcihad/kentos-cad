@@ -1,4 +1,4 @@
-//! A package's icons (plan/eklenti.md §3.1): the 20×20 line-icon subset the desktop draws (kentos_ui's `icon::svg`):
+//! A package's icons: the 20×20 line-icon subset the desktop draws (kentos_ui's `icon::svg`):
 //! `viewBox="0 0 20 20"`; `path`, `rect`, `circle` and `ellipse` with the attributes it reads. The desktop leaves out
 //! what it cannot read, so an icon that draws partly would pass unnoticed: anything else is refused here.
 //!

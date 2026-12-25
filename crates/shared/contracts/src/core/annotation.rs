@@ -8,8 +8,6 @@
 //! `follow_dimension_style`).
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 use crate::{DrawingFont, DrawingUnit, LineType, width_factor_ok};
 
@@ -44,38 +42,31 @@ pub const STANDARD_STYLE: &str = "Standart";
 /// degrees; without one it is drawn as texts always were, in the project's
 /// typeface (docs/adr/0055), and has no bold, italic or slant.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct TextFace {
     /// The project's text style it follows, by its id; absent: Standart.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub text_style: Option<String>,
     /// Its typeface; absent: the project's, in the look of docs/adr/0055.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub font: Option<DrawingFont>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub bold: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub italic: bool,
     /// How far its letters lean, degrees, positive with their tops to the
     /// right; within ±`MAX_OBLIQUE`, never 0 (upright is the field's absence).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(range(min = -85.0, max = 85.0)))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "deg")))]
     pub oblique: Option<f64>,
     /// The fields set apart from its style by hand (docs/adr/0322 §5), by name (`TEXT_OVERRIDES`), as a dimension's.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<String>>", optional))]
     pub overrides: Vec<String>,
 }
 
-// The default on most texts (`Lean`, plan/render.md RM-19).
+// The default on most texts (`Lean`).
 crate::lean_default!(TextFace);
 
 /// A dimension's fields a style sets, by their names on the wire (docs/adr/0322 §5): its look's and its height.
@@ -278,7 +269,6 @@ impl TextFace {
 /// A dimension's arrowheads other than the oblique tick, which is no value but
 /// the field's absence (docs/adr/0183 §3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum DimensionArrow {
@@ -319,7 +309,6 @@ impl DimensionArrow {
 
 /// Where a dimension's value stands other than over its line (docs/adr/0183 §3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum DimensionTextPlace {
@@ -332,105 +321,83 @@ pub enum DimensionTextPlace {
 /// value stands and how the value is written. All absent: the look dimensions
 /// always had, the value in the project's unit and decimals.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct DimensionLook {
     /// The project's dimension style it follows, by its id; absent: Standart.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub dim_style: Option<String>,
     /// Its arrowheads; absent: oblique ticks.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub arrow: Option<DimensionArrow>,
     /// The arrowhead's (or tick's) length; absent: `DEFAULT_TICK` for ticks,
     /// `DEFAULT_ARROW` for the others.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub arrow_size: Option<f64>,
     /// The extension lines' gap from the measured points; absent: `DEFAULT_EXT_OFFSET`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub ext_offset: Option<f64>,
     /// How far the extension lines pass the dimension line; absent: `DEFAULT_EXT_BEYOND`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub ext_beyond: Option<f64>,
     /// The value's baseline over the dimension line; absent: `DEFAULT_TEXT_GAP`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub text_gap: Option<f64>,
     /// Where the value stands; absent: over the line.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub text_place: Option<DimensionTextPlace>,
     /// A length's, a coordinate's or a slope's decimals; absent: the
     /// project's length decimals (a slope's 2). Angles keep the project's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(range(max = 8)))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub decimals: Option<u32>,
     /// The unit lengths and coordinates are written in; absent: the project's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub unit: Option<DrawingUnit>,
     /// Written before the value (and its kind's own prefix).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub prefix: Option<String>,
     /// Written after the value.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub suffix: Option<String>,
     /// The value's typeface; absent: the project's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub font: Option<DrawingFont>,
     /// The dimension line's and its arrowheads' colour, `#RRGGBB`; absent:
     /// the object's (docs/adr/0205 §6).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub dim_line_color: Option<String>,
     /// The dimension line's weight, paper mm as an object's; absent: a hairline.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "paper-mm")))]
     pub dim_line_weight: Option<f64>,
     /// The dimension line's type; absent: continuous.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub dim_line_type: Option<LineType>,
     /// The extension lines' colour; absent: the object's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub ext_color: Option<String>,
     /// The extension lines' weight, paper mm; absent: a hairline.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "paper-mm")))]
     pub ext_weight: Option<f64>,
     /// The extension lines' type; absent: continuous.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub ext_line_type: Option<LineType>,
     /// The value's colour; absent: the object's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub text_color: Option<String>,
     /// Where the value goes when it does not fit and how it is written (docs/adr/0321 §1, §2).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub options: Option<Box<crate::DimensionOptions>>,
     /// The fields set apart from its style by hand (docs/adr/0322 §5), by name (`DIMENSION_OVERRIDES`): they keep
     /// their value when the style changes. Empty: each field follows while it holds the style's old value.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<String>>", optional))]
     pub overrides: Vec<String>,
 }
 

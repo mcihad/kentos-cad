@@ -1,6 +1,6 @@
 [package]
 name = "kentos-style-core"
-description = "The KentOS style engine's core: the style compiler (symbols on geometry, renderers, a layer's GPU batches), shared by the desktop and the server; the expression language comes from kentos-expression"
+description = "The KentOS style engine's core: the style compiler (symbols on geometry, a layer's GPU batches)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -14,8 +14,8 @@ publish.workspace = true
 # The numeric base (docs/adr/9403): correctly rounded functions, the same on every platform.
 kentos-num = { path = "../num" }
 kentos-geometry-core = { path = "../geometry-core" }
-# The expression language (docs/adr/0100), re-exported as `expr` and `js`.
-kentos-expression = { path = "../expression" }
+# What a symbol of an older file writes over attributes, read as one value; numbers' texts.
+kentos-formula = { path = "../formula" }
 
 [dev-dependencies]
 serde_json = { workspace = true }

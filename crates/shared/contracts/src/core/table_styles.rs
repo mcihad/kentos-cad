@@ -3,7 +3,7 @@
 //! expression language, the layer's fields by name), where it paints (the whole row, or one field's
 //! cell), and what it gives: a background colour, a text colour, bold. The first rule that holds
 //! gives each of them for a cell; a field's rules come before the row's. The rules here are the
-//! readers', the command's and the server's; whether a condition compiles and a field exists is the
+//! readers' and the command's; whether a condition compiles and a field exists is the
 //! command's.
 
 use serde::{Deserialize, Serialize};

@@ -17,7 +17,7 @@ fn call(server: &mut Server, name: &str, args: Value) -> Value {
 #[test]
 fn opening_jamb_dimension_plan_follow_history_and_file_use_the_same_agent_commands() {
     let mut s = Server::new();
-    let new = call(&mut s, "drawing.new", json!({"workspace":"cad"}));
+    let new = call(&mut s, "drawing.new", json!({}));
     let drawing = new["structuredContent"]["drawing"].clone();
     let layer = new["structuredContent"]["summary"]["activeLayer"].clone();
     let wall = call(
@@ -159,7 +159,7 @@ fn precision_placement_is_discoverable_and_an_agent_gets_the_same_geometry_and_a
         .unwrap();
     let fields = &tool["inputSchema"]["$defs"]["NewOpening"]["properties"];
     assert!(fields["span"].is_object() && fields["distanceReference"].is_object());
-    let d = call(&mut s, "drawing.new", json!({"workspace":"cad"}));
+    let d = call(&mut s, "drawing.new", json!({}));
     let drawing = d["structuredContent"]["drawing"].clone();
     let layer = d["structuredContent"]["summary"]["activeLayer"].clone();
     let wall = call(

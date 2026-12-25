@@ -1,6 +1,6 @@
-//! What an agent is given of a drawing (docs/adr/0738 §1). A field a form keeps out of examples (`redact`,
-//! docs/adr/0443 §2) or a layer marks `withheld` (docs/adr/0638 §5) is read on screen and written by the
-//! drawing's owner; no answer to an agent (MCP, the desktop's agents' link) carries its values. The owner's own
+//! What an agent is given of a drawing (docs/adr/0738 §1). A field a layer marks `withheld` (docs/adr/0638 §5) is read
+//! on screen and written by the drawing's owner; no answer to an agent (MCP, the desktop's agents' link) carries its
+//! values. The owner's own
 //! Python reads the drawing whole: the drawing is theirs (docs/adr/0550 §3).
 //!
 //! An answer is cut where its shapes hold a field's value: an attribute map (`attrs`, `values`) under the field's
@@ -8,7 +8,8 @@
 //! statistic of the field. A value of a hidden field quoted in a text (“…”) is written as hidden too: a rule's
 //! words name the value they refuse. A drawing's text or table holds what it writes as words (an alanlı yazı, a
 //! schedule's cell, a label written as text): a hidden value in its `text` or `cells` is hidden wherever it stands as
-//! whole words (`kentos_domain::hide_words`, docs/adr/0743 §5). The command history's rule writes the journal's inputs
+//! whole words (`kentos_domain::hide_words`, docs/adr/0743 §5); so is one in an extraction's rows, which the owner's
+//! saved recipe reads without the call naming the field (docs/adr/1030). The command history's rule writes the journal's inputs
 //! (docs/adr/0443 §2).
 //! What is cut is written [`HIDDEN`]; the summary names the hidden fields.
 //!
@@ -122,7 +123,10 @@ impl Veil {
                 let step_values = k == "values" && map.contains_key("tool");
                 let given =
                     k == "value" && map.get("kind").and_then(Value::as_str) == Some("value");
-                let inner = if step_values || given {
+                // An extraction's column says what it reads under `value` (`{"of": "attribute", "tag": …}`,
+                // docs/adr/1030 §4): read, not written.
+                let column = k == "value" && item.get("of").is_some_and(Value::is_string);
+                let inner = if step_values || given || column {
                     content
                 } else {
                     content || WRITTEN.contains(&k.as_str()) || NAMING.contains(&k.as_str())
@@ -143,41 +147,16 @@ impl Veil {
         if let Some(n) = self.names.iter().find(|n| *n == s) {
             return Some(n.clone());
         }
-        if s.contains('{')
-            && let Some(n) = self
-                .names
-                .iter()
-                .find(|n| kentos_expression::editor::template_names_field(s, n))
-        {
-            return Some(n.clone());
-        }
-        let fields = kentos_expression::editor::fields_of(s);
-        self.names.iter().find(|n| fields.contains(n)).cloned()
-    }
-
-    /// The hidden field `text` reads: it is the field's name, an expression or a template that reads it (an
-    /// İşlemler tool's expression parameter, docs/adr/8057 §108).
-    pub fn read_by(&self, text: &str) -> Option<String> {
-        self.named_by(text)
-    }
-
-    /// The hidden field among `names`, written with commas between them (an İşlemler tool's field parameter).
-    pub fn among(&self, names: &str) -> Option<String> {
-        names
-            .split(',')
-            .map(str::trim)
-            .find(|n| self.hides(n))
-            .map(str::to_owned)
+        let fields = names::named(s);
+        self.names
+            .iter()
+            .find(|n| fields.contains(n.as_str()))
+            .cloned()
     }
 
     /// An agent's call refused because it names a hidden field ([`Veil::named_in`]), as the protocol answers.
     pub fn refusal(&self, input: &Value) -> Option<kentos_commands::CommandError> {
         let (at, field) = self.named_in(input)?;
-        Some(self.refusal_at(&at, &field))
-    }
-
-    /// The refusal of a call that names hidden `field` at `at` (a place in its input, `a.b[2]`).
-    pub fn refusal_at(&self, at: &str, field: &str) -> kentos_commands::CommandError {
         let message = if self.everything {
             format!(
                 "Bu ajana öznitelik değerleri gönderilmiyor (kullanıcının ya da kurumun seçimi): “{field}” alanıyla \
@@ -189,7 +168,7 @@ impl Veil {
                  sahibinindir. Çağrıyı bu alanı anmadan yeniden yapın."
             )
         };
-        kentos_commands::CommandError {
+        Some(kentos_commands::CommandError {
             code: kentos_commands::codes::HIDDEN_FIELD.into(),
             message,
             path: Some(if at.is_empty() {
@@ -198,7 +177,7 @@ impl Veil {
                 format!("input.{at}")
             }),
             ..kentos_commands::CommandError::default()
-        }
+        })
     }
 
     /// `answer` as an agent may read it.
@@ -314,13 +293,22 @@ impl Veil {
             map.get("kind").and_then(Value::as_str),
             Some("text" | "table")
         );
+        // An extraction's row: its key is its word cells joined; its join says the keys it did not find.
+        let row = map.contains_key("cells");
         map.into_iter()
             .map(|(k, v)| {
                 let v = match v {
                     Value::Object(attrs) if k == "attrs" || k == "values" => {
                         Value::Object(self.cut_attrs(attrs))
                     }
-                    words if writes_words && (k == "text" || k == "cells") => self.cut_words(words),
+                    words
+                        if k == "cells"
+                            || k == "unmatched"
+                            || (row && k == "key")
+                            || (writes_words && k == "text") =>
+                    {
+                        self.cut_words(words)
+                    }
                     other => self.cut_as(other, STRUCTURAL.contains(&k.as_str())),
                 };
                 (k, v)
@@ -406,7 +394,6 @@ fn hide(map: &mut Map<String, Value>, key: &str) {
 }
 
 mod every;
-#[cfg(feature = "mod-gis")]
-pub(crate) mod reads;
+mod names;
 #[cfg(test)]
 mod tests;

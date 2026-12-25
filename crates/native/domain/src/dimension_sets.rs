@@ -16,7 +16,7 @@ use kentos_geometry_core::ops::dimension_set as core;
 use kentos_geometry_core::ops::subref::{Place, point};
 use kentos_geometry_core::vec2::Vec2 as CoreVec2;
 
-use crate::document::{Document, ObjectPolicy};
+use crate::document::Document;
 use crate::edit::{Refusal, SlotsExhausted};
 use crate::history::Op;
 use crate::identity::{Slot, Uuid, new_uid};
@@ -532,15 +532,6 @@ impl Document {
             }
         }
         count
-    }
-
-    fn dimension_set_policy(&self) -> Result<(), Refusal> {
-        if self.object_policy != ObjectPolicy::Free {
-            return Err(Refusal(
-                "Veri girişi rolü otomatik ölçü grubunu veya yerini değiştiremez.".into(),
-            ));
-        }
-        Ok(())
     }
 
     /// The real chosen face, from stable wall subplaces, never render tessellation.
@@ -1060,7 +1051,6 @@ impl Document {
     }
 
     pub fn add_dimension_set(&mut self, mut set: DimensionSet) -> Result<(), Refusal> {
-        self.dimension_set_policy()?;
         let mut list: Vec<DimensionSet> =
             self.dimension_sets.iter().map(|s| (**s).clone()).collect();
         list.push(set.clone());
@@ -1088,7 +1078,6 @@ impl Document {
     /// references the copies of its objects: planned as an edit plans, each member keeping the copy of its interval and
     /// taking its geometry and bonds from the plan; with the copies' step when inside one.
     pub fn add_dimension_set_copy(&mut self, mut set: DimensionSet) -> Result<(), Refusal> {
-        self.dimension_set_policy()?;
         let mut list: Vec<DimensionSet> =
             self.dimension_sets.iter().map(|s| (**s).clone()).collect();
         list.push(set.clone());
@@ -1130,7 +1119,6 @@ impl Document {
         sets: Vec<DimensionSet>,
         label: &str,
     ) -> Result<usize, Refusal> {
-        self.dimension_set_policy()?;
         let mut latest: HashMap<Slot, Stored> = HashMap::new();
         let mut ops = Vec::with_capacity(changes.len() + sets.len());
         for (slot, entity) in changes {
@@ -1174,7 +1162,6 @@ impl Document {
     }
 
     pub fn update_dimension_set(&mut self, mut set: DimensionSet) -> Result<bool, Refusal> {
-        self.dimension_set_policy()?;
         let Some(index) = self.dimension_sets.iter().position(|s| s.id == set.id) else {
             return Ok(false);
         };
@@ -1219,7 +1206,6 @@ impl Document {
         id: DimensionSetId,
         row: Option<DimensionSetRow>,
     ) -> Result<bool, Refusal> {
-        self.dimension_set_policy()?;
         let Some(index) = self.dimension_sets.iter().position(|s| s.id == id) else {
             return Ok(false);
         };
@@ -1296,7 +1282,6 @@ impl Document {
 
     /// Detaches the complete recipe, leaving its last children as ordinary editable dimensions.
     pub fn remove_dimension_set(&mut self, id: DimensionSetId) -> Result<bool, Refusal> {
-        self.dimension_set_policy()?;
         let Some(index) = self.dimension_sets.iter().position(|s| s.id == id) else {
             return Ok(false);
         };
@@ -1660,17 +1645,6 @@ impl Document {
                     out.push(Fault { uid: Uuid::from_bytes(set.wall.0), message: "Otomatik ölçü sırası eksiksiz üretilemedi; kaynak değişikliği uygulanmadı. Çizimdeki nesne kapasitesini kontrol edin.".into(), code: Some("dimension_set_incomplete") });
                 }
             }
-        }
-        if self.object_policy == ObjectPolicy::AttributesOnly
-            && (!report.dimension_sets.added.is_empty()
-                || !report.dimension_sets.changed.is_empty()
-                || !report.dimension_sets.removed.is_empty())
-        {
-            out.push(Fault {
-                uid: Uuid::nil(),
-                message: "Veri girişi rolü otomatik ölçü grubunu değiştiremez.".into(),
-                code: None,
-            });
         }
         out
     }

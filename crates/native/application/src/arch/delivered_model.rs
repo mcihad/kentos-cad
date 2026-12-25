@@ -1,5 +1,5 @@
 //! The model the drawing last delivered (docs/adr/8116; Dijital Proje Yön. Md. 15: every delivered model has its model
-//! quality control form; plan/bim-plan.md K4: the form is answered from the written file): the newest delivery of the
+//! quality control form: the form is answered from the written file): the newest delivery of the
 //! drawing's record (docs/adr/8099) whose package carries a BIM model (docs/adr/8075), read from its folder as it went,
 //! and how the drawing now differs from it.
 //!

@@ -1,9 +1,9 @@
 # Kabuğun ortak kuralları
 
-İki platformun kabuğunun (şerit, alt panel, dok, durum çubuğu) aynı kuralları ve sözleri kullanması için. İki platformda da yalnız şerit vardır; web'in klasik arayüzü (menü çubuğu, araç çubuğu, araç kutusu) ve onun `v1/shell.json`'u kalktı (sahibin kararı, 2 Ekim; [ADR 0155](../../docs/adr/0155-web-ribbon-only.md)). Günlüğün yazılışı (alt panelin Komut geçmişi ve Uyarılar sekmeleri, durum çubuğunun iletisi) `v1/log.json`'da, saklanan yerleşim (paneller, boyutlar, dok ve şerit durumları) `v1/layout.json`'da, şeridin harf ipuçları, hızlı erişim çubuğunun menüsü, sağ tık menüleri ve bölünmüş düğmenin listesi `v1/ribbon.json`'dadır. Masaüstü üçünü de oynatır.
-- **Şerit**: web'de `apps/web/src/ui/ribbon/ribbonPlan.test.ts`, `ui/ribbon/ribbonPlan.ts`, `keytips.ts` (`lettersOf`, `assignKeyTips`, `firstLevelTips`, `keyTipStep`), `app/menus.ts` (`menuRowLook`) ve `ui/ribbon/fields.ts`'e karşı; sekmelerin adları web'in her çalışma modunda kurduğu şeride karşı. `Ribbon.ts`, `controls.ts` ve `panels.ts` bu kuralları uygular. Kaydedici `python3 scripts/fixtures/ribbon_cases.py` (`--check`). Davranışın bütünü [docs/specs/ribbon.md](../../docs/specs/ribbon.md)'dedir.
-- **Yerleşim**: web'de `apps/web/src/app/layoutPlan.test.ts`, `app/layoutPlan.ts`, `app/ribbon.ts` (`quickAccessOf`, `splitCurrent`, `startTab`) ve `app/state.ts`'e (`SAVE_DELAY_MS`) karşı. `createUiState`, `AppShell.ts`, `RightDock.ts`, `BottomPanel.ts`, `Ribbon.ts` ve şeridin bölünmüş düğmeleri bu kuralları uygular. Kaydedici `python3 scripts/fixtures/layout_cases.py` (`--check`).
-- **Günlük**: web'de `apps/web/src/ui/bottom/logPlan.test.ts`, `ui/bottom/logPlan.ts`, `ui/bottom/warnings.ts` ve `app/state.ts`'in `MessageLog`'una karşı; görünüş `styles/panels.css` ve `styles/shell.css`'e karşı. `BottomPanel.ts` ve `StatusBar.ts` bu kuralları uygular. Kaydedici `python3 scripts/fixtures/log_cases.py` (`--check`); yerel saatler Python'un kendi saat dilimi veritabanıyla bulunur.
+Kabuğun (şerit, alt panel, dok, durum çubuğu) kuralları ve sözleri. Günlüğün yazılışı (alt panelin Komut geçmişi ve Uyarılar sekmeleri, durum çubuğunun iletisi) `v1/log.json`'da, saklanan yerleşim (paneller, boyutlar, dok ve şerit durumları) `v1/layout.json`'da, şeridin harf ipuçları, hızlı erişim çubuğunun menüsü, sağ tık menüleri ve bölünmüş düğmenin listesi `v1/ribbon.json`'dadır. Masaüstü üçünü de oynatır.
+- **Şerit**: `apps/desktop/src/shell/` altında `keytips.rs`, `ribbon_plan.rs`, `ribbon_keys.rs` ve `ribbon_panels/`. Kaydedici `python3 scripts/fixtures/ribbon_cases.py` (`--check`). Davranışın bütünü [docs/specs/ribbon.md](../../docs/specs/ribbon.md)'dedir.
+- **Yerleşim**: `apps/desktop/src/shell/` altındaki yerleşim testleri. Kaydedici `python3 scripts/fixtures/layout_cases.py` (`--check`).
+- **Günlük**: `apps/desktop/src/shell/` altındaki günlük testleri. Kaydedici `python3 scripts/fixtures/log_cases.py` (`--check`); yerel saatler Python'un kendi saat dilimi veritabanıyla bulunur.
 
 | Dosya | İçerik |
 |---|---|
@@ -18,7 +18,7 @@
 | `format`, `version` | `"kentos.ribbon"`, `1` |
 | `texts` | Şeridin sözleri: hızlı erişim, özelleştirme ve ipucu, “sabit”, ekle, kaldır, sabit, daralt ve sabitle, bölünmüş düğmenin oku, yöntem adı, panelin ▾'i, başlatılamayan yöntem. Bir değerden yapılan söz `{ sample, text }` |
 | `quickAccessFixed`, `quickAccessOffers` | Çubuğun sabit üç komutu; ▾ menüsünün önerdikleri, sırasıyla |
-| `tabs` | Web'in her hazır proje türünde (`cad`, `gis`; ADR 0165) sekmeleri sırasıyla: kimlik, ad, bağlamsal mı (Seçim) |
+| `tabs` | Şeridin sekmeleri sırasıyla (`cad`): kimlik, ad, bağlamsal mı (Seçim ve nesne türlerinin sekmeleri) |
 | `keyTips.letters` | Bir addan harfler: Türkçe küçük harf, ç ğ ı i ö ş ü â î û düz büyük harfe, A–Z ve 0–9 dışı düşer |
 | `keyTips.assign` | Adlar ve ayrılmış ipuçları → ipuçları: ilk harfi yalnız kendinin olan ad o harfi, kalanlar iki harf (baş harfler, ilk harf ve öbür harfleri, ilk harf ve alfabe); hiçbir ipucu tek harflik bir ipucuyla başlamaz; harfi olmayan ad `X` ile |
 | `keyTips.firstLevel` | Birinci düzey: çubuğun kullanılabilen düğme sayısı ve görünen sekmelerin adları → ilk dokuz düğmeye 1…9, sekmelere harfler (rakamlar ayrılmış) |
@@ -32,12 +32,12 @@
 
 ## Biçim (`kentos.layout`, sürüm 1)
 
-Yerleşim kullanıcıya ve cihaza özgüdür (CLAUDE.md §4.4): proje verisi değildir, geri alınmaz. Web onu localStorage `kentos.ui.v1`'de tek JSON nesnesi olarak tutar; masaüstü kendi dosyasında aynı kurallarla tutar (masaüstünün teması ayarlardadır, `appearance.theme`).
+Yerleşim kullanıcıya ve cihaza özgüdür (CLAUDE.md §4.4): proje verisi değildir, geri alınmaz. Program onu kendi dosyasında tutar (masaüstünün teması ayarlardadır, `appearance.theme`).
 
 | Alan | Anlamı |
 |---|---|
 | `format`, `version` | `"kentos.layout"`, `1` |
-| `key`, `saveMs` | Web'in saklama anahtarı; son değişiklikten bu kadar ms sonra bütün alanlar birlikte yazılır (sürüklemede adım başına değil, bir kez). Yazılamazsa (gizli pencere) sessizce geçilir |
+| `key`, `saveMs` | Saklama anahtarı; son değişiklikten bu kadar ms sonra bütün alanlar birlikte yazılır (sürüklemede adım başına değil, bir kez). Yazılamazsa (gizli pencere) sessizce geçilir |
 | `defaults` | Alanlar ve varsayılanları. `theme`; `rightVisible` sağ dok; `dockWidth` dokun genişliği; `layersFraction` dokta katman ağacının yükseklik payı; `bottomExpanded`, `bottomHeight`, `bottomTab` alt panel; `dockTab` dokun üst yuvası (Katmanlar, İşlemler, Bloklar), `processingTab`, `processingFolded` İşlemler sekmesi; `ribbonTab`, `ribbonCollapsed`, `ribbonQuickAccess`, `ribbonSplits` şerit |
 | `fields` | Saklananın alınması için ne olması gerektiği: `enum` (listedeki metin), `boolean`, `number` (sonlu sayı; sınırları varsa içine çekilir, yuvarlanmaz), `text`, `texts` (liste: metinleri kalır, gerisi atılır), `textMap` (nesne: metin değerli girdileri kalır). Alınamayan alan varsayılanıdır |
 | `limits` | Dok genişliği 240–560 px ve pencere genişliğinin yarısı, çift tıkla 312; katman payı 0,15–0,85, çift tıkla 0,5; alt panel en az 96 px, en çok pencere yüksekliğinin 0,6'sı, çift tıkla 190 |
@@ -69,5 +69,5 @@ Saklananı değiştirenler: `view.rightPanel`, `view.bottomPanel` (F2), `view.ri
 ## Kurallar
 
 - Her şey tam değerle karşılaştırılır.
-- Web'in bugünkü kuralları ve sözleri yazılıdır; biri değişince bu dosya, iki çalıştırıcı ve bu belge birlikte değişir.
+- Bugünkü kurallar ve sözler yazılıdır; biri değişince bu dosya, masaüstünün testi ve bu belge birlikte değişir.
 - Beklenen değeri hataya göre yenilemek yasaktır (CLAUDE.md §9.4).

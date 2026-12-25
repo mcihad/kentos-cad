@@ -26,26 +26,6 @@ pub fn version_of(command: &str) -> Option<u32> {
         .map(|(_, v)| *v)
 }
 
-/// A command of a discipline this build leaves out (docs/adr/8054 §11): the catalog lists it, a KentOS built with
-/// that module runs it. A build with every module has none.
-#[cfg_attr(
-    all(
-        feature = "mod-arch",
-        feature = "mod-map",
-        feature = "mod-gis",
-        feature = "mod-road"
-    ),
-    allow(dead_code)
-)]
-fn not_built(command: &str, module: &str) -> Unrun {
-    Unrun {
-        code: codes::UNKNOWN_COMMAND,
-        message: format!(
-            "“{command}” bu derlemede yok: {module} modülüyle derlenmiş KentOS'ta çalışır."
-        ),
-    }
-}
-
 fn unknown(command: &str) -> Unrun {
     Unrun {
         code: codes::UNKNOWN_COMMAND,
@@ -82,39 +62,19 @@ fn unwritable(command: &str, e: &serde_json::Error) -> Unrun {
     }
 }
 
-/// The part of the product a command belongs to (docs/adr/8054 §9, §11): the core every module has, or one
-/// discipline's.
+/// The part of the product a command belongs to (docs/adr/8054 §9, §11): the core, or the architecture's.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Discipline {
     Core,
     Arch,
-    Map,
-    Gis,
-    Road,
-}
-
-impl Discipline {
-    /// The module whose program offers the discipline's commands; none for the core's, every module's.
-    pub const fn module(self) -> Option<kentos_launch::Module> {
-        match self {
-            Discipline::Core => None,
-            Discipline::Arch => Some(kentos_launch::Module::Architecture),
-            Discipline::Map => Some(kentos_launch::Module::Map),
-            Discipline::Gis => Some(kentos_launch::Module::Gis),
-            Discipline::Road => Some(kentos_launch::Module::Road),
-        }
-    }
 }
 
 /// The discipline whose part of the registry answers `command`, whether this build runs it or not; none for a
-/// command the registry does not know. A module's program offers the core's and its own discipline's commands to an
+/// command the registry does not know. The program offers both to an
 /// agent (docs/adr/8056 §1).
 pub fn discipline_of(command: &str) -> Option<Discipline> {
     // An arm answers `Ok(true)`, or that this build leaves it out; `Ok(false)` is no arm of that part.
     macro_rules! held {
-        (@left_out $module:literal) => {
-            Err(not_built(command, $module))
-        };
         ($module:ident, $input:ty) => {
             Ok::<bool, Unrun>(true)
         };
@@ -122,31 +82,11 @@ pub fn discipline_of(command: &str) -> Option<Discipline> {
     let has = |answer: Result<bool, Unrun>| !matches!(answer, Ok(false));
     if has(crate::arch_commands!(command, held, Ok(false))) {
         Some(Discipline::Arch)
-    } else if has(crate::map_commands!(command, held, Ok(false))) {
-        Some(Discipline::Map)
-    } else if has(crate::gis_commands!(command, held, Ok(false))) {
-        Some(Discipline::Gis)
-    } else if has(crate::road_commands!(command, held, Ok(false))) {
-        Some(Discipline::Road)
     } else if has(crate::core_commands!(command, held, Ok(false))) {
         Some(Discipline::Core)
     } else {
         None
     }
-}
-
-/// Whether this build leaves `command` out (docs/adr/8054 §11): a command of a discipline it was built without, which
-/// answers that it is not in this build. The catalog stays whole; a command the registry does not know is not one.
-pub fn left_out(command: &str) -> bool {
-    macro_rules! runs {
-        (@left_out $module:literal) => {
-            Err(not_built(command, $module))
-        };
-        ($module:ident, $input:ty) => {
-            Ok::<(), Unrun>(())
-        };
-    }
-    crate::by_command!(command, runs, Ok(())).is_err()
 }
 
 /// `input` read as `command`'s input and written back: its defaults filled
@@ -155,9 +95,6 @@ pub fn left_out(command: &str) -> bool {
 pub fn normalize(command: &str, input: Value) -> Result<Value, Unrun> {
     check_standard_resource_input(command, &input)?;
     macro_rules! normal {
-        (@left_out $module:literal) => {
-            Err(not_built(command, $module))
-        };
         ($module:ident, $input:ty) => {{
             let typed: $input =
                 serde_json::from_value(input).map_err(|e| unreadable(command, &e))?;
@@ -177,9 +114,6 @@ pub fn run(
 ) -> Result<Value, Unrun> {
     check_standard_resource_input(command, &input)?;
     macro_rules! go {
-        (@left_out $module:literal) => {
-            Err(not_built(command, $module))
-        };
         ($module:ident, $input:ty) => {{
             let typed: $input =
                 serde_json::from_value(input).map_err(|e| unreadable(command, &e))?;

@@ -27,10 +27,7 @@ pub const CAD_POLYGON_CREATE_VERSION: u32 = 1;
 /// `invalid_input`: holes not of the outer ring's dimension (docs/adr/9407 decision 35);
 /// `invalid_line_weight` (not from 0 to 100 mm), `invalid_revision`, `revision_conflict` (status `conflict`),
 /// `layer_not_found`, `not_a_layer`, `layer_locked`; on the desktop also
-/// `slots_exhausted`; with `rules`, an avoided layer's `layer_not_found` and `not_a_layer` (path `rules.avoid[i]`)
-/// and `area_covered`; on an area with Zs, `invalid_input` (path `rules.avoid`) when the cut keeps an XY neighbour's
-/// corner, whose Z would be made up (docs/adr/9407 decision 50). Warning: `layer_hidden` (it is written all the same); with `rules`, `area_clipped`,
-/// `corners_joined`, `neighbours_locked`.
+/// `slots_exhausted`. Warning: `layer_hidden` (it is written all the same).
 /// Geometric validity (self-intersection, zero area, a hole outside the
 /// ring) is not checked, as the drawing tools and the file reader do not.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -77,7 +74,7 @@ pub struct PolygonCreate {
     /// what is drawn before it, its frame drawn or not. Absent: an ordinary area.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wipeout: Option<crate::look::Wipeout>,
-    /// GIS attributes, text in v1. Absent: none.
+    /// Attributes, text in v1. Absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attrs: Option<BTreeMap<String, String>>,
     /// The text shown beside it (`EntityBase.label`). Absent: none.
@@ -89,52 +86,12 @@ pub struct PolygonCreate {
     /// layer's style.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub symbol: Option<String>,
-    /// Çakışma and Topoloji (docs/adr/0162, 0622 §9): what the new area must not overlap and whether it shares
-    /// corners with its neighbours. Absent: written as given.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub rules: Option<AreaRules>,
     /// The document revision the input was prepared against, as decimal text
     /// (from a plan, or the document). When given and the document is no
     /// longer at it, nothing is written and the answer is `conflict`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub expected_revision: Option<String>,
-}
-
-/// The rules a new area is written by (docs/adr/0162, 0622 §9), the tools' Çakışma and Topoloji made explicit: the
-/// command reads no session state.
-///
-/// - `avoid`: the layers whose shown areas it must not overlap (Çakışma: its own layer, or the chosen ones); what
-///   overlaps them is cut away and the rest written as one object, its parts and holes as they are; one wholly
-///   covered is refused (`area_covered`), one cut warned of (`area_clipped`). Empty: Serbest.
-/// - `topology`: joined with the shown lines, paths and areas it touches corner by corner, within 1 µm: its corners
-///   on their edges go to them, theirs on its edges to it, the neighbours in the same undo step (`corners_joined`);
-///   a locked layer's neighbour takes none (`neighbours_locked`). `points`: points too (Noktalar da).
-///
-/// On an area with Zs (docs/adr/9407 decision 50) a corner a cut makes takes the Z of the neighbour's edge there, or
-/// the area's own edge's where the neighbour has none; a neighbour's corner the area takes keeps its own Z, or takes the
-/// area's edge's there; a neighbour takes the area's corners at its own edge's Z there.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct AreaRules {
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub avoid: Vec<String>,
-    #[serde(default, skip_serializing_if = "is_false")]
-    pub topology: bool,
-    #[serde(default, skip_serializing_if = "is_false")]
-    pub points: bool,
-}
-
-impl AreaRules {
-    /// Whether the rules change nothing: no layer to avoid, no corners to share.
-    pub fn is_empty(&self) -> bool {
-        self.avoid.is_empty() && !self.topology
-    }
-}
-
-fn is_false(b: &bool) -> bool {
-    !*b
 }
 
 /// A document revision as text: a whole number in decimal, no sign, no
@@ -148,7 +105,7 @@ pub const REVISION_TEXT: &str = "^(0|[1-9][0-9]*)$";
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct PolygonCreated {
-    /// Its persistent id (UUIDv7, docs/adr/0014): the name files, the cloud, Python and AI use.
+    /// Its persistent id (UUIDv7, docs/adr/0014): the name files, Python and AI use.
     pub uid: String,
     /// Its slot in the open document (`Entity.id`); it means nothing once the document is closed.
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "id")))]
@@ -218,7 +175,7 @@ pub struct LineCreate {
     /// from the current line type. Absent: its layer's (katmana göre).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line_type: Option<crate::layer::LineType>,
-    /// GIS attributes, text in v1. Absent: none.
+    /// Attributes, text in v1. Absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attrs: Option<BTreeMap<String, String>>,
     /// The text shown beside it (`EntityBase.label`). Absent: none.
@@ -243,7 +200,7 @@ pub struct LineCreate {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct LineCreated {
-    /// Its persistent id (UUIDv7, docs/adr/0014): the name files, the cloud, Python and AI use.
+    /// Its persistent id (UUIDv7, docs/adr/0014): the name files, Python and AI use.
     pub uid: String,
     /// Its slot in the open document (`Entity.id`); it means nothing once the document is closed.
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "id")))]
@@ -333,7 +290,7 @@ pub struct PolylineCreate {
     /// from the current line type. Absent: its layer's (katmana göre).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line_type: Option<crate::layer::LineType>,
-    /// GIS attributes, text in v1. Absent: none.
+    /// Attributes, text in v1. Absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attrs: Option<BTreeMap<String, String>>,
     /// The text shown beside it (`EntityBase.label`). Absent: none.
@@ -358,7 +315,7 @@ pub struct PolylineCreate {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct PolylineCreated {
-    /// Its persistent id (UUIDv7, docs/adr/0014): the name files, the cloud, Python and AI use.
+    /// Its persistent id (UUIDv7, docs/adr/0014): the name files, Python and AI use.
     pub uid: String,
     /// Its slot in the open document (`Entity.id`); it means nothing once the document is closed.
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "id")))]
@@ -432,14 +389,6 @@ pub struct EntitiesDeleted {
     pub removed: Vec<String>,
     /// The ids left in place because their layer is locked, in the input's order.
     pub locked: Vec<String>,
-    /// What the project's relations did to the deleted objects' children (docs/adr/0440 §1), in the
-    /// relations' order.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub followed: Vec<RelationFollowed>,
-    /// The attachments the deleted objects (their followed children too) held (docs/adr/0440 §1).
-    #[serde(default, skip_serializing_if = "is_zero")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
-    pub attachments: u32,
     /// The document's revision after the delete, as decimal text. Inside an
     /// open transaction or group the delete joins it, and the revision
     /// changes when that ends.
@@ -459,34 +408,8 @@ pub struct EntitiesDeletePlan {
     pub removed: Vec<String>,
     /// The ids it would leave in place because their layer is locked.
     pub locked: Vec<String>,
-    /// What the project's relations would do to the children (docs/adr/0440 §1).
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub followed: Vec<RelationFollowed>,
-    /// The attachments that would go with the objects (docs/adr/0440 §1).
-    #[serde(default, skip_serializing_if = "is_zero")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
-    pub attachments: u32,
     /// The document revision the plan was made against. Give it as
     /// `expectedRevision` to delete exactly these, or nothing.
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub revision: String,
-}
-
-/// What a relation did to a deleted parent's children (docs/adr/0440 §1).
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase")]
-pub struct RelationFollowed {
-    /// The relation's id.
-    pub relation: String,
-    /// Children whose link was emptied or lost the parent's id from its list.
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
-    pub unlinked: u32,
-    /// Children deleted with it (a composition).
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
-    pub deleted: u32,
-}
-
-fn is_zero(n: &u32) -> bool {
-    *n == 0
 }

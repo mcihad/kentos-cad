@@ -1,6 +1,6 @@
 # Büyük karma 2B çizim: blok örnekleme ve eğri düzeyleriyle (6 Kasım 2026)
 
-`plan/cad-advanced.md` CAD-ADV-19, [ADR 1063](../adr/1063-instanced-blocks-and-curve-detail-levels.md). Ölçüm düzeni ve
+`plan/cad-advanced.md` CAD-ADV-19, [ADR 1063](../adr/render.md). Ölçüm düzeni ve
 veri seti ADR 1062'ninkidir. Ham veri: [önce](large-desktop-adr1063-off-2026-11-05.json) (`KENTOS_PERF_SHORTCUTS=off`,
 iki kısayol kapalı: eski çizim), [sonra](large-desktop-adr1063-on-2026-11-05.json) (ikisi açık, uygulamanın kendi
 ayarı). İkisi aynı ikiliyle arka arkaya; JSON adındaki tarih UTC'dir. Tablolar `scripts/perf/large_report.py` ile

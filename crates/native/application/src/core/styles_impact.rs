@@ -1,4 +1,4 @@
-//! `cad.styles.impact` v1 (docs/adr/0314 §4; plan/cad.md CAD-STYLE-15): what changing a layer's look, a text or
+//! `cad.styles.impact` v1 (docs/adr/0314 §4): what changing a layer's look, a text or
 //! dimension style or a line type would reach, read without writing. The rules are the look's own (docs/adr/0312
 //! §4): an object takes from its layer what it has no value of its own for; a text and a dimension take each field
 //! of their style that they still hold (`follow_text_style`); a block piece on a layer takes from it what its

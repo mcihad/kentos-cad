@@ -18,11 +18,7 @@ pub(crate) trait ArchStartApp {
 
 impl ArchStartApp for App {
     /// The Mimari program's wall tools take [`FIRST_WALL_STYLE`] and its thickness, as choosing it under Stil does.
-    /// Other programs keep "Yok" and 0.20 m.
     fn start_architecture_tools(&mut self) {
-        if self.program != Some(kentos_launch::Module::Architecture) {
-            return;
-        }
         // Each Mimari object on its kind's EK-4 layer (docs/adr/8008).
         self.memory.layer_keys = true;
         // Blok ekle's Duvara hizala on (docs/adr/8024): a fixture by a wall stands its back on the face, its front

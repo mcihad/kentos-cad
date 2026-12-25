@@ -224,7 +224,7 @@ fn a_stage_drawn_at_a_new_size_says_so() {
 
 /// “Resim seç…”: the host is asked for a file; a PNG (or an SVG)
 /// is kept with the book and shown by the chosen frame in one step; anything
-/// else is refused with the web's words, sizes written with a point.
+/// else is refused with its reason, sizes written with a point.
 #[test]
 fn a_picture_file_is_kept_and_shown_in_one_step() {
     let mut d = designer();
@@ -286,7 +286,7 @@ fn a_picture_file_is_kept_and_shown_in_one_step() {
     // One step back: no picture, no asset.
     d.update(Message::Undo);
     assert_eq!((shown(&d), d.book().assets.len()), (None, assets));
-    // Refused, as the web says it.
+    // Refused, with its reason.
     let warned = |e: Vec<Effect>| match e.as_slice() {
         [Effect::Say(Say::Warn, why)] => why.clone(),
         other => panic!("{other:?}"),
@@ -495,6 +495,13 @@ fn duplicate_delete_align_and_keys() {
         (c.frame.left, c.name.as_str()),
         (title.frame.left + 5_000, "Başlık (kopya)")
     );
+    // The same item again: the second copy has a name of its own.
+    d.update(Message::Select(vec![title.id.clone()]));
+    d.update(Message::Duplicate);
+    let second = d.selection()[0].clone();
+    assert_eq!(d.book().item(&second).unwrap().name, "Başlık (kopya 2)");
+    d.update(Message::Delete);
+    d.update(Message::Select(vec![copy.clone()]));
     d.update(Message::Delete);
     assert!(d.book().item(&copy).is_none());
     // Two items aligned on their left edges.
@@ -551,14 +558,15 @@ fn the_preflight_lists_findings_and_a_fix_is_applied() {
 #[test]
 fn the_gallery_ranks_filters_and_uses_a_template_on_another_paper() {
     let mut d = Designer::new(Context {
-        workspace: Some(kentos_contracts::Workspace::Gis),
-        project_type: Some(kentos_contracts::ProjectType::Gis),
+        workspace: Some(kentos_contracts::Workspace::Cad),
+        project_type: Some(kentos_contracts::ProjectType::Architecture),
         ..context()
     });
     d.update(Message::Gallery(GalleryMessage::Open));
-    // A GIS project: its own templates first.
+    // An architectural project: its own templates first.
+    assert_eq!(d.gallery_cards()[0].id, "sys:cad-mimari");
     d.update(Message::Gallery(GalleryMessage::Pick(
-        "sys:gis-tematik".into(),
+        "sys:cad-mimari".into(),
     )));
     d.update(Message::Gallery(GalleryMessage::UsePaper(Some(
         kentos_sheet::template::PaperChoice {
@@ -576,18 +584,18 @@ fn the_gallery_ranks_filters_and_uses_a_template_on_another_paper() {
     assert_eq!(s.active_variant.as_deref(), Some("yatay-a4"));
     assert_eq!(
         s.origin.as_ref().map(|o| o.template_id.as_str()),
-        Some("sys:gis-tematik")
+        Some("sys:cad-mimari")
     );
 }
 
-/// A template that lists a layer's objects asks first in a project without
-/// attributes; once the host says the project has them, the card is worked
+/// A template with a grid asks first in a project without a coordinate
+/// system; once the host says the project has one, the card is worked
 /// out again and Kullan makes the sheet at once.
 #[test]
 fn the_gallery_asks_for_what_the_project_lacks_until_the_host_says_it_has_it() {
     let bare = Context {
         capabilities: Capabilities {
-            attribute_layers: false,
+            georeferenced: false,
             ..context().capabilities
         },
         ..context()
@@ -596,20 +604,18 @@ fn the_gallery_asks_for_what_the_project_lacks_until_the_host_says_it_has_it() {
     d.update(Message::Gallery(GalleryMessage::Open));
     d.update(Message::Gallery(GalleryMessage::AllModes(true)));
     d.update(Message::Gallery(GalleryMessage::Pick(
-        "sys:ifraz-paftasi".into(),
+        "sys:genel-a3-yatay".into(),
     )));
     assert!(d.update(Message::Gallery(GalleryMessage::Use)).is_empty());
     match d.gallery_asking() {
         Some(Asking::Needs { needs, .. }) => assert!(
-            needs
-                .iter()
-                .any(|n| n.contains("öznitelikli bir katman ister")),
+            needs.iter().any(|n| n.contains("koordinat sistemi ister")),
             "{needs:?}"
         ),
         other => panic!("the needs question: {other:?}"),
     }
     d.update(Message::Gallery(GalleryMessage::Answer(false)));
-    // The drawing has attributes after all: the same card, no question.
+    // The drawing has a coordinate system after all: the same card, no question.
     d.set_context(context());
     assert_eq!(use_picked(&mut d), [Effect::ShowSheet]);
     assert!(d.gallery_asking().is_none());
@@ -690,6 +696,44 @@ fn a_sheet_saved_as_a_template_is_kept_and_found_again() {
     );
     let kept = Store::open(&dir).unwrap().template(&id).unwrap();
     assert_eq!(kept.template.meta.revision, 2);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// “Yeni sürüm var”: a sheet made from a template says so once a newer revision is kept here; the sheet itself is
+/// unchanged.
+#[test]
+fn a_sheet_says_when_its_template_has_a_newer_revision() {
+    let dir = std::env::temp_dir().join(format!("kentos-sheet-ui-newer-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let store = Store::open(&dir).unwrap();
+    let mut t = kentos_sheet::template::system_template("sys:genel-a4-dikey")
+        .expect("a system template")
+        .clone();
+    t.meta.id = "u-1".into();
+    t.meta.name = "Bürom".into();
+    store.save_template("u-1", &t).unwrap();
+    let mut d = Designer::new(context());
+    d.attach(store.clone());
+    d.update(Message::Gallery(GalleryMessage::Open));
+    d.update(Message::Gallery(GalleryMessage::Source(Source::Mine)));
+    d.update(Message::Gallery(GalleryMessage::Pick("u-1".into())));
+    assert_eq!(use_picked(&mut d), [Effect::ShowSheet]);
+    let sheet = d.open_sheet().expect("the sheet").clone();
+    let origin = sheet.origin.clone().expect("made from a template");
+    assert_eq!(origin.template_id, "u-1");
+    assert!(!d.template_newer(&sheet), "the revision it was made from");
+    // The template is saved again; the gallery reads what is kept here now.
+    t.meta.revision = origin.revision + 1;
+    store.save_template("u-1", &t).unwrap();
+    d.update(Message::Gallery(GalleryMessage::Open));
+    assert!(d.template_newer(&sheet));
+    assert_eq!(
+        d.template_of(&origin),
+        Some(("Bürom".to_owned(), origin.revision + 1))
+    );
+    // A sheet of a system template: none newer.
+    let d = designer();
+    assert!(!d.template_newer(d.open_sheet().expect("the sheet")));
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -990,9 +1034,8 @@ fn the_preflight_takes_a_map_s_place_from_the_drawing_area() {
     }
 }
 
-/// Kullan and Yeni pafta ask the template's questions first (design §12, the web's
-/// `TemplateQuestions`): filled with its own values, a text of several lines in an editor;
-/// leaving goes back to the gallery without a sheet; the answers are the sheet's variables.
+/// Kullan and Yeni pafta ask the template's questions first (design §12): filled with its own values, a text of several
+/// lines in an editor; leaving goes back to the gallery without a sheet; the answers are the sheet's variables.
 #[test]
 fn a_template_s_questions_are_asked_before_its_sheet_is_made() {
     use kentos_sheet::model::VarValue;
@@ -1075,7 +1118,7 @@ fn a_template_s_questions_are_asked_before_its_sheet_is_made() {
 /// by default, a fixed text as it is); a PDF of several “<çizim> paftaları”; `.kpafta` the
 /// project's; the characters no file system takes as spaces.
 #[test]
-fn an_export_s_file_is_named_as_the_web_names_it() {
+fn an_export_s_file_is_named_after_its_sheet_or_drawing() {
     use kentos_sheet::display::ProjectInfo;
     use kentos_sheet_ui::message::{PdfMessage, PdfScope};
     let ctx = Context {

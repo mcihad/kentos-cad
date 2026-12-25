@@ -520,11 +520,6 @@ fn fill_paths(
         FillPaintBatch::Pattern { .. } => Err("desen dolgusu"),
         FillPaintBatch::Tile { .. } => Err("resimli dolgu"),
         FillPaintBatch::Image { .. } => Err("resim"),
-        // A raster is out of a sheet's output (docs/adr/0204, Kapsam dışı; §16.4): left out;
-        // so is a map service's picture (docs/adr/0208, Kapsam dışı).
-        FillPaintBatch::Raster { .. }
-        | FillPaintBatch::PointCloud { .. }
-        | FillPaintBatch::Service { .. } => Ok(Vec::new()),
     }
 }
 
@@ -687,11 +682,6 @@ fn why_not(layer: &StyledLayer, b: &StyledBatch) -> Option<&'static str> {
             FillPaintBatch::Pattern { .. } => Some("desen dolgusu"),
             FillPaintBatch::Tile { .. } => Some("resimli dolgu"),
             FillPaintBatch::Image { .. } => Some("resim"),
-            FillPaintBatch::Raster { .. } => None,
-            // A cloud's sheet output is a later item (docs/adr/0207, Kapsam dışı).
-            FillPaintBatch::PointCloud { .. } => Some("nokta bulutu"),
-            // A map service's sheet output is a later item (docs/adr/0208, Kapsam dışı).
-            FillPaintBatch::Service { .. } => Some("harita servisi"),
             FillPaintBatch::Gradient { .. } => None,
         },
         BatchKind::Marker { look, .. } => match look {
@@ -933,8 +923,6 @@ mod tests {
             low: Vec::new(),
             data,
             batches: vec![batch.clone()],
-            pictures: Vec::new(),
-            dropped: 0,
             markers_left: 0,
             waves_left: 0,
             cells: Vec::new(),

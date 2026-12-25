@@ -1,4 +1,4 @@
-//! Çizimi temizle (docs/adr/0140, 0305; AutoCAD's OVERKILL): what the drawing carries twice, empty, on one line or
+//! Çizimi temizle (docs/adr/0140, 0305): what the drawing carries twice, empty, on one line or
 //! with vertices that add nothing, shown first, cleaned on a confirm in one undo step.
 //!
 //! - **Scope:** the selection; with nothing selected, every object on a visible, unlocked layer. A selected object on

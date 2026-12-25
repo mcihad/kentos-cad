@@ -42,10 +42,6 @@ impl Document {
                 self.layers.replace_fields(layer, after);
                 return;
             }
-            Op::LayerService { layer, after, .. } => {
-                self.layers.replace_service(layer, after);
-                return;
-            }
             Op::LayerTemporal { layer, after, .. } => {
                 self.layers.replace_temporal(layer, after);
                 return;
@@ -58,16 +54,8 @@ impl Document {
                 self.layers.replace_info(layer, after);
                 return;
             }
-            Op::LayerSourceCrs { layer, after, .. } => {
-                self.layers.replace_source_crs(layer, after.as_deref());
-                return;
-            }
             Op::LayerGeometry { layer, after, .. } => {
                 self.layers.replace_geometry(layer, *after);
-                return;
-            }
-            Op::LayerCompose { layer, after, .. } => {
-                self.layers.replace_compose(layer, after.as_deref());
                 return;
             }
             Op::LayerTableStyles { layer, after, .. } => {
@@ -146,12 +134,6 @@ impl Document {
                 Arc::make_mut(&mut self.settings).review_notes = after.as_ref().clone();
                 return;
             }
-            Op::SourceLinks { after, .. } => {
-                let settings = Arc::make_mut(&mut self.settings);
-                settings.sources = after.0.clone();
-                settings.source_bases = after.1.clone();
-                return;
-            }
             Op::PatternTables { after, .. } => {
                 Arc::make_mut(&mut self.settings).line_types = after.0.clone();
                 Arc::make_mut(&mut self.settings).hatch_patterns = after.1.clone();
@@ -194,19 +176,7 @@ impl Document {
                 }
                 return;
             }
-            Op::Road(op) => {
-                op.apply(self);
-                return;
-            }
-            Op::Map(op) => {
-                op.apply(self);
-                return;
-            }
             Op::Arch(op) => {
-                op.apply(self);
-                return;
-            }
-            Op::Gis(op) => {
                 op.apply(self);
                 return;
             }

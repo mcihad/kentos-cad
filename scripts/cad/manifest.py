@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""The CAD operation manifest (docs/adr/0244; plan/cad.md §4 CAD-AUD-01..06, 11, 12).
+"""The CAD operation manifest (docs/adr/0244).
 
 Every interface item the app publishes (the interface catalog's commands and tools, catalog/v1/desktop.json, and each
 tool's methods) gets one row: what it does as a product operation and through which surfaces it can be done. The
 level of an item comes from catalog/v1/operations.json (hand-kept: an explicit entry, else the first matching rule);
 everything else is read from the sources:
 
-- the scope (cad, gis, shared; none: on no ribbon) from the desktop's ribbon, catalog/v1/ribbon.json (each type's
-  tabs and the contextual tabs of its modes; a split button by key is the catalog's split of that key, docs/adr/0622);
+- the scope (ribbon, or none: on no ribbon) from the desktop's ribbon, catalog/v1/ribbon.json (its tabs and the
+  contextual ones; a split button by key is the catalog's split of that key);
 - the desktop column from the catalog: whether the command runs (a tool's is its command's, `tool.<id>`);
 - the product command a tool writes through from the catalog (`productCommand`), an operation of
   `cad.entities.create` / `.edit` from the mapping, checked against the contract's enums;
 - Python and MCP from the product command catalog (every command with a desktop host is a `kentos.cad` call and an
-  MCP tool) or from the mapping's own `python` / `mcp` entries (kentos.address, Document.undo …).
+  MCP tool) or from the mapping's own `python` / `mcp` entries (Document.undo …).
 
-Writes docs/cad/manifest.json (the rows) and docs/cad/manifest.md (counts and the gaps of the CAD side). `--check`
+Writes docs/cad/manifest.json (the rows) and docs/cad/manifest.md (counts and the gaps). `--check`
 says whether both are what this script writes, and fails on an item without a level, a mapping entry naming no
 item, an unknown product command or operation, or a tool whose mapped command disagrees with the catalog.
 
@@ -43,9 +43,9 @@ LAYER_TREE_RS = ROOT / "crates/shared/commands/src/core/cad_layer_tree.rs"
 OUT_JSON = ROOT / "docs/cad/manifest.json"
 OUT_MD = ROOT / "docs/cad/manifest.md"
 
-LEVELS = ["semantic", "geometry", "processing", "none", "query", "session", "host"]
+LEVELS = ["semantic", "geometry", "none", "query", "session", "host"]
 # Levels whose item changes the drawing or the project.
-WRITES = {"semantic", "geometry", "processing", "none"}
+WRITES = {"semantic", "geometry", "none"}
 
 
 def camel(name: str) -> str:
@@ -98,7 +98,7 @@ def ribbon_commands(tabs: object, splits: dict[str, set[str]] | None = None) -> 
 def python_name(command: str) -> str:
     """A product command's call in the Python SDK: `cad.*` and `file.*` are `kentos.cad`'s, a part that is a Python
     keyword with a trailing underscore as the SDK names it (`file.import_.dxf`, `entities.break_`,
-    `entities.raise_`); the server's are a Connection's."""
+    `entities.raise_`); another has none."""
     if command.startswith(("cad.", "file.")):
         parts = command.removeprefix("cad.").split(".")
         return "kentos.cad." + ".".join(p + "_" if keyword.iskeyword(p) else p for p in parts)
@@ -145,22 +145,13 @@ def build() -> tuple[dict, str, list[str]]:
     # The desktop's ribbon (docs/adr/0622 §3–§4): the catalog gives its split buttons' entries.
     ribbon = json.loads(RIBBON.read_text(encoding="utf-8"))
     splits = catalog_splits(ui["layout"]["splits"])
-    cad = ribbon_commands(ribbon["tabs"]["cad"], splits)
-    gis = ribbon_commands(ribbon["tabs"]["gis"], splits)
-    for tab in ribbon["contextual"]:
-        ids = ribbon_commands(tab["panels"], splits)
-        modes = tab.get("modes") or ["cad", "gis"]
-        if "cad" in modes:
-            cad |= ids
-        if "gis" in modes:
-            gis |= ids
+    shown = ribbon_commands(ribbon["tabs"] + ribbon["contextual"], splits)
     unresolved = sorted(k for k in split_keys(ribbon) if k not in splits)
     for key in unresolved:
         problems.append(f"şerit: “{key}” bölünmüş düğmesi katalogda yok")
 
     def scope(command: str) -> str:
-        a, b = command in cad, command in gis
-        return "shared" if a and b else "cad" if a else "gis" if b else "none"
+        return "ribbon" if command in shown else "none"
 
     def level_of(cid: str) -> dict | None:
         if cid in ops["commands"]:
@@ -173,11 +164,11 @@ def build() -> tuple[dict, str, list[str]]:
     def surfaces(entry: dict, via: list[str]) -> tuple[str | None, str | None]:
         python = entry.get("python")
         mcp = entry.get("mcp")
-        # A query reads through its command too, and an İşlemler tool runs through cad.processing.run (docs/adr/0508).
-        if entry["level"] in ("semantic", "geometry", "query", "processing") and via and all(v in catalog for v in via):
+        # A query reads through its command too.
+        if entry["level"] in ("semantic", "geometry", "query") and via and all(v in catalog for v in via):
             names = [v for v in via]
             python = python or ", ".join(python_name(v) for v in names)
-            mcp = mcp or ", ".join(names if all(v in local or v.startswith("project.") for v in names) else [])
+            mcp = mcp or ", ".join(names if all(v in local for v in names) else [])
         return python or None, mcp or None
 
     def check_via(where: str, via: list[str], operation: str | None) -> None:
@@ -282,13 +273,11 @@ def build() -> tuple[dict, str, list[str]]:
 
 
 def gap(r: dict) -> bool:
-    """A CAD-side item a script or an agent cannot do as the interface does."""
-    if r["scope"] == "gis":
-        return False
+    """An item a script or an agent cannot do as the interface does."""
     if r["level"] in ("geometry", "none"):
         return True
-    # An İşlemler tool and a query are gaps only without a command a script can call.
-    return r["level"] in ("query", "processing") and not r["python"]
+    # A query is a gap only without a command a script can call.
+    return r["level"] == "query" and not r["python"]
 
 
 def markdown(rows: list[dict], levels: dict) -> str:
@@ -306,7 +295,7 @@ def markdown(rows: list[dict], levels: dict) -> str:
     w("")
     w("## Sayılar")
     w("")
-    scopes = ["cad", "shared", "none", "gis"]
+    scopes = ["ribbon", "none"]
     w("| Düzey | " + " | ".join(scopes) + " | Toplam |")
     w("|---|" + "---|" * (len(scopes) + 1))
     for lv in LEVELS:
@@ -315,19 +304,16 @@ def markdown(rows: list[dict], levels: dict) -> str:
     n = Counter(r["scope"] for r in rows)
     w("| **toplam** | " + " | ".join(str(n[s]) for s in scopes) + f" | {len(rows)} |")
     w("")
-    w("Kapsam: `cad` yalnız CAD şeridinde, `gis` yalnız CBS şeridinde, `shared` ikisinde, `none` hiçbir şeritte (kısayol, menü,")
-    w("komut satırı).")
+    w("Kapsam: `ribbon` şeritte, `none` şeritte değil (kısayol, menü, komut satırı).")
     w("")
-    cadside = [r for r in rows if r["scope"] != "gis"]
-    w("## CAD tarafı: Python ve AI'ın arayüz gibi yapamadıkları")
+    w("## Python ve AI'ın arayüz gibi yapamadıkları")
     w("")
-    gaps = [r for r in cadside if gap(r)]
-    w(f"CBS'ye özgü olmayan {len(cadside)} satırdan {len(gaps)}'i: {', '.join(f'{lv} {sum(1 for r in gaps if r['level'] == lv)}' for lv in ('geometry', 'none', 'processing', 'query'))}.")
+    gaps = [r for r in rows if gap(r)]
+    w(f"{len(rows)} satırdan {len(gaps)}'i: {', '.join(f'{lv} {sum(1 for r in gaps if r['level'] == lv)}' for lv in ('geometry', 'none', 'query'))}.")
     w("")
     for lv, head in (
         ("geometry", "Sonucu çağıran hesaplar (geometry)"),
         ("none", "Ürün komutu yok (none)"),
-        ("processing", "Yalnız İşlemler'den (processing)"),
         ("query", "Okuma, Python'da yok (query)"),
     ):
         part = [r for r in gaps if r["level"] == lv]
@@ -341,8 +327,8 @@ def markdown(rows: list[dict], levels: dict) -> str:
             via = ", ".join(r["via"]) + (f" `{r['operation']}`" if r["operation"] else "")
             w(f"| `{r['id']}` | {r['title']} | {r['scope']} | {via or '—'} | {r['note'] or ''} |")
         w("")
-    pending = [r for r in rows if r["desktop"] != "implemented" and r["scope"] != "gis"]
-    w(f"## Henüz çalışmayan CAD tarafı öğeleri — {len(pending)}")
+    pending = [r for r in rows if r["desktop"] != "implemented"]
+    w(f"## Henüz çalışmayan öğeler — {len(pending)}")
     w("")
     w("Kataloğun (`catalog/v1/desktop.json`) bekleyen dediği komutlar ve araçlar.")
     w("")

@@ -42,4 +42,4 @@ sunulmamalıdır. Tek Undo geometriyi ve başvuruları beraber geri getirir.
 
 MCP aynı komut adlarını ve `place` yapılarını kullanır; ayrı geometri
 veya ölçek sistemi yoktur. Native kapsam ve sayısal sınırlar
-[ADR 0826](../adr/0826-nurbs-measurement-references.md)'dadır.
+[ADR 0826](../adr/yazi-olcu.md)'dadır.

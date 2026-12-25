@@ -1,7 +1,7 @@
 //! Geometri üretici (docs/adr/0226 §1): an object's geometry through a
 //! generator layer's steps: centres, vertices, the boundary, parallels and
 //! extensions, buffers, the envelope and the hull, circles, slices and
-//! regular polygons, moves, turns and scales; their numbers per object.
+//! regular polygons, moves, turns and scales.
 //! Rings come out as the compiler takes them: outer counter-clockwise,
 //! holes clockwise, the first point not repeated. Arcs are cut into chords
 //! that stay within 0.05 paper mm of them. The independent reference is
@@ -17,8 +17,8 @@ use kentos_geometry_core::ops::geoprocess::buffer::{Side, buffer};
 use kentos_geometry_core::ops::geoprocess::{Class, Run};
 use kentos_num::{PI, TAU, acos, atan, atan2, cos, hypot, maximum, minimum, round_half_up, sin};
 
-use super::compile::{Env, Geom, Values, dd_number, to_world};
-use super::model::{Dd, Step, Unit};
+use super::compile::{Env, Geom, to_world};
+use super::model::{Step, Unit};
 use super::place::{interior_point, line_middle};
 
 const DEG: f64 = PI / 180.0;
@@ -88,10 +88,10 @@ impl Gen {
 }
 
 /// The geometry after `steps`; empty when a step leaves nothing.
-pub fn run(steps: &[Step], g: Gen, t: &dyn Values, env: &Env, unit: Unit) -> Gen {
+pub fn run(steps: &[Step], g: Gen, env: &Env, unit: Unit) -> Gen {
     let mut g = g;
     for s in steps {
-        g = step(s, g, t, env, unit);
+        g = step(s, g, env, unit);
         if g.is_empty() {
             break;
         }
@@ -99,22 +99,21 @@ pub fn run(steps: &[Step], g: Gen, t: &dyn Values, env: &Env, unit: Unit) -> Gen
     g
 }
 
-/// A data-defined number, None when it is empty or not finite.
-fn value(v: &Option<Dd<f64>>, t: &dyn Values) -> Option<f64> {
-    let x = dd_number(v, t, f64::NAN);
-    x.is_finite().then_some(x)
+/// A step's number; None when it is missing or not finite.
+fn value(v: &Option<f64>) -> Option<f64> {
+    v.filter(|x| x.is_finite())
 }
 
 /// A step's length in metres; None when it is empty or not finite.
-fn length(v: &Option<Dd<f64>>, t: &dyn Values, env: &Env, unit: Unit) -> Option<f64> {
-    value(v, t)
+fn length(v: &Option<f64>, env: &Env, unit: Unit) -> Option<f64> {
+    value(v)
         .map(|x| to_world(x, unit, env))
         .filter(|x| x.is_finite())
 }
 
-fn step(s: &Step, g: Gen, t: &dyn Values, env: &Env, unit: Unit) -> Gen {
+fn step(s: &Step, g: Gen, env: &Env, unit: Unit) -> Gen {
     let tol = CHORD_MM * env.plot_scale / 1000.0;
-    let len = |v: &Option<Dd<f64>>| length(v, t, env, unit);
+    let len = |v: &Option<f64>| length(v, env, unit);
     match s {
         Step::Centroid => Gen::Points(centroid(&g).into_iter().collect()),
         Step::PointOnSurface => match &g {
@@ -235,7 +234,7 @@ fn step(s: &Step, g: Gen, t: &dyn Values, env: &Env, unit: Unit) -> Gen {
             radius,
             inner,
         } => {
-            let (Some(dir), Some(w), Some(r)) = (value(direction, t), value(width, t), len(radius))
+            let (Some(dir), Some(w), Some(r)) = (value(direction), value(width), len(radius))
             else {
                 return Gen::Areas(Vec::new());
             };
@@ -255,13 +254,13 @@ fn step(s: &Step, g: Gen, t: &dyn Values, env: &Env, unit: Unit) -> Gen {
             radius,
             rotation,
         } => {
-            let (Some(n), Some(r)) = (value(sides, t).map(round_half_up), len(radius)) else {
+            let (Some(n), Some(r)) = (value(sides).map(round_half_up), len(radius)) else {
                 return Gen::Areas(Vec::new());
             };
             if n < 3.0 || r <= 0.0 {
                 return Gen::Areas(Vec::new());
             }
-            let turn = value(rotation, t).unwrap_or(0.0);
+            let turn = value(rotation).unwrap_or(0.0);
             let n = minimum(n, 720.0) as usize;
             Gen::Areas(
                 centres(&g)
@@ -284,7 +283,7 @@ fn step(s: &Step, g: Gen, t: &dyn Values, env: &Env, unit: Unit) -> Gen {
             g.map(|p| Vec2::new(p.x + x, p.y + y))
         }
         Step::Rotate { angle } => {
-            let (Some(a), Some(c)) = (value(angle, t), centroid(&g)) else {
+            let (Some(a), Some(c)) = (value(angle), centroid(&g)) else {
                 return g;
             };
             let (ca, sa) = (cos(a * DEG), sin(a * DEG));
@@ -294,7 +293,7 @@ fn step(s: &Step, g: Gen, t: &dyn Values, env: &Env, unit: Unit) -> Gen {
             })
         }
         Step::Scale { x, y } => {
-            let (vx, vy) = (value(x, t), value(y, t));
+            let (vx, vy) = (value(x), value(y));
             let fx = vx.or(vy).unwrap_or(1.0);
             let fy = vy.or(vx).unwrap_or(1.0);
             let Some(c) = centroid(&g) else {

@@ -29,8 +29,8 @@ fn sample() -> App {
     app
 }
 
-/// docs/adr/2780: the window asks the open files; DXF and GeoPackage ticked go in the matrix's
-/// order, the package made carries both files and the report, and its message names them.
+/// docs/adr/2780: the window asks the open files; DXF ticked, the package made
+/// carries the file and the report, and its message names it.
 #[test]
 fn the_window_asks_the_open_files() {
     let mut app = sample();
@@ -41,28 +41,10 @@ fn the_window_asks_the_open_files() {
         &mut app,
         Event::Package(P::Format(kentos_commands::ExchangeFormat::Dxf)),
     );
-    send(
-        &mut app,
-        Event::Package(P::Format(kentos_commands::ExchangeFormat::Gpkg)),
-    );
-    send(
-        &mut app,
-        Event::Package(P::Format(kentos_commands::ExchangeFormat::Fgb)),
-    );
-    send(
-        &mut app,
-        Event::Package(P::Format(kentos_commands::ExchangeFormat::Fgb)),
-    );
     let out = scratch("paket-devir-pencere").join("teslim");
     let input = app.package_input(&out).expect("an input");
     let asked = input.exchange.clone().expect("the open files asked");
-    assert_eq!(
-        asked.formats,
-        [
-            kentos_commands::ExchangeFormat::Gpkg,
-            kentos_commands::ExchangeFormat::Dxf
-        ]
-    );
+    assert_eq!(asked.formats, [kentos_commands::ExchangeFormat::Dxf]);
     let doc = &app.document.as_ref().expect("a drawing").model;
     let planned = kentos_headless::package::plan(doc, &input).expect("planned");
     kentos_headless::package::write(&planned).expect("packed");
@@ -73,7 +55,7 @@ fn the_window_asks_the_open_files() {
         .filter(|f| f.kind == kentos_commands::PackagedKind::Exchange)
         .map(|f| f.path.as_str())
         .collect();
-    assert_eq!(made.len(), 3, "{made:?}");
+    assert_eq!(made.len(), 2, "{made:?}");
     assert!(out.join("devir/devir-raporu.csv").is_file());
     let warned = planned.warnings.iter().any(|w| w.code == "export_losses");
     assert!(warned, "the open files lose the text outside DXF");
@@ -84,8 +66,7 @@ fn the_window_asks_the_open_files() {
     let said: Vec<String> = app.log.lines().map(|l| l.text.clone()).collect();
     assert!(
         said.iter()
-            .any(|l| l
-                .contains("2 devir dosyası: GeoPackage, DXF; kayıpları devir/devir-raporu.csv'de")),
+            .any(|l| l.contains("1 devir dosyası: DXF; kayıpları devir/devir-raporu.csv'de")),
         "{said:?}"
     );
     assert!(
@@ -240,13 +221,10 @@ fn open_file_screens() {
             println!("{}", path.display());
         };
         run(&mut app, "file.package");
-        for f in [
-            kentos_commands::ExchangeFormat::Gpkg,
-            kentos_commands::ExchangeFormat::Shp,
-            kentos_commands::ExchangeFormat::Dxf,
-        ] {
-            send(&mut app, Event::Package(P::Format(f)));
-        }
+        send(
+            &mut app,
+            Event::Package(P::Format(kentos_commands::ExchangeFormat::Dxf)),
+        );
         picture(&mut app, "1-pencere");
         let target = scratch(&format!("paket-devir-{name}")).join("teslim");
         let input = app.package_input(&target).expect("an input");

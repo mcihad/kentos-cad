@@ -10,7 +10,7 @@
 //! - Devam (D first): tangent to the newest line, arc or polyline, from its end.
 //!
 //! The ribbon's methods (docs/adr/0287) give the whole construction before the
-//! first point, AutoCAD's eleven: `BMS` başlangıç, merkez, bitiş; `BMA` …,
+//! first point, eleven ways: `BMS` başlangıç, merkez, bitiş; `BMA` …,
 //! açı; `BMU` …, uzunluk (the chord); `BSA` başlangıç, bitiş, açı; `BSY` …,
 //! yön; `BSR` …, yarıçap; `MBA` merkez, başlangıç, açı; `MBU` …, uzunluk
 //! (M is merkez, başlangıç, bitiş; D Devam). A method stays for the next
@@ -23,10 +23,6 @@
 //! gives no arc warns with the command's words and keeps the points. Devam
 //! goes on from where the newest line, arc or polyline's way ends: an arc
 //! given clockwise ends at its stored start (`Memory::arc_drawn_back`).
-//!
-//! Z ile çiz (Z, before the first point) where the program offers it (docs/adr/9407 decision 47): the arc lies on the
-//! level of the first of its points that snapped to a Z (Devam: the Z where the object it goes on from ends), else on
-//! the working elevation.
 
 use kentos_commands::{ArcCreate, CurveConstruction, Entity, MeasuredPoint, ObjectEnd, SubPlace};
 use kentos_geometry_core::entity::tessellate_circle;
@@ -41,7 +37,6 @@ use kentos_native_application::{ExecutionContext, arc};
 use kentos_num::{PI, atan2};
 
 use crate::Vec2;
-use crate::draw_z::{self, Snapped, ZMode};
 use crate::format::Format;
 use crate::log::Level;
 use crate::points::{self, Taken, wire};
@@ -90,12 +85,6 @@ pub struct Arc {
     method: Option<(Mode, Sub)>,
     /// The project's units when last seen (docs/adr/9365): the angle's unit the line names.
     format: Option<crate::format::Format>,
-    /// Who decides whether the arc has a Z, as of the last call.
-    z_mode: ZMode,
-    /// The Zs the points snapped to.
-    snapped: Snapped,
-    /// The point that finished the arc, while it is written: its snap counts for the arc's level.
-    end: Option<Vec2>,
 }
 
 impl Default for Arc {
@@ -108,9 +97,6 @@ impl Default for Arc {
             cont_from: None,
             method: None,
             format: None,
-            z_mode: ZMode::Off,
-            snapped: Snapped::default(),
-            end: None,
         }
     }
 }
@@ -320,7 +306,7 @@ impl Arc {
     /// Where the newest line, arc or polyline's way ends and which way it runs there (a zero-length line is
     /// passed over): where Devam starts, and the object's end it names. An arc Yay was given clockwise ends at
     /// its stored start (docs/adr/0289).
-    fn last_end(cx: &Context<'_>) -> Option<(Vec2, Vec2, ObjectEnd, Option<f64>)> {
+    fn last_end(cx: &Context<'_>) -> Option<(Vec2, Vec2, ObjectEnd)> {
         let back = cx.memory.arc_drawn_back;
         let all: Vec<&Entity> = cx.doc.entities().collect();
         all.into_iter()
@@ -348,7 +334,6 @@ impl Arc {
                         },
                         path: Vec::new(),
                     },
-                    crate::elevation::elevation_at(e, end.p),
                 ))
             })
     }
@@ -356,10 +341,6 @@ impl Arc {
     /// Option letters by step; false when the key is none of those now.
     fn option(&mut self, key: &str, cx: &mut Context<'_>) -> bool {
         let n = self.d.pts.len();
-        if n == 0 && draw_z::toggle(key, cx) {
-            self.z_mode = ZMode::of(cx);
-            return true;
-        }
         if n == 0
             && let Some(method) = method_of(key)
         {
@@ -377,10 +358,9 @@ impl Arc {
                     );
                     return true;
                 }
-                Some((p, dir, from, z)) => {
+                Some((p, dir, from)) => {
                     self.mode = Mode::Continue;
                     self.d.pts = vec![p];
-                    self.snapped.note(p, z);
                     self.cont_dir = Some(dir);
                     self.cont_from = Some(from);
                 }
@@ -417,9 +397,7 @@ impl Arc {
         }
         if self.ready() {
             if let Some(c) = self.construction_for(p, false) {
-                self.end = Some(p);
                 self.commit(&c, cx);
-                self.end = None;
             }
         } else {
             self.d.pts.push(p);
@@ -476,7 +454,6 @@ impl Arc {
             cx.say(Level::Success, line);
         }
         self.d.pts.clear();
-        self.snapped.clear();
         self.cont_dir = None;
         self.cont_from = None;
         self.begin_method();
@@ -493,10 +470,7 @@ impl Arc {
             r: g.r,
             a0: g.a0,
             a1: g.a1,
-            z: {
-                let given: Vec<Vec2> = self.d.pts.iter().copied().chain(self.end).collect();
-                draw_z::level(&given, ZMode::of(cx), &self.snapped, cx)
-            },
+            z: None,
             color: cx.draft.color_text(),
             line_weight: cx.draft.line_weight,
             attrs: None,
@@ -511,7 +485,6 @@ impl Arc {
     }
 
     fn reset(&mut self) {
-        self.snapped.clear();
         self.cont_dir = None;
         self.cont_from = None;
         self.begin_method();
@@ -593,7 +566,8 @@ impl Tool for Arc {
 
     fn prompt(&self) -> Prompt {
         let n = self.d.pts.len();
-        let prompt = match self.mode {
+
+        match self.mode {
             Mode::Continue => {
                 Prompt::new(LABEL, "bitiş noktasını belirtin (son nesneye teğet devam)")
             }
@@ -630,12 +604,6 @@ impl Tool for Arc {
                     .option("Bitiş", "B"),
                 _ => Prompt::new(LABEL, "bitiş noktasını belirtin"),
             },
-        };
-        // Z ile çiz before the first point.
-        if n == 0 {
-            self.z_mode.chip(prompt)
-        } else {
-            prompt
         }
     }
 
@@ -649,19 +617,16 @@ impl Tool for Arc {
 
     fn activate(&mut self, cx: &mut Context<'_>) -> Flow {
         self.format = Some(cx.format());
-        self.z_mode = ZMode::of(cx);
         Flow::Stay
     }
 
     fn pointer_move(&mut self, p: &Pointer, cx: &mut Context<'_>) {
         self.d.hover = Some(self.d.constrain(p, cx));
         self.format = Some(cx.format());
-        self.z_mode = ZMode::of(cx);
     }
 
     fn pointer_down(&mut self, p: &Pointer, cx: &mut Context<'_>) {
         let at = self.d.constrain(p, cx);
-        self.snapped.note(at, draw_z::snapped(at, p.snap, cx));
         self.accept(at, cx);
     }
 

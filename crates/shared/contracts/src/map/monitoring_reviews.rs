@@ -1,4 +1,4 @@
-//! The reviews a project keeps of its monitoring jobs (plan/map-cad.md MAP-19, docs/adr/5220): a monitoring job's check
+//! The reviews a project keeps of its monitoring jobs (docs/adr/5220): a monitoring job's check
 //! (`cad.asbuilt.check` with `kind: monitoring`) as it was reviewed, kept under a name. It holds the job as asked (its
 //! layers, epochs and days, limits, line and thresholds), the thresholds' source as the user wrote it, each mark's
 //! last movement, speed and state, the digest of the points the job read, and the reviewer's own statement: role,

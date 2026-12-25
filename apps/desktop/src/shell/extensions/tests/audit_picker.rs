@@ -22,7 +22,6 @@ fn a_utility_extensions_rules_are_offered_where_they_join() {
     let root = temp("kural-secici");
     // A drawing open: a run needs one.
     let mut mimari = crate::files_testing::app_with_parcels();
-    mimari.program = Some(Module::Architecture);
     mimari.extensions = Extensions::open(&root, false).0;
     mimari.extensions_changed();
     install(&mut mimari, "mevzuat.kek", mevzuat());
@@ -61,8 +60,4 @@ fn a_utility_extensions_rules_are_offered_where_they_join() {
     let cikmaz = words.iter().position(|w| w.contains("Çıkmaz koridor"));
     assert_eq!(mimari.ext_audit_picked(&choices), cikmaz);
     let _ = mimari.ext_audit_tab();
-    // In GIS the same registry offers none of them: they join Mimari's audit.
-    let gis = app(&root, Some(Module::Gis));
-    assert!(gis.ext_audit_choices().is_empty());
-    let _ = gis.ext_audit_tab();
 }

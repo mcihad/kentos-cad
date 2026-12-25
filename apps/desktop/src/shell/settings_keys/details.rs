@@ -1,6 +1,6 @@
 //! Kısayollar' form of the chosen command (docs/adr/9308): its keys with their ×, Tuş ekle, where the keys come from,
 //! KentOS's names and the user's, Yeni ad, the banner of a key or a name another command has (Taşı, Vazgeç), the
-//! programs that lack the command, Varsayılana dön.
+//! Varsayılana dön.
 
 use iced::widget::{Row, button, column, container, row, space};
 use iced::{Center, Element};
@@ -8,7 +8,7 @@ use kentos_ui::icon::{Icon, icon};
 use kentos_ui::widget::{Banner, Form};
 use kentos_ui::{label, style};
 
-use super::{KeysEdit, KeysPage, NAME, Pending, message, programs_without, shown};
+use super::{KeysEdit, KeysPage, NAME, Pending, message, shown};
 use crate::app::{App, Message};
 use crate::catalog::{Command, catalog};
 use crate::keymap::{Keymap, Source};
@@ -124,15 +124,6 @@ impl App {
         if let Some((severity, note)) = &page.note {
             form = form.row(Banner::new(*severity, note.clone()));
         }
-        // A command a module does not offer: its keys and names do nothing in that module's program.
-        if let Some(places) = programs_without(command.id) {
-            form = form.row(
-                label::caption(format!(
-                    "Bu komut {places} yok: tuşu ve adı oralarda bir şey yapmaz, KentOS CAD'de ve öbür programlarda çalışır."
-                ))
-                .style(style::text::muted),
-            );
-        }
         let changed = user_keys || !names.is_empty();
         let reset = button(label::body("Varsayılana dön"))
             .on_press_maybe(changed.then_some(message(KeysEdit::CommandDefaults)))
@@ -167,17 +158,8 @@ impl App {
             (true, Source::User) => "sizin verdiğiniz kısayolu",
             (false, _) => "sizin verdiğiniz adı",
         };
-        let here = if self.offers(from) {
-            String::new()
-        } else {
-            format!(
-                " {} {} yok; onun olduğu yerde geçerlidir.",
-                other.title,
-                self.here_words()
-            )
-        };
         Banner::warning(format!(
-            "“{what}” şu an {} komutunun {whose}.{here} Bu komuta taşınırsa {} onu kullanamaz.",
+            "“{what}” şu an {} komutunun {whose}. Bu komuta taşınırsa {} onu kullanamaz.",
             other.title, other.title
         ))
         .action("Taşı", message(KeysEdit::Move))

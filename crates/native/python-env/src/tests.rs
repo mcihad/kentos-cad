@@ -1,4 +1,4 @@
-//! ADIM 18A's first slice (plan/eklenti.md): the manifest read, uv found where a desktop session would miss it, its
+//! ADIM 18A's first slice: the manifest read, uv found where a desktop session would miss it, its
 //! version checked, and uv run without a shell, within its time and output, with none of the environment's uv
 //! settings. A fake uv (a small shell script) stands in for uv: nothing touches the user's own uv, Python or network.
 

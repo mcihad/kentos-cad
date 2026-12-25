@@ -9,8 +9,6 @@
 //! - Its floor is its storey's, moved by its offset (a landing's or a mezzanine's edge).
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 use crate::ArchInfo;
 use crate::entity::{EntityBase, Vec2};
@@ -35,7 +33,6 @@ pub const BALUSTER_WIDTH: f64 = 0.02;
 
 /// What fills a railing under its top rail (docs/adr/8045 §3).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum RailingInfill {
@@ -93,7 +90,6 @@ fn is_zero(v: &f64) -> bool {
 
 /// A railing's own fields (docs/adr/8045 §3).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct RailingFields {
@@ -103,7 +99,6 @@ pub struct RailingFields {
     pub pts: Vec<Vec2>,
     /// Its line runs on from its last point back to its first: round a gallery's void.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub closed: bool,
     /// Its top over its floor, metres (PAİY 38/1: at least 1.10).
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
@@ -113,20 +108,16 @@ pub struct RailingFields {
     pub width: f64,
     /// What fills it under its top rail: upright balusters (absent), glass or a solid panel.
     #[serde(default, skip_serializing_if = "RailingInfill::is_balusters")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<RailingInfill>", optional))]
     pub infill: RailingInfill,
     /// The clear gap between its balusters, metres; absent: 0.10 (PAİY 38/4's most). Read with balusters alone.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub gap: Option<f64>,
     /// Its floor over its storey's, metres; absent: 0.
     #[serde(default, skip_serializing_if = "is_zero")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<f64>", optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
     pub offset: f64,
     #[serde(default, skip_serializing_if = "ArchInfo::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<ArchInfo>", optional))]
     pub arch: ArchInfo,
 }
 
@@ -226,15 +217,12 @@ impl RailingFields {
 
 /// A railing (docs/adr/8045 §3).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct RailingEntity {
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub base: EntityBase,
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub railing: Box<RailingFields>,
 }
 

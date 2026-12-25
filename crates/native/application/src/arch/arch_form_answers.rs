@@ -1,4 +1,4 @@
-//! `cad.form.answer` v1 (“Kontrol formunun cevapları”, docs/adr/8077; plan/bim-plan.md BIM-14): the author's answers
+//! `cad.form.answer` v1 (“Kontrol formunun cevapları”, docs/adr/8077): the author's answers
 //! to the model quality control form's questions KentOS leaves to them, kept in the drawing (`settings.arch.formAnswers`)
 //! as one undo step. The printed form (the standards package's `form.tablo`) and the BIM package's publication read
 //! them; the shared cases are `fixtures/commands/v1/cad.form.answer.json` (`scripts/fixtures/form_answers_cases.py`).

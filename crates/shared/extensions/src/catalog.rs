@@ -1,4 +1,4 @@
-//! A catalog of packages (plan/eklenti.md ADIM 18, D1, D14): `kentos.extension-catalog` v1, a static index file beside
+//! A catalog of packages: `kentos.extension-catalog` v1, a static index file beside
 //! the `.kek` files of a folder (the organisation's share, an offline disk) or behind an address. `kentos kek index`
 //! writes it from the packages themselves, so what it says is what the inspector read: the manager shows a package's
 //! description, change notes, dependencies and reasoned capabilities **before** anything is downloaded, and an update's
@@ -72,8 +72,7 @@ pub struct CatalogEntry {
     /// (docs/adr/8057 §86).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub python_packages: Vec<String>,
-    /// How many examples it gives, its İşlemler tools', audit rules' and expression functions': what Örnekleri
-    /// çalıştır and `kentos kek test` run.
+    /// How many examples its audit rules give: what Örnekleri çalıştır and `kentos kek test` run.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub examples: u32,
     /// Retired by its publisher, with what replaces it (its manifest's `deprecation`; docs/adr/8057 §119): the list
@@ -283,23 +282,14 @@ fn card_of(
             })
             .unwrap_or(0)
     };
-    let e = &m.entrypoints;
-    let tools: usize = e
-        .processing
-        .iter()
-        .map(|t| array_len(&t.descriptor, "examples"))
-        .sum();
-    let rules: usize = e
+    let rules: usize = m
+        .entrypoints
         .audits
         .iter()
         .filter_map(|a| a.examples.as_deref())
         .map(|path| array_len(path, "examples"))
         .sum();
-    let expressions: usize = e.expressions.iter().map(|x| x.examples.len()).sum();
-    (
-        packages,
-        u32::try_from(tools + rules + expressions).unwrap_or(u32::MAX),
-    )
+    (packages, u32::try_from(rules).unwrap_or(u32::MAX))
 }
 
 fn entry(
@@ -414,7 +404,7 @@ mod tests {
         assert_eq!(mebis.requested_capabilities.len(), 10);
         assert_eq!(
             mebis.digest,
-            "sha256:4761924ff6428198c016ec3cb78d1c2929e1bf70b0a7dbabc09fc650e78bbe5b"
+            "sha256:d11338f3277f028cb4f74c66ce627360f5e56f734ee4eec9a81491dcaeb927ad"
         );
         // The report card's lines (docs/adr/8057 §86): the lock's packages, its own project left out; the altlık has
         // no Python and no examples.

@@ -4,7 +4,7 @@
 açıkça desteklenmeyen tür çiftleri aşağıdadır. Masaüstünün native anlamsal komutlarını,
 aynı komutları çağıran Python ve MCP'yi tarif eder. Web araçlarının
 TypeScript etkileşimleri ayrıca doğrulanmadan eşdeğer sayılmaz; web işi
-[ADR 0228](../adr/0228-web-pause-desktop-and-cloud-first.md) kapsamında ertelenmiştir.
+ADR 0228 kapsamında ertelenmiştir.
 
 ## Hedef geometriler
 
@@ -90,7 +90,7 @@ cad.entities.chamfer(doc, corner=straight_corner, distance=.1, second=.2)
 - [x] Elips/fit/NURBS ötelemesinde açık yaklaşım onayı ve tolerans,
   rasyonel Bézier parçalarının türev sınırı + f64 payı, kaynak/kopya
   raporu ve tekillik/kesişim denetimi eklendi. Bu tam yönlü IEEE aralık
-  ispatı değildir; sayısal ve hesap bütçesi sınırları [ADR 0822](../adr/0822-user-toleranced-curve-offsets.md)'de açıktır.
+  ispatı değildir; sayısal ve hesap bütçesi sınırları [ADR 0822](../adr/cizim-araclari.md)'de açıktır.
   Eski kaynak kiriş tahmini sonuç garantisi olarak kullanılmaz. Native,
   Python, MCP ve GUI plan/yazma/Undo kontrolleri geçti; gerçek GUI sonucu
   bağımsız normal uzaklığı ve yoğun paralel/kiriş denetimiyle kontrol edildi.
@@ -99,19 +99,19 @@ cad.entities.chamfer(doc, corner=straight_corner, distance=.1, second=.2)
   kabulü. G2 eşlemesi olmadığı, Aç/Kapat'ın yeniden kurduğu ve düğümün şekli
   koruduğu açık gösterilir. Aynı mevcut komutlar, kaydedilen GUI/Python
   karşılaştırması ve fare paneldeyken Undo/Redo kontrol edildi.
-  [ADR 0824](../adr/0824-visible-curve-editing-and-handles.md).
+  [ADR 0824](../adr/cizim-araclari.md).
 - [x] Ağırlıklı NURBS başlangıç/bitiş/normalize parametre başvuruları:
   gerçek knot domain'i, knot eklemede aynı konum, denetim düzenlemede
   takip, Kır'da yeni parçaya aktarım, Buda/dönüşümde açıklanmış kopma.
   Native/Python/MCP, gerçek GUI ve bağımsız dosya/De Boor doğrulaması
-  geçti. [ADR 0826](../adr/0826-nurbs-measurement-references.md),
+  geçti. [ADR 0826](../adr/yazi-olcu.md),
   [Python örneği](curve-references-python.md).
 - [x] Delikli/yaylı kapalı alan, bağlı ölçü/tarama ve çoklu parçada
   birleşik alan/uzunluk/kimlik/Undo kabulü. Alan bölmede tarama tohumunu
   içeren parçaya, ölçü gerçek köşeye aktarılır. Çoklu parçanın dokunulmayan
   kısmı korunur; değişen parça indeksi başvurulara taşınır. Analitik
   kapsül alanı ve çevresi bağımsız Green integraliyle doğrulandı.
-  [ADR 0827](../adr/0827-curved-area-split-reference-identity.md).
+  [ADR 0827](../adr/cizim-araclari.md).
   Destek tablosundaki retler genel desteğe dönüşmüş sayılmaz; genel
   elips/NURBS Birleştir ve NURBS Uzat bu dilimin uygulanmış yetenekleri
   değildir. Delikli alanda Kır yerine alan yapısını koruyan Alan böl vardır.
@@ -135,7 +135,7 @@ cad.entities.chamfer(doc, corner=straight_corner, distance=.1, second=.2)
   Menüde değer görünür; ilk Esc yalnız menüyü, sonraki Esc değer taslağını
   kapatır. Gerçek GUI'de kaydedilen 10/20 cm pah uçları, 25 cm yay merkezi/
   yarıçapı, kaynak kimlikleri ve tek Undo bağımsız dosya okuyucusuyla doğrulandı.
-  [ADR 0823](../adr/0823-live-corner-value-previews.md).
+  [ADR 0823](../adr/cizim-araclari.md).
 
 ## Kod dayanakları
 
@@ -147,7 +147,7 @@ cad.entities.chamfer(doc, corner=straight_corner, distance=.1, second=.2)
   komut. `cad_corner.rs` ve `capabilities.rs`: AI/Python/MCP açıklaması.
 - `ops/path.rs`, native `edit.rs`, `widths.rs`: genişlik taşıma.
 - `application/src/trim.rs::extend_ends`: elips yayı tıklama/çit/pencere
-  uçları ve çekirdekle aynı uç seçimi; [ADR 0825](../adr/0825-native-elliptical-arc-extension.md).
+  uçları ve çekirdekle aynı uç seçimi; [ADR 0825](../adr/cizim-araclari.md).
 - `ops/trim.rs`, `ops/nurbs_cuts.rs`, native `trim.rs`, `break_join.rs`:
   parçalar, sınır hesabı ve delik retleri. `interaction/src/area.rs`:
   mevcut Alan böl alternatifi.

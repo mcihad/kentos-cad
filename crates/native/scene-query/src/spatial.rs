@@ -32,16 +32,9 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use crate::blocks::{core_blocks_in, piece_entities_shown};
-use crate::expression_unit::{Unit, reading_unit};
 use crate::geometry::{drawing_font, shape};
-use crate::label_texts::{
-    label_defaults_json, label_layers_json, layer_texts, object_texts, texts_key,
-};
-use crate::layer_filter::{CompiledFilter, compile_filter};
-use kentos_commands::{
-    BlockDefinition, Entity, EntityId, LayerFilter, LayerNode, LayerSnap, LayerTime,
-};
-use kentos_domain::{ChangeMark, Changes, Document, LayerTree, Slot, SlotSet, Uuid};
+use kentos_commands::{BlockDefinition, Entity, LayerNode, LayerSnap};
+use kentos_domain::{ChangeMark, Changes, Document, LayerTree, Slot, Uuid};
 use kentos_geometry_core::entity::{Shape, entity_area, entity_length, entity_vertices};
 use kentos_geometry_core::geom::dimension::dimension_measure;
 use kentos_geometry_core::geometry::Bounds;
@@ -53,10 +46,6 @@ use kentos_geometry_core::store::labels::{
 };
 use kentos_geometry_core::store::legible::LABEL_SHOWN_STRIDE;
 pub use kentos_geometry_core::store::legible::LabelSize;
-use kentos_geometry_core::store::placing::{
-    LABEL_PLACED, LABEL_PLACED_CALLOUT, LABEL_PLACED_LETTER, LABEL_PLACED_LINE, LabelHit,
-    ObjectLabels, Pin, PlaceOptions, label_at,
-};
 use kentos_geometry_core::store::polygon::PolygonMode;
 use kentos_geometry_core::store::snap::{Extension, SnapExtras, SnapHit};
 use kentos_geometry_core::store::{LayerFlags, Store};
@@ -90,42 +79,10 @@ pub struct Spatial {
     layers: Vec<(String, LayerFlags)>,
     /// The block definitions sent last.
     blocks: Vec<Arc<BlockDefinition>>,
-    /// The objects whose label a text writes, as sent last (docs/adr/0175 §4).
-    text_labelled: Vec<Slot>,
     /// The spaces that have a tag, as sent last (docs/adr/0344's 27 October addendum).
     tagged_spaces: Vec<Slot>,
     /// How many times every object was read (a drawing opened, or the journal fell behind).
     reloads: u64,
-    /// The temporal layers' time settings the objects' times were made with (docs/adr/0210 §6).
-    rules: std::collections::HashMap<String, LayerTime>,
-    /// Whether an object has had a time since the store was emptied: a put object off a temporal layer loses its own.
-    timed: bool,
-    /// The layers' filters the objects' marks were made with (docs/adr/0211 §3).
-    filters: std::collections::HashMap<String, Filtered>,
-    /// New objects their layer's filter left out since the app last asked, by layer, in the order met
-    /// (docs/adr/0211 §3: said once for the change).
-    hidden_new: Vec<(String, usize)>,
-    /// The label engine's layers as last sent (docs/adr/0212 §3.1), and each layer's texts' setting the
-    /// texts were made with.
-    label_layers: String,
-    label_keys: std::collections::HashMap<String, String>,
-    /// The extensions' answers generation the labels were last worked out at (label_texts::answers_generation).
-    answers_seen: u64,
-    /// How many times the labels' texts were worked out: what the desktop's label drawing is keyed by, so that texts
-    /// that change without the drawing (an extension's answers) are drawn (cad/labels: its key had no such count).
-    texts_version: u64,
-    /// How many times a filter calling an extension's function was worked out again with new answers: the layers it
-    /// filters are drawn again (the desktop's styled layers are keyed by it, docs/adr/8057 §8).
-    filters_version: u64,
-    /// Nokta etiketleri (`graphics.pointLabels`, docs/adr/9316) and Nokta kodları (docs/adr/1540): every point
-    /// labelled with its name, and its code. Both off by default: the layers' own labels.
-    point_labels: bool,
-    point_codes: bool,
-    /// The main view's last labels (`label_at`): their records, stride and scale.
-    kept: std::cell::RefCell<(Vec<f64>, usize, f64)>,
-    /// Where the main view's labels went last (docs/adr/0533 §3): the next placing of a view that moved a little
-    /// puts a label back where it was when that is free. Only the main view keeps one.
-    prior: std::cell::RefCell<kentos_geometry_core::store::placing::Prior>,
     /// The main view's text records by object (docs/adr/0786 §1): an object the drawing's last change left as it
     /// was gives its records again unread.
     label_memo: std::cell::RefCell<kentos_geometry_core::store::label_memo::LabelMemo>,
@@ -149,18 +106,6 @@ pub struct Spatial {
     upper: HashSet<u32>,
     /// The slabs put as the plan of the level under theirs shows them, dashed (docs/adr/8012, step 3).
     overhead: HashSet<u32>,
-}
-
-/// A layer's filter as the store's marks were made with it: compiled in the
-/// project's unit (or why not: then nothing passes), and how many of the
-/// layer's objects pass.
-#[derive(Debug)]
-struct Filtered {
-    filter: LayerFilter,
-    unit: Unit,
-    compiled: Result<CompiledFilter, String>,
-    passed: usize,
-    total: usize,
 }
 
 impl Spatial {
@@ -228,6 +173,11 @@ impl Spatial {
             _ => crate::walls::view_of(doc.settings()),
         };
         self.store.set_wall_view(view);
+    }
+
+    /// Whether the view shows the object.
+    pub fn view_shown(&self, slot: Slot) -> bool {
+        self.store.view_shown(f64::from(slot.0))
     }
 
     pub fn has_sheet_view(&self) -> bool {
@@ -359,181 +309,18 @@ impl Spatial {
         }
     }
 
-    /// An object's label texts as the label engine has them (Nokta adları and kodları included).
-    pub fn label_texts(&self, slot: Slot) -> Vec<String> {
-        self.store
-            .object_label_texts(f64::from(slot.0))
-            .into_iter()
-            .map(str::to_owned)
-            .collect()
-    }
-
-    /// Nokta etiketleri and Nokta kodları as the labels were made: (labels, codes).
-    pub fn point_texts(&self) -> (bool, bool) {
-        (self.point_labels, self.point_codes)
-    }
-
-    /// Nokta etiketleri and Nokta kodları (docs/adr/1540, 9316): which points are labelled and what their labels say;
-    /// the layers' texts are made again when it changes (with the drawing, when there is one).
-    pub fn set_point_texts(&mut self, doc: Option<&Document>, labels: bool, codes: bool) {
-        if (self.point_labels, self.point_codes) == (labels, codes) {
-            return;
-        }
-        self.point_labels = labels;
-        self.point_codes = codes;
-        if let Some(doc) = doc
-            && self.revision.is_some()
-        {
-            self.sync_labels(doc, &[], false);
-        }
-    }
-
-    /// The label engine's inputs (docs/adr/0212 §3.1): the layers' labelling
-    /// when it changed; the texts of a layer whose texts' setting changed
-    /// (its classes' texts, conditions and templates; its name, for
-    /// `$katman`) whole, then those of the objects just put (`all`: every
-    /// object, after a reload); the objects' pins (a put object lost its own).
-    /// How many times the labels' texts were worked out (every `sync_labels`).
-    pub fn texts_version(&self) -> u64 {
-        self.texts_version
-    }
-
-    fn sync_labels(&mut self, doc: &Document, put: &[&Entity], all: bool) {
-        self.texts_version = self.texts_version.wrapping_add(1);
-        let leaves: Vec<&LayerNode> = doc
-            .layers()
-            .leaves()
-            .into_iter()
-            .filter(|l| l.service.is_none())
-            .collect();
-        let table = label_layers_json(&leaves, self.point_labels);
-        if table != self.label_layers {
-            if let Err(e) = self.store.set_label_layers_json(&table) {
-                debug_assert!(false, "the layers' labelling: {e}");
-            }
-            self.label_layers = table;
-        }
-        // A label reads lengths and areas in the project's unit: another unit makes every layer's texts again.
-        let unit = reading_unit(doc.settings());
-        let mut whole: Vec<String> = Vec::new();
-        let mut seen = std::collections::HashSet::new();
-        for l in &leaves {
-            seen.insert(l.id.clone());
-            let texts = texts_key(l);
-            // A layer whose labels call an extension's function (`ext.`) is worked out again when its answers come
-            // (label_texts::answers_changed); the others are not.
-            let answers = if texts.contains("ext.") {
-                crate::label_texts::answers_generation()
-            } else {
-                0
-            };
-            let key = format!(
-                "{}|{}|{}{}|{answers}",
-                texts,
-                unit.factor(),
-                self.point_labels,
-                self.point_codes
-            );
-            if self.label_keys.get(&l.id) != Some(&key) {
-                if self.label_keys.contains_key(&l.id) && !all {
-                    whole.push(l.id.clone());
-                }
-                self.label_keys.insert(l.id.clone(), key);
-            }
-        }
-        self.label_keys.retain(|id, _| seen.contains(id));
-        let names = |id: &str| {
-            doc.layers()
-                .get(id)
-                .map_or_else(|| id.to_owned(), |n| n.name.clone())
-        };
-        let mut by_layer: Vec<(String, Vec<&Entity>)> = Vec::new();
-        for id in &whole {
-            by_layer.push((
-                id.clone(),
-                doc.layer_slots(id)
-                    .filter_map(|(_, s)| doc.get(s))
-                    .collect(),
-            ));
-        }
-        for e in put {
-            let layer = &e.base().layer_id;
-            if whole.contains(layer) {
-                continue;
-            }
-            match by_layer.iter_mut().find(|(id, _)| id == layer) {
-                Some((_, list)) => list.push(e),
-                None => by_layer.push((layer.clone(), vec![e])),
-            }
-        }
-        for (layer, list) in by_layer {
-            let node = doc.layers().get(&layer);
-            let t = layer_texts(node, unit);
-            let store = &self.store;
-            let shape_of = |i: usize| store.get(f64::from(list[i].base().id)).map(|it| &it.shape);
-            let texts = object_texts(&list, &t, &names, &shape_of);
-            // An object its style draws with a class switched off (or with no class) is not drawn, nor labelled, as a
-            // data layer's (docs/adr/9105 §3, docs/adr/9110 §4).
-            let drawn: Option<Vec<bool>> = node
-                .and_then(|n| n.style.renderer.as_ref())
-                .and_then(|r| crate::style_classes::ClassReader::new(r, unit))
-                .map(|reader| reader.drawn(&list, &names, &shape_of));
-            let shown = !matches!(t, crate::label_texts::LayerTexts::Off);
-            for (i, (e, (texts, z))) in list.iter().zip(texts).enumerate() {
-                let off = drawn.as_ref().is_some_and(|d| !d[i])
-                    && crate::style_classes::drawn_by_style(e);
-                let texts = if off { Vec::new() } else { texts };
-                let texts = point_texts(e, texts, shown, self.point_labels, self.point_codes);
-                self.store
-                    .set_object_labels(f64::from(e.base().id), ObjectLabels { texts, z });
-            }
-        }
-        for e in put {
-            let pins = &e.base().label_pins;
-            if !pins.is_empty() {
-                self.store.set_label_pins(
-                    f64::from(e.base().id),
-                    pins.iter()
-                        .map(|p| Pin {
-                            class: p.class.clone(),
-                            at: p.at.map(|a| Vec2::new(a.x, a.y)),
-                            rotation: p.rotation.unwrap_or(0.0),
-                            hidden: p.hidden == Some(true),
-                        })
-                        .collect(),
-                );
-            }
-        }
-    }
-
-    /// The label under `at` among the main view's last labels, within `tol`
-    /// px; `all` counts the unplaced and hidden (docs/adr/0212 §4).
-    pub fn label_at(&self, at: Vec2, tol: f64, all: bool) -> Option<LabelHit> {
-        let kept = self.kept.borrow();
-        label_at(&kept.0, kept.1, kept.2, at, tol, all)
-    }
-
-    /// The labels whose middle is inside the box `from`–`to` among the main
-    /// view's last labels (Etiketi sabitle's window, docs/adr/0212 §4).
-    pub fn labels_in(&self, from: Vec2, to: Vec2, all: bool) -> Vec<LabelHit> {
-        let kept = self.kept.borrow();
-        kentos_geometry_core::store::placing::labels_in(&kept.0, kept.1, from, to, all)
-    }
-
-    /// Where an object's labels are pinned from: its anchor (docs/adr/0212 §2).
-    pub fn label_anchor(&self, slot: Slot) -> Option<Vec2> {
-        self.store.label_anchor(f64::from(slot.0))
-    }
-
-    /// The new objects their layer's filter left out since the last call, by layer id, with how many
-    /// (docs/adr/0211 §3); the list starts again empty.
-    pub fn take_hidden_new(&mut self) -> Vec<(String, usize)> {
-        std::mem::take(&mut self.hidden_new)
-    }
-
     /// The active view's theme.
     pub fn theme(&self) -> Option<&kentos_commands::LayerState> {
         self.theme.as_ref()
+    }
+
+    /// The active view's theme (docs/adr/0523 §2): what is picked and snapped to follows its layer state;
+    /// none, the drawing's tree. Sent at once.
+    pub fn set_theme(&mut self, doc: &Document, theme: Option<kentos_commands::LayerState>) {
+        if self.theme != theme {
+            self.theme = theme;
+            self.sync_layers_of(doc);
+        }
     }
 
     /// The layer table of the drawing, or of the active view's theme.
@@ -567,24 +354,19 @@ impl Spatial {
         &self.store
     }
 
-    /// What the main view's labels keep between asks, in words (a measurement's, plan/render.md RM-19).
+    /// What the main view's labels keep between asks, in words (a measurement's).
     #[doc(hidden)]
     pub fn label_memory_report(&self) -> String {
-        let kept = self.kept.borrow();
         let memo = self.label_memo.borrow().held();
         let typed = self.label_typed.borrow();
         let spots: usize = typed.typed.values().map(|(_, s)| s.len()).sum();
         let floats: usize = typed.typed.values().map(|(r, _)| r.len()).sum();
         format!(
-            "son etiketler {} sayı; yerler {}; nesne belleği {} nesne, {} parça, {} sayı, {} çerçeve, {} nokta; \
+            "nesne belleği {} nesne, {} parça, {} sayı; \
              yazılmış {} parça, {} sayı, {} yer ({} bayt her biri); unicode {}",
-            kept.0.len(),
-            self.prior.borrow().len(),
             memo[0],
             memo[1],
             memo[2],
-            memo[3],
-            memo[4],
             typed.typed.len(),
             floats,
             spots,
@@ -594,11 +376,9 @@ impl Spatial {
     }
 
     /// Forgets what the main view's labels kept between asks (their records, places, typed parts and texts by object):
-    /// a measurement's way to see what they hold (plan/render.md RM-19). The next ask builds them again.
+    /// a measurement's way to see what they hold. The next ask builds them again.
     #[doc(hidden)]
     pub fn forget_label_memory(&self) {
-        *self.kept.borrow_mut() = Default::default();
-        *self.prior.borrow_mut() = Default::default();
         *self.label_memo.borrow_mut() = Default::default();
         *self.label_typed.borrow_mut() = Default::default();
         *self.unicode_memo.borrow_mut() = Default::default();
@@ -961,28 +741,21 @@ struct Typed {
 }
 
 /// A view's labels in parts (docs/adr/0786 §1): the objects' texts object by object (a part shared, unchanged,
-/// between asks while its object stays), then the label engine's labels. In order they are the labels
-/// [`Spatial::labels_shown_in`] gives.
+/// between asks while its object stays). In order they are the labels [`Spatial::labels_shown_in`] gives.
 #[derive(Clone, Debug, Default)]
 pub struct LabelParts {
-    /// A survey identifier in the queried area needs the exact camera scale.
-    pub survey_names: bool,
     pub parts: Vec<SpotPart>,
-    pub placed: SpotPart,
 }
 
 impl LabelParts {
     /// Every label, in order.
     pub fn iter(&self) -> impl Iterator<Item = &(LabelSpot, Grow)> {
-        self.parts
-            .iter()
-            .flat_map(|p| p.iter())
-            .chain(self.placed.iter())
+        self.parts.iter().flat_map(|p| p.iter())
     }
 
     /// How many labels.
     pub fn len(&self) -> usize {
-        self.parts.iter().map(|p| p.len()).sum::<usize>() + self.placed.len()
+        self.parts.iter().map(|p| p.len()).sum()
     }
 
     /// Whether there are none.
@@ -1000,7 +773,6 @@ impl LabelParts {
         for p in &mut self.parts {
             cut(p);
         }
-        cut(&mut self.placed);
         self.parts.retain(|p| !p.is_empty());
     }
 }
@@ -1164,38 +936,6 @@ pub enum LabelSpot {
         width_factor: f64,
         mask: f64,
     },
-    /// An object's label as the label engine placed it (docs/adr/0212
-    /// §3.8): its block's middle, its turn (degrees), its width and height
-    /// (px), its class and its state (`PINNED` …); its lines, letters and
-    /// callout follow.
-    Placed {
-        slot: Slot,
-        at: Vec2,
-        angle: f64,
-        width: f64,
-        height: f64,
-        class: u16,
-        state: u32,
-    },
-    /// A placed label's line: its middle, turn (degrees), size (px) and words.
-    PlacedLine {
-        slot: Slot,
-        at: Vec2,
-        angle: f64,
-        size: f64,
-        text: String,
-    },
-    /// A curved label's letter: its middle, turn (degrees), size and advance (px).
-    PlacedLetter {
-        slot: Slot,
-        at: Vec2,
-        angle: f64,
-        size: f64,
-        letter: char,
-        advance: f64,
-    },
-    /// A placed label's callout: from by the label to the object.
-    PlacedCallout { slot: Slot, from: Vec2, to: Vec2 },
     /// A text among a block's pieces (docs/adr/0144), or a leader's note
     /// (docs/adr/0146): from where its placed baseline starts, turned by
     /// `rotation`, `height` as placed, its width factor and mask as a text's.
@@ -1464,16 +1204,7 @@ pub fn layer_snap_mask(snap: &LayerSnap) -> u32 {
     )
 }
 
-/// The kinds with a label style of their own, in the store's order (`set_label_defaults`).
-pub const LABELLED_KINDS: [&str; 5] = ["polygon", "circle", "point", "polyline", "line"];
-
-/// The label style of an object whose layer has none: the web's
-/// `DEFAULT_LABELS`, in the contract (`kentos_commands::default_label`) so
-/// the document's linked texts follow the same (docs/adr/0175 §4).
-pub use kentos_commands::default_label;
-
-// The type's methods by topic (plan/bakim.md BK-40).
-mod filters;
+// The type's methods by topic.
 mod label_layout;
 mod syncing;
 
@@ -1491,38 +1222,6 @@ pub fn shown_text<'a>(
         .map(String::as_str)
         .filter(|v| !v.is_empty())
         .unwrap_or(text)
-}
-
-/// A point's label texts under Nokta etiketleri and Nokta kodları (docs/adr/1540, 9316): on a layer that labels
-/// (`shown`), its labelling's, or its name and code (`Kod`) with Nokta kodları; on one that labels nothing, its name
-/// (and code) with Nokta etiketleri, else none; in the first text's class (the layer's or its kind's). Others keep.
-fn point_texts(
-    e: &Entity,
-    texts: Vec<(u16, String)>,
-    shown: bool,
-    labels: bool,
-    codes: bool,
-) -> Vec<(u16, String)> {
-    let Entity::Point(p) = e else {
-        return texts;
-    };
-    if !shown && !labels {
-        return Vec::new();
-    }
-    if shown && !codes {
-        return texts;
-    }
-    let trimmed = |s: Option<&String>| s.map(|s| s.trim().to_owned()).filter(|s| !s.is_empty());
-    let name = trimmed(p.base.label.as_ref());
-    let code = trimmed(p.base.attrs.get("Kod")).filter(|_| codes);
-    let text = match (name, code) {
-        (Some(n), Some(c)) => format!("{n}  {c}"),
-        (Some(n), None) => n,
-        (None, Some(c)) => c,
-        (None, None) => return Vec::new(),
-    };
-    let class = texts.first().map_or(0, |(k, _)| *k);
-    vec![(class, text)]
 }
 
 #[cfg(test)]

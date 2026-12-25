@@ -260,7 +260,6 @@ fn look(doc: &Document) -> Look {
         view_build: Default::default(),
         view_colors: Default::default(),
         phasing: Default::default(),
-        reading_unit: kentos_native_style::reading_unit(doc.model.settings()),
     }
 }
 
@@ -278,8 +277,6 @@ fn scene_of(
         library,
         &look(doc),
         &VIEW,
-        1.0,
-        true,
         1,
     )
 }
@@ -423,35 +420,6 @@ fn a_part_left_empty_goes() {
     ));
 }
 
-#[test]
-fn a_layer_that_reads_its_objects_places_stays_one_run() {
-    let library = kentos_native_style::system::library();
-    let renderer = json!({
-        "type": "categorized",
-        "expr": "$sıra % 2",
-        "categories": [{
-            "value": "1",
-            "label": "Tek",
-            "symbols": { "line": { "type": "line", "layers": [
-                { "id": "t", "type": "simpleLine", "color": "fg", "width": 0.35 }
-            ] } }
-        }],
-        "other": { "line": { "type": "line", "layers": [
-            { "id": "o", "type": "simpleLine", "color": "fgDim", "width": 0.18 }
-        ] } }
-    });
-    let doc = drawing(PARTS_FROM + 2000, Some(renderer));
-    let mut spatial = Spatial::of(&doc.model);
-    let mut cache = StyledCache::default();
-    let scene = scene_of(&mut cache, &doc, &mut spatial, &library);
-    assert_eq!(
-        scene.layers.len(),
-        2,
-        "parsel is one run: $sıra counts the whole layer"
-    );
-    assert!(scene.order.is_none(), "no layer in parts");
-}
-
 /// plan/render.md RM-11: the markers a path left out over its limit are said once for the layer, never dropped unseen.
 #[test]
 fn the_markers_a_layer_left_out_are_said_once() {
@@ -525,7 +493,6 @@ fn parts_draw_whole(n: usize) {
     let scene = scene_of(&mut cache, &doc, &mut spatial, &library);
     // The layer built whole, as the cache builds a part.
     let look = look(&doc);
-    let names = |id: &str| id.to_owned();
     let opts = BuildOptions {
         line_types: None,
         layer_styles: None,
@@ -536,10 +503,7 @@ fn parts_draw_whole(n: usize) {
         screen_widths: false,
         clip: Some(construction_clip(&VIEW)),
         library: &library,
-        layer_name: &names,
         view: Default::default(),
-        frame: None,
-        reading_unit: look.reading_unit,
     };
     let entities: Vec<&Entity> = doc.model.by_layer("parsel").collect();
     let node = doc.model.layers().get("parsel").expect("parsel").clone();
@@ -653,7 +617,6 @@ fn a_block_s_pieces_take_the_insert_s_line_type_and_transparency() {
     let mut spatial = Spatial::of(&doc.model);
     spatial.sync(&doc.model);
     let look = look(&doc);
-    let names = |id: &str| id.to_owned();
     let styles: std::collections::HashMap<String, LayerStyle> = ["yol", "parsel"]
         .iter()
         .map(|id| {
@@ -671,10 +634,7 @@ fn a_block_s_pieces_take_the_insert_s_line_type_and_transparency() {
         screen_widths: false,
         clip: Some(construction_clip(&VIEW)),
         library: &library,
-        layer_name: &names,
         view: Default::default(),
-        frame: None,
-        reading_unit: look.reading_unit,
     };
     let entities: Vec<&Entity> = doc
         .model
@@ -733,7 +693,6 @@ fn a_hatch_s_fill_takes_its_transparency() {
     let mut spatial = Spatial::of(&doc.model);
     spatial.sync(&doc.model);
     let look = look(&doc);
-    let names = |id: &str| id.to_owned();
     let node = doc.model.layers().get("yol").expect("yol").clone();
     let styles: std::collections::HashMap<String, LayerStyle> =
         [("yol".to_owned(), node.style.clone())]
@@ -749,10 +708,7 @@ fn a_hatch_s_fill_takes_its_transparency() {
         screen_widths: false,
         clip: Some(construction_clip(&VIEW)),
         library: &library,
-        layer_name: &names,
         view: Default::default(),
-        frame: None,
-        reading_unit: look.reading_unit,
     };
     let entities: Vec<&Entity> = doc
         .model
@@ -793,8 +749,6 @@ fn a_far_zoom_builds_again_only_for_construction_lines() {
                 &library,
                 &look(doc),
                 view,
-                1.0,
-                false,
                 1,
             )
         };
@@ -1016,17 +970,7 @@ fn a_deep_view_builds_the_objects_its_box_meets_split_at_its_edge() {
             max_x: deep.max_x - 0.4,
             max_y: deep.max_y - 0.4,
         };
-        cache.scene(
-            1,
-            &doc.model,
-            spatial.store(),
-            &library,
-            &l,
-            &view,
-            1000.0,
-            true,
-            1,
-        )
+        cache.scene(1, &doc.model, spatial.store(), &library, &l, &view, 1)
     };
     let whole = StyledCache::default().scene(
         1,
@@ -1035,8 +979,6 @@ fn a_deep_view_builds_the_objects_its_box_meets_split_at_its_edge() {
         &library,
         &look(&doc),
         &VIEW,
-        1.0,
-        true,
         1,
     );
     // In the first parcel, clear of its edges and of the first road below it: the parcel and the road, whose box

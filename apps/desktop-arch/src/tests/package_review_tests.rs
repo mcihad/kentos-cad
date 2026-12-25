@@ -11,8 +11,6 @@
 use crate::arch::ArchState;
 use std::path::PathBuf;
 
-use kentos_launch::Module;
-
 use crate::app::{App, Message, Picker};
 use crate::files_testing::{drive, scratch};
 use crate::package_review_window::{Event, Outcome, Tab};
@@ -38,13 +36,7 @@ fn send(app: &mut App, e: Event) {
 }
 
 fn opened() -> App {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
-        Settings::memory(),
-        Recovery::off(),
-    );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
+    let (mut app, _) = App::start_with(None, Settings::memory(), Recovery::off());
     let cases: serde_json::Value = serde_json::from_str(CASES).expect("the cases read");
     let snapshot: kentos_commands::DocumentSnapshotV2 =
         serde_json::from_value(cases["setup"].clone()).expect("the drawing");

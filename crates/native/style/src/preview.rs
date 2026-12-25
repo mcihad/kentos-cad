@@ -1,43 +1,25 @@
-//! A symbol on a sample object, for its picture (the web's
-//! `render/symbolPreview.ts`): the style manager's and the layer style
-//! window's thumbnails, the symbol designer's view, the legend. The web
-//! paints previews with Canvas2D from the core's primitives; the desktop
-//! builds the sample as a styled layer, so the GPU draws the picture with the
-//! very pipelines and atlas the drawing uses.
+//! A symbol on a sample object, for its picture: the symbol library's
+//! thumbnails and the legend. The sample is built as a styled layer, so the
+//! GPU draws the picture with the very pipelines and atlas the drawing uses.
 //!
 //! The sample is in paper millimetres at a plot scale of 1:1000 (one world
 //! unit is one millimetre), centred on the origin, and sized to the picture:
 //! a line across it, a rectangle or an area with a hole inside its margins, a
 //! point in the middle. A point symbol is fitted by how far it reaches.
 
-use std::collections::BTreeMap;
-
 use kentos_contracts::{Entity, LayerStyle, LineType};
 use kentos_geometry_core::Vec2;
+use kentos_geometry_core::api::json::Json;
 use kentos_geometry_core::store::Store;
 use kentos_scene_query::geometry::shape;
+use kentos_style_core::style::build::compile_one;
 use serde_json::{Value, json};
 
 use crate::StylePalette;
 use crate::batches::{DecodeOptions, StyledLayer, decode};
 use crate::library::StyleLibrary;
-use crate::program::{BuildOptions, ReadingUnit, build_layer};
+use crate::program::{BuildOptions, build_layer};
 use crate::renderer::GeometryClass;
-
-/// Sample values for the attributes MPYY's parametric symbols read (`SAMPLE_ATTRS`): the imar planı profile's decision
-/// area fields by their names (usage review G30-42, docs/adr/9376), and the parcel's and the road's.
-pub const SAMPLE_ATTRS: [(&str, &str); 10] = [
-    ("Nizam", "A"),
-    ("KatAdedi", "4"),
-    ("TAKS", "0.40"),
-    ("KAKS", "1.60"),
-    ("Hmax", "12.50"),
-    ("OnCekme", "5"),
-    ("YanCekme", "3"),
-    ("Parsel", "12"),
-    ("Ada", "1245"),
-    ("Genişlik", "15"),
-];
 
 /// The sample object a symbol is shown on (`PreviewGeometry`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -103,11 +85,10 @@ pub fn sample_entity(kind: Geometry, w: f64, h: f64) -> Option<Entity> {
             })
         }
     };
-    let attrs: BTreeMap<&str, &str> = SAMPLE_ATTRS.into_iter().collect();
     if let Some(o) = e.as_object_mut() {
         o.insert("id".into(), json!(1));
         o.insert("layerId".into(), json!("preview"));
-        o.insert("attrs".into(), json!(attrs));
+        o.insert("attrs".into(), json!({}));
     }
     serde_json::from_value(e).ok()
 }
@@ -119,16 +100,11 @@ const TEXT_BOX: f64 = 1.25;
 /// offsets, a text's rough width (`markerReach`); from the core's
 /// primitives of the symbol on the sample.
 fn marker_reach(symbol: &Value, sample: &Entity) -> f64 {
-    let args = json!([{
-        "symbol": symbol,
-        "entity": sample,
-        "layerName": "Önizleme",
-        "kindLabel": "Nokta",
-        "vertices": 1,
-        "plotScale": 1000,
-        "assets": {},
-    }]);
-    let Ok(out) = kentos_style_core::api::run_named("styleCompile", &args.to_string()) else {
+    let input = json!({ "symbol": symbol, "entity": sample, "plotScale": 1000, "assets": {} });
+    let Some(out) = Json::parse(&input.to_string())
+        .ok()
+        .and_then(|v| compile_one(&v).ok())
+    else {
         return 0.0;
     };
     let Ok(out) = serde_json::from_str::<Value>(&out) else {
@@ -225,11 +201,7 @@ pub fn preview(
         screen_widths: false,
         clip: None,
         library,
-        layer_name: &|_| "Önizleme".to_owned(),
         view: Default::default(),
-        frame: None,
-        // A symbol on a sample object, in paper millimetres: a symbol's expressions are metric, whatever the project.
-        reading_unit: ReadingUnit::METRE,
     };
     let (_, batches) = build_layer(&store, &style, &[&sample], &opts)?;
     let layer = decode(

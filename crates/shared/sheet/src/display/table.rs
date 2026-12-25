@@ -1,6 +1,6 @@
 //! Tables and coordinate lists: one engine. A fixed table's cells are
 //! `[% … %]` text; an attribute table's rows are the host's objects,
-//! filtered, sorted and written here with the expression language; a
+//! filtered, sorted and written here with their formulas; a
 //! coordinate list's are the host's points (Y east, X north when the
 //! project has a coordinate system; the drawing's own X and Y otherwise).
 //! Columns are as wide as their content (or fixed); rows that do not fit
@@ -76,7 +76,7 @@ fn compare(a: &VarValue, b: &VarValue) -> std::cmp::Ordering {
         (VarValue::Null, _) => Ordering::Greater,
         (_, VarValue::Null) => Ordering::Less,
         (VarValue::Number(x), VarValue::Number(y)) => x.total_cmp(y),
-        _ => kentos_expression::js::collate::compare_tr(&expr::value_text(a), &expr::value_text(b)),
+        _ => kentos_formula::compare_text(&expr::value_text(a), &expr::value_text(b)),
     }
 }
 
@@ -156,21 +156,24 @@ fn layer_rows(
         });
     }
     let base = ctx.scope_for(it);
+    let measure = |x: Option<f64>| x.map_or(VarValue::Null, VarValue::Number);
     let row_scope = |f: &super::FeatureInput| -> Scope {
         let mut s = base.clone();
         s.fields = f
             .attributes
             .iter()
             .map(|a| (a.name.clone(), a.value.clone()))
+            .chain([
+                (expr::AREA.to_owned(), measure(f.area)),
+                (expr::LENGTH.to_owned(), measure(f.length)),
+            ])
             .collect();
-        s.area = f.area;
-        s.length = f.length;
         s
     };
     let mut reported = false;
     let mut kept: Vec<(&super::FeatureInput, Scope)> = Vec::new();
     for f in &input.features {
-        if (l.only_in_map.is_some() && !f.in_map) || (l.atlas_filter && !f.in_atlas) {
+        if l.only_in_map.is_some() && !f.in_map {
             continue;
         }
         let s = row_scope(f);

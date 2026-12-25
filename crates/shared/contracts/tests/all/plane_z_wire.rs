@@ -1,4 +1,4 @@
-//! A plane's Z and a curve's points' Zs on the contract's wire (docs/adr/9407 decision 18, plan/geometri.md GM-27):
+//! A plane's Z and a curve's points' Zs on the contract's wire (docs/adr/9407 decision 18):
 //! circles, arcs, ellipses, texts, hatches, inserts, leaders, tables and pictures carry their plane's `z`; a spline's
 //! points and a NURBS curve's control and fit points are lists of `{x, y, z?}` (decision 16). The old `zs` and `fitZs`
 //! beside the places are read and turned, and written beside only where a text must stay as it was (`zs_beside`).

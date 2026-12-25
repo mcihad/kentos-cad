@@ -42,41 +42,29 @@ pub enum Hit {
 /// the app ranks the user's models with them, `App::hits`).
 #[cfg(test)]
 pub fn search(query: &str) -> Vec<&'static Command> {
-    scored_commands(&fold_turkish(query), None)
+    scored_commands(&fold_turkish(query))
         .into_iter()
         .take(LIMIT)
         .map(|(_, c)| c)
         .collect()
 }
 
-/// `search` as a module's program ranks (its own names, docs/adr/8002).
-#[cfg(test)]
-pub fn search_in(query: &str, names: Option<&crate::module_names::Names>) -> Vec<&'static Command> {
-    scored_commands(&fold_turkish(query), names)
-        .into_iter()
-        .take(LIMIT)
-        .map(|(_, c)| c)
-        .collect()
-}
-
-/// Every command the folded text finds, with its rank (lower is better); a module's program reads a command's
-/// names as its own names say (module_names.rs, docs/adr/8002: PENCERE is the window in KentOS Mimari).
-fn scored_commands(
-    q: &str,
-    names: Option<&crate::module_names::Names>,
-) -> Vec<(f64, &'static Command)> {
+/// Every command the folded text finds, with its rank (lower is better); a command's names
+/// are read as the program's own names say (module_names.rs, docs/adr/8002: PENCERE is the window).
+fn scored_commands(q: &str) -> Vec<(f64, &'static Command)> {
     if q.is_empty() {
         return Vec::new();
     }
     // The user's own names find their commands too (keymap.rs, docs/adr/9308).
     let keymap = crate::keymap::active();
+    let names = crate::module_names::names();
     let mut scored: Vec<(f64, &'static Command)> = catalog()
         .commands()
         .iter()
         .filter_map(|command| {
             let mut score = f64::INFINITY;
             let aliases = names
-                .and_then(|n| n.aliases_of(command.id, command.aliases))
+                .aliases_of(command.id, command.aliases)
                 .unwrap_or_else(|| command.aliases.to_vec());
             for alias in aliases.into_iter().chain(keymap.names_of(command.id)) {
                 let alias = fold_turkish(alias);
@@ -114,7 +102,7 @@ impl App {
     /// The tab and panel a command lives in: the tabs other than Giriş
     /// first, then Giriş.
     fn home_of(&self, id: &str) -> Option<(&'static str, &'static str, &Panel)> {
-        let tabs: Vec<_> = self.ribbon_tabs().chain(self.context_tab()).collect();
+        let tabs: Vec<_> = self.ribbon_tabs().chain(self.selection_tab()).collect();
         let order = tabs
             .iter()
             .filter(|tab| tab.id != "home")
@@ -136,8 +124,7 @@ impl App {
     /// ties keep the web's order, the models registered after).
     pub fn hits(&self) -> Vec<Hit> {
         let q = fold_turkish(&self.ribbon_search);
-        // A module's program finds only its own commands (docs/adr/0802).
-        let mut scored: Vec<(f64, Hit)> = scored_commands(&q, self.module_names())
+        let mut scored: Vec<(f64, Hit)> = scored_commands(&q)
             .into_iter()
             .filter(|(_, c)| self.offers(c.id))
             .map(|(score, c)| (score, Hit::Command(c)))
@@ -324,7 +311,7 @@ mod tests {
         assert_eq!(ids("ÇİZGİ").first(), Some(&"tool.line"));
         // “Kesit” is Kesit's title; Kesit çıkar's alias KESITCIKAR, shorter than Kesit's KESITISARETI, only begins
         // with it.
-        let kesit: Vec<&str> = scored_commands(&fold_turkish("Kesit"), None)
+        let kesit: Vec<&str> = scored_commands(&fold_turkish("Kesit"))
             .into_iter()
             .map(|(_, c)| c.id)
             .collect();
@@ -337,20 +324,6 @@ mod tests {
         assert!(ids("  ").is_empty());
         let found = ids("taşı");
         assert!(found.contains(&"tool.move"), "{found:?}");
-    }
-
-    #[test]
-    fn selected_objects_processing_commands_can_be_revealed() {
-        let mut app = app_with_drawing();
-        assert!(app.home_of("processing.run.geometry.buffer").is_none());
-        app.selection.set([kentos_domain::Slot(4)]);
-        let _ = app.update(Message::DialogClosed);
-        let home = app
-            .home_of("processing.run.geometry.buffer")
-            .expect("the area contextual tab");
-        assert_eq!(home.0, app.selection_tab().expect("selected area").id);
-        let _ = app.update(Message::Run("edit.deselect"));
-        assert!(app.home_of("processing.run.geometry.buffer").is_none());
     }
 
     /// A row says where its command lives; Alt+Enter opens its tab and

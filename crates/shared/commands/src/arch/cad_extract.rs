@@ -1,4 +1,4 @@
-//! Veri çıkarımı (docs/adr/1030, plan/cad-advanced.md `CAD-ADV-13`): `cad.extract.run` v1 works a recipe out and
+//! Veri çıkarımı (docs/adr/1030): `cad.extract.run` v1 works a recipe out and
 //! writes nothing; `cad.extract.table` v1 writes it as a table that keeps its recipe (one undo step “Veri çıkarımı
 //! tablosu”); Tabloyu güncelle (`cad.tables.edit` `refresh`) writes such a table again from its recipe, keeping the
 //! cells changed by hand and the user's own columns by each row's key.

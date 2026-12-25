@@ -13,6 +13,10 @@ use super::{Event, msg};
 use crate::app::{App, Message};
 use crate::exchange::words;
 
+/// The program an audit rule must name to join this one's.
+const ARCHITECTURE: kentos_extensions::manifest::Module =
+    kentos_extensions::manifest::Module::Mimari;
+
 /// A rule the picker offers: its extension, its local id and its words.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct RuleChoice {
@@ -22,12 +26,10 @@ pub(crate) struct RuleChoice {
 }
 
 impl App {
-    /// Whether an extension offers the active module an audit rule, as [`App::ext_audit_choices`] would list one:
+    /// Whether an extension offers an audit rule, as [`App::ext_audit_choices`] would list one:
     /// Eklenti denetimi shows only then (docs/adr/9195 §5). The bottom panel asks it every frame, so it lists nothing.
     pub(crate) fn offers_ext_audits(&self) -> bool {
-        let (Some(registry), Some(module)) =
-            (self.extensions.registry.as_ref(), self.active_module())
-        else {
+        let Some(registry) = self.extensions.registry.as_ref() else {
             return false;
         };
         registry
@@ -45,7 +47,7 @@ impl App {
                         m.entrypoints
                             .audits
                             .iter()
-                            .any(|a| a.id == local && a.domain.id() == module.id())
+                            .any(|a| a.id == local && a.domain == ARCHITECTURE)
                     })
                 })
             })
@@ -54,10 +56,7 @@ impl App {
     /// The audit rules registered here (the extension running, `audit.provider` granted, as an agent's `audits` lists
     /// them) that join this program's audit, in the registry's order.
     pub(crate) fn ext_audit_choices(&self) -> Vec<RuleChoice> {
-        // The open project's module's rules, in kentos-cad too (docs/adr/9195 §2).
-        let (Some(registry), Some(program)) =
-            (self.extensions.registry.as_ref(), self.active_module())
-        else {
+        let Some(registry) = self.extensions.registry.as_ref() else {
             return Vec::new();
         };
         registry
@@ -72,7 +71,7 @@ impl App {
                     .entrypoints
                     .audits
                     .iter()
-                    .any(|a| a.id == local && a.domain.id() == program.id());
+                    .any(|a| a.id == local && a.domain == ARCHITECTURE);
                 joins.then(|| RuleChoice {
                     words: format!("{} › {}", self.extension_name(&ext), c.title),
                     ext,

@@ -95,12 +95,12 @@ fn a_snapped_vertex_with_an_elevation_says_it_and_one_without_reads_as_before() 
     b.start("crsQuery");
     // Near the first vertex: the snap is on it, its elevation follows.
     b.click(0.02, 22.02);
-    assert_eq!(b.last_text(), Some("Y=487000.000, X=4420022.000, Z=1.500"));
+    assert_eq!(b.last_text(), Some("X=487000.000, Y=4420022.000, Z=1.500"));
     b.click(12.02, 21.98);
-    assert_eq!(b.last_text(), Some("Y=487012.000, X=4420022.000, Z=3.250"));
+    assert_eq!(b.last_text(), Some("X=487012.000, Y=4420022.000, Z=3.250"));
     // The middle vertex has none.
     b.click(6.02, 22.02);
-    assert_eq!(b.last_text(), Some("Y=487006.000, X=4420022.000"));
+    assert_eq!(b.last_text(), Some("X=487006.000, Y=4420022.000"));
 }
 
 #[test]
@@ -123,7 +123,7 @@ fn an_edge_s_middle_is_no_vertex_and_reads_without_one() {
     b.start("crsQuery");
     // The midpoint snap: (3, 22) is on the edge, not a vertex.
     b.click(3.02, 22.02);
-    assert_eq!(b.last_text(), Some("Y=487003.000, X=4420022.000"));
+    assert_eq!(b.last_text(), Some("X=487003.000, Y=4420022.000"));
 }
 
 #[test]
@@ -135,17 +135,17 @@ fn a_line_s_ends_and_a_hole_s_vertices_are_vertices_too() {
     b.click(20.02, 22.02);
     assert_eq!(
         b.last_text(),
-        Some("Y=487020.000, X=4420022.000, Z=100.000")
+        Some("X=487020.000, Y=4420022.000, Z=100.000")
     );
     // The line's other end has none.
     b.click(30.02, 22.02);
-    assert_eq!(b.last_text(), Some("Y=487030.000, X=4420022.000"));
+    assert_eq!(b.last_text(), Some("X=487030.000, Y=4420022.000"));
     // A corner of the hole.
     b.click(6.02, 36.02);
-    assert_eq!(b.last_text(), Some("Y=487006.000, X=4420036.000, Z=9.000"));
+    assert_eq!(b.last_text(), Some("X=487006.000, Y=4420036.000, Z=9.000"));
     // A corner of the ring.
     b.click(10.02, 40.02);
-    assert_eq!(b.last_text(), Some("Y=487010.000, X=4420040.000, Z=3.000"));
+    assert_eq!(b.last_text(), Some("X=487010.000, Y=4420040.000, Z=3.000"));
 }
 
 #[test]
@@ -157,8 +157,8 @@ fn the_cursor_carries_the_elevation_too() {
     assert_eq!(
         preview_lines(&b),
         Some(vec![
-            "Y 487000.000".to_owned(),
-            "X 4420022.000".to_owned(),
+            "X 487000.000".to_owned(),
+            "Y 4420022.000".to_owned(),
             "Z 1.500".to_owned()
         ])
     );

@@ -21,21 +21,13 @@ mod data;
 #[cfg(feature = "schema")]
 mod drawing;
 #[cfg(feature = "schema")]
+mod exchange;
+#[cfg(feature = "schema")]
 mod files;
-#[cfg(feature = "schema")]
-mod gis;
-#[cfg(feature = "schema")]
-mod map;
-#[cfg(feature = "schema")]
-mod map_zoning;
-#[cfg(feature = "schema")]
-mod project;
 #[cfg(feature = "schema")]
 mod protocol;
 #[cfg(feature = "schema")]
-mod road;
-#[cfg(feature = "schema")]
-mod road_field;
+mod resources;
 // Every command's id, version and types, once (types.rs): the descriptors and the tests take them from it.
 #[cfg(feature = "schema")]
 mod types;
@@ -48,23 +40,14 @@ fn schema<T: schemars::JsonSchema>() -> serde_json::Value {
 /// The catalog, with schemas derived from the contract types.
 #[cfg(feature = "schema")]
 pub fn catalog() -> CommandCatalog {
-    let mut commands = project::descriptors();
-    commands.extend(drawing::descriptors());
+    let mut commands = drawing::descriptors();
     commands.extend(arch::descriptors());
     commands.extend(data::descriptors());
     commands.extend(arch_project::descriptors());
     commands.extend(annotation::descriptors());
-    commands.extend(road::descriptors());
-    commands.extend(map::descriptors());
-    commands.extend(road_field::descriptors());
-    commands.extend(gis::descriptors());
-    // Recipe metadata and its source/member objects travel in the same transaction (ADR0695).
-    let mut live_changes = commands[0].clone();
-    live_changes.version = crate::PROJECT_CHANGES_DIMENSION_SETS_VERSION;
-    live_changes.title = "Proje değişiklikleri ve ilişkili ölçüler".into();
-    live_changes.summary.push_str(" v2 dimensionSets tarifini, kaynak ve üye nesneleriyle aynı transaction içinde kabul eder; boş liste tarifleri kaldırır. v1 dimensionSets alanını reddeder. Sunucu desteği /v1/health projectChangesVersions ile öğrenilir.");
-    commands.push(live_changes);
-    // Wall dimension sets (docs/adr/0695) come after the cloud's second version, where the catalog has them.
+    commands.extend(exchange::descriptors());
+    commands.extend(resources::descriptors());
+    // Wall dimension sets (docs/adr/0695).
     commands.extend([
         annotation::cad_dimension_sets_create(),
         annotation::cad_dimension_sets_edit(),
@@ -246,7 +229,6 @@ mod tests {
     }
 
     use super::*;
-    use crate::ProjectPermission;
     use std::path::PathBuf;
 
     fn catalog_file() -> PathBuf {
@@ -257,6 +239,8 @@ mod tests {
     fn ids_are_unique_lowercase_and_examples_fit_their_input_type() {
         let c = catalog();
         let mut seen = std::collections::BTreeSet::new();
+        // Every example that does not fit, said at once.
+        let mut unfit: Vec<String> = Vec::new();
         for d in &c.commands {
             assert!(
                 seen.insert((&d.id, d.version)),
@@ -278,37 +262,31 @@ mod tests {
                 "{}: schemas",
                 d.id
             );
-            // A command an app runs plans too; one only the server runs does not.
-            let local = d.hosts.iter().any(|h| matches!(h, CommandHost::Desktop));
-            assert_eq!(
+            assert!(
                 d.plan.as_ref().is_some_and(|p| p.get("$schema").is_some()),
-                local,
-                "{}: a plan schema exactly when an app runs it",
+                "{}: a plan schema",
                 d.id
             );
-            // Permissions are the fixed names of docs/adr/0015.
-            for p in &d.permissions {
-                assert!(
-                    ProjectPermission::ALL.iter().any(|k| k.name() == p),
-                    "{}: unknown permission {p}",
-                    d.id
-                );
-            }
             for e in &d.examples {
                 // Each command's example must parse as its own input type.
                 let parsed = super::types::input_parses(d.id.as_str(), &e.input)
                     .unwrap_or_else(|| panic!("{}: add its row to catalog/types.rs", d.id));
-                parsed.unwrap_or_else(|err| panic!("{}: {}: {err}", d.id, e.title));
+                if let Err(err) = parsed {
+                    unfit.push(format!("{}: {}: {err}", d.id, e.title));
+                }
                 // And an example's output its output type.
                 if let Some(output) = &e.output {
                     let parsed =
                         super::types::output_parses(d.id.as_str(), output).unwrap_or_else(|| {
                             panic!("{}: add its output type to catalog/types.rs", d.id)
                         });
-                    parsed.unwrap_or_else(|err| panic!("{}: {}: output: {err}", d.id, e.title));
+                    if let Err(err) = parsed {
+                        unfit.push(format!("{}: {}: output: {err}", d.id, e.title));
+                    }
                 }
             }
         }
+        assert!(unfit.is_empty(), "{}", unfit.join("\n"));
     }
 
     /// The file's form (docs/adr/0731): the schemas' definitions once, in the catalog's `$defs`; each schema read
@@ -345,8 +323,11 @@ mod tests {
             }
         }
         assert_eq!(shared.standalone_all().unwrap_or_else(|e| panic!("{e}")), c);
-        // Every definition is some schema's: the file carries no orphan.
-        let mut used = std::collections::BTreeSet::new();
+        // Every definition is some schema's or the project settings': the file carries no orphan.
+        let mut used: std::collections::BTreeSet<String> =
+            kentos_contracts::catalog::settings_defs()
+                .into_keys()
+                .collect();
         for d in &c.commands {
             for s in [Some(&d.input), Some(&d.output), d.plan.as_ref()]
                 .into_iter()

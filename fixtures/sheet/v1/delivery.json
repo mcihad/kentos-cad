@@ -852,7 +852,7 @@
    "files": [
     {
      "to": "cloud.las",
-     "fixture": "pointcloud/v1/files/tile-a.las"
+     "fixture": "sheet/v1/files/tile-a.las"
     }
    ],
    "entities": [
@@ -896,51 +896,6 @@
     "veri/cloud.las"
    ],
    "ready": true
-  },
-  {
-   "name": "project data profile and mapping",
-   "files": [
-    {
-     "to": "profiller/park-bahce.profil.json",
-     "fixture": "profiles/v1/files/park-bahce.profil.json"
-    },
-    {
-     "to": "profiller/sivas-bel.eslem.json",
-     "fixture": "profiles/v1/files/sivas-bel.eslem.json"
-    }
-   ],
-   "entities": [],
-   "deps": [
-    "profiller/park-bahce.profil.json",
-    "profiller/sivas-bel.eslem.json"
-   ],
-   "ready": true
-  },
-  {
-   "name": "bound GeoPackage stays portable",
-   "files": [
-    {
-     "to": "kadastro.gpkg",
-     "fixture": "geopackage/v1/qgis.gpkg"
-    }
-   ],
-   "entities": [],
-   "deps": [
-    "veri/kadastro.gpkg"
-   ],
-   "ready": true,
-   "commands": [
-    {
-     "command": "cad.sources.edit",
-     "input": {
-      "edit": {
-       "kind": "link",
-       "path": "$work/kadastro.gpkg",
-       "table": "parsel"
-      }
-     }
-    }
-   ]
   },
   {
    "name": "external CAD reference source",

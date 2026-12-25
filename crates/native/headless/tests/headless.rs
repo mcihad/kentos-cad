@@ -5,11 +5,11 @@
 
 use std::path::PathBuf;
 
-use kentos_commands::{DrawingFont, Workspace};
+use kentos_commands::DrawingFont;
 use kentos_headless::{NewDrawing, Op, Session, catalog};
 use serde_json::{Value, json};
 
-// The tests by topic (plan/bakim.md BK-40).
+// The tests by topic.
 #[path = "headless/commands.rs"]
 mod commands;
 #[path = "headless/exchange.rs"]
@@ -27,10 +27,6 @@ mod coverage;
 mod dwg;
 #[path = "headless/pens.rs"]
 mod pens;
-#[path = "headless/processing_doors.rs"]
-mod processing_doors;
-#[path = "headless/processing_model.rs"]
-mod processing_model;
 #[path = "headless/scales.rs"]
 mod scales;
 
@@ -61,21 +57,15 @@ mod multi_slide;
 #[path = "headless/special_doors.rs"]
 mod special_doors;
 
-#[path = "headless/atlas_cases.rs"]
-mod atlas_cases;
-
-#[path = "headless/maplibre.rs"]
-mod maplibre;
-
 #[path = "headless/own_file.rs"]
 mod own_file;
 
 #[path = "headless/exchange_set.rs"]
 mod exchange_set;
-#[path = "headless/package_cases.rs"]
-mod package_cases;
 #[path = "headless/package_exchange.rs"]
 mod package_exchange;
+#[path = "headless/package_leave.rs"]
+mod package_leave;
 #[path = "headless/package_resources.rs"]
 mod package_resources;
 
@@ -83,21 +73,6 @@ mod package_resources;
 mod recover_cases;
 #[path = "headless/xref_network.rs"]
 mod xref_network;
-
-#[path = "headless/geoparquet.rs"]
-mod geoparquet;
-
-#[path = "headless/field_kinds.rs"]
-mod field_kinds;
-
-#[path = "headless/datasets.rs"]
-mod datasets;
-
-#[path = "headless/style_labels.rs"]
-mod style_labels;
-
-#[path = "headless/time_exports.rs"]
-mod time_exports;
 
 #[path = "headless/block_library.rs"]
 mod block_library;
@@ -109,12 +84,7 @@ fn scratch(name: &str) -> PathBuf {
     dir
 }
 
-fn new_drawing() -> Session {
-    drawing_of(Workspace::Gis)
-}
-
-/// A drawing layer added to draw on: a new CBS project holds its Açıklama alone (docs/adr/9302), on which no
-/// geometry is written.
+/// A layer added to draw on.
 fn drawing_layer(s: &mut Session) -> String {
     let answer = s
         .call(json!({ "command": "cad.layers.edit", "input": { "operation": "add" } }))
@@ -126,18 +96,14 @@ fn drawing_layer(s: &mut Session) -> String {
         .to_owned()
 }
 
-fn drawing_of(workspace: Workspace) -> Session {
+fn new_drawing() -> Session {
     Session::new(&NewDrawing {
         name: "Ada 101".into(),
         srid: 5256,
         plot_scale: 1000.0,
-        workspace,
         drawing_font: DrawingFont::Barlow,
-        province: None,
         drawing_unit: None,
-        annotation: None,
-        cad_work: None,
-        heights: None,
+        building: false,
     })
     .expect("a new project")
 }
@@ -173,27 +139,6 @@ fn first_layer_other_than(nodes: &Value, not: &str) -> Option<String> {
 
 // ── The protocol (docs/adr/0253) ────────────────────────────────────────
 
-/// Every object of the drawing as the wire carries it, by persistent id, without its slot.
-fn objects_by_uid(s: &Session) -> std::collections::BTreeMap<String, Value> {
-    let page = s
-        .entities(None, None, None, None, Some(10_000))
-        .expect("a page");
-    let page = serde_json::to_value(&page).expect("JSON");
-    let mut out = std::collections::BTreeMap::new();
-    for item in page["items"].as_array().expect("items") {
-        let mut e = item.clone();
-        let uid = e["uid"].as_str().expect("a uid").to_owned();
-        if let Some(o) = e.as_object_mut() {
-            o.remove("id");
-            if let Some(entity) = o.get_mut("entity").and_then(Value::as_object_mut) {
-                entity.remove("id");
-            }
-        }
-        out.insert(uid, e);
-    }
-    out
-}
-
 /// A room's architectural objects as `arch_dxf_goes_round` writes them: grids and a column where they cross, four
 /// walls, a door, the space they close, a tag on the door, a section mark, a stair, a ramp and a balcony slab with its
 /// railing on its free sides (docs/adr/0722 §6).
@@ -202,13 +147,9 @@ fn arch_room() -> Session {
         name: "Mimari DXF".into(),
         srid: 0,
         plot_scale: 50.0,
-        workspace: Workspace::Cad,
         drawing_font: DrawingFont::Barlow,
-        province: None,
         drawing_unit: None,
-        annotation: None,
-        cad_work: None,
-        heights: None,
+        building: false,
     })
     .expect("a new project");
     let layer = s.summary()["activeLayer"]
@@ -301,84 +242,6 @@ fn arch_kind(e: &kentos_commands::Entity) -> bool {
     )
 }
 
-/// The drawing the Shapefile tests write: another GIS program's GeoPackage taken in, a polygon on the point layer (it
-/// splits into two/// Shapefiles), a circle on the road layer, two long Turkish attributes that cut to one name, a text (left out).
-fn shapefile_drawing() -> Session {
-    let src = format!(
-        "{}/../../../fixtures/geopackage/v1/qgis.gpkg",
-        env!("CARGO_MANIFEST_DIR")
-    );
-    let mut s = new_drawing();
-    let took = s
-        .call(json!({ "command": "file.import.gpkg", "input": { "path": src } }))
-        .expect("answers");
-    assert_eq!(took["status"], "completed", "{took}");
-    let layer = |name: &str| -> String {
-        took["output"]["layers"]
-            .as_array()
-            .and_then(|ls| ls.iter().find(|l| l["name"] == name))
-            .and_then(|l| l["id"].as_str())
-            .unwrap_or_else(|| panic!("{name} katmanı yok: {took}"))
-            .to_owned()
-    };
-    let (nokta, yol, parsel) = (layer("nokta"), layer("yol"), layer("parsel"));
-    // The points' table types its layer a point layer (docs/adr/1074): made Karışık first, as an author would, to hold
-    // the area the export splits into its own set.
-    let mixed = s
-        .call(json!({ "command": "cad.layers.edit", "input": { "operation": "geometry", "layer": nokta, "geometry": "mixed" } }))
-        .expect("answers");
-    assert_eq!(mixed["status"], "completed", "{mixed}");
-    let poly = s
-        .call(json!({ "command": "cad.polygon.create", "input": { "layerId": nokta,
-            "pts": [{ "x": 487400.0, "y": 4420000.0 }, { "x": 487410.0, "y": 4420000.0 }, { "x": 487410.0, "y": 4420010.0 }],
-            "attrs": { "ad": "üçgen", "Mülkiyet Durumu": "hisseli", "mülkiyet durumu tarihi": "2026-10-19" } } }))
-        .expect("answers");
-    assert_eq!(poly["status"], "completed", "{poly}");
-    let circle = s
-        .call(
-            json!({ "command": "cad.circle.create", "input": { "layerId": yol,
-            "c": { "x": 487500.0, "y": 4420000.0 }, "r": 25.0 } }),
-        )
-        .expect("answers");
-    assert_eq!(circle["status"], "completed", "{circle}");
-    let text = s
-        .call(json!({ "command": "cad.entities.create", "input": { "layerId": parsel, "objects": [
-            { "geometry": { "kind": "text", "p": { "x": 487005.0, "y": 4420005.0 }, "text": "101/5", "height": 2.0, "rotation": 0 } } ] } }))
-        .expect("answers");
-    assert_eq!(text["status"], "completed", "{text}");
-    s
-}
-
-fn gml_fixture(name: &str) -> String {
-    format!(
-        "{}/../../../fixtures/gml/v1/{name}",
-        env!("CARGO_MANIFEST_DIR")
-    )
-}
-
-fn wgs_drawing() -> Session {
-    Session::new(&NewDrawing {
-        name: "WGS".into(),
-        srid: 4326,
-        plot_scale: 1000.0,
-        workspace: Workspace::Gis,
-        drawing_font: DrawingFont::Barlow,
-        province: None,
-        drawing_unit: None,
-        annotation: None,
-        cad_work: None,
-        heights: None,
-    })
-    .expect("a project")
-}
-
-fn gis_fixture(name: &str) -> String {
-    format!(
-        "{}/../../../fixtures/gis-import/v1/{name}",
-        env!("CARGO_MANIFEST_DIR")
-    )
-}
-
 #[path = "headless/sheet_transactions.rs"]
 mod sheet_transactions;
 
@@ -423,9 +286,3 @@ mod ifc_timing;
 
 #[path = "headless/save_crash.rs"]
 mod save_crash;
-
-#[path = "headless/gpkg_export_crash.rs"]
-mod gpkg_export_crash;
-
-#[path = "headless/gpkg_write_into.rs"]
-mod gpkg_write_into;

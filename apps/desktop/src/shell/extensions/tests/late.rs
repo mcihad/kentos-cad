@@ -72,7 +72,7 @@ fn a_late_answer_does_not_reach_a_panel_opened_again() {
 #[test]
 fn a_late_call_of_the_code_does_not_reach_a_panel_opened_again() {
     let dir = temp("gec-cagri");
-    let mut gis = app(&dir, Some(Module::Gis));
+    let mut gis = app(&dir);
     install(&mut gis, "vitrin.kek", vitrin_package());
     let _ = gis.extensions_event(Event::OpenPanel(VITRIN.into(), "yapi-paneli".into()));
     gis.extensions.panel_calls.push(PanelCall {

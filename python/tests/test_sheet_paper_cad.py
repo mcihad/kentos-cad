@@ -21,7 +21,7 @@ class PaperCad(unittest.TestCase):
                 item['id']='curve';item['name']='Eğri';item['frame']=dict(left=10000,top=10000,width=250000,height=200000)
                 item['kind']=dict(type='shape',shape=dict(type='cad',reference=dict(width=250000,height=200000),geometry=geometry),stroke=dict(color='#1747aa',width=250))
                 item['cadOrigin']=dict(layout='Layout1',record=0,entityKind=kind,file='analytic.dxf',sha256='a'*64,layer='0')
-                doc=cad.Document.new('Analitik',workspace='cad')
+                doc=cad.Document.new('Analitik')
                 with doc.group('Analitik pafta'):
                     cad.sheets.edit(doc,ops=[dict(op='addSheet',sheet=sheet)])
                 got=cad.sheets.set(doc,details=True).book.to_json()['sheets'][0]['items'][0]

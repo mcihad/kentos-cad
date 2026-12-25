@@ -20,7 +20,7 @@
 
 use std::collections::BTreeMap;
 
-use kentos_style_core::js::number;
+use kentos_formula::number;
 use serde::Deserialize;
 use serde_json::{Map, Value};
 

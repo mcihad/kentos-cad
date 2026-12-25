@@ -13,7 +13,7 @@ class OpeningPlacement(unittest.TestCase):
             for form in ('door', 'window', 'opening'):
                 for x, y in ((0., 0.), (500000., 4400000.)):
                     with self.subTest(unit=unit, form=form, origin=(x, y)):
-                        doc = cad.Document.new('Bağlı açıklık ölçüsü', workspace='cad', drawing_unit=unit)
+                        doc = cad.Document.new('Bağlı açıklık ölçüsü', drawing_unit=unit)
                         host = cad.walls.create(doc, layer_id=doc.active_layer, walls=[
                             cad.NewWall(pts=[(x,y),(x+10,y)], width=.2, closed=False)]).uids[0]
                         opening = cad.openings.create(doc, layer_id=doc.active_layer,
@@ -57,7 +57,7 @@ class OpeningPlacement(unittest.TestCase):
                         self.assertEqual(doc.info().units.drawing.value, unit)
 
     def test_lost_host_breaks_dimension_and_refuses_new_binding_atomically(self):
-        doc=cad.Document.new(workspace='cad')
+        doc=cad.Document.new()
         host=cad.walls.create(doc,layer_id=doc.active_layer,walls=[
             cad.NewWall(pts=[(0,0),(10,0)],width=.2,closed=False)]).uids[0]
         opening=cad.openings.create(doc,layer_id=doc.active_layer,
@@ -83,7 +83,7 @@ class OpeningPlacement(unittest.TestCase):
         for unit in ('mm', 'cm', 'm', 'in', 'ft'):
             for x, y in ((0., 0.), (500000., 4400000.)):
                 with self.subTest(unit=unit, origin=(x, y)):
-                    doc = cad.Document.new('Açıklık', workspace='cad', drawing_unit=unit)
+                    doc = cad.Document.new('Açıklık', drawing_unit=unit)
                     host = cad.walls.create(doc, layer_id=doc.active_layer, walls=[
                         cad.NewWall(pts=[(x, y), (x + 10, y)], width=.2, closed=False)]).uids[0]
                     inputs = [cad.NewOpening(host=host, point=(x + 4, y + .2), distance=2,
@@ -115,7 +115,7 @@ class OpeningPlacement(unittest.TestCase):
                         self.assertEqual(back.entity(other.uids[0]).entity, window)
 
     def test_curved_span_uses_arc_length_and_overlapping_batch_has_no_partial_write(self):
-        doc = cad.Document.new(workspace='cad')
+        doc = cad.Document.new()
         host = cad.walls.create(doc, layer_id=doc.active_layer, walls=[
             cad.NewWall(pts=[(0, 0), (10, 0)], bulges=[1], width=.2, closed=False)]).uids[0]
         r = 5 / math.sqrt(2)

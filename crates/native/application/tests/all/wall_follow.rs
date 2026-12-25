@@ -1,4 +1,4 @@
-//! A wall's width changed with what follows it (docs/adr/0340 §5, plan/cad.md `CAD-ARCH-08`): a hatch made by a click
+//! A wall's width changed with what follows it (docs/adr/0340 §5): a hatch made by a click
 //! inside a room of one closed wall follows its inner face, and a dimension bound to the face's corner follows the
 //! corner, in the same undo step as the new width; undo takes them back together.
 

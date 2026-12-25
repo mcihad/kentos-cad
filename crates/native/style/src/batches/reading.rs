@@ -320,32 +320,6 @@ impl Looks<'_> {
                     unit: Unit::read(p.get("unit")),
                 }
             }
-            "raster" => {
-                let a = p.get("affine").and_then(Value::as_array);
-                let at = |k: usize| {
-                    a.and_then(|a| a.get(k))
-                        .and_then(Value::as_f64)
-                        .unwrap_or(0.0)
-                };
-                FillPaintBatch::Raster {
-                    raster: s(p, "raster").to_owned(),
-                    look: s(p, "look").to_owned(),
-                    affine: [at(0), at(1), at(2), at(3), at(4), at(5)],
-                    size: pair(p, "size"),
-                    nearest: p.get("nearest").and_then(Value::as_bool) == Some(true),
-                    opacity: self.fill_opacity(n(p, "opacity")),
-                }
-            }
-            "service" => FillPaintBatch::Service {
-                service: s(p, "service").to_owned(),
-                opacity: self.fill_opacity(n(p, "opacity")),
-            },
-            "pointcloud" => FillPaintBatch::PointCloud {
-                cloud: s(p, "cloud").to_owned(),
-                look: s(p, "look").to_owned(),
-                color: s(p, "color").to_owned(),
-                opacity: self.fill_opacity(n(p, "opacity")),
-            },
             "image" => FillPaintBatch::Image {
                 image: s(p, "image").to_owned(),
                 corner: pair(p, "corner"),
@@ -353,7 +327,6 @@ impl Looks<'_> {
                 angle: n(p, "angle"),
                 mirror: p.get("mirror").and_then(Value::as_bool) == Some(true),
                 opacity: self.fill_opacity(n(p, "opacity")),
-                warped: p.get("warped").and_then(Value::as_bool) == Some(true),
             },
             "tile" => {
                 let tile = p.get("tile").unwrap_or(&Value::Null);

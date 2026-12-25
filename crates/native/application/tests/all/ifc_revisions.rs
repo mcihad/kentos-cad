@@ -1,4 +1,4 @@
-//! IFC-10's first acceptance (docs/adr/8103; plan/ifc-uyum.md IFC-10): the section building's two revisions — KentOS's
+//! IFC-10's first acceptance (docs/adr/8103): the section building's two revisions — KentOS's
 //! file of the declared building (fixtures/arch/v1/ifc/kesit-binasi-tam.ifc) and the same file another program changed
 //! (fixtures/ifc/v1/revizyon/kesit-binasi-r2.ifc, IfcOpenShell: scripts/fixtures/revision_pair.py) — compared: the
 //! interior wall moved 0.50 m north and the east wall's fire rating REI 60 → REI 90 are the report, nothing else. The

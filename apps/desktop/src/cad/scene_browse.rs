@@ -25,7 +25,6 @@ const REVEAL_MARGIN: f64 = 48.0;
 struct Scope {
     document: u64,
     generation: u64,
-    filters: u64,
     levels: u64,
     kinds: Option<u32>,
 }
@@ -59,7 +58,6 @@ impl App {
         Some(Scope {
             document: doc.session,
             generation: doc.model.generation(),
-            filters: self.spatial.filters_version(),
             levels: self.spatial.level_looks().0,
             kinds: self.draft.select_kinds,
         })

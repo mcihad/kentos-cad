@@ -2,12 +2,12 @@
 """Independent reference of Köşe tablosu's writes (docs/adr/0172 §4, §5).
 
 Writes fixtures/vertex-table/v1/edits.json from the rules alone, with Python's standard library, mpmath and the core's
-reference rules (vertex_table_cases.py), no KentOS code. Both platforms run every case on their own document through their
-own table code (web `ui/bottom/vertexEdit.ts`, desktop `vertices/edit.rs`) and must leave the same drawing, say the same
-messages, name the same undo step and keep the cell open alike.
+reference rules (vertex_table_cases.py), no KentOS code. The desktop runs every case on its own document through its table
+code (`vertices/edit.rs`) and must leave the same drawing, say the same messages, name the same undo step and keep the
+cell open alike.
 
-A case's drawing is `objects` (v1 objects) on the layers “Çizim” (cizim) and “Kilitli” (kilitli, locked), in a project of
-the case's type (`gis`: Y east and X north; `cad`: X east and Y north), lengths shown with three decimals. Its action is
+A case's drawing is `objects` (v1 objects) on the layers “Çizim” (cizim) and “Kilitli” (kilitli, locked), in a project
+whose X is the east and Y the north, lengths shown with three decimals. Its action is
 one of:
 
 - `cell`: the vertex `index` of path `path` (the elevations' order: a line's two ends, a polyline, an area's outer ring,
@@ -17,9 +17,9 @@ one of:
 
 The rules:
 
-1. Y, X, Z and Yarıçap are read as the point input reads a number: trimmed, the first comma a point, then a whole decimal
-   number. An empty Z removes the elevation, an empty Yarıçap (or 0) makes the edge straight; an empty Y or X, or
-   anything else, is not a number: “Köşe tablosu: Y bir sayı olmalı.” (the column's name in the project's type), the
+1. X, Y, Z and Yarıçap are read as the point input reads a number: trimmed, the first comma a point, then a whole decimal
+   number. An empty Z removes the elevation, an empty Yarıçap (or 0) makes the edge straight; an empty X or Y, or
+   anything else, is not a number: “Köşe tablosu: X bir sayı olmalı.” (the column's name), the
    cell stays open, nothing is written.
 2. A value the vertex already has writes nothing and says nothing: its coordinate, its elevation (none for none), its
    edge's radius within 1e-9 (relative; straight for an empty or 0 on a straight edge).
@@ -27,8 +27,7 @@ The rules:
    stays open. The slack of a radius is half a unit of three decimals, 0.0005 m.
 4. An object on a locked layer is refused with the edit command's words; the cell closes.
 5. A cell written is one undo step, “Köşe düzenle”.
-6. A draft needs Y and X (“Köşe tablosu: Y ve X yazılmalı.”, “… Y yazılmalı.”, “… X yazılmalı.”, in the type's names and
-   order), each a number (1); an empty Z is none. It is written after its vertex as Köşe ekle writes: “Köşe ekle”; the
+6. A draft needs X and Y (“Köşe tablosu: X ve Y yazılmalı.”, “… X yazılmalı.”, “… Y yazılmalı.”), each a number (1); an empty Z is none. It is written after its vertex as Köşe ekle writes: “Köşe ekle”; the
    next draft goes after the new vertex.
 7. Removed vertices are written as Köşe sil writes: “Köşe sil”.
 
@@ -65,10 +64,7 @@ STEP_CELL = "Köşe düzenle"
 STEP_ADD = "Köşe ekle"
 STEP_REMOVE = "Köşe sil"
 SLACK = 0.0005
-WORDS = {
-    "gis": {"east": "Y", "north": "X", "z": "Z", "m": "M", "radius": "Yarıçap"},
-    "cad": {"east": "X", "north": "Y", "z": "Z", "m": "M", "radius": "Yarıçap"},
-}
+WORDS = {"east": "X", "north": "Y", "z": "Z", "m": "M", "radius": "Yarıçap"}
 REFUSALS = {
     "ontoNeighbour": "Köşe komşu köşesinin yerine taşınamaz; köşeyi kaldırmak için satırı silin.",
     "noEdge": "Bu köşeden çıkan kenar yok.",
@@ -216,7 +212,7 @@ def replace(objects, o):
     return [o if x["id"] == o["id"] else x for x in objects]
 
 
-def cell(objects, a, workspace):
+def cell(objects, a):
     o = find(objects, a["id"])
     k, i, col, text = a["path"], a["index"], a["column"], a["text"]
     sh = shape(o)
@@ -224,7 +220,7 @@ def cell(objects, a, workspace):
     blank = trim(text) == ""
     v = None if blank and col in ("z", "m", "radius") else number(text)
     if v is None and not (blank and col in ("z", "m", "radius")):
-        return objects, [f"{PREFIX}{WORDS[workspace][col]} bir sayı olmalı."], None, True
+        return objects, [f"{PREFIX}{WORDS[col]} bir sayı olmalı."], None, True
     if col == "m":
         # A route's measure (docs/adr/0224 §6): written as it is, empty removes it; the same one writes nothing.
         ms = measures_of(o)
@@ -274,9 +270,9 @@ def cell(objects, a, workspace):
     return replace(objects, with_paths(o, e["kind"], e["paths"])), [], STEP_CELL, False
 
 
-def draft(objects, a, workspace):
+def draft(objects, a):
     o = find(objects, a["id"])
-    w = WORDS[workspace]
+    w = WORDS
     east, north = trim(a["east"]), trim(a["north"])
     fail = lambda said: (objects, [said], None, True, None)  # noqa: E731
     if not east and not north:
@@ -343,37 +339,36 @@ def cases():
     road = vt.ROAD["paths"][0]["pts"]
     out = []
 
-    def run_cell(name, i, k, index, col, text, workspace="gis"):
+    def run_cell(name, i, k, index, col, text):
         a = {"id": i, "path": k, "index": index, "column": col, "text": text}
-        after, said, step, stay = cell(objs, a, workspace)
-        out.append({"name": name, "objects": objs, "workspace": workspace, "cell": a,
+        after, said, step, stay = cell(objs, a)
+        out.append({"name": name, "objects": objs, "cell": a,
                     "expected": {"said": said, "step": step, "stay": stay, "objects": [view(o) for o in after]}})
 
-    def run_draft(name, i, k, after_index, east, north, z="", workspace="gis"):
+    def run_draft(name, i, k, after_index, east, north, z=""):
         a = {"id": i, "path": k, "after": after_index, "east": east, "north": north, "z": z}
-        after, said, step, stay, nxt = draft(objs, a, workspace)
-        out.append({"name": name, "objects": objs, "workspace": workspace, "draft": a,
+        after, said, step, stay, nxt = draft(objs, a)
+        out.append({"name": name, "objects": objs, "draft": a,
                     "expected": {"said": said, "step": step, "stay": stay, "next": nxt,
                                  "objects": [view(o) for o in after]}})
 
     def run_remove(name, i, at):
         a = {"id": i, "at": [list(x) for x in at]}
         after, said, step, stay = remove(objs, a)
-        out.append({"name": name, "objects": objs, "workspace": "gis", "remove": a,
+        out.append({"name": name, "objects": objs, "remove": a,
                     "expected": {"said": said, "step": step, "stay": stay, "objects": [view(o) for o in after]}})
 
     # Cells.
-    run_cell("Y: köşe taşınır, yaylar bükümlerini korur", 1, 0, 2, "east", "486580.125")
-    run_cell("X: virgülle", 1, 0, 2, "north", "4420155,5")
-    run_cell("X: deliğin köşesi", 2, 1, 0, "north", "4420219")
-    run_cell("Y: parçanın köşesi", 2, 2, 3, "east", "486801.5")
-    run_cell("Y: aynı değer, yazılmaz", 1, 0, 1, "east", " 486540 ")
-    run_cell("Y: sayı değil", 1, 0, 1, "east", "abc")
-    run_cell("X: boş, sayı değil", 1, 0, 1, "north", "")
-    run_cell("CAD: X (doğu) sayı değil", 1, 0, 1, "east", "x1", "cad")
-    run_cell("CAD: Y (kuzey) sayı değil", 1, 0, 1, "north", "y", "cad")
-    run_cell("Y: komşu köşenin yerine taşınamaz", 2, 1, 1, "east", "486720")
-    run_cell("X: kapalı halkada son köşe ilkinin yerine taşınamaz", 5, 0, 2, "north", "0")
+    run_cell("X: köşe taşınır, yaylar bükümlerini korur", 1, 0, 2, "east", "486580.125")
+    run_cell("Y: virgülle", 1, 0, 2, "north", "4420155,5")
+    run_cell("Y: deliğin köşesi", 2, 1, 0, "north", "4420219")
+    run_cell("X: parçanın köşesi", 2, 2, 3, "east", "486801.5")
+    run_cell("X: aynı değer, yazılmaz", 1, 0, 1, "east", " 486540 ")
+    run_cell("X: sayı değil", 1, 0, 1, "east", "abc")
+    run_cell("Y: boş, sayı değil", 1, 0, 1, "north", "")
+    run_cell("Y: sayı değil", 1, 0, 1, "north", "y")
+    run_cell("X: komşu köşenin yerine taşınamaz", 2, 1, 1, "east", "486720")
+    run_cell("Y: kapalı halkada son köşe ilkinin yerine taşınamaz", 5, 0, 2, "north", "0")
     run_cell("Z: kotsuz köşeye kot", 1, 0, 2, "z", "805.125")
     run_cell("Z: boş, kot kalkar", 1, 0, 0, "z", "")
     run_cell("Z: kotsuz köşede boş, yazılmaz", 1, 0, 2, "z", " ")
@@ -410,11 +405,10 @@ def cases():
     run_draft("taslak: virgülle, kotsuz", 1, 0, 0, "486520,5", "4420098.5")
     run_draft("taslak: kapalı halkanın sonuna", 2, 0, 4, "486694", "4420221", "850.6")
     run_draft("taslak: çizgi çoklu çizgi olur", 3, 0, 0, "486512", "4420125")
-    run_draft("taslak: X eksik", 1, 0, 1, "486560", " ")
-    run_draft("taslak: Y eksik", 1, 0, 1, "", "4420125")
-    run_draft("taslak: Y ve X eksik", 1, 0, 1, "", "")
-    run_draft("CAD taslak: X ve Y eksik", 1, 0, 1, "", "", "", "cad")
-    run_draft("taslak: Y sayı değil", 1, 0, 1, "y", "4420125")
+    run_draft("taslak: Y eksik", 1, 0, 1, "486560", " ")
+    run_draft("taslak: X eksik", 1, 0, 1, "", "4420125")
+    run_draft("taslak: X ve Y eksik", 1, 0, 1, "", "")
+    run_draft("taslak: X sayı değil", 1, 0, 1, "y", "4420125")
     run_draft("taslak: Z sayı değil", 1, 0, 1, "486560", "4420125", "z")
     run_draft("taslak: komşunun yerinde", 1, 0, 1, "486575.5", "4420150.25")
     run_draft("taslak: kilitli katman", 4, 0, 0, "5", "1")

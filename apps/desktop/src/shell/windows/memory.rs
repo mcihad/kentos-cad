@@ -28,7 +28,7 @@ pub(crate) struct Kept {
 
 /// The surfaces' choices and where they are written; none: kept in memory only (tests).
 #[derive(Debug, Default)]
-pub(crate) struct Memory {
+pub struct Memory {
     path: Option<PathBuf>,
     kept: BTreeMap<String, Kept>,
     /// Where each surface's window was this run (its outer position).
@@ -55,7 +55,7 @@ impl Memory {
     }
 
     /// Keeps whether `surface` opens in a window of its own, written at once.
-    pub(crate) fn set_apart(&mut self, surface: Surface, apart: bool) {
+    pub fn set_apart(&mut self, surface: Surface, apart: bool) {
         let kept = self.kept.entry(surface.key().to_owned()).or_default();
         if kept.own_window != Some(apart) {
             kept.own_window = Some(apart);

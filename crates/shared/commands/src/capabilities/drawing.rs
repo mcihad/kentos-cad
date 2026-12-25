@@ -49,7 +49,6 @@ pub(super) const ENTRIES: &[Entry] = &[
         id: "cad.polygon.create",
         refusals: &[
             &[
-                "area_covered",
                 "too_few_corners",
                 "bulge_count",
                 "not_finite",
@@ -58,25 +57,14 @@ pub(super) const ENTRIES: &[Entry] = &[
             LAYER,
             REVISION,
             ATTRS,
-            // A value group's combination (docs/adr/0423 §2).
-            &["invalid_combination"],
-            // The layer's record rules and unique fields (docs/adr/0438 §1, §3).
-            &["rule_broken", "not_unique"],
         ],
-        warnings: &[
-            "layer_hidden",
-            "layer_locked",
-            "area_clipped",
-            "corners_joined",
-            "neighbours_locked",
-        ],
+        warnings: &["layer_hidden", "layer_locked"],
         targets: none,
     },
     Entry {
         id: "cad.rectangle.create",
         refusals: &[
             &[
-                "area_covered",
                 "not_finite",
                 "invalid_distance",
                 "degenerate_shape",
@@ -87,19 +75,13 @@ pub(super) const ENTRIES: &[Entry] = &[
             REVISION,
             ATTRS,
         ],
-        warnings: &[
-            "layer_hidden",
-            "area_clipped",
-            "corners_joined",
-            "neighbours_locked",
-        ],
+        warnings: &["layer_hidden"],
         targets: none,
     },
     Entry {
         id: "cad.sector.create",
         refusals: &[
             &[
-                "area_covered",
                 "not_finite",
                 "invalid_distance",
                 "degenerate_shape",
@@ -109,35 +91,7 @@ pub(super) const ENTRIES: &[Entry] = &[
             REVISION,
             ATTRS,
         ],
-        warnings: &[
-            "layer_hidden",
-            "area_clipped",
-            "corners_joined",
-            "neighbours_locked",
-        ],
-        targets: none,
-    },
-    Entry {
-        id: "cad.parcels.create",
-        refusals: &[
-            &[
-                "invalid_parcel_number",
-                "too_few_corners",
-                "bulge_count",
-                "not_finite",
-                "invalid_line_weight",
-                "area_covered",
-            ],
-            LAYER,
-            REVISION,
-            ATTRS,
-        ],
-        warnings: &[
-            "parcel_number_taken",
-            "area_clipped",
-            "corners_joined",
-            "neighbours_locked",
-        ],
+        warnings: &["layer_hidden"],
         targets: none,
     },
     Entry {
@@ -168,7 +122,6 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "too_many_points",
                 "layer_locked",
                 // Paralel kaydır's shared boundary (docs/adr/1960).
-                "shared_boundary_locked",
                 // Paralel kaydır's kept reference: the bond's own refusals (docs/adr/2580).
                 "invalid_constraint",
                 "constraint_governed",
@@ -176,128 +129,7 @@ pub(super) const ENTRIES: &[Entry] = &[
             MIXED,
             REVISION,
         ],
-        warnings: &[
-            "neighbour_locked",
-            "neighbour_invalid",
-            "elevation_lost",
-            "elevation_unfilled",
-        ],
-        targets: none,
-    },
-    // Yatay ağ and Kot ağı dengelemesi (docs/adr/0203 §8, 0622 §9).
-    Entry {
-        id: "cad.survey.adjust",
-        refusals: &[
-            &[
-                "not_finite",
-                "point_not_found",
-                "survey_refused",
-                "no_layer",
-            ],
-            LAYER,
-            REVISION,
-        ],
-        warnings: &["layer_hidden", "points_not_drawn"],
-        targets: none,
-    },
-    Entry {
-        id: "cad.survey.points",
-        refusals: &[
-            &["not_finite", "point_not_found", "survey_refused"],
-            LAYER,
-            REVISION,
-            ATTRS,
-        ],
-        warnings: &["layer_hidden"],
-        targets: none,
-    },
-    // Resmi kırp (docs/adr/0192 §5, 0622 §9).
-    Entry {
-        id: "cad.images.clip",
-        refusals: &[
-            &[
-                "not_finite",
-                "too_few_points",
-                "invalid_uid",
-                "entity_not_found",
-                "not_an_image",
-                "layer_locked",
-                "clip_outside",
-            ],
-            REVISION,
-        ],
-        warnings: &[],
-        targets: || vec![target(None, &["image"], &[], Some("not_an_image"), None)],
-    },
-    // Yeni sürüm oluştur and Sona erdir (docs/adr/0210 §7, 0622 §9): any kind on a ranged temporal layer.
-    Entry {
-        id: "cad.time.version",
-        refusals: &[
-            &[
-                "no_entities",
-                "invalid_uid",
-                "invalid_moment",
-                "entity_not_found",
-                "not_ranged",
-                "layer_locked",
-                "time_unreadable",
-                "not_versionable",
-                "not_within",
-                "invalid_attribute",
-            ],
-            REVISION,
-        ],
-        warnings: &["layer_hidden"],
-        targets: || vec![target(None, &["*"], &[], None, None)],
-    },
-    Entry {
-        id: "cad.roads.edit",
-        refusals: &[
-            &[
-                "not_finite",
-                "invalid_uid",
-                "entity_not_found",
-                "too_few_points",
-                "invalid_distance",
-                "invalid_radius",
-                "invalid_input",
-                "not_an_area",
-                "not_a_path",
-                "multi_part",
-                "degenerate_shape",
-            ],
-            MIXED,
-            LAYER,
-            REVISION,
-            ATTRS,
-        ],
-        warnings: &["layer_hidden", "elevation_lost"],
-        targets: none,
-    },
-    Entry {
-        id: "cad.objects.derive",
-        refusals: &[
-            &[
-                "not_finite",
-                "invalid_uid",
-                "entity_not_found",
-                "not_a_path",
-                "nothing_derived",
-                "too_few_objects",
-                "side_not_joined",
-                "invalid_input",
-                "invalid_distance",
-                "too_many_points",
-                "not_open",
-                "no_route",
-                "invalid_line_weight",
-            ],
-            MIXED,
-            LAYER,
-            REVISION,
-            ATTRS,
-        ],
-        warnings: &["layer_hidden", "elevation_lost"],
+        warnings: &["elevation_lost", "elevation_unfilled"],
         targets: none,
     },
     Entry {
@@ -307,17 +139,9 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "not_finite",
                 "invalid_uid",
                 "entity_not_found",
-                "invalid_input",
-                "too_few_points",
                 "not_a_path",
                 "nothing_derived",
-                "invalid_height",
-                "invalid_width_factor",
-                "no_route",
-                "invalid_distance",
-                "too_many_points",
                 "empty_text",
-                "invalid_scale",
                 "unknown_style",
             ],
             LAYER,
@@ -371,34 +195,9 @@ pub(super) const ENTRIES: &[Entry] = &[
         targets: none,
     },
     Entry {
-        id: "cad.entities.adjoin",
-        refusals: &[
-            &[
-                "too_few_points",
-                "not_finite",
-                "bulge_count",
-                "no_region",
-                "too_few_corners",
-                "invalid_line_weight",
-                "area_covered",
-            ],
-            LAYER,
-            REVISION,
-            ATTRS,
-        ],
-        warnings: &[
-            "layer_hidden",
-            "area_clipped",
-            "corners_joined",
-            "neighbours_locked",
-        ],
-        targets: none,
-    },
-    Entry {
         id: "cad.revcloud.create",
         refusals: &[
             &[
-                "area_covered",
                 "not_finite",
                 "invalid_distance",
                 "degenerate_shape",
@@ -412,19 +211,13 @@ pub(super) const ENTRIES: &[Entry] = &[
             REVISION,
             ATTRS,
         ],
-        warnings: &[
-            "layer_hidden",
-            "area_clipped",
-            "corners_joined",
-            "neighbours_locked",
-        ],
+        warnings: &["layer_hidden"],
         targets: none,
     },
     Entry {
         id: "cad.polygon.regular",
         refusals: &[
             &[
-                "area_covered",
                 "not_finite",
                 "invalid_count",
                 "degenerate_shape",
@@ -434,12 +227,7 @@ pub(super) const ENTRIES: &[Entry] = &[
             REVISION,
             ATTRS,
         ],
-        warnings: &[
-            "layer_hidden",
-            "area_clipped",
-            "corners_joined",
-            "neighbours_locked",
-        ],
+        warnings: &["layer_hidden"],
         targets: none,
     },
     Entry {
@@ -472,92 +260,9 @@ pub(super) const ENTRIES: &[Entry] = &[
     },
     Entry {
         id: "cad.entities.delete",
-        refusals: &[
-            OBJECTS,
-            REVISION,
-            &[
-                "relation_restricted",
-                "relation_locked",
-                "relation_too_large",
-            ],
-        ],
+        refusals: &[OBJECTS, REVISION],
         warnings: &["layer_locked"],
         targets: || vec![target(None, &["*"], &[], None, None)],
-    },
-    Entry {
-        id: "cad.layers.rules",
-        refusals: &[
-            REVISION,
-            &["layer_not_found", "not_a_layer", "service_layer"],
-            &["invalid_rules"],
-        ],
-        warnings: &[],
-        targets: none,
-    },
-    Entry {
-        id: "cad.layers.indexes",
-        refusals: &[
-            REVISION,
-            &["layer_not_found", "not_a_layer", "service_layer"],
-            &["invalid_indexes", "index_not_unique"],
-        ],
-        warnings: &["index_not_in_source"],
-        targets: none,
-    },
-    Entry {
-        id: "cad.layers.contingents",
-        refusals: &[
-            REVISION,
-            &["layer_not_found", "not_a_layer", "service_layer"],
-            &["invalid_contingents"],
-        ],
-        warnings: &[],
-        targets: none,
-    },
-    Entry {
-        id: "cad.layers.subtypes",
-        refusals: &[
-            REVISION,
-            &["layer_not_found", "not_a_layer", "service_layer"],
-            &["invalid_subtypes"],
-        ],
-        warnings: &[],
-        targets: none,
-    },
-    Entry {
-        id: "cad.layers.table",
-        refusals: &[
-            &["invalid_table_styles"],
-            REVISION,
-            &["layer_not_found", "not_a_layer", "service_layer"],
-            &["field_not_found", "invalid_expression"],
-        ],
-        warnings: &[],
-        targets: none,
-    },
-    Entry {
-        id: "cad.records.duplicate",
-        refusals: &[
-            &[
-                "no_entities",
-                "invalid_uid",
-                "invalid_count",
-                "entity_not_found",
-                "layer_locked",
-                // A copy whose emptied key another record holds: an index taking empty values as the same
-                // (docs/adr/0758 §3).
-                "not_unique",
-            ],
-            REVISION,
-        ],
-        warnings: &["layer_locked", "unique_cleared"],
-        targets: none,
-    },
-    Entry {
-        id: "cad.records.create",
-        refusals: &[&["invalid_count"], LAYER, REVISION, ATTRS],
-        warnings: &["layer_hidden"],
-        targets: none,
     },
     Entry {
         id: "cad.point.create",
@@ -1202,22 +907,10 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "unknown_asset",
                 "line_type_not_found",
                 "constant_attribute",
-                "form_rules",
-                "invalid_combination",
-                // docs/adr/0438 §1, §3: the layer's record rules and unique fields.
-                "rule_broken",
-                "not_unique",
-                // docs/adr/0754 §3: a field the bound table always makes.
-                "attribute_generated",
             ],
             REVISION,
         ],
-        warnings: &[
-            "layer_hidden",
-            "subtype_misfit",
-            "combination_unmet",
-            "rule_unmet",
-        ],
+        warnings: &["layer_hidden"],
         targets: || vec![target(None, &["*"], &[], None, None)],
     },
     Entry {
@@ -1444,53 +1137,22 @@ pub(super) const ENTRIES: &[Entry] = &[
         warnings: &["layer_hidden", "insert_units_differ"],
         targets: none,
     },
+    // Resmi kırp (docs/adr/0192 §5, 0622 §9).
     Entry {
-        id: "cad.layers.service",
+        id: "cad.images.clip",
         refusals: &[
             &[
-                "no_layer",
-                "layer_not_found",
-                "not_a_layer",
-                "empty_name",
-                "no_service",
-                "no_feed",
-                "service_and_feed",
-                "invalid_service",
-                "invalid_feed",
-                "invalid_fields",
-                "invalid_connection",
-                "not_a_service_layer",
-                "layer_has_objects",
-                "unknown_connection",
-                "layer_refused",
+                "not_finite",
+                "too_few_points",
+                "invalid_uid",
+                "entity_not_found",
+                "not_an_image",
+                "layer_locked",
+                "clip_outside",
             ],
             REVISION,
         ],
         warnings: &[],
-        targets: none,
-    },
-    Entry {
-        id: "cad.network.define",
-        refusals: &[
-            &["no_network", "no_id", "invalid_network", "unknown_network"],
-            REVISION,
-        ],
-        warnings: &["unknown_layer"],
-        targets: none,
-    },
-    // Olay bağı (docs/adr/0569).
-    Entry {
-        id: "cad.linearref.define",
-        refusals: &[
-            &[
-                "no_event_link",
-                "no_id",
-                "invalid_event_link",
-                "unknown_event_link",
-            ],
-            REVISION,
-        ],
-        warnings: &["unknown_layer"],
-        targets: none,
+        targets: || vec![target(None, &["image"], &[], Some("not_an_image"), None)],
     },
 ];

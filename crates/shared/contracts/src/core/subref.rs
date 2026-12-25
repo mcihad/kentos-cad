@@ -2,8 +2,6 @@
 //! follow. The rule that follows a place through an edit is the geometry core's (`ops::subref`).
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 use crate::EntityId;
 
@@ -15,7 +13,6 @@ pub const SUBREF_PATH_DEPTH: usize = 16;
 
 /// A place on an object.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum SubPlace {
@@ -77,7 +74,6 @@ pub const SUBREF_BROKEN: [&str; 6] = [
 
 /// A place on an object by the object's persistent id: what a dimension's point follows.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct SubRef {
@@ -86,19 +82,16 @@ pub struct SubRef {
     /// When `uid` is an insert, the piece inside it the place is on (docs/adr/0263 §3): each number the object's
     /// place in that level's definition, every one but the last an insert; empty (not written) for the object itself.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<u32>>", optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "index")))]
     pub path: Vec<u32>,
     /// Why it no longer follows its object ([`SUBREF_BROKEN`]); none while it does. The point keeps its last
     /// coordinates.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub broken: Option<String>,
 }
 
 /// How an associative dimension's points that no place names follow (docs/adr/0320 §1).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum DimensionRule {
@@ -131,22 +124,17 @@ impl DimensionRule {
 
 /// An associative dimension's references: what its points `a`, `b` and `c` follow; a point without one is free.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct DimensionRefs {
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub a: Option<SubRef>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub b: Option<SubRef>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub c: Option<SubRef>,
     /// How the points no place names follow (docs/adr/0320 §1); none, each bound point follows its place alone.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub rule: Option<DimensionRule>,
 }
 

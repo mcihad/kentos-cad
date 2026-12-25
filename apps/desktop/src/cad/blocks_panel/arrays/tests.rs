@@ -386,7 +386,6 @@ fn typed_aliases_open_the_same_cad_dialog_and_never_run_without_a_document() {
         );
     }
     let mut architecture = app_with_array_source();
-    architecture.program = Some(kentos_launch::Module::Architecture);
     assert!(architecture.available("array.find"));
     let _ = architecture.run_typed("DIZIBUL");
     assert!(architecture.shows(&crate::blocks_panel::ARRAY_FIND));

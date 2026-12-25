@@ -1,4 +1,4 @@
-//! An IFC file read and described, nothing written (plan/ifc-uyum.md IFC-12, docs/adr/8061 §5 "Komutlar",
+//! An IFC file read and described, nothing written (docs/adr/8061 §5 "Komutlar",
 //! docs/adr/8073 §6): `cad.ifc.inspect` gives a file's schema, how many records and objects it holds and of which
 //! classes, its project's units, its storeys and what each contains, what is wrong in it without stopping the read, and
 //! with `object` one object's attributes and its property and quantity sets as the file writes them. The reading is

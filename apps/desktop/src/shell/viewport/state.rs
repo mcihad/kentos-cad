@@ -81,13 +81,8 @@ impl Viewport {
     /// zooming inside it upload nothing; else new lines three views wide
     /// around the view.
     pub(super) fn grid(&self, canvas: Canvas, origin: Vec2, frame: (Vec2, f64)) -> Arc<ScenePart> {
-        // On a map of another system the grid is the map's (docs/adr/0583 §3).
-        let view = Camera {
-            map: None,
-            ..self.camera
-        }
-        .visible_bounds();
-        let spacing = scene::grid_spacing(self.camera.map_px(), GRID_MIN_PX);
+        let view = self.camera.visible_bounds();
+        let spacing = scene::grid_spacing(self.camera.scale, GRID_MIN_PX);
         let mut cache = self.grid.borrow_mut();
         let covers = cache.as_ref().is_some_and(|g| {
             g.spacing == spacing
@@ -129,12 +124,8 @@ impl Viewport {
     /// The axes for the view now (docs/adr/9396): the lines built while they still cover the view in this zoom band,
     /// frame, origin and ground; else new ones three views wide around the view.
     pub(super) fn axes(&self, canvas: Canvas, origin: Vec2, frame: (Vec2, f64)) -> Arc<ScenePart> {
-        let view = Camera {
-            map: None,
-            ..self.camera
-        }
-        .visible_bounds();
-        let Some((band, dot)) = kentos_render_wgpu::axes::dot_band(self.camera.map_px()) else {
+        let view = self.camera.visible_bounds();
+        let Some((band, dot)) = kentos_render_wgpu::axes::dot_band(self.camera.scale) else {
             return Arc::default();
         };
         let mut cache = self.axes.borrow_mut();
@@ -181,27 +172,22 @@ impl Viewport {
     }
 
     /// The underlay models' plan as a part in `palette`'s faint ink: the cut lines whole, the edges under the cut at
-    /// 45 %; built again when the plan, the origin, the colours or the map changed.
+    /// 45 %; built again when the plan, the origin or the colours changed.
     fn underlay_part(&self, origin: Vec2, palette: &kentos_render_wgpu::Palette) -> Arc<ScenePart> {
         let Some((version, lines)) = &self.underlay else {
             return Arc::default();
         };
         let ink = palette.fg_dim;
         let colors = [ink, Rgba8([ink.0[0], ink.0[1], ink.0[2], 115])];
-        let map = self.camera.map;
         let mut kept = self.underlay_part.borrow_mut();
-        if let Some((v, o, c, m, part)) = kept.as_ref()
+        if let Some((v, o, c, part)) = kept.as_ref()
             && *v == *version
             && *o == origin
             && *c == colors
-            && m.map(std::ptr::from_ref) == map.map(std::ptr::from_ref)
         {
             return part.clone();
         }
-        let at = |p: [f64; 2]| match map {
-            Some(_) => self.camera.to_map(Vec2::new(p[0], p[1])),
-            None => Vec2::new(p[0], p[1]),
-        };
+        let at = |p: [f64; 2]| Vec2::new(p[0], p[1]);
         let (mut cut, mut under) = (Vec::new(), Vec::new());
         for l in lines.iter() {
             let pair = [at(l.a), at(l.b)];
@@ -215,13 +201,8 @@ impl Viewport {
             origin,
             &[(&under, colors[1]), (&cut, colors[0])],
         ));
-        *kept = Some((*version, origin, colors, map, part.clone()));
+        *kept = Some((*version, origin, colors, part.clone()));
         part
-    }
-
-    /// The camera's zoom limits follow the project's units ([`unit_metres`]).
-    pub(crate) fn follow_units(&mut self, settings: &kentos_commands::ProjectSettings) {
-        self.camera.metres_per_unit = unit_metres(settings);
     }
 
     /// What the view shows is another drawing now (docs/adr/0576 §3): its scene is built afresh, its camera stays.
@@ -229,41 +210,9 @@ impl Viewport {
         self.generation += 1;
     }
 
-    /// The map's system the view draws in (docs/adr/0583 §3): the scene is built afresh in it, the world point in
-    /// the middle and the pointer stay where they are; whether it changed.
-    pub(crate) fn set_map(
-        &mut self,
-        map: Option<&'static kentos_geometry_core::crs::map::MapProjection>,
-    ) -> bool {
-        let same = match (self.camera.map, map) {
-            (Some(a), Some(b)) => std::ptr::eq(a, b),
-            (None, None) => true,
-            _ => false,
-        };
-        if same {
-            return false;
-        }
-        let at = self.cursor.map(|c| self.camera.world_to_screen(c));
-        self.camera = self.camera.with_map(map);
-        self.cursor = at.map(|[x, y]| self.camera.screen_to_world(x, y));
-        self.generation += 1;
-        true
-    }
-
-    /// The origin the scene's numbers are relative to: the drawing's, in the map's system when it has one.
+    /// The origin the scene's numbers are relative to: the drawing's.
     pub(crate) fn draw_origin(&self, doc: &Document) -> Vec2 {
-        let o = scene::scene_origin(doc);
-        match self.camera.map {
-            Some(_) => {
-                let m = self.camera.to_map(o);
-                if m.x.is_finite() && m.y.is_finite() {
-                    m
-                } else {
-                    o
-                }
-            }
-            None => o,
-        }
+        scene::scene_origin(doc)
     }
 
     /// A drawing was opened: its scene is built afresh and the view goes to
@@ -280,7 +229,6 @@ impl Viewport {
         // keeps has no turn; a tab brought in front gets its own camera back after this (doc_tabs.rs).
         self.camera.twist = 0.0;
         // Its zoom limits in its own units before the fit: a drawing in degrees fits as closely as one in metres.
-        self.follow_units(doc.model.settings());
         if self.sized {
             self.fit(doc);
         }
@@ -425,10 +373,7 @@ impl Viewport {
         // The frame the grid and the axes follow: the user coordinate system's, the world's without one.
         let frame = {
             let u = doc.settings().ucs.unwrap_or(kentos_commands::Ucs::WORLD);
-            let at = match self.camera.map {
-                Some(_) => self.camera.to_map(Vec2::new(u.origin.x, u.origin.y)),
-                None => Vec2::new(u.origin.x, u.origin.y),
-            };
+            let at = Vec2::new(u.origin.x, u.origin.y);
             (at, u.angle)
         };
         // The grid under everything (Izgara, F7).
@@ -437,11 +382,8 @@ impl Viewport {
         } else {
             Arc::default()
         };
-        // The axes over the grid, under the drawing (Eksenler, docs/adr/9396): not on a map of degrees, whose 0,0 is
-        // the equator and the first meridian.
-        let axes = if self.axes_shown
-            && kentos_interaction::ground::geographic_system(doc.settings()).is_none()
-        {
+        // The axes over the grid, under the drawing (Eksenler, docs/adr/9396).
+        let axes = if self.axes_shown {
             self.axes(canvas, origin, frame)
         } else {
             Arc::default()
@@ -501,13 +443,7 @@ impl Viewport {
             styled: styled.unwrap_or_default(),
             images: styling.map(|s| s.styles.images.clone()),
             settle_at: styling
-                .filter(|s| {
-                    s.screen_symbols
-                        || self
-                            .styled_in_use()
-                            .try_borrow()
-                            .is_ok_and(|c| c.scales_with_view())
-                })
+                .filter(|s| s.screen_symbols)
                 .and_then(|_| self.settling())
                 .max(self.moved_until()),
             moving: self.moving(),
@@ -626,8 +562,7 @@ impl Viewport {
                 ink: hex(palette.ink),
                 paper: hex(palette.background),
             },
-            // Widths and sizes in the map's units: a map unit is `map_ratio` world units (docs/adr/0583 §3).
-            symbol_scale: self.symbol_scale(doc, s.screen_symbols) / self.camera.map_ratio,
+            symbol_scale: self.symbol_scale(doc, s.screen_symbols),
             screen: s.screen_symbols,
             hairlines: !s.line_weights,
             // Paper widths held on the model screen (docs/adr/0793 §1), as Çizgi kalınlığının boyu says (docs/adr/9367).
@@ -636,7 +571,6 @@ impl Viewport {
             weight_scale: s.weight_scale,
             origin: self.draw_origin(doc),
             view_build: kentos_native_style::View {
-                map: self.camera.map,
                 deep,
                 // Curves round to a quarter pixel at every zoom short of the deep view, which rounds its own
                 // (plan/render.md RM-09): the tolerance at its threshold, in world units.
@@ -644,8 +578,6 @@ impl Viewport {
                 ..s.view_build
             },
             view_colors: s.view_colors,
-            // What a renderer compares is read in the project's drawing unit, as Katman stili listed it.
-            reading_unit: kentos_native_style::reading_unit(doc.model.settings()),
         };
         // A view with a theme draws the layers as it shows them (docs/adr/0523 §1).
         let themed = self.themed_tree(doc);
@@ -665,9 +597,7 @@ impl Viewport {
             *self.styled.borrow_mut() = Default::default();
             *self.deep_styled.borrow_mut() = Default::default();
         }
-        // A filter calling an extension's function worked out again with its answers: its layer is drawn again.
         let cache = self.styled_in_use();
-        cache.borrow_mut().filters_at(s.spatial.filters_version());
         cache.borrow_mut().set_only(deep.map(|d| d.bounds));
         cache.borrow_mut().text_from(s.styles.images.clone());
         let scene = cache.borrow_mut().scene_themed(
@@ -680,23 +610,9 @@ impl Viewport {
             &s.styles.library,
             &look,
             &self.camera.visible_bounds(),
-            // A renderer built for the view's scale waits for the wheel to stop (docs/adr/0213 §3).
-            self.camera.scale,
-            self.settling().is_none(),
             // Over the grid and the underlay models' plan, under the highlights.
             2,
         );
-        // The masks cutting with a layer's placed labels (docs/adr/0226 §3).
-        let asks = cache.borrow().label_masks().to_vec();
-        let scene = with_mask_labels(scene, &asks, s.labels, &doc.model, look.origin);
-        // The pictures the style engine made (heat maps, docs/adr/0213 §2.6): handed to the atlas by
-        // key, the ones no longer drawn let go.
-        let mut made = std::collections::HashSet::new();
-        for part in &scene.layers {
-            s.styles.images.put_made(part.pictures());
-            made.extend(part.pictures().iter().map(|p| p.key.as_str()));
-        }
-        s.styles.images.keep_made(&made);
         // The pictures the scene draws, decoded once each (docs/adr/0192 §3).
         let folder = doc.path.as_deref().and_then(std::path::Path::parent);
         for part in &scene.layers {
@@ -1034,16 +950,9 @@ impl Viewport {
             | ViewChange::AttributeValues(_)
             | ViewChange::OpenTextFile
             | ViewChange::OpenImageFile
-            | ViewChange::RasterValues(_)
-            | ViewChange::CloudQuery { .. }
-            | ViewChange::DataInfo { .. }
-            | ViewChange::DataSelect(_)
-            | ViewChange::Network(_)
-            | ViewChange::Ran(_)
             | ViewChange::Command(_)
             | ViewChange::InfoCard(_)
             | ViewChange::InfoHits(..)
-            | ViewChange::AddressAt(_)
             | ViewChange::LayerLeftOut
             | ViewChange::PlaceTable(..) => {}
             // Görünümü döndür: the view turns about its middle (docs/adr/0285 §2).
@@ -1067,7 +976,7 @@ impl Viewport {
     pub fn viewpoint(&self) -> Viewpoint {
         Viewpoint {
             // The world's point, whatever system the map is in (docs/adr/0583 §3).
-            center: self.camera.world_center(),
+            center: self.camera.center,
             scale: self.camera.scale,
             twist: self.camera.twist,
             ceiling: None,
@@ -1107,7 +1016,7 @@ impl Viewport {
             id: String::new(),
             name: name.to_owned(),
             center: {
-                let c = self.camera.world_center();
+                let c = self.camera.center;
                 kentos_commands::Vec2 { x: c.x, y: c.y }
             },
             width,
@@ -1132,7 +1041,7 @@ impl Viewport {
     pub fn model_view(&self) -> kentos_commands::NamedView {
         let camera = self.sheet_saved_camera.as_ref().unwrap_or(&self.camera);
         let (width, height) = camera.view_size();
-        let c = camera.world_center();
+        let c = camera.center;
         kentos_commands::NamedView {
             id: String::new(),
             name: String::new(),
@@ -1223,16 +1132,5 @@ impl Viewport {
         } else {
             self.camera
         }
-    }
-}
-
-/// Metres a drawing unit is for the view's zoom limits: in a project drawn in degrees (GIS-040) a degree along its
-/// ellipsoid's equator, a·π/180 (WGS 84: 111 319.49 m), so its deepest zoom is about the 0.1 mm a pixel a project of
-/// metres has; else 1. A limit, not a measure: the status bar's scale takes the degree's length where the view is
-/// (map_marks.rs).
-pub(crate) fn unit_metres(settings: &kentos_commands::ProjectSettings) -> f64 {
-    match kentos_interaction::ground::geographic_system(settings) {
-        Some(system) => system.datum().ellipsoid().0 * std::f64::consts::PI / 180.0,
-        None => 1.0,
     }
 }

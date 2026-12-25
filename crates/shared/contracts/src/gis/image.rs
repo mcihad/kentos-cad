@@ -5,8 +5,6 @@
 //! its own fractions and drawn see-through.
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 use crate::{EntityBase, Vec2};
 
@@ -22,22 +20,18 @@ pub const MAX_IMAGE_PATH: usize = 4096;
 
 /// A picture (docs/adr/0192 §1).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct ImageEntity {
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub base: EntityBase,
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub image: ImageFields,
 }
 
 /// What places and shows a picture: the image object's own fields, and its
 /// geometry in the commands (`EntityGeometry::Image`).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct ImageFields {
@@ -55,32 +49,26 @@ pub struct ImageFields {
     pub rotation: f64,
     /// The picture mirrored in its own x axis (Aynala), before the turn.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub mirror: bool,
     /// The project library's PNG or JPEG asset its bytes are (embedded);
     /// exactly one of `asset` and `file` is given.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub asset: Option<String>,
     /// The file it shows (linked): absolute, or relative to the drawing's folder.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub file: Option<String>,
     /// The part shown, in the picture's own fractions (0,0 its lower left,
     /// 1,1 its upper right): at least three corners inside the unit square;
     /// absent: the whole picture.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub clip: Option<Vec<Vec2>>,
     /// 0.1 to 1; absent: opaque.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub opacity: Option<f64>,
     /// Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
     pub z: Option<f64>,
 }

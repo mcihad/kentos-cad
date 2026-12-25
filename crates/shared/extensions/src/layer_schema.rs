@@ -4,9 +4,12 @@
 //! with its JSON pointer, so that a broken schema is said by the inspector, not by a half-made drawing.
 //!
 //! The words are KentOS's own: a layer's `geometry` is a layer type (`point`, `line`, `area`, `annotation`, `mixed`),
-//! a field is a layer field (`name`, `kind`, `alias`, `required`, `default`, `length`, `min`, `max`, `domain` …), a
-//! value list is `cad.domains.edit`'s, a relation `cad.relations.edit`'s. A layer's `name` is its id in the drawing:
-//! the schema finds it again on the next run, as the template's layers are found by theirs (`parsel`).
+//! a field is a layer field (`name`, `kind`, `alias`, `required`, `default`, `length`, `min`, `max`, `domain` …). A
+//! layer's `name` is its id in the drawing: the schema finds it again on the next run, as the template's layers are
+//! found by theirs.
+//!
+//! The group and the layers with their fields are set up; a field takes the values of the list it links. What an older
+//! schema also declares (relations, forms, subtypes, value groups) is read and checked, not kept: the command says so.
 
 use std::collections::BTreeSet;
 

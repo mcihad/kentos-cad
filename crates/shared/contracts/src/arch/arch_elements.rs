@@ -3,8 +3,6 @@
 //! levels.
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 use crate::ArchInfo;
 use crate::entity::{EntityBase, Vec2};
@@ -17,7 +15,6 @@ pub const MAX_RISERS: u32 = 400;
 /// Which sides of a stair or a ramp carry a railing, left and right as one walks up it from its first point
 /// (docs/adr/0705 §2). Absent on the object: none.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum Railings {
@@ -58,7 +55,6 @@ impl Railings {
 
 /// Which ends of a grid carry a bubble.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum GridBubbles {
@@ -102,7 +98,6 @@ fn is_both(b: &GridBubbles) -> bool {
 
 /// A grid's own fields (docs/adr/0343 §1).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct GridFields {
@@ -111,48 +106,39 @@ pub struct GridFields {
     pub pts: Vec<Vec2>,
     /// One bulge per point (the first the arc's; absent: straight).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub bulges: Option<Vec<f64>>,
     /// Its label (A, B … 1, 2 …), on the wire `name`: an object's own `label` is another field.
     #[serde(rename = "name")]
     pub label: String,
     #[serde(default, skip_serializing_if = "is_both")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<GridBubbles>", optional))]
     pub bubbles: GridBubbles,
     /// The bubble's diameter on paper, millimetres; absent: 8.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "paper-mm")))]
     pub bubble_size: Option<f64>,
     /// A gapped grid (docs/adr/0725 §5): the end segments it shows, each this long on paper, millimetres, its middle
     /// left out; absent: the whole grid.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "paper-mm")))]
     pub ends: Option<f64>,
     #[serde(default, skip_serializing_if = "ArchInfo::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<ArchInfo>", optional))]
     pub arch: ArchInfo,
 }
 
 /// A grid (docs/adr/0343).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct GridEntity {
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub base: EntityBase,
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub grid: Box<GridFields>,
 }
 
 /// A column's outline.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum ColumnShape {
@@ -187,7 +173,6 @@ impl ColumnShape {
 /// Which of a column's nine points its `at` is (docs/adr/0725 §2), the reference axis of the column's core: on its
 /// box before its turn, left and right across its width, bottom and top along its depth.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum ColumnAnchor {
@@ -278,7 +263,6 @@ fn is_rect(s: &ColumnShape) -> bool {
 
 /// Why a column is not where its grids say.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum ColumnBreak {
@@ -301,7 +285,6 @@ pub const COLUMN_MATERIAL: &str = "Betonarme";
 
 /// A column's own fields (docs/adr/0343 §1).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct ColumnFields {
@@ -310,69 +293,54 @@ pub struct ColumnFields {
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub at: Vec2,
     #[serde(default, skip_serializing_if = "is_rect")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<ColumnShape>", optional))]
     pub shape: ColumnShape,
     /// Across, metres (a round column's diameter).
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub width: f64,
     /// Along, metres; absent: its width.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub depth: Option<f64>,
     /// An L's legs (docs/adr/0725 §3), metres: the thickness of the one along its width (measured along its depth),
     /// then of the one along its depth (measured across its width); only an L's, which needs them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub legs: Option<[f64; 2]>,
     /// Its turn, radians counter-clockwise, about its reference point.
     #[serde(default, skip_serializing_if = "is_zero")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<f64>", optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "rad")))]
     pub rotation: f64,
     /// Which point of its box `at` is (docs/adr/0725 §2); absent: its centre.
     #[serde(default, skip_serializing_if = "is_center")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<ColumnAnchor>", optional))]
     pub anchor: ColumnAnchor,
     /// Its type's name.
     #[serde(default, rename = "type", skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub kind: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub tag: Option<String>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub fill: bool,
     /// Its material (docs/adr/8041 §2); absent: Betonarme. Where it meets a wall's layer of the same material the two
     /// are one section, hatched alike with no line between them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub material: Option<String>,
     /// The two grids it stands where they cross, by their persistent ids.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub grids: Option<Vec<String>>,
     /// Its place by its grids' labels (“B-3”), which the document writes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub place: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub broken: Option<ColumnBreak>,
     /// Its own height over its floor, metres (docs/adr/8070 §8: a post's, a pergola's); absent: its storey's, as the
     /// frame's column.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub height: Option<f64>,
     /// A post (docs/adr/8070 §8): a member of its type, written as an `IfcMember`; absent: the frame's column.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub member: Option<crate::Member>,
     #[serde(default, skip_serializing_if = "ArchInfo::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<ArchInfo>", optional))]
     pub arch: ArchInfo,
 }
 
@@ -450,21 +418,17 @@ impl ColumnFields {
 
 /// A column (docs/adr/0343).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct ColumnEntity {
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub base: EntityBase,
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub column: Box<ColumnFields>,
 }
 
 /// A stair's own fields (docs/adr/0343 §1).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct StairFields {
@@ -474,7 +438,6 @@ pub struct StairFields {
     /// A curved (spiral) stair's walking line (docs/adr/0709, schema 117): two bulges, the first its arc's (the tangent
     /// of a quarter of its turn, counter-clockwise positive), the second 0; only on a two-point line. Absent: straight.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub bulges: Option<Vec<f64>>,
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
@@ -488,29 +451,23 @@ pub struct StairFields {
     pub tread: f64,
     /// A landing's length along the walking line at a turn; absent: the width.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub landing: Option<f64>,
     /// The riser its cut line stands at; absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "index")))]
     pub cut: Option<u32>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub numbering: bool,
     /// Its railings' sides; absent: none (docs/adr/0705 §2, schema 115).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub railings: Option<Railings>,
     /// Its whole rise is its level's floor-to-floor height (docs/adr/0724 §1, schema 125): its riser height is that
     /// height over its risers, written again whenever the level's height changes; needs its level.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub height_from_level: bool,
     /// A curved stair's centre post, its diameter (docs/adr/0724 §3, schema 125); absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub post: Option<f64>,
     /// A balanced stair (balansmanlı, docs/adr/8045 §1, schema 241): this many treads balanced either side of each turn
@@ -518,31 +475,25 @@ pub struct StairFields {
     /// side narrowing towards the corner (PAİY 31/2-c: at least 0.10 m there, 0.27 m in their middle); absent: a
     /// landing at each turn.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub winders: Option<u32>,
     #[serde(default, skip_serializing_if = "ArchInfo::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<ArchInfo>", optional))]
     pub arch: ArchInfo,
 }
 
 /// A stair (docs/adr/0343).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct StairEntity {
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub base: EntityBase,
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub stair: Box<StairFields>,
 }
 
 /// A ramp's own fields (docs/adr/0343 §1).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct RampFields {
@@ -556,45 +507,36 @@ pub struct RampFields {
     pub rise: f64,
     /// Its slope, per cent; absent: its rise over its sloped length.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "percent")))]
     pub slope: Option<f64>,
     /// Its start's elevation; absent: 0. Bound to its level (`base_offset`), the document writes it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
     pub base: Option<f64>,
     /// Its start's elevation over its level's (docs/adr/0723 §2, schema 124): `base` is then its level's elevation
     /// plus this, written again whenever the level's elevation changes; absent: `base` is its own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
     pub base_offset: Option<f64>,
     /// A landing's length at a turn; absent: the width.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub landing: Option<f64>,
     /// Its railings' sides; absent: none (docs/adr/0705 §2, schema 115).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub railings: Option<Railings>,
     #[serde(default, skip_serializing_if = "ArchInfo::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<ArchInfo>", optional))]
     pub arch: ArchInfo,
 }
 
 /// A ramp (docs/adr/0343).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct RampEntity {
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub base: EntityBase,
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub ramp: Box<RampFields>,
 }
 

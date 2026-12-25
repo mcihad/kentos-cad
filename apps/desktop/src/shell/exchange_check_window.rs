@@ -1,29 +1,24 @@
-//! Dışa aktarma kaybı denetimi (docs/adr/1660; `file.exchangeCheck`): the drawing taken to an exchange format and back by KentOS's
-//! own writer and reader (`file.exchange.check`), read only. The form names the format and the tolerance; Denetle runs
+//! Dışa aktarma kaybı denetimi (docs/adr/1660; `file.exchangeCheck`): the drawing taken to DXF and back by KentOS's
+//! own writer and reader (`file.exchange.check`), read only. The form names the tolerance; Denetle runs
 //! the trip (a temporary file, removed). The answer keeps the two kinds of change apart: Sayısal (the vertices' offset
 //! from the original, heights, measures, lengths, areas) and Anlamsal (what was not written, kinds changed, curves
 //! become chords, heights, measures, attributes, style and ids lost), each loss a row with its count. Kayıplıları seç
-//! selects the objects the losses name. Tüm biçimler runs the trip through all six (`file.exchange.matrix`, docs/adr/1880)
-//! and shows the support matrix: what each format keeps, approximates, converts, adds or loses, aspect by aspect.
+//! selects the objects the losses name.
 
 use iced::widget::{Column, container};
 use iced::{Element, Task};
-use kentos_commands::{
-    CallOp, CommandResult, ExchangeCheck, ExchangeChecked, ExchangeFormat, ExchangeMatrix,
-    ExchangeMatrixed,
-};
+use kentos_commands::{CallOp, CommandResult, ExchangeCheck, ExchangeChecked, ExchangeFormat};
 use kentos_domain::{Slot, Uuid};
 use kentos_interaction::Level;
 use kentos_ui::widget::{Dialog as Frame, Form};
 
-// The matrix's and the losses' words are shared with the delivery package's report (docs/adr/2780).
-pub use kentos_commands::exchange_words::{aspect_word, cell_words, loss_word};
-use kentos_commands::exchange_words::{detail_words, kind_word, small};
+// The losses' words are shared with the delivery package's report (docs/adr/2780).
+use kentos_commands::exchange_words::{detail_words, kind_word, loss_word, small};
 
 use crate::app::{App, Message};
 use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words::{self, Kind};
-use crate::road_dialog::{col, num, sheet};
+use crate::form_dialog::{col, num, sheet};
 use crate::style::fields;
 use crate::traces::Control;
 
@@ -31,35 +26,26 @@ pub const TITLE: &str = "Dışa aktarma kaybı denetimi";
 const CLOSE: &str = "Kapat";
 const RUN: &str = "Denetle";
 const SELECT: &str = "Kayıplıları seç";
-/// The support matrix of all six formats (docs/adr/1880).
-const MATRIX: &str = "Tüm biçimler";
 
 #[derive(Clone, Debug)]
 pub struct State {
-    pub format: ExchangeFormat,
     pub tolerance: String,
     pub answer: Option<Result<ExchangeChecked, String>>,
-    /// Tüm biçimler's answer (docs/adr/1880): shown instead of the one format's losses until Denetle runs again.
-    pub matrix: Option<Result<ExchangeMatrixed, String>>,
 }
 
 impl Default for State {
     fn default() -> Self {
         Self {
-            format: ExchangeFormat::Gpkg,
             tolerance: "0,001".into(),
             answer: None,
-            matrix: None,
         }
     }
 }
 
 #[derive(Clone, Debug)]
 pub enum Event {
-    Format(String),
     Tolerance(String),
     Run,
-    Matrix,
     Select,
     Close,
 }
@@ -105,17 +91,6 @@ impl DialogWindow for ExchangeCheckWindow {
     }
 }
 
-fn key(f: ExchangeFormat) -> &'static str {
-    match f {
-        ExchangeFormat::Gpkg => "gpkg",
-        ExchangeFormat::Parquet => "parquet",
-        ExchangeFormat::Fgb => "fgb",
-        ExchangeFormat::Gml => "gml",
-        ExchangeFormat::Shp => "shp",
-        ExchangeFormat::Dxf => "dxf",
-    }
-}
-
 impl App {
     pub(crate) fn open_exchange_check(&mut self) -> Task<Message> {
         if self.document.is_none() {
@@ -146,7 +121,7 @@ impl App {
             return;
         };
         let input = ExchangeCheck {
-            format: self.exchange_check.format,
+            format: ExchangeFormat::Dxf,
             layers: Vec::new(),
             tolerance,
         };
@@ -163,56 +138,10 @@ impl App {
         );
     }
 
-    /// Tüm biçimler: the trip through all six formats, read as the support matrix (a test calls it as the button does).
-    pub(crate) fn exchange_matrix_run(&mut self) {
-        let t = self.exchange_check.tolerance.trim().replace(',', ".");
-        let tolerance = if t.is_empty() {
-            None
-        } else {
-            t.parse::<f64>().ok()
-        };
-        if !t.is_empty() && tolerance.is_none() {
-            self.exchange_check.matrix = Some(Err(format!(
-                "Tolerans “{}” bir sayı değil.",
-                self.exchange_check.tolerance
-            )));
-            return;
-        }
-        let Some(doc) = self.document.as_ref() else {
-            return;
-        };
-        let input = ExchangeMatrix {
-            formats: Vec::new(),
-            layers: Vec::new(),
-            tolerance,
-        };
-        self.exchange_check.matrix = Some(
-            match kentos_headless::exchange_matrix::run(&doc.model, &input, CallOp::Execute) {
-                CommandResult::Completed { output, .. } => {
-                    serde_json::from_value(output).map_err(|e| e.to_string())
-                }
-                CommandResult::Failed { error }
-                | CommandResult::Conflict { error }
-                | CommandResult::NeedsInput { error } => Err(error.message),
-                _ => Err("Denetlenemedi.".into()),
-            },
-        );
-    }
-
     pub(crate) fn exchange_check_event(&mut self, event: Event) -> Task<Message> {
         match event {
-            Event::Format(v) => {
-                if let Some(f) = ExchangeFormat::ALL.into_iter().find(|f| key(*f) == v) {
-                    self.exchange_check.format = f;
-                    self.exchange_check.answer = None;
-                }
-            }
             Event::Tolerance(v) => self.exchange_check.tolerance = v,
-            Event::Run => {
-                self.exchange_check.matrix = None;
-                self.exchange_check_run();
-            }
-            Event::Matrix => self.exchange_matrix_run(),
+            Event::Run => self.exchange_check_run(),
             Event::Select => {
                 let Some(Ok(r)) = &self.exchange_check.answer else {
                     return Task::none();
@@ -286,64 +215,14 @@ impl App {
     pub(crate) fn exchange_check_view(&self) -> Element<'_, Message> {
         let s = &self.exchange_check;
         let f = self.format();
-        let formats: Vec<(String, String)> = ExchangeFormat::ALL
-            .iter()
-            .map(|x| (key(*x).to_owned(), x.title().to_owned()))
-            .collect();
-        let form = Form::new()
-            .label_width(110.0)
-            .field(
-                "Biçim",
-                container(fields::select_owned(formats, key(s.format), |v| {
-                    msg(Event::Format(v))
-                }))
-                .width(200),
+        let form = Form::new().label_width(110.0).field(
+            "Tolerans (m)",
+            container(
+                fields::input(None, "0,001", &s.tolerance, false, false)
+                    .on_input(|v| msg(Event::Tolerance(v))),
             )
-            .field(
-                "Tolerans (m)",
-                container(
-                    fields::input(None, "0,001", &s.tolerance, false, false)
-                        .on_input(|v| msg(Event::Tolerance(v))),
-                )
-                .width(200),
-            );
-        // Tüm biçimler's matrix (docs/adr/1880), until Denetle runs one format again.
-        if let Some(m) = &s.matrix {
-            let mut lines = Vec::new();
-            let mut rows = Vec::new();
-            match m {
-                Ok(m) => {
-                    lines.push(words::text_line(
-                        Kind::Info,
-                        format!(
-                            "Çizim altı biçimin her birine yazılıp KentOS'un okuyucusuyla geri okundu (tolerans {}); hücre biçimin o özelliğe yaptığını söyler.",
-                            f.length(m.tolerance)
-                        ),
-                    ));
-                    for r in &m.rows {
-                        let mut cells = vec![aspect_word(&r.aspect).to_owned()];
-                        cells.extend(r.cells.iter().map(|c| cell_words(&r.aspect, c)));
-                        rows.push(cells);
-                    }
-                }
-                Err(why) => lines.push(words::text_line(Kind::Error, why.clone())),
-            }
-            let mut columns = vec![col("Özellik", 120.0)];
-            columns.extend(ExchangeFormat::ALL.iter().map(|x| col(x.title(), 140.0)));
-            let table = sheet(columns, rows, "Matris yok.", 360.0);
-            let body = Column::new()
-                .spacing(12)
-                .push(form)
-                .push(words::summary(lines))
-                .push(table);
-            return Frame::new(TITLE)
-                .push(body)
-                .aside(words::secondary(MATRIX, Some(msg(Event::Matrix))))
-                .action(words::secondary(CLOSE, Some(msg(Event::Close))))
-                .action(words::primary(RUN, Some(msg(Event::Run))))
-                .width(1100.0)
-                .modal(msg(Event::Close));
-        }
+            .width(200),
+        );
         let mut lines = Vec::new();
         let mut rows = Vec::new();
         let mut lost = 0;
@@ -442,7 +321,7 @@ impl App {
             Some(Err(why)) => lines.push(words::text_line(Kind::Error, why.clone())),
             None => lines.push(words::text_line(
                 Kind::Info,
-                "Denetle çizimi seçilen biçime yazar ve KentOS'un okuyucusuyla geri okur; sayısal sapmayı ve anlamsal kayıpları ayrı söyler.",
+                "Denetle çizimi DXF'e yazar ve KentOS'un okuyucusuyla geri okur; sayısal sapmayı ve anlamsal kayıpları ayrı söyler.",
             )),
         }
         let table = sheet(
@@ -462,7 +341,6 @@ impl App {
             .push(table);
         Frame::new(TITLE)
             .push(body)
-            .aside(words::secondary(MATRIX, Some(msg(Event::Matrix))))
             .aside(words::secondary(
                 SELECT,
                 (lost > 0).then(|| msg(Event::Select)),
@@ -481,7 +359,6 @@ impl App {
             Control::Press(CLOSE) => Some(msg(Event::Close)),
             Control::Press(RUN) => Some(msg(Event::Run)),
             Control::Press(SELECT) => Some(msg(Event::Select)),
-            Control::Press(MATRIX) => Some(msg(Event::Matrix)),
             other => return Err(format!("“{TITLE}” penceresinde {other} yok")),
         })
     }

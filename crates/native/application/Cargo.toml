@@ -29,16 +29,10 @@ kentos-domain = { path = "../domain" }
 kentos-launch = { path = "../launch" }
 # Patlat (docs/adr/0302): a dimension exploded writes its value as the project shows it (the project's Format).
 kentos-project = { path = "../project" }
-kentos-geopackage = { path = "../geopackage" }
-# A data layer's rows read from its source (cad.layers.rows, docs/adr/9102 §4): the drivers' contract only; the host
-# registers the drivers.
-kentos-data = { path = "../data" }
 # The shared geometry core: what a transform does to each kind of object (docs/adr/0037).
 kentos-geometry-core = { path = "../../shared/geometry-core" }
-# Katman süzgeci (docs/adr/0211 §3): the expression language, evaluated as İfadeyle seç evaluates a condition.
-kentos-expression = { path = "../../shared/expression" }
-# The forms core (docs/adr/0401): a form's preflight, rules and a record's validation.
-kentos-forms = { path = "../../shared/forms" }
+# Dynamic blocks' worked-out parameters.
+kentos-formula = { path = "../../shared/formula" }
 # Katman stili's renderers (docs/adr/0213 §5): the style core's rules of a renderer.
 kentos-style-core = { path = "../../shared/style-core" }
 # The style library and its .kstil file (cad.library.edit, docs/adr/0314 §3).
@@ -51,11 +45,9 @@ kentos-sheet = { path = "../../shared/sheet", default-features = false }
 kentos-formats = { path = "../../shared/formats" }
 # Fotoğrafı düzenle (docs/adr/0887 §4): a photo read upright, edited and written back by the shared editor.
 kentos-image-edit = { path = "../../shared/image-edit" }
-kentos-ifc = { path = "../../shared/ifc", optional = true }
+kentos-ifc = { path = "../../shared/ifc", features = ["geometry"] }
 # The digital project regulation's rule catalog (docs/adr/8062): Mimari denetim's findings cite their annex and page.
-kentos-digital-project = { path = "../../shared/digital-project", optional = true }
-kentos-qml = { path = "../../shared/qml" }
-kentos-maplibre = { path = "../../shared/maplibre" }
+kentos-digital-project = { path = "../../shared/digital-project" }
 kentos-dwg = { path = "../dwg" }
 # Direct NCZ opening shares the existing decoder with the desktop import.
 kentos-ncz = { path = "../../shared/ncz" }
@@ -63,12 +55,8 @@ kentos-ncz = { path = "../../shared/ncz" }
 kentos-kcad = { path = "../../shared/kcad" }
 # A linked table's file digest (docs/adr/0327 §5): SHA-256, the workspace's locked `sha2`.
 sha2 = { workspace = true }
-# STAC discovery and preparation (docs/adr/0528): the services core's rules; the fetch is the host's.
-kentos-services = { path = "../../shared/services" }
-# A point cloud's source metadata and its points by a lasting id (docs/adr/0536): the point cloud core reads the files.
-kentos-pointcloud = { path = "../../shared/pointcloud" }
 # KentOS Yol's core: the terrain surface (plan/road.md Y2.3).
-kentos-road = { path = "../../shared/road", optional = true }
+kentos-terrain = { path = "../../shared/terrain" }
 # A GeoPackage's JPEG tiles (docs/adr/0627 §1), a JPEG picture and a JPEG-compressed TIFF read by the headless server
 # as the desktop reads them (docs/adr/0573): the desktop's decoder (the owner's approval, 2026-09-27; docs/adr/0092).
 zune-jpeg = { workspace = true }
@@ -76,32 +64,8 @@ zune-jpeg = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 
-[features]
-# Each discipline's commands (docs/adr/8054 §11): a build of one module compiles the core and that discipline; a
-# command of another answers that it is not in this build. The contracts, the command types and KCAD stay whole
-# in every build, so the other disciplines' data in a file is kept as it is.
-default = ["mod-arch", "mod-map", "mod-gis", "mod-road"]
-# Mimari draws the site's natural and graded ground from terrain surfaces (docs/adr/8174).
-mod-arch = ["dep:kentos-ifc", "kentos-ifc/geometry", "dep:kentos-digital-project", "terrain"]
-# The terrain surfaces (TIN) road design and mapping share: their commands and the core's that drape onto them.
-terrain = ["dep:kentos-road"]
-# Mapping draws along road corridors and profiles (parcel boundaries, pipe profiles, field packages).
-mod-map = ["mod-road"]
-mod-gis = []
-mod-road = ["terrain", "dep:kentos-ifc"]
 
 [dev-dependencies]
-# cad.layers.rows' shared cases read a GeoPackage through its driver (docs/adr/9102 §4).
-kentos-data-gpkg = { path = "../data-gpkg" }
-# The topology check over a data layer's table runs on PostGIS too when `KENTOS_DATA_PG` names a database
-# (docs/adr/9124).
-kentos-data-postgis = { path = "../data-postgis" }
 # The command catalog (tests/catalog.rs) needs the contracts' JSON Schema feature, as
 # the server's catalog test does.
 kentos-commands = { path = "../../shared/commands", default-features = false, features = ["schema"] }
-# The processing commands' shared cases run İşlemler's tools (docs/adr/0508); the crate is above this one, so only the
-# integration tests (one copy of this crate) link it.
-kentos-processing = { path = "../processing" }
-# A tool's table written to PostGIS goes through the table provider the hosts register (docs/adr/9136); the crate is
-# above this one too, so only the integration tests link it.
-kentos-postgis = { path = "../postgis" }

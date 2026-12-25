@@ -1,10 +1,13 @@
-//! Topoloji kuralları (docs/adr/0202) against the independent reference in `fixtures/topology-rules/v1/cases.json`
-//! (`scripts/fixtures/topology_rules_cases.py`, no KentOS code): each rule's findings (problem, objects, place,
-//! measure, exception, fixes) and what the fixes write, by name.
+//! The audit's topology rules (`ops::topology_rules`) against the independent reference in
+//! `fixtures/topology-rules/v1/cases.json` (`scripts/fixtures/topology_rules_cases.py`, no KentOS code): the findings
+//! (problem, objects, place, area) of its cases whose rules are the audit's.
 
-use kentos_geometry_core::api::run_named;
+use kentos_geometry_core::api::json::{FromJson, Json};
 use kentos_geometry_core::coords::Coords;
-use serde_json::{Value, json};
+use kentos_geometry_core::entity::{Entity, Shape};
+use kentos_geometry_core::ops::topology_rules::{Kind, Objects, Rule, check};
+use kentos_geometry_core::vec2::Vec2;
+use serde_json::Value;
 
 fn cases() -> Value {
     let path = format!(
@@ -17,251 +20,91 @@ fn cases() -> Value {
     file
 }
 
-fn call(name: &str, args: Value) -> Result<Value, String> {
-    run_named(name, &args.to_string()).map(|s| serde_json::from_str(&s).expect("JSON"))
-}
-
 fn close(got: f64, want: f64, rel: f64) -> bool {
     (got - want).abs() <= rel * if want.abs() > 1.0 { want.abs() } else { 1.0 }
 }
 
-/// The case's objects as the web passes them: entities, their layers, their uids.
-fn inputs(c: &Value) -> (Value, Value, Value) {
-    let objects = c["objects"].as_array().expect("objects");
-    let entities: Vec<Value> = objects.iter().map(|o| o["shape"].clone()).collect();
-    let layers: Vec<Value> = objects.iter().map(|o| o["layer"].clone()).collect();
-    let uids: Vec<Value> = objects.iter().map(|o| o["uid"].clone()).collect();
-    (json!(entities), json!(layers), json!(uids))
+/// A case's rules; none when one of them is not the audit's.
+fn rules(c: &Value) -> Option<Vec<Rule>> {
+    c["rules"]
+        .as_array()
+        .expect("rules")
+        .iter()
+        .map(|r| {
+            let kind = match r["kind"].as_str().expect("a kind") {
+                "mustBeValid" => Kind::MustBeValid,
+                "mustNotOverlap" => Kind::MustNotOverlap,
+                "mustNotHaveGaps" => Kind::MustNotHaveGaps,
+                _ => return None,
+            };
+            let layer = r["layer"].as_str().expect("a layer").to_owned();
+            Some(Rule { kind, layer })
+        })
+        .collect()
 }
 
-fn measured(shape: &Value) -> Value {
-    call("geoMeasure", json!([[shape]])).expect("geoMeasure")[0].clone()
-}
-
-fn same_change(name: &str, got: &Value, want: &Value) {
-    assert_eq!(got["object"], want["object"], "{name}: nesne");
-    if want["remove"] == json!(true) {
-        assert!(got["shape"].is_null(), "{name}: silinmeli, {got}");
-        return;
-    }
-    let shape = &got["shape"];
-    assert!(!shape.is_null(), "{name}: şekil yok");
-    if let Some(pts) = want["pts"].as_array() {
-        let (gp, holes) = match shape["kind"].as_str() {
-            Some("line") => (json!([shape["a"], shape["b"]]), json!([])),
-            _ => (shape["pts"].clone(), shape["holes"].clone()),
-        };
-        let gp = gp.as_array().expect("pts").clone();
-        assert_eq!(gp.len(), pts.len(), "{name}: köşe sayısı {shape}");
-        for (g, w) in gp.iter().zip(pts) {
-            for k in ["x", "y"] {
-                assert!(
-                    close(g[k].as_f64().unwrap(), w[k].as_f64().unwrap(), 1e-12),
-                    "{name}: köşe {g} ≠ {w}"
-                );
-            }
-        }
-        if let Some(wh) = want["holes"].as_array() {
-            let gh = holes.as_array().expect("holes");
-            assert_eq!(gh.len(), wh.len(), "{name}: delik sayısı");
-            for (g, w) in gh.iter().zip(wh) {
-                let gpts = g["pts"].as_array().expect("hole pts");
-                let w = w.as_array().expect("hole");
-                assert_eq!(gpts.len(), w.len(), "{name}: deliğin köşe sayısı");
-                for (a, b) in gpts.iter().zip(w) {
-                    for k in ["x", "y"] {
-                        assert!(
-                            close(a[k].as_f64().unwrap(), b[k].as_f64().unwrap(), 1e-12),
-                            "{name}: deliğin köşesi {a} ≠ {b}"
-                        );
-                    }
-                }
-            }
-        }
-        return;
-    }
-    if let Some(p) = want.get("p") {
-        for k in ["x", "y"] {
-            assert!(
-                close(
-                    shape["p"][k].as_f64().unwrap(),
-                    p[k].as_f64().unwrap(),
-                    1e-12
-                ),
-                "{name}: nokta {shape}"
-            );
-        }
-        return;
-    }
-    let m = measured(shape);
-    assert_eq!(shape["kind"], want["kind"], "{name}: tür");
-    assert_eq!(m["parts"], want["parts"], "{name}: parça {m}");
-    if !want["holes"].is_null() {
-        assert_eq!(m["holes"], want["holes"], "{name}: delik {m}");
-    }
-    for key in ["area", "length"] {
-        if let Some(w) = want[key].as_f64() {
-            let g = m[key].as_f64().unwrap_or(f64::NAN);
-            assert!(close(g, w, 1e-9), "{name}: {key} {g}, beklenen {w}");
-        }
-    }
+fn shape(v: &Value) -> Shape {
+    let json = Json::parse(&v.to_string()).expect("JSON");
+    Entity::from_json(&json).expect("an entity").shape
 }
 
 #[test]
-fn the_rules_find_what_the_reference_finds_and_the_fixes_write_it() {
+fn the_rules_find_what_the_reference_finds() {
     let file = cases();
-    let all = file["cases"].as_array().expect("cases");
-    assert!(all.len() >= 17);
-    for c in all {
+    let mut asked = 0;
+    for c in file["cases"].as_array().expect("cases") {
+        let Some(rules) = rules(c) else { continue };
+        asked += 1;
         let id = c["id"].as_str().expect("id");
-        let (entities, layers, uids) = inputs(c);
-        let exceptions = c.get("exceptions").cloned().unwrap_or(json!([]));
-        let rules = c["rules"].clone();
-        let got = call(
-            "topologyCheck",
-            json!([entities, layers, uids, rules, c["tolerance"], exceptions]),
-        )
-        .unwrap_or_else(|e| panic!("{id}: {e}"));
-        let findings = got["findings"].as_array().expect("findings");
-        let want = c["findings"].as_array().expect("findings");
-        let brief = |f: &Value| format!("{} {} {}", f["problem"], f["objects"], f["at"]);
-        assert_eq!(
-            findings.len(),
-            want.len(),
-            "{id}: bulgu sayısı\n  bulunan: {:?}\n  beklenen: {:?}",
-            findings.iter().map(brief).collect::<Vec<_>>(),
-            want.iter().map(brief).collect::<Vec<_>>()
-        );
-        let rule_ids: Vec<&str> = c["rules"]
-            .as_array()
-            .unwrap()
+        let list = c["objects"].as_array().expect("objects");
+        let shapes: Vec<Shape> = list.iter().map(|o| shape(&o["shape"])).collect();
+        let layers: Vec<String> = list
             .iter()
-            .map(|r| r["id"].as_str().unwrap())
+            .map(|o| o["layer"].as_str().expect("a layer").to_owned())
             .collect();
-        for (k, (g, w)) in findings.iter().zip(want).enumerate() {
+        let objects = Objects {
+            shapes: &shapes,
+            layers: &layers,
+        };
+        let tolerance = c["tolerance"].as_f64().expect("a tolerance");
+        let found = check(&objects, &rules, tolerance, &|| false).expect("not stopped");
+        let want = c["findings"].as_array().expect("findings");
+        assert_eq!(found.len(), want.len(), "{id}: {found:?}");
+        for (k, (g, w)) in found.iter().zip(want).enumerate() {
             let name = format!("{id} #{k}");
-            assert_eq!(
-                rule_ids[g["rule"].as_u64().unwrap() as usize],
-                w["rule"],
-                "{name}: kural"
-            );
-            assert_eq!(g["problem"], w["problem"], "{name}: sorun");
-            assert_eq!(g["objects"], w["objects"], "{name}: nesneler");
-            for axis in ["x", "y"] {
-                let (ga, wa) = (
-                    g["at"][axis].as_f64().unwrap(),
-                    w["at"][axis].as_f64().unwrap(),
-                );
+            assert_eq!(c["rules"][g.rule]["id"], w["rule"], "{name}: the rule");
+            assert_eq!(g.problem, w["problem"], "{name}: the problem");
+            let objects: Vec<usize> = serde_json::from_value(w["objects"].clone()).expect("places");
+            assert_eq!(g.objects, objects, "{name}: the objects");
+            for (got, axis) in [(g.at.x, "x"), (g.at.y, "y")] {
+                let want = w["at"][axis].as_f64().expect("a place");
                 assert!(
-                    (ga - wa).abs() <= 1e-6,
-                    "{name}: yer {} ≠ {}",
-                    g["at"],
+                    (got - want).abs() <= 1e-6,
+                    "{name}: {:?} ≠ {}",
+                    g.at,
                     w["at"]
                 );
             }
             match w["measure"].as_f64() {
                 Some(m) => {
-                    let gm = g["measure"].as_f64().unwrap_or(f64::NAN);
-                    assert!(
-                        close(gm, m, 1e-6) || (gm - m).abs() <= 1e-9,
-                        "{name}: ölçü {gm}, beklenen {m}"
-                    );
+                    assert_eq!(w["measureKind"], "area", "{name}");
+                    let got = g.area.unwrap_or(f64::NAN);
+                    assert!(close(got, m, 1e-6), "{name}: {got}, the reference's {m}");
                 }
-                None => assert!(
-                    g["measure"].is_null(),
-                    "{name}: ölçü olmamalı: {}",
-                    g["measure"]
-                ),
-            }
-            if !w["measureKind"].is_null() {
-                assert_eq!(g["measureKind"], w["measureKind"], "{name}: ölçünün türü");
-            }
-            assert_eq!(g["exception"], w["exception"], "{name}: istisna");
-            let keys: Vec<Value> = g["fixes"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .map(|f| f["key"].clone())
-                .collect();
-            assert_eq!(json!(keys), w["fixes"], "{name}: düzeltmeler");
-        }
-        for x in c
-            .get("fixed")
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten()
-        {
-            let k = x["finding"].as_u64().unwrap() as usize;
-            let key = x["fix"].as_str().unwrap();
-            let name = format!("{id} #{k} {key}");
-            let changes = call(
-                "topologyFix",
-                json!([
-                    c["objects"]
-                        .as_array()
-                        .unwrap()
-                        .iter()
-                        .map(|o| o["shape"].clone())
-                        .collect::<Vec<_>>(),
-                    layers,
-                    c["rules"],
-                    findings[k],
-                    key
-                ]),
-            )
-            .unwrap_or_else(|e| panic!("{name}: {e}"));
-            let changes = changes.as_array().expect("changes");
-            let want = x["changes"].as_array().expect("changes");
-            assert_eq!(
-                changes.len(),
-                want.len(),
-                "{name}: değişiklik sayısı {changes:?}"
-            );
-            for (g, w) in changes.iter().zip(want) {
-                same_change(&name, g, w);
+                None => assert_eq!(g.area, None, "{name}"),
             }
         }
     }
+    assert_eq!(asked, 7);
 }
 
 #[test]
-fn the_catalog_names_every_kind_problem_and_fix() {
-    let c = call("topologyCatalog", json!([])).expect("catalog");
-    let kinds: Vec<&str> = c["kinds"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|k| k["key"].as_str().unwrap())
-        .collect();
-    assert_eq!(kinds.len(), 13);
-    assert_eq!(kinds[0], "mustNotOverlap");
-    assert_eq!(kinds[12], "mustBeOnEndOf");
-    let slivers = &c["kinds"][2];
-    assert_eq!(slivers["value"], "length");
-    assert_eq!(slivers["defaultValue"], 0.1);
-    assert_eq!(c["kinds"][9]["between"], true);
-    assert_eq!(c["kinds"][9]["label"], "… ile çakışmamalı");
-    assert_eq!(c["problems"].as_array().unwrap().len(), 18);
-    assert_eq!(c["fixes"][0]["label"], "Birinci nesneden çıkar");
-}
-
-#[test]
-fn a_fix_the_finding_does_not_offer_is_refused() {
-    let file = cases();
-    let c = &file["cases"][0];
-    let (entities, layers, uids) = inputs(c);
-    let got = call(
-        "topologyCheck",
-        json!([entities, layers, uids, c["rules"], c["tolerance"], []]),
-    )
-    .unwrap();
-    let f = &got["findings"][0];
-    let e = call(
-        "topologyFix",
-        json!([entities, layers, c["rules"], f, "repair"]),
-    )
-    .unwrap_err();
-    assert!(e.contains("sunmuyor"), "{e}");
+fn a_stopped_check_answers_nothing() {
+    let objects = Objects {
+        shapes: &[],
+        layers: &[],
+    };
+    assert_eq!(check(&objects, &[], 0.001, &|| true), None);
 }
 
 /// How long the rules take over a 100 × 100 block of parcels (10 000 areas, a
@@ -270,9 +113,6 @@ fn a_fix_the_finding_does_not_offer_is_refused() {
 #[test]
 #[ignore]
 fn timing() {
-    use kentos_geometry_core::entity::Shape;
-    use kentos_geometry_core::ops::topology_rules::{Kind, Objects, Rule, check};
-    use kentos_geometry_core::vec2::Vec2;
     let (e0, n0) = (487_000.0, 4_420_000.0);
     // The block's side; `KENTOS_PERF_GRID=316` for about 100 000 parcels.
     let n: i32 = std::env::var("KENTOS_PERF_GRID")
@@ -304,79 +144,26 @@ fn timing() {
             });
         }
     }
-    let mut layers = vec!["parsel".to_owned(); shapes.len()];
-    // A building in each parcel (each fiftieth sticking out of it), the roads on the parcels' sides, a point on each
-    // road's end (each seventh a metre off it).
-    let mut k = 0usize;
-    for i in 0..n {
-        for j in 0..n {
-            let (x, y) = (e0 + f64::from(i) * 20.0, n0 + f64::from(j) * 20.0);
-            let off = if k.is_multiple_of(50) { 12.0 } else { 0.0 };
-            k += 1;
-            shapes.push(Shape::Polygon {
-                pts: Coords::plane(vec![
-                    Vec2::new(x + 5.0 + off, y + 5.0),
-                    Vec2::new(x + 15.0 + off, y + 5.0),
-                    Vec2::new(x + 15.0 + off, y + 15.0),
-                    Vec2::new(x + 5.0 + off, y + 15.0),
-                ]),
-                bulges: None,
-                holes: None,
-                parts: None,
-            });
-            layers.push("bina".to_owned());
-            for (dx, dy) in [(20.0, 0.0), (0.0, 20.0)] {
-                shapes.push(Shape::Line {
-                    a: Vec2::new(x, y),
-                    b: Vec2::new(x + dx, y + dy),
-                    za: None,
-                    zb: None,
-                });
-                layers.push("yol".to_owned());
-            }
-            let shift = if k.is_multiple_of(7) { 1.0 } else { 0.0 };
-            shapes.push(Shape::Point {
-                p: Vec2::new(x + shift, y),
-                z: None,
-                parts: None,
-            });
-            layers.push("nokta".to_owned());
-        }
-    }
-    let uids: Vec<String> = (0..shapes.len()).map(|k| format!("u{k}")).collect();
+    let layers = vec!["parsel".to_owned(); shapes.len()];
     let objects = Objects {
         shapes: &shapes,
         layers: &layers,
-        uids: &uids,
     };
-    for (kind, layer, other) in [
-        (Kind::MustNotOverlap, "parsel", None),
-        (Kind::MustNotHaveGaps, "parsel", None),
-        (Kind::MustNotHaveMissingVertices, "parsel", None),
-        (Kind::MustNotHaveSlivers, "parsel", None),
-        (Kind::MustNotHaveShortEdges, "parsel", None),
-        (Kind::MustNotHaveSmallAngles, "parsel", None),
-        (Kind::MustBeValid, "parsel", None),
-        (Kind::MustBeCoveredBy, "bina", Some("parsel")),
-        (Kind::MustNotOverlapWith, "bina", Some("parsel")),
-        (Kind::BoundaryMustBeCoveredBy, "parsel", Some("yol")),
-        (Kind::MustNotHaveDuplicates, "yol", None),
-        (Kind::MustNotHaveDangles, "yol", None),
-        (Kind::MustBeOnEndOf, "nokta", Some("yol")),
+    for kind in [
+        Kind::MustNotOverlap,
+        Kind::MustNotHaveGaps,
+        Kind::MustBeValid,
     ] {
         let rules = [Rule {
-            id: "r".into(),
             kind,
-            layer: layer.into(),
-            other: other.map(Into::into),
-            value: None,
+            layer: "parsel".into(),
         }];
         let t0 = std::time::Instant::now();
-        let found = check(&objects, &rules, 0.001, &[]);
+        let found = check(&objects, &rules, 0.001, &|| false).expect("not stopped");
         println!(
-            "{:<28} {:>6} bulgu  {:.3} s",
-            kind.key(),
-            found.findings.len(),
+            "{:<18} {:>6} bulgu  {:.3} s",
+            format!("{kind:?}"),
+            found.len(),
             t0.elapsed().as_secs_f64()
         );
     }

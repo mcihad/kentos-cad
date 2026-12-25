@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parents[2]
 
 def drawing():
     raw=json.loads((ROOT/'fixtures/interaction/v1/objects.kcad').read_text())
-    raw['settings'].update(workspace='cad',drawingUnit='mm',srid=0)
+    raw['settings'].update(drawingUnit='mm',srid=0)
     raw['origin']=dict(x=0,y=0)
     raw['entities']=[dict(kind='nurbs',id=1,layerId='cizim',attrs={'QA':'rational'},degree=3,ctrl=[dict(x=0,y=0),dict(x=1,y=3),dict(x=3,y=3),dict(x=4,y=3),dict(x=6,y=0)],knots=[2,2,2,2,3,8,8,8,8],weights=[1,2,.7,3,1],fit=[dict(x=0,y=0),dict(x=6,y=0)],fitTolerance=1e-5,tangents=[dict(x=1,y=2),dict(x=1,y=-2)]),dict(kind='line',id=2,layerId='cizim',attrs={},a=dict(x=6,y=0),b=dict(x=10,y=0))]
     d=cad.Document.from_bytes(json.dumps(raw).encode());uids=[r.uid for r in d.entities()]

@@ -1,4 +1,4 @@
-//! Taban noktasıyla kopyala (AutoCAD's COPYBASE, docs/adr/0309) on the [`crate::modify`] base: the objects (the
+//! Taban noktasıyla kopyala (docs/adr/0309) on the [`crate::modify`] base: the objects (the
 //! selection, or picked first), then the base point, clicked or typed. The copy (`cad.entities.copy` with that base)
 //! goes to the host's clipboard ([`ViewChange::Copied`]); the drawing does not change and the tool leaves.
 
@@ -44,7 +44,7 @@ impl Stages for CopyBase {
     }
 
     fn prompt(&self, _n: usize) -> Prompt {
-        Prompt::new(LABEL, "taban noktasına tıklayın ya da Y,X yazın")
+        Prompt::new(LABEL, "taban noktasına tıklayın ya da X,Y yazın")
     }
 
     /// The base point: the copy goes to the clipboard, the tool leaves.

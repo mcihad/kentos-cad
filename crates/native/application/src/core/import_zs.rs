@@ -55,15 +55,6 @@ impl ImportZs {
         })
     }
 
-    /// Whether the Zs pass as they are: none has one, or their heights stay (docs/adr/9407 decision 32).
-    pub(crate) fn keeps(&self) -> bool {
-        match &self.zs {
-            ObjectZs::None => true,
-            ObjectZs::Moved(_, way) => *way == ZWay::Kept,
-            ObjectZs::Dropped => false,
-        }
-    }
-
     /// Whether the Zs are dropped (`z: drop`).
     pub(crate) fn drops(&self) -> bool {
         matches!(self.zs, ObjectZs::Dropped)
@@ -112,10 +103,4 @@ fn heights_of(zs: &ObjectZs) -> &Heights {
 pub(crate) fn dropped(said: Option<&ZsMoved>) -> Option<CommandWarning> {
     said.filter(|s| s.how == ZWay::Dropped && s.objects > 0)
         .and_then(|s| ObjectZs::Dropped.warning(s.objects, NAMES.answer))
-}
-
-/// Whether the Zs were changed (into the project's unit, turned, dropped): what the file says of its heights is then
-/// no longer what they are, and it is not repeated.
-pub(crate) fn changed(said: Option<&ZsMoved>) -> bool {
-    said.is_some_and(|s| s.how != ZWay::Kept)
 }

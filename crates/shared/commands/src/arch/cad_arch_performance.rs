@@ -1,4 +1,4 @@
-//! `cad.arch.performance` v1 (“Yangın ve performans”, docs/adr/8068; plan/bim-plan.md BIM-07): what the author declares
+//! `cad.arch.performance` v1 (“Yangın ve performans”, docs/adr/8068): what the author declares
 //! for the fire regulation and the model (Dijital Proje Yön. EK-6): an object's own fire resistance class and a door's or
 //! a stair's emergency exit role; a wall style's and a door or window type's fire resistance class, which their objects
 //! carry unless they have their own; a material's strength class (the model names it `Ad_Dayanım`); the building's fire

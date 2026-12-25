@@ -95,7 +95,6 @@ fn nothing_selected_shows_the_drawing() {
     assert!(matches!(panel.summary, Summary::Empty));
     assert_eq!(panel.meta, None);
     assert_eq!(value(&app, "Çizim", "Proje adı"), "Etkileşim izi: nesneler");
-    assert_eq!(value(&app, "Çizim", "SRID"), "EPSG:5256");
     assert_eq!(value(&app, "Çizim", "Çizim ölçeği"), "1:1000");
     assert_eq!(value(&app, "Çizim", "Nesne sayısı"), "7");
     assert_eq!(value(&app, "Çizim", "Etkin katman"), "Çizim");
@@ -230,7 +229,6 @@ fn one_parcel_its_kind_layer_measures_and_attributes() {
     assert_eq!(layer, Some(("#E5484D".to_owned(), "Parsel".to_owned())));
     assert_eq!(value(&app, "Genel", "Nesne türü"), "Kapalı alan");
     assert_eq!(value(&app, "Genel", "Renk"), "Katmana göre");
-    assert_eq!(value(&app, "Genel", "Sembol"), "Katman stiline göre");
     // 12 × 10 m.
     assert_eq!(value(&app, "Geometri", "Köşe sayısı"), "4");
     assert_eq!(value(&app, "Geometri", "Çevre"), "44.000 m");
@@ -489,7 +487,7 @@ fn a_local_project_reads_and_takes_its_unit() {
         panic!("a point");
     };
     assert_eq!(p.p.x, 1.5);
-    assert_eq!(value(&app, "Geometri", "Y (sağa)"), "1500.000 mm");
+    assert_eq!(value(&app, "Geometri", "X (sağa)"), "1500.000 mm");
     let line = line_z(&mut app, Some(0.1), None);
     select(&mut app, &[line]);
     assert_eq!(value(&app, "Geometri", "Z (başlangıç)"), "100.000 mm");

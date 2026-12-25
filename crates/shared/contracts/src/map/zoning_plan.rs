@@ -1,4 +1,4 @@
-//! What a zoning plan's project keeps beside its drawing (plan/map-cad.md MAP-09, docs/adr/5040; `.kcad` schema 250):
+//! What a zoning plan's project keeps beside its drawing (docs/adr/5040; `.kcad` schema 250):
 //! the user's symbol choices for a plan level and a use, which Sembolü karardan ver and the zoning check read before
 //! KentOS's table, and plan change drafts. A draft names the plan it changes, the drawing's revision it was made from,
 //! its reason (the plan report's justification) and, for each decision area it changes, a field's value before and
@@ -39,31 +39,6 @@ pub const DRAFT_FIELDS: [&str; 9] = [
     "ArkaCekme",
 ];
 
-/// A road's width between the blocks' edges, m (`look.planPart` road, docs/adr/9255 §2).
-pub const PLAN_ROAD_WIDTH: &str = "Genislik";
-/// A road's kind: `tasit`, `servis`, `yaya` or `bisiklet`.
-pub const PLAN_ROAD_KIND: &str = "Tur";
-/// The radius of the turning circle at a road's free ends, m.
-pub const PLAN_ROAD_TURN: &str = "DonusYaricapi";
-/// A road's sidewalk on each side, m (docs/adr/9255 §46).
-pub const PLAN_ROAD_SIDEWALK: &str = "Kaldirim";
-/// A road's median down its middle, m.
-pub const PLAN_ROAD_MEDIAN: &str = "Refuj";
-/// A road's bicycle lane on each side, m.
-pub const PLAN_ROAD_CYCLE: &str = "BisikletSeridi";
-/// The attribute a plan's road areas carry (docs/adr/9255 §47), with what each is: what new areas take away and the
-/// follower redraws.
-pub const ZONING_ROAD_AREA_ATTR: &str = "Yol alanı";
-/// A road area's kinds.
-pub const ROAD_AREA_SIDEWALK: &str = "kaldırım";
-pub const ROAD_AREA_MEDIAN: &str = "refüj";
-/// The narrowest sidewalk the pedestrian ways regulation's table gives (Yaya Yolları ve Kaldırımların Tasarım Kuralları
-/// Hakkında Yönetmelik, 2024, Ek-2 Tablo-1: a street in a dwelling area), m.
-pub const LEAST_SIDEWALK: f64 = 2.25;
-/// The narrowest one-way bicycle lane (Bisiklet Yolları Yönetmeliği m.4/8, Ek-1: 0.90 m and 0.20 m lines each side), m.
-pub const LEAST_CYCLE: f64 = 1.30;
-/// The kinds of road vehicles do not turn from: a block's corner at one is not set back.
-pub const PLAN_FOOT_KINDS: [&str; 2] = ["yaya", "bisiklet"];
 /// The widest road a plan has, m (the profile `imar-plani`'s limit).
 pub const MAX_PLAN_ROAD_WIDTH: f64 = 200.0;
 /// The most steps a corner rule has.

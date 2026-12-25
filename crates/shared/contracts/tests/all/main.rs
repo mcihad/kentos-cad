@@ -12,7 +12,6 @@ mod crs;
 mod document;
 mod fields;
 mod identity;
-mod layer_mobile;
 mod levels;
 mod network_rules;
 mod plane_z_wire;

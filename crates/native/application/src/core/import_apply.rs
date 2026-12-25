@@ -471,9 +471,14 @@ pub fn apply_file_import(
             .iter()
             .map(|b| format!("{b:02x}"))
             .collect();
-        let now = crate::gis_derive::utc_now();
         // To the second, as the record keeps it.
-        let at = format!("{}Z", now.get(..19).unwrap_or(&now));
+        let seconds = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_secs());
+        let at = format!(
+            "{}Z",
+            kentos_geometry_core::time::write(seconds as f64 * 1000.0, false)
+        );
         for (id, _) in &applied.made {
             let Some(mut info) = doc.layers().info_of(id) else {
                 continue;

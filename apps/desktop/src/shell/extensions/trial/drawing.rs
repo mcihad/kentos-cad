@@ -33,7 +33,7 @@ pub(super) fn written(doc: &Document, before: &BTreeSet<Uuid>) -> Vec<Value> {
         *count += 1;
         if sample.len() < SAMPLE {
             sample.push(json!({
-                "geometry": kentos_processing::external::geojson(e),
+                "geometry": kentos_standards::geojson::geojson(e),
                 "attrs": e.base().attrs,
             }));
         }
@@ -54,7 +54,6 @@ pub(super) fn layer_name(doc: &Document, e: &kentos_commands::Entity) -> String 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::extensions::audits::MOST_OBJECTS;
 
     /// The synthetic drawing: a GIS project with the objects' layers by name (a simple name is the id too, a layer the
     /// project has is used), each object with its attributes as text, in the agent's order; a shape that is not one is
@@ -87,7 +86,7 @@ mod tests {
             Some("true")
         );
         assert!(!first.base().attrs.contains_key("bos"));
-        let facts = kentos_processing::external::audit_facts(&made.doc, MOST_OBJECTS);
+        let facts = kentos_standards::audit_job::facts_of(&made.doc, &|| false).expect("facts");
         assert!(facts.to_string().contains("mezar_yeri"), "{facts}");
         let wrong = synthetic(&[json!({ "layer": "yapi", "geometry": { "type": "Circle" } })]);
         assert!(wrong.err().unwrap().starts_with("features[0].geometry"));

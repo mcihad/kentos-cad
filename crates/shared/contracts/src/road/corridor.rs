@@ -650,13 +650,6 @@ impl VolumeRule {
         }
     }
 
-    pub fn formation(self) -> bool {
-        matches!(
-            self,
-            VolumeRule::FormationGround | VolumeRule::FormationTopsoil
-        )
-    }
-
     pub fn topsoil(self) -> bool {
         matches!(self, VolumeRule::RoadTopsoil | VolumeRule::FormationTopsoil)
     }

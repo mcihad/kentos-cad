@@ -35,8 +35,6 @@ mod arch_ext;
 mod arch_ifc;
 #[path = "parts.rs"]
 mod arch_parts;
-#[path = "profile.rs"]
-mod arch_profile;
 #[path = "arch_project.rs"]
 mod arch_project;
 #[path = "arch_start.rs"]
@@ -114,9 +112,6 @@ mod basement_list_tests;
 #[cfg(test)]
 #[path = "tests/boiler_room_tests.rs"]
 mod boiler_room_tests;
-#[cfg(test)]
-#[path = "tests/building_ifc_reach_tests.rs"]
-mod building_ifc_reach_tests;
 #[cfg(test)]
 #[path = "tests/building_plan_notes_tests.rs"]
 mod building_plan_notes_tests;

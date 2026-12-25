@@ -11,7 +11,7 @@
 //!   neither zooming. Hepsini seç selects and fits every object found (not
 //!   only the rows listed), Göster zooms to the selected ones; Enter in the
 //!   box takes the first row.
-//! - A coordinate typed in the box (Y,X, X,Y in a CAD project) shows Git:
+//! - A coordinate typed in the box (X,Y) shows Git:
 //!   the view comes to it and the place is marked over the drawing
 //!   (`marks.rs`), until İşareti kaldır, another place or another drawing.
 //! - The choices (words, fields, options, layer, sort) are kept for as long
@@ -42,7 +42,7 @@ use crate::traces::Control;
 pub(crate) static ROWS: &[CommandRow] = &[
     // İşareti kaldır: every mark on the map goes, whichever feature made it.
     command_row!("data.unmark", |app, _id| {
-        for parts in crate::module_parts::all() {
+        if let Some(parts) = crate::module_parts::parts() {
             parts.unmark(app);
         }
         app.data_event(Event::Unmark)
@@ -78,8 +78,8 @@ pub const COLUMNS: [(&str, Option<&str>); 5] = [
 /// The panel's words.
 pub mod texts {
     pub const SEARCH: &str = "Veride ara";
-    pub const PLACEHOLDER: &str = "Ara: öznitelik, yazı, ad, blok adı — ya da Y,X";
-    pub const SEARCH_HINT: &str = "Nesnelerin etiketinde, yazısında, blok adında ve özniteliklerinde arar. * herhangi bir dizidir: Ada *, *101. Bir koordinat yazarsanız (Y,X) oraya gider ve işaretler.";
+    pub const PLACEHOLDER: &str = "Ara: öznitelik, yazı, ad, blok adı — ya da X,Y";
+    pub const SEARCH_HINT: &str = "Nesnelerin etiketinde, yazısında, blok adında ve özniteliklerinde arar. * herhangi bir dizidir: Ada *, *101. Bir koordinat yazarsanız (X,Y) oraya gider ve işaretler.";
     pub const ALL_LAYERS: &str = "Bütün katmanlar";
     pub const FIELDS: &str = "Ara:";
     pub const LABEL_FIELD: &str = "Ad / etiket";
@@ -108,7 +108,7 @@ pub mod texts {
     pub const MARK: &str = "İşaret";
     pub const UNMARK: &str = "İşareti kaldır";
     pub const UNMARK_HINT: &str = "Koordinata git’in çizimdeki işaretini kaldırır";
-    pub const NO_QUERY: &str = "Aranacak sözü yazın: öznitelik değeri, yazı, nokta adı ya da blok adı. * herhangi bir dizidir; Y,X yazarsanız koordinata gider.";
+    pub const NO_QUERY: &str = "Aranacak sözü yazın: öznitelik değeri, yazı, nokta adı ya da blok adı. * herhangi bir dizidir; X,Y yazarsanız koordinata gider.";
     pub const NO_DATA: &str =
         "Çizimde aranabilir değer yok: ad, etiket, yazı, blok adı ya da öznitelik.";
     pub const NO_FIELDS: &str = "Aranacak alan seçilmedi: Ad / etiket, Yazı, Blok adı ya da Öznitelikler düğmelerinden birini açın.";
@@ -332,21 +332,7 @@ impl App {
         {
             return index.clone();
         }
-        let mut made = index(&doc.model);
-        // A layer's filter leaves out what it does not pass (docs/adr/0211 §1).
-        if made.slots.iter().any(|s| !self.spatial.filter_shown(*s)) {
-            let keep: Vec<bool> = made
-                .slots
-                .iter()
-                .map(|s| self.spatial.filter_shown(*s))
-                .collect();
-            let mut k = keep.iter();
-            made.slots.retain(|_| *k.next().unwrap_or(&true));
-            let mut k = keep.iter();
-            made.layer_ids.retain(|_| *k.next().unwrap_or(&true));
-            let mut k = keep.iter();
-            made.records.retain(|_| *k.next().unwrap_or(&true));
-        }
+        let made = index(&doc.model);
         let made = Rc::new(made);
         *self.cad.search.indexed.borrow_mut() = Some((key, made.clone()));
         made
@@ -449,10 +435,6 @@ impl App {
     /// the results want when it is shorter, the keyboard in the box with
     /// its words chosen.
     pub fn open_data_search(&mut self) -> Task<Message> {
-        // A program without the tab says where it is (module_surfaces.rs).
-        if !self.open_bottom_tab(BottomTab::Search) {
-            return Task::none();
-        }
         self.show_bottom(BottomTab::Search);
         let bar = f64::from(kentos_ui::widget::tabs::height());
         if f64::from(self.bottom_log()) + bar < PANEL_HEIGHT {

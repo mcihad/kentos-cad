@@ -18,10 +18,6 @@ impl Host for AppHost<'_> {
             .map_err(|(code, message)| HeadlessError::new(stable(&code), message))
     }
 
-    fn not_offered(&self, command: &str) -> Option<String> {
-        self.0.product_not_offered(command)
-    }
-
     /// The organisation's list of the only Python packages an extension may install (docs/adr/8057 §105).
     fn allowed_packages(&self) -> Option<Vec<String>> {
         self.0
@@ -132,19 +128,6 @@ impl Host for AppHost<'_> {
     fn trial_wait(&mut self) -> Result<Value, HeadlessError> {
         self.0.assistant.later = Some(super::Pending::Trial);
         Ok(json!({ "status": "running" }))
-    }
-
-    /// An extension's Python tool computes on another thread as a job (docs/adr/8057 §27); the chat asks after it
-    /// from its tick and answers the call when it ends (`App::assistant_job_look`), not waited for here.
-    fn job_wait(
-        &mut self,
-        long: &kentos_headless::agent_tools::LongCall,
-    ) -> Result<Option<Value>, HeadlessError> {
-        self.0.assistant.later = Some(super::Pending::Job {
-            long: long.clone(),
-            document: self.0.document.as_ref().map(|d| d.session),
-        });
-        Ok(None)
     }
 }
 

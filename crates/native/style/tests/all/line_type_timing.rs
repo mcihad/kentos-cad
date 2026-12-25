@@ -15,7 +15,7 @@ use kentos_geometry_core::store::Store;
 use kentos_native_style::batches::{DecodeOptions, StyledLayer, decode};
 use kentos_native_style::library::StyleLibrary;
 use kentos_native_style::line_types::LineTypes;
-use kentos_native_style::program::{BuildOptions, ReadingUnit, build_layer};
+use kentos_native_style::program::{BuildOptions, build_layer};
 use kentos_native_style::{StylePalette, View};
 use kentos_scene_query::geometry::shape;
 use serde_json::json;
@@ -42,7 +42,6 @@ fn build(
     types: Option<&LineTypes>,
 ) -> StyledLayer {
     let library = StyleLibrary::default();
-    let names = |_: &str| "Katman".to_owned();
     let opts = BuildOptions {
         line_types: types,
         layer_styles: None,
@@ -53,10 +52,7 @@ fn build(
         screen_widths: false,
         clip: None,
         library: &library,
-        layer_name: &names,
         view: View::default(),
-        frame: None,
-        reading_unit: ReadingUnit::METRE,
     };
     let list: Vec<&Entity> = entities.iter().collect();
     let (_, batches) = build_layer(store, style, &list, &opts).expect("the core builds");

@@ -462,7 +462,6 @@ fn perf() {
                 Vec2::new(v.min_x, v.min_y),
                 Vec2::new(v.max_x, v.max_y),
                 4.0,
-                Default::default(),
             )
             .len()
     };
@@ -483,7 +482,6 @@ fn perf() {
             Vec2::new(v.min_x, v.min_y),
             Vec2::new(v.max_x, v.max_y),
             4.0,
-            Default::default(),
         );
     }
     let query = started.elapsed().as_secs_f64() * 1000.0 / f64::from(frames);
@@ -491,14 +489,13 @@ fn perf() {
     let labels = Labels {
         doc,
         map_layer_colors: None,
-        own_colors: own_colors(doc),
+        own_colors: true,
         spots: parts_of(
             app.spatial
                 .labels(
                     Vec2::new(v.min_x, v.min_y),
                     Vec2::new(v.max_x, v.max_y),
                     4.0,
-                    Default::default(),
                 )
                 .into_iter()
                 .map(|s| (s, Grow::NONE))
@@ -513,10 +510,9 @@ fn perf() {
         fence: None,
         current: Cell::new(None),
         faded: Rc::default(),
-        map_marks: Some(0.0),
+        screen_marks: true,
         ghost_axes: false,
         preview: None,
-        pinned: false,
         turned: None,
         true_size: false,
         bands: RefCell::new(Vec::new()),
@@ -592,7 +588,6 @@ fn file_paint() {
             Vec2::new(v.max_x, v.max_y),
             camera.scale,
             LabelSize::Print,
-            Default::default(),
             false,
             None,
         );
@@ -602,7 +597,7 @@ fn file_paint() {
     let labels = Labels {
         doc,
         map_layer_colors: None,
-        own_colors: own_colors(doc),
+        own_colors: true,
         spots: parts_of(answered),
         view: camera,
         camera: Cell::new(camera),
@@ -613,10 +608,9 @@ fn file_paint() {
         fence: None,
         current: Cell::new(None),
         faded: Rc::default(),
-        map_marks: None,
+        screen_marks: false,
         ghost_axes: false,
         preview: None,
-        pinned: false,
         turned: None,
         true_size: true,
         bands: RefCell::new(Vec::new()),

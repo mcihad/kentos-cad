@@ -134,8 +134,7 @@ pub trait MapPainter {
         false
     }
 
-    /// What keeps a map from going to a PDF as vectors (the web's `mapWays` reason: “Yapı
-    /// (desen dolgusu)”); none when it goes as vectors. Asked only of a painter that
+    /// What keeps a map from going to a PDF as vectors (“Yapı (desen dolgusu)”); none when it goes as vectors. Asked only of a painter that
     /// [`vectors`](Self::vectors).
     fn no_vectors(&self, _request: &MapRequest<'_>) -> Option<String> {
         None

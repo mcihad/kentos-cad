@@ -4,8 +4,6 @@
 //! where they are, what they hold and how they are shown.
 
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "ts")]
-use ts_rs::TS;
 
 use crate::EntityBase;
 
@@ -24,7 +22,6 @@ pub const DEFAULT_POINT_SIZE: f64 = 2.0;
 
 /// What a member's file is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "lowercase")]
 pub enum CloudFormat {
@@ -36,7 +33,6 @@ pub enum CloudFormat {
 
 /// How points are coloured (docs/adr/0207 §5).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum CloudRender {
@@ -56,7 +52,6 @@ pub enum CloudRender {
 
 /// The unit of a point's size.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum PointSizeUnit {
@@ -69,7 +64,6 @@ pub enum PointSizeUnit {
 
 /// A point's shape.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum PointShape {
@@ -116,43 +110,34 @@ impl CloudRender {
 
 /// A cloud's look (docs/adr/0207 §5).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct PointCloudStyle {
     pub render: CloudRender,
     /// One of the rasters' ramps (`RASTER_RAMPS`); absent: Arazi.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub ramp: Option<String>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub invert: bool,
     /// The ramp's least and most value (heights in metres, or intensities).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "value")))]
     pub min: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "value")))]
     pub max: Option<f64>,
     /// Classes not drawn (0–255), in order.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<u8>>", optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "index")))]
     pub hidden: Vec<u8>,
     /// Colours with 8 significant bits (a file that writes 0–255 in its 16-bit fields).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub rgb8: bool,
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "size-unit")))]
     pub size: f64,
     #[serde(default, skip_serializing_if = "is_default")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<PointSizeUnit>", optional))]
     pub size_unit: PointSizeUnit,
     #[serde(default, skip_serializing_if = "is_default")]
-    #[cfg_attr(feature = "ts", ts(as = "Option<PointShape>", optional))]
     pub shape: PointShape,
 }
 
@@ -212,26 +197,21 @@ impl PointCloudStyle {
 
 /// One file of a cloud.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct CloudSource {
     /// The project library's asset its bytes are (embedded); exactly one of
     /// `asset`, `file` and `url` is given.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub asset: Option<String>,
     /// The file (linked): absolute, or relative to the drawing's folder.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub file: Option<String>,
     /// An HTTP or HTTPS address read by ranges.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub url: Option<String>,
     pub format: CloudFormat,
     /// Its points, as its header says.
-    #[cfg_attr(feature = "ts", ts(type = "number"))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub count: u64,
     /// `[x₁, y₁, z₁, x₂, y₂, z₂]`, as its header says.
@@ -242,7 +222,6 @@ pub struct CloudSource {
     /// 1), taking the file's points to the drawing's; absent: where the file says. Its points are drawn, queried and
     /// measured there; only Dönüşüm uygula writes them so.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub pose: Option<[f64; 16]>,
 }
@@ -322,22 +301,18 @@ impl CloudSource {
 
 /// A point cloud (docs/adr/0207 §3).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct PointCloudEntity {
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub base: EntityBase,
     #[serde(flatten)]
-    #[cfg_attr(feature = "ts", ts(flatten))]
     pub cloud: Box<PointCloudFields>,
 }
 
 /// What places and shows a cloud: the object's own fields, and its geometry
 /// in the commands (`EntityGeometry::PointCloud`).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct PointCloudFields {
@@ -346,7 +321,6 @@ pub struct PointCloudFields {
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "system")))]
     pub bounds: [f64; 6],
     /// The members' points together.
-    #[cfg_attr(feature = "ts", ts(type = "number"))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub count: u64,
     /// The files' system; 0: they named none and the user took the project's.
@@ -355,7 +329,6 @@ pub struct PointCloudFields {
     pub style: PointCloudStyle,
     /// 0.1 to 1; absent: opaque.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub opacity: Option<f64>,
 }

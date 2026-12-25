@@ -1,5 +1,4 @@
-# M44 5. bölüm, görünüşte oluk ve iniş borusu (docs/adr/8044 §8), on fixtures/arch/v1/facade-building.kcad (--modul
-# mimari): 1. kat active; Çatı by Binadan (Oluk 15 cm, Kar siperliği 30 cm); two İniş borusu clicked near the south
+# M44 5. bölüm, görünüşte oluk ve iniş borusu (docs/adr/8044 §8), on fixtures/arch/v1/facade-building.kcad: 1. kat active; Çatı by Binadan (Oluk 15 cm, Kar siperliği 30 cm); two İniş borusu clicked near the south
 # eaves' ends (each set 0.58 m in from the eaves' end); Görünüş çıkar on the south mark (2) and the east mark (3), each
 # placed right of the plan; everything fitted; close views: the south facade's west corner (the gutter band, the pipe),
 # the east facade's south corner (the 45° swan neck, the pipe 3 cm off the plastered wall down to ±0.00), the plan's

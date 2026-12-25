@@ -1,7 +1,6 @@
-//! The sheet layouts' icons: the web's own,
-//! drawn from the same SVG text by the KentOS UI icon set's rule (20×20,
-//! `currentColor`, 1.4 px round strokes), so both platforms show the same
-//! pictures. The existing icons (select, pan, text, legend, table, export …)
+//! The sheet layouts' icons, drawn from
+//! SVG text by the KentOS UI icon set's rule (20×20,
+//! `currentColor`, 1.4 px round strokes). The existing icons (select, pan, text, legend, table, export …)
 //! are the set's own.
 
 use kentos_ui::icon::Icon;
@@ -30,15 +29,13 @@ pub const ZOOM_PAGE: Icon = Icon::Svg(
 pub const ZOOM_REAL: Icon = Icon::Svg(
     r#"<path d="M4.3 6.4 6 5v10M13.7 6.4 15.4 5v10"/><path d="M10 8.2v.1M10 11.8v.1" stroke-width="2"/>"#,
 );
-/// The web's `zoomSelection`.
 pub const ZOOM_SELECTION: Icon = Icon::Svg(
     r#"<path d="M10 2.5v3M10 14.5v3M2.5 10h3M14.5 10h3"/><circle cx="10" cy="10" r="4.5"/><circle cx="10" cy="10" r="1" fill="currentColor"/>"#,
 );
-/// The web's `print`.
 pub const PRINT: Icon = Icon::Svg(
     r#"<path d="M5.5 7.5v-4h9v4"/><rect x="2.5" y="7.5" width="15" height="6.5" rx="1"/><path d="M5.5 12h9v5h-9z"/>"#,
 );
-// The tools that are the app set's own pictures (the web draws them with `icon()`).
+// The tools that are the app set's own pictures.
 pub const SELECT: Icon = Icon::Svg(r#"<path d="M5 3.2 15 9.3l-4.4 1.2-2.3 4.3z"/>"#);
 pub const PAN: Icon = Icon::Svg(
     r#"<path d="M7.2 10V4.7a1.2 1.2 0 0 1 2.4 0V9M9.6 8.6V3.6a1.2 1.2 0 0 1 2.4 0V9M12 9V4.8a1.2 1.2 0 0 1 2.4 0V11c0 3.4-2 6-5.3 6-2.2 0-3.5-1.2-4.6-3.1l-1.6-2.8a1.25 1.25 0 0 1 2.1-1.4L7.2 12"/>"#,
@@ -131,9 +128,6 @@ pub const BORDER: Icon = Icon::Svg(
 pub const GRID: Icon = Icon::Svg(
     r#"<rect x="2.5" y="2.5" width="15" height="15" rx=".6"/><path d="M7.5 6v3M6 7.5h3M12.5 6v3M11 7.5h3M7.5 11v3M6 12.5h3M12.5 11v3M11 12.5h3" stroke-width="1.2"/>"#,
 );
-pub const ATLAS: Icon = Icon::Svg(
-    r#"<rect x="6" y="2.5" width="11.5" height="12.5" rx=".8"/><path d="M4 5v11.5a1 1 0 0 0 1 1h9.5"/><path d="m8 12 2.5-2.5 2 1.5 3-3" stroke-width="1.2"/>"#,
-);
 pub const OVERVIEW: Icon = Icon::Svg(
     r#"<rect x="2.5" y="3.5" width="15" height="13" rx=".6"/><rect x="9" y="7" width="5" height="4" fill="currentColor" fill-opacity=".3"/><path d="m2.5 14 4-3.5 3 2"/>"#,
 );
@@ -205,12 +199,6 @@ pub const BACKWARD: Icon = Icon::Svg(
 );
 
 // The template gallery's actions and sections.
-pub const CLOUD: Icon = Icon::Svg(
-    r#"<path d="M6 15.5a3.5 3.5 0 0 1-.4-7A4.8 4.8 0 0 1 14.8 7a3.3 3.3 0 0 1-.3 8.5z"/><path d="M10 9v4.6M7.9 11.6 10 13.7l2.1-2.1"/>"#,
-);
-pub const SHARE: Icon = Icon::Svg(
-    r#"<circle cx="7.5" cy="7" r="2.6"/><path d="M2.8 16.3c.4-2.9 2.3-4.5 4.7-4.5s4.3 1.6 4.7 4.5"/><path d="M12.6 4.6a2.5 2.5 0 0 1 0 4.8M14 11.9c1.8.4 3 1.9 3.3 4.4"/>"#,
-);
 pub const TRASH: Icon = Icon::Svg(
     r#"<path d="M4 5.5h12M8 5.5v-2h4v2M5.6 5.5l.8 11h7.2l.8-11"/><path d="M8.6 8.5v5M11.4 8.5v5"/>"#,
 );
@@ -254,7 +242,7 @@ mod tests {
             serde_json::from_str(include_str!("../../../catalog/v1/desktop.json"))
                 .expect("the catalog reads");
         let icons = &inventory["icons"];
-        let pairs: [(Icon, &str); 79] = [
+        let pairs: [(Icon, &str); 76] = [
             (LAYOUT, "sheetLayout"),
             (NEW, "sheetNew"),
             (TEMPLATE, "sheetTemplate"),
@@ -302,7 +290,6 @@ mod tests {
             (LEGEND_THEMATIC, "sheetLegendThematic"),
             (BORDER, "sheetBorder"),
             (GRID, "sheetGrid"),
-            (ATLAS, "sheetAtlas"),
             (OVERVIEW, "sheetOverview"),
             (VARIABLES, "sheetVariables"),
             (GROUP, "sheetGroup"),
@@ -327,8 +314,6 @@ mod tests {
             (BACK, "sheetBack"),
             (FORWARD, "sheetForward"),
             (BACKWARD, "sheetBackward"),
-            (CLOUD, "cloud"),
-            (SHARE, "share"),
             (TRASH, "trash"),
             (EDIT, "edit"),
             (COPY, "copy"),

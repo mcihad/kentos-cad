@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The .kcad document schema stopped at 257 (docs/adr/9404, plan/bakim.md BK-60): a new field of the shared document
+"""The .kcad document schema stopped at 257 (docs/adr/9404): a new field of the shared document
 comes as a named required extension (spec §3.6.1), a module's new data with its module version (§6.1). This guard
 fails when a reader or the independent tool names a newer schema.
 

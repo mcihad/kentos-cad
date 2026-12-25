@@ -147,7 +147,7 @@ impl ParagraphText {
             "A" => self.stage = Stage::Angle,
             // Satır aralığı's R: S is Stil, as in Yazı (docs/adr/0183 §4).
             "R" => self.stage = Stage::Spacing,
-            "S" if styles::shown(cx.doc.settings()) => self.stage = Stage::Style,
+            "S" => self.stage = Stage::Style,
             "Z" => cx.memory.text_mask = !cx.memory.text_mask,
             _ => return false,
         }
@@ -236,7 +236,7 @@ impl Tool for ParagraphText {
                 "yazıyı kutuya yazın; Enter yeni satır, Ctrl+Enter ya da Tamam ekler, Esc vazgeçer",
             ),
             Stage::First => Prompt::new(LABEL, "yazı kutusunun ilk köşesine tıklayın")
-                .option_if(self.styles.shown, "Stil", "S", self.styles.chosen.clone())
+                .option_with("Stil", "S", self.styles.chosen.clone())
                 .option_with(
                     "Yükseklik",
                     "Y",
@@ -329,7 +329,7 @@ impl Tool for ParagraphText {
 
     /// Stil's menu: Standart, the project's text styles and their window (docs/adr/0183 §4).
     fn option_choices(&self, key: &str) -> Vec<OptionChoice> {
-        if key == "S" && self.styles.shown && matches!(self.stage, Stage::First | Stage::Style) {
+        if key == "S" && matches!(self.stage, Stage::First | Stage::Style) {
             return self
                 .styles
                 .choices(styles::TEXT_STYLES_ENTRY, styles::TEXT_STYLES);
@@ -338,10 +338,7 @@ impl Tool for ParagraphText {
     }
 
     fn choose_option(&mut self, key: &str, typed: &str, cx: &mut Context<'_>) -> bool {
-        if key != "S"
-            || !styles::shown(cx.doc.settings())
-            || !matches!(self.stage, Stage::First | Stage::Style)
-        {
+        if key != "S" || !matches!(self.stage, Stage::First | Stage::Style) {
             return false;
         }
         if styles::take_text(typed, cx) {

@@ -7,7 +7,7 @@ from kentos import cad
 
 class MeasuredPartitions(unittest.TestCase):
     def room(self, unit='m', x=0, y=0):
-        doc = cad.Document.new('Bölme', workspace='cad', drawing_unit=unit, plot_scale=100)
+        doc = cad.Document.new('Bölme', drawing_unit=unit, plot_scale=100)
         uid = cad.walls.rectangle(doc, layer_id=doc.active_layer,
             frame=cad.CornersRectangleFrame(a=(x, y), b=(x+8, y+6)), width=.2).uids[0]
         return doc, uid

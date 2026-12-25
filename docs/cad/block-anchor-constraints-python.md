@@ -3,7 +3,7 @@
 Yalnız yerleşim çözülür; dönüş açısı, ayna, X/Y ölçekleri, öznitelikler ve
 tanım değişmez. İç nesne kısıtları bu adaptörün kapsamında değildir.
 Gösterilen blok serbestlikleri yalnız iki yerleştirme koordinatına aittir.
-[Karar ve sınırlar](../adr/0833-block-insertion-anchor-constraints.md).
+[Karar ve sınırlar](../adr/kisit-parametre.md).
 
 ```python
 from kentos import cad

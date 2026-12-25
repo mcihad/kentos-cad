@@ -1,4 +1,4 @@
-//! A map project's work structure (plan/map-cad.md MAP-01, docs/adr/1200): its survey campaigns, reference sources,
+//! A map project's work structure (docs/adr/1200): its survey campaigns, reference sources,
 //! working data, designs, check results and delivery packages as project items, and what the drawn objects were derived
 //! from. An item holds layers (the layer profile: an object belongs to the item of its layer or of a group above it) and,
 //! when it is a file the project rests on (a GNSS log, an orthophoto, a CAD reference), the file with the SHA-256 of the
@@ -127,7 +127,7 @@ pub struct WorkItem {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub approved_objects: Vec<(EntityId, String)>,
     /// Each approved object's parts' digests (schema 211, docs/adr/3280), in `approved_objects`' order: its geometry,
-    /// attributes, layer and look ([`OBJECT_PARTS`], [`object_parts`]), so what changes after can be told part by part.
+    /// attributes, layer and look, so what changes after can be told part by part.
     /// Empty: approved before 211, or no `approved_objects`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub approved_parts: Vec<[String; 4]>,
@@ -165,51 +165,6 @@ pub const MAX_APPROVED_OBJECTS: usize = 100_000;
 /// The most bytes of its objects' values an approval keeps together (docs/adr/3680): an item of more keeps their digests
 /// and parts only. KentOS's choice, no rule's: the file and each undo step of the work's settings stay small.
 pub const MAX_APPROVED_VALUES_BYTES: usize = 4 * 1024 * 1024;
-
-/// The parts of an object an approval keeps a digest of (docs/adr/3280), in their order.
-pub const OBJECT_PARTS: [&str; 4] = ["geometry", "attributes", "layer", "look"];
-/// The fields of an object's snapshot form that are its attributes part (docs/adr/3280).
-pub const ATTRIBUTE_FIELDS: [&str; 2] = ["attrs", "attachments"];
-/// The field that is its layer part.
-pub const LAYER_FIELD: &str = "layerId";
-/// The fields that are its look part; the rest but `id` (its `kind` and its own fields: places, corners, a text's
-/// words …) are its geometry.
-pub const LOOK_FIELDS: [&str; 12] = [
-    "color",
-    "label",
-    "symbol",
-    "lineWeight",
-    "labelPins",
-    "lineType",
-    "linePattern",
-    "lineTypeScale",
-    "transparency",
-    "order",
-    "byLayer",
-    "wipeout",
-];
-
-/// An object's parts' digests (docs/adr/3280) from its snapshot form: each part's fields as compact JSON with sorted
-/// keys (an object of the fields it has, maybe none), the first 16 lower-case hex digits of its SHA-256.
-pub fn object_parts(object: &serde_json::Value) -> [String; 4] {
-    let mut parts: [serde_json::Map<String, serde_json::Value>; 4] = Default::default();
-    if let Some(fields) = object.as_object() {
-        for (k, v) in fields {
-            let at = match k.as_str() {
-                "id" => continue,
-                f if ATTRIBUTE_FIELDS.contains(&f) => 1,
-                LAYER_FIELD => 2,
-                f if LOOK_FIELDS.contains(&f) => 3,
-                _ => 0,
-            };
-            parts[at].insert(k.clone(), v.clone());
-        }
-    }
-    parts.map(|m| {
-        let text = serde_json::to_vec(&serde_json::Value::Object(m)).unwrap_or_default();
-        crate::encoding::sha256_hex(&text)[..16].to_owned()
-    })
-}
 
 /// Whether a part's digest is 16 lower-case hex digits.
 fn is_part_digest(d: &str) -> bool {
@@ -312,15 +267,6 @@ fn numbered(id: &str, prefix: &str) -> bool {
 fn text_ok(s: &str) -> bool {
     let n = s.chars().count();
     n > 0 && n <= MOST_WORK_TEXT && s.trim() == s
-}
-
-/// The next free `prefix-N` among `ids`.
-pub fn next_numbered<'a>(ids: impl Iterator<Item = &'a str>, prefix: &str) -> String {
-    let most = ids
-        .filter_map(|id| id.strip_prefix(prefix).and_then(|n| n.parse::<u64>().ok()))
-        .max()
-        .unwrap_or(0);
-    format!("{prefix}{}", most + 1)
 }
 
 /// Why `work` cannot be a project's, by the field's path and in words; none when it can.
@@ -656,14 +602,5 @@ mod tests {
         let mut w = work();
         w.items[0].name = " GNSS".into();
         assert_eq!(w.problem().map(|p| p.0), Some("items[0].name".into()));
-    }
-
-    #[test]
-    fn the_next_id_follows_the_largest() {
-        assert_eq!(
-            next_numbered(["is-1", "is-7", "x"].into_iter(), "is-"),
-            "is-8"
-        );
-        assert_eq!(next_numbered(std::iter::empty(), "tr-"), "tr-1");
     }
 }

@@ -1,4 +1,4 @@
-//! 2B düzleme indir (docs/adr/1061 §4; plan/cad-advanced.md `CAD-ADV-17`): the elevations (Z) of objects, and when
+//! 2B düzleme indir (docs/adr/1061 §4): the elevations (Z) of objects, and when
 //! asked their measures (M), removed or set to one level, as one undo step, with the plan as its preview: which
 //! objects change, how many vertices lose their elevation and between which elevations they were. Opening a drawing
 //! never does this by itself: a file's Z and M are kept until this command is run.

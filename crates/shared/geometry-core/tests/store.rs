@@ -4,9 +4,7 @@
 //! overlapping objects, boundary edges, labels and grips on a fixed scene,
 //! the tool previews and totals (trim, extend, ghosts, stretch ghosts,
 //! selection totals), and what the layer builders draw with the
-//! expressions' geometry values; and what the processing tools ask
-//! (`store-processing.json`, S4): the box test, corner numbering and
-//! edge-length labels by id.
+//! expressions' geometry values.
 
 // Test harness code, not the core: the std float methods are fine here.
 #![allow(clippy::disallowed_methods)]
@@ -19,7 +17,6 @@ use kentos_geometry_core::entity::Entity;
 use kentos_geometry_core::geom::affine::Affine;
 use kentos_geometry_core::geom::intersect::Edge;
 use kentos_geometry_core::geometry::Bounds;
-use kentos_geometry_core::processing::numbering::{CornerWalk, StartCorner};
 use kentos_geometry_core::store::Store;
 use kentos_geometry_core::store::snap::SnapKind;
 use serde_json::{Value, json};
@@ -218,53 +215,9 @@ fn core_json<T: ToJson + ?Sized>(v: &T) -> Value {
     serde_json::from_str(&out).expect("core JSON")
 }
 
-/// Corner numbering records as `ObjectStore.numberCorners` reads them.
-fn read_corners(buf: &[f64]) -> Value {
-    Value::Array(
-        buf.chunks(5)
-            .map(|r| {
-                json!({
-                    "p": { "x": num_json(r[0]), "y": num_json(r[1]) },
-                    "out": { "x": num_json(r[2]), "y": num_json(r[3]) },
-                    "ref": r[4],
-                })
-            })
-            .collect(),
-    )
-}
-
-/// Edge-length labels as `ObjectStore.edgeLengths` reads them.
-fn read_edge_labels(buf: &[f64]) -> Value {
-    let labels: Vec<Value> = buf[1..]
-        .chunks(5)
-        .map(|r| {
-            json!({
-                "id": r[0],
-                "p": { "x": num_json(r[1]), "y": num_json(r[2]) },
-                "rotation": num_json(r[3]),
-                "length": num_json(r[4]),
-            })
-        })
-        .collect();
-    json!({ "labels": labels, "skipped": buf[0] })
-}
-
 #[test]
 fn the_store_gives_the_typescript_answers() {
-    let mut files: Vec<std::path::PathBuf> = std::fs::read_dir(DIR)
-        .expect("fixture directory")
-        .filter_map(|e| e.ok().map(|e| e.path()))
-        .filter(|p| {
-            p.file_name()
-                .and_then(|n| n.to_str())
-                .is_some_and(|n| n.starts_with("store-") && n.ends_with(".json"))
-        })
-        .collect();
-    files.sort();
-    assert!(files.len() >= 2, "store fixtures: {files:?}");
-    for path in &files {
-        check(path);
-    }
+    check(&std::path::Path::new(DIR).join("store-v1.json"));
 }
 
 fn check(path: &std::path::Path) {
@@ -281,7 +234,6 @@ fn check(path: &std::path::Path) {
     store
         .set_layers_json(&serde_json::to_string(&file["layers"]).unwrap())
         .expect("layers");
-    // The recorded label defaults were the objects' labels' rules: the label engine's now (docs/adr/0212).
     let entity_json: HashMap<u64, &Value> = file["entities"]
         .as_array()
         .expect("entities")
@@ -390,32 +342,6 @@ fn check(path: &std::path::Path) {
                 let ids = ids(&a[0]);
                 read_measures(&store.measures(&ids), ids.len())
             }
-            "inBox" => json!(store.in_box(&rect(&a[0]))),
-            "numberCorners" => {
-                let w = &a[1];
-                let walk = CornerWalk {
-                    ccw: w["dir"] == "ccw",
-                    start: StartCorner::parse(w["start"].as_str().unwrap()).unwrap(),
-                    point: (!w["point"].is_null())
-                        .then(|| Vec2::new(num(&w["point"]["x"]), num(&w["point"]["y"]))),
-                    tolerance: num(&w["tolerance"]),
-                    shared: w["shared"].as_bool().unwrap(),
-                };
-                let existing: Vec<Vec2> = a[2]
-                    .as_array()
-                    .unwrap()
-                    .iter()
-                    .map(|p| Vec2::new(num(&p["x"]), num(&p["y"])))
-                    .collect();
-                read_corners(&store.number_corners(&ids(&a[0]), &walk, &existing))
-            }
-            "edgeLengths" => read_edge_labels(&store.edge_lengths(
-                &ids(&a[0]),
-                num(&a[1]),
-                num(&a[2]),
-                a[3] == "inside",
-                a[4].as_bool().unwrap(),
-            )),
             op => panic!("unknown op {op}"),
         };
         let expect = if c["op"] == "labels" {
@@ -451,7 +377,7 @@ fn check(path: &std::path::Path) {
 }
 
 /// A recorded `labels` answer without the objects' label records (centre,
-/// corner, beside, along: 2–5), which the label engine places since docs/adr/0212.
+/// corner, beside, along: 2–5), which the store writes no more (docs/adr/0212).
 fn without_object_labels(v: &Value) -> Value {
     let list = v.as_array().expect("records");
     Value::Array(

@@ -56,7 +56,6 @@ pub struct Bench {
     /// Object tracking (docs/adr/0085): off in these tests unless one acquires a point.
     pub tracking: ObjectTracking,
     /// Seçili katmanlarda önle's layers (docs/adr/0162 §1).
-    pub overlap_layers: Vec<String>,
     /// The last write the bonds refused (docs/adr/0790 §2).
     pub refused: Option<kentos_commands::CommandError>,
     /// The last measurement for the host's box (docs/adr/9328).
@@ -91,7 +90,6 @@ impl Bench {
             selection: Selection::new(),
             memory: Memory::default(),
             shift: false,
-            overlap_layers: Vec::new(),
             refused: None,
             measured: None,
             views: Vec::new(),
@@ -121,7 +119,6 @@ impl Bench {
             view_changes: &mut self.views,
             tracking: &self.tracking,
             shift: self.shift,
-            overlap_layers: &self.overlap_layers,
             locks: &mut self.locks,
             template: self.template.as_ref(),
             level: self.level.as_deref(),

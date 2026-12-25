@@ -940,7 +940,7 @@
       "files": [
         {
           "to": "cloud.las",
-          "fixture": "pointcloud/v1/files/tile-a.las"
+          "fixture": "sheet/v1/files/tile-a.las"
         }
       ],
       "resourceLayerVisible": true,
@@ -992,7 +992,7 @@
       "files": [
         {
           "to": "cloud.las",
-          "fixture": "pointcloud/v1/files/tile-a.las"
+          "fixture": "sheet/v1/files/tile-a.las"
         }
       ],
       "expect": [],
@@ -1044,7 +1044,7 @@
       "files": [
         {
           "to": "cloud.las",
-          "fixture": "pointcloud/v1/files/tile-a.las"
+          "fixture": "sheet/v1/files/tile-a.las"
         }
       ],
       "resourceLayerVisible": true,

@@ -1032,7 +1032,6 @@ fn work(
     }
     // A BIM permit package (docs/adr/8075): the model and the form beside the sheets, read back from the stage and
     // decided on before anything is exposed; what it finds is an error issue like any other.
-    #[cfg(all(feature = "mod-arch", feature = "mod-gis"))]
     let bim = input.bim.as_ref().and_then(|b| {
         crate::publish_bim::package(
             doc,
@@ -1046,23 +1045,6 @@ fn work(
         )
         .map(|p| (p.report, p.files, p.manifest))
     });
-    #[cfg(not(all(feature = "mod-arch", feature = "mod-gis")))]
-    let bim: Option<(
-        kentos_commands::BimPackaged,
-        Vec<SheetPublishedFile>,
-        serde_json::Value,
-    )> = {
-        if input.bim.is_some() {
-            issues.push(issue(
-                "model",
-                "not_in_build",
-                "Bu yapıda Mimari modülü yok: BIM paketi yapılamaz.".into(),
-                true,
-                "KentOS'un Mimari modüllü yapısını kullanın.".into(),
-            ));
-        }
-        None
-    };
     if let Some((_, extra, _)) = &bim {
         files.extend(extra.iter().cloned());
     }
@@ -1253,22 +1235,12 @@ fn delivery_list(
     out
 }
 
-#[cfg(feature = "mod-arch")]
 fn stale_sections(
     doc: &Document,
     book: &kentos_sheet::SheetBook,
     sheets: &[String],
 ) -> Vec<(String, String)> {
     kentos_native_application::sections_query::stale_on_sheets(doc, book, sheets)
-}
-
-#[cfg(not(feature = "mod-arch"))]
-fn stale_sections(
-    _: &Document,
-    _: &kentos_sheet::SheetBook,
-    _: &[String],
-) -> Vec<(String, String)> {
-    Vec::new()
 }
 
 #[cfg(test)]

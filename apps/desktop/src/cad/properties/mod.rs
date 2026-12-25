@@ -167,7 +167,7 @@ pub enum Event {
     LeaderArrow(Vec<Slot>, Option<kentos_commands::LeaderArrow>),
     LeaderMask(Vec<Slot>, bool),
     /// Zemin ▾ of dimensions, and Koordinat ▾ of ordinates: the axis's
-    /// angle, 0 for Y and 90 for X (docs/adr/0147 §7).
+    /// angle, 0 for X (the east) and 90 for Y (docs/adr/0147 §7).
     DimensionMask(Vec<Slot>, bool),
     DimensionAxis(Vec<Slot>, f64),
     /// İlişki ▾'s Serbest bırak: the dimensions' points let go (docs/adr/0249 §3).
@@ -299,7 +299,7 @@ pub enum ArchField {
 pub enum Field {
     /// Ölçekler (docs/adr/0323 §4): the annotations' other scales, typed.
     AnnotativeScales(Vec<Slot>),
-    /// A point's Y (east) and X (north).
+    /// A point's X (east) and Y (north).
     PointX(Slot),
     PointY(Slot),
     /// A line's end or a circle's centre coordinate, or a circle's radius, typed in the project's unit.
@@ -363,8 +363,6 @@ pub enum Field {
     ImageHeight(Slot),
     ImageTurn(Slot),
     ImageClear(Slot),
-    /// A raster's see-through share (0 to 90 %; docs/adr/0204 §8).
-    RasterClear(Slot),
     /// A wall's width, offset and height (docs/adr/0339 §6); an empty height, the level's.
     WallWidth(Slot),
     WallOffset(Slot),
@@ -429,8 +427,6 @@ pub enum Field {
     SlabLayer(Slot, bool, usize),
     /// A grid's, column's, stair's or ramp's typed field (docs/adr/0343 §5).
     Arch(Slot, ArchField),
-    /// A point cloud's see-through share (0 to 90 %; docs/adr/0207 §9).
-    CloudClear(Slot),
     /// Leaders' note (trimmed; emptied, the arrow alone), height (above zero)
     /// and turn (degrees) (docs/adr/0146 §7).
     LeaderNote(Vec<Slot>),
@@ -674,26 +670,6 @@ impl App {
             | CommandResult::Queued { .. }
             | CommandResult::NeedsInput { .. } => {}
         }
-    }
-}
-
-/// A GNSS solution's kind in words (GNSS arşivi and Öznitelikler).
-pub fn survey_kind_words(k: kentos_commands::SolutionKind) -> &'static str {
-    use kentos_commands::SolutionKind;
-    match k {
-        SolutionKind::Receiver => "Alıcı (RTK)",
-        SolutionKind::Processed => "İşlenmiş",
-        SolutionKind::Ppp => "PPP",
-    }
-}
-
-/// An accepted point's or a use's state in words (GNSS arşivi and Öznitelikler).
-pub fn survey_state_words(s: kentos_commands::SurveyState) -> &'static str {
-    use kentos_commands::SurveyState as S;
-    match s {
-        S::Current => "Güncel",
-        S::Stale => "Güncel değil",
-        S::Missing => "Nesnesi yok",
     }
 }
 

@@ -148,7 +148,7 @@ fn a_wall_s_insulation_inside_its_load_bearing_layer_is_read_by_20_3() {
         .collect();
     assert_eq!(read, expected);
     // The facts: five layers, no class declared yet: 20/3 lacks them.
-    let facts = kentos_processing::audit_facts::building::measure(doc).normalized();
+    let facts = kentos_standards::audit_facts::building::measure(doc).normalized();
     assert_eq!(facts.insulations.len(), 5, "{:?}", facts.insulations);
     assert!(
         facts

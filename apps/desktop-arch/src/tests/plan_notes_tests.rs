@@ -131,7 +131,7 @@ fn plan_notes_typed_in_the_settings_bind_the_storeys_over_the_regulation() {
         ]
     );
     // The facts carry them as written.
-    let facts = kentos_processing::audit_facts::building::measure(doc).normalized();
+    let facts = kentos_standards::audit_facts::building::measure(doc).normalized();
     let keys: Vec<(&str, f64)> = facts
         .plan_notes
         .iter()

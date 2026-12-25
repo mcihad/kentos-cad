@@ -1296,7 +1296,7 @@ impl Tool for FlightTool {
                     let tau = std::f64::consts::TAU;
                     self.turned = cx
                         .format()
-                        .turn_from_typed(n)
+                        .angle_from_typed(n)
                         .clamp(-(tau - 1e-6), tau - 1e-6);
                     self.write_arc(cx);
                     self.see(cx);

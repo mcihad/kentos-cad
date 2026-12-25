@@ -691,11 +691,9 @@ fn unit_screens() {
     }
 }
 
-/// A DXF's closed polylines (docs/adr/0258 §1): into a project that is not
-/// CAD they go in as areas, the window saying a wide one's widths are lost; Kapalı çizgi
-/// chosen, the file is read again and they go in closed lines with their
-/// widths; a CAD project takes them as lines without being asked, and Alan
-/// chosen there makes them areas again.
+/// A DXF's closed polylines (docs/adr/0258 §1): they go in closed lines with their
+/// widths without being asked, and when Kapalı çizgi is chosen; Alan chosen, the file is read again and they go in as
+/// areas, the window saying a wide one's widths are lost.
 #[test]
 fn closed_polylines_go_in_as_the_window_says() {
     // (area, closed, wide) of the file's layer's objects, in the drawing's order.
@@ -718,7 +716,7 @@ fn closed_polylines_go_in_as_the_window_says() {
             })
             .collect()
     };
-    let import = |cad: bool, chosen: Option<kentos_commands::ClosedPolylines>| {
+    let import = |chosen: Option<kentos_commands::ClosedPolylines>| {
         let mut app = app_with_drawing();
         {
             let model = &mut app.document.as_mut().expect("open").model;
@@ -728,9 +726,6 @@ fn closed_polylines_go_in_as_the_window_says() {
                 ..model.settings().clone()
             };
             model.set_settings(settings);
-        }
-        if cad {
-            crate::files_testing::make_cad(&mut app);
         }
         app.picker = Picker::File(fixture("dxf-import/closed.dxf"));
         run(&mut app, "file.import.dxf");
@@ -766,15 +761,14 @@ fn closed_polylines_go_in_as_the_window_says() {
         (false, false, true),
         (false, true, true),
     ];
-    for (cad, chosen, objects, noted) in [
-        (false, None, areas, true),
-        (false, Some(Line), lines, false),
-        (true, None, lines, false),
-        (true, Some(Area), areas, true),
+    for (chosen, objects, noted) in [
+        (None, lines, false),
+        (Some(Line), lines, false),
+        (Some(Area), areas, true),
     ] {
-        let (app, said) = import(cad, chosen);
-        assert_eq!(walls(&app), objects, "{cad} {chosen:?}");
-        assert_eq!(said, noted, "{cad} {chosen:?}");
+        let (app, said) = import(chosen);
+        assert_eq!(walls(&app), objects, "{chosen:?}");
+        assert_eq!(said, noted, "{chosen:?}");
     }
 }
 

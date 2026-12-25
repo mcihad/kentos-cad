@@ -89,7 +89,6 @@ const NORTH_STYLE: &[(&str, &str)] = &[
     ("compass", "Pusula"),
     ("diagram", "Kuzey çizelgesi"),
 ];
-/// The web's words (kindSections.ts `pictureSection`).
 const PICTURE_FIT: &[(&str, &str)] = &[
     ("contain", "İçine sığdır"),
     ("cover", "Kapla"),
@@ -177,7 +176,7 @@ pub(crate) fn props_of(kind: &str) -> Vec<Prop> {
         ],
         // After “Biçim” the inspector's own part: what the paper writes and from what, the date,
         // “Sapmayı elle gir” (inspector_view.rs `north_part`); the value typed and its year only
-        // when typed by hand (`refresh_fields`), as the web's `northSection`.
+        // when typed by hand (`refresh_fields`).
         "northArrow" => vec![
             prop(&["kind", "map"], "Harita", Conv::Map),
             prop(&["kind", "north"], "Kuzey", Conv::Choice(NORTH)),
@@ -509,7 +508,7 @@ pub(crate) fn refresh_fields(d: &mut Designer) {
     d.chosen_constraints = constraints;
 }
 
-/// Whether a north arrow shows magnetic north (the diagram always does): the web's `showsMagnetic`.
+/// Whether a north arrow shows magnetic north (the diagram always does).
 pub(crate) fn shows_magnetic(k: &kentos_sheet::kinds::NorthArrowItem) -> bool {
     use kentos_sheet::kinds::{NorthArrowStyle, NorthKind};
     k.north == NorthKind::Magnetic || k.style == NorthArrowStyle::Diagram
@@ -547,7 +546,7 @@ pub(crate) fn model_declination(info: &kentos_sheet::display::NorthInfo) -> Opti
     kentos_sheet::wmm::declination(info.lat?, info.lon?, info.year?)
 }
 
-/// An angle in degrees as the paper writes it: “6°19' D”, “2°10' B” (east positive): the web's `degreesText`.
+/// An angle in degrees as the paper writes it: “6°19' D”, “2°10' B” (east positive).
 pub(crate) fn degrees_text(deg: f64) -> String {
     let total = (deg.abs() * 60.0).round() as i64;
     format!(
@@ -639,9 +638,8 @@ pub(crate) fn value_hint(info: &kentos_sheet::display::NorthInfo, hand: bool) ->
 mod tests {
     use super::*;
 
-    /// The declination's words are the web's (`northSection.ts`).
     #[test]
-    fn the_declination_is_written_as_the_web_writes_it() {
+    fn the_declination_is_written_in_words() {
         use kentos_sheet::display::{DateSource, DeclinationSource, NorthInfo, NorthMissing};
         assert_eq!(degrees_text(6.3167), "6°19' D");
         assert_eq!(degrees_text(-2.1667), "2°10' B");

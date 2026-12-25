@@ -15,17 +15,15 @@
 //!
 //! None of the geometry is computed here.
 
-use kentos_commands::{EditOperation, EntitiesEdit, EntitiesEdited, Entity, EntityEdit};
+use kentos_commands::Entity;
 use kentos_domain::{Document, Slot};
 use kentos_geometry_core::entity::{Entity as CoreEntity, Shape};
 use kentos_geometry_core::store::tools::outline_paths;
 use kentos_native_application::geometry::shape;
-use kentos_native_application::{ExecutionContext, edit};
 
 use crate::Vec2;
 use crate::log::Level;
 use crate::outlines;
-use crate::points;
 use crate::tool::{Context, Pointer, Stroke, Tone};
 
 /// The object under the pointer and where the pointer is on it.
@@ -112,23 +110,6 @@ pub(crate) fn uid(doc: &Document, slot: Slot) -> String {
 /// An object as the shared core's operations take it.
 pub(crate) fn core(e: &Entity) -> CoreEntity {
     CoreEntity::new(shape(e))
-}
-
-/// Writes `changes` as one edit through `cad.entities.edit`; the command's
-/// answer, or `None` when nothing was written (its refusal said).
-pub(crate) fn write(
-    operation: EditOperation,
-    changes: Vec<EntityEdit>,
-    cx: &mut Context<'_>,
-) -> Option<EntitiesEdited> {
-    let input = EntitiesEdit {
-        operation,
-        changes,
-        mixed_dimensions: None,
-        expected_revision: None,
-    };
-    let result = edit::execute(&mut ExecutionContext::new(cx.doc), input);
-    points::written(result, cx)
 }
 
 /// Cutting open a closed area with holes would lose them: such a tool says

@@ -593,10 +593,7 @@ impl App {
             return;
         };
         let ours = serde_json::to_value(doc.model.to_snapshot_v2()).unwrap_or(Value::Null);
-        let mut rows = take_rows(&ours, &serde_json::to_value(&theirs).unwrap_or(Value::Null));
-        // A module's program takes only what it works with (docs/adr/0802): no blocks or dimension styles in
-        // KentOS GIS.
-        rows.retain(|r| self.takes_section(r.section));
+        let rows = take_rows(&ours, &serde_json::to_value(&theirs).unwrap_or(Value::Null));
         self.cad.take_from = Some(Window {
             name: file_name(path),
             theirs: Box::new(theirs),
@@ -605,17 +602,6 @@ impl App {
             same: SameName::Skip,
         });
         self.show(&TAKE_FROM);
-    }
-
-    /// Whether the program works with a section's kind (docs/adr/0802): blocks and the annotation styles
-    /// where their windows are offered; the rest everywhere.
-    fn takes_section(&self, section: Section) -> bool {
-        match section {
-            Section::Blocks => self.offers("block.panel"),
-            Section::TextStyles => self.offers("style.textStyles"),
-            Section::DimensionStyles => self.offers("style.dimensionStyles"),
-            Section::Layers | Section::Library | Section::LayerStates | Section::Settings => true,
-        }
     }
 
     /// The settings `result` holds, as settings (not an undo step): the
@@ -1050,33 +1036,6 @@ mod tests {
         let _ = app.update(msg(Event::Cancel));
         assert!(app.cad.take_from.is_none() && app.dialog.is_none());
         assert!(!app.document.as_ref().expect("the drawing").model.is_dirty());
-    }
-
-    #[test]
-    fn kentos_gis_takes_no_blocks_and_a_cad_module_takes_them() {
-        for (module, blocks) in [
-            (kentos_launch::Module::Gis, false),
-            (kentos_launch::Module::Map, true),
-            (kentos_launch::Module::Architecture, true),
-        ] {
-            let mut app = app(crate::traces::folder().join("altyapi-projesi.kcad"));
-            app.program = Some(module);
-            app.open_take_from(&crate::traces::folder().join("altyapi-projesi.kcad"));
-            let w = app.cad.take_from.as_ref().expect("the window");
-            let sections: BTreeSet<&str> = w.rows.iter().map(|r| r.section.heading()).collect();
-            assert_eq!(
-                sections.contains("Bloklar"),
-                blocks,
-                "{module:?}: {sections:?}"
-            );
-            assert!(sections.contains("Katmanlar"), "{module:?}");
-            if !blocks {
-                assert!(
-                    picks_of(&w.rows, &w.checked).blocks.is_empty(),
-                    "{module:?}"
-                );
-            }
-        }
     }
 
     #[test]

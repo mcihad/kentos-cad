@@ -4,7 +4,7 @@
 //!
 //! - the objects, then the rows and columns typed as `2,3` (a comma, a
 //!   semicolon or a space between; Enter keeps the last ones);
-//! - then the spacing: typed as `dY,dX` (Enter keeps the last one), or shown
+//! - then the spacing: typed as `dX,dY` (Enter keeps the last one), or shown
 //!   with two points, the second's offset from the first; a second point on
 //!   the first is let go.
 //!
@@ -187,7 +187,7 @@ impl Stages for Array {
             ),
             (Stage::Spacing, Some(_)) => "aralık için ikinci noktayı gösterin".to_owned(),
             (Stage::Spacing, None) => format!(
-                "sütun ve satır aralığını yazın dY,dX (Enter: {},{}) ya da iki nokta gösterin",
+                "sütun ve satır aralığını yazın dX,dY (Enter: {},{}) ya da iki nokta gösterin",
                 shortest(l.array_dx),
                 shortest(l.array_dy)
             ),

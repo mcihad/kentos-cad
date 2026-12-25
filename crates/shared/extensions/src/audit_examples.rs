@@ -1,6 +1,6 @@
-//! An audit rule's examples (plan/eklenti.md ADIM 20–21, docs/adr/8057 §75): what the rule is given and the findings it
+//! An audit rule's examples (docs/adr/8057 §75): what the rule is given and the findings it
 //! must give, in the package beside its code (`entrypoints.audits[].examples`, `audits/<kimlik>.examples.json`,
-//! `kentos.auditExamples` 1). The İşlemler tools' examples live in their descriptors (§48); a rule has no descriptor.
+//! `kentos.auditExamples` 1).
 //!
 //! - **What it is given:** objects as data (`features`: a layer by name, a GeoJSON shape, attributes), made into a
 //!   synthetic drawing whose facts KentOS measures as for any drawing; and what KentOS measures in an architectural

@@ -1,7 +1,7 @@
 //! Yapıştır and Blok olarak yapıştır: the web's `PasteTool`, step for step
 //! (docs/adr/0056), writing through `cad.entities.paste` (docs/adr/0309). The clipboard's objects follow the cursor
 //! by their base point (the lower left corner of their box, or the one Taban noktasıyla kopyala took) until a click
-//! or a typed point places them: a coordinate, `@dY,dX` from the base point, a distance toward the cursor. They are
+//! or a typed point places them: a coordinate, `@dX,dY` from the base point, a distance toward the cursor. They are
 //! pasted in one undo step “Yapıştır” ([`crate::clipboard::paste`]), with the layers, blocks and styles they use,
 //! selected, and the tool leaves; as one new block when the tool pastes as a block. Enter and Esc leave without
 //! pasting.
@@ -145,7 +145,7 @@ impl Tool for Paste {
         self.place(p.world, cx);
     }
 
-    /// A typed point: `@dY,dX` and a distance are measured from the base point.
+    /// A typed point: `@dX,dY` and a distance are measured from the base point.
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
         let Some(at) = cx.typed_point(text, Some(self.base), self.hover) else {
             return false;

@@ -25,10 +25,11 @@ pub const CHIP_TIP: &str = "Ölçüyle nokta hesapla (yan nokta, kesişim, açı
 /// The calculator's rows: its heading, then each
 /// construction with its icon, what it computes and its alias, but `hidden`: a module's program leaves out
 /// the constructions it has not (docs/adr/0802; KentOS Mimari a route's km and a named point).
-pub fn calc_menu_without(hidden: &[CalcKind]) -> Menu<Message> {
+pub fn calc_menu() -> Menu<Message> {
     CALC_KINDS
         .iter()
-        .filter(|def| !hidden.contains(&def.kind))
+        // A road's chainage and a surveyed point's name are not a building's.
+        .filter(|def| !matches!(def.kind, CalcKind::Km | CalcKind::Name))
         .fold(Menu::new().header(MENU_HEADER), |menu, def| {
             menu.item(def.label, Message::PointCalc(def.kind))
                 .icon(crate::icons::from_web(Some(def.icon)))
@@ -41,9 +42,6 @@ impl App {
     /// Starts a construction over the running command, or says why not
     /// when no command waits for a point.
     pub(crate) fn start_point_calc(&mut self, kind: CalcKind) -> Task<Message> {
-        if !self.offers_point_calc(kind) {
-            return Task::none();
-        }
         if !self.session.can_calc_point() {
             self.warn(NOT_NOW);
             return Task::none();
@@ -123,10 +121,7 @@ mod tests {
         assert!(!app.session.can_calc_point());
         let _ = app.update(Message::Run("tool.cancel"));
         assert!(!app.session.nested());
-        assert_eq!(
-            app.session.prompt().text(),
-            "Çizgi: ilk noktayı belirtin [Z ile çiz (Z)]"
-        );
+        assert_eq!(app.session.prompt().text(), "Çizgi: ilk noktayı belirtin");
     }
 
     /// The command line's chip opens the calculator's menu above it, and a

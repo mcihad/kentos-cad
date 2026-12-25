@@ -1,14 +1,9 @@
 //! KentOS CAD's desktop (docs/adr/0010, 0017): native Iced with the KentOS UI
 //! components, the shared Rust contracts and KentOS's own wgpu drawing area
-//! (docs/adr/0019), as a library its programs run (docs/adr/0801):
+//! (docs/adr/0019), as a library its program runs (docs/adr/9500).
 //!
-//! - `kentos-cad [--modul <id>] [dosya]`, every module at once: a drawing's
-//!   ribbon follows its type and CAD work; `--modul mimari|harita|cbs` makes it
-//!   that module's program. `kentos-cad snapshot çıktı.png [çizim.kcad]` draws
-//!   the window into an image without opening it, `kentos-cad kullan <iz>`
-//!   plays a usage scenario and pictures it ([`all_in_one`]);
-//! - `kentos-mimari`, `kentos-harita`, `kentos-gis [dosya]`: one module's own
-//!   program, the same library fixed to it ([`module_program`]).
+//! `kentos-cad [dosya]` opens the program; `kentos-cad snapshot çıktı.png [çizim.kcad]` draws the window into an image
+//! without opening it, `kentos-cad kullan <iz>` plays a usage scenario and pictures it.
 
 // The test suites' declarations (docs/adr/8054 §7: lib.rs passed 2 000 lines).
 include!("test_suites.rs");
@@ -30,4 +25,4 @@ mod command_list;
 mod dialog_list;
 
 mod launch;
-pub use launch::{all_in_one, module_program, program_main};
+pub use launch::program_main;

@@ -1,5 +1,5 @@
 //! Sheet layouts on the desktop, pafta düzeni (docs/sheet/design.md §11):
-//! the same mode as the web's, built with the KentOS UI components over the
+//! built with the KentOS UI components over the
 //! shared core (`kentos-sheet`), which computes everything; this crate only
 //! paints and asks.
 //!
@@ -14,8 +14,7 @@
 //! - [`MapPainter`]: the host paints the maps' content; the stage keeps what
 //!   it painted while a map's view stays the same.
 //! - [`Effect`]s are what the host does after a message: show the drawing,
-//!   ask where to write an export, run one of its own actions, ask its cloud
-//!   ([`LibraryRequest`]); its answers come back as [`LibraryEvent`]s.
+//!   ask where to write an export, run one of its own actions.
 #![cfg_attr(
     not(test),
     deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)
@@ -49,11 +48,9 @@ mod placed_picture;
 pub mod plot_profiles;
 mod plot_profiles_view;
 mod print_preview;
-pub mod publish_template;
 pub mod questions;
 pub mod ribbon;
 pub mod save_template;
-pub mod share_template;
 pub mod stage;
 pub mod status;
 pub mod store;
@@ -65,7 +62,6 @@ pub mod view_math;
 pub mod viewport_clip;
 
 pub use designer::{Context, Designer, Effect, Say, empty_inputs};
-pub use library::{Library, LibraryAccount, LibraryEvent, LibraryRequest, SyncStatus};
 pub use message::{ExportKind, InspectorTab, Message, OverrideEdit, StageEvent, Tool};
 pub use painter::{DemoMaps, MapPainter, MapRequest, NoMaps, Painter, lend};
 pub use store::{ProjectKey, Store, StoredTemplate, project_key};

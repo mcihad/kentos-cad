@@ -1,4 +1,4 @@
-//! `cad.ifc.compare` v1 (plan/ifc-uyum.md IFC-10, docs/adr/8103): two revisions of an IFC model compared through
+//! `cad.ifc.compare` v1 (docs/adr/8103): two revisions of an IFC model compared through
 //! `kentos-ifc`'s comparing (`kentos_ifc::compare`), by GlobalId alone. Nothing is written; the drawing is not read.
 
 use std::path::Path;

@@ -1,4 +1,4 @@
-//! The contract's points with their Zs (docs/adr/9407 §5 and decision 16, plan/geometri.md GM-26): an object's
+//! The contract's points with their Zs (docs/adr/9407 §5 and decision 16): an object's
 //! elevations are in its points, `{x, y, z}`, each list of points one (a path's vertices, a hole's, a part's, a line's
 //! or a dimension's two points, a point's place with a multi-point's other points). The old fields beside the places
 //! (`zs`, `za`, `zb`, a point's `z`) are read and turned, never written.

@@ -15,7 +15,6 @@
 use crate::arch::ArchState;
 use crate::arch_ext::*;
 use kentos_commands::ArchAuditOutcome as O;
-use kentos_launch::Module;
 use serde_json::{Value, json};
 
 use crate::app::{App, Message};
@@ -46,13 +45,7 @@ pub(crate) fn rect(x0: f64, y0: f64, x1: f64, y1: f64) -> Value {
 
 /// A new drawing with `n` storeys of 3.00 m and one building used as `usage`; applied for on 2.7.2026.
 pub(crate) fn building(n: usize, usage: &str) -> App {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
-        Settings::memory(),
-        Recovery::off(),
-    );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
+    let (mut app, _) = App::start_with(None, Settings::memory(), Recovery::off());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     let levels: Vec<Value> = (0..n)

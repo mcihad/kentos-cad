@@ -1,4 +1,4 @@
-//! The acceptance corpus through the MCP server (plan/architecture-advanced.md ADV-07): the 2+1 apartment
+//! The acceptance corpus through the MCP server: the 2+1 apartment
 //! (fixtures/acceptance/v1/flat.json, docs/adr/0776) and the corpus's other samples (fixtures/acceptance/v1/<id>.json,
 //! docs/adr/0798), each worked out without KentOS code (scripts/fixtures/acceptance_flat.py, acceptance_corpus.py)
 //! and replayed as a model would, tool call after tool call: every write step undone and redone (one step, its name,

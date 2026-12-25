@@ -1,4 +1,4 @@
-//! A package's Python project, read lightly (plan/eklenti.md §3.4, ADIM 16; PY-UV-13, PY-UV-17): `pyproject.toml` and
+//! A package's Python project, read lightly: `pyproject.toml` and
 //! `uv.lock` agree, and the lock covers the systems the manifest names. The full resolution is uv's, at install (ADIM
 //! 18A); this is the lint that catches at packing what would otherwise fail on a user's computer: a lock older than the
 //! project ("eskimiş kilit"), a dependency not locked, Windows named in the manifest but no Windows wheels required

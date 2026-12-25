@@ -159,15 +159,10 @@ impl UcsTool {
         }
     }
 
-    /// A typed angle as a turn: the project's unit, counter-clockwise in CAD,
-    /// clockwise in CBS (its directions run that way).
+    /// A typed angle as a turn: the project's unit, counter-clockwise.
     fn typed_turn(text: &str, f: &Format) -> Option<f64> {
         let v = kentos_geometry_core::tools::point_text::parse_number(text)?;
-        let rad = f.angle_from_typed(v);
-        Some(match f.axes {
-            crate::format::Axes::Cad => rad,
-            crate::format::Axes::Survey => -rad,
-        })
+        Some(f.angle_from_typed(v))
     }
 }
 

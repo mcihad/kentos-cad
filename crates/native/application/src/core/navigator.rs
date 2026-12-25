@@ -1,4 +1,4 @@
-//! `cad.navigator.read` v1 (docs/adr/0778; Revit's Project Browser, Archicad's Navigator): the project's levels, named
+//! `cad.navigator.read` v1 (docs/adr/0778): the project's levels, named
 //! views, sheets and schedules and how they link — a level's objects, the views whose recipe draws it and the maps that
 //! draw it; a view's linked maps; a sheet's maps with their view, level and scale; a schedule's objects — and, given one
 //! object, where it shows. The maps' answers are `cad.sheets.set`'s (`set_of`, its `shows`); a view draws an object when

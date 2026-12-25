@@ -185,7 +185,7 @@ impl Gpu {
         if let Some(scene) = &self.styled {
             let _ = self
                 .renderer
-                .prepare_styled(&self.device, &self.queue, 1, scene, &RedTiles);
+                .prepare_styled(&self.device, &self.queue, 1, scene, &RedPictures);
         }
         let mut encoder = self
             .device
@@ -356,10 +356,10 @@ fn line_centre(rgba: &[u8], width: u32, y: u32) -> f64 {
     sum / weight
 }
 
-/// A host whose rasters' tiles are all opaque red (docs/adr/0204 §5).
-struct RedTiles;
+/// A host whose pictures' pixels are all opaque red (docs/adr/0192 §3).
+struct RedPictures;
 
-impl kentos_native_style::picture::ImageSource for RedTiles {
+impl kentos_native_style::picture::ImageSource for RedPictures {
     /// An SVG written into its image, read as the desktop reads it (a pattern tile's marks, `gpu/vector_tiles.rs`).
     fn picture(
         &self,
@@ -383,29 +383,24 @@ impl kentos_native_style::picture::ImageSource for RedTiles {
         // The bundled face's letters (docs/adr/9245's test).
         text_marks::letters(text)
     }
-}
-impl kentos_render_wgpu::styled::ImageSource for RedTiles {
-    fn raster_tile(
-        &self,
-        _: &str,
-        _: &str,
-        _: &[f64; 6],
-        _: u32,
-        _: u32,
-        _: u32,
-    ) -> Option<std::sync::Arc<Vec<u8>>> {
-        Some(std::sync::Arc::new([255u8, 0, 0, 255].repeat(258 * 258)))
+
+    fn bitmap(&self, _: &str) -> Option<std::sync::Arc<kentos_render_wgpu::styled::Bitmap>> {
+        Some(std::sync::Arc::new(kentos_render_wgpu::styled::Bitmap {
+            width: 64,
+            height: 64,
+            rgba: [255u8, 0, 0, 255].repeat(64 * 64),
+        }))
     }
 }
+impl kentos_render_wgpu::styled::ImageSource for RedPictures {}
 
-/// A raster batch (docs/adr/0204 §5): its tiles in view drawn from the raster
-/// atlas over the frame, a 512 × 512 raster of 0.1 m pixels in the middle of
-/// the view: red where it is, the background round it.
-fn a_raster_draws_its_tiles(gpu: &mut Gpu) {
+/// A picture's batch (docs/adr/0192 §3): its pixels over its frame, in the middle of the view: red where it is, the
+/// background round it.
+fn a_picture_draws_over_its_frame(gpu: &mut Gpu) {
     use kentos_native_style::batches::{BatchKind, FillPaintBatch, StyledBatch, StyledLayer, Unit};
     use kentos_render_wgpu::styled::{StyledLayerPart, StyledScene};
     let (width, height) = (128, 128);
-    // The frame's two triangles (the batch's own numbers, which the raster pass does not draw).
+    // The frame's two triangles.
     let ring = [
         [-25.6f32, -25.6],
         [25.6, -25.6],
@@ -418,12 +413,12 @@ fn a_raster_draws_its_tiles(gpu: &mut Gpu) {
         batches: vec![StyledBatch {
             range: 0..12,
             kind: BatchKind::Fill {
-                paint: FillPaintBatch::Raster {
-                    raster: "file:red.tif".into(),
-                    look: "{}".into(),
-                    affine: [-25.6, 0.1, 0.0, 25.6, 0.0, -0.1],
-                    size: [512.0, 512.0],
-                    nearest: false,
+                paint: FillPaintBatch::Image {
+                    image: "file:red.png".into(),
+                    corner: [-25.6, -25.6],
+                    size: [51.2, 51.2],
+                    angle: 0.0,
+                    mirror: false,
                     opacity: 1.0,
                 },
             },
@@ -470,7 +465,6 @@ fn a_raster_draws_its_tiles(gpu: &mut Gpu) {
         settings.samples = samples;
         gpu.keep = keep;
         let mut red = 0;
-        // The first frame asks for the tiles and places them; the second draws them whole.
         for _ in 0..3 {
             let rgba = gpu.draw(&[], &camera, &settings, width, height);
             red = rgba
@@ -478,14 +472,14 @@ fn a_raster_draws_its_tiles(gpu: &mut Gpu) {
                 .filter(|p| p[0] > 0xe0 && p[1] < 0x20 && p[2] < 0x20)
                 .count();
         }
-        // The raster is half the view's side: a quarter of its pixels.
+        // The picture is half the view's side: a quarter of its pixels.
         let quarter = (width * height / 4) as usize;
         assert!(
             red.abs_diff(quarter) < quarter / 10,
             "{samples}×, kept {keep}: {red} red pixels of {quarter}"
         );
     }
-    // The view's styled layers go with an empty scene, so the tests after it draw no raster.
+    // The view's styled layers go with an empty scene, so the tests after it draw no picture.
     gpu.keep = false;
     gpu.styled = Some(StyledScene::default());
     let _ = gpu.draw(&[], &camera, &settings, width, height);
@@ -501,7 +495,7 @@ fn on_a_real_gpu() {
         return;
     }
     let mut gpu = Gpu::open();
-    a_raster_draws_its_tiles(&mut gpu);
+    a_picture_draws_over_its_frame(&mut gpu);
     sub_pixel_pans_at_tm_coordinates_move_the_line_by_exactly_the_pan(&mut gpu);
     the_sample_draws_with_every_pipeline_and_the_cache_uploads_once(&mut gpu);
     multisampling_changes_live_and_smooths_fill_edges(&mut gpu);
@@ -718,8 +712,6 @@ fn a_kept_picture_is_composed_again_with_the_hover_over_it(gpu: &mut Gpu) {
     let hover_a = scene::build_fixed(&one_line(E + 6.0), &palette(), origin);
     let hover_b = scene::build_fixed(&one_line(E - 6.0), &palette(), origin);
     let mut camera = Camera {
-        map: None,
-        map_ratio: 1.0,
         metres_per_unit: 1.0,
         center: Vec2::new(E, N),
         scale: 2.0,
@@ -821,8 +813,6 @@ fn turned_square() -> (DocumentSnapshotV1, Camera) {
     });
     doc.entities = vec![serde_json::from_value::<Entity>(json).expect("a polygon")];
     let camera = Camera {
-        map: None,
-        map_ratio: 1.0,
         metres_per_unit: 1.0,
         center: Vec2::new(E, N),
         scale: 2.0,
@@ -986,8 +976,6 @@ fn sub_pixel_pans_at_tm_coordinates_move_the_line_by_exactly_the_pan(gpu: &mut G
             for i in 0..40 {
                 let shifted = axis_origin + 0.000_01 * f64::from(i);
                 let camera = Camera {
-                    map: None,
-                    map_ratio: 1.0,
                     metres_per_unit: 1.0,
                     center: if vertical {
                         Vec2::new(shifted, N)

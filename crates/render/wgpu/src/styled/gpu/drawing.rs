@@ -24,7 +24,6 @@ impl StyledGpu {
             samples,
             &view.frame_bind,
             &view.pictures,
-            view.raster_binds.as_ref(),
             None,
             pairs,
         );
@@ -46,7 +45,6 @@ impl StyledGpu {
             samples,
             &view.frame_bind,
             &view.pictures,
-            view.raster_binds.as_ref(),
             Some((strip, px_per_m, dpr)),
             &view.seq,
         );
@@ -62,7 +60,6 @@ impl StyledGpu {
                 1,
                 bind,
                 &view.lens_pictures,
-                view.lens_raster_binds.as_ref(),
                 Some(seen),
                 &view.seq,
             );
@@ -77,7 +74,6 @@ impl StyledGpu {
         samples: u32,
         frame_bind: &wgpu::BindGroup,
         pictures: &HashMap<String, (Arc<wgpu::TextureView>, wgpu::BindGroup)>,
-        rasters: Option<&super::super::raster_tiles::RasterBinds>,
         seen: Option<([f64; 4], f64, f64)>,
         pairs: &[(u32, u32)],
     ) {
@@ -96,80 +92,10 @@ impl StyledGpu {
             let Some(b) = layer.batches.get(i) else {
                 return;
             };
-            // A map service's picture tiles: their quads with the raster atlas
-            // in group 0, as a raster's (docs/adr/0208 §3); it has no vertices of its own.
-            if b.service.is_some() {
-                let (Some(binds), Some(quads)) = (rasters, &view.quad_buffer) else {
-                    return;
-                };
-                if !b.visible || b.quads.is_empty() {
-                    return;
-                }
-                if current != Some(Pipe::Raster) {
-                    pass.set_pipeline(pipes.get(Pipe::Raster));
-                    current = Some(Pipe::Raster);
-                }
-                pass.set_bind_group(0, &binds.linear, &[]);
-                pass.set_bind_group(1, &layer.bind[b.pattern_page], &[b.offset]);
-                pass.set_vertex_buffer(0, quads.slice(..));
-                pass.draw(b.quads.clone(), 0..1);
-                pass.set_bind_group(0, frame_bind, &[]);
-                return;
-            }
             let Some(vertex) = &layer.vertex else {
                 return;
             };
             if !b.visible || b.count == 0 {
-                return;
-            }
-            // A cloud: its picture over its plan, the main camera's only (docs/adr/0207 §6).
-            if let Some(paint) = &b.cloud {
-                if seen.is_some() {
-                    return;
-                }
-                let Some((_, bind)) = view.cloud_binds.get(&paint.key) else {
-                    return;
-                };
-                if current != Some(Pipe::Cloud) {
-                    pass.set_pipeline(pipes.get(Pipe::Cloud));
-                    current = Some(Pipe::Cloud);
-                }
-                pass.set_bind_group(0, bind, &[]);
-                pass.set_bind_group(1, &layer.bind[b.pattern_page], &[b.offset]);
-                pass.set_vertex_buffer(0, vertex.slice(b.bytes.clone()));
-                // The cloud's plan is drawn with the area shader's precise variant: its low parts too.
-                if let Some(low) = &layer.low {
-                    pass.set_vertex_buffer(1, low.slice(b.bytes.clone()));
-                }
-                pass.draw(0..b.count, 0..1);
-                pass.set_bind_group(0, frame_bind, &[]);
-                return;
-            }
-            // A raster: its tiles' quads with the raster atlas in group 0 (docs/adr/0204 §5).
-            if let Some(paint) = &b.raster {
-                let (Some(binds), Some(quads)) = (rasters, &view.quad_buffer) else {
-                    return;
-                };
-                if b.quads.is_empty() {
-                    return;
-                }
-                if current != Some(Pipe::Raster) {
-                    pass.set_pipeline(pipes.get(Pipe::Raster));
-                    current = Some(Pipe::Raster);
-                }
-                pass.set_bind_group(
-                    0,
-                    if paint.nearest {
-                        &binds.nearest
-                    } else {
-                        &binds.linear
-                    },
-                    &[],
-                );
-                pass.set_bind_group(1, &layer.bind[b.pattern_page], &[b.offset]);
-                pass.set_vertex_buffer(0, quads.slice(..));
-                pass.draw(b.quads.clone(), 0..1);
-                pass.set_bind_group(0, frame_bind, &[]);
                 return;
             }
             if let Some((box_, px_per_m, dpr)) = seen
@@ -350,7 +276,6 @@ impl StyledGpu {
                 pass.set_bind_group(0, frame_bind, &[]);
             }
         };
-        // A service's vector tiles are drawn where its batch is (docs/adr/0208 §9).
         // `KENTOS_DIAG_SKIP` (a measurement's, plan/render.md F3): the styled batches of these pipes left undrawn.
         let skipped = |g: &GpuBatch| {
             static ASKED: std::sync::OnceLock<String> = std::sync::OnceLock::new();
@@ -377,20 +302,11 @@ impl StyledGpu {
                         asked.contains("pattern")
                     }
                     Pipe::Marker => asked.contains("marker"),
-                    Pipe::Image | Pipe::Raster | Pipe::Cloud => asked.contains("raster"),
+                    Pipe::Image => asked.contains("image"),
                 }
         };
         let mut draw = |layer: &GpuLayer, i: usize| match layer.batches.get(i) {
             Some(g) if skipped(g) => {}
-            Some(g) if !g.vector.is_empty() => {
-                for id in &g.vector {
-                    if let Some((tile, _)) = view.vector_layers.get(id) {
-                        for j in 0..tile.batches.len() {
-                            batch(tile, j);
-                        }
-                    }
-                }
-            }
             _ => batch(layer, i),
         };
         // Far hatches (docs/adr/1066 §2): where a pattern's lines are under three device pixels apart the hatch shader
@@ -406,10 +322,6 @@ impl StyledGpu {
                 && !g.instanced
                 && g.own.is_none()
                 && g.picture.is_none()
-                && g.raster.is_none()
-                && g.service.is_none()
-                && g.cloud.is_none()
-                && g.vector.is_empty()
                 && g.block.f[22] * k < 3.0
         };
         let alike = |a: &GpuBatch, b: &GpuBatch| {

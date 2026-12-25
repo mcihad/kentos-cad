@@ -1,5 +1,5 @@
 //! What the registry shows: an extension's state and trust in words, the review before installing, a project's
-//! extensions (plan/eklenti.md ADIM 17). The same meaning on the window, in Python and over MCP (PY-RUN-03).
+//! extensions. The same meaning on the window, in Python and over MCP (PY-RUN-03).
 
 use kentos_extensions::Inspection;
 use kentos_extensions::manifest::{Capability, Manifest};

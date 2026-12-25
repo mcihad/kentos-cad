@@ -227,7 +227,7 @@ mod tests {
             note: None,
         });
         let problems = play_trace(&trace, VARIANTS[0]).expect("starts");
-        assert_eq!(problems.len(), 1);
+        assert_eq!(problems.len(), 1, "{problems:?}");
         assert!(
             problems[0].contains("çizim alanının dışında"),
             "{problems:?}"

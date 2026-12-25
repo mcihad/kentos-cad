@@ -1,4 +1,4 @@
-//! Denetle (docs/adr/0306; AutoCAD's AUDIT and PURGE): what the drawing carries broken and the named resources nothing
+//! Denetle (docs/adr/0306): what the drawing carries broken and the named resources nothing
 //! uses, shown first; on a confirm the broken objects repaired as one undo step and, when asked, the unused styles
 //! removed.
 //!

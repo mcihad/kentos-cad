@@ -22,9 +22,6 @@
 //! (`shapes::rectangle_ring`). Corners that do not fit are said and the
 //! rectangle is written sharp. With the overlap control or Topoloji changing
 //! the area, it is written as any new area is (`points::write_area_by`).
-//!
-//! Z ile çiz (Z, before the first corner) where the program offers it (docs/adr/9407 decision 47): every corner
-//! takes the Z of the first of the corners given that snapped to one, else the working elevation.
 
 use kentos_commands::{RectangleCorners, RectangleCreate, RectangleFrame};
 use kentos_geometry_core::geom::shapes::rect_side_for_area;
@@ -35,7 +32,6 @@ use kentos_native_application::{ExecutionContext, shapes};
 use kentos_num::PI;
 
 use crate::Vec2;
-use crate::draw_z::{self, Snapped, ZMode};
 use crate::format::{Format, short_degrees};
 use crate::log::Level;
 use crate::points::{self, Taken};
@@ -80,12 +76,6 @@ pub struct Rectangle {
     seen: Option<(Memory, Format)>,
     /// The ribbon's method (docs/adr/0287): the stage after every first corner.
     method: Option<Stage>,
-    /// Who decides whether the rectangle has Zs, as of the last call.
-    z_mode: ZMode,
-    /// The Zs the corners snapped to.
-    snapped: Snapped,
-    /// The point that finished the rectangle, while it is written: its snap counts for the rectangle's level.
-    end: Option<Vec2>,
 }
 
 impl Default for Rectangle {
@@ -97,9 +87,6 @@ impl Default for Rectangle {
             size: None,
             seen: None,
             method: None,
-            z_mode: ZMode::Off,
-            snapped: Snapped::default(),
-            end: None,
         }
     }
 }
@@ -111,7 +98,6 @@ impl Rectangle {
 
     fn see(&mut self, cx: &Context<'_>) {
         self.seen = Some((*cx.memory, cx.format()));
-        self.z_mode = ZMode::of(cx);
     }
 
     fn rotation(&self) -> f64 {
@@ -149,10 +135,7 @@ impl Rectangle {
             frame: self.frame(a, p),
             rotation: (rotation != 0.0).then_some(rotation),
             corners,
-            z: {
-                let given: Vec<Vec2> = self.d.pts.iter().copied().chain(self.end).collect();
-                draw_z::level(&given, ZMode::of(cx), &self.snapped, cx)
-            },
+            z: None,
             color: cx.draft.color_text(),
             line_weight: cx.draft.line_weight,
             line_type: cx.draft.line_type,
@@ -160,7 +143,6 @@ impl Rectangle {
             label: cx.template_label(),
             symbol: cx.template_symbol(),
             expected_revision: None,
-            rules: None,
         }
     }
 
@@ -179,15 +161,11 @@ impl Rectangle {
             label: None,
             symbol: None,
             expected_revision: None,
-            rules: None,
         };
         shapes::rectangle_ring(&input).ok().map(|(pts, _)| pts)
     }
 
-    fn option(&mut self, key: &str, cx: &mut Context<'_>) -> bool {
-        if self.stage == Stage::First && draw_z::toggle(key, cx) {
-            return true;
-        }
+    fn option(&mut self, key: &str) -> bool {
         match (self.stage, key) {
             (Stage::First, "Y" | "P") => {
                 self.pending = if key == "Y" {
@@ -226,9 +204,7 @@ impl Rectangle {
         }
         match self.ring(a, p) {
             Some(ring) => {
-                self.end = Some(p);
                 self.commit(a, p, &ring, cx);
-                self.end = None;
             }
             None => cx.say(
                 Level::Warn,
@@ -255,8 +231,6 @@ impl Rectangle {
         }
         let w = dist(ring[0], ring[1]);
         let h = dist(ring[1], ring[2]);
-        let rules = points::area_rules(cx, &input.layer_id);
-        input.rules = rules;
         let mut write = |cx: &mut Context<'_>| {
             let result = shapes::execute_rectangle(
                 &mut ExecutionContext::with_store(cx.doc, cx.spatial.store()),
@@ -276,14 +250,12 @@ impl Rectangle {
         self.size = None;
         self.stage = Stage::First;
         self.d.pts.clear();
-        self.snapped.clear();
     }
 
     fn reset(&mut self) {
         self.stage = Stage::First;
         self.size = None;
         self.d.reset();
-        self.snapped.clear();
     }
 }
 
@@ -369,11 +341,9 @@ impl Tool for Rectangle {
                     Corners::Chamfer(size) => ("kapalı".to_owned(), format.length(size)),
                     Corners::Sharp => ("kapalı".to_owned(), "kapalı".to_owned()),
                 };
-                self.z_mode.chip(
-                    Prompt::new(LABEL, "ilk köşeyi belirtin")
-                        .option_with("Köşe yuvarla", "Y", fillet)
-                        .option_with("Pah", "P", chamfer),
-                )
+                Prompt::new(LABEL, "ilk köşeyi belirtin")
+                    .option_with("Köşe yuvarla", "Y", fillet)
+                    .option_with("Pah", "P", chamfer)
             }
         }
     }
@@ -397,8 +367,6 @@ impl Tool for Rectangle {
     }
 
     fn pointer_down(&mut self, p: &Pointer, cx: &mut Context<'_>) {
-        self.snapped
-            .note(p.world, draw_z::snapped(p.world, p.snap, cx));
         self.accept(p.world, cx);
         self.see(cx);
     }
@@ -475,7 +443,7 @@ impl Rectangle {
     /// Typed text by stage: an option, the corner size,
     /// the rotation, the size, or a point.
     fn typed(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        if self.option(&upper_tr(trim_white(text)), cx) {
+        if self.option(&upper_tr(trim_white(text))) {
             return true;
         }
         let n = parse_number(text);

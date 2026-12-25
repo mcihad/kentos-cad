@@ -1,4 +1,4 @@
-//! The BIM permit package (docs/adr/8075; plan/bim-plan.md BIM-14): the section building's permit set published with
+//! The BIM permit package (docs/adr/8075): the section building's permit set published with
 //! its IFC model and its model quality control form, by the standards package's real rule. As drawn, the rule finds
 //! what the model still lacks (its north, its fire classes …) and the questions left to the author, and nothing is
 //! published. Declared as an author does (docs/adr/8076: the system, the parcel, the fire classes and exit roles, the
@@ -450,7 +450,7 @@ fn a_declared_building_is_published_whole() {
 }
 
 /// The acceptance flow's 2+1 apartment (fixtures/acceptance/v1/flat.json, drawn by its commands) declared as an author
-/// does, its package published with the real rule (docs/adr/8076, 8077; plan/bim-plan.md BIM-14 "2+1'de paket").
+/// does, its package published with the real rule (docs/adr/8076, 8077).
 /// What the apartment's author completes for the model beyond the declarations (the real rule's first findings on it):
 /// the walls' styles by their widths (Dış duvar 25 outside, İç duvar 15 inside: their materials and plasters), the
 /// floor slab's material and layers (Zemine oturan döşeme), a terrace slab over the storey (its height and ceiling) and

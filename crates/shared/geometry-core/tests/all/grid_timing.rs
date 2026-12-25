@@ -4,22 +4,14 @@
 //! cargo test --release -p kentos-geometry-core --test all grid_timing -- --ignored --nocapture --test-threads=1
 //! ```
 //!
-//! A large layer's vertex points, a street network's build and a dense map's label placing and audit, each the
-//! fastest of a few rounds on data made here. The plan keeps the numbers before and after the shared grid.
+//! A large layer's vertex points, the fastest of a few rounds on data made here. The plan keeps the numbers before and after the shared grid.
 
 use std::time::Instant;
 
 use kentos_geometry_core::Vec2;
-use kentos_geometry_core::api::json::Json;
-use kentos_geometry_core::geom::intersect::Edge;
-use kentos_geometry_core::geometry::Bounds;
 use kentos_geometry_core::ops::elevation::Elevated;
-use kentos_geometry_core::ops::network::{EdgeIn, Graph, Rules};
 use kentos_geometry_core::ops::vertex_points::vertex_points;
-use kentos_geometry_core::store::label_audit::audit;
 use kentos_num::minimum;
-
-use crate::label_stability::{SCALE, dense_map, options};
 
 /// The fastest of `rounds` runs, seconds, and the last answer.
 fn best<T>(rounds: usize, mut f: impl FnMut() -> T) -> (f64, T) {
@@ -85,77 +77,4 @@ fn vertex_points_of_a_large_layer() {
         t * 1e3
     );
     assert_eq!(out.points.len(), 301 * 301);
-}
-
-/// A street grid: `n` × `n` blocks of 80 m, each block side a street of its own from crossing to crossing, the ends a
-/// few millimetres off so that the tolerance joins them.
-fn streets(n: usize) -> Vec<EdgeIn> {
-    let at = |i: usize, j: usize| {
-        let w = wobble(i, j);
-        Vec2::new(
-            X0 + i as f64 * 80.0 + w * 0.004,
-            Y0 + j as f64 * 80.0 - w * 0.004,
-        )
-    };
-    let mut out = Vec::new();
-    let mut id = 0.0;
-    let mut street = |a: Vec2, b: Vec2| {
-        id += 1.0;
-        EdgeIn::new(id, 0, vec![Edge::Seg { a, b }], None, Vec::new(), false)
-    };
-    for i in 0..=n {
-        for j in 0..=n {
-            if i < n {
-                out.push(street(at(i, j), at(i + 1, j)));
-            }
-            if j < n {
-                out.push(street(at(i, j), at(i, j + 1)));
-            }
-        }
-    }
-    out
-}
-
-fn rules() -> Rules {
-    let def = r#"{"connect":"ends","tolerance":0.01,"direction":{"kind":"both"}}"#;
-    Rules::from_json(&Json::parse(def).expect("JSON")).expect("rules")
-}
-
-#[test]
-#[ignore = "a timing, run on purpose in release"]
-fn a_street_network_builds() {
-    let edges = streets(200);
-    let (t, (g, _)) = best(5, || Graph::build(rules(), &edges, &[]));
-    println!(
-        "ağ kurma: {} kenar, {} düğüm, {:.1} ms",
-        edges.len(),
-        g.nodes.len(),
-        t * 1e3
-    );
-    assert_eq!(g.nodes.len(), 201 * 201);
-}
-
-#[test]
-#[ignore = "a timing, run on purpose in release"]
-fn the_dense_map_s_labels_are_placed_and_audited() {
-    let map = dense_map();
-    // The whole map in sight.
-    let view = Bounds {
-        min_x: 486_990.0,
-        min_y: 4_419_990.0,
-        max_x: 488_010.0,
-        max_y: 4_420_710.0,
-    };
-    let (place, (shown, _)) = best(5, || {
-        map.store
-            .place_labels_after(&view, SCALE, &[], options(), None)
-    });
-    let ids = |id: f64| u32::from(id < 5_000.0);
-    let (check, labels) = best(20, || audit(&shown, SCALE, &ids));
-    println!(
-        "etiket: {} etiket, yerleştirme {:.1} ms, çakışma denetimi {:.2} ms",
-        labels.len(),
-        place * 1e3,
-        check * 1e3
-    );
 }

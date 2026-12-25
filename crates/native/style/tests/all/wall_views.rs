@@ -6,9 +6,9 @@ use kentos_contracts::{Entity, LayerStyle};
 use kentos_geometry_core::Vec2;
 use kentos_geometry_core::geom::wall::{Detail, View};
 use kentos_geometry_core::store::Store;
+use kentos_native_style::View as StyleView;
 use kentos_native_style::library::StyleLibrary;
 use kentos_native_style::program::{BuildOptions, build_layer};
-use kentos_native_style::{ReadingUnit, View as StyleView};
 use kentos_scene_query::geometry::shape;
 use serde_json::json;
 
@@ -44,7 +44,6 @@ fn built(store: &Store, list: &[&Entity], walls: Option<View>) -> (String, Vec<f
     }))
     .expect("a style");
     let library = StyleLibrary::default();
-    let names = |_: &str| "Duvar".to_owned();
     let opts = BuildOptions {
         line_types: None,
         layer_styles: None,
@@ -55,13 +54,10 @@ fn built(store: &Store, list: &[&Entity], walls: Option<View>) -> (String, Vec<f
         screen_widths: false,
         clip: None,
         library: &library,
-        layer_name: &names,
         view: StyleView {
             walls,
             ..Default::default()
         },
-        frame: None,
-        reading_unit: ReadingUnit::METRE,
     };
     let (_, batches) = build_layer(store, &style, list, &opts).expect("the core builds");
     (batches.json, batches.data)

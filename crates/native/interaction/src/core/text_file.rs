@@ -238,12 +238,8 @@ impl Tool for PlaceTextFile {
         };
         let m = self.seen.unwrap_or_default();
         let texts = file.lines.iter().filter(|l| !l.is_empty()).count();
-        // A CAD project's style first (docs/adr/0183 §4).
-        let style = if self.styles.shown {
-            format!("{}, ", self.styles.chosen)
-        } else {
-            String::new()
-        };
+        // The style first (docs/adr/0183 §4).
+        let style = format!("{}, ", self.styles.chosen);
         Prompt::new(LABEL, "ilk satırın başlangıcına tıklayın")
             .note(format!("“{}”: {texts} yazı", file.name))
             .then()

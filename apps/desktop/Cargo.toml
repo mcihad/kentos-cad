@@ -11,34 +11,26 @@ publish.workspace = true
 [lints.rust]
 linker_messages = "allow"
 
-# The desktop is a library and its programs (docs/adr/0801): `kentos-cad`, every module at once (`--modul <id>` one of
-# them), and each module's own program. The unit tests live in the library; no program has tests of its own, so a
-# test run links one binary. Doc comments are not tests.
+# The desktop's core is a library: the program (apps/kentos-cad) joins it with Mimari's package. The unit tests live in
+# the library, so a test run links one binary. Doc comments are not tests.
 
 [lib]
 name = "kentos_desktop"
 path = "src/lib.rs"
 doctest = false
 
-# The programs are their own package (apps/kentos-cad, docs/adr/9199 §3.1): the core with the modules' packages.
-
 [dependencies]
-# Bytes and text as files write them: XML escaping, base64 (plan/bakim.md BK-52).
+# Bytes and text as files write them: XML escaping, base64.
 kentos-codec = { path = "../../crates/shared/codec" }
 # The numeric base (docs/adr/9403): correctly rounded functions, the same on every platform.
 kentos-num = { path = "../../crates/shared/num" }
-kentos-postgis = { path = "../../crates/native/postgis" }
-# The data drivers (docs/adr/9100): a data layer reads its table as it draws.
-kentos-data = { path = "../../crates/native/data" }
-kentos-data-gpkg = { path = "../../crates/native/data-gpkg" }
-kentos-data-postgis = { path = "../../crates/native/data-postgis" }
-# The KentOS modules, the command line that starts one and the recent files, shared with KentOS Launcher (docs/adr/0800, 0801).
+# The installation's folders, the command line and the recent files.
 kentos-launch = { path = "../../crates/native/launch" }
 kentos-ui = { path = "../../crates/ui", default-features = false, features = ["fonts", "snapshot"] }
 kentos-commands = { path = "../../crates/shared/commands", default-features = false }
 # The project file, .kcad v2 (docs/specs/kcad-v2.md, docs/adr/0025): the shared codec.
 kentos-kcad = { path = "../../crates/shared/kcad" }
-# The drawing document: the web's CadDocument semantics, natively (docs/adr/0020).
+# The drawing document (docs/adr/0020).
 kentos-domain = { path = "../../crates/native/domain" }
 # The drawing area's wgpu pipeline (docs/adr/0019), fed through Iced's shader widget.
 kentos-render-wgpu = { path = "../../crates/render/wgpu" }
@@ -51,52 +43,31 @@ kentos-interaction = { path = "../../crates/native/interaction" }
 kentos-native-application = { path = "../../crates/native/application" }
 # Photos read upright and edited (docs/adr/0887): the viewer's pictures, the photo editor's preview.
 kentos-image-edit = { path = "../../crates/shared/image-edit" }
-# KentOS Yol's core: the terrain surfaces drawn over the drawing (plan/road.md Y2.4).
-kentos-road = { path = "../../crates/shared/road" }
 # The 3D view's tiles, camera and selection (scene3d_window.rs, docs/adr/0910 §4).
 kentos-scene3d = { path = "../../crates/shared/scene3d" }
 kentos-model-view = { path = "../../crates/shared/model-view" }
 kentos-model-view-ui = { path = "../../crates/model-view-ui" }
-# İşlemler (docs/PROCESSING.md): the processing tools and models over the document, held to
-# fixtures/processing/v1 (docs/adr/0084).
-kentos-processing = { path = "../../crates/native/processing" }
 # The coordinate system registry and a new project's content, shared with the headless host.
 kentos-project = { path = "../../crates/native/project" }
 # The Python console's requests on the open drawing (docs/adr/0132): the headless host's `rpc`.
 kentos-headless = { path = "../../crates/native/headless" }
-kentos-geopackage = { path = "../../crates/native/geopackage" }
-# The cloud client (docs/adr/0040): signing in, the catalog, opening, saving and following
-# cloud projects, device drafts; its own runtime, awaited on Iced's executor (docs/adr/0041).
 # Asistan (docs/adr/8056 §4): the user's own AI agents and their providers; its own runtime, awaited on Iced's executor.
 kentos-agent = { path = "../../crates/native/agent" }
-# KentOS İmza (docs/adr/9002 §7): the portal window signs a package's files with the e-signature card in this process,
-# with the same signing window as the PIN agent; the envelope, the engine and the wire types are the shared crates'.
-kentos-imza-core = { path = "../../crates/imza/core" }
-kentos-imza-domain = { path = "../../crates/imza/domain" }
-kentos-imza-pkcs11 = { path = "../../crates/imza/pkcs11" }
-kentos-imza-security = { path = "../../crates/imza/security" }
-kentos-imza-signature = { path = "../../crates/imza/signature" }
-kentos-imza-ui = { path = "../../crates/imza/ui" }
 # Eklentiler (docs/adr/8057 §3): the .kek packages' inspector and catalog, and the user's extension registry.
 kentos-extensions = { path = "../../crates/shared/extensions" }
 kentos-extension-host = { path = "../../crates/native/extension-host" }
-# The user's optional Python: uv found and checked, the choice to use it (plan/eklenti.md ADIM 18A).
+# The user's optional Python: uv found and checked, the choice to use it.
 kentos-python-env = { path = "../../crates/native/python-env" }
 # The standards packages' rules (docs/adr/8075 §2.6).
 kentos-standards = { path = "../../crates/native/standards" }
-# The extensions' İşlemler tools in their own processes, run as the headless hosts run them (docs/adr/8057 §70).
+# The extensions' code in their own processes, run as the headless hosts run them (docs/adr/8057 §70).
 kentos-extension-tools = { path = "../../crates/native/extension-tools" }
-# File exchange (exchange/): the shared readers and writers of coordinate lists and DXF,
-# the ones the web runs in its formats worker (CLAUDE.md §9.7, docs/adr/0009).
+# File exchange (exchange/): the shared readers and writers of coordinate lists and DXF
+# (CLAUDE.md §9.7, docs/adr/0009).
 kentos-formats = { path = "../../crates/shared/formats" }
 kentos-dwg = { path = "../../crates/native/dwg" }
 # A drawing on paper (docs/adr/0252): the sheet PDF's maps, inputs and faces, shared with the headless host.
 kentos-plot = { path = "../../crates/native/plot" }
-# Point clouds (docs/adr/0207): LAS, LAZ, COPC and text clouds, their index, looks and operations.
-kentos-pointcloud = { path = "../../crates/shared/pointcloud" }
-# Map services (docs/adr/0208): requests, capabilities, vector tiles and their styles, labels,
-# features and the HTTP cache rules.
-kentos-services = { path = "../../crates/shared/services" }
 # NCZ in (docs/adr/0138): a port of GPL-2.0-or-later code, not distributed before the
 # author's permission (crates/shared/ncz/README.md).
 kentos-ncz = { path = "../../crates/shared/ncz" }
@@ -107,18 +78,15 @@ kentos-ncz = { path = "../../crates/shared/ncz" }
 # images with zune-jpeg (the owner's approval, 2026-09-27; docs/adr/0092).
 kentos-native-style = { path = "../../crates/native/style" }
 kentos-geometry-core = { path = "../../crates/shared/geometry-core" }
-# The expression language's editor services (İfade oluşturucu, docs/adr/0100 §5).
-kentos-expression = { path = "../../crates/shared/expression" }
-# The forms core (docs/adr/0401): Formlar's preflight and Formla düzenle's rules.
-kentos-forms = { path = "../../crates/shared/forms" }
-kentos-svg-core = { path = "../../crates/shared/svg-core" }
+# Formulas in the extensions' panels and the drawing's variables.
+kentos-formula = { path = "../../crates/shared/formula" }
 roxmltree = { workspace = true }
 png = { workspace = true }
 zune-jpeg = { workspace = true }
 # SVG for the new project wizard's pictures (docs/adr/0165 §3): Iced's SVG support,
 # already built for the sheet designer (crates/sheet-ui); nothing new in the lockfile.
 iced = { workspace = true, features = ["canvas", "svg", "image-without-codecs"] }
-# Grafikler (charts/, docs/adr/0227 §5, §7): a chart's shapes painted in the screen's pixels
+# The extensions' charts (shell/chart): a chart's shapes painted in the screen's pixels
 # with tiny-skia and shown as a canvas image (Iced's image support without codecs, built
 # already for the sheet designer); its PNG drawn by resvg from the core's SVG, with text in
 # KentOS's own faces. Nothing new in the lockfile.
@@ -153,25 +121,14 @@ raw-window-handle = "=0.6.2"
 
 [features]
 # The core as its own tests see it, for a module package's tests (docs/adr/9199 §3.6): the test helpers
-# (files_testing …) and the switches that keep a test off the device's keychain, the network and the e-signature card.
+# (files_testing …) and the switches that keep a test off the device's keychain and the network.
 testing = ["dep:miniz_oxide", "dep:parking_lot"]
-# The e-signature's software test card and in-process test server for demos and the real-window acceptance
-# (docs/adr/9002 §6): KENTOS_IMZA_DENEME_KARTI=1 and KENTOS_IMZA_DENEME_SUNUCU=1 pick them. Never in a release build.
-esign-mock = ["kentos-imza-signature/mock-token", "kentos-imza-security/issue"]
-# `perf::memory` counts the Rust heap live at each step (plan/render.md RM-19): a counting allocator for the test
+# `perf::memory` counts the Rust heap live at each step: a counting allocator for the test
 # binary, apart from a GPU driver's own allocations. A measurement's; never in a build that ships.
 heap-count = []
 
 [dev-dependencies]
-# The drivers' conformance dataset: the same rows in a PostGIS table and a GeoPackage (gis/layer_classes_source_tests.rs).
-kentos-data = { path = "../../crates/native/data", features = ["conformance"] }
-# Tests sign with the software card against the in-process test server.
-kentos-imza-signature = { path = "../../crates/imza/signature", features = ["mock-token"] }
-kentos-imza-security = { path = "../../crates/imza/security", features = ["issue"] }
 # App boot and font-sensitive widget tests share a reentrant test-only guard.
 parking_lot = "=0.13.0"
 # Inflating the PDF's streams in the acceptance test's own reader (the plotter's tests/support/files.rs).
 miniz_oxide = { workspace = true }
-# The tests on a real PostgreSQL make their accounts and rights in SQL (gis/pg_testing.rs); both are the workspace's.
-sqlx = { workspace = true }
-tokio = { workspace = true }

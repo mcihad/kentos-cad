@@ -1,4 +1,4 @@
-//! `cad.tags.create` and `cad.tags.check` v1 (docs/adr/0344 §1, §2, §4; plan/cad.md `CAD-ARCH-20`, `39`): tags put on
+//! `cad.tags.create` and `cad.tags.check` v1 (docs/adr/0344 §1, §2, §4, `39`): tags put on
 //! objects, one undo step “Etiket”, and the tags and numbers checked, read-only. The Etiket tool previews the plan's
 //! tags and writes through `execute`; Python and an agent give the same objects and get the same tags. The shared cases
 //! are `fixtures/commands/v1/cad.tags.{create,check}.json`.
@@ -6,7 +6,8 @@
 //! `cad.tags.create`'s checks, in order (the first that fails answers): 1. at least one tag (`no_objects`), at most
 //! `MAX_TAGS` (`invalid_tag`); 2. each tag in the input's order: its object's id (`invalid_uid`), its place
 //! (`not_finite`), its object (`entity_not_found`, `not_taggable`), its fields (`invalid_tag`); 3. `all`: its kinds,
-//! layers (`layer_not_found`), architectural levels (`level_not_found`) and fields (`invalid_tag`), and at least one object it takes when no tag is given
+//! layers (`layer_not_found`), architectural levels (`level_not_found`) and fields (`invalid_tag`), and at least one
+//! object it takes when no tag is given
 //! (`no_objects`); 4. the line weight; 5. the expected revision; 6. the layer.
 //!
 //! A tag's words and the point it ties to are written as the document writes them; its place, when not given, is its

@@ -1,7 +1,7 @@
 # Parametrik 2B tasarım — doğrulanan destek ve sınırlar
 
 2026-11-02. CAD-ADV-05'in aşamalı 2B kapsamı ve birleşik kabulü
-**tamamlandı** ([ADR 0843](../adr/0843-combined-parametric-plate-and-readable-bars.md)).
+**tamamlandı** ([ADR 0843](../adr/kisit-parametre.md)).
 Bu belge uygulanan adaptörlerin sınırını açıklar; bütün eğrilerde sınırsız
 parametrik çözüm iddiası değildir.
 
@@ -65,31 +65,31 @@ kullanır; bu kaynakların yeteneklerinin tamamı varmış gibi gösterilmez.
 Yaylı kenar/elips kapsamı, ölçü boyutları, aynalı blok ve geçici sürükleme
 adaptörlerinin kabulü aşağıdaki ADR'lerdedir. Birleşik teknik plakada
 ölçü/teğet/eşitlik/konum, çözüm dalı, çelişki, kilit, açık gevşetme ve Undo
-UI/Python/MCP ile doğrulandı: [ADR 0843](../adr/0843-combined-parametric-plate-and-readable-bars.md),
+UI/Python/MCP ile doğrulandı: [ADR 0843](../adr/kisit-parametre.md),
 [tekrar çalışma rehberi](technical-plate-constraints.md). Güvenli ret bir
 adaptörün uygulanması yerine sayılmaz; üst tablodaki genel eğri sınırları
 hâlâ geçerlidir.
 
-Elips nokta adaptörünün sınırları ve kabulü: [ADR 0829](../adr/0829-native-ellipse-point-constraints.md).
+Elips nokta adaptörünün sınırları ve kabulü: [ADR 0829](../adr/kisit-parametre.md).
 
-Başarı sonrası durağan imleç ve birimli sonuç kabulü: [ADR 0830](../adr/0830-constraint-success-feedback-and-parameter-units.md).
+Başarı sonrası durağan imleç ve birimli sonuç kabulü: [ADR 0830](../adr/kisit-parametre.md).
 
-Elipsin kendi merkez–uç yönünde ekseni çökertmeden çeyrek dönüşü, kilit/çelişki ve UI/Python/MCP/Undo kabulü: [ADR 0831](../adr/0831-ellipse-ray-direction-without-axis-collapse.md).
+Elipsin kendi merkez–uç yönünde ekseni çökertmeden çeyrek dönüşü, kilit/çelişki ve UI/Python/MCP/Undo kabulü: [ADR 0831](../adr/kisit-parametre.md).
 
-Açık NURBS uçlarının 6→8 m, bağlı çizgi, kapsam notu, dosya/Undo ve UI/Python/MCP kabulü: [ADR 0832](../adr/0832-bounded-nurbs-endpoint-constraints.md), [Python/MCP kullanımı](nurbs-constraints-python.md).
+Açık NURBS uçlarının 6→8 m, bağlı çizgi, kapsam notu, dosya/Undo ve UI/Python/MCP kabulü: [ADR 0832](../adr/kisit-parametre.md), [Python/MCP kullanımı](nurbs-constraints-python.md).
 
-Aynalı/dönük blok yerleştirme noktası ve gerçek grip kabulü: [ADR 0833](../adr/0833-block-insertion-anchor-constraints.md), [Python/MCP kullanımı](block-anchor-constraints-python.md). İlk seçilen sabit nesnenin geçici hold altında gereksiz raporlanması [ADR 0834](../adr/0834-permanent-diagnosis-after-temporary-holds.md) ile düzeltildi; geçici tutuş başarılı hareketi seçer, teşhis kalıcı bağları gösterir.
+Aynalı/dönük blok yerleştirme noktası ve gerçek grip kabulü: [ADR 0833](../adr/kisit-parametre.md), [Python/MCP kullanımı](block-anchor-constraints-python.md). İlk seçilen sabit nesnenin geçici hold altında gereksiz raporlanması [ADR 0834](../adr/kisit-parametre.md) ile düzeltildi; geçici tutuş başarılı hareketi seçer, teşhis kalıcı bağları gösterir.
 
-Elips yayı uç grip hedefi, çözülmüş önizleme ve büyük koordinatta saklanan uç/izleyen nokta kabulü: [ADR 0835](../adr/0835-elliptical-endpoint-grip-targets.md). Tam elips eksen grip'leri bu kabulün kapsamında değildir.
+Elips yayı uç grip hedefi, çözülmüş önizleme ve büyük koordinatta saklanan uç/izleyen nokta kabulü: [ADR 0835](../adr/kisit-parametre.md). Tam elips eksen grip'leri bu kabulün kapsamında değildir.
 
-Sahne kısıt etiketlerinin panel sınırına sığması, pencereyle ortak birimler ve çizim oturumuna bağlı önbellek: [ADR 0836](../adr/0836-constraint-label-viewport-and-units.md).
+Sahne kısıt etiketlerinin panel sınırına sığması, pencereyle ortak birimler ve çizim oturumuna bağlı önbellek: [ADR 0836](../adr/kisit-parametre.md).
 
-Çoklu çizgi/alan dairesel kenarı, altı bağla büyük koordinat ve UI/Python/MCP/dosya/Undo kabulü: [ADR 0837](../adr/0837-variable-circular-path-edge-constraints.md). Saklanan f64 temsilde sahte çelişkiyi tolerans büyütmeden doğrulama: [ADR 0838](../adr/0838-stored-constraint-roundtrip-certificate.md).
+Çoklu çizgi/alan dairesel kenarı, altı bağla büyük koordinat ve UI/Python/MCP/dosya/Undo kabulü: [ADR 0837](../adr/kisit-parametre.md). Saklanan f64 temsilde sahte çelişkiyi tolerans büyütmeden doğrulama: [ADR 0838](../adr/kisit-parametre.md).
 
-Sabit yay uçlarında imkânsız yarıçap/çap için birimli kiriş ve alt sınır açıklaması: [ADR 0839](../adr/0839-actionable-fixed-arc-radius-refusals.md). Uçlardan biri serbestse kirişin kısalmasına izin verilir.
+Sabit yay uçlarında imkânsız yarıçap/çap için birimli kiriş ve alt sınır açıklaması: [ADR 0839](../adr/kisit-parametre.md). Uçlardan biri serbestse kirişin kısalmasına izin verilir.
 
-Boyut cebiri, yeni/değişen ifadelerin atomik denetimi ve eski pi'nin sessizce yeniden yorumlanmadan denetlenmesi: [ADR 0840](../adr/0840-parameter-dimensions-without-legacy-reinterpretation.md), [Python/MCP birim rehberi](parameter-units-python.md). Gerçek GUI'de altı bağlı mm çizimde yanlış tür reddi, karekök ifadesiyle 2500→3000 mm, tek Undo, dar pencere, açık pi onarımı ve yeniden açma doğrulandı; UI/Python dosyaları tam aynı.
+Boyut cebiri, yeni/değişen ifadelerin atomik denetimi ve eski pi'nin sessizce yeniden yorumlanmadan denetlenmesi: [ADR 0840](../adr/kisit-parametre.md), [Python/MCP birim rehberi](parameter-units-python.md). Gerçek GUI'de altı bağlı mm çizimde yanlış tür reddi, karekök ifadesiyle 2500→3000 mm, tek Undo, dar pencere, açık pi onarımı ve yeniden açma doğrulandı; UI/Python dosyaları tam aynı.
 
-Tam elipsin sıfır olmayan dikişini eksen tutamaçlarında ve eksen sırası değişiminde koruma; gerçek büyük koordinat GUI/Python dosya eşitliği, tek Undo ve yeniden açma kabulü: [ADR 0841](../adr/0841-full-ellipse-seam-through-axis-grips.md). Bu düzeltme kalıcı bağımsız eksen başvurusu eklemez.
+Tam elipsin sıfır olmayan dikişini eksen tutamaçlarında ve eksen sırası değişiminde koruma; gerçek büyük koordinat GUI/Python dosya eşitliği, tek Undo ve yeniden açma kabulü: [ADR 0841](../adr/kisit-parametre.md). Bu düzeltme kalıcı bağımsız eksen başvurusu eklemez.
 
-Tam elipste açık kaynak eksen hedefi, serbest diğer yarıçapın uyumu, eksen sırası değişimi, gerçek GUI/Python dosya eşitliği ve kalıcı Fix çatışmasında atomik ret: [ADR 0842](../adr/0842-explicit-full-ellipse-axis-grip-targets.md), [Python/MCP](ellipse-axis-grips-python.md). Geçici hedef kalıcı teşhisin serbestlik sayısını değiştirmez.
+Tam elipste açık kaynak eksen hedefi, serbest diğer yarıçapın uyumu, eksen sırası değişimi, gerçek GUI/Python dosya eşitliği ve kalıcı Fix çatışmasında atomik ret: [ADR 0842](../adr/kisit-parametre.md), [Python/MCP](ellipse-axis-grips-python.md). Geçici hedef kalıcı teşhisin serbestlik sayısını değiştirmez.

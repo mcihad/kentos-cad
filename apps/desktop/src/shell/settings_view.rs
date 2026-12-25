@@ -16,7 +16,6 @@ use kentos_commands::{ResolvedSetting, SettingErrorCode, SettingScope, same_valu
 use kentos_ui::label;
 use kentos_ui::style;
 use kentos_ui::widget::number::Unit;
-use kentos_ui::widget::select::{Choice, Select};
 use kentos_ui::widget::{Banner, Segmented};
 
 use crate::app::{App, Message};
@@ -46,11 +45,10 @@ pub(crate) static ROWS: &[CommandRow] = &[
 ];
 
 /// The settings the window shows, in its order.
-pub const KEYS: [&str; 72] = [
+pub const KEYS: [&str; 60] = [
     "drafting.ortho",
     "drafting.polar",
     "drafting.polarIncrement",
-    "drafting.drawZ",
     "drafting.snapAperture",
     "drafting.pickAperture",
     "drafting.cursorInput",
@@ -60,7 +58,6 @@ pub const KEYS: [&str; 72] = [
     "drafting.contextualTabs",
     "drafting.rightClickEnter",
     "drafting.pythonEcho",
-    "drafting.formOnCreate",
     "drafting.snap",
     "snap.endpoint",
     "snap.midpoint",
@@ -93,8 +90,6 @@ pub const KEYS: [&str; 72] = [
     "graphics.fills",
     "graphics.areaEdges",
     "graphics.originAxes",
-    "graphics.pointLabels",
-    "graphics.pointCodes",
     "graphics.transparency",
     "graphics.highlightColor",
     "graphics.highlightWidth",
@@ -109,14 +104,6 @@ pub const KEYS: [&str; 72] = [
     "appearance.shadows",
     "appearance.startScreen",
     "appearance.openHealthCheck",
-    "display.geographic",
-    "newProjects.srid",
-    "newProjects.workspace",
-    "newProjects.drawingUnit",
-    "newProjects.drawingFont",
-    "newProjects.startScale",
-    "newProjects.startEast",
-    "newProjects.startNorth",
     // The user's keys and names (settings_keys.rs, docs/adr/9308).
     kentos_commands::SHORTCUTS_SETTING,
     kentos_commands::ALIASES_SETTING,
@@ -450,54 +437,6 @@ impl App {
         if let Some(error) = &self.settings.write_error {
             self.warn(format!("Ayarlar dosyaya yazılamadı ({error}); bu oturumda geçerli. Klasörün yazma iznini denetleyin."));
         }
-        // New projects' defaults leave the open project as it is: said (the web's, CLAUDE.md §4.4).
-        let taken = changes
-            .iter()
-            .filter(|(key, _)| !refused.iter().any(|(r, _)| r == key));
-        let defaults: Vec<String> = taken
-            .filter_map(|(key, value)| match *key {
-                "newProjects.srid" => value
-                    .as_u64()
-                    .and_then(|srid| u32::try_from(srid).ok())
-                    .and_then(crate::crs::system)
-                    .map(|c| {
-                        format!(
-                            "Yeni projeler {} ile oluşturulacak. Açık projenin sistemi değişmedi.",
-                            crate::crs::title(c)
-                        )
-                    }),
-                "newProjects.workspace" => serde_json::from_value::<kentos_commands::Workspace>(
-                    value.clone(),
-                )
-                .ok()
-                .map(|w| {
-                    format!(
-                        "Yeni projeler “{}” türüyle önerilecek. Açık projenin türü değişmedi.",
-                        crate::catalog::mode_of(Some(w))
-                    )
-                }),
-                "newProjects.drawingUnit" => serde_json::from_value::<kentos_commands::DrawingUnit>(
-                    value.clone(),
-                )
-                .ok()
-                .map(|u| {
-                    let name = match u {
-                        kentos_commands::DrawingUnit::Mm => "milimetre",
-                        kentos_commands::DrawingUnit::Cm => "santimetre",
-                        kentos_commands::DrawingUnit::M => "metre",
-                        kentos_commands::DrawingUnit::In => "inç",
-                        kentos_commands::DrawingUnit::Ft => "ayak",
-                    };
-                    format!(
-                        "Yeni yerel CAD projeleri {name} biriminde başlayacak. Açık projenin birimi değişmedi."
-                    )
-                }),
-                _ => None,
-            })
-            .collect();
-        for line in defaults {
-            self.output(line);
-        }
         if refused.is_empty() {
             self.say(
                 kentos_interaction::Level::Success,
@@ -632,55 +571,6 @@ impl fmt::Display for Pick {
 }
 
 /// A setting's choices as a segmented control, the draft's value selected.
-/// A setting with many choices as a list (the drawing typefaces).
-pub(crate) fn listed(key: &'static str, current: &Value) -> Element<'static, Message> {
-    let descriptor = schema().get(key);
-    let mut choices: Vec<kentos_commands::SettingChoice> =
-        descriptor.map(|d| d.choices.clone()).unwrap_or_default();
-    // A typeface's list: KentOS's own faces, then the fonts folders' families (docs/adr/9313), the value's too.
-    if descriptor.is_some_and(|d| d.font) {
-        let current = current
-            .as_str()
-            .and_then(kentos_commands::DrawingFont::from_name);
-        choices.extend(
-            kentos_native_application::font_folders::choices(current)
-                .into_iter()
-                .filter(|f| f.family().is_some())
-                .map(|f| kentos_commands::SettingChoice {
-                    value: Value::from(f.id()),
-                    label: f.label().into(),
-                }),
-        );
-    }
-    let selected = choices.iter().position(|c| same_value(&c.value, current));
-    let labels = choices.iter().map(|c| Choice::new(c.label.clone()));
-    let values: Vec<Value> = choices.iter().map(|c| c.value.clone()).collect();
-    Select::new(labels, selected, move |i| {
-        Message::Settings(Edit::Value(
-            key,
-            values.get(i).cloned().unwrap_or(Value::Null),
-        ))
-    })
-    .searchable(false)
-    .into()
-}
-
-/// The coordinate system new projects are offered with: the registry's list.
-pub(crate) fn crs_choice(srid: u32) -> Element<'static, Message> {
-    let systems = crate::crs::systems();
-    let labels = systems
-        .iter()
-        .map(|s| Choice::new(crate::crs::title(s)).detail(crate::crs::datum_label(&s.datum)));
-    let selected = systems.iter().position(|s| s.srid == srid);
-    Select::new(labels, selected, move |i| {
-        Message::Settings(Edit::Value(
-            "newProjects.srid",
-            Value::from(systems.get(i).map_or(5256, |s| s.srid)),
-        ))
-    })
-    .into()
-}
-
 pub(crate) fn choices(key: &'static str, current: &Value) -> Element<'static, Message> {
     let count = schema().get(key).map_or(0, |d| d.choices.len());
     let picks = (0..count).map(move |index| Pick { key, index });
@@ -805,7 +695,6 @@ mod tests {
         let names = [
             (Section::Appearance, "gorunum"),
             (Section::Snap, "kenetleme"),
-            (Section::NewProjects, "yeni-projeler"),
             (Section::Engine, "cizim-motoru"),
             (Section::Shortcuts, "kisayollar"),
             (Section::Ai, "yapay-zeka"),
@@ -888,7 +777,7 @@ mod tests {
             &mut app,
             Edit::Value("drafting.snapAperture", Value::from(19)),
         );
-        edit(&mut app, Edit::Section(Section::NewProjects));
+        edit(&mut app, Edit::Section(Section::Snap));
         edit(&mut app, Edit::OpenProject);
         assert_eq!(
             app.dialog,
@@ -907,50 +796,6 @@ mod tests {
         );
         let _ = app.update(Message::DialogClosed);
         assert_eq!(app.dialog, None);
-
-        // The other way: Uygulama ayarları on Yeni projeler over Proje ayarları.
-        let _ = app.run("file.settings");
-        let _ = app.update(Message::Project(Box::new(ProjectEvent::Settings(
-            crate::project::settings::Event::OpenApp,
-        ))));
-        assert_eq!(
-            app.dialog,
-            Some(Dialog::Own(crate::dialogs::Shown(&SETTINGS)))
-        );
-        assert_eq!(
-            app.settings_draft.as_ref().map(|d| d.section),
-            Some(Section::NewProjects)
-        );
-        let _ = app.update(Message::DialogClosed);
-        assert_eq!(
-            app.dialog,
-            Some(Dialog::Own(crate::dialogs::Shown(&crate::project::PROJECT))),
-            "Proje ayarları again"
-        );
-    }
-
-    /// New projects' defaults: saving says the open project stays as it is.
-    #[test]
-    fn saving_new_projects_defaults_says_the_open_project_stays() {
-        let (mut app, _) = App::boot(None);
-        let _ = app.run("tools.options");
-        edit(&mut app, Edit::Value("newProjects.srid", Value::from(5254)));
-        edit(
-            &mut app,
-            Edit::Value("newProjects.workspace", Value::from("cad")),
-        );
-        edit(&mut app, Edit::Save);
-        let said: Vec<&str> = app.log.lines().map(|l| l.text.as_str()).collect();
-        assert!(
-            said.iter().any(|t| t.starts_with("Yeni projeler ")
-                && t.ends_with("(EPSG:5254) ile oluşturulacak. Açık projenin sistemi değişmedi.")),
-            "{said:?}"
-        );
-        assert!(
-            said.contains(&"Yeni projeler “CAD” türüyle önerilecek. Açık projenin türü değişmedi."),
-            "{said:?}"
-        );
-        assert_eq!(said.last(), Some(&"Uygulama ayarları kaydedildi."));
     }
 
     /// A settings file the removed web app wrote: the values the desktop has are taken, the look

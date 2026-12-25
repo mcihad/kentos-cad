@@ -11,7 +11,6 @@ use kentos_sheet::model::Axis;
 use kentos_sheet::ops::{
     AlignEdge, AlignTo, DistributeMode, Op, ReorderTo, SetFlag, SizeDimension,
 };
-use kentos_sheet::profile::ToolState;
 use kentos_sheet_ui::save_template::SaveMessage;
 use kentos_sheet_ui::variables::VariablesMessage;
 use kentos_sheet_ui::{ExportKind, InspectorTab, Message as Sheet, Tool};
@@ -59,7 +58,6 @@ pub(crate) const COMMANDS: &[&str] = &[
     "sheet.order.back",
     "sheet.group",
     "sheet.ungroup",
-    "sheet.atlas",
     "sheet.renameItem",
     "sheet.duplicateItems",
     "sheet.deleteItems",
@@ -223,8 +221,6 @@ impl App {
             "sheet.order.back" => Sheet::Order(ReorderTo::Back),
             "sheet.group" => Sheet::Group,
             "sheet.ungroup" => Sheet::Ungroup,
-            // Ekle › Atlas: the atlas's window.
-            "sheet.atlas" => Sheet::Atlas,
             // F2: the one chosen item's name is typed in the item tree.
             "sheet.renameItem" => Sheet::StartRenameItem(self.sheets.selection().first()?.clone()),
             "sheet.duplicateItems" => Sheet::Duplicate,
@@ -360,28 +356,7 @@ impl App {
             "sheet.ungroup" => (!chosen.iter().any(|i| matches!(i.kind, ItemKind::Group(_))))
                 .then(|| "Önce bir grup seçin.".to_owned()),
             "sheet.renameItem" => (chosen.len() != 1).then(|| "Tek bir öğe seçin.".to_owned()),
-            "sheet.atlas" => self.atlas_why(),
             _ => None,
-        }
-    }
-
-    /// Why Atlas is off in this project's sheets: the designer's profile hides it or shows it off, with its reason.
-    fn atlas_why(&self) -> Option<String> {
-        let tool = self
-            .sheets
-            .profile()
-            .groups
-            .iter()
-            .flat_map(|g| g.tools.iter())
-            .find(|t| t.id == "atlas");
-        match tool {
-            None => Some("Bu proje türünün paftalarında atlas yok.".to_owned()),
-            Some(t) if t.state != ToolState::Enabled => Some(
-                t.reason
-                    .clone()
-                    .unwrap_or_else(|| "Bu projede atlas kullanılamaz.".to_owned()),
-            ),
-            Some(_) => None,
         }
     }
 

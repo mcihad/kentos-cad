@@ -1,22 +1,18 @@
-//! The agents' common catalog (plan/eklenti.md ADIM 21 › Üretim, PY-AI-01: "eklenti/araç/form/ortam keşfi, yetenekler,
+//! The agents' common catalog (PY-AI-01: "eklenti/araç/form/ortam keşfi, yetenekler,
 //! şemalar, bağımlılıklar, örnekler ve hata kodları ortak katalogda"; docs/adr/8057 §109). `catalog.search` finds,
-//! beside the commands, İşlemler's tools, the installed extensions and what they bring (rules, panels, forms,
-//! expression functions …) and the answers' codes, each with what to call next; `catalog.describe` describes an
+//! beside the commands, the installed extensions and what they bring (rules, panels …) and the answers' codes, each
+//! with what to call next; `catalog.describe` describes an
 //! extension (its capabilities asked and given, the Python it needs and whether that is ready, its parts) and a code
-//! (what it means, whether calling again may help). An agent asked for "tampon" or "çekme mesafesi" called three tools
-//! to learn what there was; an error's code had no meaning to look up.
-
-use std::collections::BTreeMap;
+//! (what it means, whether calling again may help). An error's code had no meaning to look up.
 
 use serde_json::{Value, json};
 
-use super::{Host, first_sentence, lower, processing_tools_with, text};
+use super::{Host, lower, text};
 use crate::HeadlessError;
 
 /// What a search may find besides commands.
 #[derive(Clone, Copy, Debug, Default)]
 pub(super) struct Kinds {
-    pub tools: bool,
     pub extensions: bool,
     pub codes: bool,
     /// Asked by name (`kinds`), not by default: what is missing is said.
@@ -24,7 +20,7 @@ pub(super) struct Kinds {
 }
 
 impl Kinds {
-    /// `kinds` as given (`command`, `tool`, `extension`, `code`); without it tools and extensions, and codes when a
+    /// `kinds` as given (`command`, `extension`, `code`); without it extensions, and codes when a
     /// word is written as one (`plan_changed`). Whether commands are searched too.
     pub(super) fn of(args: &Value, words: &[String]) -> (bool, Kinds) {
         let Some(list) = args.get("kinds").and_then(Value::as_array) else {
@@ -32,7 +28,6 @@ impl Kinds {
             return (
                 true,
                 Kinds {
-                    tools: true,
                     extensions: true,
                     codes,
                     asked: false,
@@ -43,7 +38,6 @@ impl Kinds {
         (
             has("command"),
             Kinds {
-                tools: has("tool"),
                 extensions: has("extension"),
                 codes: has("code"),
                 asked: true,
@@ -75,9 +69,6 @@ pub(super) fn others(
 ) -> (Vec<Value>, usize, Vec<String>) {
     let mut found: Vec<Found> = Vec::new();
     let mut notes = Vec::new();
-    if kinds.tools {
-        found.extend(tools(host, words));
-    }
     if kinds.extensions {
         match host.request("extensions", &json!({})) {
             Ok(answer) => found.extend(extensions(&answer, words)),
@@ -92,9 +83,6 @@ pub(super) fn others(
     if kinds.codes {
         found.extend(codes(words));
     }
-    // A tool an extension brings is found once, as a tool.
-    let mut seen = std::collections::BTreeSet::new();
-    found.retain(|f| seen.insert(f.value["id"].as_str().unwrap_or_default().to_owned()));
     found.sort_by(|a, b| {
         b.held
             .cmp(&a.held)
@@ -109,39 +97,6 @@ pub(super) fn others(
         .map(|f| f.value)
         .collect();
     (list, total, notes)
-}
-
-/// İşlemler's tools holding a word (each word asked of `cad.processing.tools`, its id, name, keywords and aliases).
-fn tools(host: &mut dyn Host, words: &[String]) -> Vec<Found> {
-    if host.not_offered("cad.processing.tools").is_some() {
-        return Vec::new();
-    }
-    let mut by_id: BTreeMap<String, Found> = BTreeMap::new();
-    for word in words {
-        let Ok(answer) = processing_tools_with(host, json!({ "query": word })) else {
-            continue;
-        };
-        let list = answer.pointer("/output/tools").and_then(Value::as_array);
-        for tool in list.into_iter().flatten() {
-            let Some(id) = tool["id"].as_str() else {
-                continue;
-            };
-            let entry = by_id.entry(id.to_owned()).or_insert_with(|| Found {
-                held: 0,
-                order: 0,
-                value: json!({
-                    "kind": "tool",
-                    "id": id,
-                    "title": tool["label"],
-                    "summary": first_sentence(tool["description"].as_str().unwrap_or_default()),
-                    "extension": tool.pointer("/extension/extension"),
-                    "next": "processing.describe",
-                }),
-            });
-            entry.held += 1;
-        }
-    }
-    by_id.into_values().collect()
 }
 
 /// The installed extensions and their parts holding a word, from the host's `extensions` answer.
@@ -165,7 +120,7 @@ fn extensions(answer: &Value, words: &[String]) -> Vec<Found> {
         if n > 0 {
             out.push(Found {
                 held: n,
-                order: 1,
+                order: 0,
                 value: json!({
                     "kind": "extension",
                     "id": id,
@@ -186,7 +141,7 @@ fn extensions(answer: &Value, words: &[String]) -> Vec<Found> {
             if n > 0 {
                 out.push(Found {
                     held: n,
-                    order: 2,
+                    order: 1,
                     value: json!({
                         "kind": part["kind"],
                         "id": part["id"],
@@ -210,7 +165,7 @@ fn codes(words: &[String]) -> Vec<Found> {
             let n = held(c.code, words) + held(&lower(c.meaning), words);
             (exact || n > 0).then(|| Found {
                 held: if exact { words.len() + 1 } else { n },
-                order: 3,
+                order: 2,
                 value: json!({
                     "kind": "code",
                     "id": c.code,

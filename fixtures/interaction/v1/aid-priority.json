@@ -2,7 +2,7 @@
  "format": "kentos.interaction-trace",
  "version": 1,
  "id": "aid-priority",
- "title": "Yardımların önceliği: Çoklu çizgi'de Shift basılıyken Orto geçici açılır (imleç kımıldamadan), bırakınca kalkar; F8 Orto'yu açar, aracın noktaları durur, Shift onu geçici kapatır; Kutupsal açıkken Orto önce gelir, Orto kapanınca kutupsal ışına iner; yazılan semt kutupsalın önüne geçer, Esc kilidi kaldırır; Enter yazar",
+ "title": "Yardımların önceliği: Çoklu çizgi'de Shift basılıyken Orto geçici açılır (imleç kımıldamadan), bırakınca kalkar; F8 Orto'yu açar, aracın noktaları durur, Shift onu geçici kapatır; Kutupsal açıkken Orto önce gelir, Orto kapanınca kutupsal ışına iner; yazılan açı kutupsalın önüne geçer, Esc kilidi kaldırır; Enter yazar",
  "source": "Masaüstünün kentos_interaction::points'u (Aid, constrain_ruled), app.rs'in Shift ve yardım geçişleri, aids.rs; ADR 0268",
  "covers": [
   "CAD-INPUT-04"
@@ -135,14 +135,14 @@
    }
   },
   {
-   "text": "<100"
+   "text": "<0"
   },
   {
    "key": "Enter",
-   "note": "Yazılan semt (CBS, grad: doğu) kutupsal izlemenin önüne geçer.",
+   "note": "Yazılan açı (0: doğu) kutupsal izlemenin önüne geçer.",
    "expect": {
     "locks": [
-     "Semt 100.0000 g"
+     "Açı 0.0000 g"
     ]
    }
   },

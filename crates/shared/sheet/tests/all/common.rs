@@ -24,6 +24,20 @@ pub fn fixtures() -> PathBuf {
     root().join("fixtures/sheet/v1")
 }
 
+/// A user's atlas sheet of an older version: a map that turned to each object of a layer.
+pub fn atlas_template() -> kentos_sheet::template::Template {
+    kentos_sheet::template::read_template(include_str!("../data/atlas-sheet.json"))
+        .expect("the atlas template")
+}
+
+/// The book the golden PDF is of: a parcel's sheet of an older version (its template is no longer shipped), with a
+/// table of a layer's objects, a map and a north arrow, at [`CENTER`].
+pub fn parcel_book() -> SheetBook {
+    let path = fixtures().join("pdf/ifraz-book.json");
+    kentos_sheet::validate::read_book(&std::fs::read_to_string(path).expect("the book"))
+        .expect("an older book reads")
+}
+
 /// Whether the golden files are rewritten (`KENTOS_WRITE_SHEET=1`).
 pub fn writing() -> bool {
     std::env::var("KENTOS_WRITE_SHEET").is_ok_and(|v| v == "1")
@@ -140,7 +154,6 @@ pub fn legend_entries() -> Vec<LegendEntryInput> {
             group: Some("Arazi kullanımı".to_owned()),
             symbol: patch(c),
             in_map: true,
-            in_atlas: true,
         })
         .collect();
     out.push(LegendEntryInput {
@@ -151,7 +164,6 @@ pub fn legend_entries() -> Vec<LegendEntryInput> {
             stroke: Stroke::solid("#1f1f1f", 250),
         }),
         in_map: true,
-        in_atlas: true,
     });
     out.push(LegendEntryInput {
         layer: "bina".into(),
@@ -159,7 +171,6 @@ pub fn legend_entries() -> Vec<LegendEntryInput> {
         group: Some("Kadastro".into()),
         symbol: patch("#9a9a9a"),
         in_map: true,
-        in_atlas: true,
     });
     out.push(LegendEntryInput {
         layer: "yol".into(),
@@ -167,7 +178,6 @@ pub fn legend_entries() -> Vec<LegendEntryInput> {
         group: Some("Ulaşım".into()),
         symbol: patch("#ffffff"),
         in_map: true,
-        in_atlas: true,
     });
     out.push(LegendEntryInput {
         layer: "nirengi".into(),
@@ -180,7 +190,6 @@ pub fn legend_entries() -> Vec<LegendEntryInput> {
             stroke: Some(Stroke::solid("#1f1f1f", 200)),
         }),
         in_map: true,
-        in_atlas: true,
     });
     out
 }
@@ -221,7 +230,6 @@ pub fn parcels() -> Vec<FeatureInput> {
             area: Some(*area),
             length: None,
             in_map: true,
-            in_atlas: true,
         })
         .collect()
 }

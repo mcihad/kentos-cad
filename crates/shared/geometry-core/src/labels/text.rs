@@ -28,8 +28,7 @@ pub fn lines(text: &str) -> Vec<String> {
         .collect()
 }
 
-/// The text cut into lines of at most `stack.chars` letters (Maplex's
-/// stacking, QGIS's “Wrap lines to”): a line ends after a stacking letter,
+/// The text cut into lines of at most `stack.chars` letters: a line ends after a stacking letter,
 /// greedily, as late as the length allows; a space it ends at is dropped,
 /// any other stacking letter stays at its end; a piece longer than the
 /// length is a line of its own. The text's own line breaks stay.

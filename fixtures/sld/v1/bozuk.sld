@@ -1,1 +1,0 @@
-<StyledLayerDescriptor><NamedLayer>

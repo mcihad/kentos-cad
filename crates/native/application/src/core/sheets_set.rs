@@ -1,4 +1,4 @@
-//! `cad.sheets.set` v1 (docs/adr/0347 §1; plan/cad.md `CAD-ARCH-43`): the project's sheet book as a drawing set — the
+//! `cad.sheets.set` v1 (docs/adr/0347 §1): the project's sheet book as a drawing set — the
 //! sheets by series from their names' numbers, each map frame's ground (the sheet core's fixed view, `fixed_corners`) and
 //! the view marks pointing at it — and, given objects, the frames their change affects: an object's box meeting the frame's
 //! ground box (`shows`), a view mark among them pointing at it (`marked`), a frame whose ground is not known (`unknown`).
@@ -461,11 +461,6 @@ fn dependencies(
             .collect::<Vec<_>>()
     };
 
-    // The building's sections and elevations are architecture's to draw again (docs/adr/8054 §11): a build without
-    // it lists none, as it has no command that makes or refreshes one.
-    #[cfg(not(feature = "mod-arch"))]
-    let mut out: Vec<SheetDependency> = Vec::new();
-    #[cfg(feature = "mod-arch")]
     let mut out = architecture_views(doc, &fingerprint, &where_shown, &placements);
     if let Some(block) = doc.block(JOINERY_LIST_ID) {
         let current = doc.joinery_list_block();
@@ -488,7 +483,6 @@ fn dependencies(
 }
 
 /// The building's sections and elevations a sheet may show, each with how it stands against the model.
-#[cfg(feature = "mod-arch")]
 fn architecture_views(
     doc: &Document,
     fingerprint: &dyn Fn(&[Entity]) -> String,

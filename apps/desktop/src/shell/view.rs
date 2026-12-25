@@ -100,11 +100,8 @@ impl App {
                     self.doc_tabs_view(),
                     self.drawing_area(),
                     // Blok düzenleyici's bar in the tabs' place while it is open (block_editor.rs).
-                    self.block_editor_bar().unwrap_or_else(|| {
-                        // A CBS project's drawing is its Harita (docs/adr/9185).
-                        let model = kentos_sheet_ui::status::model_name(Some(self.work_mode()));
-                        self.sheets.tabs_named(model).map(Message::Sheet)
-                    }),
+                    self.block_editor_bar()
+                        .unwrap_or_else(|| { self.sheets.tabs().map(Message::Sheet) }),
                     self.bottom()
                 ],
                 ribbon_shade()
@@ -252,8 +249,7 @@ fn with_family(
     )
 }
 
-/// Whether a command is a choice among several (work mode, symbol size,
-/// Çakışma's modes): its row is a radio that keeps its icon (the web's
+/// Whether a command is a choice among several (the theme, the symbols' size): its row is a radio that keeps its icon (the web's
 /// `menuRowLook`, DESIGN.md §7.2).
 fn is_choice(id: &str) -> bool {
     (id.starts_with("view.theme.") && id != "view.theme.toggle")
@@ -266,8 +262,6 @@ fn is_choice(id: &str) -> bool {
             "view.annotationSize.",
             "view.lineWeightSize.",
             "view.lineWeightScale.",
-            "workspace.",
-            "draft.overlap.",
         ]
         .iter()
         .any(|p| id.starts_with(p))
@@ -433,15 +427,13 @@ pub(crate) fn checklist_of(
 }
 
 /// The status bar's drafting aids, as the web's (`StatusBar.ts`).
-pub const STATUS_AIDS: [(&str, &str); 11] = [
+pub const STATUS_AIDS: [(&str, &str); 9] = [
     ("draft.snap", "Kenet"),
     ("draft.grid", "Izgara"),
     ("draft.ortho", "Orto"),
     ("draft.rightAngle", "Dik açı"),
     ("draft.polar", "Kutupsal"),
     ("draft.tracking", "İzleme"),
-    ("draft.topology", "Topoloji"),
-    ("draft.overlap", "Çakışma"),
     ("edit.selectFilter", "Süzgeç"),
     // Otomatik seçim (docs/adr/0622 §5): off, a click selects the active layer's objects alone.
     ("edit.autoSelect", "Oto. seçim"),
@@ -449,16 +441,15 @@ pub const STATUS_AIDS: [(&str, &str); 11] = [
 ];
 
 /// The status bar's narrow-window steps: the engine's
-/// name, the coordinate system, the screen scale, the cloud cells' words,
-/// the mode's name, the aids' padding. The second system's values share
+/// name, the coordinate system, the zoning's and the level's words, the aids' padding, the aids in one menu. The second system's values share
 /// the message's room.
-const STATUS_STEPS: u8 = 7;
+const STATUS_STEPS: u8 = 8;
 
 /// A launcher's message: another tab, or a command the desktop runs.
 pub(crate) fn launch(launcher: &Launcher) -> Option<Message> {
     match &launcher.target {
         LauncherTarget::Tab(tab) => catalog()
-            .every_tab()
+            .tabs()
             .any(|t| t.id == *tab)
             .then_some(Message::RibbonTab(tab)),
         LauncherTarget::Command(id) => catalog().get(id).and_then(enabled),
@@ -490,18 +481,11 @@ impl App {
             return Vec::new();
         }
         all_line_commands(self.classic_names())
-            .filter(|(id, _)| self.offers(id))
             // The user's own names too (keymap.rs, docs/adr/9308).
-            .map(|(id, line)| crate::keymap::user_line(id, self.module_line(id, line)))
+            .map(|(id, line)| {
+                crate::keymap::user_line(id, crate::module_names::names().line(id, line))
+            })
             .collect()
-    }
-
-    /// A row of the command line's list with this program's own names (module_names.rs, docs/adr/8002).
-    fn module_line(&self, id: &'static str, line: LineCommand<'static>) -> LineCommand<'static> {
-        match self.module_names() {
-            Some(names) => names.line(id, line),
-            None => line,
-        }
     }
 }
 
@@ -679,7 +663,7 @@ fn fullscreen_view(on: bool) -> Element<'static, Message> {
 /// Yardım at the end of the tab row: the menu bar's
 /// Yardım menu from the inventory (Komut ara, Klavye kısayolları, the
 /// program's Hakkında), `program` its name (KentOS CAD, KentOS Mimari …).
-fn help_button(items: Menu<Message>, program: &'static str) -> Element<'static, Message> {
+fn help_button(items: Menu<Message>) -> Element<'static, Message> {
     let menu = MenuButton::new(
         container(kentos_ui::icon::icon(crate::icons::from_web(Some("help"))).size(16.0))
             .padding([4, 5]),
@@ -687,7 +671,7 @@ fn help_button(items: Menu<Message>, program: &'static str) -> Element<'static, 
     );
     kentos_ui::widget::tip(
         menu,
-        Tip::new("Yardım").body(format!("Klavye kısayolları ve {program} hakkında.")),
+        Tip::new("Yardım").body("Klavye kısayolları ve KentOS Mimari hakkında."),
         iced::widget::tooltip::Position::Bottom,
     )
 }
@@ -714,11 +698,9 @@ pub fn hex_color(text: &str) -> Color {
     Color::from_rgb8(0x9a, 0xa0, 0xa6)
 }
 
-/// A module program's own ribbon tab: kept in sight on a narrow strip (docs/adr/8005), and the one a new project opens
-/// on (docs/adr/8007). KentOS Mimari's Mimari.
-pub(crate) fn program_tab(module: kentos_launch::Module) -> Option<&'static str> {
-    crate::module_profile::profile(module).program_tab()
-}
+/// The program's own ribbon tab, Mimari: kept in sight on a narrow strip (docs/adr/8005), and the one a new project
+/// opens on (docs/adr/8007).
+pub(crate) const PROGRAM_TAB: &str = "arch";
 
 #[path = "view/ribbon.rs"]
 pub(crate) mod ribbon;
@@ -730,7 +712,7 @@ mod area;
 mod status;
 
 impl App {
-    /// Application identity and details of the current drawing and connection.
+    /// Application identity and details of the current drawing.
     pub(crate) fn about_view(&self) -> Element<'_, Message> {
         let crs = self.document.as_ref().map_or_else(
             || "Açık çizim yok".to_owned(),
@@ -756,18 +738,13 @@ impl App {
             )
             .row("Çizim motoru", label::body("GPU destekli 2B çizim"))
             .row("Koordinat sistemi", label::body(crs));
-        // Keep the selected module's own name and description.
-        let about = self.program.map_or(
-            "Harita, kadastro ve imar için CAD/CBS masaüstü uygulaması.",
-            kentos_launch::Module::note,
-        );
-        kentos_ui::widget::Dialog::new(self.program_title())
+        kentos_ui::widget::Dialog::new(crate::program::TITLE)
             .push(kentos_ui::widget::brand_logo(260.0))
-            .push(label::body(about))
+            .push(label::body(crate::program::NOTE))
             .push(label::strong("Uygulama bilgileri"))
             .push(rows)
-            .push(label::strong("Çizim, veri ve otomasyon"))
-            .push(label::body("Ölçülü CAD çizimleri, CBS verileri ve pafta üretimi. Python API ve MCP bağlantısıyla komutları betiklerden veya yapay zekâ araçlarından kullanın."))
+            .push(label::strong("Çizim ve otomasyon"))
+            .push(label::body("Duvardan paftaya ölçülü mimari çizim; DWG, DXF ve NCZ dosyaları. Python API ve MCP bağlantısıyla komutları betiklerden veya yapay zekâ araçlarından kullanın."))
             .push(label::caption("Model ölçüleri, çizim birimi ve pafta ölçeği ayrı tutulur. Proje bilgilerini ve birim ayarlarını Proje ayarları bölümünde inceleyebilirsiniz."))
             .action(
             button(text("Kapat"))

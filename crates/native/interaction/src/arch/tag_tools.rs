@@ -1,4 +1,4 @@
-//! Etiket, Hepsini etiketle and Çizelge (docs/adr/0344 §5, plan/cad.md `CAD-ARCH-20`–`22`). The tools say what was
+//! Etiket, Hepsini etiketle and Çizelge (docs/adr/0344 §5). The tools say what was
 //! clicked and chosen; `cad.tags.create` and `cad.schedules.create` compute and write, one undo step each, and their plan
 //! is the preview.
 //!

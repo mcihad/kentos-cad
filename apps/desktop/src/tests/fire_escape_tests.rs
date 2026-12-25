@@ -2,7 +2,6 @@
 //! routes — an office storey's distances, people, exits and corridor; a tall dwelling building's walks inside a flat
 //! and from its door, and its stairs; the sprinkler system's longer distances.
 
-use kentos_launch::Module;
 use serde_json::{Value, json};
 
 use crate::app::{App, Message};
@@ -24,13 +23,10 @@ pub(crate) fn run(app: &mut App, name: &str, input: Value) -> Value {
 }
 
 pub(crate) fn blank() -> App {
-    let (mut app, _) = App::start_in(
-        Some(Module::Architecture),
-        None,
+    let (mut app, _) = App::start_with(None,
         Settings::memory(),
         Recovery::off(),
     );
-    app.hand_over = |m, _| Ok(m.program().to_owned());
     let task = app.update(Message::Run("file.new"));
     drive(&mut app, task);
     app

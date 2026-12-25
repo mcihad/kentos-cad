@@ -6,7 +6,7 @@
 //! far Konumdan adres looks. A locator is an index the shared core builds
 //! from the drawing each time it is asked (`kentos_geocode::locator`), never
 //! a copy of the objects. Here are the kinds, the limits and the rules a
-//! file, a command and the server check alike.
+//! file and a command check alike.
 
 use serde::{Deserialize, Serialize};
 
@@ -165,7 +165,7 @@ fn optional_problem(name: &Option<String>, what: &str) -> Option<String> {
 }
 
 impl AddressLocator {
-    /// What is wrong with the locator, in the words a file, a command and the server say it; none when it holds.
+    /// What is wrong with the locator, in the words a file and a command say it; none when it holds.
     pub fn problem(&self) -> Option<String> {
         if !address_locator_id_holds(&self.id) {
             return Some(format!(
@@ -325,14 +325,6 @@ pub fn sanitized_address_locators(locators: Vec<AddressLocator>) -> Vec<AddressL
     kept
 }
 
-/// The id a new locator takes: the first free `adres-N`.
-pub fn next_address_locator_id(locators: &[AddressLocator]) -> String {
-    (1..)
-        .map(|n| format!("adres-{n}"))
-        .find(|id| !locators.iter().any(|o| o.id == *id))
-        .unwrap_or_else(|| "adres".to_owned())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -375,7 +367,6 @@ mod tests {
         assert_eq!(l.problem(), None);
         assert_eq!(l.layers(), vec!["kapi", "yol", "mahalle"]);
         assert_eq!(address_locators_problem(std::slice::from_ref(&l)), None);
-        assert_eq!(next_address_locator_id(&[l]), "adres-2");
     }
 
     #[test]

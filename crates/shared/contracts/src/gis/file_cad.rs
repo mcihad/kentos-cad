@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 pub const FILE_IMPORT_DWG: &str = "file.import.dwg";
 pub const FILE_IMPORT_DWG_VERSION: u32 = 1;
-/// An NCZ drawing taken in by the same rules as a DXF (docs/adr/0138; plan/bakim.md BK-101): its input and output
+/// An NCZ drawing taken in by the same rules as a DXF (docs/adr/0138): its input and output
 /// are the DXF's, the options a DXF has and an NCZ does not (unit, scale reference, blocks, closed polylines)
 /// refused.
 pub const FILE_IMPORT_NCZ: &str = "file.import.ncz";

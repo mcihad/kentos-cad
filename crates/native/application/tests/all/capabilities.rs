@@ -7,7 +7,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
-// Parts of this file in their own files (plan/bakim.md BK-40), at their old paths.
+// Parts of this file in their own files, at their old paths.
 #[path = "capabilities/unreached.rs"]
 mod unreached;
 use unreached::*;
@@ -267,7 +267,6 @@ const FORMS: &[(&str, &str, Form)] = &[
 ];
 
 // Its cases draw walls (docs/adr/8054 §11).
-#[cfg(feature = "mod-arch")]
 #[test]
 fn a_listed_kind_is_taken_and_another_is_refused_with_the_listed_code() {
     let kinds = one_of_each_kind();
@@ -395,13 +394,6 @@ fn a_listed_kind_is_taken_and_another_is_refused_with_the_listed_code() {
             json!({ "measure": { "kind": "radius", "of": { "uid": u, "near": { "x": 0.0, "y": 0.0 } } },
                     "at": { "x": 1.0e9, "y": 1.0e9 }, "layerId": "yok" })
         }),
-        // Parsel alan çizelgesi: an area is listed, another object is refused as no parcel (docs/adr/9306).
-        ("cad.parcels.report", None, |u| json!({ "uids": [u] })),
-        (
-            "cad.parcels.table",
-            None,
-            |u| json!({ "uids": [u], "at": { "x": 0.0, "y": 0.0 } }),
-        ),
         // Çoklu çizgiye çevir: a NURBS curve takes it, a polyline is refused for the edit (not its kind).
         (
             "cad.curves.edit",

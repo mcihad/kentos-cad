@@ -4,11 +4,9 @@
 //! new project and a file's statement choose from it; setting a system is
 //! not a transformation (CLAUDE.md §5).
 
-use std::f64::consts::PI;
 use std::sync::OnceLock;
 
-use kentos_contracts::Vec2;
-use kentos_geometry_core::geodesy::{Tm, tm_forward};
+use kentos_geometry_core::geodesy::Tm;
 
 /// A coordinate system of the registry.
 #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -253,23 +251,6 @@ pub fn area(srid: u32) -> Option<&'static AreaOfUse> {
     areas().iter().find(|a| a.srid == srid)
 }
 
-/// The systems a project in `project` may take as another (its second system, the map's system), grouped by datum as
-/// the registry lists them: every one but the local and its own.
-pub fn others_by_datum(project: u32) -> Vec<(&'static str, Vec<&'static System>)> {
-    let mut groups: Vec<(&'static str, Vec<&'static System>)> = Vec::new();
-    for s in systems() {
-        if s.is_local() || s.srid == project {
-            continue;
-        }
-        let datum = datum_label(&s.datum);
-        match groups.iter_mut().find(|(d, _)| *d == datum) {
-            Some((_, list)) => list.push(s),
-            None => groups.push((datum, vec![s])),
-        }
-    }
-    groups
-}
-
 /// The web's `DATUM_LABEL`.
 pub fn datum_label(datum: &str) -> &str {
     match datum {
@@ -371,61 +352,9 @@ pub fn ellipsoid(name: &str) -> Option<(f64, f64)> {
     }
 }
 
-/// A latitude and longitude (degrees) in `crs`: a geographic system's
-/// longitude and latitude, a projected one's grid point (east, north);
-/// none for the local system and where the projection cannot reach (the
-/// web's `projectLatLon`, docs/adr/0165 §3). A start view's, not a datum
-/// transformation: the degrees are taken on the system's own ellipsoid.
-pub fn project_lat_lon(crs: &System, lat: f64, lon: f64) -> Option<Vec2> {
-    if crs.is_local() {
-        return None;
-    }
-    if crs.kind == "geographic" {
-        return Some(Vec2 { x: lon, y: lat });
-    }
-    if crs.projection.as_deref() == Some("Pseudo-Mercator") {
-        let r = 6_378_137.0;
-        let x = r * (lon * PI / 180.0);
-        let y = r * kentos_num::ln(kentos_num::tan(PI / 4.0 + lat * PI / 360.0));
-        return (x.is_finite() && y.is_finite()).then_some(Vec2 { x, y });
-    }
-    let p = tm_forward(&crs.tm()?, lat, lon)?;
-    Some(Vec2 { x: p.x, y: p.y })
-}
-
-/// The TM3 zones' central meridians, west to east.
-const TM_MERIDIANS: [f64; 7] = [27.0, 30.0, 33.0, 36.0, 39.0, 42.0, 45.0];
-
-/// The TUREF TM3 zone suggested for a longitude (degrees east): the nearest
-/// central meridian, the western one on a boundary (the web's
-/// `turefZoneFor`; the registry's `zoneSuggestions` are its cases).
-pub fn turef_zone_for(lon: f64) -> Option<&'static System> {
-    let mut best = 0;
-    for (i, m) in TM_MERIDIANS.iter().enumerate() {
-        if (m - lon).abs() < (TM_MERIDIANS[best] - lon).abs() {
-            best = i;
-        }
-    }
-    system(5253 + best as u32)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn the_others_are_every_system_but_the_local_and_the_projects_own() {
-        let groups = others_by_datum(5254);
-        let names: Vec<&str> = groups.iter().map(|(d, _)| *d).collect();
-        assert_eq!(names, ["TUREF (ITRF96)", "ED50", "WGS 84"]);
-        let all: Vec<u32> = groups
-            .iter()
-            .flat_map(|(_, list)| list.iter().map(|s| s.srid))
-            .collect();
-        assert!(!all.contains(&5254) && !all.contains(&0));
-        assert_eq!(all.len(), systems().len() - 2);
-        assert!(all.contains(&2320) && all.contains(&4326));
-    }
 
     #[test]
     fn the_turkish_zones_read_their_polygons() {
@@ -510,42 +439,8 @@ mod tests {
         assert_eq!(system(0).and_then(System::transform_system), None);
     }
 
-    /// The registry's own cases (`zoneSuggestions`, written by the web from its `turefZoneFor`).
     #[test]
-    fn the_zone_suggested_is_the_webs() {
-        #[derive(serde::Deserialize)]
-        struct Case {
-            lon: f64,
-            srid: Option<u32>,
-        }
-        #[derive(serde::Deserialize)]
-        #[serde(rename_all = "camelCase")]
-        struct Registry {
-            zone_suggestions: Vec<Case>,
-        }
-        let r: Registry =
-            serde_json::from_str(include_str!("../../../../fixtures/crs/v1/registry.json"))
-                .expect("the registry reads");
-        assert!(r.zone_suggestions.len() >= 10);
-        for c in r.zone_suggestions {
-            assert_eq!(turef_zone_for(c.lon).map(|s| s.srid), c.srid, "{}", c.lon);
-        }
-    }
-
-    /// On its central meridian a TM point is at the false easting; a
-    /// geographic system keeps the degrees; the local system has no place.
-    #[test]
-    fn a_latitude_and_longitude_land_in_the_system() {
-        let tm36 = system(5256).expect("TM36");
-        assert_eq!(
-            project_lat_lon(tm36, 39.0, 36.0).map(|p| p.x),
-            Some(500_000.0)
-        );
-        assert_eq!(
-            project_lat_lon(system(4326).expect("WGS 84"), 39.0, 36.0),
-            Some(Vec2 { x: 36.0, y: 39.0 })
-        );
-        assert!(project_lat_lon(system(LOCAL_SRID).expect("local"), 39.0, 36.0).is_none());
+    fn a_projected_system_has_its_transverse_mercator() {
         assert!(system(4326).expect("WGS 84").tm().is_none());
         assert_eq!(
             system(32636).expect("UTM 36N").tm().map(|t| t.scale_factor),

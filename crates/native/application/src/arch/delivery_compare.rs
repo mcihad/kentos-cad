@@ -1,4 +1,4 @@
-//! Öncekiyle karşılaştır (docs/adr/8099 §2 K150; plan/bim-plan.md BIM-15): a delivery's package beside the package that
+//! Öncekiyle karşılaştır (docs/adr/8099 §2 K150): a delivery's package beside the package that
 //! went to the same authority before it. A package is a publication folder (`yayin.json`, docs/adr/0617) named by its
 //! manifest's SHA-256: each folder is read again and must still be the package the record names.
 //!

@@ -23,7 +23,7 @@ birincil dokümanlarından incelendi. FreeCAD tarafında kaynak kod da okundu.
 | [FreeCAD ArchWall](https://github.com/FreeCAD/FreeCAD/blob/7f643c369dee071a9fa5058c831572ec48bbdd50/src/Mod/BIM/ArchWall.py), [ArchWindow](https://github.com/FreeCAD/FreeCAD/blob/7f643c369dee071a9fa5058c831572ec48bbdd50/src/Mod/BIM/ArchWindow.py), [ArchSpace](https://github.com/FreeCAD/FreeCAD/blob/7f643c369dee071a9fa5058c831572ec48bbdd50/src/Mod/BIM/ArchSpace.py) | Kaynak çizgi/kalınlık ve üretilen şekil ayrıdır; açıklığın `Hosts`, `MoveWithHost`, delik hacmi ve ayrı yeniden hesap yolu vardır. | Kalıcı duvar/açıklık ilişkisi korunmalı; çizilmiş sembol delik/host ilişkisinin yerine geçmez. Kod okumasıdır; FreeCAD yerelde çalıştırılmadı. |
 
 CADCraft ve OpenCADStudio'nun birim, blok ve anotasyon kaynak incelemesi
-[ADR 0624](../adr/0624-cad-units-direct-open-and-property-input.md)'tedir.
+[ADR 0624](../adr/cekirdek-belge.md)'tedir.
 Bu uygulamalardaki genel CAD altyapısı, incelenmeden bir mimari BIM araç setine
 eşdeğer kabul edilmez. Yeni kaynak taramasında referanslar OpenCADStudio
 `3edb433eb44af41eb8251dd53fd3b27a66ca98a4`, CADCraft
