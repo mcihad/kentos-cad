@@ -1,3 +1,0 @@
-# pnpm workspace: the cloud portal is its one package; the Rust side is the Cargo workspace.
-packages:
-  - apps/portal

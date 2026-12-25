@@ -33,13 +33,10 @@ SRC = ROOT / "apps" / "desktop" / "src"
 # The modules that are packages of their own (docs/adr/9199): each its source folder.
 PACKAGES = {
     "arch": ROOT / "apps" / "desktop-arch" / "src",
-    "cbs": ROOT / "apps" / "desktop-cbs" / "src",
-    "map": ROOT / "apps" / "desktop-map" / "src",
-    "road": ROOT / "apps" / "desktop-road" / "src",
 }
 BASELINE = Path(__file__).resolve().parent / "module_deps.baseline.json"
 
-MODULES = ("cbs", "arch", "map", "road")
+MODULES = ("arch",)
 # The core's folders: the shell, the CAD core and the GIS core every module shares (docs/adr/9199 §4.12).
 CORE = ("shell", "cad", "gis")
 FOLDERS = CORE + MODULES

@@ -31,8 +31,7 @@ fn module_of(args: &[OsString]) -> Option<Module> {
 fn register(module: Module) {
     match module {
         Module::Architecture => kentos_desktop_arch::register(),
-        Module::Gis => kentos_desktop_cbs::register(),
-        Module::Map => kentos_desktop_map::register(),
-        Module::Road => kentos_desktop_road::register(),
+        // Their packages are gone; the names leave the shared definition with the core's own parts of them.
+        Module::Gis | Module::Map | Module::Road => {}
     }
 }

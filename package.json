@@ -5,14 +5,8 @@
   "type": "module",
   "scripts": {
     "rust:test": "cargo test && cargo clippy --all-targets -- -D warnings && node scripts/arch/deps.mjs && python3 scripts/dev/source_size.py",
-    "rust:test:desktop": "RUST_MIN_STACK=67108864 cargo test -p kentos-ui -p kentos-ui-showcase -p kentos-render-wgpu -p kentos-sheet-ui -p kentos-desktop -p kentos-desktop-arch -p kentos-desktop-cbs -p kentos-desktop-map -p kentos-desktop-road -p kentos-cad -p kentos-launcher && cargo clippy -p kentos-ui -p kentos-ui-showcase -p kentos-render-wgpu -p kentos-sheet-ui -p kentos-desktop -p kentos-desktop-arch -p kentos-desktop-cbs -p kentos-desktop-map -p kentos-desktop-road -p kentos-cad -p kentos-launcher --all-targets -- -D warnings",
+    "rust:test:desktop": "RUST_MIN_STACK=67108864 cargo test -p kentos-ui -p kentos-ui-showcase -p kentos-render-wgpu -p kentos-sheet-ui -p kentos-desktop -p kentos-desktop-arch -p kentos-cad && cargo clippy -p kentos-ui -p kentos-ui-showcase -p kentos-render-wgpu -p kentos-sheet-ui -p kentos-desktop -p kentos-desktop-arch -p kentos-cad --all-targets -- -D warnings",
     "arch:deps": "node scripts/arch/deps.mjs",
-    "py:test": "sh scripts/python/test.sh",
-    "portal": "pnpm -C apps/portal dev",
-    "portal:build": "pnpm -C apps/portal build",
-    "portal:test": "pnpm -C apps/portal test",
-    "api": "cargo run -q -p kentos-api --bin kentosd -- serve",
-    "kentosd": "cargo run -q -p kentos-api --bin kentosd --",
-    "db:setup": "cargo run -q -p kentos-api --bin kentosd -- db-setup && cargo run -q -p kentos-api --bin kentosd -- migrate && cargo run -q -p kentos-api --bin kentosd -- dev-seed"
+    "py:test": "sh scripts/python/test.sh"
   }
 }

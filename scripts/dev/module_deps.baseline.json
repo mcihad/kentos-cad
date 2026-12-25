@@ -120,10 +120,7 @@
       "shell/windows/mod.rs",
       "shell/works/sources.rs"
     ],
-    "shell->cbs": [],
     "shell->arch": [],
-    "shell->map": [],
-    "shell->road": [],
     "cad->gis": [
       "cad/block_attributes.rs",
       "cad/block_editor/review.rs",
@@ -156,10 +153,7 @@
       "cad/vertices/mod.rs",
       "cad/vertices/view.rs"
     ],
-    "cad->cbs": [],
     "cad->arch": [],
-    "cad->map": [],
-    "cad->road": [],
     "gis->cad": [
       "gis/address/providers.rs",
       "gis/calc/convert.rs",
@@ -214,22 +208,7 @@
       "gis/source_trouble.rs",
       "gis/topology/mod.rs"
     ],
-    "gis->cbs": [],
-    "gis->arch": [],
-    "gis->map": [],
-    "gis->road": [],
-    "cbs->arch": [],
-    "cbs->map": [],
-    "cbs->road": [],
-    "arch->cbs": [],
-    "arch->map": [],
-    "arch->road": [],
-    "map->cbs": [],
-    "map->arch": [],
-    "map->road": [],
-    "road->cbs": [],
-    "road->arch": [],
-    "road->map": []
+    "gis->arch": []
   },
   "branches": {
     "shell": 7,

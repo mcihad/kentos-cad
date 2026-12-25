@@ -101,12 +101,8 @@ members = [
     # What KentOS Launcher and the programs it starts share (docs/adr/0800, 0801).
     "crates/native/launch",
     # Server-only libraries: PostgreSQL/PostGIS and the use cases.
-    "crates/server/postgres",
-    "crates/server/application",
     # Executables.
-    "apps/api",
     # The process that runs an İşlemler tool for a server job (docs/adr/0559 §3).
-    "apps/jobrun",
     # kentos, the command line for authors and agents: `kentos kek inspect|pack` (plan/eklenti.md ADIM 16).
     "apps/cli",
     # KentOS İmza, the e-signature (docs/adr/9002): error taxonomy, the model and its wire types, signed requests,
@@ -130,12 +126,8 @@ members = [
     "apps/ui-showcase",
     "apps/desktop",
     "apps/desktop-arch",
-    "apps/desktop-cbs",
-    "apps/desktop-map",
-    "apps/desktop-road",
     "apps/kentos-cad",
     # KentOS Launcher (docs/adr/0800): KentOS's programs and others from their manifests, in one window.
-    "apps/launcher",
     # The desktop's own wgpu drawing pipeline (docs/adr/0019); desktop-only like the above.
     "crates/render/scene3d",
     "crates/render/wgpu",
@@ -191,10 +183,6 @@ default-members = [
     "crates/native/style",
     "crates/native/style-library",
     "crates/native/launch",
-    "crates/server/postgres",
-    "crates/server/application",
-    "apps/api",
-    "apps/jobrun",
     "apps/cli",
     "crates/imza/core",
     "crates/imza/domain",
@@ -391,9 +379,6 @@ codegen-units = 4
 # config profile comes before the manifest's; the environment variable for a package's setting does not override it,
 # docs/adr/8055 §3).
 [profile.release.package.kentos-cad]
-strip = "symbols"
-
-[profile.release.package.kentos-launcher]
 strip = "symbols"
 
 # Apple's blocks (wgpu-hal 27's Metal backend, through `metal`, under iced 0.14): the crates.io release of block 0.1.6
