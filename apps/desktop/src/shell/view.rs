@@ -635,9 +635,7 @@ fn crs_button(title: String, name: String, named: bool) -> Element<'static, Mess
             .on_press(Message::Run("crs.set"))
             .padding([4, 8])
             .style(style::button::flat),
-        Tip::new("Koordinat sistemi").body(format!(
-            "{title}. Değiştirmek için tıklayın; ikinci sistem sağ tık menüsünde."
-        )),
+        Tip::new("Koordinat sistemi").body(format!("{title}. Değiştirmek için tıklayın.")),
         iced::widget::tooltip::Position::Bottom,
     )
 }

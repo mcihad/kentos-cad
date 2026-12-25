@@ -237,13 +237,6 @@ def cases():
                 "steps": [step("execute", {"autoSelect": False}, done(["autoSelect"]), {**FLAGS, "settings": {"autoSelect": False}}),
                           step("execute", {"autoSelect": False}, done([]), {"settings": {"autoSelect": False}}),
                           step("execute", {"autoSelect": True}, done(["autoSelect"]), {"settings": {"autoSelect": True}})]})
-    # Veri katmanlarının düzenleme grubu: the project's choice, written even when it is the default;
-    # an unknown one is refused by the input's own shape.
-    out.append({"name": "Düzenleme grubu: aynı kaynaktakiler, hepsi, her katman ayrı; proje ayarıdır",
-                "steps": [step("execute", {"editGrouping": "source"}, done(["editGrouping"]), {**FLAGS, "settings": {"editGrouping": "source"}}),
-                          step("execute", {"editGrouping": "source"}, done([]), {"settings": {"editGrouping": "source"}}),
-                          step("execute", {"editGrouping": "all"}, done(["editGrouping"]), {"settings": {"editGrouping": "all"}}),
-                          step("execute", {"editGrouping": "layer"}, done(["editGrouping"]), {"settings": {"editGrouping": "layer"}})]})
     out.append({"name": "Basamaklar ve birimler",
                 "steps": [step("execute", {"lengthDecimals": 2, "areaDecimals": 4, "areaUnit": "donum", "angleUnit": "deg", "drawingFont": "arimo"},
                                done(["lengthDecimals", "areaDecimals", "areaUnit", "angleUnit", "drawingFont"]),
@@ -280,9 +273,6 @@ def cases():
                 "setup": setup(srid=0, secondSrid=None, drawingUnit="in", lengthStyle="architectural"),
                 "steps": [step("execute", {"srid": 5256}, done(["srid", "drawingUnit", "lengthStyle"]),
                                {**FLAGS, "settings": {"srid": 5256, "drawingUnit": None, "lengthStyle": None}})]})
-    out.append({"name": "İkinci sistem: başka bir sistem; 0 kaldırır",
-                "steps": [step("execute", {"secondSrid": 2321}, done(["secondSrid"]), {**FLAGS, "settings": {"secondSrid": 2321}}),
-                          step("execute", {"secondSrid": 0}, done(["secondSrid"]), {"settings": {"secondSrid": None}, "revision": "changed"})]})
     texts, locked = followers(500)
     out.append({"name": "Çizim ölçeği: eski genel yükseklikteki yazılar yenisini tek adımda alır; elle verilen ve kilitli katmandaki kalır",
                 "steps": [step("execute", {"plotScale": 500}, done(["plotScale"], len(texts), locked),
@@ -304,13 +294,7 @@ def cases():
     out.append(nan)
     assert 9999 not in REGISTRY and 2321 in REGISTRY and 5255 in REGISTRY
     out.append(refused("kayıtta olmayan sistem", {"srid": 9999}, "unknown_srid",
-                       "EPSG:9999 koordinat sistemleri kaydında yok. Kayıttaki bir sistemin kodunu verin ya da Proje ayarları'nda sistemi tanımlayın.", "srid"))
-    out.append(refused("kayıtta olmayan ikinci sistem", {"secondSrid": 31700}, "unknown_srid",
-                       "EPSG:31700 koordinat sistemleri kaydında yok. Kayıttaki bir sistemin kodunu verin ya da Proje ayarları'nda sistemi tanımlayın.", "secondSrid"))
-    out.append(refused("yerel projeye ikinci sistem", {"srid": 0, "secondSrid": 4326}, "second_needs_system",
-                       "Koordinat sistemi olmayan yerel projenin ikinci sistemi olmaz; önce projeye bir sistem atayın.", "secondSrid"))
-    out.append(refused("ikinci sistem projenin kendisi", {"secondSrid": 5256}, "second_is_own",
-                       "EPSG:5256 projenin kendi sistemi; ikinci sistem başka bir sistem olmalı.", "secondSrid"))
+                       "EPSG:9999 koordinat sistemleri kaydında yok. Kayıttaki bir sistemin kodunu verin.", "srid"))
     out.append(refused("sistemi olan projede mm", {"drawingUnit": "mm"}, "unit_needs_local",
                        "Koordinat sistemi olan projenin birimi metredir; mm, cm, inç ya da ayak yalnız sistemsiz yerel projede seçilir.", "drawingUnit"))
     out.append(refused("sistemi olan projede inç", {"drawingUnit": "in"}, "unit_needs_local",

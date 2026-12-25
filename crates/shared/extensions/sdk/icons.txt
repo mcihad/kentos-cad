@@ -126,8 +126,6 @@ clock
 close
 close-area
 cloud
-cloud-upload
-cogo-check
 color
 color-legend
 color-mode-color
@@ -136,7 +134,6 @@ color-mode-mono
 color-plan-off
 color-plan-unit
 color-plan-usage
-color-relief
 column
 columns
 compare
@@ -167,8 +164,6 @@ contingents
 continue
 contours
 conversion
-coordinate-label
-coordinate-vertices
 coping
 copy
 copy-base
@@ -176,7 +171,6 @@ copy-to-layer
 covering
 crs
 crs-query
-crs-second
 crs-transform
 curtain-wall
 curve-edit
@@ -253,14 +247,12 @@ export-atlas
 export-csv
 export-csv-table
 export-dxf
-export-gis
 export-kpafta
 export-ods
 export-pdf
 export-png
 export-svg
 export-xlsx
-export-xyz
 expression
 extend
 extend-fence
@@ -445,7 +437,6 @@ join
 join-views
 joinery-list
 keyboard
-kriging
 launcher
 layer-add
 layer-annotation
@@ -470,7 +461,6 @@ layer-order
 layer-out
 layer-point
 layer-purge
-layer-rules
 layer-state-save
 layer-states
 layer-style
@@ -540,10 +530,6 @@ measure
 measure-angle
 mirror
 mirror-vertical
-mode-cad
-mode-disaster
-mode-gis
-mode-plan3d
 model-new
 model-underlay
 module-add-members
@@ -585,9 +571,6 @@ opening-side-right
 opening-types
 ortho
 overlap
-overlap-allow
-overlap-layer
-overlap-layers
 overview
 package-review
 pan
@@ -596,7 +579,6 @@ panel-right
 parallel
 parcel
 parcel-area
-parcel-report
 parking-table
 parts-join
 parts-split
@@ -791,8 +773,6 @@ sheet-zoom-page
 sheet-zoom-real
 shelter-table
 shortest-line
-sign-in
-sign-out
 simplify
 site-ground
 site-parcel
@@ -840,17 +820,13 @@ split-length
 spot
 stair
 stair-curved
-stakeout
 standards-apply
 standards-check
 star
 star-on
-station-offset
 step-envelope
 stretch
 style-impact
-style-load
-style-save
 styles
 subdivide
 subdivide-parts
@@ -858,18 +834,6 @@ subtypes
 success
 sun
 sun-shadow
-surface-add-point
-surface-flip-edge
-surface-paste
-surface-remove-triangle
-surface-set-height
-survey-forward
-survey-polar
-survey-resection
-survey-stakeout
-survey-traverse
-symbol-assign
-symbol-clear
 symbol-line
 symbol-marker
 symbol-place
@@ -919,8 +883,6 @@ template-from-selection
 template-new
 templates
 terminal
-terrain-new
-terrain-surface
 text
 text-align-baseline-center
 text-align-baseline-left
@@ -995,8 +957,6 @@ view-detail
 view-elevation
 view-fills
 view-next
-view-point-codes
-view-point-labels
 view-previous
 view-refs
 view-section

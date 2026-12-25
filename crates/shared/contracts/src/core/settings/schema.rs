@@ -430,7 +430,7 @@ fn settings() -> Vec<SettingDescriptor> {
             "appearance.drawingBackground",
             "mode",
             &[
-                ("mode", "Türe göre"),
+                ("mode", "Kendiliğinden"),
                 ("theme", "Temaya uy"),
                 ("slate", "Arduvaz"),
                 ("black", "Siyah"),
@@ -440,7 +440,7 @@ fn settings() -> Vec<SettingDescriptor> {
         .hosts(&[Desktop])
         .text(
             "Çizim zemini",
-            "Çizim alanının zemini, arayüzün temasından bağımsız: projenin türüne göre (CAD'de arduvaz, CBS'de tema), temaya uyar, arduvaz, siyah ya da kâğıt.",
+            "Çizim alanının zemini, arayüzün temasından bağımsız: kendiliğinden (açık temada arduvaz, koyu temada temanın zemini), temaya uyar, arduvaz, siyah ya da kâğıt.",
         ),
         choice(
             "appearance.crosshair",
@@ -537,7 +537,7 @@ fn settings() -> Vec<SettingDescriptor> {
         .hosts(&[Desktop])
         .text(
             "Semboller",
-            "Çizim ölçeğinde: basılı paftadaki boyları, harita ile büyür ve küçülür. Ekranda sabit: her yakınlıkta aynı boy.",
+            "Çizim ölçeğinde: basılı paftadaki boyları, çizimle büyür ve küçülür. Ekranda sabit: her yakınlıkta aynı boy.",
         ),
         boolean("graphics.lineWeights", true)
             .hosts(&[Desktop])

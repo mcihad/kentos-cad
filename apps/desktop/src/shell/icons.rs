@@ -40,28 +40,27 @@ fn closest(name: &str) -> Icon {
         "zoomExtents" => Icon::ZoomExtents,
         "zoomIn" | "zoomWindow" => Icon::ZoomIn,
         "zoomOut" => Icon::ZoomOut,
-        "zoomSelection" | "stakeout" | "surveyStakeout" => Icon::Target,
+        "zoomSelection" => Icon::Target,
         "deselect" => Icon::ClearSelection,
         "selectAll" => Icon::SelectAll,
         "invertSelection" => Icon::InvertSelection,
-        "selectExpression" | "search" => Icon::Search,
+        "search" => Icon::Search,
         "eye" => Icon::Eye,
         "fullscreen" => Icon::Maximize,
         "moon" | "sun" => Icon::Contrast,
-        "grid" | "toolbox" => Icon::Grid,
+        "grid" => Icon::Grid,
         "snap" => Icon::Magnet,
-        "ortho" | "polar" | "tracking" | "surveyPolar" | "surveyForward" | "surveyResection"
-        | "surveyTraverse" => Icon::Crosshair,
+        "ortho" | "polar" | "tracking" => Icon::Crosshair,
         "panelBottom" => Icon::ViewRows,
         "panelRight" | "dock" => Icon::ViewColumns,
         "ribbon" => Icon::Tabs,
         "chevronUp" => Icon::ChevronUp,
         // Files and project
-        "fileNew" | "modelNew" => Icon::DocumentNew,
+        "fileNew" => Icon::DocumentNew,
         "fileOpen" | "folder" | "folderAdd" => Icon::Open,
         "save" => Icon::Save,
         "saveAs" => Icon::SaveAs,
-        "export" | "cloudUpload" => Icon::Export,
+        "export" => Icon::Export,
         "import" => Icon::Import,
         "print" | "sheet" => Icon::Print,
         "history" => Icon::Clock,
@@ -75,26 +74,27 @@ fn closest(name: &str) -> Icon {
         | "trim" | "break" => Icon::Line,
         "polyline" | "spline" | "join" | "toPolyline" | "offset" | "vertex" => Icon::Polyline,
         "polygon" | "area" | "areaUnion" | "areaIntersect" | "areaSubtract" | "areaSplit"
-        | "partsJoin" | "partsSplit" | "boundary" | "toArea" | "parcel" | "subdivide" | "hatch"
-        | "revcloud" => Icon::Polygon,
+        | "partsJoin" | "partsSplit" | "boundary" | "toArea" | "parcel" | "hatch" | "revcloud" => {
+            Icon::Polygon
+        }
         "rectangle" | "rectangle3" | "regularPolygon" | "array" | "arrayPolar" | "align" => {
             Icon::Rectangle
         }
         "circle" | "arc" | "ellipse" | "donut" | "fillet" | "chamfer" => Icon::Circle,
-        "point" | "spot" | "divide" | "numberVertices" => Icon::Point,
+        "point" | "spot" | "divide" => Icon::Point,
         "text" | "penTool" | "edit" => Icon::Type,
-        "dimension" | "measure" | "edgeLengths" | "scale" | "stretch" | "rotate" | "mirror"
-        | "explode" => Icon::Ruler,
+        "dimension" | "measure" | "scale" | "stretch" | "rotate" | "mirror" | "explode" => {
+            Icon::Ruler
+        }
         // Layers, style, data
         "layers" | "layerAdd" | "layerStyle" => Icon::Layers,
-        "styles" | "symbolAssign" | "symbolClear" | "lineWeight" => Icon::Drop,
+        "styles" | "lineWeight" => Icon::Drop,
         "legend" => Icon::Legend,
-        "table" | "parcelReport" => Icon::Table,
-        "fieldCalc" | "processing" => Icon::Hash,
+        "table" => Icon::Table,
+        "processing" => Icon::Hash,
         "contours" | "profile" | "slope" | "volume" => Icon::Cube,
-        "crs" | "crsQuery" | "crsTransform" | "crsSecond" | "cloud" | "server" | "signIn"
-        | "signOut" => Icon::Globe,
-        "projectType" | "modeCad" | "modeGis" | "modePlan3d" | "modeDisaster" => Icon::Layout,
+        "crs" | "crsQuery" | "crsTransform" | "cloud" | "server" => Icon::Globe,
+        "projectType" => Icon::Layout,
         // Help and settings
         "info" => Icon::Info,
         "keyboard" | "terminal" => Icon::Terminal,
@@ -226,9 +226,9 @@ mod screens {
         "regularPolygon",
         "snapCentroid",
         "rotate",
-        "polygonToLine",
-        "concaveHull",
-        "boundingGeometry",
+        "wall",
+        "door",
+        "stair",
         "circle",
         "move",
         "extend",

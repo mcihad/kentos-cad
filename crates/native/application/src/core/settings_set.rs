@@ -190,10 +190,7 @@ fn registered(srid: u32) -> bool {
 fn check_input(doc: &Document, input: &SettingsSet) -> Result<(), Stop> {
     let given = input.name.is_some()
         || input.srid.is_some()
-        || input.second_srid.is_some()
-        || input.map_srid.is_some()
         || input.auto_select.is_some()
-        || input.edit_grouping.is_some()
         || input.drawing_unit.is_some()
         || input.length_style.is_some()
         || input.length_decimals.is_some()
@@ -248,20 +245,14 @@ fn check_input(doc: &Document, input: &SettingsSet) -> Result<(), Stop> {
             "plotScale",
         ));
     }
-    for (value, path) in [
-        (input.srid, "srid"),
-        (input.second_srid, "secondSrid"),
-        (input.map_srid, "mapSrid"),
-    ] {
-        if let Some(srid) = value.filter(|s| !registered(*s)) {
-            return Err(fail(
-                codes::UNKNOWN_SRID,
-                format!(
-                    "EPSG:{srid} koordinat sistemleri kaydında yok. Kayıttaki bir sistemin kodunu verin ya da Proje ayarları'nda sistemi tanımlayın."
-                ),
-                path,
-            ));
-        }
+    if let Some(srid) = input.srid.filter(|s| !registered(*s)) {
+        return Err(fail(
+            codes::UNKNOWN_SRID,
+            format!(
+                "EPSG:{srid} koordinat sistemleri kaydında yok. Kayıttaki bir sistemin kodunu verin."
+            ),
+            "srid",
+        ));
     }
     if let Some((path, why)) = input.arch.as_ref().and_then(|a| a.problem()) {
         return Err(fail(codes::INVALID_ARCH, why, &format!("arch.{path}")));
@@ -403,44 +394,6 @@ fn next_settings(doc: &Document, input: &SettingsSet) -> Result<ProjectSettings,
     // Otomatik seçim (docs/adr/0622 §5): the project's choice, written even when it is the type's own.
     if let Some(on) = input.auto_select {
         s.auto_select = Some(on);
-    }
-    // The data layers' edit grouping: the project's choice, written even when it is the default.
-    if let Some(g) = input.edit_grouping {
-        s.edit_grouping = Some(g);
-    }
-    if let Some(map) = input.map_srid {
-        // The map's system is a view of the project's: none of the project's own, none for a
-        // project without a registry system.
-        s.map_srid = (map != 0 && map != s.srid).then_some(map);
-        if s.map_srid.is_some() && (s.srid == 0 || !s.has_system()) {
-            return Err(fail(
-                codes::SECOND_NEEDS_SYSTEM,
-                "Koordinat sistemi kayıttan olmayan projenin harita sistemi olmaz; önce projeye kayıttaki bir sistemi atayın."
-                    .into(),
-                "mapSrid",
-            ));
-        }
-    }
-    if let Some(second) = input.second_srid {
-        s.second_srid = (second != 0).then_some(second);
-        s.second_custom_crs = None;
-        if second != 0 && !s.has_system() {
-            return Err(fail(
-                codes::SECOND_NEEDS_SYSTEM,
-                "Koordinat sistemi olmayan yerel projenin ikinci sistemi olmaz; önce projeye bir sistem atayın."
-                    .into(),
-                "secondSrid",
-            ));
-        }
-        if second != 0 && second == s.srid {
-            return Err(fail(
-                codes::SECOND_IS_OWN,
-                format!(
-                    "EPSG:{second} projenin kendi sistemi; ikinci sistem başka bir sistem olmalı."
-                ),
-                "secondSrid",
-            ));
-        }
     }
     if let Some(unit) = input.drawing_unit {
         if unit != DrawingUnit::M && s.has_system() {
@@ -772,7 +725,6 @@ fn write(doc: &mut Document, input: &SettingsSet, next: ProjectSettings) -> Sett
     );
     key(before.map_srid != after.map_srid, "mapSrid");
     key(before.auto_select != after.auto_select, "autoSelect");
-    key(before.edit_grouping != after.edit_grouping, "editGrouping");
     key(before.drawing_unit != after.drawing_unit, "drawingUnit");
     key(before.length_style != after.length_style, "lengthStyle");
     key(

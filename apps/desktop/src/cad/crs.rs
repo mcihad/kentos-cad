@@ -408,7 +408,7 @@ impl CrsQuestion {
                     "dilim dönüşümü".to_owned()
                 };
                 notes.push(Note::Warn(format!(
-                    "Koordinatlar dönüştürülemez. Proje {project_name} (EPSG:{project}) sisteminde. {} koordinatlarını almak için {what} gerekir; bu dosya türü içe aktarılırken çevrilmez (GeoJSON, Shapefile ve KML çevrilebilir) ve koordinatlar sessizce dönüştürülmez, bu yüzden içe aktarma kapalı. Dosya aslında projenin sistemindeyse onu seçin; proje de bu sistemdeyse projenin sistemini Proje ayarları → Koordinat sistemi'nden atayın.",
+                    "Koordinatlar dönüştürülemez. Proje {project_name} (EPSG:{project}) sisteminde. {} koordinatlarını almak için {what} gerekir; bu dosya türü içe aktarılırken çevrilmez ve koordinatlar sessizce dönüştürülmez, bu yüzden içe aktarma kapalı. Dosya aslında projenin sistemindeyse onu seçin; proje de bu sistemdeyse projenin sistemini Proje ayarları → Koordinat sistemi'nden atayın.",
                     source.name
                 )));
             }

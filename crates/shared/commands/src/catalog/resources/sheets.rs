@@ -30,8 +30,8 @@ pub(super) fn cad_settings_set() -> CommandDescriptor {
                 output: Some(json!({ "changed": ["srid", "drawingUnit", "plotScale"], "followed": 0, "locked": 0, "revision": "3" })),
             },
             CommandExample {
-                title: "TUREF / TM33 ata, WGS 84'ü ikinci sistem yap".into(),
-                input: json!({ "srid": 5256, "secondSrid": 4326 }),
+                title: "TUREF / TM33 koordinat sistemini ata".into(),
+                input: json!({ "srid": 5256 }),
                 output: None,
             },
         ],

@@ -62,6 +62,15 @@ impl AnnotationKind {
         }
     }
 
+    /// The kinds a tool writes with, in the settings' order; the rest are an older file's.
+    pub const WRITTEN: [AnnotationKind; 5] = [
+        AnnotationKind::Text,
+        AnnotationKind::Leader,
+        AnnotationKind::Dimension,
+        AnnotationKind::Table,
+        AnnotationKind::Measure,
+    ];
+
     /// The kind of this key; none for any other.
     pub fn from_key(key: &str) -> Option<AnnotationKind> {
         AnnotationKind::ALL.into_iter().find(|k| k.key() == key)
@@ -76,7 +85,7 @@ impl AnnotationKind {
             AnnotationKind::Table => "Tablo",
             AnnotationKind::Coordinate => "Koordinat yazısı",
             AnnotationKind::Station => "Km yazısı",
-            AnnotationKind::Measure => "Kenar ve köşe yazıları",
+            AnnotationKind::Measure => "Nokta adı",
         }
     }
 

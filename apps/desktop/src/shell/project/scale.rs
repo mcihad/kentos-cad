@@ -30,9 +30,8 @@ fn note(kind: AnnotationKind) -> &'static str {
         AnnotationKind::Leader => "Kılavuzun notu ve oku",
         AnnotationKind::Dimension => "Bütün ölçüler ve Hızlı ölçü; Standart ölçü stili",
         AnnotationKind::Table => "Tablo ekle",
-        AnnotationKind::Coordinate => "Koordinat yaz ve çizelgesi",
-        AnnotationKind::Station => "Km yaz",
-        AnnotationKind::Measure => "İşlemler: kenar uzunlukları, köşe numaraları",
+        AnnotationKind::Measure => "Noktanın yanına yazılan ad",
+        AnnotationKind::Coordinate | AnnotationKind::Station => "",
     }
 }
 
@@ -71,7 +70,7 @@ pub(super) fn view<'a>(
     .spacing(8)
     .align_y(Center);
     let unit = format.length_unit_label();
-    let rows = AnnotationKind::ALL
+    let rows = AnnotationKind::WRITTEN
         .iter()
         .fold(Column::new().spacing(10), |c, &kind| {
             let mm = heights

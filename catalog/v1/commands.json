@@ -37607,7 +37607,7 @@
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
-        "description": "Input of `cad.settings.set` v1: the keys given change, the others stay.\nUnknown keys are refused by the schema (a user's or a device's setting,\na theme, a key of another command): they are not the project's.\n\n- `name`: the drawing's name, trimmed;\n- `srid`: the project's coordinate system, an EPSG code of the registry,\n  or 0 for a local project without one; it is assigned, the coordinates\n  stay as they are (CLAUDE.md §5). It takes the place of a defined system\n  (docs/adr/0168 §1); a system makes the drawing unit metres;\n- `secondSrid`: the second system (docs/adr/0167 §1), an EPSG code of the\n  registry other than the project's own, or 0 for none; it takes the\n  place of a defined second system;\n- `drawingUnit`: a local project's unit (docs/adr/0165 §2), mm, cm, m,\n  in or ft (docs/adr/0262 §1);\n- `lengthStyle`: `decimal`, or in an inch or foot drawing\n  `architectural`, `engineering`, `fractional` (docs/adr/0262 §2); a\n  metric unit takes the style back to decimal;\n- `lengthDecimals`, `areaDecimals`: 0 to 4;\n- `areaUnit`, `angleUnit`;\n- `plotScale`: a whole denominator from 1 to 1 000 000; the texts,\n  leaders, dimensions and tables at the old general height take the new\n  one, the scale and they in one undo step “Çizim ölçeği” (one undo gives\n  both back; docs/adr/0205 §3); none following, the scale is a setting;\n- `drawingFont`: the drawing's typeface;\n- `arch`: the project's levels and the detail its walls are drawn at\n  (docs/adr/0339 §3), whole: the given settings take the place of the\n  old ones, an empty object takes them away; with them `activeLevel` (a level's id, null for Katsız) and\n  `levelView` (`active`, `below`; `all` is no setting), the level and view the drawing opens with\n  (docs/adr/0720 §1); `cutHeight` (metres above each level's floor, 0.3–3; absent 1.10) the height its plans\n  are cut at (docs/adr/8012); `lineGroups` (`byScale`: TS 88-23's line group of the plan's scale; `own` or\n  absent: every object its own pen) how its lines are weighted (docs/adr/8013); `planNotes` the parcel's plan notes\n  the regulation's rules read over the municipality's and the national one (docs/adr/8084: `key`\n  `groundStoreyHeight` or `storeyHeight`, `value` metres over 0 and at most 20; docs/adr/8098: `buildingHeight`\n  metres over 0 and at most 1000, `storeys` a whole number from 1 to 200; docs/adr/8158: `plinthMost`,\n  `plinthLeast` the subasman's metres over ±0.00, −10 to 10, the least not above the most; docs/adr/8160:\n  `ridgeMost` metres over 0 and at most 20, `roofSlopeMost` per cent over 0 and at most 200, `eavesMost` metres 0 to\n  5; docs/adr/8162: `projectionMost` metres 0 to 5, `basementsMost` a whole number 0 to 20; `source` where the note\n  stands, one note a key); `zone` the parcel's area's use in the plan the storey heights are read by (docs/adr/8085:\n  `residential`, `residentialShops`, `mixed`, `commercial`, `other`); `structure` the building's structural system\n  (docs/adr/8094: `system` `reinforcedConcrete`, `steel`, `masonry`, `cutStoneMasonry`, `timber`, `composite`;\n  `traditional` only with `cutStoneMasonry`);\n- `heights`: what the drawing's elevations are (docs/adr/0519 §1), whole: `ellipsoidal`, or `orthometric` with\n  the vertical system (`verticalSrid`, one KentOS knows) and the geoid model (`geoid`: name, SHA-256 of its\n  file); `{\"kind\": \"unknown\"}` takes them away. Assigned: no elevation changes;\n- `coordinateEpoch`: the coordinates' epoch, a decimal year from 1900 to 2100; 0 takes it away.\n- `refraction`: the refraction coefficient k of trigonometric heights, within [−1, 1].\n- `toolLayers`: the layer each annotation tool (dimension, text, hatch) draws on, whole; an empty list takes them\n  away and the tools draw on the active layer (usage review UR-003).\n- `pens`: the project's named pens (Kalem kalınlıkları, docs/adr/9369), whole, at most 64: a name (unique whatever\n  the case, 1 to 64 characters, no white space around) and a weight on paper (0 to 100 mm, no other pen's); an\n  empty list takes them away. A pen kept by its name with another weight takes the drawing with it: the objects\n  holding its old weight as their own and the layers drawn at it take the new one, in one undo step “Kalem\n  kalınlıkları” (the weights before the change decide, so two pens may swap); an object on a locked layer keeps\n  its weight and is counted.\n- `workingElevation`: the project's working elevation (Çalışma kotu, docs/adr/9407 §4), in the drawing's unit, any\n  finite number: the Z a vertex without one takes when a command joins it with vertices that have one and is told\n  to (`mixedDimensions: work`). 0 is the default and takes it away. No object changes.\n- `standardDocs`: the entire ordered list of versioned drawing-standard\n  documents retained by the project; an empty list removes all bindings.\n  An ordered, byte-identical subset may remove unsupported existing\n  documents for recovery; new or changed documents are validated.\n  This changes the association only and does not apply the standards.\n\nSettings are an edit of the project, no undo step (docs/adr/0049).\n\nRefusals (`CommandError.code`), checked in this order: `nothing_to_set`\n(no key), `empty_name`, `invalid_decimals`\n(`lengthDecimals`, then `areaDecimals`), `invalid_scale`, `unknown_srid`\n(`srid`, then `secondSrid`: not 0 and not in the registry), `invalid_arch`\n(two levels of one id or name, a level's elevation or height, an `activeLevel` the levels lack, an active level or\nview without levels), `invalid_heights`, `invalid_epoch`, `invalid_refraction`, `invalid_tool_layers` (a tool twice,\na layer the drawing has not or a group), `invalid_pens` (`pens_problem`), `not_finite` (`workingElevation`); then\n`invalid_revision`, `revision_conflict` (status `conflict`);\n`second_needs_system` (a second system for a project without one),\n`second_is_own` (the second system the project's own), `unit_needs_local`\n(a unit other than metres for a project with a system),\n`style_needs_imperial` (a feet-and-inches style for a metric unit),\n`level_in_use` (a level taken away that a wall, room, room separator, column, grid, stair or ramp names, or a\nsheet's map shows: said by its name with how many of each, the objects' `uids` given; docs/adr/0720 §3),\n`heights_need_system` (ellipsoidal heights or an epoch for a project without a system).",
+        "description": "Input of `cad.settings.set` v1: the keys given change, the others stay.\nUnknown keys are refused by the schema (a user's or a device's setting,\na theme, a key of another command): they are not the project's.\n\n- `name`: the drawing's name, trimmed;\n- `srid`: the project's coordinate system, an EPSG code of the registry,\n  or 0 for a local project without one; it is assigned, the coordinates\n  stay as they are (CLAUDE.md §5). It takes the place of a defined system\n  (docs/adr/0168 §1); a system makes the drawing unit metres;\n- `secondSrid`: the second system (docs/adr/0167 §1), an EPSG code of the\n  registry other than the project's own, or 0 for none; it takes the\n  place of a defined second system;\n- `drawingUnit`: a local project's unit (docs/adr/0165 §2), mm, cm, m,\n  in or ft (docs/adr/0262 §1);\n- `lengthStyle`: `decimal`, or in an inch or foot drawing\n  `architectural`, `engineering`, `fractional` (docs/adr/0262 §2); a\n  metric unit takes the style back to decimal;\n- `lengthDecimals`, `areaDecimals`: 0 to 4;\n- `areaUnit`, `angleUnit`;\n- `plotScale`: a whole denominator from 1 to 1 000 000; the texts,\n  leaders, dimensions and tables at the old general height take the new\n  one, the scale and they in one undo step “Çizim ölçeği” (one undo gives\n  both back; docs/adr/0205 §3); none following, the scale is a setting;\n- `drawingFont`: the drawing's typeface;\n- `arch`: the project's levels and the detail its walls are drawn at\n  (docs/adr/0339 §3), whole: the given settings take the place of the\n  old ones, an empty object takes them away; with them `activeLevel` (a level's id, null for Katsız) and\n  `levelView` (`active`, `below`; `all` is no setting), the level and view the drawing opens with\n  (docs/adr/0720 §1); `cutHeight` (metres above each level's floor, 0.3–3; absent 1.10) the height its plans\n  are cut at (docs/adr/8012); `lineGroups` (`byScale`: TS 88-23's line group of the plan's scale; `own` or\n  absent: every object its own pen) how its lines are weighted (docs/adr/8013); `planNotes` the parcel's plan notes\n  the regulation's rules read over the municipality's and the national one (docs/adr/8084: `key`\n  `groundStoreyHeight` or `storeyHeight`, `value` metres over 0 and at most 20; docs/adr/8098: `buildingHeight`\n  metres over 0 and at most 1000, `storeys` a whole number from 1 to 200; docs/adr/8158: `plinthMost`,\n  `plinthLeast` the subasman's metres over ±0.00, −10 to 10, the least not above the most; docs/adr/8160:\n  `ridgeMost` metres over 0 and at most 20, `roofSlopeMost` per cent over 0 and at most 200, `eavesMost` metres 0 to\n  5; docs/adr/8162: `projectionMost` metres 0 to 5, `basementsMost` a whole number 0 to 20; `source` where the note\n  stands, one note a key); `zone` the parcel's area's use in the plan the storey heights are read by (docs/adr/8085:\n  `residential`, `residentialShops`, `mixed`, `commercial`, `other`); `structure` the building's structural system\n  (docs/adr/8094: `system` `reinforcedConcrete`, `steel`, `masonry`, `cutStoneMasonry`, `timber`, `composite`;\n  `traditional` only with `cutStoneMasonry`);\n- `heights`: what the drawing's elevations are (docs/adr/0519 §1), whole: `ellipsoidal`, or `orthometric` with\n  the vertical system (`verticalSrid`, one KentOS knows) and the geoid model (`geoid`: name, SHA-256 of its\n  file); `{\"kind\": \"unknown\"}` takes them away. Assigned: no elevation changes;\n- `coordinateEpoch`: the coordinates' epoch, a decimal year from 1900 to 2100; 0 takes it away.\n- `refraction`: the refraction coefficient k of trigonometric heights, within [−1, 1].\n- `toolLayers`: the layer each annotation tool (dimension, text, hatch) draws on, whole; an empty list takes them\n  away and the tools draw on the active layer (usage review UR-003).\n- `pens`: the project's named pens (Kalem kalınlıkları, docs/adr/9369), whole, at most 64: a name (unique whatever\n  the case, 1 to 64 characters, no white space around) and a weight on paper (0 to 100 mm, no other pen's); an\n  empty list takes them away. A pen kept by its name with another weight takes the drawing with it: the objects\n  holding its old weight as their own and the layers drawn at it take the new one, in one undo step “Kalem\n  kalınlıkları” (the weights before the change decide, so two pens may swap); an object on a locked layer keeps\n  its weight and is counted.\n- `workingElevation`: the project's working elevation (Çalışma kotu, docs/adr/9407 §4), in the drawing's unit, any\n  finite number: the Z a vertex without one takes when a command joins it with vertices that have one and is told\n  to (`mixedDimensions: work`). 0 is the default and takes it away. No object changes.\n- `standardDocs`: the entire ordered list of versioned drawing-standard\n  documents retained by the project; an empty list removes all bindings.\n  An ordered, byte-identical subset may remove unsupported existing\n  documents for recovery; new or changed documents are validated.\n  This changes the association only and does not apply the standards.\n\nSettings are an edit of the project, no undo step (docs/adr/0049).\n\nRefusals (`CommandError.code`), checked in this order: `nothing_to_set`\n(no key), `empty_name`, `invalid_decimals`\n(`lengthDecimals`, then `areaDecimals`), `invalid_scale`, `unknown_srid`\n(`srid` not 0 and not in the registry), `invalid_arch`\n(two levels of one id or name, a level's elevation or height, an `activeLevel` the levels lack, an active level or\nview without levels), `invalid_heights`, `invalid_epoch`, `invalid_refraction`, `invalid_tool_layers` (a tool twice,\na layer the drawing has not or a group), `invalid_pens` (`pens_problem`), `not_finite` (`workingElevation`); then\n`invalid_revision`, `revision_conflict` (status `conflict`);\n`unit_needs_local`\n(a unit other than metres for a project with a system),\n`style_needs_imperial` (a feet-and-inches style for a metric unit),\n`level_in_use` (a level taken away that a wall, room, room separator, column, grid, stair or ramp names, or a\nsheet's map shows: said by its name with how many of each, the objects' `uids` given; docs/adr/0720 §3),\n`heights_need_system` (ellipsoidal heights or an epoch for a project without a system).",
         "properties": {
           "angleUnit": {
             "anyOf": [
@@ -37684,17 +37684,6 @@
               }
             ]
           },
-          "editGrouping": {
-            "anyOf": [
-              {
-                "$ref": "#/$defs/EditGrouping"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "How the data layers' edit sessions go together: each layer alone, a source's layers\ntogether, or every editable layer together. No object changes."
-          },
           "expectedRevision": {
             "description": "The document revision the input was prepared against, as decimal text.",
             "pattern": "^(0|[1-9][0-9]*)$",
@@ -37733,16 +37722,6 @@
             ],
             "description": "How lengths are written (docs/adr/0262 §2): decimal, or architectural,\nengineering and fractional feet and inches in an inch or foot drawing."
           },
-          "mapSrid": {
-            "description": "The map's system; 0 takes it away (the project's own). No coordinate changes.",
-            "format": "uint32",
-            "minimum": 0,
-            "type": [
-              "integer",
-              "null"
-            ],
-            "x-unit": "epsg"
-          },
           "name": {
             "type": [
               "string",
@@ -37775,15 +37754,6 @@
               "null"
             ],
             "x-unit": "1"
-          },
-          "secondSrid": {
-            "format": "uint32",
-            "minimum": 0,
-            "type": [
-              "integer",
-              "null"
-            ],
-            "x-unit": "epsg"
           },
           "srid": {
             "format": "uint32",
@@ -37957,8 +37927,6 @@
           "invalid_scale",
           "unknown_srid",
           "invalid_arch",
-          "second_needs_system",
-          "second_is_own",
           "unit_needs_local",
           "style_needs_imperial",
           "level_in_use",
@@ -37993,9 +37961,8 @@
           }
         },
         {
-          "title": "TUREF / TM33 ata, WGS 84'ü ikinci sistem yap",
+          "title": "TUREF / TM33 koordinat sistemini ata",
           "input": {
-            "secondSrid": 4326,
             "srid": 5256
           }
         }
@@ -52196,18 +52163,6 @@
       "kind": "failed",
       "retryable": false,
       "meaning": "Bu koordinat sistemi kayıtta yok."
-    },
-    {
-      "code": "second_needs_system",
-      "kind": "failed",
-      "retryable": false,
-      "meaning": "Koordinat sistemi olmayan projeye ikinci sistem verilemez."
-    },
-    {
-      "code": "second_is_own",
-      "kind": "failed",
-      "retryable": false,
-      "meaning": "İkinci sistem projenin kendi sistemi."
     },
     {
       "code": "unit_needs_local",

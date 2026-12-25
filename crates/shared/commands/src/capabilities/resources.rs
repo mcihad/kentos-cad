@@ -273,8 +273,6 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "invalid_scale",
                 "unknown_srid",
                 "invalid_arch",
-                "second_needs_system",
-                "second_is_own",
                 "unit_needs_local",
                 "style_needs_imperial",
                 "level_in_use",

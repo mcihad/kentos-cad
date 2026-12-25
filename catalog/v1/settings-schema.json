@@ -839,7 +839,7 @@
       "choices": [
         {
           "value": "mode",
-          "label": "Türe göre"
+          "label": "Kendiliğinden"
         },
         {
           "value": "theme",
@@ -865,7 +865,7 @@
       "version": 1,
       "group": "appearance",
       "title": "Çizim zemini",
-      "description": "Çizim alanının zemini, arayüzün temasından bağımsız: projenin türüne göre (CAD'de arduvaz, CBS'de tema), temaya uyar, arduvaz, siyah ya da kâğıt.",
+      "description": "Çizim alanının zemini, arayüzün temasından bağımsız: kendiliğinden (açık temada arduvaz, koyu temada temanın zemini), temaya uyar, arduvaz, siyah ya da kâğıt.",
       "sensitive": false,
       "apply": "live"
     },
@@ -1078,7 +1078,7 @@
       "version": 1,
       "group": "graphics",
       "title": "Semboller",
-      "description": "Çizim ölçeğinde: basılı paftadaki boyları, harita ile büyür ve küçülür. Ekranda sabit: her yakınlıkta aynı boy.",
+      "description": "Çizim ölçeğinde: basılı paftadaki boyları, çizimle büyür ve küçülür. Ekranda sabit: her yakınlıkta aynı boy.",
       "sensitive": false,
       "apply": "live"
     },

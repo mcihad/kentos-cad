@@ -89,13 +89,12 @@ pub const MAX_PLOT_SCALE: f64 = 1_000_000.0;
 /// Refusals (`CommandError.code`), checked in this order: `nothing_to_set`
 /// (no key), `empty_name`, `invalid_decimals`
 /// (`lengthDecimals`, then `areaDecimals`), `invalid_scale`, `unknown_srid`
-/// (`srid`, then `secondSrid`: not 0 and not in the registry), `invalid_arch`
+/// (`srid` not 0 and not in the registry), `invalid_arch`
 /// (two levels of one id or name, a level's elevation or height, an `activeLevel` the levels lack, an active level or
 /// view without levels), `invalid_heights`, `invalid_epoch`, `invalid_refraction`, `invalid_tool_layers` (a tool twice,
 /// a layer the drawing has not or a group), `invalid_pens` (`pens_problem`), `not_finite` (`workingElevation`); then
 /// `invalid_revision`, `revision_conflict` (status `conflict`);
-/// `second_needs_system` (a second system for a project without one),
-/// `second_is_own` (the second system the project's own), `unit_needs_local`
+/// `unit_needs_local`
 /// (a unit other than metres for a project with a system),
 /// `style_needs_imperial` (a feet-and-inches style for a metric unit),
 /// `level_in_use` (a level taken away that a wall, room, room separator, column, grid, stair or ramp names, or a
@@ -114,21 +113,10 @@ pub struct SettingsSet {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "epsg")))]
     pub srid: Option<u32>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "epsg")))]
-    pub second_srid: Option<u32>,
-    /// The map's system; 0 takes it away (the project's own). No coordinate changes.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "epsg")))]
-    pub map_srid: Option<u32>,
     /// Otomatik seçim (docs/adr/0622 §5): true, a click and a box select any shown layer's objects; false, only
     /// the active layer's. No object changes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub auto_select: Option<bool>,
-    /// How the data layers' edit sessions go together: each layer alone, a source's layers
-    /// together, or every editable layer together. No object changes.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub edit_grouping: Option<crate::EditGrouping>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub drawing_unit: Option<DrawingUnit>,
     /// How lengths are written (docs/adr/0262 §2): decimal, or architectural,

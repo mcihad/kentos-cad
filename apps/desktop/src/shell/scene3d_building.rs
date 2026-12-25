@@ -53,7 +53,8 @@ const ALL_STOREYS: &str = "Bütün katları göster";
 /// The application the drawing's model names in its header: nothing reads it back.
 const APPLICATION: &str = "KentOS Mimari";
 /// Why 3B görünüm has nothing to show.
-pub(crate) const NO_BUILDING: &str = "3B görünümde gösterilecek bir bina gövdesi yok: önce duvar, döşeme, kolon ya da çatı çizin (yol projesinde 3B görünüm araziyi ve koridorları gösterir).";
+pub(crate) const NO_BUILDING: &str =
+    "3B görünümde gösterilecek bir bina gövdesi yok: önce duvar, döşeme, kolon ya da çatı çizin.";
 const FOUND_TIP: &str = "Denetim'de seçilen bulguların nesneleri kırmızıdır; satır seçilmemişse listelenen bütün bulguların. Çizim değişince bulgular Denetle'ye dek gösterilmez.";
 
 static NEXT: AtomicU64 = AtomicU64::new(1);

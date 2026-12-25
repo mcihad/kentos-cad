@@ -16,8 +16,7 @@ use crate::viewport::Canvas;
 /// The drawing area's background, whatever the interface's theme.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Backdrop {
-    /// The project's type's (docs/adr/0165 §5): a CAD project's dark, slate
-    /// on a light theme; a CBS project's the theme's own.
+    /// Dark whatever the theme: slate on a light one, a dark theme's own (docs/adr/0165 §5).
     #[default]
     ByType,
     /// The theme's own: slate, paper, night or black.

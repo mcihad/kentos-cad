@@ -56714,13 +56714,12 @@ class SettingsSet(_Model):
     Refusals (`CommandError.code`), checked in this order: `nothing_to_set`
     (no key), `empty_name`, `invalid_decimals`
     (`lengthDecimals`, then `areaDecimals`), `invalid_scale`, `unknown_srid`
-    (`srid`, then `secondSrid`: not 0 and not in the registry), `invalid_arch`
+    (`srid` not 0 and not in the registry), `invalid_arch`
     (two levels of one id or name, a level's elevation or height, an `activeLevel` the levels lack, an active level or
     view without levels), `invalid_heights`, `invalid_epoch`, `invalid_refraction`, `invalid_tool_layers` (a tool twice,
     a layer the drawing has not or a group), `invalid_pens` (`pens_problem`), `not_finite` (`workingElevation`); then
     `invalid_revision`, `revision_conflict` (status `conflict`);
-    `second_needs_system` (a second system for a project without one),
-    `second_is_own` (the second system the project's own), `unit_needs_local`
+    `unit_needs_local`
     (a unit other than metres for a project with a system),
     `style_needs_imperial` (a feet-and-inches style for a metric unit),
     `level_in_use` (a level taken away that a wall, room, room separator, column, grid, stair or ramp names, or a
@@ -56735,18 +56734,14 @@ class SettingsSet(_Model):
         auto_select: Otomatik seçim (docs/adr/0622 §5): true, a click and a box select any shown layer's objects; false, only
             the active layer's. No object changes.
         coordinate_epoch: Unit: year.
-        edit_grouping: How the data layers' edit sessions go together: each layer alone, a source's layers
-            together, or every editable layer together. No object changes.
         expected_revision: The document revision the input was prepared against, as decimal text.
         length_decimals: Unit: count.
         length_style: How lengths are written (docs/adr/0262 §2): decimal, or architectural,
             engineering and fractional feet and inches in an inch or foot drawing.
-        map_srid: The map's system; 0 takes it away (the project's own). No coordinate changes. Unit: epsg.
         pens: The project's named pens (docs/adr/9369), whole; empty: none.
         plot_scale: Unit: scale.
         refraction: The refraction coefficient k of trigonometric heights, within [−1, 1]: a measured one
             written to the project (Poligon hesabı's Projeye yaz). Not an undo step, as every setting. Unit: 1.
-        second_srid: Unit: epsg.
         srid: Unit: epsg.
         standard_docs: Replace the project's ordered drawing-standard documents. Missing keeps
             the current list; an empty list removes it.
@@ -56761,17 +56756,14 @@ class SettingsSet(_Model):
     coordinate_epoch: float | None | Unset = UNSET
     drawing_font: DrawingFont | None | Unset = UNSET
     drawing_unit: DrawingUnit | DrawingUnitName | None | Unset = UNSET
-    edit_grouping: EditGrouping | EditGroupingName | None | Unset = UNSET
     expected_revision: str | None | Unset = UNSET
     heights: HeightReference | None | Unset = UNSET
     length_decimals: int | None | Unset = UNSET
     length_style: LengthStyle | LengthStyleName | None | Unset = UNSET
-    map_srid: int | None | Unset = UNSET
     name: str | None | Unset = UNSET
     pens: list[Pen] | None | Unset = UNSET
     plot_scale: float | None | Unset = UNSET
     refraction: float | None | Unset = UNSET
-    second_srid: int | None | Unset = UNSET
     srid: int | None | Unset = UNSET
     standard_docs: list[ProjectStandardDocument] | None | Unset = UNSET
     tool_layers: list[ToolLayer] | None | Unset = UNSET
@@ -56795,8 +56787,6 @@ class SettingsSet(_Model):
             out["drawingFont"] = self.drawing_font
         if self.drawing_unit is not UNSET:
             out["drawingUnit"] = None if self.drawing_unit is None else _enum_out(self.drawing_unit)
-        if self.edit_grouping is not UNSET:
-            out["editGrouping"] = None if self.edit_grouping is None else _enum_out(self.edit_grouping)
         if self.expected_revision is not UNSET:
             out["expectedRevision"] = self.expected_revision
         if self.heights is not UNSET:
@@ -56805,8 +56795,6 @@ class SettingsSet(_Model):
             out["lengthDecimals"] = self.length_decimals
         if self.length_style is not UNSET:
             out["lengthStyle"] = None if self.length_style is None else _enum_out(self.length_style)
-        if self.map_srid is not UNSET:
-            out["mapSrid"] = self.map_srid
         if self.name is not UNSET:
             out["name"] = self.name
         if self.pens is not UNSET:
@@ -56815,8 +56803,6 @@ class SettingsSet(_Model):
             out["plotScale"] = None if self.plot_scale is None else float(self.plot_scale)
         if self.refraction is not UNSET:
             out["refraction"] = None if self.refraction is None else float(self.refraction)
-        if self.second_srid is not UNSET:
-            out["secondSrid"] = self.second_srid
         if self.srid is not UNSET:
             out["srid"] = self.srid
         if self.standard_docs is not UNSET:
@@ -56838,17 +56824,14 @@ class SettingsSet(_Model):
             coordinate_epoch=UNSET if "coordinateEpoch" not in data else None if data["coordinateEpoch"] is None else float(data["coordinateEpoch"]),
             drawing_font=data.get("drawingFont", UNSET),
             drawing_unit=UNSET if "drawingUnit" not in data else None if data["drawingUnit"] is None else _enum_in(DrawingUnit, data["drawingUnit"]),
-            edit_grouping=UNSET if "editGrouping" not in data else None if data["editGrouping"] is None else _enum_in(EditGrouping, data["editGrouping"]),
             expected_revision=data.get("expectedRevision", UNSET),
             heights=UNSET if "heights" not in data else None if data["heights"] is None else HeightReference.from_json(data["heights"]),
             length_decimals=data.get("lengthDecimals", UNSET),
             length_style=UNSET if "lengthStyle" not in data else None if data["lengthStyle"] is None else _enum_in(LengthStyle, data["lengthStyle"]),
-            map_srid=data.get("mapSrid", UNSET),
             name=data.get("name", UNSET),
             pens=UNSET if "pens" not in data else None if data["pens"] is None else [Pen.from_json(e0) for e0 in data["pens"]],
             plot_scale=UNSET if "plotScale" not in data else None if data["plotScale"] is None else float(data["plotScale"]),
             refraction=UNSET if "refraction" not in data else None if data["refraction"] is None else float(data["refraction"]),
-            second_srid=data.get("secondSrid", UNSET),
             srid=data.get("srid", UNSET),
             standard_docs=UNSET if "standardDocs" not in data else None if data["standardDocs"] is None else [ProjectStandardDocument.from_json(e0) for e0 in data["standardDocs"]],
             tool_layers=UNSET if "toolLayers" not in data else None if data["toolLayers"] is None else [ToolLayer.from_json(e0) for e0 in data["toolLayers"]],
