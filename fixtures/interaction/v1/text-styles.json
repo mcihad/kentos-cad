@@ -48,8 +48,9 @@
         "entities": 0
       }
     },
+    { "text": "s" },
     {
-      "key": "S",
+      "key": "Enter",
       "note": "Stil: çizimde S; adı yazılır ya da çipin menüsünden seçilir.",
       "expect": {
         "options": [
@@ -125,8 +126,9 @@
         "log": "success"
       }
     },
+    { "text": "s" },
     {
-      "key": "S",
+      "key": "Enter",
       "note": "Klavye yeniden çizimde: S stili sorar."
     },
     {
@@ -176,8 +178,9 @@
         }
       }
     },
+    { "text": "s" },
     {
-      "key": "S"
+      "key": "Enter"
     },
     {
       "focus": "commandLine"
@@ -220,8 +223,9 @@
         }
       }
     },
+    { "text": "y" },
     {
-      "key": "Y",
+      "key": "Enter",
       "note": "Yükseklik varsayılana döner: sonraki koşu baştan başlar."
     },
     {

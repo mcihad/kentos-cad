@@ -1321,7 +1321,7 @@ fn suggestions<'a, Message: Clone>(
             .into_iter()
             .chain(all().filter(move |option| {
                 !typed_key.is_some_and(|k| std::ptr::eq(k, *option))
-                    && (input.is_empty() || keyword_matches(&option.label, input))
+                    && (input.is_empty() || keyword_matches(searched(&option.label, input), input))
             }))
             .map(|option| Suggestion {
                 target: Target::Option {
@@ -1354,6 +1354,16 @@ fn suggestions<'a, Message: Clone>(
             matched,
         }))
         .collect()
+}
+
+/// Yazılanın seçenekte arandığı kısım: sözcük, adda ve gösterdiği değerde (`Yükseklik: 2 mm`); sayı yalnız adda.
+/// Yazılan sayı komutun değeridir, değerinde o sayı geçen seçenek (`Dönüş: 0.0000°`) değil.
+fn searched<'a>(label: &'a str, input: &str) -> &'a str {
+    let number = input.starts_with(|c: char| c.is_ascii_digit() || "+-.,@#".contains(c));
+    match label.split_once(": ") {
+        Some((name, _)) if number => name,
+        _ => label,
+    }
 }
 
 /// Öneri listesindeki bir satır, bileşenin dışından bakınca: seçilince ne
@@ -1771,6 +1781,27 @@ mod tests {
         assert_eq!(prompt.options.len(), 1, "the lock remains accessible");
         assert_eq!(prompt.menus.len(), 1);
         assert_eq!(prompt.menus[0].label.to_string(), "Nokta hesabı");
+    }
+
+    /// A number typed for the step is the command's value: an option showing it (Dönüş: 0.0000°) is not suggested, so
+    /// Enter does not choose it.
+    #[test]
+    fn a_number_does_not_choose_the_option_that_shows_it() {
+        let prompt = Prompt::new("ölçeği yazın")
+            .option("Ölçek: 1.0000", 'o')
+            .key("Ö")
+            .option("Dönüş: 0.0000°", 'd')
+            .key("D");
+        for value in ["0", "1", "0.0"] {
+            assert_eq!(suggested(&[], Some(&prompt), value), vec![], "{value}");
+        }
+        assert_eq!(
+            suggested(&[], Some(&prompt), "dön"),
+            vec![Suggested::Option {
+                label: "Dönüş: 0.0000°".to_owned(),
+                message: 'd'
+            }]
+        );
     }
 
     #[test]

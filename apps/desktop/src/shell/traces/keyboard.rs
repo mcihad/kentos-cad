@@ -79,6 +79,7 @@ pub(super) fn stroke_for(ch: &str, layout: Layout) -> Result<Stroke, String> {
         "Delete" => return Ok(named(Named::Delete, Code::Delete, Some("\u{7f}"))),
         "F3" => return Ok(named(Named::F3, Code::F3, None)),
         "F8" => return Ok(named(Named::F8, Code::F8, None)),
+        "F11" => return Ok(named(Named::F11, Code::F11, None)),
         // The arrows: Tabloyu düzenle's grid (docs/adr/0184 §5).
         "ArrowUp" => return Ok(named(Named::ArrowUp, Code::ArrowUp, None)),
         "ArrowDown" => return Ok(named(Named::ArrowDown, Code::ArrowDown, None)),

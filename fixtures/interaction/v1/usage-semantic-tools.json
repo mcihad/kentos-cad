@@ -48,13 +48,15 @@
     {"key": "Enter", "expect": {"entities": 15, "newest": {"kind": "circle"}}},
     {"key": "Esc", "expect": {"tool": "select"}},
     {"run": "tool.dimension", "expect": {"tool": "dimension"}},
-    {"text": "r", "note": "Yarıçap."},
+    { "text": "r" },
+    {"key": "Enter", "note": "Yarıçap."},
     {"click": [23, 2], "note": "Daire seçilir: komutun girdisinde dairenin kimliği ve tıklanan yer."},
     {"move": [25, 6], "note": "Önizleme cad.dimensions.create'in ölçüsü: imlecin yönünde yarıçap."},
     {"shot": "olcu-onizleme"},
     {"click": [25, 6], "note": "Ölçü komutla yazılır (“Ekle”).", "expect": {"entities": 16, "newest": {"kind": "dimension"}, "log": "success"}},
     {"shot": "sonuc"},
-    {"text": "h", "note": "Bellek başladığı gibi bırakılır: Hizalı."},
+    { "text": "h" },
+    {"key": "Enter", "note": "Bellek başladığı gibi bırakılır: Hizalı."},
     {"key": "Esc", "expect": {"tool": "select"}}
   ]
 }

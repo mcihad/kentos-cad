@@ -23,16 +23,18 @@
     { "text": "@0,8" },
     { "key": "Enter", "expect": { "points": 3, "entities": 2, "options": ["G", "K", "Enter"], "newest": { "kind": "line", "points": [[12, 0], [12, 8]], "edges": [[0, 8]] } } },
     { "click": [-5, 8], "expect": { "points": 4, "entities": 3, "newest": { "kind": "line", "points": [[12, 8], [-5, 8]] } } },
+    { "text": "g" },
     {
-      "key": "G",
+      "key": "Enter",
       "note": "Geri son çizgiyi kaldırır. Çizim o zamandan beri değişmediği için bu bir geri almadır: çizgi yinelenebilir.",
       "expect": { "tool": "line", "points": 3, "entities": 2, "canRedo": true, "newest": { "kind": "line", "points": [[12, 0], [12, 8]] } }
     },
     { "key": "Ctrl+Z", "note": "Komut çalışırken Ctrl+Z zincirin son çizgisini geri alır; komut sürer.", "expect": { "tool": "line", "points": 2, "entities": 1, "options": ["G", "Enter"] } },
     { "text": "@0,8" },
     { "key": "Enter", "note": "Yeni çizgi yinelenecek adımları siler.", "expect": { "points": 3, "entities": 2, "canRedo": false } },
+    { "text": "k" },
     {
-      "key": "K",
+      "key": "Enter",
       "note": "Kapat ilk noktaya bir çizgi daha çizer ve zinciri bitirir; araç yeni zincire hazırdır.",
       "expect": { "tool": "line", "points": 0, "entities": 3, "log": "success", "newest": { "kind": "line", "points": [[12, 8], [0, 0]] } }
     },

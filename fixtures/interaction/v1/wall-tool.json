@@ -34,8 +34,9 @@
         "tool": "wall"
       }
     },
+    { "text": "s" },
     {
-      "key": "S",
+      "key": "Enter",
       "note": "Stil'in adı sorulur."
     },
     {
@@ -72,8 +73,9 @@
         "points": 3
       }
     },
+    { "text": "k" },
     {
-      "key": "K",
+      "key": "Enter",
       "note": "Kapat: üç köşeli kapalı duvar, KentOS'un stili projeye alınır.",
       "expect": {
         "points": 0,
@@ -96,16 +98,19 @@
         }
       }
     },
+    { "text": "h" },
     {
-      "key": "H",
+      "key": "Enter",
       "note": "Hiza Orta'dan Sağ'a."
     },
+    { "text": "h" },
     {
-      "key": "H",
+      "key": "Enter",
       "note": "Hiza Sağ'dan Sol'a."
     },
+    { "text": "ö" },
     {
-      "key": "Ö"
+      "key": "Enter"
     },
     {
       "focus": "commandLine"

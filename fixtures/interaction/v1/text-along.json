@@ -224,8 +224,9 @@
         "tool": "textCurve"
       }
     },
+    { "text": "d" },
     {
-      "key": "D",
+      "key": "Enter",
       "expect": {
         "prompt": "Yazıyı eğriye oturt: doğrultusu alınacak kenara tıklayın [Eğriye oturt (O) / Doğrultuya döndür (D): açık / Düzleştir (Z)]"
       }
@@ -304,8 +305,9 @@
         "tool": "textCurve"
       }
     },
+    { "text": "z" },
     {
-      "key": "Z",
+      "key": "Enter",
       "note": "Düzleştir hemen yazar; düz yazı atlanır, söylenir.",
       "expect": {
         "tool": "select",

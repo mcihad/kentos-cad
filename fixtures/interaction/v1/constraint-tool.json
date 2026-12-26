@@ -76,8 +76,9 @@
     "tool": "constraint"
    }
   },
+  { "text": "y" },
   {
-   "key": "Y",
+   "key": "Enter",
    "note": "Yatay seçilir.",
    "expect": {
     "tool": "constraint",
@@ -125,8 +126,9 @@
     }
    }
   },
+  { "text": "u" },
   {
-   "key": "U",
+   "key": "Enter",
    "note": "Uzaklık seçilir.",
    "expect": {
     "tool": "constraint",

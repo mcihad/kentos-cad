@@ -2,7 +2,7 @@
   "format": "kentos.interaction-trace",
   "version": 1,
   "id": "polygon-signs",
-  "title": "Değer yazmaya − ya da + ile başlamak: komut çalışırken sayı başlatır, boştayken görünümü değiştirir",
+  "title": "Değer yazmaya − ya da + ile başlamak: komut çalışırken sayı başlatır, görünüm değişmez",
   "source": "TODOS.md UX-04",
   "covers": ["UX-04"],
   "document": "empty.kcad",
@@ -33,9 +33,6 @@
       "key": "Enter",
       "expect": { "entities": 2, "newest": { "kind": "polygon", "points": [[0, -15], [7, -15], [7, -12]], "edges": [[7, 0], [0, 3]] } }
     },
-    { "key": "Esc", "expect": { "tool": "select" } },
-    { "move": [0, 0] },
-    { "key": "-", "note": "Komut yokken eksi 1,5 kat uzaklaştırır.", "expect": { "dynamicInput": null, "metresPerPixel": 0.1875 } },
-    { "key": "+", "expect": { "metresPerPixel": 0.125 } }
+    { "key": "Esc", "expect": { "tool": "select" } }
   ]
 }

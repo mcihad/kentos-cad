@@ -13,12 +13,14 @@
   "steps": [
     { "run": "tool.polyline" },
     { "click": [-20, 0], "expect": { "points": 1 } },
+    { "text": "a" },
     {
-      "text": "a",
+      "key": "Enter",
       "note": "Akış bir tuşla açılır; adım boyu 1 m.",
       "expect": { "prompt": "Çoklu çizgi: sonraki noktayı belirtin [Geri (G) / Yay (Y) / Uzunluk (U) / İzle (İ) / Akış (A): açık / Adım boyu (B): 1.000 m / Genişlik (E): 0.000 m]" }
     },
-    { "text": "b", "expect": { "prompt": "Çoklu çizgi: akışın adım boyunu yazın [Geri (G)]" } },
+    { "text": "b" },
+    { "key": "Enter", "expect": { "prompt": "Çoklu çizgi: akışın adım boyunu yazın [Geri (G)]" } },
     { "text": "2" },
     {
       "key": "Enter",
@@ -30,9 +32,11 @@
     { "move": [-15, 1], "expect": { "points": 3 } },
     { "move": [-13, 2], "expect": { "points": 4 } },
     { "text": "b" },
+    { "key": "Enter" },
     { "text": "1" },
     { "key": "Enter", "note": "Adım boyu 1 m'ye döner." },
-    { "text": "a", "note": "Akış kapanır: imleç köşe bırakmaz.", "expect": { "prompt": "Çoklu çizgi: sonraki noktayı belirtin [Kapat (K) / Geri (G) / Bitir (Enter) / Yay (Y) / Uzunluk (U) / İzle (İ) / Akış (A) / Genişlik (E): 0.000 m]" } },
+    { "text": "a" },
+    { "key": "Enter", "note": "Akış kapanır: imleç köşe bırakmaz.", "expect": { "prompt": "Çoklu çizgi: sonraki noktayı belirtin [Kapat (K) / Geri (G) / Bitir (Enter) / Yay (Y) / Uzunluk (U) / İzle (İ) / Akış (A) / Genişlik (E): 0.000 m]" } },
     { "move": [-8, 2], "expect": { "points": 4 } },
     {
       "key": "Enter",

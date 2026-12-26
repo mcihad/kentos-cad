@@ -209,8 +209,9 @@
         "prompt": "Dördüncü köşe: birinci köşeyi belirtin [Çıktı (Ç): Nokta]"
       }
     },
+    { "text": "ç" },
     {
-      "key": "Ç",
+      "key": "Enter",
       "note": "Çıktı: Alan.",
       "expect": {
         "prompt": "Dördüncü köşe: birinci köşeyi belirtin [Çıktı (Ç): Alan]"
@@ -263,8 +264,9 @@
         }
       }
     },
+    { "text": "ç" },
     {
-      "key": "Ç",
+      "key": "Enter",
       "note": "Çıktı yeniden Nokta: bellek başladığı gibi kalır.",
       "expect": {
         "prompt": "Dördüncü köşe: birinci köşeyi belirtin [Çıktı (Ç): Nokta]"

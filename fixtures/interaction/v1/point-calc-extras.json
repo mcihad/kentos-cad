@@ -190,8 +190,9 @@
     "prompt": "Km ve sapma: km’yi yazın: km ya da km,sapma (sapma sağa artı); ya da güzergâhta tıklayın [Başlangıç (B): 0+000.000]"
    }
   },
+  { "text": "b" },
   {
-   "key": "B",
+   "key": "Enter",
    "expect": {
     "prompt": "Km ve sapma: güzergâhın başındaki km’yi yazın (şimdi 0+000.000)"
    }
@@ -292,8 +293,9 @@
     "points": 1
    }
   },
+  { "text": "b" },
   {
-   "key": "B",
+   "key": "Enter",
    "expect": {
     "prompt": "Km ve sapma: güzergâhın başındaki km’yi yazın (şimdi 1+000.000)"
    }

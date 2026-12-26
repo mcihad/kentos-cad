@@ -9,7 +9,7 @@
   "view": {"center": [487000, 4420000], "metresPerPixel": 0.125},
   "clickTolerance": 0.2,
   "steps": [
-    {"key": "Ctrl+F", "note": "Ctrl+F (Veride ara): alt panelin Arama sekmesi açılır, arama kutusu klavyeyi alır; söz yokken sonuç yok", "expect": {"panel": "Arama", "search": {"count": "", "rows": []}, "selected": []}},
+    {"key": "Ctrl+Alt+F", "note": "Ctrl+F (Veride ara): alt panelin Arama sekmesi açılır, arama kutusu klavyeyi alır; söz yokken sonuç yok", "expect": {"panel": "Arama", "search": {"count": "", "rows": []}, "selected": []}},
     {"panel": "Arama", "fill": {"Veride ara": "101"}, "note": "“101”: parselin etiketi (öznitelik de uyar: +1), yazı ve P101 noktasının adı; gizli ve kilitli katmanlar da aranır", "expect": {"search": {"count": "3 sonuç", "rows": ["Kadastro / Parsel | Kapalı alan | Ad / etiket +1 | 101", "Yazılar | Yazı | Yazı | Parsel 101 kuzey sınırı", "Nokta | Nokta | Ad / etiket | P101"]}}},
     {"shot": "arama-sonuclar", "note": "Arama sekmesi: söz, alan düğmeleri, katman, seçenekler ve sonuç satırları"},
     {"panel": "Arama", "check": {"Tam sözcük": true}, "note": "Tam sözcük: P101 içinde 101 sözcük değildir", "expect": {"search": {"count": "2 sonuç", "rows": ["Kadastro / Parsel | Kapalı alan | Ad / etiket +1 | 101", "Yazılar | Yazı | Yazı | Parsel 101 kuzey sınırı"]}}},

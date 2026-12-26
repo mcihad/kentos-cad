@@ -13,8 +13,9 @@
   "steps": [
     { "run": "tool.polygon", "note": "Kapalı alan: 8 numaralı parselin kuzeydoğu köşesinden başlanır." },
     { "click": [15, 5], "note": "Köşeye kenetlenir.", "expect": { "points": 1 } },
+    { "text": "i" },
     {
-      "text": "i",
+      "key": "Enter",
       "note": "İzle bir tuşla açılır (seçeneğin harfi).",
       "expect": { "tool": "polygon", "prompt": "Kapalı alan: sonraki noktayı belirtin [Yay (Y) / Uzunluk (U) / İzle (İ): açık / Akış (A) / Geri (G)]" }
     },
@@ -51,7 +52,8 @@
       }
     },
     { "click": [-15, 12], "note": "Bellek başladığı gibi bırakılır: İzle kapatılır." },
-    { "text": "i", "expect": { "prompt": "Çoklu çizgi: sonraki noktayı belirtin [Geri (G) / Yay (Y) / Uzunluk (U) / İzle (İ) / Akış (A) / Genişlik (E): 0.000 m]" } },
+    { "text": "i" },
+    { "key": "Enter", "expect": { "prompt": "Çoklu çizgi: sonraki noktayı belirtin [Geri (G) / Yay (Y) / Uzunluk (U) / İzle (İ) / Akış (A) / Genişlik (E): 0.000 m]" } },
     { "key": "Esc" },
     { "key": "Esc" }
   ]

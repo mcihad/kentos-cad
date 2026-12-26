@@ -13,8 +13,10 @@
   "steps": [
     { "run": "tool.polyline", "note": "Çoklu çizgi: parsellerin kuzeyinden geçen dere, batı ucundan." },
     { "click": [-44, 22] },
-    { "text": "a", "note": "Akış açılır." },
-    { "text": "b", "note": "Adım boyu 3 m." },
+    { "text": "a" },
+    { "key": "Enter", "note": "Akış açılır." },
+    { "text": "b" },
+    { "key": "Enter", "note": "Adım boyu 3 m." },
     { "text": "3" },
     { "key": "Enter" },
     { "move": [-43, 22.96] },
@@ -110,9 +112,11 @@
     { "shot": "akis-dere" },
     { "click": [-30, -20], "note": "Bellek başladığı gibi bırakılır: adım boyu 1 m, Akış kapalı." },
     { "text": "b" },
+    { "key": "Enter" },
     { "text": "1" },
     { "key": "Enter" },
-    { "text": "a", "expect": { "prompt": "Çoklu çizgi: sonraki noktayı belirtin [Geri (G) / Yay (Y) / Uzunluk (U) / İzle (İ) / Akış (A) / Genişlik (E): 0.000 m]" } },
+    { "text": "a" },
+    { "key": "Enter", "expect": { "prompt": "Çoklu çizgi: sonraki noktayı belirtin [Geri (G) / Yay (Y) / Uzunluk (U) / İzle (İ) / Akış (A) / Genişlik (E): 0.000 m]" } },
     { "key": "Esc" },
     { "key": "Esc" }
   ]

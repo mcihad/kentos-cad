@@ -38,8 +38,9 @@
         "entities": 0
       }
     },
+    { "text": "s" },
     {
-      "key": "S",
+      "key": "Enter",
       "expect": {
         "options": [
           "S"
@@ -103,8 +104,9 @@
         "log": "success"
       }
     },
+    { "text": "s" },
     {
-      "key": "S"
+      "key": "Enter"
     },
     {
       "focus": "commandLine"
@@ -157,8 +159,9 @@
         }
       }
     },
+    { "text": "s" },
     {
-      "key": "S"
+      "key": "Enter"
     },
     {
       "focus": "commandLine"

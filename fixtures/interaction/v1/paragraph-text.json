@@ -45,8 +45,9 @@
         "entities": 0
       }
     },
+    { "text": "r" },
     {
-      "key": "R",
+      "key": "Enter",
       "note": "Satır aralığı: çizimde R (S, CAD projesinde Stil'dir; docs/adr/0183 §4).",
       "expect": {
         "options": [],
@@ -228,8 +229,9 @@
         "prompt": "Çok satırlı yazı: yazı kutusunun ilk köşesine tıklayın [Stil (S): Standart / Yükseklik (Y): 2.5 mm / Açı (A): 0° / Satır aralığı (R): 1.5 / Zemin (Z): kapalı]"
       }
     },
+    { "text": "r" },
     {
-      "key": "R"
+      "key": "Enter"
     },
     {
       "focus": "commandLine"
