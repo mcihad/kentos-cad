@@ -83,7 +83,7 @@ fn offset_copies_at_the_distance_or_through_a_point() {
     b.start("offset");
     assert_eq!(
         b.session.prompt().text(),
-        "Ötele: öteleme mesafesini yazın ya da iki noktayla gösterin (Enter: 1.000 m) [Noktadan geç (N) / İki yana (I) / Kaynağı sil (S) / Katman (K): kaynağın / Yaklaşım (Y)]"
+        "Ötele: öteleme mesafesini belirtin (Enter: 1.000 m) [Noktadan geç (N) / İki yana (I) / Kaynağı sil (S) / Katman (K): kaynağın / Yaklaşım (Y)]"
     );
     assert_eq!(b.options(), ["N", "I", "S", "K", "Y"]);
     // The distance comes first.

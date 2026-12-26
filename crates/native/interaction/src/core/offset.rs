@@ -380,14 +380,13 @@ impl Tool for Offset {
             let step = if self.from.is_some() {
                 "mesafenin ikinci noktasını belirtin".to_owned()
             } else if m.offset_through {
-                "öteleme mesafesini yazın ya da iki noktayla gösterin (Enter: noktadan geç)"
-                    .to_owned()
+                "öteleme mesafesini belirtin (Enter: noktadan geç)".to_owned()
             } else {
                 let last = self
                     .seen
                     .map(|(m, f)| f.length(m.offset_distance))
                     .unwrap_or_default();
-                format!("öteleme mesafesini yazın ya da iki noktayla gösterin (Enter: {last})")
+                format!("öteleme mesafesini belirtin (Enter: {last})")
             };
             return toggles(Prompt::new(LABEL, step));
         }

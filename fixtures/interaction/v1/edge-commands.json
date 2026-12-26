@@ -40,7 +40,7 @@
         "options": [
           "S",
           "K",
-          "U",
+          "E",
           "R"
         ]
       }
@@ -134,6 +134,7 @@
       "expect": {
         "tool": "fillet",
         "options": [
+          "R",
           "K"
         ]
       }

@@ -173,7 +173,7 @@ fn screens() {
                 let cell = find_text(&mut snapshot, &app, "Kenet").expect("the Kenet cell");
                 press(&mut snapshot, &mut app, cell.center(), mouse::Button::Right);
                 if open {
-                    keys(&mut snapshot, &mut app, &down(14, &[ArrowRight]));
+                    keys(&mut snapshot, &mut app, &down(16, &[ArrowRight]));
                 }
                 save(&mut snapshot, &app, name);
             }
