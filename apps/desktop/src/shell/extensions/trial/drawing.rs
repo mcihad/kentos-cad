@@ -61,25 +61,21 @@ mod tests {
     #[test]
     fn a_synthetic_drawing_is_made_of_the_agents_objects() {
         let made = synthetic(&[
-            json!({ "layer": "mezar_yeri", "geometry": { "type": "Polygon",
+            json!({ "layer": "oda", "geometry": { "type": "Polygon",
                     "coordinates": [[[0.0, 0.0], [2.0, 0.0], [2.0, 1.0], [0.0, 1.0], [0.0, 0.0]]] },
                     "attrs": { "ada": "101", "no": 7, "dolu": true, "bos": null } }),
             json!({ "layer": "Yol ekseni", "geometry": { "type": "LineString", "coordinates": [[0.0, 0.0], [5.0, 5.0]] } }),
-            json!({ "layer": "mezar_yeri", "geometry": { "type": "Point", "coordinates": [1.0, 1.0] } }),
+            json!({ "layer": "oda", "geometry": { "type": "Point", "coordinates": [1.0, 1.0] } }),
         ])
         .expect("a drawing");
         assert_eq!(made.uids.len(), 3);
-        assert_eq!(made.layers, ["mezar_yeri", "Yol ekseni"]);
+        assert_eq!(made.layers, ["oda", "Yol ekseni"]);
         let first = made
             .doc
             .slot_of(made.uids[0])
             .and_then(|s| made.doc.get(s))
             .unwrap();
-        assert_eq!(
-            first.base().layer_id,
-            "mezar_yeri",
-            "a simple name is the id"
-        );
+        assert_eq!(first.base().layer_id, "oda", "a simple name is the id");
         assert_eq!(first.base().attrs.get("no").map(String::as_str), Some("7"));
         assert_eq!(
             first.base().attrs.get("dolu").map(String::as_str),
@@ -87,7 +83,7 @@ mod tests {
         );
         assert!(!first.base().attrs.contains_key("bos"));
         let facts = kentos_standards::audit_job::facts_of(&made.doc, &|| false).expect("facts");
-        assert!(facts.to_string().contains("mezar_yeri"), "{facts}");
+        assert!(facts.to_string().contains("oda"), "{facts}");
         let wrong = synthetic(&[json!({ "layer": "yapi", "geometry": { "type": "Circle" } })]);
         assert!(wrong.err().unwrap().starts_with("features[0].geometry"));
         assert!(

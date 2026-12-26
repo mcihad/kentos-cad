@@ -32,18 +32,18 @@ fn prompts_say_the_step_and_its_options() {
     b.click(0.0, 0.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Çoklu çizgi: sonraki noktayı belirtin [Geri (G) / Yay (Y) / Uzunluk (U) / İzle (İ) / Akış (A) / Genişlik (E): 0.000 m]"
+        "Çoklu çizgi: sonraki noktayı belirtin [Geri (G) / Yay (Y) / Uzunluk (L) / İzle (İ) / Akış (Ş) / Genişlik (E): 0.000 m]"
     );
     b.click(10.0, 0.0);
     assert_eq!(
         b.options(),
-        ["K", "G", "Enter", "Y", "U", "İ", "A", "E"],
+        ["K", "G", "Enter", "Y", "L", "İ", "Ş", "E"],
         "two points finish, or close: first (docs/adr/9366)"
     );
     assert!(b.type_text("Y"));
     assert_eq!(
         b.session.prompt().text(),
-        "Çoklu çizgi: yayın bitiş noktasını belirtin [Düz (D) / Açı (A) / Merkez (M) / Yarıçap (R) / İkinci nokta (İ) / Doğrultu (T) / Genişlik (E): 0.000 m / Kapat (K) / Geri (G) / Bitir (Enter)]"
+        "Çoklu çizgi: yayın bitiş noktasını belirtin [Düz (L) / Açı (A) / Merkez (M) / Yarıçap (R) / İkinci nokta (İ) / Doğrultu (T) / Genişlik (E): 0.000 m / Kapat (K) / Geri (G) / Bitir (Enter)]"
     );
 }
 
@@ -77,7 +77,7 @@ fn an_arc_segment_is_kept_with_one_bulge_per_point() {
     b.click(10.0, 0.0);
     assert!(b.type_text("Y"));
     b.click(10.0, 10.0);
-    assert!(b.type_text("D"));
+    assert!(b.type_text("L"));
     b.click(0.0, 10.0);
     b.confirm();
     let (pts, bulges) = newest(&b);

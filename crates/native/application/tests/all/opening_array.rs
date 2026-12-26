@@ -229,7 +229,9 @@ fn existing_layer_locks_guard_the_whole_array() {
             "locked" => {
                 doc.set_layer_locked("duvar", true);
             }
-            _ => doc.set_layer_visible("duvar", false),
+            _ => {
+                doc.set_layer_visible("duvar", false);
+            }
         }
         let before = doc.to_snapshot_v2();
         let revision = doc.revision();

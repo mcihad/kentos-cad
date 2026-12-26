@@ -45,12 +45,16 @@ pub(crate) static ROWS: &[CommandRow] = &[
 ];
 
 /// The settings the window shows, in its order.
-pub const KEYS: [&str; 60] = [
+pub const KEYS: [&str; 66] = [
     "drafting.ortho",
     "drafting.polar",
     "drafting.polarIncrement",
     "drafting.snapAperture",
     "drafting.pickAperture",
+    "drafting.pickFirst",
+    "drafting.pickAdd",
+    "drafting.pickDrag",
+    "drafting.groupSelection",
     "drafting.cursorInput",
     "drafting.commandBar",
     "drafting.hoverInfo",
@@ -62,6 +66,7 @@ pub const KEYS: [&str; 60] = [
     "snap.endpoint",
     "snap.midpoint",
     "snap.center",
+    "snap.quadrant",
     "snap.node",
     "snap.insertion",
     "snap.intersection",
@@ -91,6 +96,7 @@ pub const KEYS: [&str; 60] = [
     "graphics.areaEdges",
     "graphics.originAxes",
     "graphics.transparency",
+    "graphics.lockedLayerFade",
     "graphics.highlightColor",
     "graphics.highlightWidth",
     "appearance.theme",
@@ -110,10 +116,11 @@ pub const KEYS: [&str; 60] = [
 ];
 
 /// The snap kinds, in the web's order (docs/adr/0029, 0163).
-pub(crate) const SNAP_KINDS: [&str; 13] = [
+pub(crate) const SNAP_KINDS: [&str; 14] = [
     "snap.endpoint",
     "snap.midpoint",
     "snap.center",
+    "snap.quadrant",
     "snap.node",
     "snap.insertion",
     "snap.intersection",
@@ -857,8 +864,12 @@ mod tests {
         assert_eq!(app.shortcut("Ctrl+,"), Some("tools.options"));
         let _ = app.run("draft.ortho");
         assert!(app.draft.ortho);
+        // Polar starts on, by quarter turns (docs/adr/9505 §4).
+        assert_eq!(app.draft.polar, Some(90.0));
         let _ = app.run("draft.polar");
-        assert_eq!(app.draft.polar, Some(45.0));
+        assert_eq!(app.draft.polar, None);
+        let _ = app.run("draft.polar");
+        assert_eq!(app.draft.polar, Some(90.0));
         assert_eq!(
             app.log.last().map(|l| l.text.as_str()),
             Some("Kutupsal izleme açık")

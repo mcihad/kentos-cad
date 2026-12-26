@@ -30,6 +30,9 @@ pub(crate) static ROWS: &[CommandRow] = &[
     command_row!("draft.snap", |app, _id| app
         .toggle_session("drafting.snap", "Kenetleme"))
     .checked(|app, _id| app.draft.snap),
+    command_row!("draft.cursorInput", |app, _id| app
+        .toggle_session("drafting.cursorInput", "İmleç yanında giriş"))
+    .checked(|app, _id| app.cursor_input),
     command_row!("draft.grid", |app, _id| app
         .toggle_session("drafting.grid", "Izgara"))
     .checked(|app, _id| app.settings.bool("drafting.grid")),
@@ -60,6 +63,7 @@ impl App {
             polar: s
                 .bool("drafting.polar")
                 .then(|| s.number("drafting.polarIncrement")),
+            relative_pairs: s.bool("drafting.cursorInput"),
             snap_aperture: s.number("drafting.snapAperture"),
             snap: s.bool("drafting.snap"),
             snap_kinds: snap_kinds(|key| s.bool(key)),
@@ -67,6 +71,9 @@ impl App {
             snap_self: s.bool("snap.self"),
             snap_scale: [s.number("snap.scaleMin"), s.number("snap.scaleMax")],
             pick_aperture: s.number("drafting.pickAperture"),
+            pick_first: s.bool("drafting.pickFirst"),
+            pick_add: s.bool("drafting.pickAdd"),
+            pick_drag: kentos_interaction::PickDrag::from_key(&s.text("drafting.pickDrag")),
             tracking: s.bool("drafting.tracking"),
             // The session's, not settings: kept through a settings change.
             color: self.draft.color,
@@ -247,6 +254,7 @@ impl App {
         // So are Nokta's name series, code and height (UR2-060); a tab brought in front gets its own back (doc_tabs.rs).
         let _ = self.memory.take_point();
         self.selected_layer = None;
+        self.cad.layer_table.leave_drawing();
         // A linked photo's key is its path from the drawing's folder (attachments.rs); Bilgi's card was
         // on an object of the drawing left.
         self.cad.photos.clear();

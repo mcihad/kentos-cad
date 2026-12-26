@@ -39,7 +39,18 @@ fn near(a: [f64; 2], b: [f64; 2]) -> bool {
 #[test]
 fn the_additions_are_off_at_first() {
     let mut b = bench();
-    assert_eq!(b.draft.snap_kinds, default_snap_kinds());
+    // The settings' first kinds; Uzantı is among them (docs/adr/9505 §4).
+    b.draft.snap_kinds = default_snap_kinds();
+    let first = [
+        SnapKind::Endpoint,
+        SnapKind::Center,
+        SnapKind::Intersection,
+        SnapKind::Extension,
+    ];
+    assert_eq!(
+        default_snap_kinds(),
+        first.iter().fold(0, |bits, kind| bits | kind.bit())
+    );
     assert_eq!(snap_at(&mut b, -13.25, -3.25), None);
     assert_eq!(snap_at(&mut b, 5.3, 7.8), None);
 }
@@ -199,7 +210,7 @@ fn an_extensions_drawing_tool_snaps_to_its_snap_layers_only() {
         "a session tool: every layer"
     );
     b.session.run(Box::new(
-        Capture::new("Mezar", Kind::Point).snapping_to(vec!["parsel".into()]),
+        Capture::new("Oda", Kind::Point).snapping_to(vec!["parsel".into()]),
     ));
     assert_eq!(
         corner(&mut b),
@@ -207,7 +218,7 @@ fn an_extensions_drawing_tool_snaps_to_its_snap_layers_only() {
         "its layer named"
     );
     b.session.run(Box::new(
-        Capture::new("Mezar", Kind::Point).snapping_to(vec!["mezar_yeri".into()]),
+        Capture::new("Oda", Kind::Point).snapping_to(vec!["oda".into()]),
     ));
     assert_eq!(
         corner(&mut b),
@@ -215,7 +226,7 @@ fn an_extensions_drawing_tool_snaps_to_its_snap_layers_only() {
         "another layer: the parcel is not snapped to"
     );
     b.session.run(Box::new(
-        Capture::new("Mezar", Kind::Point).snapping_to(Vec::new()),
+        Capture::new("Oda", Kind::Point).snapping_to(Vec::new()),
     ));
     assert!(corner(&mut b).is_some(), "none named: every layer");
 }

@@ -88,6 +88,7 @@ fn a_mask_is_picked_by_its_boundary_and_what_it_covers_stays_reachable() {
     // Made an ordinary area again, its inside picks it.
     let uid = b.doc.uid(mask).expect("its id").to_string();
     let input = kentos_commands::EntitiesSetProperties {
+        line_weight_default: false,
         line_pattern: None,
         uids: vec![uid],
         layer_id: None,
@@ -103,6 +104,8 @@ fn a_mask_is_picked_by_its_boundary_and_what_it_covers_stays_reachable() {
         attachments: None,
         unlink: false,
         name_text: false,
+        by_layer: false,
+        blocks: false,
         operation: kentos_commands::PropertiesOperation::Wipeout,
         expected_revision: None,
     };

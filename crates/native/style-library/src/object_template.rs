@@ -68,8 +68,12 @@ const TEXT_ALIGNS: [&str; 11] = [
     "topRight",
 ];
 
-/// A colour: hex with or without alpha, or a theme token (the style file's rule).
+/// A colour: hex with or without alpha, or a theme token (the style file's rule), or a number of the colour index
+/// (docs/adr/9507 §6).
 fn color_ok(text: &str) -> bool {
+    if kentos_contracts::colour::index_of(text).is_some() {
+        return true;
+    }
     let lower = text.to_ascii_lowercase();
     if matches!(lower.as_str(), "ink" | "paper" | "fg" | "fg-dim") {
         return true;

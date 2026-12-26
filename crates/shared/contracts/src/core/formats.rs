@@ -30,7 +30,7 @@ pub struct ImportLayer {
     /// `line_types`; `line_type` its nearest built-in.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line_pattern: Option<String>,
-    /// Plot line weight in mm, when the file gives one.
+    /// Plot line weight in mm, when the file gives one; absent: the drawing's default.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line_weight: Option<f64>,
     /// Yazdır (docs/adr/0260 §4): `false` when the file's layer is not printed (DXF's 290).
@@ -39,6 +39,15 @@ pub struct ImportLayer {
     /// Dondur (docs/adr/0311 §1): `true` when the file's layer is frozen (DXF's 70 bit 1).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub frozen: Option<bool>,
+    /// Frozen in new viewports (DXF's 70 bit 2; docs/adr/9507 §7).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub viewport_frozen: Option<bool>,
+    /// The layer's transparency, above 0 to 0.9 (docs/adr/9507 §7).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub transparency: Option<f64>,
+    /// The layer's description (docs/adr/9507 §7).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
     /// Objects read onto this layer.
     pub count: u32,
     /// Those objects by kind (`point`, `line`, …): what a choice of layers
@@ -216,6 +225,10 @@ pub struct ImportResult {
     pub layouts: Vec<crate::CadLayout>,
     pub entities: Vec<Entity>,
     pub layers: Vec<ImportLayer>,
+    /// The layer the file draws new objects on ($CLAYER), by its name in `layers`; none when the file names none of
+    /// them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub active_layer: Option<String>,
     pub report: ImportReport,
     /// Extent of the objects' defining points (shown before the import).
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -261,6 +274,10 @@ pub struct ImportResult {
     /// Which attributes the file's drawing shows ($ATTMODE, docs/adr/9510), when not as their definitions say.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attribute_display: Option<crate::AttributeDisplay>,
+    /// The file's groups of model objects (its GROUP objects, docs/adr/9508 §5), their members the stand-in ids of the
+    /// objects' places in `entities` ([`crate::import_placeholder`]).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub groups: Vec<crate::ObjectGroup>,
 }
 
 // ── DXF ─────────────────────────────────────────────────────────────────
@@ -308,6 +325,10 @@ pub struct DxfReadOptions {
     /// line. One with too few vertices for an area is a closed line either way.
     #[serde(default, skip_serializing_if = "ClosedPolylines::is_area")]
     pub closed_polylines: ClosedPolylines,
+    /// The layers no object is on come too (a drawing opened as it is; docs/adr/9507 §1). Off, they are left out and
+    /// said: an import brings what it draws.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub empty_layers: bool,
 }
 
 /// What a file's closed polyline becomes (docs/adr/0258 §1).
@@ -586,6 +607,18 @@ pub struct DxfWriteLayer {
     pub line_pattern: Option<String>,
     /// Plot line weight in mm (written as the nearest DXF weight).
     pub line_weight: f64,
+    /// The weight is the drawing's default (written −3; docs/adr/9507 §5).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub line_weight_default: bool,
+    /// The layer's transparency (docs/adr/9507 §7).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub transparency: Option<f64>,
+    /// The layer's description (docs/adr/9507 §7).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    /// Frozen in new viewports (70 bit 2; docs/adr/9507 §7).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub viewport_frozen: Option<bool>,
     /// Yazdır (docs/adr/0260 §4): absent, printed; `false`, written with
     /// DXF's plot switch off (290).
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -610,6 +643,9 @@ pub struct DxfWriteInput {
     pub layouts: Vec<crate::CadLayout>,
     pub entities: Vec<Entity>,
     pub layers: Vec<DxfWriteLayer>,
+    /// The drawing's active layer, by its `id` in `layers` ($CLAYER; docs/adr/9507 §2); absent, layer `0`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub active_layer: Option<String>,
     /// Plot scale denominator (1000 for 1:1000): line type patterns and point marks are sized for paper at it.
     pub scale: f64,
     /// Decimals the project shows lengths with ($LUPREC).
@@ -678,6 +714,9 @@ pub struct DxfWriteInput {
     /// The project's named views (docs/adr/9503): each a VIEW record.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub views: Vec<crate::NamedView>,
+    /// The drawing's object groups (docs/adr/9508 §5): each a GROUP object, its members by their ids in `uids`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub groups: Vec<crate::ObjectGroup>,
 }
 
 /// A picture's file as DXF names it (docs/adr/9503).

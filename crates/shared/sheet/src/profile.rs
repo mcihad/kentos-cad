@@ -24,6 +24,9 @@ pub struct Capabilities {
     /// The project's plot scale: a new viewport's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub plot_scale: Option<u32>,
+    /// The layers a new viewport starts with frozen, by their ids (docs/adr/9507 §7).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub frozen_layers: Vec<String>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -281,6 +284,9 @@ pub fn new_item(caps: &Capabilities, req: &NewItem) -> Result<Item> {
         m.view.scale = s;
         m.view.ratio = None;
     }
+    if let ItemKind::Viewport(m) = &mut item.kind {
+        m.freeze(&caps.frozen_layers);
+    }
     if let Some(l) = link {
         match &mut item.kind {
             ItemKind::ScaleBar(s) => s.viewport = Some(l.to_owned()),
@@ -312,6 +318,7 @@ mod tests {
         Capabilities {
             georeferenced: geo,
             plot_scale: Some(500),
+            frozen_layers: Vec::new(),
         }
     }
 

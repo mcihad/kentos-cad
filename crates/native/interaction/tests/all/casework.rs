@@ -363,7 +363,7 @@ fn a_run_typed_is_said_as_it_is_written() {
     let mut b = bench();
     assert!(b.type_text("B"), "Biçim: L");
     for p in [[0.0, 3.0], [4.2, 3.0], [4.2, 0.6]] {
-        assert!(b.type_text(&format!("{},{}", E + p[0], N + p[1])), "{p:?}");
+        assert!(b.type_text(&format!("#{},{}", E + p[0], N + p[1])), "{p:?}");
     }
     assert_eq!(
         record(&b).recipe.through.as_ref().map(Vec::len),

@@ -28,6 +28,7 @@ impl Document {
                 | Op::LayerFields { .. }
                 | Op::LayerDerivation { .. }
                 | Op::LayerGeometry { .. }
+                | Op::LayerFlags { .. }
                 | Op::LayerRemove(_)
                 | Op::LayerAdd(_)
                 | Op::LayerMove { .. }
@@ -54,6 +55,7 @@ impl Document {
                 | Op::Units { .. }
                 | Op::PlotScale { .. }
                 | Op::Pens { .. }
+                | Op::Groups { .. }
                 | Op::Arch(_)
                 | Op::Constraints { .. } => false,
             })

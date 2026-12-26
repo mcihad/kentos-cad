@@ -174,6 +174,44 @@ pub fn paste_in_place(clipboard: &Clipboard, cx: &mut Context<'_>) -> Vec<Slot> 
     slots
 }
 
+/// Son silineni geri getir's undo step.
+pub const RESTORE_LABEL: &str = "Son silineni geri getir";
+
+/// The objects Sil took last put back where they were, selected, whatever was done since (docs/adr/9508). They are
+/// new objects with the old ones' data. The new slots.
+pub fn restore(clip: &Clip, cx: &mut Context<'_>) -> Vec<Slot> {
+    let input = EntitiesPaste {
+        clip: clip.clone(),
+        at: None,
+        as_block: None,
+        conflicts: Default::default(),
+        expected_revision: None,
+    };
+    let Ok(result) = cx.doc.transact(RESTORE_LABEL, |doc| {
+        Ok::<_, Infallible>(entities_paste::execute(
+            &mut ExecutionContext::new(doc),
+            input,
+        ))
+    });
+    let Some(out) = crate::points::written(result, cx) else {
+        return Vec::new();
+    };
+    let slots: Vec<Slot> = out
+        .created
+        .iter()
+        .filter_map(|u| kentos_domain::Uuid::parse_str(u).ok())
+        .filter_map(|u| cx.doc.slot_of(u))
+        .collect();
+    cx.say(
+        Level::Success,
+        format!("{} silinen nesne yerine kondu.", slots.len()),
+    );
+    if !slots.is_empty() {
+        cx.selection.set(slots.iter().copied());
+    }
+    slots
+}
+
 /// The paths of `nodes`' groups (“Mimari”, “Mimari / Duvar”).
 fn group_paths(nodes: &[LayerNode], above: &str, out: &mut HashSet<String>) {
     for n in nodes {

@@ -134,6 +134,7 @@ fn drawing(n: usize) -> DocumentSnapshotV2 {
             attribute_display: None,
             tool_layers: Vec::new(),
             pens: Vec::new(),
+            groups: Vec::new(),
             named_ucs: Vec::new(),
             named_views: Vec::new(),
             view_templates: Vec::new(),
@@ -161,7 +162,7 @@ fn drawing(n: usize) -> DocumentSnapshotV2 {
             y: 4_420_000.0,
         },
         home_view: None,
-        layers: vec![LayerNode {
+        layers: vec![LayerNode { viewport_frozen: None, description: None,
             geometry: None,
             frozen: None,
             plot: None,
@@ -171,7 +172,7 @@ fn drawing(n: usize) -> DocumentSnapshotV2 {
             visible: true,
             locked: false,
             expanded: true,
-            style: LayerStyle {
+            style: LayerStyle { line_weight_default: false, transparency: None,
                 line_pattern: None,
                 color: "#E06C75".into(),
                 line_type: LineType::Continuous,

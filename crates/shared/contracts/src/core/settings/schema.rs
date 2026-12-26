@@ -94,14 +94,16 @@ fn settings() -> Vec<SettingDescriptor> {
                 "Dik açı",
                 "Aracın ikinci kenarından başlayarak her kenar öncekine dik çizilir; hangi yöne gideceğini imleç seçer. Elle kilitlenen doğrultu önce gelir.",
             ),
-        boolean("drafting.polar", false)
+        // Polar and object snap tracking on, snapping to ends, centres, intersections and extensions: the standard first
+        // state of a drafting program (docs/adr/9505 §4).
+        boolean("drafting.polar", true)
             .scope(SettingScope::Session)
             .hosts(&[Desktop])
             .text(
                 "Kutupsal izleme",
                 "Son noktadan açı adımlarında kılavuz çıkar; imleç yaklaşınca yapışır (F10). Orto açıksa önceliklidir.",
             ),
-        number("drafting.polarIncrement", 45)
+        number("drafting.polarIncrement", 90)
             .steps(&[
                 (json!(15), "15°"),
                 (json!(30), "30°"),
@@ -129,6 +131,39 @@ fn settings() -> Vec<SettingDescriptor> {
             .text(
                 "Seçim yarıçapı",
                 "Tıklamanın bir çizgiyi yakalaması için gereken yakınlık.",
+            ),
+        // How objects are selected (docs/adr/9506).
+        boolean("drafting.pickFirst", true)
+            .hosts(&[Desktop])
+            .text(
+                "Önce seçim, sonra komut",
+                "Komut, başlamadan önce seçilmiş nesnelerle çalışır; kapalıyken seçimi bırakır ve nesneleri kendi sorar.",
+            ),
+        boolean("drafting.pickAdd", true)
+            .hosts(&[Desktop])
+            .text(
+                "Seçime ekle",
+                "Her tıklama ve pencere seçime eklenir, Shift çıkarır; kapalıyken son seçilen öncekinin yerini alır, Shift ekler.",
+            ),
+        choice(
+            "drafting.pickDrag",
+            "both",
+            &[
+                ("both", "Tıklama ve sürükleme"),
+                ("clicks", "Yalnız tıklama"),
+                ("lasso", "Yalnız sürükleme"),
+            ],
+        )
+        .hosts(&[Desktop])
+        .text(
+            "Bölge seçimi",
+            "Boş yere tıklamak iki tıklı pencereyi başlatır, basılı sürüklemek kement çizer.",
+        ),
+        boolean("drafting.groupSelection", true)
+            .hosts(&[Desktop])
+            .text(
+                "Grup seçimi",
+                "Gruplanmış nesnelerden birine tıklanınca bütün grup seçilir; kapalıyken yalnız tıklanan nesne seçilir.",
             ),
         boolean("drafting.cursorInput", true)
             .hosts(&[Desktop])
@@ -213,25 +248,32 @@ fn settings() -> Vec<SettingDescriptor> {
             "snap.endpoint",
             true,
             "Uç nokta",
-            "Çizgi, parsel ve bina köşeleri; dairelerin çeyrek noktaları.",
+            "Çizgilerin, yayların ve kenarların uçları; köşeler.",
         ),
         snap_kind(
             "snap.midpoint",
-            true,
+            false,
             "Orta nokta",
             "Kenarların ve yayların tam ortası.",
         ),
         snap_kind("snap.center", true, "Merkez", "Daire ve yay merkezleri."),
         snap_kind(
+            "snap.quadrant",
+            false,
+            "Çeyrek nokta",
+            "Dairelerin, yayların ve elipslerin 0°, 90°, 180° ve 270° noktaları.",
+        )
+        .hosts(&[Desktop]),
+        snap_kind(
             "snap.node",
-            true,
+            false,
             "Nokta",
             "Kot ve tekil noktalar.",
         ),
         // docs/adr/0269 §1: the desktop's.
         snap_kind(
             "snap.insertion",
-            true,
+            false,
             "Ekleme noktası",
             "Yazının, blok yerleştirmesinin ve tablonun ekleme noktası.",
         )
@@ -244,13 +286,13 @@ fn settings() -> Vec<SettingDescriptor> {
         ),
         snap_kind(
             "snap.perpendicular",
-            true,
+            false,
             "Dik",
             "Son noktadan kenara inen dikmenin ayağı.",
         ),
         snap_kind(
             "snap.tangent",
-            true,
+            false,
             "Teğet",
             "Son noktadan daire ya da yaya çizilen teğetin değme noktası.",
         ),
@@ -260,7 +302,7 @@ fn settings() -> Vec<SettingDescriptor> {
             "En yakın",
             "Kenar üzerindeki en yakın nokta; başka kenet yoksa devreye girer.",
         ),
-        // The snap additions (docs/adr/0163 §1): off at first.
+        // The snap additions (docs/adr/0163 §1): Uzantı alone is on at first.
         snap_kind(
             "snap.centroid",
             false,
@@ -269,7 +311,7 @@ fn settings() -> Vec<SettingDescriptor> {
         ),
         snap_kind(
             "snap.extension",
-            false,
+            true,
             "Uzantı",
             "Bir uçta durunca o kenarın devamı: düz kenarın doğrultusu, yayın çemberi; başka kenarlarla kesişimleri de.",
         ),
@@ -626,6 +668,13 @@ fn settings() -> Vec<SettingDescriptor> {
             .text(
                 "Saydamlık",
                 "Yarı saydam dolgular ve resimler saydamlıklarıyla çizilir. Kapalıyken tam örtücü çizilir.",
+            ),
+        integer("graphics.lockedLayerFade", 50)
+            .range(0.0, 90.0)
+            .hosts(&[Desktop])
+            .text(
+                "Kilitli katmanları soldur",
+                "Kilitli katmanlardaki nesneler çizim alanında bu kadar soluk çizilir, yüzde. 0: olduğu gibi çizilir. Pafta ve çıktılar soldurulmaz.",
             ),
         choice(
             "graphics.highlightColor",

@@ -3421,7 +3421,7 @@
       "status": "failed",
       "error": {
        "code": "bad_color",
-       "message": "“kırmızı” bir renk değil: #rrggbb ya da tema adı (fg, fg-dim, ink, paper) yazın.",
+       "message": "“kırmızı” bir renk değil: #rrggbb, renk numarası (aci:1 – aci:255) ya da tema adı (fg, fg-dim, ink, paper) yazın.",
        "path": "ops[0].sheets[0].items[0].kind.layerOverrides[0].color"
       }
      },

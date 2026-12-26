@@ -2092,7 +2092,7 @@
             "status": "failed",
             "error": {
               "code": "level_in_use",
-              "message": "“Zemin kat” katını 1 duvar anıyor; kaldırılmadı. Önce bu nesnelere başka kat verin (seçip Öznitelikler › Kat) ya da katı bırakın.",
+              "message": "“Zemin kat” katını 1 duvar anıyor; kaldırılmadı. Önce bu nesnelere başka kat verin (seçip Özellikler › Kat) ya da katı bırakın.",
               "path": "arch.levels",
               "uids": [
                 "$uidOf:5"
@@ -2298,7 +2298,7 @@
             "status": "failed",
             "error": {
               "code": "level_in_use",
-              "message": "“Zemin kat” katını 2 duvar, 1 mahal, 1 mahal ayırıcı, 1 kolon, 1 aks, 1 merdiven ve 1 rampa anıyor; kaldırılmadı. Önce bu nesnelere başka kat verin (seçip Öznitelikler › Kat) ya da katı bırakın.",
+              "message": "“Zemin kat” katını 2 duvar, 1 mahal, 1 mahal ayırıcı, 1 kolon, 1 aks, 1 merdiven ve 1 rampa anıyor; kaldırılmadı. Önce bu nesnelere başka kat verin (seçip Özellikler › Kat) ya da katı bırakın.",
               "path": "arch.levels",
               "uids": [
                 "$uidOf:1",
@@ -2754,7 +2754,7 @@
             "status": "failed",
             "error": {
               "code": "level_in_use",
-              "message": "“Zemin kat” katını 2 duvar, 1 mahal, 1 mahal ayırıcı, 1 kolon, 1 aks, 1 merdiven ve 1 rampa anıyor; kaldırılmadı. Önce bu nesnelere başka kat verin (seçip Öznitelikler › Kat) ya da katı bırakın.",
+              "message": "“Zemin kat” katını 2 duvar, 1 mahal, 1 mahal ayırıcı, 1 kolon, 1 aks, 1 merdiven ve 1 rampa anıyor; kaldırılmadı. Önce bu nesnelere başka kat verin (seçip Özellikler › Kat) ya da katı bırakın.",
               "path": "arch.levels",
               "uids": [
                 "$uidOf:1",
@@ -3201,7 +3201,7 @@
             "status": "failed",
             "error": {
               "code": "level_in_use",
-              "message": "“1. kat” katını 1 duvar anıyor; kaldırılmadı. Önce bu nesnelere başka kat verin (seçip Öznitelikler › Kat) ya da katı bırakın.",
+              "message": "“1. kat” katını 1 duvar anıyor; kaldırılmadı. Önce bu nesnelere başka kat verin (seçip Özellikler › Kat) ya da katı bırakın.",
               "path": "arch.levels",
               "uids": [
                 "$uidOf:10"
@@ -4299,7 +4299,7 @@
             "status": "failed",
             "error": {
               "code": "level_in_use",
-              "message": "“1. kat” katını 1 kot işareti anıyor; kaldırılmadı. Önce bu nesnelere başka kat verin (seçip Öznitelikler › Kat) ya da katı bırakın.",
+              "message": "“1. kat” katını 1 kot işareti anıyor; kaldırılmadı. Önce bu nesnelere başka kat verin (seçip Özellikler › Kat) ya da katı bırakın.",
               "path": "arch.levels",
               "uids": [
                 "$uidOf:6"

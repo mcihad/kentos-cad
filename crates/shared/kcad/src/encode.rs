@@ -63,7 +63,9 @@ use names::{
 /// (docs/adr/9388), `kentos.hatch-pattern-categories` when a project pattern has a category (docs/adr/9389),
 /// `kentos.annotative-inserts` when an insert has scales (docs/adr/9385), `kentos.working-elevation` when the project
 /// names its working elevation (docs/adr/9407 §4), `kentos.attribute-looks` when an insert writes an attribute its own
-/// way (docs/adr/9510); none otherwise, so every other drawing's bytes are as before.
+/// way (docs/adr/9510), `kentos.layer-properties`
+/// when a layer or an object has what it brings (docs/adr/9507); none otherwise, so every other drawing's bytes are as
+/// before.
 pub(crate) fn extensions(doc: &DocumentSnapshotV2, objects: Objs<'_>) -> Vec<&'static str> {
     let mut out = Vec::new();
     if !doc.settings.pens.is_empty() {
@@ -139,7 +141,38 @@ pub(crate) fn extensions(doc: &DocumentSnapshotV2, objects: Objs<'_>) -> Vec<&'s
     if doc.settings.attribute_display.is_some() {
         out.push(crate::header::ATTRIBUTE_DISPLAY);
     }
+    if !doc.settings.groups.is_empty() {
+        out.push(crate::header::GROUPS);
+    }
+    // A layer's description, freeze in new viewports, transparency or default weight, a layer state's, or an object's
+    // default weight, the drawing's or a block's (docs/adr/9507).
+    let default = |e: &Entity| {
+        let b = e.base();
+        kentos_contracts::default_weight(&b.look, b.line_weight)
+    };
+    let styled = |s: &kentos_contracts::LayerStyle| s.default_weight() || s.transparency.is_some();
+    if doc.layers.iter().any(layer_properties)
+        || doc
+            .settings
+            .layer_states
+            .iter()
+            .flat_map(|s| &s.nodes)
+            .any(|n| n.style.as_ref().is_some_and(styled))
+        || (0..objects.len()).any(|i| objects.get(i).is_some_and(default))
+        || doc.blocks.iter().any(|b| b.entities.iter().any(default))
+    {
+        out.push(crate::header::LAYER_PROPERTIES);
+    }
     out
+}
+
+/// Whether a node or one under it has what `kentos.layer-properties` brings.
+fn layer_properties(n: &kentos_contracts::LayerNode) -> bool {
+    n.description.is_some()
+        || n.viewport_frozen.is_some()
+        || n.style.transparency.is_some()
+        || n.style.default_weight()
+        || n.children.iter().any(layer_properties)
 }
 
 /// The payload of a drawing; `watch` hears the objects as they are written
@@ -566,6 +599,7 @@ impl<'d> Encoder<'d> {
             + usize::from(!s.review_notes.is_empty())
             + usize::from(!s.tool_layers.is_empty())
             + usize::from(!s.pens.is_empty())
+            + usize::from(!s.groups.is_empty())
             + usize::from(!s.approved_sheet_templates.is_empty())
             + usize::from(!s.table_styles.is_empty())
             + usize::from(!s.standard_exceptions.is_empty())
@@ -606,6 +640,18 @@ impl<'d> Encoder<'d> {
         }
         self.key("srid");
         self.w.uint(u64::from(s.srid));
+        // The extension `kentos.groups` (docs/adr/9508 §5): the object groups, as their JSON (6 letters: before the 7).
+        if !s.groups.is_empty() {
+            self.key("groups");
+            self.at(Seg::Name("groups"), |e| {
+                if let Some(problem) = kentos_contracts::groups_problem(&s.groups) {
+                    return Err(e.fail(Code::BadValue, &problem));
+                }
+                let value = serde_json::to_value(&s.groups)
+                    .map_err(|err| e.fail(Code::BadValue, &err.to_string()))?;
+                e.plain(&value)
+            })?;
+        }
         // Schema 135: what a CAD project is drawn for (the first of the 7-letter keys); a CAD
         // project's only.
         if let Some(w) = s.cad_work {
@@ -1195,7 +1241,7 @@ mod tests {
         );
         let raised = ModuleVersions {
             modules: vec![("arch".into(), 4000)],
-            extensions: vec![("mezarlik-bs".into(), 3)],
+            extensions: vec![("mahal-listesi".into(), 3)],
         };
         let file = write(&raised);
         // A key as CBOR writes it (its text head, then its bytes): `document` is also in the format's value.
@@ -1222,7 +1268,7 @@ mod tests {
         // An extension's data alone is refused by its name.
         let ext = ModuleVersions {
             modules: Vec::new(),
-            extensions: vec![("mezarlik-bs".into(), 1)],
+            extensions: vec![("mahal-listesi".into(), 1)],
         };
         // Architecture data 2 (docs/adr/8070 §5): a block card's building element in a file that names version 1 only.
         let mut furnished = doc.clone();
@@ -1288,7 +1334,7 @@ mod tests {
         let refused = crate::decode(&write(&ext)).expect_err("an extension's data");
         assert_eq!(refused.code, Code::SchemaVersion);
         assert!(
-            refused.message.contains("`mezarlik-bs` eklentisinin"),
+            refused.message.contains("`mahal-listesi` eklentisinin"),
             "{}",
             refused.message
         );

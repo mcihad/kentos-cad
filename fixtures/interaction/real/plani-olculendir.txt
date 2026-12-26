@@ -4,7 +4,8 @@
 # four sides' chains and the interior chains before anything is written; Enter writes them, one undo step.
 fit KentOS Mimari — Daire
 wait 3000
-drag 350 805 115 768   # güneydeki ölçü dizisi, kesişen kutu
+click 350 805
+click 115 768   # güneydeki ölçü dizisi, kesişen kutu
 wait 800
 key Delete
 wait 800

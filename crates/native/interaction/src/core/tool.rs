@@ -8,6 +8,7 @@ use kentos_geometry_core::entity::Shape as GeomShape;
 use kentos_geometry_core::geometry::Bounds;
 use kentos_geometry_core::store::snap::{SnapHit, SnapKind};
 use kentos_geometry_core::tools::point_input::Tracking;
+use kentos_geometry_core::tools::point_text::Pairs;
 use kentos_num::round_half_up;
 
 use crate::Vec2;
@@ -94,6 +95,12 @@ pub enum ViewChange {
     Pan { dx: f64, dy: f64 },
     /// This world box as large as it fits, `padding` logical pixels in from the edges (`camera.fit`).
     Fit { bounds: Bounds, padding: f64 },
+    /// The view nearer (above 1) or farther by this factor about its middle.
+    Scale(f64),
+    /// This world point in the middle of the view, its scale kept.
+    Center(Vec2),
+    /// One of the host's own view commands (`view.zoomExtents`): Pencere yakınlaştır's options.
+    Command(&'static str),
     /// A text field over the drawing where the text will start (Yazı); the host gives back what was typed
     /// with [`Tool::text_typed`].
     Text(TextField),
@@ -109,6 +116,18 @@ pub enum ViewChange {
     PickedObjects(bool),
     /// A copy for the host's clipboard (Taban noktasıyla kopyala, [`crate::copy_base`], docs/adr/0309).
     Copied(Box<kentos_commands::Clip>),
+    /// The words of this object are to be edited in place (Metni düzenle, [`crate::pick_for_host`]).
+    EditWords(kentos_domain::Slot),
+    /// This object's drawing tool is to be started with its layer and look (Benzerini ekle).
+    AddLike(kentos_domain::Slot),
+    /// The number typed for the setting `name` ([`crate::ask_value`]): as typed, and as a length in metres.
+    Answered {
+        name: &'static str,
+        number: f64,
+        metres: f64,
+    },
+    /// The objects Sil has just taken, as a copy, for Son silineni geri getir ([`crate::clipboard::restore`]).
+    Erased(Box<kentos_commands::Clip>),
     /// Blok oluştur's base point ([`crate::block_define`], docs/adr/0144): the
     /// host opens the window that names a block of the selected objects.
     DefineBlock(Vec2),
@@ -216,6 +235,29 @@ pub enum Cursor {
     Grab,
 }
 
+/// What draws a region to select with (`drafting.pickDrag`, docs/adr/9506).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum PickDrag {
+    /// A box by two clicks; a drag only gives its first corner.
+    Clicks,
+    /// A lasso by dragging; a click on empty space draws nothing.
+    Lasso,
+    /// Both.
+    #[default]
+    Both,
+}
+
+impl PickDrag {
+    /// The setting's value; one this version does not know is the default.
+    pub fn from_key(key: &str) -> Self {
+        match key {
+            "clicks" => Self::Clicks,
+            "lasso" => Self::Lasso,
+            _ => Self::Both,
+        }
+    }
+}
+
 /// Drafting aids that change where a point goes, and what a click picks
 /// (the typed settings' `drafting.*` and `snap.*`, docs/adr/0023, 0029).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -226,6 +268,8 @@ pub struct Draft {
     pub right_angle: bool,
     /// Polar tracking's step in degrees; `None` when it is off.
     pub polar: Option<f64>,
+    /// `x,y` typed after a point is measured from it (`drafting.cursorInput`, docs/adr/9505 §1); off, it is absolute.
+    pub relative_pairs: bool,
     /// How near a click must be to a point to be that point (kenet yarıçapı), logical pixels.
     pub snap_aperture: f64,
     /// Object snap is on (F3, `drafting.snap`).
@@ -246,6 +290,13 @@ pub struct Draft {
     pub snap_scale: [f64; 2],
     /// How near a click must be to an object to pick it (`drafting.pickAperture`), logical pixels.
     pub pick_aperture: f64,
+    /// What draws a region to select with: two clicks, a drag or both (`drafting.pickDrag`, docs/adr/9506).
+    pub pick_drag: PickDrag,
+    /// A pick joins the selection and Shift takes out; off, it takes the selection's place and Shift adds
+    /// (`drafting.pickAdd`).
+    pub pick_add: bool,
+    /// A command takes the objects selected before it starts (`drafting.pickFirst`); off, it drops them and asks.
+    pub pick_first: bool,
     /// Object tracking is on (Shift+F3, `drafting.tracking`, docs/adr/0085).
     pub tracking: bool,
     /// The colour new objects take (the ribbon's Renk): one of the drawing colours (`ink`, `#E5484D`
@@ -278,6 +329,7 @@ impl Default for Draft {
             ortho: false,
             right_angle: false,
             polar: None,
+            relative_pairs: true,
             snap_aperture: 11.0,
             snap: true,
             snap_kinds: default_snap_kinds(),
@@ -285,6 +337,9 @@ impl Default for Draft {
             snap_self: true,
             snap_scale: [0.0, 0.0],
             pick_aperture: 5.0,
+            pick_drag: PickDrag::Both,
+            pick_add: true,
+            pick_first: true,
             tracking: true,
             color: None,
             line_type: None,
@@ -294,9 +349,7 @@ impl Default for Draft {
     }
 }
 
-/// The snap kinds the settings turn on, as `SnapKind::bit`s, where the endpoint setting also brings
-/// quadrants (its text says so: “dairelerin çeyrek noktaları”). `on` reads
-/// a `snap.*` setting.
+/// The snap kinds the settings turn on, as `SnapKind::bit`s, by what `on` reads of a `snap.*` setting.
 pub fn snap_kinds(on: impl Fn(&str) -> bool) -> u32 {
     let mut kinds = 0;
     for (key, kind) in [
@@ -304,7 +357,7 @@ pub fn snap_kinds(on: impl Fn(&str) -> bool) -> u32 {
         ("snap.midpoint", SnapKind::Midpoint),
         ("snap.center", SnapKind::Center),
         ("snap.node", SnapKind::Node),
-        ("snap.endpoint", SnapKind::Quadrant),
+        ("snap.quadrant", SnapKind::Quadrant),
         ("snap.intersection", SnapKind::Intersection),
         ("snap.perpendicular", SnapKind::Perpendicular),
         ("snap.nearest", SnapKind::Nearest),
@@ -322,13 +375,13 @@ pub fn snap_kinds(on: impl Fn(&str) -> bool) -> u32 {
     kinds
 }
 
-/// The snap kinds on at first, as the settings schema has them: all but
-/// nearest and the additions of docs/adr/0163.
+/// The snap kinds on at first, as the settings schema has them: ends, centres, intersections and extensions
+/// (docs/adr/9505 §4).
 pub fn default_snap_kinds() -> u32 {
     snap_kinds(|key| {
-        !matches!(
+        matches!(
             key,
-            "snap.nearest" | "snap.centroid" | "snap.extension" | "snap.parallel" | "snap.grid"
+            "snap.endpoint" | "snap.center" | "snap.intersection" | "snap.extension"
         )
     })
 }
@@ -648,24 +701,60 @@ impl Context<'_> {
     /// `cursor`; its lengths and coordinates typed in the project's unit
     /// (docs/adr/0165 §2), a polar angle in its type's way and angle unit (§4),
     /// all in the drawing's UCS (docs/adr/0261 §4); the point in the world.
+    /// A pair with no mark is measured from `last` while the input beside the
+    /// cursor is on (docs/adr/9505 §1).
     pub fn typed_point(
         &self,
         text: &str,
         last: Option<Vec2>,
         cursor: Option<Vec2>,
     ) -> Option<Vec2> {
+        let pairs = if self.draft.relative_pairs {
+            Pairs::Relative
+        } else {
+            Pairs::Absolute
+        };
+        self.typed_point_as(text, pairs, last, cursor)
+    }
+
+    /// [`Context::typed_point`] for the first point of something new, though `last` is known (a point object after
+    /// another, a paste's place): a pair with no mark is absolute, `@` is from `last`.
+    pub fn typed_first_point(
+        &self,
+        text: &str,
+        last: Option<Vec2>,
+        cursor: Option<Vec2>,
+    ) -> Option<Vec2> {
+        self.typed_point_as(text, Pairs::Absolute, last, cursor)
+    }
+
+    fn typed_point_as(
+        &self,
+        text: &str,
+        pairs: Pairs,
+        last: Option<Vec2>,
+        cursor: Option<Vec2>,
+    ) -> Option<Vec2> {
         let format = self.format();
-        // Relative input is measured from a reference point, when one is set (docs/adr/0166 §5).
-        let last = self.locks.reference.or(last);
-        kentos_geometry_core::tools::ucs::point_from_text_framed(
+        // Relative input is measured from a reference point, when one is set (docs/adr/0166 §5); `@` in a command
+        // with no point yet, from the last point given to the one before (docs/adr/9505 §1).
+        let last = self.locks.reference.or(last).or_else(|| {
+            self.locks
+                .last_point
+                .filter(|_| crate::trim_white(text).starts_with('@'))
+        });
+        let p = kentos_geometry_core::tools::ucs::point_from_text_framed(
             text,
+            pairs,
             last,
             cursor,
             |d| self.track_along(d),
             |v| format.to_metres(v),
             format.angles(),
             &self.frame(),
-        )
+        );
+        self.locks.typed.set(p);
+        p
     }
 
     /// A typed length (a distance, a radius, a tolerance, an elevation) in
@@ -900,6 +989,14 @@ pub trait Tool {
     fn activate(&mut self, _cx: &mut Context<'_>) -> Flow {
         Flow::Stay
     }
+    /// The tool ended: it finished, was left with Esc, or another command took its place (docs/adr/9506).
+    fn ended(&mut self, _cx: &mut Context<'_>) {}
+
+    /// Another command took this one's place: as [`Tool::ended`], but a selection given to this one before it started
+    /// and not used yet goes on to the next.
+    fn replaced(&mut self, cx: &mut Context<'_>) {
+        self.ended(cx);
+    }
     /// Whether object snaps apply while it runs.
     fn snaps(&self) -> bool {
         true
@@ -1047,6 +1144,10 @@ pub trait Tool {
     /// (the modify tools before their points), for the host to show.
     fn select_box(&self) -> Option<SelectBox> {
         None
+    }
+    /// Whether it picks objects now rather than taking a point (a modify tool before its base point).
+    fn picks_objects(&self) -> bool {
+        false
     }
     /// Whether the tool takes points computed elsewhere: the point
     /// calculator runs over it (docs/adr/0083).

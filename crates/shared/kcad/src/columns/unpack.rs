@@ -259,13 +259,15 @@ pub(super) fn object(
             | LOOK_PATTERN
             | LOOK_SYMBOL_PLACE
             | LOOK_SYMBOL_OF
-            | LOOK_BACKGROUND;
+            | LOOK_BACKGROUND
+            | LOOK_DEFAULT_WEIGHT;
         if bits & !known != 0 || (bits & LOOK_FRAME != 0 && bits & LOOK_WIPEOUT == 0) {
             return Err(broken(&format!(
                 "{}. nesnenin görünüşünün bayrakları {bits:#x}",
                 i + 1
             )));
         }
+        look.line_weight_default = bits & LOOK_DEFAULT_WEIGHT != 0;
         if bits & LOOK_TYPE != 0 {
             let at = c.usize()?;
             look.line_type = Some(

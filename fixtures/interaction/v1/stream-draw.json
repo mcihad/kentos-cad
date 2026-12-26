@@ -13,18 +13,18 @@
   "steps": [
     { "run": "tool.polyline" },
     { "click": [-20, 0], "expect": { "points": 1 } },
-    { "text": "a" },
+    { "text": "ş" },
     {
       "key": "Enter",
       "note": "Akış bir tuşla açılır; adım boyu 1 m.",
-      "expect": { "prompt": "Çoklu çizgi: sonraki noktayı belirtin [Geri (G) / Yay (Y) / Uzunluk (U) / İzle (İ) / Akış (A): açık / Adım boyu (B): 1.000 m / Genişlik (E): 0.000 m]" }
+      "expect": { "prompt": "Çoklu çizgi: sonraki noktayı belirtin [Geri (G) / Yay (Y) / Uzunluk (L) / İzle (İ) / Akış (Ş): açık / Adım boyu (B): 1.000 m / Genişlik (E): 0.000 m]" }
     },
     { "text": "b" },
     { "key": "Enter", "expect": { "prompt": "Çoklu çizgi: akışın adım boyunu yazın [Geri (G)]" } },
     { "text": "2" },
     {
       "key": "Enter",
-      "expect": { "points": 1, "prompt": "Çoklu çizgi: sonraki noktayı belirtin [Geri (G) / Yay (Y) / Uzunluk (U) / İzle (İ) / Akış (A): açık / Adım boyu (B): 2.000 m / Genişlik (E): 0.000 m]" }
+      "expect": { "points": 1, "prompt": "Çoklu çizgi: sonraki noktayı belirtin [Geri (G) / Yay (Y) / Uzunluk (L) / İzle (İ) / Akış (Ş): açık / Adım boyu (B): 2.000 m / Genişlik (E): 0.000 m]" }
     },
     { "move": [-19, 0], "note": "1 m: köşe yok.", "expect": { "points": 1 } },
     { "move": [-17.5, 0], "note": "2,5 m: köşe imlecin yerinde.", "expect": { "points": 2 } },
@@ -35,8 +35,8 @@
     { "key": "Enter" },
     { "text": "1" },
     { "key": "Enter", "note": "Adım boyu 1 m'ye döner." },
-    { "text": "a" },
-    { "key": "Enter", "note": "Akış kapanır: imleç köşe bırakmaz.", "expect": { "prompt": "Çoklu çizgi: sonraki noktayı belirtin [Kapat (K) / Geri (G) / Bitir (Enter) / Yay (Y) / Uzunluk (U) / İzle (İ) / Akış (A) / Genişlik (E): 0.000 m]" } },
+    { "text": "ş" },
+    { "key": "Enter", "note": "Akış kapanır: imleç köşe bırakmaz.", "expect": { "prompt": "Çoklu çizgi: sonraki noktayı belirtin [Kapat (K) / Geri (G) / Bitir (Enter) / Yay (Y) / Uzunluk (L) / İzle (İ) / Akış (Ş) / Genişlik (E): 0.000 m]" } },
     { "move": [-8, 2], "expect": { "points": 4 } },
     {
       "key": "Enter",

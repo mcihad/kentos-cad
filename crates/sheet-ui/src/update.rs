@@ -63,21 +63,22 @@ impl Designer {
                     return vec![Effect::ShowSheet];
                 }
             }
-            Message::CloseTab(i) => {
-                if let Some(s) = i.checked_sub(1).and_then(|i| self.book.sheets.get(i)) {
-                    let (id, name) = (s.id.clone(), s.name.clone());
-                    if self.commit(vec![Op::RemoveSheet(IdRef { id })]) {
-                        return vec![
-                            if self.open.is_some() {
-                                Effect::ShowSheet
-                            } else {
-                                Effect::ShowModel
-                            },
-                            Effect::Notice(format!(
-                                "“{name}” paftası silindi; Geri al ile geri gelir."
-                            )),
-                        ];
-                    }
+            Message::OnSheet(id, then) => {
+                let Some(i) = self.book.sheet_index(&id) else {
+                    return Vec::new();
+                };
+                let mut effects = if self.open.as_deref() == Some(id.as_str()) {
+                    Vec::new()
+                } else {
+                    self.update(Message::Tab(i + 1))
+                };
+                effects.extend(self.update(*then));
+                return effects;
+            }
+            Message::PlaceSheet(id, to) => {
+                let to = to.min(self.book.sheets.len().saturating_sub(1));
+                if self.book.sheet_index(&id).is_some_and(|at| at != to) {
+                    self.commit(vec![Op::MoveSheet(MoveSheet { id, to: to as u32 })]);
                 }
             }
             Message::MoveTab(from, to) => {
@@ -117,9 +118,20 @@ impl Designer {
                 }
             }
             Message::RemoveSheet(id) => {
-                self.commit(vec![Op::RemoveSheet(IdRef { id })]);
-                if self.open.is_none() {
-                    return vec![Effect::ShowModel];
+                let Some(name) = self.book.sheet(&id).map(|s| s.name.clone()) else {
+                    return Vec::new();
+                };
+                if self.commit(vec![Op::RemoveSheet(IdRef { id })]) {
+                    return vec![
+                        if self.open.is_some() {
+                            Effect::ShowSheet
+                        } else {
+                            Effect::ShowModel
+                        },
+                        Effect::Notice(format!(
+                            "“{name}” paftası silindi; Geri al ile geri gelir."
+                        )),
+                    ];
                 }
             }
             Message::StartRenameSheet(id) => {
@@ -496,6 +508,7 @@ impl Designer {
                 Some(l) => json!({ "level": { "id": l.id, "below": on, "roof": false } }),
                 None => json!({}),
             }),
+            Message::FreezeElsewhere(layers) => self.freeze_elsewhere(&layers),
             Message::ViewportOverrideAdd(layer) => self.edit_overrides(|list| {
                 if !list.iter().any(|o| o.layer == layer) {
                     list.push(kentos_sheet::kinds::LayerOverride {
@@ -506,6 +519,7 @@ impl Designer {
                         line_type: None,
                         line_pattern: None,
                         line_weight: None,
+                        transparency: None,
                     });
                 }
             }),
@@ -516,6 +530,7 @@ impl Designer {
                     crate::message::OverrideEdit::Plot(p) => o.plot = p,
                     crate::message::OverrideEdit::Color(c) => o.color = c,
                     crate::message::OverrideEdit::Weight(w) => o.line_weight = w,
+                    crate::message::OverrideEdit::Transparency(t) => o.transparency = t,
                     crate::message::OverrideEdit::Line(l) => {
                         match l.as_deref().and_then(|l| l.strip_prefix("pattern:")) {
                             Some(name) => {

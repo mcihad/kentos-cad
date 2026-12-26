@@ -107,7 +107,11 @@ impl Looks<'_> {
         if color == "paper" {
             return c;
         }
-        view_rgba(c, self.o.view.mode, self.o.palette)
+        faded(
+            view_rgba(c, self.o.view.mode, self.o.palette),
+            self.o.view.fade,
+            self.o.palette,
+        )
     }
 
     /// A fill's colour: its mode, and opaque when Saydamlık is off.
@@ -126,6 +130,7 @@ impl Looks<'_> {
         view_hex(
             resolve(color, self.o.palette),
             self.o.view.mode,
+            self.o.view.fade,
             self.o.palette,
         )
     }
@@ -303,7 +308,9 @@ impl Looks<'_> {
                 size: pair(p, "size"),
                 angle: n(p, "angle"),
                 mirror: p.get("mirror").and_then(Value::as_bool) == Some(true),
-                opacity: self.fill_opacity(n(p, "opacity")),
+                // A picture has no colour to take to the ground: it lets the ground through instead.
+                opacity: self.fill_opacity(n(p, "opacity"))
+                    * (1.0 - f64::from(self.o.view.fade.min(100)) / 100.0),
             },
             "tile" => {
                 let tile = p.get("tile").unwrap_or(&Value::Null);

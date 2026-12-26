@@ -1307,6 +1307,19 @@
    "desktop": "implemented"
   },
   {
+   "id": "draft.cursorInput",
+   "kind": "command",
+   "title": "İmleç yanında giriş",
+   "level": "session",
+   "via": [],
+   "operation": null,
+   "python": null,
+   "mcp": null,
+   "note": "Çizim yardımcıları oturumun durumu.",
+   "scope": "none",
+   "desktop": "implemented"
+  },
+  {
    "id": "draft.grid",
    "kind": "command",
    "title": "Izgara",
@@ -1671,6 +1684,19 @@
    "desktop": "implemented"
   },
   {
+   "id": "draft.snap.quadrant",
+   "kind": "command",
+   "title": "Kenet: Çeyrek nokta",
+   "level": "session",
+   "via": [],
+   "operation": null,
+   "python": null,
+   "mcp": null,
+   "note": "Çizim yardımcıları oturumun durumu.",
+   "scope": "none",
+   "desktop": "implemented"
+  },
+  {
    "id": "draft.snap.self",
    "kind": "command",
    "title": "Çizilmekte olan nesneye kenet",
@@ -1768,6 +1794,21 @@
    "desktop": "implemented"
   },
   {
+   "id": "edit.color",
+   "kind": "command",
+   "title": "Renk",
+   "level": "semantic",
+   "via": [
+    "cad.entities.set"
+   ],
+   "operation": "color",
+   "python": "kentos.cad.entities.set",
+   "mcp": "cad.entities.set",
+   "note": "Seçimin rengi komutla yazılır; seçim yoksa yeni nesnelerin rengi oturumundur.",
+   "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
    "id": "edit.copy",
    "kind": "command",
    "title": "Panoya kopyala",
@@ -1825,6 +1866,19 @@
    "desktop": "implemented"
   },
   {
+   "id": "edit.groupSelection",
+   "kind": "command",
+   "title": "Grup seçimi",
+   "level": "session",
+   "via": [],
+   "operation": null,
+   "python": null,
+   "mcp": null,
+   "note": "Tıklamanın grubu mu nesneyi mi seçtiği; çizim değişmez (ADR 9508).",
+   "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
    "id": "edit.hatchesToBack",
    "kind": "command",
    "title": "Taramaları arkaya gönder",
@@ -1853,6 +1907,21 @@
    "mcp": "cad.entities.select",
    "note": "Seçim oturumundur; aynı sorgu cad.entities.select (ADR 0275).",
    "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
+   "id": "edit.oops",
+   "kind": "command",
+   "title": "Son silineni geri getir",
+   "level": "semantic",
+   "via": [
+    "cad.entities.paste"
+   ],
+   "operation": null,
+   "python": "kentos.cad.entities.paste",
+   "mcp": "cad.entities.paste",
+   "note": null,
+   "scope": "none",
    "desktop": "implemented"
   },
   {
@@ -1912,6 +1981,21 @@
    "python": "kentos.cad.entities.select",
    "mcp": "cad.entities.select",
    "note": "Seçim oturumundur; aynı sorgu cad.entities.select (ADR 0275).",
+   "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
+   "id": "edit.quickSelect",
+   "kind": "command",
+   "title": "Hızlı seç…",
+   "level": "query",
+   "via": [
+    "cad.entities.select"
+   ],
+   "operation": null,
+   "python": "kentos.cad.entities.select",
+   "mcp": "cad.entities.select",
+   "note": "region properties'in test'i; çizim değişmez, yalnız seçim (ADR 9508).",
    "scope": "ribbon",
    "desktop": "implemented"
   },
@@ -2443,6 +2527,19 @@
    "desktop": "implemented"
   },
   {
+   "id": "file.closeAll",
+   "kind": "command",
+   "title": "Bütün çizimleri kapat",
+   "level": "host",
+   "via": [],
+   "operation": null,
+   "python": null,
+   "mcp": null,
+   "note": "Açık çizimleri kapatır; kaydedilmemiş olanı sorar, çizimin içeriği değişmez (ADR 9508).",
+   "scope": "none",
+   "desktop": "implemented"
+  },
+  {
    "id": "file.closeTab",
    "kind": "command",
    "title": "Çizimi kapat",
@@ -2504,15 +2601,17 @@
   {
    "id": "file.export.pdf",
    "kind": "command",
-   "title": "PDF pafta…",
-   "level": "none",
-   "via": [],
+   "title": "PDF…",
+   "level": "host",
+   "via": [
+    "file.export.pdf"
+   ],
    "operation": null,
    "python": null,
    "mcp": null,
-   "note": null,
+   "note": "Aynı pencere, hedefi PDF dosyası (ADR 9508).",
    "scope": "ribbon",
-   "desktop": "pending"
+   "desktop": "implemented"
   },
   {
    "id": "file.import.dwg",
@@ -2670,17 +2769,32 @@
    "desktop": "implemented"
   },
   {
-   "id": "file.print",
+   "id": "file.previousTab",
    "kind": "command",
-   "title": "Yazdır ve pafta çıktısı…",
-   "level": "none",
+   "title": "Önceki çizim",
+   "level": "session",
    "via": [],
    "operation": null,
    "python": null,
    "mcp": null,
-   "note": null,
+   "note": "Öndeki çizimi değiştirir.",
+   "scope": "none",
+   "desktop": "implemented"
+  },
+  {
+   "id": "file.print",
+   "kind": "command",
+   "title": "Yazdır ve pafta çıktısı…",
+   "level": "host",
+   "via": [
+    "file.export.pdf"
+   ],
+   "operation": null,
+   "python": null,
+   "mcp": null,
+   "note": "Yazdır penceresi: sayfa kentos_plot::model_plot ile kurulur, görüntüleyicide açılır; Python, MCP ve ajan aynı sayfayı file.export.pdf'in model'iyle yazar (ADR 9508).",
    "scope": "ribbon",
-   "desktop": "pending"
+   "desktop": "implemented"
   },
   {
    "id": "file.publish.sheets",
@@ -2695,6 +2809,19 @@
    "mcp": "file.publish.sheets",
    "note": "Seçim, sıra, adlandırma, kaynak raporu ve atomik teslim aynı dosya komutundadır; masaüstü aynı iptal edilebilir protokol işini kullanır.",
    "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
+   "id": "file.quit",
+   "kind": "command",
+   "title": "Çıkış",
+   "level": "host",
+   "via": [],
+   "operation": null,
+   "python": null,
+   "mcp": null,
+   "note": "Programı kapatır; kaydedilmemiş çizimi sorar (ADR 9508).",
+   "scope": "none",
    "desktop": "implemented"
   },
   {
@@ -2921,6 +3048,21 @@
    "desktop": "implemented"
   },
   {
+   "id": "layer.previous",
+   "kind": "command",
+   "title": "Önceki katman durumu",
+   "level": "semantic",
+   "via": [
+    "cad.layers.set"
+   ],
+   "operation": "previous",
+   "python": "kentos.cad.layers.set",
+   "mcp": "cad.layers.set",
+   "note": null,
+   "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
    "id": "layer.purge",
    "kind": "command",
    "title": "Kullanılmayanları temizle…",
@@ -3022,6 +3164,36 @@
    "python": "kentos.cad.layers.set",
    "mcp": "cad.layers.set",
    "note": "Yalıt'ın gizlediklerini çizim oturum boyunca hatırlar; Python ve MCP aynı unisolate'i çağırır (ADR 0311 §2).",
+   "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
+   "id": "layer.viewportIsolate",
+   "kind": "command",
+   "title": "Katmanı pencerede yalıt",
+   "level": "semantic",
+   "via": [
+    "cad.sheets.edit"
+   ],
+   "operation": null,
+   "python": "kentos.cad.sheets.edit",
+   "mcp": "cad.sheets.edit",
+   "note": "Öbür görünüm pencerelerinin layerOverrides alanı yazılır; pafta işlemidir.",
+   "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
+   "id": "layer.walk",
+   "kind": "command",
+   "title": "Katmanları gez…",
+   "level": "semantic",
+   "via": [
+    "cad.layers.set"
+   ],
+   "operation": "isolate",
+   "python": "kentos.cad.layers.set",
+   "mcp": "cad.layers.set",
+   "note": "Pencere açıkken yalnız görünüm değişir; çizime ancak Çıkışta geri yükle kapalıyken yazılır.",
    "scope": "ribbon",
    "desktop": "implemented"
   },
@@ -3753,6 +3925,19 @@
    "desktop": "implemented"
   },
   {
+   "id": "sheet.next",
+   "kind": "command",
+   "title": "Sonraki pafta",
+   "level": "session",
+   "via": [],
+   "operation": null,
+   "python": null,
+   "mcp": null,
+   "note": "Öndeki paftayı değiştirir.",
+   "scope": "none",
+   "desktop": "implemented"
+  },
+  {
    "id": "sheet.nudge",
    "kind": "command",
    "title": "Kaydır",
@@ -3882,6 +4067,19 @@
    "python": "kentos.cad.file.preflight.sheets",
    "mcp": "file.preflight.sheets",
    "note": "Pafta tasarımcısının Ön denetim sekmesi; Python, MCP, ajan ve eklenti file.preflight.sheets ile (ADR 9305).",
+   "scope": "none",
+   "desktop": "implemented"
+  },
+  {
+   "id": "sheet.previous",
+   "kind": "command",
+   "title": "Önceki pafta",
+   "level": "session",
+   "via": [],
+   "operation": null,
+   "python": null,
+   "mcp": null,
+   "note": "Öndeki paftayı değiştirir.",
    "scope": "none",
    "desktop": "implemented"
   },
@@ -4468,6 +4666,19 @@
    "mcp": "cad.texts.edit",
    "note": "Seçili yazının kimliği split işlemine verilir (ADR 0325).",
    "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
+   "id": "tool.addSelected",
+   "kind": "tool",
+   "title": "Benzerini ekle",
+   "level": "session",
+   "via": [],
+   "operation": null,
+   "python": null,
+   "mcp": null,
+   "note": "Nesnenin çizim aracını onun katmanı ve görünüşüyle başlatır; çizimi o araç yazar (ADR 9508).",
+   "scope": "none",
    "desktop": "implemented"
   },
   {
@@ -6084,6 +6295,21 @@
    "desktop": "implemented"
   },
   {
+   "id": "tool.group",
+   "kind": "tool",
+   "title": "Grupla",
+   "level": "semantic",
+   "via": [
+    "cad.groups.edit"
+   ],
+   "operation": null,
+   "python": "kentos.cad.groups.edit",
+   "mcp": "cad.groups.edit",
+   "note": null,
+   "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
    "id": "tool.hatch",
    "kind": "tool",
    "title": "Tarama",
@@ -6322,6 +6548,36 @@
    "desktop": "implemented"
   },
   {
+   "id": "tool.layerCurrent",
+   "kind": "tool",
+   "title": "Etkin katmana taşı",
+   "level": "semantic",
+   "via": [
+    "cad.entities.set"
+   ],
+   "operation": "layer",
+   "python": "kentos.cad.entities.set",
+   "mcp": "cad.entities.set",
+   "note": "Araç etkin katmanı hedef verir; komut nesneleri ve katmanın kimliğini alır.",
+   "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
+   "id": "tool.layerDelete",
+   "kind": "tool",
+   "title": "Katmanı sil",
+   "level": "semantic",
+   "via": [
+    "cad.layers.edit"
+   ],
+   "operation": "remove",
+   "python": "kentos.cad.layers.edit",
+   "mcp": "cad.layers.edit",
+   "note": "Araç tıklanan nesnelerin katmanlarını bulur; komut katman katman çalışır, hepsi tek geri alma adımıdır.",
+   "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
    "id": "tool.layerFreeze",
    "kind": "command",
    "title": "Katmanı dondur",
@@ -6409,6 +6665,21 @@
    "mcp": "cad.layers.set",
    "note": "Araç tıklanan nesnenin katmanını bulur; komut katmanın kimliğini alır.",
    "scope": "none",
+   "desktop": "implemented"
+  },
+  {
+   "id": "tool.layerUnlock",
+   "kind": "tool",
+   "title": "Katman kilidini aç",
+   "level": "semantic",
+   "via": [
+    "cad.layers.set"
+   ],
+   "operation": "locked",
+   "python": "kentos.cad.layers.set",
+   "mcp": "cad.layers.set",
+   "note": "Araç tıklanan nesnenin katmanını bulur; komut katmanın kimliğini alır.",
+   "scope": "ribbon",
    "desktop": "implemented"
   },
   {
@@ -6598,6 +6869,23 @@
    "operation": null,
    "python": "kentos.cad.entities.create",
    "mcp": "cad.entities.create",
+   "note": null,
+   "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
+   "id": "tool.nestedCopy",
+   "kind": "tool",
+   "title": "İç nesneyi kopyala",
+   "level": "semantic",
+   "via": [
+    "cad.entities.copy",
+    "cad.entities.explode",
+    "cad.entities.paste"
+   ],
+   "operation": null,
+   "python": "kentos.cad.entities.copy, kentos.cad.entities.explode, kentos.cad.entities.paste",
+   "mcp": "cad.entities.copy, cad.entities.explode, cad.entities.paste",
    "note": null,
    "scope": "ribbon",
    "desktop": "implemented"
@@ -7731,6 +8019,21 @@
    "desktop": "implemented"
   },
   {
+   "id": "tool.setByLayer",
+   "kind": "tool",
+   "title": "Katmana göre yap",
+   "level": "semantic",
+   "via": [
+    "cad.entities.set"
+   ],
+   "operation": "byLayer",
+   "python": "kentos.cad.entities.set",
+   "mcp": "cad.entities.set",
+   "note": null,
+   "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
    "id": "tool.setElevation",
    "kind": "tool",
    "title": "Kot ver",
@@ -8302,6 +8605,51 @@
    "desktop": "implemented"
   },
   {
+   "id": "tool.textEdit",
+   "kind": "tool",
+   "title": "Metni düzenle",
+   "level": "semantic",
+   "via": [
+    "cad.entities.edit"
+   ],
+   "operation": null,
+   "python": "kentos.cad.entities.edit",
+   "mcp": "cad.entities.edit",
+   "note": null,
+   "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
+   "id": "tool.textJustify",
+   "kind": "tool",
+   "title": "Yazı yaslaması",
+   "level": "semantic",
+   "via": [
+    "cad.texts.edit"
+   ],
+   "operation": null,
+   "python": "kentos.cad.texts.edit",
+   "mcp": "cad.texts.edit",
+   "note": null,
+   "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
+   "id": "tool.textScale",
+   "kind": "tool",
+   "title": "Yazıları ölçekle",
+   "level": "semantic",
+   "via": [
+    "cad.texts.edit"
+   ],
+   "operation": null,
+   "python": "kentos.cad.texts.edit",
+   "mcp": "cad.texts.edit",
+   "note": null,
+   "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
    "id": "tool.toArea",
    "kind": "tool",
    "title": "Alana çevir",
@@ -8448,6 +8796,21 @@
    "python": "kentos.cad.ucs.set",
    "mcp": "cad.ucs.set",
    "note": "Başlangıç ve x eksenindeki nokta komuta verilir (ADR 0261 §2).",
+   "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
+   "id": "tool.ungroup",
+   "kind": "tool",
+   "title": "Grubu çöz",
+   "level": "semantic",
+   "via": [
+    "cad.groups.edit"
+   ],
+   "operation": null,
+   "python": "kentos.cad.groups.edit",
+   "mcp": "cad.groups.edit",
+   "note": null,
    "scope": "ribbon",
    "desktop": "implemented"
   },
@@ -9150,6 +9513,19 @@
    "desktop": "implemented"
   },
   {
+   "id": "view.hideObjects",
+   "kind": "command",
+   "title": "Seçimi geçici gizle",
+   "level": "session",
+   "via": [],
+   "operation": null,
+   "python": null,
+   "mcp": null,
+   "note": "cad.entities.isolate hide: yalnız oturum maskesi.",
+   "scope": "none",
+   "desktop": "implemented"
+  },
+  {
    "id": "view.isolateObjects",
    "kind": "command",
    "title": "Seçimi geçici yalıt",
@@ -9399,6 +9775,19 @@
    "desktop": "implemented"
   },
   {
+   "id": "view.navigationBar",
+   "kind": "command",
+   "title": "Gezinme çubuğu",
+   "level": "session",
+   "via": [],
+   "operation": null,
+   "python": null,
+   "mcp": null,
+   "note": "Görünüm; cad.session.* yok.",
+   "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
    "id": "view.next",
    "kind": "command",
    "title": "Sonraki görünüm",
@@ -9453,7 +9842,7 @@
   {
    "id": "view.properties",
    "kind": "command",
-   "title": "Nesne özellikleri",
+   "title": "Özellikler",
    "level": "host",
    "via": [],
    "operation": null,
@@ -9461,6 +9850,19 @@
    "mcp": null,
    "note": "Mevcut Öznitelikler panelini gösterir; belgeyi, seçimi veya etkin aracın taslağını yazmaz (ARCH-UX-02).",
    "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
+   "id": "view.regen",
+   "kind": "command",
+   "title": "Yeniden çiz",
+   "level": "session",
+   "via": [],
+   "operation": null,
+   "python": null,
+   "mcp": null,
+   "note": "Görünüm; cad.session.* yok.",
+   "scope": "none",
    "desktop": "implemented"
   },
   {
@@ -9623,6 +10025,19 @@
    "id": "view.twistUcs",
    "kind": "command",
    "title": "Görünümü UCS'e döndür",
+   "level": "session",
+   "via": [],
+   "operation": null,
+   "python": null,
+   "mcp": null,
+   "note": "Görünüm; cad.session.* yok.",
+   "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
+   "id": "view.viewControls",
+   "kind": "command",
+   "title": "Görünüm denetimleri",
    "level": "session",
    "via": [],
    "operation": null,

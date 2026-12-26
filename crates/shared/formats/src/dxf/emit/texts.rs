@@ -373,7 +373,10 @@ impl<'l> Emitter<'l> {
                 text: None,
                 color: self
                     .color_of(a, ctx)
-                    .filter(|c| own_color.as_ref() != Some(c)),
+                    // By block is the insert's own, as none is.
+                    .filter(|c| {
+                        own_color.as_ref() != Some(c) && c != kentos_contracts::colour::BY_BLOCK
+                    }),
                 line_weight: self.weight_of(a, ctx).filter(|w| own_weight != Some(*w)),
             };
             let multi = lines

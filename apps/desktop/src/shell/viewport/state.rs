@@ -938,6 +938,11 @@ impl Viewport {
         match change {
             ViewChange::Pan { dx, dy } => self.camera.pan_by(dx, dy),
             ViewChange::Fit { bounds, padding } => self.camera.fit(&bounds, padding),
+            ViewChange::Scale(factor) => {
+                let (x, y) = (self.camera.width / 2.0, self.camera.height / 2.0);
+                self.camera.zoom_at(factor, x, y);
+            }
+            ViewChange::Center(p) => self.camera.center = p,
             // The app opens the text field (text_field.rs), its window again
             // with the picked point (calc/), Blok oluştur's (blocks.rs), the
             // clipboard's copy (clipboard.rs), Blok ekle's values (attribute_values.rs), a text file's dialog
@@ -949,11 +954,16 @@ impl Viewport {
             | ViewChange::Captured(_)
             | ViewChange::DefineBlock(_)
             | ViewChange::Copied(_)
+            | ViewChange::EditWords(_)
+            | ViewChange::AddLike(_)
+            | ViewChange::Erased(_)
+            | ViewChange::Answered { .. }
             | ViewChange::AttributeValues(_)
             | ViewChange::OpenTextFile
             | ViewChange::OpenImageFile
             | ViewChange::InfoCard(_)
             | ViewChange::InfoHits(..)
+            | ViewChange::Command(_)
             | ViewChange::LayerLeftOut => {}
             // Görünümü döndür: the view turns about its middle (docs/adr/0285 §2).
             ViewChange::Twist(t) => self.camera.twist = kentos_render_wgpu::normal_twist(t),

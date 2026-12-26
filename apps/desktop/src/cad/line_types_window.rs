@@ -164,7 +164,7 @@ impl App {
     }
 
     /// Runs the command, says what it did; whether it wrote.
-    fn edit_line_types(&mut self, input: LineTypesEdit) -> Option<LineTypesEdited> {
+    pub(crate) fn edit_line_types(&mut self, input: LineTypesEdit) -> Option<LineTypesEdited> {
         let doc = self.document.as_mut()?;
         let result = line_types_edit::execute(&mut ExecutionContext::new(&mut doc.model), input);
         let done = match result {

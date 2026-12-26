@@ -1,18 +1,19 @@
-//! Seç: the web's `SelectTool`, what the
-//! pointer does while no command runs (docs/adr/0029):
+//! Seç: what the pointer does while no command runs (docs/adr/0029, 9506),
+//! by the rules of [`crate::picking`]:
 //!
 //! - a click picks the most specific object under it within the pick
-//!   aperture (`drafting.pickAperture`): Shift turns it over in the
-//!   selection, else it becomes the selection; a click on nothing clears
-//!   the selection (Shift keeps it);
-//! - a drag past 4 px draws a box: left to right a window (objects wholly
-//!   inside), right to left a crossing (objects it touches); Shift adds them,
-//!   else they become the selection;
+//!   aperture (`drafting.pickAperture`) and adds it to the selection; with
+//!   Shift it takes it out;
+//! - a click on nothing is a box's first corner, the next click its second:
+//!   left to right a window (objects wholly inside), right to left a crossing
+//!   (objects it touches); a press on nothing dragged past 4 px draws a lasso.
+//!   What they hold joins the selection, with Shift it leaves it. Esc drops
+//!   the box, then clears the selection;
 //! - with no button down, the object under the pointer is hovered;
 //! - a press on a grip of a selected object moves that grip (docs/adr/0068):
 //!   dragged, it goes where the button comes up; clicked, it is hot and the
-//!   next click places it; a typed point places it too, Enter where the
-//!   pointer is, Esc leaves it. Snaps, ortho and polar tracking apply from
+//!   next click places it; a typed point places it too, Enter and Space take
+//!   the next mode ([`crate::grip_edit`]), Esc leaves it. Snaps, ortho and polar tracking apply from
 //!   where the grip was. It writes through `cad.entities.edit`, operation
 //!   `grip`, one undo step “Tutamaçla düzenle”: a layer locked while the grip
 //!   waited is refused in the command's words, and an object gone meanwhile
@@ -20,10 +21,10 @@
 //!
 //! Hidden layers' objects are never picked; locked layers' are, as on the
 //! web (the erase tool leaves them in place), but their grips are not
-//! taken. Ctrl does nothing here.
+//! taken. Ctrl and a click pick the sub-object under it (docs/adr/0276).
 //!
 //! The selection filter (docs/adr/0187 §5) passes what it holds: the hover,
-//! the click and the box. A click among several objects opens Sıradakini
+//! the click and the regions. A click among several objects opens Sıradakini
 //! seç's chip (§1): Shift+Boşluk or its list takes the next.
 
 use kentos_commands::{EditOperation, EntitiesEdit, EntityEdit};
@@ -41,6 +42,7 @@ use crate::edge::Outline;
 use crate::elevation;
 use crate::format::Format;
 use crate::grip_edit::{GripMode, GripModes, HotGrip, Stage, Typed, stretched};
+use crate::picking::{self, DRAG_THRESHOLD, Picked, Picker, Said};
 #[path = "select_opening.rs"]
 mod opening;
 #[path = "select_tag.rs"]
@@ -50,19 +52,10 @@ use crate::points;
 use crate::prompt::Prompt;
 use crate::tool::{Context, Pointer, Preview, Stroke, Tag, Tone};
 
-/// How far the pointer must move with the button down to draw a box, logical pixels.
-const DRAG_THRESHOLD: f64 = 4.0;
 /// How near a grip the pointer must be to take it, logical pixels.
 const GRIP_REACH: f64 = 6.0;
 /// Past this many selected objects no grips are shown or taken.
 pub const GRIP_LIMIT: usize = 150;
-
-/// Where a press or the pointer is: on the area and in the world (before snapping).
-#[derive(Clone, Copy, Debug, PartialEq)]
-struct At {
-    screen: [f64; 2],
-    world: Vec2,
-}
 
 /// The selection box being drawn, for the host to show: logical pixels on
 /// the drawing area. A crossing box goes right to left.
@@ -73,12 +66,14 @@ pub struct SelectBox {
     /// The corners' world points, first and last (docs/adr/0277): the host draws them where the camera now shows them,
     /// so a pan or a zoom while the button is down keeps the box on the drawing.
     pub worlds: Option<(Vec2, Vec2)>,
+    /// What a typed letter chose (docs/adr/9506): touching or wholly inside whichever way it goes.
+    pub crossing: Option<bool>,
 }
 
 impl SelectBox {
-    /// Right to left: every object it touches.
+    /// Right to left, unless a letter chose: every object it touches.
     pub fn crossing(&self) -> bool {
-        self.to[0] < self.from[0]
+        self.crossing.unwrap_or(self.to[0] < self.from[0])
     }
 
     /// The box between two corners drawn as a crossing whichever way it
@@ -89,6 +84,7 @@ impl SelectBox {
             from: [a[0].max(b[0]), a[1]],
             to: [a[0].min(b[0]), b[1]],
             worlds: None,
+            crossing: None,
         }
     }
 }
@@ -113,14 +109,24 @@ struct GripEdit {
     others: Vec<HotGrip>,
     /// The grip's mode, base point, reference and Kopya (docs/adr/0280).
     modes: GripModes,
+    /// What Geri takes back, the newest last.
+    steps: Vec<GripStep>,
+}
+
+/// A step of a hot grip that Geri takes back.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum GripStep {
+    /// Taban noktası: where the base was.
+    Base(Vec2),
+    /// A copy was written: the drawing's revision after it.
+    Placed(u64),
 }
 
 /// The select tool's state between pointer events.
 #[derive(Clone, Debug, Default)]
 pub struct Select {
-    start: Option<At>,
-    current: Option<At>,
-    dragging: bool,
+    /// The click or the region in progress.
+    picker: Picker,
     grip: Option<GripEdit>,
     /// Baseline entity identity, source generation and reusable cancelled preview copy (CAD-ADV-05).
     grip_plan: Option<(usize, u64, Document)>,
@@ -180,9 +186,7 @@ impl Select {
     /// Grip `index` of `slot`, standing at `origin`, turns hot as if clicked: the next
     /// click places it (the grip menu's Esnet, docs/adr/0279).
     pub fn heat(&mut self, slot: Slot, index: usize, origin: Vec2, cx: &mut Context<'_>) {
-        self.start = None;
-        self.current = None;
-        self.dragging = false;
+        self.picker.reset();
         self.grip = Some(GripEdit {
             slot,
             uid: cx.doc.uid(slot),
@@ -193,15 +197,20 @@ impl Select {
             z: grip_z(slot, index, cx),
             others: Vec::new(),
             modes: GripModes::with_texts(origin, cx.memory.mirror_text_mirrored),
+            steps: Vec::new(),
         });
         self.grip_point = Some(origin);
         self.moved = None;
         cx.selection.set_hover(None);
     }
 
-    /// The left button went down: a hot grip is placed, a grip is taken, or
-    /// a click or a box starts here.
+    /// The left button went down: a region being drawn takes a corner, a hot
+    /// grip is placed, a grip is taken, or a click or a region starts here.
     pub fn pointer_down(&mut self, p: &Pointer, cx: &mut Context<'_>) {
+        if self.picker.drawing() {
+            let picked = self.picker.down(p, cx);
+            return self.picked(picked, p.shift, p.ctrl, cx);
+        }
         self.hover_grip = None;
         self.hover_room = None;
         // A room's edge grip (docs/adr/8023): a hot one is placed.
@@ -281,6 +290,7 @@ impl Select {
                 z: grip_z(slot, index, cx),
                 others,
                 modes: GripModes::with_texts(origin, cx.memory.mirror_text_mirrored),
+                steps: Vec::new(),
             });
             self.grip_point = Some(origin);
             self.moved = None;
@@ -288,16 +298,46 @@ impl Select {
             return;
         }
         self.hot.clear();
-        let at = At {
-            screen: p.screen,
-            world: p.raw,
-        };
-        self.start = Some(at);
-        self.current = Some(at);
-        self.dragging = false;
+        let picked = self.picker.down(p, cx);
+        self.picked(picked, p.shift, p.ctrl, cx);
     }
 
-    /// The pointer moved: a grip follows it, the box grows, or the object
+    /// What a gesture or a typed point ended: a click selects the object under it or starts a box, a region's
+    /// objects join the selection or leave it.
+    fn picked(&mut self, picked: Picked, shift: bool, ctrl: bool, cx: &mut Context<'_>) {
+        match picked {
+            Picked::Nothing | Picked::Empty => {}
+            Picked::Group(found) => {
+                picking::join(found, shift, false, cx);
+            }
+            Picked::Region(region) => {
+                let found = crate::selectable::query(cx, region);
+                picking::join(found, shift, false, cx);
+            }
+            Picked::Click(at) => {
+                // Every object the click could mean, the most specific first (docs/adr/0187 §1):
+                // the first is selected; among several, Sıradakini seç's chip opens.
+                let candidates = crate::selectable::candidates(cx, at);
+                let Some(&first) = candidates.first() else {
+                    if self.picker.open(at, cx) {
+                        cx.selection.set_hover(None);
+                    }
+                    return;
+                };
+                // Ctrl: the sub-object the click falls on, each candidate's (docs/adr/0276).
+                if ctrl && !shift {
+                    pick_sub(at, candidates, cx);
+                    return;
+                }
+                let hit = picking::clicked(&candidates, shift, cx).unwrap_or(first);
+                if picking::join(vec![hit], shift, false, cx) && cx.selection.contains(hit) {
+                    cx.selection.start_cycle(at, candidates);
+                }
+            }
+        }
+    }
+
+    /// The pointer moved: a grip follows it, the region grows, or the object
     /// under it is hovered.
     pub fn pointer_move(&mut self, p: &Pointer, cx: &mut Context<'_>) {
         if let Some(g) = self.param.as_mut() {
@@ -315,7 +355,8 @@ impl Select {
             self.see_grip(point, cx);
             return;
         }
-        let Some(start) = self.start else {
+        self.picker.moved(p, cx);
+        if !self.picker.busy() {
             // The selected opening's temporary dimensions on the face the pointer is by (docs/adr/0701).
             self.pointer = Some(p.raw);
             self.temporary.see(self.pointer, &self.choices, cx);
@@ -332,24 +373,10 @@ impl Select {
             cx.selection
                 .set_hover(hit.filter(|_| self.hover_grip.is_none() && self.hover_room.is_none()));
             return;
-        };
+        }
         self.hover_grip = None;
         self.hover_room = None;
-        // The box's first corner stays on the drawing through a pan or a zoom (docs/adr/0277).
-        let start = At {
-            screen: cx.view.to_screen(start.world),
-            ..start
-        };
-        self.start = Some(start);
-        self.current = Some(At {
-            screen: p.screen,
-            world: p.raw,
-        });
-        let moved = hypot(p.screen[0] - start.screen[0], p.screen[1] - start.screen[1]);
-        if !self.dragging && moved > DRAG_THRESHOLD {
-            self.dragging = true;
-            cx.selection.set_hover(None);
-        }
+        cx.selection.set_hover(None);
     }
 
     /// The left button came up: a dragged grip is placed (a clicked one
@@ -386,80 +413,34 @@ impl Select {
             }
             return;
         }
-        let Some(start) = self.start.take() else {
-            return;
-        };
-        // The release is the last corner, where the view now shows it (docs/adr/0277).
-        let current = self.current.take().map(|_| At {
-            screen: p.screen,
-            world: p.raw,
-        });
-        let dragging = std::mem::take(&mut self.dragging);
-        match current {
-            Some(current) if dragging => {
-                // The box as it was drawn decides: one rule for the look and the query.
-                let crossing = SelectBox {
-                    from: cx.view.to_screen(start.world),
-                    to: current.screen,
-                    worlds: None,
-                }
-                .crossing();
-                let (a, b) = (
-                    crate::selectable::point(start.world),
-                    crate::selectable::point(current.world),
-                );
-                let region =
-                    match crate::selectable::twisted_ring(cx, start.world, current.world, crossing)
-                    {
-                        // A twisted view (docs/adr/0285 §2): the box drawn on the screen is a turned ring on the ground.
-                        Some(ring) => ring,
-                        None if crossing => kentos_commands::SelectRegion::Crossing { a, b },
-                        None => kentos_commands::SelectRegion::Window { a, b },
-                    };
-                let ids = crate::selectable::query(cx, region);
-                if p.shift {
-                    cx.selection.add(ids);
-                } else {
-                    cx.selection.set(ids);
-                }
-            }
-            _ => {
-                // Every object the click could mean, the most specific first (docs/adr/0187 §1):
-                // the first is selected; among several, Sıradakini seç's chip opens.
-                let candidates = crate::selectable::candidates(cx, p.raw);
-                // Ctrl: the sub-object the click falls on, each candidate's (docs/adr/0276).
-                if p.ctrl && !p.shift {
-                    pick_sub(p.raw, candidates, cx);
-                    return;
-                }
-                match candidates.first().copied() {
-                    Some(hit) if p.shift => {
-                        cx.selection.toggle(hit);
-                        if cx.selection.contains(hit) {
-                            cx.selection.start_cycle(p.raw, candidates);
-                        }
-                    }
-                    Some(hit) => {
-                        cx.selection.set([hit]);
-                        cx.selection.start_cycle(p.raw, candidates);
-                    }
-                    None if !p.shift => cx.selection.clear(),
-                    None => {}
-                }
-            }
-        }
+        let picked = self.picker.up(p, cx);
+        self.picked(picked, p.shift, p.ctrl, cx);
     }
 
-    /// The box being drawn, once the pointer has moved far enough.
+    /// The box being drawn, from its first corner to the pointer.
     pub fn select_box(&self) -> Option<SelectBox> {
-        match (self.dragging, self.start, self.current) {
-            (true, Some(start), Some(current)) => Some(SelectBox {
-                from: start.screen,
-                to: current.screen,
-                worlds: Some((start.world, current.world)),
-            }),
-            _ => None,
+        self.picker.select_box()
+    }
+
+    /// Whether a box, a lasso or a path is being drawn: typed points and letters, Enter, Space and Esc are its.
+    pub fn drawing(&self) -> bool {
+        self.picker.drawing()
+    }
+
+    /// The pointer's capture was lost: a press and a grip go; a region's corners given by clicks stay.
+    pub fn pointer_cancel(&mut self) {
+        let mut picker = std::mem::take(&mut self.picker);
+        picker.release();
+        self.reset();
+        self.picker = picker;
+    }
+
+    /// Ctrl+Z: a region's last corner or a hot grip's last step goes; false when there is none.
+    pub fn undo_step(&mut self, cx: &mut Context<'_>) -> bool {
+        if self.picker.drawing() {
+            return self.picker.undo();
         }
+        self.grip.as_ref().is_some_and(|g| !g.steps.is_empty()) && self.undo_grip(cx)
     }
 
     /// Forgets a press in progress (a command started, a drawing opened); the references and fixed ends chosen on the
@@ -541,10 +522,7 @@ impl Select {
     /// A click on a temporary dimension's square: its reference or fixed end switched for the session, drawn again;
     /// whether one was there (docs/adr/0728 §2).
     pub fn switch_at(&mut self, screen: [f64; 2], cx: &mut Context<'_>) -> bool {
-        if self.grip.is_some()
-            || self.param.is_some()
-            || self.room.is_some()
-            || self.start.is_some()
+        if self.grip.is_some() || self.param.is_some() || self.room.is_some() || self.picker.busy()
         {
             return false;
         }
@@ -586,10 +564,7 @@ impl Select {
         screen: [f64; 2],
         cx: &Context<'_>,
     ) -> Option<Box<dyn crate::tool::Tool>> {
-        if self.grip.is_some()
-            || self.param.is_some()
-            || self.room.is_some()
-            || self.start.is_some()
+        if self.grip.is_some() || self.param.is_some() || self.room.is_some() || self.picker.busy()
         {
             return None;
         }
@@ -632,7 +607,7 @@ impl Select {
         }
         match &self.grip {
             Some(g) => g.modes.prompt(),
-            None => Prompt::idle(),
+            None => self.picker.prompt(None).unwrap_or_else(Prompt::idle),
         }
     }
 
@@ -657,6 +632,16 @@ impl Select {
             self.room = Some(g);
             return false;
         }
+        if self.picker.drawing() {
+            return match self.picker.typed_corner(text, cx) {
+                Said::Ended(picked) => {
+                    self.picked(picked, cx.shift, false, cx);
+                    true
+                }
+                Said::Taken => true,
+                Said::Unknown | Said::Word(_) => false,
+            };
+        }
         let Some(g) = self.grip.as_mut() else {
             return false;
         };
@@ -666,6 +651,17 @@ impl Select {
             Some(Typed::Said(line)) => {
                 g.hot = true;
                 cx.say(Level::Info, line);
+                self.see_again(cx);
+                return true;
+            }
+            Some(Typed::Undo) => {
+                if !self.undo_grip(cx) {
+                    cx.say(Level::Info, "Tutamaçta geri alınacak adım yok.");
+                }
+                return true;
+            }
+            Some(Typed::Exit) => {
+                self.end_grip();
                 return true;
             }
             Some(Typed::Write(t)) => {
@@ -701,9 +697,14 @@ impl Select {
         true
     }
 
-    /// Enter, Space or a quick right click: the grip goes where the pointer
-    /// is. False when no grip moves (the last command repeats then).
+    /// Enter, Space or a quick right click: a hot grip takes its next mode, a lasso its next kind, a path ends, a
+    /// box goes; a parameter's and a room's grip go where the pointer is. False when none of them is there (the last
+    /// command repeats then).
     pub fn confirm(&mut self, cx: &mut Context<'_>) -> bool {
+        if let Some(picked) = self.picker.confirm(cx) {
+            self.picked(picked, cx.shift, false, cx);
+            return true;
+        }
         if let Some(g) = self.param.take() {
             g.commit(cx);
             return true;
@@ -712,16 +713,65 @@ impl Select {
             g.commit(None, cx);
             return true;
         }
-        let Some(g) = &self.grip else {
+        let Some(g) = self.grip.as_mut() else {
             return false;
         };
-        let at = self.grip_point.unwrap_or(g.origin);
-        self.commit(at, cx);
+        g.hot = true;
+        let line = g.modes.next();
+        cx.say(Level::Info, line);
+        self.see_again(cx);
         true
     }
 
-    /// Esc: the grip stays where it was. False when no grip moves.
+    /// The preview where the pointer already is, after the grip's mode changed.
+    fn see_again(&mut self, cx: &Context<'_>) {
+        if let Some(at) = self.grip_point {
+            self.see_grip(at, cx);
+        }
+    }
+
+    /// Geri: the hot grip's last copy leaves the drawing, or its base point goes back to where it was. False with
+    /// nothing to take back, or once the drawing changed after the copy.
+    fn undo_grip(&mut self, cx: &mut Context<'_>) -> bool {
+        let Some(g) = self.grip.as_mut() else {
+            return false;
+        };
+        match g.steps.pop() {
+            None => return false,
+            Some(GripStep::Base(base)) => {
+                g.modes.base = base;
+                cx.say(Level::Info, "Taban noktası eski yerine döndü.");
+            }
+            Some(GripStep::Placed(revision)) => {
+                if cx.doc.revision() != revision || cx.doc.undo().is_none() {
+                    g.steps.clear();
+                    return false;
+                }
+                g.modes.placed = g.modes.placed.saturating_sub(1);
+                // The copy before it is the last write again.
+                let revision = cx.doc.revision();
+                if let Some(GripStep::Placed(last)) = g
+                    .steps
+                    .iter_mut()
+                    .rev()
+                    .find(|s| matches!(s, GripStep::Placed(_)))
+                {
+                    *last = revision;
+                }
+                let doc = &*cx.doc;
+                cx.selection.retain(|s| doc.get(s).is_some());
+                cx.say(Level::Info, "Son kopya geri alındı.");
+            }
+        }
+        self.see_again(cx);
+        true
+    }
+
+    /// Esc: a region being drawn goes, the grip stays where it was. False when there is neither.
     pub fn cancel(&mut self) -> bool {
+        if self.picker.cancel() {
+            return true;
+        }
         let moving = self.grip.is_some()
             || self.param.is_some()
             || self.room.is_some()
@@ -759,8 +809,12 @@ impl Select {
         let Some(g) = self.grip.as_mut() else {
             return;
         };
+        let (stage, base) = (g.modes.stage, g.modes.base);
         if g.modes.take_point(at) {
             g.hot = true;
+            if stage == Stage::Base {
+                g.steps.push(GripStep::Base(base));
+            }
             return;
         }
         if g.modes.mode != GripMode::Stretch {
@@ -777,6 +831,7 @@ impl Select {
         let (dx, dy) = (at.x - g.modes.base.x, at.y - g.modes.base.y);
         let copy = g.modes.copy;
         let keep = copy.then(|| g.clone());
+        let before = cx.doc.revision();
         self.end_grip();
         if g.uid.and_then(|uid| cx.doc.slot_of(uid)).is_none() {
             cx.say(
@@ -799,10 +854,8 @@ impl Select {
         if self.commit_tag_grip(&grips, dx, dy, copy, cx)
             || self.commit_opening_grip(&grips, dx, dy, copy, cx)
         {
-            if let Some(mut g) = keep {
-                g.hot = true;
-                g.modes.placed += 1;
-                self.grip = Some(g);
+            if let Some(g) = keep {
+                self.keep_grip(g, before, cx);
             }
             return;
         }
@@ -823,11 +876,21 @@ impl Select {
                 );
             }
         }
-        if let Some(mut g) = keep {
-            g.hot = true;
-            g.modes.placed += 1;
-            self.grip = Some(g);
+        if let Some(g) = keep {
+            self.keep_grip(g, before, cx);
         }
+    }
+
+    /// With Kopya the grip stays hot for the next copy; one written since `before` is what Geri takes back.
+    fn keep_grip(&mut self, mut g: GripEdit, before: u64, cx: &Context<'_>) {
+        g.hot = true;
+        let revision = cx.doc.revision();
+        if revision != before {
+            g.modes.placed += 1;
+            g.steps.push(GripStep::Placed(revision));
+        }
+        self.grip_point = Some(g.modes.anchor());
+        self.grip = Some(g);
     }
 
     /// A transform mode's placement: the selection through `cad.entities.transform`, in place or as copies; with
@@ -837,14 +900,14 @@ impl Select {
             return;
         };
         let copy = g.modes.copy;
+        let before = cx.doc.revision();
         if let Some(n) = crate::modify::transform_selection(t.clone(), copy, cx) {
             let line = g.modes.said(&t, n);
             cx.say(Level::Success, line);
         }
         if copy {
-            if let Some(g) = self.grip.as_mut() {
-                g.hot = true;
-                g.modes.placed += 1;
+            if let Some(g) = self.grip.take() {
+                self.keep_grip(g, before, cx);
             }
         } else {
             self.end_grip();
@@ -1061,6 +1124,9 @@ impl Select {
             return Some(g.preview(format));
         }
         let (Some(g), Some(at)) = (self.grip.as_ref(), self.grip_point) else {
+            if self.picker.drawing() {
+                return Some(self.picker.preview());
+            }
             // Resting on a room's edge grip: what dragging it does (docs/adr/8023).
             if let Some((at, lines)) = &self.hover_room {
                 return Some(Preview {
@@ -1074,7 +1140,7 @@ impl Select {
             // Resting on the grip of a vertex: its elevation (docs/adr/0142).
             let Some(tag) = self.hover_grip else {
                 // The selected opening's or wall's temporary dimensions (docs/adr/0701, 0710).
-                if self.start.is_some() {
+                if self.picker.busy() {
                     return None;
                 }
                 if !self.temporary.sides.is_empty() {

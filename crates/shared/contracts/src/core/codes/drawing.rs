@@ -247,6 +247,16 @@ codes! {
     /// A template removed: the views following it keep its fields as their own recipe (docs/adr/0783 §2).
     TEMPLATE_DETACHED = "template_detached", Warning, false, "Şablon kaldırıldı; ona bağlı görünümler tarifini kendi tarifi olarak tutar.";
 
+    // ── Groups ──────────────────────────────────────────────────────────
+    /// A group's name or description that cannot be one (docs/adr/9508 §5).
+    INVALID_GROUP = "invalid_group", Failed, false, "Grubun adı ya da açıklaması kurallarına uymuyor.";
+    /// The group named is not in the drawing.
+    GROUP_NOT_FOUND = "group_not_found", Failed, false, "Bu adda bir grup çizimde yok.";
+    /// Another group has the name.
+    GROUP_EXISTS = "group_exists", Failed, false, "Bu adla başka bir grup var.";
+    /// Grubu çöz with objects in no group.
+    NOT_GROUPED = "not_grouped", Failed, false, "Nesnelerin hiçbiri bir grupta değil.";
+
     // ── Reasons and folders ─────────────────────────────────────────────
     /// A step's reason not given.
     REASON_REQUIRED = "reason_required", Failed, false, "Adımın gerekçesi yazılmalı.";
@@ -337,6 +347,7 @@ codes! {
     /// A symbol's part that has no drawing object (a picture), left out of its drawing.
     SYMBOL_PART_LEFT_OUT = "symbol_part_left_out", Warning, false, "Sembolün çizim nesnesi karşılığı olmayan bir parçası (resim) çizilmedi.";
     /// A block name empty or only white space.
+    INVALID_LAYER_NAME = "invalid_layer_name", Failed, false, "Katmanın adı kurallara uymuyor: DXF ve DWG'nin kabul etmediği bir karakter, 255'ten uzun, başka bir katmanın adı (harf büyüklüğüne bakılmaz) ya da adı değişmeyen bir katman (0, Defpoints).";
     EMPTY_NAME = "empty_name", Failed, false, "Ad boş ya da yalnız boşluk.";
     /// A block name the drawing already has, Turkish case folded.
     DUPLICATE_BLOCK = "duplicate_block", Failed, false, "Çizimde bu adda bir blok zaten var.";

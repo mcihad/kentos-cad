@@ -280,7 +280,7 @@ impl App {
         }
         self.hover_seen = version;
         self.hover_card = None;
-        let idle = !self.session.is_running() && !self.session.grip_active();
+        let idle = !self.session.takes_text();
         if self.hover_info && idle && self.selection.hover().is_some() {
             return after(DELAY, Message::HoverCard(version));
         }
@@ -290,7 +290,7 @@ impl App {
     /// The wait is over: the card shows if the pointer still rests on the
     /// same object and nothing runs.
     pub(crate) fn hover_card_due(&mut self, version: u64) {
-        let idle = !self.session.is_running() && !self.session.grip_active();
+        let idle = !self.session.takes_text();
         if version == self.selection.hover_version() && self.hover_info && idle {
             self.hover_card = self.selection.hover();
         }
@@ -300,8 +300,10 @@ impl App {
     /// its other side near the drawing's edges.
     pub(crate) fn hover_card_view(&self) -> Option<Element<'_, Message>> {
         let slot = self.hover_card?;
-        if self.session.is_running()
-            || self.session.grip_active()
+        // A text being edited stands where the card would cover it.
+        if self.session.takes_text()
+            || self.cad.text_field.is_some()
+            || self.cad.paragraph.is_some()
             || self.cad.scene_browse.is_some()
         {
             return None;
@@ -638,8 +640,7 @@ mod tests {
 }
 
 /// The grips of a selected parcel with one being moved, and the rollover
-/// card over it: as it is, with a layer named as long as the MPYY showcase's
-///, and that card at the drawing's bottom
+/// card over it: as it is, with a layer of a long name, and that card at the drawing's bottom
 /// right corner (`hover-card-corner`), the last two with large text too
 /// (`-buyuk`); and the value field beside the cursor, in the middle and at
 /// the drawing's top right corner (`deger-alani`). Not run by default:

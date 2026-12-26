@@ -6,7 +6,6 @@ mod general_library;
 mod kstil;
 mod legend;
 mod line_type_timing;
-mod mpyy_signs;
 mod object_templates;
 mod own_symbol_seen_through;
 mod phases;

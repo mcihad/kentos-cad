@@ -182,6 +182,7 @@ fn the_ribbons_methods_start_it_the_way_they_say() {
     // Sabit is the button itself: a fresh run, Artır off.
     run(&mut app, "tool.cancel");
     run(&mut app, "tool.cancel");
+    app.selection.set([FOOTPATH]);
     run(&mut app, "tool.setElevation");
     assert_eq!(
         prompt(&app),

@@ -246,6 +246,7 @@ impl Styles {
                     &settings.text("graphics.colorMode"),
                 ),
                 opaque: !settings.bool("graphics.transparency"),
+                fade: settings.number("graphics.lockedLayerFade").clamp(0.0, 90.0) as u8,
             },
         }
     }

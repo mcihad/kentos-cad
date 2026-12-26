@@ -82,6 +82,8 @@ fn a_point_and_a_text_take_no_line_weight() {
     assert_eq!(drawn("point", Some(0.5), point), None, "point");
     let text = |b: &mut Bench| {
         b.click(4.0, 2.0);
+        b.confirm(); // the height shown
+        b.confirm(); // the angle shown
         b.run(|s, cx| s.text_typed(Some("Ada 101"), cx));
     };
     assert_eq!(drawn("text", Some(0.5), text), None, "text");

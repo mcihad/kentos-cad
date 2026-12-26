@@ -31,7 +31,6 @@ mod emit;
 pub mod format;
 mod sheet;
 mod symbols;
-mod zoning_signs;
 
 pub use emit::read;
 

@@ -538,7 +538,7 @@ fn match_properties_gives_layer_colour_weight_and_symbol_not_the_data() {
         "the tool waits for the next target"
     );
     // A window is one step for everything in it: the lines 1 and 2, left to right.
-    b.drag([-30.0, 4.0], [-6.0, 20.0]);
+    b.window([-30.0, 4.0], [-6.0, 20.0]);
     assert_eq!(
         b.last_text(),
         Some(

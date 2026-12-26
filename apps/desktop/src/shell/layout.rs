@@ -73,7 +73,7 @@ impl Keeper {
             .unwrap_or_default()
     }
 
-    fn text(&self, key: &str) -> &str {
+    pub(crate) fn text(&self, key: &str) -> &str {
         self.kept.get(key).and_then(Value::as_str).unwrap_or("")
     }
 
@@ -103,6 +103,25 @@ impl Keeper {
     /// Keeps the user's quick access list.
     pub(crate) fn keep_quick_access(&mut self, list: &[String], now: Instant) {
         self.keep("ribbonQuickAccess", Value::from(list.to_vec()), now);
+    }
+
+    /// Whether the status bar shows this cell (`statusHidden`, its ☰).
+    pub(crate) fn status_shown(&self, id: &str) -> bool {
+        !self.texts("statusHidden").any(|hidden| hidden == id)
+    }
+
+    /// Shows a cell of the status bar, or leaves it out.
+    pub(crate) fn turn_status_cell(&mut self, id: &str, now: Instant) {
+        let shown = self.status_shown(id);
+        let mut hidden: Vec<String> = self
+            .texts("statusHidden")
+            .filter(|kept| *kept != id)
+            .map(str::to_owned)
+            .collect();
+        if shown {
+            hidden.push(id.to_owned());
+        }
+        self.keep("statusHidden", Value::from(hidden), now);
     }
 
     /// A split button's kept choice (`ribbonSplits`, by the button's key).
@@ -240,6 +259,7 @@ impl App {
             vec![fraction as f32, (1.0 - fraction) as f32],
         ));
         self.apply_sizes();
+        self.layer_table_kept();
         if visible != self.right_panel_shown() {
             self.toggle_right_panel();
         }

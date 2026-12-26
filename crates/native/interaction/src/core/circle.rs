@@ -390,13 +390,31 @@ impl Tool for Circle {
             ),
             Mode::Center if n == 0 => Prompt::new(LABEL, "merkez noktasını belirtin")
                 .option("2 nokta", "2N")
+                .also("2P")
                 .option("3 nokta", "3N")
+                .also("3P")
                 .option("Teğet-teğet-yarıçap", "TTY")
+                .also("Ttr")
                 .option("Teğet-teğet-teğet", "TTT"),
-            Mode::Center if self.diameter => {
-                Prompt::new(LABEL, "çapı gösterin ya da yazın").option("Yarıçap", "R")
+            Mode::Center => {
+                // The last radius waits for Enter (docs/adr/9505 §5).
+                let twice = if self.diameter { 2.0 } else { 1.0 };
+                let last = match self.seen {
+                    Some((m, format)) if m.circle_radius > 0.0 => {
+                        format!(" (Enter: {})", format.length(m.circle_radius * twice))
+                    }
+                    _ => String::new(),
+                };
+                if self.diameter {
+                    Prompt::new(LABEL, format!("çapı gösterin ya da yazın{last}"))
+                        .option("Yarıçap", "R")
+                        .also("Radius")
+                } else {
+                    Prompt::new(LABEL, format!("yarıçapı gösterin ya da yazın{last}"))
+                        .option("Çap", "Ç")
+                        .also("Diameter")
+                }
             }
-            Mode::Center => Prompt::new(LABEL, "yarıçapı gösterin ya da yazın").option("Çap", "Ç"),
         }
     }
 
@@ -492,6 +510,11 @@ impl Tool for Circle {
             Flow::Stay
         } else if self.d.pts.is_empty() {
             Flow::Exit
+        } else if let (Mode::Center, [centre], true) =
+            (self.mode, self.d.pts.as_slice(), last_radius > 0.0)
+        {
+            self.commit(*centre, last_radius, cx);
+            Flow::Stay
         } else {
             self.d.reset();
             Flow::Stay

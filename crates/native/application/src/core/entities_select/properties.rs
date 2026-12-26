@@ -59,6 +59,15 @@ pub(super) fn check(q: &SelectProperties) -> Result<(), Stop> {
             ));
         }
     }
+    if let Some(test) = &q.test {
+        if !q.block_path.is_empty() {
+            return Err(fail(
+                "Blok parçası yolu yalnız renk sorgularında kullanılır.",
+                "blockPath",
+            ));
+        }
+        super::property_test::check(test)?;
+    }
     Ok(())
 }
 
@@ -80,6 +89,12 @@ pub(super) fn filter(doc: &Document, ids: Vec<Slot>, q: &SelectProperties) -> Ve
                 {
                     return false;
                 }
+            }
+            if q.test
+                .as_ref()
+                .is_some_and(|t| !super::property_test::passes(doc, e, t))
+            {
+                return false;
             }
             let base = e.base();
             let piece = if let Some(blocks) = &blocks {

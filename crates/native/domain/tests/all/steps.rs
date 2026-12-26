@@ -410,7 +410,7 @@ fn a_step_writing_only_parts_is_journaled_without_an_undo_step() {
     let (_, report) = doc
         .run_step(
             |doc| -> Result<(), ()> {
-                doc.set_layer_visible("c", false);
+                doc.set_active_layer("c");
                 Ok(())
             },
             |_, report, _| {
@@ -433,17 +433,18 @@ fn a_step_writing_only_parts_is_journaled_without_an_undo_step() {
 #[test]
 fn parts_written_outside_a_command_are_edit_rows_joined_while_they_follow() {
     let mut doc = empty();
-    doc.set_layer_visible("a", false);
-    doc.set_layer_visible("b", false);
     doc.set_name("Yeni ad");
+    doc.set_name("Daha yeni ad");
+    doc.set_layer_visible("a", false);
     let rows: Vec<_> = doc.journal().cloned().collect();
     assert_eq!(rows.len(), 2);
-    assert_eq!(rows[0].parts, vec![ProjectPart::LayerFlags]);
+    assert_eq!(rows[0].label.as_deref(), Some("Çizimin adı"));
     assert_eq!(
         (rows[0].base.as_str(), rows[0].revision.as_str()),
         ("0", "2")
     );
-    assert_eq!(rows[1].label.as_deref(), Some("Çizimin adı"));
+    // A layer's flag is an undo step (docs/adr/9507 §11), its row its own.
+    assert!(rows[1].step.is_some());
 }
 
 #[test]

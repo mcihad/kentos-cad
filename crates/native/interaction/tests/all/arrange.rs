@@ -79,13 +79,24 @@ fn stretch_asks_for_its_window_then_its_points() {
     let window = b.session.select_box().expect("the window is drawn");
     assert!(window.crossing());
     b.click(28.0, 18.0);
-    assert_eq!(step(&b), "Esnet: 1 nesne için temel noktayı belirtin");
+    assert_eq!(
+        step(&b),
+        "Esnet: 1 nesne seçildi; başka pencere çizin [Seçimi tamamla (Enter)]"
+    );
+    b.confirm();
+    assert_eq!(
+        step(&b),
+        "Esnet: 1 nesne için temel noktayı belirtin [Yer değiştirme (Y)]"
+    );
     assert!(b.session.select_box().is_none());
     // The window and the object as it is (no displacement yet) are drawn.
     let preview = b.session.preview(&Default::default()).expect("a preview");
     assert_eq!(preview.strokes.len(), 2, "the window and the line");
     b.click(24.0, 16.0);
-    assert_eq!(step(&b), "Esnet: hedef noktayı belirtin ya da @dX,dY yazın");
+    assert_eq!(
+        step(&b),
+        "Esnet: ikinci noktayı belirtin [İlk noktayı yer değiştirme say (Enter)]"
+    );
     b.move_to(26.0, 15.0);
     let preview = b.session.preview(&Default::default()).expect("a preview");
     assert_eq!(
@@ -163,9 +174,10 @@ fn a_dimension_a_hatch_and_an_arc_stretch_in_one_step() {
     b.start("stretch");
     // A window over the east ends of the hatch and the dimension, and the arc's start.
     b.drag([-22.0, -30.0], [-18.0, 20.0]);
+    b.confirm();
     assert_eq!(
         b.session.prompt().text(),
-        "Esnet: 3 nesne için temel noktayı belirtin"
+        "Esnet: 3 nesne için temel noktayı belirtin [Yer değiştirme (Y)]"
     );
     b.click(-20.0, 0.0);
     assert!(b.type_text("@2,0"));
@@ -217,9 +229,10 @@ fn with_a_selection_only_selected_objects_stretch() {
     b.start("stretch");
     b.click(-2.0, 2.0);
     b.click(2.0, 18.0);
+    b.confirm();
     assert_eq!(
         b.session.prompt().text(),
-        "Esnet: 1 nesne için temel noktayı belirtin"
+        "Esnet: 1 nesne için temel noktayı belirtin [Yer değiştirme (Y)]"
     );
     b.click(0.0, 4.0);
     b.click(0.0, 2.0);
@@ -309,6 +322,7 @@ fn the_polar_array_asks_its_options_and_checks_them() {
     b.confirm();
     assert_eq!(b.session.tool_id(), "select");
 
+    b.selection.set([Slot(3)]);
     b.start("arrayPolar");
     b.click(0.0, 0.0);
     assert_eq!(

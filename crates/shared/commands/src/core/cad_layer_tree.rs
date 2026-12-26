@@ -16,10 +16,11 @@ use crate::cad::REVISION_TEXT;
 use crate::fields::LayerField;
 use crate::layer::{LayerNodeType, LineType};
 
-/// Whether `color` may be a layer's colour: `#rrggbb` (either case) or one
-/// of the theme's tokens `fg`, `fg-dim`, `ink`, `paper` (`LayerStyle::color`).
+/// Whether `color` may be a layer's colour: `#rrggbb` (either case), a number
+/// of the colour index (`aci:1` … `aci:255`, docs/adr/9507 §6) or one of the
+/// theme's tokens `fg`, `fg-dim`, `ink`, `paper` (`LayerStyle::color`).
 pub fn layer_color_ok(color: &str) -> bool {
-    matches!(color, "fg" | "fg-dim" | "ink" | "paper") || crate::is_hex_colour(color)
+    kentos_contracts::colour::is_colour(color)
 }
 
 // ── cad.layers.edit ─────────────────────────────────────────────────────────
@@ -114,11 +115,11 @@ pub struct FieldRename {
 ///   goes into, or a layer whose group it goes into; absent: the top),
 ///   `index` (its place among the group's nodes, first on top; absent or
 ///   past the end: last), `color`, `lineType`, `lineWeight` (absent: `fg`,
-///   continuous, 0.18 mm), `visible` (absent: true), `locked` (absent:
+///   continuous, 0.18 mm), `transparency` (absent: none), `visible` (absent: true), `locked` (absent:
 ///   false), `activate` (a new layer becomes the active one in the same step;
 ///   a group never does);
-/// - `style`: `layer`, and any of `color`, `lineType`, `lineWeight`; a locked
-///   node takes it too (a look);
+/// - `style`: `layer`, and any of `color`, `lineType`, `lineWeight`,
+///   `lineWeightDefault`, `transparency`; a locked node takes it too (a look);
 /// - `move`: `layer`, `parent` (a group; absent: the top), `index` (as add's);
 /// - `remove`: `layer`; the objects on it (on every layer under a group) go
 ///   in the same step;
@@ -144,9 +145,10 @@ pub struct FieldRename {
 /// (style, move, remove, duplicate, merge and fields without `layer`),
 /// `no_layers` (merge without a source), `empty_name` (add and duplicate
 /// with a name that is empty or only white space), `nothing_to_set` (style
-/// without a colour, line type or line weight), `invalid_color` (not
-/// `#rrggbb` nor `fg`, `fg-dim`, `ink`, `paper`), `invalid_line_weight`
-/// (not from 0 to 100 mm), `invalid_fields` (`fields_problem`); then
+/// without a colour, line type, line weight or transparency), `invalid_color`
+/// (not `#rrggbb`, `aci:1`–`aci:255` nor `fg`, `fg-dim`, `ink`, `paper`),
+/// `invalid_line_weight` (not from 0 to 100 mm), `invalid_transparency` (not
+/// from 0 to 0.9), `invalid_fields` (`fields_problem`); then
 /// `invalid_revision`, `revision_conflict` (status `conflict`); then, for the
 /// node: `layer_not_found` (`layer`, `parent`, `layers[i]`), `not_a_group`
 /// (move's `parent` a layer), `move_into_itself` (move's `parent` the node or
@@ -180,7 +182,7 @@ pub struct LayersEdit {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
     /// Add's id for the new node (docs/adr/8057 §23): a name a program finds it by again, as an extension's layer
-    /// schema names its layers (`mezar_parsel`) and a template's layers have theirs (`parsel`). ASCII letters, digits,
+    /// schema names its layers (`bagimsiz_bolum`) and a template's layers have theirs (`parsel`). ASCII letters, digits,
     /// `_`, `-` and `.`, a letter first, 1–64; not one the tree has. Absent: one made (`layer-N`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub id: Option<String>,
@@ -206,6 +208,15 @@ pub struct LayersEdit {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "paper-mm")))]
     pub line_weight: Option<f64>,
+    /// add, style: `true`, the weight is the drawing's default, “Varsayılan” (docs/adr/9507 §5), whatever `lineWeight`
+    /// says.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub line_weight_default: bool,
+    /// add, style: how transparent the layer's objects are, 0 to 0.9 (docs/adr/9507 §7); 0: not at all.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(range(min = 0.0, max = 0.9)))]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
+    pub transparency: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub visible: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -243,6 +254,8 @@ impl LayersEdit {
             color: None,
             line_type: None,
             line_weight: None,
+            line_weight_default: false,
+            transparency: None,
             visible: None,
             locked: None,
             activate: None,
@@ -284,8 +297,8 @@ pub struct LayersEdited {
 
 // ── cad.layers.set ──────────────────────────────────────────────────────────
 
-/// Renames, shows, hides, locks, unlocks, isolates or makes active: the
-/// tree's own changes, edits but no undo steps.
+/// Renames, shows, hides, locks, unlocks, freezes, isolates or makes active:
+/// the layers' own flags, each change one undo step (docs/adr/9507 §11).
 pub const CAD_LAYERS_SET: &str = "cad.layers.set";
 pub const CAD_LAYERS_SET_VERSION: u32 = 1;
 
@@ -306,15 +319,21 @@ pub enum LayerSetOperation {
     Frozen,
     /// Bütün katmanları çöz: every node thawed.
     ThawAll,
+    /// Yeni görünüm pencerelerinde dondur (docs/adr/9507 §7): whether a viewport added later starts with it frozen.
+    ViewportFrozen,
+    /// Açıklama (docs/adr/9507 §7): what is written about the node.
+    Describe,
     /// Yalıtımı kaldır: the nodes the last `isolate` hid, still hidden, shown again.
     Unisolate,
+    /// Önceki katman durumu (docs/adr/9507 §11): the last change of the
+    /// layers' look or flags taken back, whatever was drawn since.
+    Previous,
 }
 
 /// Input of `cad.layers.set` v1: one of the tree's own changes, as the eye,
-/// the lock and the name in the Katmanlar panel make it. Each is an edit of
-/// the drawing (it gets dirty, its revision moves) but no undo step
-/// (docs/adr/0020); making a layer active is kept in the file but is no
-/// edit (the revision stays).
+/// the lock and the name in the Katmanlar panel make it. Each is one undo step
+/// of the drawing (docs/adr/9507 §11); making a layer active is kept in the
+/// file but is no edit (the revision stays).
 ///
 /// - `rename`: `layer`, `name` (trimmed);
 /// - `plot`: `layer`, `value` (docs/adr/0260 §4): a node not printed is drawn
@@ -334,15 +353,23 @@ pub enum LayerSetOperation {
 ///   drawn, picked, snapped to nor counted in the extent; a group's covers
 ///   everything under it;
 /// - `thawAll`: every node thawed;
+/// - `viewportFrozen`: `layer`, `value` (docs/adr/9507 §7): a viewport added
+///   to a sheet later starts with the node frozen in it;
+/// - `describe`: `layer`, `description` (trimmed; absent or empty: none);
+/// - `previous`: the last change of the layers' colour, line type, weight or
+///   flags in this session taken back as a new undo step, the objects drawn
+///   since left alone; called again, the one before it. Names, layers added,
+///   moved or deleted stay; none left changes nothing;
 ///
 /// The eye, the lock, the freeze, printing, the name and the active layer are the project's (kept in the file); only what `isolate` hid is the session's
 /// (docs/adr/0311 §2).
 ///
 /// Refusals (`CommandError.code`), checked in this order: `no_layer`
-/// (rename, visible, locked, plot, frozen, active without `layer`),
+/// (rename, visible, locked, plot, frozen, viewportFrozen, describe, active without `layer`),
 /// `no_layers` (isolate without a node), `empty_name` (rename with a name
-/// empty or only white space), `no_value` (visible, locked, plot, frozen
-/// without `value`); then `invalid_revision`, `revision_conflict` (status
+/// empty or only white space), `no_value` (visible, locked, plot, frozen,
+/// viewportFrozen without `value`), `invalid_description` (longer than 255
+/// letters or more than one line); then `invalid_revision`, `revision_conflict` (status
 /// `conflict`); `layer_not_found` (`layer`, `layers[i]`), `not_a_layer`
 /// (active: a group), `layer_frozen` (active: a frozen layer, or one
 /// in a frozen group), `active_frozen` (frozen: the active layer, or a group
@@ -361,6 +388,9 @@ pub struct LayersSet {
     pub name: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub value: Option<bool>,
+    /// describe: what is written about the node; absent or empty: nothing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
     /// The document revision the input was prepared against, as decimal text.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
@@ -368,7 +398,7 @@ pub struct LayersSet {
 }
 
 impl LayersSet {
-    /// The operation on `layer` (none: `isolate`'s and `showAll`'s).
+    /// The operation on `layer` (none: `isolate`'s, `showAll`'s and `previous`'s).
     pub fn new(operation: LayerSetOperation, layer: Option<String>) -> Self {
         Self {
             operation,
@@ -376,6 +406,7 @@ impl LayersSet {
             layers: None,
             name: None,
             value: None,
+            description: None,
             expected_revision: None,
         }
     }
@@ -479,11 +510,10 @@ pub fn layer_states_file_problem(file: &LayerStatesFile) -> Option<String> {
 ///   and `styles` (absent: what it kept);
 /// - `rename`: `state`, `name` (trimmed);
 /// - `remove`: `state`;
-/// - `apply`: `state`: the visibility and the locks (when kept) of the
-///   nodes it names that the tree still has become what it kept (the tree's
-///   own changes, no undo step), their styles (when kept) in one undo step
-///   “Katman durumu: <ad>”; their freeze and printing (when the state keeps
-///   them, docs/adr/0311 §3) as the visibility;
+/// - `apply`: `state`: the visibility, the locks, the styles, the freeze and
+///   the printing (each when kept; docs/adr/0311 §3) of the nodes it names
+///   that the tree still has become what it kept, in one undo step “Katman
+///   durumu: <ad>” (docs/adr/9507 §11);
 /// - `export`: the states named in `states` (absent: every one) as a file
 ///   (`file` in the answer), each node with its path; nothing written;
 /// - `import`: `file`'s states added: a node is found by its id, else by its

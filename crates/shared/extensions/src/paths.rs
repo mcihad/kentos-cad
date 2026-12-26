@@ -115,8 +115,8 @@ mod tests {
     fn package_paths_are_plain_relative_ascii() {
         for good in [
             "manifest.json",
-            "src/mebis/logic.py",
-            "assets/mebis.svg",
+            "src/mahal/logic.py",
+            "assets/mahal.svg",
             ".gitignore",
             "a-b_c.d/e.f",
         ] {
@@ -133,7 +133,7 @@ mod tests {
             "a//b",
             "a/",
             "a\\b",
-            "mezarlık.py",
+            "kapılar.py",
             "a b.py",
             "a\u{0}b",
             "dosya.",
@@ -150,7 +150,7 @@ mod tests {
             None,
             "a device name only as the whole stem"
         );
-        assert!(problem("mezarlık.py").unwrap().contains("ı→i"));
+        assert!(problem("kapılar.py").unwrap().contains("ı→i"));
     }
 
     #[test]

@@ -43,6 +43,7 @@ mod grips;
 mod ground_tool;
 mod hatch;
 mod join_chain;
+mod layer_looks;
 mod leaders;
 mod level_view;
 mod line;
@@ -136,6 +137,7 @@ mod space_void;
 mod spiral_stair;
 mod stair_above;
 mod stair_design;
+mod standard_orders;
 mod tagged_spaces;
 mod wall_distance;
 

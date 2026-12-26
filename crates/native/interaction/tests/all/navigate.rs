@@ -76,7 +76,7 @@ fn two_clicks_fit_the_box_they_give() {
     let mut b = Bench::new("zoomWindow");
     assert_eq!(
         b.session.prompt().text(),
-        "Pencere yakınlaştır: ilk köşeyi belirtin"
+        "Pencere yakınlaştır: ilk köşeyi belirtin ya da ölçek yazın (2X) [Tümü (T) / Merkez (M) / Ekrana sığdır (E) / Önceki (Ö) / Ölçek (Ç) / Nesne (N)]"
     );
     b.click(-24.0, -14.0);
     assert_eq!(

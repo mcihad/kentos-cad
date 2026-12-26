@@ -228,7 +228,7 @@ impl SectionTool {
                 cx.doc.cancel_group(group);
                 cx.say(
                     Level::Info,
-                    "Bütün görünüşler çıkarılmış; plan değişince eskiyenleri Öznitelikler › Durum › Yeniden çiz \
+                    "Bütün görünüşler çıkarılmış; plan değişince eskiyenleri Özellikler › Durum › Yeniden çiz \
                      günceller.",
                 );
             }
@@ -279,7 +279,7 @@ impl SectionTool {
                     format!("{} yeniden çizildi; paftadaki yerleşimleri de güncellendi.", out.name)
                 } else {
                     format!(
-                        "{} çıkarıldı; plan değişince Öznitelikler “eski” der, Yeniden çiz günceller.",
+                        "{} çıkarıldı; plan değişince Özellikler “eski” der, Yeniden çiz günceller.",
                         out.name
                     )
                 },

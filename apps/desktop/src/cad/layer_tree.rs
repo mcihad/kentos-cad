@@ -1,4 +1,4 @@
-//! The layer tree's rows, search and keyboard (the web's `TreeView` and the
+//! Katmanlar's search and keyboard, and its rows as a tree (layer_table.rs has them as a table, the usual view; the web's `TreeView` and the
 //! LayersPanel's “Katman ara”; `ui/widgets/TreeView.ts`,
 //! `ui/layers/LayersPanel.ts`; docs/adr/0075):
 //!
@@ -79,6 +79,11 @@ impl Search {
         } else {
             lower_tr(name).contains(&self.query)
         }
+    }
+
+    /// Whether the table shows the layer: any when nothing is asked.
+    pub(crate) fn keeps(&self, node: &LayerNode) -> bool {
+        !self.active() || self.matches(node)
     }
 
     /// Whether a node is what the search asks for: a group by its name, only
@@ -267,7 +272,9 @@ impl App {
                 let m = item(m, "Kilitliler", p.locked, Prop::Locked);
                 let m = item(m, "Yazdırılmayanlar", p.unprinted, Prop::Unprinted);
                 let m = item(m, "Nesnesizler", p.empty, Prop::Empty);
-                m.separator()
+                // One group's layers, and the tree (layer_table.rs).
+                self.layer_group_menu(m)
+                    .separator()
                     .item(
                         "Süzgeci temizle",
                         on.then_some(Message::Cad(crate::cad::Event::LayerProps(Prop::Clear))),
@@ -353,6 +360,13 @@ impl App {
         let Some(doc) = &self.document else {
             return Vec::new();
         };
+        if !self.cad.layer_table.tree {
+            return self
+                .layer_table_rows(doc)
+                .into_iter()
+                .map(|n| (n.id.clone(), 0, false))
+                .collect();
+        }
         open_rows(doc.layers(), &self.layer_search_state())
             .into_iter()
             .map(|row| {
@@ -369,7 +383,15 @@ impl App {
     /// tree's, so it goes on as anywhere else. As on the web the modifiers
     /// do not matter.
     pub(crate) fn layer_key(&mut self, press: &KeyPress) -> Option<Task<Message>> {
+        // Ctrl+A in the table chooses its rows.
+        if !self.cad.layer_table.tree
+            && press.modifiers.command()
+            && matches!(&press.key, iced::keyboard::Key::Character(c) if c.eq_ignore_ascii_case("a"))
+        {
+            return Some(self.layer_table_event(crate::layer_table::Event::All));
+        }
         let key = press.named()?;
+        let run = press.modifiers.shift() && !self.cad.layer_table.tree;
         let lines = self.tree_lines();
         // The rows the drawing's selection shows come first: they are what is seen selected.
         let chosen = if self.layers_follow {
@@ -388,7 +410,14 @@ impl App {
         let go = |app: &mut App, k: isize| {
             if let Some(last) = last {
                 let k = k.clamp(0, last as isize) as usize;
-                app.choose_row(lines[k].0.clone());
+                let id = lines[k].0.clone();
+                // Shift takes the rows on the way.
+                if run {
+                    app.choose_layer(&id, false, true);
+                } else {
+                    app.cad.layer_table.choose_only(&id);
+                }
+                app.choose_row(id);
             }
         };
         let i = chosen.map_or(-1, |i| i as isize);
@@ -455,7 +484,7 @@ impl App {
             .is_some_and(|node| node.expanded)
     }
 
-    /// The keyboard chose a row: it is the tree's selected row, scrolled into view.
+    /// The keyboard chose a row: it is the selected row, scrolled into view.
     fn choose_row(&mut self, id: String) {
         self.selected_layer = Some(id.clone());
         self.layers_follow = false;
@@ -491,6 +520,13 @@ mod tests {
     use crate::files_testing::app_with_drawing;
     use crate::viewport;
 
+    /// The sample drawing, its layers as the tree (Süzgeç ▾'s “Grupları ağaç olarak göster”).
+    fn app_with_tree() -> App {
+        let mut app = app_with_drawing();
+        app.cad.layer_table.tree = true;
+        app
+    }
+
     fn key(app: &mut App, named: Named) {
         let _ = app.update(Message::Key(KeyPress {
             key: Key::Named(named),
@@ -519,7 +555,7 @@ mod tests {
     /// gives the tree the keyboard at its first row.
     #[test]
     fn the_search_keeps_what_it_finds_and_the_groups_above() {
-        let mut app = app_with_drawing();
+        let mut app = app_with_tree();
         assert_eq!(ids(&app), ["layer-g", "parsel", "bina", "cizim"]);
         let _ = app.update(Message::LayerSearch("  Bİ ".into()));
         assert_eq!(ids(&app), ["layer-g", "bina"]);
@@ -554,7 +590,7 @@ mod tests {
     /// its objects.
     #[test]
     fn a_pressed_row_takes_the_keys() {
-        let mut app = app_with_drawing();
+        let mut app = app_with_tree();
         let _ = app.update(Message::LayerSelected("parsel".into()));
         assert!(app.layers_keyboard);
         key(&mut app, Named::ArrowDown);
@@ -614,7 +650,7 @@ mod tests {
     /// row chosen Delete is the drawing's.
     #[test]
     fn the_keys_start_from_the_selection_rows_and_delete_needs_a_row() {
-        let mut app = app_with_drawing();
+        let mut app = app_with_tree();
         let slot = {
             let model = &app.document.as_ref().expect("open").model;
             model
@@ -631,7 +667,7 @@ mod tests {
         assert_eq!(chosen(&app), Some("cizim"));
         assert!(!app.layers_follow, "the keys chose a row");
 
-        let mut app = app_with_drawing();
+        let mut app = app_with_tree();
         app.layers_keyboard = true;
         let delete = KeyPress {
             key: Key::Named(Named::Delete),
@@ -650,7 +686,7 @@ mod tests {
     /// takes the keyboard back; typing in the search is not the tree's.
     #[test]
     fn the_drawing_the_command_line_or_a_command_takes_the_keys_back() {
-        let mut app = app_with_drawing();
+        let mut app = app_with_tree();
         for take in 0..4 {
             let _ = app.update(Message::LayerSelected("parsel".into()));
             assert!(app.layers_keyboard);

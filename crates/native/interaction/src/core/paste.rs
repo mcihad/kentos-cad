@@ -147,7 +147,7 @@ impl Tool for Paste {
 
     /// A typed point: `@dX,dY` and a distance are measured from the base point.
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let Some(at) = cx.typed_point(text, Some(self.base), self.hover) else {
+        let Some(at) = cx.typed_first_point(text, Some(self.base), self.hover) else {
             return false;
         };
         self.place(at, cx);

@@ -76,7 +76,7 @@ impl Panel {
             Panel::Navigator => "Gezgin",
             Panel::Assistant => "Asistan",
             Panel::Extension => "Eklenti",
-            Panel::Properties => "Öznitelikler",
+            Panel::Properties => "Özellikler",
         }
     }
 
@@ -142,6 +142,8 @@ pub enum Then {
     OpenRecent,
     /// Çizimi kapat: the drawing's tab goes, the next one comes (doc_tabs.rs, docs/adr/0351 §3).
     CloseTab,
+    /// Bütün çizimleri kapat: this drawing's tab goes, then the others' (doc_tabs.rs, docs/adr/9508).
+    CloseAll,
 }
 
 /// Where the open and save dialogs are answered.
@@ -173,6 +175,10 @@ pub enum Message {
     /// the selection filter's and the snap kinds, docs/adr/0187 §5): as
     /// `Run`, but the ribbon opened over the drawing stays as it is.
     RunKept(&'static str),
+    /// A cell of the status bar's ☰: shown, or left out (docs/adr/9509).
+    StatusCell(&'static str),
+    /// Kutupsal ▾: the angle polar tracking holds to, degrees.
+    PolarStep(u16),
     /// Draw with the style library's object template of this id
     /// (`template.draw`, docs/adr/0176 §3; templates.rs).
     DrawTemplate(String),
@@ -218,8 +224,12 @@ pub enum Message {
     RibbonPanel(crate::ribbon_panels::Event),
     /// Çizgi kalınlığı's “Diğer…” window (weight_ask.rs).
     WeightAsk(crate::weight_ask::Event),
+    /// Renk seç (colour_window.rs).
+    Colour(crate::colour_window::Event),
     CommandInput(String),
     CommandSubmitted,
+    /// Son girdiler: a text typed before, given to the running command again.
+    TypeAgain(String),
     CommandRun(String),
     CommandHistoryToggled,
     /// The command line's Geçmiş: the panel on Komut geçmişi, or closed when it shows it (UR2-006).
@@ -404,6 +414,9 @@ pub struct App {
     /// The contextual Seçim tab is the one shown, while something is
     /// selected; an empty selection gives the ribbon back to `tab`.
     pub ribbon_context: bool,
+    /// The going work whose tab the user left for another, and the one they opened (cad/activity.rs).
+    pub(crate) activity_left: Option<crate::activity::Activity>,
+    pub(crate) activity_opened: Option<crate::activity::Activity>,
     /// The contextual tab the selection opens, kept by the selection's and
     /// the drawing's change counts (docs/adr/0622 §4): the view asks it often.
     pub(crate) selection_tab_cache: std::cell::Cell<Option<crate::modes::SelectionTab>>,
@@ -438,13 +451,15 @@ pub struct App {
     /// The commands last run from the ribbon, a menu or a key, the latest first: a long menu lists its own first
     /// (usage review G30-45).
     pub(crate) recent_runs: Vec<&'static str>,
+    /// What was last typed to a running command, the latest first (the right-click menu's Son girdiler).
+    pub(crate) recent_typed: Vec<String>,
     /// The layer tree has the keyboard: a row was pressed and nothing else
     /// took the keyboard since (layer_tree.rs).
     pub(crate) layers_keyboard: bool,
     /// The row the tree's keys chose, kept in view.
     pub(crate) layer_reveal: Option<String>,
     /// The one-shot snap and the command it was chosen in.
-    pub(crate) snap_once: Option<(kentos_interaction::SnapKind, &'static str)>,
+    pub(crate) snap_once: Option<(crate::drawing_menus::OnceSnap, &'static str)>,
     pub(crate) text_field_focus: bool,
     pub(crate) paragraph_focus: bool,
     pub(crate) navigator: crate::navigator::PanelState,
@@ -460,7 +475,7 @@ pub struct App {
     /// What the drawing area's overlays send its renderer (shell/gpu_frame.rs).
     pub gpu_layers: crate::gpu_frame::GpuLayers,
     /// The last left press's object with no command running, and when (a double click edits a text).
-    pub(crate) last_click: Option<(kentos_domain::Slot, Instant)>,
+    pub(crate) last_click: Option<(kentos_domain::Slot, Instant, kentos_interaction::Vec2)>,
     /// The log (message_log.rs): every line said, 500 at most, with its time
     /// and level; the bottom panel lists it, the status bar shows its newest.
     pub log: crate::log_plan::Log,
@@ -619,6 +634,8 @@ pub struct App {
     pub(crate) ribbon_peek: bool,
     /// Çizgi kalınlığı's “Diğer…” window while it is open (weight_ask.rs, docs/adr/9369).
     pub(crate) weight_ask: Option<crate::weight_ask::WeightAsk>,
+    /// Renk seç while it is open (colour_window.rs, docs/adr/9507 §6).
+    pub(crate) colour: Option<crate::colour_window::ColourWindow>,
     /// The layer or group Katmanlar → Sil asks about (`Dialog::Own(crate::dialogs::Shown(&crate::layering::REMOVE_LAYER))`).
     pub removing_layer: Option<String>,
     /// The bound layer Kaynaktan oku asks about (bound.rs, `Dialog::Own(crate::dialogs::Shown(&crate::bound::SOURCE_DISCARD))`).

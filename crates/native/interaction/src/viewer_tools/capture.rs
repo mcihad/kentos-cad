@@ -1,7 +1,7 @@
 //! An extension's drawing tool (the manifest's `entrypoints.drawingTools`): the user draws the shape
 //! the tool asks for and the host gives it to the extension's code ([`ViewChange::Captured`]). Snaps and typed
 //! coordinates work as in any command. A point is one click; a line and an area their corners, Enter ending them; a
-//! rectangle two corners; an oriented rectangle with a template (MEBİS's 1,10 × 2,20 m grave) its middle and the
+//! rectangle two corners; an oriented rectangle with a template (Mahal's 1,10 × 2,20 m grave) its middle and the
 //! direction of its long side (Enter: the long side north), without one a side's two ends and the width; a circle its
 //! centre and a point on it. Esc gives none. The tool leaves after one shape; the host starts it again for the next
 //! (a placement is the extension's run, one undo step).
@@ -42,7 +42,7 @@ pub enum Shape {
 /// Draws one shape for an extension's drawing tool.
 #[derive(Clone, Debug)]
 pub struct Capture {
-    /// The tool's title (“Tekli mezar”), the prompt's name.
+    /// The tool's title (“Tek kabin”), the prompt's name.
     title: String,
     kind: Kind,
     points: Vec<Vec2>,
@@ -187,7 +187,7 @@ impl Tool for Capture {
         "Eklenti aracı"
     }
 
-    /// “Tekli mezar: yerleştirme noktasını (orta) gösterin ya da X,Y yazın [Vazgeç (Esc)]”.
+    /// “Tek kabin: yerleştirme noktasını (orta) gösterin ya da X,Y yazın [Vazgeç (Esc)]”.
     fn prompt(&self) -> Prompt {
         Prompt::untitled(format!("{}: {} ya da X,Y yazın", self.title, self.step()))
             .option("Vazgeç", "Esc")
@@ -290,7 +290,7 @@ mod tests {
 
     #[test]
     fn a_template_turns_its_long_side_to_the_direction_given() {
-        // MEBİS's grave: 1,10 × 2,20 m about (10, 20); the long side towards the east, then north by default.
+        // the room sample's cabin: 1,10 × 2,20 m about (10, 20); the long side towards the east, then north by default.
         let east = template_rectangle(Vec2::new(10.0, 20.0), Vec2::new(30.0, 20.0), 1.1, 2.2);
         let xs: Vec<f64> = east.iter().map(|p| p.x).collect();
         let ys: Vec<f64> = east.iter().map(|p| p.y).collect();

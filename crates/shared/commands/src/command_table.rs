@@ -39,6 +39,7 @@ macro_rules! command_table {
             CAD_FONTS_REPORT(crate::CAD_FONTS_REPORT_VERSION) desktop: crate::FontsReport => crate::FontsReported, crate::FontsReported;
             CAD_ANNOTATIONS_SCALES(crate::CAD_ANNOTATIONS_SCALES_VERSION) desktop: crate::AnnotationsScales => crate::AnnotationsScaled, crate::AnnotationsScalesPlan;
             CAD_ENTITIES_FLATTEN(crate::CAD_ENTITIES_FLATTEN_VERSION) desktop: crate::EntitiesFlatten => crate::EntitiesFlattened, crate::EntitiesFlattened;
+            CAD_GROUPS_EDIT(crate::CAD_GROUPS_EDIT_VERSION) desktop: crate::GroupsEdit => crate::GroupsEdited, crate::GroupsEdited;
             CAD_ENTITIES_ORDER(crate::CAD_ENTITIES_ORDER_VERSION) desktop: crate::EntitiesOrder => crate::EntitiesOrdered, crate::EntitiesOrderPlan;
             CAD_NURBS_CREATE(crate::CAD_NURBS_CREATE_VERSION) desktop: crate::NurbsCreate => crate::NurbsCreated, crate::NurbsPlan;
             CAD_GRIDS_CREATE(crate::CAD_GRIDS_CREATE_VERSION) desktop: crate::GridsCreate => crate::GridsCreated, crate::GridsPlan;

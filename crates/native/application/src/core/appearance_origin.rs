@@ -283,9 +283,10 @@ fn printed(doc: &Document, layer: &str, part: &str, value: &str) -> Vec<String> 
         let Some(style) = resolved.model(layer) else {
             continue;
         };
+        let shown = kentos_commands::colour::drawn(&value);
         let ink = match part {
-            "color" if value.starts_with('#') => {
-                kentos_sheet::plot_profile::apply::color(value, style)
+            "color" if shown.starts_with('#') => {
+                kentos_sheet::plot_profile::apply::color(shown, style)
             }
             // A theme token (`fg`, `ink`): the pen's own colour when the profile fixes one; not resolved here.
             "color" => match &style.color {

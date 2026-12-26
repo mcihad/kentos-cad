@@ -581,14 +581,22 @@ impl<'a> Player<'a> {
         // on a thread's: a move that crosses a snap acquires nothing (docs/adr/0085).
         player.app.dwell_on_time = false;
         // Through the settings, as the web runner sets its signals: a toggle
-        // later (F3, F8) starts from these, and the other drafting values
-        // (snap kinds, apertures, polar step) are the settings' defaults.
+        // later (F3, F8) starts from these. The traces' snap kinds and polar step are their own, not the settings'
+        // defaults; the apertures are.
         let refused = player.app.settings.choose(&[
             ("drafting.grid", d.grid.into()),
             ("drafting.ortho", d.ortho.into()),
             ("drafting.polar", d.polar.into()),
             ("drafting.snap", d.snap.into()),
             ("drafting.tracking", d.tracking.into()),
+            ("drafting.polarIncrement", 45.into()),
+            ("snap.midpoint", true.into()),
+            ("snap.quadrant", true.into()),
+            ("snap.node", true.into()),
+            ("snap.insertion", true.into()),
+            ("snap.perpendicular", true.into()),
+            ("snap.tangent", true.into()),
+            ("snap.extension", false.into()),
             (
                 "drafting.cursorInput",
                 trace.prefs.cursor_input.unwrap_or(true).into(),
@@ -860,6 +868,12 @@ impl<'a> Player<'a> {
         if let Some(at) = step.click {
             return self.holding(step, |player| player.click(at, mouse::Button::Left));
         }
+        if let Some([from, to]) = step.corners {
+            return self.holding(step, |player| {
+                player.click(from, mouse::Button::Left)?;
+                player.click(to, mouse::Button::Left)
+            });
+        }
         if let Some([from, to]) = step.drag {
             return self.holding(step, |player| player.drag(from, to));
         }
@@ -1076,7 +1090,7 @@ impl<'a> Player<'a> {
     }
 
     /// Plays step `index` (from 0) halfway, for an image: a drag stops with
-    /// the button still down at its end, the box showing, and a `mouse` step before its last left release. Other steps
+    /// the button still down at its end, a `box` with its first corner given, the box showing, and a `mouse` step before its last left release. Other steps
     /// play whole.
     pub fn halfway(&mut self, index: usize) -> Result<(), String> {
         let step = self
@@ -1093,6 +1107,11 @@ impl<'a> Player<'a> {
                 _ => &events[..],
             };
             return self.hand(held);
+        }
+        if let Some([from, to]) = step.corners {
+            self.holding(step, |player| player.click(from, mouse::Button::Left))?;
+            let to = self.window_point(to)?;
+            return self.cursor_to(to);
         }
         let Some([from, to]) = step.drag else {
             return self.act(step);

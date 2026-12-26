@@ -69,6 +69,8 @@ pub mod catalog;
 pub mod change_effects;
 #[path = "core/codes.rs"]
 pub mod codes;
+#[path = "core/colour.rs"]
+pub mod colour;
 #[path = "core/command.rs"]
 pub mod command;
 #[path = "core/command_call.rs"]
@@ -93,6 +95,8 @@ pub mod document;
 pub mod ek4;
 #[path = "arch/element_types.rs"]
 pub mod element_types;
+#[path = "core/groups.rs"]
+pub mod groups;
 #[path = "core/heights.rs"]
 pub mod heights;
 #[path = "core/images.rs"]
@@ -101,6 +105,8 @@ pub mod images;
 pub mod inserts_clip;
 #[path = "arch/land_share.rs"]
 pub mod land_share;
+#[path = "core/layer_name.rs"]
+pub mod layer_name;
 #[path = "core/lean.rs"]
 pub mod lean;
 #[path = "core/line_types.rs"]
@@ -325,6 +331,7 @@ pub const CONTRACTS_VERSION: u32 = 1;
 
 #[path = "core/tool_layers.rs"]
 pub mod tool_layers;
+pub use groups::{ObjectGroup, groups_problem};
 pub use line_weights::{Pen, pens_problem};
 pub use tool_layers::{AnnotationTool, ToolLayer, tool_layer, tool_layers_problem};
 #[path = "core/paper_scale.rs"]

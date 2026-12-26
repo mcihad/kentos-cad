@@ -31,8 +31,8 @@ fn plan(app: &mut App) {
     for x in [4.0, 8.0] {
         use crate::tools_scenes::{E, N};
         wall_tool(app, "İç duvar 15");
-        typed(app, &format!("{},{}", E + x, N));
-        typed(app, &format!("{},{}", E + x, N + 6.0));
+        typed(app, &format!("#{},{}", E + x, N));
+        typed(app, &format!("#{},{}", E + x, N + 6.0));
         typed(app, "");
         typed(app, "");
     }

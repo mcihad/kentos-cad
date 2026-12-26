@@ -11,7 +11,7 @@ use kentos_domain::Document;
 use kentos_interaction::object_tracking::ObjectTracking;
 use kentos_interaction::{
     Context, Draft, Level, Line, LockState, Memory, Pointer, Selection, Session, Spatial, Vec2,
-    View, ViewChange,
+    View, ViewChange, snap_kinds,
 };
 
 pub const EMPTY: &str = include_str!("../../../../../fixtures/interaction/v1/empty.kcad");
@@ -86,7 +86,20 @@ impl Bench {
             doc,
             session: Session::new(),
             log: Vec::new(),
-            draft: Draft::default(),
+            // The tests' own snap kinds, not the settings' first ones.
+            draft: Draft {
+                snap_kinds: snap_kinds(|key| {
+                    !matches!(
+                        key,
+                        "snap.nearest"
+                            | "snap.centroid"
+                            | "snap.extension"
+                            | "snap.parallel"
+                            | "snap.grid"
+                    )
+                }),
+                ..Draft::default()
+            },
             selection: Selection::new(),
             memory: Memory::default(),
             shift: false,
@@ -191,6 +204,12 @@ impl Bench {
         }
         let p = self.snapped(to[0], to[1]);
         self.run(|s, cx| s.pointer_up(&p, cx));
+    }
+
+    /// A selection window by two clicks: its first corner on empty space, then the other (docs/adr/9506).
+    pub fn window(&mut self, from: [f64; 2], to: [f64; 2]) {
+        self.click(from[0], from[1]);
+        self.click(to[0], to[1]);
     }
 
     pub fn type_text(&mut self, text: &str) -> bool {

@@ -170,16 +170,16 @@ fn a_layer_added_with_an_id_is_found_by_it() {
     let added = run(
         &mut doc,
         "cad.layers.edit",
-        json!({"operation": "add", "id": "mezar_parsel", "name": "Mezar parseli", "geometry": "area"}),
+        json!({"operation": "add", "id": "bagimsiz_bolum", "name": "Bağımsız bölüm", "geometry": "area"}),
     );
     assert_eq!(added["status"], "completed", "{added}");
-    assert_eq!(added["output"]["layer"], "mezar_parsel");
-    let node = doc.layers().get("mezar_parsel").expect("found by its id");
-    assert_eq!(node.name, "Mezar parseli");
+    assert_eq!(added["output"]["layer"], "bagimsiz_bolum");
+    let node = doc.layers().get("bagimsiz_bolum").expect("found by its id");
+    assert_eq!(node.name, "Bağımsız bölüm");
     let revision = doc.revision();
     for (input, said) in [
         (
-            json!({"operation": "add", "id": "mezar_parsel", "name": "İkinci"}),
+            json!({"operation": "add", "id": "bagimsiz_bolum", "name": "İkinci"}),
             "zaten var",
         ),
         (
@@ -191,7 +191,7 @@ fn a_layer_added_with_an_id_is_found_by_it() {
             "katman kimliği değil",
         ),
         (
-            json!({"operation": "add", "id": "mezar parsel", "name": "Boşluklu"}),
+            json!({"operation": "add", "id": "bagimsiz bolum", "name": "Boşluklu"}),
             "katman kimliği değil",
         ),
         (

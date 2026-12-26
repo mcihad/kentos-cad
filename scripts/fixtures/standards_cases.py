@@ -247,7 +247,7 @@ def issues(st, tree, entities, settings):
     if st.get("byLayer") and own:
         out.append(issue("ownLook", "Katmana göre", objects=own,
                          message=f"{own} nesnenin kendi rengi, çizgi tipi ya da kalınlığı var; standartta nesneler görünüşünü katmanından "
-                                 "alır. Özellik kopyala ya da Öznitelikler'in “Katmana göre”siyle düzeltin."))
+                                 "alır. Özellik kopyala ya da Özellikler'in “Katmana göre”siyle düzeltin."))
     return out
 
 
@@ -403,7 +403,7 @@ def check_cases():
         ("katman iki kez", {**STANDARD, "layers": [STANDARD["layers"][0], {**STANDARD["layers"][0], "name": "a-duvar"}]},
          "“a-duvar” katmanı standartta iki kez var"),
         ("katman rengi geçersiz", {**STANDARD, "layers": [{**STANDARD["layers"][0], "color": "kırmızı"}]},
-         "“A-DUVAR” katmanının rengi (“kırmızı”) bir katman rengi değil; #rrggbb ya da fg, fg-dim, ink, paper yazın"),
+         "“A-DUVAR” katmanının rengi (“kırmızı”) bir katman rengi değil; #rrggbb, aci:1–aci:255 ya da fg, fg-dim, ink, paper yazın"),
         ("katman kalınlığı aralık dışı", {**STANDARD, "layers": [{**STANDARD["layers"][0], "lineWeight": 120}]},
          "“A-DUVAR” katmanının kalınlığı 0 ile 100 mm arasında olmalı"),
         ("topladığı adlar okunmuyor", {**STANDARD, "layers": [{**STANDARD["layers"][0], "from": "duvar["}]},
@@ -440,14 +440,8 @@ def applied(name, input_, st=STANDARD, doc=None, undo=True, warnings=(), **kw):
         steps = [step("plan", input_, completed(answer, warnings), {"revision": "same", "layers": d["layers"]}),
                  step("execute", input_, completed(answer, warnings), expect)]
         if undo and layer_step and not flags["styles"]:
-            # Yazdır is an edit, not an undo step, as a lock (docs/adr/0260 §4): undo leaves it as the apply set it.
+            # Yazdır is undone with the rest (docs/adr/9507 §11).
             back = copy.deepcopy(d["layers"])
-            for n, _ in walk(back):
-                after = get(tree, n["id"])
-                if after is not None and n["type"] == "layer":
-                    n.pop("plot", None)
-                    if "plot" in after:
-                        n["plot"] = after["plot"]
             steps.append(step("undo", returns="Standardı uygula",
                               expect={"layers": back, "entities": {str(e["id"]): e for e in d["entities"]}}))
     return {"name": name, "setup": d, "steps": steps}

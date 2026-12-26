@@ -238,9 +238,7 @@ mod tests {
         assert_eq!((count(&app), selected(&app)), (9, vec![9]));
 
         // Ctrl+X: the locked line stays, selected; one step brings the other back.
-        let _ = app.update(Message::Modifiers(Modifiers::SHIFT));
         click(&mut app, 10.0, -16.0);
-        let _ = app.update(Message::Modifiers(Modifiers::empty()));
         assert_eq!(selected(&app), [9, 6]);
         chord(&mut app, Modifiers::CTRL, "x", Code::KeyX);
         assert_eq!((count(&app), selected(&app)), (8, vec![6]));
@@ -320,9 +318,7 @@ mod tests {
         assert_eq!(app.viewport.camera, before, "nothing selected: off");
         assert!(!app.available("view.zoomSelection"));
         click(&mut app, -18.0, 4.0);
-        let _ = app.update(Message::Modifiers(Modifiers::SHIFT));
         click(&mut app, -16.0, -12.0);
-        let _ = app.update(Message::Modifiers(Modifiers::empty()));
         assert!(app.available("view.zoomSelection"));
         chord(
             &mut app,

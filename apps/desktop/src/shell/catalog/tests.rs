@@ -238,7 +238,7 @@ fn the_catalog_file_holds() {
 /// The running commands that have no place of their own: they run by their name, their key or a place the program
 /// builds itself (the account's menu, a tool's own bar). A new command is placed in the ribbon, or is added here on
 /// purpose; one that gets a place leaves the list.
-const BY_NAME: [&str; 20] = [
+const BY_NAME: [&str; 27] = [
     "arch.colorPlan.off",
     "arch.moduleAddMembers",
     "arch.moduleExcept",
@@ -250,6 +250,13 @@ const BY_NAME: [&str; 20] = [
     "template.apply",
     // The drawings' tab strip opens one by its +.
     "file.openTab",
+    // Their keys and standard names (docs/adr/9508).
+    "file.closeAll",
+    "file.previousTab",
+    "file.quit",
+    "view.regen",
+    "edit.oops",
+    "tool.addSelected",
     "template.draw",
     "template.fromSelection",
     "template.new",
@@ -258,6 +265,7 @@ const BY_NAME: [&str; 20] = [
     "tool.repeat",
     "tool.scheduleFinishes",
     "view.endObjectIsolation",
+    "view.hideObjects",
     "view.isolateObjects",
     // The theme is Uygulama ayarları' and the window's corner's (view.theme.toggle): the desktop never showed
     // Görünüm's Tema list (usage review G30-46).

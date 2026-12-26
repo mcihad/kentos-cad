@@ -300,7 +300,7 @@ fn the_radius_is_shown_by_a_click_or_a_typed_point_and_shift_adds() {
     // A typed point on the circle: (13, 5) as a full coordinate, east first.
     let mut b = bench("selectCircle");
     b.click(5.0, 5.0);
-    assert!(b.type_text("487013,4420005"));
+    assert!(b.type_text("#487013,4420005"));
     assert_eq!(b.selected(), [1, 10]);
     // Shift held for the click that shows the radius: joins the selection.
     let mut b = bench("selectCircle");

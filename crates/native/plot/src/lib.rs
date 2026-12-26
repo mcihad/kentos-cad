@@ -10,6 +10,7 @@
 //! - [`inputs`]: what a sheet reads of the drawing (its system, the layer
 //!   tables' rows, the coordinate lists, the legends).
 //! - [`fonts`]: the drawing's typefaces as the PDF embeds them.
+//! - [`model_plot`]: the drawing itself on one page, without a sheet of the project.
 //! - [`book`]: the project's book as a PDF without a window (the headless
 //!   host's).
 #![forbid(unsafe_code)]
@@ -24,6 +25,7 @@ mod images;
 pub mod inputs;
 pub mod labels;
 pub mod layers;
+pub mod model_plot;
 mod plot_ink;
 pub mod preflight;
 pub mod preview;

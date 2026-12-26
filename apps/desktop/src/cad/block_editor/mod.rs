@@ -63,6 +63,13 @@ pub struct BlockEditor {
     review: Option<review::Pending>,
 }
 
+impl BlockEditor {
+    /// Whether the block is being tried in a drawing put aside.
+    pub(crate) fn testing(&self) -> bool {
+        self.test.is_some()
+    }
+}
+
 /// The editable draft put aside while an expendable insert is exercised. Its history is kept intact.
 struct TestPlacement {
     draft: Document,

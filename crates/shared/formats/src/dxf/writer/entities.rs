@@ -243,6 +243,8 @@ pub(super) struct Writer<'a> {
     pub forms: kentos_contracts::DxfAnnotations,
     /// The associative hatches and their sources (docs/adr/0333 §3).
     pub ties: &'a super::hatch_ties::Ties,
+    /// The handles each object of the model was written with, by its id (docs/adr/9508 §5).
+    pub written: &'a mut HashMap<u32, Vec<u64>>,
     /// The architectural objects' pieces by their ids, drawn in an anonymous block whose INSERT carries the object
     /// (docs/adr/0347 §2); empty: the objects came as their pieces.
     pub wholes: &'a Wholes,
@@ -390,6 +392,9 @@ impl Writer<'_> {
     /// `begin` with the handle `h` taken before, and the object this one
     /// reacts to, when there is one (a leader's MTEXT its LEADER, docs/adr/0146 §8).
     fn head(&mut self, kind: &str, base: &EntityBase, h: u64, reactors: &[u64]) {
+        if self.owner == super::MODEL_SPACE && !self.defining {
+            self.written.entry(base.id).or_default().push(h);
+        }
         self.link = Link::of(&base.attachments);
         self.out.str(0, kind);
         self.out.handle(5, h);
@@ -468,7 +473,11 @@ impl Writer<'_> {
         }
         // Its own line weight as the nearest one DXF has; the exact one goes in KentOS's data.
         if let Some(w) = base.line_weight {
-            let (dxf, rounded) = super::layers::line_weight(w);
+            let (dxf, rounded) = if kentos_contracts::default_weight(&base.look, Some(w)) {
+                (-3, false)
+            } else {
+                super::layers::line_weight(w)
+            };
             if rounded {
                 self.report.note(
                     "Nesne kalınlığı",
@@ -483,8 +492,7 @@ impl Writer<'_> {
             self.out.real(48, s);
         }
         if let Some(t) = base.look.transparency {
-            let alpha = ((1.0 - t) * 255.0).round().clamp(0.0, 255.0) as i64;
-            self.out.int(440, 0x0200_0000 | alpha);
+            self.out.int(440, super::super::layer_data::alpha_of(t));
         } else if self.defining && !follows(kentos_contracts::LookPart::Transparency) {
             // BYBLOCK: the insert's transparency (docs/adr/0312 §4).
             self.out.int(440, 0x0100_0000);

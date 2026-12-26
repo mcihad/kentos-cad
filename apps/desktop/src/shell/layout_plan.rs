@@ -19,6 +19,9 @@ pub(crate) const LAYOUT_KEY: &str = "kentos.ui.v1";
 /// drag is written once, not at every step.
 pub(crate) const SAVE_MS: u64 = 250;
 
+/// The status bar's cells left out until ☰ puts them there: the least used lamps.
+pub(crate) const STATUS_HIDDEN: [&str; 2] = ["draft.rightAngle", "view.transparency"];
+
 /// The layout's fields and their defaults, in the web's order.
 pub(crate) fn defaults() -> Map<String, Value> {
     let Value::Object(map) = json!({
@@ -41,6 +44,11 @@ pub(crate) fn defaults() -> Map<String, Value> {
         "overviewY": 0,
         "magnifierX": 0,
         "magnifierY": 0,
+        "layerColumns": "",
+        "layerTree": false,
+        "statusHidden": STATUS_HIDDEN,
+        "viewControls": true,
+        "navigationBar": true,
     }) else {
         unreachable!("an object")
     };
@@ -100,8 +108,12 @@ pub(crate) enum Rule {
     TextMap,
 }
 
-/// Every field's rule, in the web's order.
-pub(crate) const FIELDS: [(&str, Rule); 19] = [
+/// Katmanlar's table's own fields (docs/adr/9507 §16).
+pub(crate) const LAYER_COLUMNS: &str = "layerColumns";
+pub(crate) const LAYER_TREE: &str = "layerTree";
+
+/// Every field's rule.
+pub(crate) const FIELDS: [(&str, Rule); 24] = [
     ("theme", Rule::Enum(&["dark", "light"])),
     ("rightVisible", Rule::Boolean),
     (
@@ -154,6 +166,13 @@ pub(crate) const FIELDS: [(&str, Rule); 19] = [
     ("overviewY", OFFSET),
     ("magnifierX", OFFSET),
     ("magnifierY", OFFSET),
+    // Katmanlar's table: its columns, widths and sort, and whether the tree stands in its place (docs/adr/9507 §16).
+    (LAYER_COLUMNS, Rule::Text),
+    (LAYER_TREE, Rule::Boolean),
+    // What the status bar's ☰ leaves out, and the two over the drawing (docs/adr/9509).
+    ("statusHidden", Rule::Texts),
+    ("viewControls", Rule::Boolean),
+    ("navigationBar", Rule::Boolean),
 ];
 
 /// A card's offset from its place: the widest screens' width either way.

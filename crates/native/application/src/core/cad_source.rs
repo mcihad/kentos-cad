@@ -64,6 +64,7 @@ pub(crate) fn drawing(
         line_type_scale: read.line_type_scale,
         attribute_display: None,
         table: read.table_styles,
+        groups: read.groups,
     };
     crate::import_apply::apply_styled_import(&mut doc, read.entities, read.blocks, styles, &plan)?;
     let mut result = doc.to_snapshot_v2();

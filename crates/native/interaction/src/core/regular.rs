@@ -1,11 +1,11 @@
 //! Düzgün çokgen on its `PointInputTool` base, step for step
 //! (docs/adr/0032):
 //!
-//! - the number of sides, typed before the centre or after Kenar sayısı (S),
-//!   a whole number from 3 to 1024;
+//! - the number of sides first (docs/adr/9505 §5), a whole number from 3 to 1024, Enter keeping the last; a point given
+//!   instead keeps it too and is the centre. Kenar sayısı (S) asks it again;
 //! - then the centre and a corner (the circle through the corners), or with
-//!   Çember (Ç) an edge's middle (the circle touching the edges); a typed
-//!   radius keeps the bottom edge horizontal;
+//!   Çember (Ç) an edge's middle (the circle touching the edges); after the centre İçten (İ) and Dıştan (D) say which,
+//!   and Enter keeps the one shown; a typed radius keeps the bottom edge horizontal;
 //! - or Kenardan (K): the two ends of one edge; Merkezden (M) goes back;
 //! - the side count and the circle stay for the next polygons, for as long as
 //!   the app lives ([`crate::tool::Memory`]).
@@ -43,6 +43,8 @@ pub struct RegularPolygon {
     by_edge: bool,
     /// Kenar sayısı: the next number typed is the side count.
     ask_sides: bool,
+    /// After the centre: Enter kept the circle shown.
+    circle_kept: bool,
     /// What the session remembered and the project's units, as of the last call.
     seen: Option<(Memory, Format)>,
 }
@@ -118,12 +120,24 @@ impl RegularPolygon {
 
     fn option(&mut self, key: &str, cx: &mut Context<'_>) -> bool {
         if !self.d.pts.is_empty() {
-            return false;
+            if self.by_edge {
+                return false;
+            }
+            match key {
+                "İ" => cx.memory.polygon_inscribed = true,
+                "D" => cx.memory.polygon_inscribed = false,
+                _ => return false,
+            }
+            self.circle_kept = true;
+            return true;
         }
         match key {
             "S" => self.ask_sides = true,
             "Ç" | "C" => cx.memory.polygon_inscribed = !cx.memory.polygon_inscribed,
-            "K" => self.by_edge = true,
+            "K" => {
+                self.by_edge = true;
+                self.ask_sides = false;
+            }
             "M" => self.by_edge = false,
             // The ribbon's methods (docs/adr/0287): the circle through the corners or touching the edges,
             // set, not turned (Çember turns it).
@@ -142,10 +156,9 @@ impl RegularPolygon {
 
     fn accept(&mut self, p: Vec2, cx: &mut Context<'_>) {
         self.d.begin(p, cx);
-        if self.ask_sides {
-            return;
-        }
+        self.ask_sides = false;
         if self.d.pts.is_empty() {
+            self.circle_kept = false;
             self.d.pts.push(p);
             return;
         }
@@ -265,7 +278,15 @@ impl Tool for RegularPolygon {
         let sides = m.polygon_sides.to_string();
         let n = self.d.pts.len();
         if self.ask_sides {
-            return Prompt::new(LABEL, "kenar sayısını yazın (3 ile 1024 arası)");
+            let prompt = Prompt::new(
+                LABEL,
+                format!("kenar sayısını yazın (Enter: {sides}) ya da merkezi belirtin"),
+            );
+            return if self.by_edge {
+                prompt
+            } else {
+                prompt.option("Kenardan", "K").also("Edge")
+            };
         }
         if self.by_edge {
             return if n == 0 {
@@ -285,16 +306,30 @@ impl Tool for RegularPolygon {
             return Prompt::new(LABEL, "merkezi belirtin ya da kenar sayısını yazın")
                 .option_with("Kenar sayısı", "S", sides)
                 .option_with("Çember", "Ç", circle)
-                .option("Kenardan", "K");
+                .option("Kenardan", "K")
+                .also("Edge");
         }
-        Prompt::new(
+        let prompt = Prompt::new(
             LABEL,
             if m.polygon_inscribed {
                 "bir köşeyi gösterin ya da çember yarıçapını yazın"
             } else {
                 "bir kenarın ortasını gösterin ya da iç teğet çember yarıçapını yazın"
             },
-        )
+        );
+        if m.polygon_inscribed {
+            prompt
+                .option_with("İçten", "İ", "seçili")
+                .also("Inscribed")
+                .option("Dıştan", "D")
+                .also("Circumscribed")
+        } else {
+            prompt
+                .option("İçten", "İ")
+                .also("Inscribed")
+                .option_with("Dıştan", "D", "seçili")
+                .also("Circumscribed")
+        }
     }
 
     fn point_count(&self) -> usize {
@@ -303,6 +338,7 @@ impl Tool for RegularPolygon {
 
     fn activate(&mut self, cx: &mut Context<'_>) -> Flow {
         self.see(cx);
+        self.ask_sides = true;
         Flow::Stay
     }
 
@@ -327,8 +363,14 @@ impl Tool for RegularPolygon {
     }
 
     fn confirm(&mut self, cx: &mut Context<'_>) -> Flow {
-        let flow = if self.d.pts.is_empty() {
+        let flow = if self.ask_sides {
+            self.ask_sides = false;
+            Flow::Stay
+        } else if self.d.pts.is_empty() {
             Flow::Exit
+        } else if !self.by_edge && !self.circle_kept {
+            self.circle_kept = true;
+            Flow::Stay
         } else {
             self.d.reset();
             Flow::Stay

@@ -204,9 +204,9 @@ fn a_blueprint_installs_with_every_contribution_and_passes_the_desktops_own_chec
     // included) and installs, its tab holding each example.
     use kentos_extensions::blueprint::{Ask, Contribution, blueprint};
     let files = blueprint(&Ask {
-        id: "tr.belediye.mezarlik-bilgi".into(),
-        name: "Mezarlık bilgi".into(),
-        summary: "Mezarlık adalarını ve mezar yerlerini yönetir.".into(),
+        id: "tr.belediye.kapi-bilgi".into(),
+        name: "Kapı bilgi".into(),
+        summary: "Kapıları ve kapı listesini yönetir.".into(),
         vertical: true,
         module: kentos_extensions::manifest::Module::Mimari,
         contributions: Contribution::ALL.to_vec(),
@@ -224,7 +224,7 @@ fn a_blueprint_installs_with_every_contribution_and_passes_the_desktops_own_chec
     install(&mut app, "iskelet.kek", bytes);
     let tab = app
         .extension_tabs()
-        .find(|t| t.extension == "tr.belediye.mezarlik-bilgi")
+        .find(|t| t.extension == "tr.belediye.kapi-bilgi")
         .expect("its tab");
     let labels: Vec<String> = tab
         .panels
@@ -658,14 +658,14 @@ fn several_panels_stay_open_in_tabs_each_with_its_own() {
     use serde_json::json;
 
     const VITRIN: &str = "tr.ornek.vitrin";
-    const MEBIS: &str = "tr.ornek.mebis";
+    const MAHAL: &str = "tr.ornek.mahal";
     let dir = temp("paneller");
     let mut app = app(&dir);
     install(&mut app, "vitrin.kek", vitrin_package());
     install(
         &mut app,
-        "mebis.kek",
-        package("mebis", |m| {
+        "mahal.kek",
+        package("mahal", |m| {
             m["dependencies"]["extensions"] = json!([]);
         }),
     );
@@ -686,14 +686,14 @@ fn several_panels_stay_open_in_tabs_each_with_its_own() {
     open(&mut app, VITRIN, "yapi-paneli");
     say(&mut app, PanelEvent::Text("sorgu".into(), "Y-0".into()));
     open(&mut app, VITRIN, "deger-paneli");
-    open(&mut app, MEBIS, "search-dock");
+    open(&mut app, MAHAL, "search-dock");
     assert_eq!(
         app.extensions
             .panels
             .iter()
             .map(|p| p.definition.title.as_str())
             .collect::<Vec<_>>(),
-        ["Yapı ara", "Değer say", "Mezar sorgulama"]
+        ["Yapı ara", "Değer say", "Oda sorgulama"]
     );
     assert_eq!(
         shown(&app).as_deref(),
@@ -705,7 +705,7 @@ fn several_panels_stay_open_in_tabs_each_with_its_own() {
     open(&mut app, VITRIN, "yapi-paneli");
     assert_eq!(app.extensions.panels.len(), 3);
     assert_eq!(app.extensions.panel().unwrap().texts["sorgu"], "Y-0");
-    // Its search answers while MEBİS's panel is shown: its rows go to it, its tab marks it until it is shown.
+    // Its search answers while Mahal's panel is shown: its rows go to it, its tab marks it until it is shown.
     say(&mut app, PanelEvent::Activate(2));
     app.ext_panel_answer(
         &PanelOrigin {
@@ -802,13 +802,13 @@ fn several_panels_stay_open_in_tabs_each_with_its_own() {
         Some("search-dock"),
         "the one before"
     );
-    // Vitrin disabled: its panels go, MEBİS's stays, with the dock's tab; MEBİS's too: the tab goes.
+    // Vitrin disabled: its panels go, Mahal's stays, with the dock's tab; Mahal's too: the tab goes.
     open(&mut app, VITRIN, "deger-paneli");
     let _ = app.extensions_event(Event::Disable(VITRIN.into()));
     assert_eq!(shown(&app).as_deref(), Some("search-dock"));
     assert_eq!(app.extensions.panels.len(), 1);
     assert!(app.docks.contains(Panel::Extension));
-    let _ = app.extensions_event(Event::Disable(MEBIS.into()));
+    let _ = app.extensions_event(Event::Disable(MAHAL.into()));
     assert!(app.extensions.panels.is_empty() && !app.docks.contains(Panel::Extension));
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -843,7 +843,7 @@ fn an_opened_panels_stack_takes_three_fifths_of_its_side() {
     };
     open(&mut app);
     let (stacks, at) = share(&app);
-    assert!(stacks > 1, "beside Katmanlar, above Öznitelikler");
+    assert!(stacks > 1, "beside Katmanlar, above Özellikler");
     assert!((at - 0.6).abs() < 1e-3, "{at}");
     // The user makes it taller (the sash between the stacks): opening a panel again keeps that.
     let Some(Slot::Docked(side, index)) = app.docks.slot(Panel::Extension) else {
@@ -1003,8 +1003,8 @@ fn an_inputs_change_runs_its_command_and_waits_for_a_running_one() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// docs/adr/8057 §24: an item's `when` is checked as the window is drawn: MEBİS's grave tool waits for its layers
-/// (`layerSchema: mezar_parsel`) and says so; once a layer of that id is in the drawing it can be pressed.
+/// docs/adr/8057 §24: an item's `when` is checked as the window is drawn: the room sample's cabin tool waits for its layers
+/// (`layerSchema: bagimsiz_bolum`) and says so; once a layer of that id is in the drawing it can be pressed.
 #[test]
 fn an_items_when_holds_it_back_until_its_layer_is_there() {
     let root = temp("kosul");
@@ -1014,35 +1014,35 @@ fn an_items_when_holds_it_back_until_its_layer_is_there() {
     // Without its dependency on a base extension the fixtures do not carry: it activates here.
     install(
         &mut app,
-        "mebis.kek",
-        package("mebis", |m| {
+        "mahal.kek",
+        package("mahal", |m| {
             m.as_object_mut().unwrap().remove("dependencies");
         }),
     );
     let tab = app
         .extension_tabs()
-        .find(|t| t.extension == "tr.ornek.mebis")
-        .expect("MEBİS's tab");
-    let grave = tab
+        .find(|t| t.extension == "tr.ornek.mahal")
+        .expect("Mahal's tab");
+    let room = tab
         .panels
         .iter()
         .flat_map(|p| &p.items)
-        .find(|i| i.label == "Tekli mezar")
-        .expect("the grave tool")
+        .find(|i| i.label == "Tek kabin")
+        .expect("the cabin tool")
         .clone();
-    let why = app.item_when_why(&grave).expect("held back");
-    assert!(why.contains("mezar_parsel"), "{why}");
-    assert!(app.item_on(&grave).is_none());
+    let why = app.item_when_why(&room).expect("held back");
+    assert!(why.contains("bagimsiz_bolum"), "{why}");
+    assert!(app.item_on(&room).is_none());
     let doc = app.document.as_mut().expect("a drawing");
     let added = kentos_native_application::registry::run(
         &mut kentos_native_application::ExecutionContext::new(&mut doc.model),
         "cad.layers.edit",
         kentos_commands::CallOp::Execute,
-        serde_json::json!({ "operation": "add", "id": "mezar_parsel", "name": "Mezar parseli" }),
+        serde_json::json!({ "operation": "add", "id": "bagimsiz_bolum", "name": "Bağımsız bölüm" }),
     )
     .expect("a known command");
     assert_eq!(added["status"], "completed", "{added}");
-    assert_eq!(app.item_when_why(&grave), None, "its layer is there");
+    assert_eq!(app.item_when_why(&room), None, "its layer is there");
     let _ = std::fs::remove_dir_all(&root);
 }
 

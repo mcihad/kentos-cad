@@ -263,10 +263,18 @@
    "level": "none"
   },
   "file.print": {
-   "level": "none"
+   "level": "host",
+   "via": [
+    "file.export.pdf"
+   ],
+   "note": "Yazdır penceresi: sayfa kentos_plot::model_plot ile kurulur, görüntüleyicide açılır; Python, MCP ve ajan aynı sayfayı file.export.pdf'in model'iyle yazar (ADR 9508)."
   },
   "file.export.pdf": {
-   "level": "none"
+   "level": "host",
+   "via": [
+    "file.export.pdf"
+   ],
+   "note": "Aynı pencere, hedefi PDF dosyası (ADR 9508)."
   },
   "file.export.dxf": {
    "level": "semantic",
@@ -382,6 +390,21 @@
   "layer.list": {
    "level": "query",
    "python": "Document.layers"
+  },
+  "layer.walk": {
+   "level": "semantic",
+   "via": [
+    "cad.layers.set"
+   ],
+   "operation": "isolate",
+   "note": "Pencere açıkken yalnız görünüm değişir; çizime ancak Çıkışta geri yükle kapalıyken yazılır."
+  },
+  "layer.viewportIsolate": {
+   "level": "semantic",
+   "via": [
+    "cad.sheets.edit"
+   ],
+   "note": "Öbür görünüm pencerelerinin layerOverrides alanı yazılır; pafta işlemidir."
   },
   "style.textStyles": {
    "level": "semantic",
@@ -726,6 +749,21 @@
     "cad.layers.set"
    ],
    "operation": "thawAll"
+  },
+  "layer.previous": {
+   "level": "semantic",
+   "via": [
+    "cad.layers.set"
+   ],
+   "operation": "previous"
+  },
+  "edit.color": {
+   "level": "semantic",
+   "via": [
+    "cad.entities.set"
+   ],
+   "operation": "color",
+   "note": "Seçimin rengi komutla yazılır; seçim yoksa yeni nesnelerin rengi oturumundur."
   },
   "layer.translate": {
    "level": "semantic",
@@ -2210,6 +2248,47 @@
     "cad.arch.ifc"
    ],
    "note": "IFC dışa aktar (bina, kesilmiş gövde) dosyanın yerini sorar ve cad.arch.ifc'yi view: reference ile çalıştırır; çizim değişmez (ADR 8071 §4)."
+  },
+  "file.closeAll": {
+   "level": "host",
+   "note": "Açık çizimleri kapatır; kaydedilmemiş olanı sorar, çizimin içeriği değişmez (ADR 9508)."
+  },
+  "file.previousTab": {
+   "level": "session",
+   "note": "Öndeki çizimi değiştirir."
+  },
+  "file.quit": {
+   "level": "host",
+   "note": "Programı kapatır; kaydedilmemiş çizimi sorar (ADR 9508)."
+  },
+  "sheet.next": {
+   "level": "session",
+   "note": "Öndeki paftayı değiştirir."
+  },
+  "sheet.previous": {
+   "level": "session",
+   "note": "Öndeki paftayı değiştirir."
+  },
+  "edit.groupSelection": {
+   "level": "session",
+   "note": "Tıklamanın grubu mu nesneyi mi seçtiği; çizim değişmez (ADR 9508)."
+  },
+  "edit.oops": {
+   "level": "semantic",
+   "via": [
+    "cad.entities.paste"
+   ]
+  },
+  "view.hideObjects": {
+   "level": "session",
+   "note": "cad.entities.isolate hide: yalnız oturum maskesi."
+  },
+  "edit.quickSelect": {
+   "level": "query",
+   "via": [
+    "cad.entities.select"
+   ],
+   "note": "region properties'in test'i; çizim değişmez, yalnız seçim (ADR 9508)."
   }
  },
  "tools": {
@@ -2615,6 +2694,29 @@
   "layerMatch": {
    "level": "semantic"
   },
+  "layerCurrent": {
+   "level": "semantic",
+   "via": [
+    "cad.entities.set"
+   ],
+   "operation": "layer",
+   "note": "Araç etkin katmanı hedef verir; komut nesneleri ve katmanın kimliğini alır."
+  },
+  "setByLayer": {
+   "level": "semantic",
+   "via": [
+    "cad.entities.set"
+   ],
+   "operation": "byLayer"
+  },
+  "layerDelete": {
+   "level": "semantic",
+   "via": [
+    "cad.layers.edit"
+   ],
+   "operation": "remove",
+   "note": "Araç tıklanan nesnelerin katmanlarını bulur; komut katman katman çalışır, hepsi tek geri alma adımıdır."
+  },
   "blockDefine": {
    "level": "semantic"
   },
@@ -2950,6 +3052,14 @@
    "operation": "locked",
    "note": "Araç tıklanan nesnenin katmanını bulur; komut katmanın kimliğini alır."
   },
+  "layerUnlock": {
+   "level": "semantic",
+   "via": [
+    "cad.layers.set"
+   ],
+   "operation": "locked",
+   "note": "Araç tıklanan nesnenin katmanını bulur; komut katmanın kimliğini alır."
+  },
   "layerMakeActive": {
    "level": "semantic",
    "via": [
@@ -3026,6 +3136,48 @@
    "python": "kentos.cad.entities.select",
    "mcp": "cad.entities.select",
    "note": "Seçim oturumundur; aynı sorgu cad.entities.select (ADR 0275)."
+  },
+  "group": {
+   "level": "semantic",
+   "via": [
+    "cad.groups.edit"
+   ]
+  },
+  "ungroup": {
+   "level": "semantic",
+   "via": [
+    "cad.groups.edit"
+   ]
+  },
+  "textScale": {
+   "level": "semantic",
+   "via": [
+    "cad.texts.edit"
+   ]
+  },
+  "textJustify": {
+   "level": "semantic",
+   "via": [
+    "cad.texts.edit"
+   ]
+  },
+  "textEdit": {
+   "level": "semantic",
+   "via": [
+    "cad.entities.edit"
+   ]
+  },
+  "addSelected": {
+   "level": "session",
+   "note": "Nesnenin çizim aracını onun katmanı ve görünüşüyle başlatır; çizimi o araç yazar (ADR 9508)."
+  },
+  "nestedCopy": {
+   "level": "semantic",
+   "via": [
+    "cad.entities.copy",
+    "cad.entities.explode",
+    "cad.entities.paste"
+   ]
   }
  }
 }

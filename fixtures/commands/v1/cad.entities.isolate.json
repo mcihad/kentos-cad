@@ -1230,6 +1230,219 @@
           }
         }
       ]
+    },
+    {
+      "name": "Gizleme yalnız verilenleri gizler ve öncekine eklenir",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "action": {
+              "kind": "hide",
+              "uids": [
+                "$uidOf:1"
+              ]
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "active": true,
+              "hidden": 1,
+              "retained": 6
+            },
+            "warnings": []
+          },
+          "expect": {
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": {
+              "kind": "hide",
+              "uids": [
+                "$uidOf:2",
+                "$uidOf:1"
+              ]
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "active": true,
+              "hidden": 2,
+              "retained": 5
+            },
+            "warnings": []
+          },
+          "expect": {
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": {
+              "kind": "end"
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "active": false,
+              "hidden": 0,
+              "retained": 7
+            },
+            "warnings": []
+          },
+          "expect": {
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gizleme yalıtılanı da gizler",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "action": {
+              "kind": "isolate",
+              "uids": [
+                "$uidOf:1",
+                "$uidOf:2"
+              ]
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "active": true,
+              "hidden": 5,
+              "retained": 2
+            },
+            "warnings": []
+          },
+          "expect": {
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": {
+              "kind": "hide",
+              "uids": [
+                "$uidOf:1"
+              ]
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "active": true,
+              "hidden": 6,
+              "retained": 1
+            },
+            "warnings": []
+          },
+          "expect": {
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gizleme planı yazmaz",
+      "steps": [
+        {
+          "op": "plan",
+          "input": {
+            "action": {
+              "kind": "hide",
+              "uids": [
+                "$uidOf:1"
+              ]
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "active": true,
+              "hidden": 1,
+              "retained": 6
+            },
+            "warnings": []
+          },
+          "expect": {
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": {
+              "kind": "query"
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "active": false,
+              "hidden": 0,
+              "retained": 7
+            },
+            "warnings": []
+          },
+          "expect": {
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Boş gizleme reddedilir",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "action": {
+              "kind": "hide",
+              "uids": []
+            }
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "no_entities",
+              "message": "$any",
+              "path": "uids"
+            }
+          },
+          "expect": {
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
     }
   ],
   "note": "scripts/fixtures/isolation_cases.py; yalnız oturum maskesi, nesneler ve dosya değişmez."

@@ -19,6 +19,8 @@ use kentos_contracts::{
 
 use super::aci;
 use super::dimension;
+use kentos_contracts::line_weights::DEFAULT_LINE_WEIGHT;
+
 use super::entity::{Color, Kind, P3, Parsed, Vertex, Weight};
 use super::hatch::{Edge, Hatch, Path};
 use super::justify;
@@ -1269,7 +1271,8 @@ impl<'l> Emitter<'l> {
     fn weight_of(&self, e: &Parsed, ctx: &Ctx) -> Option<f64> {
         match e.common.weight {
             // In a definition BYLAYER stays its layer's (`byLayer`, docs/adr/0315 §2).
-            Weight::ByLayer | Weight::Default => None,
+            Weight::ByLayer => None,
+            Weight::Default => Some(DEFAULT_LINE_WEIGHT),
             Weight::ByBlock if ctx.definition && ctx.layer.is_none() => None,
             Weight::ByBlock if Self::handed_by_layer(e, ctx, LookPart::LineWeight) => None,
             Weight::ByBlock => ctx.byblock_weight,
@@ -1282,7 +1285,7 @@ impl<'l> Emitter<'l> {
         match e.common.weight {
             Weight::ByLayer => self.lib.layer_weights.get(&layer.to_uppercase()).copied(),
             Weight::ByBlock => ctx.byblock_weight,
-            Weight::Default => None,
+            Weight::Default => Some(DEFAULT_LINE_WEIGHT),
             Weight::Mm(w) => Some(w),
         }
     }
@@ -1427,6 +1430,7 @@ impl<'l> Emitter<'l> {
             line_type_scale,
             transparency,
             by_layer,
+            line_weight_default: c.weight == Weight::Default,
             ..Default::default()
         }
     }
@@ -1471,6 +1475,12 @@ impl<'l> Emitter<'l> {
             Color::ByBlock if ctx.definition && ctx.layer.is_none() => None,
             // The insert's colour is its layer's and the object on 0 is on it (`byLayer`, docs/adr/8053 §13).
             Color::ByBlock if Self::handed_by_layer(e, ctx, LookPart::Color) => None,
+            // The drawing's own object, in no block: it stays BYBLOCK (docs/adr/9507 §6).
+            Color::ByBlock if !ctx.definition => Some(
+                ctx.byblock
+                    .clone()
+                    .unwrap_or_else(|| kentos_contracts::colour::BY_BLOCK.to_owned()),
+            ),
             Color::ByBlock => ctx.byblock.clone(),
             Color::Aci(n) => Some(aci::color(n)),
             Color::True(rgb) => Some(aci::true_color(rgb)),

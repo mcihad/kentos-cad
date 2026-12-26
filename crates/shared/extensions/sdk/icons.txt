@@ -77,6 +77,7 @@ blocks
 boundary
 break
 bring-to-front
+by-layer
 calc
 calc-along
 calc-bisector
@@ -402,6 +403,8 @@ joinery-list
 keyboard
 launcher
 layer-add
+layer-current
+layer-delete
 layer-duplicate
 layer-fields
 layer-filter-clear
@@ -415,11 +418,15 @@ layer-merge
 layer-off
 layer-order
 layer-out
+layer-previous
 layer-purge
 layer-state-save
 layer-states
 layer-style
 layer-unisolate
+layer-unlock
+layer-viewport-isolate
+layer-walk
 layers
 layers-show-all
 layers-thaw-all
@@ -563,6 +570,7 @@ polygonize
 polyline
 post
 print
+print-off
 processing
 project-pack
 project-variables

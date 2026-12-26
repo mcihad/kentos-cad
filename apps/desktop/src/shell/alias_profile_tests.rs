@@ -12,9 +12,9 @@ fn every_name_starts_a_command_the_catalog_has() {
         let command = catalog()
             .get(n.command)
             .unwrap_or_else(|| panic!("{}: no command {}", n.name, n.command));
-        // Yazdır is still to come; its name says so rather than starting another command.
-        assert!(
-            command.standing == Standing::Runs || n.command == "file.print",
+        assert_eq!(
+            command.standing,
+            Standing::Runs,
             "{}: {} does not run",
             n.name,
             n.command
@@ -33,6 +33,32 @@ fn every_name_starts_a_command_the_catalog_has() {
             n.name
         );
         assert!(seen.insert(fold(n.name)), "{} is there twice", n.name);
+    }
+}
+
+/// A standard name with no command is answered in words and starts nothing: neither a KentOS command whose name begins
+/// with its letters nor one a program name or a method gives it.
+#[test]
+fn a_name_with_no_command_is_answered_and_starts_nothing() {
+    let profile = classic();
+    let mut seen: BTreeSet<String> = profile.names.iter().map(|n| fold(n.name)).collect();
+    for a in &profile.answers {
+        assert!(seen.insert(fold(a.name)), "{} is there twice", a.name);
+        assert!(a.why.ends_with('.'), "{}: a whole sentence", a.name);
+        assert_eq!(kentos_own(a.name), None, "{} is a KentOS name", a.name);
+        assert!(
+            crate::module_names::names().find(a.name).is_none(),
+            "{} is a program name",
+            a.name
+        );
+    }
+    let mut app = crate::files_testing::app_with_drawing();
+    let idle = app.session.tool_id();
+    for a in &profile.answers {
+        assert_eq!(typed(&mut app, a.name), idle, "{} starts nothing", a.name);
+        let said = crate::files_testing::last_said(&app);
+        assert!(said.contains(a.why), "{}: {said}", a.name);
+        assert!(app.dialog.is_none(), "{} opens nothing", a.name);
     }
 }
 
@@ -82,6 +108,8 @@ fn the_short_names_mean_what_a_cad_user_means() {
         // KentOS's own names still work.
         ("DİKDÖRTGEN", "rectangle"),
         ("DU", "wall"),
+        ("SLM", "moulding"),
+        ("CTI", "roof"),
     ] {
         assert_eq!(typed(&mut app, text), tool, "{text}");
     }

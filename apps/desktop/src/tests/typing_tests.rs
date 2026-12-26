@@ -121,13 +121,18 @@ fn find(snapshot: &mut Snapshot, app: &App, caption: &str) -> (Vec<Rectangle>, V
 /// The text field on `caption`'s row, right of it.
 pub(crate) fn field_beside(snapshot: &mut Snapshot, app: &App, caption: &str) -> Point {
     let (inputs, texts) = find(snapshot, app, caption);
-    let label = *texts.first().unwrap_or_else(|| panic!("“{caption}” is shown"));
-    let middle = label.center_y();
-    inputs
-        .into_iter()
-        .filter(|f| f.x > label.x + label.width && (f.center_y() - middle).abs() < 40.0)
-        .min_by(|a, b| (a.center_y() - middle).abs().total_cmp(&(b.center_y() - middle).abs()))
-        .map(|f| f.center())
+    assert!(!texts.is_empty(), "“{caption}” is shown");
+    // A heading may say the same word above its row: the first of them with a field beside it.
+    texts
+        .iter()
+        .find_map(|label| {
+            let middle = label.center_y();
+            inputs
+                .iter()
+                .filter(|f| f.x > label.x + label.width && (f.center_y() - middle).abs() < 40.0)
+                .min_by(|a, b| (a.center_y() - middle).abs().total_cmp(&(b.center_y() - middle).abs()))
+                .map(|f| f.center())
+        })
         .unwrap_or_else(|| panic!("a field beside “{caption}”"))
 }
 

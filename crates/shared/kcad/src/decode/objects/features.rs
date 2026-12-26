@@ -158,6 +158,8 @@ pub(crate) struct Features {
     /// The extension `kentos.pens` (docs/adr/9369): the project's named pens; set from the file's header, not the
     /// schema.
     pub(crate) pens: bool,
+    /// The extension `kentos.groups` (docs/adr/9508 §5): the object groups; from the header.
+    pub(crate) groups: bool,
     /// The extension `kentos.symbol-places` (docs/adr/9377): a point's own symbol size and turn; set from the file's
     /// header, not the schema.
     pub(crate) symbol_places: bool,
@@ -165,6 +167,9 @@ pub(crate) struct Features {
     pub(crate) symbol_of: bool,
     /// The extension `kentos.hatch-backgrounds` (docs/adr/9382): a hatch's background; set from the header.
     pub(crate) hatch_backgrounds: bool,
+    /// The extension `kentos.layer-properties` (docs/adr/9507): a layer's description, freeze in new viewports and
+    /// transparency, a layer's and an object's default weight; set from the header.
+    pub(crate) layer_properties: bool,
     /// The extension `kentos.annotative-inserts` (docs/adr/9385): an insert's scales; set from the header.
     pub(crate) annotative_inserts: bool,
     /// The extension `kentos.attribute-looks` (docs/adr/9510): how an insert writes its attributes; from the header.
@@ -452,9 +457,11 @@ impl Features {
             tool_layers: schema >= crate::SCHEMA_WITH_TOOL_LAYERS,
             name_links: schema >= crate::SCHEMA_WITH_NAME_LINKS,
             pens: false,
+            groups: false,
             symbol_places: false,
             symbol_of: false,
             hatch_backgrounds: false,
+            layer_properties: false,
             annotative_inserts: false,
             attribute_looks: false,
             attribute_display: false,
@@ -551,6 +558,7 @@ pub(super) fn allowed(kind: Kind, key: &str, has: Features) -> bool {
         // The drawing's objects only: a definition's object names no object of the drawing.
         || (has.symbol_of && has.uids && key == "symbolOf")
         || (has.hatch_backgrounds && key == "background")
+        || (has.layer_properties && key == "lineWeightDefault")
         || (has.patterns && key == "linePattern")
         || (has.xyz && xyz_allowed(kind, key))
         || match kind {

@@ -11,6 +11,9 @@ Güncelleme: 26 Aralık 2026. Yalnız açık işler yazılıdır; biten işin ka
 Hedef: DWG ya da DXF açılır, düzenlenir ve aynı dosyaya kaydedilir; anlaşılmayan veri kaybolmaz. Kaydet yalnız
 DWG ve DXF yazar; KentOS'un kaydettiği dosya birebir geri açılır ([9501, 9502](docs/adr/dosya-bicimleri.md)).
 
+- [ ] `DWG-08` Başka programın doğrusal, hizalı, yarıçap, çap ve açı ölçüsü ölçü olarak açılır, parçalarına ayrılmaz:
+  ölçü stilinin çarpanı, birimi, önü ve arkasıyla dosyadaki değer aynen görünürse; değilse bugünkü gibi bloğunun çizgileriyle.
+- [ ] `DWG-09` Adsız bloklu (dinamik blok) ve satırlı sütunlu (MINSERT) yerleştirme blok olarak açılır, patlatılmaz.
 - [ ] `DWG-07` Kabul: gerçek ofis çizimleri başka CAD programlarında açılıp gözle ve ölçüyle denetlenir. Yalnız kendi
   okuyucumuzla gidiş dönüş kanıt sayılmaz.
 
@@ -20,29 +23,22 @@ Hedef: DWG ile çalışan standart CAD programından gelen kullanıcı yabancıl
 görünüm bildiği gibidir ([9504](docs/adr/arayuz.md)). Kabul: ezbere bilinen komut dizileri (çiz, ötele, buda, yuvarla,
 taşı, ölçülendir, yazdır) gerçek pencerede yardım açmadan, tek düzeltme yapmadan biter.
 
-- [ ] `UX-01` Seçim: tık ekler, Shift+tık çıkarır; boş yere tık iki tıklı kutu, sürükleme serbest seçim; seçim sorusunda
-  W, C, F, WP, CP, L, P, ALL, R, A, U yazılır; Sil önce toplar, Enter siler.
-- [ ] `UX-02` Tutamaç: Enter ve Boşluk esnet, taşı, döndür, ölçekle, aynala arasında gezer; C kopyalar.
-- [ ] `UX-03` Koordinat: ikinci nokta imleç girişi açıkken görelidir, `#` mutlak; `.5` ve tek başına `@` okunur.
-- [ ] `UX-04` Komut sürerken yazılan kenet (END, MID, CEN…), FROM, TK, M2P; başında `'` olan komut araya girer, başka
-  komut kendiliğinden başlamaz.
-- [ ] `UX-05` Komutların soru sırası, seçenek harfleri ve `<varsayılan>` gösterimi (ötele, yuvarla, pah, taşı, aynala,
-  çokgen, metin, esnet, yakınlaştır).
-- [ ] `UX-06` Katmanlar: boş katman ve güncel katman dosyada kalır; `0` hep vardır; Varsayılan kalınlık, renk numarası,
-  açıklama, saydamlık, pencerede dondurma; katman değişikliği geri alınır; kilitli katman soluk; palet sıralanan tablo.
-- [ ] `UX-07` Şeritteki katman, renk, çizgi tipi ve kalınlık listeleri seçiliye uygulanır, seçim yokken günceli kurar.
-- [ ] `UX-08` Ekran: çizim sekmeleri hep görünür ve sağ tık menülüdür; sekmedeki × paftayı silmez; durum çubuğu alışılmış
-  sıradadır (▾ ve ☰ ile); Özellikler paletinin adı ve yeri; görünüm denetimi ve gezinme çubuğu; sağ tık menüleri.
-- [ ] `UX-09` Eksik komutlar: yazdır, grup, hızlı seç, metin düzenle (çift tık), OOPS, nesne gizle, benzerini ekle, yazılan
-  ayar adları (LTSCALE, OSMODE, FILLETRAD…).
-- [ ] `UX-10` Özellikler paleti: bölümler ve satırların sırası ve adı (Genel, Geometri, Metin, Çeşitli), tür listesi, nesne
-  seç ve hızlı seç düğmeleri, seçim yokken güncel değerler, karışık seçimde `*DEĞİŞİK*`.
+- [ ] `UX-01` Seçimin kabulü ([9506](docs/adr/kenet-secim-gorunum.md)): sahip, ezbere bildiği seçme ve silme sırasını
+  gerçek ofis çiziminde dener.
+- [ ] `UX-05` Komutların soru sırasında kalanlar (gerisi ADR 9505): çizim araçları tek nesneyle biter ve Enter yeniler;
+  çoklu çizgi ve dikdörtgende yarım genişlik ve genişlik; Buda'da Project; Esnet'te birden çok pencere; Köşe yuvarla ve
+  Pah'ta Polyline ile açılı pah; yakınlaştırmada düz sayı (çizimin sınırına göre) ve `nXP`.
+- [ ] `UX-06` Katmanlar ([ADR 9507](docs/adr/katman-standart.md)): kalan: gruplar dosyada katman süzgeci olur; çizim sırası
+  nesnenin olur (ölçümüyle); yalıtımda kilitle ve soluklaştır; nesnenin renk numarasına göre baskı kalemi; saydamlığın ve
+  açıklamanın yeri başka programın yazdığı dosyayla sınanır.
+- [~] `UX-07` Yeni nesnenin saydamlığı ve çizgi tipi ölçeği seçilemez, katmanınkini alır: çizim komutlarının girdisine
+  eklenince şeritteki ve Özellikler'deki satırları açılır.
+- [~] `UX-08` Kabul: çizim ve pafta sekmeleri, durum çubuğu, görünüm denetimi, gezinme çubuğu ve sağ tık menüleri gerçek
+  pencerede fare ve klavyeyle denenir.
 - [ ] `UX-11` Blok öznitelikleri: özniteliğin kendi katmanı, çizgi tipi, yazı stili ve eğikliği; değerlerin komut satırında sorulması
   (-ATTEDIT, ATTDIA).
-- [ ] `UX-12` Kısayollar ve takma adlar: standart tuş ve takma ad listesinin tamamı tek tek denetlenir; karşılığı olmayan
-  yazılır, başka işe giden kalmaz.
-- [ ] `UX-13` Şerit sekmeleri: her sekmenin grupları, düğmelerin sırası ve açılır listeleri standart yerleşimle tek tek
-  karşılaştırılır; bağlamsal sekmeler (Tarama, Metin, Dizi, Blok) tamamlanır.
+- [~] `UX-13` Kabul: süren işin sekmeleri (Tarama, Dizi, Metin, Blok düzenleyici) gerçek pencerede denenir; şerit grubunu
+  gizleme ve açık tutma.
 
 Görünüm (renk, simge, yazı) sahibince beğenildi: bu işlerde değiştirilmez.
 

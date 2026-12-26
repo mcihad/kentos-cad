@@ -12,8 +12,7 @@
 //! | Circle | a circle, centre and radius (not the plugin's 72 chords) |
 //! | Arc | an arc, its ends from the plugin's own reading of the angles |
 //! | Text | a text on its baseline, height and rotation |
-//! | NCZ 8 settlement, construction, road, function name | zoning signs (`zoning_signs`, docs/adr/9379, 9384): points with the system library's MPYY sign (a road's width and a function's name the general library's plan signs), its values the zoning profile's fields, as large and turned as the object |
-//! | other NCZ 8 smart object | its symbol: circles, lines and texts, turned and scaled as the object; its values as attributes of the symbol's first object |
+//! | NCZ 8 smart object | its symbol: circles, lines and texts, turned and scaled as the object; its values as attributes of the symbol's first object |
 //! | other smart objects | a point (no rectangle) or an area, the token as an attribute |
 //!
 //! A point keeps its height, and a line, a polyline and an area the height of
@@ -35,8 +34,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use kentos_contracts::{
     ArcEntity, Bounds, CircleEntity, Entity, EntityBase, ImportLayer, ImportResult, LineEntity,
-    LineType, NczReadOptions, PathEntity, PointEntity, SymbolPlace, SymbolSizeUnit, TextAlign,
-    TextEntity, Vec2,
+    LineType, NczReadOptions, PathEntity, PointEntity, TextAlign, TextEntity, Vec2,
 };
 use kentos_formats::math::{TAU, cos, hypot, norm_angle, rad, sin, sin_cos_deg};
 use kentos_formats::report::Report;
@@ -47,7 +45,6 @@ use kentos_geometry_core::text::{Font, width_em};
 use crate::format::{self, Header, Kind, Outcome, RAD_TO_DEG, SmartClass};
 use crate::sheet::{self, Kept, Zone};
 use crate::symbols::{self, Anchor, Stroke};
-use crate::zoning_signs;
 use crate::{attributes, crs};
 
 /// Objects read at most, unless the caller says otherwise.
@@ -213,11 +210,6 @@ struct Emitter {
     by_name: HashMap<String, usize>,
     truncated: u32,
     renamed: BTreeSet<String>,
-    /// Symbol points drawn with the zoning legend's mark (`legend_mark`), and the codes without one, counted.
-    legend: (u32, BTreeMap<String, u32>),
-    /// Objects of the overlays (protection bands, sites, registered buildings, the plan's lines) drawn with the
-    /// legend's symbol their layer's style names (`overlay_symbol`), counted.
-    overlays: u32,
     widths: u32,
     thinnest: f64,
     widest: f64,
@@ -225,8 +217,6 @@ struct Emitter {
     flat_rotation: u32,
     drawn: BTreeMap<SmartClass, u32>,
     undrawn: BTreeMap<SmartClass, u32>,
-    /// Smart objects read as zoning signs, by class: the objects and the signs they made.
-    signed: BTreeMap<SmartClass, (u32, u32)>,
     unsized_objects: u32,
     bounds: Option<Bounds>,
     /// The zone the file's MPROJ names, for its sheets' frames; or why there is none.
@@ -307,8 +297,6 @@ impl Emitter {
             by_name: HashMap::new(),
             truncated: 0,
             renamed: BTreeSet::new(),
-            legend: (0, BTreeMap::new()),
-            overlays: 0,
             widths: 0,
             thinnest: 0.0,
             widest: 0.0,
@@ -316,7 +304,6 @@ impl Emitter {
             flat_rotation: 0,
             drawn: BTreeMap::new(),
             undrawn: BTreeMap::new(),
-            signed: BTreeMap::new(),
             unsized_objects: 0,
             bounds: None,
             zone: Err(Kept::Unsaid),
@@ -403,16 +390,6 @@ impl Emitter {
         };
         let v = |c: &format::Coord| Vec2 { x: c.x, y: c.y };
         let mut b = self.base(e, layer);
-        // An overlay layer's symbol, from its style's numbers in the writing program's library, as the zoning legend draws it
-        // (docs/adr/9219); the plan's areas keep the writing program's colours (the owner's choice).
-        if let Some((symbol, area)) = overlay_symbol(&self.fin, e) {
-            b.symbol = Some(symbol.to_owned());
-            // An area's legend symbol is filled: seen through, the plan's lines under it stay (the owner's choice).
-            if area {
-                b.look.transparency = Some(OVERLAY_TRANSPARENCY);
-            }
-            self.overlays += 1;
-        }
         let note = |b: &mut EntityBase, key: &str, value: &str| {
             if !value.is_empty() {
                 b.attrs.insert(key.to_owned(), value.to_owned());
@@ -433,20 +410,6 @@ impl Emitter {
                     }
                     Kind::Symbol => {
                         note(&mut b, "Sembol", &e.label);
-                        // The zoning legend's mark the code stands for, from KentOS's MPYY symbols (docs/adr/9218).
-                        match legend_mark(e.label.trim()) {
-                            Some((symbol, read)) => {
-                                b.symbol = Some(symbol.to_owned());
-                                if let Some((key, value)) = read {
-                                    b.attrs.insert(key.to_owned(), value.to_owned());
-                                }
-                                self.legend.0 += 1;
-                            }
-                            None if !e.label.trim().is_empty() => {
-                                *self.legend.1.entry(e.label.trim().to_owned()).or_default() += 1;
-                            }
-                            None => {}
-                        }
                     }
                     _ => note(&mut b, "Blok", &e.label),
                 }
@@ -833,9 +796,6 @@ impl Emitter {
             0.0
         };
         let place = Place::new(at, size, rotation);
-        if self.signs(e, layer, &b, at, size, rotation) {
-            return Ok(());
-        }
         *self.drawn.entry(e.smart).or_default() += 1;
         // The first object carries the values; the rest only draw.
         let mut plain = b.clone();
@@ -953,54 +913,6 @@ impl Emitter {
         Ok(())
     }
 
-    /// A settlement or construction as the zoning signs it says (docs/adr/9379): each a point with the system
-    /// library's MPYY sign, its values the zoning profile's fields, as large on the ground as the NCZ draws the object
-    /// and turned as it is. False when the object says nothing a sign holds: its symbol is drawn.
-    fn signs(
-        &mut self,
-        e: &format::Entity,
-        layer: usize,
-        b: &EntityBase,
-        at: Vec2,
-        size: f64,
-        rotation: f64,
-    ) -> bool {
-        let signs = zoning_signs::signs(e, size);
-        if signs.is_empty() {
-            return false;
-        }
-        let seen = self.signed.entry(e.smart).or_default();
-        seen.0 += 1;
-        seen.1 += signs.len() as u32;
-        // The offsets are metres already: turned, not scaled.
-        let turn = Place::new(at, 1.0, rotation);
-        for sign in signs {
-            let p = turn.apply(sign.offset);
-            // A point's bounds are its point, its symbol's size aside, as every point's.
-            self.grow(p);
-            let mut base = b.clone();
-            base.attrs = sign.attrs;
-            base.attrs
-                .insert("Akıllı nesne".to_owned(), e.smart.name().to_owned());
-            base.symbol = Some(sign.symbol.to_owned());
-            base.look.symbol_place = Some(SymbolPlace {
-                size: sign.size,
-                unit: SymbolSizeUnit::World,
-                angle: rotation,
-            });
-            self.push_smart(
-                layer,
-                Entity::Point(PointEntity {
-                    base,
-                    p,
-                    z: None,
-                    parts: None,
-                }),
-            );
-        }
-        true
-    }
-
     /// The report's lines for what the reference counts or lets fall.
     fn tally(&mut self, header: &Header, tables: &[attributes::Table]) {
         for (&(what, why), &(n, at)) in &self.skipped {
@@ -1069,22 +981,6 @@ impl Emitter {
             };
             self.report
                 .note_n(&format!("Akıllı nesne ({})", class.name()), how, 0, n);
-        }
-        for (class, &(objects, signs)) in &self.signed {
-            let what = match class {
-                SmartClass::Settlement => "Yerleşim işareti (nizam, kat adedi, bahçe mesafeleri)",
-                SmartClass::Road => "Yol genişliği işareti",
-                SmartClass::FunctionName => "Fonksiyon adı işareti",
-                _ => "TAKS/KAKS (en az değerleriyle), Emsal ya da Yençok işareti",
-            };
-            self.report.note_n(
-                &format!("Akıllı nesne ({})", class.name()),
-                &format!(
-                    "imar işareti olarak alındı: {signs} {what}; değerleri imar planı profilinin alanları, Sembolleri bağla ile durdukları karar alanına bağlanabilir"
-                ),
-                0,
-                objects,
-            );
         }
         for (class, &n) in &self.undrawn {
             self.report.note_n(
@@ -1228,6 +1124,9 @@ impl Emitter {
             .map(|i| {
                 let l = &self.layers[i];
                 ImportLayer {
+                    viewport_frozen: None,
+                    transparency: None,
+                    description: None,
                     line_pattern: None,
                     frozen: None,
                     plot: None,
@@ -1312,146 +1211,6 @@ fn wrapped(text: &str, width: f64, height: f64, font: Font) -> Vec<String> {
 /// thousandths (`PROGRESS_TOTAL`), and may stop it (`Err(STOPPED)`). A file
 /// that holds no NCZ blocks at all is refused with the reason; one whose
 /// blocks hold no geometry reads as empty, and the report says why.
-/// The zoning legend's mark an NCZ zoning plan's symbol code stands for (docs/adr/9218): the
-/// Mekânsal Planlar Yapım Yönetmeliği area symbol of KentOS's system library (MPYY, uygulama imar planı) whose centroid
-/// mark it is, drawn at the point (a fill symbol on a point draws its centroid marks there), and the attribute that
-/// mark reads (a trade area's level: T1, T2).
-///
-/// Read from the Sivas plan: each code stands inside one kind of area (S75 in 63 kindergarten areas, S96 in the 277
-/// mosque areas…), and its drawing in the writing program's own DXF is that legend's mark (ANA in a triangle, a dome). The writing program's
-/// drawings are not copied: the marks are KentOS's own of the regulation's legend. Codes without one stay a point with
-/// their code: S101 (2 141 points in parks, which the writing program draws empty), the private institutions' Ö marks (S180, S181,
-/// S185), which the legend has no row for, and S15 (one point).
-fn legend_mark(code: &str) -> Option<(&'static str, Option<(&'static str, &'static str)>)> {
-    let symbol = match code {
-        // A trade area's mark reads its level: T1, T2.
-        "S6" => return Some(("mpyy.uip.calisma.ticaret-alani", Some(("Kademe", "1")))),
-        "S7" => return Some(("mpyy.uip.calisma.ticaret-alani", Some(("Kademe", "2")))),
-        "S1" => "mpyy.uip.ortak-ozel-kanun.teknoloji-gelistirme-bolgesi",
-        "S9" => "mpyy.uip.calisma.ticaret-konut-alani",
-        "S10" => "mpyy.uip.calisma.ticaret-turizm-alani",
-        "S12" => "mpyy.uip.calisma.belediye-hizmet-alani",
-        "S13" => "mpyy.uip.calisma.idari-hizmet-alani",
-        "S14" => "mpyy.uip.calisma.resmi-kurum-alani",
-        "S16" => "mpyy.uip.calisma.akaryakit-ve-servis-istasyonu-alani",
-        "S17" => "mpyy.uip.calisma.kucuk-sanayi-alani",
-        "S18" => "mpyy.uip.calisma.depolama-alani",
-        "S20" => "mpyy.uip.calisma.pazar-alani",
-        "S21" => "mpyy.uip.calisma.askeri-alan",
-        "S22" => "mpyy.uip.calisma.beton-santrali",
-        "S25" => "mpyy.uip.turizm.otel-alani",
-        "S32" => "mpyy.uip.turizm.gunubirlik-tesis-alani",
-        "S59" => "mpyy.uip.bugunku.tarimsal-nitelikli-alan",
-        "S75" => "mpyy.uip.egitim.anaokulu-alani",
-        "S76" => "mpyy.uip.egitim.ilkokul-alani",
-        "S77" => "mpyy.uip.egitim.ortaokul-alani",
-        "S78" => "mpyy.uip.egitim.lise-alani",
-        "S79" => "mpyy.uip.egitim.ozel-egitim-alani",
-        "S80" => "mpyy.uip.egitim.mesleki-ve-teknik-ogretim-tesisi-alani",
-        "S81" => "mpyy.uip.egitim.yuksek-ogretim-tesisi-alani",
-        "S82" => "mpyy.uip.egitim.halk-egitim-merkezi",
-        "S83" => "mpyy.uip.saglik.saglik-tesisi-alani",
-        "S84" => "mpyy.uip.saglik.ozel-saglik-tesisi-alani",
-        "S86" => "mpyy.uip.saglik.aile-sagligi-merkezi",
-        "S87" => "mpyy.uip.sosyal-kulturel.sosyal-tesis-alani",
-        "S88" => "mpyy.uip.sosyal-kulturel.kulturel-tesis-alani",
-        "S90" => "mpyy.uip.sosyal-kulturel.acik-spor-tesisi-alani",
-        "S91" => "mpyy.uip.sosyal-kulturel.kapali-spor-tesisi-alani",
-        "S96" => "mpyy.uip.ibadet.cami",
-        "S103" => "mpyy.uip.acik-yesil.rekreasyon-alani",
-        "S108" => "mpyy.uip.acik-yesil.meydan",
-        "S113" => "mpyy.uip.acik-yesil.mezarlik-alani",
-        "S114" => "mpyy.uip.acik-yesil.korunacak-bahce",
-        "S118" => "mpyy.uip.karayollari.genel-otopark-alani",
-        "S122" => "mpyy.uip.ortak-karayollari.terminal-otogar",
-        "S146" => "mpyy.uip.enerji.yenilenebilir-enerji-kaynaklarina-dayali-uretim-tesisi-alani",
-        "S152" => "mpyy.uip.enerji.trafo-alani",
-        "S153" => "mpyy.uip.karayollari.elektronik-haberlesme-altyapi-alani",
-        "S155" => "mpyy.uip.ortak-atik.su-kaynaklari-toplama-yeri-kaptaj-alani",
-        "S160" => "mpyy.uip.ortak-atik.teknik-altyapi-alani",
-        "S164" => "mpyy.uip.calisma.ticaret-turizm-konut-alani",
-        "S165" => "mpyy.uip.calisma.toplu-isyerleri",
-        "S175" => "mpyy.uip.calisma.ticaret-alani",
-        _ => return None,
-    };
-    Some((symbol, None))
-}
-
-/// The zoning legend's symbol an overlay layer's style stands for (docs/adr/9219): an area of
-/// it the area symbol its layer's symbol number names (or, without one, its line type's area symbol), a line (or an
-/// area of a layer without either) the line symbol its line type number names. The writing program's layer record keeps only these
-/// numbers into its library (docs/adr/9216 §4½);
-/// their meaning is read from the layers that use them in the Sivas plan.
-/// Whether it is an area symbol comes with it.
-fn overlay_symbol(h: &Header, e: &format::Entity) -> Option<(&'static str, bool)> {
-    let (line_type, symbol) = format::layer_style(h, e.layer_code)?;
-    match e.kind {
-        Kind::Polygon | Kind::Triangle => symbol
-            .and_then(overlay_area)
-            .or_else(|| overlay_area_of_line(line_type))
-            .map(|id| (id, true))
-            .or_else(|| overlay_line(line_type).map(|id| (id, false))),
-        Kind::Line | Kind::Polyline => overlay_line(line_type).map(|id| (id, false)),
-        _ => None,
-    }
-}
-
-/// How transparent an overlay area drawn with the legend's area symbol is (the owner's choice, 24 November 2026: the
-/// railway protection band's legend fill hid the railway's line under it; the writing program draws the band without a fill).
-const OVERLAY_TRANSPARENCY: f64 = 0.6;
-
-/// An overlay layer's symbol number in the writing program's library and the zoning legend's area symbol it is: the protection
-/// bands, the sites and the registered buildings. A plan area layer's symbol number is its legend mark's code
-/// (`legend_mark`), not here: those areas keep the writing program's colours and their marks come from the plan's symbol points.
-fn overlay_area(symbol: u8) -> Option<&'static str> {
-    Some(match symbol {
-        35 => "mpyy.uip.ortak-sit.1-derece-arkeolojik-sit-alani",
-        36 => "mpyy.uip.ortak-sit.2-derece-arkeolojik-sit-alani",
-        37 => "mpyy.uip.ortak-sit.3-derece-arkeolojik-sit-alani",
-        42 => "mpyy.uip.ortak-sit.tarihi-sit-alani",
-        52 => "mpyy.uip.korunacak.tescilli-anit-yapi",
-        53 => "mpyy.uip.korunacak.tescilli-bina",
-        55 => "mpyy.uip.korunacak.sit-etkilesim-gecis-alani-siniri",
-        66 => "mpyy.uip.yapi-sinirlamasi.karayollari-yol-kenari-koruma-kusagi",
-        67 => "mpyy.uip.yapi-sinirlamasi.boru-hatti-koruma-kusagi",
-        68 => "mpyy.uip.yapi-sinirlamasi.su-kanallari-koruma-kusagi",
-        71 => "mpyy.uip.yapi-sinirlamasi.demiryollari-koruma-kusagi",
-        74 => "mpyy.uip.yapi-sinirlamasi.enerji-nakil-hatti-koruma-kusagi",
-        _ => return None,
-    })
-}
-
-/// A line type number in the writing program's library and the zoning legend's line symbol it is, each read from the one plan line
-/// layer that uses it. Numbers two different lines share (15: plan approval and staging boundaries) or whose meaning
-/// is not certain (31, 32) are left out.
-fn overlay_line(line_type: u8) -> Option<&'static str> {
-    Some(match line_type {
-        11 => "mpyy.uip.yapi-duzeni.yapi-yaklasma-siniri",
-        // The plan's approval boundaries, whole and by stage: the writing program draws both with this line type.
-        15 => "mpyy.uip.ortak-planlama.plan-onama-siniri",
-        19 => "mpyy.uip.enerji.dogalgaz-boru-hatti",
-        21 => "mpyy.uip.su.atik-su-ana-kollektoru",
-        23 => "mpyy.uip.karayollari.bisiklet-yolu",
-        29 => "mpyy.uip.ortak-planlama.ozel-proje-alani-siniri",
-        32 => "mpyy.uip.ozel-kanun.gecekondu-onleme-bolgesi-siniri",
-        40 => "mpyy.uip.yapi-duzeni.ifraz-hatti",
-        41 => "mpyy.uip.yapi-duzeni.kademe-hatti",
-        42 => "mpyy.uip.ortak-atik.icme-suyu-ana-iletim-hatti",
-        // The implementation plan's legend has no row for it; the master plan's is the regulation's.
-        45 => "mpyy.nip.ozel-kanun.riskli-alan-siniri",
-        _ => return None,
-    })
-}
-
-/// An area of a layer without a symbol number and the zoning legend's area symbol its line type stands for: the
-/// registered parcels, which the writing program hatches (its DXF: 188 parcels, 188 hatches).
-fn overlay_area_of_line(line_type: u8) -> Option<&'static str> {
-    Some(match line_type {
-        13 => "mpyy.uip.korunacak.tescilli-parsel",
-        _ => return None,
-    })
-}
-
 /// The height the writing program writes a parcel's number at from the parcel's label, metres: what its own DXF of the Sivas plan
 /// shows at the 1:1000 an NCZ opens at (docs/adr/9217).
 const PARCEL_NUMBER_HEIGHT: f64 = 3.0;
@@ -1699,37 +1458,11 @@ pub fn read(
         );
     }
     entities.extend(numbers);
-    if em.overlays > 0 {
-        report.about(
-            "Katman sembolü",
-            &format!(
-                "{} nesne katmanının dosyadaki stilinin karşılığı olan Mekânsal Planlar Yapım Yönetmeliği lejantı \
-                 sembolüyle çizildi (koruma kuşakları, sitler, tescilli yapılar, plan hatları). Plan alanları \
-                 dosyadaki renginde kaldı.",
-                em.overlays
-            ),
-        );
-    }
-    let (marked, unmarked) = std::mem::take(&mut em.legend);
-    if marked > 0 || !unmarked.is_empty() {
-        let left: u32 = unmarked.values().sum();
-        let codes: Vec<String> = unmarked
-            .iter()
-            .map(|(code, n)| format!("{code} ({n})"))
-            .collect();
-        report.about(
-            "Plan sembolü",
-            &format!(
-                "{marked} sembol noktası Mekânsal Planlar Yapım Yönetmeliği lejantının işaretiyle çizildi (KentOS'un \
-                 MPYY sembolleri). {left} nokta yalnız kodunu taşıyor; lejantta karşılığı olmayan kodlar: {}.",
-                if codes.is_empty() { "yok".to_owned() } else { codes.join(", ") }
-            ),
-        );
-    }
     for e in &mut entities {
         e.base_mut().id = 0;
     }
     let mut result = ImportResult {
+        active_layer: None,
         layouts: Vec::new(),
         source_handles: Vec::new(),
         line_type_scale: None,
@@ -1745,6 +1478,7 @@ pub fn read(
         text_styles: Vec::new(),
         dimension_styles: Vec::new(),
         table_styles: Vec::new(),
+        groups: Vec::new(),
         unit: None,
     };
     kentos_formats::import::summarise(&mut result);

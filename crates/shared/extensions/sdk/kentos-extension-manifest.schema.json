@@ -854,7 +854,7 @@
       ]
     },
     "id": {
-      "description": "Reverse domain, lower case, two parts at least: `tr.ornek.mebis`.",
+      "description": "Reverse domain, lower case, two parts at least: `tr.ornek.mahal`.",
       "type": "string"
     },
     "keywords": {

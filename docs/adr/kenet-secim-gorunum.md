@@ -22,6 +22,37 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). Görsel k
 - Komut geçmişi her çağrıyı okunur başlığıyla gösterir; Python kodu ve tekrar oynatma girdisi alınabilir. (0284)
 - Uzunlukta birim ve parantezli hesap yazılabilir (`1mm`, `(2*3)`); sayı ile birim arasında boşluk yoktur. (0266)
 
+## Standart komut dili (9505)
+
+Komut satırına alışık kullanıcı hangi yanıtı yazacağını yeniden öğrenmesin diye sıra, varsayılan ve anahtar, komut adları
+gibi (9504) yaygın CAD programının belgelediği biçimdedir. Bilerek ayrılınan yerler aşağıda söylenir.
+
+- Koordinat (§1): imleç girişi (`drafting.cursorInput`) açıkken ve komutun son noktası varken `x,y` ve `d<a` son noktadan
+  ölçülür, `#x,y` ve `#d<a` mutlaktır; ilk nokta her zaman mutlaktır, imleç girişi kapalıyken `x,y` hep mutlaktır.
+  `@x,y` ikisinde de görelidir, tek başına `@` son noktadır (komutlar arasında da), `*x,y` kullanıcı koordinat sistemi
+  açıkken dünyanındır, `.5` ve `5.` sayıdır. `#ad` koordinat olmadıkça adlı noktadır. Değer kutusu, önizleme ve komut
+  satırı aynı okuyucudan geçer; Python ve MCP gerçek koordinat alır, değişmez. (9505)
+- Araya yazılan sözler (§2): nokta sorulurken END, MID, CEN, GCE, NOD, QUA, INT, EXT, INS, PER, TAN, NEA, PAR ve NON yalnız
+  sonraki noktanın kenedidir; FROM tabandan ölçer, TK eksenler boyunca izler, TT izleme noktası, M2P ve MTP iki noktanın
+  ortasıdır. `'ad` görünüm, çizim yardımı, yardım ve ölçme komutlarını çalışan komutun üstünde açar. Başka komutun adı
+  tek başına yazılınca komut başlamaz, nasıl geçileceği söylenir; Daire gibi standartta tek nesneyle biten bir araç
+  nesnesini yazıp yenisini beklerken yazılan ad ise komutunu başlatır. (9505)
+- Seçenek anahtarı (§3): Türkçe harf kalır, standart harf ve sözcük de (`C`, `Close`) aynı seçeneği verir. Aynı istemde
+  seçeneğin kendi harfi önce gelir; onun için başka bir seçeneğin standart harfiyle çakışan Türkçe harfler değişti:
+  Çoklu çizgide Uzunluk L, Akış Ş, yayda Düz L; Dikdörtgende Döndür R; Buda ve Uzat'ta Tüm kenarlar A, Uzantılar E, Çit Ç;
+  Ötele'de Tolerans O. Bir sınama bu komutların istemlerinde çakışma arar. (9505)
+- Açılış kenetleri (§4): uç, merkez, kesişim ve uzantı açık, öbürleri kapalıdır; çeyrek nokta ayrı bir türdür
+  (`snap.quadrant`). Nesne izleme ve kutupsal izleme açıktır, kutupsal adım 90°'dir. (9505)
+- Soru sırası (§5): Çizgi ilk noktada Enter'la son noktadan sürer. Daire son yarıçapı, Döndür son açıyı önerir. Buda
+  ve Uzat Geri alır. Taşı, Kopyala ve Esnet'te ikinci noktada Enter ilk noktayı yer değiştirme sayar; Kopyala Geri'yi,
+  Esnet pencereden sonra Enter'ı alır. Aynala en son “kaynak nesneler silinsin mi?” diye sorar, varsayılanı Hayır'dır.
+  Ötele önce mesafeyi (yazılan, iki nokta ya da Enter) sorar, Katman ve Çoklu seçenekleri vardır. Köşe yuvarla ve
+  Pah'ta boyut ilk adımın seçeneğidir (R, M) ve biliniyorsa ikinci tıkla uygulanır; Shift keskin köşe yapar. Düzgün
+  çokgen kenar sayısıyla başlar (4). Yazı yüksekliği ve açıyı bir çalıştırmada bir kez sorar. Pencere yakınlaştır `2X`
+  gibi ölçeği ve seçeneklerini alır. (9505)
+- Bilerek ayrı kalanlar (§6): boyut bilinmiyorken yuvarlama ve pah fareyle çekilir (Fareyle, F). Çokgenin merkezi kenar
+  sayısı sorulurken de tıklanabilir. Çizim araçları bir nesneden sonra yenisini bekler; standart araç biterdi. (9505)
+
 ## Kenet ve çizim yardımları
 
 - Öncelik sırası: koordinat kilidi, doğrultu kilidi, dik açı, kenet ve nesne izleme, Orto, kutupsal izleme, imleç.
@@ -48,6 +79,41 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). Görsel k
 - 20 000 nesneyi aşan seçimin vurgusu geometri deposundaki kutulardan çizilir; 25 000'i aşınca Öznitelikler yalnız sayıyı ve
   türleri gösterir. (1027)
 - Büyük seçimde Öznitelikler değişen ortak değerleri düzenler, kilitlileri atlar ve sayar. (0286)
+- Tıklama ve pencere seçime ekler, Shift çıkarır. Boş yere tıklamak iki tıklı pencerenin ilk köşesidir: soldan sağa
+  içindekiler, sağdan sola dokunduğu da. Basılı sürüklemek kement çizer; Boşluk pencere, çit ve kesen arasında gezer.
+  Esc önce çizilen bölgeyi, sonra seçimi bırakır. Süzgecin ya da Otomatik seçim'in reddettiği nesneye tıklamak pencere
+  başlatmaz, nedeni söylenir. (9506)
+- Davranışı üç ayar yönetir: `drafting.pickFirst` (önce seçim, sonra komut), `drafting.pickAdd` (seçime ekle) ve
+  `drafting.pickDrag` (`both`, `clicks`, `lasso`). Varsayılanlar PICKFIRST 1, PICKADD 2 ve PICKDRAG 2'nin karşılığıdır.
+  (9506)
+- Nesne isteyen her soru aynı kuralla toplar ve yazılanı alır: W, C, F, WP, CP, L (son), P (önceki), ALL, R (çıkar),
+  A (ekle), U (geri), G (adı yazılan grup, 9508); Türkçe adları da geçer. Her seçimden sonra “N bulundu, toplam M.” denir, Enter bitirir.
+  (9506)
+- Komut bitince ya da bırakılınca seçim kalkar, P onu geri verir. Birleştir, Patlat, Parçala, Blok oluştur ve alan araçları
+  gibi sonuç üreten komutlarda sonuç seçili kalır. Komuta hazır verilen ve kullanılmayan seçim, yerine başlayan komuta
+  geçer; komutun kendi topladığı geçmez. (9506)
+- Sil de önce toplar, Enter hepsini tek geri alma adımında siler; seçim varken ve Delete tuşunda hemen siler. Esnet'te
+  pencereden sonra Enter gerekir, yeni pencere öncekinin yerini alır. (9506)
+- Dolgusuz katmandaki kapalı çizginin, dairenin ve elipsin içi boştur: seçim için kenarına tıklanır, içinden pencere
+  başlar. Dolgulu katmanın, taramanın, duvarın ve bloğun içi seçilir. Alan araçları (birleştir, kesiştir, çıkar, böl, çevir)
+  alanı içine tıklayınca da alır: gösterilen alanın kendisidir. (9506; 9234'ün seçimdeki yerine)
+- Çift tıklama nesnenin düzenleyicisini açar: yazı, ölçü ve kılavuzda yerinde alan, tabloda hücre penceresi, çoklu çizgi
+  ve NURBS'te Eğriyi düzenle, taramada Taramayı düzenle, özniteliksiz blokta blok düzenleyicisi, ötekilerde
+  Özellikler. Aynı nesnenin iki ayrı yerine hızlı tıklamak ve Shift'li tıklama çift tıklama sayılmaz.
+  Düzenleyici bırakılınca nesne seçili kalmaz. (9506)
+- Kaynak: üreticinin 2026 yardımı, [seçim](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-0DD5DA73-9DC5-4424-8FED-7BBE3BE52A4D.htm),
+  [PICKDRAG](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-46CBF4EF-E210-447D-AE6E-793249551640.htm), [PICKADD](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-47C2A568-30EE-4F07-916F-884CDE25CBCA.htm),
+  [PICKAUTO](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-7BAAA374-8409-4296-B520-C5355941C836.htm), [PICKFIRST](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-258E01D5-83E8-40EB-9662-78C626A60844.htm).
+  (9506)
+
+Kanallar (9506). Seçim oturumun durumudur, dosyaya yazılmaz; işi yapan komut her kanalda aynıdır.
+
+| Kanal | Bölgeyle, türle seçme (`cad.entities.select`) | Silme, taşıma, döndürme | Tıklama, kement, yazılan harf, tutamaç kipi |
+|---|---|---|---|
+| Python | var | var | yok: imleç ve soru sırası arayüzündür, sonucu aynı komutla alınır |
+| MCP | var | var | yok: aynı neden |
+| Yapay zekâ ajanı | var | var | yok: aynı neden |
+| Eklenti | var | var | yok: aynı neden |
 
 ## Tutamaç
 
@@ -55,6 +121,10 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). Görsel k
 - Tutamaç menüleri ve köşe işleri `cad.entities.vertex` ile yazar. (0074, 0279)
 - Shift ile birden çok tutamaç sıcak olur; sıcak tutamacın kipleri Esnet, Taşı, Döndür, Ölçekle ve Aynala'dır, K kopya
   ekler. (0280)
+- Sıcak tutamaçta Enter ve Boşluk sırayla Esnet, Taşı, Döndür, Ölçekle ve Aynala'ya geçer; tıklama ya da yazılan nokta
+  uygular. C (K da) kopyalar, B taban noktası, R başvuru, U geri, X çıkar; kip adları ST, MO, RO, SC, MI de yazılır.
+  Kapı, pencere ve mahal tutamaçlarında kip yoktur, Enter yerleştirir. (9506, 0280'in Enter'ının yerine;
+  [kaynak](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-DidYouKnow/files/GUID-BBEA1F71-EB16-4D49-80D9-970A6909F508.htm))
 - Kutunun köşeleri çizimin noktalarıdır: kaydırma ve yakınlaştırma seçim kutusunu bozmaz. (0277)
 
 ## Görünüm

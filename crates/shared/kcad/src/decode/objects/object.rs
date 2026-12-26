@@ -157,6 +157,10 @@ pub(crate) fn object(
             "wipeout" => f.object_look.wipeout = Some(wipeout(r)?),
             "symbolPlace" => f.object_look.symbol_place = Some(symbol_place(r)?),
             "symbolOf" => f.object_look.symbol_of = Some(EntityId(id16(r)?)),
+            "lineWeightDefault" => {
+                super::super::only_true(r, "lineWeightDefault")?;
+                f.object_look.line_weight_default = true;
+            }
             "background" => f.object_look.background = Some(text(r)?),
             "byLayer" => {
                 f.object_look.by_layer = list(r, |r, _| {

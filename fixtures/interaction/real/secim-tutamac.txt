@@ -1,0 +1,87 @@
+# Selecting, erasing and grips the standard way (docs/adr/9506), on secim.dxf: three 20 m lines at Y 0, 5 and 10, a
+# circle, a rectangle, a hatch and the text SALON. Metre in pixels 28.25, the origin at (55, 758) after opening in
+# 1440 x 900 with default settings. Opened with the file: "KentOS Mimari — secim •". Written on 26 December 2026.
+fit KentOS Mimari — secim •
+wait 2500
+click 300 617
+click 300 475   # adds
+shot 01-tik-ekler
+hold shift
+click 300 475   # takes out
+release shift
+shot 02-shift-cikarir
+key Escape
+click 680 420   # empty: the window's first corner
+move 1100 780
+shot 03-pencere
+click 1100 780   # left to right: the circle alone
+shot 04-pencere-sonuc
+key Escape
+click 680 780
+move 500 420
+shot 05-kesen
+click 500 420   # right to left: the three lines it touches
+shot 06-kesen-sonuc
+key Escape
+down 690 420
+move 700 785
+move 540 785
+move 540 425
+shot 07-kement
+key space   # the lasso's next kind
+shot 08-kement-tur
+up
+shot 09-kement-sonuc
+key Escape
+key Escape
+type e
+key Return   # Sil gathers
+click 300 617
+click 300 475
+shot 10-sil-toplar
+key Return
+shot 11-sil-sonuc
+key ctrl+z
+type m
+key Return
+type p
+key Return   # the previous selection
+shot 12-tasi-onceki
+key Return
+click 55 617
+click 55 560   # moved 2 m up; nothing stays selected
+shot 13-tasi-sonuc
+key ctrl+z
+click 300 617
+click 620 617   # the end grip turns hot
+move 660 560
+shot 14-tutamac-esnet
+key space
+shot 15-tutamac-tasi
+key space
+shot 16-tutamac-dondur
+click 660 560 right
+shot 17-tutamac-menu
+key Escape
+key Escape
+key Escape
+dclick 500 296   # the text's field
+shot 18-cift-tik-yazi
+key Escape
+key Escape
+dclick 902 278   # the hatch's editor
+shot 19-cift-tik-tarama
+key Escape
+key Escape
+dclick 394 330   # the polyline's editor
+shot 20-cift-tik-coklu-cizgi
+key Escape
+key Escape
+click 200 758
+key Delete
+shot 21-delete
+key ctrl+comma
+wait 3000
+click 330 149   # Kenetleme
+wheel 820 600 -30
+shot 22-ayarlar

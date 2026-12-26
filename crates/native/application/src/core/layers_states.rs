@@ -219,6 +219,9 @@ fn write(doc: &mut Document, input: &LayersStates) -> LayerStatesDone {
             let state = states[at].clone();
             let active = doc.layers().active().to_owned();
             let c = layer_states::changes_keeping(doc.layers().nodes(), &state, Some(&active));
+            // The whole state is one undo step (docs/adr/9507 §11).
+            let label = apply_label(&state.name);
+            let group = doc.begin_group(&label);
             for (node, visible) in &c.visible {
                 doc.set_layer_visible(node, *visible);
             }
@@ -231,14 +234,10 @@ fn write(doc: &mut Document, input: &LayersStates) -> LayerStatesDone {
             for (node, plot) in &c.plot {
                 doc.set_layer_plot(node, *plot);
             }
-            if !c.styles.is_empty() {
-                let label = apply_label(&state.name);
-                let group = doc.begin_group(&label);
-                for (node, style) in &c.styles {
-                    doc.set_layer_style(node, style.clone(), &label);
-                }
-                doc.end_group(group);
+            for (node, style) in &c.styles {
+                doc.set_layer_style(node, style.clone(), &label);
             }
+            doc.end_group(group);
             out.changed = !c.is_empty();
             out.visible = count(c.visible.len());
             out.locked = count(c.locked.len());

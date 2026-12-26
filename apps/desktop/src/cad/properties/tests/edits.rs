@@ -167,11 +167,9 @@ fn an_object_on_a_locked_layer_is_named_not_edited() {
 #[test]
 fn several_objects_what_they_share_and_their_totals() {
     let mut app = objects();
-    click(&mut app, -18.0, 9.0);
-    let _ = app.update(Message::Modifiers(Modifiers::SHIFT));
+    click(&mut app, -18.0, 4.0);
     click(&mut app, -16.0, -12.25);
     click(&mut app, 10.0, -16.25);
-    let _ = app.update(Message::Modifiers(Modifiers::empty()));
     let doc = app.document.as_ref().expect("open");
     let panel = app.properties_panel(doc);
     assert_eq!(panel.meta.as_deref(), Some("3 nesne"));
@@ -182,8 +180,8 @@ fn several_objects_what_they_share_and_their_totals() {
     };
     assert_eq!((count, kinds.as_str()), (3, "1 kapalı alan, 2 çizgi"));
     // A line on the locked layer: the others stay editable, the notice says it is skipped (docs/adr/0286, 9254).
-    assert_eq!(value(&app, "Ortak özellikler", "Katman"), "Çeşitli");
-    assert_eq!(value(&app, "Ortak özellikler", "Renk"), "Katmana göre");
+    assert_eq!(value(&app, "Genel", "Katman"), "*DEĞİŞİK*");
+    assert_eq!(value(&app, "Genel", "Renk"), "Katmana göre");
     assert!(editable(&app));
     // Lines of 16 and 12 m; the parcel's 120 m².
     assert_eq!(value(&app, "Toplamlar", "Toplam uzunluk"), "28.000 m");
@@ -196,7 +194,7 @@ fn a_section_closes_and_stays_closed() {
     event(&mut app, Event::Toggle("geometry"));
     assert!(app.props_closed.contains("geometry"));
     event(&mut app, Event::Toggle("geometry"));
-    assert!(app.props_closed.is_empty());
+    assert!(!app.props_closed.contains("geometry"));
 }
 
 #[test]

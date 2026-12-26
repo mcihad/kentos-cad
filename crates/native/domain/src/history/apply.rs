@@ -50,6 +50,10 @@ impl Document {
                 self.layers.replace_geometry(layer, *after);
                 return;
             }
+            Op::LayerFlags { before, after } => {
+                self.layers.apply_flags(before, after);
+                return;
+            }
             // A node still holding objects stays: taking it away would leave
             // them on no layer (its step's own objects go before it; another
             // editor's objects drop the step, `forget_layer_history`).
@@ -130,6 +134,10 @@ impl Document {
             }
             Op::Pens { after, .. } => {
                 Arc::make_mut(&mut self.settings).pens = after.clone();
+                return;
+            }
+            Op::Groups { after, .. } => {
+                Arc::make_mut(&mut self.settings).groups = after.clone();
                 return;
             }
             Op::Units { before, after } => {

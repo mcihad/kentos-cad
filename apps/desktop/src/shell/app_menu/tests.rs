@@ -78,8 +78,10 @@ fn rows_run_their_commands_once_the_menu_closes() {
 #[test]
 fn what_the_desktop_does_not_run_yet_is_dimmed_and_says_why() {
     let app = app_with_drawing();
-    assert!(!app.menu_runs("file.print"));
-    assert_eq!(app.menu_why("file.print"), Some("Geliştirme aşamasında"));
+    // Karelaj is the one command still to come.
+    assert!(!app.menu_runs("sheet.grid"));
+    assert_eq!(app.menu_why("sheet.grid"), Some("Geliştirme aşamasında"));
+    assert!(app.menu_runs("file.print") && app.menu_runs("file.export.pdf"));
     for id in ["file.import.dxf", "file.import.dwg", "file.import.ncz"] {
         assert!(app.menu_runs(id), "{id}");
         assert_eq!(app.menu_why(id), None, "{id}");
@@ -114,7 +116,7 @@ fn the_keyboard_walks_the_rows_and_enter_runs_one() {
     key(&mut app, Named::ArrowUp);
     assert_eq!(
         state(&app).focus,
-        Some(Focus::Nav(11)),
+        Some(Focus::Nav(12)),
         "round to Çizimi kapat"
     );
     // Down to İçe aktar (Seçimi dosyaya kaydet is passed: nothing is selected): its formats show on the right.

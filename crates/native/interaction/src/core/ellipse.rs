@@ -294,9 +294,11 @@ impl Tool for Ellipse {
                 let prompt = if self.from_center {
                     prompt.option("Eksenden", "E")
                 } else {
-                    prompt.option("Merkez", "M")
+                    prompt.option("Merkez", "M").also("Center")
                 };
-                prompt.option_with("Yay", "Y", if self.arc { "açık" } else { "kapalı" })
+                prompt
+                    .option_with("Yay", "Y", if self.arc { "açık" } else { "kapalı" })
+                    .also("Arc")
             }
             1 => Prompt::new(
                 LABEL,
@@ -316,7 +318,8 @@ impl Tool for Ellipse {
                 },
             ),
             _ => Prompt::new(LABEL, "diğer yarı ekseni gösterin ya da uzunluğunu yazın")
-                .option("Döndürme", "D"),
+                .option("Döndürme", "D")
+                .also("Rotation"),
         }
     }
 

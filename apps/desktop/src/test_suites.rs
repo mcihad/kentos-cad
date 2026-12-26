@@ -146,6 +146,9 @@ mod edge_shift_bond_scenes;
 #[path = "tests/grip_z_tests.rs"]
 mod grip_z_tests;
 #[cfg(test)]
+#[path = "tests/double_click_tests.rs"]
+mod double_click_tests;
+#[cfg(test)]
 #[path = "tests/elevation_scenes.rs"]
 mod elevation_scenes;
 #[cfg(test)]
@@ -236,8 +239,6 @@ mod hatch_tile_pattern_tests;
 #[path = "tests/hatch_pattern_personal_tests.rs"]
 mod hatch_pattern_personal_tests;
 #[cfg(test)]
-#[path = "tests/plan_hatches_tests.rs"]
-mod plan_hatches_tests;
 #[cfg(test)]
 #[path = "tests/exchange_check_window_tests.rs"]
 mod exchange_check_window_tests;
@@ -358,6 +359,9 @@ mod ribbon_tests;
 #[cfg(test)]
 #[path = "shell/screens.rs"]
 mod screens;
+#[cfg(test)]
+#[path = "tests/layout_scenes.rs"]
+mod layout_scenes;
 #[cfg(test)]
 #[path = "tests/segment_scenes.rs"]
 mod segment_scenes;

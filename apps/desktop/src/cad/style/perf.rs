@@ -27,6 +27,8 @@ use crate::document::Document;
 
 fn layer(id: &str, style: LayerStyle) -> LayerNode {
     LayerNode {
+        viewport_frozen: None,
+        description: None,
         geometry: None,
         frozen: None,
         plot: None,
@@ -46,6 +48,8 @@ fn layer(id: &str, style: LayerStyle) -> LayerNode {
 
 fn style(color: &str, line_type: LineType, weight: f64) -> LayerStyle {
     LayerStyle {
+        line_weight_default: false,
+        transparency: None,
         line_pattern: None,
         color: color.into(),
         line_type,
@@ -173,6 +177,7 @@ fn document(name: String, layers: Vec<LayerNode>, entities: Vec<Entity>) -> Docu
             attribute_display: None,
             tool_layers: Vec::new(),
             pens: Vec::new(),
+            groups: Vec::new(),
             named_ucs: Vec::new(),
             named_views: Vec::new(),
             view_templates: Vec::new(),

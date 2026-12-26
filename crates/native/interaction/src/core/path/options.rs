@@ -3,7 +3,7 @@
 use super::*;
 
 impl Path {
-    /// Option letters: Y, D, U, G and the arc options. False when the key is none of them now.
+    /// Option letters: Y, L, Ş, G and the arc options. False when the key is none of them now.
     pub(super) fn option(&mut self, key: &str, cx: &mut Context<'_>) -> bool {
         // Rays have no arcs and no direction to go on in: only Geri applies.
         if self.fixed() && key != "G" {
@@ -84,7 +84,7 @@ impl Path {
                     r: None,
                 }),
                 (Spec::Centre { c: Some(c) }, "A") => Some(Spec::CentreAngle { c }),
-                (Spec::Centre { c: Some(c) }, "U") => Some(Spec::CentreChord { c }),
+                (Spec::Centre { c: Some(c) }, "L") => Some(Spec::CentreChord { c }),
                 (Spec::Radius { r: Some(r) }, "A") => Some(Spec::ChordBy {
                     sweep: None,
                     r: Some(r),
@@ -96,6 +96,11 @@ impl Path {
                 return true;
             }
         }
+        // A chosen centre's options are the angle, the chord and Geri, which lets the centre go (docs/adr/9505 §3).
+        if self.arc_mode && key == "G" && matches!(self.spec, Spec::Centre { c: Some(_) }) {
+            self.spec = Spec::Tangent;
+            return true;
+        }
         let arc = match key {
             "A" => Some(Spec::Angle { sweep: None }),
             "M" => Some(Spec::Centre { c: None }),
@@ -104,14 +109,14 @@ impl Path {
             "T" => Some(Spec::Direction { dir: None }),
             _ => None,
         };
-        if key == "Y" || key == "D" {
+        if key == "Y" || (self.arc_mode && key == self.straight_key()) {
             self.arc_mode = key == "Y";
             self.arc_via = None;
             self.spec = Spec::Tangent;
             self.ask_length = false;
         } else if let (true, Some(arc), false) = (self.arc_mode, arc, self.pts.is_empty()) {
             self.spec = arc;
-        } else if !self.arc_mode && key == "U" && !self.pts.is_empty() {
+        } else if !self.arc_mode && key == self.length_key() && !self.pts.is_empty() {
             if self.tangent().is_none() {
                 cx.say(
                     Level::Warn,
@@ -124,7 +129,7 @@ impl Path {
             cx.memory.trace = !cx.memory.trace;
             self.memory.trace = cx.memory.trace;
             self.way = None;
-        } else if !self.arc_mode && key == "A" && !self.pts.is_empty() {
+        } else if !self.arc_mode && key == "Ş" && !self.pts.is_empty() {
             cx.memory.stream = !cx.memory.stream;
             self.memory.stream = cx.memory.stream;
         } else if !self.arc_mode && key == "B" && self.memory.stream && !self.pts.is_empty() {

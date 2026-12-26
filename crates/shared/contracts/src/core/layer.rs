@@ -80,6 +80,15 @@ pub struct LayerStyle {
     /// Plot line weight in mm.
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "paper-mm")))]
     pub line_weight: f64,
+    /// Varsayılan (docs/adr/9507 §5): the weight is the drawing's default, not one of its own; `line_weight` is then
+    /// `DEFAULT_LINE_WEIGHT`, what it is drawn with. Only `true` is written.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub line_weight_default: bool,
+    /// How transparent the layer's objects are, above 0 to 0.9 (docs/adr/9507 §7); absent: not at all.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(range(min = 0.0, max = 0.9)))]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
+    pub transparency: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fill: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -107,6 +116,45 @@ pub enum LayerGeometry {
     Line,
     Area,
     Annotation,
+}
+
+/// The layer every drawing has (docs/adr/9507 §14): its name, and its id in every drawing.
+pub const LAYER_ZERO: &str = "0";
+/// The layer dimensions' defining points lie on: never printed, never removed (docs/adr/9507 §14).
+pub const DEFPOINTS_LAYER: &str = "Defpoints";
+
+/// The longest description of a layer, letters.
+pub const MAX_LAYER_DESCRIPTION: usize = 255;
+
+/// What is wrong with a layer's description, when anything is: it is one trimmed line, not empty.
+pub fn layer_description_problem(text: &str) -> Option<String> {
+    if text.trim() != text || text.is_empty() {
+        return Some("katmanın açıklaması boş olmaz; başında ve sonunda boşluk olmaz".to_owned());
+    }
+    if text.chars().any(char::is_control) {
+        return Some("katmanın açıklaması tek satırdır".to_owned());
+    }
+    let long = text.chars().count();
+    (long > MAX_LAYER_DESCRIPTION)
+        .then(|| format!("katmanın açıklaması en çok {MAX_LAYER_DESCRIPTION} harf olur; bu {long}"))
+}
+
+impl LayerStyle {
+    /// Whether its weight is the drawing's default (docs/adr/9507 §5): the mark holds only at the default's value.
+    pub fn default_weight(&self) -> bool {
+        self.line_weight_default && self.line_weight == crate::line_weights::DEFAULT_LINE_WEIGHT
+    }
+}
+
+/// What is wrong with a layer style's weight and transparency (docs/adr/9507 §5, §7), when anything is.
+pub fn layer_style_problem(style: &LayerStyle) -> Option<String> {
+    if style.line_weight_default && style.line_weight != crate::line_weights::DEFAULT_LINE_WEIGHT {
+        return Some("varsayılan kalınlık 0,25 mm yazılır".to_owned());
+    }
+    style
+        .transparency
+        .filter(|t| !(*t > 0.0 && *t <= crate::MAX_TRANSPARENCY))
+        .map(|t| format!("katmanın saydamlığı 0'dan büyük, en çok 0,9 olur; {t} yazılmış"))
 }
 
 /// The layer types in the order the menus list them.
@@ -228,6 +276,17 @@ pub struct LayerNode {
     /// `true` is written.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub frozen: Option<bool>,
+    /// Yeni görünüm pencerelerinde dondur (DXF's 70 bit 2; docs/adr/9507 §7): `true`, a viewport added to a sheet
+    /// starts with the node frozen in it. Only `true` is written.
+    #[serde(
+        default,
+        rename = "viewportFrozen",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub viewport_frozen: Option<bool>,
+    /// What the user writes about it (docs/adr/9507 §7): one line, 1 to 255 letters; absent: nothing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
     /// What a processing tool made the layer from. Only a layer has it, never a group.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub derivation: Option<crate::derivation::LayerDerivation>,

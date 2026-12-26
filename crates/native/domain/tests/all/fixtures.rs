@@ -419,6 +419,8 @@ fn apply(doc: &mut Document, state: &mut State, step: &Value, at: &str) -> Outco
                 }
             };
             let new = NewLayer {
+                viewport_frozen: None,
+                description: None,
                 frozen: None,
                 geometry: None,
                 plot: None,

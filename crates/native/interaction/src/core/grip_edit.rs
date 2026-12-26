@@ -1,7 +1,8 @@
 //! Grip editing's modes (docs/adr/0280): a hot
-//! grip stretches its vertex by default; its letters turn it into Taşı, Döndür, Ölçekle or Aynala of the whole
-//! selection, with Taban noktası (another base point than the grip), Kopya (each placement adds copies and the grip
-//! stays hot for the next) and Referans (Döndür's reference direction, Ölçekle's reference length, shown with two
+//! grip stretches its vertex by default; Enter and Space turn it into Taşı, Döndür, Ölçekle and Aynala of the whole
+//! selection in turn (docs/adr/9506), their letters at once, with Taban noktası (another base point than the grip),
+//! Kopya (each placement adds copies and the grip stays hot for the next), Geri (the last copy or base point back) and
+//! Referans (Döndür's reference direction, Ölçekle's reference length, shown with two
 //! points or typed). Several grips are made hot with Shift and a click on each; the next click on one of them starts
 //! the edit, and Esnet moves every hot grip by the same distance.
 //!
@@ -50,6 +51,17 @@ impl GripMode {
             GripMode::Rotate => "Döndür",
             GripMode::Scale => "Ölçekle",
             GripMode::Mirror => "Aynala",
+        }
+    }
+
+    /// The mode's word on an English command line.
+    fn word(self) -> &'static str {
+        match self {
+            GripMode::Stretch => "ST",
+            GripMode::Move => "MO",
+            GripMode::Rotate => "RO",
+            GripMode::Scale => "SC",
+            GripMode::Mirror => "MI",
         }
     }
 
@@ -133,6 +145,10 @@ pub enum Typed {
     Said(String),
     /// A typed value gives the transform to write.
     Write(Transform),
+    /// Geri: the last copy or base point goes back.
+    Undo,
+    /// Çık: the grip stays where it was.
+    Exit,
 }
 
 impl GripModes {
@@ -198,7 +214,23 @@ impl GripModes {
         if self.mode == GripMode::Mirror {
             prompt = prompt.option_with("Yazılar", "Y", texts_word(self.text_mirrored));
         }
-        prompt.option_with("Kopya", "K", if self.copy { "açık" } else { "kapalı" })
+        prompt
+            .option_with("Kopya", "C", if self.copy { "açık" } else { "kapalı" })
+            .option("Geri", "U")
+            .option("Çık", "X")
+    }
+
+    /// Enter or Space: the next mode, the settings of the one left dropped; from a base point's or a reference's step,
+    /// back to the mode. The line to say.
+    pub fn next(&mut self) -> String {
+        if self.stage != Stage::Point {
+            self.stage = Stage::Point;
+        } else {
+            let at = GripMode::ALL.iter().position(|m| *m == self.mode);
+            self.mode = GripMode::ALL[(at.unwrap_or(0) + 1) % GripMode::ALL.len()];
+            self.reference = None;
+        }
+        format!("Tutamaç: {}.", self.mode.label())
     }
 
     /// A letter: a mode, Taban noktası, Referans or Kopya; a typed value at a reference's or a turn's or a scale's
@@ -208,7 +240,11 @@ impl GripModes {
     pub fn typed(&mut self, text: &str, format: &Format) -> Option<Typed> {
         let t = upper_tr(trim_white(text));
         if self.stage == Stage::Point {
-            if let Some(mode) = GripMode::ALL.into_iter().find(|m| m.key() == t) {
+            let word = crate::prompt::fold_tr(&t);
+            if let Some(mode) = GripMode::ALL
+                .into_iter()
+                .find(|m| m.key() == t || m.word() == word)
+            {
                 self.mode = mode;
                 self.reference = None;
                 return Some(Typed::Said(format!("Tutamaç: {}.", mode.label())));
@@ -229,7 +265,10 @@ impl GripModes {
                         texts_word(self.text_mirrored)
                     )));
                 }
-                "K" => {
+                "U" => return Some(Typed::Undo),
+                "X" => return Some(Typed::Exit),
+                // K is the letter it had here first.
+                "C" | "K" => {
                     self.copy = !self.copy;
                     let on = if self.copy { "açık" } else { "kapalı" };
                     return Some(Typed::Said(format!("Kopya {on}.")));

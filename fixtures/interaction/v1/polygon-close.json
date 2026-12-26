@@ -31,24 +31,24 @@
     },
 
     { "move": [25, 15] },
-    { "text": "487010,4419985" },
+    { "text": "#487010,4419985" },
     { "key": "Enter", "expect": { "points": 1 } },
     { "text": "@10,0" },
     { "key": "Enter" },
     { "text": "@0,10" },
     { "key": "Enter", "expect": { "points": 3 } },
-    { "text": "487010,4419985" },
+    { "text": "#487010,4419985" },
     {
       "key": "Enter",
       "note": "İlk köşeyi yazmak da kapatır.",
       "expect": { "entities": 3, "points": 0, "newest": { "kind": "polygon", "points": [[10, -15], [20, -15], [20, -5]], "edges": [[10, 0], [0, 10]] } }
     },
 
-    { "text": "486975,4420005" },
+    { "text": "#486975,4420005" },
     { "key": "Enter" },
     { "text": "@5,0" },
     { "key": "Enter", "expect": { "points": 2 } },
-    { "text": "486975,4420005" },
+    { "text": "#486975,4420005" },
     { "key": "Enter", "note": "Üç köşeden azken ilk köşe ikinci kez eklenmez; uyarı verilir, taslak sürer.", "expect": { "log": "warn", "points": 2, "entities": 3 } },
     { "key": "Esc", "expect": { "tool": "select", "entities": 3 } },
 
@@ -57,7 +57,7 @@
     { "click": [10, 5] },
     { "click": [10, 15], "expect": { "points": 3 } },
     { "key": "Y" },
-    { "key": "Enter", "note": "Yay kipi: sonraki kenar son doğrultuya teğet yaydır.", "expect": { "options": ["D", "A", "M", "R", "İ", "T", "G", "Enter"] } },
+    { "key": "Enter", "note": "Yay kipi: sonraki kenar son doğrultuya teğet yaydır.", "expect": { "options": ["L", "A", "M", "R", "İ", "T", "G", "Enter"] } },
     {
       "click": [0, 5],
       "note": "Yay kipinde ilk köşeye tıklamak alanı o yayla kapatır.",

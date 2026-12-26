@@ -174,7 +174,7 @@ impl Rectangle {
                 };
                 self.stage = Stage::CornerSize;
             }
-            (Stage::Second, "D") => self.stage = Stage::Rotation,
+            (Stage::Second, "R") => self.stage = Stage::Rotation,
             (Stage::Second, "B") => self.stage = Stage::Size,
             (Stage::Second, "A") => self.stage = Stage::Area,
             (Stage::First, "BOYUT") => self.method = Some(Stage::Size),
@@ -331,9 +331,12 @@ impl Tool for Rectangle {
             ),
             Stage::Side => Prompt::new(LABEL, "dikdörtgenin hangi yana açılacağını gösterin"),
             Stage::Second => Prompt::new(LABEL, "karşı köşeyi belirtin")
-                .option_with("Döndür", "D", short_degrees(memory.rect_rotation))
+                .option_with("Döndür", "R", short_degrees(memory.rect_rotation))
+                .also("Rotation")
                 .option("Boyutlar", "B")
-                .option("Alan", "A"),
+                .also("Dimensions")
+                .option("Alan", "A")
+                .also("Area"),
             Stage::First => {
                 let (fillet, chamfer) = match memory.rect_corners {
                     Corners::Fillet(size) => (format.length(size), "kapalı".to_owned()),
@@ -342,7 +345,9 @@ impl Tool for Rectangle {
                 };
                 Prompt::new(LABEL, "ilk köşeyi belirtin")
                     .option_with("Köşe yuvarla", "Y", fillet)
+                    .also("Fillet")
                     .option_with("Pah", "P", chamfer)
+                    .also("Chamfer")
             }
         }
     }

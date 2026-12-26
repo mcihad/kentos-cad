@@ -61,6 +61,7 @@ Her satır bir el hareketidir; `#` ile başlayan satır ve ` #`'ten sonrası aç
 | `wheel X Y N` | Orada N tekerlek adımı: artı yaklaştırır, eksi uzaklaştırır |
 | `burst X Y N ARA AD [X0 Y0 X1 Y1]` | Hızlı el: N çentik ARA ms arayla, beklemeden; ardından bölge (çizim alanı) her değiştikçe `AD-<ms>.png`, 400 ms durgunluğa ya da 6 saniyeye kadar; son değişimin son çentikten kaç ms sonra geldiği yazılır |
 | `key SPEC` | `Return`, `Escape`, `Home`, `F8`, `ctrl+a` … |
+| `hold shift` … `release shift` | Bir düzenleyici tuşu (shift, ctrl, alt) arada basılı tutar: Shift'li tıklama |
 | `type METİN` | Metni tuş tuş yazar |
 | `shot AD` | Ekranın resmi: `ÇIKTI/AD.png` |
 | `glide X1 Y1 X2 Y2 N MS` | İmleci bir doğru boyunca N adımda, adımlar arası MS ile götürür (duvar boyunca gezdirilen araç) |

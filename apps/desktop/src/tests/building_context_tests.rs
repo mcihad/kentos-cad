@@ -122,7 +122,7 @@ fn the_selection_s_building_panel_opens_the_right_click_under_its_tab_s_name() {
     assert_eq!(
         tools.last(),
         Some(&"view.properties"),
-        "Nesne özellikleri closes the section"
+        "Özellikler closes the section"
     );
     assert!(
         !tools.contains(&"tool.scheduleSpaces"),
@@ -301,7 +301,7 @@ fn oda_writes_the_walls_the_room_and_its_tag_in_one_undo_step() {
     app.with_tool(|s, cx| s.configure("A", "Salon", cx));
     app.with_tool(|s, cx| s.configure("B", "4,3", cx));
     let _ = app.submit_line("10,10");
-    let _ = app.submit_line("12,12");
+    let _ = app.submit_line("#12,12");
     assert_eq!(counts(&app), (1, 1, 1), "the walls, the room and its tag");
     let doc = &app.document.as_ref().expect("a drawing").model;
     let room = doc
@@ -449,7 +449,7 @@ fn duvar_shows_the_loop_s_area_and_kapat_writes_its_room_when_asked() {
     let _ = app.with_tool(|s, cx| s.configure("M", "yes", cx));
     assert!(app.memory.wall_room, "Kapanınca mahal on");
     // Large enough that its corners stand apart on the screen the test's camera gives (no snap between them).
-    for p in ["0,0", "50,0", "50,40"] {
+    for p in ["0,0", "50,0", "#50,40"] {
         let _ = app.submit_line(p);
     }
     // The pointer off the first corner's lines (tracking would take it there): (2, 38), the loop 1910 m².
@@ -467,7 +467,7 @@ fn duvar_shows_the_loop_s_area_and_kapat_writes_its_room_when_asked() {
             .any(|l| l.starts_with("Döngü alanı") && l.contains("1910")),
         "{lines:?}"
     );
-    let _ = app.submit_line("0,40");
+    let _ = app.submit_line("#0,40");
     let _ = app.submit_line("K");
     assert_eq!(counts(&app), (1, 1, 0), "the closed wall and its room");
     assert!(crate::files_testing::last_said(&app).contains("mahali eklendi"));
@@ -510,7 +510,7 @@ fn a_room_s_edge_grip_moves_its_wall_and_the_room_grows() {
     app.with_tool(|s, cx| s.configure("A", "Salon", cx));
     app.with_tool(|s, cx| s.configure("B", "4,3", cx));
     let _ = app.submit_line("10,10");
-    let _ = app.submit_line("12,12");
+    let _ = app.submit_line("#12,12");
     assert_eq!(counts(&app), (1, 1, 1), "the walls, the room and its tag");
     assert!((room_area(&app) - 12.0).abs() < 1e-6);
     escape(&mut app);
@@ -626,7 +626,7 @@ fn a_room_s_edge_grips_need_an_unlocked_wall_and_a_room_that_follows_it() {
     let _ = app.update(Message::Run("tool.room"));
     app.with_tool(|s, cx| s.configure("B", "4,3", cx));
     let _ = app.submit_line("10,10");
-    let _ = app.submit_line("12,12");
+    let _ = app.submit_line("#12,12");
     escape(&mut app);
     escape(&mut app);
     let doc = &app.document.as_ref().expect("a drawing").model;

@@ -13,31 +13,31 @@ fn translation(texts: serde_json::Value) -> Texts {
 #[test]
 fn a_translation_reaches_the_texts_by_their_places() {
     let texts = translation(json!({
-        "name": "Mezar bilgi",
-        "summary": "Mezarları gösterir.",
+        "name": "Oda bilgi",
+        "summary": "Odaları gösterir.",
         "entrypoints.commands.init-schema.title": "Katmanları kur",
-        "contributions.ribbonTabs.mebis.label": "Mezarlık BS",
-        "contributions.ribbonTabs.mebis.panels.0.label": "Proje",
-        "ui.search-dock.body.query.label": "Mezar no",
-        "ui.search-dock.body.kind.options.grave.label": "Mezar",
-        "schema.layers.mezar.fields.no.alias": "Mezar no",
+        "contributions.ribbonTabs.mahal.label": "Mahal",
+        "contributions.ribbonTabs.mahal.panels.0.label": "Proje",
+        "ui.search-dock.body.query.label": "Oda no",
+        "ui.search-dock.body.kind.options.room.label": "Oda",
+        "schema.layers.oda.fields.no.alias": "Oda no",
         "entrypoints.commands.search.title": ""
     }));
     let mut manifest = json!({
-        "id": "tr.ornek.mezar",
-        "name": "Grave information",
-        "summary": "Shows the graves.",
+        "id": "tr.ornek.oda",
+        "name": "Room information",
+        "summary": "Shows the rooms.",
         "entrypoints": { "commands": [
             { "id": "init-schema", "title": "Set up the layers", "handler": "m.logic:init" },
             { "id": "search", "title": "Search" }
         ] },
         "contributions": { "ribbonTabs": [
-            { "id": "mebis", "label": "Cemetery IS", "panels": [{ "label": "Project", "items": [] }] }
+            { "id": "mahal", "label": "Rooms", "panels": [{ "label": "Project", "items": [] }] }
         ] }
     });
     texts.apply(&mut manifest, "");
-    assert_eq!(manifest["name"], "Mezar bilgi");
-    assert_eq!(manifest["summary"], "Mezarları gösterir.");
+    assert_eq!(manifest["name"], "Oda bilgi");
+    assert_eq!(manifest["summary"], "Odaları gösterir.");
     assert_eq!(
         manifest["entrypoints"]["commands"][0]["title"],
         "Katmanları kur"
@@ -50,30 +50,27 @@ fn a_translation_reaches_the_texts_by_their_places() {
         manifest["entrypoints"]["commands"][1]["title"], "Search",
         "an empty translation is none"
     );
-    assert_eq!(
-        manifest["contributions"]["ribbonTabs"][0]["label"],
-        "Mezarlık BS"
-    );
+    assert_eq!(manifest["contributions"]["ribbonTabs"][0]["label"], "Mahal");
     assert_eq!(
         manifest["contributions"]["ribbonTabs"][0]["panels"][0]["label"],
         "Proje"
     );
     let mut panel = json!({ "title": "Search", "body": [
-        { "type": "textField", "id": "query", "label": "Grave no", "help": "A grave's number." },
-        { "type": "select", "id": "kind", "options": [{ "value": "grave", "label": "Grave" }] }
+        { "type": "textField", "id": "query", "label": "Room no", "help": "A room's number." },
+        { "type": "select", "id": "kind", "options": [{ "value": "room", "label": "Room" }] }
     ] });
     texts.apply(&mut panel, "ui.search-dock");
-    assert_eq!(panel["body"][0]["label"], "Mezar no");
+    assert_eq!(panel["body"][0]["label"], "Oda no");
     assert_eq!(
-        panel["body"][0]["help"], "A grave's number.",
+        panel["body"][0]["help"], "A room's number.",
         "untranslated: as written"
     );
-    assert_eq!(panel["body"][1]["options"][0]["label"], "Mezar");
-    assert_eq!(panel["body"][1]["options"][0]["value"], "grave");
+    assert_eq!(panel["body"][1]["options"][0]["label"], "Oda");
+    assert_eq!(panel["body"][1]["options"][0]["value"], "room");
     let mut schema =
-        json!({ "layers": [{ "id": "mezar", "fields": [{ "name": "no", "alias": "Grave no" }] }] });
+        json!({ "layers": [{ "id": "oda", "fields": [{ "name": "no", "alias": "Room no" }] }] });
     texts.apply(&mut schema, "schema");
-    assert_eq!(schema["layers"][0]["fields"][0]["alias"], "Mezar no");
+    assert_eq!(schema["layers"][0]["fields"][0]["alias"], "Oda no");
     assert_eq!(
         schema["layers"][0]["fields"][0]["name"], "no",
         "a field's name is its id"
@@ -141,15 +138,15 @@ fn gate_one_says_what_a_translation_left_behind() {
     assert!(said.message.contains("ve 3 tane daha"), "{}", said.message);
 }
 
-/// MEBİS's English translation reaches its texts: none is left behind (docs/adr/8057 §106; its file came first).
+/// Mahal's English translation reaches its texts: none is left behind (docs/adr/8057 §106; its file came first).
 #[test]
-fn mebis_english_translation_has_no_place_without_a_text() {
+fn mahal_english_translation_has_no_place_without_a_text() {
     let manifest: serde_json::Value = serde_json::from_str(include_str!(
-        "../../../../../fixtures/extensions/v1/mebis/manifest.json"
+        "../../../../../fixtures/extensions/v1/mahal/manifest.json"
     ))
     .unwrap();
     let english = Texts::read(include_bytes!(
-        "../../../../../fixtures/extensions/v1/mebis/l10n/en.json"
+        "../../../../../fixtures/extensions/v1/mahal/l10n/en.json"
     ))
     .unwrap();
     let texts = texts_at(&manifest, "");

@@ -690,6 +690,8 @@ fn a_text_inside_is_left_open_unless_asked() {
     b.draft.snap = false;
     b.start("text");
     b.click(-22.0, 0.5);
+    b.confirm(); // the height shown
+    b.confirm(); // the angle shown
     b.run(|s, cx| s.text_typed(Some("Ad"), cx));
     assert!(matches!(b.newest(), Entity::Text(_)), "a text");
     b.start("hatch");
@@ -828,37 +830,11 @@ fn deleting_a_hatchs_boundary_says_its_tie_is_lost() {
     assert!(lost > count, "{said:?}");
 }
 
-/// Usage review G30-36 (docs/adr/9382): a word of a spatial plan legend's name chooses its hatch with its colours (its
-/// fill as Arka plan); Arka plan (P) is the next hatches' background, typed by its name or taken away; the hatch is
-/// written with the legend's families and its background, and the message names the legend.
+/// Arka plan (P) is the next hatches' background, typed by its colour's name or taken away (docs/adr/9382); choosing
+/// a pattern leaves it as it is.
 #[test]
-fn a_plan_legend_s_hatch_comes_with_its_background() {
+fn a_hatch_takes_its_background_and_loses_it() {
     let mut b = bench();
-    assert!(b.type_text("bağlık"));
-    let prompt = b.session.prompt().text();
-    assert!(
-        prompt.contains("Desen (D): Bağlık-bahçelik alan (ÇDP)"),
-        "{prompt}"
-    );
-    assert!(prompt.contains("Arka plan (P): #"), "{prompt}");
-    b.click(-20.0, 1.0);
-    let h = match b.newest() {
-        kentos_commands::Entity::Hatch(h) => h.clone(),
-        other => panic!("{other:?}"),
-    };
-    assert_eq!(
-        h.pattern.name.as_deref(),
-        Some("MPYY_CDP_BAGLIK_BAHCELIK_ALAN")
-    );
-    assert_eq!(h.pattern.kind, HatchPatternType::Pattern);
-    assert!(h.base.look.background.is_some());
-    assert!(
-        b.last_text()
-            .is_some_and(|t| t.starts_with("Bağlık-bahçelik alan (ÇDP) tarama eklendi")),
-        "{:?}",
-        b.last_text()
-    );
-    // Arka plan by its colour's name, then none.
     assert!(b.type_text("P"));
     assert!(b.type_text("yeşil"));
     assert!(b.session.prompt().text().contains("Arka plan (P): Yeşil"));
@@ -869,7 +845,8 @@ fn a_plan_legend_s_hatch_comes_with_its_background() {
     );
     assert!(b.type_text("P"));
     assert!(b.type_text("yok"));
-    // The library's again by its name: no legend chosen.
     assert!(b.type_text("ansi31"));
     assert!(b.session.prompt().text().contains("Arka plan (P): yok"));
+    b.click(-20.0, 1.0);
+    assert_eq!(b.newest().base().look.background, None);
 }

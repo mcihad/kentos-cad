@@ -78,6 +78,7 @@ fn a_displacement_is_typed_or_taken_again_with_enter() {
     assert_eq!(b.session.tool_id(), "select", "a typed displacement leaves");
 
     // Enter at the base point: Yer değiştirme, the last one offered; Enter again takes it.
+    b.selection.set([Slot(1)]);
     b.start("move");
     b.confirm();
     assert_eq!(
@@ -87,6 +88,7 @@ fn a_displacement_is_typed_or_taken_again_with_enter() {
     b.confirm();
     assert!(near(line(&b, 1), [[1.0, -26.5], [17.0, -26.5]]));
     // A polar displacement: 0 is east, 4 m.
+    b.selection.set([Slot(1)]);
     b.start("move");
     assert!(b.type_text("Y"));
     assert!(b.type_text("@4<0"));
@@ -130,6 +132,7 @@ fn a_typed_rise_raises_the_zs_and_says_the_objects_without() {
         ]
     );
     // Enter offers it again, the rise with it.
+    b.selection.set([Slot(1)]);
     b.start("move");
     b.confirm();
     assert_eq!(
@@ -177,6 +180,7 @@ fn single_mode_copies_once_and_stays_for_the_next_run() {
         "select",
         "one copy, then the tool leaves"
     );
+    b.selection.set([Slot(5)]);
     b.start("copy");
     assert!(
         b.session.prompt().text().ends_with("Kip (P): tek]"),
@@ -266,6 +270,7 @@ fn a_drawing_in_grads_turns_by_grads_and_reads_directions_from_east() {
         "a quarter counter-clockwise"
     );
     // Referans typed: the line runs north (100g); the new direction east (0).
+    b.selection.set([Slot(1)]);
     b.start("rotate");
     b.click(-24.0, -12.0);
     assert!(b.type_text("R"));

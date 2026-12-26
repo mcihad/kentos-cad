@@ -10425,7 +10425,7 @@
             "status": "failed",
             "error": {
               "code": "invalid_color",
-              "message": "“kırmızı” bir katman rengi değil; #rrggbb ya da fg, fg-dim, ink, paper yazın.",
+              "message": "“kırmızı” bir katman rengi değil; #rrggbb, aci:1–aci:255 ya da fg, fg-dim, ink, paper yazın.",
               "path": "color"
             }
           },

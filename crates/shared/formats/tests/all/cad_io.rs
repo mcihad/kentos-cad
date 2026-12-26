@@ -158,16 +158,86 @@ fn sortents_reorders_handles_before_emission_and_zero_is_drawn_last() {
     );
     bytes.truncate(bytes.len() - "0\nEOF\n".len());
     bytes.extend_from_slice(b"0\nSECTION\n2\nOBJECTS\n0\nSORTENTSTABLE\n5\nEE\n100\nAcDbSortentsTable\n330\n17\n331\nA\n5\n0\n331\nB\n5\n2\n331\nC\n5\n1\n0\nENDSEC\n0\nEOF\n");
-    let result = dxf::read(&bytes, &Default::default()).expect("draw order");
-    let x: Vec<_> = result
-        .entities
+    let order = |bytes: &[u8]| -> Vec<f64> {
+        let result = dxf::read(bytes, &Default::default()).expect("draw order");
+        result
+            .entities
+            .iter()
+            .map(|e| match e {
+                kentos_contracts::Entity::Point(p) => p.p.x,
+                _ => panic!("point"),
+            })
+            .collect()
+    };
+    assert_eq!(order(&bytes), [30., 20., 10.]);
+    // $SORTENTS says where the table is used while editing; the drawing's order is the table's, whatever its bits are
+    // (docs/adr/9507 §3): 96 has no bit the reader once asked for, 0 has none at all.
+    for bits in ["127", "96", "0"] {
+        let text = String::from_utf8(bytes.clone()).expect("UTF-8").replacen(
+            "9\n$DWGCODEPAGE",
+            &format!("9\n$SORTENTS\n280\n{bits}\n9\n$DWGCODEPAGE"),
+            1,
+        );
+        assert_eq!(order(text.as_bytes()), [30., 20., 10.], "$SORTENTS {bits}");
+    }
+}
+
+/// The LAYER table of a drawing opened as it is (docs/adr/9507 §1, §2): its empty layers stay with their look and
+/// flags, the active layer is $CLAYER's; an import brings only the layers its objects are on.
+#[test]
+fn a_drawing_opened_as_it_is_keeps_its_empty_layers_and_its_active_layer() {
+    let layer = |name: &str, flags: i32, color: i32| {
+        format!("0\nLAYER\n2\n{name}\n70\n{flags}\n62\n{color}\n6\nContinuous\n")
+    };
+    let table = [
+        layer("0", 0, 7),
+        layer("A-WALL", 0, 1),
+        layer("A-DOOR", 4, 2),
+        layer("A-HIDE", 0, -3),
+        layer("A-COLD", 1, 4),
+        // A reference's own: it comes with the reference.
+        layer("PLAN|A-WALL", 16, 5),
+    ]
+    .concat();
+    let text = String::from_utf8(drawing(
+        "AC1021",
+        "UTF-8",
+        "0\nPOINT\n5\nA\n8\nA-WALL\n10\n1\n20\n2\n",
+    ))
+    .expect("UTF-8")
+    .replacen("9\n$DWGCODEPAGE", "9\n$CLAYER\n8\na-door\n9\n$DWGCODEPAGE", 1)
+    .replacen(
+        "0\nSECTION\n2\nENTITIES",
+        &format!("0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n{table}0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES"),
+        1,
+    );
+    let opened = dxf::read(
+        text.as_bytes(),
+        &DxfReadOptions {
+            empty_layers: true,
+            ..Default::default()
+        },
+    )
+    .expect("opens");
+    let seen: Vec<_> = opened
+        .layers
         .iter()
-        .map(|e| match e {
-            kentos_contracts::Entity::Point(p) => p.p.x,
-            _ => panic!("point"),
-        })
+        .map(|l| (l.name.as_str(), l.visible, l.locked, l.frozen == Some(true)))
         .collect();
-    assert_eq!(x, [30., 20., 10.]);
+    assert_eq!(
+        seen,
+        [
+            ("0", true, false, false),
+            ("A-WALL", true, false, false),
+            ("A-DOOR", true, true, false),
+            ("A-HIDE", false, false, false),
+            ("A-COLD", true, false, true),
+        ]
+    );
+    assert_eq!(opened.active_layer.as_deref(), Some("A-DOOR"));
+    let imported = dxf::read(text.as_bytes(), &DxfReadOptions::default()).expect("imports");
+    let names: Vec<_> = imported.layers.iter().map(|l| l.name.as_str()).collect();
+    assert_eq!(names, ["A-WALL"]);
 }
 
 #[test]

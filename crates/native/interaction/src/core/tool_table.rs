@@ -177,7 +177,7 @@ tools! {
     // Mesafe ölç and Alan hesapla: the path tool's other shapes (docs/adr/0067).
     path::MEASURE_ID => Path::new(path::Shape::MeasureLength),
     path::AREA_ID => Path::new(path::Shape::MeasureArea),
-    erase::ID => Erase::new(),
+    erase::ID => Erase::tool(),
     point::ID => Point::new(),
     circle::ID => Circle::new(),
     arc::ID => Arc::new(),
@@ -205,6 +205,14 @@ tools! {
     object::JOIN_ID => ObjectAction::join(),
     object::EXPLODE_ID => ObjectAction::explode(),
     object::READABLE_ID => ObjectAction::readable(),
+    // docs/adr/9508: Grupla and Grubu çöz.
+    crate::selection_command::GROUP_ID => crate::selection_command::SelectionCommand::group(),
+    crate::nested_copy::ID => crate::nested_copy::NestedCopy::default(),
+    crate::text_commands::SCALE_ID => crate::text_commands::TextCommand::scale(),
+    crate::text_commands::JUSTIFY_ID => crate::text_commands::TextCommand::justify(),
+    crate::pick_for_host::TEXT_EDIT_ID => crate::pick_for_host::PickForHost::words(),
+    crate::pick_for_host::ADD_SELECTED_ID => crate::pick_for_host::PickForHost::like(),
+    crate::selection_command::UNGROUP_ID => crate::selection_command::SelectionCommand::ungroup(),
     lengthen::ID => Lengthen::new(),
     vertex::ID => Vertex::new(),
     navigate::PAN_ID => Pan::new(),
@@ -310,13 +318,18 @@ tools! {
     layer_tools::OFF_ID => layer_tools::LayerTool::off(),
     layer_tools::ISOLATE_ID => layer_tools::LayerTool::isolate(),
     layer_tools::LOCK_ID => layer_tools::LayerTool::lock(),
+    layer_tools::UNLOCK_ID => layer_tools::LayerTool::unlock(),
     layer_tools::ACTIVE_ID => layer_tools::LayerTool::make_active(),
     layer_tools::FREEZE_ID => layer_tools::LayerTool::freeze(),
+    layer_tools::DELETE_ID => layer_tools::LayerTool::delete(),
+    // docs/adr/9507 §13: Katmana göre yap.
+    crate::by_layer::ID => crate::by_layer::ByLayer::tool(),
     // Bilgi (docs/adr/0225 §5): an object's card.
     crate::identify::ID => crate::identify::IdentifyTool::default(),
     // docs/adr/0177 §2: Katmanı eşle and Katmana kopyala.
     layer_move::MATCH_ID => layer_move::LayerMove::layer_match(),
     layer_move::COPY_ID => layer_move::LayerMove::copy_to_layer(),
+    layer_move::CURRENT_ID => layer_move::LayerMove::to_current(),
     // docs/adr/0191: Paralel kaydır.
     crate::edge_shift::ID => crate::edge_shift::EdgeShift::new(),
     // docs/adr/0249 §3: Yeniden bağla.

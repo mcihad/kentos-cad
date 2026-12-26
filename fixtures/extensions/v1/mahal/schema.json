@@ -1,0 +1,27 @@
+{
+  "format": "kentos.layerSchema",
+  "version": 1,
+  "group": { "id": "mahal", "name": "Mahal" },
+  "domains": [
+    { "id": "oda_durumu", "name": "Oda durumu", "kind": "text",
+      "values": [ { "code": "BOS", "label": "Boş" }, { "code": "DOLU", "label": "Dolu" }, { "code": "AYRILMIS", "label": "Ayrılmış" } ] }
+  ],
+  "layers": [
+    { "name": "kat_siniri", "title": "Kat sınırı", "geometry": "area",
+      "fields": [ { "name": "kat_no", "kind": "text", "required": true } ] },
+    { "name": "bagimsiz_bolum", "title": "Bağımsız bölüm", "geometry": "area",
+      "fields": [ { "name": "kat_no", "kind": "text" }, { "name": "bolum_no", "kind": "text" } ] },
+    { "name": "oda", "title": "Oda", "geometry": "area",
+      "fields": [
+        { "name": "oda_no", "kind": "text", "required": true },
+        { "name": "kat_no", "kind": "text" },
+        { "name": "durum", "kind": "text", "domain": "oda_durumu" }
+      ] },
+    { "name": "teslim_kaydi", "title": "Teslim kaydı",
+      "fields": [
+        { "name": "oda_id", "kind": "text", "required": true },
+        { "name": "teslim_alan", "kind": "text" },
+        { "name": "teslim_tarihi", "kind": "date" }
+      ] }
+  ]
+}

@@ -37,7 +37,9 @@ pub fn rounded_weight(mm: f64) -> f64 {
 }
 mod template;
 pub(super) use template::FIRST_FREE;
+mod viewport_layers;
 mod views;
+pub(in crate::dxf) use layers::valid_name;
 
 pub use input::{WriteInput, input_from_json};
 
@@ -279,6 +281,8 @@ struct Header<'a> {
     upright_linetypes: bool,
     /// $XCLIPFRAME, when an insert is clipped (docs/adr/9503).
     clip_frame: Option<ClipFrame>,
+    /// $CLAYER: the active layer's name in the file (docs/adr/9507 §2).
+    clayer: &'a str,
 }
 
 fn header(out: &mut Out, h: &Header) {
@@ -330,7 +334,7 @@ fn header(out: &mut Out, h: &Header) {
     var(out, "$TEXTSTYLE");
     out.str(7, "Standard");
     var(out, "$CLAYER");
-    out.str(8, "0");
+    out.str(8, h.clayer);
     var(out, "$CELTYPE");
     out.str(6, "ByLayer");
     var(out, "$CECOLOR");
@@ -481,6 +485,8 @@ fn write_all(
     let papers = layouts::allocate(&input.layouts, &mut handles);
     // The associative hatches and their sources take their handles first (docs/adr/0333 §3).
     let ties = hatch_ties::ties_of(input, &mut handles);
+    // The model's objects' handles, taken down as they are written, for the groups naming them (docs/adr/9508 §5).
+    let mut written: HashMap<u32, Vec<u64>> = HashMap::new();
     let mut layers = Layers::new(&input.layers, &mut report);
     places.names.extend(input.layers.iter().filter_map(|l| {
         Some(Named {
@@ -509,6 +515,17 @@ fn write_all(
     } else {
         "0".to_owned()
     };
+    // A viewport names the layers it freezes by their handles: known before the viewports are written (docs/adr/9507 §8).
+    if input
+        .layouts
+        .iter()
+        .flat_map(|p| &p.viewports)
+        .any(|v| !v.layers.is_empty())
+    {
+        layers.number(&mut handles);
+    }
+    // Each viewport's own layer looks with the viewport's handle.
+    let mut overrides: Vec<(u64, &kentos_contracts::CadViewportLayer)> = Vec::new();
     let mut body = Out::default();
     // The blocks (the drawing's and the dimensions' own) and their block records.
     let mut blocks = Out::default();
@@ -588,6 +605,7 @@ fn write_all(
                 pen: entities::Pen::default(),
                 forms: Default::default(),
                 ties: &ties,
+                written: &mut written,
                 wholes: &no_wholes,
                 pictures: &input.pictures,
                 attached: &mut attached,
@@ -664,6 +682,7 @@ fn write_all(
             pen: entities::Pen::default(),
             forms: input.annotations,
             ties: &ties,
+            written: &mut written,
             wholes: &wholes,
             pictures: &input.pictures,
             attached: &mut attached,
@@ -726,6 +745,7 @@ fn write_all(
                 pen: entities::Pen::default(),
                 forms: input.annotations,
                 ties: &ties,
+                written: &mut written,
                 wholes: &no_wholes,
                 pictures: &input.pictures,
                 attached: &mut attached,
@@ -756,6 +776,7 @@ fn write_all(
             view_center: Vec2 { x: 0., y: 0. },
             view_height: paper.data.height_mm / 1000.,
             twist: 0.,
+            layers: Vec::new(),
         };
         layouts::viewport(
             &mut paper_body,
@@ -765,9 +786,11 @@ fn write_all(
             1,
             unit.per_metre(),
             (&viewport_plot, &viewport_no_plot),
+            &[],
         );
         for (id, view) in paper.data.viewports.iter().enumerate() {
-            layouts::viewport(
+            let frozen = layers.frozen_in(view);
+            let own = layouts::viewport(
                 &mut paper_body,
                 &mut handles,
                 paper,
@@ -775,10 +798,18 @@ fn write_all(
                 id + 2,
                 unit.per_metre(),
                 (&viewport_plot, &viewport_no_plot),
+                &frozen,
             );
+            for l in &view.layers {
+                if let (Some(t), None) = (l.line_type, &l.line_pattern) {
+                    entities::ltype_handle(&mut ltypes, &mut handles, t);
+                }
+                overrides.push((own, l));
+            }
         }
     }
 
+    let overridden = layers.dictionaries(&overrides, &mut handles);
     let mut tables = Out::default();
     tables.section("TABLES");
     let (centre, height) = view(extent.as_ref());
@@ -800,7 +831,7 @@ fn write_all(
         &input.text_styles,
         &mut report,
     );
-    layers.layer_table(&mut tables, &mut handles);
+    layers.layer_table(&mut tables, &mut handles, &overridden);
     // A style's paper mm in drawing units (docs/adr/0183 §7).
     let length = |mm: f64| mm / 1000.0 * paper;
     let mut shape_files = BTreeMap::new();
@@ -843,6 +874,14 @@ fn write_all(
     // Which applications have data in the file beside KentOS's: registered only then (docs/adr/9503 the links).
     let apps: Vec<(u64, &str)> = [
         (backgrounds, super::xdata::HATCH_BACKGROUND_APP),
+        (
+            layers.list.iter().any(|l| l.transparency.is_some()),
+            super::layer_data::TRANSPARENCY,
+        ),
+        (
+            layers.list.iter().any(|l| l.description.is_some()),
+            super::layer_data::DESCRIPTION,
+        ),
         (attached.links(), super::links::APP),
     ]
     .into_iter()
@@ -892,7 +931,24 @@ fn write_all(
         );
     }
     let classes = attached.classes();
-    let (attached_entries, attached) = attached.finish(template::ROOT, unit);
+    let (attached_entries, mut attached) = attached.finish(template::ROOT, unit);
+    viewport_layers::write(
+        &mut attached,
+        &mut handles,
+        &layers,
+        &overridden,
+        &overrides,
+    );
+
+    let by_id: HashMap<kentos_contracts::EntityId, Vec<u64>> = if input.groups.is_empty() {
+        HashMap::new()
+    } else {
+        written
+            .into_iter()
+            .filter_map(|(id, handles)| Some((*input.uids.get(&id)?, handles)))
+            .collect()
+    };
+    let groups = super::groups::write(&input.groups, &by_id, &mut || handles.take());
 
     // The header is written last: it holds the next free handle.
     let mut out = Out::default();
@@ -914,6 +970,11 @@ fn write_all(
                         .is_some_and(|s| s.place.upright && layers::shape_number(s).is_some())
             }),
             clip_frame,
+            clayer: input
+                .active_layer
+                .as_deref()
+                .and_then(|id| layers.name_of(id))
+                .unwrap_or("0"),
         },
     );
     template::classes(&mut out, &classes);
@@ -940,6 +1001,7 @@ fn write_all(
         own.as_ref()
             .map(|(dictionary, objects)| (*dictionary, objects.as_str())),
         (&attached_entries, &attached.s),
+        (&groups.0, &groups.1),
     );
     out.str(0, "EOF");
     (out.s.into_bytes(), report.export())

@@ -55,91 +55,6 @@ fn text(layer: &str, x: f64, y: f64, s: &str) -> Entity {
     })
 }
 
-/// Every legend mark a code stands for is a symbol of KentOS's system library, an area symbol of the uygulama
-/// imar planı with a centroid mark (docs/adr/9218); a trade area's level is read by its mark.
-#[test]
-fn the_legend_marks_are_the_system_librarys_area_symbols() {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../native/style/assets/system-library.kstil");
-    let library: serde_json::Value =
-        serde_json::from_str(&std::fs::read_to_string(path).expect("the library")).expect("json");
-    let items = library["items"].as_array().expect("items");
-    let mut found = 0;
-    for n in 0..=200 {
-        let code = format!("S{n}");
-        let Some((id, read)) = legend_mark(&code) else {
-            continue;
-        };
-        found += 1;
-        let item = items
-            .iter()
-            .find(|i| i["id"] == id)
-            .unwrap_or_else(|| panic!("{code}: {id} is not in the library"));
-        let layers = item["symbol"]["layers"].as_array().expect("layers");
-        assert_eq!(item["symbol"]["type"], "fill", "{code}");
-        assert!(
-            layers.iter().any(|l| l["type"] == "centroidMarker"),
-            "{code}: {id} has a centroid mark"
-        );
-        if let Some((key, _)) = read {
-            assert!(
-                item.to_string().contains(&format!("[{key}]")),
-                "{code}: its mark reads {key}"
-            );
-        }
-    }
-    assert_eq!(found, 47);
-    // The overlays' area and line symbols, by their numbers in the writing program's library (docs/adr/9219).
-    let kind = |id: &str| {
-        items
-            .iter()
-            .find(|i| i["id"] == id)
-            .map(|i| i["symbol"]["type"].as_str().unwrap_or("").to_owned())
-    };
-    let (mut areas, mut lines) = (0, 0);
-    for n in 0..=255u8 {
-        if let Some(id) = overlay_area(n) {
-            areas += 1;
-            assert_eq!(kind(id).as_deref(), Some("fill"), "{n}: {id}");
-            assert!(
-                legend_mark(&format!("S{n}")).is_none(),
-                "{n}: an overlay's number is no plan area's mark"
-            );
-        }
-        if let Some(id) = overlay_area_of_line(n) {
-            areas += 1;
-            assert_eq!(kind(id).as_deref(), Some("fill"), "{n}: {id}");
-            assert!(
-                overlay_line(n).is_none(),
-                "{n}: a line type is an area's or a line's, not both"
-            );
-        }
-        if let Some(id) = overlay_line(n) {
-            lines += 1;
-            assert_eq!(kind(id).as_deref(), Some("line"), "{n}: {id}");
-        }
-    }
-    assert_eq!((areas, lines), (13, 11));
-    assert_eq!(
-        legend_mark("S6"),
-        Some(("mpyy.uip.calisma.ticaret-alani", Some(("Kademe", "1"))))
-    );
-    assert_eq!(
-        legend_mark("S75"),
-        Some(("mpyy.uip.egitim.anaokulu-alani", None))
-    );
-    assert_eq!(
-        legend_mark("S101"),
-        None,
-        "the writing program draws a park's mark empty"
-    );
-    assert_eq!(
-        legend_mark("S180"),
-        None,
-        "a private institution's Ö mark has no row in the legend"
-    );
-}
-
 #[test]
 fn a_parcels_number_is_the_part_after_its_block() {
     assert_eq!(parcel_number("1588/10"), Some("10"));
@@ -403,6 +318,7 @@ fn heights_come_from_the_vertices_the_file_gave_and_from_nothing_else() {
     assert_eq!((zs(8), zs(9), zs(10)), (None, None, None));
     // The heights are counted where every import says it: as a fact of the file.
     let mut result = ImportResult {
+        active_layer: None,
         layouts: Vec::new(),
         source_handles: Vec::new(),
         line_type_scale: None,
@@ -418,6 +334,7 @@ fn heights_come_from_the_vertices_the_file_gave_and_from_nothing_else() {
         text_styles: Vec::new(),
         dimension_styles: Vec::new(),
         table_styles: Vec::new(),
+        groups: Vec::new(),
         unit: None,
     };
     kentos_formats::import::summarise(&mut result);

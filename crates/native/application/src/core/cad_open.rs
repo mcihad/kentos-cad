@@ -206,6 +206,7 @@ fn read_by(
         // scale) comes approximated and said in the open's notes. Refusing it kept a real 8 MB drawing of 197 858
         // objects closed (12 November 2026); İçe aktar keeps its own choice (`allowPolylineLoss`).
         allow_polyline_loss: true,
+        empty_layers: true,
         ..Default::default()
     };
     // A DWG is decoded once for both reads below (its unit, then at its scale): the second decoding of a 32 MB DWG
@@ -411,17 +412,18 @@ fn read_by(
                             fields: l.fields.clone(),
                             plot: l.plot,
                             frozen: l.frozen,
+                            viewport_frozen: l.viewport_frozen,
+                            description: l.description.clone(),
                         }
                     },
                 )
             })
             .collect(),
     };
-    let result_zero = result
-        .layers
-        .iter()
-        .find(|l| l.name == "0")
-        .map(|l| (l.locked, l.plot, l.frozen));
+    let result_zero = result.layers.iter().find(|l| l.name == "0").map(|l| {
+        let new = (l.viewport_frozen, l.description.clone());
+        (l.locked, l.plot, l.frozen, new)
+    });
     let report = result.report;
     // The drawing is written in its own unit again: a file in another one (a kilometre's) is not.
     let same_unit = result
@@ -439,6 +441,7 @@ fn read_by(
         line_type_scale: result.line_type_scale,
         attribute_display: result.attribute_display,
         table: result.table_styles,
+        groups: result.groups,
         cad_source: Some(crate::cad_layouts::Source {
             file: path
                 .file_name()
@@ -452,10 +455,23 @@ fn read_by(
         import_apply::apply_styled_import(&mut doc, result.entities, result.blocks, styles, &plan)?;
     // Opening is the baseline, not an import the user can accidentally undo away.
     let mut snapshot = doc.to_snapshot_v2();
+    // The file's active layer (docs/adr/9507 §2); a frozen one is no place to draw on, `0` is.
+    if let Some((_, id)) = result
+        .active_layer
+        .as_ref()
+        .and_then(|name| applied.targets.iter().find(|(source, _)| source == name))
+        && !doc.layers().is_frozen(id)
+    {
+        snapshot.active_layer.clone_from(id);
+    }
     if let Some(zero) = result_zero {
         snapshot.layers[0].locked = zero.0;
         snapshot.layers[0].plot = zero.1;
         snapshot.layers[0].frozen = zero.2;
+        (
+            snapshot.layers[0].viewport_frozen,
+            snapshot.layers[0].description,
+        ) = zero.3;
     }
     let mut document = Document::from_snapshot_v2(snapshot)?;
     document.mark_unsaved();
@@ -598,7 +614,11 @@ fn source_style(l: &kentos_commands::ImportLayer) -> LayerStyle {
     LayerStyle {
         color: l.color.clone(),
         line_type: l.line_type,
-        line_weight: l.line_weight.unwrap_or(0.25),
+        line_weight: l
+            .line_weight
+            .unwrap_or(kentos_commands::line_weights::DEFAULT_LINE_WEIGHT),
+        line_weight_default: l.line_weight.is_none(),
+        transparency: l.transparency,
         line_pattern: l.line_pattern.clone(),
         ..kentos_domain::default_style()
     }

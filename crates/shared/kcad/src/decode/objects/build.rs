@@ -48,6 +48,10 @@ pub(super) fn build(
             return Err(r.fail(Code::BadValue, &problem));
         }
     }
+    // The default weight is the default's value (docs/adr/9507 §5).
+    if look.line_weight_default && !kentos_contracts::default_weight(&look, f.line_weight) {
+        return Err(r.fail(Code::BadValue, "varsayılan kalınlık 0,25 mm yazılır"));
+    }
     // Only a hatch has a background, `#RRGGBB` in capitals (docs/adr/9382).
     if look.background.is_some() {
         let name = KINDS

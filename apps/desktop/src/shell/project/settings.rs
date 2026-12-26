@@ -1117,7 +1117,7 @@ impl App {
         self.selection.set(named);
         self.say(
             kentos_interaction::Level::Info,
-            format!("Katı anan {n} nesne seçildi: Öznitelikler › Kat'tan onlara başka kat verin, sonra katı kaldırın."),
+            format!("Katı anan {n} nesne seçildi: Özellikler › Kat'tan onlara başka kat verin, sonra katı kaldırın."),
         );
     }
 }

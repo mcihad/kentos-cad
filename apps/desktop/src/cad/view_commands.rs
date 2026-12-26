@@ -10,13 +10,14 @@ use kentos_ui::widget::docking::Side;
 use crate::app::{App, Message, Panel};
 
 /// The web command ids this module runs.
-pub const COMMANDS: [&str; 6] = [
+pub const COMMANDS: [&str; 7] = [
     "view.rightPanel",
     "view.assistant",
     "view.properties",
     "view.layers",
     "view.fullscreen",
     "view.commandSearch",
+    "view.regen",
 ];
 /// Their rows: this file's dispatcher takes each (command_rows.rs).
 pub(crate) static ROWS: [crate::command_rows::CommandRow; COMMANDS.len()] =
@@ -48,6 +49,9 @@ impl App {
             "view.fullscreen" => return self.toggle_fullscreen(),
             // Komut ara in the tab row takes the keyboard (ribbon_search.rs).
             "view.commandSearch" => return self.search_focus(),
+            // The drawing area is drawn anew after every change: the name a CAD user types by habit says so.
+            "view.regen" => self
+                .output("Çizim her değişiklikte kendiliğinden yeniden çizilir; ekran günceldir."),
             _ => self.no_handler(id),
         }
         Task::none()

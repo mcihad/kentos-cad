@@ -5,6 +5,7 @@ use super::{
     lexer::{Lexer, Pair},
     strings::Decoder,
     trace::{Part, Trace},
+    viewport_layers::ViewportLayers,
 };
 use crate::{
     num::{parse_int, parse_real},
@@ -59,6 +60,7 @@ pub(super) fn read(
     let mut owners = HashMap::new();
     let mut viewports = Vec::new();
     let mut plot_layers = HashMap::new();
+    let mut in_viewports = ViewportLayers::default();
     let mut seen = 0u32;
     while let Some(p) = lex.next()? {
         if p.code != 0 {
@@ -69,6 +71,7 @@ pub(super) fn read(
             return Err(STOPPED.into());
         }
         let groups = lex.until_zero()?;
+        in_viewports.take(p.text(), &groups, dec);
         if p.text() == "LAYER" {
             plot_layers.insert(
                 text(&groups, 2, dec).to_uppercase(),
@@ -360,16 +363,8 @@ pub(super) fn read(
             },
             view_height,
             twist,
+            layers: in_viewports.of(&groups, lib),
         });
-        if groups.iter().any(|p| p.code == 331) {
-            report.decide(
-                Paper,
-                "paper_viewport_frozen_layers_dropped",
-                "VIEWPORT",
-                "görünümde dondurulmuş katmanlar bu CAD köprüsünde aktarılmadı",
-                line,
-            );
-        }
     }
     for (name, items) in &mut objects {
         items.retain(|p| {

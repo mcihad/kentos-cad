@@ -5,11 +5,8 @@
 //! (northing 4 448 000, easting 421 000), and a file's northing is the app's
 //! y, its easting the app's x.
 
-use kentos_contracts::{CrsSource, Entity, ImportResult, NczReadOptions, SymbolSizeUnit};
+use kentos_contracts::{CrsSource, Entity, ImportResult, NczReadOptions, TextAlign, TextEntity};
 use kentos_formats::watch::{Quiet, STOPPED, Steps};
-
-/// A zoning sign as read back: its symbol, where it is from the sheet's corner, its size and its values.
-type Sign<'a> = (&'a str, (f64, f64), f64, Vec<(&'a str, &'a str)>);
 
 const N0: f64 = 4_448_000.0;
 const E0: f64 = 421_000.0;
@@ -287,147 +284,82 @@ fn version_8_smart_objects_become_their_symbols_on_the_layers_drawn_on_top() {
     assert_eq!(
         layers(&r),
         [
-            ("SM_YERLESIM", "#C80000", 3),
-            ("SM_YAPILASMA", "#0000C8", 4),
-            ("SM_YOL", "#007800", 3),
+            ("SM_YERLESIM", "#C80000", 16),
+            ("SM_YAPILASMA", "#0000C8", 10),
+            ("SM_YOL", "#007800", 9),
             ("SM_NOT", "#505050", 5),
             ("SM_FONKADI", "#780078", 1),
         ]
     );
     let (n, e) = (N0 + 1000.0, E0 + 1000.0);
-    // The settlements and constructions are zoning signs (docs/adr/9379): the system library's MPYY signs on points,
-    // their values the zoning profile's fields, as large as the NCZ draws them (a circle 2 × 10 m × the size 0.5, a
-    // line of text 0.5 × 10 m × the size 0.25). The first settlement's rear yard said empty (chkArkaIsNull) is not one
-    // of its values; its order is the profile's code (AYRIK A).
-    let signs: Vec<Sign> = r
-        .entities
+    // The first settlement: its circle, 10 × its size, and its values; the rear yard
+    // said empty (chkArkaIsNull) is not one of them.
+    let Entity::Circle(c) = &r.entities[0] else {
+        panic!("{:?}", r.entities[0])
+    };
+    assert_eq!((c.c.x, c.c.y, c.r), (e, n, 5.0));
+    let values: Vec<(&str, &str)> = c
+        .base
+        .attrs
         .iter()
-        .take(7)
-        .map(|x| {
-            let Entity::Point(p) = x else { panic!("{x:?}") };
-            let place = p.base.look.symbol_place.expect("its own size");
-            assert_eq!((place.unit, place.angle), (SymbolSizeUnit::World, 0.0));
-            let values = p
-                .base
-                .attrs
-                .iter()
-                .filter(|(k, _)| k.as_str() != "Akıllı nesne")
-                .map(|(k, v)| (k.as_str(), v.as_str()))
-                .collect();
-            (
-                p.base
-                    .symbol
-                    .as_deref()
-                    .expect("a sign")
-                    .trim_start_matches("mpyy.uip.yapi-duzeni."),
-                (p.p.x - e, p.p.y - n),
-                place.size,
-                values,
-            )
-        })
+        .map(|(k, v)| (k.as_str(), v.as_str()))
         .collect();
     assert_eq!(
-        signs,
+        values,
         [
-            (
-                "kat-adedi",
-                (0.0, 0.0),
-                10.0,
-                vec![
-                    ("KatAdedi", "3"),
-                    ("Nizam", "A"),
-                    ("OnCekme", "5"),
-                    ("YanCekme", "3")
-                ]
-            ),
-            (
-                "kat-adedi",
-                (30.0, 0.0),
-                10.0,
-                vec![("KatAdedi", "4"), ("Nizam", "BL")]
-            ),
-            (
-                "kat-adedi",
-                (60.0, 0.0),
-                10.0,
-                vec![
-                    ("ArkaCekme", "4"),
-                    ("KatAdedi", "2"),
-                    ("Nizam", "B"),
-                    ("OnCekme", "5"),
-                    ("YanCekme", "3")
-                ]
-            ),
-            // TAKS over KAKS: one TAKS/KAKS sign on the object's point, at its places (docs/adr/9399).
-            (
-                "taks-kaks",
-                (0.0, -30.0),
-                10.0,
-                vec![("KAKS", "0.90"), ("TAKS", "0.30")]
-            ),
-            // The least ratios go with it as the profile's EnAzTAKS and EnAzKAKS (docs/adr/9384).
-            (
-                "taks-kaks",
-                (30.0, -30.0),
-                10.0,
-                vec![
-                    ("EnAzKAKS", "0.65"),
-                    ("EnAzTAKS", "0.30"),
-                    ("KAKS", "0.90"),
-                    ("TAKS", "0.40")
-                ]
-            ),
-            // Emsal (E = KAKS) over Yençok, whose unit is metres, the two lines centred on the object's point.
-            ("emsal", (60.0, -28.125), 2.5, vec![("KAKS", "1.50")]),
-            (
-                "bina-yuksekligi",
-                (60.0, -31.875),
-                2.5,
-                vec![("Hmax", "12.50")]
-            ),
+            ("Akıllı nesne", "Yerleşim"),
+            ("Kat", "3"),
+            ("Nizam", "AYRIK"),
+            ("Yan bahçe", "3"),
+            ("Ön bahçe", "5")
         ]
     );
-    assert_eq!(attr(&r.entities[0], "Akıllı nesne"), Some("Yerleşim"));
-    // The first road is a road width sign (docs/adr/9384): its width the profile's Genislik, as large as the NCZ writes
-    // its whole metres (0.55 × 10 m × its size, a float32 in the file: 1.275 as written).
+    // The first road's circle: its size is a float32 in the file (1.275 as written).
     let road = r
         .entities
         .iter()
         .find(|x| attr(x, "Akıllı nesne") == Some("Yol"))
         .expect("a road");
-    let Entity::Point(road) = road else {
+    let Entity::Circle(road) = road else {
         panic!("{road:?}")
     };
-    assert_eq!((road.p.x, road.p.y), (e, n - 60.0));
     assert_eq!(
-        road.base.symbol.as_deref(),
-        Some("genel.nokta.imar.yol-genisligi")
+        (road.c.x, road.c.y, road.r),
+        (e, n - 60.0, 10.0 * f64::from(1.275f32))
     );
     assert_eq!(
-        road.base.attrs.get("Genislik").map(String::as_str),
+        road.base.attrs.get("Genişlik").map(String::as_str),
         Some("17")
     );
-    assert_eq!(
-        road.base.look.symbol_place.map(|p| p.size),
-        Some(0.55 * 10.0 * f64::from(1.275f32))
-    );
-    // A function's name is a function name sign, its name the use as written.
+    // A function's name is a text, its value an attribute.
     let name = r
         .entities
         .iter()
         .find(|x| x.base().layer_id == "SM_FONKADI")
         .expect("the name");
-    let Entity::Point(name) = name else {
+    let Entity::Text(t) = name else {
         panic!("{name:?}")
     };
-    assert_eq!(
-        name.base.attrs.get("Kullanim").map(String::as_str),
-        Some("TEKNOLOJİ GELİŞTİRME BÖLGESİ")
+    assert_eq!(t.text, "TEKNOLOJİ GELİŞTİRME BÖLGESİ");
+    // A symbol's text stands on its anchor with the anchor's alignment (docs/adr/0145 §7):
+    // the function's name from the middle of its left, a settlement's values centred;
+    // nothing is placed by a guess of its width.
+    assert_eq!(t.align, Some(TextAlign::MiddleLeft));
+    let settled: Vec<&TextEntity> = r
+        .entities
+        .iter()
+        .filter_map(|x| match x {
+            Entity::Text(t) if t.base.layer_id == "SM_YERLESIM" => Some(t),
+            _ => None,
+        })
+        .collect();
+    assert!(
+        settled
+            .iter()
+            .any(|t| t.align == Some(TextAlign::MiddleCenter)),
+        "{settled:?}"
     );
-    assert_eq!(
-        name.base.symbol.as_deref(),
-        Some("genel.nokta.imar.fonksiyon-adi")
-    );
+    assert!(settled.iter().all(|t| t.align.is_some()), "{settled:?}");
     assert!(
         r.report
             .notes

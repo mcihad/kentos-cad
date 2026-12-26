@@ -34,6 +34,7 @@ use iced::widget::text::{Fragment, IntoFragment};
 use iced::widget::{container, scrollable};
 use iced::{Center, Color, Element, Fill, Length, Padding, Point, Theme};
 
+use crate::icon::Icon;
 use crate::label;
 use crate::style;
 use crate::theme::{Tokens, metrics, typography};
@@ -76,6 +77,7 @@ impl SortOrder {
 /// Tablo sütunu.
 pub struct Column<'a, Message> {
     title: Fragment<'a>,
+    icon: Option<Icon>,
     width: Length,
     align: Horizontal,
     sort: Option<(Option<SortOrder>, Message)>,
@@ -87,6 +89,7 @@ impl<'a, Message> Column<'a, Message> {
     pub fn new(title: impl IntoFragment<'a>) -> Self {
         Self {
             title: title.into_fragment(),
+            icon: None,
             width: Length::Shrink,
             align: Horizontal::Left,
             sort: None,
@@ -105,6 +108,14 @@ impl<'a, Message> Column<'a, Message> {
     /// Sayısal sütunlar için sağa hizalama.
     pub fn align_right(mut self) -> Self {
         self.align = Horizontal::Right;
+        self
+    }
+
+    /// A column of icons headed by one, centred: the title is read in its tip. Sorted, the icon takes the accent in the arrow's
+    /// place.
+    pub fn icon(mut self, icon: Icon) -> Self {
+        self.icon = Some(icon);
+        self.align = Horizontal::Center;
         self
     }
 
@@ -197,6 +208,7 @@ pub struct Table<'a, Message> {
     horizontal: bool,
     min_width: f32,
     grid: bool,
+    head_menu: Option<MenuBuilder<'a, Message>>,
 }
 
 struct Lazy<'a, Message> {
@@ -217,6 +229,7 @@ impl<'a, Message: Clone + 'a> Table<'a, Message> {
             horizontal: false,
             min_width: 0.0,
             grid: false,
+            head_menu: None,
         }
     }
 
@@ -295,6 +308,12 @@ impl<'a, Message: Clone + 'a> Table<'a, Message> {
     /// tablolar içindir (Öznitelik tablosu, Noktalar).
     pub fn grid(mut self) -> Self {
         self.grid = true;
+        self
+    }
+
+    /// The menu a right press on the head opens (the columns to show, for one).
+    pub fn head_menu(mut self, menu: impl Fn(Point) -> Menu<Message> + 'a) -> Self {
+        self.head_menu = Some(Box::new(menu));
         self
     }
 
@@ -464,6 +483,10 @@ impl<'a, Message: Clone + 'a> From<Table<'a, Message>> for Element<'a, Message> 
         let grid = table.grid;
 
         let header = header(table.columns, &layout);
+        let header = match table.head_menu {
+            Some(menu) => ContextMenu::new(header, menu).into(),
+            None => header,
+        };
         let empty = match &table.lazy {
             Some(lazy) => lazy.count == 0,
             None => table.rows.is_empty(),

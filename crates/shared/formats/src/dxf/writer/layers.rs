@@ -11,15 +11,14 @@ use std::collections::{HashMap, HashSet};
 use kentos_contracts::{DxfWriteLayer, LineType};
 
 use super::super::aci::{self, DxfColor};
+use super::super::layer_data;
 use super::super::xdata::{self, Meta};
 use super::Out;
 use super::template::{self, LAYER_TABLE, LAYER_ZERO, LTYPE_TABLE, MATERIAL, PLOT_STYLE};
 use crate::report::Report;
 
 /// Characters DXF refuses in a symbol name.
-pub(super) const REFUSED: &[char] = &[
-    '<', '>', '/', '\\', '"', ':', ';', '?', '*', '|', '=', '`', '\'',
-];
+pub(super) use kentos_contracts::layer_name::REFUSED;
 
 /// A dashed line type: DXF name, description and pattern in paper millimetres
 /// (positive dash, negative gap, zero a dot).
@@ -195,7 +194,7 @@ pub(super) fn line_weight(mm: f64) -> (i64, bool) {
 }
 
 /// A name DXF accepts: refused and control characters as "_", no outer spaces, at most 255 characters.
-pub(super) fn valid_name(name: &str) -> String {
+pub(in crate::dxf) fn valid_name(name: &str) -> String {
     let s: String = name
         .trim()
         .chars()
@@ -234,6 +233,12 @@ pub(super) struct Layer {
     pub plot: bool,
     /// Frozen (70 bit 1; docs/adr/0311 §1).
     pub frozen: bool,
+    /// Frozen in new viewports (70 bit 2), its transparency and description (docs/adr/9507 §7).
+    pub viewport_frozen: bool,
+    pub transparency: Option<f64>,
+    pub description: Option<String>,
+    /// The exact weight when its 370 rounds it (kept in KENTOS data).
+    pub app_weight: Option<f64>,
 }
 
 pub(super) struct Layers {
@@ -241,6 +246,10 @@ pub(super) struct Layers {
     by_id: HashMap<String, usize>,
     /// The layer written as DXF layer "0", if the drawing has one of that name.
     zero: Option<usize>,
+    /// The records' handles, given before the table when a viewport names a layer (docs/adr/9507 §8).
+    numbers: Vec<u64>,
+    /// The LTYPE records' handles by their names (`key`), once the table is written.
+    pub ltypes: HashMap<String, u64>,
 }
 
 impl Layers {
@@ -321,7 +330,11 @@ impl Layers {
             if let Some(n) = note {
                 report.note("Katman rengi", &format!("“{name}”: {n}"), 0);
             }
-            let (weight, moved) = line_weight(l.line_weight);
+            let (weight, moved) = if l.line_weight_default {
+                (-3, false)
+            } else {
+                line_weight(l.line_weight)
+            };
             if moved {
                 report.note(
                     "Çizgi kalınlığı",
@@ -345,9 +358,74 @@ impl Layers {
                 weight,
                 plot: l.plot != Some(false),
                 frozen: l.frozen == Some(true),
+                viewport_frozen: l.viewport_frozen == Some(true),
+                transparency: l.transparency.filter(|t| *t > 0.0),
+                description: l.description.clone(),
+                app_weight: moved.then_some(l.line_weight),
             });
         }
-        Layers { list, by_id, zero }
+        Layers {
+            list,
+            by_id,
+            zero,
+            numbers: Vec::new(),
+            ltypes: HashMap::new(),
+        }
+    }
+
+    /// Gives every layer its record's handle now.
+    pub fn number(&mut self, handles: &mut super::Handles) {
+        self.numbers = (0..self.list.len())
+            .map(|i| {
+                if Some(i) == self.zero {
+                    LAYER_ZERO
+                } else {
+                    handles.take()
+                }
+            })
+            .collect();
+    }
+
+    /// The handles of the layers a viewport freezes, in the table's order, each once.
+    pub fn frozen_in(&self, view: &kentos_contracts::CadViewport) -> Vec<u64> {
+        let mut at: Vec<usize> = view
+            .layers
+            .iter()
+            .filter(|l| l.frozen)
+            .filter_map(|l| self.by_id.get(&l.layer).copied())
+            .collect();
+        at.sort_unstable();
+        at.dedup();
+        at.iter()
+            .filter_map(|i| self.numbers.get(*i).copied())
+            .collect()
+    }
+
+    /// The layers with a look of their own in some viewport: each its place in the list and the handle of the
+    /// dictionary that keeps it.
+    pub fn dictionaries(
+        &self,
+        overrides: &[(u64, &kentos_contracts::CadViewportLayer)],
+        handles: &mut super::Handles,
+    ) -> Vec<(usize, u64)> {
+        let mut at: Vec<usize> = overrides
+            .iter()
+            .filter(|(_, o)| super::viewport_layers::has_look(o))
+            .filter_map(|(_, o)| self.by_id.get(&o.layer).copied())
+            .collect();
+        at.sort_unstable();
+        at.dedup();
+        at.into_iter().map(|i| (i, handles.take())).collect()
+    }
+
+    /// A layer's place in the list.
+    pub fn place_of(&self, id: &str) -> Option<usize> {
+        self.by_id.get(id).copied()
+    }
+
+    /// The handle of the layer at `at`, when the layers were numbered.
+    pub fn number_of(&self, at: usize) -> Option<u64> {
+        self.numbers.get(at).copied()
     }
 
     /// The DXF layer name of an object's `layerId`; None when the drawing has no such layer.
@@ -365,7 +443,7 @@ impl Layers {
     /// the records given a handle before (docs/adr/0205 §6).
     #[allow(clippy::too_many_arguments)]
     pub fn ltype_table(
-        &self,
+        &mut self,
         out: &mut Out,
         handles: &mut super::Handles,
         scale: f64,
@@ -394,6 +472,7 @@ impl Layers {
         template::builtin_ltypes(out);
         for (p, name) in patterns.iter().zip(&names) {
             let handle = handles.take();
+            self.ltypes.insert(key(name), handle);
             references.extend(pattern_record(out, handle, p, name, scale, styles, report));
         }
         for t in used {
@@ -403,6 +482,7 @@ impl Layers {
                 .iter()
                 .find(|(x, _)| *x == t)
                 .map_or_else(|| handles.take(), |(_, h)| *h);
+            self.ltypes.insert(key(d.name), handle);
             template::record(out, "LTYPE", handle, LTYPE_TABLE, "AcDbLinetypeTableRecord");
             out.str(2, d.name);
             out.int(70, 0);
@@ -458,18 +538,34 @@ impl Layers {
             weight: 25,
             plot,
             frozen: false,
+            viewport_frozen: false,
+            transparency: None,
+            description: None,
+            app_weight: None,
         });
         name
     }
 
-    pub fn layer_table(&self, out: &mut Out, handles: &mut super::Handles) {
+    pub fn layer_table(
+        &self,
+        out: &mut Out,
+        handles: &mut super::Handles,
+        dictionaries: &[(usize, u64)],
+    ) {
+        let dictionary = |i: usize| {
+            dictionaries
+                .iter()
+                .find(|(at, _)| *at == i)
+                .map(|(_, h)| *h)
+        };
         let count = self.list.len() + usize::from(self.zero.is_none());
         template::table(out, "LAYER", LAYER_TABLE, count);
         match self.zero {
-            Some(i) => self.record(out, LAYER_ZERO, &self.list[i]),
+            Some(i) => self.record(out, LAYER_ZERO, dictionary(i), &self.list[i]),
             None => self.record(
                 out,
                 LAYER_ZERO,
+                None,
                 &Layer {
                     name: "0".into(),
                     color: DxfColor { aci: 7, rgb: None },
@@ -481,21 +577,43 @@ impl Layers {
                     weight: -3,
                     plot: true,
                     frozen: false,
+                    viewport_frozen: false,
+                    transparency: None,
+                    description: None,
+                    app_weight: None,
                 },
             ),
         }
         for (i, l) in self.list.iter().enumerate() {
             if Some(i) != self.zero {
-                self.record(out, handles.take(), l);
+                let handle = self.number_of(i).unwrap_or_else(|| handles.take());
+                self.record(out, handle, dictionary(i), l);
             }
         }
         out.str(0, "ENDTAB");
     }
 
-    fn record(&self, out: &mut Out, handle: u64, l: &Layer) {
-        template::record(out, "LAYER", handle, LAYER_TABLE, "AcDbLayerTableRecord");
+    fn record(&self, out: &mut Out, handle: u64, dictionary: Option<u64>, l: &Layer) {
+        match dictionary {
+            None => template::record(out, "LAYER", handle, LAYER_TABLE, "AcDbLayerTableRecord"),
+            Some(dictionary) => {
+                out.str(0, "LAYER");
+                out.handle(5, handle);
+                out.str(102, "{ACAD_XDICTIONARY");
+                out.handle(360, dictionary);
+                out.str(102, "}");
+                out.handle(330, LAYER_TABLE);
+                out.str(100, "AcDbSymbolTableRecord");
+                out.str(100, "AcDbLayerTableRecord");
+            }
+        }
         out.str(2, &l.name);
-        out.int(70, i64::from(l.frozen) | if l.locked { 4 } else { 0 });
+        out.int(
+            70,
+            i64::from(l.frozen)
+                | if l.viewport_frozen { 2 } else { 0 }
+                | if l.locked { 4 } else { 0 },
+        );
         let aci = i64::from(l.color.aci);
         out.int(62, if l.visible { aci } else { -aci });
         if let Some(rgb) = l.color.rgb {
@@ -513,8 +631,10 @@ impl Layers {
         out.handle(347, MATERIAL);
         out.xdata(&xdata::groups(&Meta {
             color: l.app_color.clone(),
+            line_weight: l.app_weight,
             ..Meta::default()
         }));
+        layer_data::write(out, l.transparency, l.description.as_deref());
     }
 }
 
@@ -524,6 +644,10 @@ mod tests {
 
     fn layer(id: &str, name: &str, path: &[&str]) -> DxfWriteLayer {
         DxfWriteLayer {
+            line_weight_default: false,
+            transparency: None,
+            description: None,
+            viewport_frozen: None,
             line_pattern: None,
             frozen: None,
             plot: None,

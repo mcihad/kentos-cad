@@ -224,7 +224,7 @@ mod tests {
     #[test]
     fn invisible_characters_are_refused_in_code_and_turkish_is_free() {
         assert_eq!(
-            codes("src/a.py", "print('Mezarlık: ğüşıöç İ')\n"),
+            codes("src/a.py", "print('Kapılar: ğüşıöç İ')\n"),
             (vec![], vec![])
         );
         assert_eq!(codes("src/a.py", "x = 1\u{200B}\n").0, ["text_invisible"]);

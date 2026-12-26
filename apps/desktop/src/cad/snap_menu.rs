@@ -19,11 +19,12 @@ use crate::settings_sections::Section;
 
 /// The kinds' commands and the settings they turn, in the menu's order:
 /// the one-shot menu's, then the additions.
-const KINDS: [(&str, &str); 13] = [
+const KINDS: [(&str, &str); 14] = [
     ("draft.snap.endpoint", "snap.endpoint"),
     ("draft.snap.midpoint", "snap.midpoint"),
     ("draft.snap.intersection", "snap.intersection"),
     ("draft.snap.center", "snap.center"),
+    ("draft.snap.quadrant", "snap.quadrant"),
     ("draft.snap.perpendicular", "snap.perpendicular"),
     ("draft.snap.tangent", "snap.tangent"),
     ("draft.snap.node", "snap.node"),
@@ -184,7 +185,8 @@ mod tests {
         let mut app = app();
         for kind in [
             SnapKind::Centroid,
-            SnapKind::Extension,
+            SnapKind::Midpoint,
+            SnapKind::Quadrant,
             SnapKind::Parallel,
             SnapKind::Grid,
         ] {
@@ -195,9 +197,10 @@ mod tests {
         assert_eq!(app.checked("draft.snap.grid"), Some(true));
         assert!(on(&app, SnapKind::Grid));
         assert!(app.settings.bool("snap.grid"));
-        // Uç nokta takes Çeyrek with it, as its setting does.
+        // Çeyrek has its own command and setting.
+        let _ = app.update(Message::Run("draft.snap.quadrant"));
         let _ = app.update(Message::Run("draft.snap.endpoint"));
-        assert!(!on(&app, SnapKind::Endpoint) && !on(&app, SnapKind::Quadrant));
+        assert!(!on(&app, SnapKind::Endpoint) && on(&app, SnapKind::Quadrant));
         assert!(app.draft.snap_self);
         let _ = app.update(Message::Run("draft.snap.self"));
         assert!(!app.draft.snap_self);

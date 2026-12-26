@@ -120,9 +120,9 @@ fn codes(bytes: &[u8]) -> Vec<&'static str> {
         .collect()
 }
 
-/// The MEBİS folder with its manifest changed.
-fn mebis_with(edit: impl Fn(&mut Value)) -> BTreeMap<String, Vec<u8>> {
-    let mut files = folder("mebis");
+/// The Mahal folder with its manifest changed.
+fn mahal_with(edit: impl Fn(&mut Value)) -> BTreeMap<String, Vec<u8>> {
+    let mut files = folder("mahal");
     let mut manifest: Value = serde_json::from_slice(&files["manifest.json"]).unwrap();
     edit(&mut manifest);
     files.insert(
@@ -140,7 +140,7 @@ fn refused_with(bytes: &[u8], code: &str) {
 
 #[test]
 fn the_golden_packages_pack_inspect_and_repeat_byte_for_byte() {
-    for name in ["mebis", "ornek-altlik"] {
+    for name in ["mahal", "ornek-altlik"] {
         let files = folder(name);
         let packed = pack(&files, &limits()).unwrap_or_else(|p| panic!("{name}: {p:#?}"));
         let again = pack(&files, &limits()).unwrap();
@@ -162,13 +162,13 @@ fn the_golden_packages_pack_inspect_and_repeat_byte_for_byte() {
             ("manifest.json", "integrity.json")
         );
     }
-    let mebis = pack(&folder("mebis"), &limits()).unwrap();
-    assert_eq!(warned(&mebis.warnings), Vec::<&str>::new());
+    let mahal = pack(&folder("mahal"), &limits()).unwrap();
+    assert_eq!(warned(&mahal.warnings), Vec::<&str>::new());
     // Worked out apart from this crate (Python: the files' SHA-256, sizes and paths in path order, one line each), so
     // the canonical form is the documented one; fixtures/extensions/.gitattributes keeps the bytes on every checkout.
     assert_eq!(
-        mebis.digest,
-        "sha256:20641b77229a3c09aa5f8cddbbac0824e0efa6e350d9c8b9843b8a3bbe932b7a"
+        mahal.digest,
+        "sha256:419180dcf954a08c782477c61d961a6e4b4e9ca34077b0aa5fbe2c6451cf932d"
     );
     let altlik = pack(&folder("ornek-altlik"), &limits()).unwrap();
     assert_eq!(
@@ -184,7 +184,7 @@ fn the_golden_packages_pack_inspect_and_repeat_byte_for_byte() {
 
 #[test]
 fn the_content_digest_does_not_depend_on_the_zip() {
-    let packed = pack(&folder("mebis"), &limits()).unwrap();
+    let packed = pack(&folder("mahal"), &limits()).unwrap();
     let opened = open(&packed.bytes, &limits());
     // The same files stored instead of deflated, in another order.
     let mut entries: Vec<(&str, &[u8])> = opened
@@ -206,12 +206,12 @@ fn the_content_digest_does_not_depend_on_the_zip() {
 
 #[test]
 fn the_packer_leaves_a_working_folders_files_out_and_says_which() {
-    let clean = pack(&folder("mebis"), &limits()).unwrap();
-    let mut files = folder("mebis");
+    let clean = pack(&folder("mahal"), &limits()).unwrap();
+    let mut files = folder("mahal");
     let working = [
         ".venv/lib/python3.12/site-packages/shapely/__init__.py",
         ".venv/pyvenv.cfg",
-        "src/mebis/__pycache__/logic.cpython-312.pyc",
+        "src/mahal/__pycache__/logic.cpython-312.pyc",
         ".git/config",
         ".env",
         "mcp.json",
@@ -219,8 +219,8 @@ fn the_packer_leaves_a_working_folders_files_out_and_says_which() {
         ".claude/settings.json",
         ".DS_Store",
         ".pytest_cache/v/cache/nodeids",
-        "dist/tr.ornek.mebis-0.9.0.kek",
-        "build/lib/mebis/logic.py",
+        "dist/tr.ornek.mahal-0.9.0.kek",
+        "build/lib/mahal/logic.py",
         "integrity.json",
         "id_ed25519",
     ];
@@ -242,7 +242,7 @@ fn the_packer_refuses_what_it_must_not_leave_out_silently() {
     let cases: [(&str, &[u8], &str); 6] = [
         ("lib/hizli.so", b"\x7fELF\x02\x01", "content_binary"),
         (
-            "src/mebis/yardimci.py",
+            "src/mahal/yardimci.py",
             b"\x7fELF\x02\x01\x01",
             "content_binary",
         ),
@@ -252,7 +252,7 @@ fn the_packer_refuses_what_it_must_not_leave_out_silently() {
         ("scripts/kur.bat", b"@echo off", "content_binary"),
     ];
     for (path, data, code) in cases {
-        let mut files = folder("mebis");
+        let mut files = folder("mahal");
         files.insert(path.to_owned(), data.to_vec());
         let problems = pack(&files, &limits()).expect_err(path);
         assert!(
@@ -260,7 +260,7 @@ fn the_packer_refuses_what_it_must_not_leave_out_silently() {
             "{path}: {problems:#?}"
         );
     }
-    let mut files = folder("mebis");
+    let mut files = folder("mahal");
     files.remove("CHANGELOG.md");
     let problems = pack(&files, &limits()).unwrap_err();
     assert_eq!(
@@ -299,7 +299,7 @@ fn the_archive_and_its_paths_are_refused_before_anything_is_unpacked() {
         (zip_of(&[("/etc/cron.d/x", ok)]), "path_unsafe"),
         (zip_of(&[("src\\evil.py", ok)]), "path_unsafe"),
         (zip_of(&[("C:/Users/x.py", ok)]), "path_unsafe"),
-        (zip_of(&[("src/mezarlık.py", ok)]), "path_unsafe"),
+        (zip_of(&[("src/kapılar.py", ok)]), "path_unsafe"),
         (zip_of(&[("con.py", ok)]), "path_unsafe"),
         (zip_of(&[("a.py", ok), ("a.py", ok)]), "path_duplicate"),
         (zip_of(&[("Src/A.py", ok), ("src/a.py", ok)]), "path_case"),
@@ -381,7 +381,7 @@ fn the_archive_and_its_paths_are_refused_before_anything_is_unpacked() {
 
 #[test]
 fn the_integrity_list_must_hold_for_every_file() {
-    let files = folder("mebis");
+    let files = folder("mahal");
     let packed = pack(&files, &limits()).unwrap();
     let opened = open(&packed.bytes, &limits()).files;
     let rezip = |files: &BTreeMap<String, Vec<u8>>| {
@@ -397,7 +397,7 @@ fn the_integrity_list_must_hold_for_every_file() {
     assert_eq!(codes(&rezip(&extra)), ["integrity_unlisted"]);
     let mut changed = opened.clone();
     changed
-        .get_mut("src/mebis/logic.py")
+        .get_mut("src/mahal/logic.py")
         .unwrap()
         .extend(b"\nimport os\nos.system('x')\n");
     assert_eq!(codes(&rezip(&changed)), ["integrity_mismatch"]);
@@ -418,53 +418,53 @@ fn the_integrity_list_must_hold_for_every_file() {
 fn the_manifest_and_everything_it_names_are_judged() {
     let cases: Vec<(BTreeMap<String, Vec<u8>>, &str)> = vec![
         (
-            mebis_with(|m| m["format"] = json!("kentos.plugin")),
+            mahal_with(|m| m["format"] = json!("kentos.plugin")),
             "manifest_format",
         ),
         (
-            mebis_with(|m| m["autoUpdate"] = json!(true)),
+            mahal_with(|m| m["autoUpdate"] = json!(true)),
             "manifest_unknown_field",
         ),
-        (mebis_with(|m| m["id"] = json!("MEBIS")), "manifest_id"),
+        (mahal_with(|m| m["id"] = json!("MAHAL")), "manifest_id"),
         (
-            mebis_with(|m| m["version"] = json!("1.0")),
+            mahal_with(|m| m["version"] = json!("1.0")),
             "manifest_version",
         ),
         (
-            mebis_with(|m| m["kind"] = json!("utility")),
+            mahal_with(|m| m["kind"] = json!("utility")),
             "manifest_utility_tab",
         ),
         (
-            mebis_with(|m| m["modules"][0] = json!("peyzaj")),
+            mahal_with(|m| m["modules"][0] = json!("peyzaj")),
             "manifest_bad_value",
         ),
         (
-            mebis_with(|m| m["requestedCapabilities"][0]["id"] = json!("shell.exec")),
+            mahal_with(|m| m["requestedCapabilities"][0]["id"] = json!("shell.exec")),
             "manifest_bad_value",
         ),
         (
-            mebis_with(|m| m["requestedCapabilities"][0]["reason"] = json!("")),
+            mahal_with(|m| m["requestedCapabilities"][0]["reason"] = json!("")),
             "manifest_capability_reason",
         ),
         (
-            mebis_with(|m| m["dependencies"]["extensions"][0]["id"] = json!("tr.ornek.mebis")),
+            mahal_with(|m| m["dependencies"]["extensions"][0]["id"] = json!("tr.ornek.mahal")),
             "manifest_dependency_cycle",
         ),
         (
-            mebis_with(|m| {
-                m["entrypoints"]["commands"][0]["handler"] = json!("mebis.kayip:init_schema")
+            mahal_with(|m| {
+                m["entrypoints"]["commands"][0]["handler"] = json!("mahal.kayip:init_schema")
             }),
             "handler_missing",
         ),
         (
-            mebis_with(|m| m["changelogFile"] = json!("NOTLAR.md")),
+            mahal_with(|m| m["changelogFile"] = json!("NOTLAR.md")),
             "reference_missing",
         ),
     ];
     for (files, code) in cases {
         refused_with(&signed(&files), code);
     }
-    let mut no_manifest = folder("mebis");
+    let mut no_manifest = folder("mahal");
     no_manifest.remove("manifest.json");
     assert_eq!(codes(&signed(&no_manifest)), ["manifest_missing"]);
 }
@@ -472,18 +472,18 @@ fn the_manifest_and_everything_it_names_are_judged() {
 #[test]
 fn the_named_files_are_what_their_fields_say() {
     let change = |path: &str, edit: &dyn Fn(&str) -> String| {
-        let mut files = folder("mebis");
+        let mut files = folder("mahal");
         let text = String::from_utf8(files[path].clone()).unwrap();
         files.insert(path.to_owned(), edit(&text).into_bytes());
         signed(&files)
     };
-    let icon = change("assets/mebis.svg", &|t| {
-        t.replace("<path d=\"M3 17h14\"/>", "<script>alert(1)</script>")
+    let icon = change("assets/mahal.svg", &|t| {
+        t.replace("<path d=\"M3 3h14v14H3z\"/>", "<script>alert(1)</script>")
     });
     refused_with(&icon, "icon_unsafe");
-    let icon = change("assets/mebis.svg", &|t| {
+    let icon = change("assets/mahal.svg", &|t| {
         t.replace(
-            "<path d=\"M3 17h14\"/>",
+            "<path d=\"M3 3h14v14H3z\"/>",
             "<image href=\"https://x/y.png\"/>",
         )
     });
@@ -515,12 +515,12 @@ fn the_named_files_are_what_their_fields_say() {
         "{:?}",
         said.problems
     );
-    let invisible = change("src/mebis/logic.py", &|t| {
+    let invisible = change("src/mahal/logic.py", &|t| {
         t.replace("return findings", "return findings\u{200B}")
     });
     refused_with(&invisible, "text_invisible");
-    let home = change("src/mebis/logic.py", &|t| {
-        format!("{t}\nVERI = \"/home/ayse/mebis/veri.dwg\"\n")
+    let home = change("src/mahal/logic.py", &|t| {
+        format!("{t}\nVERI = \"/home/ayse/mahal/veri.dwg\"\n")
     });
     refused_with(&home, "text_user_path");
     let stale = change("pyproject.toml", &|t| {
@@ -539,7 +539,7 @@ fn the_named_files_are_what_their_fields_say() {
 
 #[test]
 fn no_input_makes_the_inspector_panic() {
-    let valid = pack(&folder("mebis"), &limits()).unwrap().bytes;
+    let valid = pack(&folder("mahal"), &limits()).unwrap().bytes;
     let step = valid.len() / 150 + 1;
     for at in (0..valid.len()).step_by(step) {
         let _ = inspect(&valid[..at], &limits());

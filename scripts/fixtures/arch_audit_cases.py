@@ -799,7 +799,7 @@ def openings_findings(d):
             out.append(finding("openings", "arch_opening_broken", what, repair, [uid[e["id"]]], opening_point(e)))
         if not e.get("style"):
             message = f"“{n}” açıklığının türü yok." if n else "Numarasız açıklığın türü yok."
-            out.append(finding("openings", "tag_missing_type", message, "Öznitelikler'de açıklığın Tür'ünü seçin.",
+            out.append(finding("openings", "tag_missing_type", message, "Özellikler'de açıklığın Tür'ünü seçin.",
                                [uid[e["id"]]], opening_point(e)))
     return out
 
@@ -860,7 +860,7 @@ def numbers_findings(d):
             at = opening_point(first) if kind == "opening" else space_point(first)
             what = "açıklıkta" if kind == "opening" else "mahalde"
             out.append(finding("numbers", "tag_duplicate_number", f"“{n}” numarası {len(es)} {what}.",
-                               "Numaralardan birini değiştirin (Öznitelikler ya da Numarala).",
+                               "Numaralardan birini değiştirin (Özellikler ya da Numarala).",
                                [uid[e["id"]] for e in es], at))
     return out
 
@@ -964,7 +964,7 @@ def grids_findings(d):
             (a, b) = g["pts"]
             mid = ((F(a["x"]) + F(b["x"])) / 2, (F(a["y"]) + F(b["y"])) / 2)
             out.append(finding("grids", "arch_grid_label_duplicate", f"“{g['name']}” etiketi bu katta birden çok aksta.",
-                               "Akslardan birini yeniden adlandırın (Öznitelikler ya da Aksları numarala); üst üste binen "
+                               "Akslardan birini yeniden adlandırın (Özellikler ya da Aksları numarala); üst üste binen "
                                "fazla aksı silin.", [uid[first["id"]], u], mid, fix))
     return out
 
@@ -1045,7 +1045,7 @@ def levels_findings(d, inp):
             fix = {"label": f"Katını {give['name']} yap",
                    "step": step("cad.levels.assign", {"level": give["id"], "uids": [uid[e["id"]]]})}
         out.append(finding("levels", "arch_level_missing", message,
-                           "Düzelt ya da Kata ver ile katını verin; Öznitelikler'de Kat (L) de seçilir.",
+                           "Düzelt ya da Kata ver ile katını verin; Özellikler'de Kat (L) de seçilir.",
                            [uid[e["id"]]], at, fix))
     return out
 

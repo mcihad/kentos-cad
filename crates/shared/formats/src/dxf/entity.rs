@@ -29,7 +29,7 @@ pub enum Color {
 pub enum Weight {
     ByLayer,
     ByBlock,
-    /// The drawing's default weight: drawn as its layer's, as the C++ reader does.
+    /// The drawing's default weight: the object's own, not its layer's (docs/adr/9507 §5).
     Default,
     /// Millimetres.
     Mm(f64),

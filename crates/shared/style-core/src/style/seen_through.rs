@@ -119,7 +119,7 @@ mod tests {
     fn what_is_not_a_symbol_comes_back_as_it_was() {
         for text in [
             "null",
-            "\"mpyy.uip.x\"",
+            "\"genel.alan.x\"",
             "{\"type\":\"fill\"}",
             "{\"layers\":[1,\"a\"]}",
         ] {

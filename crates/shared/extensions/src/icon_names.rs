@@ -131,7 +131,7 @@ mod tests {
     fn a_name_is_found_and_the_nearest_said() {
         assert_eq!(web_name("zoom-extents"), "zoomExtents");
         assert_eq!(web_name("grid"), "grid");
-        assert!(is_builtin("space-number") && is_builtin("grid") && !is_builtin("mezar"));
+        assert!(is_builtin("space-number") && is_builtin("grid") && !is_builtin("oda"));
         assert_eq!(nearest("layer-field", 1), ["layer-fields"]);
         assert_eq!(nearest("space-numbr", 1), ["space-number"]);
         assert!(
@@ -139,6 +139,6 @@ mod tests {
             "{:?}",
             nearest("number", 3)
         );
-        assert!(nearest("mezar", 3).is_empty(), "{:?}", nearest("mezar", 3));
+        assert!(nearest("oda", 3).is_empty(), "{:?}", nearest("oda", 3));
     }
 }

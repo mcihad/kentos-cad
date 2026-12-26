@@ -321,9 +321,9 @@ pub fn value_start(press: &KeyPress) -> Option<char> {
     if press.chorded() {
         return None;
     }
-    press
-        .character()
-        .filter(|c| c.is_ascii_digit() || matches!(c, '@' | '.' | '+' | '-' | '#' | '<' | '('))
+    press.character().filter(|c| {
+        c.is_ascii_digit() || matches!(c, '@' | '.' | '+' | '-' | '#' | '*' | '<' | '(')
+    })
 }
 
 /// An option letter of the running command: a letter, upper-cased the Turkish

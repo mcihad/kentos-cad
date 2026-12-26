@@ -1,7 +1,6 @@
 //! An object's transparency with a symbol of its own (docs/adr/9219): the program carries the library symbol as the
 //! style core sees it through, under an id of its own: each layer's opacity times `1 − t`, a marker's on its own
-//! layers. Without transparency, the library symbol as it is. An NCZ's protection band drawn with the zoning legend's
-//! filled symbol hid the railway's line under it.
+//! layers. Without transparency, the library symbol as it is. A filled band hid the lines under it.
 
 use kentos_contracts::{Entity, LayerStyle};
 use kentos_geometry_core::Vec2;
@@ -11,7 +10,7 @@ use kentos_native_style::system;
 use kentos_scene_query::geometry::shape;
 use serde_json::{Value, json};
 
-const BAND: &str = "mpyy.uip.yapi-sinirlamasi.demiryollari-koruma-kusagi";
+const BAND: &str = "genel.alan.kisit.koruma";
 
 fn band(transparency: Option<f64>) -> Entity {
     let mut e = json!({
@@ -73,8 +72,8 @@ fn an_objects_transparency_sees_its_own_symbol_through() {
         "an id of its own: the library symbol stays as it is for the others"
     );
     let (was, now) = (opacities(&plain[BAND]), opacities(symbol));
-    // The fill, the dashed edge, the edge's crosses and code, the centroid's squares, cross and code.
-    assert_eq!(was.len(), 8);
+    // The fill, the edge and the edge's ticks.
+    assert_eq!(was.len(), 3);
     assert_eq!(now.len(), was.len());
     for (now, was) in now.iter().zip(&was) {
         assert!((now - was * 0.4).abs() < 1e-9, "{now} {was}");

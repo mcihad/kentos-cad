@@ -686,6 +686,7 @@ pub fn objects(
     table_entries: &[(String, String)],
     own: Option<(u64, &str)>,
     (attached, attached_objects): (&[(&str, u64)], &str),
+    (groups, group_objects): (&[(String, String)], &str),
 ) {
     out.section("OBJECTS");
     fixed(
@@ -723,7 +724,11 @@ pub fn objects(
         out.handle(350, *handle);
     }
     dictionary(out, "B", &[]);
-    dictionary(out, "C", &[]);
+    let entries: Vec<(&str, &str)> = groups
+        .iter()
+        .map(|(n, h)| (n.as_str(), h.as_str()))
+        .collect();
+    dictionary(out, "C", &entries);
     if papers.is_empty() {
         dictionary(out, "D", &[("Model", "1A"), ("Layout1", "1E")]);
     } else {
@@ -796,6 +801,7 @@ pub fn objects(
     }
     out.s.push_str(table_styles);
     out.s.push_str(attached_objects);
+    out.s.push_str(group_objects);
     material(out, "1F", "ByBlock");
     material(out, "20", "ByLayer");
     material(out, "21", "Global");

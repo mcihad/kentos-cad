@@ -249,6 +249,7 @@ pub(super) fn set_input(
     operation: PropertiesOperation,
 ) -> EntitiesSetProperties {
     EntitiesSetProperties {
+        line_weight_default: false,
         line_pattern: None,
         line_type: None,
         line_type_scale: None,
@@ -265,6 +266,8 @@ pub(super) fn set_input(
         expected_revision: None,
         unlink: false,
         name_text: false,
+        by_layer: false,
+        blocks: false,
         attachments: None,
     }
 }
@@ -388,6 +391,44 @@ pub(super) fn commit(
             _ => vec!["Bu sıranın duvar yüzüne uzaklığını girin; örneğin 40 cm.".into()],
         };
     }
+    // An angle of an arc, an ellipse or a construction line, in degrees as it is shown.
+    if let Field::Geometry(slot, coord @ (Coord::StartAngle | Coord::EndAngle | Coord::AxisAngle)) =
+        field
+    {
+        let typed = kentos_interaction::trim_white(text);
+        let typed = typed.strip_suffix('°').unwrap_or(typed).trim_end();
+        let Some(turn) = kentos_geometry_core::tools::point_text::parse_number(typed)
+            .filter(|n| n.is_finite())
+            .map(|n| n.rem_euclid(360.0) * std::f64::consts::PI / 180.0)
+        else {
+            return vec![format!(
+                "“{typed}” bir açı olarak okunamadı; derece olarak bir sayı yazın (45 ya da 22.5)."
+            )];
+        };
+        let Some(mut e) = model.get(*slot).cloned() else {
+            return Vec::new();
+        };
+        let (sin, cos) = kentos_num::sin_cos(turn);
+        match (coord, &mut e) {
+            (Coord::StartAngle, Entity::Arc(a)) => a.a0 = turn,
+            (Coord::EndAngle, Entity::Arc(a)) => a.a1 = turn,
+            (Coord::AxisAngle, Entity::Ellipse(el)) => {
+                let long = kentos_num::hypot(el.major.x, el.major.y);
+                (el.major.x, el.major.y) = (long * cos, long * sin);
+            }
+            (Coord::AxisAngle, Entity::Xline(x) | Entity::Ray(x)) => {
+                let long = kentos_num::hypot(x.dir.x, x.dir.y);
+                (x.dir.x, x.dir.y) = (long * cos, long * sin);
+            }
+            _ => return Vec::new(),
+        }
+        if let Entity::Arc(a) = &e
+            && (a.a0 - a.a1).abs() < 1e-12
+        {
+            return vec!["Yayın iki ucu aynı açıda olamaz; başka bir açı yazın.".into()];
+        }
+        return properties::set_geometry(model, *slot, &e);
+    }
     // A coordinate or a radius reads the whole text: a number in the project's unit, or with its own unit
     // (1200 mm); anything left over (12abc) is refused and changes nothing, rather than read as its first digits.
     if let Field::PointX(slot) | Field::PointY(slot) | Field::Geometry(slot, _) = field {
@@ -422,6 +463,16 @@ pub(super) fn commit(
                 );
                 true
             }
+            (
+                Field::Geometry(_, Coord::StartEast | Coord::StartNorth),
+                Entity::Xline(x) | Entity::Ray(x),
+            ) => {
+                set(
+                    &mut x.p,
+                    matches!(field, Field::Geometry(_, Coord::StartEast)),
+                );
+                true
+            }
             (Field::Geometry(_, Coord::EndEast | Coord::EndNorth), Entity::Line(l)) => {
                 set(
                     &mut l.b,
@@ -436,11 +487,54 @@ pub(super) fn commit(
                 );
                 true
             }
+            (Field::Geometry(_, Coord::CenterEast | Coord::CenterNorth), Entity::Arc(a)) => {
+                set(
+                    &mut a.c,
+                    matches!(field, Field::Geometry(_, Coord::CenterEast)),
+                );
+                true
+            }
+            (Field::Geometry(_, Coord::CenterEast | Coord::CenterNorth), Entity::Ellipse(el)) => {
+                set(
+                    &mut el.c,
+                    matches!(field, Field::Geometry(_, Coord::CenterEast)),
+                );
+                true
+            }
+            (Field::Geometry(_, Coord::Radius | Coord::MajorRadius | Coord::MinorRadius), _)
+                if n <= 0.0 =>
+            {
+                return vec!["Yarıçap sıfırdan büyük olmalı.".into()];
+            }
             (Field::Geometry(_, Coord::Radius), Entity::Circle(c)) => {
-                if n <= 0.0 {
-                    return vec!["Yarıçap sıfırdan büyük olmalı.".into()];
-                }
                 c.r = n;
+                true
+            }
+            (Field::Geometry(_, Coord::Radius), Entity::Arc(a)) => {
+                a.r = n;
+                true
+            }
+            // The other radius stays as it is; the long one is never the shorter.
+            (
+                Field::Geometry(_, coord @ (Coord::MajorRadius | Coord::MinorRadius)),
+                Entity::Ellipse(el),
+            ) => {
+                let long = kentos_num::hypot(el.major.x, el.major.y);
+                let short = long * el.ratio;
+                let (to_long, to_short) = if *coord == Coord::MajorRadius {
+                    (n, short)
+                } else {
+                    (long, n)
+                };
+                if to_short > to_long {
+                    return vec![
+                        "Küçük yarı eksen büyük yarı eksenden uzun olamaz; önce büyük olanı değiştirin."
+                            .into(),
+                    ];
+                }
+                (el.major.x, el.major.y) =
+                    (el.major.x / long * to_long, el.major.y / long * to_long);
+                el.ratio = to_short / to_long;
                 true
             }
             _ => false,

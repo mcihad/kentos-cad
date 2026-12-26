@@ -328,7 +328,7 @@ impl<'a, Message: Clone + 'a> Ribbon<'a, Message> {
 
     /// Bağlamsal sekme ekler (ör. nesne
     /// seçiliyken Seçim): adı vurgu renginde, üstünde ince vurgu çizgisi ve
-    /// yanında sayı rozeti (`count`).
+    /// yanında sayı rozeti (`count`; boşsa rozet yok).
     pub fn contextual_tab(
         mut self,
         label: impl IntoFragment<'a>,
@@ -729,6 +729,10 @@ fn tab_face<'a, Message: 'a>(
     } else {
         label::body(title)
     };
+    // No count (what is going on, not what is selected): the name alone.
+    if count.is_empty() {
+        return name.style(accent_text).into();
+    }
     row![
         name.style(accent_text),
         container(
@@ -774,15 +778,19 @@ impl<Message> TabSpec<Message> {
     /// Its width as drawn: the name, its padding, a contextual tab's gap and count.
     fn width(&self) -> f32 {
         let name = typography::measured_width(&self.label, typography::body(), self.selected);
-        let count = self.count.as_ref().map_or(0.0, |c| {
-            4.0 + 6.0
-                + 10.0
-                + typography::measured_font_width(
-                    c,
-                    typography::caption() - 1.0,
-                    typography::mono(),
-                )
-        });
+        let count = self
+            .count
+            .as_ref()
+            .filter(|c| !c.is_empty())
+            .map_or(0.0, |c| {
+                4.0 + 6.0
+                    + 10.0
+                    + typography::measured_font_width(
+                        c,
+                        typography::caption() - 1.0,
+                        typography::mono(),
+                    )
+            });
         name + 22.0 + count
     }
 }

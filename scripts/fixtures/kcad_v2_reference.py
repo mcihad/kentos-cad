@@ -305,6 +305,8 @@ def settings(s):
                 "toolLayers": (opaque, False),
                 # The extension `kentos.pens` (ADR 9369): the project's named pens, as their JSON; the header names it.
                 "pens": (opaque, False),
+                # The extension `kentos.groups` (ADR 9508 §5): the object groups, as their JSON; the header names it.
+                "groups": (opaque, False),
                 # The extension `kentos.working-elevation` (ADR 9407 §4): the project's working elevation; the header
                 # names it.
                 "workingElevation": (finite, False),
@@ -524,6 +526,9 @@ def layer_style(s):
                 "pickInterior": (lambda b: b"\xf5" if b else b"\xf4", False),
                 # Schema 56 (docs/adr/0313 §1): a project line type by its name.
                 "linePattern": (text, False),
+                # The extension `kentos.layer-properties` (ADR 9507): its transparency, and its weight the default.
+                "transparency": (f64, False),
+                "lineWeightDefault": (boolean, False),
             },
             "style",
         )
@@ -787,6 +792,9 @@ def layer_entries(n):
                 # Schema 55 (docs/adr/0311 §1): a layer or group frozen; only `true` is written.
                 "frozen": (lambda b: boolean(b) if b is True else None, False),
                 "derivation": (opaque, False),
+                # The extension `kentos.layer-properties` (ADR 9507): its description, frozen in new viewports.
+                "description": (text, False),
+                "viewportFrozen": (boolean, False),
                 # Schema 102 (docs/adr/0622 §5): what the layer holds.
                 "geometry": (enum(("point", "line", "area", "annotation")), False),
                 "type": (enum(("group", "layer")), True),
@@ -1353,6 +1361,8 @@ def entity(e, uid, index):
         "symbolOf": (lambda u: blob(uid_bytes(u)), False),
         # The extension `kentos.hatch-backgrounds` (ADR 9382): a hatch's background colour.
         "background": (text, False),
+        # The extension `kentos.layer-properties` (ADR 9507): its own weight is the drawing's default.
+        "lineWeightDefault": (boolean, False),
         "symbolPlace": (lambda s: cmap({"size": f64(s["size"]), "unit": text(s["unit"]),
                                         **({"angle": f64(s["angle"])} if "angle" in s else {})}), False),
         **KINDS[kind],
@@ -2708,7 +2718,7 @@ def broken(minimal_content, minimal_file):
     files["modules-in-schema-253.kcad"] = container(with_modules(cmap({"arch": uint(1)}), uint(253)))
     files["modules-arch-newer.kcad"] = container(with_modules(cmap({"arch": uint(4000)}), uint(254)))
     files["modules-unknown-module.kcad"] = container(with_modules(cmap({"rail": uint(1)}), uint(254)))
-    files["modules-extension.kcad"] = container(with_modules(cmap({"ext": cmap({"mezarlik-bs": uint(1)})}), uint(254)))
+    files["modules-extension.kcad"] = container(with_modules(cmap({"ext": cmap({"mahal-listesi": uint(1)})}), uint(254)))
     files["modules-empty.kcad"] = container(with_modules(cmap({}), uint(254)))
     files["modules-zero.kcad"] = container(with_modules(cmap({"arch": uint(0)}), uint(254)))
     files["unknown-field.kcad"] = container(with_parts({**parts, "extra": text("?")}))
@@ -4334,6 +4344,30 @@ def build():
         broken_penned = copy.deepcopy(penned)
         change(broken_penned["settings"]["pens"])
         out[f"broken/pens-{name}.kcad"] = container(document(broken_penned), extensions=("kentos.pens",))
+    # The extension `kentos.groups` (ADR 9508 §5): the object groups, the header naming `kentos.groups`; without the name
+    # `groups` is an unknown field, and an empty list, a name twice (Turkish I as Turkish), a group without objects, an
+    # object twice in one and a member that is no id are refused.
+    grouped = copy.deepcopy(minimal)
+    grouped["name"] = "Gruplar"
+    ids = [f"01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e5{k}" for k in range(3)]
+    grouped["settings"]["groups"] = [
+        {"name": "Masa takımı", "description": "Toplantı odası", "members": ids},
+        {"name": "*A1", "members": ids[:1]}, {"name": "ISITMA", "selectable": False, "members": ids[1:]}]
+    out["groups.json"] = json_text(grouped).encode("utf-8")
+    grouped_data = document(grouped)
+    assert grouped_data.count(b"\x66groups") == 1
+    out["groups.kcad"] = container(grouped_data, extensions=("kentos.groups",))
+    out["broken/groups-without-extension.kcad"] = container(grouped_data)
+    for name, change in (
+            ("empty", lambda g: g.clear()),
+            ("name-twice", lambda g: g[0].update({"name": "ısıtma"})),
+            ("star-name", lambda g: g[1].update({"name": "*B1"})),
+            ("no-members", lambda g: g[1].update({"members": []})),
+            ("member-twice", lambda g: g[1].update({"members": [ids[0], ids[0]]})),
+            ("member-no-id", lambda g: g[1].update({"members": ["12"]}))):
+        broken_grouped = copy.deepcopy(grouped)
+        change(broken_grouped["settings"]["groups"])
+        out[f"broken/groups-{name}.kcad"] = container(document(broken_grouped), extensions=("kentos.groups",))
     # The extension `kentos.working-elevation` (ADR 9407 §4): the project's working elevation, the header naming
     # `kentos.working-elevation`; without the name `workingElevation` is an unknown field.
     working = copy.deepcopy(minimal)
@@ -4484,6 +4518,33 @@ def build():
         change(broken_filled["entities"])
         data = document_unchecked(broken_filled)
         out[f"broken/hatch-backgrounds-{name}.kcad"] = container(data, extensions=("kentos.hatch-backgrounds",))
+    # The extension `kentos.layer-properties` (ADR 9507): a layer with every property of it, a layer state's style with
+    # its own, and an object of the default weight; without the name they are unknown fields (the layer's first).
+    layered = copy.deepcopy(minimal)
+    layered["name"] = "Katman özellikleri"
+    layered["layers"][0].update({"description": "Taşıyıcı duvarlar", "viewportFrozen": True})
+    layered["layers"][0]["style"].update({"lineWeight": 0.25, "lineWeightDefault": True, "transparency": 0.5})
+    layered["settings"]["layerStates"] = [{"id": "s1", "name": "Baskı", "nodes": [
+        {"node": layered["layers"][0]["id"], "visible": True, "frozen": False, "plot": True,
+         "style": {**layered["layers"][0]["style"], "transparency": 0.9}}]}]
+    layered["entities"] = [{"kind": "line", "id": 1, "layerId": layered["layers"][0]["id"], "attrs": {},
+                            "lineWeight": 0.25, "lineWeightDefault": True,
+                            "a": {"x": 500000.0, "y": 4400000.0}, "b": {"x": 500100.0, "y": 4400000.0}}]
+    layered["uids"] = ["0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e40"]
+    out["layer-properties.json"] = json_text(layered).encode("utf-8")
+    layered_data = document(layered)
+    out["layer-properties.kcad"] = container(layered_data, extensions=("kentos.layer-properties",))
+    out["broken/layer-properties-without-extension.kcad"] = container(layered_data)
+    for name, change in (
+            ("empty-description", lambda d: d["layers"][0].update({"description": ""})),
+            ("viewport-frozen-false", lambda d: d["layers"][0].update({"viewportFrozen": False})),
+            ("transparency-zero", lambda d: d["layers"][0]["style"].update({"transparency": 0.0})),
+            ("default-of-another-weight", lambda d: d["layers"][0]["style"].update({"lineWeight": 0.35})),
+            ("object-default-of-another-weight", lambda d: d["entities"][0].update({"lineWeight": 0.35}))):
+        broken_layered = copy.deepcopy(layered)
+        change(broken_layered)
+        out[f"broken/layer-properties-{name}.kcad"] = container(document_unchecked(broken_layered),
+                                                                extensions=("kentos.layer-properties",))
     # The extension `kentos.hatch-tiles` (ADR 9388): a project tile pattern and a hatch drawn with it; without the name
     # `tile` is an unknown field (the settings' first); a tile with families and a raster tile with a spacing refused.
     tiled = copy.deepcopy(minimal)
@@ -5523,7 +5584,8 @@ def extensions_of(content):
     `kentos.symbol-places` when a point has its own symbol size (ADR 9377), `kentos.symbol-of` when a drawing's point
     reads another object (ADR 9378), `kentos.hatch-backgrounds` when a hatch has a background (ADR 9382),
     `kentos.working-elevation` when the project names its working elevation (ADR 9407 §4), `kentos.xyz` when an object
-    of the drawing or a block has a plane's Z or a curve's Zs (ADR 9407 decision 18)."""
+    of the drawing or a block has a plane's Z or a curve's Zs (ADR 9407 decision 18), `kentos.groups` when the drawing
+    has a group (ADR 9508 §5)."""
     objects = list(content["entities"]) + [e for b in content.get("blocks", []) for e in b.get("entities", [])]
     # The file's own fields: a curve's Zs beside its points.
     flat = [xyz_wire.unwire(e) for e in objects]
@@ -5539,7 +5601,21 @@ def extensions_of(content):
                else ())
             + (("kentos.working-elevation",) if "workingElevation" in content["settings"] else ())
             + (("kentos.xyz",) if any((e["kind"] in PLANE_Z_KINDS and "z" in e)
-                                      or any(zs in e for _, zs in CURVE_ZS.get(e["kind"], ())) for e in flat) else ()))
+                                      or any(zs in e for _, zs in CURVE_ZS.get(e["kind"], ())) for e in flat) else ())
+            + (("kentos.groups",) if content["settings"].get("groups") else ())
+            + (("kentos.layer-properties",) if layer_properties(content, objects) else ()))
+
+
+def layer_properties(content, objects):
+    """Whether a layer, a layer state's style or an object has what `kentos.layer-properties` brings (ADR 9507)."""
+    def styled(s):
+        return "transparency" in s or "lineWeightDefault" in s
+
+    def node(n):
+        return "description" in n or "viewportFrozen" in n or styled(n["style"]) or any(map(node, n["children"]))
+
+    return (any(map(node, content["layers"])) or any("lineWeightDefault" in e for e in objects)
+            or any(styled(n.get("style", {})) for s in content["settings"].get("layerStates", []) for n in s["nodes"]))
 
 
 def normalized(content):

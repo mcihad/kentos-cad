@@ -71,10 +71,16 @@ XYZ_EXTENSION = "kentos.xyz"
 ATTRIBUTE_LOOKS_EXTENSION = "kentos.attribute-looks"
 # `kentos.attribute-display` (ADR 9510): which attributes show, `settings.attributeDisplay`.
 ATTRIBUTE_DISPLAY_EXTENSION = "kentos.attribute-display"
+# `kentos.groups` (ADR 9508 §5): the drawing's object groups, `settings.groups`.
+GROUPS_EXTENSION = "kentos.groups"
+# `kentos.layer-properties` (ADR 9507): a layer's `description` and `viewportFrozen`, a layer style's `transparency` and
+# `lineWeightDefault`, an object's `lineWeightDefault`.
+LAYER_PROPERTIES_EXTENSION = "kentos.layer-properties"
 KNOWN_EXTENSIONS = (PENS_EXTENSION, SYMBOL_PLACES_EXTENSION, SYMBOL_OF_EXTENSION, HATCH_BACKGROUNDS_EXTENSION,
                     ANNOTATIVE_INSERTS_EXTENSION, HATCH_TILES_EXTENSION, PATTERN_CATEGORIES_EXTENSION,
                     WORKING_ELEVATION_EXTENSION, XYZ_EXTENSION, ATTRIBUTE_LOOKS_EXTENSION,
-                    ATTRIBUTE_DISPLAY_EXTENSION)
+                    ATTRIBUTE_DISPLAY_EXTENSION,
+                    GROUPS_EXTENSION, LAYER_PROPERTIES_EXTENSION)
 # A placed symbol's largest size: paper mm, ground metres (ADR 9377).
 MAX_SYMBOL_PAPER_MM = 1000.0
 MAX_SYMBOL_WORLD_M = 100000.0
@@ -1444,6 +1450,7 @@ class _Schema:
         self.path = []
         # The required extensions the file names (spec §3.6.1): their fields are read only then.
         self.pens = PENS_EXTENSION in extensions
+        self.groups = GROUPS_EXTENSION in extensions
         self.symbol_places = SYMBOL_PLACES_EXTENSION in extensions
         self.symbol_of = SYMBOL_OF_EXTENSION in extensions
         self.hatch_backgrounds = HATCH_BACKGROUNDS_EXTENSION in extensions
@@ -1454,6 +1461,7 @@ class _Schema:
         self.attribute_display = ATTRIBUTE_DISPLAY_EXTENSION in extensions
         self.working_elevation = WORKING_ELEVATION_EXTENSION in extensions
         self.xyz = XYZ_EXTENSION in extensions
+        self.layer_properties = LAYER_PROPERTIES_EXTENSION in extensions
         self.uids = []
         self.seen = set()
         # What the payload's schema lets an object hold: its own line weight (schema 3 and up), vertex elevations
@@ -2670,6 +2678,7 @@ class _Schema:
                 **({"pens": (self.pens_, False)} if self.pens else {}),
                 # The extension `kentos.attribute-display` (ADR 9510): “normal” is the default and is not written.
                 **({"attributeDisplay": (self.enum(("on", "off")), False)} if self.attribute_display else {}),
+                **({"groups": (self.groups_, False)} if self.groups else {}),
                 # The extension `kentos.working-elevation` (ADR 9407 §4): any finite float64 (the CBOR reading refuses
                 # the others).
                 **({"workingElevation": (self.float, False)} if self.working_elevation else {}),
@@ -2995,6 +3004,8 @@ class _Schema:
                 **({"fields": (self.layer_fields_, False)} if self.layer_fields else {}),
                 **({"plot": (self.only_false, False)} if self.look else {}),
                 **({"frozen": (self.only_true, False)} if self.frozen else {}),
+                **({"description": (self.layer_description, False), "viewportFrozen": (self.only_true, False)}
+                   if self.layer_properties else {}),
                 # Schema 106: what the layer was derived from.
                 **({"derivation": (self.derivation_, False)} if self.derivations else {}),
                 # Schema 102 (docs/adr/0622 §5): what the layer holds.
@@ -3390,6 +3401,35 @@ class _Schema:
             seen.add(t["tool"])
         return lst
 
+    def groups_(self, v):
+        """The extension `kentos.groups` (ADR 9508 §5): the object groups, never empty: each a name (1 to 255 characters,
+        no white space around, no control character, unique whatever the case, Turkish I as Turkish; one starting with *
+        is *A and digits), its description when it has one, `selectable` when written, and its members, at least one
+        object id as text, each once."""
+        item = self.fields({"name": (self.text, True), "description": (self.text, False),
+                            "selectable": (self.bool, False), "members": (self.array(self.text), True)})
+        lst = self.array(item)(v)
+        if not lst:
+            self.fail("bad_value", "boş grup listesi yazılmaz")
+        names = set()
+        for g in lst:
+            name = g["name"]
+            control = any(unicodedata.category(c) == "Cc" for c in name + g.get("description", ""))
+            star = name.startswith("*") and not re.fullmatch(r"\*A[0-9]+", name)
+            if not name.strip() or name.strip() != name or len(name) > 255 or control or star:
+                self.fail("bad_value", f"“{name}” bir grubun adı olamaz")
+            if name_key(name) in names:
+                self.fail("bad_value", f"“{name}” adı iki grupta var")
+            names.add(name_key(name))
+            if "description" in g and not 1 <= len(g["description"]) <= 255:
+                self.fail("bad_value", f"“{name}” grubunun açıklaması boş ya da uzun")
+            members = g["members"]
+            if not members or len(set(members)) != len(members):
+                self.fail("bad_value", f"“{name}” grubunda nesne yok ya da bir nesne iki kez var")
+            if any(not re.fullmatch(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", m) for m in members):
+                self.fail("bad_value", f"“{name}” grubunda nesne kimliği olmayan bir üye var")
+        return lst
+
     def pens_(self, v):
         """The extension `kentos.pens` (ADR 9369): the project's named pens, never empty, at most 64: each a name (1 to 64
         characters, no white space around, unique whatever the case, Turkish I as Turkish) and a weight on paper (a
@@ -3740,8 +3780,15 @@ class _Schema:
                 self.fail("bad_value", f"kenet türü iki kez yazılmış: {k}")
         return s
 
+    def layer_description(self, v):
+        """A layer's description (ADR 9507 §7): one trimmed line of 1 to 255 letters."""
+        t = self.text(v)
+        if not t or t.strip() != t or len(t) > 255 or any(unicodedata.category(c) == "Cc" for c in t):
+            self.fail("bad_value", "katmanın açıklaması tek satır, kırpılmış ve 1–255 harf olur")
+        return t
+
     def layer_style(self, v):
-        return self.fields(
+        s = self.fields(
             {
                 "fill": (self.text, False),
                 "color": (self.text, True),
@@ -3750,8 +3797,15 @@ class _Schema:
                 "lineWeight": (self.float, True),
                 "pickInterior": (self.bool, False),
                 **({"linePattern": (self.text, False)} if self.patterns else {}),
+                **({"transparency": (self.float, False), "lineWeightDefault": (self.only_true, False)}
+                   if self.layer_properties else {}),
             }
         )(v)
+        if "lineWeightDefault" in s and s["lineWeight"] != 0.25:
+            self.fail("bad_value", "varsayılan kalınlık 0,25 mm yazılır")
+        if "transparency" in s and not 0.0 < s["transparency"] <= 0.9:
+            self.fail("bad_value", "katmanın saydamlığı 0'dan büyük, en çok 0,9 olur")
+        return s
 
     def line_type_scale_(self, v):
         """The project's line type scale (schema 56, docs/adr/0313 §3): above 0, at most 1000, never 1 (its absence)."""
@@ -3957,6 +4011,8 @@ class _Schema:
             if "symbolOf" in fields and (kind != "point" or "symbol" not in fields):
                 self.path.append("symbolOf")
                 self.fail("bad_value", "sembolün bağlı nesnesi yalnız kendi sembolü olan noktada olur")
+            if "lineWeightDefault" in fields and fields.get("lineWeight") != 0.25:
+                self.fail("bad_value", "varsayılan kalınlık 0,25 mm yazılır")
             # A background: a hatch's, `#RRGGBB` in capitals (ADR 9382).
             if "background" in fields and (kind != "hatch" or not re.fullmatch(r"#[0-9A-F]{6}", fields["background"])):
                 self.path.append("background")
@@ -4165,8 +4221,9 @@ class _Schema:
 
     def look_color(self, v):
         c = self.text(v)
-        if c != "ink" and (len(c) != 7 or c[0] != "#" or any(ch not in "0123456789abcdefABCDEF" for ch in c[1:])):
-            self.fail("bad_value", f"renk “{c}”; #rrggbb ya da ink olmalı")
+        index = re.fullmatch(r"aci:([1-9][0-9]{0,2})", c)
+        if c != "ink" and not (index and int(index[1]) <= 255) and not re.fullmatch(r"#[0-9a-fA-F]{6}", c):
+            self.fail("bad_value", f"renk “{c}”; #RRGGBB, aci:N ya da ink olmalı")
         return c
 
     def look_weight(self, v):
@@ -7369,6 +7426,8 @@ class _Schema:
             **({"symbolOf": (self.id16, False)} if self.symbol_of and self.inside is None else {}),
             # A hatch's background colour (the extension `kentos.hatch-backgrounds`, ADR 9382).
             **({"background": (self.text, False)} if self.hatch_backgrounds else {}),
+            # The drawing's default weight (the extension `kentos.layer-properties`, ADR 9507).
+            **({"lineWeightDefault": (self.only_true, False)} if self.layer_properties else {}),
             # What it is in the zoning plan (the extension `kentos.plan-parts`): the drawing's objects only.
         }
 

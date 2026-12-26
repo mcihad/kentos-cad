@@ -34,7 +34,8 @@ pub(super) fn viewport(
     id: usize,
     per_metre: f64,
     frame_layers: (&str, &str),
-) {
+    frozen: &[u64],
+) -> u64 {
     let (plot_layer, no_plot_layer) = frame_layers;
     let layer = if id == 1 {
         "0"
@@ -64,7 +65,8 @@ pub(super) fn viewport(
         None
     };
     out.str(0, "VIEWPORT");
-    out.handle(5, handles.take());
+    let own = handles.take();
+    out.handle(5, own);
     out.handle(330, paper.record);
     out.str(100, "AcDbEntity");
     out.int(67, 1);
@@ -96,6 +98,9 @@ pub(super) fn viewport(
     // How far the drawing is turned on the paper, counter-clockwise: the other way from the sheet's own angle.
     let turn = (-view.twist).to_degrees().rem_euclid(360.);
     out.real(51, if turn < 360. { turn } else { 0. });
+    for layer in frozen {
+        out.handle(331, *layer);
+    }
     // DXF 90: 0x8000 is enabled; 0x20000 would turn the viewport off.
     out.int(
         90,
@@ -104,4 +109,5 @@ pub(super) fn viewport(
     if let Some(handle) = boundary {
         out.handle(340, handle);
     }
+    own
 }

@@ -67,7 +67,7 @@ pub struct ObjectLook {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub line_type_scale: Option<f64>,
-    /// How transparent it is, 0 to 0.9; absent: its source's (none for a layer).
+    /// How transparent it is, 0 to 0.9; absent: its source's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(range(min = 0.0, max = 0.9)))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
@@ -101,6 +101,10 @@ pub struct ObjectLook {
     /// alone over what lies under it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub background: Option<String>,
+    /// Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+    /// `DEFAULT_LINE_WEIGHT`. Only `true` is written.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub line_weight_default: bool,
 }
 
 /// What a placed symbol's size is measured in (docs/adr/9377).
@@ -275,6 +279,11 @@ impl ObjectLook {
     }
 }
 
+/// Whether an own line weight is the drawing's default (docs/adr/9507 §5): the mark holds only at the default's value.
+pub fn default_weight(look: &ObjectLook, line_weight: Option<f64>) -> bool {
+    look.line_weight_default && line_weight == Some(crate::line_weights::DEFAULT_LINE_WEIGHT)
+}
+
 /// What is wrong with a mask on an object of `kind` (its name in the contract, `polygon` …), said so a reader can
 /// fix it; none: it is right (docs/adr/0310 §1). Only an area masks.
 pub fn wipeout_problem(look: &ObjectLook, kind: &str) -> Option<String> {
@@ -375,7 +384,7 @@ pub struct OwnLook<'a> {
 
 /// The look an object is drawn with: each part its own, else in a block (`insert`: the insert it is drawn through,
 /// resolved) its own layer's for a `byLayer` part and the insert's for the rest, else its layer's. A layer has no
-/// transparency and no pattern scale.
+/// pattern scale.
 pub fn resolve_look(
     own: OwnLook<'_>,
     layer: &crate::LayerStyle,
@@ -427,7 +436,7 @@ pub fn resolve_look(
         transparency: match pick(4) {
             LookSource::Own => own.look.transparency.unwrap_or(0.0),
             LookSource::Block => insert.map_or(0.0, |r| r.transparency),
-            LookSource::Layer => 0.0,
+            LookSource::Layer => layer.transparency.unwrap_or(0.0),
         },
         from,
     }
@@ -448,10 +457,10 @@ pub mod paper {
     pub const LABEL_HALO: &str = PAPER;
 }
 
-/// A colour as paper takes it: a theme colour (`fg`, `fg-dim`, `ink`, `paper`, `label`) the paper's, any other as
-/// it is.
+/// A colour as paper takes it: a theme colour (`fg`, `fg-dim`, `ink`, `paper`, `label`) the paper's, an index colour
+/// its own look (`colour::drawn`), any other as it is.
 pub fn print_color(color: &str) -> &str {
-    match color {
+    match crate::colour::drawn(color) {
         "paper" => paper::PAPER,
         "ink" => paper::INK,
         "fg" => paper::FG,
@@ -557,6 +566,7 @@ mod tests {
     #[test]
     fn a_look_is_checked_by_its_rules() {
         let ok = ObjectLook {
+            line_weight_default: false,
             line_pattern: None,
             line_type: Some(LineType::Dashed),
             line_type_scale: Some(2.5),

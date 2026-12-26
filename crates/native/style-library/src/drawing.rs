@@ -659,7 +659,7 @@ mod tests {
                 Err(why) => panic!("{}: {why}", item.id()),
             }
         }
-        // The files hold 53 (system) and 179 (general) markers.
-        assert_eq!(drawn, 53 + 179);
+        // The files hold 7 (system) and 179 (general) markers.
+        assert_eq!(drawn, 7 + 179);
     }
 }

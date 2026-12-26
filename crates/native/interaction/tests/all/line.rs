@@ -182,7 +182,7 @@ fn kapat_draws_back_to_the_first_point_and_ends_the_chain() {
 }
 
 #[test]
-fn a_confirm_with_one_point_writes_nothing_and_with_none_leaves() {
+fn a_confirm_with_one_point_writes_nothing_and_leaves() {
     let mut b = Bench::new("line");
     b.click(0.0, 0.0);
     let before = b.log.len();
@@ -190,9 +190,8 @@ fn a_confirm_with_one_point_writes_nothing_and_with_none_leaves() {
     assert!(b.said(before).is_empty(), "no line, no message");
     assert_eq!(
         (b.points(), b.doc.len(), b.session.tool_id()),
-        (0, 0, "line")
+        (0, 0, "select")
     );
-    b.confirm();
     assert!(!b.session.is_running());
     assert_eq!(b.session.last(), Some("line"), "Enter repeats it");
 }

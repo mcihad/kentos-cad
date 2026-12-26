@@ -73,13 +73,13 @@ use iced::advanced::Renderer as _;
 use iced::advanced::layout::{self, Layout};
 use iced::advanced::widget::{self, Tree, Widget, tree};
 use iced::advanced::{Clipboard, Shell, overlay, renderer};
-use iced::widget::{Column, container, row, rule, space};
+use iced::widget::{Column, Row, container, row, rule, space};
 use iced::{
     Background, Center, Color, Element, Event, Fill, Length, Point, Rectangle, Renderer, Size,
     Theme, Vector, border, keyboard, mouse, window,
 };
 
-use crate::icon::{Icon, icon};
+use crate::icon::{Icon, Tone, icon};
 use crate::label;
 use crate::style;
 use crate::theme::{Tokens, typography};
@@ -119,6 +119,10 @@ const DETAIL_WIDTH: f32 = 300.0;
 const DETAIL_ICON: f32 = 22.0;
 const DETAIL_ICON_SLOT: f32 = 26.0;
 const DETAIL_PAD: (f32, f32) = (6.0, 7.0);
+/// A row's state marks ([`Menu::mark`]): each one's width, and where the first starts from the row's left (its
+/// padding, the check's column and the gap).
+const MARK_WIDTH: f32 = 20.0;
+const MARKS_LEFT: f32 = 8.0 + ICON_SLOT + 8.0;
 /// A wide sample in place of the icon (a hatch pattern's, docs/adr/0186
 /// §11): its size, the gap after
 /// it, and its row's height.
@@ -256,6 +260,16 @@ struct Command<Message> {
     keywords: Vec<String>,
     /// A row that only says something (a search with nothing found).
     muted: bool,
+    /// Small states before the label, each its own button ([`Menu::mark`]).
+    marks: Vec<RowMark<Message>>,
+}
+
+/// A state of a row: its icon, whether it is as usual (else drawn in the accent), what a press of it sends.
+#[derive(Debug, Clone)]
+struct RowMark<Message> {
+    icon: Icon,
+    usual: bool,
+    on_press: Option<Message>,
 }
 
 impl<Message> Item<Message> {
@@ -309,6 +323,7 @@ impl<Message> Menu<Message> {
             stay: false,
             keywords: Vec::new(),
             muted: false,
+            marks: Vec::new(),
         }));
         self
     }
@@ -335,6 +350,7 @@ impl<Message> Menu<Message> {
             stay: false,
             keywords: Vec::new(),
             muted: false,
+            marks: Vec::new(),
         }));
         self
     }
@@ -363,6 +379,7 @@ impl<Message> Menu<Message> {
             stay: false,
             keywords: Vec::new(),
             muted: false,
+            marks: Vec::new(),
         }));
         self
     }
@@ -514,6 +531,47 @@ impl<Message> Menu<Message> {
             command.keywords = words.into_iter().map(Into::into).collect();
         }
         self
+    }
+
+    /// A state of the last command as a small button before its label (a layer's on, frozen and locked marks): a
+    /// press of it sends `on_press` and leaves the menu open, the command itself is not run. `usual` is drawn quiet,
+    /// the other state in the accent; a disabled command's marks still work.
+    pub fn mark(mut self, icon: Icon, usual: bool, on_press: impl Into<Option<Message>>) -> Self {
+        if let Some(Item::Command(command)) = self.items.last_mut() {
+            command.marks.push(RowMark {
+                icon,
+                usual,
+                on_press: on_press.into(),
+            });
+        }
+        self
+    }
+
+    /// The most marks a command has: every row keeps their column.
+    fn marks(&self) -> usize {
+        self.items
+            .iter()
+            .map(|item| match item {
+                Item::Command(command) => command.marks.len(),
+                _ => 0,
+            })
+            .max()
+            .unwrap_or(0)
+    }
+
+    /// What the mark at `x` from the left of row `index` sends; the outer none: no mark is there.
+    fn mark_at(&self, index: usize, x: f32) -> Option<Option<Message>>
+    where
+        Message: Clone,
+    {
+        let Some(Item::Command(command)) = self.items.get(index) else {
+            return None;
+        };
+        let place = (x - MARKS_LEFT) / MARK_WIDTH;
+        (place >= 0.0)
+            .then(|| command.marks.get(place as usize))
+            .flatten()
+            .map(|mark| mark.on_press.clone())
     }
 
     pub fn stay(mut self) -> Self {
@@ -711,7 +769,11 @@ impl<Message> Menu<Message> {
         } else {
             MAX_WIDTH
         };
-        (widest + icons + ICON_SLOT + 8.0 + 16.0 + PADDING * 2.0 + 8.0)
+        let marks = match self.marks() {
+            0 => 0.0,
+            n => n as f32 * MARK_WIDTH + 8.0,
+        };
+        (widest + icons + marks + ICON_SLOT + 8.0 + 16.0 + PADDING * 2.0 + 8.0)
             .clamp(typography::scaled(MIN_WIDTH), typography::scaled(most))
     }
 }
@@ -1314,6 +1376,7 @@ fn panel<'a, Message: Clone + 'a>(
         radio_icons: menu.has_radio_icons(),
         previews: menu.has_previews(),
         details: menu.has_details(),
+        marks: menu.marks(),
     };
     let rows = menu
         .items
@@ -1340,6 +1403,8 @@ struct Columns {
     previews: bool,
     /// Two-line rows (a description under each label): their icons are larger.
     details: bool,
+    /// How many state marks stand before the labels.
+    marks: usize,
 }
 
 fn item_row<'a, Message: 'a>(
@@ -1352,6 +1417,7 @@ fn item_row<'a, Message: 'a>(
         radio_icons,
         previews,
         details,
+        marks,
     } = columns;
     let detail = match item {
         Item::Command(command) => command.detail.clone(),
@@ -1467,6 +1533,27 @@ fn item_row<'a, Message: 'a>(
             Some(glyph) => icon(glyph).size(16.0).into(),
             None => Element::from(space::horizontal().width(16)),
         });
+    }
+    if marks > 0 {
+        let own = match item {
+            Item::Command(command) => command.marks.as_slice(),
+            _ => &[],
+        };
+        let cells = (0..marks).map(|k| {
+            let cell: Element<'a, Message> = match own.get(k) {
+                Some(mark) => {
+                    let tone = if mark.usual {
+                        Tone::Muted
+                    } else {
+                        Tone::Accent
+                    };
+                    icon(mark.icon).size(14.0).tone(tone).into()
+                }
+                None => space::horizontal().into(),
+            };
+            container(cell).center_x(MARK_WIDTH).into()
+        });
+        content = content.push(Row::with_children(cells).align_y(Center));
     }
     if swatches {
         content = content.push(match sample {

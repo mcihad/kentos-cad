@@ -2,9 +2,9 @@
 
 use super::*;
 
-const PROJECT: &str = include_str!("../../../../../fixtures/extensions/v1/mebis/pyproject.toml");
-const LOCK: &str = include_str!("../../../../../fixtures/extensions/v1/mebis/uv.lock");
-const MANIFEST: &str = include_str!("../../../../../fixtures/extensions/v1/mebis/manifest.json");
+const PROJECT: &str = include_str!("../../../../../fixtures/extensions/v1/mahal/pyproject.toml");
+const LOCK: &str = include_str!("../../../../../fixtures/extensions/v1/mahal/uv.lock");
+const MANIFEST: &str = include_str!("../../../../../fixtures/extensions/v1/mahal/manifest.json");
 
 fn table(text: &str) -> Toml {
     parse_toml(text).unwrap_or_else(|e| panic!("{e:?}"))
@@ -17,7 +17,7 @@ fn the_toml_subset_reads_as_pyproject_and_uv_write_it() {
 # a comment
 top = "değer" # after a value
 [project]
-name = "mebis"
+name = "mahal"
 dependencies = [
     "shapely>=2.0",   # trailing comma and comments inside
     'literal\no-escape',
@@ -392,11 +392,7 @@ fn an_unknown_lock_version_is_a_warning_and_broken_files_are_problems() {
     );
     assert_eq!(plain("[tool.uv]\n", LOCK).0, ["python_project"]);
     assert_eq!(
-        plain(
-            &PROJECT.replace("name = \"mebis\"", "name = \"mezar\""),
-            LOCK
-        )
-        .0,
+        plain(&PROJECT.replace("name = \"mahal\"", "name = \"oda\""), LOCK).0,
         ["python_lock_stale"],
         "the project itself is not in the lock"
     );

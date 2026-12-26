@@ -35,7 +35,7 @@
     { "key": "Delete", "note": "Yapı silinir: tarama adasını bırakır, aynı adımda.", "expect": { "entities": 6, "objects": [{ "id": 7, "kind": "hatch", "holes": 1, "assoc": 2 }] } },
     { "key": "Ctrl+Z", "expect": { "entities": 7, "objects": [{ "id": 7, "kind": "hatch", "holes": 2, "assoc": 3 }] } },
     { "click": [2, 2], "note": "Çoklu tara: önce iki parsel seçilir.", "expect": { "selected": [4] } },
-    { "click": [26, 2], "shift": true, "expect": { "selected": [4, 5] } },
+    { "click": [26, 2], "expect": { "selected": [4, 5] } },
     { "run": "tool.hatchSelected", "note": "Seçili iki kapalı nesne ayrı ayrı taranacak; daire sağdakinin adası.", "expect": { "tool": "hatchSelected", "prompt": "Çoklu tara: 2 bölge taranacak; Enter ya da sağ tıkla tarayın [Desen (D): ANSI31 / Yazılar (Y): boş bırakılır / Ölçek (Ö): 2 / Açı (Ç): 30° / Ölçek tabanı (E): kâğıtta / Başlangıç (S): dünya / Ölçekli (L): kapalı / Renk (N): çizimdeki gibi / Arka plan (P): yok / Saydamlık (M): %0 / Sıra (O): atama / Özellik al (Z) / Adalar (A): taranmaz / İlişkili (İ): açık]" } },
     { "key": "Enter", "note": "İki tarama tek adımda; araç biter.", "expect": { "tool": "select", "entities": 9, "log": "success", "newest": { "kind": "hatch", "pattern": { "type": "pattern", "name": "ANSI31" }, "holes": 1, "assoc": 2 } } },
     { "key": "Ctrl+Z", "note": "İkisi birlikte geri alınır.", "expect": { "entities": 7 } },

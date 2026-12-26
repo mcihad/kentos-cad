@@ -103,6 +103,8 @@ pub struct HatchEditor {
     asking: Option<options::Asking>,
     polyline: bool,
     asks: &'static str,
+    /// The version of the selection it took its object from; none when it was started without one.
+    given: Option<u64>,
 }
 
 impl Default for HatchEditor {
@@ -123,6 +125,7 @@ impl HatchEditor {
             mode: Mode::AddIslands,
             memory: Memory::default(),
             asking: None,
+            given: None,
             polyline: false,
             asks: Mode::AddIslands.asks(),
         }
@@ -417,9 +420,24 @@ impl Tool for HatchEditor {
         prompt
     }
 
+    /// One hatch selected: it is the one to edit, and the option chosen next acts on it.
     fn activate(&mut self, cx: &mut Context<'_>) -> Flow {
+        if let [slot] = *cx.selection.ids()
+            && matches!(cx.doc.get(slot), Some(e @ Entity::Hatch(_)) if crate::edge::unlocked(e, cx.doc))
+        {
+            self.picked = Some(slot);
+            self.given = Some(cx.selection.version());
+            self.outline(cx);
+        }
         self.see(cx);
         Flow::Stay
+    }
+
+    /// The object it was started with does not stay selected (docs/adr/9506).
+    fn ended(&mut self, cx: &mut Context<'_>) {
+        if self.given == Some(cx.selection.version()) {
+            cx.selection.clear();
+        }
     }
 
     fn pointer_move(&mut self, p: &Pointer, cx: &mut Context<'_>) {

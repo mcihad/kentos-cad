@@ -97,10 +97,12 @@ class _LayersEdit(LocalCommand[LayersEdit, LayersEdited, LayersEdited]):
         line_pattern: str | None | Unset = UNSET,
         line_type: LineType | LineTypeName | None | Unset = UNSET,
         line_weight: float | None | Unset = UNSET,
+        line_weight_default: bool | Unset = UNSET,
         locked: bool | None | Unset = UNSET,
         name: str | None | Unset = UNSET,
         parent: str | None | Unset = UNSET,
         renames: Sequence[FieldRename] | None | Unset = UNSET,
+        transparency: float | None | Unset = UNSET,
         visible: bool | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -138,7 +140,7 @@ class _LayersEdit(LocalCommand[LayersEdit, LayersEdited, LayersEdited]):
             fields: The layer's fields.
             geometry: add, geometry: what the layer holds (docs/adr/0622 §5); `mixed`: any kind.
             id: Add's id for the new node (docs/adr/8057 §23): a name a program finds it by again, as an extension's layer
-                schema names its layers (`mezar_parsel`) and a template's layers have theirs (`parsel`). ASCII letters, digits,
+                schema names its layers (`bagimsiz_bolum`) and a template's layers have theirs (`parsel`). ASCII letters, digits,
                 `_`, `-` and `.`, a letter first, 1–64; not one the tree has. Absent: one made (`layer-N`).
             index: Unit: index.
             kind: Add's kind of node; absent: a layer.
@@ -148,10 +150,13 @@ class _LayersEdit(LocalCommand[LayersEdit, LayersEdited, LayersEdited]):
                 unless `lineType` is given; null: none (a `lineType` given alone takes it away too).
             line_type:
             line_weight: Plot line weight, mm. Unit: paper-mm.
+            line_weight_default: add, style: `true`, the weight is the drawing's default, “Varsayılan” (docs/adr/9507 §5), whatever `lineWeight`
+                says.
             locked:
             name: Add's and duplicate's name, trimmed.
             parent:
             renames:
+            transparency: add, style: how transparent the layer's objects are, 0 to 0.9 (docs/adr/9507 §7); 0: not at all. Unit: 1.
             visible:
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
@@ -181,10 +186,12 @@ class _LayersEdit(LocalCommand[LayersEdit, LayersEdited, LayersEdited]):
             line_pattern=line_pattern,
             line_type=line_type,
             line_weight=line_weight,
+            line_weight_default=line_weight_default,
             locked=locked,
             name=name,
             parent=parent,
             renames=_opt(renames, lambda x: list(x)),
+            transparency=transparency,
             visible=visible,
         ), request_id=request_id, expected=expected)
 
@@ -208,10 +215,12 @@ class _LayersEdit(LocalCommand[LayersEdit, LayersEdited, LayersEdited]):
         line_pattern: str | None | Unset = UNSET,
         line_type: LineType | LineTypeName | None | Unset = UNSET,
         line_weight: float | None | Unset = UNSET,
+        line_weight_default: bool | Unset = UNSET,
         locked: bool | None | Unset = UNSET,
         name: str | None | Unset = UNSET,
         parent: str | None | Unset = UNSET,
         renames: Sequence[FieldRename] | None | Unset = UNSET,
+        transparency: float | None | Unset = UNSET,
         visible: bool | None | Unset = UNSET,
     ) -> LayersEdited:
         """What it would write, with nothing written; the plan's ``revision``, given as
@@ -233,10 +242,12 @@ class _LayersEdit(LocalCommand[LayersEdit, LayersEdited, LayersEdited]):
             line_pattern=line_pattern,
             line_type=line_type,
             line_weight=line_weight,
+            line_weight_default=line_weight_default,
             locked=locked,
             name=name,
             parent=parent,
             renames=_opt(renames, lambda x: list(x)),
+            transparency=transparency,
             visible=visible,
         ))
 
@@ -260,10 +271,12 @@ class _LayersEdit(LocalCommand[LayersEdit, LayersEdited, LayersEdited]):
         line_pattern: str | None | Unset = UNSET,
         line_type: LineType | LineTypeName | None | Unset = UNSET,
         line_weight: float | None | Unset = UNSET,
+        line_weight_default: bool | Unset = UNSET,
         locked: bool | None | Unset = UNSET,
         name: str | None | Unset = UNSET,
         parent: str | None | Unset = UNSET,
         renames: Sequence[FieldRename] | None | Unset = UNSET,
+        transparency: float | None | Unset = UNSET,
         visible: bool | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
@@ -285,10 +298,12 @@ class _LayersEdit(LocalCommand[LayersEdit, LayersEdited, LayersEdited]):
             line_pattern=line_pattern,
             line_type=line_type,
             line_weight=line_weight,
+            line_weight_default=line_weight_default,
             locked=locked,
             name=name,
             parent=parent,
             renames=_opt(renames, lambda x: list(x)),
+            transparency=transparency,
             visible=visible,
         ))
 
@@ -312,10 +327,12 @@ class _LayersEdit(LocalCommand[LayersEdit, LayersEdited, LayersEdited]):
         line_pattern: str | None | Unset = UNSET,
         line_type: LineType | LineTypeName | None | Unset = UNSET,
         line_weight: float | None | Unset = UNSET,
+        line_weight_default: bool | Unset = UNSET,
         locked: bool | None | Unset = UNSET,
         name: str | None | Unset = UNSET,
         parent: str | None | Unset = UNSET,
         renames: Sequence[FieldRename] | None | Unset = UNSET,
+        transparency: float | None | Unset = UNSET,
         visible: bool | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
@@ -342,10 +359,12 @@ class _LayersEdit(LocalCommand[LayersEdit, LayersEdited, LayersEdited]):
             line_pattern=line_pattern,
             line_type=line_type,
             line_weight=line_weight,
+            line_weight_default=line_weight_default,
             locked=locked,
             name=name,
             parent=parent,
             renames=_opt(renames, lambda x: list(x)),
+            transparency=transparency,
             visible=visible,
         ), op=op, request_id=request_id, expected=expected)
 
@@ -555,11 +574,13 @@ class _LayersSet(LocalCommand[LayersSet, LayersChanged, LayersChanged]):
     hâlâ gizliyse yeniden görünür), showAll (hepsi görünür; dondurulmuş düğüm
     dondurulmuş kalır), plot (layer, value: yazdırılır mı), frozen (layer, value:
     dondurulmuş düğüm çizilmez, seçilmez, kenetlenmez, kapsama sayılmaz; etkin katman
-    dondurulamaz) ve thawAll (hepsi çözülür). Bunlar ağacın kendi değişiklikleridir:
-    çizimi kirli yapar ve sürümü değiştirir ama geri alma adımı değildir; etkin katman
-    dosyada saklanır ama düzenleme sayılmaz; yalnız isolate'in hatırladıkları
-    oturumundur. Değişmeyen hiçbir şey yazmaz (changed false). expectedRevision
-    verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
+    dondurulamaz) thawAll (hepsi çözülür) ve previous (katmanların renk, çizgi tipi,
+    kalınlık ve durumlarındaki son değişiklik geri gelir, arada çizilenler kalır;
+    yinelenince bir öncekine gider; ad, eklenen, taşınan ve silinen katman yerinde
+    kalır). Her değişiklik bir geri alma adımıdır; etkin katman dosyada saklanır ama
+    düzenleme sayılmaz; yalnız isolate'in hatırladıkları oturumundur. Değişmeyen hiçbir
+    şey yazmaz (changed false). expectedRevision verilmişse ve çizim o sürümde değilse
+    hiçbir şey yazılmaz, sonuç conflict olur.
     """
     __slots__ = ()
     id = "cad.layers.set"
@@ -576,6 +597,7 @@ class _LayersSet(LocalCommand[LayersSet, LayersChanged, LayersChanged]):
         /,
         *,
         operation: LayerSetOperation | LayerSetOperationName,
+        description: str | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         layers: Sequence[str] | None | Unset = UNSET,
@@ -592,16 +614,19 @@ class _LayersSet(LocalCommand[LayersSet, LayersChanged, LayersChanged]):
         boyunca hatırlar), unisolate (isolate'in gizledikleri, hâlâ gizliyse yeniden
         görünür), showAll (hepsi görünür; dondurulmuş düğüm dondurulmuş kalır), plot (layer,
         value: yazdırılır mı), frozen (layer, value: dondurulmuş düğüm çizilmez, seçilmez,
-        kenetlenmez, kapsama sayılmaz; etkin katman dondurulamaz) ve thawAll (hepsi
-        çözülür). Bunlar ağacın kendi değişiklikleridir: çizimi kirli yapar ve sürümü
-        değiştirir ama geri alma adımı değildir; etkin katman dosyada saklanır ama düzenleme
-        sayılmaz; yalnız isolate'in hatırladıkları oturumundur. Değişmeyen hiçbir şey yazmaz
-        (changed false). expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey
-        yazılmaz, sonuç conflict olur.
+        kenetlenmez, kapsama sayılmaz; etkin katman dondurulamaz) thawAll (hepsi çözülür) ve
+        previous (katmanların renk, çizgi tipi, kalınlık ve durumlarındaki son değişiklik
+        geri gelir, arada çizilenler kalır; yinelenince bir öncekine gider; ad, eklenen,
+        taşınan ve silinen katman yerinde kalır). Her değişiklik bir geri alma adımıdır;
+        etkin katman dosyada saklanır ama düzenleme sayılmaz; yalnız isolate'in
+        hatırladıkları oturumundur. Değişmeyen hiçbir şey yazmaz (changed false).
+        expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç
+        conflict olur.
 
         Args:
             doc: The drawing it works on.
             operation:
+            description: describe: what is written about the node; absent or empty: nothing.
             expected_revision: The document revision the input was prepared against, as decimal text.
             layer:
             layers:
@@ -621,6 +646,7 @@ class _LayersSet(LocalCommand[LayersSet, LayersChanged, LayersChanged]):
         """
         return self.execute_input(doc, LayersSet(
             operation=operation,
+            description=description,
             expected_revision=expected_revision,
             layer=layer,
             layers=_opt(layers, lambda x: list(x)),
@@ -634,6 +660,7 @@ class _LayersSet(LocalCommand[LayersSet, LayersChanged, LayersChanged]):
         /,
         *,
         operation: LayerSetOperation | LayerSetOperationName,
+        description: str | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         layers: Sequence[str] | None | Unset = UNSET,
@@ -645,6 +672,7 @@ class _LayersSet(LocalCommand[LayersSet, LayersChanged, LayersChanged]):
         """
         return self.plan_input(doc, LayersSet(
             operation=operation,
+            description=description,
             expected_revision=expected_revision,
             layer=layer,
             layers=_opt(layers, lambda x: list(x)),
@@ -658,6 +686,7 @@ class _LayersSet(LocalCommand[LayersSet, LayersChanged, LayersChanged]):
         /,
         *,
         operation: LayerSetOperation | LayerSetOperationName,
+        description: str | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         layers: Sequence[str] | None | Unset = UNSET,
@@ -669,6 +698,7 @@ class _LayersSet(LocalCommand[LayersSet, LayersChanged, LayersChanged]):
         """
         return self.validate_input(doc, LayersSet(
             operation=operation,
+            description=description,
             expected_revision=expected_revision,
             layer=layer,
             layers=_opt(layers, lambda x: list(x)),
@@ -682,6 +712,7 @@ class _LayersSet(LocalCommand[LayersSet, LayersChanged, LayersChanged]):
         /,
         *,
         operation: LayerSetOperation | LayerSetOperationName,
+        description: str | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         layers: Sequence[str] | None | Unset = UNSET,
@@ -698,6 +729,7 @@ class _LayersSet(LocalCommand[LayersSet, LayersChanged, LayersChanged]):
         """
         return self.answer_input(doc, LayersSet(
             operation=operation,
+            description=description,
             expected_revision=expected_revision,
             layer=layer,
             layers=_opt(layers, lambda x: list(x)),
@@ -716,18 +748,18 @@ class _LayersStates(LocalCommand[LayersStates, LayerStatesDone, LayerStatesDone]
     katmanların stillerini (styles, verilmezse açık) yeni bir durum olarak kaydeder
     (name verilmezse “Durum n”); update durumu (state) şimdiki ağaçtan yeniden kaydeder;
     rename durumu yeniden adlandırır; remove siler; apply durumu uygular: adını verdiği
-    ve ağaçta hâlâ olan düğümlerin görünürlüğü ve (saklandıysa) kilidi ağacın kendi
-    değişikliği olarak, katmanların stilleri tek geri alma adımında (“Katman durumu:
-    <ad>”) yazılır, saklandıysa dondurma ve yazdırma görünürlük gibi; ağaçta olmayan
-    düğümler missing'de sayılır. export durumları (states, verilmezse hepsi)
-    düğümlerinin yollarıyla bir dosya olarak verir (file; kentos.layer-states sürüm 1),
-    çizimi değiştirmez; import dosyanın (file) durumlarını ekler: düğüm kimliğiyle,
-    yoksa yoluyla (adlar büyük küçük harf ve Türkçe harfler katlanarak) bulunur; projede
-    adı olan durum atlanır ya da replace ile üzerine yazılır (kimliği kalır), yenisi ilk
-    boş durum-n kimliğini alır. Durumlar proje ayarıdır: kaydetmek, güncellemek,
-    adlandırmak, silmek ve içe aktarmak çizimi kirli yapar, geri alma adımı değildir.
-    Adlar baştaki ve sondaki boşluklar sayılmadan bir kez kullanılır. expectedRevision
-    verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
+    ve ağaçta hâlâ olan düğümlerin görünürlüğü, saklandıysa kilidi, dondurması,
+    yazdırması ve katmanların stilleri tek geri alma adımında (“Katman durumu: <ad>”)
+    yazılır; ağaçta olmayan düğümler missing'de sayılır. export durumları (states,
+    verilmezse hepsi) düğümlerinin yollarıyla bir dosya olarak verir (file;
+    kentos.layer-states sürüm 1), çizimi değiştirmez; import dosyanın (file) durumlarını
+    ekler: düğüm kimliğiyle, yoksa yoluyla (adlar büyük küçük harf ve Türkçe harfler
+    katlanarak) bulunur; projede adı olan durum atlanır ya da replace ile üzerine
+    yazılır (kimliği kalır), yenisi ilk boş durum-n kimliğini alır. Durumlar proje
+    ayarıdır: kaydetmek, güncellemek, adlandırmak, silmek ve içe aktarmak çizimi kirli
+    yapar, geri alma adımı değildir. Adlar baştaki ve sondaki boşluklar sayılmadan bir
+    kez kullanılır. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey
+    yazılmaz, sonuç conflict olur.
     """
     __slots__ = ()
     id = "cad.layers.states"
@@ -760,18 +792,17 @@ class _LayersStates(LocalCommand[LayersStates, LayerStatesDone, LayerStatesDone]
         (styles, verilmezse açık) yeni bir durum olarak kaydeder (name verilmezse “Durum
         n”); update durumu (state) şimdiki ağaçtan yeniden kaydeder; rename durumu yeniden
         adlandırır; remove siler; apply durumu uygular: adını verdiği ve ağaçta hâlâ olan
-        düğümlerin görünürlüğü ve (saklandıysa) kilidi ağacın kendi değişikliği olarak,
-        katmanların stilleri tek geri alma adımında (“Katman durumu: <ad>”) yazılır,
-        saklandıysa dondurma ve yazdırma görünürlük gibi; ağaçta olmayan düğümler missing'de
-        sayılır. export durumları (states, verilmezse hepsi) düğümlerinin yollarıyla bir
-        dosya olarak verir (file; kentos.layer-states sürüm 1), çizimi değiştirmez; import
-        dosyanın (file) durumlarını ekler: düğüm kimliğiyle, yoksa yoluyla (adlar büyük
-        küçük harf ve Türkçe harfler katlanarak) bulunur; projede adı olan durum atlanır ya
-        da replace ile üzerine yazılır (kimliği kalır), yenisi ilk boş durum-n kimliğini
-        alır. Durumlar proje ayarıdır: kaydetmek, güncellemek, adlandırmak, silmek ve içe
-        aktarmak çizimi kirli yapar, geri alma adımı değildir. Adlar baştaki ve sondaki
-        boşluklar sayılmadan bir kez kullanılır. expectedRevision verilmişse ve çizim o
-        sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
+        düğümlerin görünürlüğü, saklandıysa kilidi, dondurması, yazdırması ve katmanların
+        stilleri tek geri alma adımında (“Katman durumu: <ad>”) yazılır; ağaçta olmayan
+        düğümler missing'de sayılır. export durumları (states, verilmezse hepsi)
+        düğümlerinin yollarıyla bir dosya olarak verir (file; kentos.layer-states sürüm 1),
+        çizimi değiştirmez; import dosyanın (file) durumlarını ekler: düğüm kimliğiyle,
+        yoksa yoluyla (adlar büyük küçük harf ve Türkçe harfler katlanarak) bulunur; projede
+        adı olan durum atlanır ya da replace ile üzerine yazılır (kimliği kalır), yenisi ilk
+        boş durum-n kimliğini alır. Durumlar proje ayarıdır: kaydetmek, güncellemek,
+        adlandırmak, silmek ve içe aktarmak çizimi kirli yapar, geri alma adımı değildir.
+        Adlar baştaki ve sondaki boşluklar sayılmadan bir kez kullanılır. expectedRevision
+        verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
 
         Args:
             doc: The drawing it works on.

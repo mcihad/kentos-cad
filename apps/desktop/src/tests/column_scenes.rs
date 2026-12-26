@@ -30,7 +30,7 @@ fn room(app: &mut App) {
     typed(app, "K");
     run(app, "tool.column");
     for (x, y) in [(2.0, 1.6), (5.2, 1.6)] {
-        typed(app, &format!("{},{}", E + x, N + y));
+        typed(app, &format!("#{},{}", E + x, N + y));
     }
     typed(app, "");
     app.selection.set([Slot(2)]);

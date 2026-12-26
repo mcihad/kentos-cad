@@ -162,6 +162,10 @@ fn sheet13_model_scope_screens() {
             let task = app.update(Message::Run("tool.text"));
             drive(&mut app, task);
             model_click(&mut app, [1., 1.5], false);
+            // The height and the angle shown are kept.
+            for _ in 0..2 {
+                let _ = app.update(Message::Run("tool.confirm"));
+            }
             assert!(app.cad.text_field.is_some());
             let task = app.update(Message::Cad(crate::cad::Event::TextField(
                 crate::text_field::Event::Input("Model yazısı".into()),
@@ -507,6 +511,10 @@ fn sheet_model_scope_uses_visible_source_ids_and_new_text_takes_the_physical_pap
     let task = app.update(Message::Run("tool.text"));
     drive(&mut app, task);
     model_click(&mut app, [-1., 0.], false);
+    // The height and the angle shown are kept.
+    for _ in 0..2 {
+        let _ = app.update(Message::Run("tool.confirm"));
+    }
     assert!(app.cad.text_field.is_some());
     let task = app.update(Message::Cad(crate::cad::Event::TextField(
         crate::text_field::Event::Input("PAPER37".into()),

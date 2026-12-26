@@ -176,7 +176,7 @@
         {
          "command": "tool.trim",
          "label": "Çitle buda",
-         "option": "C",
+         "option": "Ç",
          "title": "Buda"
         },
         {
@@ -187,7 +187,7 @@
         {
          "command": "tool.extend",
          "label": "Çitle uzat",
-         "option": "C",
+         "option": "Ç",
          "title": "Buda"
         }
        ]
@@ -224,16 +224,28 @@
       {
        "header": "Böl ve birleştir"
       },
+      "tool.nestedCopy",
       "tool.align",
       "tool.break",
       "tool.split",
       "tool.join",
       "tool.reverse",
       {
+       "header": "Gruplar"
+      },
+      "tool.group",
+      "tool.ungroup",
+      "edit.groupSelection",
+      {
        "header": "Sıra"
       },
       "edit.bringToFront",
-      "edit.sendToBack"
+      "edit.sendToBack",
+      "tool.cleanup",
+      "tool.drawOrderAbove",
+      "tool.drawOrderUnder",
+      "edit.textsToFront",
+      "edit.hatchesToBack"
      ],
      "keep": true
     },
@@ -372,7 +384,11 @@
       },
       "tool.layerIsolate",
       "tool.layerLock",
+      "tool.layerUnlock",
       "tool.layerMatch",
+      "tool.layerCurrent",
+      "tool.setByLayer",
+      "tool.layerDelete",
       "tool.copyToLayer",
       {
        "header": "Bütün katmanlar"
@@ -382,9 +398,12 @@
       "layer.showAll",
       "layer.unisolate",
       "layer.thawAll",
+      "layer.previous",
       "layer.merge",
       "layer.translate",
       "layer.list",
+      "layer.walk",
+      "layer.viewportIsolate",
       {
        "header": "Katman durumları"
       },
@@ -456,6 +475,7 @@
       }
      ],
      "overflow": [
+      "edit.color",
       "tool.identify"
      ]
     },
@@ -601,6 +621,7 @@
       }
      ],
      "overflow": [
+      "edit.quickSelect",
       "edit.autoSelect"
      ]
     },
@@ -915,6 +936,9 @@
       }
      ],
      "overflow": [
+      "tool.textEdit",
+      "tool.textScale",
+      "tool.textJustify",
       "tool.placeTextFile",
       "tool.readable"
      ]
@@ -1157,167 +1181,156 @@
    "label": "Parametrik",
    "panels": [
     {
-     "label": "Kısıtlar",
-     "icon": "constraint",
+     "label": "Geometrik",
+     "icon": "constraintCoincident",
      "items": [
       {
        "key": "constraint",
        "size": "large",
        "split": [
         {
-         "command": "tool.constraint",
-         "title": "Kısıt",
-         "label": "Kısıt"
-        },
-        {
-         "title": "Kısıt",
+         "title": "Geometrik kısıt",
          "command": "tool.constraint",
          "label": "Çakışık",
          "option": "ÇK",
-         "icon": "constraintCoincident",
-         "group": "Geometrik"
+         "icon": "constraintCoincident"
         },
         {
-         "title": "Kısıt",
+         "title": "Geometrik kısıt",
          "command": "tool.constraint",
          "label": "Yatay",
          "option": "Y",
-         "icon": "constraintHorizontal",
-         "group": "Geometrik"
+         "icon": "constraintHorizontal"
         },
         {
-         "title": "Kısıt",
+         "title": "Geometrik kısıt",
          "command": "tool.constraint",
          "label": "Düşey",
          "option": "D",
-         "icon": "constraintVertical",
-         "group": "Geometrik"
+         "icon": "constraintVertical"
         },
         {
-         "title": "Kısıt",
+         "title": "Geometrik kısıt",
          "command": "tool.constraint",
          "label": "Paralel",
          "option": "P",
-         "icon": "constraintParallel",
-         "group": "Geometrik"
+         "icon": "constraintParallel"
         },
         {
-         "title": "Kısıt",
+         "title": "Geometrik kısıt",
          "command": "tool.constraint",
          "label": "Dik",
          "option": "DK",
-         "icon": "constraintPerpendicular",
-         "group": "Geometrik"
+         "icon": "constraintPerpendicular"
         },
         {
-         "title": "Kısıt",
+         "title": "Geometrik kısıt",
          "command": "tool.constraint",
          "label": "Teğet",
          "option": "T",
-         "icon": "constraintTangent",
-         "group": "Geometrik"
+         "icon": "constraintTangent"
         },
         {
-         "title": "Kısıt",
+         "title": "Geometrik kısıt",
          "command": "tool.constraint",
          "label": "Eş merkezli",
          "option": "EM",
-         "icon": "constraintConcentric",
-         "group": "Geometrik"
+         "icon": "constraintConcentric"
         },
         {
-         "title": "Kısıt",
+         "title": "Geometrik kısıt",
          "command": "tool.constraint",
          "label": "Doğrudaş",
          "option": "DO",
-         "icon": "constraintCollinear",
-         "group": "Geometrik"
+         "icon": "constraintCollinear"
         },
         {
-         "title": "Kısıt",
+         "title": "Geometrik kısıt",
          "command": "tool.constraint",
          "label": "Eşit",
          "option": "E",
-         "icon": "constraintEqual",
-         "group": "Geometrik"
+         "icon": "constraintEqual"
         },
         {
-         "title": "Kısıt",
+         "title": "Geometrik kısıt",
          "command": "tool.constraint",
          "label": "Simetrik",
          "option": "S",
-         "icon": "constraintSymmetric",
-         "group": "Geometrik"
+         "icon": "constraintSymmetric"
         },
         {
-         "title": "Kısıt",
+         "title": "Geometrik kısıt",
          "command": "tool.constraint",
          "label": "Sabit",
          "option": "SB",
-         "icon": "constraintFix",
-         "group": "Geometrik"
-        },
-        {
-         "title": "Kısıt",
-         "command": "tool.constraint",
-         "label": "Uzaklık",
-         "option": "U",
-         "icon": "constraintDistance",
-         "group": "Ölçülü"
-        },
-        {
-         "title": "Kısıt",
-         "command": "tool.constraint",
-         "label": "Yatay uzaklık",
-         "option": "YU",
-         "icon": "constraintHorizontalDistance",
-         "group": "Ölçülü"
-        },
-        {
-         "title": "Kısıt",
-         "command": "tool.constraint",
-         "label": "Düşey uzaklık",
-         "option": "DU",
-         "icon": "constraintVerticalDistance",
-         "group": "Ölçülü"
-        },
-        {
-         "title": "Kısıt",
-         "command": "tool.constraint",
-         "label": "Açı",
-         "option": "A",
-         "icon": "constraintAngle",
-         "group": "Ölçülü"
-        },
-        {
-         "title": "Kısıt",
-         "command": "tool.constraint",
-         "label": "Yarıçap",
-         "option": "R",
-         "icon": "constraintRadius",
-         "group": "Ölçülü"
-        },
-        {
-         "title": "Kısıt",
-         "command": "tool.constraint",
-         "label": "Çap",
-         "option": "C",
-         "icon": "constraintDiameter",
-         "group": "Ölçülü"
+         "icon": "constraintFix"
         }
        ]
       },
       {
        "command": "constraint.show",
-       "size": "small"
-      },
+       "size": "large"
+      }
+     ],
+     "overflow": [
+      "constraint.relaxNext"
+     ]
+    },
+    {
+     "label": "Boyutsal",
+     "icon": "constraintDistance",
+     "items": [
       {
-       "command": "constraint.relaxNext",
-       "size": "small"
+       "key": "constraintDimension",
+       "size": "large",
+       "split": [
+        {
+         "title": "Ölçü kısıtı",
+         "command": "tool.constraint",
+         "label": "Uzaklık",
+         "option": "U",
+         "icon": "constraintDistance"
+        },
+        {
+         "title": "Ölçü kısıtı",
+         "command": "tool.constraint",
+         "label": "Yatay uzaklık",
+         "option": "YU",
+         "icon": "constraintHorizontalDistance"
+        },
+        {
+         "title": "Ölçü kısıtı",
+         "command": "tool.constraint",
+         "label": "Düşey uzaklık",
+         "option": "DU",
+         "icon": "constraintVerticalDistance"
+        },
+        {
+         "title": "Ölçü kısıtı",
+         "command": "tool.constraint",
+         "label": "Açı",
+         "option": "A",
+         "icon": "constraintAngle"
+        },
+        {
+         "title": "Ölçü kısıtı",
+         "command": "tool.constraint",
+         "label": "Yarıçap",
+         "option": "R",
+         "icon": "constraintRadius"
+        },
+        {
+         "title": "Ölçü kısıtı",
+         "command": "tool.constraint",
+         "label": "Çap",
+         "option": "C",
+         "icon": "constraintDiameter"
+        }
+       ]
       },
       {
        "command": "constraint.parameters",
-       "size": "small"
+       "size": "large"
       }
      ],
      "overflow": []
@@ -1565,6 +1578,8 @@
       "view.coords",
       "view.overview",
       "view.magnifier",
+      "view.viewControls",
+      "view.navigationBar",
       "arch.navigator"
      ]
     },

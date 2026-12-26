@@ -290,6 +290,8 @@ pub const DESTRUCTIVE: &[&str] = &[
     "cad.images.edit",
     // 2B düzleme indir removes the objects' elevations (docs/adr/1061 §4).
     "cad.entities.flatten",
+    // It dissolves and changes the drawing's groups (docs/adr/9508 §5).
+    "cad.groups.edit",
     // Eğimle kot ver, Referanstan kot ver and Yüzeyden kot ver write over the vertices' elevations.
     "cad.entities.grade",
     "cad.entities.raise",
@@ -785,7 +787,7 @@ pub fn tools() -> Vec<Tool> {
             .into(),
         input: object(
             json!({
-                "id": { "type": "string", "description": "Ters alan adı, küçük harf (tr.belediye.mezarlik)" },
+                "id": { "type": "string", "description": "Ters alan adı, küçük harf (tr.belediye.kapilar)" },
                 "name": { "type": "string", "description": "İnsanların gördüğü ad" },
                 "summary": { "type": "string", "description": "Ne yaptığını söyleyen tek cümle" },
                 "kind": { "type": "string", "enum": ["vertical", "utility"], "default": "vertical",
@@ -808,7 +810,7 @@ pub fn tools() -> Vec<Tool> {
             .into(),
         input: object(
             json!({
-                "id": { "type": "string", "description": "Eklentinin kimliği (tr.belediye.mezarlik): atölyedeki klasörü" },
+                "id": { "type": "string", "description": "Eklentinin kimliği (tr.belediye.kapilar): atölyedeki klasörü" },
                 "files": { "type": "object", "description": "Dosya yolu → metin içerik (UTF-8) ya da silmek için null",
                            "additionalProperties": { "type": ["string", "null"] } }
             }),

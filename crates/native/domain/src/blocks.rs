@@ -10,7 +10,7 @@
 //! document does not check that an object added to it names a known block;
 //! the product commands that write inserts do (docs/adr/0144 §1).
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use kentos_contracts::blocks::{self as rules, BlockFault};
@@ -82,6 +82,43 @@ impl Document {
         };
         self.record(vec![op], labels::BLOCK_CHANGE);
         Ok(true)
+    }
+
+    /// The definitions with an object on one of `from`, their objects on those layers given by `change`: moved to
+    /// another layer, or taken away where it answers none.
+    pub(crate) fn blocks_on(
+        &self,
+        from: &HashSet<String>,
+        change: impl Fn(&Entity) -> Option<Entity>,
+    ) -> Vec<BlockDefinition> {
+        let on = |e: &Entity| from.contains(&e.base().layer_id);
+        self.blocks
+            .iter()
+            .filter(|b| b.entities.iter().any(on))
+            .map(|b| {
+                let mut next = BlockDefinition::clone(b);
+                next.entities = next
+                    .entities
+                    .iter()
+                    .filter_map(|e| if on(e) { change(e) } else { Some(e.clone()) })
+                    .collect();
+                next
+            })
+            .collect()
+    }
+
+    /// Moves the objects block definitions hold on the layer `from` to `to`, as one edit (docs/adr/9507 §13): a layer
+    /// merged into another leaves nothing on itself. Returns how many definitions changed.
+    pub fn move_block_layers(&mut self, from: &str, to: &str) -> Result<usize, Refusal> {
+        let blocks = self.blocks_on(&HashSet::from([from.to_owned()]), |e| {
+            let mut next = e.clone();
+            next.base_mut().layer_id = to.to_owned();
+            Some(next)
+        });
+        if !blocks.is_empty() {
+            self.merge_blocks(&blocks)?;
+        }
+        Ok(blocks.len())
     }
 
     /// Adds and replaces a related set of definitions as one edit. Only the

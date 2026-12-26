@@ -497,7 +497,7 @@ def cases():
 # with it. Only the levels the input takes away are looked at. A Kot bound to a level names it for its value
 # (docs/adr/0721 §2): it counts too, last.
 KINDS = ["duvar", "mahal", "mahal ayırıcı", "kolon", "aks", "merdiven", "rampa", "kot işareti"]
-FIX_OBJECTS = "Önce bu nesnelere başka kat verin (seçip Öznitelikler › Kat) ya da katı bırakın."
+FIX_OBJECTS = "Önce bu nesnelere başka kat verin (seçip Özellikler › Kat) ya da katı bırakın."
 FIX_VIEWPORTS = "Önce görünüm penceresinin katını değiştirin (paftada Görünüm penceresi › Kat) ya da katı bırakın."
 FIX_BOTH = "Önce nesnelere ve görünüm pencerelerine başka kat verin ya da katı bırakın."
 

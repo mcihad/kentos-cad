@@ -55,13 +55,17 @@ $LTSCALE
  40
 1.0
   9
+$ATTMODE
+ 70
+1
+  9
 $TEXTSTYLE
   7
 Standard
   9
 $CLAYER
   8
-0
+Genel
   9
 $CELTYPE
   6
@@ -3337,7 +3341,7 @@ KENTOS.BELGE/1
  91
 1
   1
-f39a9b7d952c23a956aea0692bea7ca7d78072985db25adadfed676ec8a623a6
+1a389d8555a7e75b91436c1c8a74ec3d4addcd6ece418244441f7e14e3a29ee6
   0
 XRECORD
   5

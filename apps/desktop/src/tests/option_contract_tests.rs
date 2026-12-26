@@ -369,8 +369,8 @@ fn e_is_the_stairs_width() {
 #[test]
 fn a_letter_waits_for_enter_and_never_drops_the_command() {
     let mut app = wall_chain();
-    press(&mut app, "c", Code::KeyC, Modifiers::empty());
-    assert_eq!(app.command_input, "c", "typed over the drawing");
+    press(&mut app, "x", Code::KeyX, Modifiers::empty());
+    assert_eq!(app.command_input, "x", "typed over the drawing");
     assert_eq!(
         (app.session.tool_id(), app.session.point_count()),
         ("wall", 2)
@@ -379,7 +379,7 @@ fn a_letter_waits_for_enter_and_never_drops_the_command() {
     assert_eq!(
         (app.session.tool_id(), app.session.point_count()),
         ("wall", 2),
-        "C is no option of the wall"
+        "X is no option of the wall"
     );
     assert_eq!(app.last_level, Some(Level::Warn));
     assert!(last_said(&app).contains("anlaşılamadı"), "{}", last_said(&app));

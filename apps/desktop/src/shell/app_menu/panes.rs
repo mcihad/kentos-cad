@@ -1,6 +1,6 @@
 //! What the application menu shows: the left column's rows with their
-//! lines, and the right side's Bu çizim, İçe aktar and Dışa aktar (the
-//! cloud's is in cloud.rs).
+//! lines, and the right side's Bu çizim, İçe aktar, Dışa aktar and Çizim
+//! araçları.
 
 use iced::widget::{Column, Row, button, column, container, row, scrollable, space, text};
 use iced::{Center, Element, Fill};
@@ -9,9 +9,12 @@ use kentos_ui::widget::app_menu::{Action, AppMenu, Entry, Item};
 use kentos_ui::widget::badge;
 use kentos_ui::{label, style};
 
-use super::{EXPORTS, Event, Focus, Format, IMPORTS, NAV, Nav, Pane, RECENT, TILES, Target, event};
+use super::{
+    EXPORTS, Event, Focus, Format, IMPORTS, NAV, Nav, PUBLISHES, Pane, RECENT, TILES, TOOLS,
+    Target, event,
+};
 use crate::app::{App, Message};
-use crate::catalog::catalog;
+use crate::catalog::{Standing, catalog};
 
 impl App {
     /// The menu over the window, when it is open.
@@ -24,7 +27,8 @@ impl App {
             let current = s.focus == Some(Focus::Nav(i));
             let icon = nav.icon.unwrap_or_else(|| match nav.target {
                 Target::Command(id) => catalog().get(id).map_or(Icon::Document, |c| c.icon),
-                Target::Pane(_) => Icon::Document,
+                Target::Pane(Pane::Publish) => crate::icons::from_web(Some("publishSheets")),
+                Target::Pane(_) => crate::icons::from_web(Some("settings")),
             });
             let entry = Entry::new(icon, nav.label, self.nav_line(nav)).current(current);
             let entry = match nav.target {
@@ -60,6 +64,18 @@ impl App {
                 "Dışa aktar",
                 "Çizim kaydedilmiş sayılmaz; dışa aktarma çizime dokunmaz.",
                 &EXPORTS,
+                focus,
+            ),
+            Pane::Publish => self.formats_pane(
+                "Yayınla",
+                "Çizimi değiştirmez; açık paftalar ve bağlı dosyalar olduğu gibi alınır.",
+                &PUBLISHES,
+                focus,
+            ),
+            Pane::Tools => self.formats_pane(
+                "Çizim araçları",
+                "Çizimi ayarlar, denetler ve temizler.",
+                &TOOLS,
                 focus,
             ),
         };
@@ -109,13 +125,18 @@ impl App {
             return why.to_owned();
         }
         match nav.label {
-            "Yeni" => "Bina projesi: metre, 1:100, yerel koordinatlar".to_owned(),
+            "Yeni" => "Bina projesi: metre, 1:100".to_owned(),
             "Aç" => "DWG, DXF ya da NCZ çizimi".to_owned(),
             "Kaydet" => self.save_where(),
             "Farklı kaydet" => "Yeni bir DWG ya da DXF dosyasına".to_owned(),
             "İçe aktar" => "DWG, DXF, NCZ, PDF".to_owned(),
             "Dışa aktar" => "DWG, DXF, PDF".to_owned(),
-            "Yazdır ve pafta" => "Pafta düzeni ve çıktı".to_owned(),
+            "Yazdır" => "Çizim ya da öndeki pafta".to_owned(),
+            "Seçimi dosyaya kaydet" => "Seçili nesneler yeni bir çizime".to_owned(),
+            "Yayınla" => "Paftalar tek işte, çizim paketi".to_owned(),
+            "Çizim araçları" => "Birimler, denetim, temizlik".to_owned(),
+            "Başlangıç ekranı" => "Son çizimler ve şablonlar".to_owned(),
+            "Çizimi kapat" => "Değişiklik varsa önce sorulur".to_owned(),
             _ => "Birimler, sistem, yazı tipi".to_owned(),
         }
     }
@@ -273,7 +294,8 @@ impl App {
                     (true, Some(c)) => {
                         label::caption(crate::keymap::first_key(c).unwrap_or_default()).into()
                     }
-                    _ => soon("Yakında"),
+                    (false, Some(c)) if c.standing == Standing::Pending => soon("Yakında"),
+                    _ => space::horizontal().width(0).into(),
                 };
                 list.push(
                     Item::new(f.label)

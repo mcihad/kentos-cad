@@ -410,6 +410,8 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "too_few_objects",
                 "not_splittable",
                 "invalid_number",
+                "invalid_height",
+                "invalid_factor",
                 "not_a_path",
                 "not_finite",
                 "text_not_taken",

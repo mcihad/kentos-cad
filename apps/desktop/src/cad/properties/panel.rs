@@ -1,7 +1,15 @@
-//! Öznitelikler in the shell: the panel worked out for the selection and kept, its live
+//! Özellikler in the shell: the panel worked out for the selection and kept, its live
 //! sections, the view with its thumbnails and cells, and its events.
 
 use super::*;
+
+/// Hızlı seç, by the word it is known by on the command line; none while the program has no such command.
+pub(crate) fn quick_select() -> Option<&'static crate::catalog::Command> {
+    crate::catalog::catalog()
+        .commands()
+        .iter()
+        .find(|c| c.aliases.contains(&"QSELECT"))
+}
 
 impl App {
     pub(super) fn properties_key(&self, doc: &Document) -> PanelKey {
@@ -142,6 +150,7 @@ impl App {
                         Row::note("Ya da komut kullanın (Katmana taşı)."),
                     ],
                 }],
+                kind: None,
                 types: types.into_iter().collect(),
                 total,
             };
@@ -185,6 +194,12 @@ impl App {
                 },
             );
         }
+        // Nothing selected: what new objects take, first (docs/adr/9509).
+        if selected.is_empty() {
+            panel
+                .sections
+                .insert(0, rows::current_section(doc, &self.draft));
+        }
         // Nothing selected: the view's scale beside the drawing's (docs/adr/9343), each by its name.
         if selected.is_empty()
             && let Some(section) = panel.sections.iter_mut().find(|s| s.id == "doc")
@@ -215,8 +230,7 @@ impl App {
         self.properties_panel(doc).meta
     }
 
-    /// The panel's body: what is selected and its main measures, then what can be changed and, under its own head, what
-    /// can only be read (docs/adr/9254).
+    /// The panel's body: what is selected with its tools, then its values under their usual headings (docs/adr/9509).
     pub(crate) fn properties_view<'a>(&'a self, doc: &'a Document) -> Element<'a, Message> {
         let panel = self.properties_panel(doc);
         let total = panel.total;
@@ -301,12 +315,27 @@ impl App {
                 .then_some(Message::Run(isolation_command)),
             isolated,
         );
-        let selection_bar = boxed(
-            row![container(scope).width(Fill), isolation]
-                .spacing(4)
-                .align_y(Center),
-            [6, 8],
-        );
+        // Nesne seç and Hızlı seç, as beside the list of every property palette; the second while the program has it.
+        let mut tools = row![
+            container(scope).width(Fill),
+            compact_tool(
+                crate::icons::from_web(Some("select")),
+                "Nesne seç",
+                Some(Message::Run("tool.select")),
+                false,
+            )
+        ]
+        .spacing(4)
+        .align_y(Center);
+        if let Some(quick) = quick_select() {
+            tools = tools.push(compact_tool(
+                quick.icon,
+                quick.title,
+                self.available(quick.id).then_some(Message::Run(quick.id)),
+                false,
+            ));
+        }
+        let selection_bar = boxed(tools.push(isolation), [6, 8]);
         let mut body = Column::new().push(selection_bar);
         if isolated {
             body = body.push(boxed(
@@ -320,34 +349,9 @@ impl App {
                 [6.0, kentos_ui::theme::metrics::cell_pad()],
             ));
         }
-        let parts = arrange::arrange(panel.sections);
-        let main = arrange::main_measures(&parts);
-        if !main.is_empty() {
-            body = body.push(main_line(&main));
-        }
-        let tells = parts.tells();
         let mut sheet = PropertySheet::new();
-        for section in parts.change {
+        for section in arrange::arrange(panel.sections, panel.kind) {
             sheet = self.sheet_section(sheet, section);
-        }
-        if tells {
-            let open = !self.props_closed.contains(arrange::FACTS_ID);
-            sheet = sheet.part(
-                arrange::FACTS,
-                "salt okunur",
-                open,
-                Message::Cad(crate::cad::Event::Properties(Event::Toggle(
-                    arrange::FACTS_ID,
-                ))),
-            );
-            if open {
-                for row in parts.facts {
-                    sheet = self.sheet_line(sheet, row);
-                }
-                for section in parts.told {
-                    sheet = self.sheet_section(sheet, section);
-                }
-            }
         }
         let body: Element<'a, Message> = body.push(sheet).width(Fill).into();
         let key = self.properties_key(doc);
@@ -559,6 +563,27 @@ impl App {
             .map_or_else(|| crate::view::hex_color(value), crate::view::rgba_color)
     }
 
+    /// An edit of no object is of the values new objects take (docs/adr/9509), as the ribbon's lists set them: taken
+    /// here; any other event is given back.
+    fn current_value(&mut self, event: Event) -> Option<Event> {
+        match event {
+            Event::Color(ids, color) if ids.is_empty() => {
+                self.draft.color = color
+                    .as_deref()
+                    .and_then(kentos_interaction::DraftColor::new);
+            }
+            Event::LineType(ids, line_type) if ids.is_empty() => self.draft.line_type = line_type,
+            Event::Weight(ids, weight) if ids.is_empty() => self.draft.line_weight = weight,
+            Event::Layer(ids, layer) if ids.is_empty() => {
+                let _ = self.update(Message::Cad(crate::cad::Event::Layer(
+                    crate::layering::Event::Activate(layer),
+                )));
+            }
+            event => return Some(event),
+        }
+        None
+    }
+
     /// What the panel asked for: an edit of the drawing, through the
     /// product commands as the web's panel writes (docs/adr/0066), or a
     /// section toggled. The command's refusal and warnings are said.
@@ -576,6 +601,9 @@ impl App {
                 *event
             }
             other => other,
+        };
+        let Some(event) = self.current_value(event) else {
+            return;
         };
         // A module takes what its windows ask first or its own types answer (Tipe uygula's preview, Tip, Çizelge;
         // docs/adr/9199 §4.9).
@@ -726,6 +754,11 @@ impl App {
             Event::Weight(ids, weight) => {
                 let mut input = set_input(model, &ids, PropertiesOperation::LineWeight);
                 input.line_weight = Some(weight);
+                properties::set_properties(model, input)
+            }
+            Event::DefaultWeight(ids) => {
+                let mut input = set_input(model, &ids, PropertiesOperation::LineWeight);
+                input.line_weight_default = true;
                 properties::set_properties(model, input)
             }
             Event::LineType(ids, t) => {

@@ -109,7 +109,7 @@ impl App {
                         menu = if let Some(command) = c.command {
                             menu.item(c.label.clone(), Message::Run(command))
                         } else if c.typed.is_empty() {
-                            // A group's title (Kullanım's MPYY legend groups): no value.
+                            // A group's title (Desen's groups): no value.
                             menu.header(c.label.clone())
                         } else {
                             let menu = menu.item(
@@ -536,6 +536,11 @@ mod tests {
             Point::new(0.0, 145.0),
             Size::new(1128.0, 587.0),
         ))));
+        // The middle is no running snap by default (docs/adr/9505 §4).
+        let _ = app
+            .settings
+            .choose(&[("snap.midpoint", serde_json::Value::Bool(true))]);
+        app.apply_settings();
         let model = &app.document.as_ref().unwrap().model;
         let slot = model
             .slot_of("01a17033-e581-7148-baca-de2677b6dd13".parse().unwrap())

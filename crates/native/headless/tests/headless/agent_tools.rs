@@ -689,12 +689,12 @@ fn an_agent_gets_a_blueprint_that_verifies() {
         &mut s,
         &mut guard,
         "extension.blueprint",
-        &json!({ "id": "tr.ornek.mezarlik", "name": "Mezarlık bilgi",
+        &json!({ "id": "tr.ornek.kapilar", "name": "Kapı bilgi",
                  "contributions": ["command", "audit", "drawingTool", "panel"] }),
     )
     .unwrap();
     let files = answer["files"].as_object().expect("files");
-    assert!(files.contains_key("manifest.json") && files.contains_key("src/mezarlik/logic.py"));
+    assert!(files.contains_key("manifest.json") && files.contains_key("src/kapilar/logic.py"));
     // docs/adr/8057 §105: the packages it may name, each with what it is for; a name not among them is not made up.
     let packages = answer["packages"]["list"].as_array().expect("the packages");
     assert!(
@@ -730,7 +730,7 @@ fn an_agent_gets_a_blueprint_that_verifies() {
         &mut s,
         &mut guard,
         "extension.blueprint",
-        &json!({ "id": "tr.ornek.mezarlik", "name": "M", "contributions": ["dialog"] }),
+        &json!({ "id": "tr.ornek.kapilar", "name": "M", "contributions": ["dialog"] }),
     )
     .unwrap_err();
     assert!(refused.to_string().contains("bir katkı değil"), "{refused}");
@@ -758,7 +758,7 @@ fn the_blueprint_offers_the_packages_the_policy_allows() {
         &mut WithAllowedPackages(&mut s),
         &mut Guard::new(),
         "extension.blueprint",
-        &json!({ "id": "tr.ornek.mezarlik", "name": "Mezarlık bilgi", "contributions": ["command"] }),
+        &json!({ "id": "tr.ornek.kapilar", "name": "Kapı bilgi", "contributions": ["command"] }),
     )
     .unwrap();
     let names: Vec<&str> = answer["packages"]["list"]
@@ -853,7 +853,7 @@ impl Host for WithWorkshop<'_> {
     }
 
     fn preview_extension(&mut self, id: &str) -> Result<Value, HeadlessError> {
-        Ok(json!({ "id": id, "ribbonTab": { "label": "Mezarlık" } }))
+        Ok(json!({ "id": id, "ribbonTab": { "label": "Kapılar" } }))
     }
 
     fn dry_run(&self, package: &[u8]) -> Option<Value> {
@@ -882,7 +882,7 @@ fn an_agent_writes_an_extension_in_its_workshop_and_opens_it_for_review() {
         &mut s,
         &mut guard,
         "extension.blueprint",
-        &json!({ "id": "tr.ornek.mezarlik", "name": "Mezarlık bilgi", "contributions": ["command", "audit"] }),
+        &json!({ "id": "tr.ornek.kapilar", "name": "Kapı bilgi", "contributions": ["command", "audit"] }),
     )
     .unwrap();
     let mut host = WithWorkshop {
@@ -910,7 +910,7 @@ fn an_agent_writes_an_extension_in_its_workshop_and_opens_it_for_review() {
         &mut host,
         &mut guard,
         "extension.blueprint",
-        json!({ "id": "tr.ornek.mezarlik", "name": "Mezarlık bilgi", "contributions": ["command"] }),
+        json!({ "id": "tr.ornek.kapilar", "name": "Kapı bilgi", "contributions": ["command"] }),
     )
     .unwrap();
     assert!(
@@ -931,7 +931,7 @@ fn an_agent_writes_an_extension_in_its_workshop_and_opens_it_for_review() {
         &mut host,
         &mut guard,
         "extension.workshop.write",
-        json!({ "id": "tr.ornek.mezarlik", "files": blueprint["files"] }),
+        json!({ "id": "tr.ornek.kapilar", "files": blueprint["files"] }),
     )
     .unwrap();
     assert_eq!(
@@ -942,7 +942,7 @@ fn an_agent_writes_an_extension_in_its_workshop_and_opens_it_for_review() {
         &mut host,
         &mut guard,
         "extension.verify",
-        json!({ "id": "tr.ornek.mezarlik" }),
+        json!({ "id": "tr.ornek.kapilar" }),
     )
     .unwrap();
     assert_eq!(verified["valid"], true, "{verified:#}");
@@ -950,42 +950,42 @@ fn an_agent_writes_an_extension_in_its_workshop_and_opens_it_for_review() {
     assert_eq!(verified["dryRun"]["clean"], true, "{verified:#}");
     assert!(verified["dryRun"]["bytes"].as_u64().unwrap() > 0);
     let listed = call(&mut host, &mut guard, "extension.workshop.read", json!({})).unwrap();
-    assert_eq!(listed["extensions"][0]["id"], "tr.ornek.mezarlik");
-    assert_eq!(listed["extensions"][0]["name"], "Mezarlık bilgi");
+    assert_eq!(listed["extensions"][0]["id"], "tr.ornek.kapilar");
+    assert_eq!(listed["extensions"][0]["name"], "Kapı bilgi");
     let manifest = call(
         &mut host,
         &mut guard,
         "extension.workshop.read",
-        json!({ "id": "tr.ornek.mezarlik", "path": "manifest.json" }),
+        json!({ "id": "tr.ornek.kapilar", "path": "manifest.json" }),
     )
     .unwrap();
     assert!(
         manifest["content"]
             .as_str()
             .unwrap()
-            .contains("tr.ornek.mezarlik")
+            .contains("tr.ornek.kapilar")
     );
     // Outside the folder: refused, and the good file of the same call not written either.
     let refused = call(
         &mut host,
         &mut guard,
         "extension.workshop.write",
-        json!({ "id": "tr.ornek.mezarlik", "files": { "NOTLAR.md": "x", "../disari.py": "x" } }),
+        json!({ "id": "tr.ornek.kapilar", "files": { "NOTLAR.md": "x", "../disari.py": "x" } }),
     )
     .unwrap_err();
     assert_eq!(refused.code, "invalid_input", "{refused}");
-    assert!(!root.join("tr.ornek.mezarlik/NOTLAR.md").exists());
+    assert!(!root.join("tr.ornek.kapilar/NOTLAR.md").exists());
     assert!(!root.join("disari.py").exists());
     // Packed beside the folder, opened for review.
     let review = call(
         &mut host,
         &mut guard,
         "extension.workshop.review",
-        json!({ "id": "tr.ornek.mezarlik" }),
+        json!({ "id": "tr.ornek.kapilar" }),
     )
     .unwrap();
     assert_eq!(review["valid"], true, "{review:#}");
-    let package = root.join("tr.ornek.mezarlik-0.1.0.kek");
+    let package = root.join("tr.ornek.kapilar-0.1.0.kek");
     assert!(package.is_file());
     // Who wrote it, KentOS's word (docs/adr/8057 §76): in the package the user reviews, and in the folder.
     let opened = kentos_extensions::open(
@@ -1009,7 +1009,7 @@ fn an_agent_writes_an_extension_in_its_workshop_and_opens_it_for_review() {
             env!("CARGO_PKG_VERSION")
         )
     );
-    let folder = std::fs::read_to_string(root.join("tr.ornek.mezarlik/manifest.json")).unwrap();
+    let folder = std::fs::read_to_string(root.join("tr.ornek.kapilar/manifest.json")).unwrap();
     assert!(folder.contains("Sınama ajanı"), "{folder}");
     assert_eq!(host.reviewed, [package]);
     // A function that lost its mark: not packed, said.
@@ -1017,7 +1017,7 @@ fn an_agent_writes_an_extension_in_its_workshop_and_opens_it_for_review() {
         &mut host,
         &mut guard,
         "extension.workshop.read",
-        json!({ "id": "tr.ornek.mezarlik", "path": "src/mezarlik/logic.py" }),
+        json!({ "id": "tr.ornek.kapilar", "path": "src/kapilar/logic.py" }),
     )
     .unwrap();
     let broken = logic["content"]
@@ -1028,14 +1028,14 @@ fn an_agent_writes_an_extension_in_its_workshop_and_opens_it_for_review() {
         &mut host,
         &mut guard,
         "extension.workshop.write",
-        json!({ "id": "tr.ornek.mezarlik", "files": { "src/mezarlik/logic.py": broken } }),
+        json!({ "id": "tr.ornek.kapilar", "files": { "src/kapilar/logic.py": broken } }),
     )
     .unwrap();
     let review = call(
         &mut host,
         &mut guard,
         "extension.workshop.review",
-        json!({ "id": "tr.ornek.mezarlik" }),
+        json!({ "id": "tr.ornek.kapilar" }),
     )
     .unwrap();
     assert_eq!(review["valid"], false);
@@ -1046,7 +1046,7 @@ fn an_agent_writes_an_extension_in_its_workshop_and_opens_it_for_review() {
         &mut host,
         &mut guard,
         "extension.workshop.reload",
-        json!({ "id": "tr.ornek.mezarlik" }),
+        json!({ "id": "tr.ornek.kapilar" }),
     )
     .unwrap();
     assert_eq!(reload["valid"], false);
@@ -1055,14 +1055,14 @@ fn an_agent_writes_an_extension_in_its_workshop_and_opens_it_for_review() {
         &mut host,
         &mut guard,
         "extension.workshop.write",
-        json!({ "id": "tr.ornek.mezarlik", "files": { "src/mezarlik/logic.py": logic["content"] } }),
+        json!({ "id": "tr.ornek.kapilar", "files": { "src/kapilar/logic.py": logic["content"] } }),
     )
     .unwrap();
     let reload = call(
         &mut host,
         &mut guard,
         "extension.workshop.reload",
-        json!({ "id": "tr.ornek.mezarlik" }),
+        json!({ "id": "tr.ornek.kapilar" }),
     )
     .unwrap();
     assert_eq!(
@@ -1073,24 +1073,24 @@ fn an_agent_writes_an_extension_in_its_workshop_and_opens_it_for_review() {
         (json!(true), json!(true)),
         "{reload:#}"
     );
-    assert_eq!(host.reloaded, ["tr.ornek.mezarlik"]);
+    assert_eq!(host.reloaded, ["tr.ornek.kapilar"]);
     let preview = call(
         &mut host,
         &mut guard,
         "extension.workshop.preview",
-        json!({ "id": "tr.ornek.mezarlik" }),
+        json!({ "id": "tr.ornek.kapilar" }),
     )
     .unwrap();
-    assert_eq!(preview["ribbonTab"]["label"], "Mezarlık");
+    assert_eq!(preview["ribbonTab"]["label"], "Kapılar");
     // A file removed with null.
     call(
         &mut host,
         &mut guard,
         "extension.workshop.write",
-        json!({ "id": "tr.ornek.mezarlik", "files": { "CHANGELOG.md": null } }),
+        json!({ "id": "tr.ornek.kapilar", "files": { "CHANGELOG.md": null } }),
     )
     .unwrap();
-    assert!(!root.join("tr.ornek.mezarlik/CHANGELOG.md").exists());
+    assert!(!root.join("tr.ornek.kapilar/CHANGELOG.md").exists());
     let _ = std::fs::remove_dir_all(&root);
 }
 
@@ -1361,7 +1361,7 @@ impl Host for LinkedDesktop {
         match method {
             "review_workshop" => Ok(json!({ "opened": true, "installable": true })),
             "reload_extension" => Ok(json!({ "id": params["id"], "changed": true })),
-            "preview_extension" => Ok(json!({ "id": params["id"], "name": "Mezarlık bilgi" })),
+            "preview_extension" => Ok(json!({ "id": params["id"], "name": "Kapı bilgi" })),
             _ => Err(HeadlessError::new("unknown_method", method.to_owned())),
         }
     }
@@ -1372,14 +1372,14 @@ fn an_agents_workshop_reaches_the_desktop_on_its_link() {
     // docs/adr/8057 §30: on a desktop's link the workshop's package opens in the user's review there, the changes of
     // what the user installed from its folder load, and its look is read; a drawing of the server's own says where the
     // package is opened instead.
-    let package = std::path::Path::new("/atolye/tr.ornek.mezarlik-0.1.0.kek");
-    let folder = std::path::Path::new("/atolye/tr.ornek.mezarlik");
+    let package = std::path::Path::new("/atolye/tr.ornek.kapilar-0.1.0.kek");
+    let folder = std::path::Path::new("/atolye/tr.ornek.kapilar");
     let mut desktop = LinkedDesktop { asked: Vec::new() };
     let opened = agent_tools::link_review_workshop(&mut desktop, package, folder).unwrap();
     assert_eq!(opened["opened"], true);
-    agent_tools::link_reload(&mut desktop, "tr.ornek.mezarlik", folder).unwrap();
-    let look = agent_tools::link_preview(&mut desktop, "tr.ornek.mezarlik").unwrap();
-    assert_eq!(look["name"], "Mezarlık bilgi");
+    agent_tools::link_reload(&mut desktop, "tr.ornek.kapilar", folder).unwrap();
+    let look = agent_tools::link_preview(&mut desktop, "tr.ornek.kapilar").unwrap();
+    assert_eq!(look["name"], "Kapı bilgi");
     let asked: Vec<(&str, Value)> = desktop
         .asked
         .iter()
@@ -1394,9 +1394,9 @@ fn an_agents_workshop_reaches_the_desktop_on_its_link() {
             ),
             (
                 "reload_extension",
-                json!({ "id": "tr.ornek.mezarlik", "folder": folder.display().to_string() })
+                json!({ "id": "tr.ornek.kapilar", "folder": folder.display().to_string() })
             ),
-            ("preview_extension", json!({ "id": "tr.ornek.mezarlik" })),
+            ("preview_extension", json!({ "id": "tr.ornek.kapilar" })),
         ]
     );
     // A drawing of the server's own has no review to open: it says how the user opens the package.
@@ -1406,7 +1406,7 @@ fn an_agents_workshop_reaches_the_desktop_on_its_link() {
         matches!(&refused, Err(e) if e.code == "not_offered" && e.message.contains("Paket yükle")),
         "{refused:?}"
     );
-    let refused = agent_tools::link_reload(&mut s, "tr.ornek.mezarlik", folder);
+    let refused = agent_tools::link_reload(&mut s, "tr.ornek.kapilar", folder);
     assert!(
         matches!(&refused, Err(e) if e.code == "not_offered"),
         "{refused:?}"

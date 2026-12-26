@@ -45,6 +45,7 @@ pub mod exchange;
 mod external;
 mod followers;
 pub mod format;
+mod groups;
 pub mod xref;
 pub use followers::FollowerDelta;
 pub mod arch_follow;

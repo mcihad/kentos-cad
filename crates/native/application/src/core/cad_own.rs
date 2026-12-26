@@ -19,6 +19,7 @@ pub fn options() -> DxfReadOptions {
         scale: Some(1.0),
         closed_polylines: ClosedPolylines::Line,
         allow_polyline_loss: true,
+        empty_layers: true,
         ..Default::default()
     }
 }
@@ -28,8 +29,15 @@ pub fn options() -> DxfReadOptions {
 const DECIMALS: usize = 7;
 
 /// What a drawing read with [`options`] is, as 64 hex digits: its objects, layers, blocks, layouts and styles, not the
-/// handles and lines they stood on.
+/// handles and lines they stood on. An empty `0` or Defpoints is not one: every program makes them for itself.
 pub fn digest(read: &ImportResult) -> String {
+    let own_layer =
+        |name: &str| name == "0" || name.eq_ignore_ascii_case(kentos_commands::DEFPOINTS_LAYER);
+    let layers: Vec<&kentos_commands::ImportLayer> = read
+        .layers
+        .iter()
+        .filter(|l| l.count > 0 || !own_layer(&l.name))
+        .collect();
     let mut all = String::new();
     let mut part = |name: &str, items: Vec<Value>| {
         all.push_str(name);
@@ -46,7 +54,7 @@ pub fn digest(read: &ImportResult) -> String {
             .collect()
     }
     part("nesne", of(&read.entities));
-    part("katman", of(&read.layers));
+    part("katman", of(&layers));
     // Whether an attribute's place is locked is not said by the older DWG versions: no edit when it is gone.
     let mut blocks = of(&read.blocks);
     for a in blocks
@@ -64,6 +72,10 @@ pub fn digest(read: &ImportResult) -> String {
     part("olcu", of(&read.dimension_styles));
     part("tablo", of(&read.table_styles));
     part("cizgi", of(&read.line_types));
+    // Named only where there is one: a drawing without groups keeps the digest it had.
+    if !read.groups.is_empty() {
+        part("grup", of(&read.groups));
+    }
     kentos_commands::encoding::sha256_hex(all.as_bytes())
 }
 

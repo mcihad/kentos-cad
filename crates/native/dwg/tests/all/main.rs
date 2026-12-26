@@ -341,7 +341,7 @@ fn own_attribute_looks_and_the_attributes_shown_survive_the_dwg_versions() {
             align: Some(TextAlign::MiddleCenter),
             width_factor: Some(0.8),
         }),
-        color: Some("#ff0000".to_owned()),
+        color: Some("aci:30".to_owned()),
         line_weight: Some(0.5),
     };
     placed.attribute_looks = [("NO".to_owned(), own)].into();
@@ -368,7 +368,7 @@ fn own_attribute_looks_and_the_attributes_shown_survive_the_dwg_versions() {
             .attribute_looks
             .get("NO")
             .unwrap_or_else(|| panic!("{version:?}: {i:?} {:?}", read.blocks));
-        assert_eq!(look.color.as_deref(), Some("#FF0000"), "{version:?}");
+        assert_eq!(look.color.as_deref(), Some("aci:30"), "{version:?}");
         assert_eq!(look.line_weight, Some(0.5), "{version:?}");
         let text = look.text.as_ref().expect("its text options");
         assert!((text.height - 0.75).abs() < 1e-9, "{version:?}: {text:?}");

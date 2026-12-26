@@ -89,6 +89,16 @@ impl App {
         self.recent_runs.truncate(12);
     }
 
+    /// A text typed to the running command, first among the ones typed again; ten kept.
+    pub(crate) fn note_typed(&mut self, text: &str) {
+        if text.is_empty() || !self.session.is_running() {
+            return;
+        }
+        self.recent_typed.retain(|t| t != text);
+        self.recent_typed.insert(0, text.to_owned());
+        self.recent_typed.truncate(10);
+    }
+
     /// The commands of `ids` last run, the latest first, five at most: a long menu's first rows.
     pub(crate) fn recent_of(&self, ids: &[&'static str]) -> Vec<&'static str> {
         self.recent_runs
@@ -180,10 +190,11 @@ impl App {
     pub(crate) fn typed_exactly(&self) -> bool {
         let text = self.command_input.trim();
         !text.is_empty()
-            && !self.session.is_running()
-            && !self.session.grip_active()
-            && (crate::keymap::active().command_named(text).is_some()
+            && !self.session.takes_text()
+            && (crate::typed_variables::read(text).is_some()
+                || crate::keymap::active().command_named(text).is_some()
                 || crate::alias_profile::classic().find(text).is_some()
+                || crate::alias_profile::classic().answer(text).is_some()
                 || crate::module_names::names().find(text).is_some()
                 || catalog().method_by_alias(text).is_some()
                 || matches!(
@@ -197,6 +208,10 @@ impl App {
     pub(crate) fn run_typed(&mut self, text: &str) -> Task<Message> {
         if text.is_empty() {
             return Task::none();
+        }
+        // A setting's name, with its value or without (typed_variables.rs, docs/adr/9508).
+        if let Some(task) = self.run_variable(text) {
+            return task;
         }
         // The user's own names, then the standard command names (alias_profile.rs, docs/adr/9504).
         if let Some(task) = self.run_profile_name(text) {

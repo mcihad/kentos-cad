@@ -107,6 +107,16 @@ impl App {
                 Message::RibbonTab(tab.id),
             );
         }
+        // What is going on: a hatch, an array, a paragraph, the block editor (cad/activity.rs).
+        if let Some(activity) = self.activity() {
+            tab_tips.push(None);
+            ribbon = ribbon.contextual_tab(
+                activity.label(),
+                String::new(),
+                activity.tab() == shown,
+                Message::RibbonTab(activity.tab()),
+            );
+        }
         if self.sheets.is_active() {
             tab_tips.push(None);
             ribbon = ribbon.contextual_tab(
@@ -120,6 +130,10 @@ impl App {
         ribbon = ribbon.key_tips(tab_tips, quick_tips);
         if sheet_tab {
             for group in self.sheets.ribbon_groups(Message::Sheet) {
+                ribbon = ribbon.group(group);
+            }
+        } else if let Some(activity) = self.activity().filter(|a| a.tab() == shown) {
+            for group in self.activity_groups(activity) {
                 ribbon = ribbon.group(group);
             }
         } else if let Some(tab) = self.extension_tab(shown) {
@@ -310,9 +324,17 @@ impl App {
                 let checked = self.checks(&ids);
                 let heads = self.overflow_heads(panel);
                 let off = self.rows_off(&ids);
+                // Özellikler's corner has the two values its lists leave out (docs/adr/9509).
+                let look = (name == "properties").then(|| self.look_corner());
                 group = group
-                    .more_count(ids.len())
-                    .more(move || headed_menu_of(&ids, &checked, &heads, &off, None, &[]));
+                    .more_count(ids.len() + if look.is_some() { 2 } else { 0 })
+                    .more(move || {
+                        let menu = headed_menu_of(&ids, &checked, &heads, &off, None, &[]);
+                        match &look {
+                            Some(look) => menu.separator().append(look.clone()),
+                            None => menu,
+                        }
+                    });
             }
             return Some(self.with_recent(group, panel));
         }
@@ -373,7 +395,7 @@ impl App {
         any.then_some(group)
     }
 
-    /// The group's commands last run, first in its long corner and folded panels (usage review G30-45).
+    /// The group's commands last run, first in its folded panel when that is long (usage review G30-45).
     fn with_recent(
         &self,
         group: Group<'static, Message>,

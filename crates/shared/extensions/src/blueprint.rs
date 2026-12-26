@@ -16,7 +16,7 @@ use crate::manifest::{Module, is_extension_id};
 /// What the new extension is.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Ask {
-    /// Its reverse-domain id (`tr.belediye.mezarlik`).
+    /// Its reverse-domain id (`tr.belediye.kapilar`).
     pub id: String,
     /// Its name for people.
     pub name: String,
@@ -63,7 +63,7 @@ impl Contribution {
 pub fn blueprint(ask: &Ask) -> Result<BTreeMap<String, String>, String> {
     if !is_extension_id(&ask.id) {
         return Err(format!(
-            "“{}” bir eklenti kimliği değil: ters alan adı, küçük harf, en az iki parça (tr.belediye.mezarlik).",
+            "“{}” bir eklenti kimliği değil: ters alan adı, küçük harf, en az iki parça (tr.belediye.kapilar).",
             ask.id
         ));
     }
@@ -403,9 +403,9 @@ mod tests {
 
     fn ask(vertical: bool, contributions: &[Contribution]) -> Ask {
         Ask {
-            id: "tr.belediye.mezarlik-bilgi".into(),
-            name: "Mezarlık bilgi".into(),
-            summary: "Mezarlık yapılarını listeler ve denetler.".into(),
+            id: "tr.belediye.kapi-bilgi".into(),
+            name: "Kapı bilgi".into(),
+            summary: "Kapıları listeler ve denetler.".into(),
             vertical,
             module: Module::Mimari,
             contributions: contributions.to_vec(),
@@ -443,8 +443,8 @@ mod tests {
                 v.warnings
             );
             let m = v.manifest.expect("its manifest");
-            assert_eq!(m.id, "tr.belediye.mezarlik-bilgi");
-            assert!(files.contains_key("src/mezarlik_bilgi/logic.py"));
+            assert_eq!(m.id, "tr.belediye.kapi-bilgi");
+            assert!(files.contains_key("src/kapi_bilgi/logic.py"));
         }
     }
 
@@ -452,7 +452,7 @@ mod tests {
     fn its_python_parses() {
         // The Python is checked by Python's own parser where a python3 is at hand (the SDK's tests run it).
         let files = blueprint(&ask(true, &Contribution::ALL)).unwrap();
-        let logic = &files["src/mezarlik_bilgi/logic.py"];
+        let logic = &files["src/kapi_bilgi/logic.py"];
         let Ok(out) = std::process::Command::new("python3")
             .args(["-I", "-c", "import ast, sys; ast.parse(sys.stdin.read())"])
             .stdin(std::process::Stdio::piped())
@@ -478,7 +478,7 @@ mod tests {
     #[test]
     fn a_wrong_ask_is_said() {
         let mut a = ask(true, &[Contribution::Command]);
-        a.id = "Mezarlik".into();
+        a.id = "Kapilar".into();
         assert!(blueprint(&a).unwrap_err().contains("eklenti kimliği değil"));
         let mut a = ask(true, &[]);
         a.contributions.clear();

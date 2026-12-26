@@ -321,6 +321,9 @@ fn pdf(
     input: &ExportPdf,
 ) -> Result<(PathBuf, bool, Vec<u8>, PdfExported), Refused> {
     let (path, exists) = target(&input.path, input.overwrite)?;
+    if let Some(model) = &input.model {
+        return model_pdf(doc, input, model, path, exists);
+    }
     if doc.sheets().is_none() {
         return Err(refuse(
             codes::NO_SHEETS,
@@ -368,6 +371,54 @@ fn pdf(
         bytes: made.bytes.len() as u64,
         sha256: sha256_hex(&made.bytes),
         sheets: made.sheets,
+        model: None,
+        replaced: exists,
+        findings: serde_json::to_value(&made.findings).unwrap_or(Value::Null),
+        notes: made.notes,
+    };
+    Ok((path, exists, made.bytes, output))
+}
+
+/// `file.export.pdf` with `model`: the drawing on one page without a sheet (kentos_plot::model_plot).
+fn model_pdf(
+    doc: &Document,
+    input: &ExportPdf,
+    model: &kentos_commands::ModelPlot,
+    path: PathBuf,
+    exists: bool,
+) -> Result<(PathBuf, bool, Vec<u8>, PdfExported), Refused> {
+    if input.sheets.is_some() {
+        return Err(refuse(
+            codes::SHEET_AMBIGUOUS_SOURCE,
+            "model ve sheets birlikte verilemez: ya çizimin kendisi ya paftalar basılır.",
+            "model",
+        ));
+    }
+    let (made, page) = kentos_plot::model_plot::pdf(
+        doc,
+        model,
+        &kentos_plot::book::current_user(),
+        &kentos_plot::book::today(),
+        input.drawing.as_deref(),
+    )
+    .map_err(|e| {
+        use kentos_plot::model_plot as plot;
+        let (code, at) = match e.code.as_str() {
+            plot::NOTHING => (codes::NOTHING_TO_EXPORT, "model"),
+            plot::BAD_WINDOW => (codes::INVALID_EXTENT, "model.window"),
+            plot::BAD_PAPER => (codes::SHEET_UNKNOWN_PAPER, "model.paper"),
+            plot::BAD_MARGIN => (codes::OUT_OF_RANGE, "model.margin"),
+            plot::BAD_SCALE => (codes::INVALID_SCALE, "model.scale"),
+            _ => (codes::PDF_UNWRITABLE, "path"),
+        };
+        refuse(code, e.message, at)
+    })?;
+    let output = PdfExported {
+        path: path.display().to_string(),
+        bytes: made.bytes.len() as u64,
+        sha256: sha256_hex(&made.bytes),
+        sheets: Vec::new(),
+        model: Some(page),
         replaced: exists,
         findings: serde_json::to_value(&made.findings).unwrap_or(Value::Null),
         notes: made.notes,

@@ -130,6 +130,8 @@ pub mod continuation;
 pub mod annotative;
 #[path = "core/area_cut.rs"]
 pub mod area_cut;
+#[path = "core/ask_value.rs"]
+pub mod ask_value;
 #[path = "core/constraint_marks.rs"]
 pub mod constraint_marks;
 #[path = "core/constraint_tool.rs"]
@@ -184,12 +186,22 @@ pub mod find_replace;
 pub mod holes;
 #[path = "viewer_tools/measured.rs"]
 pub mod measured;
+#[path = "core/nested_copy.rs"]
+pub mod nested_copy;
+#[path = "core/pick_for_host.rs"]
+pub mod pick_for_host;
+#[path = "core/selection_command.rs"]
+pub mod selection_command;
 #[path = "core/symbol_place.rs"]
 pub mod symbol_place;
+#[path = "core/text_commands.rs"]
+pub mod text_commands;
 /// Numbers as the user reads them: the project crate's (the headless host formats the same).
 mod format {
     pub use kentos_project::format::*;
 }
+#[path = "core/by_layer.rs"]
+pub mod by_layer;
 #[path = "core/grip_edit.rs"]
 pub mod grip_edit;
 #[path = "core/grip_menu.rs"]
@@ -226,6 +238,8 @@ pub mod locks;
 mod log;
 #[path = "core/look.rs"]
 pub mod look;
+#[path = "core/made.rs"]
+mod made;
 #[path = "core/match_properties.rs"]
 pub mod match_properties;
 #[path = "viewer_tools/meeting.rs"]
@@ -268,10 +282,14 @@ pub mod perpendicular;
 pub mod pick;
 #[path = "viewer_tools/pick_objects.rs"]
 pub mod pick_objects;
+#[path = "viewer_tools/picking.rs"]
+pub mod picking;
 #[path = "core/point.rs"]
 pub mod point;
 #[path = "core/point_calc/mod.rs"]
 pub mod point_calc;
+#[path = "core/point_track.rs"]
+pub mod point_track;
 #[path = "core/points.rs"]
 mod points;
 #[path = "core/polar.rs"]
@@ -514,7 +532,7 @@ pub use path::NO_SQUARE_CLOSE;
 pub use points::{Aid, ortho_now};
 pub use prompt::{Prompt, PromptOption, lower_tr, upper_tr};
 pub use select::SelectBox;
-pub use selection::{Cycle, Selection, SubObject};
+pub use selection::{Cycle, Groups as SelectionGroups, Selection, SubObject};
 pub use session::{
     LOCKS_GONE, NO_LOCK_REFERENCE, NO_REFERENCE_TOOL, NO_TRACK_TOOL, NO_TRAVEL, Session, TOOLS,
 };
@@ -525,8 +543,8 @@ pub use spatial::{
 pub use tool::{Area, CellGhost, ImageFile, InputPreview, Label, TextGhost, frame_of};
 pub use tool::{
     Context, Corners, Cursor, DimensionMode, Draft, DraftColor, Flow, LengthenMode, Marker,
-    MarkerShape, Memory, OptionChoice, ParagraphField, Pointer, Preview, Stroke, Tag, TextField,
-    Tone, Tool, View, ViewChange, default_snap_kinds, screen_scale, snap_kinds,
+    MarkerShape, Memory, OptionChoice, ParagraphField, PickDrag, Pointer, Preview, Stroke, Tag,
+    TextField, Tone, Tool, View, ViewChange, default_snap_kinds, screen_scale, snap_kinds,
 };
 pub use view_history::{ViewHistory, Viewpoint};
 

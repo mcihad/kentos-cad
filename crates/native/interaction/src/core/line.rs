@@ -53,6 +53,9 @@ pub struct Line {
     made: Vec<Slot>,
     /// The drawing's revision right after the newest of them was written or taken back.
     made_at: Option<u64>,
+    /// The last point given to any command as the tool started: Enter at the first point goes on from it
+    /// (docs/adr/9505 §5).
+    from: Option<Vec2>,
 }
 
 impl Line {
@@ -68,6 +71,7 @@ impl Line {
         points::echo(p, cx);
         // A first point starts a new chain: what was written before is the drawing's to undo.
         if self.pts.is_empty() {
+            self.from = None;
             self.made.clear();
         }
         self.on_point(p, cx);
@@ -221,16 +225,26 @@ impl Tool for Line {
     fn prompt(&self) -> Prompt {
         let n = self.pts.len();
         if n == 0 {
-            return Prompt::new(LABEL, "ilk noktayı belirtin");
+            let prompt = Prompt::new(LABEL, "ilk noktayı belirtin");
+            return if self.from.is_some() {
+                prompt.option("Son noktadan devam", "Enter")
+            } else {
+                prompt
+            };
         }
         let mut prompt = Prompt::new(LABEL, "sonraki noktayı belirtin");
         if !self.created.is_empty() {
-            prompt = prompt.option("Geri", "G");
+            prompt = prompt.option("Geri", "G").also("Undo");
         }
         if n >= CLOSE_MIN {
-            prompt = prompt.option("Kapat", "K");
+            prompt = prompt.option("Kapat", "K").also("Close");
         }
         prompt.option("Bitir", "Enter")
+    }
+
+    fn activate(&mut self, cx: &mut Context<'_>) -> Flow {
+        self.from = cx.locks.last_point;
+        Flow::Stay
     }
 
     fn point_count(&self) -> usize {
@@ -269,15 +283,17 @@ impl Tool for Line {
     }
 
     /// Enter, Space or the menu's Bitir: a chain that wrote lines ends and the tool closes, so the next click selects
-    /// (UR2-001); Enter in an idle drawing opens Çizgi again (docs/adr/0018). A single point with no line yet is let go
-    /// and the tool waits for a new first point; with no point it leaves.
+    /// (UR2-001); Enter in an idle drawing opens Çizgi again (docs/adr/0018). At the first point it goes on from the
+    /// last point given to any command; with none, and after a single point, the tool leaves (docs/adr/9505 §5).
     fn confirm(&mut self, cx: &mut Context<'_>) -> Flow {
-        if self.pts.is_empty() {
-            return Flow::Exit;
+        if self.pts.is_empty()
+            && let Some(from) = self.from.take()
+        {
+            self.accept(from, cx);
+            return Flow::Stay;
         }
-        let wrote = !self.created.is_empty();
         self.finish(cx);
-        if wrote { Flow::Exit } else { Flow::Stay }
+        Flow::Exit
     }
 
     /// Ctrl+Z while the tool runs (ADR 0018): newest first, its own Geri (G),

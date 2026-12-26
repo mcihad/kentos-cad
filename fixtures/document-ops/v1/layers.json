@@ -2,7 +2,7 @@
   "format": "kentos.document-ops",
   "version": 1,
   "title": "Katmanlar: görünürlük, kilit, klasör, ad ve stil",
-  "note": "Katman beklentisinde visible, locked, expanded, name ve style düğümün kendi değeridir; isVisible ve isLocked üst grupları da hesaba katan yanıttır (LayerStore.isVisible, isLocked). Görünürlük, kilit ve ad proje verisidir: belgeyi kirletir, ama geri alma geçmişine girmez. Katman stili (setLayerStyle), katman ekleme (addLayer, layer-add.json) ve silme (removeLayer, layer-remove.json) geri alınabilir.",
+  "note": "Katman beklentisinde visible, locked, expanded, name ve style düğümün kendi değeridir; isVisible ve isLocked üst grupları da hesaba katan yanıttır (LayerStore.isVisible, isLocked). Görünürlük, kilit, ad, kenet ve katman stili (setLayerStyle), katman ekleme (addLayer, layer-add.json) ve silme (removeLayer, layer-remove.json) geri alınabilir.",
   "setup": {
     "format": "kentos.document",
     "version": 1,
@@ -71,7 +71,7 @@
   },
   "scenarios": [
     {
-      "name": "Görünürlük katmanda ve üst gruplarında aranır; düzenlemedir ama geri alınmaz",
+      "name": "Görünürlük katmanda ve üst gruplarında aranır; her değişiklik bir geri alma adımıdır (docs/adr/9507 §11)",
       "steps": [
         {
           "op": "check",
@@ -92,7 +92,7 @@
           "expect": {
             "dirty": true,
             "revision": "changed",
-            "canUndo": false,
+            "canUndo": true,
             "layers": {
               "g": {"visible": false, "isVisible": false},
               "a": {"visible": true, "isVisible": false},
@@ -108,9 +108,9 @@
         },
         {
           "op": "undo",
-          "returns": null,
-          "note": "Görünürlük geri alma geçmişine girmez.",
-          "expect": {"layers": {"g": {"visible": false}, "a": {"visible": false}}}
+          "returns": "Katmanı kapat",
+          "note": "Son değişiklik geri alınır; ondan öncekiler kalır.",
+          "expect": {"canUndo": true, "layers": {"g": {"visible": false}, "a": {"visible": true}}}
         },
         {
           "op": "showAll",
@@ -131,7 +131,12 @@
           "note": "Her şey zaten görünürken hiçbir şey değişmez: düzenleme değildir (docs/adr/0020).",
           "expect": {"dirty": false, "revision": "same"}
         },
-        {"op": "setVisible", "id": "yok", "visible": false, "expect": {"revision": "same"}}
+        {"op": "setVisible", "id": "yok", "visible": false, "expect": {"revision": "same"}},
+        {
+          "op": "undo",
+          "returns": "Bütün katmanları aç",
+          "expect": {"layers": {"g": {"visible": false}, "a": {"visible": true}, "b": {"visible": false}, "c": {"visible": true}}}
+        }
       ]
     },
     {
@@ -143,7 +148,7 @@
           "expect": {
             "dirty": true,
             "revision": "changed",
-            "canUndo": false,
+            "canUndo": true,
             "layers": {"g": {"visible": true}, "a": {"visible": true}, "b": {"visible": false}, "c": {"visible": false}}
           }
         },
@@ -188,7 +193,7 @@
           "expect": {
             "dirty": true,
             "revision": "changed",
-            "canUndo": false,
+            "canUndo": true,
             "layers": {
               "g": {"visible": true},
               "a": {"visible": false},
@@ -267,7 +272,7 @@
           "expect": {
             "dirty": true,
             "revision": "changed",
-            "canUndo": false,
+            "canUndo": true,
             "layers": {
               "g": {"locked": true, "isLocked": true},
               "a": {"locked": false, "isLocked": true},
@@ -303,6 +308,7 @@
         {
           "op": "toggleLocked",
           "id": "g",
+          "note": "Kilidin kendisi de bir adımdı: grubun kilidi açılır.",
           "expect": {"layers": {"g": {"locked": false}, "a": {"isLocked": false}}}
         },
         {
@@ -315,14 +321,14 @@
       ]
     },
     {
-      "name": "Katmanın kendi keneti: katmana ya da grubun her katmanına yazılır; düzenlemedir ama geri alınmaz",
+      "name": "Katmanın kendi keneti: katmana ya da grubun her katmanına yazılır; bir geri alma adımıdır",
       "note": "docs/adr/0163 §4. Grup kenet taşımaz; düğmesi içindeki katmanların hepsine yazar. Aynı değeri yeniden yazmak ve bilinmeyen katman düzenleme değildir.",
       "steps": [
         {
           "op": "setSnap",
           "id": "a",
           "snap": {"off": true},
-          "expect": {"dirty": true, "revision": "changed", "canUndo": false, "layers": {"a": {"snap": {"off": true}}, "b": {"snap": null}, "g": {"snap": null}}}
+          "expect": {"dirty": true, "revision": "changed", "canUndo": true, "layers": {"a": {"snap": {"off": true}}, "b": {"snap": null}, "g": {"snap": null}}}
         },
         {
           "op": "setSnap",
@@ -348,6 +354,8 @@
           "note": "Genel türlere döner.",
           "expect": {"revision": "changed", "layers": {"a": {"snap": {"kinds": ["endpoint", "intersection"]}}, "b": {"snap": null}}}
         },
+        {"op": "undo", "returns": "Katmanın keneti", "expect": {"layers": {"b": {"snap": {"kinds": ["endpoint", "intersection"]}}}}},
+        {"op": "undo", "returns": "Katmanın keneti", "expect": {"layers": {"a": {"snap": {"off": true}}, "b": {"snap": null}}}},
         {"op": "setSnap", "id": "yok", "snap": {"off": true}, "expect": {"revision": "same"}}
       ]
     },
@@ -379,7 +387,7 @@
           "op": "rename",
           "id": "a",
           "name": "  Bina 2  ",
-          "expect": {"dirty": true, "revision": "changed", "canUndo": false, "layers": {"a": {"name": "Bina 2"}}}
+          "expect": {"dirty": true, "revision": "changed", "canUndo": true, "layers": {"a": {"name": "Bina 2"}}}
         },
         {
           "op": "rename",
@@ -535,8 +543,8 @@
       ]
     },
     {
-      "name": "Görünürlük işlemin dışındadır: geri alınan işlem onu geri çevirmez",
-      "note": "Görünürlük, kilit ve ad işlemin adımı olmadığı için geri alınan işlem onları olduğu gibi bırakır; belge bu yüzden kirli kalır (web bugün böyle).",
+      "name": "Görünürlük işlemin içindedir: geri alınan işlem onu geri çevirir",
+      "note": "Görünürlük, dondurma, kilit, yazdırma, ad ve etkin katman geri alma adımıdır (docs/adr/9507 §11): bırakılan işlem onları da geri çevirir, belge işlemden önceki gibidir.",
       "steps": [
         {
           "op": "transact",
@@ -554,9 +562,9 @@
           "expect": {
             "ids": [1, 2, 3],
             "canUndo": false,
-            "dirty": true,
-            "revision": "changed",
-            "layers": {"c": {"visible": false}}
+            "dirty": false,
+            "revision": "same",
+            "layers": {"c": {"visible": true}}
           }
         }
       ]
@@ -643,7 +651,7 @@
       ]
     },
     {
-      "name": "Benzersiz ad: kullanılan ada sayı eklenir; grupların adları da sayılır; büyük küçük harf ayrıdır",
+      "name": "Benzersiz ad: kullanılan ada sayı eklenir; grupların adları da sayılır; büyük küçük harf ayrı ad yapmaz (docs/adr/9507 §14)",
       "steps": [
         {"op": "uniqueLayerName", "base": "Yeni katman", "returns": "Yeni katman"},
         {"op": "addLayer", "layer": {"id": "n1", "name": "Yeni katman"}, "parent": null},
@@ -651,7 +659,7 @@
         {"op": "addLayer", "layer": {"id": "n2", "name": "Yeni katman 2"}, "parent": null},
         {"op": "uniqueLayerName", "base": "Yeni katman", "returns": "Yeni katman 3"},
         {"op": "uniqueLayerName", "base": "Yapılar", "returns": "Yapılar 2"},
-        {"op": "uniqueLayerName", "base": "bina", "returns": "bina"},
+        {"op": "uniqueLayerName", "base": "bina", "returns": "bina 2"},
         {"op": "check", "expect": {"dirty": true}}
       ]
     },

@@ -22,10 +22,10 @@ wait 800
 type 14.5,1
 key Return
 wait 800
-type 17,1
+type #17,1
 key Return
 wait 800
-type 17,4
+type #17,4
 key Return
 wait 1000
 key Return
@@ -43,7 +43,7 @@ wait 1500
 type 14,0.9
 key Return
 wait 800
-type 18.5,0.9
+type #18.5,0.9
 key Return
 wait 800
 move 1250 600

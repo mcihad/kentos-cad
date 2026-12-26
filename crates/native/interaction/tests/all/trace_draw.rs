@@ -56,7 +56,7 @@ fn a_new_parcel_closes_along_its_neighbours_boundary() {
     assert!(b.type_text("İ"));
     assert_eq!(
         b.session.prompt().text(),
-        "Kapalı alan: sonraki noktayı belirtin [Yay (Y) / Uzunluk (U) / İzle (İ): açık / Akış (A) / Geri (G)]"
+        "Kapalı alan: sonraki noktayı belirtin [Yay (Y) / Uzunluk (L) / İzle (İ): açık / Akış (Ş) / Geri (G)]"
     );
     // Free corners: no line within the aperture, straight edges.
     b.click(40.0, 20.0);
@@ -135,7 +135,7 @@ fn akis_leaves_a_vertex_every_step_the_pointer_goes() {
     b.draft.snap = false;
     b.start("polyline");
     b.click(-20.0, 0.0);
-    assert!(b.type_text("A"));
+    assert!(b.type_text("Ş"));
     assert!(b.type_text("B"));
     assert_eq!(
         b.session.prompt().text(),

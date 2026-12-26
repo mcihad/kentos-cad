@@ -23,6 +23,7 @@ use kentos_ui::widget::{Dialog as Frame, Form};
 
 use crate::app::{App, Message};
 use crate::blocks_files::input;
+use crate::cad_layer::colour_window;
 use crate::command_rows::{CommandRow, command_row};
 use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words::{self, Kind};
@@ -117,10 +118,15 @@ impl Row {
             align: self.align,
             width_factor: (factor != 1.0).then_some(factor),
         };
-        let color = self.color.trim();
+        let color = match self.color.trim() {
+            "" => None,
+            typed => {
+                Some(colour_window::read(typed).map_err(|why| format!("“{}”: {why}", self.tag))?)
+            }
+        };
         let look = AttributeLook {
             text: (own != self.defined).then_some(own),
-            color: (!color.is_empty()).then(|| color.to_lowercase()),
+            color,
             line_weight: self.weight,
         };
         match look.problem() {
@@ -197,7 +203,10 @@ fn rows(doc: &Document, i: &InsertEntity) -> Vec<Row> {
                 width: String::new(),
                 angle: String::new(),
                 align: None,
-                color: look.and_then(|l| l.color.clone()).unwrap_or_default(),
+                color: look
+                    .and_then(|l| l.color.as_deref())
+                    .map(colour_window::written)
+                    .unwrap_or_default(),
                 weight: look.and_then(|l| l.line_weight),
                 defined,
             };
@@ -476,7 +485,7 @@ impl App {
                                 ))
                             }),
                         )
-                        .help("Boş renk ve “Yerleştirmenin” kalınlığı, bloğun yerleştirmesindekini kullanır.")
+                        .help("Renk, numarasıyla (1–255) ya da #RRGGBB olarak yazılır. Boş renk ve “Yerleştirmenin” kalınlığı, bloğun yerleştirmesindekini kullanır.")
                 }
             };
         }
@@ -531,9 +540,12 @@ impl App {
     }
 }
 
-/// The colour's swatch, opening the kit's picker, then its code; empty is the insert's.
+/// The colour's swatch, opening the kit's picker, then the colour as Renk seç writes it: an index colour's number or a
+/// true colour's code; empty is the insert's.
 fn colour_field<'a>(typed: &str) -> Element<'a, Message> {
-    let shown = parse_hex(typed.trim());
+    let shown = colour_window::read(typed)
+        .ok()
+        .and_then(|c| parse_hex(kentos_commands::colour::drawn(&c)));
     let size = kentos_ui::theme::typography::scaled(22.0);
     let face = container(iced::widget::Space::new())
         .width(size * 1.6)
@@ -682,7 +694,7 @@ mod tests {
         assert_eq!((own.height, own.rotation), (0.35, 30.0));
         assert_eq!(own.align, Some(TextAlign::MiddleCenter));
         assert_eq!(own.width_factor, None);
-        assert_eq!(look.color.as_deref(), Some("#ff0000"));
+        assert_eq!(look.color.as_deref(), Some("#FF0000"));
         assert_eq!(look.line_weight, Some(0.5));
         let doc = &mut app.document.as_mut().expect("open").model;
         assert_eq!(doc.undo().as_deref(), Some("Öznitelik düzenle"));
@@ -718,8 +730,8 @@ mod tests {
         app.spatial
             .sync(&app.document.as_ref().expect("open").model);
         let on = kentos_interaction::Vec2::new(487030.45, 4420010.0);
-        app.maybe_edit_text(on);
-        app.maybe_edit_text(on);
+        let _ = app.maybe_edit(on);
+        let _ = app.maybe_edit(on);
         assert!(app.cad.attribute_edit.is_some());
         let _ = app.update(msg(Event::Close));
         let doc = &mut app.document.as_mut().expect("open").model;

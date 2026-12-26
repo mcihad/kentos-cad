@@ -38,6 +38,8 @@ fn label(e: &TextEdit) -> &'static str {
         TextEdit::Turn { .. } => "Doğrultuya döndür",
         TextEdit::Straighten { .. } => "Düzleştir",
         TextEdit::Height { .. } => "Yazı yüksekliği",
+        TextEdit::Scale { .. } => "Yazıları ölçekle",
+        TextEdit::Justify { .. } => "Yazı yaslaması",
     }
 }
 
@@ -97,6 +99,14 @@ fn top_of(align: Option<TextAlign>) -> TextAlign {
         0.5 => TextAlign::TopCenter,
         1.0 => TextAlign::TopRight,
         _ => TextAlign::TopLeft,
+    }
+}
+
+/// The text at `height`, its own whatever its style says.
+fn own_height(text: &mut TextEntity, height: f64) {
+    text.height = height;
+    if text.face.text_style.is_some() && !text.face.overrides.iter().any(|s| s == "height") {
+        text.face.overrides.push("height".into());
     }
 }
 
@@ -248,12 +258,49 @@ fn check(doc: &Document, input: &TextsEdit) -> Result<Checked, Stop> {
                 ));
             }
             for (slot, uid, mut text) in geometry_texts(doc, uids)? {
-                text.height = *height;
-                if text.face.text_style.is_some()
-                    && !text.face.overrides.iter().any(|s| s == "height")
-                {
-                    text.face.overrides.push("height".into());
+                own_height(&mut text, *height);
+                c.changed.push((slot, uid, text));
+            }
+        }
+        TextEdit::Scale { uids, factor } => {
+            if !factor.is_finite() || *factor <= 0.0 {
+                return Err(fail(
+                    codes::INVALID_FACTOR,
+                    "Ölçek çarpanı sonlu ve sıfırdan büyük olmalı.".into(),
+                    "edit.factor",
+                ));
+            }
+            for (slot, uid, mut text) in geometry_texts(doc, uids)? {
+                let height = text.height * factor;
+                if !height.is_finite() || height <= 0.0 {
+                    return Err(fail(
+                        codes::INVALID_HEIGHT,
+                        "Çarpan bir yazının yüksekliğini sayı sınırının dışına çıkarıyor; başka bir çarpan verin."
+                            .into(),
+                        "edit.factor",
+                    ));
                 }
+                if height != text.height {
+                    own_height(&mut text, height);
+                    c.changed.push((slot, uid, text));
+                }
+            }
+        }
+        TextEdit::Justify { uids, align } => {
+            let font = crate::geometry::drawing_font(doc.settings().drawing_font);
+            for (slot, uid, mut text) in geometry_texts(doc, uids)? {
+                if text.align == *align {
+                    continue;
+                }
+                let s = crate::geometry::shape(&kentos_commands::Entity::Text(text.clone()));
+                let Some(place) = kentos_geometry_core::entity::TextPlace::of(&s) else {
+                    continue;
+                };
+                let to =
+                    align.and_then(|a| kentos_geometry_core::text::TextAlign::from_name(a.name()));
+                let p = place.realigned(to, font);
+                text.p = kentos_commands::Vec2 { x: p.x, y: p.y };
+                text.align = *align;
                 c.changed.push((slot, uid, text));
             }
         }

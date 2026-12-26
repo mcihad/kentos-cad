@@ -138,6 +138,7 @@ impl Section {
                 "snap.endpoint",
                 "snap.midpoint",
                 "snap.center",
+                "snap.quadrant",
                 "snap.node",
                 "snap.insertion",
                 "snap.intersection",
@@ -155,6 +156,10 @@ impl Section {
                 "snap.scaleMax",
                 "drafting.snapAperture",
                 "drafting.pickAperture",
+                "drafting.pickFirst",
+                "drafting.pickAdd",
+                "drafting.pickDrag",
+                "drafting.groupSelection",
                 "drafting.polarIncrement",
                 "drafting.ortho",
                 "drafting.polar",
@@ -175,6 +180,7 @@ impl Section {
                 "graphics.areaEdges",
                 "graphics.originAxes",
                 "graphics.transparency",
+                "graphics.lockedLayerFade",
                 "graphics.highlightColor",
                 "graphics.highlightWidth",
             ],
@@ -256,6 +262,18 @@ impl<'a> Fields<'a> {
         .units(PX)
         .range(range(key))
         .step(1.0)
+        .decimals(0)
+        .width(120)
+    }
+
+    /// A whole percentage.
+    fn percent(&self, key: &'static str, fallback: f64) -> NumberInput<'a, Message> {
+        NumberInput::new(self.value(key).as_f64().unwrap_or(fallback), move |v| {
+            Message::Settings(Edit::Value(key, Value::from(v.round() as i64)))
+        })
+        .units(kentos_ui::widget::number::units::PERCENT)
+        .range(range(key))
+        .step(10.0)
         .decimals(0)
         .width(120)
     }
@@ -492,6 +510,11 @@ impl App {
         let form = f
             .switch_field(form, "graphics.transparency", None)
             .field(
+                Fields::title("graphics.lockedLayerFade"),
+                f.percent("graphics.lockedLayerFade", 50.0),
+            )
+            .help(Fields::help("graphics.lockedLayerFade"))
+            .field(
                 Fields::title("graphics.highlightColor"),
                 choices(
                     "graphics.highlightColor",
@@ -611,11 +634,21 @@ fn snap_section<'a>(f: &Fields<'a>) -> Element<'a, Message> {
             f.pixels("drafting.snapAperture", 11.0),
         )
         .help(Fields::help("drafting.snapAperture"))
+        .section("Seçim")
         .field(
             Fields::title("drafting.pickAperture"),
             f.pixels("drafting.pickAperture", 5.0),
         )
-        .help(Fields::help("drafting.pickAperture"))
+        .help(Fields::help("drafting.pickAperture"));
+    let form = f.switch_field(form, "drafting.pickFirst", None);
+    let form = f.switch_field(form, "drafting.pickAdd", None);
+    let form = f.switch_field(form, "drafting.groupSelection", None);
+    let form = form
+        .field(
+            Fields::title("drafting.pickDrag"),
+            choices("drafting.pickDrag", &f.value("drafting.pickDrag")),
+        )
+        .help(Fields::help("drafting.pickDrag"))
         .section("Kutupsal izleme")
         .field(
             Fields::title("drafting.polarIncrement"),

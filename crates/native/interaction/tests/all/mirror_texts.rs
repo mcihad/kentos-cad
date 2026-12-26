@@ -36,15 +36,10 @@ fn a_level_mirror_keeps_a_text_readable_or_turns_it_with_aynali() {
     let mut b = bench();
     let slot = b.selection.ids()[0];
     b.start("mirror");
-    assert!(
-        b.session
-            .prompt()
-            .text()
-            .ends_with("[Kaynağı sil (S): hayır / Yazılar (Y): okunur]")
-    );
-    assert!(b.type_text("S"), "in place");
+    assert!(b.session.prompt().text().ends_with("[Yazılar (Y): okunur]"));
     b.click(0.0, 0.0);
     b.click(10.0, 0.0);
+    assert!(b.type_text("E"), "in place");
     let (p, rotation, align, words) = text(&b, slot);
     assert_eq!(p, [2.0, -3.0]);
     assert_eq!(rotation, 0.0, "upright");
@@ -57,17 +52,19 @@ fn a_level_mirror_keeps_a_text_readable_or_turns_it_with_aynali() {
 
     // Aynalı: half a turn more, right for left; the session keeps it.
     b.doc.undo();
+    b.selection.set([slot]);
     b.start("mirror");
-    assert!(b.type_text("S"));
     assert!(b.type_text("Y"));
     assert!(b.session.prompt().text().ends_with("Yazılar (Y): aynalı]"));
     b.click(0.0, 0.0);
     b.click(10.0, 0.0);
+    assert!(b.type_text("E"), "in place");
     let (p, rotation, align, _) = text(&b, slot);
     assert_eq!(p, [2.0, -3.0]);
     assert_eq!(rotation, 180.0);
     assert_eq!(align.as_deref(), Some("baselineRight"));
     assert!(b.memory.mirror_text_mirrored, "the session keeps it");
+    b.selection.set([slot]);
     b.start("mirror");
     assert!(b.session.prompt().text().ends_with("Yazılar (Y): aynalı]"));
 }
@@ -77,9 +74,9 @@ fn a_vertical_mirror_keeps_the_text_upright_with_its_side_swapped() {
     let mut b = bench();
     let slot = b.selection.ids()[0];
     b.start("mirror");
-    assert!(b.type_text("S"));
     b.click(0.0, 0.0);
     b.click(0.0, 10.0);
+    assert!(b.type_text("E"), "in place");
     let (p, rotation, align, _) = text(&b, slot);
     assert_eq!(p, [-2.0, 3.0]);
     assert!(

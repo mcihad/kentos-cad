@@ -1,25 +1,30 @@
 //! An object's look in the panel: its colour, line weight, line type and its scale, transparency, mask,
-//! layer and symbol, with their editors.
+//! layer and symbol, with their editors. An edit of no object is of the values new objects take.
 
 use super::*;
 
-/// A colour as the panel names it: “Çeşitli” for a mixed selection, “Katmana göre”, or its name.
+/// A colour as the panel names it: “*DEĞİŞİK*” for a mixed selection, “Katmana göre”, or its name.
 pub(super) fn color_text(current: Option<Option<&str>>) -> String {
     match current {
-        None => "Çeşitli".to_owned(),
+        None => VARIES.to_owned(),
         Some(None) => "Katmana göre".to_owned(),
         Some(Some(value)) => DRAW_COLORS
             .iter()
             .find(|(_, v)| *v == value)
-            .map_or_else(|| value.to_owned(), |(name, _)| (*name).to_owned()),
+            .map(|(name, _)| (*name).to_owned())
+            .or_else(|| kentos_commands::colour::index_words(value))
+            .or_else(|| {
+                (value == kentos_commands::colour::BY_BLOCK).then(|| "Bloğa göre".to_owned())
+            })
+            .unwrap_or_else(|| value.to_owned()),
     }
 }
 
-/// A line weight as the panel names it: “Çeşitli” for a mixed selection, “Katmana göre”, “0.35 mm”, or a pen's
+/// A line weight as the panel names it: “*DEĞİŞİK*” for a mixed selection, “Katmana göre”, “0.35 mm”, or a pen's
 /// “Orta · 0.35 mm” (docs/adr/9369).
 pub(super) fn weight_text(pens: &[kentos_commands::Pen], current: Option<Option<f64>>) -> String {
     match current {
-        None => "Çeşitli".to_owned(),
+        None => VARIES.to_owned(),
         Some(None) => "Katmana göre".to_owned(),
         Some(Some(w)) => crate::ribbon_panels::weights::weight_named(pens, w),
     }
@@ -49,6 +54,18 @@ pub(super) fn weight_editor(
             enabled: true,
             message: set(None),
         },
+        // Its own weight, the drawing's default (docs/adr/9507 §5).
+        Choice::Pick {
+            label: "Varsayılan".to_owned(),
+            swatch: None,
+            icon: None,
+            wide: false,
+            chosen: false,
+            enabled: true,
+            message: Message::Cad(crate::cad::Event::Properties(Event::DefaultWeight(
+                ids.to_vec(),
+            ))),
+        },
         Choice::Separator,
     ];
     let pick = |w: f64| Choice::Pick {
@@ -75,7 +92,11 @@ pub(super) fn weight_editor(
         label: "Diğer…",
         icon: "lineWeight",
         message: Some(Message::WeightAsk(crate::weight_ask::Event::Open(
-            crate::weight_ask::Target::Objects(ids.to_vec()),
+            if ids.is_empty() {
+                crate::weight_ask::Target::Draft
+            } else {
+                crate::weight_ask::Target::Objects(ids.to_vec())
+            },
             current.flatten(),
         ))),
     });
@@ -110,7 +131,7 @@ pub(super) fn line_type_row(
 ) -> Row {
     let text = match (current, pattern) {
         (_, Some(Some(name))) => name.to_owned(),
-        (None, _) | (_, None) => "Çeşitli".to_owned(),
+        (None, _) | (_, None) => VARIES.to_owned(),
         (Some(t), Some(None)) => crate::ribbon_panels::line_type_text(t).to_owned(),
     };
     let plain = pattern == Some(None);
@@ -135,8 +156,9 @@ pub(super) fn line_type_row(
             set(Some(t)),
         )
     }));
+    // New objects take one of the four (docs/adr/9509): the project's types are given to drawn ones.
     let types = &doc.model.settings().line_types;
-    if !types.is_empty() {
+    if !types.is_empty() && !ids.is_empty() {
         items.push(Choice::Separator);
         items.extend(types.iter().map(|t| {
             pick(
@@ -163,7 +185,7 @@ pub(super) fn line_type_row(
 pub(super) fn line_type_scale_row(ids: &[Slot], current: Option<Option<f64>>) -> Row {
     let shown = plain_number;
     let text = match current {
-        None => "Çeşitli".to_owned(),
+        None => VARIES.to_owned(),
         Some(s) => shown(s.unwrap_or(1.0)),
     };
     let set = |s: f64| {
@@ -201,7 +223,7 @@ pub(super) fn line_type_scale_row(ids: &[Slot], current: Option<Option<f64>>) ->
 pub(super) fn transparency_row(ids: &[Slot], current: Option<Option<f64>>) -> Row {
     let percent = |t: f64| format!("%{}", (t * 100.0).round());
     let text = match current {
-        None => "Çeşitli".to_owned(),
+        None => VARIES.to_owned(),
         Some(None) => "Katmana göre".to_owned(),
         Some(Some(t)) => percent(t),
     };
@@ -243,7 +265,7 @@ pub(super) fn wipeout_row(ids: &[Slot], current: Option<Option<kentos_commands::
         Some(Wipeout { frame: true }) => "Çerçeveli",
         Some(Wipeout { frame: false }) => "Çerçevesiz",
     };
-    let text = current.map_or("Çeşitli", name).to_owned();
+    let text = current.map_or(VARIES, name).to_owned();
     let set = |w| {
         Message::Cad(crate::cad::Event::Properties(Event::Wipeout(
             ids.to_vec(),
@@ -278,7 +300,7 @@ pub(super) fn layer_editor(doc: &Document, ids: &[Slot], current: Option<&str>) 
     let shown = current.and_then(|id| layers.get(id));
     Editor::Select {
         // Its group path (“Senaryo 1 / qa_yollar”), as the table and the menu's items say it.
-        text: shown.map_or_else(|| "Çeşitli".to_owned(), |n| layer_path(layers, &n.id)),
+        text: shown.map_or_else(|| VARIES.to_owned(), |n| layer_path(layers, &n.id)),
         swatch: shown.map(|n| n.style.color.clone()),
         icon: None,
         items: layers

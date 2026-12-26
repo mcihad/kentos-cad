@@ -13,7 +13,7 @@ use kentos_style_core::style::batch::{Batches, TEXT_BOX};
 use serde_json::{Value, json};
 
 use crate::color::{
-    StylePalette, ViewColors, parse_hex, resolve, rgba, view_alpha, view_hex, view_rgba,
+    StylePalette, ViewColors, faded, parse_hex, resolve, rgba, view_alpha, view_hex, view_rgba,
 };
 use crate::library::StyleLibrary;
 

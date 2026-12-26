@@ -9,6 +9,7 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
     let (mut locked, mut visible, mut children, mut expanded) = (None, None, None, None);
     let (mut snap, mut fields) = (None, None);
     let (mut plot, mut frozen) = (None, None);
+    let (mut description, mut viewport_frozen) = (None, None);
     let mut derivation: Option<kentos_contracts::LayerDerivation> = None;
     let mut geometry: Option<kentos_contracts::LayerGeometry> = None;
     map(r, |r, key| {
@@ -23,6 +24,19 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
                     ));
                 }
                 frozen = Some(true);
+            }
+            // The extension `kentos.layer-properties` (docs/adr/9507 §7).
+            "description" if has.layer_properties => {
+                let at = r.position();
+                let words = text(r)?;
+                if let Some(problem) = kentos_contracts::layer_description_problem(&words) {
+                    return Err(r.fail_at(Code::BadValue, at, &problem));
+                }
+                description = Some(words);
+            }
+            "viewportFrozen" if has.layer_properties => {
+                only_true(r, "viewportFrozen")?;
+                viewport_frozen = Some(true);
             }
             // Schema 102 (docs/adr/0622 §5): what the layer holds.
             "geometry" if has.layer_geometry => {
@@ -95,7 +109,7 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
                     ],
                 )?)
             }
-            "style" => style = Some(layer_style(r, has.patterns)?),
+            "style" => style = Some(layer_style(r, has)?),
             "locked" => locked = Some(r.bool()?),
             "visible" => visible = Some(r.bool()?),
             "children" => children = Some(list(r, |r, _| layer(r, has))?),
@@ -117,6 +131,8 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
         ));
     }
     Ok(LayerNode {
+        viewport_frozen,
+        description,
         derivation,
         geometry,
         plot,
@@ -322,9 +338,21 @@ pub(crate) fn line_type_named(r: &mut Reader<'_>) -> Result<LineType, KcadError>
     )
 }
 
-pub(super) fn layer_style(r: &mut Reader<'_>, patterns: bool) -> Result<LayerStyle, KcadError> {
+/// A mark written only as `true`.
+pub(crate) fn only_true(r: &mut Reader<'_>, name: &str) -> Result<(), KcadError> {
+    match r.bool()? {
+        true => Ok(()),
+        false => Err(r.fail(
+            Code::BadValue,
+            &format!("{name} yalnız true yazılır; yoksa alan da yoktur"),
+        )),
+    }
+}
+
+pub(super) fn layer_style(r: &mut Reader<'_>, has: Features) -> Result<LayerStyle, KcadError> {
     let (mut fill, mut color, mut point_) = (None, None, None);
     let mut pattern = None;
+    let (mut transparency, mut default) = (None, false);
     let (mut line_type, mut line_weight, mut pick_interior) = (None, None, None);
     map(r, |r, key| {
         match key {
@@ -332,14 +360,21 @@ pub(super) fn layer_style(r: &mut Reader<'_>, patterns: bool) -> Result<LayerSty
             "color" => color = Some(text(r)?),
             "point" => point_ = Some(point_style(r)?),
             "lineType" => line_type = Some(line_type_named(r)?),
-            "linePattern" if patterns => pattern = Some(text(r)?),
+            "linePattern" if has.patterns => pattern = Some(text(r)?),
             "lineWeight" => line_weight = Some(r.float()?),
             "pickInterior" => pick_interior = Some(r.bool()?),
+            "transparency" if has.layer_properties => transparency = Some(r.float()?),
+            "lineWeightDefault" if has.layer_properties => {
+                only_true(r, "lineWeightDefault")?;
+                default = true;
+            }
             _ => return Err(unknown(r)),
         }
         Ok(())
     })?;
-    Ok(LayerStyle {
+    let style = LayerStyle {
+        line_weight_default: default,
+        transparency,
         line_pattern: pattern,
         color: required(r, color, "color")?,
         line_type: required(r, line_type, "lineType")?,
@@ -347,7 +382,11 @@ pub(super) fn layer_style(r: &mut Reader<'_>, patterns: bool) -> Result<LayerSty
         fill,
         point: point_,
         pick_interior,
-    })
+    };
+    match kentos_contracts::layer_style_problem(&style) {
+        Some(problem) => Err(r.fail(Code::BadValue, &problem)),
+        None => Ok(style),
+    }
 }
 
 pub(super) fn point_style(r: &mut Reader<'_>) -> Result<PointStyle, KcadError> {

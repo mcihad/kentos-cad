@@ -83,6 +83,10 @@ fn layer(
     weight: f64,
 ) -> DxfWriteLayer {
     DxfWriteLayer {
+        line_weight_default: false,
+        transparency: None,
+        description: None,
+        viewport_frozen: None,
         line_pattern: None,
         frozen: None,
         plot: None,
@@ -551,6 +555,7 @@ fn input(entities: Vec<Entity>) -> DxfWriteInput {
         })
         .collect();
     DxfWriteInput {
+        active_layer: None,
         allow_polyline_loss: false,
         layouts: Vec::new(),
         wall_detail: None,
@@ -574,6 +579,7 @@ fn input(entities: Vec<Entity>) -> DxfWriteInput {
         text_styles: Vec::new(),
         dimension_styles: Vec::new(),
         table_styles: Vec::new(),
+        groups: Vec::new(),
     }
 }
 
@@ -849,6 +855,7 @@ fn lights() -> DxfWriteInput {
     first.base_mut().color = Some("#E5484D".into());
     first.base_mut().attrs.insert("No".into(), "7".into());
     DxfWriteInput {
+        active_layer: None,
         allow_polyline_loss: false,
         layouts: Vec::new(),
         blocks: vec![

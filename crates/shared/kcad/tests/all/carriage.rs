@@ -137,6 +137,7 @@ fn settings_fields(s: &ProjectSettings) -> Vec<&'static str> {
         attribute_display: _,
         tool_layers: _,
         pens: _,
+        groups: _,
     } = s;
     vec![
         "srid",
@@ -171,6 +172,7 @@ fn settings_fields(s: &ProjectSettings) -> Vec<&'static str> {
         "reviewNotes",
         "heights",
         "toolLayers",
+        "groups",
     ]
 }
 

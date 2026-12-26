@@ -41,6 +41,8 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). Ölçü v
 - Ana araçlar en son küçülür; düğme kendi adı kadar yer tutar. (9300 §3)
 - Grup büyük düğmelerden ve üçlü dolu küçük sütunlardan oluşur; tek düğmelik grup yoktur. (9390 §1)
 - Seyrek araçlar grubun köşesindeki "Diğer ▾" panelindedir; bir komuta en çok iki tıkla ulaşılır. (9368, 9391, 9395)
+- "Diğer ▾" yalnız şeritte yeri olmayan araçları ve grubun ayarını gösterir; görünen araç orada yinelenmez (sahibin isteği,
+  26 Aralık 2026). Tek düğmeye katlanan grubun paneli bütün araçlarını gösterir: o zaman hiçbiri şeritte değildir. (9513)
 - Bölünmüş düğmenin yüzü ailenin adını taşır, seçilen yol altında yazılır; yalnız menü açan düğmenin çizgisi yoktur.
   (9392, 9364 §3)
 - Pasif düğme nedenini ve çaresini söyler; bütünüyle pasif grup katlanır. (9393)
@@ -55,7 +57,8 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). Ölçü v
 
 ## Çizim alanı ve komut satırı
 
-- Kısa sağ tık Enter'dır; 300 ms basılı tutmak komut menüsünü, Shift ile sağ tık tek seferlik keneti açar. (0059)
+- Sağ tık menüyü açar; adımın seçeneği yoksa Enter'dır (Uygulama ayarlarında hep Enter yapılabilir). Shift ile sağ tık
+  tek seferlik keneti açar. (9509, 0059'un yerine)
 - Tek seferlik kenet seçildiği komut sürdükçe geçerlidir ve sonraki tıkta düşer. (0059)
 - İstemin Enter seçeneği o aşamada ne yapacağını söyler. (0812)
 - Aşama metni ve varsayılan değer okunur kalır; sığmayan seçenek Diğer menüsüne girer, kısalan açıklama ipucunda
@@ -74,7 +77,8 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). Ölçü v
 
 - Öznitelikler ürün komutlarıyla yazar (`cad.entities.set`); kilitli nesne düzenlenmez. (0063, 0066)
 - Değişmeyen nesne yazılmaz; değer alınmazsa gösterilene döner. (0063, 0066)
-- Panel iki kısımdır: değişenler üstte, salt okunanlar altta Bilgiler'dedir. (9254)
+- Özellikler panelinin bölümleri sabit sıradadır: Genel, Geometri, Metin ve türün kendi başlıkları, Çeşitli; salt
+  okunan satır kendi bölümündedir. (9509, 9254'ün yerine)
 - Yapı elemanının kendi alanları önce gelir. (8005)
 - Alt panelin Arama sekmesi nesnenin adında, yazısında, blok adında ve özniteliklerinde arar; Türkçe büyük küçük harf
   katlanır, `*` kalıptır. Satıra tıklamak nesneyi seçer ve ona yakınlaşır; yazılan koordinata gider. (0178 §1–§6)
@@ -117,3 +121,33 @@ Türkçe sürüm yoktur.
 |---|---|---|
 | Masaüstü | var | ad, tuş ve şerit |
 | Python, MCP, ajan, eklenti | yok | komutlar anlamsal kimliğiyle çağrılır; ad ve tuş yalnız arayüzündür, yapılan iş değişmez |
+
+## Sekmeler, Özellikler ve ekran (9509)
+
+Kaynak aynı yardımın kullanıcı arabirimi, Properties paleti, durum çubuğu, sağ tık menüsü ve bağlamsal sekme
+sayfalarıdır (9504'teki kök).
+
+- **Özellikler paleti:** adı ve komutu Özellikler'dir; “öznitelik” yalnız blok özniteliğidir. Karışık değer
+  `*DEĞİŞİK*` yazar. Seçim yokken ilk bölüm yeni nesnelerin güncel değerleridir ve oradan değişir. Yay, elips ve
+  yardımcı çizginin merkezi, yarıçapı, açıları ve taban noktası düzenleme komutuyla yazılır.
+- **Şeritteki katman, renk, çizgi tipi ve kalınlık listeleri** seçiliye uygulanır, seçim yokken günceli kurar. Katman
+  satırındaki açık, dondurulmuş ve kilit işaretleri kendi başına basılır; liste açık kalır. Saydamlık ve çizgi tipi
+  ölçeği yalnız seçiliye uygulanır: yeni nesne onları katmanından alır.
+- **Çizim sekmeleri** tek çizimde de görünür; sağ tık menüsü vardır. Pafta sekmesinde × yoktur; paftayı silmek sağ tık
+  menüsündedir ve geri alınır.
+- **Süren işin sekmesi:** tarama, dizi, metin düzenleyici ve blok düzenleyici sürerken kendi sekmesi öne gelir, bitince
+  şerit geri verilir. Araçlarınki o adımın seçeneklerinden kurulur, ayrı bir liste tutulmaz. Başka sekmeye geçen, iş
+  bitene dek orada kalır. Bağlamsal sekmeler ayarı kapalıysa öne gelmez, yanda durur.
+- **Parametrik** iki gruptur: Geometrik ve Boyutsal. Yalnız adı yazılı yöntemlerden oluşan liste, öbür yöntemlerle
+  kendiliğinden doldurulmaz.
+- **Durum çubuğu**: MODEL (paftada KÂĞIT) düğmesi yardımcıların önündedir; yardımcılar alışılmış sıradadır, türü ya da adımı olanın ▾ listesi vardır.
+  ☰ hangi hücrelerin görüneceğini seçer. Dik açı ve Saydamlık kapalı gelir.
+- **Çizim alanında** sol üstte görünüm denetimi (`[−] [Üst] [2B çizgi]`), sağda gezinme çubuğu durur; ikisi de
+  Görünüm'den kapanır.
+- **Sağ tık menüsü** boştayken: yinele, Son girdiler ▸, Pano ▸, Yalıt ▸, düzenleme ya da gezinme, Bul ve değiştir, en altta seçim
+  varsa Özellikler, yoksa Uygulama ayarları.
+
+| Kanal | Var/yok | Gerekçe |
+|---|---|---|
+| Masaüstü | var | sekme, palet, menü, çubuk |
+| Python, MCP, ajan, eklenti | yok | yalnız yerleşimdir; paletin ve listelerin yazdığı her değer var olan komuttan gider (`cad.entities.set`, `cad.entities.edit`, `cad.layers.edit`), kanallar onu zaten çağırır |

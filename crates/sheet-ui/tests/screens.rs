@@ -98,6 +98,7 @@ fn context() -> Context {
         capabilities: Capabilities {
             georeferenced: true,
             plot_scale: Some(1000),
+            frozen_layers: Vec::new(),
         },
         project: kentos_sheet::display::ProjectInfo {
             name: "Konut projesi".into(),

@@ -33,7 +33,7 @@ fn a_skeleton_is_what_a_reader_sees() {
     ] {
         assert_eq!(skeleton(same), vitrin, "{same}");
     }
-    assert_eq!(skeleton("Mezarlık"), skeleton("MEZARLIK"));
+    assert_eq!(skeleton("Kapılar"), skeleton("KAPILAR"));
     assert_eq!(skeleton("Çiçek Şehri"), skeleton("Cicek sehri"));
     assert_eq!(skeleton("tr.ornek.vitrin"), skeleton("tr.0rnek.vitrin"));
     assert_eq!(
@@ -76,21 +76,21 @@ fn a_name_and_an_id_that_read_the_same_are_imitations() {
 #[test]
 fn a_letter_apart_is_a_resemblance() {
     let installed = [
-        known("tr.bel.urla.mezarlik", "Urla Mezarlık"),
+        known("tr.bel.urla.kapilar", "Urla Kapılar"),
         known("tr.ornek.imar", "İmar"),
     ];
-    let ula = known("tr.bel.ula.mezarlik", "Ula Mezarlık");
+    let ula = known("tr.bel.ula.kapilar", "Ula Kapılar");
     let found = resemblances(&ula, &installed);
     assert_eq!(
         codes(&found),
         [
-            ("resembles_name", "tr.bel.urla.mezarlik"),
-            ("resembles_id", "tr.bel.urla.mezarlik")
+            ("resembles_name", "tr.bel.urla.kapilar"),
+            ("resembles_id", "tr.bel.urla.kapilar")
         ]
     );
     assert_eq!(
         found[0].words(),
-        "Adı, “Urla Mezarlık” (tr.bel.urla.mezarlik) eklentisinin adına çok benziyor."
+        "Adı, “Urla Kapılar” (tr.bel.urla.kapilar) eklentisinin adına çok benziyor."
     );
     // Two swapped letters are one change.
     let swapped = known("tr.baska.segri", "Segri Pro");

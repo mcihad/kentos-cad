@@ -963,11 +963,11 @@
   },
   {
    "text": "<.5",
-   "expect": null
+   "expect": 0.5
   },
   {
    "text": "<45.",
-   "expect": null
+   "expect": 45.0
   },
   {
    "text": "<1e3",

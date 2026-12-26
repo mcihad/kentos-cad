@@ -224,7 +224,7 @@ impl App {
         if !resumed && self.viewpoint() == *before {
             return;
         }
-        if !(self.session.is_running() || self.session.grip_active())
+        if !self.session.takes_text()
             || self.session.top_id() == Some(kentos_interaction::navigate::PAN_ID)
         {
             return;

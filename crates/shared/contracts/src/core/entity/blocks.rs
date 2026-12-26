@@ -462,7 +462,8 @@ pub struct AttributeLook {
     /// Its text options, all of them together.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub text: Option<AttributeText>,
-    /// Its colour (`#rrggbb`, or `ink`: black on paper, white on a dark screen); absent: the insert's, then its layer's.
+    /// Its colour (`#RRGGBB`, an index colour's `aci:N`, or `ink`: black on paper, white on a dark screen); absent: the
+    /// insert's, then its layer's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
     /// Its line weight; absent: the insert's, then its layer's.
@@ -535,15 +536,13 @@ impl AttributeLook {
             }
         }
         if let Some(c) = &self.color
-            && c != "ink"
-            && !(c.len() == 7
-                && c.starts_with('#')
-                && c.bytes().skip(1).all(|b| b.is_ascii_hexdigit()))
+            && crate::colour::index_of(c).is_none()
+            && !crate::is_hex_colour(c)
         {
             return Some((
                 "color",
                 format!(
-                    "Renk “{c}” okunamadı; #rrggbb biçiminde ya da ana mürekkep için ink verin."
+                    "Renk “{c}” okunamadı; #RRGGBB, renk numarası için aci:1–aci:255 ya da ana mürekkep için ink verin."
                 ),
             ));
         }

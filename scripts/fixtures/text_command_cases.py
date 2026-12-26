@@ -750,6 +750,31 @@ class TextsCase(FieldsCase):
         self.steps.append({"op": op, "input": inp, "result": done(out, warnings), "expect": self.names(expect), "within": 1e-9})
         return self
 
+    def scaled(self, uids, factor, op="execute"):
+        """Each text's height times the factor about its own point; the rest of it stays."""
+        changes = [(i, {**copy.deepcopy(self.doc.get(i)), "height": self.doc.get(i)["height"] * factor}) for i in uids]
+        return self.edit_step({"edit": {"kind": "scale", "uids": [f"$uidOf:{i}" for i in uids], "factor": factor}},
+                              changes, [], [], [], op=op)
+
+    def justified(self, uids, align):
+        """The point goes to the asked place of the box, up its own direction; only alignments at the same share along
+        are asked here, so that no letter's width enters (those are fixtures/text/v1/realign.json's)."""
+        changes = []
+        for i in uids:
+            t = copy.deepcopy(self.doc.get(i))
+            assert "\n" not in t["text"] and ALONGS[t.get("align")] == ALONGS[align]
+            up = (UPS[align] - UPS[t.get("align")]) * t["height"]
+            x, y = up_dir(t)
+            t["p"] = {"x": t["p"]["x"] + x * up, "y": t["p"]["y"] + y * up}
+            t.pop("align", None)
+            if align is not None:
+                t["align"] = align
+            changes.append((i, t))
+        edit = {"kind": "justify", "uids": [f"$uidOf:{i}" for i in uids]}
+        if align is not None:
+            edit["align"] = align
+        return self.edit_step({"edit": edit}, changes, [], [], [])
+
     def number(self, uids, start=1, step=1, digits=None, prefix="", suffix="", place="replace"):
         changes = []
         for k, i in enumerate(uids):
@@ -847,6 +872,29 @@ def texts_edit_cases():
     sc.split(10)
     sc.steps.append({"op": "undo", "returns": "Satırlara ayır", "expect": {"ids": list(range(1, 15)), "entities": {"10": EDIT_TEXTS[8]}}})
     c.append(sc.case())
+    c.append(TextsCase("Ölçekle: her yazı kendi noktasında iki katına çıkar").scaled([7, 9, 14], 2.0).case())
+    c.append(TextsCase("Ölçekle: küçültme").scaled([3], 0.5).case())
+    c.append(TextsCase("Ölçekle: bir çarpanı değiştirmez").scaled([7], 1.0).case())
+    c.append(TextsCase("Ölçekle planı: çizim değişmez").scaled([8], 4.0, op="plan").case())
+    sc = TextsCase("Ölçekle ve geri al")
+    sc.scaled([10], 1.5)
+    sc.steps.append({"op": "undo", "returns": "Yazıları ölçekle", "expect": {"ids": list(range(1, 15)), "entities": {"10": EDIT_TEXTS[8]}}})
+    c.append(sc.case())
+    for f in (0.0, -2.0):
+        c.append(TextsCase(f"Ölçek çarpanı {f:g} olmaz").refuse({"edit": {"kind": "scale", "uids": ["$uidOf:7"], "factor": f}}, "invalid_factor",
+                                                                "Ölçek çarpanı sonlu ve sıfırdan büyük olmalı.", "edit.factor").case())
+    # 0.25 times the smallest number above zero is below every number a computer writes.
+    c.append(TextsCase("Ölçek yüksekliği sıfıra indirirse yazılmaz").refuse({"edit": {"kind": "scale", "uids": ["$uidOf:7"], "factor": 5e-324}}, "invalid_height",
+                                                                             "Çarpan bir yazının yüksekliğini sayı sınırının dışına çıkarıyor; başka bir çarpan verin.", "edit.factor").case())
+    c.append(TextsCase("Kilitli yazı ölçeklenmez").refuse({"edit": {"kind": "scale", "uids": ["$uidOf:7", "$uidOf:6"], "factor": 2.0}}, "layer_locked",
+                                                           M_LOCKED, "edit.uids[1]").case())
+    c.append(TextsCase("Yaslama: nokta kutunun üst soluna çıkar, harfler yerinde").justified([7, 13], "topLeft").case())
+    c.append(TextsCase("Yaslama: üst soldan orta sola").justified([7], "topLeft").justified([7], "middleLeft").case())
+    c.append(TextsCase("Yaslama: ortadan alt ortaya, sonra tabana").justified([9], "bottomCenter").justified([9], "baselineCenter").case())
+    c.append(TextsCase("Yaslama aynıysa yazı değişmez").justified([9], "middleCenter").case())
+    c.append(TextsCase("Yaslama: sol tabana dönüş").justified([8], "bottomLeft").justified([8], None).case())
+    c.append(TextsCase("Kilitli yazının yaslaması değişmez").refuse({"edit": {"kind": "justify", "uids": ["$uidOf:6"], "align": "topLeft"}}, "layer_locked",
+                                                                     M_LOCKED, "edit.uids[0]").case())
     c.append(TextsCase("Boş arama").refuse({"edit": {"kind": "replace", "find": "", "with": "x"}}, "empty_text", "Aranan yazı boş. Bulunacak harfleri verin.", "edit.find").case())
     c.append(TextsCase("Tek yazı birleşmez").refuse({"edit": {"kind": "combine", "uids": ["$uidOf:7", "$uidOf:7"]}}, "too_few_objects",
                                                      "Birleştirmek için en az iki yazı gerekir.", "edit.uids").case())

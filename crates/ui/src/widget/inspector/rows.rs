@@ -450,7 +450,7 @@ impl<'a, Message: Clone + 'a> Inspector<'a, Message> {
                 }
 
                 if self.varied.contains(&id) {
-                    flags.push(("Çeşitli", false));
+                    flags.push((VARIES, false));
                 }
 
                 let mut title = row![label::strong(field.name.clone())]

@@ -439,7 +439,7 @@
     "xref": {
      "path": "$fixture:commands/v1/extract/kat2.dxf",
      "relative": "kat2.dxf",
-     "digest": "e1922a996cfdc0a8d37490be1c2546b466a45e9bc8f9fc220c7106ba3f3498d8",
+     "digest": "97e44f199a0f97a779413c91a89b3a730fc5ab5eee18e6f996d5be70c090a0d7",
      "objects": [
       "0192f5a1-1030-7000-8200-000000000091",
       "0192f5a1-1030-7000-8200-000000000092"
@@ -986,7 +986,7 @@
        "read": [
         {
          "path": "kat2.dxf",
-         "digest": "e1922a996cfdc0a8d37490be1c2546b466a45e9bc8f9fc220c7106ba3f3498d8"
+         "digest": "97e44f199a0f97a779413c91a89b3a730fc5ab5eee18e6f996d5be70c090a0d7"
         },
         {
          "path": "aciklama.csv",
@@ -1272,7 +1272,7 @@
        "read": [
         {
          "path": "kat2.dxf",
-         "digest": "e1922a996cfdc0a8d37490be1c2546b466a45e9bc8f9fc220c7106ba3f3498d8"
+         "digest": "97e44f199a0f97a779413c91a89b3a730fc5ab5eee18e6f996d5be70c090a0d7"
         },
         {
          "path": "aciklama.csv",
@@ -3950,7 +3950,7 @@
        "read": [
         {
          "path": "kat2.dxf",
-         "digest": "e1922a996cfdc0a8d37490be1c2546b466a45e9bc8f9fc220c7106ba3f3498d8"
+         "digest": "97e44f199a0f97a779413c91a89b3a730fc5ab5eee18e6f996d5be70c090a0d7"
         }
        ],
        "revision": "$any"
@@ -5691,7 +5691,7 @@
       "xref": {
        "path": "$fixture:commands/v1/extract/kat2.dxf",
        "relative": "kat2.dxf",
-       "digest": "e1922a996cfdc0a8d37490be1c2546b466a45e9bc8f9fc220c7106ba3f3498d8",
+       "digest": "97e44f199a0f97a779413c91a89b3a730fc5ab5eee18e6f996d5be70c090a0d7",
        "unloaded": true
       }
      }
@@ -6528,7 +6528,7 @@
       "xref": {
        "path": "$fixture:commands/v1/extract/kat2.dxf",
        "relative": "kat2.dxf",
-       "digest": "e1922a996cfdc0a8d37490be1c2546b466a45e9bc8f9fc220c7106ba3f3498d8",
+       "digest": "97e44f199a0f97a779413c91a89b3a730fc5ab5eee18e6f996d5be70c090a0d7",
        "objects": [
         "0192f5a1-1030-7000-8200-000000000091",
         "0192f5a1-1030-7000-8200-000000000092"
@@ -7235,7 +7235,7 @@
        "read": [
         {
          "path": "kat2.dxf",
-         "digest": "e1922a996cfdc0a8d37490be1c2546b466a45e9bc8f9fc220c7106ba3f3498d8"
+         "digest": "97e44f199a0f97a779413c91a89b3a730fc5ab5eee18e6f996d5be70c090a0d7"
         },
         {
          "path": "aciklama.csv",
@@ -7727,7 +7727,7 @@
       "xref": {
        "path": "$fixture:commands/v1/extract/kat2.dxf",
        "relative": "kat2.dxf",
-       "digest": "e1922a996cfdc0a8d37490be1c2546b466a45e9bc8f9fc220c7106ba3f3498d8",
+       "digest": "97e44f199a0f97a779413c91a89b3a730fc5ab5eee18e6f996d5be70c090a0d7",
        "objects": [
         "0192f5a1-1030-7000-8200-000000000091",
         "0192f5a1-1030-7000-8200-000000000092"

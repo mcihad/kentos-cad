@@ -399,7 +399,7 @@ def cases():
                        setup(unit="m")))
     out.append(refused("koordinat sistemli proje", {"from": "m", "to": "mm", "geometry": "keep"}, "unit_needs_local",
                        "Koordinat sistemi olan projenin birimi metredir; mm ya da cm yalnız sistemsiz yerel projede seçilir.", "to",
-                       setup(unit="m", srid=5256, workspace="gis")))
+                       setup(unit="m", srid=5256, workspace="cad")))
     out.append(refused("aynı birim, sürümden önce", {"from": "mm", "to": "mm", "geometry": "keep", "expectedRevision": "on iki"}, "same_unit",
                        "Çizimin birimi zaten mm; değişecek bir şey yok.", "to"))
     out.append(refused("geçersiz beklenen sürüm", {"from": "mm", "to": "m", "geometry": "keep", "expectedRevision": "on iki"}, "invalid_revision",

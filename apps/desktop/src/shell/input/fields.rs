@@ -29,10 +29,25 @@ impl App {
     /// drawing, a command runs and the preference is on.
     pub(super) fn field_place(&self) -> Option<Vec2> {
         // A grip waiting for its new place takes one too (docs/adr/0068, 0069).
-        let takes = self.session.is_running() || self.session.grip_active();
+        let takes = self.session.takes_text();
         (self.cursor_input && takes)
             .then_some(self.viewport.cursor)
             .flatten()
+    }
+
+    /// Whether `x,y` typed now is measured from the running command's last point (docs/adr/9505 §1).
+    pub(crate) fn pairs_relative(&self) -> bool {
+        self.draft.relative_pairs && self.session.lock_reference().is_some()
+    }
+
+    /// A pair as it is typed now, and the other way: the differences and `#X,Y`, or `X,Y` and `@dX,dY`.
+    fn pair_words(&self) -> (&'static str, &'static str) {
+        let f = self.format();
+        if self.pairs_relative() {
+            (f.difference_label(), f.absolute_label())
+        } else {
+            (f.pair_label(), f.relative_label())
+        }
     }
 
     /// Focuses the command line with text typed elsewhere, after what it holds.
@@ -493,13 +508,11 @@ impl App {
             return self.run("tool.confirm");
         }
         self.echo_value(text.clone());
-        if self.with_tool(|s, cx| s.input(&text, cx)) != Some(true) {
-            let f = self.format();
+        if !self.give_text(&text) {
+            let (pair, other) = self.pair_words();
+            let polar = self.format().polar_label();
             self.warn(format!(
-                "“{text}” anlaşılamadı. Mesafe, {}, {} ya da {} yazın.",
-                f.pair_label(),
-                f.relative_label(),
-                f.polar_label()
+                "“{text}” anlaşılamadı. Mesafe, {pair}, {other} ya da {polar} yazın."
             ));
         }
         Task::none()
@@ -511,37 +524,44 @@ impl App {
         if text.is_empty() {
             return self.run("tool.confirm");
         }
-        // A value for the running command, or for a grip being moved (docs/adr/0068).
-        if self.session.is_running() || self.session.grip_active() {
+        // A value for the running command, for a grip being moved (docs/adr/0068) or for a region being drawn.
+        if self.session.takes_text() {
+            // `'PAN`: a command over the running one; a point step's own words, END and the like (typed_points.rs).
+            if let Some(name) = text.strip_prefix('\'') {
+                self.echo_value(text);
+                return self.run_over(name);
+            }
+            if let Some(task) = self.typed_point_word(text) {
+                return task;
+            }
             self.echo_value(text);
             self.remember(text);
-            if self.with_tool(|s, cx| s.input(text, cx)) != Some(true) {
+            if !self.give_text(text) {
                 // Nokta hesapla by its alias while a point is expected (docs/adr/0083).
                 if let Some(def) = kentos_interaction::point_calc::CalcDef::by_alias(text)
                     && self.session.can_calc_point()
                 {
                     return self.start_point_calc(def.kind);
                 }
-                // A command named in full that the step does not take runs (UR2-062: tool.select and SEC typed during
-                // Çoklu çizgi were refused as a point): three letters at least, so that a mistyped option letter
-                // never starts another command.
-                if text.chars().count() >= 3
-                    && matches!(
-                        crate::typed_names::named(text, self.sheet_tab),
-                        crate::typed_names::Named::One(_, false)
-                    )
-                {
-                    return self.run_typed(text);
+                // Between two objects of a command that ends after one (Daire, Yay …) a name starts its command: the
+                // standard has ended the first already.
+                if let Some(id) = self.named_in_place(text) {
+                    return self.run(id);
                 }
-                let f = self.format();
+                // Another command's name does not start it (docs/adr/9505 §2): the running one goes on, and how to get
+                // to the other is said.
+                if let Some(said) = self.named_while_running(text) {
+                    self.warn(said);
+                    return self.line_answered();
+                }
+                let (pair, other) = self.pair_words();
                 let step = self.session.prompt().step.into_owned();
                 self.warn(
-                    if self.session.takes_points() || self.session.grip_active() {
-                        format!(
-                            "“{text}” anlaşılamadı. {step}. Koordinat: {} ya da {}.",
-                            f.pair_label(),
-                            f.relative_label()
-                        )
+                    if self.session.takes_points()
+                        || self.session.grip_active()
+                        || self.session.picking_region()
+                    {
+                        format!("“{text}” anlaşılamadı. {step}. Koordinat: {pair} ya da {other}.")
                     } else {
                         format!("“{text}” anlaşılamadı. {step}.")
                     },
@@ -549,12 +569,13 @@ impl App {
             }
             return self.line_answered();
         }
-        self.run_typed(text)
+        // With no command running `'` before a name changes nothing.
+        self.run_typed(text.strip_prefix('\'').unwrap_or(text))
     }
 
     /// After the running command took what the line held: the line keeps the keyboard where the next step asks for
     /// words, else the drawing has it again, so that a digit opens the value field beside the cursor.
-    fn line_answered(&mut self) -> Task<Message> {
+    pub(super) fn line_answered(&mut self) -> Task<Message> {
         if self.session.takes_words() {
             return widget_operation::focus(COMMAND_INPUT);
         }
@@ -655,7 +676,7 @@ impl App {
         if !keys::is_chorded(chord) && command.standing != Standing::Runs {
             return None;
         }
-        let takes = self.session.is_running() || self.session.grip_active();
+        let takes = self.session.takes_text();
         if takes && matches!(command.id, "view.zoomIn" | "view.zoomOut") {
             return None;
         }

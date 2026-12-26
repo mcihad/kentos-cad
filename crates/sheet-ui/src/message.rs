@@ -169,7 +169,6 @@ pub enum PdfMessage {
 pub enum Message {
     // ── Tabs under the drawing: 0 is the model ──
     Tab(usize),
-    CloseTab(usize),
     MoveTab(usize, usize),
     /// “+”: a new sheet from the mode's default template.
     NewSheet,
@@ -177,6 +176,10 @@ pub enum Message {
     Model,
 
     // ── Sheets ──
+    /// A sheet's tab's menu: that sheet comes in front, then the message (its name's box, its page, its print window).
+    OnSheet(SheetId, Box<Message>),
+    /// The tabs' menu: a sheet to this place among the sheets, from 0.
+    PlaceSheet(SheetId, usize),
     DuplicateSheet(SheetId),
     RemoveSheet(SheetId),
     RenameSheet(SheetId, String),
@@ -295,6 +298,9 @@ pub enum Message {
     ViewportLevelBelow(bool),
     /// Yeni ▾'s Kat planı paftaları (docs/adr/0718): a sheet per level from the project's default template.
     LevelSheets,
+    /// Freezes the layers in every other viewport of the open sheet than the one the model is edited through
+    /// (docs/adr/9507 §13).
+    FreezeElsewhere(Vec<String>),
     ViewportOverrideAdd(String),
     ViewportOverride(usize, OverrideEdit),
     ViewportOverrideRemove(usize),
@@ -337,4 +343,6 @@ pub enum OverrideEdit {
     Line(Option<String>),
     /// Micrometres on the paper.
     Weight(Option<i32>),
+    /// Percent, 0 opaque.
+    Transparency(Option<u8>),
 }

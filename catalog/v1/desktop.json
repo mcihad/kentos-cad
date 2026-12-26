@@ -8,7 +8,7 @@
    "title": "Dosya ekle…",
    "short": "Dosya ekle",
    "icon": "attachment",
-   "description": "Seçili nesneye fotoğraf ya da belge ekler: Öznitelikler’in Ekler bölümünde, üzerine gelme kartında ve Bilgi aracında görünür. Fotoğraf çizimin kitaplığına gömülür.",
+   "description": "Seçili nesneye fotoğraf ya da belge ekler: Özellikler’in Ekler bölümünde, üzerine gelme kartında ve Bilgi aracında görünür. Fotoğraf çizimin kitaplığına gömülür.",
    "aliases": [
     "EKEKLE",
     "DOSYAEKLE",
@@ -407,7 +407,7 @@
    "title": "Kenet: Uç nokta",
    "short": "Uç nokta",
    "icon": "snapEndpoint",
-   "description": "Çizgi, alan ve duvar köşeleri; dairelerin çeyrek noktaları.",
+   "description": "Çizgilerin, yayların ve kenarların uçları; köşeler.",
    "aliases": [],
    "shortcuts": [],
    "category": "Çizim yardımcıları",
@@ -511,6 +511,17 @@
    "status": "implemented"
   },
   {
+   "id": "draft.snap.quadrant",
+   "title": "Kenet: Çeyrek nokta",
+   "short": "Çeyrek nokta",
+   "icon": "snapQuadrant",
+   "description": "Dairelerin, yayların ve elipslerin 0°, 90°, 180° ve 270° noktaları.",
+   "aliases": [],
+   "shortcuts": [],
+   "category": "Çizim yardımcıları",
+   "status": "implemented"
+  },
+  {
    "id": "draft.snap.self",
    "title": "Çizilmekte olan nesneye kenet",
    "short": "Çizilmekte olan nesneye",
@@ -548,6 +559,24 @@
    "status": "implemented"
   },
   {
+   "id": "draft.cursorInput",
+   "title": "İmleç yanında giriş",
+   "icon": "edit",
+   "description": "Komut sürerken değer kutularını imlecin yanında açar ya da kapatır; kapalıyken değerler komut satırına yazılır.",
+   "aliases": [
+    "IMLECGIRISI",
+    "DYNMODE"
+   ],
+   "shortcuts": [
+    "F12"
+   ],
+   "shortcutsInInput": [
+    "F12"
+   ],
+   "category": "Çizim yardımcıları",
+   "status": "implemented"
+  },
+  {
    "id": "edit.copy",
    "title": "Panoya kopyala",
    "icon": "copy",
@@ -579,7 +608,8 @@
     "SELECTIONCYCLING"
    ],
    "shortcuts": [
-    "Shift+Space"
+    "Shift+Space",
+    "Ctrl+W"
    ],
    "category": "Düzen",
    "status": "implemented"
@@ -656,6 +686,19 @@
     "Ctrl+Shift+Z"
    ],
    "category": "Düzen",
+   "status": "implemented"
+  },
+  {
+   "id": "edit.oops",
+   "title": "Son silineni geri getir",
+   "icon": "undo",
+   "description": "Son Sil ile silinen nesneleri yerine koyar; sonradan yapılanlar geri alınmaz.",
+   "aliases": [
+    "OOPS",
+    "SILINENIGETIR"
+   ],
+   "shortcuts": [],
+   "category": "Düzenle",
    "status": "implemented"
   },
   {
@@ -877,6 +920,19 @@
    "status": "implemented"
   },
   {
+   "id": "edit.quickSelect",
+   "title": "Hızlı seç…",
+   "icon": "selectFilter",
+   "description": "Türü ve bir özelliği istenen değerde olan nesneleri seçer: katman, renk, çizgi tipi, uzunluk, alan, yazı, blok adı.",
+   "aliases": [
+    "QSELECT",
+    "HIZLISEC"
+   ],
+   "shortcuts": [],
+   "category": "Seçim",
+   "status": "implemented"
+  },
+  {
    "id": "edit.undo",
    "title": "Geri al",
    "icon": "undo",
@@ -903,12 +959,15 @@
   },
   {
    "id": "file.export.pdf",
-   "title": "PDF pafta…",
+   "title": "PDF…",
    "icon": "exportPdf",
-   "aliases": [],
+   "aliases": [
+    "PDFYAZ"
+   ],
    "shortcuts": [],
    "category": "Dosya",
-   "status": "pending"
+   "status": "implemented",
+   "description": "Çizimi seçilen alan, kâğıt ve ölçekle PDF dosyasına yazar. Önde pafta varsa paftaların PDF’ini yazar."
   },
   {
    "id": "file.import.dxf",
@@ -978,7 +1037,10 @@
    "title": "Yazdır ve pafta çıktısı…",
    "short": "Yazdır",
    "icon": "print",
-   "aliases": [],
+   "aliases": [
+    "YAZDIR",
+    "PLOT"
+   ],
    "shortcuts": [
     "Ctrl+P"
    ],
@@ -986,7 +1048,8 @@
     "Ctrl+P"
    ],
    "category": "Dosya",
-   "status": "pending"
+   "status": "implemented",
+   "description": "Çizimi paftasız, tek sayfaya yazdırır: görünen kısım, çizimin tümü ya da gösterilen pencere; kâğıt, yön ve ölçek seçilir, sayfa yanında görünür. Önde pafta varsa paftayı yazdırır."
   },
   {
    "id": "file.save",
@@ -1062,7 +1125,9 @@
     "SON",
     "RECENT"
    ],
-   "shortcuts": [],
+   "shortcuts": [
+    "Ctrl+Home"
+   ],
    "category": "Dosya",
    "status": "implemented"
   },
@@ -1131,6 +1196,34 @@
    "aliases": [
     "LAYLIST",
     "KATMANLISTESI"
+   ],
+   "shortcuts": [],
+   "category": "Katman",
+   "status": "implemented"
+  },
+  {
+   "id": "layer.walk",
+   "title": "Katmanları gez…",
+   "short": "Gez",
+   "icon": "layerWalk",
+   "description": "Listede seçilen katmanları çizim alanında tek başına gösterir; pencere kapanınca görünüm eski hâline döner. Çıkışta geri yükle kapalıysa seçilmeyen katmanlar gizli kalır.",
+   "aliases": [
+    "LAYWALK",
+    "KATMANGEZ"
+   ],
+   "shortcuts": [],
+   "category": "Katman",
+   "status": "implemented"
+  },
+  {
+   "id": "layer.viewportIsolate",
+   "title": "Katmanı pencerede yalıt",
+   "short": "Pencerede yalıt",
+   "icon": "layerViewportIsolate",
+   "description": "Paftada içine girilmiş görünüm penceresinde seçili nesnelerin katmanlarını paftanın öbür pencerelerinde dondurur; bu pencerede görünür kalırlar.",
+   "aliases": [
+    "LAYVPI",
+    "KATMANPENCEREYALIT"
    ],
    "shortcuts": [],
    "category": "Katman",
@@ -1563,6 +1656,34 @@
    "status": "implemented"
   },
   {
+   "id": "sheet.next",
+   "title": "Sonraki pafta",
+   "icon": "docTabNext",
+   "description": "Sonraki pafta sekmesini öne getirir; sonuncudan sonra model gelir.",
+   "aliases": [
+    "SONRAKIPAFTA"
+   ],
+   "shortcuts": [
+    "Ctrl+PageDown"
+   ],
+   "category": "Pafta",
+   "status": "implemented"
+  },
+  {
+   "id": "sheet.previous",
+   "title": "Önceki pafta",
+   "icon": "docTabNext",
+   "description": "Önceki pafta sekmesini öne getirir; ilk paftadan önce model gelir.",
+   "aliases": [
+    "ONCEKIPAFTA"
+   ],
+   "shortcuts": [
+    "Ctrl+PageUp"
+   ],
+   "category": "Pafta",
+   "status": "implemented"
+  },
+  {
    "id": "sheet.nudge",
    "title": "Kaydır",
    "icon": "move",
@@ -1912,6 +2033,19 @@
    "status": "implemented"
   },
   {
+   "id": "tool.addSelected",
+   "title": "Benzerini ekle",
+   "icon": "templateFromSelection",
+   "description": "Seçilen nesnenin türünden yenisini onun katmanı ve görünüşüyle çizer.",
+   "aliases": [
+    "ADDSELECTED",
+    "BENZERINIEKLE"
+   ],
+   "shortcuts": [],
+   "category": "Çizim",
+   "status": "implemented"
+  },
+  {
    "id": "template.new",
    "title": "Yeni şablon…",
    "icon": "templateNew",
@@ -2028,7 +2162,6 @@
    "icon": "areaSplit",
    "description": "Alanı çizilen ya da gösterilen çizgi boyunca parçalara ayırır; parçalar ve alanları canlı görünür.",
    "aliases": [
-    "SLICE",
     "ALANBOL"
    ],
    "shortcuts": [],
@@ -2285,6 +2418,19 @@
    "status": "implemented"
   },
   {
+   "id": "tool.nestedCopy",
+   "title": "İç nesneyi kopyala",
+   "icon": "copy",
+   "description": "Blokların içindeki nesneleri tıklayarak çizime ayrı nesne olarak kopyalar; blok olduğu gibi kalır.",
+   "aliases": [
+    "NCOPY",
+    "ICKOPYA"
+   ],
+   "shortcuts": [],
+   "category": "Dönüştür",
+   "status": "implemented"
+  },
+  {
    "id": "tool.copyToLayer",
    "title": "Katmana kopyala",
    "icon": "copyToLayer",
@@ -2428,7 +2574,7 @@
    "id": "tool.erase",
    "title": "Sil",
    "icon": "erase",
-   "description": "Seçili nesneleri siler; seçim yoksa tıklanan nesneyi siler.",
+   "description": "Seçili nesneleri siler; seçim yoksa nesneleri seçtirir, Enter siler.",
    "aliases": [
     "E",
     "ERASE",
@@ -2452,6 +2598,49 @@
     "AYRISTIR"
    ],
    "shortcuts": [],
+   "category": "Düzenle",
+   "status": "implemented"
+  },
+  {
+   "id": "tool.group",
+   "title": "Grupla",
+   "icon": "sheetGroup",
+   "description": "Seçilen nesneleri bir grup yapar: birine tıklanınca hepsi birlikte seçilir.",
+   "aliases": [
+    "G",
+    "GROUP",
+    "GRUPLA"
+   ],
+   "shortcuts": [],
+   "category": "Düzenle",
+   "status": "implemented"
+  },
+  {
+   "id": "tool.ungroup",
+   "title": "Grubu çöz",
+   "icon": "sheetUngroup",
+   "description": "Seçilen nesnelerin gruplarını çözer; nesneler yerinde kalır.",
+   "aliases": [
+    "UNGROUP",
+    "GRUPCOZ"
+   ],
+   "shortcuts": [],
+   "category": "Düzenle",
+   "status": "implemented"
+  },
+  {
+   "id": "edit.groupSelection",
+   "title": "Grup seçimi",
+   "icon": "sheetGroup",
+   "description": "Açıkken gruplanmış bir nesneye tıklanınca bütün grup seçilir; kapalıyken yalnız tıklanan nesne.",
+   "aliases": [
+    "PICKSTYLE",
+    "GRUPSECIMI"
+   ],
+   "shortcuts": [
+    "Ctrl+Shift+A",
+    "Ctrl+H"
+   ],
    "category": "Düzenle",
    "status": "implemented"
   },
@@ -2678,6 +2867,20 @@
    "status": "implemented"
   },
   {
+   "id": "tool.layerUnlock",
+   "title": "Katman kilidini aç",
+   "short": "Kilidi aç",
+   "icon": "layerUnlock",
+   "description": "Tıklanan nesnenin katmanının kilidini açar: nesneleri yeniden düzenlenir. Önceden seçim varsa seçili nesnelerin katmanları hemen açılır.",
+   "aliases": [
+    "LAYULK",
+    "KATMANKILITAC"
+   ],
+   "shortcuts": [],
+   "category": "Katman",
+   "status": "implemented"
+  },
+  {
    "id": "tool.layerMakeActive",
    "title": "Katmanı etkin yap",
    "short": "Etkin yap",
@@ -2701,6 +2904,46 @@
     "LAYMCH",
     "KATMANESLE",
     "TABAKADEGISTIR"
+   ],
+   "shortcuts": [],
+   "category": "Katman",
+   "status": "implemented"
+  },
+  {
+   "id": "tool.layerCurrent",
+   "title": "Etkin katmana taşı",
+   "icon": "layerCurrent",
+   "description": "Seçili nesneleri etkin katmana tek adımda taşır. Kilitli katmandaki nesneler atlanır.",
+   "aliases": [
+    "LAYCUR",
+    "KATMANETKINE"
+   ],
+   "shortcuts": [],
+   "category": "Katman",
+   "status": "implemented"
+  },
+  {
+   "id": "tool.setByLayer",
+   "title": "Katmana göre yap",
+   "short": "Katmana göre",
+   "icon": "byLayer",
+   "description": "Seçili nesnelerin kendi rengini, çizgi tipini, kalınlığını ve saydamlığını bırakır: hepsi katmanınınkini alır. Seçimde blok varsa içindekilerin de katmanına göre olması sorulur.",
+   "aliases": [
+    "SETBYLAYER",
+    "KATMANAGORE"
+   ],
+   "shortcuts": [],
+   "category": "Katman",
+   "status": "implemented"
+  },
+  {
+   "id": "tool.layerDelete",
+   "title": "Katmanı sil",
+   "icon": "layerDelete",
+   "description": "Tıklanan nesnelerin katmanlarını, üzerlerindeki bütün nesnelerle birlikte siler; blokların içindekiler de gider. Silmeden önce sorar, tek geri alma adımıdır. Etkin ve kilitli katman silinmez.",
+   "aliases": [
+    "LAYDEL",
+    "KATMANSIL"
    ],
    "shortcuts": [],
    "category": "Katman",
@@ -2815,7 +3058,7 @@
    "id": "tool.mirror",
    "title": "Aynala",
    "icon": "mirror",
-   "description": "Seçili nesnelerin iki noktalı eksene göre simetriğini alır; S ile kaynağı siler.",
+   "description": "Seçili nesnelerin iki noktalı eksene göre simetriğini alır; kaynağın silinip silinmeyeceğini sorar.",
    "aliases": [
     "MI",
     "MIRROR",
@@ -3106,7 +3349,8 @@
    "icon": "repeat",
    "aliases": [],
    "shortcuts": [
-    "Ctrl+J"
+    "Ctrl+J",
+    "Ctrl+M"
    ],
    "category": "Komut",
    "status": "implemented"
@@ -3198,7 +3442,7 @@
    "id": "tool.select",
    "title": "Seç",
    "icon": "select",
-   "description": "Nesne seçer. Sürükleyerek pencere ya da kesişim seçimi yapın.",
+   "description": "Nesne seçer: tıklama ekler, Shift çıkarır. Boş yere iki tık pencere, basılı sürükleme kement çizer.",
    "aliases": [
     "SEC",
     "SELECT"
@@ -3363,7 +3607,7 @@
    "id": "tool.text",
    "title": "Yazı",
    "icon": "text",
-   "description": "Tek satır yazı: tıklanan yerde açılan kutuya yazılır. Yükseklik kâğıt mm olarak, açı derece ya da iki noktayla verilir; yazıya çift tıklayarak düzenleyin.",
+   "description": "Tek satır yazı: yeri, yüksekliği (kâğıtta mm) ve açısı verilir, sonra açılan kutuya yazılır; yazıya çift tıklayarak düzenleyin.",
    "aliases": [
     "T",
     "TEXT",
@@ -3473,7 +3717,7 @@
    "id": "tool.zoomWindow",
    "title": "Pencere yakınlaştır",
    "icon": "zoomWindow",
-   "description": "Çizilen dikdörtgene yakınlaştırır.",
+   "description": "Çizilen dikdörtgene, yazılan ölçeğe (2X) ya da seçilen görünüme yakınlaştırır.",
    "aliases": [
     "Z",
     "ZOOM",
@@ -3562,7 +3806,8 @@
    "description": "Alttaki panel grubunu (Komut geçmişi, Uyarılar, Python ve öbür sekmeleri) birlikte gösterir ya da gizler; sağ paneldeki Öznitelikler etkilenmez.",
    "aliases": [],
    "shortcuts": [
-    "F2"
+    "F2",
+    "Ctrl+F2"
    ],
    "shortcutsInInput": [
     "F2"
@@ -3623,6 +3868,19 @@
    "shortcutsInInput": [
     "Alt+Q"
    ],
+   "category": "Görünüm",
+   "status": "implemented"
+  },
+  {
+   "id": "view.regen",
+   "title": "Yeniden çiz",
+   "icon": "repeat",
+   "description": "Çizim her değişiklikte kendiliğinden yeniden çizilir; bu ad alışkanlıkla yazıldığında bunu söyler.",
+   "aliases": [
+    "YENIDENCIZ",
+    "REGEN"
+   ],
+   "shortcuts": [],
    "category": "Görünüm",
    "status": "implemented"
   },
@@ -3876,6 +4134,32 @@
    "status": "implemented"
   },
   {
+   "id": "view.viewControls",
+   "title": "Görünüm denetimleri",
+   "icon": "namedViews",
+   "description": "Çizim alanının sol üstündeki listeler: görünüm penceresi, adlı görünümler ve görünümün dönüklüğü, çizimin nasıl gösterildiği. Seçim sonraki açılışta da geçerlidir.",
+   "aliases": [
+    "GORUNUMDENETIMLERI",
+    "VPCONTROL"
+   ],
+   "shortcuts": [],
+   "category": "Görünüm",
+   "status": "implemented"
+  },
+  {
+   "id": "view.navigationBar",
+   "title": "Gezinme çubuğu",
+   "icon": "pan",
+   "description": "Çizim alanının sağ kenarındaki düğmeler: kaydır, tümünü göster, pencere yakınlaştır, önceki ve sonraki görünüm. Seçim sonraki açılışta da geçerlidir.",
+   "aliases": [
+    "GEZINMECUBUGU",
+    "NAVBAR"
+   ],
+   "shortcuts": [],
+   "category": "Görünüm",
+   "status": "implemented"
+  },
+  {
    "id": "view.previous",
    "title": "Önceki görünüm",
    "icon": "viewPrevious",
@@ -3911,10 +4195,11 @@
    "title": "Sağ panel",
    "short": "Sağ panel",
    "icon": "panelRight",
-   "description": "Sağdaki panel grubunu (Katmanlar, Öznitelikler ve öbür sekmeleri) birlikte gösterir ya da gizler. Bir sekmeyi açmak için onun komutunu kullanın.",
+   "description": "Sağdaki panel grubunu (Katmanlar, Özellikler ve öbür sekmeleri) birlikte gösterir ya da gizler. Bir sekmeyi açmak için onun komutunu kullanın.",
    "aliases": [],
    "shortcuts": [
-    "F4"
+    "F4",
+    "Ctrl+Shift+H"
    ],
    "shortcutsInInput": [
     "F4"
@@ -4143,6 +4428,19 @@
    ],
    "shortcuts": [],
    "category": "Seçim",
+   "status": "implemented"
+  },
+  {
+   "id": "view.hideObjects",
+   "title": "Seçimi geçici gizle",
+   "icon": "layerOff",
+   "description": "Seçilen nesneleri bu oturumda gizler; katmanları değişmez. Nesne yalıtımını bitir hepsini geri getirir.",
+   "aliases": [
+    "HIDEOBJECTS",
+    "NESNEGIZLE"
+   ],
+   "shortcuts": [],
+   "category": "Görünüm",
    "status": "implemented"
   },
   {
@@ -4686,7 +4984,7 @@
    "title": "Katmanı dondur",
    "short": "Dondur",
    "icon": "layerFreeze",
-   "description": "Tıklanan nesnenin katmanını dondurur: dondurulmuş katman çizilmez, seçilmez, kenetlenmez, Tümünü göster saymaz; Hepsini göster onu çözmez. Etkin katman dondurulamaz. cad.layers.set'in frozen işlemiyle; geri alma adımı değildir.",
+   "description": "Tıklanan nesnenin katmanını dondurur: dondurulmuş katman çizilmez, seçilmez, kenetlenmez, Tümünü göster saymaz; Hepsini göster onu çözmez. Etkin katman dondurulamaz. cad.layers.set'in frozen işlemiyle; bir geri alma adımıdır.",
    "aliases": [
     "LAYFRZ",
     "KATMANDONDUR"
@@ -4700,10 +4998,38 @@
    "title": "Bütün katmanları çöz",
    "short": "Hepsini çöz",
    "icon": "layersThawAll",
-   "description": "Dondurulmuş bütün katmanları ve grupları çözer. cad.layers.set'in thawAll işlemiyle; geri alma adımı değildir.",
+   "description": "Dondurulmuş bütün katmanları ve grupları çözer. cad.layers.set'in thawAll işlemiyle; bir geri alma adımıdır.",
    "aliases": [
     "LAYTHW",
     "KATMANLARICOZ"
+   ],
+   "shortcuts": [],
+   "category": "Katman",
+   "status": "implemented"
+  },
+  {
+   "id": "layer.previous",
+   "title": "Önceki katman durumu",
+   "short": "Önceki",
+   "icon": "layerPrevious",
+   "description": "Katmanlarda yapılan son değişikliği (açma, kapatma, dondurma, kilit, renk, çizgi tipi, kalınlık) geri alır; arada çizilenler olduğu gibi kalır. Yinelenince bir öncekine gider. cad.layers.set'in previous işlemiyle; bir geri alma adımıdır.",
+   "aliases": [
+    "LAYERP",
+    "KATMANONCEKI"
+   ],
+   "shortcuts": [],
+   "category": "Katman",
+   "status": "implemented"
+  },
+  {
+   "id": "edit.color",
+   "title": "Renk",
+   "icon": "color",
+   "description": "Seçili nesnelerin, seçim yoksa yeni çizilecek nesnelerin rengini sorar: renk numarası (1–255), gerçek renk, katmana göre ya da bloğa göre. Numara çizimde ve dosyada numara olarak kalır.",
+   "aliases": [
+    "COLOR",
+    "COL",
+    "RENK"
    ],
    "shortcuts": [],
    "category": "Katman",
@@ -4771,7 +5097,7 @@
    "title": "Çizgi tipleri",
    "short": "Çizgi tipleri",
    "icon": "lineTypesManage",
-   "description": "Projenin desenli çizgi tipleri: LIN dosyasından yükle, dışa aktar, sil; desenlerin önizlemesi ve çizilemeyen kısmı; projenin çizgi tipi ölçeği (LTSCALE). cad.linetypes.edit ile; katmana ve nesneye Katmanlar'ın ve Öznitelikler'in Çizgi tipi seçiminden verilir.",
+   "description": "Projenin desenli çizgi tipleri: LIN dosyasından yükle, dışa aktar, sil; desenlerin önizlemesi ve çizilemeyen kısmı; projenin çizgi tipi ölçeği (LTSCALE). cad.linetypes.edit ile; katmana ve nesneye Katmanlar'ın ve Özellikler'in Çizgi tipi seçiminden verilir.",
    "aliases": [
     "LINETYPE",
     "CIZGITIPI",
@@ -4952,7 +5278,7 @@
    "title": "Merkez işareti",
    "short": "Merkez",
    "icon": "centerMark",
-   "description": "Daireye, yaya ya da çoklu çizginin yay parçasına tıklanınca merkezine artı ve eksen çizgilerini koyar. İşaret eğriyi izler: eğri taşınınca, döndürülünce, yarıçapı değişince gelir. Uzantı Öznitelikler'den (cad.dimensions.create, centerMark).",
+   "description": "Daireye, yaya ya da çoklu çizginin yay parçasına tıklanınca merkezine artı ve eksen çizgilerini koyar. İşaret eğriyi izler: eğri taşınınca, döndürülünce, yarıçapı değişince gelir. Uzantı Özellikler'den (cad.dimensions.create, centerMark).",
    "aliases": [
     "CENTERMARK",
     "MERKEZISARETI"
@@ -4993,7 +5319,7 @@
    "title": "Ölçekli yap",
    "short": "Ölçekli",
    "icon": "annotationMake",
-   "description": "Seçili yazı, ölçü ve kılavuzları ölçekli yapar: kâğıtta aynı yükseklikte, katıldıkları her ölçekte çizilirler; kendileri projenin çizim ölçeğindeki temsilleridir. Diğer ölçekler Öznitelikler › Diğer ölçekler'den eklenir; paftanın görünüm penceresi her nesneyi kendi ölçeğinde çizer (cad.annotations.scales, make).",
+   "description": "Seçili yazı, ölçü ve kılavuzları ölçekli yapar: kâğıtta aynı yükseklikte, katıldıkları her ölçekte çizilirler; kendileri projenin çizim ölçeğindeki temsilleridir. Diğer ölçekler Özellikler › Diğer ölçekler'den eklenir; paftanın görünüm penceresi her nesneyi kendi ölçeğinde çizer (cad.annotations.scales, make).",
    "aliases": [
     "ANNOTATIVE",
     "OLCEKLIYAP"
@@ -5108,6 +5434,47 @@
    "aliases": [
     "TXT2MTXT",
     "YAZIBIRLESTIR"
+   ],
+   "shortcuts": [],
+   "category": "Açıklama",
+   "status": "implemented"
+  },
+  {
+   "id": "tool.textScale",
+   "title": "Yazıları ölçekle",
+   "icon": "textFit",
+   "description": "Seçilen yazıların yüksekliğini yeni bir değere getirir ya da bir çarpanla büyütür; her yazı kendi noktasında kalır.",
+   "aliases": [
+    "SCALETEXT",
+    "YAZIOLCEKLE"
+   ],
+   "shortcuts": [],
+   "category": "Açıklama",
+   "status": "implemented"
+  },
+  {
+   "id": "tool.textJustify",
+   "title": "Yazı yaslaması",
+   "icon": "textAlignBaselineLeft",
+   "description": "Seçilen yazıların yaslama noktasını değiştirir; yazılar yerinden oynamaz.",
+   "aliases": [
+    "JUSTIFYTEXT",
+    "YAZIYASLA"
+   ],
+   "shortcuts": [],
+   "category": "Açıklama",
+   "status": "implemented"
+  },
+  {
+   "id": "tool.textEdit",
+   "title": "Metni düzenle",
+   "icon": "text",
+   "description": "Bir yazının, ölçünün, kılavuzun ya da tablonun metnini yerinde düzenler.",
+   "aliases": [
+    "TEXTEDIT",
+    "DDEDIT",
+    "ED",
+    "METINDUZENLE"
    ],
    "shortcuts": [],
    "category": "Açıklama",
@@ -5410,7 +5777,7 @@
    "title": "Giydirme cephe",
    "short": "Giydirme",
    "icon": "curtainWall",
-   "description": "Yol gibi çizilen tabanı boyunca bir giydirme cephe çizer: her düz parçası eşit bölmelere, yüksekliği eşit sıralara ayrılır; Panel eni (P) dikmeler, Panel boyu (B) kayıtlar arasındaki en büyük aralıktır. Kalınlık (E) çerçevenin derinliği, Hiza (H) ve Öteleme (Ö) Duvar'daki gibidir; paneller Cam, çerçeveler Alüminyum yazılır, Öznitelikler'de değişir. Kesitte, görünüşte, 3B'de ve IFC'de dikmeleri, kayıtları ve camlarıyla görünür.",
+   "description": "Yol gibi çizilen tabanı boyunca bir giydirme cephe çizer: her düz parçası eşit bölmelere, yüksekliği eşit sıralara ayrılır; Panel eni (P) dikmeler, Panel boyu (B) kayıtlar arasındaki en büyük aralıktır. Kalınlık (E) çerçevenin derinliği, Hiza (H) ve Öteleme (Ö) Duvar'daki gibidir; paneller Cam, çerçeveler Alüminyum yazılır, Özellikler'de değişir. Kesitte, görünüşte, 3B'de ve IFC'de dikmeleri, kayıtları ve camlarıyla görünür.",
    "aliases": [
     "GIYDIRME",
     "CURTAINWALL"
@@ -6022,7 +6389,7 @@
    "id": "tool.post",
    "title": "Dikme",
    "icon": "post",
-   "description": "Tıklanan yere bir dikme koyar: pergola, saçak ya da cephe dikmesi; çerçevenin kolonu değildir, IFC'de eleman (dikme, POST) olarak yazılır. Biçim (B), En (E), Kesit boyu (O), Açı (D), Hiza (H), Yükseklik (Y: boş ya da Kat, katın yüksekliği), Malzeme (M: Çelik ile başlar), İlk etiket (K); 10/10 ile başlar, içi doldurulmaz. Kesitte, görünüşte ve 3B'de kendi yüksekliğiyle görünür; Öznitelikler'de tipi ve adı değişir.",
+   "description": "Tıklanan yere bir dikme koyar: pergola, saçak ya da cephe dikmesi; çerçevenin kolonu değildir, IFC'de eleman (dikme, POST) olarak yazılır. Biçim (B), En (E), Kesit boyu (O), Açı (D), Hiza (H), Yükseklik (Y: boş ya da Kat, katın yüksekliği), Malzeme (M: Çelik ile başlar), İlk etiket (K); 10/10 ile başlar, içi doldurulmaz. Kesitte, görünüşte ve 3B'de kendi yüksekliğiyle görünür; Özellikler'de tipi ve adı değişir.",
    "aliases": [
     "DIKME",
     "POST"
@@ -6518,7 +6885,7 @@
    "title": "Parsel ve bahçe mesafeleri",
    "short": "Parsel",
    "icon": "siteParcel",
-   "description": "Vaziyet planı (Planlı Alanlar İmar Yönetmeliği 23): kapalı bir çizgiyi ya da alanı parsel yapar; kenarına tıklandıkça türü değişir (yan bahçe, ön bahçe, arka bahçe, kamusal alan), her kenar bahçe mesafesini (yolda ve kamusal alanda 5 m, yanda ve arkada 3 m, dört kattan sonra her kat için 0,50 m daha) ve binanın ona uzaklığını söyler. Enter kaydeder ve yapı yaklaşma sınırını kesikli kırmızı çizgiyle çizer; sınır parsel, kat ve bina değişince kendini yeniler. Ölçüler (Ö) açıkken binadan her kenara cephe ortasında bir ölçü, ±0,00 kot işareti ve ±0,00 kotunun yazısı da çizilir. Dar kenar durum çubuğunda, Öznitelikler'de ve Emsal ve TAKS tablosunda görünür.",
+   "description": "Vaziyet planı (Planlı Alanlar İmar Yönetmeliği 23): kapalı bir çizgiyi ya da alanı parsel yapar; kenarına tıklandıkça türü değişir (yan bahçe, ön bahçe, arka bahçe, kamusal alan), her kenar bahçe mesafesini (yolda ve kamusal alanda 5 m, yanda ve arkada 3 m, dört kattan sonra her kat için 0,50 m daha) ve binanın ona uzaklığını söyler. Enter kaydeder ve yapı yaklaşma sınırını kesikli kırmızı çizgiyle çizer; sınır parsel, kat ve bina değişince kendini yeniler. Ölçüler (Ö) açıkken binadan her kenara cephe ortasında bir ölçü, ±0,00 kot işareti ve ±0,00 kotunun yazısı da çizilir. Dar kenar durum çubuğunda, Özellikler'de ve Emsal ve TAKS tablosunda görünür.",
    "aliases": [
     "VAZIYET",
     "VAZİYET",
@@ -6819,7 +7186,7 @@
    "title": "Eleman tipleri",
    "short": "Eleman tipleri",
    "icon": "elementTypes",
-   "description": "Projenin kolon, kiriş, döşeme, çatı, korkuluk ve merdiven tiplerini yönetir: her tipin değerleri (kolonun biçimi, eni, boyu, dolgusu, malzemesi; kirişin genişliği ve yüksekliği; döşemenin kalınlığı ve katmanları…), onu izleyen eleman, istisna ve eski sürümdeki eleman sayısı. Tip değişince onu izleyen elemanlar yeni değerleri alır; elemanın kendi değeri (istisna) korunur, kilitli katmandaki eski sürümde kalır; Uygula'dan önce ne olacağı söylenir. Yeni tip bir türden başlar ya da seçili elemandan yapılır. Öznitelikler'de her değerin kaynağı yazar: Tipten ya da Örnekten. cad.elementtypes.edit ile, tek geri alma adımı.",
+   "description": "Projenin kolon, kiriş, döşeme, çatı, korkuluk ve merdiven tiplerini yönetir: her tipin değerleri (kolonun biçimi, eni, boyu, dolgusu, malzemesi; kirişin genişliği ve yüksekliği; döşemenin kalınlığı ve katmanları…), onu izleyen eleman, istisna ve eski sürümdeki eleman sayısı. Tip değişince onu izleyen elemanlar yeni değerleri alır; elemanın kendi değeri (istisna) korunur, kilitli katmandaki eski sürümde kalır; Uygula'dan önce ne olacağı söylenir. Yeni tip bir türden başlar ya da seçili elemandan yapılır. Özellikler'de her değerin kaynağı yazar: Tipten ya da Örnekten. cad.elementtypes.edit ile, tek geri alma adımı.",
    "aliases": [
     "ELEMANTIPLERI",
     "KOLONTIPI",
@@ -7475,7 +7842,22 @@
     "SONRAKICIZIM"
    ],
    "shortcuts": [
-    "Ctrl+Tab"
+    "Ctrl+Tab",
+    "Ctrl+F6"
+   ],
+   "category": "Dosya",
+   "status": "implemented"
+  },
+  {
+   "id": "file.previousTab",
+   "title": "Önceki çizim",
+   "icon": "docTabNext",
+   "description": "Sekmelerdeki bir önceki çizimi öne getirir.",
+   "aliases": [
+    "ONCEKICIZIM"
+   ],
+   "shortcuts": [
+    "Ctrl+Shift+Tab"
    ],
    "category": "Dosya",
    "status": "implemented"
@@ -7489,7 +7871,37 @@
     "CIZIMIKAPAT",
     "CLOSE"
    ],
+   "shortcuts": [
+    "Ctrl+F4"
+   ],
+   "category": "Dosya",
+   "status": "implemented"
+  },
+  {
+   "id": "file.closeAll",
+   "title": "Bütün çizimleri kapat",
+   "icon": "docTabClose",
+   "description": "Sekmelerdeki bütün çizimleri kapatır; kaydedilmemiş olan her biri için sorar.",
+   "aliases": [
+    "TUMUNUKAPAT",
+    "CLOSEALL"
+   ],
    "shortcuts": [],
+   "category": "Dosya",
+   "status": "implemented"
+  },
+  {
+   "id": "file.quit",
+   "title": "Çıkış",
+   "icon": "close",
+   "description": "Programı kapatır; kaydedilmemiş değişiklik varsa önce sorar.",
+   "aliases": [
+    "CIKIS",
+    "QUIT"
+   ],
+   "shortcuts": [
+    "Ctrl+Q"
+   ],
    "category": "Dosya",
    "status": "implemented"
   },
@@ -7657,15 +8069,16 @@
   },
   {
    "id": "view.properties",
-   "title": "Nesne özellikleri",
+   "title": "Özellikler",
    "short": "Özellikler",
    "icon": "panelRight",
-   "description": "Seçili nesnenin mevcut Öznitelikler panelini açar. Duvarın kalınlığı ve stili; açıklığın eni, menteşesi ve yönü; mahalin adı, numarası ve alan yöntemi buradan düzenlenir. Belgeyi veya seçimi değiştirmez.",
+   "description": "Özellikler panelini açar: seçili nesnenin, seçim yoksa yeni nesnelerin özellikleri. Duvarın kalınlığı ve stili; açıklığın eni, menteşesi ve yönü; mahalin adı, numarası ve alan yöntemi buradan düzenlenir. Belgeyi veya seçimi değiştirmez.",
    "aliases": [
     "NESNEOZELLIKLERI"
    ],
    "shortcuts": [
-    "Ctrl+1"
+    "Ctrl+1",
+    "Ctrl+Shift+P"
    ],
    "category": "Görünüm",
    "status": "implemented"
@@ -7803,7 +8216,7 @@
    "title": "Kırpma çerçevesi",
    "short": "Kırpma",
    "icon": "viewCrop",
-   "description": "Adlı görünümlerin alanlarını modelde çerçeve olarak gösterir; seçilen görünümün köşe, kenar ortası ve orta tutamaçları sürüklenerek, en×boy yazılarak ya da Öznitelikler'deki Genişlik ve Yükseklik ile alanı değişir. Her değişiklik tek geri alma adımıdır; görünüme bağlı pafta pencereleri izler, kırpan tarif yeni alana kırpar.",
+   "description": "Adlı görünümlerin alanlarını modelde çerçeve olarak gösterir; seçilen görünümün köşe, kenar ortası ve orta tutamaçları sürüklenerek, en×boy yazılarak ya da Özellikler'deki Genişlik ve Yükseklik ile alanı değişir. Her değişiklik tek geri alma adımıdır; görünüme bağlı pafta pencereleri izler, kırpan tarif yeni alana kırpar.",
    "aliases": [
     "KIRPMACERCEVESI",
     "KIRPMAÇERÇEVESİ",
@@ -7892,7 +8305,7 @@
    "id": "tool.sectionDraw",
    "title": "Kesit çıkar",
    "icon": "sectionDraw",
-   "description": "Planda çizilmiş kesit işaretinin kesitini modelden 1/50 çıkarır: işaretin çizgisine, sonra kesitin sol ucunun ±0,00'ının yerine tıklayın (Enter: çizimin sağına). Kesilen duvar, döşeme, kolon, kiriş, lento ve merdiven malzeme malzeme tek kesit, kalın ve taralı; ötede görünenler ince; kotlar, kat yükseklikleri, akslar, geçilen mahallerin adları, zemin (vaziyetin tabii ve tesviye zemini kesit çizgisi boyunca, Arazi zemini ile; yoksa ±0,00'da düz), A-A KESİTİ başlığı. Çizim işaretin bloğundadır (EK-4 malzeme katmanları); plan değişince durum çubuğu ve Öznitelikler “eski” der, Yeniden çiz günceller. Modelin bilmediği (çatı, rampa; vaziyette yoksa tabii zemin) çizilmez, söylenir. Çıkarılmış bir kesitin işaretine tıklamak onu yeniden çizer.",
+   "description": "Planda çizilmiş kesit işaretinin kesitini modelden 1/50 çıkarır: işaretin çizgisine, sonra kesitin sol ucunun ±0,00'ının yerine tıklayın (Enter: çizimin sağına). Kesilen duvar, döşeme, kolon, kiriş, lento ve merdiven malzeme malzeme tek kesit, kalın ve taralı; ötede görünenler ince; kotlar, kat yükseklikleri, akslar, geçilen mahallerin adları, zemin (vaziyetin tabii ve tesviye zemini kesit çizgisi boyunca, Arazi zemini ile; yoksa ±0,00'da düz), A-A KESİTİ başlığı. Çizim işaretin bloğundadır (EK-4 malzeme katmanları); plan değişince durum çubuğu ve Özellikler “eski” der, Yeniden çiz günceller. Modelin bilmediği (çatı, rampa; vaziyette yoksa tabii zemin) çizilmez, söylenir. Çıkarılmış bir kesitin işaretine tıklamak onu yeniden çizer.",
    "aliases": [
     "KESITCIKAR",
     "KESİTÇIKAR",
@@ -7906,7 +8319,7 @@
    "id": "tool.facadeDraw",
    "title": "Görünüş çıkar",
    "icon": "facadeDraw",
-   "description": "Planda çizilmiş görünüş işaretinin baktığı cepheyi modelden 1/50 çıkarır: işaretin balonuna, sonra görünüşün sol ucunun ±0,00'ının yerine tıklayın (Enter: çizimin sağına). Duvarlar ve döşeme kenarları, kapı ve pencereler doğramalarıyla ve açılım çizgileriyle kendi katmanlarında; kotlar, kat yükseklikleri, akslar, ±0,00'da zemin; zeminin altında kalanlar kesik çizgiyle. Başlık kuzey okuna göre: KUZEY GÖRÜNÜŞÜ. Çizim işaretin bloğundadır (EK-4 malzeme katmanları); plan değişince durum çubuğu ve Öznitelikler “eski” der, Yeniden çiz günceller. Modelin bilmediği (çatı, tabii zemin, rampa) çizilmez, söylenir. Çıkarılmış bir görünüşün işaretine tıklamak onu yeniden çizer. Tümü (T): çizilmemiş bütün görünüşler kuzeyden başlayarak çizimin sağında yan yana, tek geri alma adımında; çizimde görünüş işareti yoksa önce binanın dört yanına (4 m öteye) işaret konur.",
+   "description": "Planda çizilmiş görünüş işaretinin baktığı cepheyi modelden 1/50 çıkarır: işaretin balonuna, sonra görünüşün sol ucunun ±0,00'ının yerine tıklayın (Enter: çizimin sağına). Duvarlar ve döşeme kenarları, kapı ve pencereler doğramalarıyla ve açılım çizgileriyle kendi katmanlarında; kotlar, kat yükseklikleri, akslar, ±0,00'da zemin; zeminin altında kalanlar kesik çizgiyle. Başlık kuzey okuna göre: KUZEY GÖRÜNÜŞÜ. Çizim işaretin bloğundadır (EK-4 malzeme katmanları); plan değişince durum çubuğu ve Özellikler “eski” der, Yeniden çiz günceller. Modelin bilmediği (çatı, tabii zemin, rampa) çizilmez, söylenir. Çıkarılmış bir görünüşün işaretine tıklamak onu yeniden çizer. Tümü (T): çizilmemiş bütün görünüşler kuzeyden başlayarak çizimin sağında yan yana, tek geri alma adımında; çizimde görünüş işareti yoksa önce binanın dört yanına (4 m öteye) işaret konur.",
    "aliases": [
     "GORUNUSCIKAR",
     "GÖRÜNÜŞÇIKAR",
@@ -7920,7 +8333,7 @@
    "id": "tool.roomElevation",
    "title": "Oda iç görünüşü",
    "icon": "roomElevation",
-   "description": "Türetilmiş çizim: mahalin içine, sonra ilk yanın sol alt köşesine tıklayın (Enter: mahalin yanına). Her düz yan odanın içinden bakılarak modelin bildikleriyle çizilir: duvar yüzleri ve yükseklikleri, kapı ve pencereler denizlik ve lento kotlarıyla, başlık ve ölçüler; ayrı katmanda, tek geri alma adımında. Modelin bilmediği (yaylı yan, kolon, merdiven, donatı) çizilmez, söylenir. Model değişince Öznitelikler eski der; Yeniden üret aynı nesneleri günceller. Binanın kesit ve dış görünüşleri Kesit çıkar ve Görünüş çıkar ile çizilir. Yanlar (Y), Aralık (A).",
+   "description": "Türetilmiş çizim: mahalin içine, sonra ilk yanın sol alt köşesine tıklayın (Enter: mahalin yanına). Her düz yan odanın içinden bakılarak modelin bildikleriyle çizilir: duvar yüzleri ve yükseklikleri, kapı ve pencereler denizlik ve lento kotlarıyla, başlık ve ölçüler; ayrı katmanda, tek geri alma adımında. Modelin bilmediği (yaylı yan, kolon, merdiven, donatı) çizilmez, söylenir. Model değişince Özellikler eski der; Yeniden üret aynı nesneleri günceller. Binanın kesit ve dış görünüşleri Kesit çıkar ve Görünüş çıkar ile çizilir. Yanlar (Y), Aralık (A).",
    "aliases": [
     "ICGORUNUS",
     "İÇGÖRÜNÜŞ",
@@ -8393,7 +8806,7 @@
      },
      {
       "command": "tool.trim",
-      "option": "C",
+      "option": "Ç",
       "title": "Buda",
       "label": "Çit",
       "description": "Çizilen çitin kestiği her parçayı budar",
@@ -8412,7 +8825,7 @@
      },
      {
       "command": "tool.extend",
-      "option": "C",
+      "option": "Ç",
       "title": "Uzat",
       "label": "Çit",
       "description": "Çizilen çitin kestiği her nesnenin ucunu uzatır",
@@ -9072,6 +9485,11 @@
    "icon": "layerLock"
   },
   {
+   "id": "layerUnlock",
+   "label": "Katman kilidini aç",
+   "icon": "layerUnlock"
+  },
+  {
    "id": "layerMakeActive",
    "label": "Katmanı etkin yap",
    "icon": "layerMakeActive"
@@ -9081,6 +9499,22 @@
    "label": "Katmanı eşle",
    "icon": "layerMatch",
    "productCommand": "cad.entities.set"
+  },
+  {
+   "id": "layerCurrent",
+   "label": "Etkin katmana taşı",
+   "icon": "layerCurrent"
+  },
+  {
+   "id": "setByLayer",
+   "label": "Katmana göre yap",
+   "icon": "byLayer",
+   "productCommand": "cad.entities.set"
+  },
+  {
+   "id": "layerDelete",
+   "label": "Katmanı sil",
+   "icon": "layerDelete"
   },
   {
    "id": "layerOff",
@@ -9431,6 +9865,47 @@
    "id": "zoomWindow",
    "label": "Pencere yakınlaştır",
    "icon": "zoomWindow"
+  },
+  {
+   "id": "group",
+   "label": "Grupla",
+   "icon": "sheetGroup",
+   "productCommand": "cad.groups.edit"
+  },
+  {
+   "id": "ungroup",
+   "label": "Grubu çöz",
+   "icon": "sheetUngroup",
+   "productCommand": "cad.groups.edit"
+  },
+  {
+   "id": "textScale",
+   "label": "Yazıları ölçekle",
+   "icon": "textFit",
+   "productCommand": "cad.texts.edit"
+  },
+  {
+   "id": "textJustify",
+   "label": "Yazı yaslaması",
+   "icon": "textAlignBaselineLeft",
+   "productCommand": "cad.texts.edit"
+  },
+  {
+   "id": "textEdit",
+   "label": "Metni düzenle",
+   "icon": "text",
+   "productCommand": "cad.entities.edit"
+  },
+  {
+   "id": "addSelected",
+   "label": "Benzerini ekle",
+   "icon": "templateFromSelection"
+  },
+  {
+   "id": "nestedCopy",
+   "label": "İç nesneyi kopyala",
+   "icon": "copy",
+   "productCommand": "cad.entities.paste"
   }
  ],
  "icons": {
@@ -9639,8 +10114,12 @@
   "layersShowAll": "<path d=\"m10 8.6 7 3.3-7 3.3-7-3.3z\"/><path d=\"m3 14.7 7 3.3 7-3.3\"/><path d=\"M4.5 4.6S6.8 1.8 10 1.8s5.5 2.8 5.5 2.8-2.3 2.8-5.5 2.8-5.5-2.8-5.5-2.8z\" stroke-width=\"1.2\"/><circle cx=\"10\" cy=\"4.6\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/>",
   "layerOff": "<path d=\"m3 12.2 7 3.4 7-3.4M3 15.2l7 3.4 7-3.4\"/><path d=\"M4.4 6.4S6.6 3.4 10 3.4s5.6 3 5.6 3-2.2 3-5.6 3-5.6-3-5.6-3z\" stroke-width=\"1.2\"/><path d=\"M3.6 1.8 16.4 11\" stroke-width=\"1.3\"/>",
   "layerLock": "<path d=\"m3 12.2 7 3.4 7-3.4M3 15.2l7 3.4 7-3.4\"/><rect x=\"6.8\" y=\"5.6\" width=\"6.4\" height=\"4.8\" rx=\".9\" stroke-width=\"1.2\"/><path d=\"M8.3 5.6V4.2a1.7 1.7 0 0 1 3.4 0v1.4\" stroke-width=\"1.2\"/>",
+  "layerUnlock": "<path d=\"m3 12.2 7 3.4 7-3.4M3 15.2l7 3.4 7-3.4\"/><rect x=\"6.8\" y=\"5.6\" width=\"6.4\" height=\"4.8\" rx=\".9\" stroke-width=\"1.2\"/><path d=\"M11.7 5.6V3.9a1.7 1.7 0 0 1 3.4 0v.9\" stroke-width=\"1.2\"/>",
   "layerMakeActive": "<path d=\"m10 7.4 7 3.6-7 3.6-7-3.6z\" fill=\"currentColor\" fill-opacity=\".3\"/><path d=\"m3 14.6 7 3.6 7-3.6\"/><path d=\"m7 3.9 2.2 2.2 4.4-4.3\" stroke-width=\"1.4\"/>",
   "layerMatch": "<path d=\"m3 12.2 7 3.4 7-3.4M3 15.2l7 3.4 7-3.4\"/><rect x=\"2.8\" y=\"2.4\" width=\"5\" height=\"5\" rx=\".6\" fill=\"currentColor\" fill-opacity=\".3\" stroke-width=\"1.2\"/><path d=\"M9.2 4.9h4.6v4.6M12.1 7.8l1.7 1.7 1.7-1.7\" stroke-width=\"1.2\"/>",
+  "layerCurrent": "<path d=\"m10 9.4 7 3.4-7 3.4-7-3.4z\" fill=\"currentColor\" fill-opacity=\".3\"/><path d=\"m3 15.6 7 3.4 7-3.4\"/><path d=\"M10 1.8v5.4M7.8 5.2 10 7.4l2.2-2.2\" stroke-width=\"1.4\"/>",
+  "byLayer": "<path d=\"m10 9.4 7 3.4-7 3.4-7-3.4z\" fill=\"currentColor\" fill-opacity=\".3\"/><path d=\"m3 15.6 7 3.4 7-3.4\"/><circle cx=\"4.8\" cy=\"3.8\" r=\"2\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M8.4 3.8h2.2a2 2 0 0 1 2 2v1.4M10.9 5.6l1.7 1.7 1.7-1.7\" stroke-width=\"1.2\"/>",
+  "layerDelete": "<path d=\"m3 12.2 7 3.4 7-3.4M3 15.2l7 3.4 7-3.4\"/><path d=\"m7 2.6 6 6M13 2.6l-6 6\" stroke-width=\"1.6\"/>",
   "copyToLayer": "<path d=\"m3 12.2 7 3.4 7-3.4M3 15.2l7 3.4 7-3.4\"/><rect x=\"2.4\" y=\"2\" width=\"4.4\" height=\"4.4\" rx=\".6\" stroke-width=\"1.1\"/><rect x=\"4.4\" y=\"4\" width=\"4.4\" height=\"4.4\" rx=\".6\" fill=\"currentColor\" fill-opacity=\".3\" stroke-width=\"1.1\"/><path d=\"M10.2 6.2h3.6v3.6M12.1 8.1l1.7 1.7 1.7-1.7\" stroke-width=\"1.2\"/>",
   "layerDuplicate": "<path d=\"m8 9.6 6 3.1-6 3.1-6-3.1z\"/><path d=\"m12 4.2 6 3.1-6 3.1\" fill=\"currentColor\" fill-opacity=\".3\" stroke-dasharray=\"1.6 1.4\"/><path d=\"M14.5 13.6v4.6M12.2 15.9h4.6\" stroke-width=\"1.3\"/>",
   "layerMerge": "<path d=\"m10 12.4 7 3.6-7 3.6-7-3.6z\" fill=\"currentColor\" fill-opacity=\".3\"/><path d=\"M4.5 2.5v2.4A3 3 0 0 0 7.5 8H10m5.5-5.5v2.4a3 3 0 0 1-3 3.1H10v3.4m-1.6-1.6L10 11.4l1.6-1.6\" stroke-width=\"1.3\"/>",
@@ -9649,6 +10128,8 @@
   "layerStateSave": "<path d=\"m3 12.2 7 3.4 7-3.4M3 15.2l7 3.4 7-3.4\"/><path d=\"M4.4 2.2h5v7.6l-2.5-1.9-2.5 1.9z\" stroke-width=\"1.2\"/><path d=\"M14.2 2v6M11.2 5h6\" stroke-width=\"1.3\"/>",
   "layerPurge": "<path d=\"m2.5 13.2 6.5 3.2 6.5-3.2-6.5-3.2z\" stroke-dasharray=\"1.6 1.4\"/><path d=\"m2.5 16.2 6.5 3.2 6.5-3.2\"/><path d=\"M17.6 1.6 14.4 5.6\" stroke-width=\"1.2\"/><path d=\"M11.8 5.8h4.8l.9 3.6h-6.6z\" stroke-width=\"1.2\"/>",
   "layerList": "<path d=\"m2.6 4.6 2.3-1.3 2.3 1.3-2.3 1.3zM2.6 10l2.3-1.3 2.3 1.3-2.3 1.3zM2.6 15.4l2.3-1.3 2.3 1.3-2.3 1.3z\" stroke-width=\"1.1\"/><path d=\"M9.5 4.6h8M9.5 10h8M9.5 15.4h8\"/>",
+  "layerWalk": "<path d=\"m8.4 3 6.4 3.2-6.4 3.2L2 6.2z\" fill=\"currentColor\" fill-opacity=\".3\"/><path d=\"m2 9.8 6.4 3.2 2.2-1.1M2 13.4l6.4 3.2 2.2-1.1\"/><path d=\"M15.6 9.6v7.6M13.6 11.6l2-2 2 2M13.6 15.2l2 2 2-2\" stroke-width=\"1.2\"/>",
+  "layerViewportIsolate": "<rect x=\"2\" y=\"3\" width=\"9.4\" height=\"13.6\" rx=\"1\"/><path d=\"m6.7 6.6 3.2 1.7-3.2 1.7-3.2-1.7z\" fill=\"currentColor\" fill-opacity=\".3\" stroke-width=\"1.1\"/><path d=\"m3.5 11.2 3.2 1.7 3.2-1.7\" stroke-width=\"1.1\"/><rect x=\"13.4\" y=\"3\" width=\"4.8\" height=\"5.8\" rx=\".8\" stroke-dasharray=\"1.5 1.3\" stroke-width=\"1.1\"/><rect x=\"13.4\" y=\"10.8\" width=\"4.8\" height=\"5.8\" rx=\".8\" stroke-dasharray=\"1.5 1.3\" stroke-width=\"1.1\"/>",
   "folderAdd": "<path d=\"M2.5 15.5v-10h5l1.5 2h8.5v3\"/><path d=\"M2.5 15.5h9M15 11.5v6M12 14.5h6\"/>",
   "folder": "<path d=\"M2.5 15.5v-10h5l1.5 2h8.5v8z\"/>",
   "eye": "<path d=\"M1.8 10S5 4.6 10 4.6 18.2 10 18.2 10 15 15.4 10 15.4 1.8 10 1.8 10z\"/><circle cx=\"10\" cy=\"10\" r=\"2.4\"/>",
@@ -9720,6 +10201,7 @@
   "exportPng": "<path d=\"M7.5 2.5H14l3.5 3.5v11.5h-10z\" stroke-width=\"1.2\"/><path d=\"M14 2.5V6h3.5\" stroke-width=\"1.1\"/><path d=\"M7 11.5H1.5M4 9l-2.5 2.5L4 14\"/><path d=\"m9.4 15.2 2.4-3.2 1.7 2 1.1-1.3 1.4 2.5z\" fill=\"currentColor\" fill-opacity=\".3\" stroke-width=\"1\"/><circle cx=\"14.3\" cy=\"9.6\" r=\"0.9\" fill=\"currentColor\" stroke=\"none\"/>",
   "exportKpafta": "<path d=\"M7.5 2.5H14l3.5 3.5v11.5h-10z\" stroke-width=\"1.2\"/><path d=\"M14 2.5V6h3.5\" stroke-width=\"1.1\"/><path d=\"M7 11.5H1.5M4 9l-2.5 2.5L4 14\"/><rect x=\"9.4\" y=\"8.6\" width=\"6.4\" height=\"7\" stroke-width=\"1\"/><path d=\"M9.4 13.4h6.4M13 13.4v2.2\" stroke-width=\"1\"/>",
   "print": "<path d=\"M5.5 7.5v-4h9v4\"/><rect x=\"2.5\" y=\"7.5\" width=\"15\" height=\"6.5\" rx=\"1\"/><path d=\"M5.5 12h9v5h-9z\"/>",
+  "printOff": "<path d=\"M5.5 7.5v-4h9v4\"/><rect x=\"2.5\" y=\"7.5\" width=\"15\" height=\"6.5\" rx=\"1\"/><path d=\"M5.5 12h9v5h-9z\"/><path d=\"M3 3l14 14\" stroke-width=\"1.3\"/>",
   "info": "<circle cx=\"10\" cy=\"10\" r=\"7\"/><path d=\"M10 9v4.5M10 6.3v.2\"/>",
   "warning": "<path d=\"M10 3 17.5 16h-15z\"/><path d=\"M10 8v3.8M10 13.8v.2\"/>",
   "error": "<circle cx=\"10\" cy=\"10\" r=\"7\"/><path d=\"m7.3 7.3 5.4 5.4M12.7 7.3l-5.4 5.4\"/>",
@@ -10083,6 +10565,7 @@
   "freeze": "<path d=\"M10 2.6v14.8M3.6 6.3l12.8 7.4M3.6 13.7l12.8-7.4\"/><path d=\"M7.9 3.9 10 5.6l2.1-1.7M7.9 16.1 10 14.4l2.1 1.7M3.4 8.8l2.5-.4.4-2.6M16.6 11.2l-2.5.4-.4 2.6M6.3 14.2l-.4-2.6-2.5-.4M13.7 5.8l.4 2.6 2.5.4\" stroke-width=\"1.1\"/>",
   "layerFreeze": "<path d=\"m8 3 6.2 3.3L8 9.6 1.8 6.3z\" fill=\"currentColor\" fill-opacity=\".3\"/><path d=\"m1.8 9.8 6.2 3.3 1.6-.9M1.8 13.3 8 16.6l1.6-.9\"/><path d=\"M15 9.4v8.2M11.4 11.4l7.2 4.2M11.4 15.6l7.2-4.2\" stroke-width=\"1.15\"/>",
   "layersThawAll": "<path d=\"m8 3 6.2 3.3L8 9.6 1.8 6.3z\" fill=\"currentColor\" fill-opacity=\".3\"/><path d=\"m1.8 9.8 6.2 3.3 1.4-.7M1.8 13.3 8 16.6l1.4-.7\"/><circle cx=\"15\" cy=\"13.6\" r=\"2.1\"/><path d=\"M15 9.7v1.1M15 16.4v1.1M11.1 13.6h1.1M17.8 13.6h1.1M12.2 10.8l.8.8M17 15.6l.8.8M17.8 10.8l-.8.8M13 15.6l-.8.8\" stroke-width=\"1.05\"/>",
+  "layerPrevious": "<path d=\"m10 8.4 7 3.4-7 3.4-7-3.4z\" fill=\"currentColor\" fill-opacity=\".3\"/><path d=\"m3 14.8 7 3.4 7-3.4\"/><path d=\"M6.6 1.8 3.8 4.4 6.6 7M3.8 4.4h8.4a2.6 2.6 0 0 1 2.6 2.6\" stroke-width=\"1.3\"/>",
   "layersTranslate": "<path d=\"m6 2.8 4.6 2.5L6 7.8 1.4 5.3z\" fill=\"currentColor\" fill-opacity=\".3\"/><path d=\"m1.4 8.4 4.6 2.5 4.6-2.5\"/><path d=\"m14 10.4 4.6 2.5-4.6 2.5-4.6-2.5z\" fill=\"currentColor\" fill-opacity=\".3\"/><path d=\"m9.4 16 4.6 2.5 4.6-2.5\"/><path d=\"M12.2 3.6h2.4a2 2 0 0 1 2 2v2.6m-1.6-1.4 1.6 1.6 1.6-1.6\" stroke-width=\"1.15\"/>",
   "standardsCheck": "<path d=\"M4 2.5h6.5L14 6v3.2\"/><path d=\"M4 2.5v15h5.5\"/><path d=\"M10.5 2.5V6H14\"/><path d=\"M6.5 8.5h4.5M6.5 11h2.5\"/><circle cx=\"13.6\" cy=\"13.6\" r=\"3\" fill=\"currentColor\" fill-opacity=\".2\"/><path d=\"m15.8 15.8 2.4 2.4\" stroke-width=\"1.4\"/>",
   "standardsApply": "<path d=\"m7.5 2.6 5.6 2.9-5.6 2.9-5.6-2.9z\" fill=\"currentColor\" fill-opacity=\".3\"/><path d=\"m1.9 9 5.6 2.9 5.6-2.9\"/><path d=\"m1.9 12.5 5.6 2.9 2.6-1.3\"/><circle cx=\"15\" cy=\"14.6\" r=\"3.4\" fill=\"currentColor\" fill-opacity=\".3\"/><path d=\"m13.5 14.7 1.1 1.1 2-2.2\"/>",

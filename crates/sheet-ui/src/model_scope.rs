@@ -59,6 +59,56 @@ impl Designer {
         )
         .ok()
     }
+    /// How many other viewports the open sheet has beside the one the model is edited through; none out of a viewport.
+    pub fn other_viewports(&self) -> Option<usize> {
+        let own = self.model_scope()?;
+        let sheet = self.open_sheet()?;
+        Some(
+            sheet
+                .items
+                .iter()
+                .filter(|i| {
+                    i.id != own && matches!(i.kind, kentos_sheet::kinds::ItemKind::Viewport(_))
+                })
+                .count(),
+        )
+    }
+
+    /// Freezes `layers` in the open sheet's other viewports, as one step.
+    pub(crate) fn freeze_elsewhere(&mut self, layers: &[String]) {
+        let (Some(own), Some(sheet)) = (self.model_scope(), self.open_sheet()) else {
+            return;
+        };
+        let ops = sheet
+            .items
+            .iter()
+            .filter(|i| i.id != own)
+            .filter_map(|i| {
+                let kentos_sheet::kinds::ItemKind::Viewport(m) = &i.kind else {
+                    return None;
+                };
+                let mut next = m.clone();
+                next.freeze(layers);
+                (next.layer_overrides != m.layer_overrides).then(|| {
+                    kentos_sheet::ops::Op::SetItemProps(kentos_sheet::ops::SetItemProps {
+                        id: i.id.clone(),
+                        patch: serde_json::json!({ "kind": { "layerOverrides": next.layer_overrides } }),
+                    })
+                })
+            })
+            .collect();
+        self.commit_as(ops, Some("Katmanı pencerede yalıt"));
+    }
+
+    /// The viewport the status bar's KÂĞIT button goes into: the chosen one, else the sheet's only one.
+    pub(crate) fn scope_viewport(&self) -> Option<String> {
+        let shown = self.viewports();
+        let chosen = shown.iter().find(|v| self.selection.contains(&v.item));
+        chosen
+            .or_else(|| (shown.len() == 1).then(|| &shown[0]))
+            .map(|v| v.item.to_string())
+    }
+
     pub(crate) fn enter_model(&mut self, id: &str) -> Vec<Effect> {
         let Some(sheet) = self.open.as_deref() else {
             return vec![];

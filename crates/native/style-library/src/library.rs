@@ -3,7 +3,7 @@
 //! never changed or deleted; the user's items follow the user across
 //! projects; project items travel in the project file, so everyone who opens
 //! it sees the same symbols. Items sit in a category tree of any depth
-//! (“MPYY › Uygulama İmar Planı › Sınırlar”).
+//! (“Genel › Noktalar › Doğa”).
 //!
 //! Items are kept as the JSON they are saved as, so fields this side does
 //! not read (notes, tags, what a later version adds) survive a round trip,
@@ -912,11 +912,11 @@ mod tests {
     fn lib() -> StyleLibrary {
         let sys = vec![
             Item::from_value(json!({ "kind": "asset", "id": "a-sys", "name": "Çizim", "path": ["Çizimler"], "format": "svg", "data": "<svg/>", "width": 1, "height": 1 })).unwrap(),
-            Item::from_value(json!({ "kind": "symbol", "id": "s-sys", "name": "Ağaç", "path": ["MPYY", "Piktogramlar"], "tags": ["yeşil"], "symbol": { "type": "marker", "layers": [{ "id": "v", "type": "svg", "asset": "a-sys", "size": 4 }] } })).unwrap(),
+            Item::from_value(json!({ "kind": "symbol", "id": "s-sys", "name": "Ağaç", "path": ["Genel", "Piktogramlar"], "tags": ["yeşil"], "symbol": { "type": "marker", "layers": [{ "id": "v", "type": "svg", "asset": "a-sys", "size": 4 }] } })).unwrap(),
         ];
         let mut lib = StyleLibrary::with_system(
             sys,
-            vec![json!({ "path": ["MPYY"], "order": 1, "description": "Mekânsal planlar" })],
+            vec![json!({ "path": ["Genel"], "order": 1, "description": "Genel semboller" })],
         );
         lib.load(
             Source::User,
@@ -1027,10 +1027,10 @@ mod tests {
         let names: Vec<&str> = tree.iter().map(|c| c.name.as_str()).collect();
         assert_eq!(
             names,
-            ["MPYY", "Çizimler", "Semboller"],
+            ["Genel", "Çizimler", "Semboller"],
             "ordered first, then Turkish"
         );
-        assert_eq!(tree[0].description.as_deref(), Some("Mekânsal planlar"));
+        assert_eq!(tree[0].description.as_deref(), Some("Genel semboller"));
         assert_eq!(tree[2].children[0].name, "Boş");
         let found = lib.tree(TreeFilter {
             query: Some("YESIL agac"),

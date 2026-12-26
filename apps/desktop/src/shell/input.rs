@@ -34,6 +34,7 @@ use crate::app::{App, COMMAND_INPUT, Message};
 use crate::asked::Ask;
 use crate::catalog::{Standing, catalog};
 use crate::command_rows::{CommandRow, command_row};
+use crate::drawing_menus::OnceSnap;
 use crate::keys::{self, KeyPress};
 use crate::viewport;
 
@@ -373,6 +374,17 @@ impl App {
                 ViewChange::DefineBlock(base) => self.open_block_define(base),
                 // Taban noktasıyla kopyala's copy: the app's clipboard (clipboard.rs, docs/adr/0309).
                 ViewChange::Copied(clip) => self.clipboard.set(*clip),
+                // Metni düzenle's text and Benzerini ekle's object (text_field.rs, add_selected.rs), after the click.
+                ViewChange::EditWords(slot) => self.cad.picked_for = Some((true, slot)),
+                ViewChange::AddLike(slot) => self.cad.picked_for = Some((false, slot)),
+                // A setting typed by its name (typed_variables.rs).
+                ViewChange::Answered {
+                    name,
+                    number,
+                    metres,
+                } => self.set_variable(name, number, metres),
+                // What Sil took, for Son silineni geri getir (add_selected.rs).
+                ViewChange::Erased(clip) => self.keep_erased(*clip),
                 // Blok ekle's point: the block's attribute values are asked (attribute_values.rs).
                 ViewChange::AttributeValues(block) => self.open_attribute_values(block),
                 // Metin dosyası yerleştir's file: the dialog opens after the update (text_file.rs).
@@ -399,7 +411,12 @@ impl App {
                         || self.ext_panel_point_picked(p);
                 }
                 // An extension's drawing tool: what was drawn goes to its code after the update (extensions/runner.rs).
-                ViewChange::Captured(shape) => self.extensions.captured = Some(shape),
+                ViewChange::Captured(shape) => {
+                    // Yazdır's rectangle first (plot_window.rs).
+                    if !self.plot_window_drawn(shape.as_ref()) {
+                        self.extensions.captured = Some(shape);
+                    }
+                }
                 // Sahneden seç's objects: the window that asked opens again.
                 ViewChange::PickedObjects(keep) => {
                     let _ = self.window_picked(keep)
@@ -413,6 +430,10 @@ impl App {
                         self.view_history.record(self.viewpoint());
                     }
                     self.viewport.change(ViewChange::Pan { dx, dy });
+                }
+                // Pencere yakınlaştır's options: the view commands themselves, which start nothing to wait for.
+                ViewChange::Command(id) => {
+                    let _ = self.run(id);
                 }
                 change => self.navigating(|app| app.viewport.change(change)),
             }
@@ -483,11 +504,13 @@ impl App {
     }
 
     /// `tool.select`: back to selecting; the running command's draft is
-    /// dropped, the selection stays.
+    /// dropped with what it picked, a selection made without a command stays.
     pub(crate) fn leave_tool(&mut self) {
         self.field = None;
         self.snap = None;
-        self.session.exit();
+        if self.with_tool(|s, cx| s.leave(cx)).is_none() {
+            self.session.exit();
+        }
     }
 
     /// `tool.confirm`: Enter, Space or the Onayla button. The running tool
@@ -526,12 +549,9 @@ impl App {
     }
 
     /// Whether Esc has something to cancel: a value being typed, a running
-    /// command, a grip being moved, a selection.
+    /// command, a grip being moved, a region being drawn, a selection.
     pub(crate) fn cancellable(&self) -> bool {
-        self.field.is_some()
-            || self.session.is_running()
-            || self.session.grip_active()
-            || !self.selection.is_empty()
+        self.field.is_some() || self.session.takes_text() || !self.selection.is_empty()
     }
 
     /// `tool.cancel`: Esc. The running tool steps back when it can (an edge
@@ -546,8 +566,8 @@ impl App {
             if self.with_tool(|s, cx| s.cancel(cx)) != Some(true) {
                 self.session.exit();
             }
-        } else if self.session.grip_active() {
-            // A grip being moved stays where it was; the selection stays (docs/adr/0068).
+        } else if self.session.takes_text() {
+            // A region being drawn goes, a grip being moved stays where it was; the selection stays (docs/adr/0068).
             self.with_tool(|s, cx| s.cancel(cx));
         } else {
             self.selection.clear();
@@ -563,7 +583,7 @@ impl App {
 
     fn undo_tool_step(&mut self) -> bool {
         let before = self.document.as_ref().map(|d| d.model.revision());
-        if self.session.is_running() && self.with_tool(|s, cx| s.undo_step(cx)) == Some(true) {
+        if self.session.takes_text() && self.with_tool(|s, cx| s.undo_step(cx)) == Some(true) {
             if before != self.document.as_ref().map(|d| d.model.revision()) {
                 self.echo_history(true);
             }
@@ -666,15 +686,23 @@ impl App {
                 self.cad.vertices.keyboard = false;
                 // The snap is taken again here, never from the last move (CLAUDE.md §4.7).
                 let p = self.pointer_at(at);
-                let running = self.session.is_running();
-                let gripping = self.session.grip_active();
+                let taken = self.session.takes_text();
+                let world = self.viewport.world(at);
+                // The second press of a double click opens the object's editor, though the first one's selection
+                // put a grip there.
+                if !taken && !p.shift && self.pressed_again(world) {
+                    self.snap_once = None;
+                    return self.maybe_edit(world);
+                }
                 self.with_tool(|s, cx| s.pointer_down(&p, cx));
                 // A one-shot snap was for this press.
                 self.snap_once = None;
-                // No command: a second press on a text or a dimension edits it
-                // (text_field.rs), unless the press took or placed a grip.
-                if !running && !gripping && !self.session.grip_active() {
-                    self.maybe_edit_text(self.viewport.world(at));
+                // No command: the press may be a double click's first (text_field.rs), unless it took or placed a grip,
+                // or a region's corner; Shift's presses gather and take out.
+                if taken || p.shift || self.session.takes_text() {
+                    self.last_click = None;
+                } else {
+                    return self.maybe_edit(world);
                 }
             }
             viewport::Event::Released(at) => {
@@ -761,13 +789,17 @@ impl App {
         match self.snap_once() {
             // A one-shot Uzantı snaps to ends too: an end is rested on to
             // acquire its extension (docs/adr/0163 §2).
-            Some(kind) => Draft {
+            Some(OnceSnap::Kind(kind)) => Draft {
                 snap: true,
                 snap_kinds: if kind == SnapKind::Extension {
                     kind.bit() | SnapKind::Endpoint.bit()
                 } else {
                     kind.bit()
                 },
+                ..self.draft
+            },
+            Some(OnceSnap::Off) => Draft {
+                snap: false,
                 ..self.draft
             },
             None => self.draft,
@@ -955,7 +987,7 @@ impl App {
         }
         // 3. A running command owns every letter, an option's too (docs/adr/9504): letters gather on the line and are
         // sent with Enter or Space, so a name, a snap or an option of more than one letter can be typed.
-        if (self.session.is_running() || self.session.grip_active())
+        if self.session.takes_text()
             && keys::option_letter(&press).is_some()
             && let Some(text) = keys::typed(&press)
         {
@@ -1020,3 +1052,5 @@ mod words_step_tests;
 
 #[path = "input/fields.rs"]
 pub(crate) mod fields;
+#[path = "input/typed_points.rs"]
+mod typed_points;

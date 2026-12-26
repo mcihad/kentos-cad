@@ -41,6 +41,8 @@ pub struct TemplateRun {
     runs: u64,
     /// The draft's colour and line weight before it.
     before: (Option<DraftColor>, Option<f64>),
+    /// The active layer to give back (Benzerini ekle); a template leaves its own active.
+    layer_back: Option<String>,
     /// The tool's own options it set, as they were before it.
     tool_back: ToolBack,
     /// A group template's members: their objects are written with each
@@ -92,6 +94,77 @@ impl App {
             self.warn(format!("{issue}; şablonu Stil yöneticisinde düzeltin."));
             return Task::none();
         };
+        self.draw_recipe(id, name, &template, recipe)
+    }
+
+    /// Benzerini ekle (docs/adr/9508): the drawing tool of `slot`'s kind with its layer, colour and weight, a text's
+    /// or a block's own options too; the drawing's own ones come back when the tool ends.
+    pub(crate) fn draw_like(&mut self, slot: kentos_domain::Slot) -> Task<Message> {
+        const NAME: &str = "Benzerini ekle";
+        let Some(doc) = &self.document else {
+            return Task::none();
+        };
+        let Some(entity) = doc.model.get(slot) else {
+            return Task::none();
+        };
+        // The kinds object templates do not draw, by their own tools: the layer and the look are read as a line's.
+        let other = match entity {
+            kentos_commands::Entity::Arc(_) => Some("arc"),
+            kentos_commands::Entity::Ellipse(_) => Some("ellipse"),
+            kentos_commands::Entity::Spline(_) => Some("spline"),
+            kentos_commands::Entity::Nurbs(_) => Some("nurbs"),
+            kentos_commands::Entity::Xline(_) => Some("xline"),
+            kentos_commands::Entity::Ray(_) => Some("ray"),
+            kentos_commands::Entity::Hatch(_) => Some("hatch"),
+            kentos_commands::Entity::Leader(_) => Some("leader"),
+            _ => None,
+        };
+        let like = match other {
+            Some(_) => kentos_commands::Entity::Line(kentos_commands::LineEntity {
+                base: entity.base().clone(),
+                a: kentos_commands::Vec2 { x: 0.0, y: 0.0 },
+                b: kentos_commands::Vec2 { x: 1.0, y: 0.0 },
+                za: None,
+                zb: None,
+            }),
+            None => entity.clone(),
+        };
+        let made = object_template::from_object(
+            &like,
+            doc.model.layers().nodes(),
+            |id| doc.model.block(*id).map(|b| b.name.clone()),
+            doc.settings().plot_scale,
+        );
+        let active = doc.model.layers().active().to_owned();
+        let Some((template, mut recipe)) = made
+            .ok()
+            .and_then(|(_, template)| object_template::read(&template).map(|r| (template, r)))
+        else {
+            self.warn("Bu türden nesne bu komutla çizilmez; aracını şeritten başlatın, katmanını Özellikleri eşle ile verin.");
+            return Task::none();
+        };
+        if let Some(tool) = other {
+            tool.clone_into(&mut recipe.tool);
+        }
+        // The object's general properties only: its data are its own.
+        recipe.attrs.clear();
+        recipe.label = None;
+        recipe.point_name = None;
+        recipe.point_code = None;
+        let started = self.draw_recipe("", NAME.to_owned(), &template, recipe);
+        if let Some(run) = &mut self.cad.template_work.template {
+            run.layer_back = Some(active);
+        }
+        started
+    }
+
+    fn draw_recipe(
+        &mut self,
+        id: &str,
+        name: String,
+        template: &Value,
+        recipe: Recipe,
+    ) -> Task<Message> {
         // A block template's block, by its name: without it the template does not start.
         let block = match recipe
             .block
@@ -123,7 +196,7 @@ impl App {
                     .filter(|(item, _)| item.kind() == ItemKind::Template)
                     .and_then(|(item, _)| Some((item.name(), item.template()?)))
             };
-            let issue = member_issues(&template, find).into_iter().next();
+            let issue = member_issues(template, find).into_iter().next();
             let members: Vec<(object_template::RecipeMember, String, Recipe)> = recipe
                 .members
                 .iter()
@@ -170,6 +243,7 @@ impl App {
             runs: 0,
             before,
             tool_back,
+            layer_back: None,
             members: members
                 .into_iter()
                 .zip(layer_ids.into_iter().skip(1))
@@ -185,7 +259,7 @@ impl App {
         }
         run.runs = self.session.runs();
         self.cad.template_work.template = Some(run);
-        self.last_template = Some(id.to_owned());
+        self.last_template = (!id.is_empty()).then(|| id.to_owned());
         // The Şablonlar panel's first groups are personal to this device.
         if let Some(key) = self.personal_template_key(id)
             && let Err(error) = self.cad.template_work.templates_panel.used(&key)
@@ -281,6 +355,7 @@ impl App {
         };
         let text = |key: &str| set.get(key).map(|v| v.as_str().map(str::to_owned));
         let input = EntitiesSetProperties {
+            line_weight_default: false,
             line_pattern: None,
             line_type: None,
             line_type_scale: None,
@@ -300,6 +375,8 @@ impl App {
             label: text("label"),
             unlink: false,
             name_text: false,
+            by_layer: false,
+            blocks: false,
             operation: PropertiesOperation::Template,
             expected_revision: None,
             attachments: None,
@@ -416,6 +493,9 @@ impl App {
         if let Some(run) = self.cad.template_work.template.take() {
             (self.draft.color, self.draft.line_weight) = run.before;
             self.give_tool_back(&run);
+            if let (Some(layer), Some(doc)) = (&run.layer_back, self.document.as_mut()) {
+                doc.model.set_active_layer(layer);
+            }
         }
     }
 

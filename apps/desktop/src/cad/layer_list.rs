@@ -80,10 +80,9 @@ pub fn rows(tree: &[LayerNode], active: &str, count: &dyn Fn(&str) -> usize) -> 
             let color = DRAW_COLORS
                 .iter()
                 .find(|(_, v)| *v == n.style.color)
-                .map_or_else(
-                    || n.style.color.to_uppercase(),
-                    |(name, _)| (*name).to_owned(),
-                );
+                .map(|(name, _)| (*name).to_owned())
+                .or_else(|| kentos_commands::colour::index_words(&n.style.color))
+                .unwrap_or_else(|| n.style.color.to_uppercase());
             let line_type = LINE_TYPES
                 .iter()
                 .find(|(t, _)| *t == n.style.line_type)
@@ -102,7 +101,10 @@ pub fn rows(tree: &[LayerNode], active: &str, count: &dyn Fn(&str) -> usize) -> 
                     String::new()
                 },
                 if layer {
-                    fixed_comma(n.style.line_weight, 2)
+                    match n.style.default_weight() {
+                        true => "Varsayılan".to_owned(),
+                        false => fixed_comma(n.style.line_weight, 2),
+                    }
                 } else {
                     String::new()
                 },

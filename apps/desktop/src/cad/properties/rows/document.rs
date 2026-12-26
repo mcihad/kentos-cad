@@ -1,7 +1,40 @@
-//! What the panel shows with nothing selected: the drawing's summary and coordinate system, the
-//! zoning's emsal and TAKS.
+//! What the panel shows with nothing selected: the values new objects take, the drawing's summary, the zoning's emsal
+//! and TAKS.
 
 use super::*;
+
+/// No selection: the values new objects take, as Genel (docs/adr/9509); each choice sets the current one, as the
+/// ribbon's lists do. A new object's scale and transparency are its layer's: said, not chosen.
+pub(in crate::cad_layer::properties) fn current_section(
+    doc: &Document,
+    draft: &kentos_interaction::Draft,
+) -> Section {
+    let layers = doc.model.layers();
+    let active = layers.active();
+    let pens = &doc.settings().pens;
+    let color = Some(draft.color.as_ref().map(|c| c.as_str()));
+    let weight = Some(draft.line_weight);
+    Section {
+        id: "general".into(),
+        title: "Genel".into(),
+        rows: vec![
+            Row::text("Renk", color_text(color)).editor(Some(color_editor(&[], color))),
+            Row::text("Katman", layer_path(layers, active)).editor(Some(layer_editor(
+                doc,
+                &[],
+                Some(active),
+            ))),
+            line_type_row(doc, &[], Some(draft.line_type), Some(None)),
+            Row::text("Çizgi tipi ölçeği", "1"),
+            Row::text("Çizgi kalınlığı", weight_text(pens, weight)).editor(Some(weight_editor(
+                pens,
+                &[],
+                weight,
+            ))),
+            Row::text("Saydamlık", "Katmana göre"),
+        ],
+    }
+}
 
 /// No selection: the drawing's summary; its coordinate system with `crs`.
 pub(super) fn document_section(doc: &Document) -> Section {

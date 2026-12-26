@@ -839,6 +839,7 @@ pub fn permit_sheets(
                                 line_type: None,
                                 line_pattern: None,
                                 line_weight: None,
+                                transparency: None,
                             });
                         }
                     }

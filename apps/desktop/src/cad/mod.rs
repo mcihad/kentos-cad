@@ -5,6 +5,8 @@
 //! A new file of the layer is declared here, in its place by name. A module is `pub(crate)` unless a module's
 //! package or a program reads it (`pub`).
 
+pub(crate) mod activity;
+pub(crate) mod add_selected;
 pub(crate) mod annotation_scale;
 pub(crate) mod annotation_styles;
 pub(crate) mod annotative;
@@ -21,6 +23,9 @@ pub(crate) mod blocks_files;
 pub(crate) mod blocks_library;
 pub(crate) mod blocks_panel;
 pub(crate) mod cad_inspection;
+pub(crate) mod groups;
+pub(crate) mod quick_select;
+pub(crate) mod typed_variables;
 // The layer's part of the shell: its windows' and panels' state.
 pub(crate) mod attribute_table;
 pub(crate) mod attribute_values;
@@ -29,6 +34,8 @@ pub(crate) mod auto_select;
 pub mod cad;
 pub(crate) mod clip_frames;
 pub(crate) mod clipboard;
+/// Çizgi kalınlığı's “Diğer…” (docs/adr/9369).
+pub(crate) mod colour_window;
 pub(crate) mod constraint_relax;
 pub(crate) mod constraint_view;
 pub(crate) mod crs;
@@ -57,8 +64,10 @@ pub(crate) mod layer_order;
 pub(crate) mod layer_purge;
 pub(crate) mod layer_snap;
 pub(crate) mod layer_states;
+pub mod layer_table;
 pub(crate) mod layer_translate;
 pub(crate) mod layer_tree;
+pub mod layer_walk;
 pub(crate) mod layering;
 pub(crate) mod leader_tools;
 pub(crate) mod line_types_window;
@@ -74,6 +83,7 @@ pub(crate) mod photo_view;
 pub(crate) mod picture_asset;
 pub(crate) mod pictures;
 pub(crate) mod plot_styles_window;
+pub(crate) mod plot_window;
 pub mod properties;
 pub(crate) mod scene_browse;
 pub mod search;
@@ -110,7 +120,6 @@ pub mod vertices;
 pub(crate) mod view_commands;
 pub mod views;
 pub(crate) mod views_recipe;
-/// Çizgi kalınlığı's “Diğer…” (docs/adr/9369).
 pub(crate) mod weight_ask;
 pub(crate) mod xrefs_review_view;
 pub(crate) mod xrefs_watch;

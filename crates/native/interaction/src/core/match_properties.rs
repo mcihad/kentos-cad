@@ -3,10 +3,10 @@
 //! - Click the source: any object, hovered as the pointer moves; it is
 //!   ringed in the snap colour and the tag beside the cursor says what will be
 //!   copied.
-//! - Then click targets, or drag a window over them (left to right holds only
-//!   what the box wholly contains, right to left also what it touches). Each
-//!   click or window is one undo step, “Özellik kopyala”; a quick right click
-//!   or Enter ends the tool.
+//! - Then pick targets by the rules of every step that asks for objects
+//!   ([`crate::picking`]: clicks, boxes by two clicks, lassos, the letters
+//!   that start a region). Each click or region is one undo step, “Özellik
+//!   kopyala”; a quick right click or Enter ends the tool.
 //! - The prompt's switches choose what is copied, kept for the session: Katman (K), Renk (R),
 //!   Çizgi tipi (T, its factor too), Kalınlık (L), Saydamlık (S), Sembol (M), and the kind's Yazı (Y), Ölçü (Ö),
 //!   Tarama (A), Kılavuz (V). Every one starts on.
@@ -18,7 +18,6 @@
 
 use kentos_commands::{EntitiesMatch, Entity, MatchProperty};
 use kentos_domain::Slot;
-use kentos_geometry_core::geometry::dist;
 use kentos_native_application::geometry::shape;
 use kentos_native_application::{ExecutionContext, entities_match};
 
@@ -26,6 +25,7 @@ use crate::Vec2;
 use crate::edge::Outline;
 use crate::format::Format;
 use crate::log::Level;
+use crate::picking::{Picked, Picker, Said};
 use crate::points;
 use crate::prompt::{Prompt, upper_tr};
 use crate::select::SelectBox;
@@ -34,9 +34,6 @@ use crate::tool::{Context, Cursor, Flow, Pointer, Preview, Tag, Tone, Tool};
 /// Özellik kopyala's id: its command is `tool.matchProperties`.
 pub const ID: &str = "matchProperties";
 pub const LABEL: &str = "Özellik kopyala";
-
-/// How far the pointer must move with the button down to draw a window, logical pixels.
-const DRAG_THRESHOLD: f64 = 4.0;
 
 /// The prompt's switches: their names, keys, the words of the message, and the properties each gives.
 const SWITCHES: [(&str, &str, &str, &[MatchProperty]); 10] = [
@@ -80,21 +77,11 @@ struct Source {
     entity: Entity,
 }
 
-/// A press on the drawing: where it began and where the pointer is.
-#[derive(Clone, Copy, Debug)]
-struct Press {
-    from: [f64; 2],
-    from_world: Vec2,
-    to: [f64; 2],
-    to_world: Vec2,
-    dragging: bool,
-}
-
 /// Özellik kopyala.
 #[derive(Clone, Debug, Default)]
 pub struct MatchProperties {
     source: Option<Source>,
-    press: Option<Press>,
+    picker: Picker,
     /// The pointer's world point, for the tag.
     hover: Option<Vec2>,
     /// The source ringed, and what the tag says.
@@ -136,6 +123,45 @@ impl MatchProperties {
             "Kaynak: “{name}” katmanındaki nesne. Özellikleri verilecek nesnelere tıklayın ya da pencereyle seçin."
         );
         cx.say(Level::Info, text);
+    }
+
+    /// What a gesture or a typed point ended: the source, or targets given the source's properties.
+    fn picked(&mut self, picked: Picked, cx: &mut Context<'_>) {
+        // The selection filter's kinds, as every selecting step (docs/adr/0278).
+        let slots = match picked {
+            Picked::Nothing => return,
+            Picked::Click(at) => {
+                let hit = crate::selectable::pick(cx, at);
+                if self.source.is_none() {
+                    match hit {
+                        Some(slot) => self.pick_source(slot, cx),
+                        None => cx.say(Level::Warn, "Özellikleri alınacak bir nesneye tıklayın."),
+                    }
+                    return;
+                }
+                match hit {
+                    Some(slot) => vec![slot],
+                    None => {
+                        self.picker.open(at, cx);
+                        return;
+                    }
+                }
+            }
+            // The source is one object, by a click.
+            Picked::Region(_) | Picked::Group(_) | Picked::Empty if self.source.is_none() => return,
+            Picked::Empty => Vec::new(),
+            Picked::Group(found) => found,
+            Picked::Region(region) => crate::selectable::query(cx, region),
+        };
+        if slots.is_empty() {
+            cx.say(
+                Level::Warn,
+                "Özellik verilecek bir nesneye tıklayın ya da pencereyle seçin.",
+            );
+        } else {
+            self.give(slots, cx);
+        }
+        cx.selection.set_hover(None);
     }
 
     fn retag(&mut self, cx: &Context<'_>) {
@@ -294,7 +320,7 @@ impl Tool for MatchProperties {
     }
 
     fn cursor(&self) -> Cursor {
-        Cursor::Pick
+        self.picker.cursor()
     }
 
     fn snaps(&self) -> bool {
@@ -302,6 +328,9 @@ impl Tool for MatchProperties {
     }
 
     fn prompt(&self) -> Prompt {
+        if let Some(prompt) = self.picker.prompt(Some(LABEL)) {
+            return prompt;
+        }
         let mut prompt = match &self.source {
             None => Prompt::new(LABEL, "özellikleri alınacak nesneye tıklayın"),
             Some(s) => Prompt::new(
@@ -331,85 +360,46 @@ impl Tool for MatchProperties {
 
     fn pointer_move(&mut self, p: &Pointer, cx: &mut Context<'_>) {
         self.hover = Some(p.raw);
-        match &mut self.press {
-            Some(press) => {
-                press.to = p.screen;
-                // The first corner stays on the drawing through a pan or a zoom (docs/adr/0277).
-                press.from = cx.view.to_screen(press.from_world);
-                press.to_world = p.raw;
-                let moved = dist(
-                    Vec2::new(press.from[0], press.from[1]),
-                    Vec2::new(p.screen[0], p.screen[1]),
-                );
-                if !press.dragging && moved > DRAG_THRESHOLD {
-                    press.dragging = true;
-                    cx.selection.set_hover(None);
-                }
-            }
-            None => {
-                let hit = crate::selectable::hover(cx, p.raw);
-                cx.selection.set_hover(hit);
-            }
+        self.picker.moved(p, cx);
+        if self.source.is_none() {
+            // The source is one object: there is no region to draw for it.
+            self.picker.cancel();
         }
+        let hit = (!self.picker.busy())
+            .then(|| crate::selectable::hover(cx, p.raw))
+            .flatten();
+        cx.selection.set_hover(hit);
     }
 
-    fn pointer_down(&mut self, p: &Pointer, _cx: &mut Context<'_>) {
-        self.press = Some(Press {
-            from: p.screen,
-            from_world: p.raw,
-            to: p.screen,
-            to_world: p.raw,
-            dragging: false,
-        });
+    fn pointer_down(&mut self, p: &Pointer, cx: &mut Context<'_>) {
+        let picked = self.picker.down(p, cx);
+        self.picked(picked, cx);
     }
 
-    /// A click picks the source, then gives to the object under it; a drag
-    /// past 4 px gives to what its window holds.
     fn pointer_cancel(&mut self, _cx: &mut Context<'_>) {
-        self.press = None;
+        self.picker.release();
     }
 
     fn pointer_up(&mut self, p: &Pointer, cx: &mut Context<'_>) {
-        let Some(press) = self.press.take() else {
-            return;
-        };
-        // The selection filter's kinds, as every selecting step (docs/adr/0278).
-        let hit = crate::selectable::pick(cx, p.raw);
-        if self.source.is_none() {
-            if press.dragging {
-                return;
-            }
-            match hit {
-                Some(slot) => self.pick_source(slot, cx),
-                None => cx.say(Level::Warn, "Özellikleri alınacak bir nesneye tıklayın."),
-            }
-            return;
-        }
-        if press.dragging {
-            let crossing = SelectBox {
-                from: cx.view.to_screen(press.from_world),
-                to: p.screen,
-                worlds: None,
-            }
-            .crossing();
-            let slots = crate::selectable::in_box(cx, press.from_world, p.raw, crossing);
-            self.give(slots, cx);
-        } else if let Some(slot) = hit {
-            self.give(vec![slot], cx);
-        } else {
-            cx.say(
-                Level::Warn,
-                "Özellik verilecek bir nesneye tıklayın ya da pencereyle seçin.",
-            );
-        }
-        cx.selection.set_hover(None);
+        let picked = self.picker.up(p, cx);
+        self.picked(picked, cx);
     }
 
     /// A switch's key turns it on or off for the session.
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
         let key = upper_tr(text.trim());
-        let Some(i) = SWITCHES.iter().position(|s| s.1 == key) else {
-            return false;
+        let switch = SWITCHES.iter().position(|s| s.1 == key);
+        let Some(i) = switch.filter(|_| !self.picker.drawing()) else {
+            // The letters that start a region, and a region's own points and letters.
+            if self.source.is_none() {
+                return false;
+            }
+            match self.picker.typed(text, cx) {
+                Said::Unknown | Said::Word(_) => return false,
+                Said::Taken => cx.selection.set_hover(None),
+                Said::Ended(picked) => self.picked(picked, cx),
+            }
+            return true;
         };
         cx.memory.match_off ^= 1 << i;
         self.retag(cx);
@@ -417,17 +407,23 @@ impl Tool for MatchProperties {
     }
 
     /// Enter and a quick right click end the tool.
-    fn confirm(&mut self, _cx: &mut Context<'_>) -> Flow {
+    fn confirm(&mut self, cx: &mut Context<'_>) -> Flow {
+        if let Some(picked) = self.picker.confirm(cx) {
+            self.picked(picked, cx);
+            return Flow::Stay;
+        }
         Flow::Exit
     }
 
-    /// Esc goes back to picking the source; with none picked, it leaves.
+    /// Esc drops a region being drawn, then goes back to picking the source; with none picked, it leaves.
     fn cancel(&mut self, cx: &mut Context<'_>) -> bool {
+        if self.picker.cancel() {
+            return true;
+        }
         if self.source.is_none() {
             return false;
         }
         self.source = None;
-        self.press = None;
         self.drawn = Preview::default();
         self.lines.clear();
         cx.selection.set_hover(None);
@@ -435,20 +431,19 @@ impl Tool for MatchProperties {
     }
 
     fn undo_step(&mut self, _cx: &mut Context<'_>) -> bool {
-        false
+        self.picker.undo()
     }
 
     fn select_box(&self) -> Option<SelectBox> {
-        let press = self.press.filter(|p| p.dragging)?;
-        Some(SelectBox {
-            from: press.from,
-            to: press.to,
-            worlds: Some((press.from_world, press.to_world)),
-        })
+        self.picker.select_box()
     }
 
     fn preview(&self, _format: &Format) -> Preview {
         let mut preview = self.drawn.clone();
+        let region = self.picker.preview();
+        preview.areas.extend(region.areas);
+        preview.strokes.extend(region.strokes);
+        preview.markers.extend(region.markers);
         preview.tag = self.hover.filter(|_| !self.lines.is_empty()).map(|at| Tag {
             at,
             lines: self.lines.clone(),

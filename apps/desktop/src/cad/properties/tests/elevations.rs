@@ -469,16 +469,16 @@ fn several_objects_show_their_elevation_only_when_every_vertex_has_the_same() {
         }),
     );
     select(&mut app, &[a, b, c, line, spot]);
-    assert_eq!(value(&app, "Ortak özellikler", "Z"), "5.000 m");
-    assert!(row_editable(&app, "Ortak özellikler", "Z"));
+    assert_eq!(value(&app, "Genel", "Z"), "5.000 m");
+    assert!(row_editable(&app, "Genel", "Z"));
     // Another elevation among them: not the same.
     select(&mut app, &[a, b, d]);
-    assert_eq!(value(&app, "Ortak özellikler", "Z"), "Çeşitli");
+    assert_eq!(value(&app, "Genel", "Z"), "*DEĞİŞİK*");
     // The same range on two objects is a range, not a value: Çeşitli.
     let r1 = path_z(&mut app, some(&[1.0, 2.0, 3.0]));
     let r2 = path_z(&mut app, some(&[1.0, 2.0, 3.0]));
     select(&mut app, &[r1, r2]);
-    assert_eq!(value(&app, "Ortak özellikler", "Z"), "Çeşitli");
+    assert_eq!(value(&app, "Genel", "Z"), "*DEĞİŞİK*");
     // A vertex without one among vertices that have it: Çeşitli too, and a point without a z is one.
     let bare_spot = add(
         &mut app,
@@ -490,12 +490,12 @@ fn several_objects_show_their_elevation_only_when_every_vertex_has_the_same() {
         }),
     );
     select(&mut app, &[a, bare_spot]);
-    assert_eq!(value(&app, "Ortak özellikler", "Z"), "Çeşitli");
+    assert_eq!(value(&app, "Genel", "Z"), "*DEĞİŞİK*");
     // None of them has one: `kot yok`, and it is the same for all.
     let bare = path_z(&mut app, None);
     let bare2 = path_z(&mut app, None);
     select(&mut app, &[bare, bare2]);
-    assert_eq!(value(&app, "Ortak özellikler", "Z"), "kot yok");
+    assert_eq!(value(&app, "Genel", "Z"), "kot yok");
     // Objects that take no elevation add nothing, and with only them there is no row: construction lines.
     let xline = |app: &mut App, x: f64| {
         add(
@@ -509,9 +509,9 @@ fn several_objects_show_their_elevation_only_when_every_vertex_has_the_same() {
     };
     let (x1, x2) = (xline(&mut app, 0.0), xline(&mut app, 5.0));
     select(&mut app, &[x1, x2]);
-    assert!(!has_row(&app, "Ortak özellikler", "Z"));
+    assert!(!has_row(&app, "Genel", "Z"));
     select(&mut app, &[a, b, x1]);
-    assert_eq!(value(&app, "Ortak özellikler", "Z"), "5.000 m");
+    assert_eq!(value(&app, "Genel", "Z"), "5.000 m");
     // A circle's plane takes one (docs/adr/9407 decision 20): at the same Z it is the one value, without one it is
     // one more without.
     let circle = |app: &mut App, z: Option<f64>| {
@@ -527,12 +527,12 @@ fn several_objects_show_their_elevation_only_when_every_vertex_has_the_same() {
     };
     let (level, bare_circle) = (circle(&mut app, Some(5.0)), circle(&mut app, None));
     select(&mut app, &[a, b, level]);
-    assert_eq!(value(&app, "Ortak özellikler", "Z"), "5.000 m");
+    assert_eq!(value(&app, "Genel", "Z"), "5.000 m");
     select(&mut app, &[a, bare_circle]);
-    assert_eq!(value(&app, "Ortak özellikler", "Z"), "Çeşitli");
+    assert_eq!(value(&app, "Genel", "Z"), "*DEĞİŞİK*");
     // The drawing's own line 2 and point 5 have none.
     select(&mut app, &[5, 2]);
-    assert_eq!(value(&app, "Ortak özellikler", "Z"), "kot yok");
+    assert_eq!(value(&app, "Genel", "Z"), "kot yok");
 }
 
 #[test]
@@ -551,7 +551,7 @@ fn a_cell_of_several_objects_sets_every_vertex_of_each_of_them_in_one_step() {
         }),
     );
     select(&mut app, &[path, area, line, spot]);
-    assert_eq!(value(&app, "Ortak özellikler", "Z"), "Çeşitli");
+    assert_eq!(value(&app, "Genel", "Z"), "*DEĞİŞİK*");
     event(
         &mut app,
         Event::Commit(
@@ -559,7 +559,7 @@ fn a_cell_of_several_objects_sets_every_vertex_of_each_of_them_in_one_step() {
             "250".into(),
         ),
     );
-    assert_eq!(value(&app, "Ortak özellikler", "Z"), "250.000 m");
+    assert_eq!(value(&app, "Genel", "Z"), "250.000 m");
     let Entity::Line(l) = entity(&app, line) else {
         panic!("a line");
     };
@@ -601,8 +601,8 @@ fn a_locked_layer_among_several_leaves_the_cell_to_the_others() {
         }),
     );
     select(&mut app, &[open, locked]);
-    assert_eq!(value(&app, "Ortak özellikler", "Z"), "5.000 m");
-    assert!(row_editable(&app, "Ortak özellikler", "Z"));
+    assert_eq!(value(&app, "Genel", "Z"), "5.000 m");
+    assert!(row_editable(&app, "Genel", "Z"));
     event(
         &mut app,
         Event::Commit(Field::Elevations(vec![Slot(open)]), "7".to_owned()),

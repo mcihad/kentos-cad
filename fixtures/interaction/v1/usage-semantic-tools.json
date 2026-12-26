@@ -37,6 +37,7 @@
     {"key": "Esc", "note": "Alan oluştur'un yazdığı alan seçimden çıkar: seçim varken Esnet yalnız seçileni esnetir."},
     {"run": "tool.stretch", "expect": {"tool": "stretch"}},
     {"drag": [[24, -8], [27.5, 12]], "note": "Pencere sağ kenarın iki ucuna değer.", "expect": {"tool": "stretch"}},
+    { "key": "Enter" },
     {"click": [26, 10], "note": "Temel nokta."},
     {"move": [29, 10], "note": "Önizleme cad.entities.stretch'in planı: penceredeki uçlar imleçle kayar."},
     {"shot": "esnet-onizleme"},

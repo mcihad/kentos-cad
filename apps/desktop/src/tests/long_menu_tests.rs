@@ -1,6 +1,6 @@
 //! Long menus (usage review G30-45, docs/adr/9391): the commands last run come first in a list of more than twelve,
 //! every row is found by its typed names too, and the kit lays such a list out in one column under its search row.
-//! `screens` draws Mimari › Proje's corner panel whole, narrowed by typing and with the pointer in its second column,
+//! `screens` draws Giriş › Değiştir's corner panel whole, narrowed by typing and with the pointer in its second column,
 //! and the drawing's right-click menu, into `.run/gui-evidence/kullanim-9391/`.
 
 use iced::Size;
@@ -46,14 +46,20 @@ fn a_long_list_starts_with_its_commands_last_run() {
     assert!(line.contains("keywords: [") && line.contains("\"L\""), "{line}");
 }
 
-/// Mimari's tab with its Proje group's corner panel open (fourteen commands: columns and a search row).
-fn proje_open(snapshot: &mut Snapshot, app: &mut App) {
+/// Giriş with its Değiştir group's corner panel open (twenty commands the ribbon has no room for: a search row).
+fn corner_open(snapshot: &mut Snapshot, app: &mut App) {
     let mut update = |app: &mut App, message: Message| {
         let _ = app.update(message);
     };
     snapshot.settle(app, App::view, &mut update);
-    crate::tools_screens::open_more(snapshot, app, "Proje");
+    crate::tools_screens::open_more(snapshot, app, "Değiştir");
     snapshot.settle(app, App::view, &mut update);
+}
+
+fn home() -> App {
+    let mut app = mimari();
+    app.tab = "home";
+    app
 }
 
 fn mimari() -> App {
@@ -62,31 +68,69 @@ fn mimari() -> App {
     app
 }
 
-/// Typing into Proje's corner panel narrows it to the rows that say the letters, Turkish letters folded; Esc clears
+/// “Diğer ▾” holds what the ribbon has no room for and says nothing twice (docs/adr/9513): Kopyala stands on the ribbon
+/// alone, Kır in the corner alone. The group folded into one button holds both.
+#[test]
+fn the_corner_repeats_nothing_the_ribbon_shows() {
+    let size = Size::new(1372.0, 820.0);
+    let mut app = home();
+    let _ = app.update(Message::WindowResized(size));
+    let mut snapshot = Snapshot::new(size).expect("a renderer");
+    let count = |s: &mut Snapshot, app: &App, text: &str| crate::files_testing::find_texts(s, app, text).len();
+    snapshot.settle(&mut app, App::view, &mut |app: &mut App, message| {
+        let _ = app.update(message);
+    });
+    assert_eq!((count(&mut snapshot, &app, "Kopyala"), count(&mut snapshot, &app, "Kır")), (1, 0));
+    corner_open(&mut snapshot, &mut app);
+    assert_eq!((count(&mut snapshot, &app, "Kopyala"), count(&mut snapshot, &app, "Kır")), (1, 1));
+
+    // Blok stands folded at this width: its own tools are in its panel, for none is on the ribbon.
+    let panel = crate::catalog::catalog()
+        .tabs()
+        .find(|t| t.id == "home")
+        .and_then(|t| t.panels.iter().find(|p| p.label == "Blok"))
+        .expect("the group");
+    let own = panel.commands();
+    let mut app = home();
+    let _ = app.update(Message::WindowResized(size));
+    let mut snapshot = Snapshot::new(size).expect("a renderer");
+    snapshot.settle(&mut app, App::view, &mut |app: &mut App, message| {
+        let _ = app.update(message);
+    });
+    crate::tools_screens::open_folded(&mut snapshot, &mut app, "Blok");
+    let first = crate::catalog::catalog().get(own[0]).expect("a command");
+    assert!(
+        count(&mut snapshot, &app, first.title) + count(&mut snapshot, &app, first.short) > 0,
+        "{} is in the folded panel",
+        first.title
+    );
+}
+
+/// Typing into Değiştir's corner panel narrows it to the rows that say the letters, Turkish letters folded; Esc clears
 /// what is typed before it closes the panel.
 #[test]
 fn typing_into_a_long_panel_narrows_it() {
     let size = Size::new(1372.0, 820.0);
-    let mut app = mimari();
+    let mut app = home();
     let _ = app.update(Message::WindowResized(size));
     let mut snapshot = Snapshot::new(size).expect("a renderer");
-    proje_open(&mut snapshot, &mut app);
+    corner_open(&mut snapshot, &mut app);
     let find = |s: &mut Snapshot, app: &App, text: &str| crate::files_testing::find_text(s, app, text).is_some();
     assert!(find(&mut snapshot, &app, "Bu listede aramak için yazın"), "the search row");
-    assert!(find(&mut snapshot, &app, "Program ve tipler") && find(&mut snapshot, &app, "Oda modülleri"));
+    assert!(find(&mut snapshot, &app, "Uzat-kısalt") && find(&mut snapshot, &app, "Yönü çevir"));
     let mut update = |app: &mut App, message: Message| {
         let _ = app.update(message);
     };
-    snapshot.input(&mut app, App::view, &mut update, Input::Type("MALZ".into()));
+    snapshot.input(&mut app, App::view, &mut update, Input::Type("YONU".into()));
     snapshot.settle(&mut app, App::view, &mut update);
-    assert!(find(&mut snapshot, &app, "Malzemeler"), "the row that says it");
-    assert!(!find(&mut snapshot, &app, "Oda modülleri"), "a row that does not goes");
+    assert!(find(&mut snapshot, &app, "Yönü çevir"), "the row that says it");
+    assert!(!find(&mut snapshot, &app, "Uzat-kısalt"), "a row that does not goes");
     snapshot.input(&mut app, App::view, &mut update, Input::Key(iced::keyboard::key::Named::Escape));
     snapshot.settle(&mut app, App::view, &mut update);
-    assert!(find(&mut snapshot, &app, "Oda modülleri"), "Esc clears what is typed, the panel stays");
+    assert!(find(&mut snapshot, &app, "Uzat-kısalt"), "Esc clears what is typed, the panel stays");
 }
 
-/// The pictures: Proje's corner panel whole and narrowed, the longest lists.
+/// The pictures: Değiştir's corner panel whole and narrowed, the longest lists.
 #[test]
 #[ignore = "pictures: cargo test -p kentos-desktop --lib long_menu_tests::screens -- --ignored --nocapture"]
 fn screens() {
@@ -101,16 +145,14 @@ fn screens() {
     let mut update = |app: &mut App, message: Message| {
         let _ = app.update(message);
     };
-    let mut app = mimari();
-    // Malzemeler last run (the materials' window is KentOS Mimari's package's).
-    app.note_recent("arch.materials");
+    let mut app = home();
     let _ = app.update(Message::WindowResized(size));
     let mut snapshot = Snapshot::new(size).expect("a renderer");
-    proje_open(&mut snapshot, &mut app);
-    save(&mut snapshot, &app, "01-proje-koseyi");
-    snapshot.input(&mut app, App::view, &mut update, Input::Type("tip".into()));
+    corner_open(&mut snapshot, &mut app);
+    save(&mut snapshot, &app, "01-degistir-kosesi");
+    snapshot.input(&mut app, App::view, &mut update, Input::Type("yonu".into()));
     snapshot.settle(&mut app, App::view, &mut update);
-    save(&mut snapshot, &app, "02-proje-aranan");
+    save(&mut snapshot, &app, "02-degistir-aranan");
     // The longest lists at 1372 × 760: Seçim süzgeci's 33 kinds and Ölçülendirme's family, one column each (a list
     // taller than the window scrolls).
     let size = Size::new(1372.0, 760.0);
@@ -131,13 +173,13 @@ fn screens() {
         snapshot.settle(&mut app, App::view, &mut update);
         save(&mut snapshot, &app, name);
     }
-    // The pointer in the second column lights the row under it (Oda modülleri), and the drawing's right-click menu.
+    // The pointer in the second column lights the row under it (Yönü çevir), and the drawing's right-click menu.
     let size = Size::new(1372.0, 820.0);
-    let mut app = mimari();
+    let mut app = home();
     let _ = app.update(Message::WindowResized(size));
     let mut snapshot = Snapshot::new(size).expect("a renderer");
-    proje_open(&mut snapshot, &mut app);
-    if let Some(at) = crate::files_testing::find_texts(&mut snapshot, &app, "Oda modülleri")
+    corner_open(&mut snapshot, &mut app);
+    if let Some(at) = crate::files_testing::find_texts(&mut snapshot, &app, "Yönü çevir")
         .into_iter()
         .find(|at| at.y > 150.0)
     {
@@ -179,25 +221,9 @@ fn screens() {
         snapshot.settle(&mut app, App::view, &mut update);
     }
     save(&mut snapshot, &app, "10-mutfak-tezgahi-sag-tik");
-    // Proje's corner panel: Kat's list opens beside its row.
-    let size = Size::new(1372.0, 820.0);
-    let mut app = mimari();
-    let _ = app.update(Message::WindowResized(size));
-    let mut snapshot = Snapshot::new(size).expect("a renderer");
-    proje_open(&mut snapshot, &mut app);
-    if let Some(kat) = crate::files_testing::find_texts(&mut snapshot, &app, "Kat")
-        .into_iter()
-        .filter(|at| at.y > 150.0)
-        .min_by(|a, b| a.y.total_cmp(&b.y))
-    {
-        let point = iced::Point::new(kat.x + 4.0, kat.center_y());
-        snapshot.input(&mut app, App::view, &mut update, Input::Move(point));
-        snapshot.settle(&mut app, App::view, &mut update);
-    }
-    save(&mut snapshot, &app, "11-proje-kat-alt-menu");
 }
 
-/// The row under the pointer lights and no other: in Proje's corner panel and in the drawing's right-click menu with a
+/// The row under the pointer lights and no other: in Değiştir's corner panel and in the drawing's right-click menu with a
 /// selection. In two columns the second once lit the row above the pointer; every menu is one column now
 /// (docs/adr/9391).
 #[test]
@@ -206,14 +232,14 @@ fn the_row_under_the_pointer_lights() {
     let mut update = |app: &mut App, message: Message| {
         let _ = app.update(message);
     };
-    let mut app = mimari();
+    let mut app = home();
     let _ = app.update(Message::WindowResized(size));
     let mut snapshot = Snapshot::new(size).expect("a renderer");
-    proje_open(&mut snapshot, &mut app);
+    corner_open(&mut snapshot, &mut app);
     each_lights(
         &mut snapshot,
         &mut app,
-        &["Tadilat", "Duvar stilleri", "Bina programı", "Malzemeler", "Oda modülleri", "Kırpma çerçevesi"],
+        &["Diziyi düzenle", "Hizala", "Birleştir", "Yönü çevir", "Grubu çöz"],
     );
     let mut app = mimari();
     app.tab = "home";
@@ -224,7 +250,7 @@ fn the_row_under_the_pointer_lights() {
     let area = app.viewport.bounds;
     let at = iced::Point::new(area.x + area.width * 0.3, area.y + area.height * 0.2);
     snapshot.input(&mut app, App::view, &mut update, Input::RightClick(at));
-    each_lights(&mut snapshot, &mut app, &["Taşı", "Öne getir", "Seçime sığdır", "Koordinat listesi"]);
+    each_lights(&mut snapshot, &mut app, &["Taşı", "Seçime sığdır", "Bul ve değiştir", "Koordinat listesi"]);
     // A click runs the row under it, not the one above (Benzerini seç would keep the selection).
     assert!(!app.selection.is_empty());
     let row = crate::files_testing::find_texts(&mut snapshot, &app, "Seçimi kaldır")

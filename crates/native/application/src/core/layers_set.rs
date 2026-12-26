@@ -1,9 +1,7 @@
-//! `cad.layers.set` v1 (docs/adr/0248 §2, 0311 §1–§2): the layer tree's own
-//! changes, as the Katmanlar panel's eye, lock, freeze, name, Etkin katman
-//! yap make them: an
-//! edit of the drawing (dirty, a new revision), never an undo step
-//! (docs/adr/0020, the shared document cases); the active layer is kept in
-//! the file but is no edit. The shared cases are in
+//! `cad.layers.set` v1 (docs/adr/0248 §2, 0311 §1–§2, 9507 §11): the layers'
+//! flags, as the Katmanlar panel's eye, lock, freeze, name, Etkin katman yap
+//! make them: each change one undo step; the active layer is kept in the
+//! file but is no edit. The shared cases are in
 //! `fixtures/commands/v1/cad.layers.set.json`.
 
 use kentos_commands::{CommandResult, LayerNodeType, LayerSetOperation, LayersChanged, LayersSet};
@@ -41,11 +39,25 @@ fn check(doc: &Document, input: &LayersSet) -> Result<(), Stop> {
             "name",
         ));
     }
-    if matches!(op, Op::Visible | Op::Locked | Op::Plot | Op::Frozen) && input.value.is_none() {
+    if matches!(
+        op,
+        Op::Visible | Op::Locked | Op::Plot | Op::Frozen | Op::ViewportFrozen
+    ) && input.value.is_none()
+    {
         return Err(fail(
             codes::NO_VALUE,
             "Açık mı kapalı mı olduğunu value ile verin (true ya da false).".into(),
             "value",
+        ));
+    }
+    if op == Op::Describe
+        && let Some(text) = described(input)
+        && let Some(problem) = kentos_commands::layer_description_problem(text)
+    {
+        return Err(fail(
+            codes::INVALID_DESCRIPTION,
+            format!("Açıklama yazılamadı: {problem}."),
+            "description",
         ));
     }
     checks::revision(doc, input.expected_revision.as_deref())?;
@@ -60,12 +72,36 @@ fn check(doc: &Document, input: &LayersSet) -> Result<(), Stop> {
             )
         })
     };
-    if let Some(id) = input
-        .layer
-        .as_deref()
-        .filter(|_| !matches!(op, Op::Isolate | Op::ShowAll | Op::ThawAll | Op::Unisolate))
-    {
+    if let Some(id) = input.layer.as_deref().filter(|_| {
+        !matches!(
+            op,
+            Op::Isolate | Op::ShowAll | Op::ThawAll | Op::Unisolate | Op::Previous
+        )
+    }) {
         let n = known(id, "layer")?;
+        if op == Op::Rename
+            && n.kind == LayerNodeType::Layer
+            && let Some(problem) = input
+                .name
+                .as_deref()
+                .and_then(|name| doc.layers().name_refused(Some(id), name))
+        {
+            return Err(fail(codes::INVALID_LAYER_NAME, problem, "name"));
+        }
+        if op == Op::Plot
+            && input.value == Some(true)
+            && n.kind == LayerNodeType::Layer
+            && kentos_commands::layer_name::is_defpoints(&n.name)
+        {
+            return Err(fail(
+                codes::LAYER_REFUSED,
+                format!(
+                    "“{}” katmanı hiç yazdırılmaz: ölçülerin tanım noktaları onun üstündedir. Yazdırılacak nesneleri başka bir katmana taşıyın.",
+                    n.name
+                ),
+                "layer",
+            ));
+        }
         if op == Op::Active {
             if n.kind == LayerNodeType::Group {
                 return Err(fail(
@@ -126,6 +162,10 @@ pub fn plan(cx: &ExecutionContext<'_>, input: &LayersSet) -> CommandResult<Layer
     }
     let mut copy = cx.doc.reading_copy();
     let mut output = write(&mut copy, input);
+    // A reading copy has no history of its own.
+    if input.operation == LayerSetOperation::Previous {
+        output.changed = cx.doc.has_previous_layers();
+    }
     output.revision = cx.doc.revision().to_string();
     CommandResult::Completed {
         output,
@@ -133,7 +173,7 @@ pub fn plan(cx: &ExecutionContext<'_>, input: &LayersSet) -> CommandResult<Layer
     }
 }
 
-/// Makes the change: an edit when it changes the tree, never an undo step.
+/// Makes the change: one undo step when it changes the tree.
 pub fn execute(cx: &mut ExecutionContext<'_>, input: LayersSet) -> CommandResult<LayersChanged> {
     crate::call::recorded(
         cx,
@@ -156,24 +196,27 @@ fn write_execute(cx: &mut ExecutionContext<'_>, input: LayersSet) -> CommandResu
     }
 }
 
+/// The description given, trimmed; none when it is empty.
+fn described(input: &LayersSet) -> Option<&str> {
+    input
+        .description
+        .as_deref()
+        .map(str::trim)
+        .filter(|t| !t.is_empty())
+}
+
 fn write(doc: &mut Document, input: &LayersSet) -> LayersChanged {
     use LayerSetOperation as Op;
     let id = input.layer.as_deref().unwrap_or_default();
     let value = input.value.unwrap_or(false);
     let changed = match input.operation {
-        Op::Rename => {
-            let before = doc.revision();
-            doc.rename_layer(id, input.name.as_deref().unwrap_or_default());
-            doc.revision() != before
-        }
-        Op::Visible => {
-            let before = doc.revision();
-            doc.set_layer_visible(id, value);
-            doc.revision() != before
-        }
+        Op::Rename => doc.rename_layer(id, input.name.as_deref().unwrap_or_default()),
+        Op::Visible => doc.set_layer_visible(id, value),
         Op::Locked => doc.set_layer_locked(id, value),
         Op::Plot => doc.set_layer_plot(id, value),
         Op::Frozen => doc.set_layer_frozen(id, value),
+        Op::ViewportFrozen => doc.set_layer_viewport_frozen(id, value),
+        Op::Describe => doc.describe_layer(id, described(input)),
         Op::ThawAll => doc.thaw_all_layers(),
         Op::Unisolate => doc.unisolate_layers(),
         Op::Active => {
@@ -181,11 +224,8 @@ fn write(doc: &mut Document, input: &LayersSet) -> LayersChanged {
             doc.set_active_layer(id) && before
         }
         Op::Isolate => doc.isolate_layers(input.layers.as_deref().unwrap_or_default()),
-        Op::ShowAll => {
-            let before = doc.revision();
-            doc.show_all_layers();
-            doc.revision() != before
-        }
+        Op::ShowAll => doc.show_all_layers(),
+        Op::Previous => doc.previous_layers(),
     };
     LayersChanged {
         changed,

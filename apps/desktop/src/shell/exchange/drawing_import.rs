@@ -857,6 +857,7 @@ impl App {
             line_type_scale: result.line_type_scale,
             attribute_display: None,
             table: result.table_styles.clone(),
+            groups: result.groups.clone(),
         };
         let Some(doc) = &mut self.document else {
             return Task::none();

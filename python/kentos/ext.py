@@ -402,7 +402,7 @@ class CommandContext:
         """Sets up the layers the package's ``schema.json`` declares (docs/adr/8057 §23), in the run's one undo step,
         and says what it did, a row each.
 
-        Each layer's id is its schema name (``mezar_parsel``): a run finds it again. What is there is left as it is and
+        Each layer's id is its schema name (``bagimsiz_bolum``): a run finds it again. What is there is left as it is and
         only what is missing is added; a second run changes nothing. A field that links a value list takes the list's
         values. Needs the drawing and ``document.write``."""
         if self.doc is None:

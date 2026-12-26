@@ -11,6 +11,30 @@
           }
         ]
       }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PROJECT_DIR:-.}/scripts/dev/acadrust_sync.sh\"",
+            "timeout": 60,
+            "statusMessage": "acadrust deposu güncel mi…"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PROJECT_DIR:-.}/scripts/dev/acadrust_sync.sh\"",
+            "timeout": 60,
+            "statusMessage": "acadrust deposu güncel mi…"
+          }
+        ]
+      }
     ]
   }
 }

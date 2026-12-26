@@ -1,67 +1,196 @@
-//! Where each of Öznitelikler's rows stands (docs/adr/9254): first what can be changed, in its sections; under it what
-//! can only be read, in one part with a head of its own, Bilgiler. The rows are the panel's as they were worked out;
-//! nothing is left out, and a note keeps its row.
+//! Where each of Özellikler's rows stands (docs/adr/9509): the general properties first in their usual order, then the
+//! object's own values under the headings they are looked for (Metin, Desen, Geometri, Çeşitli…), a value that is only
+//! read among those that change. The rows are the panel's as they were worked out; a note keeps its row.
 
 use super::rows::{Row, Section};
 
-/// The part of what can only be read: its head, and the id it is folded by.
-pub(super) const FACTS: &str = "Bilgiler";
-pub(super) const FACTS_ID: &str = "facts";
+/// The general properties' order; what else a kind has among them follows.
+const GENERAL: [&str; 6] = [
+    "Renk",
+    "Katman",
+    "Çizgi tipi",
+    "Çizgi tipi ölçeği",
+    "Çizgi kalınlığı",
+    "Saydamlık",
+];
 
-/// The panel's rows in their two parts.
-#[derive(Default)]
-pub(super) struct Arranged {
-    /// What can be changed, in its sections.
-    pub(super) change: Vec<Section>,
-    /// What can only be read of those sections, right under the part's head.
-    pub(super) facts: Vec<Row>,
-    /// The sections that can only be read, under their own heads.
-    pub(super) told: Vec<Section>,
+/// The row that says what the object is: the list over the grid says it with its count.
+pub(super) const KIND: &str = "Nesne türü";
+
+/// Sections that explain rather than hold values: closed until their head is pressed.
+pub(crate) const FOLDED: [&str; 2] = ["modelAppearance", "valueOrigin"];
+
+/// A heading the rows of an object's own values go under: its section's id, its name and what it takes; the one
+/// that takes the rest shows the rows it names first.
+struct Heading {
+    id: &'static str,
+    title: &'static str,
+    rows: &'static [&'static str],
 }
 
-impl Arranged {
-    /// Whether there is anything under Bilgiler.
-    pub(super) fn tells(&self) -> bool {
-        !self.facts.is_empty() || !self.told.is_empty()
+const fn heading(id: &'static str, title: &'static str, rows: &'static [&'static str]) -> Heading {
+    Heading { id, title, rows }
+}
+
+/// The rows every annotation has of its scale and its style.
+const STYLED: [&str; 12] = [
+    "Ölçü türü",
+    "İlişki",
+    "Ölçü stili",
+    "Kılavuz stili",
+    "Stilden ayrılan",
+    "Ölçekli",
+    "Kendi ölçeği",
+    "Diğer ölçekler",
+    "Ayrı değerler",
+    "Kot",
+    "Kat",
+    "Fark",
+];
+
+/// The headings of a kind, in the order they are shown; `true` beside the one that takes what no other names.
+fn headings(kind: &str) -> &'static [(Heading, bool)] {
+    match kind {
+        "text" => {
+            const TEXT: [(Heading, bool); 3] = [
+                (
+                    heading(
+                        "geometry",
+                        "Metin",
+                        &[
+                            "Metin",
+                            "Düzenleyicide",
+                            "Yazı stili",
+                            "Ölçekli",
+                            "Hiza",
+                            "Yükseklik",
+                            "Açı",
+                        ],
+                    ),
+                    true,
+                ),
+                (
+                    heading("place", "Geometri", &["Konum X", "Konum Y", "Z", "Eğri"]),
+                    false,
+                ),
+                (
+                    heading("misc", "Çeşitli", &["Kaynak eğri", "Bağlı nesne"]),
+                    false,
+                ),
+            ];
+            &TEXT
+        }
+        "hatch" => {
+            const HATCH: [(Heading, bool); 2] = [
+                (heading("geometry", "Desen", &[]), true),
+                (heading("place", "Geometri", &["Z", "Alan"]), false),
+            ];
+            &HATCH
+        }
+        "dimension" => {
+            const DIMENSION: [(Heading, bool); 7] = [
+                (heading("misc", "Çeşitli", &STYLED), false),
+                (heading("geometry", "Çizgiler ve oklar", &[]), true),
+                (
+                    heading(
+                        "text",
+                        "Metin",
+                        &[
+                            "Yazı yüksekliği",
+                            "Yazı",
+                            "Zemin",
+                            "Yazı durumu",
+                            "Değerin yeri",
+                            "Gerçek ölçü",
+                            "Ölçülen uzunluk",
+                            "Ölçülen yarıçap",
+                            "Ölçülen çap",
+                            "Ölçülen açı",
+                            "Ölçülen semt",
+                            "Ölçülen eğim",
+                            "Ölçülen X",
+                            "Ölçülen Y",
+                        ],
+                    ),
+                    false,
+                ),
+                (heading("fit", "Sığdırma", &["Sığdırma"]), false),
+                (
+                    heading("units", "Birincil birimler", &["Yuvarlama", "Sıfırlar"]),
+                    false,
+                ),
+                (
+                    heading("altUnits", "Alternatif birimler", &["Alternatif birim"]),
+                    false,
+                ),
+                (
+                    heading(
+                        "tolerance",
+                        "Toleranslar",
+                        &["Tolerans", "Üst sapma", "Alt sapma"],
+                    ),
+                    false,
+                ),
+            ];
+            &DIMENSION
+        }
+        "leader" => {
+            const LEADER: [(Heading, bool); 3] = [
+                (heading("misc", "Çeşitli", &STYLED), false),
+                (heading("geometry", "Kılavuz çizgileri", &[]), true),
+                (
+                    heading(
+                        "text",
+                        "Metin",
+                        &["Not", "Yükseklik", "Dönüş", "Yazı stili", "Zemin"],
+                    ),
+                    false,
+                ),
+            ];
+            &LEADER
+        }
+        "table" => {
+            const TABLE: [(Heading, bool); 2] = [
+                (heading("geometry", "Tablo", &[]), true),
+                (
+                    heading("place", "Geometri", &["Konum X", "Konum Y", "Z"]),
+                    false,
+                ),
+            ];
+            &TABLE
+        }
+        "insert" => {
+            const INSERT: [(Heading, bool); 2] = [
+                (heading("geometry", "Geometri", &[]), true),
+                (
+                    heading("misc", "Çeşitli", &["Blok", "Dönüş", "Aynalı", "Kat"]),
+                    false,
+                ),
+            ];
+            &INSERT
+        }
+        "image" => {
+            const IMAGE: [(Heading, bool); 2] = [
+                (heading("geometry", "Geometri", &[]), true),
+                (
+                    heading("misc", "Çeşitli", &["Kaynak", "Kırpma", "Aynalı"]),
+                    false,
+                ),
+            ];
+            &IMAGE
+        }
+        "line" | "arc" | "polyline" | "spline" | "nurbs" => {
+            const PATH: [(Heading, bool); 2] = [
+                (heading("geometry", "Geometri", &[]), true),
+                (
+                    heading("misc", "Çeşitli", &["Kapalı", "Ağırlıklı", "Mahal ayırıcı"]),
+                    false,
+                ),
+            ];
+            &PATH
+        }
+        _ => &[],
     }
-}
-
-/// A piece picked in a block: what the edits under it reach, so it stays over them.
-const CONTEXT: &str = "picked-piece";
-
-/// The sections kept whole where something in them changes: the order of their rows is the layer's, its form's or the
-/// block's own; or they say how a thing stands and offer what to do about it.
-fn kept_whole(id: &str) -> bool {
-    matches!(
-        id,
-        "fields"
-            | "attrs"
-            | "sharedAttrs"
-            | "blockAttrs"
-            | "casework"
-            | "dimension-set"
-            | "elevation"
-            | "module"
-            | "section"
-    ) || id
-        .strip_prefix("blockParams")
-        .is_some_and(|group| !group.is_empty())
-}
-
-/// The sections whose rows need no head of their own under Bilgiler.
-fn plain(id: &str) -> bool {
-    matches!(id, "general" | "geometry" | "totals")
-}
-
-/// The sections of some of the objects selected (“Ölçüler (3)”): what can only be read of them keeps their name under
-/// Bilgiler, for it is not said of the whole selection.
-fn of_some(id: &str) -> bool {
-    matches!(id, "dimensions" | "leaders" | "scales" | "texts")
-}
-
-/// A row changed here, now or once what holds it lets go.
-pub(super) fn changes(row: &Row) -> bool {
-    row.editor.is_some() || row.held
 }
 
 /// Each row with the notes under it; the notes over the first row, which speak of the whole section, on their own.
@@ -76,103 +205,89 @@ fn groups(rows: Vec<Row>) -> Vec<Vec<Row>> {
     out
 }
 
-/// Whether a group stays among what changes: it is changed here, says why it is not (its type's value), warns (what it
-/// warns of is put right by the rows over it), or speaks of the whole section.
-fn stays(group: &[Row]) -> bool {
-    group[0].note || changes(&group[0]) || group[0].source.is_some() || group.iter().any(|r| r.warn)
+/// Genel: what every object has, in the order it is looked for; its Z goes to `z`, the geometry's.
+fn general(rows: Vec<Row>, z: &mut Vec<Row>) -> Vec<Row> {
+    let (elevation, mut own): (Vec<_>, Vec<_>) = groups(rows)
+        .into_iter()
+        .filter(|g| g[0].label != KIND)
+        .partition(|g| g[0].label == "Z");
+    z.extend(elevation.into_iter().flatten());
+    own.sort_by_key(|g| {
+        GENERAL
+            .iter()
+            .position(|name| g[0].label == *name)
+            .unwrap_or(GENERAL.len())
+    });
+    own.into_iter().flatten().collect()
 }
 
-/// The panel's sections in their two parts. With nothing to change (nothing selected, too many objects) there is one
-/// part, as it is.
-pub(super) fn arrange(sections: Vec<Section>) -> Arranged {
-    let mut out = Arranged::default();
-    if !sections.iter().any(|s| s.rows.iter().any(changes)) {
-        out.change = sections;
-        return out;
+/// A section's rows under the headings of `kind`, an empty one left out.
+fn split(rows: Vec<Row>, headings: &'static [(Heading, bool)]) -> Vec<Section> {
+    let mut parts: Vec<Vec<Vec<Row>>> = headings.iter().map(|_| Vec::new()).collect();
+    let rest = headings.iter().position(|(_, rest)| *rest).unwrap_or(0);
+    for group in groups(rows) {
+        let at = headings
+            .iter()
+            .position(|(h, _)| h.rows.contains(&group[0].label.as_ref()))
+            .unwrap_or(rest);
+        parts[at].push(group);
     }
-    // What the object is comes before its measures, whichever section is first in the panel.
-    let mut general = Vec::new();
-    for section in sections {
-        let changing = section.rows.iter().any(changes);
-        if section.id == CONTEXT || (changing && kept_whole(&section.id)) {
-            out.change.push(section);
-            continue;
-        }
-        if !changing && !plain(&section.id) {
-            out.told.push(section);
-            continue;
-        }
-        let Section { id, title, rows } = section;
-        let (mut kept, mut read) = (Vec::new(), Vec::new());
-        for group in groups(rows) {
-            if changing && stays(&group) {
-                kept.extend(group);
-            } else {
-                read.extend(group);
-            }
-        }
-        if id == "general" {
-            general.append(&mut read);
-        } else if !of_some(&id) {
-            out.facts.append(&mut read);
-        } else if !read.is_empty() {
-            out.told.push(Section {
-                // Folded on its own, not with its twin among what changes.
-                id: format!("{id}:{FACTS_ID}").into(),
-                title: title.clone(),
-                rows: read,
-            });
-        }
-        if !kept.is_empty() {
-            out.change.push(Section {
-                id,
-                title,
-                rows: kept,
-            });
-        }
-    }
-    general.append(&mut out.facts);
-    out.facts = general;
-    out
-}
-
-/// The measures read first of what is selected, the most looked for first.
-const MAIN: [&str; 17] = [
-    "Toplam alan",
-    "Toplam uzunluk",
-    "Alan",
-    "Uzunluk",
-    "Yay uzunluğu",
-    "Çevre",
-    "Ölçülen uzunluk",
-    "Ölçülen yarıçap",
-    "Ölçülen çap",
-    "Ölçülen açı",
-    "Ölçülen semt",
-    "Ölçülen eğim",
-    "Semt",
-    "Açı",
-    "Yarıçap",
-    "Hacim",
-    "Toplam yükseklik",
-];
-
-/// The one or two main measures of what is selected, said over the sections too: Bilgiler is under them, and an area
-/// or a length is looked at without scrolling.
-pub(super) fn main_measures(arranged: &Arranged) -> Vec<&Row> {
-    MAIN.iter()
-        .filter_map(|name| {
-            arranged
-                .facts
+    // The rows the one that takes the rest names come first, in that order.
+    let first = headings.get(rest).map_or(&[][..], |(h, _)| h.rows);
+    if let Some(part) = parts.get_mut(rest) {
+        part.sort_by_key(|g| {
+            first
                 .iter()
-                .find(|r| r.label == *name && r.numeric && r.unit.is_some())
+                .position(|name| g[0].label == *name)
+                .unwrap_or(first.len())
+        });
+    }
+    headings
+        .iter()
+        .zip(parts)
+        .filter(|(_, rows)| !rows.is_empty())
+        .map(|((h, _), rows)| Section {
+            id: h.id.into(),
+            title: h.title.into(),
+            rows: rows.into_iter().flatten().collect(),
         })
-        .take(2)
         .collect()
 }
 
-/// On a locked layer: the rows changed when it is not locked (`open`, the same object's sections worked out so) keep
-/// their places among what changes, without their editors.
+/// The panel's sections as they are shown; `kind` when one object is, whose own values have their headings.
+pub(super) fn arrange(sections: Vec<Section>, kind: Option<&str>) -> Vec<Section> {
+    let headings = kind.map_or(&[][..], headings);
+    let mut out = Vec::new();
+    let mut z = Vec::new();
+    let mut last = Vec::new();
+    for mut section in sections {
+        if section.id == "general" {
+            section.rows = general(section.rows, &mut z);
+            if !section.rows.is_empty() {
+                out.push(section);
+            }
+            // Several objects' shared Z: their only geometry.
+            if !z.is_empty() {
+                out.push(Section {
+                    id: "geometry".into(),
+                    title: "Geometri".into(),
+                    rows: std::mem::take(&mut z),
+                });
+            }
+        } else if section.id == "geometry" && !headings.is_empty() {
+            out.extend(split(section.rows, headings));
+        } else if FOLDED.contains(&section.id.as_ref()) {
+            last.push(section);
+        } else {
+            out.push(section);
+        }
+    }
+    out.extend(last);
+    out
+}
+
+/// On a locked layer: the rows changed when it is not locked (`open`, the same object's sections worked out so) are
+/// marked as held, without their editors.
 pub(super) fn hold(sections: &mut [Section], open: &[Section]) {
     for section in sections {
         let Some(open) = open.iter().find(|o| o.id == section.id) else {

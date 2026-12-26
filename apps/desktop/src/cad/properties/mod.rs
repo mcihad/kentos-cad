@@ -1,22 +1,19 @@
-//! Öznitelikler: what is selected, its values and what can be changed of them (docs/adr/0063).
+//! Özellikler: what is selected, its values and what can be changed of them (docs/adr/0063, 9509).
 //!
-//! - Nothing selected: “Seçili nesne yok”, how to select, and the drawing's
-//!   summary. One object: its kind, label and layer over the grid, “#id” in
-//!   the header; Genel, Geometri and its attributes. Several: how many of
-//!   which kinds, “N nesne”; what they share and their totals.
-//! - What can be changed is first; what can only be read is under it, in one
-//!   part of its own, Bilgiler (`arrange`, docs/adr/9254). The one or two main
-//!   measures are said over both.
+//! - Nothing selected: the values new objects take (Genel), each set there, and the drawing's summary. One object:
+//!   “#id” in the header; Genel in its usual order, then the kind's own headings (Metin, Desen, Geometri, Çeşitli…),
+//!   a value that is only read in its place among the others (`arrange`). Several: “N nesne”, the kinds with their
+//!   counts in the list over the grid; what they share and their totals.
 //! - A text or number cell looks like text until clicked: Enter or leaving
 //!   it commits, Esc keeps the value (KentOS UI's `EditCell`). A value the
 //!   panel does not take (an empty text, not a number, a height not above
 //!   zero) leaves the drawing as it was, and the cell shows its value again.
-//! - Katman ▾, Renk ▾ and Sembol ▾ are drop-downs; an object on a locked
+//! - Katman ▾ and Renk ▾ are drop-downs; an object on a locked
 //!   layer is not edited, its values still named. Several objects holding
 //!   locked ones: the others are edited, the locked skipped and counted.
 //!   Why something is not edited is said once, over the sections
-//!   (docs/adr/0278, 0286, 9254). Ortak öznitelikler shows every key,
-//!   shared or Çeşitli, and writes one value to them all.
+//!   (docs/adr/0278, 0286). Ortak öznitelikler shows every key,
+//!   shared or *DEĞİŞİK*, and writes one value to them all.
 //! - Every edit goes through a product command (docs/adr/0066): the layer,
 //!   colour and attributes through `cad.entities.set`, a geometry value
 //!   through `cad.entities.edit`'s `properties`. One undo step: “Katman
@@ -26,7 +23,7 @@
 //!
 //! The rows are data (`rows`), drawn by KentOS UI's `PropertySheet`.
 
-mod arrange;
+pub(crate) mod arrange;
 pub(crate) mod rows;
 pub mod wall_parts;
 
@@ -77,6 +74,8 @@ pub enum Event {
     Color(Vec<Slot>, Option<String>),
     /// Kalınlık ▾: the objects' own line weight in mm; none, the layer's (docs/adr/0139).
     Weight(Vec<Slot>, Option<f64>),
+    /// Their own weight the drawing's default, Varsayılan (docs/adr/9507 §5).
+    DefaultWeight(Vec<Slot>),
     /// Çizgi tipi ▾, Çizgi tipi ölçeği ▾, Saydamlık ▾ (docs/adr/0260 §2, §3):
     /// the objects' own; none, their source's (a scale of 1).
     LineType(Vec<Slot>, Option<kentos_commands::LineType>),
@@ -472,7 +471,8 @@ pub enum Spot {
 /// JavaScript's `parseFloat(text.replace(',', '.'))`, as the web reads the
 /// panel's numbers: the first comma is the decimal point, the longest number
 /// at the start is taken (“12abc” is 12), none is NaN.
-/// Which value of a line or a circle a [`Field::Geometry`] edits.
+/// Which value of a line, a circle, an arc, an ellipse or a construction line a [`Field::Geometry`] edits; the angles
+/// are typed in degrees.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Coord {
     StartEast,
@@ -482,6 +482,11 @@ pub enum Coord {
     CenterEast,
     CenterNorth,
     Radius,
+    StartAngle,
+    EndAngle,
+    MajorRadius,
+    MinorRadius,
+    AxisAngle,
 }
 
 pub(crate) fn web_number(text: &str) -> f64 {
@@ -586,28 +591,6 @@ fn menu(items: &[(Choice, Option<Color>)]) -> Menu<Message> {
         })
 }
 
-/// The main measures of what is selected, each its name, its figure and its unit; they wrap in a narrow panel.
-fn main_line<'a>(measures: &[&Row]) -> Element<'a, Message> {
-    let each = measures.iter().map(|r| {
-        row![
-            label::caption(r.label.to_string()).style(style::text::muted),
-            label::mono(r.value.clone()),
-            label::caption(r.unit.as_deref().unwrap_or_default().to_owned())
-                .style(style::text::muted),
-        ]
-        .spacing(5)
-        .align_y(Center)
-        .into()
-    });
-    boxed(
-        iced::widget::Row::with_children(each)
-            .spacing(16)
-            .wrap()
-            .vertical_spacing(4),
-        [6.0, kentos_ui::theme::metrics::cell_pad()],
-    )
-}
-
 /// The summary's box: its padding, a line under it.
 fn boxed<'a>(
     content: impl Into<Element<'a, Message>>,
@@ -628,7 +611,7 @@ fn boxed<'a>(
 
 impl App {
     /// Temporary object visibility uses the same product command as Python and MCP.
-    pub(crate) fn object_isolation(&mut self, end: bool) {
+    pub(crate) fn object_isolation(&mut self, act: ObjectMask) {
         use kentos_commands::{CommandResult, EntitiesIsolate, IsolationAction};
         if self.session.is_running() {
             self.warn(
@@ -640,17 +623,21 @@ impl App {
             return;
         };
         let input = EntitiesIsolate {
-            action: if end {
-                IsolationAction::End
-            } else {
-                IsolationAction::Isolate {
-                    uids: self
+            action: match act {
+                ObjectMask::End => IsolationAction::End,
+                ObjectMask::Isolate | ObjectMask::Hide => {
+                    let uids = self
                         .selection
                         .ids()
                         .iter()
                         .filter_map(|s| doc.model.uid(*s))
                         .map(|u| u.to_string())
-                        .collect(),
+                        .collect();
+                    if act == ObjectMask::Hide {
+                        IsolationAction::Hide { uids }
+                    } else {
+                        IsolationAction::Isolate { uids }
+                    }
                 }
             },
         };
@@ -674,6 +661,7 @@ impl App {
 }
 
 mod panel;
+pub(crate) use panel::quick_select;
 
 mod commit;
 mod commit_building;
@@ -681,16 +669,31 @@ use crate::command_rows::{CommandRow, command_row};
 use commit::*;
 
 /// The commands this file runs (command_rows.rs).
+/// What the temporary object mask is asked to do.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum ObjectMask {
+    /// Only the selection stays shown.
+    Isolate,
+    /// The selection is hidden too.
+    Hide,
+    End,
+}
+
 pub(crate) static ROWS: &[CommandRow] = &[
     // Yalıtımı kaldır (docs/adr/0177 §1): what Katmanı yalıt hid, shown again.
     command_row!("view.isolateObjects", |app, _id| app
-        .object_isolation(false))
+        .object_isolation(ObjectMask::Isolate))
     .enabled(|app, _id| {
         let doc = app.document.as_ref().map(|doc| &doc.model);
         doc.is_some() && !app.selection.is_empty() && !app.session.is_running()
     }),
+    command_row!("view.hideObjects", |app, _id| app
+        .object_isolation(ObjectMask::Hide))
+    .enabled(|app, _id| {
+        app.document.is_some() && !app.selection.is_empty() && !app.session.is_running()
+    }),
     command_row!("view.endObjectIsolation", |app, _id| app
-        .object_isolation(true))
+        .object_isolation(ObjectMask::End))
     .enabled(|app, _id| {
         let doc = app.document.as_ref().map(|doc| &doc.model);
         doc.is_some_and(kentos_domain::Document::objects_isolated) && !app.session.is_running()

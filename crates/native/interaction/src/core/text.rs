@@ -215,6 +215,10 @@ pub struct Text {
     stage: Stage,
     /// Where the typed text will start.
     at: Option<Vec2>,
+    /// Between the start and the field the height and the angle are asked (docs/adr/9505 §5), and whether this run knows
+    /// them already: asked once, or set as options before the start.
+    asking: bool,
+    known: bool,
     /// The first of the two clicks that give the angle.
     angle_from: Option<Vec2>,
     /// The hover box's height in metres at the last move: the text's own, at
@@ -265,8 +269,12 @@ impl Text {
             return false;
         }
         match key {
-            "Y" => self.stage = Stage::Height,
+            "Y" => {
+                self.known = true;
+                self.stage = Stage::Height;
+            }
             "A" => {
+                self.known = true;
                 self.stage = Stage::Angle;
                 self.angle_from = None;
             }
@@ -310,8 +318,7 @@ impl Text {
                 Some(from) => {
                     // Kept readable: a direction pointing left is turned around.
                     cx.memory.text_angle = text_angle(from, p);
-                    self.angle_from = None;
-                    self.stage = Stage::Pos;
+                    self.angle_given(cx);
                 }
             },
             // A locked active layer is said at the click, and no field opens.
@@ -321,47 +328,81 @@ impl Text {
             }
             Stage::Pos => {
                 self.at = Some(p);
-                self.stage = Stage::Typing;
-                let m = *cx.memory;
-                // Artır: the last text's number one more; a text that ends with
-                // no number comes back as it is (docs/adr/0145 §3).
-                let initial = self
-                    .last_text
-                    .as_deref()
-                    .filter(|_| m.text_increment)
-                    .map(|t| increment(t).unwrap_or_else(|| t.to_owned()));
-                self.draft = Some(crate::tool::TextGhost {
-                    p,
-                    text: initial.clone().unwrap_or_default(),
-                    height: cx.annotation_height(AnnotationKind::Text),
-                    rotation: m.text_angle,
-                    align: m
-                        .text_align
-                        .and_then(|a| kentos_geometry_core::text::TextAlign::from_name(a.name())),
-                    mask: m.text_mask,
-                    face: styles::text_face(cx),
-                    width_factor: m.text_width_factor,
-                });
-                cx.view_changes.push(ViewChange::Text(TextField {
-                    at: p,
-                    height: cx.annotation_height(AnnotationKind::Text),
-                    rotation: m.text_angle,
-                    align: m.text_align,
-                    width_factor: m.text_width_factor,
-                    initial,
-                    placeholder: None,
-                    hint: None,
-                    empty: false,
-                    face: styles::text_face(cx),
-                }));
+                if self.known {
+                    self.open_field(p, cx);
+                } else {
+                    self.asking = true;
+                    self.stage = Stage::Height;
+                }
             }
             Stage::Height | Stage::Align | Stage::Width | Stage::Style | Stage::Typing => {}
         }
     }
 
+    /// The height is known: with the questions running, the angle's follows, shown from the start point.
+    fn height_given(&mut self) {
+        if self.asking {
+            self.angle_from = self.at;
+            self.stage = Stage::Angle;
+        } else {
+            self.stage = Stage::Pos;
+        }
+    }
+
+    /// The angle is known: with the questions running, the field opens.
+    fn angle_given(&mut self, cx: &mut Context<'_>) {
+        self.angle_from = None;
+        self.stage = Stage::Pos;
+        if std::mem::take(&mut self.asking) {
+            self.known = true;
+            if let Some(p) = self.at {
+                self.open_field(p, cx);
+            }
+        }
+    }
+
+    /// The field opens where the text starts.
+    fn open_field(&mut self, p: Vec2, cx: &mut Context<'_>) {
+        self.stage = Stage::Typing;
+        let m = *cx.memory;
+        // Artır: the last text's number one more; a text that ends with
+        // no number comes back as it is (docs/adr/0145 §3).
+        let initial = self
+            .last_text
+            .as_deref()
+            .filter(|_| m.text_increment)
+            .map(|t| increment(t).unwrap_or_else(|| t.to_owned()));
+        self.draft = Some(crate::tool::TextGhost {
+            p,
+            text: initial.clone().unwrap_or_default(),
+            height: cx.annotation_height(AnnotationKind::Text),
+            rotation: m.text_angle,
+            align: m
+                .text_align
+                .and_then(|a| kentos_geometry_core::text::TextAlign::from_name(a.name())),
+            mask: m.text_mask,
+            face: styles::text_face(cx),
+            width_factor: m.text_width_factor,
+        });
+        cx.view_changes.push(ViewChange::Text(TextField {
+            at: p,
+            height: cx.annotation_height(AnnotationKind::Text),
+            rotation: m.text_angle,
+            align: m.text_align,
+            width_factor: m.text_width_factor,
+            initial,
+            placeholder: None,
+            hint: None,
+            empty: false,
+            face: styles::text_face(cx),
+        }));
+    }
+
     /// The field closed: back to where the next text starts.
     fn after_typing(&mut self) {
         self.at = None;
+        self.asking = false;
+        self.angle_from = None;
         self.draft = None;
         self.stage = Stage::Pos;
     }
@@ -388,9 +429,20 @@ impl Tool for Text {
     fn prompt(&self) -> Prompt {
         let memory = self.seen.map_or_else(Memory::default, |(m, _)| m);
         match self.stage {
-            Stage::Height => {
-                Prompt::new(LABEL, "kâğıt üzerindeki yazı yüksekliğini mm olarak yazın")
-            }
+            Stage::Height => Prompt::new(
+                LABEL,
+                format!(
+                    "kâğıt üzerindeki yazı yüksekliğini mm olarak yazın (Enter: {})",
+                    shortest(memory.heights.mm(AnnotationKind::Text))
+                ),
+            ),
+            Stage::Angle if self.asking => Prompt::new(
+                LABEL,
+                format!(
+                    "yazının açısını yazın ya da doğrultusunu gösterin (Enter: {}°)",
+                    trimmed(memory.text_angle, 4)
+                ),
+            ),
             Stage::Angle if self.angle_from.is_some() => {
                 Prompt::new(LABEL, "doğrultunun ikinci noktasına tıklayın")
             }
@@ -402,7 +454,8 @@ impl Tool for Text {
                 LABEL,
                 "hizayı seçin ya da adını bitişik yazın: sağüst, orta, soltaban …",
             )
-            .option_with("Hiza", "H", align_name(memory.text_align)),
+            .option_with("Hiza", "H", align_name(memory.text_align))
+            .also("Justify"),
             Stage::Width => Prompt::new(
                 LABEL,
                 format!(
@@ -415,9 +468,11 @@ impl Tool for Text {
                 "yazıyı tıkladığınız yere yazın; Enter ekler, Esc vazgeçer",
             ),
             Stage::Style => Prompt::new(LABEL, "yazı stilini menüden seçin ya da adını yazın")
-                .option_with("Stil", "S", self.styles.chosen.clone()),
+                .option_with("Stil", "S", self.styles.chosen.clone())
+                .also("Style"),
             Stage::Pos => Prompt::new(LABEL, "yazının başlangıcına tıklayın")
                 .option_with("Stil", "S", self.styles.chosen.clone())
+                .also("Style")
                 .option_with(
                     "Yükseklik",
                     "Y",
@@ -425,6 +480,7 @@ impl Tool for Text {
                 )
                 .option_with("Açı", "A", format!("{}°", trimmed(memory.text_angle, 4)))
                 .option_with("Hiza", "H", align_name(memory.text_align))
+                .also("Justify")
                 .option_with("Genişlik", "G", width_factor_text(memory.text_width_factor))
                 .option_with("Zemin", "Z", on_off(memory.text_mask))
                 .option_with("Artır", "R", on_off(memory.text_increment)),
@@ -476,14 +532,13 @@ impl Tool for Text {
             match (self.stage, parse_number(t)) {
                 (Stage::Height, Some(n)) if n > 0.0 => {
                     cx.memory.heights.set(AnnotationKind::Text, Some(n));
-                    self.stage = Stage::Pos;
+                    self.height_given();
                     true
                 }
                 (Stage::Height, _) => false,
                 (Stage::Angle, Some(n)) => {
                     cx.memory.text_angle = n;
-                    self.angle_from = None;
-                    self.stage = Stage::Pos;
+                    self.angle_given(cx);
                     true
                 }
                 (Stage::Angle, None) => false,
@@ -613,9 +668,19 @@ impl Tool for Text {
         self.stage == Stage::Style
     }
 
-    fn confirm(&mut self, _cx: &mut Context<'_>) -> Flow {
+    fn confirm(&mut self, cx: &mut Context<'_>) -> Flow {
         match self.stage {
             Stage::Pos => Flow::Exit,
+            // Enter keeps the height or the angle shown.
+            Stage::Height if self.asking => {
+                self.height_given();
+                Flow::Stay
+            }
+            Stage::Angle if self.asking => {
+                self.angle_given(cx);
+                self.see(cx);
+                Flow::Stay
+            }
             _ => {
                 self.after_typing();
                 Flow::Stay

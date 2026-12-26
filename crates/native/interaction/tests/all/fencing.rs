@@ -64,7 +64,7 @@ fn grid(b: &mut Bench, right: f64) -> Vec<Slot> {
 fn a_fence_trims_everything_it_crosses_in_one_step() {
     let mut b = Bench::new("trim");
     let roads = grid(&mut b, 13.0);
-    assert!(b.type_text("C"), "the ribbon's letter");
+    assert!(b.type_text("Ç"), "the ribbon's letter");
     assert_eq!(
         b.session.prompt().text(),
         "Buda: çitin ilk noktasını belirtin [Tıklama (K)]"
@@ -124,7 +124,7 @@ fn an_object_is_cut_again_where_an_earlier_crossing_left_it() {
     for y in [-2.0, 2.0] {
         b.add_line("cizim", [-3.0, y], [7.0, y]);
     }
-    assert!(b.type_text("C"));
+    assert!(b.type_text("Ç"));
     // Across the road below the streets, up round their ends, back across above them.
     for (e, n) in [(4.0, -3.5), (8.0, -3.5), (8.0, 3.5), (4.0, 3.5)] {
         b.click(e, n);
@@ -147,7 +147,7 @@ fn a_crossing_on_a_part_already_taken_away_is_let_go() {
     for y in [-2.0, 2.0] {
         b.add_line("cizim", [-3.0, y], [13.0, y]);
     }
-    assert!(b.type_text("C"));
+    assert!(b.type_text("Ç"));
     // Twice across the road between the streets, going round its right side.
     for (e, n) in [(4.0, -1.0), (6.0, -1.0), (6.0, 1.0), (4.0, 1.0)] {
         b.click(e, n);
@@ -164,7 +164,7 @@ fn a_fence_that_crosses_nothing_or_only_a_locked_line_says_so() {
     let mut b = Bench::on(EDITS);
     b.draft.snap = false;
     b.start("trim");
-    assert!(b.type_text("C"));
+    assert!(b.type_text("Ç"));
     // The locked line 13 is at x = 8, y from −18 to −12.
     b.click(5.0, -15.0);
     b.click(11.0, -15.0);
@@ -205,7 +205,7 @@ fn a_fence_erases_a_boundaryless_line_in_quick_mode_and_leaves_it_with_chosen_bo
     assert!(b.type_text("S"));
     b.click(5.0, 20.0);
     b.confirm();
-    assert!(b.type_text("C"));
+    assert!(b.type_text("Ç"));
     b.click(5.0, -2.0);
     b.click(5.0, 2.0);
     let rev = b.doc.revision();
@@ -219,8 +219,8 @@ fn a_fence_erases_a_boundaryless_line_in_quick_mode_and_leaves_it_with_chosen_bo
     assert_eq!(b.doc.revision(), rev);
     // Tüm kenarlar: quick mode; the same fence takes the line away whole.
     assert!(b.type_text("K"));
-    assert!(b.type_text("T"));
-    assert!(b.type_text("C"));
+    assert!(b.type_text("A"));
+    assert!(b.type_text("Ç"));
     b.click(5.0, -2.0);
     b.click(5.0, 2.0);
     b.confirm();
@@ -233,7 +233,7 @@ fn a_fence_erases_a_boundaryless_line_in_quick_mode_and_leaves_it_with_chosen_bo
 fn esc_and_k_leave_the_fence_for_clicking_and_ctrl_z_takes_a_point_back() {
     let mut b = Bench::new("trim");
     grid(&mut b, 13.0);
-    assert!(b.type_text("C"));
+    assert!(b.type_text("Ç"));
     b.click(-1.0, 0.0);
     b.click(3.0, 0.0);
     assert!(b.undo_step(), "the last fence point goes");
@@ -255,7 +255,7 @@ fn esc_and_k_leave_the_fence_for_clicking_and_ctrl_z_takes_a_point_back() {
             .starts_with("Buda: silinecek parçaya tıklayın")
     );
     // K goes back too, and Enter with no point leaves the tool.
-    assert!(b.type_text("C"));
+    assert!(b.type_text("Ç"));
     assert!(b.type_text("K"));
     assert!(
         b.session
@@ -263,7 +263,7 @@ fn esc_and_k_leave_the_fence_for_clicking_and_ctrl_z_takes_a_point_back() {
             .text()
             .starts_with("Buda: silinecek parçaya")
     );
-    assert!(b.type_text("C"));
+    assert!(b.type_text("Ç"));
     b.confirm();
     assert_eq!(b.session.tool_id(), "select");
     // The click way still works.
@@ -282,7 +282,7 @@ fn a_fence_extends_the_end_nearest_each_crossing_in_one_step() {
     let wall = b.add_line("cizim", [10.0, -10.0], [10.0, 10.0]);
     let short = b.add_line("cizim", [0.0, 0.0], [6.0, 0.0]);
     let long = b.add_line("cizim", [0.0, 3.0], [8.0, 3.0]);
-    assert!(b.type_text("C"));
+    assert!(b.type_text("Ç"));
     assert_eq!(
         b.session.prompt().text(),
         "Uzat: çitin ilk noktasını belirtin [Tıklama (K)]"
@@ -315,7 +315,7 @@ fn an_end_is_extended_once_however_often_the_fence_crosses_near_it() {
     b.add_line("cizim", [10.0, -10.0], [10.0, 10.0]);
     b.add_line("cizim", [14.0, -10.0], [14.0, 10.0]);
     let line = b.add_line("cizim", [0.0, 0.0], [6.0, 0.0]);
-    assert!(b.type_text("C"));
+    assert!(b.type_text("Ç"));
     // A zigzag over the line at x = 5 and at x = 5.5.
     for (e, n) in [(5.0, -1.0), (5.0, 1.0), (5.5, 1.0), (5.5, -1.0)] {
         b.click(e, n);
@@ -335,6 +335,7 @@ fn both_sides_make_two_copies_and_the_source_can_go_in_the_same_step() {
     assert!(b.type_text("I"));
     assert!(b.session.prompt().text().contains("İki yana (I): açık"));
     assert!(b.memory.offset_both);
+    b.confirm(); // the remembered distance
     b.click(5.0, 0.0);
     b.move_to(5.0, 3.0);
     // Both copies dashed, the tag says both sides.
@@ -372,6 +373,7 @@ fn both_sides_make_two_copies_and_the_source_can_go_in_the_same_step() {
 #[test]
 fn deleting_the_source_alone_moves_the_line() {
     let mut b = Bench::new("offset");
+    b.confirm(); // the remembered distance
     let road = b.add_line("cizim", [0.0, 0.0], [10.0, 0.0]);
     assert!(b.type_text("S"));
     assert!(b.type_text("2.5"));
@@ -394,13 +396,14 @@ fn deleting_the_source_alone_moves_the_line() {
         b.session
             .prompt()
             .text()
-            .ends_with("İki yana (I) / Kaynağı sil (S) / Yaklaşım (Y)]")
+            .ends_with("İki yana (I) / Kaynağı sil (S) / Katman (K): kaynağın / Yaklaşım (Y)]")
     );
 }
 
 #[test]
 fn both_sides_of_a_circle_are_inside_and_outside() {
     let mut b = Bench::new("offset");
+    b.confirm(); // the remembered distance
     b.add_line("cizim", [-30.0, -30.0], [-29.0, -30.0]);
     b.doc
         .add(Entity::Circle(kentos_commands::CircleEntity {
@@ -436,6 +439,7 @@ fn both_sides_of_a_circle_are_inside_and_outside() {
 #[test]
 fn a_side_point_on_the_object_gives_only_the_one_copy_it_can() {
     let mut b = Bench::new("offset");
+    b.confirm(); // the remembered distance
     b.add_line("cizim", [0.0, 0.0], [10.0, 0.0]);
     assert!(b.type_text("I"));
     b.click(5.0, 0.0);

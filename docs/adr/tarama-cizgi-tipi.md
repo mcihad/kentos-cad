@@ -12,6 +12,8 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)).
 - Saydamlığı ve çizim sırası girdidir; taramanın boş bıraktığı yazı izlenir. Bölge başına en çok 20 000 çizgi. (0332)
 - Degrade PDF'te bantlarla, DXF'te ilişkili tarama sınır tutamaçlarıyla gider gelir. (0333)
 - Taramanın arka plan rengi (`look.background`) `#RRGGBB`'dir ve yalnız taramada olur. (9382)
+- Tarama yalnız çizim taramasıdır: kitaplığın desenleri (ANSI, ISO, TS 5319, Degrade) ve projenin kendi desenleri. Plan
+  gösterimlerinin sembolleri ve `MPYY_…` desenleri kaldırıldı (sahibin kararı, 26 Aralık 2026). (9511)
 - Desenler kategorili bir menüden seçilir; Kullanıcı tanımlı aralık çizimin kendisinde verilir. (9372)
 - Desen PAT yazmadan tasarlanır, kopyalanır ve düzenlenir. (9373)
 - Seçimden bir karoyla desen yapılır; SVG ve görüntü karosu da desen olabilir. (9387, 9388)

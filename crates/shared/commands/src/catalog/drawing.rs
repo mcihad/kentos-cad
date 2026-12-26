@@ -38,6 +38,7 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
         cad_review_notes_list(),
         cad_entities_offset(),
         cad_entities_flatten(),
+        cad_groups_edit(),
         cad_entities_order(),
         cad_annotations_scales(),
         cad_nurbs_create(),
@@ -1302,6 +1303,43 @@ fn cad_entities_flatten() -> CommandDescriptor {
             },
         ],
         ..types::of(crate::CAD_ENTITIES_FLATTEN)
+    }
+}
+
+// Grupla, Grubu çöz, Grubu düzenle (docs/adr/9508 §5): fixtures/commands/v1/cad.groups.edit.json.
+fn cad_groups_edit() -> CommandDescriptor {
+    CommandDescriptor {
+        title: "Grupla".into(),
+        summary: "Çizimin nesne gruplarını yönetir: action.kind create verilen nesneleri gruplar (name yoksa *A1 gibi adsız grup), change grubun adını, açıklamasını, seçilmesini ve nesnelerini (add, remove) değiştirir, dissolve grupları (groups adlarıyla ya da uids'in içinde olduğu bütün gruplar) çözer, query yalnız grupları listeler. \
+                  Grup nesne değildir: çizilmez, katmanı yoktur; bir nesnesi tıklanınca hepsi seçilir (Grup seçimi açıkken, selectable false değilse). Nesneler değişmez, kilitli katmandakiler de gruplanır. Bir nesne birkaç grupta olabilir. \
+                  Her iş tek geri alma adımıdır. Gruplar DWG ve DXF'e GROUP nesnesi olarak yazılır ve oradan okunur. Nesnesi kalmayan grup çözülür."
+            .into(),
+        aliases: vec![],
+        effect: CommandEffect::Document,
+        headless: true,
+        requires: vec![CommandRequirement::Document],
+        undo: CommandUndo::Step,
+        cost: CommandCost::Instant,
+        capabilities: None,
+        examples: vec![
+            CommandExample {
+                title: "İki nesneyi “Masa takımı” adıyla grupla".into(),
+                input: json!({ "action": { "kind": "create", "name": "Masa takımı", "uids": [
+                    "01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e5f", "01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e60"] } }),
+                output: None,
+            },
+            CommandExample {
+                title: "Nesnenin gruplarını çöz".into(),
+                input: json!({ "action": { "kind": "dissolve", "uids": ["01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e5f"] } }),
+                output: None,
+            },
+            CommandExample {
+                title: "Grupları listele".into(),
+                input: json!({ "action": { "kind": "query" } }),
+                output: None,
+            },
+        ],
+        ..types::of(crate::CAD_GROUPS_EDIT)
     }
 }
 

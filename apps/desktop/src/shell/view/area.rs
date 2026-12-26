@@ -126,9 +126,9 @@ impl App {
                             (None, None) => {
                                 let settings: Vec<String> = self.field_settings().into_iter().map(|s| s.label).collect();
                                 if settings.is_empty() {
-                                    format.input_hint()
+                                    format.input_hint(self.pairs_relative())
                                 } else {
-                                    format!("{} · Tab: {}", format.input_hint(), settings.join(", "))
+                                    format!("{} · Tab: {}", format.input_hint(self.pairs_relative()), settings.join(", "))
                                 }
                             },
                         },
@@ -221,6 +221,7 @@ impl App {
                         // moves (preview.rs, docs/adr/9251).
                         .push(over)
                         // Genel bakış and Büyüteç over the drawing (navigation_cards.rs, docs/adr/0181).
+                        .extend(self.over_drawing())
                         .extend(self.navigation_view())
                         // The rollover card beside the pointer (hover_card.rs).
                         .extend(self.hover_card_view().map(still))
@@ -307,7 +308,7 @@ impl App {
             &camera,
             None,
             marks,
-            (if !self.session.is_running() && !self.session.grip_active() {
+            (if !self.session.takes_text() {
                 self.cad_inspection_preview()
             } else {
                 None
@@ -364,6 +365,9 @@ impl App {
                 .into();
         };
         match panel {
+            Panel::Layers if !self.cad.layer_table.tree => {
+                column![self.layer_search_view(), self.layer_table_view(doc)].into()
+            }
             Panel::Layers => {
                 // The open tree as flat rows, built only as they scroll into view
                 //: a DXF can bring hundreds of layers.

@@ -53,6 +53,10 @@ struct Input {
     pictures: BTreeMap<String, kentos_contracts::DxfPicture>,
     #[serde(default)]
     views: Vec<kentos_contracts::NamedView>,
+    #[serde(default)]
+    groups: Vec<kentos_contracts::ObjectGroup>,
+    #[serde(default)]
+    active_layer: Option<String>,
 }
 
 /// A `DxfWriteInput` read with this module's visitor for the objects. A JSON
@@ -88,6 +92,8 @@ impl<'de> Deserialize<'de> for WriteInput {
             attribute_display: i.attribute_display,
             pictures: i.pictures,
             views: i.views,
+            groups: i.groups,
+            active_layer: i.active_layer,
         }))
     }
 }

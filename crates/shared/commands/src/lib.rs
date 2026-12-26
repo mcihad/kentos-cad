@@ -91,6 +91,8 @@ pub mod cad_flatten;
 pub mod cad_fonts;
 #[path = "core/cad_grade.rs"]
 pub mod cad_grade;
+#[path = "core/cad_groups.rs"]
+pub mod cad_groups;
 #[path = "core/cad_hatch_patterns.rs"]
 pub mod cad_hatch_patterns;
 #[path = "core/cad_hatches.rs"]
@@ -282,6 +284,7 @@ pub use cad_extract::*;
 pub use cad_flatten::*;
 pub use cad_fonts::*;
 pub use cad_grade::*;
+pub use cad_groups::*;
 pub use cad_hatch_patterns::*;
 pub use cad_hatches::*;
 pub use cad_images_clip::*;

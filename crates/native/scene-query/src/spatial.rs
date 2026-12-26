@@ -456,6 +456,11 @@ impl Spatial {
         )
     }
 
+    /// Whether a click at `at` lies on the object's own lines, not only inside it (docs/adr/9506).
+    pub fn on_edge(&self, slot: Slot, at: Vec2, tol: f64) -> bool {
+        self.store.on_edge(f64::from(slot.0), at, tol)
+    }
+
     /// `slots` with those on another level than the active one after the rest, each part in its order.
     fn on_level_first(&self, slots: Vec<Slot>) -> Vec<Slot> {
         if self.elsewhere.is_empty() {

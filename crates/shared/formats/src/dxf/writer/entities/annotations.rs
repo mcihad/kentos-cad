@@ -610,6 +610,7 @@ impl Writer<'_> {
                 forms: self.forms,
                 ties: self.ties,
                 wholes: self.wholes,
+                written: &mut *self.written,
                 pictures: self.pictures,
                 attached: &mut *self.attached,
                 dictionary: None,

@@ -4,7 +4,6 @@
 
 use std::collections::BTreeMap;
 
-use iced::keyboard::Modifiers;
 use kentos_commands::{
     DimensionEntity, Entity, EntityBase, HatchEntity, HatchPattern, HatchPatternType, LineEntity,
     TextEntity, Vec2 as Wire,
@@ -236,7 +235,13 @@ fn value(app: &App, section: &str, label: &str) -> String {
             let unit = r.unit.map(|u| format!(" {u}")).unwrap_or_default();
             format!("{}{unit}", r.value)
         })
-        .unwrap_or_else(|| panic!("{section} / {label}"))
+        .unwrap_or_else(|| {
+            let shown: Vec<_> = rows(app)
+                .into_iter()
+                .map(|(title, rows)| (title, rows.into_iter().map(|r| r.label).collect::<Vec<_>>()))
+                .collect();
+            panic!("{section} / {label} in {shown:?}")
+        })
 }
 
 /// Whether any row can be edited.

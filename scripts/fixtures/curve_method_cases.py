@@ -6,7 +6,7 @@
 Writes fixtures/commands/v1/cad.curves.construct.json and fixtures/curve-methods/v1/tools.json (Daire's, Yay's and
 Elips's methods end to end through the tools, clicked and typed: the object each writes or the warning it says;
 crates/native/interaction/tests/all/curve_methods.rs plays them). The checks, their order, codes, paths and messages are
-written here by hand from the ADR; the curves are computed from the methods' definitions (AutoCAD's CIRCLE, ARC
+written here by hand from the ADR; the curves are computed from the methods' definitions (the standard CIRCLE, ARC
 and ELLIPSE as docs/adr/0289 states them), without KentOS code, in 70-digit decimals:
 
 - Daire, 2 nokta: the midpoint, half the distance. 3 nokta: the circumcentre from the two perpendicular bisectors
@@ -920,7 +920,7 @@ def tool_cases():
     out.append(tool_case("Daire: şeridin Merkez, çap yöntemi", "circle", [T("MÇ"), C(1, 1), T("10")],
                          r_circle((1, 1), 5)))
     out.append(tool_case("Daire: 2N, tıklanan iki uç", "circle", [T("2N"), C(0, 0), C(6, 8)], r_circle((3, 4), 5)))
-    out.append(tool_case("Daire: 2N, yazılan iki uç", "circle", [T("2N"), T(f"{E0},{N0}"), T(f"{E0 + 6},{N0 + 8}")],
+    out.append(tool_case("Daire: 2N, yazılan iki uç", "circle", [T("2N"), T(f"{E0},{N0}"), T(f"#{E0 + 6},{N0 + 8}")],
                          r_circle((3, 4), 5)))
     c, r = circumcentre((1, 2), (7, 3), (4, 9))
     out.append(tool_case("Daire: 3N, genel üç nokta", "circle", [T("3N"), C(1, 2), C(7, 3), C(4, 9)], r_circle(c, r)))

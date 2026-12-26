@@ -1055,7 +1055,7 @@ fn frame(app: &mut App) {
 }
 
 #[test]
-fn an_ncz_goes_in_with_its_smart_objects_drawn_as_symbols_and_zoning_signs() {
+fn an_ncz_goes_in_with_its_smart_objects_drawn_as_symbols() {
     let mut app = app_with_drawing();
     app.picker = Picker::File(fixture("ncz/07-akilli-nesneler.ncz"));
     let before = count(&app);
@@ -1071,8 +1071,8 @@ fn an_ncz_goes_in_with_its_smart_objects_drawn_as_symbols_and_zoning_signs() {
     let model = &app.document.as_ref().expect("open").model;
     assert_eq!(
         model.len() - before,
-        16,
-        "seven zoning signs (docs/adr/9379; TAKS/KAKS one sign, 9399), the roads' widths and the function's name as plan signs (docs/adr/9384), the note drawn, an unknown class a point"
+        41,
+        "ten symbols drawn, an unknown class a point"
     );
     let group = model
         .layers()
@@ -1091,25 +1091,21 @@ fn an_ncz_goes_in_with_its_smart_objects_drawn_as_symbols_and_zoning_signs() {
             "SM_FONKADI"
         ]
     );
-    // A settlement is a zoning sign: the system library's building order sign, its values the zoning profile's fields.
+    // The settlement symbol's circle carries its values.
     let layer = &group.children[0].id;
-    let sign = model
+    let circle = model
         .by_layer(layer)
-        .find(|e| matches!(e, Entity::Point(_)))
-        .expect("a sign");
-    assert_eq!(
-        sign.base().symbol.as_deref(),
-        Some("mpyy.uip.yapi-duzeni.kat-adedi")
-    );
-    let attrs = &sign.base().attrs;
+        .find(|e| matches!(e, Entity::Circle(_)))
+        .expect("a circle");
+    let attrs = &circle.base().attrs;
     assert_eq!(
         attrs.get("Akıllı nesne").map(String::as_str),
         Some("Yerleşim")
     );
-    assert_eq!(attrs.get("Nizam").map(String::as_str), Some("A"));
-    assert_eq!(attrs.get("OnCekme").map(String::as_str), Some("5"));
+    assert_eq!(attrs.get("Nizam").map(String::as_str), Some("AYRIK"));
+    assert_eq!(attrs.get("Ön bahçe").map(String::as_str), Some("5"));
     assert!(
-        app.log.lines().any(|l| l.text.contains("16 nesne")),
+        app.log.lines().any(|l| l.text.contains("41 nesne")),
         "{}",
         last_said(&app)
     );

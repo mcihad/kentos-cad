@@ -35,6 +35,9 @@ pub enum LayerTarget {
         plot: Option<bool>,
         /// `Some(true)`: the file's layer is frozen (docs/adr/0311 §1).
         frozen: Option<bool>,
+        /// Frozen in new viewports, and its description (docs/adr/9507 §7).
+        viewport_frozen: Option<bool>,
+        description: Option<String>,
     },
 }
 
@@ -86,6 +89,8 @@ pub struct Styles {
     pub attribute_display: Option<kentos_commands::AttributeDisplay>,
     /// The file's table styles (a DXF's TABLESTYLE objects, docs/adr/1128 §4), the tables naming them by their ids.
     pub table: Vec<kentos_commands::TableStyleDef>,
+    /// The file's groups (docs/adr/9508 §5), their members the stand-in ids of the objects' places.
+    pub groups: Vec<kentos_commands::ObjectGroup>,
 }
 
 /// The styles ready to go in (docs/adr/0183 §7):
@@ -107,6 +112,7 @@ struct ImportedStyles {
     /// The file's table styles the project takes (docs/adr/1128 §4), and the file's id → the project's.
     table: Vec<kentos_commands::TableStyleDef>,
     table_ids: HashMap<String, Option<String>>,
+    groups: Vec<kentos_commands::ObjectGroup>,
 }
 
 /// Two style names the same, case aside (the tables' rule).
@@ -116,7 +122,10 @@ fn same_name(a: &str, b: &str) -> bool {
 
 impl ImportedStyles {
     fn new(settings: &ProjectSettings, styles: Styles) -> Self {
-        let mut out = Self::default();
+        let mut out = Self {
+            groups: styles.groups,
+            ..Self::default()
+        };
         for mut s in styles.text {
             let read = s.id.clone();
             let id = match settings
@@ -590,6 +599,8 @@ fn make_layers(
             fields,
             plot,
             frozen,
+            viewport_frozen,
+            description,
         } = t
         else {
             continue;
@@ -601,6 +612,8 @@ fn make_layers(
             .map(|(_, id)| id.clone());
         let new = NewLayer {
             frozen: *frozen,
+            viewport_frozen: *viewport_frozen,
+            description: description.clone(),
             id,
             name: name.clone(),
             kind: LayerNodeType::Layer,
@@ -700,9 +713,16 @@ fn apply_inner(
         let placed: Vec<(usize, Slot)> =
             places.iter().copied().zip(slots.iter().copied()).collect();
         tie_placeholders(doc, &placed);
+        add_groups(
+            doc,
+            &placed,
+            std::mem::take(&mut styles.groups),
+            &plan.label,
+        );
         doc.with_import_metadata(&plan.label, |doc| {
             added_styles = styles.add(doc);
-            if let Some(sheets) = sheets {
+            if let Some(mut sheets) = sheets {
+                crate::cad_layouts::place_layers(doc, &mut sheets, &prepared.targets);
                 doc.set_sheets(Some(sheets))?;
             }
             Ok::<_, String>(())
@@ -814,6 +834,44 @@ fn tie_placeholders(doc: &mut Document, placed: &[(usize, Slot)]) {
             })
             .map(Box::new);
         doc.update(slot, Entity::Hatch(next));
+    }
+}
+
+/// The file's groups of the objects taken in, in the import's step (docs/adr/9508 §5): each with those of its objects
+/// the import added, under its name while the drawing has none of that name, else as one without a name.
+fn add_groups(
+    doc: &mut Document,
+    placed: &[(usize, Slot)],
+    read: Vec<kentos_commands::ObjectGroup>,
+    label: &str,
+) {
+    use kentos_commands::groups::{next_unnamed_group, same_group_name};
+    use kentos_commands::{EntityId, import_placeholder_index};
+    if read.is_empty() {
+        return;
+    }
+    let ids: HashMap<usize, String> = placed
+        .iter()
+        .filter_map(|(i, s)| doc.uid(*s).map(|u| (*i, u.to_string())))
+        .collect();
+    let mut groups = doc.groups().to_vec();
+    for mut g in read {
+        g.members = g
+            .members
+            .iter()
+            .filter_map(|m| import_placeholder_index(&EntityId::parse(m)?))
+            .filter_map(|i| ids.get(&(i as usize)).cloned())
+            .collect();
+        if g.members.is_empty() {
+            continue;
+        }
+        if groups.iter().any(|o| same_group_name(&o.name, &g.name)) {
+            g.name = next_unnamed_group(&groups);
+        }
+        groups.push(g);
+    }
+    if kentos_commands::groups_problem(&groups).is_none() {
+        doc.set_groups_in_step(groups, label);
     }
 }
 
@@ -967,9 +1025,12 @@ impl Progressive {
                     .zip(self.slots.iter().copied())
                     .collect();
                 tie_placeholders(doc, &placed);
+                let groups = std::mem::take(&mut self.styles.groups);
+                add_groups(doc, &placed, groups, &self.label);
                 let meta = doc.with_import_metadata(&self.label, |doc| {
                     self.added_styles = self.styles.add(doc);
-                    if let Some(sheets) = self.sheets.take() {
+                    if let Some(mut sheets) = self.sheets.take() {
+                        crate::cad_layouts::place_layers(doc, &mut sheets, &self.targets);
                         doc.set_sheets(Some(sheets))?;
                     }
                     Ok::<_, String>(())
@@ -1270,6 +1331,8 @@ mod tests {
                 (
                     "PARSEL".into(),
                     LayerTarget::New {
+                        viewport_frozen: None,
+                        description: None,
                         frozen: None,
                         plot: None,
                         name: "PARSEL".into(),
@@ -1282,6 +1345,8 @@ mod tests {
                 (
                     "YOL".into(),
                     LayerTarget::New {
+                        viewport_frozen: None,
+                        description: None,
                         frozen: None,
                         plot: None,
                         name: "YOL".into(),
@@ -1401,6 +1466,8 @@ mod tests {
                     (
                         "1".into(),
                         LayerTarget::New {
+                            viewport_frozen: None,
+                            description: None,
                             frozen: None,
                             plot: None,
                             name: "Yeni".into(),
@@ -1755,6 +1822,7 @@ mod tests {
         let styles = Styles {
             cad_source: None,
             layouts: Vec::new(),
+            groups: Vec::new(),
             line_type_scale: None,
             attribute_display: None,
             line_types: types,
@@ -1791,6 +1859,7 @@ mod tests {
         let styles = Styles {
             cad_source: None,
             layouts: Vec::new(),
+            groups: Vec::new(),
             line_type_scale: None,
             attribute_display: None,
             line_types: Vec::new(),

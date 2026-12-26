@@ -17,19 +17,19 @@ fn an_extensions_python_buttons_say_why_by_the_users_python() {
     let python_root = temp("python-ayar");
     let mut app = app(&root);
     app.python_setup.root = Some(python_root.clone());
-    // Without its dependency on another example extension: MEBİS alone runs.
+    // Without its dependency on another example extension: Mahal alone runs.
     install(
         &mut app,
-        "mebis.kek",
-        package("mebis", |m| {
+        "mahal.kek",
+        package("mahal", |m| {
             m["dependencies"]["extensions"] = serde_json::json!([]);
         }),
     );
     let why = |app: &App| -> String {
         let tab = app
             .extension_tabs()
-            .find(|t| t.extension == "tr.ornek.mebis")
-            .expect("MEBİS's tab");
+            .find(|t| t.extension == "tr.ornek.mahal")
+            .expect("Mahal's tab");
         match &tab.panels[0].items[0].action {
             Action::Unavailable(why) => why.clone(),
             other => panic!("{other:?}"),
@@ -584,15 +584,15 @@ fn an_extensions_python_environment_is_previewed_prepared_and_removed() {
     use kentos_python_env::python::{InstallError, Interpreter, Progress};
     use kentos_python_env::uv::UvStatus;
 
-    const MEBIS: &str = "tr.ornek.mebis";
+    const MAHAL: &str = "tr.ornek.mahal";
     let root = temp("ortam");
     let python_root = temp("ortam-python");
     let mut app = app(&root);
     app.python_setup.root = Some(python_root.clone());
     install(
         &mut app,
-        "mebis.kek",
-        package("mebis", |m| {
+        "mahal.kek",
+        package("mahal", |m| {
             m["dependencies"]["extensions"] = serde_json::json!([]);
         }),
     );
@@ -608,16 +608,16 @@ fn an_extensions_python_environment_is_previewed_prepared_and_removed() {
     let why = |app: &App| -> String {
         let tab = app
             .extension_tabs()
-            .find(|t| t.extension == MEBIS)
-            .expect("MEBİS's tab");
+            .find(|t| t.extension == MAHAL)
+            .expect("Mahal's tab");
         match &tab.panels[0].items[0].action {
             Action::Unavailable(why) => why.clone(),
             other => panic!("{other:?}"),
         }
     };
     // Before KentOS's Python: the section says what comes first; nothing looked for.
-    let _ = app.extensions_event(Event::Choose(MEBIS.into()));
-    assert!(!app.extensions.envs.contains_key(MEBIS));
+    let _ = app.extensions_event(Event::Choose(MAHAL.into()));
+    assert!(!app.extensions.envs.contains_key(MAHAL));
     let _ = app.extensions_view();
     // KentOS's Python ready.
     let _ = app.python_edit(PythonEdit::Enable(true));
@@ -643,25 +643,25 @@ fn an_extensions_python_environment_is_previewed_prepared_and_removed() {
     // Looked for when the window opens on it, without a click: only a click looked, and until one the section said
     // "Ortam aranıyor…".
     app.open_extensions();
-    assert_eq!(app.extensions.look_wanted.as_deref(), Some(MEBIS));
+    assert_eq!(app.extensions.look_wanted.as_deref(), Some(MAHAL));
     let _ = app.ext_look_tasks();
     assert_eq!(app.extensions.look_wanted, None);
-    assert_eq!(app.extensions.envs[MEBIS].status, Some(EnvStatus::Looking));
-    app.extensions.envs.remove(MEBIS);
+    assert_eq!(app.extensions.envs[MAHAL].status, Some(EnvStatus::Looking));
+    app.extensions.envs.remove(MAHAL);
     // Looked for when chosen.
-    let _ = app.extensions_event(Event::Choose(MEBIS.into()));
-    assert_eq!(app.extensions.envs[MEBIS].status, Some(EnvStatus::Looking));
-    env(&mut app, EnvEvent::Found(MEBIS.into(), Ok(None)));
-    assert_eq!(app.extensions.envs[MEBIS].status, Some(EnvStatus::Missing));
+    let _ = app.extensions_event(Event::Choose(MAHAL.into()));
+    assert_eq!(app.extensions.envs[MAHAL].status, Some(EnvStatus::Looking));
+    env(&mut app, EnvEvent::Found(MAHAL.into(), Ok(None)));
+    assert_eq!(app.extensions.envs[MAHAL].status, Some(EnvStatus::Missing));
     let _ = app.extensions_view();
     // Its optional feature ticked; previewed from the lock.
     env(
         &mut app,
-        EnvEvent::Extra(MEBIS.into(), "charts".into(), true),
+        EnvEvent::Extra(MAHAL.into(), "charts".into(), true),
     );
-    assert!(app.extensions.envs[MEBIS].extras.contains("charts"));
-    env(&mut app, EnvEvent::Preview(MEBIS.into()));
-    assert_eq!(app.extensions.envs[MEBIS].busy, Some(EnvBusy::Previewing));
+    assert!(app.extensions.envs[MAHAL].extras.contains("charts"));
+    env(&mut app, EnvEvent::Preview(MAHAL.into()));
+    assert_eq!(app.extensions.envs[MAHAL].busy, Some(EnvBusy::Previewing));
     let listed = vec![
         Listed {
             name: "numpy".into(),
@@ -678,18 +678,18 @@ fn an_extensions_python_environment_is_previewed_prepared_and_removed() {
     );
     env(
         &mut app,
-        EnvEvent::Previewed(MEBIS.into(), Ok(listed.clone())),
+        EnvEvent::Previewed(MAHAL.into(), Ok(listed.clone())),
     );
-    assert!(app.extensions.envs[MEBIS].preview.is_some());
+    assert!(app.extensions.envs[MAHAL].preview.is_some());
     let _ = app.extensions_view();
     // Prepared on the press, with a bar; Durdur stops it.
-    env(&mut app, EnvEvent::Prepare(MEBIS.into()));
-    assert_eq!(app.extensions.envs[MEBIS].busy, Some(EnvBusy::Preparing));
-    let stop = app.extensions.envs[MEBIS].stop.clone().expect("preparing");
+    env(&mut app, EnvEvent::Prepare(MAHAL.into()));
+    assert_eq!(app.extensions.envs[MAHAL].busy, Some(EnvBusy::Preparing));
+    let stop = app.extensions.envs[MAHAL].stop.clone().expect("preparing");
     env(
         &mut app,
         EnvEvent::Progressed(
-            MEBIS.into(),
+            MAHAL.into(),
             Progress::Downloading {
                 done: 9_000_000,
                 total: Some(17_000_000),
@@ -697,11 +697,11 @@ fn an_extensions_python_environment_is_previewed_prepared_and_removed() {
         ),
     );
     let _ = app.extensions_view();
-    env(&mut app, EnvEvent::Stop(MEBIS.into()));
+    env(&mut app, EnvEvent::Stop(MAHAL.into()));
     assert!(stop.load(std::sync::atomic::Ordering::Relaxed));
     env(
         &mut app,
-        EnvEvent::Prepared(MEBIS.into(), Err(InstallError::Cancelled)),
+        EnvEvent::Prepared(MAHAL.into(), Err(InstallError::Cancelled)),
     );
     assert!(
         titles(&app)
@@ -713,12 +713,12 @@ fn an_extensions_python_environment_is_previewed_prepared_and_removed() {
         .extensions
         .registry
         .as_ref()
-        .and_then(|r| r.package_dir(MEBIS))
+        .and_then(|r| r.package_dir(MAHAL))
         .unwrap();
     let key = extension::key_for(
         &package,
         "uv.lock",
-        MEBIS,
+        MAHAL,
         "1.0.0",
         &python,
         &["charts".into()],
@@ -740,10 +740,10 @@ fn an_extensions_python_environment_is_previewed_prepared_and_removed() {
         serde_json::to_string(&ready).unwrap(),
     )
     .unwrap();
-    env(&mut app, EnvEvent::Prepare(MEBIS.into()));
+    env(&mut app, EnvEvent::Prepare(MAHAL.into()));
     env(
         &mut app,
-        EnvEvent::Prepared(MEBIS.into(), Ok(Box::new(ready.clone()))),
+        EnvEvent::Prepared(MAHAL.into(), Ok(Box::new(ready.clone()))),
     );
     assert!(
         titles(&app)
@@ -753,31 +753,31 @@ fn an_extensions_python_environment_is_previewed_prepared_and_removed() {
     // Its command now runs (ADIM 19: an_extensions_command_runs_in_its_own_process_through_the_broker).
     let action = app
         .extension_tabs()
-        .find(|t| t.extension == MEBIS)
-        .expect("MEBİS's tab")
+        .find(|t| t.extension == MAHAL)
+        .expect("Mahal's tab")
         .panels[0]
         .items[0]
         .action
         .clone();
     assert!(
-        matches!(action, Action::Python(ref e, ref k, ref l) if e == MEBIS && k == "command" && l == "init-schema"),
+        matches!(action, Action::Python(ref e, ref k, ref l) if e == MAHAL && k == "command" && l == "init-schema"),
         "{action:?}"
     );
     env(
         &mut app,
-        EnvEvent::Found(MEBIS.into(), Ok(Some(Box::new(ready)))),
+        EnvEvent::Found(MAHAL.into(), Ok(Some(Box::new(ready)))),
     );
     assert!(matches!(
-        app.extensions.envs[MEBIS].status,
+        app.extensions.envs[MAHAL].status,
         Some(EnvStatus::Ready(_))
     ));
     let _ = app.extensions_view();
     // A failure is said in the section and by a notice that waits.
-    env(&mut app, EnvEvent::Prepare(MEBIS.into()));
+    env(&mut app, EnvEvent::Prepare(MAHAL.into()));
     env(
         &mut app,
         EnvEvent::Prepared(
-            MEBIS.into(),
+            MAHAL.into(),
             Err(InstallError::Failed {
                 cause: kentos_python_env::python::Cause::Network,
                 said: "dns error".into(),
@@ -790,16 +790,16 @@ fn an_extensions_python_environment_is_previewed_prepared_and_removed() {
             .any(|t| t.ends_with("Python ortamı hazırlanamadı"))
     );
     assert!(
-        app.extensions.envs[MEBIS]
+        app.extensions.envs[MAHAL]
             .note
             .as_deref()
             .is_some_and(|n| n.contains("internete ulaşılamadı"))
     );
     // Removed with the extension.
     assert!(dir.exists());
-    let _ = app.extensions_event(Event::Remove(MEBIS.into()));
+    let _ = app.extensions_event(Event::Remove(MAHAL.into()));
     assert!(!dir.exists(), "its environments go with it");
-    assert!(!app.extensions.envs.contains_key(MEBIS));
+    assert!(!app.extensions.envs.contains_key(MAHAL));
     let _ = std::fs::remove_dir_all(&root);
     let _ = std::fs::remove_dir_all(&python_root);
 }
@@ -1099,15 +1099,15 @@ fn an_extensions_dialog_asks_the_user_and_answers_its_code() {
     use crate::python::host::Said;
     use serde_json::json;
 
-    const MEBIS: &str = "tr.ornek.mebis";
+    const MAHAL: &str = "tr.ornek.mahal";
     let root = temp("pencere");
     let mut app = crate::files_testing::app_with_drawing();
     app.extensions = Extensions::open(&root, false).0;
     app.extensions_changed();
     install(
         &mut app,
-        "mebis.kek",
-        package("mebis", |m| {
+        "mahal.kek",
+        package("mahal", |m| {
             m["dependencies"]["extensions"] = json!([]);
         }),
     );
@@ -1115,7 +1115,7 @@ fn an_extensions_dialog_asks_the_user_and_answers_its_code() {
         .extensions
         .registry
         .as_ref()
-        .and_then(|r| r.package_dir(MEBIS))
+        .and_then(|r| r.package_dir(MAHAL))
         .unwrap();
     // Its "Python" keeps what KentOS writes to it: the replies are read back from there.
     let heard = root.join("duyulan.jsonl");
@@ -1132,19 +1132,19 @@ fn an_extensions_dialog_asks_the_user_and_answers_its_code() {
     let launch = super::runner::Launch::for_test(
         python,
         package,
-        "mebis.logic:init_schema",
+        "mahal.logic:init_schema",
         "Numarala",
         false,
     );
     let _ = app.extensions_event(Event::Launch(
-        MEBIS.into(),
+        MAHAL.into(),
         "command".into(),
         "init-schema".into(),
         Ok(launch),
     ));
-    let generation = app.extensions.runners[MEBIS].generation;
+    let generation = app.extensions.runners[MAHAL].generation;
     let say = |app: &mut App, m: serde_json::Value| {
-        let _ = app.extensions_event(Event::Runner(MEBIS.into(), generation, Said::Message(m)));
+        let _ = app.extensions_event(Event::Runner(MAHAL.into(), generation, Said::Message(m)));
     };
     // The reply to call `id`, once the process has it.
     let reply = |id: u64| -> serde_json::Value {
@@ -1212,7 +1212,7 @@ fn an_extensions_dialog_asks_the_user_and_answers_its_code() {
     if let Some(run) = app
         .extensions
         .runners
-        .get_mut(MEBIS)
+        .get_mut(MAHAL)
         .and_then(|r| r.run.as_mut())
     {
         run.write = true;
@@ -1253,7 +1253,7 @@ fn an_extensions_dialog_asks_the_user_and_answers_its_code() {
                           "body": [{ "type": "checkbox", "id": "evet", "label": "Evet" }]}}),
     );
     assert!(app.extensions.dialog.is_some());
-    let _ = app.extensions_event(Event::StopRun(MEBIS.into()));
+    let _ = app.extensions_event(Event::StopRun(MAHAL.into()));
     assert!(app.extensions.dialog.is_none(), "Durdur closes it");
     assert_eq!(reply(8)["result"], serde_json::Value::Null);
     let _ = std::fs::remove_dir_all(&root);
@@ -1268,15 +1268,15 @@ fn an_extensions_writes_are_one_undo_step_and_the_drawing_waits_for_them() {
     use crate::python::host::Said;
     use serde_json::json;
 
-    const MEBIS: &str = "tr.ornek.mebis";
+    const MAHAL: &str = "tr.ornek.mahal";
     let root = temp("yazan");
     let mut app = crate::files_testing::app_with_drawing();
     app.extensions = Extensions::open(&root, false).0;
     app.extensions_changed();
     install(
         &mut app,
-        "mebis.kek",
-        package("mebis", |m| {
+        "mahal.kek",
+        package("mahal", |m| {
             m["dependencies"]["extensions"] = json!([]);
         }),
     );
@@ -1284,31 +1284,31 @@ fn an_extensions_writes_are_one_undo_step_and_the_drawing_waits_for_them() {
         .extensions
         .registry
         .as_ref()
-        .and_then(|r| r.package_dir(MEBIS))
+        .and_then(|r| r.package_dir(MAHAL))
         .unwrap();
     let launch = super::runner::Launch::for_test(
         "/bin/sh".into(),
         package,
-        "mebis.logic:init_schema",
-        "MEBİS katmanlarını kur",
+        "mahal.logic:init_schema",
+        "Mahal katmanlarını kur",
         true,
     );
     let start = |app: &mut App| {
         let _ = app.extensions_event(Event::Launch(
-            MEBIS.into(),
+            MAHAL.into(),
             "command".into(),
             "init-schema".into(),
             Ok(launch.clone()),
         ));
-        let runner = &app.extensions.runners[MEBIS];
+        let runner = &app.extensions.runners[MAHAL];
         (runner.generation, runner.run.as_ref().expect("running").id)
     };
     let say = |app: &mut App, generation: u64, m: serde_json::Value| {
-        let _ = app.extensions_event(Event::Runner(MEBIS.into(), generation, Said::Message(m)));
+        let _ = app.extensions_event(Event::Runner(MAHAL.into(), generation, Said::Message(m)));
     };
     let add_layer = |app: &mut App, name: &str| {
         app.ext_answer_for_test(
-            MEBIS,
+            MAHAL,
             "run",
             &json!({"command": "cad.layers.edit", "op": "execute",
                     "input": {"operation": "add", "name": name, "geometry": "area"}}),
@@ -1334,7 +1334,7 @@ fn an_extensions_writes_are_one_undo_step_and_the_drawing_waits_for_them() {
     let (generation, run) = start(&mut app);
     assert_eq!(
         app.extension_writing().as_deref(),
-        Some("Mezarlık Bilgi Sistemi (MEBİS): “MEBİS katmanlarını kur”")
+        Some("Mahal Listesi: “Mahal katmanlarını kur”")
     );
     let before = app.log.lines().count();
     assert!(
@@ -1362,12 +1362,12 @@ fn an_extensions_writes_are_one_undo_step_and_the_drawing_waits_for_them() {
         .agent_request(&json!({"method": "summary"}), "Ajan")
         .unwrap_err();
     assert_eq!(busy.0, "busy");
-    assert!(busy.1.contains("MEBİS katmanlarını kur"));
+    assert!(busy.1.contains("Mahal katmanlarını kur"));
     let _ = app.python_run_titled("print(1)".into(), "deneme.py".into());
     assert!(app.python.running.is_none(), "the console waits");
     // Its writes: one undo step named after the command, kept when it ends well.
-    add_layer(&mut app, "mezar_ada").expect("written");
-    add_layer(&mut app, "mezar_yeri").expect("written");
+    add_layer(&mut app, "kat_siniri").expect("written");
+    add_layer(&mut app, "oda").expect("written");
     say(
         &mut app,
         generation,
@@ -1378,47 +1378,47 @@ fn an_extensions_writes_are_one_undo_step_and_the_drawing_waits_for_them() {
         app.while_extension_writes(&Message::CommandSubmitted)
             .is_none()
     );
-    assert!(has_layer(&app, "mezar_ada") && has_layer(&app, "mezar_yeri"));
+    assert!(has_layer(&app, "kat_siniri") && has_layer(&app, "oda"));
     let doc = app.document.as_mut().unwrap();
     assert_eq!(
         doc.model.undo_labels().first().map(String::as_str),
-        Some("MEBİS katmanlarını kur")
+        Some("Mahal katmanlarını kur")
     );
     doc.model.undo();
     assert!(
-        !has_layer(&app, "mezar_ada") && !has_layer(&app, "mezar_yeri"),
+        !has_layer(&app, "kat_siniri") && !has_layer(&app, "oda"),
         "one step took both back"
     );
     // A failure takes back what it wrote.
     let (generation, run) = start(&mut app);
-    add_layer(&mut app, "mezar_ada").expect("written");
+    add_layer(&mut app, "kat_siniri").expect("written");
     say(
         &mut app,
         generation,
         json!({"type": "done", "id": run, "ok": false, "exception": "KeyError", "message": "x", "error": "Traceback …"}),
     );
-    assert!(!has_layer(&app, "mezar_ada"), "taken back");
+    assert!(!has_layer(&app, "kat_siniri"), "taken back");
     // Durdur, answered by the code: taken back.
     let (generation, run) = start(&mut app);
-    add_layer(&mut app, "mezar_ada").expect("written");
-    let _ = app.extensions_event(Event::StopRun(MEBIS.into()));
+    add_layer(&mut app, "kat_siniri").expect("written");
+    let _ = app.extensions_event(Event::StopRun(MAHAL.into()));
     say(
         &mut app,
         generation,
         json!({"type": "done", "id": run, "ok": false, "stopped": true}),
     );
-    assert!(!has_layer(&app, "mezar_ada"), "taken back");
+    assert!(!has_layer(&app, "kat_siniri"), "taken back");
     assert!(titles(&app).iter().any(|t| t.ends_with("durduruldu")));
     // An ability this KentOS lacks: said calmly, logged as a warning; what it wrote taken back.
     let (generation, run) = start(&mut app);
-    add_layer(&mut app, "mezar_ada").expect("written");
+    add_layer(&mut app, "kat_siniri").expect("written");
     say(
         &mut app,
         generation,
         json!({"type": "done", "id": run, "ok": false, "unavailable": true,
                "message": "Katman şeması kurulumu (schema.json) bu KentOS sürümünde yok."}),
     );
-    assert!(!has_layer(&app, "mezar_ada"), "taken back");
+    assert!(!has_layer(&app, "kat_siniri"), "taken back");
     assert!(
         titles(&app)
             .iter()
@@ -1431,7 +1431,7 @@ fn an_extensions_writes_are_one_undo_step_and_the_drawing_waits_for_them() {
         .registry
         .as_ref()
         .unwrap()
-        .log_of(MEBIS)
+        .log_of(MAHAL)
         .iter()
         .rev()
         .find(|r| r.code == "run_unavailable")
@@ -1442,7 +1442,7 @@ fn an_extensions_writes_are_one_undo_step_and_the_drawing_waits_for_them() {
     let (_generation, _run) = start(&mut app);
     let before = app.extensions.run_counter;
     let _ = app.extensions_event(Event::Launch(
-        MEBIS.into(),
+        MAHAL.into(),
         "command".into(),
         "init-schema".into(),
         Ok(launch.clone()),

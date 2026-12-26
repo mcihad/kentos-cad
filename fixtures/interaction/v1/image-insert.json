@@ -20,7 +20,8 @@
     { "run": "tool.imageInsert", "expect": { "tool": "imageInsert", "points": 0 } },
     { "click": [24, 8] },
     { "click": [32, 14], "note": "Genişlik 10 m, doğrultusu dönüştür; yükseklik 7,5 m (geri alınanın yuvası iki platformda başka olabilir: en yeni nesne).", "expect": { "tool": "select", "entities": 3, "log": "success", "newest": { "kind": "image", "points": [[24, 8], [32, 14], [27.5, 20], [19.5, 14]] } } },
-    { "click": [0, 0], "note": "Resmin içi: seçilmez.", "expect": { "tool": "select", "selected": [] } },
+    { "click": [0, 0], "note": "Resmin içi: seçilmez; pencerenin ilk köşesi olur.", "expect": { "tool": "select", "selected": [] } },
+    { "key": "Esc", "note": "Esc pencereyi bırakır." },
     { "click": [0, -15], "note": "Resmin kenarı seçer.", "expect": { "selected": [1] } },
     { "key": "Esc", "expect": { "selected": [] } }
   ]

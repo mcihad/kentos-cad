@@ -370,7 +370,7 @@ fn a_new_alignment_keeps_each_text_where_it_is() {
     let (a, b) = two_texts(&mut app);
     select(&mut app, &[a, b]);
     for label in ["Hiza", "Genişlik çarpanı", "Zemin"] {
-        assert_eq!(value(&app, "Yazı", label), "Çeşitli");
+        assert_eq!(value(&app, "Metin", label), "*DEĞİŞİK*");
     }
     let before = [
         text_box(&app, &text_of(&app, a)),
@@ -394,7 +394,7 @@ fn a_new_alignment_keeps_each_text_where_it_is() {
     );
     assert_eq!([text_box(&app, &ta), text_box(&app, &tb)], before);
     assert_ne!(ta.p, pa);
-    assert_eq!(value(&app, "Yazı", "Hiza"), "Sağ üst");
+    assert_eq!(value(&app, "Metin", "Hiza"), "Sağ üst");
     assert_eq!(undo_label(&mut app).as_deref(), Some("Değiştir"));
     let (ta, tb) = (text_of(&app, a), text_of(&app, b));
     assert_eq!(
@@ -526,7 +526,7 @@ fn a_leaders_rows_write_its_note_height_turn_arrowhead_and_mask() {
     assert_eq!(value(&app, "Geometri", "Uzunluk"), "5.000 m");
     select(&mut app, &[a, b]);
     for label in ["Not", "Ok", "Zemin"] {
-        assert_eq!(value(&app, "Kılavuz", label), "Çeşitli");
+        assert_eq!(value(&app, "Kılavuz", label), "*DEĞİŞİK*");
     }
     assert_eq!(value(&app, "Kılavuz", "Yükseklik"), "2.000 m");
     let (sa, sb) = (Slot(a), Slot(b));
@@ -567,7 +567,7 @@ fn a_leaders_rows_write_its_note_height_turn_arrowhead_and_mask() {
         Event::Commit(Field::LeaderArrowSize(vec![sa]), "1".to_owned()),
     );
     assert_eq!(leader_of(&app, a).arrow_size, None);
-    assert_eq!(value(&app, "Kılavuz", "Ok boyu"), "Çeşitli");
+    assert_eq!(value(&app, "Kılavuz", "Ok boyu"), "*DEĞİŞİK*");
     // Zemin on: b has it already, a alone is written.
     event(&mut app, Event::LeaderMask(vec![sa, sb], true));
     assert_eq!(
@@ -684,8 +684,8 @@ fn a_dimensions_rows_write_its_mask_axis_and_elevations() {
         })),
     );
     select(&mut app, &[ox, oy]);
-    assert_eq!(value(&app, "Ölçü", "Zemin"), "Çeşitli");
-    assert_eq!(value(&app, "Ölçü", "Koordinat"), "Çeşitli");
+    assert_eq!(value(&app, "Ölçü", "Zemin"), "*DEĞİŞİK*");
+    assert_eq!(value(&app, "Ölçü", "Koordinat"), "*DEĞİŞİK*");
     let revision = |app: &App| app.document.as_ref().map_or(0, |d| d.model.revision());
     event(
         &mut app,
@@ -729,7 +729,7 @@ fn a_dimensions_rows_write_its_mask_axis_and_elevations() {
     );
     select(&mut app, &[s1, s2]);
     assert_eq!(value(&app, "Ölçü", "Birinci kot"), "100.000 m");
-    assert_eq!(value(&app, "Ölçü", "İkinci kot"), "Çeşitli");
+    assert_eq!(value(&app, "Ölçü", "İkinci kot"), "*DEĞİŞİK*");
     event(
         &mut app,
         Event::Commit(
@@ -829,7 +829,10 @@ fn a_dimensions_line_rows_write_its_colours_weights_and_types() {
         ]
         .map(|l| value(app, "Ölçü", l))
     };
-    assert_eq!(shown(&app), ["Kırmızı", "Çeşitli", "Çeşitli", "Çeşitli"]);
+    assert_eq!(
+        shown(&app),
+        ["Kırmızı", "*DEĞİŞİK*", "*DEĞİŞİK*", "*DEĞİŞİK*"]
+    );
     select(&mut app, &[d2]);
     assert_eq!(value(&app, "Geometri", "Değer rengi"), "#123456");
     assert_eq!(value(&app, "Geometri", "Çizgi tipi"), "Sürekli");
@@ -958,7 +961,7 @@ fn several_objects_share_their_attributes_and_take_one_value() {
     assert_eq!(value(&app, "Ortak öznitelikler", "Tür"), "Duvar");
     assert_eq!(
         value(&app, "Ortak öznitelikler", "Kat"),
-        "Çeşitli (2/3 nesnede)"
+        "*DEĞİŞİK* (2/3 nesnede)"
     );
     event(
         &mut app,
@@ -1016,7 +1019,7 @@ fn several_architectural_objects_take_one_level() {
     let w = add(&mut app, wall);
     let c = add(&mut app, column);
     select(&mut app, &[w, c]);
-    assert_eq!(value(&app, "Ortak özellikler", "Kat"), "Çeşitli");
+    assert_eq!(value(&app, "Genel", "Kat"), "*DEĞİŞİK*");
     event(
         &mut app,
         Event::Levels(vec![Slot(w), Slot(c)], "kat-1".into()),
@@ -1024,7 +1027,7 @@ fn several_architectural_objects_take_one_level() {
     for slot in [w, c] {
         assert_eq!(entity(&app, slot).own_level(), Some("kat-1"));
     }
-    assert_eq!(value(&app, "Ortak özellikler", "Kat"), "1. kat");
+    assert_eq!(value(&app, "Genel", "Kat"), "1. kat");
     assert_eq!(undo_label(&mut app).as_deref(), Some("Kat ver"));
     assert_eq!(entity(&app, w).own_level(), Some("zemin"));
     assert_eq!(entity(&app, c).own_level(), None);
@@ -1043,7 +1046,7 @@ fn several_architectural_objects_take_one_level() {
         }),
     );
     select(&mut app, &[w, c, line]);
-    assert!(!has_row(&app, "Ortak özellikler", "Kat"));
+    assert!(!has_row(&app, "Genel", "Kat"));
 }
 
 /// The panel of a selection of 100 000 objects with attributes is built within a frame's budget (docs/adr/0286).

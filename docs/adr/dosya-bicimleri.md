@@ -136,6 +136,9 @@ Kaynak: DXF başvurusunun nesne, sözlük ve öznitelik (ATTRIB, ATTDEF: 70, 280
   sözlüğünün tam olması gerekir. Değilse dosya yalnız okunur, Farklı kaydet istenir. Kayıtta fark dosyaya giremezse dosya
   bütün yazılır, neden raporda söylenir, önceki dosya `<ad>.bak`'tır.
 - Kapalı çoklu çizgi, bloktaki de, tek kapalı nesne olarak açılır; sınaması bütün örnek dosyalarda koşar.
+- Gruplar da kayıt kayıt girer: yapılan grup dosyanın ACAD_GROUP sözlüğüne eklenir (yoksa sözlük kurulur), üyesi, adı ya da
+  açıklaması değişenin yalnız o parçası değişir, dağıtılanın kaydı ve üyelerindeki bağı kalkar. Değişmeyen grup ve grubun
+  KentOS'un okumadığı üyeleri olduğu gibi kalır.
 - Ölçüm: `scripts/cad/kept.py` (`crates/native/headless/examples/kept.rs`) depodaki 215 DWG ve DXF'i açıp kaydeder, kayıtları
   tür tür karşılaştırır, DXF'i ezdxf'in denetiminden geçirir; `--against` önceki ölçümle dosya dosya karşılaştırır.
   İçine yazılabilen 39 dosyanın (5 DWG, 34 DXF) 10.739 kaydından düzenlemesiz kayıtta 10.700'ü olduğu gibi kalır; kalan 39'u
@@ -197,6 +200,9 @@ Kaynak: DXF başvurusunun nesne, sözlük ve öznitelik (ATTRIB, ATTDEF: 70, 280
   yazılamaz.
 - Sonuna kadar okunan DWG açılır: çözülemeyen kayıt ret değil, rapor satırıdır. Dosya sınırı 256 MiB, köprünün sınırı
   1 GiB'dir; DWG olmayan dosya ne olduğuyla söylenir. (8053)
+- Sahibin `acadrust` deposu asıl projeyle güncel tutulur: `scripts/dev/acadrust_sync.sh` geliştirme oturumunda saatte en
+  çok bir kez bakar ve depoyu yalnız ileri alır; sahibin kendi commit'i varsa dokunmaz, söyler. `Cargo.lock` kendiliğinden
+  ilerlemez: codec'in yeni sürümü ayrı bir commit'te, aynı dosyalarda önce ve sonra ölçülerek ve sınanarak alınır. (9512)
 - REGION'ın her düzlemsel yüzü delikleriyle alan, WIPEOUT maske olur. (9227; görüntü 9503)
 - Okunmayan DGN çizgi stilleri, onları kullanan nesne sayısıyla raporlanır. (9229)
 - Okunmayan nesneler atılınca nesne dizini küçültülür; köprü metni hızlanır, içeriği aynı kalır. (9215)
@@ -218,14 +224,9 @@ Kaynak: DXF başvurusunun nesne, sözlük ve öznitelik (ATTRIB, ATTDEF: 70, 280
 - Bir planın NCZ'si ile aynı planın DXF'i katman katman karşılaştırıldı: ortak nesneler aynıdır, NCZ'nin akıllı nesneleri
   DXF'te yoktur. (9216)
 - Numarası yalnız etiketinde olan parsele numara yazısı konur; aynı numara parselin içinde yazılıysa konmaz. (9217)
-- Sembol noktası yönetmelik lejantının işaretiyle gelir; noktaya verilen alan sembolü alanın kendi noktasına çizilir.
-  (9218)
-- Bindirme katmanının alanı ve çizgisi lejant sembolünü alır; bindirme alanı %60 saydamdır, saydamlık nesnenin kendi
-  sembolünde uygulanır. (9219)
-- Yerleşim ve yapılaşma akıllı nesneleri imar işareti olur; yol ve fonksiyon adı nesneleri de işarettir. (9379, 9384)
-- İmar işaretinin değerleri nesnenin özniteliğidir: yol genişliği, plan notu ve fonksiyon adı ayrı işaret türleridir.
-  (9378, 9383)
-- TAKS ve KAKS tek işarette birleşir (“TAKS/KAKS”). (9399)
+- Sembol noktası kodunu `Sembol` özniteliğinde taşıyan noktadır; akıllı nesneler (yerleşim, yapılaşma, yol, not, fonksiyon
+  adı) daire, çizgi ve yazı olarak çizilir, değerleri ilk nesnenin öznitelikleridir. Plan gösterimlerinin işaretleri
+  kaldırıldı (sahibin kararı, 26 Aralık 2026). (9511; yerine geçtiği: 9218, 9219, 9378, 9379, 9383, 9384, 9399)
 
 ## Paket
 

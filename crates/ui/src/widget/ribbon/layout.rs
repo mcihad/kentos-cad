@@ -17,7 +17,7 @@ use crate::widget::dropdown::{Dropdown, Reaction};
 use crate::widget::key_tip::{KeyTip, Place, key_tip};
 use crate::widget::{Tip, tip};
 
-/// The header of a group's seldom used tools in its corner's panel and its folded panel (G30-44, G30-45).
+/// The header of a group's seldom used tools in its folded panel (G30-45).
 pub const MORE_TOOLS: &str = "Diğer araçlar";
 /// The header of the commands last run, first in a long menu (G30-45).
 pub const RECENT: &str = "Son kullanılanlar";
@@ -54,7 +54,7 @@ pub struct Group<'a, Message> {
     steady: bool,
     labels: bool,
     more: Option<Rc<dyn Fn() -> Menu<Message> + 'a>>,
-    /// The group's commands last run: first in a long corner or folded panel (usage review G30-45).
+    /// The group's commands last run: first in a long folded panel (usage review G30-45).
     recent: Option<Rc<dyn Fn() -> Menu<Message> + 'a>>,
     /// How many commands are under the corner (its tip says so); none: not said.
     more_count: Option<usize>,
@@ -365,9 +365,8 @@ impl<'a, Message: Clone + 'a> Group<'a, Message> {
     }
 
     /// Başlık satırı: ortada ad; sağ köşede, grubun seyrek araçları ya da
-    /// ayarı varsa, onları açan ⌄ (kullanım incelemesi G30-44, G30-49): grubun
-    /// görünür komutları, seyrek araçları ve ayarı tek panelde. Ad her grupta
-    /// ortadadır, köşe düğmesi olsun olmasın.
+    /// ayarı varsa, onları açan “Diğer ▾”: şeritte görünen araçlar orada
+    /// yinelenmez. Ad her grupta ortadadır, köşe düğmesi olsun olmasın.
     fn foot(&self) -> Element<'a, Message> {
         let title = text(self.title.clone())
             .font(typography::ui())
@@ -411,8 +410,7 @@ impl<'a, Message: Clone + 'a> Group<'a, Message> {
                 super::flashed(
                     tip(
                         button,
-                        Tip::new(format!("{}: {said}", self.title))
-                            .body("Grubun bütün araçları tek panelde."),
+                        Tip::new(format!("{}: {said}", self.title)),
                         tooltip::Position::Bottom,
                     ),
                     self.flash_more,
@@ -433,9 +431,21 @@ impl<'a, Message: Clone + 'a> Group<'a, Message> {
         .into()
     }
 
-    /// The corner's panel: the group's own commands under its name, its seldom used ones under Diğer araçlar, then its
-    /// settings (G30-44, G30-49): one panel, no menu inside a menu.
+    /// The corner's panel: the seldom used tools under their own sections, then the group's settings. What the ribbon
+    /// shows beside it is not said again (docs/adr/9513).
     fn corner_menu(&self) -> Rc<dyn Fn() -> Menu<Message> + 'a> {
+        let more = self.more.clone();
+        let launcher = self.launcher.clone();
+        let glyph = self.launcher_icon.unwrap_or(Icon::Maximize);
+        Rc::new(move || {
+            let menu = more.as_ref().map_or_else(Menu::new, |more| more());
+            with_launcher(menu, more.is_some(), launcher.as_ref(), glyph)
+        })
+    }
+
+    /// The panel of the group folded into one button: all of its tools, for none is on the ribbon then, the seldom used
+    /// ones after them, and its settings (G30-45): one panel, no menu inside a menu.
+    fn whole_menu(&self) -> Rc<dyn Fn() -> Menu<Message> + 'a> {
         let folded = self.folded_menu();
         let launcher = self.launcher.clone();
         let glyph = self.launcher_icon.unwrap_or(Icon::Maximize);
@@ -451,21 +461,14 @@ impl<'a, Message: Clone + 'a> Group<'a, Message> {
                     .append(menu),
                 _ => menu,
             };
-            match &launcher {
-                Some((message, name)) => menu
-                    .separator()
-                    .item(name.clone(), message.clone())
-                    .icon(glyph),
-                None => menu,
-            }
+            with_launcher(menu, true, launcher.as_ref(), glyph)
         })
     }
 
     /// Adını taşıyan tek düğme; tıklayınca panelin araçları menüde açılır.
     fn folded(&self) -> Element<'a, Message> {
         let width = self.folded_width();
-        // The same panel as the corner's: the group's tools, its seldom used ones and its settings (G30-45).
-        let menu = self.corner_menu();
+        let menu = self.whole_menu();
         let face = container(
             column![
                 icon(self.icon)
@@ -548,6 +551,21 @@ impl<'a, Message: Clone + 'a> Group<'a, Message> {
             }
             Content::Fixed(_) => Rc::new(Menu::new),
         }
+    }
+}
+
+/// The group's settings last in its panel, under a line when something stands before them.
+fn with_launcher<Message: Clone>(
+    menu: Menu<Message>,
+    after: bool,
+    launcher: Option<&(Message, String)>,
+    glyph: Icon,
+) -> Menu<Message> {
+    match launcher {
+        Some((message, name)) => if after { menu.separator() } else { menu }
+            .item(name.clone(), message.clone())
+            .icon(glyph),
+        None => menu,
     }
 }
 

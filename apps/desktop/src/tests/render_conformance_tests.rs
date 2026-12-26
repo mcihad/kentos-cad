@@ -118,6 +118,9 @@ fn an_edit_with_cad_s_tools_shows_at_once_as_a_fresh_app_draws_it() {
                 // Yazı asks for the text in the field over the drawing where it starts (text_field.rs).
                 run(app, "tool.text");
                 click(app, [1.0, 2.5]);
+                // The height and the angle shown are kept.
+                run(app, "tool.confirm");
+                run(app, "tool.confirm");
                 let _ = app.update(Message::Cad(crate::cad::Event::TextField(TextField::Input("Salon".into()))));
                 let _ = app.update(Message::Cad(crate::cad::Event::TextField(TextField::Keep)));
             },

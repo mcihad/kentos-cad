@@ -1117,15 +1117,12 @@ node_at(LOOKED, "Dış başvuru: Plan", "Mimari", "Duvar")["style"] = st("#FF000
 node_at(LOOKED, "Dış başvuru: Plan", "Mimari", "Kapı")["visible"] = False
 node_at(LOOKED, "Dış başvuru: Plan", "Yazı")["locked"] = True
 RESET_BACK = with_ids(copy.deepcopy(ATTACHED))
-STYLE_UNDONE = copy.deepcopy(RESET_BACK)
-node_at(STYLE_UNDONE, "Dış başvuru: Plan", "Mimari", "Duvar")["style"] = st("#FF0000", 0.7)
-add(edit_cases, "katmanları kaynağa döndür: rengi, görünürlüğü ve kilidi kaynağınki olur; rengi tek adımda geri alınır", [
+add(edit_cases, "katmanları kaynağa döndür: rengi, görünürlüğü ve kilidi kaynağınki olur; tek adımda geri alınır", [
     {"op": "execute", "input": {"operation": {"kind": "resetLayers", "name": "Plan"}},
      "result": done(edited("Plan", block=SETUP_IDS[PLAN_ID], reset=["Duvar", "Kapı", "Yazı"])),
      "expect": {"layers": RESET_BACK["layers"], "canUndo": True}},
-    {"op": "undo", "returns": "Katmanları kaynağa döndür: Plan", "expect": {"layers": STYLE_UNDONE["layers"]}},
-], setup=LOOKED, note="Görünürlük, kilit, dondurma ve yazdırma katman ağacının kendi bayraklarıdır, geri alma adımı "
-                      "değildir (ADR 0248 §2); renk, çizgi tipi ve kalınlık adımdır.")
+    {"op": "undo", "returns": "Katmanları kaynağa döndür: Plan", "expect": {"layers": LOOKED["layers"]}},
+], setup=LOOKED, note="Görünürlük, kilit, dondurma ve yazdırma da renk, çizgi tipi ve kalınlık gibi geri alınır (ADR 9507).")
 add(edit_cases, "katmanları kaynağa döndür: plan söyler, yazmaz", [
     {"op": "plan", "input": {"operation": {"kind": "resetLayers", "name": "Plan"}},
      "result": done(edited("Plan", block=SETUP_IDS[PLAN_ID], reset=["Duvar", "Kapı", "Yazı"])),

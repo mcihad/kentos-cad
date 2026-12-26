@@ -6,6 +6,8 @@ use crate::dialogs::DialogWindow;
 
 pub(crate) static ALL: &[&dyn DialogWindow] = &[
     &crate::flatten_window::WINDOW,
+    &crate::plot_window::WINDOW,
+    &crate::quick_select::WINDOW,
     &crate::open_report_window::WINDOW,
     &crate::exchange_check_window::WINDOW,
     &crate::drawing_standard::WINDOW,
@@ -15,6 +17,7 @@ pub(crate) static ALL: &[&dyn DialogWindow] = &[
     &crate::views::WINDOW,
     &crate::layer_purge::WINDOW,
     &crate::layer_list::WINDOW,
+    &crate::layer_walk::WINDOW,
     &crate::sheet_set::WINDOW,
     &crate::find_replace::WINDOW,
     &crate::attribute_edit::WINDOW,

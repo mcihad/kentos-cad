@@ -1,0 +1,43 @@
+{
+ "layers": [
+  "A-WALL",
+  "A-DOOR",
+  "A-NOTE",
+  "A-GRID",
+  "A-FURN"
+ ],
+ "viewports": [
+  {
+   "A-FURN": {
+    "frozen": true
+   },
+   "A-NOTE": {
+    "frozen": true
+   }
+  },
+  {
+   "A-WALL": {
+    "color": "aci:8"
+   },
+   "A-DOOR": {
+    "color": "#1E90FF",
+    "lineWeight": 500
+   },
+   "A-GRID": {
+    "linePattern": "DASHDOT"
+   },
+   "A-FURN": {
+    "transparency": 60
+   }
+  },
+  {
+   "A-WALL": {
+    "frozen": true,
+    "color": "aci:3",
+    "lineWeight": 130,
+    "transparency": 30
+   }
+  },
+  {}
+ ]
+}

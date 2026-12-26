@@ -141,7 +141,7 @@ pub fn levels_in_use(
             (true, 0) => continue,
             (false, 0) => (
                 format!("{} anıyor", listed(&objects)),
-                "Önce bu nesnelere başka kat verin (seçip Öznitelikler › Kat) ya da katı bırakın.",
+                "Önce bu nesnelere başka kat verin (seçip Özellikler › Kat) ya da katı bırakın.",
             ),
             (true, n) => (
                 format!("{n} pafta penceresi gösteriyor"),
@@ -598,9 +598,10 @@ fn follow_pens(
         .nodes()
         .iter()
         .filter_map(|n| {
-            let new = to(n.style.line_weight)?;
+            let new = to(n.style.line_weight).filter(|_| !n.style.default_weight())?;
             let mut style = n.style.clone();
             style.line_weight = new;
+            style.line_weight_default = false;
             Some((n.id.clone(), style))
         })
         .collect();

@@ -39,7 +39,7 @@ fn command(app: &mut App, name: &str, input: Value) {
 /// A point of the run typed: exact, as a click's screen rounding (some 1e-7 m) is not where a leg takes its modules to
 /// the hair (docs/adr/0727 §1).
 fn put(app: &mut App, at: [f64; 2]) {
-    typed(app, &format!("{},{}", E + at[0], N + at[1]));
+    typed(app, &format!("#{},{}", E + at[0], N + at[1]));
 }
 
 /// The kitchen: its walls' inner faces at x 0 and 4.20, y 0 and 3.00, each wall its own (north, west, east, south).

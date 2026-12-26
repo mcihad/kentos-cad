@@ -4,7 +4,7 @@
 //! or undone. A command never reads it: the tool that acts on it gives its
 //! objects to the command explicitly (`cad.entities.delete`).
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use kentos_commands::SubPlace;
 use kentos_domain::Slot;
@@ -46,6 +46,39 @@ pub struct Selection {
     cycle: Option<Cycle>,
     /// A Ctrl click's objects and the sub-object each falls on (docs/adr/0276): the one selected is the chosen one's.
     subs: Vec<(Slot, Option<SubObject>)>,
+    /// The objects selected together (Grupla, docs/adr/9508 §5); none while picking takes objects alone.
+    groups: Groups,
+}
+
+/// The groups picking an object picks: each object's groups, and each group's objects in its order.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Groups {
+    of: HashMap<Slot, Vec<usize>>,
+    members: Vec<Vec<Slot>>,
+}
+
+impl Groups {
+    pub fn new(members: Vec<Vec<Slot>>) -> Self {
+        let mut of: HashMap<Slot, Vec<usize>> = HashMap::new();
+        for (i, group) in members.iter().enumerate() {
+            for slot in group {
+                of.entry(*slot).or_default().push(i);
+            }
+        }
+        Self { of, members }
+    }
+
+    /// `id` and, after it, the other objects of its groups.
+    fn with(&self, id: Slot) -> impl Iterator<Item = Slot> + '_ {
+        std::iter::once(id).chain(
+            self.of
+                .get(&id)
+                .into_iter()
+                .flatten()
+                .flat_map(|g| self.members[*g].iter().copied())
+                .filter(move |s| *s != id),
+        )
+    }
 }
 
 impl Selection {
@@ -76,7 +109,7 @@ impl Selection {
         self.cycle = None;
         self.subs.clear();
         let mut next = Selection::default();
-        next.extend(ids);
+        next.extend(ids.into_iter().flat_map(|id| self.groups.with(id)));
         if next.ids != self.ids {
             // Another order of the same objects is no new selection.
             if !self.ids.is_empty() && next.set != self.set {
@@ -93,7 +126,9 @@ impl Selection {
         self.cycle = None;
         self.subs.clear();
         let before = self.ids.len();
-        self.extend(ids);
+        let groups = std::mem::take(&mut self.groups);
+        self.extend(ids.into_iter().flat_map(|id| groups.with(id)));
+        self.groups = groups;
         if self.ids.len() != before {
             self.version += 1;
         }
@@ -113,12 +148,43 @@ impl Selection {
     pub fn toggle(&mut self, id: Slot) {
         self.cycle = None;
         self.subs.clear();
-        if self.set.remove(&id) {
-            self.ids.retain(|s| *s != id);
+        let groups = std::mem::take(&mut self.groups);
+        if self.set.contains(&id) {
+            let gone: HashSet<Slot> = groups.with(id).collect();
+            self.set.retain(|s| !gone.contains(s));
+            self.ids.retain(|s| !gone.contains(s));
         } else {
-            self.set.insert(id);
-            self.ids.push(id);
+            self.extend(groups.with(id));
         }
+        self.groups = groups;
+        self.version += 1;
+    }
+
+    /// The groups picking follows from now on; what is selected stays.
+    pub fn follow_groups(&mut self, groups: Groups) {
+        self.groups = groups;
+    }
+
+    /// Takes these out of the selection, their groups with them.
+    pub fn remove(&mut self, ids: &[Slot]) {
+        self.cycle = None;
+        self.subs.clear();
+        let before = self.ids.len();
+        for id in ids.iter().flat_map(|id| self.groups.with(*id)) {
+            self.set.remove(&id);
+        }
+        self.ids.retain(|s| self.set.contains(s));
+        if self.ids.len() != before {
+            self.version += 1;
+        }
+    }
+
+    /// Selects exactly these again, a pick given back: the previous selection stays what it was.
+    pub fn put_back(&mut self, ids: Vec<Slot>) {
+        self.cycle = None;
+        self.subs.clear();
+        self.set = ids.iter().copied().collect();
+        self.ids = ids;
         self.version += 1;
     }
 
@@ -161,7 +227,10 @@ impl Selection {
             self.clear();
             return;
         };
+        // A sub-object is one object's, whatever its group.
+        let groups = std::mem::take(&mut self.groups);
         self.set([first]);
+        self.groups = groups;
         self.start_cycle(at, picks.iter().map(|(s, _)| *s).collect());
         self.subs = picks;
         self.version += 1;

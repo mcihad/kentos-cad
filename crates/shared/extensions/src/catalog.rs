@@ -369,7 +369,7 @@ mod tests {
     #[test]
     fn the_index_says_what_the_packages_say_and_round_trips() {
         let packages = vec![
-            ("tr.ornek.mebis-1.0.0.kek".to_owned(), kek("mebis")),
+            ("tr.ornek.mahal-1.0.0.kek".to_owned(), kek("mahal")),
             ("tr.ornek.altlik-1.0.0.kek".to_owned(), kek("ornek-altlik")),
         ];
         let catalog = index(
@@ -384,32 +384,32 @@ mod tests {
                 .iter()
                 .map(|e| e.id.as_str())
                 .collect::<Vec<_>>(),
-            ["tr.ornek.altlik", "tr.ornek.mebis"]
+            ["tr.ornek.altlik", "tr.ornek.mahal"]
         );
-        let mebis = &catalog.packages[1];
+        let mahal = &catalog.packages[1];
         assert!(
-            mebis
+            mahal
                 .changelog
                 .as_deref()
                 .unwrap()
                 .starts_with("# Değişiklikler")
         );
         assert!(
-            mebis
+            mahal
                 .icon
                 .as_deref()
                 .unwrap()
                 .contains("viewBox=\"0 0 20 20\"")
         );
-        assert_eq!(mebis.requested_capabilities.len(), 7);
+        assert_eq!(mahal.requested_capabilities.len(), 7);
         assert_eq!(
-            mebis.digest,
-            "sha256:20641b77229a3c09aa5f8cddbbac0824e0efa6e350d9c8b9843b8a3bbe932b7a"
+            mahal.digest,
+            "sha256:419180dcf954a08c782477c61d961a6e4b4e9ca34077b0aa5fbe2c6451cf932d"
         );
         // The report card's lines (docs/adr/8057 §86): the lock's packages, its own project left out; the altlık has
         // no Python and no examples.
         assert_eq!(
-            mebis.python_packages,
+            mahal.python_packages,
             [
                 "importlib-metadata 10.2.0",
                 "lazy-importer 0.1.0",
@@ -449,8 +449,8 @@ mod tests {
             Catalog::read(&changed.to_json()).unwrap().packages[1].icon,
             None
         );
-        mebis.verify(&packages[0].1, &Limits::default()).unwrap();
-        let p = mebis
+        mahal.verify(&packages[0].1, &Limits::default()).unwrap();
+        let p = mahal
             .verify(&packages[1].1, &Limits::default())
             .unwrap_err();
         assert_eq!(p.code, "catalog_mismatch");

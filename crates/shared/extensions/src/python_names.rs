@@ -195,8 +195,6 @@ pub const SUGGESTED: &[(&str, &str)] = &[
         "bilimsel hesap: interpolasyon, istatistik, en iyileme",
     ),
     ("networkx", "ağ ve çizge analizi: en kısa yol, bağlılık"),
-    ("pyogrio", "coğrafi veri dosyalarını okuma ve yazma"),
-    ("rasterio", "raster okuma ve yazma"),
     ("openpyxl", "XLSX okuma ve yazma"),
     ("python-docx", "Word (.docx) belgesi yazma"),
     ("reportlab", "PDF belgesi yazma"),
@@ -267,7 +265,7 @@ mod tests {
             ("Num_Py", "numpy"),
             ("pandass", "pandas"),
             ("python-dateutils", "python-dateutil"),
-            ("geopandsa", "geopandas"),
+            ("openpyxi", "openpyxl"),
         ] {
             assert_eq!(resembles_known(typed), Some(known), "{typed}");
         }
