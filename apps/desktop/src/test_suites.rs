@@ -359,6 +359,9 @@ mod ribbon_tests;
 #[path = "shell/screens.rs"]
 mod screens;
 #[cfg(test)]
+#[path = "tests/layout_scenes.rs"]
+mod layout_scenes;
+#[cfg(test)]
 #[path = "tests/segment_scenes.rs"]
 mod segment_scenes;
 #[cfg(test)]
