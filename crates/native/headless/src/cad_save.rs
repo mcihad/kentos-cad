@@ -64,6 +64,36 @@ pub struct Made {
     pub base: Option<Arc<FileBase>>,
 }
 
+impl Made {
+    /// Whether the file was written whole though the one before it held more than the drawing.
+    pub fn rewritten(&self) -> bool {
+        self.report.notes.iter().any(|n| n.what == REWRITTEN)
+    }
+
+    /// Keeps the file this one is about to replace: as `<name>.bak`, which the next save writes over, or, where what
+    /// KentOS does not read of it goes, as `<name>.asil.bak`, which no save writes over (docs/adr/9516).
+    pub fn keep_backup(&self, path: &Path) -> std::io::Result<()> {
+        if !path.exists() {
+            return Ok(());
+        }
+        if !self.rewritten() {
+            return keep_as(path, &backup_path(path));
+        }
+        let there = std::fs::read(path)?;
+        for n in 1u32.. {
+            let kept = original_path(path, n);
+            match std::fs::read(&kept) {
+                // A save that failed after its copy was made is tried again.
+                Ok(before) if before == there => return Ok(()),
+                Ok(_) => {}
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => return keep_as(path, &kept),
+                Err(e) => return Err(e),
+            }
+        }
+        Ok(())
+    }
+}
+
 pub(crate) fn unwritable(message: impl Into<String>) -> HeadlessError {
     HeadlessError::new(codes::FILE_UNWRITABLE, message)
 }
@@ -117,7 +147,7 @@ pub fn make_in(
                     what: REWRITTEN.into(),
                     count: 1,
                     reason: format!(
-                        "Dosya baştan yazıldı ({why}); KentOS'un okumadığı nesneler, sözlükler ve ayarlar bu dosyada yok. Önceki dosya yanında .bak olarak duruyor."
+                        "Dosya baştan yazıldı ({why}); KentOS'un okumadığı nesneler, sözlükler ve ayarlar bu dosyada yok. Önceki dosya yanında .asil.bak olarak duruyor; sonraki kayıtlar ona dokunmaz."
                     ),
                     lines: Vec::new(),
                 });
@@ -245,18 +275,24 @@ pub fn backup_path(path: &Path) -> PathBuf {
     PathBuf::from(name)
 }
 
-/// Keeps the file a save is about to replace as `<name>.bak`, whole or not at all; nothing when there is none.
-pub fn keep_backup(path: &Path) -> std::io::Result<()> {
-    if !path.exists() {
-        return Ok(());
+/// Where another program's file is kept when it is written whole: the `n`th such copy beside `path`.
+pub fn original_path(path: &Path, n: u32) -> PathBuf {
+    let mut name = path.as_os_str().to_owned();
+    if n > 1 {
+        name.push(format!(".{n}"));
     }
-    let backup = backup_path(path);
+    name.push(".asil.bak");
+    PathBuf::from(name)
+}
+
+/// Copies the file at `path` to `backup`, whole or not at all.
+fn keep_as(path: &Path, backup: &Path) -> std::io::Result<()> {
     let mut half = backup.as_os_str().to_owned();
     half.push(format!(".{}", kentos_domain::Uuid::now_v7()));
     let half = PathBuf::from(half);
     let done = std::fs::copy(path, &half)
         .and_then(|_| std::fs::File::open(&half)?.sync_all())
-        .and_then(|()| std::fs::rename(&half, &backup));
+        .and_then(|()| std::fs::rename(&half, backup));
     if done.is_err() {
         let _ = std::fs::remove_file(&half);
     }
@@ -294,7 +330,7 @@ pub struct Written {
 pub fn write(doc: &Document, path: &Path, file: CadFile) -> Result<Written, HeadlessError> {
     let kcad = crate::files::encoded(doc, path)?;
     let made = make_in(doc, kcad, file, path.parent(), &mut Quiet)?;
-    keep_backup(path).map_err(|e| {
+    made.keep_backup(path).map_err(|e| {
         unwritable(format!(
             "{} kopyası (.bak) alınamadı: {e}. Dosya olduğu gibi bırakıldı.",
             path.display()

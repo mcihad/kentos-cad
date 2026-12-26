@@ -2,6 +2,7 @@
 //! files, a save without an edit leaves every record as it was, and one with an edit changes only what it changed.
 use super::*;
 use std::path::Path;
+use std::sync::Arc;
 
 use kentos_commands::{DwgVersion, Entity};
 use kentos_domain::{Document, Slot};
@@ -33,7 +34,7 @@ fn files(ending: &str) -> Vec<PathBuf> {
     out
 }
 
-fn text(bytes: &[u8], format: Format) -> Vec<u8> {
+pub(super) fn text(bytes: &[u8], format: Format) -> Vec<u8> {
     match format {
         Format::Dwg => kentos_dwg::bridge(bytes, &mut Quiet)
             .expect("a DWG")
@@ -43,11 +44,11 @@ fn text(bytes: &[u8], format: Format) -> Vec<u8> {
     }
 }
 
-fn open(path: &Path, bytes: &[u8]) -> Option<Opened> {
+pub(super) fn open(path: &Path, bytes: &[u8]) -> Option<Opened> {
     open_in(path, bytes, Format::of(path)?, None, &mut Quiet).ok()
 }
 
-fn save(doc: &Document, path: &Path) -> Result<kentos_headless::cad_save::Made, String> {
+pub(super) fn save(doc: &Document, path: &Path) -> Result<kentos_headless::cad_save::Made, String> {
     let kcad = kentos_kcad::encode(&doc.to_snapshot_v2()).map_err(|e| e.to_string())?;
     let file = CadFile::for_drawing(doc, path).ok_or("a DWG or DXF")?;
     make_in(doc, kcad, file, path.parent(), &mut Quiet).map_err(|e| e.message)
@@ -135,7 +136,7 @@ fn a_dwg_saved_without_an_edit_is_the_file_it_was() {
 
 /// The first line in which two drawings' snapshots differ; none when they are the same. Both as a file keeps them: an
 /// object's number in memory is counted again when it is read.
-fn differs(a: &Document, b: &Document) -> Option<String> {
+pub(super) fn differs(a: &Document, b: &Document) -> Option<String> {
     let kept = |d: &Document| {
         let bytes = kentos_kcad::encode(&d.to_snapshot_v2()).expect("encodes");
         let read = kentos_kcad::decode(&bytes).expect("decodes");
@@ -377,5 +378,68 @@ fn a_foreign_file_is_saved_over_by_its_own_drawing() {
     let refused = s.save(None).expect_err("not the file it stands on");
     assert_eq!(refused.code, "source_overwrite");
     assert_eq!(std::fs::read(&target).expect("the file"), before);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// A file that had to be written whole loses what KentOS does not read of it: the one it replaced stays apart, and the
+/// saves after it do not write over that copy (docs/adr/9516).
+#[test]
+fn the_original_of_a_file_written_whole_outlives_the_next_saves() {
+    use kentos_domain::file_base::FileBase;
+    use kentos_headless::cad_save::{REWRITTEN, backup_path, original_path, write};
+    let dir = scratch("cad-keep-original");
+    let target = dir.join("konut.dwg");
+    std::fs::copy(root().join("fixtures/formats/v1/dwg/mm.dwg"), &target).expect("a copy");
+    let original = std::fs::read(&target).expect("the file");
+    let mut doc = open(&target, &original).expect("opens").document;
+    let was = doc.file_base().expect("stands on its file").clone();
+    // Nothing is known of which record is which object: the difference cannot go into the file.
+    doc.set_file_base(Some(FileBase::new(
+        was.bytes.clone(),
+        was.dwg,
+        was.folder.clone(),
+        &was.document,
+        Default::default(),
+    )));
+    let slot = doc
+        .entities()
+        .next()
+        .map(|e| Slot(e.base().id))
+        .expect("an object");
+    assert_eq!(doc.remove(&[slot]), 1);
+    let file = CadFile::for_drawing(&doc, &target).expect("a DWG");
+
+    let first = write(&doc, &target, file).expect("written whole");
+    assert!(first.report.notes.iter().any(|n| n.what == REWRITTEN));
+    let kept = original_path(&target, 1);
+    assert_eq!(std::fs::read(&kept).expect("the original"), original);
+    assert!(!backup_path(&target).exists());
+    doc.set_file_base(first.base);
+    let own = std::fs::read(&target).expect("the file");
+    for _ in 0..2 {
+        let next = write(&doc, &target, file).expect("saves again");
+        assert!(!next.report.notes.iter().any(|n| n.what == REWRITTEN));
+        doc.set_file_base(next.base);
+    }
+    assert_eq!(std::fs::read(&kept).expect("the original"), original);
+    assert!(backup_path(&target).exists() && !original_path(&target, 2).exists());
+
+    // Another file written whole under the same name has a copy of its own.
+    assert_ne!(own, original);
+    let again = kentos_headless::cad_save::Made {
+        bytes: Arc::new(own.clone()),
+        report: first.report,
+        base: None,
+    };
+    std::fs::write(&target, b"another program's").expect("the file");
+    for _ in 0..2 {
+        again.keep_backup(&target).expect("kept");
+    }
+    assert_eq!(
+        std::fs::read(original_path(&target, 2)).expect("the second"),
+        b"another program's"
+    );
+    assert!(!original_path(&target, 3).exists());
+    assert_eq!(std::fs::read(&kept).expect("the original"), original);
     let _ = std::fs::remove_dir_all(dir);
 }
