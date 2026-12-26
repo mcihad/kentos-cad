@@ -1462,9 +1462,8 @@ add(list_cases, "inceleme: plan aynı cevabı verir", [
 
 def vp_frame(item, name, overrides, left=20000):
     """A map frame whose own `layerOverrides` (ADR 0314 §1) are `overrides`."""
-    kind = {"clipToAtlasFeature": False, "grids": [], "labelBand": 0, "layers": {"type": "all"},
-            "overviewFrame": {"cap": "butt", "color": "#d0021b", "dash": [], "join": "miter", "width": 500},
-            "type": "map", "view": {"center": P(0, 0), "rotation": 0, "scale": 100, "type": "fixed"}}
+    kind = {"grids": [], "labelBand": 0, "layers": {"type": "all"},
+            "type": "viewport", "view": {"center": P(0, 0), "rotation": 0, "scale": 100}}
     if overrides:
         kind["layerOverrides"] = overrides
     return {"bindings": [], "constraints": {"h": "left", "relativeTo": "margins", "v": "top"},

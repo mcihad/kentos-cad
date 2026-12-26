@@ -4,13 +4,12 @@
  "note": "Written by scripts/fixtures/navigation_cases.py from docs/adr/0181, not from either platform's code. Rectangles are [x, y, width, height] in the drawing area's logical pixels; a fit is [cx, cy, k] (k pixels per metre); a frame is [u0, v0, u1, v1] in the overview's content pixels; a picture's rows go top down, `.` clear, a capital the layer's colour (by its place in `layers`) opaque, a small letter the same at 64 of 255.",
  "cards": [
   {
-   "name": "CBS, Genel bakış kapalı, büyüteç sağda, imleç ortada",
+   "name": "Genel bakış kapalı, büyüteç sağda, imleç ortada",
    "area": [
     1112,
     640
    ],
    "header": 24,
-   "cbs": true,
    "overview": false,
    "side": "right",
    "pointer": [
@@ -22,13 +21,13 @@
     "right": {
      "card": [
       882,
-      60,
+      8,
       222,
       246
      ],
      "content": [
       883,
-      85,
+      33,
       220,
       220
      ]
@@ -51,13 +50,12 @@
    "next": "right"
   },
   {
-   "name": "CBS, imleç sağdaki büyütecin yakınında: sola geçer",
+   "name": "İmleç sağdaki büyütecin yakınında: sola geçer",
    "area": [
     1112,
     640
    ],
    "header": 24,
-   "cbs": true,
    "overview": false,
    "side": "right",
    "pointer": [
@@ -69,13 +67,13 @@
     "right": {
      "card": [
       882,
-      60,
+      8,
       222,
       246
      ],
      "content": [
       883,
-      85,
+      33,
       220,
       220
      ]
@@ -98,13 +96,12 @@
    "next": "left"
   },
   {
-   "name": "CBS, solda iken imleç yaklaşınca sağa döner",
+   "name": "Solda iken imleç yaklaşınca sağa döner",
    "area": [
     1112,
     640
    ],
    "header": 24,
-   "cbs": true,
    "overview": false,
    "side": "left",
    "pointer": [
@@ -116,13 +113,13 @@
     "right": {
      "card": [
       882,
-      60,
+      8,
       222,
       246
      ],
      "content": [
       883,
-      85,
+      33,
       220,
       220
      ]
@@ -145,13 +142,12 @@
    "next": "right"
   },
   {
-   "name": "CAD: sağdaki büyüteç kuzey okusuz en üstte",
+   "name": "Genel bakış açık: sağdaki büyüteç en üstte",
    "area": [
     1112,
     640
    ],
    "header": 24,
-   "cbs": false,
    "overview": true,
    "side": "right",
    "pointer": [
@@ -211,7 +207,6 @@
     640
    ],
    "header": 24,
-   "cbs": true,
    "overview": true,
    "side": "left",
    "pointer": [
@@ -236,13 +231,13 @@
     "right": {
      "card": [
       882,
-      60,
+      8,
       222,
       246
      ],
      "content": [
       883,
-      85,
+      33,
       220,
       220
      ]
@@ -271,7 +266,6 @@
     426
    ],
    "header": 24,
-   "cbs": true,
    "overview": true,
    "side": "left",
    "pointer": [
@@ -296,13 +290,13 @@
     "right": {
      "card": [
       558,
-      60,
+      8,
       222,
       246
      ],
      "content": [
       559,
-      85,
+      33,
       220,
       220
      ]
@@ -331,7 +325,6 @@
     300
    ],
    "header": 24,
-   "cbs": false,
    "overview": false,
    "side": "right",
    "pointer": [
@@ -378,7 +371,6 @@
     640
    ],
    "header": 30,
-   "cbs": true,
    "overview": true,
    "side": "right",
    "pointer": [
@@ -403,13 +395,13 @@
     "right": {
      "card": [
       882,
-      60,
+      8,
       222,
       252
      ],
      "content": [
       883,
-      91,
+      39,
       220,
       220
      ]

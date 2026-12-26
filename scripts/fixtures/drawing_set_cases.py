@@ -17,7 +17,7 @@ def rows(book,subset=None,views=False):
   if not views:out.append(row+['']);continue
   items=next((m['items'] for m in book.get('masters',[]) if m['id']==s.get('master')),[])+s['items']
   for it in items:
-   if it.get('hidden') or not it.get('printable',True) or it['kind']['type']!='map' or it['kind'].get('overviewOf'):continue
+   if it.get('hidden') or not it.get('printable',True) or it['kind']['type']!='viewport':continue
    src=it['kind'].get('source',{'type':'drawing'})
    if src['type']=='drawing' and not it['kind']['view'].get('center'):continue
    view=src.get('view',{}).get('name',it['name'])

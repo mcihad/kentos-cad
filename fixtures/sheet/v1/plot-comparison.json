@@ -402,7 +402,7 @@
             }
           },
           {
-            "id": "map-0",
+            "id": "gorunum-0",
             "name": "Renkli",
             "frame": {
               "left": 30000,
@@ -411,9 +411,8 @@
               "height": 200000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 8,
                   "y": 2.5
@@ -602,7 +601,7 @@
             }
           },
           {
-            "id": "map-1",
+            "id": "gorunum-1",
             "name": "Tek renk",
             "frame": {
               "left": 30000,
@@ -611,9 +610,8 @@
               "height": 200000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 8,
                   "y": 2.5
@@ -802,7 +800,7 @@
             }
           },
           {
-            "id": "map-2",
+            "id": "gorunum-2",
             "name": "Gri",
             "frame": {
               "left": 30000,
@@ -811,9 +809,8 @@
               "height": 200000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 8,
                   "y": 2.5

@@ -8,7 +8,7 @@ eklentinin kendi sürecinde ve kendi Python ortamında çalıştırır. Her biri
 - ``hata_ornegi``: hata veren komut; KentOS hatayı, eklentinin günlüğünü ve Python iz kaydını açıkça gösterir.
 - ``taks``: İşlemler aracı; shapely 2.0 ve NumPy ile hesaplar, yeni katman, tablo ve sayı döndürür.
 - ``ada_parsel``: ifade işlevi; etiket metni, stil kuralı, katman süzgeci, İşlemler ve form hesabı çağırır.
-- ``yapi_yerlestir``: harita aracı; manifestteki 10 × 12 m şablonu kullanıcının gösterdiği yere yazar.
+- ``yapi_yerlestir``: çizim aracı; manifestteki 10 × 12 m şablonu kullanıcının gösterdiği yere yazar.
 - ``yapi_no``: denetim kuralı; numarasız yapıları bulur, her birine sıradaki numarayı yazan bir düzeltme önerir.
 - ``parsel_cakisma``: KentOS'un ölçtüğü olgularla denetim (``facts.project``); çakışan ve arası boş parseller.
 - ``katmanlari_kur``: katman şeması; schema.json'daki grubu, katmanları, değer listesini ve ilişkiyi tek adımda kurar.
@@ -406,8 +406,8 @@ def ada_parsel(ada, parsel) -> str | None:
     return f"{a}/{p}" if a and p else None
 
 
-@ext.map_tool("yapi-yerlestir")
-def yapi_yerlestir(ctx: ext.MapToolContext, sekil: ext.Shape) -> ext.CommandResult:
+@ext.drawing_tool("yapi-yerlestir")
+def yapi_yerlestir(ctx: ext.DrawingToolContext, sekil: ext.Shape) -> ext.CommandResult:
     """Kullanıcının gösterdiği yere 10 × 12 m bir yapı yazar (manifestteki şablon). Her yerleştirme tek geri alma
     adımıdır; araç Esc'e kadar sürer."""
     return ctx.add_feature("yapi", sekil, {"kaynak": "Vitrin", "kat": "2"})

@@ -2,8 +2,8 @@
 """The chords of arcs, circles and bulged edges (docs/adr/sayisal-geometri.md; geometry-core's `ops::derive`), written
 without KentOS code: how many, and how far from the arc.
 
-    uv run --no-project --with mpmath python3 scripts/fixtures/cad_gis_derivation_cases.py           # writes the file
-    uv run --no-project --with mpmath python3 scripts/fixtures/cad_gis_derivation_cases.py --check   # compares
+    uv run --no-project --with mpmath python3 scripts/fixtures/chord_cases.py           # writes the file
+    uv run --no-project --with mpmath python3 scripts/fixtures/chord_cases.py --check   # compares
 
 An arc of radius r and sweep θ is cut into n chords of one angle, the least n whose sagitta 2·r·sin²(θ/(4n)) is within
 the tolerance and whose angle is at most a quarter turn; a chord's sagitta is the farthest it comes from the arc. Here n
@@ -24,7 +24,7 @@ import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 
 
 mp.dps = 50
 ROOT = Path(__file__).resolve().parents[2]
-DIR = ROOT / "fixtures/gis-derivation/v1"
+DIR = ROOT / "fixtures/chords/v1"
 CHORDS = DIR / "chords.json"
 TOL = 1e-4
 
@@ -119,8 +119,8 @@ def chords():
         path_row("yaylı kapalı halka", [(0.0, 0.0), (20.0, 0.0), (20.0, 20.0)], [0.2, 0, 0], True, 1e-4),
         path_row("kapanış kenarı yaylı", [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)], [0, 0, 0, 0.5], True, 1e-4),
     ]
-    return {"format": "kentos.gis-derivation-chords", "version": 1,
-            "note": "ADR 0530 §2. Zinciri sayısı ve sapma mpmath ile 50 basamakta (scripts/fixtures/cad_gis_derivation_cases.py), "
+    return {"format": "kentos.chords-chords", "version": 1,
+            "note": "ADR 0530 §2. Zinciri sayısı ve sapma mpmath ile 50 basamakta (scripts/fixtures/chord_cases.py), "
                     "KentOS kodu olmadan.",
             "arcs": arcs, "bulges": bulges, "paths": paths}
 

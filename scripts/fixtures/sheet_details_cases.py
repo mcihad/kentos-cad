@@ -5,11 +5,11 @@ code.
 The rules (ADR 1090 §2):
 - A detail's viewport on the paper is its extent times paper/model in µm, rounded to the nearest µm (half away from
   zero): w = round((east₂ − east₁) · (1e6 · paper / model)).
-- The details go into the template's first fixed map frame (sys:cad-teknik: 370 × 208 mm at 30, 20 mm; read from its
+- The details go into the template's first viewport (sys:cad-teknik: 370 × 208 mm at 30, 20 mm; read from its
   file), in their order: a cell is max(w, 40 mm) wide and h + 6.5 mm deep (1.5 mm to the title, the title 5 mm); a row
   holds cells while they fit its width with 10 mm between; a sheet holds rows while they fit its height with 10 mm
   between; a detail that does not fit an empty region is refused (detail_does_not_fit).
-- One sheet per filled region, id detay-1, detay-2 … (skipping taken ones), its items detay-N-item-i; the template's map
+- One sheet per filled region, id detay-1, detay-2 … (skipping taken ones), its items detay-N-item-i; the template's viewport
   gives way; each detail adds its viewport detay-N-detay-k (k its place in the input from 1) and its title
   detay-N-detay-k-baslik. Numbers from `first` (D-501): the last digits count on keeping their width, numbers taken are
   skipped. The name “<number> <title>”, with “ (i/n)” when the set has n > 1 sheets; drawing information the number,
@@ -71,7 +71,7 @@ def drawing():
 def template():
     t = json.loads((ROOT / "crates/shared/sheet/templates/cad-teknik.json").read_text())
     items = t["sheet"]["items"]
-    at = next(i for i, it in enumerate(items) if it["kind"]["type"] == "map" and it["kind"]["view"]["type"] == "fixed")
+    at = next(i for i, it in enumerate(items) if it["kind"]["type"] == "viewport")
     f = items[at]["frame"]
     pad = items[at].get("padding", 0)
     region = (f["left"] + pad, f["top"] + pad, f["width"] - 2 * pad, f["height"] - 2 * pad)
@@ -223,20 +223,20 @@ def run(book, inp):
             sid = f"detay-{k}"
         taken.add(sid)
         name = f"{number} {title} ({s + 1}/{count})" if count > 1 else f"{number} {title}"
-        maps, own = [], 0
+        viewports, own = [], 0
         for i, ((on, frame), (d, _)) in enumerate(zip(placed, details)):
             if on != s:
                 continue
             own += 1
             r = d["ratio"]
             item = f"{sid}-detay-{i + 1}"
-            maps.append({"item": item, "name": d["name"], "scale": r["model"] / r["paper"]})
+            viewports.append({"item": item, "name": d["name"], "scale": r["model"] / r["paper"]})
             out_details.append({"name": d["name"], "sheet": sid, "item": item, "title": f"{item}-baslik",
                                 "frame": frame, "denominator": r["model"] / r["paper"]})
         made.append({"sheet": sid, "number": number, "name": name})
         new.append({"drawingInfo": {"number": number, "title": title, "revision": "", "status": "",
                                     "subset": SUBSET},
-                    "height": ph, "id": sid, "items": items - 1 + 2 * own, "maps": maps, "name": name, "width": pw})
+                    "height": ph, "id": sid, "items": items - 1 + 2 * own, "viewports": viewports, "name": name, "width": pw})
     after_book = book + new
     # The details in the input's order (the sheets' order is the input's too).
     return ({"status": "completed",
@@ -335,7 +335,7 @@ def document():
     return {"format": "kentos.command-cases", "version": 1, "command": COMMAND, "commandVersion": 1,
             "title": "Detay paftaları: aynı modelin kesin oranlı detayları, yerleşim, set paftaları, tablo parçaları, retler",
             "note": "ADR 1090. Beklenenler scripts/fixtures/sheet_details_cases.py'nin ADR'den yazılmış kurallarından, "
-                    "KentOS kodu olmadan; şablonun sayfası, öğeleri ve haritası kendi dosyasından okunur.",
+                    "KentOS kodu olmadan; şablonun sayfası, öğeleri ve penceresi kendi dosyasından okunur.",
             "setup": drawing(), "cases": cases()}
 
 

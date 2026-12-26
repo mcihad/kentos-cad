@@ -1,7 +1,7 @@
 {
- "format": "kentos.gis-derivation-chords",
+ "format": "kentos.chords-chords",
  "version": 1,
- "note": "ADR 0530 §2. Zinciri sayısı ve sapma mpmath ile 50 basamakta (scripts/fixtures/cad_gis_derivation_cases.py), KentOS kodu olmadan.",
+ "note": "ADR 0530 §2. Zinciri sayısı ve sapma mpmath ile 50 basamakta (scripts/fixtures/chord_cases.py), KentOS kodu olmadan.",
  "arcs": [
   {
    "name": "daire r=0.01 tolerans=1e-06",

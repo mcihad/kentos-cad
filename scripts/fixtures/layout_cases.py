@@ -34,8 +34,6 @@ DEFAULTS = {
     'bottomHeight': 190,
     'bottomTab': 'history',
     'dockTab': 'layers',
-    'processingTab': 'tools',
-    'processingFolded': [],
     'ribbonTab': 'home',
     'ribbonCollapsed': False,
     'ribbonQuickAccess': [],
@@ -60,10 +58,8 @@ FIELDS = {
     'bottomExpanded': {'kind': 'boolean'},
     'bottomHeight': {'kind': 'number', 'min': BOTTOM['min']},
     # The desktop's Denetim and Python tabs come back at start too.
-    'bottomTab': {'kind': 'enum', 'values': ['history', 'coords', 'points', 'table', 'statistics', 'chart', 'search', 'address', 'topology', 'serviceInfo', 'messages', 'audit', 'python']},
-    'dockTab': {'kind': 'enum', 'values': ['layers', 'processing', 'blocks', 'templates', 'sources']},
-    'processingTab': {'kind': 'enum', 'values': ['tools', 'history']},
-    'processingFolded': {'kind': 'texts'},
+    'bottomTab': {'kind': 'enum', 'values': ['history', 'coords', 'search', 'messages', 'audit', 'python']},
+    'dockTab': {'kind': 'enum', 'values': ['layers', 'blocks', 'templates']},
     'ribbonTab': {'kind': 'text'},
     'ribbonCollapsed': {'kind': 'boolean'},
     'ribbonQuickAccess': {'kind': 'texts'},
@@ -167,7 +163,7 @@ def start_tab(kept, tabs):
 
 FULL = {
     'theme': 'light', 'rightVisible': False, 'dockWidth': 400, 'layersFraction': 0.35, 'bottomExpanded': True, 'bottomHeight': 260,
-    'bottomTab': 'messages', 'dockTab': 'processing', 'processingTab': 'history', 'processingFolded': ['points'],
+    'bottomTab': 'messages', 'dockTab': 'blocks',
     'ribbonTab': 'draw', 'ribbonCollapsed': True, 'ribbonQuickAccess': ['view.zoomExtents', 'tool.line'],
     'ribbonSplits': {'circle': 'tool.circle|3N', 'rectangle': 'tool.regularPolygon|'},
     'overview': True, 'magnifier': True, 'magnifierZoom': 8,
@@ -182,7 +178,7 @@ READS = [
     ('an empty object', '{}'),
     ('every field kept, none a default', compact(FULL)),
     ('values of the wrong type are not taken', compact({
-        'theme': 'blue', 'rightVisible': 'yes', 'dockWidth': '300', 'bottomTab': 'log', 'ribbonTab': 5, 'processingFolded': 'points',
+        'theme': 'blue', 'rightVisible': 'yes', 'dockWidth': '300', 'bottomTab': 'log', 'ribbonTab': 5,
         'ribbonSplits': ['circle'], 'ribbonQuickAccess': {'0': 'tool.line'}, 'layersFraction': None, 'bottomExpanded': 1,
     })),
     ('sizes out of their limits are brought within them; a tall panel waits for the window', compact({
@@ -191,12 +187,10 @@ READS = [
     ('a size too large, a share too small, a very tall panel', compact({'dockWidth': 900, 'layersFraction': 0.05, 'bottomHeight': 5000})),
     ('a number too large for a double is not finite', '{"dockWidth":1e999,"bottomHeight":-1e999}'),
     ('lists keep their texts, maps their text values', compact({
-        'processingFolded': [{'id': 'x'}, 'points', 3, None, 'tables', True],
         'ribbonQuickAccess': ['tool.line', ['tool.arc']], 'ribbonSplits': {'circle': 'tool.circle|2N', 'rectangle': 5, 'arc': None},
     })),
     ('the Bloklar tab in front is kept (docs/adr/0144)', compact({'dockTab': 'blocks'})),
     ('the Şablonlar tab in front is kept (docs/adr/0176 §4)', compact({'dockTab': 'templates'})),
-    ('the Kaynaklar tab in front is kept (docs/adr/0199 §7)', compact({'dockTab': 'sources'})),
     ('a dock tab the dock does not have is not taken', compact({'dockTab': 'styles'})),
     ('fields the layout does not know are dropped', compact({'theme': 'light', 'oldPanel': True, 'ribbonTabs': ['home']})),
     ('the toolbox of the classic shell is no longer kept: its fields are dropped (docs/adr/0155)', compact({

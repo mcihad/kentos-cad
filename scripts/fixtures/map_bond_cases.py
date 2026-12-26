@@ -74,7 +74,7 @@ def line(id, layer_id, ab):
 
 def setup(constraints=None):
     d = {
-        "format": "kentos.document", "version": 2, "name": "Harita bağı",
+        "format": "kentos.document", "version": 2, "name": "Sınır bağı",
         "settings": {"srid": 0, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "deg",
                      "plotScale": 1000, "workspace": "cad"},
         "origin": {"x": 0.0, "y": 0.0},
@@ -523,7 +523,7 @@ def build():
         "version": 1,
         "command": "cad.shapes.edit",
         "commandVersion": 1,
-        "title": "Paralel kaydır'ın referansı ve Bu uzaklığı koru: harita bağı (ADR 2580)",
+        "title": "Paralel kaydır'ın referansı ve Bu uzaklığı koru: sınır bağı (ADR 2580)",
         "note": "Beklenenler scripts/fixtures/map_bond_cases.py'den: ADR 0191'in Paralel kaydır kuralı ve ADR 2580'in "
                 "bağı kesirlerle, KentOS kodu kullanılmadı; çizimin sayıları mikrometre içinde.",
         "setup": setup(),

@@ -3,12 +3,12 @@
  "version": 1,
  "command": "cad.shapes.edit",
  "commandVersion": 1,
- "title": "Paralel kaydır'ın referansı ve Bu uzaklığı koru: harita bağı (ADR 2580)",
+ "title": "Paralel kaydır'ın referansı ve Bu uzaklığı koru: sınır bağı (ADR 2580)",
  "note": "Beklenenler scripts/fixtures/map_bond_cases.py'den: ADR 0191'in Paralel kaydır kuralı ve ADR 2580'in bağı kesirlerle, KentOS kodu kullanılmadı; çizimin sayıları mikrometre içinde.",
  "setup": {
   "format": "kentos.document",
   "version": 2,
-  "name": "Harita bağı",
+  "name": "Sınır bağı",
   "settings": {
    "srid": 0,
    "lengthDecimals": 3,
@@ -1265,7 +1265,7 @@
    "setup": {
     "format": "kentos.document",
     "version": 2,
-    "name": "Harita bağı",
+    "name": "Sınır bağı",
     "settings": {
      "srid": 0,
      "lengthDecimals": 3,

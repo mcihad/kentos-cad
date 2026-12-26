@@ -95,34 +95,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -171,10 +162,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -197,10 +188,10 @@
         "height": 297.0,
         "id": "kat-plani",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "kat-plani-harita",
-          "name": "Harita",
+          "item": "kat-plani-gorunum",
+          "name": "Görünüm",
           "scale": 50
          }
         ],
@@ -244,34 +235,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -327,34 +309,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "vaziyet-harita",
+           "id": "vaziyet-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 100,
-             "type": "fixed"
+             "scale": 100
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -407,10 +380,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -421,10 +394,10 @@
          "height": 297.0,
          "id": "vaziyet",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "vaziyet-harita",
-           "name": "Harita",
+           "item": "vaziyet-gorunum",
+           "name": "Görünüm",
            "scale": 100
           }
          ],
@@ -441,10 +414,10 @@
         "height": 297.0,
         "id": "kat-plani",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "kat-plani-harita",
-          "name": "Harita",
+          "item": "kat-plani-gorunum",
+          "name": "Görünüm",
           "scale": 50
          }
         ],
@@ -455,10 +428,10 @@
         "height": 297.0,
         "id": "vaziyet",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "vaziyet-harita",
-          "name": "Harita",
+          "item": "vaziyet-gorunum",
+          "name": "Görünüm",
           "scale": 100
          }
         ],
@@ -503,34 +476,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -589,10 +553,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -609,10 +573,10 @@
         "height": 297.0,
         "id": "kat-plani",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "kat-plani-harita",
-          "name": "Harita",
+          "item": "kat-plani-gorunum",
+          "name": "Görünüm",
           "scale": 50
          }
         ],
@@ -656,34 +620,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -732,10 +687,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -787,34 +742,25 @@
              "width": 390000
             },
             "hidden": false,
-            "id": "kat-plani-harita",
+            "id": "kat-plani-gorunum",
             "kind": {
-             "clipToAtlasFeature": false,
              "grids": [],
              "labelBand": 0,
              "layers": {
               "type": "all"
              },
-             "overviewFrame": {
-              "cap": "butt",
-              "color": "#d0021b",
-              "dash": [],
-              "join": "miter",
-              "width": 500
-             },
-             "type": "map",
+             "type": "viewport",
              "view": {
               "center": {
                "x": 2.5,
                "y": 0.0
               },
               "rotation": 0,
-              "scale": 50,
-              "type": "fixed"
+              "scale": 50
              }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 0,
             "printable": true,
@@ -887,34 +833,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -963,10 +900,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -983,10 +920,10 @@
         "height": 297.0,
         "id": "kat-plani",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "kat-plani-harita",
-          "name": "Harita",
+          "item": "kat-plani-gorunum",
+          "name": "Görünüm",
           "scale": 50
          }
         ],
@@ -1030,34 +967,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -1106,10 +1034,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -1164,34 +1092,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -1301,34 +1220,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -1416,34 +1326,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -1532,34 +1433,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -1649,34 +1541,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "vaziyet-harita",
+           "id": "vaziyet-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 100,
-             "type": "fixed"
+             "scale": 100
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -1725,10 +1608,10 @@
          "height": 297.0,
          "id": "vaziyet",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "vaziyet-harita",
-           "name": "Harita",
+           "item": "vaziyet-gorunum",
+           "name": "Görünüm",
            "scale": 100
           }
          ],
@@ -1772,34 +1655,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -1849,10 +1723,10 @@
         "height": 297.0,
         "id": "vaziyet",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "vaziyet-harita",
-          "name": "Harita",
+          "item": "vaziyet-gorunum",
+          "name": "Görünüm",
           "scale": 100
          }
         ],
@@ -1896,34 +1770,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -1972,10 +1837,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -2015,10 +1880,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -2035,10 +1900,10 @@
         "height": 297.0,
         "id": "kat-plani",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "kat-plani-harita",
-          "name": "Harita",
+          "item": "kat-plani-gorunum",
+          "name": "Görünüm",
           "scale": 50
          }
         ],
@@ -2083,34 +1948,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -2166,34 +2022,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "vaziyet-harita",
+           "id": "vaziyet-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 100,
-             "type": "fixed"
+             "scale": 100
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -2246,10 +2093,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -2260,10 +2107,10 @@
          "height": 297.0,
          "id": "vaziyet",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "vaziyet-harita",
-           "name": "Harita",
+           "item": "vaziyet-gorunum",
+           "name": "Görünüm",
            "scale": 100
           }
          ],
@@ -2303,10 +2150,10 @@
          "height": 297.0,
          "id": "vaziyet",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "vaziyet-harita",
-           "name": "Harita",
+           "item": "vaziyet-gorunum",
+           "name": "Görünüm",
            "scale": 100
           }
          ],
@@ -2317,10 +2164,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -2337,10 +2184,10 @@
         "height": 297.0,
         "id": "vaziyet",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "vaziyet-harita",
-          "name": "Harita",
+          "item": "vaziyet-gorunum",
+          "name": "Görünüm",
           "scale": 100
          }
         ],
@@ -2351,10 +2198,10 @@
         "height": 297.0,
         "id": "kat-plani",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "kat-plani-harita",
-          "name": "Harita",
+          "item": "kat-plani-gorunum",
+          "name": "Görünüm",
           "scale": 50
          }
         ],
@@ -2367,7 +2214,7 @@
    ]
   },
   {
-   "name": "Paftaya ikinci harita: sayılır, ölçeğiyle listelenir; tersi onu siler",
+   "name": "Paftaya ikinci pencere: sayılır, ölçeğiyle listelenir; tersi onu siler",
    "steps": [
     {
      "op": "execute",
@@ -2398,34 +2245,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -2474,10 +2312,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -2516,28 +2354,19 @@
           "hidden": false,
           "id": "kat-plani-detay",
           "kind": {
-           "clipToAtlasFeature": false,
            "grids": [],
            "labelBand": 0,
            "layers": {
             "type": "all"
            },
-           "overviewFrame": {
-            "cap": "butt",
-            "color": "#d0021b",
-            "dash": [],
-            "join": "miter",
-            "width": 500
-           },
-           "type": "map",
+           "type": "viewport",
            "view": {
             "center": {
              "x": 2.5,
              "y": 0.0
             },
             "rotation": 0,
-            "scale": 20,
-            "type": "fixed"
+            "scale": 20
            }
           },
           "locked": false,
@@ -2569,10 +2398,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 2,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           },
           {
@@ -2594,10 +2423,10 @@
         "height": 297.0,
         "id": "kat-plani",
         "items": 2,
-        "maps": [
+        "viewports": [
          {
-          "item": "kat-plani-harita",
-          "name": "Harita",
+          "item": "kat-plani-gorunum",
+          "name": "Görünüm",
           "scale": 50
          },
          {
@@ -2615,7 +2444,7 @@
    ]
   },
   {
-   "name": "Haritayı gizle: tersi yeniden gösterir",
+   "name": "Pencereyi gizle: tersi yeniden gösterir",
    "steps": [
     {
      "op": "execute",
@@ -2646,34 +2475,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -2722,10 +2542,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -2744,7 +2564,7 @@
        {
         "op": "hide",
         "ids": [
-         "kat-plani-harita"
+         "kat-plani-gorunum"
         ],
         "value": true
        }
@@ -2756,23 +2576,23 @@
        "inverse": [
         {
          "ids": [
-          "kat-plani-harita"
+          "kat-plani-gorunum"
          ],
          "op": "hide",
          "value": false
         }
        ],
-       "label": "Gizle: Harita",
+       "label": "Gizle: Görünüm",
        "revision": "$current",
        "sheets": [
         {
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -2789,10 +2609,10 @@
         "height": 297.0,
         "id": "kat-plani",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "kat-plani-harita",
-          "name": "Harita",
+          "item": "kat-plani-gorunum",
+          "name": "Görünüm",
           "scale": 50
          }
         ],
@@ -2836,34 +2656,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -2912,10 +2723,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -2956,10 +2767,10 @@
         "height": 297.0,
         "id": "kat-plani",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "kat-plani-harita",
-          "name": "Harita",
+          "item": "kat-plani-gorunum",
+          "name": "Görünüm",
           "scale": 50
          }
         ],
@@ -3004,34 +2815,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -3080,10 +2882,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -3135,34 +2937,25 @@
              "width": 390000
             },
             "hidden": false,
-            "id": "kat-plani-harita",
+            "id": "kat-plani-gorunum",
             "kind": {
-             "clipToAtlasFeature": false,
              "grids": [],
              "labelBand": 0,
              "layers": {
               "type": "all"
              },
-             "overviewFrame": {
-              "cap": "butt",
-              "color": "#d0021b",
-              "dash": [],
-              "join": "miter",
-              "width": 500
-             },
-             "type": "map",
+             "type": "viewport",
              "view": {
               "center": {
                "x": 2.5,
                "y": 0.0
               },
               "rotation": 0,
-              "scale": 50,
-              "type": "fixed"
+              "scale": 50
              }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 0,
             "printable": true,
@@ -3206,10 +2999,10 @@
         "height": 297.0,
         "id": "kat-plani",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "kat-plani-harita",
-          "name": "Harita",
+          "item": "kat-plani-gorunum",
+          "name": "Görünüm",
           "scale": 50
          }
         ],
@@ -3289,7 +3082,7 @@
    ]
   },
   {
-   "name": "Haritanın kendi katmanları: katman durumu ve geçersiz kılmalar yazılır; tersi eski hâlini verir (ADR 0314 §1)",
+   "name": "Pencerenin kendi katmanları: katman durumu ve geçersiz kılmalar yazılır; tersi eski hâlini verir (ADR 0314 §1)",
    "steps": [
     {
      "op": "execute",
@@ -3320,34 +3113,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -3396,10 +3180,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -3417,7 +3201,7 @@
       "ops": [
        {
         "op": "setItemProps",
-        "id": "kat-plani-harita",
+        "id": "kat-plani-gorunum",
         "patch": {
          "kind": {
           "layers": {
@@ -3444,7 +3228,7 @@
       "output": {
        "inverse": [
         {
-         "id": "kat-plani-harita",
+         "id": "kat-plani-gorunum",
          "op": "setItemProps",
          "patch": {
           "kind": {
@@ -3456,17 +3240,17 @@
          }
         }
        ],
-       "label": "Değiştir: Harita",
+       "label": "Değiştir: Görünüm",
        "revision": "$current",
        "sheets": [
         {
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -3483,10 +3267,10 @@
         "height": 297.0,
         "id": "kat-plani",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "kat-plani-harita",
-          "name": "Harita",
+          "item": "kat-plani-gorunum",
+          "name": "Görünüm",
           "scale": 50
          }
         ],
@@ -3531,34 +3315,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -3607,10 +3382,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -3628,7 +3403,7 @@
       "ops": [
        {
         "op": "setItemProps",
-        "id": "kat-plani-harita",
+        "id": "kat-plani-gorunum",
         "patch": {
          "kind": {
           "layerOverrides": [
@@ -3656,10 +3431,10 @@
         "height": 297.0,
         "id": "kat-plani",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "kat-plani-harita",
-          "name": "Harita",
+          "item": "kat-plani-gorunum",
+          "name": "Görünüm",
           "scale": 50
          }
         ],
@@ -3673,7 +3448,7 @@
    ]
   },
   {
-   "name": "Bir katman bir haritada bir kez geçersiz kılınır",
+   "name": "Bir katman bir pencerede bir kez geçersiz kılınır",
    "steps": [
     {
      "op": "execute",
@@ -3704,34 +3479,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -3780,10 +3546,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -3801,7 +3567,7 @@
       "ops": [
        {
         "op": "setItemProps",
-        "id": "kat-plani-harita",
+        "id": "kat-plani-gorunum",
         "patch": {
          "kind": {
           "layerOverrides": [
@@ -3833,10 +3599,10 @@
         "height": 297.0,
         "id": "kat-plani",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "kat-plani-harita",
-          "name": "Harita",
+          "item": "kat-plani-gorunum",
+          "name": "Görünüm",
           "scale": 50
          }
         ],
@@ -3881,34 +3647,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -3957,10 +3714,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -3978,7 +3735,7 @@
       "ops": [
        {
         "op": "setItemProps",
-        "id": "kat-plani-harita",
+        "id": "kat-plani-gorunum",
         "patch": {
          "kind": {
           "layerOverrides": [
@@ -4006,10 +3763,10 @@
         "height": 297.0,
         "id": "kat-plani",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "kat-plani-harita",
-          "name": "Harita",
+          "item": "kat-plani-gorunum",
+          "name": "Görünüm",
           "scale": 50
          }
         ],
@@ -4054,34 +3811,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -4130,10 +3878,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -4151,7 +3899,7 @@
       "ops": [
        {
         "op": "setItemProps",
-        "id": "kat-plani-harita",
+        "id": "kat-plani-gorunum",
         "patch": {
          "kind": {
           "layerOverrides": [
@@ -4179,10 +3927,10 @@
         "height": 297.0,
         "id": "kat-plani",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "kat-plani-harita",
-          "name": "Harita",
+          "item": "kat-plani-gorunum",
+          "name": "Görünüm",
           "scale": 50
          }
         ],
@@ -4196,7 +3944,7 @@
    ]
   },
   {
-   "name": "Haritanın katman durumunun adı boş olamaz",
+   "name": "Pencerenin katman durumunun adı boş olamaz",
    "steps": [
     {
      "op": "execute",
@@ -4227,34 +3975,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -4303,10 +4042,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -4324,7 +4063,7 @@
       "ops": [
        {
         "op": "setItemProps",
-        "id": "kat-plani-harita",
+        "id": "kat-plani-gorunum",
         "patch": {
          "kind": {
           "layers": {
@@ -4350,10 +4089,10 @@
         "height": 297.0,
         "id": "kat-plani",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "kat-plani-harita",
-          "name": "Harita",
+          "item": "kat-plani-gorunum",
+          "name": "Görünüm",
           "scale": 50
          }
         ],
@@ -4398,34 +4137,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -4474,10 +4204,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -4516,10 +4246,10 @@
         "height": 297.0,
         "id": "kat-plani",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "kat-plani-harita",
-          "name": "Harita",
+          "item": "kat-plani-gorunum",
+          "name": "Görünüm",
           "scale": 50
          }
         ],
@@ -5807,7 +5537,7 @@
    ]
   },
   {
-   "name": "Haritanın katı: 1. kat; harita o katın ve katsız nesneleri çizer",
+   "name": "Pencerenin katı: 1. kat; pencere o katın ve katsız nesneleri çizer",
    "setup": {
     "format": "kentos.document",
     "version": 1,
@@ -5911,34 +5641,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -5987,10 +5708,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -6008,7 +5729,7 @@
       "ops": [
        {
         "op": "setViewport",
-        "id": "kat-plani-harita",
+        "id": "kat-plani-gorunum",
         "level": {
          "type": "level",
          "id": "kat-1"
@@ -6021,17 +5742,17 @@
       "warnings": [],
       "output": {
        "inverse": "$any",
-       "label": "Görünüm penceresi: kat-plani-harita",
+       "label": "Görünüm penceresi: kat-plani-gorunum",
        "revision": "$current",
        "sheets": [
         {
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50,
            "level": "kat-1"
           }
@@ -6048,10 +5769,10 @@
         "height": 297.0,
         "id": "kat-plani",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "kat-plani-harita",
-          "name": "Harita",
+          "item": "kat-plani-gorunum",
+          "name": "Görünüm",
           "scale": 50,
           "level": "kat-1"
          }
@@ -6068,7 +5789,7 @@
    ]
   },
   {
-   "name": "Haritanın katı ve alt kat soluk",
+   "name": "Pencerenin katı ve alt kat soluk",
    "setup": {
     "format": "kentos.document",
     "version": 1,
@@ -6172,34 +5893,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -6248,10 +5960,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -6269,7 +5981,7 @@
       "ops": [
        {
         "op": "setViewport",
-        "id": "kat-plani-harita",
+        "id": "kat-plani-gorunum",
         "level": {
          "type": "level",
          "id": "kat-1",
@@ -6283,17 +5995,17 @@
       "warnings": [],
       "output": {
        "inverse": "$any",
-       "label": "Görünüm penceresi: kat-plani-harita",
+       "label": "Görünüm penceresi: kat-plani-gorunum",
        "revision": "$current",
        "sheets": [
         {
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50,
            "level": "kat-1",
            "below": true
@@ -6311,10 +6023,10 @@
         "height": 297.0,
         "id": "kat-plani",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "kat-plani-harita",
-          "name": "Harita",
+          "item": "kat-plani-gorunum",
+          "name": "Görünüm",
           "scale": 50,
           "level": "kat-1",
           "below": true
@@ -6332,7 +6044,7 @@
    ]
   },
   {
-   "name": "Bütün katlar: haritanın katı kalkar",
+   "name": "Bütün katlar: pencerenin katı kalkar",
    "setup": {
     "format": "kentos.document",
     "version": 1,
@@ -6436,34 +6148,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -6512,10 +6215,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -6533,7 +6236,7 @@
       "ops": [
        {
         "op": "setViewport",
-        "id": "kat-plani-harita",
+        "id": "kat-plani-gorunum",
         "level": {
          "type": "level",
          "id": "kat-1",
@@ -6547,17 +6250,17 @@
       "warnings": [],
       "output": {
        "inverse": "$any",
-       "label": "Görünüm penceresi: kat-plani-harita",
+       "label": "Görünüm penceresi: kat-plani-gorunum",
        "revision": "$current",
        "sheets": [
         {
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50,
            "level": "kat-1",
            "below": true
@@ -6575,10 +6278,10 @@
         "height": 297.0,
         "id": "kat-plani",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "kat-plani-harita",
-          "name": "Harita",
+          "item": "kat-plani-gorunum",
+          "name": "Görünüm",
           "scale": 50,
           "level": "kat-1",
           "below": true
@@ -6599,7 +6302,7 @@
       "ops": [
        {
         "op": "setViewport",
-        "id": "kat-plani-harita",
+        "id": "kat-plani-gorunum",
         "level": {
          "type": "all"
         }
@@ -6611,17 +6314,17 @@
       "warnings": [],
       "output": {
        "inverse": "$any",
-       "label": "Görünüm penceresi: kat-plani-harita",
+       "label": "Görünüm penceresi: kat-plani-gorunum",
        "revision": "$current",
        "sheets": [
         {
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -6637,10 +6340,10 @@
         "height": 297.0,
         "id": "kat-plani",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "kat-plani-harita",
-          "name": "Harita",
+          "item": "kat-plani-gorunum",
+          "name": "Görünüm",
           "scale": 50
          }
         ],
@@ -6760,34 +6463,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -6836,10 +6530,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -6857,7 +6551,7 @@
       "ops": [
        {
         "op": "setViewport",
-        "id": "kat-plani-harita",
+        "id": "kat-plani-gorunum",
         "level": {
          "type": "level",
          "id": "kat-1",
@@ -6871,17 +6565,17 @@
       "warnings": [],
       "output": {
        "inverse": "$any",
-       "label": "Görünüm penceresi: kat-plani-harita",
+       "label": "Görünüm penceresi: kat-plani-gorunum",
        "revision": "$current",
        "sheets": [
         {
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50,
            "level": "kat-1",
            "below": true
@@ -6899,10 +6593,10 @@
         "height": 297.0,
         "id": "kat-plani",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "kat-plani-harita",
-          "name": "Harita",
+          "item": "kat-plani-gorunum",
+          "name": "Görünüm",
           "scale": 50,
           "level": "kat-1",
           "below": true
@@ -6923,7 +6617,7 @@
       "ops": [
        {
         "op": "setViewport",
-        "id": "kat-plani-harita",
+        "id": "kat-plani-gorunum",
         "level": {
          "type": "level",
          "id": "zemin"
@@ -6936,17 +6630,17 @@
       "warnings": [],
       "output": {
        "inverse": "$any",
-       "label": "Görünüm penceresi: kat-plani-harita",
+       "label": "Görünüm penceresi: kat-plani-gorunum",
        "revision": "$current",
        "sheets": [
         {
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50,
            "level": "zemin"
           }
@@ -6963,10 +6657,10 @@
         "height": 297.0,
         "id": "kat-plani",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "kat-plani-harita",
-          "name": "Harita",
+          "item": "kat-plani-gorunum",
+          "name": "Görünüm",
           "scale": 50,
           "level": "zemin"
          }
@@ -7087,34 +6781,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -7163,10 +6848,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -7184,7 +6869,7 @@
       "ops": [
        {
         "op": "setViewport",
-        "id": "kat-plani-harita",
+        "id": "kat-plani-gorunum",
         "level": {
          "type": "level",
          "id": "kat-9"
@@ -7206,10 +6891,10 @@
         "height": 297.0,
         "id": "kat-plani",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "kat-plani-harita",
-          "name": "Harita",
+          "item": "kat-plani-gorunum",
+          "name": "Görünüm",
           "scale": 50
          }
         ],
@@ -7327,34 +7012,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -7403,10 +7079,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -7424,7 +7100,7 @@
       "ops": [
        {
         "op": "setViewport",
-        "id": "kat-plani-harita",
+        "id": "kat-plani-gorunum",
         "level": {
          "type": "level",
          "id": " "
@@ -7446,10 +7122,10 @@
         "height": 297.0,
         "id": "kat-plani",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "kat-plani-harita",
-          "name": "Harita",
+          "item": "kat-plani-gorunum",
+          "name": "Görünüm",
           "scale": 50
          }
         ],
@@ -7567,34 +7243,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -7643,10 +7310,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -7664,7 +7331,7 @@
       "ops": [
        {
         "op": "setViewport",
-        "id": "kat-plani-harita",
+        "id": "kat-plani-gorunum",
         "level": {
          "type": "level",
          "id": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
@@ -7686,10 +7353,10 @@
         "height": 297.0,
         "id": "kat-plani",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "kat-plani-harita",
-          "name": "Harita",
+          "item": "kat-plani-gorunum",
+          "name": "Görünüm",
           "scale": 50
          }
         ],
@@ -7807,34 +7474,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -7883,10 +7541,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -7909,7 +7567,7 @@
        },
        {
         "op": "setViewport",
-        "id": "kat-plani-harita",
+        "id": "kat-plani-gorunum",
         "level": {
          "type": "level",
          "id": "yok"
@@ -7931,10 +7589,10 @@
         "height": 297.0,
         "id": "kat-plani",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "kat-plani-harita",
-          "name": "Harita",
+          "item": "kat-plani-gorunum",
+          "name": "Görünüm",
           "scale": 50
          }
         ],
@@ -8052,34 +7710,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -8128,10 +7777,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -8149,7 +7798,7 @@
       "ops": [
        {
         "op": "setItemProps",
-        "id": "kat-plani-harita",
+        "id": "kat-plani-gorunum",
         "patch": {
          "kind": {
           "level": {
@@ -8166,17 +7815,17 @@
       "warnings": [],
       "output": {
        "inverse": "$any",
-       "label": "Değiştir: Harita",
+       "label": "Değiştir: Görünüm",
        "revision": "$current",
        "sheets": [
         {
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50,
            "level": "kat-1",
            "below": true
@@ -8194,10 +7843,10 @@
         "height": 297.0,
         "id": "kat-plani",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "kat-plani-harita",
-          "name": "Harita",
+          "item": "kat-plani-gorunum",
+          "name": "Görünüm",
           "scale": 50,
           "level": "kat-1",
           "below": true
@@ -8213,7 +7862,7 @@
    ]
   },
   {
-   "name": "Katsız projede haritaya kat verilemez",
+   "name": "Katsız projede pencereye kat verilemez",
    "steps": [
     {
      "op": "execute",
@@ -8244,34 +7893,25 @@
             "width": 390000
            },
            "hidden": false,
-           "id": "kat-plani-harita",
+           "id": "kat-plani-gorunum",
            "kind": {
-            "clipToAtlasFeature": false,
             "grids": [],
             "labelBand": 0,
             "layers": {
              "type": "all"
             },
-            "overviewFrame": {
-             "cap": "butt",
-             "color": "#d0021b",
-             "dash": [],
-             "join": "miter",
-             "width": 500
-            },
-            "type": "map",
+            "type": "viewport",
             "view": {
              "center": {
               "x": 2.5,
               "y": 0.0
              },
              "rotation": 0,
-             "scale": 50,
-             "type": "fixed"
+             "scale": 50
             }
            },
            "locked": false,
-           "name": "Harita",
+           "name": "Görünüm",
            "opacity": 100,
            "padding": 0,
            "printable": true,
@@ -8320,10 +7960,10 @@
          "height": 297.0,
          "id": "kat-plani",
          "items": 1,
-         "maps": [
+         "viewports": [
           {
-           "item": "kat-plani-harita",
-           "name": "Harita",
+           "item": "kat-plani-gorunum",
+           "name": "Görünüm",
            "scale": 50
           }
          ],
@@ -8341,7 +7981,7 @@
       "ops": [
        {
         "op": "setViewport",
-        "id": "kat-plani-harita",
+        "id": "kat-plani-gorunum",
         "level": {
          "type": "level",
          "id": "kat-1"
@@ -8363,10 +8003,10 @@
         "height": 297.0,
         "id": "kat-plani",
         "items": 1,
-        "maps": [
+        "viewports": [
          {
-          "item": "kat-plani-harita",
-          "name": "Harita",
+          "item": "kat-plani-gorunum",
+          "name": "Görünüm",
           "scale": 50
          }
         ],

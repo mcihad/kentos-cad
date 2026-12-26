@@ -328,7 +328,7 @@
             }
           },
           {
-            "id": "map-0",
+            "id": "viewport-0",
             "name": "5 m çizgi ve birleşim",
             "frame": {
               "left": 30000,
@@ -337,9 +337,8 @@
               "height": 100000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 2.5,
                   "y": 1.25
@@ -611,7 +610,7 @@
             }
           },
           {
-            "id": "map-1",
+            "id": "viewport-1",
             "name": "5 m çizgi ve birleşim",
             "frame": {
               "left": 30000,
@@ -620,9 +619,8 @@
               "height": 100000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 2.5,
                   "y": 1.25
@@ -894,7 +892,7 @@
             }
           },
           {
-            "id": "map-2",
+            "id": "viewport-2",
             "name": "5 m çizgi ve birleşim",
             "frame": {
               "left": 30000,
@@ -903,9 +901,8 @@
               "height": 100000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 2.5,
                   "y": 1.25
@@ -1177,7 +1174,7 @@
             }
           },
           {
-            "id": "map-3",
+            "id": "viewport-3",
             "name": "5 m çizgi ve birleşim",
             "frame": {
               "left": 30000,
@@ -1186,9 +1183,8 @@
               "height": 100000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 2.5,
                   "y": 1.25
@@ -1460,7 +1456,7 @@
             }
           },
           {
-            "id": "map-4",
+            "id": "viewport-4",
             "name": "5 m çizgi ve birleşim",
             "frame": {
               "left": 30000,
@@ -1469,9 +1465,8 @@
               "height": 100000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 2.5,
                   "y": 1.25
@@ -1743,7 +1738,7 @@
             }
           },
           {
-            "id": "map-5",
+            "id": "viewport-5",
             "name": "5 m çizgi ve birleşim",
             "frame": {
               "left": 30000,
@@ -1752,9 +1747,8 @@
               "height": 100000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 2.5,
                   "y": 1.25
@@ -2026,7 +2020,7 @@
             }
           },
           {
-            "id": "map-6",
+            "id": "viewport-6",
             "name": "5 m çizgi ve birleşim",
             "frame": {
               "left": 30000,
@@ -2035,9 +2029,8 @@
               "height": 100000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 2.5,
                   "y": 1.25
@@ -2309,7 +2302,7 @@
             }
           },
           {
-            "id": "map-7",
+            "id": "viewport-7",
             "name": "5 m çizgi ve birleşim",
             "frame": {
               "left": 30000,
@@ -2318,9 +2311,8 @@
               "height": 100000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 2.5,
                   "y": 1.25
@@ -2592,7 +2584,7 @@
             }
           },
           {
-            "id": "map-8",
+            "id": "viewport-8",
             "name": "5 m çizgi ve birleşim",
             "frame": {
               "left": 30000,
@@ -2601,9 +2593,8 @@
               "height": 100000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 2.5,
                   "y": 1.25
@@ -2875,7 +2866,7 @@
             }
           },
           {
-            "id": "map-9",
+            "id": "viewport-9",
             "name": "5 m çizgi ve birleşim",
             "frame": {
               "left": 30000,
@@ -2884,9 +2875,8 @@
               "height": 100000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 2.5,
                   "y": 1.25
@@ -3158,7 +3148,7 @@
             }
           },
           {
-            "id": "map-10",
+            "id": "viewport-10",
             "name": "5 m çizgi ve birleşim",
             "frame": {
               "left": 30000,
@@ -3167,9 +3157,8 @@
               "height": 100000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 2.5,
                   "y": 1.25
@@ -3441,7 +3430,7 @@
             }
           },
           {
-            "id": "map-11",
+            "id": "viewport-11",
             "name": "5 m çizgi ve birleşim",
             "frame": {
               "left": 30000,
@@ -3450,9 +3439,8 @@
               "height": 100000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 2.5,
                   "y": 1.25
@@ -3724,7 +3712,7 @@
             }
           },
           {
-            "id": "map-12",
+            "id": "viewport-12",
             "name": "5 m çizgi ve birleşim",
             "frame": {
               "left": 30000,
@@ -3733,9 +3721,8 @@
               "height": 100000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 2.5,
                   "y": 1.25
@@ -4007,7 +3994,7 @@
             }
           },
           {
-            "id": "map-13",
+            "id": "viewport-13",
             "name": "5 m çizgi ve birleşim",
             "frame": {
               "left": 30000,
@@ -4016,9 +4003,8 @@
               "height": 100000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 2.5,
                   "y": 1.25
@@ -4290,7 +4276,7 @@
             }
           },
           {
-            "id": "map-14",
+            "id": "viewport-14",
             "name": "5 m çizgi ve birleşim",
             "frame": {
               "left": 30000,
@@ -4299,9 +4285,8 @@
               "height": 100000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 2.5,
                   "y": 1.25
@@ -4573,7 +4558,7 @@
             }
           },
           {
-            "id": "map-15",
+            "id": "viewport-15",
             "name": "5 m çizgi ve birleşim",
             "frame": {
               "left": 30000,
@@ -4582,9 +4567,8 @@
               "height": 100000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 2.5,
                   "y": 1.25
@@ -4856,7 +4840,7 @@
             }
           },
           {
-            "id": "map-16",
+            "id": "viewport-16",
             "name": "5 m çizgi ve birleşim",
             "frame": {
               "left": 30000,
@@ -4865,9 +4849,8 @@
               "height": 100000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 2.5,
                   "y": 1.25
@@ -5139,7 +5122,7 @@
             }
           },
           {
-            "id": "map-17",
+            "id": "viewport-17",
             "name": "5 m çizgi ve birleşim",
             "frame": {
               "left": 30000,
@@ -5148,9 +5131,8 @@
               "height": 100000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 2.5,
                   "y": 1.25
@@ -5422,7 +5404,7 @@
             }
           },
           {
-            "id": "map-18",
+            "id": "viewport-18",
             "name": "5 m çizgi ve birleşim",
             "frame": {
               "left": 30000,
@@ -5431,9 +5413,8 @@
               "height": 100000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 2.5,
                   "y": 1.25
@@ -5705,7 +5686,7 @@
             }
           },
           {
-            "id": "map-19",
+            "id": "viewport-19",
             "name": "5 m çizgi ve birleşim",
             "frame": {
               "left": 30000,
@@ -5714,9 +5695,8 @@
               "height": 100000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 2.5,
                   "y": 1.25
@@ -5988,7 +5968,7 @@
             }
           },
           {
-            "id": "map-20",
+            "id": "viewport-20",
             "name": "5 m çizgi ve birleşim",
             "frame": {
               "left": 30000,
@@ -5997,9 +5977,8 @@
               "height": 100000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 2.5,
                   "y": 1.25
@@ -6271,7 +6250,7 @@
             }
           },
           {
-            "id": "map-21",
+            "id": "viewport-21",
             "name": "5 m çizgi ve birleşim",
             "frame": {
               "left": 30000,
@@ -6280,9 +6259,8 @@
               "height": 100000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 2.5,
                   "y": 1.25
@@ -6359,9 +6337,8 @@
               "height": 20000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 1,
                   "y": 0.5
@@ -6418,9 +6395,8 @@
               "height": 20000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 1,
                   "y": 0.5
@@ -6477,9 +6453,8 @@
               "height": 20000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 1,
                   "y": 0.5
@@ -6536,9 +6511,8 @@
               "height": 20000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 1,
                   "y": 0.5
@@ -6595,9 +6569,8 @@
               "height": 20000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 1,
                   "y": 0.5
@@ -6654,9 +6627,8 @@
               "height": 20000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 1,
                   "y": 0.5
@@ -6713,9 +6685,8 @@
               "height": 20000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 1,
                   "y": 0.5
@@ -6772,9 +6743,8 @@
               "height": 20000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 1,
                   "y": 0.5
@@ -6831,9 +6801,8 @@
               "height": 20000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 1,
                   "y": 0.5
@@ -6890,9 +6859,8 @@
               "height": 20000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 1,
                   "y": 0.5
@@ -6949,9 +6917,8 @@
               "height": 20000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 1,
                   "y": 0.5
@@ -7008,9 +6975,8 @@
               "height": 20000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 1,
                   "y": 0.5
@@ -7067,9 +7033,8 @@
               "height": 20000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 1,
                   "y": 0.5
@@ -7126,9 +7091,8 @@
               "height": 20000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 1,
                   "y": 0.5
@@ -7185,9 +7149,8 @@
               "height": 20000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 1,
                   "y": 0.5
@@ -7244,9 +7207,8 @@
               "height": 20000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 1,
                   "y": 0.5
@@ -7303,9 +7265,8 @@
               "height": 20000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 1,
                   "y": 0.5
@@ -7362,9 +7323,8 @@
               "height": 20000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 1,
                   "y": 0.5
@@ -7421,9 +7381,8 @@
               "height": 20000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 1,
                   "y": 0.5
@@ -7480,9 +7439,8 @@
               "height": 20000
             },
             "kind": {
-              "type": "map",
+              "type": "viewport",
               "view": {
-                "type": "fixed",
                 "center": {
                   "x": 1,
                   "y": 0.5

@@ -50,8 +50,8 @@ def stroke(color: str, width: int) -> dict:
 
 
 def sheet(sid: str, name: str, scale: int) -> dict:
-    """An A3 landscape sheet with a map frame at 1:scale, every field as the core keeps it: the item's shared
-    properties at their defaults (constrained to the margins' top left, shown, printable, opaque), the map's (all
+    """An A3 landscape sheet with a viewport at 1:scale, every field as the core keeps it: the item's shared
+    properties at their defaults (constrained to the margins' top left, shown, printable, opaque), the viewport's (all
     layers, no grid, the overview frame's red, no label band), the sheet's (no guide, a 5 mm snap grid off, the
     export's 300 dpi SVG named after the sheet, no variable or variant)."""
     return {
@@ -63,11 +63,11 @@ def sheet(sid: str, name: str, scale: int) -> dict:
             "constraints": {"h": "left", "relativeTo": "margins", "v": "top"},
             "frame": {"height": 230000, "left": 20000, "top": 10000, "width": 390000},
             "hidden": False,
-            "id": f"{sid}-harita",
-            "kind": {"clipToAtlasFeature": False, "grids": [], "labelBand": 0, "layers": {"type": "all"},
-                     "overviewFrame": stroke("#d0021b", 500), "type": "map",
-                     "view": {"center": {"x": 2.5, "y": 0.0}, "rotation": 0, "scale": scale, "type": "fixed"}},
-            "locked": False, "name": "Harita", "opacity": 100, "padding": 0, "printable": True, "rotation": 0,
+            "id": f"{sid}-gorunum",
+            "kind": {"grids": [], "labelBand": 0, "layers": {"type": "all"},
+                     "type": "viewport",
+                     "view": {"center": {"x": 2.5, "y": 0.0}, "rotation": 0, "scale": scale}},
+            "locked": False, "name": "Görünüm", "opacity": 100, "padding": 0, "printable": True, "rotation": 0,
         }],
         "name": name,
         "page": {"margins": {"bottom": 10000, "left": 20000, "right": 10000, "top": 10000}, "orientation": "landscape",
@@ -79,10 +79,10 @@ def sheet(sid: str, name: str, scale: int) -> dict:
 
 
 def listed(s: dict) -> dict:
-    """A sheet as the answer lists it: its page in millimetres, its items' count, its maps with their scales."""
-    maps = [{"item": i["id"], "name": i["name"], "scale": i["kind"]["view"]["scale"]}
-            for i in s["items"] if i["kind"]["type"] == "map"]
-    return {"height": s["page"]["size"]["height"] / 1000, "id": s["id"], "items": len(s["items"]), "maps": maps,
+    """A sheet as the answer lists it: its page in millimetres, its items' count, its viewports with their scales."""
+    viewports = [{"item": i["id"], "name": i["name"], "scale": i["kind"]["view"]["scale"]}
+            for i in s["items"] if i["kind"]["type"] == "viewport"]
+    return {"height": s["page"]["size"]["height"] / 1000, "id": s["id"], "items": len(s["items"]), "viewports": viewports,
             "name": s["name"], "width": s["page"]["size"]["width"] / 1000}
 
 
@@ -180,14 +180,14 @@ def cases() -> list:
 
 
 def item(sid: str, iid: str, name: str, scale: int) -> dict:
-    """The sheet's map frame `iid` as the core keeps it (see :func:`sheet`)."""
+    """The sheet's viewport `iid` as the core keeps it (see :func:`sheet`)."""
     it = copy.deepcopy(sheet(sid, "", scale)["items"][0])
     it["id"], it["name"] = iid, name
     return it
 
 
-# A map's own layers (docs/adr/0314 §1): a layer state of the project by its name, the drawing's layer frozen, not
-# printed, drawn red, dashed in a pattern, 0.5 mm thick, in this map only.
+# A viewport's own layers (docs/adr/0314 §1): a layer state of the project by its name, the drawing's layer frozen, not
+# printed, drawn red, dashed in a pattern, 0.5 mm thick, in this viewport only.
 OWN = {"layers": {"type": "theme", "name": "Sunum"},
        "layerOverrides": [{"layer": "cizim", "plot": True, "color": "#E5484D", "lineType": "dashed",
                            "linePattern": "EKSEN", "lineWeight": 500}]}
@@ -220,14 +220,14 @@ def more_cases() -> list:
             "result": done("Paftayı taşı: Vaziyet", [{"id": "vaziyet", "op": "moveSheet", "to": 1}], [listed(SITE), listed(PLAN)]),
             "expect": {"sheets": [listed(SITE), listed(PLAN)]},
         }]},
-        {"name": "Paftaya ikinci harita: sayılır, ölçeğiyle listelenir; tersi onu siler", "steps": [add_plan, {
+        {"name": "Paftaya ikinci pencere: sayılır, ölçeğiyle listelenir; tersi onu siler", "steps": [add_plan, {
             "op": "execute", "input": {"ops": [{"op": "addItems", "to": {"kind": "sheet", "id": "kat-plani"}, "items": [second]}]},
             "result": done("Ekle: Detay", [{"ids": ["kat-plani-detay"], "op": "removeItems"}], [listed(with_detail)]),
             "expect": {"sheets": [listed(with_detail)]},
         }]},
-        {"name": "Haritayı gizle: tersi yeniden gösterir", "steps": [add_plan, {
-            "op": "execute", "input": {"ops": [{"op": "hide", "ids": ["kat-plani-harita"], "value": True}]},
-            "result": done("Gizle: Harita", [{"ids": ["kat-plani-harita"], "op": "hide", "value": False}], [listed(hidden)]),
+        {"name": "Pencereyi gizle: tersi yeniden gösterir", "steps": [add_plan, {
+            "op": "execute", "input": {"ops": [{"op": "hide", "ids": ["kat-plani-gorunum"], "value": True}]},
+            "result": done("Gizle: Görünüm", [{"ids": ["kat-plani-gorunum"], "op": "hide", "value": False}], [listed(hidden)]),
             "expect": {"sheets": [listed(hidden)]},
         }]},
         {"name": "Kitaplı projede ikinci işlem reddedilince ilki de yazılmaz", "steps": [add_plan, {
@@ -251,23 +251,23 @@ def more_cases() -> list:
             "result": failed("invalid_operation", invalid_operation(1, "missing field `op`"), "ops[0]"),
             "expect": UNCHANGED,
         }]},
-        {"name": "Haritanın kendi katmanları: katman durumu ve geçersiz kılmalar yazılır; tersi eski hâlini verir (ADR 0314 §1)",
+        {"name": "Pencerenin kendi katmanları: katman durumu ve geçersiz kılmalar yazılır; tersi eski hâlini verir (ADR 0314 §1)",
          "steps": [add_plan, {
-             "op": "execute", "input": {"ops": [{"op": "setItemProps", "id": "kat-plani-harita", "patch": {"kind": OWN}}]},
-             "result": done("Değiştir: Harita", [{"id": "kat-plani-harita", "op": "setItemProps",
+             "op": "execute", "input": {"ops": [{"op": "setItemProps", "id": "kat-plani-gorunum", "patch": {"kind": OWN}}]},
+             "result": done("Değiştir: Görünüm", [{"id": "kat-plani-gorunum", "op": "setItemProps",
                                                    "patch": {"kind": {"layerOverrides": None, "layers": {"type": "all"}}}}],
                             [listed(PLAN)]),
              "expect": {"sheets": [listed(PLAN)], "canUndo": False},
          }]},
         {"name": "Geçersiz kılınan renk renk değil: çekirdeğin yolu ve sözü", "steps": [add_plan, {
-            "op": "execute", "input": {"ops": [{"op": "setItemProps", "id": "kat-plani-harita",
+            "op": "execute", "input": {"ops": [{"op": "setItemProps", "id": "kat-plani-gorunum",
                                                 "patch": {"kind": {"layerOverrides": [{"layer": "cizim", "color": "kırmızı"}]}}}]},
             "result": failed("bad_color", "“kırmızı” bir renk değil: #rrggbb ya da tema adı (fg, fg-dim, ink, paper) yazın.",
                              f"{OVERRIDE_AT}.color"),
             "expect": {"sheets": [listed(PLAN)], "revision": "same"},
         }]},
-        {"name": "Bir katman bir haritada bir kez geçersiz kılınır", "steps": [add_plan, {
-            "op": "execute", "input": {"ops": [{"op": "setItemProps", "id": "kat-plani-harita",
+        {"name": "Bir katman bir pencerede bir kez geçersiz kılınır", "steps": [add_plan, {
+            "op": "execute", "input": {"ops": [{"op": "setItemProps", "id": "kat-plani-gorunum",
                                                 "patch": {"kind": {"layerOverrides": [{"layer": "cizim", "frozen": True},
                                                                                       {"layer": "cizim", "plot": False}]}}}]},
             "result": failed("bad_value", "“cizim” katmanı bu görünüm penceresinde bir kez geçersiz kılınır.",
@@ -275,20 +275,20 @@ def more_cases() -> list:
             "expect": {"sheets": [listed(PLAN)], "revision": "same"},
         }]},
         {"name": "Geçersiz kılınan kalınlık 20 mm'den kalın olamaz", "steps": [add_plan, {
-            "op": "execute", "input": {"ops": [{"op": "setItemProps", "id": "kat-plani-harita",
+            "op": "execute", "input": {"ops": [{"op": "setItemProps", "id": "kat-plani-gorunum",
                                                 "patch": {"kind": {"layerOverrides": [{"layer": "cizim", "lineWeight": 25000}]}}}]},
             "result": failed("out_of_range", "Çizgi kalınlığı 0 ile 20 mm arasında olmalı.", f"{OVERRIDE_AT}.lineWeight"),
             "expect": {"sheets": [listed(PLAN)], "revision": "same"},
         }]},
         {"name": "Geçersiz kılınan çizgi tipi yerleşik bir tip olmalı; desen adıyla linePattern'dedir", "steps": [add_plan, {
-            "op": "execute", "input": {"ops": [{"op": "setItemProps", "id": "kat-plani-harita",
+            "op": "execute", "input": {"ops": [{"op": "setItemProps", "id": "kat-plani-gorunum",
                                                 "patch": {"kind": {"layerOverrides": [{"layer": "cizim", "lineType": "EKSEN"}]}}}]},
             "result": failed("bad_value", "“EKSEN” bir çizgi tipi değil: continuous, dashed, dashdot ya da dotted.",
                              f"{OVERRIDE_AT}.lineType"),
             "expect": {"sheets": [listed(PLAN)], "revision": "same"},
         }]},
-        {"name": "Haritanın katman durumunun adı boş olamaz", "steps": [add_plan, {
-            "op": "execute", "input": {"ops": [{"op": "setItemProps", "id": "kat-plani-harita",
+        {"name": "Pencerenin katman durumunun adı boş olamaz", "steps": [add_plan, {
+            "op": "execute", "input": {"ops": [{"op": "setItemProps", "id": "kat-plani-gorunum",
                                                 "patch": {"kind": {"layers": {"type": "theme", "name": "  "}}}}]},
             "result": failed("bad_value", "Görünüm penceresinin katman durumunun adı boş olamaz.", "ops[0].sheets[0].items[0].kind.layers.name"),
             "expect": {"sheets": [listed(PLAN)], "revision": "same"},
@@ -358,7 +358,7 @@ def asset_cases():
     return out
 
 
-# A map's level (docs/adr/0716): the project's levels, a map that draws one of them (and the one under it faint).
+# A viewport's level (docs/adr/0716): the project's levels, a viewport that draws one of them (and the one under it faint).
 LEVELS = [{"id": "zemin", "name": "Zemin kat", "elevation": 0.0, "height": 3.0},
           {"id": "kat-1", "name": "1. kat", "elevation": 3.0, "height": 3.0}]
 LEVEL_SETUP = copy.deepcopy(SETUP)
@@ -369,28 +369,28 @@ BAD_LEVEL = "Görünüm penceresinin katı boş olmayan, en çok 128 harflik bir
 
 
 def leveled(level: str | None = None, below: bool = False) -> dict:
-    """The plan sheet as the answer lists it with its map drawing `level` (the one under it faint with `below`)."""
+    """The plan sheet as the answer lists it with its viewport drawing `level` (the one under it faint with `below`)."""
     s = listed(PLAN)
     if level is not None:
-        s["maps"][0]["level"] = level
+        s["viewports"][0]["level"] = level
         if below:
-            s["maps"][0]["below"] = True
+            s["viewports"][0]["below"] = True
     return s
 
 
 def level_cases() -> list:
-    """setViewport's `level` and the designer's item patch: the map lists its level; a level the project does not have
+    """setViewport's `level` and the designer's item patch: the viewport lists its level; a level the project does not have
     is refused before the book is touched; an empty id is the core's refusal. The inverse is the core's own ($any)."""
     add_plan = {"op": "execute", "input": {"ops": [{"op": "addSheet", "sheet": PLAN}]},
                 "result": done("Pafta ekle: Kat planı", [{"id": "kat-plani", "op": "removeSheet"}], [listed(PLAN)])}
 
     def viewport(level: dict) -> dict:
-        return {"op": "setViewport", "id": "kat-plani-harita", "level": level}
+        return {"op": "setViewport", "id": "kat-plani-gorunum", "level": level}
 
     def set_level(level: dict, sheets: list) -> dict:
         return {"op": "execute", "input": {"ops": [viewport(level)]},
                 "result": {"status": "completed", "warnings": [],
-                           "output": {"inverse": "$any", "label": "Görünüm penceresi: kat-plani-harita",
+                           "output": {"inverse": "$any", "label": "Görünüm penceresi: kat-plani-gorunum",
                                       "revision": "$current", "sheets": sheets}},
                 "expect": {"sheets": sheets, "dirty": True, "canUndo": False, "revision": "changed"}}
 
@@ -401,11 +401,11 @@ def level_cases() -> list:
     kat1 = {"type": "level", "id": "kat-1"}
     kat1_below = {"type": "level", "id": "kat-1", "below": True}
     cases = [
-        ("Haritanın katı: 1. kat; harita o katın ve katsız nesneleri çizer",
+        ("Pencerenin katı: 1. kat; pencere o katın ve katsız nesneleri çizer",
          [add_plan, set_level(kat1, [leveled("kat-1")])]),
-        ("Haritanın katı ve alt kat soluk",
+        ("Pencerenin katı ve alt kat soluk",
          [add_plan, set_level(kat1_below, [leveled("kat-1", True)])]),
-        ("Bütün katlar: haritanın katı kalkar",
+        ("Bütün katlar: pencerenin katı kalkar",
          [add_plan, set_level(kat1_below, [leveled("kat-1", True)]), set_level({"type": "all"}, [leveled()])]),
         ("Başka kat verilince alt kat solukluğu yenisinin: verilmeyen kapalı",
          [add_plan, set_level(kat1_below, [leveled("kat-1", True)]),
@@ -424,16 +424,16 @@ def level_cases() -> list:
                             LEVEL_NOT_FOUND.format(id="yok"), "ops[1].level.id")]),
         ("Tasarımcının yolu: öğenin özelliğiyle kat, listede görünür",
          [add_plan, {"op": "execute",
-                     "input": {"ops": [{"op": "setItemProps", "id": "kat-plani-harita",
+                     "input": {"ops": [{"op": "setItemProps", "id": "kat-plani-gorunum",
                                         "patch": {"kind": {"level": {"id": "kat-1", "below": True}}}}]},
                      "result": {"status": "completed", "warnings": [],
-                                "output": {"inverse": "$any", "label": "Değiştir: Harita", "revision": "$current",
+                                "output": {"inverse": "$any", "label": "Değiştir: Görünüm", "revision": "$current",
                                            "sheets": [leveled("kat-1", True)]}},
                      "expect": {"sheets": [leveled("kat-1", True)], "revision": "changed"}}]),
     ]
     out = [{"name": name, "setup": LEVEL_SETUP, "steps": copy.deepcopy(steps)} for name, steps in cases]
-    # A project with no levels: no map can draw one.
-    out.append({"name": "Katsız projede haritaya kat verilemez", "steps": copy.deepcopy([
+    # A project with no levels: no viewport can draw one.
+    out.append({"name": "Katsız projede pencereye kat verilemez", "steps": copy.deepcopy([
         add_plan, refused([viewport(kat1)], "level_not_found", LEVEL_NOT_FOUND.format(id="kat-1"), "ops[0].level.id")])})
     return out
 

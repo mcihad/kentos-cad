@@ -508,13 +508,10 @@ def sheet(i):
     return {"export": {"dpi": 300, "fileName": "[% @pafta_adi %]", "format": "svg"}, "guides": [], "id": i,
             "items": [{"bindings": [], "constraints": {"h": "left", "relativeTo": "margins", "v": "top"},
                        "frame": {"height": 230000, "left": 20000, "top": 10000, "width": 390000}, "hidden": False,
-                       "id": f"{i}-harita", "kind": {"clipToAtlasFeature": False, "grids": [], "labelBand": 0,
-                                                     "layers": {"type": "all"}, "overviewFrame": {
-                               "cap": "butt", "color": "#d0021b", "dash": [], "join": "miter", "width": 500},
-                                                     "type": "map", "view": {"center": {"x": 0.0, "y": 0.0},
-                                                                             "rotation": 0, "scale": 100,
-                                                                             "type": "fixed"}},
-                       "locked": False, "name": "Harita", "opacity": 100, "padding": 0, "printable": True,
+                       "id": f"{i}-gorunum", "kind": {"grids": [], "labelBand": 0,
+                                                     "layers": {"type": "all"}, "type": "viewport", "view": {"center": {"x": 0.0, "y": 0.0},
+                                                                             "rotation": 0, "scale": 100}},
+                       "locked": False, "name": "Görünüm", "opacity": 100, "padding": 0, "printable": True,
                        "rotation": 0}],
             "name": i.upper(), "page": {"margins": {"bottom": 10000, "left": 20000, "right": 10000, "top": 10000},
                                         "orientation": "landscape", "paper": "a3",
@@ -605,12 +602,12 @@ def cases(tables):
     c = Cases(tables)
     duvar = {"target": {"type": "modelLayer", "id": "duvar"}, "key": {"type": "aci", "index": 1}}
     aks = {"target": {"type": "modelLayer", "id": "aks"}, "key": {"type": "aci", "index": 2}}
-    harita = {"target": {"type": "paperItem", "id": "a-101-harita"}, "key": {"type": "aci", "index": 7}}
+    pencere = {"target": {"type": "paperItem", "id": "a-101-gorunum"}, "key": {"type": "aci", "index": 7}}
     c.add("Siyah CTB: 255 kalem aynen alınır, kitapta profil olur", [c.done("siyah.ctb")])
     c.add("Kalemler katmanlara açıkça verilir ve paftaya uygulanır",
           [c.done("siyah.ctb", assignments=[duvar, aks], sheets=["a-101"])])
     c.add("Kâğıt öğesine kalem ve iki paftaya uygulama; tekrarlanan pafta bir kez",
-          [c.done("siyah.ctb", name="Siyah", assignments=[harita], sheets=["a-101", "a-102", "a-101"])])
+          [c.done("siyah.ctb", name="Siyah", assignments=[pencere], sheets=["a-101", "a-102", "a-101"])])
     c.add("Plan kitabı yazmaz", [c.done("siyah.ctb", op="plan", sheets=["a-101"])])
     c.add("Doğrula kitabı yazmaz", [c.done("siyah.ctb", op="validate")])
     c.add("Kitapsız projede kitap profille kurulur", [c.done("siyah.ctb", extra={"sheetProfiles": {}})],

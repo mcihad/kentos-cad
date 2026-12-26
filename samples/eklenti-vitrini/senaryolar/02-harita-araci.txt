@@ -1,4 +1,4 @@
-# Harita aracı (Yapı yerleştir): ortası ve uzun kenarın yönü gösterilir, eklenti 10 × 12 m yapıyı yazar; araç Esc'e
+# Çizim aracı (Yapı yerleştir): ortası ve uzun kenarın yönü gösterilir, eklenti 10 × 12 m yapıyı yazar; araç Esc'e
 # kadar sürer, her yerleştirme tek geri alma adımıdır.
 fit KentOS GIS — Eklenti vitrini
 wait 2500

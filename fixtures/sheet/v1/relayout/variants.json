@@ -22,8 +22,8 @@
     },
     "items": [
      {
-      "id": "harita",
-      "name": "harita",
+      "id": "gorunum",
+      "name": "gorunum",
       "frame": {
        "left": 10000,
        "top": 10000,
@@ -36,9 +36,8 @@
        "relativeTo": "margins"
       },
       "kind": {
-       "type": "map",
+       "type": "viewport",
        "view": {
-        "type": "fixed",
         "scale": 1000
        }
       }
@@ -99,7 +98,7 @@
       },
       "frames": [
        {
-        "item": "harita",
+        "item": "gorunum",
         "frame": {
          "left": 10000,
          "top": 10000,
@@ -163,7 +162,7 @@
  "sheet": "s1",
  "cases": [
   {
-   "description": "Dikey kâğıt: dikey düzen geçerli; harita ve şerit düzenden, logo temel düzenden (sağ kenara 40 mm)",
+   "description": "Dikey kâğıt: dikey düzen geçerli; pencere ve şerit düzenden, logo temel düzenden (sağ kenara 40 mm)",
    "page": {
     "paper": "custom",
     "orientation": "portrait",
@@ -180,7 +179,7 @@
    },
    "expectVariant": "dikey",
    "expect": {
-    "harita": {
+    "gorunum": {
      "left": 10000,
      "top": 10000,
      "width": 190000,
@@ -218,7 +217,7 @@
    },
    "expectVariant": null,
    "expect": {
-    "harita": {
+    "gorunum": {
      "left": 10000,
      "top": 10000,
      "width": 390000,
@@ -239,7 +238,7 @@
    }
   },
   {
-   "description": "Küçük yatay kâğıt (genişlik ≤ 300 mm): küçük düzen yalnız şeridi anıyor; harita ve logo temel düzenden",
+   "description": "Küçük yatay kâğıt (genişlik ≤ 300 mm): küçük düzen yalnız şeridi anıyor; pencere ve logo temel düzenden",
    "page": {
     "paper": "custom",
     "orientation": "landscape",
@@ -256,7 +255,7 @@
    },
    "expectVariant": "kucuk",
    "expect": {
-    "harita": {
+    "gorunum": {
      "left": 10000,
      "top": 10000,
      "width": 180000,

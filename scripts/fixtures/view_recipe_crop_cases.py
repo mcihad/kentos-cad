@@ -57,19 +57,19 @@ def cases():
         out.append({"name": name, "steps": copy.deepcopy(PRELUDE) + steps})
 
     step = vrs.step
-    add("Kırpan tarifli harita da görünümün kimliğini ve tarif sürümünü söyler", [step(book())])
-    add("Görünümün alanındaki zemin kolonu dar haritada", [step(book(), [1])])
-    add("1. kat kolonu dar haritada yok: katı başka", [step(book(), [2])])
-    add("Alana değen katsız çizgi dar haritada", [step(book(), [3])])
-    add("Alanın dışındaki tarama dar haritada yok, ötekilerde var", [step(book(), [4])])
-    add("Projede olmayan katın kolonu alanın dışında: dar haritada yok", [step(book(), [6])])
-    add("Alanın altındaki iptal edilen kolon dar haritada yok", [step(book(), [7])])
-    add("Alanın altındaki yeni kolon dar haritada yok", [step(book(), [8])])
-    add("Çerçevenin dışındaki kolon hiçbir haritada", [step(book(), [5])])
-    add("Bütün nesneler: dar harita yalnız alanındakileri sayar", [step(book(), vrs.IDS)])
+    add("Kırpan tarifli pencere da görünümün kimliğini ve tarif sürümünü söyler", [step(book())])
+    add("Görünümün alanındaki zemin kolonu dar pencerede", [step(book(), [1])])
+    add("1. kat kolonu dar pencerede yok: katı başka", [step(book(), [2])])
+    add("Alana değen katsız çizgi dar pencerede", [step(book(), [3])])
+    add("Alanın dışındaki tarama dar pencerede yok, ötekilerde var", [step(book(), [4])])
+    add("Projede olmayan katın kolonu alanın dışında: dar pencerede yok", [step(book(), [6])])
+    add("Alanın altındaki iptal edilen kolon dar pencerede yok", [step(book(), [7])])
+    add("Alanın altındaki yeni kolon dar pencerede yok", [step(book(), [8])])
+    add("Çerçevenin dışındaki kolon hiçbir pencerede", [step(book(), [5])])
+    add("Bütün nesneler: dar pencere yalnız alanındakileri sayar", [step(book(), vrs.IDS)])
     add("Girdinin sırası korunur", [step(book(), [4, 3, 1])])
-    add("Boş nesne listesi hiçbir haritayı etkilemez", [step(book(), [])])
-    add("Kırpma kalkınca dar harita taramayı da gösterir",
+    add("Boş nesne listesi hiçbir pencereyi etkilemez", [step(book(), [])])
+    add("Kırpma kalkınca dar pencere taramayı da gösterir",
         [edit("Dar", {"level": {"id": "zemin"}, "scale": 100}),
          step(book(dar({"level": {"id": "zemin"}, "scale": 100})), [4, 1])])
     add("Kırpma açıkça kapatılınca da kalkar",
@@ -92,10 +92,10 @@ def cases():
         [edit("Zemin", {"level": {"id": "zemin"}, "hidden": ["hatches"], "scale": 100, "crop": True}),
          step(book(zemin), [5])])
     gone = VIEWS[:-1]
-    add("Kırpan görünüm silinince harita kayıp: nesneler bilinmeyen olarak etkilenir",
+    add("Kırpan görünüm silinince pencere kayıp: nesneler bilinmeyen olarak etkilenir",
         [vrs.views_edit({"kind": "delete", "name": "Dar"}), step(book(gone), [1, 4])])
-    add("Kırpan görünüm silinince haritanın zemini bilinmez", [vrs.views_edit({"kind": "delete", "name": "Dar"}), step(book(gone))])
-    add("Kırpma ve gizlenen tür birlikte: dar haritada tarama zaten yok",
+    add("Kırpan görünüm silinince pencerenin zemini bilinmez", [vrs.views_edit({"kind": "delete", "name": "Dar"}), step(book(gone))])
+    add("Kırpma ve gizlenen tür birlikte: dar pencerede tarama zaten yok",
         [edit("Dar", {"level": {"id": "zemin"}, "hidden": ["hatches"], "scale": 100, "crop": True}),
          step(book(dar({"level": {"id": "zemin"}, "hidden": ["hatches"], "scale": 100, "crop": True})), [4, 3])])
     return out

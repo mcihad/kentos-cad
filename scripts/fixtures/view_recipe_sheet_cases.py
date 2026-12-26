@@ -4,9 +4,9 @@
 Writes fixtures/commands/v1/cad.sheets.set.recipe.json; `--check` compares and writes nothing. On top of ADR 0347's
 rules (`sheet_set_cases.py`, whose frame and corner rules this reuses):
 
-- a map linked to a named view (`source: viewLink`) draws with the view's camera: its centre, and its recipe's scale
+- a viewport linked to a named view (`source: viewLink`) draws with the view's camera: its centre, and its recipe's scale
   when the recipe gives one; the frame says the view's stable id (`view`), its recipe's version (`recipe`), the level it
-  draws (the recipe's, else the map's own) and, when the view is gone, `missing` (no ground: `unknown`);
+  draws (the recipe's, else the viewport's own) and, when the view is gone, `missing` (no ground: `unknown`);
 - given objects, a frame `shows` an object only when it draws it: its box meets the frame's ground, it is on the frame's
   level or on none (or its level is not one of the project's), and its category is not one the recipe leaves out
   (a hatch: `hatches`; a column has no category, a line neither).
@@ -43,7 +43,7 @@ SEED = {
         [2.8, -0.2, 3.2, 0.2], "zemin", None),
 }
 PHASES = {7: "demolish", 8: "new"}
-# How a phase view draws a phase (docs/adr/0346 §2): only `hidden` keeps an object off the map.
+# How a phase view draws a phase (docs/adr/0346 §2): only `hidden` keeps an object off the viewport.
 HIDDEN = {"existing": {"new", "temporary"}, "demolition": {"new", "temporary"}, "proposed": {"demolish"}, "all": set()}
 IDS = sorted(SEED)
 
@@ -217,34 +217,34 @@ def cases():
         assert name not in [c["name"] for c in out], name
         out.append({"name": name, "steps": copy.deepcopy(PRELUDE) + steps})
 
-    add("Bağlı haritalar görünümün kimliğini, tarif sürümünü ve katını söyler", [step(Book())])
-    add("Tarifin ölçeği haritanın ölçeğidir; görünümün ortası haritanın ortası", [step(Book(), [3])])
-    add("Zemin kolonu: zemin ve bağsız haritalar gösterir, 1. kat haritaları göstermez", [step(Book(), [1])])
-    add("1. kat kolonu: yalnız 1. kat haritaları ve bağsız harita", [step(Book(), [2])])
-    add("Katsız çizgi her katın haritasında", [step(Book(), [3])])
-    add("Gizlenen tür: tarama zemin haritasında yok, ötekilerde var", [step(Book(), [4])])
-    add("Projede olmayan katın nesnesi her haritada", [step(Book(), [6])])
-    add("Çerçevenin dışındaki nesne hiçbir haritada", [step(Book(), [5])])
-    add("Birkaç nesne birlikte: her harita yalnız çizdiklerini sayar", [step(Book(), [1, 2, 3, 4])])
+    add("Bağlı pencereler görünümün kimliğini, tarif sürümünü ve katını söyler", [step(Book())])
+    add("Tarifin ölçeği pencerenin ölçeğidir; görünümün ortası pencerenin ortası", [step(Book(), [3])])
+    add("Zemin kolonu: zemin ve bağsız pencereler gösterir, 1. kat pencereleri göstermez", [step(Book(), [1])])
+    add("1. kat kolonu: yalnız 1. kat pencereleri ve bağsız pencere", [step(Book(), [2])])
+    add("Katsız çizgi her katın penceresinde", [step(Book(), [3])])
+    add("Gizlenen tür: tarama zemin penceresinde yok, ötekilerde var", [step(Book(), [4])])
+    add("Projede olmayan katın nesnesi her pencerede", [step(Book(), [6])])
+    add("Çerçevenin dışındaki nesne hiçbir pencerede", [step(Book(), [5])])
+    add("Birkaç nesne birlikte: her pencere yalnız çizdiklerini sayar", [step(Book(), [1, 2, 3, 4])])
     add("Girdinin sırası korunur", [step(Book(), [4, 3, 2, 1])])
     lost = [v for v in VIEWS if v["name"] != "Zemin"]
-    add("Silinen görünüme bağlı harita: kayıp, zemini bilinmez", [views_edit({"kind": "delete", "name": "Zemin"}), step(Book(lost))])
-    add("Silinen görünüme bağlı harita nesneleri bilinmeyen olarak etkiler", [views_edit({"kind": "delete", "name": "Zemin"}),
+    add("Silinen görünüme bağlı pencere: kayıp, zemini bilinmez", [views_edit({"kind": "delete", "name": "Zemin"}), step(Book(lost))])
+    add("Silinen görünüme bağlı pencere nesneleri bilinmeyen olarak etkiler", [views_edit({"kind": "delete", "name": "Zemin"}),
                                                                              step(Book(lost), [1, 3])])
     up = copy.deepcopy(VIEWS)
     up[0]["recipe"] = {"version": 2, "level": {"id": "zemin"}, "scale": 100}
-    add("Tarif değişince harita yeni tarifle: tarama artık gösterilir, sürüm 2",
+    add("Tarif değişince pencere yeni tarifle: tarama artık gösterilir, sürüm 2",
         [views_edit({"kind": "recipe", "name": "Zemin", "recipe": {"level": {"id": "zemin"}, "scale": 100}}), step(Book(up), [4])])
     up2 = copy.deepcopy(VIEWS)
     up2[0]["recipe"] = {"version": 2, "level": {"id": "kat-1"}, "hidden": ["hatches"], "scale": 100}
-    add("Tarifin katı değişince zemin haritası 1. kat kolonunu gösterir",
+    add("Tarifin katı değişince zemin penceresi 1. kat kolonunu gösterir",
         [views_edit({"kind": "recipe", "name": "Zemin",
                      "recipe": {"level": {"id": "kat-1"}, "hidden": ["hatches"], "scale": 100}}), step(Book(up2), [1, 2])])
     up3 = copy.deepcopy(VIEWS)
     up3[1]["recipe"] = {"version": 3, "level": {"id": "kat-1"}, "scale": 20}
     add("Tarifin ölçeği 1:20: zemin küçülür, uzaktaki kolon dışarıda kalır",
         [views_edit({"kind": "recipe", "name": "Kat 1", "recipe": {"level": {"id": "kat-1"}, "scale": 20}}), step(Book(up3), [2, 3])])
-    add("Katsız tarif: harita kendi katını (1. kat) çizer", [step(Book(), [1, 2])])
+    add("Katsız tarif: pencere kendi katını (1. kat) çizer", [step(Book(), [1, 2])])
     add("Yeni durum tarifi iptal edilen kolonu çizmez, ilaveyi çizer", [step(Book(), [7, 8])])
     add("Yıkım planı tarifi yeni kolonu çizmez, yıkılacağı çizer", [step(Book(), [7, 8])])
     add("Tadilat durumu olmayan nesne her tadilat tarifinde", [step(Book(), [1])])
@@ -254,7 +254,7 @@ def cases():
     add("Tadilat tarifi Mevcut duruma dönünce ilave kolon gizlenir, iptal edilen görünür",
         [views_edit({"kind": "recipe", "name": "Yeni",
                      "recipe": {"level": {"id": "zemin"}, "phase": "existing", "scale": 100}}), step(Book(up5), [7, 8])])
-    add("Boş nesne listesi hiçbir haritayı etkilemez", [step(Book(), [])])
+    add("Boş nesne listesi hiçbir pencereyi etkilemez", [step(Book(), [])])
     return out
 
 

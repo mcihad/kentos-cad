@@ -6,7 +6,7 @@
   "name": "Eklenti Vitrini",
   "icon": "assets/vitrin.svg",
   "summary": "KentOS eklenti sisteminin yeteneklerini küçük, gerçek örneklerle gösterir.",
-  "description": "KentOS'un geliştirme ve gösterim örneği (samples/eklenti-vitrini): çizimi okuyan ve yazan komutlar, Durdur ve hata örnekleri, shapely ve NumPy kullanan bir İşlemler aracı (parsel TAKS), etiketlerde, stil kurallarında, katman süzgeçlerinde ve İşlemler'de kullanılan bir ifade işlevi (ada/parsel), haritada yapı yerleştiren bir harita aracı, numarasız yapıları bulup düzelten bir denetim, sağ tık menüsü ve Python'suz bir altlık. Örnek çizim: samples/eklenti-vitrini/vitrin.dwg.",
+  "description": "KentOS'un geliştirme ve gösterim örneği (samples/eklenti-vitrini): çizimi okuyan ve yazan komutlar, Durdur ve hata örnekleri, shapely ve NumPy kullanan bir İşlemler aracı (parsel TAKS), etiketlerde, stil kurallarında, katman süzgeçlerinde ve İşlemler'de kullanılan bir ifade işlevi (ada/parsel), haritada yapı yerleştiren bir çizim aracı, numarasız yapıları bulup düzelten bir denetim, sağ tık menüsü ve Python'suz bir altlık. Örnek çizim: samples/eklenti-vitrini/vitrin.dwg.",
   "authors": [
     "KentOS"
   ],
@@ -18,7 +18,7 @@
     "örnek",
     "vitrin",
     "TAKS",
-    "harita aracı",
+    "çizim aracı",
     "ifade işlevi"
   ],
   "kind": "vertical",
@@ -234,7 +234,7 @@
         ]
       }
     ],
-    "mapTools": [
+    "drawingTools": [
       {
         "id": "yapi-yerlestir",
         "title": "Yapı yerleştir",
@@ -335,7 +335,7 @@
             "label": "Harita",
             "items": [
               {
-                "mapTool": "yapi-yerlestir",
+                "drawingTool": "yapi-yerlestir",
                 "size": "large",
                 "icon": "assets/yapi.svg"
               }
@@ -420,7 +420,7 @@
       "reason": "İfadelere ada/parsel yazımını ekler."
     },
     {
-      "id": "mapTool",
+      "id": "drawingTool",
       "scope": "plugin-owned",
       "reason": "Haritaya yapı yerleştirme aracı ekler."
     },

@@ -203,7 +203,7 @@ def notes(o, layer_target):
 def answer(name, follow, own, locked=0, layers=(), blocks=(), pieces=0, states=(), layer_target=False):
     o = {"name": name, "follow": len(follow), "uids": [f"$uidOf:{i}" for i in follow], "own": own, "locked": locked,
          "layers": list(layers), "blocks": list(blocks), "blockPieces": pieces, "inserts": shown(blocks) if blocks else 0,
-         "layerStates": list(states), "sheetMaps": [], "externalReferences": 0}
+         "layerStates": list(states), "sheetViewports": [], "externalReferences": 0}
     o["notes"] = notes(o, layer_target)
     o["revision"] = "$current"
     return o

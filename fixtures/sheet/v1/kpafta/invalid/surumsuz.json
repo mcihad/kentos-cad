@@ -27,8 +27,8 @@
      },
      "items": [
       {
-       "id": "harita",
-       "name": "Harita",
+       "id": "gorunum",
+       "name": "Görünüm",
        "frame": {
         "left": 25000,
         "top": 15000,
@@ -40,9 +40,8 @@
         "v": "topBottom"
        },
        "kind": {
-        "type": "map",
+        "type": "viewport",
         "view": {
-         "type": "fixed",
          "scale": 500
         }
        }

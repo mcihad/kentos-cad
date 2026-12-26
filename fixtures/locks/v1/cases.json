@@ -255,7 +255,7 @@
    ]
   },
   {
-   "name": "TM, one way along a 50 grad semt",
+   "name": "TM, one way along 50 grads",
    "o": [
     487000.0,
     4420000.0
@@ -276,7 +276,7 @@
    ]
   },
   {
-   "name": "TM, both ways along a 50 grad semt with a length",
+   "name": "TM, both ways along 50 grads with a length",
    "o": [
     487000.0,
     4420000.0
@@ -585,9 +585,8 @@
  ],
  "direction": [
   {
-   "name": "CAD 0°: east",
+   "name": "0°: east",
    "angle": 0,
-   "fromNorth": false,
    "grads": false,
    "expect": [
     1.0,
@@ -595,9 +594,8 @@
    ]
   },
   {
-   "name": "CAD 30°",
+   "name": "30°",
    "angle": 30,
-   "fromNorth": false,
    "grads": false,
    "expect": [
     0.8660254037844386,
@@ -605,9 +603,8 @@
    ]
   },
   {
-   "name": "CAD 90°: north",
+   "name": "90°: north",
    "angle": 90,
-   "fromNorth": false,
    "grads": false,
    "expect": [
     0.0,
@@ -615,9 +612,8 @@
    ]
   },
   {
-   "name": "CAD 225°",
+   "name": "225°",
    "angle": 225,
-   "fromNorth": false,
    "grads": false,
    "expect": [
     -0.7071067811865476,
@@ -625,9 +621,8 @@
    ]
   },
   {
-   "name": "CAD −90°: south",
+   "name": "−90°: south",
    "angle": -90,
-   "fromNorth": false,
    "grads": false,
    "expect": [
     0.0,
@@ -635,59 +630,18 @@
    ]
   },
   {
-   "name": "CAD in grads, 100: north",
+   "name": "In grads, 100: north",
    "angle": 100,
-   "fromNorth": false,
    "grads": true,
    "expect": [
     0.0,
     1.0
    ]
-  },
-  {
-   "name": "CBS 50 grads: north-east",
-   "angle": 50,
-   "fromNorth": true,
-   "grads": true,
-   "expect": [
-    0.7071067811865476,
-    0.7071067811865476
-   ]
-  },
-  {
-   "name": "CBS 100 grads: east",
-   "angle": 100,
-   "fromNorth": true,
-   "grads": true,
-   "expect": [
-    1.0,
-    0.0
-   ]
-  },
-  {
-   "name": "CBS 300 grads: west",
-   "angle": 300,
-   "fromNorth": true,
-   "grads": true,
-   "expect": [
-    -1.0,
-    0.0
-   ]
-  },
-  {
-   "name": "CBS in degrees, 30°",
-   "angle": 30,
-   "fromNorth": true,
-   "grads": false,
-   "expect": [
-    0.5,
-    0.8660254037844386
-   ]
   }
  ],
  "deflected": [
   {
-   "name": "CAD: 90° turns left of an edge east",
+   "name": "90° turns left of an edge east",
    "prev": [
     0.0,
     0.0
@@ -697,7 +651,6 @@
     0.0
    ],
    "angle": 90,
-   "fromNorth": false,
    "grads": false,
    "expect": [
     0.0,
@@ -705,25 +658,7 @@
    ]
   },
   {
-   "name": "CBS: 100 grads turns right of an edge east",
-   "prev": [
-    0.0,
-    0.0
-   ],
-   "from": [
-    10.0,
-    0.0
-   ],
-   "angle": 100,
-   "fromNorth": true,
-   "grads": true,
-   "expect": [
-    0.0,
-    -1.0
-   ]
-  },
-  {
-   "name": "CAD: −45° turns right",
+   "name": "−45° turns right",
    "prev": [
     0.0,
     0.0
@@ -733,7 +668,6 @@
     0.0
    ],
    "angle": -45,
-   "fromNorth": false,
    "grads": false,
    "expect": [
     0.7071067811865476,
@@ -741,25 +675,7 @@
    ]
   },
   {
-   "name": "CBS: 0, straight on",
-   "prev": [
-    0.0,
-    0.0
-   ],
-   "from": [
-    3.0,
-    4.0
-   ],
-   "angle": 0,
-   "fromNorth": true,
-   "grads": true,
-   "expect": [
-    0.6,
-    0.8
-   ]
-  },
-  {
-   "name": "CAD: 30° left of an edge (3, 4)",
+   "name": "30° left of an edge (3, 4)",
    "prev": [
     1.0,
     1.0
@@ -769,7 +685,6 @@
     5.0
    ],
    "angle": 30,
-   "fromNorth": false,
    "grads": false,
    "expect": [
     0.11961524227066318,
@@ -777,43 +692,7 @@
    ]
   },
   {
-   "name": "CBS in degrees: 90° right of an edge north",
-   "prev": [
-    0.0,
-    0.0
-   ],
-   "from": [
-    0.0,
-    7.0
-   ],
-   "angle": 90,
-   "fromNorth": true,
-   "grads": false,
-   "expect": [
-    1.0,
-    0.0
-   ]
-  },
-  {
-   "name": "CBS, TM coordinates: 50 grads right of an edge (3, 4)",
-   "prev": [
-    487000.0,
-    4420000.0
-   ],
-   "from": [
-    487030.0,
-    4420040.0
-   ],
-   "angle": 50,
-   "fromNorth": true,
-   "grads": true,
-   "expect": [
-    0.9899494936611666,
-    0.1414213562373095
-   ]
-  },
-  {
-   "name": "CAD: 180° back the way it came",
+   "name": "180° back the way it came",
    "prev": [
     2.0,
     2.0
@@ -823,7 +702,6 @@
     6.0
    ],
    "angle": 180,
-   "fromNorth": false,
    "grads": false,
    "expect": [
     -0.6,
@@ -841,7 +719,6 @@
     4.0
    ],
    "angle": 30,
-   "fromNorth": false,
    "grads": false,
    "expect": null
   }

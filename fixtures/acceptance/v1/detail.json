@@ -1438,7 +1438,7 @@
     ]
    },
    "output": {
-    "sheets.0.maps.0.scale": 50.0,
+    "sheets.0.viewports.0.scale": 50.0,
     "details.0.denominator": 50.0,
     "details.0.name": "Plaka"
    },

@@ -307,7 +307,7 @@
   },
   "cases": [
     {
-      "name": "Bağlı haritalar görünümün kimliğini, tarif sürümünü ve katını söyler",
+      "name": "Bağlı pencereler görünümün kimliğini, tarif sürümünü ve katını söyler",
       "steps": [
         {
           "op": "execute",
@@ -342,28 +342,19 @@
                       "hidden": false,
                       "id": "zemin",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -449,28 +440,19 @@
                       "hidden": false,
                       "id": "kat1",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -553,28 +535,19 @@
                       "hidden": false,
                       "id": "kendi",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         },
                         "level": {
                           "id": "kat-1"
@@ -639,28 +612,19 @@
                       "hidden": false,
                       "id": "bagsiz",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
@@ -722,28 +686,19 @@
                       "hidden": false,
                       "id": "gider",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -826,28 +781,19 @@
                       "hidden": false,
                       "id": "yeni",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -931,28 +877,19 @@
                       "hidden": false,
                       "id": "yikim",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -1340,7 +1277,7 @@
       ]
     },
     {
-      "name": "Tarifin ölçeği haritanın ölçeğidir; görünümün ortası haritanın ortası",
+      "name": "Tarifin ölçeği pencerenin ölçeğidir; görünümün ortası pencerenin ortası",
       "steps": [
         {
           "op": "execute",
@@ -1375,28 +1312,19 @@
                       "hidden": false,
                       "id": "zemin",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -1482,28 +1410,19 @@
                       "hidden": false,
                       "id": "kat1",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -1586,28 +1505,19 @@
                       "hidden": false,
                       "id": "kendi",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         },
                         "level": {
                           "id": "kat-1"
@@ -1672,28 +1582,19 @@
                       "hidden": false,
                       "id": "bagsiz",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
@@ -1755,28 +1656,19 @@
                       "hidden": false,
                       "id": "gider",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -1859,28 +1751,19 @@
                       "hidden": false,
                       "id": "yeni",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -1964,28 +1847,19 @@
                       "hidden": false,
                       "id": "yikim",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -2449,7 +2323,7 @@
       ]
     },
     {
-      "name": "Zemin kolonu: zemin ve bağsız haritalar gösterir, 1. kat haritaları göstermez",
+      "name": "Zemin kolonu: zemin ve bağsız pencereler gösterir, 1. kat pencereleri göstermez",
       "steps": [
         {
           "op": "execute",
@@ -2484,28 +2358,19 @@
                       "hidden": false,
                       "id": "zemin",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -2591,28 +2456,19 @@
                       "hidden": false,
                       "id": "kat1",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -2695,28 +2551,19 @@
                       "hidden": false,
                       "id": "kendi",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         },
                         "level": {
                           "id": "kat-1"
@@ -2781,28 +2628,19 @@
                       "hidden": false,
                       "id": "bagsiz",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
@@ -2864,28 +2702,19 @@
                       "hidden": false,
                       "id": "gider",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -2968,28 +2797,19 @@
                       "hidden": false,
                       "id": "yeni",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -3073,28 +2893,19 @@
                       "hidden": false,
                       "id": "yikim",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -3528,7 +3339,7 @@
       ]
     },
     {
-      "name": "1. kat kolonu: yalnız 1. kat haritaları ve bağsız harita",
+      "name": "1. kat kolonu: yalnız 1. kat pencereleri ve bağsız pencere",
       "steps": [
         {
           "op": "execute",
@@ -3563,28 +3374,19 @@
                       "hidden": false,
                       "id": "zemin",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -3670,28 +3472,19 @@
                       "hidden": false,
                       "id": "kat1",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -3774,28 +3567,19 @@
                       "hidden": false,
                       "id": "kendi",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         },
                         "level": {
                           "id": "kat-1"
@@ -3860,28 +3644,19 @@
                       "hidden": false,
                       "id": "bagsiz",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
@@ -3943,28 +3718,19 @@
                       "hidden": false,
                       "id": "gider",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -4047,28 +3813,19 @@
                       "hidden": false,
                       "id": "yeni",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -4152,28 +3909,19 @@
                       "hidden": false,
                       "id": "yikim",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -4607,7 +4355,7 @@
       ]
     },
     {
-      "name": "Katsız çizgi her katın haritasında",
+      "name": "Katsız çizgi her katın penceresinde",
       "steps": [
         {
           "op": "execute",
@@ -4642,28 +4390,19 @@
                       "hidden": false,
                       "id": "zemin",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -4749,28 +4488,19 @@
                       "hidden": false,
                       "id": "kat1",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -4853,28 +4583,19 @@
                       "hidden": false,
                       "id": "kendi",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         },
                         "level": {
                           "id": "kat-1"
@@ -4939,28 +4660,19 @@
                       "hidden": false,
                       "id": "bagsiz",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
@@ -5022,28 +4734,19 @@
                       "hidden": false,
                       "id": "gider",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -5126,28 +4829,19 @@
                       "hidden": false,
                       "id": "yeni",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -5231,28 +4925,19 @@
                       "hidden": false,
                       "id": "yikim",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -5716,7 +5401,7 @@
       ]
     },
     {
-      "name": "Gizlenen tür: tarama zemin haritasında yok, ötekilerde var",
+      "name": "Gizlenen tür: tarama zemin penceresinde yok, ötekilerde var",
       "steps": [
         {
           "op": "execute",
@@ -5751,28 +5436,19 @@
                       "hidden": false,
                       "id": "zemin",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -5858,28 +5534,19 @@
                       "hidden": false,
                       "id": "kat1",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -5962,28 +5629,19 @@
                       "hidden": false,
                       "id": "kendi",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         },
                         "level": {
                           "id": "kat-1"
@@ -6048,28 +5706,19 @@
                       "hidden": false,
                       "id": "bagsiz",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
@@ -6131,28 +5780,19 @@
                       "hidden": false,
                       "id": "gider",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -6235,28 +5875,19 @@
                       "hidden": false,
                       "id": "yeni",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -6340,28 +5971,19 @@
                       "hidden": false,
                       "id": "yikim",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -6815,7 +6437,7 @@
       ]
     },
     {
-      "name": "Projede olmayan katın nesnesi her haritada",
+      "name": "Projede olmayan katın nesnesi her pencerede",
       "steps": [
         {
           "op": "execute",
@@ -6850,28 +6472,19 @@
                       "hidden": false,
                       "id": "zemin",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -6957,28 +6570,19 @@
                       "hidden": false,
                       "id": "kat1",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -7061,28 +6665,19 @@
                       "hidden": false,
                       "id": "kendi",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         },
                         "level": {
                           "id": "kat-1"
@@ -7147,28 +6742,19 @@
                       "hidden": false,
                       "id": "bagsiz",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
@@ -7230,28 +6816,19 @@
                       "hidden": false,
                       "id": "gider",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -7334,28 +6911,19 @@
                       "hidden": false,
                       "id": "yeni",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -7439,28 +7007,19 @@
                       "hidden": false,
                       "id": "yikim",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -7924,7 +7483,7 @@
       ]
     },
     {
-      "name": "Çerçevenin dışındaki nesne hiçbir haritada",
+      "name": "Çerçevenin dışındaki nesne hiçbir pencerede",
       "steps": [
         {
           "op": "execute",
@@ -7959,28 +7518,19 @@
                       "hidden": false,
                       "id": "zemin",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -8066,28 +7616,19 @@
                       "hidden": false,
                       "id": "kat1",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -8170,28 +7711,19 @@
                       "hidden": false,
                       "id": "kendi",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         },
                         "level": {
                           "id": "kat-1"
@@ -8256,28 +7788,19 @@
                       "hidden": false,
                       "id": "bagsiz",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
@@ -8339,28 +7862,19 @@
                       "hidden": false,
                       "id": "gider",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -8443,28 +7957,19 @@
                       "hidden": false,
                       "id": "yeni",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -8548,28 +8053,19 @@
                       "hidden": false,
                       "id": "yikim",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -8962,7 +8458,7 @@
       ]
     },
     {
-      "name": "Birkaç nesne birlikte: her harita yalnız çizdiklerini sayar",
+      "name": "Birkaç nesne birlikte: her pencere yalnız çizdiklerini sayar",
       "steps": [
         {
           "op": "execute",
@@ -8997,28 +8493,19 @@
                       "hidden": false,
                       "id": "zemin",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -9104,28 +8591,19 @@
                       "hidden": false,
                       "id": "kat1",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -9208,28 +8686,19 @@
                       "hidden": false,
                       "id": "kendi",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         },
                         "level": {
                           "id": "kat-1"
@@ -9294,28 +8763,19 @@
                       "hidden": false,
                       "id": "bagsiz",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
@@ -9377,28 +8837,19 @@
                       "hidden": false,
                       "id": "gider",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -9481,28 +8932,19 @@
                       "hidden": false,
                       "id": "yeni",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -9586,28 +9028,19 @@
                       "hidden": false,
                       "id": "yikim",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -10123,28 +9556,19 @@
                       "hidden": false,
                       "id": "zemin",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -10230,28 +9654,19 @@
                       "hidden": false,
                       "id": "kat1",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -10334,28 +9749,19 @@
                       "hidden": false,
                       "id": "kendi",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         },
                         "level": {
                           "id": "kat-1"
@@ -10420,28 +9826,19 @@
                       "hidden": false,
                       "id": "bagsiz",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
@@ -10503,28 +9900,19 @@
                       "hidden": false,
                       "id": "gider",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -10607,28 +9995,19 @@
                       "hidden": false,
                       "id": "yeni",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -10712,28 +10091,19 @@
                       "hidden": false,
                       "id": "yikim",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -11214,7 +10584,7 @@
       ]
     },
     {
-      "name": "Silinen görünüme bağlı harita: kayıp, zemini bilinmez",
+      "name": "Silinen görünüme bağlı pencere: kayıp, zemini bilinmez",
       "steps": [
         {
           "op": "execute",
@@ -11249,28 +10619,19 @@
                       "hidden": false,
                       "id": "zemin",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -11356,28 +10717,19 @@
                       "hidden": false,
                       "id": "kat1",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -11460,28 +10812,19 @@
                       "hidden": false,
                       "id": "kendi",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         },
                         "level": {
                           "id": "kat-1"
@@ -11546,28 +10889,19 @@
                       "hidden": false,
                       "id": "bagsiz",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
@@ -11629,28 +10963,19 @@
                       "hidden": false,
                       "id": "gider",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -11733,28 +11058,19 @@
                       "hidden": false,
                       "id": "yeni",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -11838,28 +11154,19 @@
                       "hidden": false,
                       "id": "yikim",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -12239,7 +11546,7 @@
       ]
     },
     {
-      "name": "Silinen görünüme bağlı harita nesneleri bilinmeyen olarak etkiler",
+      "name": "Silinen görünüme bağlı pencere nesneleri bilinmeyen olarak etkiler",
       "steps": [
         {
           "op": "execute",
@@ -12274,28 +11581,19 @@
                       "hidden": false,
                       "id": "zemin",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -12381,28 +11679,19 @@
                       "hidden": false,
                       "id": "kat1",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -12485,28 +11774,19 @@
                       "hidden": false,
                       "id": "kendi",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         },
                         "level": {
                           "id": "kat-1"
@@ -12571,28 +11851,19 @@
                       "hidden": false,
                       "id": "bagsiz",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
@@ -12654,28 +11925,19 @@
                       "hidden": false,
                       "id": "gider",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -12758,28 +12020,19 @@
                       "hidden": false,
                       "id": "yeni",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -12863,28 +12116,19 @@
                       "hidden": false,
                       "id": "yikim",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -13342,7 +12586,7 @@
       ]
     },
     {
-      "name": "Tarif değişince harita yeni tarifle: tarama artık gösterilir, sürüm 2",
+      "name": "Tarif değişince pencere yeni tarifle: tarama artık gösterilir, sürüm 2",
       "steps": [
         {
           "op": "execute",
@@ -13377,28 +12621,19 @@
                       "hidden": false,
                       "id": "zemin",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -13484,28 +12719,19 @@
                       "hidden": false,
                       "id": "kat1",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -13588,28 +12814,19 @@
                       "hidden": false,
                       "id": "kendi",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         },
                         "level": {
                           "id": "kat-1"
@@ -13674,28 +12891,19 @@
                       "hidden": false,
                       "id": "bagsiz",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
@@ -13757,28 +12965,19 @@
                       "hidden": false,
                       "id": "gider",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -13861,28 +13060,19 @@
                       "hidden": false,
                       "id": "yeni",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -13966,28 +13156,19 @@
                       "hidden": false,
                       "id": "yikim",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -14475,7 +13656,7 @@
       ]
     },
     {
-      "name": "Tarifin katı değişince zemin haritası 1. kat kolonunu gösterir",
+      "name": "Tarifin katı değişince zemin penceresi 1. kat kolonunu gösterir",
       "steps": [
         {
           "op": "execute",
@@ -14510,28 +13691,19 @@
                       "hidden": false,
                       "id": "zemin",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -14617,28 +13789,19 @@
                       "hidden": false,
                       "id": "kat1",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -14721,28 +13884,19 @@
                       "hidden": false,
                       "id": "kendi",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         },
                         "level": {
                           "id": "kat-1"
@@ -14807,28 +13961,19 @@
                       "hidden": false,
                       "id": "bagsiz",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
@@ -14890,28 +14035,19 @@
                       "hidden": false,
                       "id": "gider",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -14994,28 +14130,19 @@
                       "hidden": false,
                       "id": "yeni",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -15099,28 +14226,19 @@
                       "hidden": false,
                       "id": "yikim",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -15648,28 +14766,19 @@
                       "hidden": false,
                       "id": "zemin",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -15755,28 +14864,19 @@
                       "hidden": false,
                       "id": "kat1",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -15859,28 +14959,19 @@
                       "hidden": false,
                       "id": "kendi",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         },
                         "level": {
                           "id": "kat-1"
@@ -15945,28 +15036,19 @@
                       "hidden": false,
                       "id": "bagsiz",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
@@ -16028,28 +15110,19 @@
                       "hidden": false,
                       "id": "gider",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -16132,28 +15205,19 @@
                       "hidden": false,
                       "id": "yeni",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -16237,28 +15301,19 @@
                       "hidden": false,
                       "id": "yikim",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -16751,7 +15806,7 @@
       ]
     },
     {
-      "name": "Katsız tarif: harita kendi katını (1. kat) çizer",
+      "name": "Katsız tarif: pencere kendi katını (1. kat) çizer",
       "steps": [
         {
           "op": "execute",
@@ -16786,28 +15841,19 @@
                       "hidden": false,
                       "id": "zemin",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -16893,28 +15939,19 @@
                       "hidden": false,
                       "id": "kat1",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -16997,28 +16034,19 @@
                       "hidden": false,
                       "id": "kendi",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         },
                         "level": {
                           "id": "kat-1"
@@ -17083,28 +16111,19 @@
                       "hidden": false,
                       "id": "bagsiz",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
@@ -17166,28 +16185,19 @@
                       "hidden": false,
                       "id": "gider",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -17270,28 +16280,19 @@
                       "hidden": false,
                       "id": "yeni",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -17375,28 +16376,19 @@
                       "hidden": false,
                       "id": "yikim",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -17897,28 +16889,19 @@
                       "hidden": false,
                       "id": "zemin",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -18004,28 +16987,19 @@
                       "hidden": false,
                       "id": "kat1",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -18108,28 +17082,19 @@
                       "hidden": false,
                       "id": "kendi",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         },
                         "level": {
                           "id": "kat-1"
@@ -18194,28 +17159,19 @@
                       "hidden": false,
                       "id": "bagsiz",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
@@ -18277,28 +17233,19 @@
                       "hidden": false,
                       "id": "gider",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -18381,28 +17328,19 @@
                       "hidden": false,
                       "id": "yeni",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -18486,28 +17424,19 @@
                       "hidden": false,
                       "id": "yikim",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -18979,28 +17908,19 @@
                       "hidden": false,
                       "id": "zemin",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -19086,28 +18006,19 @@
                       "hidden": false,
                       "id": "kat1",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -19190,28 +18101,19 @@
                       "hidden": false,
                       "id": "kendi",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         },
                         "level": {
                           "id": "kat-1"
@@ -19276,28 +18178,19 @@
                       "hidden": false,
                       "id": "bagsiz",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
@@ -19359,28 +18252,19 @@
                       "hidden": false,
                       "id": "gider",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -19463,28 +18347,19 @@
                       "hidden": false,
                       "id": "yeni",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -19568,28 +18443,19 @@
                       "hidden": false,
                       "id": "yikim",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -20061,28 +18927,19 @@
                       "hidden": false,
                       "id": "zemin",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -20168,28 +19025,19 @@
                       "hidden": false,
                       "id": "kat1",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -20272,28 +19120,19 @@
                       "hidden": false,
                       "id": "kendi",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         },
                         "level": {
                           "id": "kat-1"
@@ -20358,28 +19197,19 @@
                       "hidden": false,
                       "id": "bagsiz",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
@@ -20441,28 +19271,19 @@
                       "hidden": false,
                       "id": "gider",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -20545,28 +19366,19 @@
                       "hidden": false,
                       "id": "yeni",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -20650,28 +19462,19 @@
                       "hidden": false,
                       "id": "yikim",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -21140,28 +19943,19 @@
                       "hidden": false,
                       "id": "zemin",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -21247,28 +20041,19 @@
                       "hidden": false,
                       "id": "kat1",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -21351,28 +20136,19 @@
                       "hidden": false,
                       "id": "kendi",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         },
                         "level": {
                           "id": "kat-1"
@@ -21437,28 +20213,19 @@
                       "hidden": false,
                       "id": "bagsiz",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
@@ -21520,28 +20287,19 @@
                       "hidden": false,
                       "id": "gider",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -21624,28 +20382,19 @@
                       "hidden": false,
                       "id": "yeni",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -21729,28 +20478,19 @@
                       "hidden": false,
                       "id": "yikim",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -22283,28 +21023,19 @@
                       "hidden": false,
                       "id": "zemin",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -22390,28 +21121,19 @@
                       "hidden": false,
                       "id": "kat1",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -22494,28 +21216,19 @@
                       "hidden": false,
                       "id": "kendi",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         },
                         "level": {
                           "id": "kat-1"
@@ -22580,28 +21293,19 @@
                       "hidden": false,
                       "id": "bagsiz",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
@@ -22663,28 +21367,19 @@
                       "hidden": false,
                       "id": "gider",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -22767,28 +21462,19 @@
                       "hidden": false,
                       "id": "yeni",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -22872,28 +21558,19 @@
                       "hidden": false,
                       "id": "yikim",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -23355,7 +22032,7 @@
       ]
     },
     {
-      "name": "Boş nesne listesi hiçbir haritayı etkilemez",
+      "name": "Boş nesne listesi hiçbir pencereyi etkilemez",
       "steps": [
         {
           "op": "execute",
@@ -23390,28 +22067,19 @@
                       "hidden": false,
                       "id": "zemin",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -23497,28 +22165,19 @@
                       "hidden": false,
                       "id": "kat1",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -23601,28 +22260,19 @@
                       "hidden": false,
                       "id": "kendi",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         },
                         "level": {
                           "id": "kat-1"
@@ -23687,28 +22337,19 @@
                       "hidden": false,
                       "id": "bagsiz",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 3.0,
                             "y": 1.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
@@ -23770,28 +22411,19 @@
                       "hidden": false,
                       "id": "gider",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -23874,28 +22506,19 @@
                       "hidden": false,
                       "id": "yeni",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",
@@ -23979,28 +22602,19 @@
                       "hidden": false,
                       "id": "yikim",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 0.0,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 500,
-                          "type": "fixed"
+                          "scale": 500
                         },
                         "source": {
                           "type": "viewLink",

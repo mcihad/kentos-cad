@@ -93,34 +93,25 @@
                               "width": 390000
                             },
                             "hidden": false,
-                            "id": "a-harita",
+                            "id": "a-gorunum",
                             "kind": {
-                              "clipToAtlasFeature": false,
                               "grids": [],
                               "labelBand": 0,
                               "layers": {
                                 "type": "all"
                               },
-                              "overviewFrame": {
-                                "cap": "butt",
-                                "color": "#d0021b",
-                                "dash": [],
-                                "join": "miter",
-                                "width": 500
-                              },
-                              "type": "map",
+                              "type": "viewport",
                               "view": {
                                 "center": {
                                   "x": 2.5,
                                   "y": 0.0
                                 },
                                 "rotation": 0,
-                                "scale": 50,
-                                "type": "fixed"
+                                "scale": 50
                               }
                             },
                             "locked": false,
-                            "name": "Harita",
+                            "name": "Görünüm",
                             "opacity": 100,
                             "padding": 0,
                             "printable": true,
@@ -221,34 +212,25 @@
                               "width": 390000
                             },
                             "hidden": false,
-                            "id": "a-harita",
+                            "id": "a-gorunum",
                             "kind": {
-                              "clipToAtlasFeature": false,
                               "grids": [],
                               "labelBand": 0,
                               "layers": {
                                 "type": "all"
                               },
-                              "overviewFrame": {
-                                "cap": "butt",
-                                "color": "#d0021b",
-                                "dash": [],
-                                "join": "miter",
-                                "width": 500
-                              },
-                              "type": "map",
+                              "type": "viewport",
                               "view": {
                                 "center": {
                                   "x": 2.5,
                                   "y": 0.0
                                 },
                                 "rotation": 0,
-                                "scale": 50,
-                                "type": "fixed"
+                                "scale": 50
                               }
                             },
                             "locked": false,
-                            "name": "Harita",
+                            "name": "Görünüm",
                             "opacity": 100,
                             "padding": 0,
                             "printable": true,
@@ -366,34 +348,25 @@
                         "width": 390000
                       },
                       "hidden": false,
-                      "id": "a-harita",
+                      "id": "a-gorunum",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 2.5,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
-                      "name": "Harita",
+                      "name": "Görünüm",
                       "opacity": 100,
                       "padding": 0,
                       "printable": true,
@@ -502,34 +475,25 @@
                         "width": 390000
                       },
                       "hidden": false,
-                      "id": "a-harita",
+                      "id": "a-gorunum",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 2.5,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
-                      "name": "Harita",
+                      "name": "Görünüm",
                       "opacity": 100,
                       "padding": 0,
                       "printable": true,
@@ -653,34 +617,25 @@
                         "width": 390000
                       },
                       "hidden": false,
-                      "id": "a-harita",
+                      "id": "a-gorunum",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 2.5,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
-                      "name": "Harita",
+                      "name": "Görünüm",
                       "opacity": 100,
                       "padding": 0,
                       "printable": true,
@@ -769,34 +724,25 @@
                         "width": 390000
                       },
                       "hidden": false,
-                      "id": "a-harita",
+                      "id": "a-gorunum",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 2.5,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
-                      "name": "Harita",
+                      "name": "Görünüm",
                       "opacity": 100,
                       "padding": 0,
                       "printable": true,
@@ -878,34 +824,25 @@
                         "width": 390000
                       },
                       "hidden": false,
-                      "id": "a-harita",
+                      "id": "a-gorunum",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 2.5,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
-                      "name": "Harita",
+                      "name": "Görünüm",
                       "opacity": 100,
                       "padding": 0,
                       "printable": true,
@@ -1041,34 +978,25 @@
                         "width": 390000
                       },
                       "hidden": false,
-                      "id": "a-harita",
+                      "id": "a-gorunum",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 2.5,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
-                      "name": "Harita",
+                      "name": "Görünüm",
                       "opacity": 100,
                       "padding": 0,
                       "printable": true,
@@ -1157,34 +1085,25 @@
                         "width": 390000
                       },
                       "hidden": false,
-                      "id": "b-harita",
+                      "id": "b-gorunum",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 2.5,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
-                      "name": "Harita",
+                      "name": "Görünüm",
                       "opacity": 100,
                       "padding": 0,
                       "printable": true,
@@ -1294,34 +1213,25 @@
                               "width": 390000
                             },
                             "hidden": false,
-                            "id": "a-harita",
+                            "id": "a-gorunum",
                             "kind": {
-                              "clipToAtlasFeature": false,
                               "grids": [],
                               "labelBand": 0,
                               "layers": {
                                 "type": "all"
                               },
-                              "overviewFrame": {
-                                "cap": "butt",
-                                "color": "#d0021b",
-                                "dash": [],
-                                "join": "miter",
-                                "width": 500
-                              },
-                              "type": "map",
+                              "type": "viewport",
                               "view": {
                                 "center": {
                                   "x": 2.5,
                                   "y": 0.0
                                 },
                                 "rotation": 0,
-                                "scale": 50,
-                                "type": "fixed"
+                                "scale": 50
                               }
                             },
                             "locked": false,
-                            "name": "Harita",
+                            "name": "Görünüm",
                             "opacity": 100,
                             "padding": 0,
                             "printable": true,
@@ -1467,34 +1377,25 @@
                               "width": 390000
                             },
                             "hidden": false,
-                            "id": "a-harita",
+                            "id": "a-gorunum",
                             "kind": {
-                              "clipToAtlasFeature": false,
                               "grids": [],
                               "labelBand": 0,
                               "layers": {
                                 "type": "all"
                               },
-                              "overviewFrame": {
-                                "cap": "butt",
-                                "color": "#d0021b",
-                                "dash": [],
-                                "join": "miter",
-                                "width": 500
-                              },
-                              "type": "map",
+                              "type": "viewport",
                               "view": {
                                 "center": {
                                   "x": 2.5,
                                   "y": 0.0
                                 },
                                 "rotation": 0,
-                                "scale": 50,
-                                "type": "fixed"
+                                "scale": 50
                               }
                             },
                             "locked": false,
-                            "name": "Harita",
+                            "name": "Görünüm",
                             "opacity": 100,
                             "padding": 0,
                             "printable": true,
@@ -1577,34 +1478,25 @@
                               "width": 390000
                             },
                             "hidden": false,
-                            "id": "a-harita",
+                            "id": "a-gorunum",
                             "kind": {
-                              "clipToAtlasFeature": false,
                               "grids": [],
                               "labelBand": 0,
                               "layers": {
                                 "type": "all"
                               },
-                              "overviewFrame": {
-                                "cap": "butt",
-                                "color": "#d0021b",
-                                "dash": [],
-                                "join": "miter",
-                                "width": 500
-                              },
-                              "type": "map",
+                              "type": "viewport",
                               "view": {
                                 "center": {
                                   "x": 2.5,
                                   "y": 0.0
                                 },
                                 "rotation": 0,
-                                "scale": 50,
-                                "type": "fixed"
+                                "scale": 50
                               }
                             },
                             "locked": false,
-                            "name": "Harita",
+                            "name": "Görünüm",
                             "opacity": 100,
                             "padding": 0,
                             "printable": true,
@@ -1682,34 +1574,25 @@
                         "width": 390000
                       },
                       "hidden": false,
-                      "id": "a-harita",
+                      "id": "a-gorunum",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 2.5,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
-                      "name": "Harita",
+                      "name": "Görünüm",
                       "opacity": 100,
                       "padding": 0,
                       "printable": true,
@@ -1836,34 +1719,25 @@
                               "width": 390000
                             },
                             "hidden": false,
-                            "id": "a-harita",
+                            "id": "a-gorunum",
                             "kind": {
-                              "clipToAtlasFeature": false,
                               "grids": [],
                               "labelBand": 0,
                               "layers": {
                                 "type": "all"
                               },
-                              "overviewFrame": {
-                                "cap": "butt",
-                                "color": "#d0021b",
-                                "dash": [],
-                                "join": "miter",
-                                "width": 500
-                              },
-                              "type": "map",
+                              "type": "viewport",
                               "view": {
                                 "center": {
                                   "x": 2.5,
                                   "y": 0.0
                                 },
                                 "rotation": 0,
-                                "scale": 50,
-                                "type": "fixed"
+                                "scale": 50
                               }
                             },
                             "locked": false,
-                            "name": "Harita",
+                            "name": "Görünüm",
                             "opacity": 100,
                             "padding": 0,
                             "printable": true,
@@ -1986,34 +1860,25 @@
                               "width": 390000
                             },
                             "hidden": false,
-                            "id": "a-harita",
+                            "id": "a-gorunum",
                             "kind": {
-                              "clipToAtlasFeature": false,
                               "grids": [],
                               "labelBand": 0,
                               "layers": {
                                 "type": "all"
                               },
-                              "overviewFrame": {
-                                "cap": "butt",
-                                "color": "#d0021b",
-                                "dash": [],
-                                "join": "miter",
-                                "width": 500
-                              },
-                              "type": "map",
+                              "type": "viewport",
                               "view": {
                                 "center": {
                                   "x": 2.5,
                                   "y": 0.0
                                 },
                                 "rotation": 0,
-                                "scale": 50,
-                                "type": "fixed"
+                                "scale": 50
                               }
                             },
                             "locked": false,
-                            "name": "Harita",
+                            "name": "Görünüm",
                             "opacity": 100,
                             "padding": 0,
                             "printable": true,
@@ -2094,34 +1959,25 @@
                         "width": 390000
                       },
                       "hidden": false,
-                      "id": "b-harita",
+                      "id": "b-gorunum",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 2.5,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
-                      "name": "Harita",
+                      "name": "Görünüm",
                       "opacity": 100,
                       "padding": 0,
                       "printable": true,
@@ -2222,34 +2078,25 @@
                               "width": 390000
                             },
                             "hidden": false,
-                            "id": "a-harita",
+                            "id": "a-gorunum",
                             "kind": {
-                              "clipToAtlasFeature": false,
                               "grids": [],
                               "labelBand": 0,
                               "layers": {
                                 "type": "all"
                               },
-                              "overviewFrame": {
-                                "cap": "butt",
-                                "color": "#d0021b",
-                                "dash": [],
-                                "join": "miter",
-                                "width": 500
-                              },
-                              "type": "map",
+                              "type": "viewport",
                               "view": {
                                 "center": {
                                   "x": 2.5,
                                   "y": 0.0
                                 },
                                 "rotation": 0,
-                                "scale": 50,
-                                "type": "fixed"
+                                "scale": 50
                               }
                             },
                             "locked": false,
-                            "name": "Harita",
+                            "name": "Görünüm",
                             "opacity": 100,
                             "padding": 0,
                             "printable": true,
@@ -2399,34 +2246,25 @@
                               "width": 390000
                             },
                             "hidden": false,
-                            "id": "a-harita",
+                            "id": "a-gorunum",
                             "kind": {
-                              "clipToAtlasFeature": false,
                               "grids": [],
                               "labelBand": 0,
                               "layers": {
                                 "type": "all"
                               },
-                              "overviewFrame": {
-                                "cap": "butt",
-                                "color": "#d0021b",
-                                "dash": [],
-                                "join": "miter",
-                                "width": 500
-                              },
-                              "type": "map",
+                              "type": "viewport",
                               "view": {
                                 "center": {
                                   "x": 2.5,
                                   "y": 0.0
                                 },
                                 "rotation": 0,
-                                "scale": 50,
-                                "type": "fixed"
+                                "scale": 50
                               }
                             },
                             "locked": false,
-                            "name": "Harita",
+                            "name": "Görünüm",
                             "opacity": 100,
                             "padding": 0,
                             "printable": true,
@@ -2507,34 +2345,25 @@
                         "width": 390000
                       },
                       "hidden": false,
-                      "id": "b-harita",
+                      "id": "b-gorunum",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 2.5,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
-                      "name": "Harita",
+                      "name": "Görünüm",
                       "opacity": 100,
                       "padding": 0,
                       "printable": true,
@@ -2661,34 +2490,25 @@
                               "width": 390000
                             },
                             "hidden": false,
-                            "id": "a-harita",
+                            "id": "a-gorunum",
                             "kind": {
-                              "clipToAtlasFeature": false,
                               "grids": [],
                               "labelBand": 0,
                               "layers": {
                                 "type": "all"
                               },
-                              "overviewFrame": {
-                                "cap": "butt",
-                                "color": "#d0021b",
-                                "dash": [],
-                                "join": "miter",
-                                "width": 500
-                              },
-                              "type": "map",
+                              "type": "viewport",
                               "view": {
                                 "center": {
                                   "x": 2.5,
                                   "y": 0.0
                                 },
                                 "rotation": 0,
-                                "scale": 50,
-                                "type": "fixed"
+                                "scale": 50
                               }
                             },
                             "locked": false,
-                            "name": "Harita",
+                            "name": "Görünüm",
                             "opacity": 100,
                             "padding": 0,
                             "printable": true,
@@ -2841,34 +2661,25 @@
                         "width": 390000
                       },
                       "hidden": false,
-                      "id": "a-harita",
+                      "id": "a-gorunum",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 2.5,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
-                      "name": "Harita",
+                      "name": "Görünüm",
                       "opacity": 100,
                       "padding": 0,
                       "printable": true,
@@ -3000,34 +2811,25 @@
                               "width": 390000
                             },
                             "hidden": false,
-                            "id": "a-harita",
+                            "id": "a-gorunum",
                             "kind": {
-                              "clipToAtlasFeature": false,
                               "grids": [],
                               "labelBand": 0,
                               "layers": {
                                 "type": "all"
                               },
-                              "overviewFrame": {
-                                "cap": "butt",
-                                "color": "#d0021b",
-                                "dash": [],
-                                "join": "miter",
-                                "width": 500
-                              },
-                              "type": "map",
+                              "type": "viewport",
                               "view": {
                                 "center": {
                                   "x": 2.5,
                                   "y": 0.0
                                 },
                                 "rotation": 0,
-                                "scale": 50,
-                                "type": "fixed"
+                                "scale": 50
                               }
                             },
                             "locked": false,
-                            "name": "Harita",
+                            "name": "Görünüm",
                             "opacity": 100,
                             "padding": 0,
                             "printable": true,
@@ -3113,34 +2915,25 @@
                               "width": 390000
                             },
                             "hidden": false,
-                            "id": "a-harita",
+                            "id": "a-gorunum",
                             "kind": {
-                              "clipToAtlasFeature": false,
                               "grids": [],
                               "labelBand": 0,
                               "layers": {
                                 "type": "all"
                               },
-                              "overviewFrame": {
-                                "cap": "butt",
-                                "color": "#d0021b",
-                                "dash": [],
-                                "join": "miter",
-                                "width": 500
-                              },
-                              "type": "map",
+                              "type": "viewport",
                               "view": {
                                 "center": {
                                   "x": 2.5,
                                   "y": 0.0
                                 },
                                 "rotation": 0,
-                                "scale": 50,
-                                "type": "fixed"
+                                "scale": 50
                               }
                             },
                             "locked": false,
-                            "name": "Harita",
+                            "name": "Görünüm",
                             "opacity": 100,
                             "padding": 0,
                             "printable": true,
@@ -3281,34 +3074,25 @@
                               "width": 390000
                             },
                             "hidden": false,
-                            "id": "a-harita",
+                            "id": "a-gorunum",
                             "kind": {
-                              "clipToAtlasFeature": false,
                               "grids": [],
                               "labelBand": 0,
                               "layers": {
                                 "type": "all"
                               },
-                              "overviewFrame": {
-                                "cap": "butt",
-                                "color": "#d0021b",
-                                "dash": [],
-                                "join": "miter",
-                                "width": 500
-                              },
-                              "type": "map",
+                              "type": "viewport",
                               "view": {
                                 "center": {
                                   "x": 2.5,
                                   "y": 0.0
                                 },
                                 "rotation": 0,
-                                "scale": 50,
-                                "type": "fixed"
+                                "scale": 50
                               }
                             },
                             "locked": false,
-                            "name": "Harita",
+                            "name": "Görünüm",
                             "opacity": 100,
                             "padding": 0,
                             "printable": true,
@@ -3396,34 +3180,25 @@
                         "width": 390000
                       },
                       "hidden": false,
-                      "id": "a-harita",
+                      "id": "a-gorunum",
                       "kind": {
-                        "clipToAtlasFeature": false,
                         "grids": [],
                         "labelBand": 0,
                         "layers": {
                           "type": "all"
                         },
-                        "overviewFrame": {
-                          "cap": "butt",
-                          "color": "#d0021b",
-                          "dash": [],
-                          "join": "miter",
-                          "width": 500
-                        },
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 2.5,
                             "y": 0.0
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "locked": false,
-                      "name": "Harita",
+                      "name": "Görünüm",
                       "opacity": 100,
                       "padding": 0,
                       "printable": true,

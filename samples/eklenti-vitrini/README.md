@@ -17,7 +17,7 @@ ekran görüntüleri bununla yapılır (docs/adr/8057).
 |---|---|---|
 | Katalogdan kurma, yetenek onayı | manifest, `requestedCapabilities` | Eklentiler › Bulunabilir › Gözden geçir ve kur (`00-kurulum`) |
 | Eklentinin kendi Python ortamı | `pyproject.toml`, `uv.lock` | Eklentiler › Python ortamı › Ortamı hazırla: önce paketler gösterilir (`01-python-ortami`) |
-| Haritada şekil isteyen araç | `mapTools` (yönlü dikdörtgen, 10 × 12 m şablon) | Vitrin › Yapı yerleştir: ortası, sonra uzun kenarın yönü; Esc'e kadar sürer (`02-harita-araci`) |
+| Haritada şekil isteyen araç | `drawingTools` (yönlü dikdörtgen, 10 × 12 m şablon) | Vitrin › Yapı yerleştir: ortası, sonra uzun kenarın yönü; Esc'e kadar sürer (`02-harita-araci`) |
 | Çizimi okuyan komut, rapor | `commands` › Katman özeti | Vitrin › Katman özeti; katmanın sağ tık menüsünde de (`03-komutlar`) |
 | Çizime yazan komut, ilerleme, Durdur | Yapıları numarala (`ctx.progress`) | Çalışma bildiriminde ilerleme çubuğu ("%40 · 3. yapı numaralanıyor") ve Durdur: yazdıkları geri alınır; bitince tek geri alma adımı (`03-komutlar`) |
 | Kullanıcıya soran komut | Yapıları numarala (`ctx.dialog`, alanları `kentos.ui_panel` ile: `ui.text_field("onek", "Önek", value="Y-", row="numara")`; açıklaması hesaplı: `calculate`; Önek ve İlk numara bir satırda: `row`) | Şeritten çalışınca KentOS'un penceresi önek ve ilk numarayı sorar; açıklaması yazdıkça "… B-10 … B-14 yazılır." olur, Python'suz (`35-hesap`): B- ve 10 yazılıp Numarala'ya basılınca yapılar B-10 … B-14 olur; İptal'de bir şey yazılmaz (`29-pencere`); bitince Yapı ara paneli açılır, numaralananlar tabloda (`ctx.open_panel`, `32-panel-ac`); İlk numara zorunlu (`required`): boş bırakılınca alanın altında söylenir (`30-zorunlu`); Asistan onu `extension.workshop.trial` ile sentetik çizimde dener: pencereyi `dialogs` ile cevaplar (B-, 5 → B-05, B-06), aynı çağrıda Yapı yerleştir'i dener, `auditAfter` ile Yapı numarası denetimi komuttan sonra yeniden koşar |
@@ -92,7 +92,7 @@ sonraki çalıştırmada onu alır.
   beklenen bulgular; ifadeninkiler manifestte (`entrypoints.expressions[].examples`: argümanlar ve değer). Sürekli
   tümleştirmede `--install-python` KentOS'un Python'unu uv ile kurar.
 - Yeni bir eklentiye Vitrin'i kopyalayarak değil iskeletle başlayın: `kentos kek new KLASÖR --id … --name … --with
-  command,audit,mapTool` (ajanlarda `extension.blueprint`): doğrulamadan sorunsuz geçer.
+  command,audit,drawingTool` (ajanlarda `extension.blueprint`): doğrulamadan sorunsuz geçer.
 - SDK'nın rehberi ve `kentos.ext` imzaları: `kentos kek sdk` (`--json` paketin tamamı; ajanlarda `extension.sdk`, MCP'de
   `kentos://sdk/ai-kek-pack`). Bir ajan eklenti yazmadan önce bunu okur.
 - Yerleşik ikonlar tire biçiminde yazılır (`space-number`, `layer-fields`; bütün adlar `kentos kek sdk --part icons`).

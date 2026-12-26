@@ -3,7 +3,7 @@
   "cases": [
     {
       "expect": {
-        "bookSha256": "fea0ce0f43580cbfb0740ff71d4912c862db4f0ca6f5cade9d4a613774f978f8",
+        "bookSha256": "b13d23124160fcf1ed2ace0fe8598e6b95c0e108323afe80e82e24387486a0fc",
         "inverse": [
           {
             "id": "s3",
@@ -38,7 +38,7 @@
     },
     {
       "expect": {
-        "bookSha256": "56dfa8739d3c38026c5e504f5c429fcdfd692b8cedf5365839782af3491b7e23",
+        "bookSha256": "696fc8bba611c4f8e1cab060b56bf770e16da5a3e008c5c9992d1b744b2fa6b5",
         "inverse": [
           {
             "index": 1,
@@ -126,7 +126,7 @@
     },
     {
       "expect": {
-        "bookSha256": "42184c9a11798fab54d24500f5ab4e2014d29e41366de4fc21b81f1b84a899ce",
+        "bookSha256": "8c288a09abf75af6dcf8640f087d5510420ca1d1e362d46b037036ce89287d9f",
         "inverse": [
           {
             "id": "s1",
@@ -145,7 +145,7 @@
     },
     {
       "expect": {
-        "bookSha256": "506acddd5006cc9cacb5ee37dce37b8ffe74c8925cb8f0ae5f39e0d62732ef2b",
+        "bookSha256": "f363dba425bea62dde3f888c67a62935e150b85fd279883f7b4e4c0768d70569",
         "inverse": [
           {
             "id": "s2",
@@ -164,7 +164,7 @@
     },
     {
       "expect": {
-        "bookSha256": "dd24625445a0794bc507217ecc208893bd133885d4548340fd5d9671f19e1419",
+        "bookSha256": "968d0e3bc941eca8f61a6c84fa385b2d3cfe8254645950c5d978d2f8c66ecfe7",
         "inverse": [
           {
             "id": "s9",
@@ -211,7 +211,7 @@
     },
     {
       "expect": {
-        "bookSha256": "a3649114a8a205e41d93a77cafcf78e17c3d98369db560f0c71c8487b938b805",
+        "bookSha256": "b7ed9daea0b618f2f944faf5b7f2effa2b720430fb47d0ae4b74128ff84b38dc",
         "inverse": [
           {
             "op": "replaceSheet",
@@ -315,7 +315,7 @@
     },
     {
       "expect": {
-        "bookSha256": "f684a09520ff1a837b28c2fd34d6f28f8858aaf38291fb2a32da1bd6294b556a",
+        "bookSha256": "fddc500c26d16f374a2f177496a06a5e5a837b9c8517a724c18521cff8c0380a",
         "inverse": [
           {
             "op": "setPage",
@@ -422,7 +422,7 @@
     },
     {
       "expect": {
-        "bookSha256": "49ba774310e21ce4b36d264910a8b73e2cc9bfcd728672dc9f4a90218424191b",
+        "bookSha256": "6b4e5ac179fef8641232a622850ebc22e81bf6cfea842d0007f097f8ce1c6e53",
         "inverse": [
           {
             "op": "setPage",
@@ -475,7 +475,7 @@
     },
     {
       "expect": {
-        "bookSha256": "caa07dac94f9da70c3c054357139c19afe84d026f6e540d8153f332b06c5f6dc",
+        "bookSha256": "3ba61e3e696a5ef1f524332bd211380ef62cf2651201fc1c4110444a7a3dd9fe",
         "inverse": [
           {
             "op": "setPage",
@@ -579,7 +579,7 @@
     },
     {
       "expect": {
-        "bookSha256": "66cbb334473210b171cd485c0e76c531293c5c15eb4a0a685c09bb0827a83148",
+        "bookSha256": "2023f8e66501a799b1b3c267127c849ae3923194eb419de2ae77b1fc36517902",
         "inverse": [
           {
             "id": "M2",
@@ -623,7 +623,7 @@
     },
     {
       "expect": {
-        "bookSha256": "40ee4e1e91fb9f3c6ea63c2de2c2ccac3ed2fbd16180e1b10ba510c4b56025cb",
+        "bookSha256": "649c9ca107ea86419e37d52973a6b1e67f4822f1be83747a4fb09818d078737d",
         "inverse": [
           {
             "master": {
@@ -791,7 +791,7 @@
     },
     {
       "expect": {
-        "bookSha256": "ad8653a90aa1eeff51b0fbaf6501d36f6185ca1f5d753882e24d1938a1b4b810",
+        "bookSha256": "7d46d7537faaaf7dfe3422909b6e3347b90e5b1073588da33ecea305e2e21f97",
         "inverse": [
           {
             "op": "setSheetMaster",
@@ -809,7 +809,7 @@
     },
     {
       "expect": {
-        "bookSha256": "31b46ef67df23bcd96bf1954a714df03419910d2b9f8a6b064e256fdfe17f57a",
+        "bookSha256": "bbfb31d28ed4ea6e28793aef5d139404b0eb3055bc8c3a93a64f7dedfa797a76",
         "inverse": [
           {
             "ids": [
@@ -838,7 +838,7 @@
     },
     {
       "expect": {
-        "bookSha256": "d487a4ad37ef01c56104f9063dd7c3a3c3e38e279f5eec171e67df3cb533c338",
+        "bookSha256": "499b44f2510667583d2e8df66723cdbc6d2e34c0eacaf9f407fb55eed9f98951",
         "inverse": [
           {
             "ids": [
@@ -935,7 +935,7 @@
     },
     {
       "expect": {
-        "bookSha256": "bd652a504c4a3a3d853d021af28ff32ac213dd9acb797e23906c7f919fbeb32b",
+        "bookSha256": "93f6849ebbed8382e2070102aeaec72fbdddd6571ad1974efb63ae3a531983f6",
         "inverse": [
           {
             "ids": [
@@ -976,7 +976,7 @@
     },
     {
       "expect": {
-        "bookSha256": "a8af146e53b864aa1d4e491f47d34cab41742d64239b048e17207dd4e447944f",
+        "bookSha256": "2b871c1d6bd7f602c6644c380daecda257a5ad50c10f4e5b8d4c19072a7f31d0",
         "inverse": [
           {
             "entries": [
@@ -1113,7 +1113,7 @@
     },
     {
       "expect": {
-        "bookSha256": "654b15d62084a268b73d5d020ac0060ccd6a38dba2a6a915861bff6c42726ccc",
+        "bookSha256": "c4742f17a981768b9cd657e509a2d1e61a757a057b6ef7bea659d2111f0edf7c",
         "inverse": [
           {
             "entries": [
@@ -1135,7 +1135,6 @@
                   "hidden": false,
                   "id": "m1",
                   "kind": {
-                    "clipToAtlasFeature": false,
                     "grids": [
                       {
                         "crossSize": 2500,
@@ -1190,26 +1189,18 @@
                     "layers": {
                       "type": "all"
                     },
-                    "overviewFrame": {
-                      "cap": "butt",
-                      "color": "#d0021b",
-                      "dash": [],
-                      "join": "miter",
-                      "width": 500
-                    },
-                    "type": "map",
+                    "type": "viewport",
                     "view": {
                       "center": {
                         "x": 487150.0,
                         "y": 4417820.0
                       },
                       "rotation": 0,
-                      "scale": 1000,
-                      "type": "fixed"
+                      "scale": 1000
                     }
                   },
                   "locked": false,
-                  "name": "Harita",
+                  "name": "Görünüm",
                   "opacity": 100,
                   "padding": 0,
                   "printable": true,
@@ -1224,7 +1215,7 @@
             }
           }
         ],
-        "label": "Sil: Harita"
+        "label": "Sil: Görünüm"
       },
       "name": "görünüm penceresini sil (bağlar kopuk kalır)",
       "op": {
@@ -1236,7 +1227,7 @@
     },
     {
       "expect": {
-        "bookSha256": "fddf80525e4d98fa993d8f14a122b9378243c4ee636e8e5bd95c67a04532a76c",
+        "bookSha256": "6511d34e7666af9feeda7d3e0c35f0f96bf04f0ff608e1cd453d20b7fe334376",
         "inverse": [
           {
             "delta": [
@@ -1298,7 +1289,7 @@
     },
     {
       "expect": {
-        "bookSha256": "37f14d2dd3eff4d54e3a29337a220ddfd6f864ef4273e1a745055236189449f7",
+        "bookSha256": "fe0a56ceb4b15b371bd43f04f89657b2d4b7df4ae2dff322181aa0d31a516e90",
         "inverse": [
           {
             "frames": [
@@ -1331,7 +1322,7 @@
     },
     {
       "expect": {
-        "bookSha256": "8d3f04d26ee7eec5a31cae957b84c967f5553074e77d258aeb499099cbd69947",
+        "bookSha256": "ac20df4e29541ed2d111b6734e1ae4a9e06a290997e4f2250eb24c72e0b5917b",
         "inverse": [
           {
             "frames": [
@@ -1364,7 +1355,7 @@
     },
     {
       "expect": {
-        "bookSha256": "598fb69ed133a0971afa5c7df44b92e7f02df8ad4b02794152a651b502275b0f",
+        "bookSha256": "5d6f45fc67ae97447c1e0a4d2b311d9cded4654643d11f50c86a171e9183de40",
         "inverse": [
           {
             "frames": [
@@ -1407,7 +1398,7 @@
     },
     {
       "expect": {
-        "bookSha256": "7f7eebef629cb383ccef2bbf77de2cad910edd248d235f365e1ebf0eafc93fee",
+        "bookSha256": "58b7d6e9c79e02b13a1aa538e77bcc650c14f73b7274f534b01acb8ffc66ef84",
         "inverse": [
           {
             "frames": [
@@ -1442,7 +1433,7 @@
     },
     {
       "expect": {
-        "bookSha256": "d4c66c73f35eb6e5798b974f3c3dbccec5a1405393956182d6d53d138d4d1dc7",
+        "bookSha256": "f1a1bb14b3e3ef55229e164ac55946962f80008d4421389ad5b86c151caf9404",
         "inverse": [
           {
             "frames": [
@@ -1473,7 +1464,7 @@
     },
     {
       "expect": {
-        "bookSha256": "1f76597c2c4cd30cab952320c7d01271b4969e02ef3c0f6ae40813b8a94bd974",
+        "bookSha256": "b33f2f6fb519a1c0c4bb1bf574c34403e3824ae5053bd8a88c41462c36641644",
         "inverse": [
           {
             "frames": [
@@ -1515,7 +1506,7 @@
     },
     {
       "expect": {
-        "bookSha256": "6863b816afc66ffecc6039dca57831688204ebb08497cf6c8892ba350a5bd710",
+        "bookSha256": "21ad6cba40e65d9d23f2aa4c6458da5b0b67334e4863d3ec99924c387b76d985",
         "inverse": [
           {
             "frames": [
@@ -1560,7 +1551,7 @@
     },
     {
       "expect": {
-        "bookSha256": "70994257ff18a84716635b356ccf90c8f9c393a4c594bc6d21176657b2120a1c",
+        "bookSha256": "54d1cc1cd8f6c9a1ea04791daa9be39d329b0a23409db967fe215c848a51f83c",
         "inverse": [
           {
             "frames": [
@@ -1599,7 +1590,7 @@
     },
     {
       "expect": {
-        "bookSha256": "301e270481174b36ff480bb84ce1bd43bd00f13b7ca2dbf64e26de747bbf9bbc",
+        "bookSha256": "9cb7a8f7b71b40b6a71039461c6d959ac3c0cd8b8986e4597e6308c7372a613d",
         "inverse": [
           {
             "id": "t1",
@@ -1634,50 +1625,7 @@
     },
     {
       "expect": {
-        "bookSha256": "246ee7d8a29c224a19cc47be1202cb43141f4ac4e55f3803619519437cc65a51",
-        "inverse": [
-          {
-            "id": "m1",
-            "op": "setItemProps",
-            "patch": {
-              "kind": {
-                "type": "map",
-                "view": {
-                  "center": {
-                    "x": 487150.0,
-                    "y": 4417820.0
-                  },
-                  "rotation": 0,
-                  "scale": 1000,
-                  "type": "fixed"
-                }
-              }
-            }
-          }
-        ],
-        "label": "Değiştir: Harita"
-      },
-      "name": "görünüm penceresinin görünüşü atlasa",
-      "op": {
-        "id": "m1",
-        "op": "setItemProps",
-        "patch": {
-          "kind": {
-            "type": "map",
-            "view": {
-              "policy": {
-                "marginPct": 10,
-                "type": "fit"
-              },
-              "type": "atlas"
-            }
-          }
-        }
-      }
-    },
-    {
-      "expect": {
-        "bookSha256": "ba7bbbe575116dcb63c279896c8052f6d46a37ca59e5944d7618b4d116117c91",
+        "bookSha256": "99804f5dbcd5e62a0a086f3ab66d8eb3327ffa8135342573021b72006fbc2753",
         "inverse": [
           {
             "id": "r1",
@@ -1763,7 +1711,7 @@
     },
     {
       "expect": {
-        "bookSha256": "d1da936f6a66531125bdc7370c713112aef4a463731947948e9eeeae504e7e68",
+        "bookSha256": "ce955fe10bc6ef21308296c80cf33da2667e77118cbd48103ce8f0dafdc6a8a3",
         "inverse": [
           {
             "id": "t1",
@@ -1787,13 +1735,13 @@
       "name": "aynı ad verilmez",
       "op": {
         "id": "t1",
-        "name": "Harita",
+        "name": "Görünüm",
         "op": "renameItem"
       }
     },
     {
       "expect": {
-        "bookSha256": "ff5cc63b54c61803afe911f97b9e0a03a24f6b082c62c326bfe7342389c1d3c2",
+        "bookSha256": "e7eada4b7fa01bc7315756b0f1589e8238d306a03a71db68bf1663fab35c8586",
         "inverse": [
           {
             "op": "setOrder",
@@ -1829,7 +1777,7 @@
     },
     {
       "expect": {
-        "bookSha256": "0b435820938e5a4587249279b9e66ae6b9bd34540e1038f708eac5e1482b546e",
+        "bookSha256": "9897e8c7742db5a147f467526f0646adc97e205ec0599e97b339c781a8b7ced0",
         "inverse": [
           {
             "op": "setOrder",
@@ -1865,7 +1813,7 @@
     },
     {
       "expect": {
-        "bookSha256": "4b9c4b4817052f73d3025200dedffa92bcdfef6654d81d11c19c1f949b9511f1",
+        "bookSha256": "a52df2317dffd681693460fda11278729f24aaa305d84d932144c714086c14d5",
         "inverse": [
           {
             "op": "setOrder",
@@ -1902,7 +1850,7 @@
     },
     {
       "expect": {
-        "bookSha256": "da77664c5b4f88b5b7ff21c0ab8192e0eb9fb8dab363b0cefd26aee067eb9ab0",
+        "bookSha256": "0fc869115d2124a1b36099149b3d16d5b0f960ec374334d81554f073819ccbfd",
         "inverse": [
           {
             "op": "setOrder",
@@ -1938,7 +1886,7 @@
     },
     {
       "expect": {
-        "bookSha256": "1746288d6acbc6d5670d99b92a911440aa13c644d8847127d824f66f7986cb07",
+        "bookSha256": "64f1b3919b0711ec823aa9a59d4703a96e0981117dcb7a73feba1df98fe9197a",
         "inverse": [
           {
             "op": "setOrder",
@@ -2003,7 +1951,7 @@
     },
     {
       "expect": {
-        "bookSha256": "58342750dba8608491b351f2c4b3be626ba579627f24b137dfc561a7d6e11868",
+        "bookSha256": "5c2c80d005244c82123c56e55456a9e70fcbb2759b65e954f76a30d9a86cbde4",
         "inverse": [
           {
             "id": "g2",
@@ -2036,7 +1984,7 @@
     },
     {
       "expect": {
-        "bookSha256": "2bab57b7be48cd2a8d2ad490bc63a204816af6eec1f4bf370c4b788efdfc4fac",
+        "bookSha256": "25ce9b9a719faf5f4d193cbce82df81b74008759bc569ef42d0aaf2667ffd116",
         "inverse": [
           {
             "items": [
@@ -2056,7 +2004,6 @@
                 "hidden": false,
                 "id": "m1",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [
                     {
                       "crossSize": 2500,
@@ -2111,26 +2058,18 @@
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 487150.0,
                       "y": 4417820.0
                     },
                     "rotation": 0,
-                    "scale": 1000,
-                    "type": "fixed"
+                    "scale": 1000
                   }
                 },
                 "locked": false,
-                "name": "Harita",
+                "name": "Görünüm",
                 "opacity": 100,
                 "padding": 0,
                 "printable": true,
@@ -2159,7 +2098,6 @@
                     "type": "auto"
                   },
                   "lineWidth": 250,
-                  "map": "m1",
                   "secondary": "#ffffff",
                   "segments": 4,
                   "showScale": false,
@@ -2173,7 +2111,8 @@
                     "weight": 500
                   },
                   "type": "scaleBar",
-                  "unit": "auto"
+                  "unit": "auto",
+                  "viewport": "m1"
                 },
                 "locked": false,
                 "name": "Ölçek",
@@ -2199,8 +2138,6 @@
                 "id": "na1",
                 "kind": {
                   "color": "#000000",
-                  "declination": 0,
-                  "map": "m1",
                   "north": "grid",
                   "note": false,
                   "style": "kentosK",
@@ -2211,7 +2148,8 @@
                     "size": 3500,
                     "weight": 600
                   },
-                  "type": "northArrow"
+                  "type": "northArrow",
+                  "viewport": "m1"
                 },
                 "locked": false,
                 "name": "Kuzey",
@@ -2424,13 +2362,11 @@
                     {
                       "align": "left",
                       "heading": "No",
-                      "value": "",
                       "width": 10000
                     },
                     {
                       "align": "left",
                       "heading": "Ad",
-                      "value": "",
                       "width": 0
                     }
                   ],
@@ -2668,7 +2604,7 @@
     },
     {
       "expect": {
-        "bookSha256": "a1077da7fdd0027c4ab5837ec5e912b95fcdc4f1ccca90e66ea22ced3fbc78fb",
+        "bookSha256": "9e5a69e0788d1adbd8a24dfdaebf2ade7b82d04ae0b8c4d3635e22426df4269f",
         "inverse": [
           {
             "items": [
@@ -2732,7 +2668,7 @@
     },
     {
       "expect": {
-        "bookSha256": "e2f34ae386be5cb506733a9d0b11ef9c451f0eae290e6adadf1c6974e45e77b6",
+        "bookSha256": "d46c7d59d29f730c63b02f051198e1d8999b170a9075017207aa7b9a0a3afb1c",
         "inverse": [
           {
             "ids": [
@@ -2763,7 +2699,7 @@
     },
     {
       "expect": {
-        "bookSha256": "266963398be3e2381d28e81420125c81df1d4ccce4e4b85fb3623d353abeaf8d",
+        "bookSha256": "74e4bd3049987b7741aa778429c6637528c3503803346d65ef1e48f950fb1519",
         "inverse": [
           {
             "ids": [
@@ -2786,7 +2722,7 @@
     },
     {
       "expect": {
-        "bookSha256": "592b8c3bfe932604a54b4a17298ee99a46c02265d0df5a5d0772b8380a334364",
+        "bookSha256": "03f9a7e7c755e89a876c097d3850dc5f506a2f56397411ff4e97a4a876f34bba",
         "inverse": [
           {
             "frames": [
@@ -2850,7 +2786,7 @@
     },
     {
       "expect": {
-        "bookSha256": "ff9dd2971c14c13ac00fd60f62c00168292653663449c8c880cc4c955b66f22e",
+        "bookSha256": "c23cb2f22e3ef26a4bd245e997ee9d8d019b1c0dca29dc42aea402b359ff834b",
         "inverse": [
           {
             "frames": [
@@ -2882,7 +2818,7 @@
     },
     {
       "expect": {
-        "bookSha256": "545a5a377da21b0a2ce3db58737d3558e60801dbf4e17191fdd126ebf8284cd1",
+        "bookSha256": "df7fd2ecdb7affc0bfd3704e92e53c10dc2b882bab2b4d3ac726b6f60661eadc",
         "inverse": [
           {
             "frames": [
@@ -2925,7 +2861,7 @@
     },
     {
       "expect": {
-        "bookSha256": "e396b74a154a1911d042ad47142a573cb0f8fb789bcb22235d1c83bdc8a94a23",
+        "bookSha256": "f2a0247f17d15acf264635068af83d9542a9bb309bb20cef51078c720351fb2b",
         "inverse": [
           {
             "frames": [
@@ -2969,7 +2905,7 @@
     },
     {
       "expect": {
-        "bookSha256": "cd750e6a8f7c87130e0218c20964588584978f0cbab716fdbab0f876f9edee85",
+        "bookSha256": "92ae357a11040bcaa39c05bc5cfa42c96cc0ac6391e67ffbacbab28a7819c281",
         "inverse": [
           {
             "frames": [
@@ -3033,7 +2969,7 @@
     },
     {
       "expect": {
-        "bookSha256": "5aa75b9968c4345cd90a2a34fc4581c2386f2cbd747b19f2aff63ff29403b2a7",
+        "bookSha256": "10662f5d10037ded4b1378c188cc272721a775e0831024493e5ba5ed174057dc",
         "inverse": [
           {
             "frames": [
@@ -3123,7 +3059,7 @@
     },
     {
       "expect": {
-        "bookSha256": "41f746997dbb12d176ecd9d083c7ac180b4b6c0d9e0067689b24654c066eb591",
+        "bookSha256": "a7f5009ad27eb86310416709b5ef61a8bf993f811874dbf96a554f68833ec038",
         "inverse": [
           {
             "frames": [
@@ -3165,7 +3101,7 @@
     },
     {
       "expect": {
-        "bookSha256": "65a5edef93d2f991241dbb6bc0f2d52058f6d83524430b244cf2628cddef0f87",
+        "bookSha256": "f9a43956bc8093f41a157cd9c25b0638b627e950fb2fd7c94c713bccbb51e338",
         "inverse": [
           {
             "frames": [
@@ -3208,7 +3144,7 @@
     },
     {
       "expect": {
-        "bookSha256": "27fcf77cacb05a6a6453157329c849f7d4ca33edf6404e7f3dec609bb941faf7",
+        "bookSha256": "c0b3dfabfdec238a993a63219c2eb35bf4d611287ca589d6c6c52c039f0cae17",
         "inverse": [
           {
             "id": "k3",
@@ -3237,7 +3173,7 @@
     },
     {
       "expect": {
-        "bookSha256": "966ecb9dc9d4cc255638ca7761b29b4992fedc1233d5c56394b98ddcd46bfd83",
+        "bookSha256": "46f9f1405bb98b5c1423a0d21156a0c0bc7355be3deb72a75156a0480a6ca03e",
         "inverse": [
           {
             "at": 150000,
@@ -3279,7 +3215,7 @@
     },
     {
       "expect": {
-        "bookSha256": "fad0ad702815bee088ff21d1005f4af2b3e2f8095e84dc6f2ad3801840eda27d",
+        "bookSha256": "28bb9babc76bd28dc98423dd2b15f744bbec1b80497c90c2485418bfca6ab5c6",
         "inverse": [
           {
             "guide": {
@@ -3310,7 +3246,7 @@
     },
     {
       "expect": {
-        "bookSha256": "8b9793b20e95a87c4d081071c1225ca630ebf7763a0789fbac5b5241f5e65bfa",
+        "bookSha256": "f7447d50ed5d16bd4fefb0dd825dd4b718f4239e8f49927aaa5700b3957dbca1",
         "inverse": [
           {
             "grid": {
@@ -3337,32 +3273,7 @@
     },
     {
       "expect": {
-        "bookSha256": "f423751d3ae0f70e9e38628facc2747b4b1690d56659fff294b1c552924ee83b",
-        "inverse": [
-          {
-            "op": "setAtlas",
-            "sheet": "s1"
-          }
-        ],
-        "label": "Atlas"
-      },
-      "name": "atlas",
-      "op": {
-        "atlas": {
-          "layer": "parsel",
-          "sort": [
-            {
-              "expression": "parsel_no"
-            }
-          ]
-        },
-        "op": "setAtlas",
-        "sheet": "s1"
-      }
-    },
-    {
-      "expect": {
-        "bookSha256": "7239aa7c832d53c6577bca066928c463ea14533b31a0a5fb7f98a069f6c68cbb",
+        "bookSha256": "4b81137669f9822f909756ec19ee5b5d436b13efcae610c7fc280afa08d92680",
         "inverse": [
           {
             "export": {
@@ -3389,7 +3300,7 @@
     },
     {
       "expect": {
-        "bookSha256": "352039e5229562be7225f60423d2c963836a6ac2a97bd80fce3ec04e5dd09c3e",
+        "bookSha256": "86435914bf4022e24d677b005c6bf09836e94e13abe5fdbda072bc34d0e02b66",
         "inverse": [
           {
             "op": "replaceSheet",
@@ -3517,18 +3428,13 @@
                 "paper": "a3"
               }
             ],
-            "projectTypes": [],
             "revision": 1,
             "tags": [
               "genel",
               "karelaj",
               "antet"
             ],
-            "updated": "2026-10-02T00:00:00Z",
-            "workspaces": [
-              "cad",
-              "gis"
-            ]
+            "updated": "2026-10-02T00:00:00Z"
           },
           "schema": "kentos.sheet.template/1",
           "sheet": {
@@ -3597,9 +3503,8 @@
                   "width": 172000
                 },
                 "hidden": false,
-                "id": "harita",
+                "id": "gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [
                     {
                       "crossSize": 2500,
@@ -3654,18 +3559,10 @@
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "rotation": 0,
-                    "scale": 1000,
-                    "type": "fixed"
+                    "scale": 1000
                   }
                 },
                 "locked": false,
@@ -3693,8 +3590,6 @@
                 "id": "kuzey",
                 "kind": {
                   "color": "#000000",
-                  "declination": 0,
-                  "map": "harita",
                   "north": "grid",
                   "note": false,
                   "style": "kentosK",
@@ -3705,7 +3600,8 @@
                     "size": 3000,
                     "weight": 600
                   },
-                  "type": "northArrow"
+                  "type": "northArrow",
+                  "viewport": "gorunum"
                 },
                 "locked": false,
                 "name": "Kuzey oku",
@@ -3738,7 +3634,6 @@
                     "type": "auto"
                   },
                   "lineWidth": 250,
-                  "map": "harita",
                   "secondary": "#ffffff",
                   "segments": 4,
                   "showScale": false,
@@ -3752,7 +3647,8 @@
                     "weight": 500
                   },
                   "type": "scaleBar",
-                  "unit": "auto"
+                  "unit": "auto",
+                  "viewport": "gorunum"
                 },
                 "locked": false,
                 "name": "Ölçek çubuğu",
@@ -4016,7 +3912,7 @@
                       "width": 172000
                     },
                     "hidden": false,
-                    "item": "harita",
+                    "item": "gorunum",
                     "rotation": 0
                   },
                   {
@@ -4109,7 +4005,7 @@
                       "width": 259000
                     },
                     "hidden": false,
-                    "item": "harita",
+                    "item": "gorunum",
                     "rotation": 0
                   },
                   {
@@ -4198,7 +4094,7 @@
     },
     {
       "expect": {
-        "bookSha256": "a1d0011e27705694e2ff1c1b1dfa919b1b5a008a638ec16c1f3225f691cbc8b6",
+        "bookSha256": "638b79126cd7db41f49cb34160cebe6d1b0b725542c928dbcae1a28f1166ab0f",
         "inverse": [
           {
             "op": "saveVariables",
@@ -4233,7 +4129,7 @@
     },
     {
       "expect": {
-        "bookSha256": "699d8aab690e7457704f0c5d17e8330745e371987738419ddeffdfead5bbcd5f",
+        "bookSha256": "15ecf422248dc36bd43a922c8dab44840caebfbfc55f02f6f20924555491f8fd",
         "inverse": [
           {
             "op": "saveVariables",
@@ -4273,7 +4169,7 @@
     },
     {
       "expect": {
-        "bookSha256": "c39b9d652932b9f8c657f1fe712e50d9f70e19beb312681b523fea940852f0fa",
+        "bookSha256": "f95f851608124052d98388a5e3dce9bc57a53f35c6101d4fec24b1b15dd80799",
         "inverse": [
           {
             "op": "removeAssets",
@@ -4313,7 +4209,7 @@
     },
     {
       "expect": {
-        "bookSha256": "5bc05a2a2012855ed4f1501bacca9c09f213536d97a749a84685f9b191ba5672",
+        "bookSha256": "75a893208b6cdd25111073abd6d050f42bb3682bc5c69519a9666bbd29319161",
         "inverse": [
           {
             "op": "replaceSheet",
@@ -4355,7 +4251,6 @@
                   "hidden": false,
                   "id": "m1",
                   "kind": {
-                    "clipToAtlasFeature": false,
                     "grids": [
                       {
                         "crossSize": 2500,
@@ -4410,26 +4305,18 @@
                     "layers": {
                       "type": "all"
                     },
-                    "overviewFrame": {
-                      "cap": "butt",
-                      "color": "#d0021b",
-                      "dash": [],
-                      "join": "miter",
-                      "width": 500
-                    },
-                    "type": "map",
+                    "type": "viewport",
                     "view": {
                       "center": {
                         "x": 487150.0,
                         "y": 4417820.0
                       },
                       "rotation": 0,
-                      "scale": 1000,
-                      "type": "fixed"
+                      "scale": 1000
                     }
                   },
                   "locked": false,
-                  "name": "Harita",
+                  "name": "Görünüm",
                   "opacity": 100,
                   "padding": 0,
                   "printable": true,
@@ -4458,7 +4345,6 @@
                       "type": "auto"
                     },
                     "lineWidth": 250,
-                    "map": "m1",
                     "secondary": "#ffffff",
                     "segments": 4,
                     "showScale": false,
@@ -4472,7 +4358,8 @@
                       "weight": 500
                     },
                     "type": "scaleBar",
-                    "unit": "auto"
+                    "unit": "auto",
+                    "viewport": "m1"
                   },
                   "locked": false,
                   "name": "Ölçek",
@@ -4498,8 +4385,6 @@
                   "id": "na1",
                   "kind": {
                     "color": "#000000",
-                    "declination": 0,
-                    "map": "m1",
                     "north": "grid",
                     "note": false,
                     "style": "kentosK",
@@ -4510,7 +4395,8 @@
                       "size": 3500,
                       "weight": 600
                     },
-                    "type": "northArrow"
+                    "type": "northArrow",
+                    "viewport": "m1"
                   },
                   "locked": false,
                   "name": "Kuzey",
@@ -4723,13 +4609,11 @@
                       {
                         "align": "left",
                         "heading": "No",
-                        "value": "",
                         "width": 10000
                       },
                       {
                         "align": "left",
                         "heading": "Ad",
-                        "value": "",
                         "width": 0
                       }
                     ],
@@ -5001,7 +4885,7 @@
     },
     {
       "expect": {
-        "bookSha256": "bbef741701c827bddb1256b36e4e2107b9d54c5d6b0d8cd180f49547553a5241",
+        "bookSha256": "48096da71fe9c71568eda8f1e1d940171be966561a1c440220e560e159d75393",
         "inverse": [
           {
             "op": "replaceSheet",
@@ -5043,7 +4927,6 @@
                   "hidden": false,
                   "id": "m1",
                   "kind": {
-                    "clipToAtlasFeature": false,
                     "grids": [
                       {
                         "crossSize": 2500,
@@ -5098,26 +4981,18 @@
                     "layers": {
                       "type": "all"
                     },
-                    "overviewFrame": {
-                      "cap": "butt",
-                      "color": "#d0021b",
-                      "dash": [],
-                      "join": "miter",
-                      "width": 500
-                    },
-                    "type": "map",
+                    "type": "viewport",
                     "view": {
                       "center": {
                         "x": 487150.0,
                         "y": 4417820.0
                       },
                       "rotation": 0,
-                      "scale": 1000,
-                      "type": "fixed"
+                      "scale": 1000
                     }
                   },
                   "locked": false,
-                  "name": "Harita",
+                  "name": "Görünüm",
                   "opacity": 100,
                   "padding": 0,
                   "printable": true,
@@ -5146,7 +5021,6 @@
                       "type": "auto"
                     },
                     "lineWidth": 250,
-                    "map": "m1",
                     "secondary": "#ffffff",
                     "segments": 4,
                     "showScale": false,
@@ -5160,7 +5034,8 @@
                       "weight": 500
                     },
                     "type": "scaleBar",
-                    "unit": "auto"
+                    "unit": "auto",
+                    "viewport": "m1"
                   },
                   "locked": false,
                   "name": "Ölçek",
@@ -5186,8 +5061,6 @@
                   "id": "na1",
                   "kind": {
                     "color": "#000000",
-                    "declination": 0,
-                    "map": "m1",
                     "north": "grid",
                     "note": false,
                     "style": "kentosK",
@@ -5198,7 +5071,8 @@
                       "size": 3500,
                       "weight": 600
                     },
-                    "type": "northArrow"
+                    "type": "northArrow",
+                    "viewport": "m1"
                   },
                   "locked": false,
                   "name": "Kuzey",
@@ -5411,13 +5285,11 @@
                       {
                         "align": "left",
                         "heading": "No",
-                        "value": "",
                         "width": 10000
                       },
                       {
                         "align": "left",
                         "heading": "Ad",
-                        "value": "",
                         "width": 0
                       }
                     ],
@@ -5690,7 +5562,7 @@
     },
     {
       "expect": {
-        "bookSha256": "8df0f18d471eca16514d45a9cd466192a4f045b92e2091294473a68ceb297be1",
+        "bookSha256": "58f43c080bb26a8205667d5bdf5b885b88725e7a38167704c749c2e531365733",
         "inverse": [
           {
             "master": {

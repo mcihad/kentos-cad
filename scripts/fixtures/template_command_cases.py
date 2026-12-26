@@ -135,7 +135,7 @@ def sheet_prelude(ids):
     """The book with the template's own sheets `ids` already in it, through `cad.sheets.edit`."""
     import viewmark_command_cases as vm  # noqa: E402  (a sheet as the sheet core keeps it)
     return {"op": "execute", "command": "cad.sheets.edit", "note": "kitapta var olan pafta",
-            "input": {"ops": [{"op": "addSheet", "sheet": vm.sheet(i, f"Var olan {i}", [(f"{i}-h", "Harita")])} for i in ids]},
+            "input": {"ops": [{"op": "addSheet", "sheet": vm.sheet(i, f"Var olan {i}", [(f"{i}-h", "Görünüm")])} for i in ids]},
             "result": {"status": "completed", "output": "$any", "warnings": "$any"}, "expect": {"revision": "changed"}}
 
 

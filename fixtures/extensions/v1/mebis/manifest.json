@@ -19,7 +19,7 @@
   "changelogFile": "CHANGELOG.md",
   "icon": "assets/mebis.svg",
   "kind": "vertical",
-  "modules": ["mimari", "harita"],
+  "modules": ["mimari"],
   "runtimes": ["desktop", "headless"],
   "compatibility": {
     "sdkProtocol": { "min": 1, "max": 1 },
@@ -41,7 +41,7 @@
       { "id": "init-schema", "title": "MEBİS katmanlarını kur", "icon": "layers", "handler": "mebis.logic:init_schema" },
       { "id": "search", "title": "Mezar ara", "handler": "mebis.logic:search" }
     ],
-    "mapTools": [
+    "drawingTools": [
       {
         "id": "single-grave",
         "title": "Tekli mezar",
@@ -91,7 +91,7 @@
           { "label": "Proje ve katmanlar", "items": [{ "command": "init-schema", "size": "large" }] },
           {
             "label": "Mezar planlama",
-            "items": [{ "mapTool": "single-grave", "size": "large", "when": { "layerSchema": "mezar_parsel" } }]
+            "items": [{ "drawingTool": "single-grave", "size": "large", "when": { "layerSchema": "mezar_parsel" } }]
           },
           {
             "label": "Denetim ve rapor",
@@ -127,7 +127,7 @@
     { "id": "processing.provider", "scope": "plugin-owned", "reason": "Doluluk analizini İşlemler'e ekler." },
     { "id": "audit.provider", "scope": "plugin-owned", "reason": "Defin kaydı ile mezar durumunu denetler." },
     { "id": "expression.provider", "scope": "plugin-owned", "reason": "Mezar etiketini ifadelere işlev olarak ekler." },
-    { "id": "mapTool", "scope": "plugin-owned", "reason": "Tekli mezarı haritada yerleştirme aracını ekler." },
+    { "id": "drawingTool", "scope": "plugin-owned", "reason": "Tekli mezarı haritada yerleştirme aracını ekler." },
     { "id": "dataSource", "scope": "plugin-owned", "reason": "Belediyenin ortofoto altlığını Kaynaklar'a ekler." },
     {
       "id": "network",

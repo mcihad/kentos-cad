@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parents[2]
 
 def template():
     s=copy.deepcopy(PLAN);s["items"][0]["kind"]["view"].pop("center")
-    return {"schema":"kentos.sheet.template/1","meta":{"id":"user:plan","revision":1,"name":"Plan","workspaces":["cad","gis"]},"sheet":s,"variables":[],"assets":[]}
+    return {"schema":"kentos.sheet.template/1","meta":{"id":"user:plan","revision":1,"name":"Plan"},"sheet":s,"variables":[],"assets":[]}
 
 def command_case(name,*steps,setup=None):
     c={"name":name,"steps":list(steps)}
@@ -57,12 +57,11 @@ def create_cases():
       ("Özel şablon sistem kimliğini kullanamaz","id","sys:private","reserved_id","“sys:” ile başlayan kimlikler uygulamanın kendi şablonlarınındır; başka bir kimlik verin.","source.template.meta.id"),
       ("Şablon adı boş olamaz","name","","bad_name","Şablonun adı boş olamaz ve en çok 120 karakter olabilir.","source.template.meta.name"),
       ("Şablon sürümü sıfır olamaz","revision",0,"out_of_range","Şablonun revizyonu 1'den başlar.","source.template.meta.revision"),
-      ("Şablon kipini söylemeli","workspaces",[],"out_of_range","Şablonun hangi kip için olduğu yazılmalı (ortak şablon için cad ve gis).","source.template.meta.workspaces"),
     ]:
         t=template();t["meta"][field]=value
         error_case(name,{"id":"a","source":{"type":"custom","template":t}},code,message,path)
     t=template();t["sheet"]["items"][0]["kind"]["view"]["center"]={"x":0,"y":0}
-    error_case("Şablon modelde bir yer taşımaz",{"id":"a","source":{"type":"custom","template":t}},"template_has_place","Şablondaki görünüm penceresi bir yer taşımaz, yalnız ölçek taşır: merkezi kaldırın.","source.template.item kat-plani-harita")
+    error_case("Şablon modelde bir yer taşımaz",{"id":"a","source":{"type":"custom","template":t}},"template_has_place","Şablondaki görünüm penceresi bir yer taşımaz, yalnız ölçek taşır: merkezi kaldırın.","source.template.item kat-plani-gorunum")
     error_case("Bilinmeyen şablon sorusu sessizce atılmaz",{**basic,"options":{"values":[{"name":"olmayan","value":"P-02"}]}},"unknown_variable","“olmayan” şablon sorusu yok; şablonun variables listesindeki adı kullanın.","options.values[0].name")
     return out
 
@@ -83,7 +82,7 @@ def fit_cases():
         scale=fit_scale(s,b,margin,standard);after=copy.deepcopy(s);after["items"][0]["kind"]["view"].update(center={"x":(b[0]+b[2])/2,"y":(b[1]+b[3])/2},scale=scale)
         ask={"item":i["id"],"marginPct":margin,"standardScales":standard,**(source if source is not None else {"bounds":b})}
         inverse=[{"op":"setItemProps","id":i["id"],"patch":{"kind":{"view":{"center":v["center"],"scale":v["scale"]}}}}]
-        result=done("Değiştir: Harita",inverse,[listed(after)])
+        result=done("Değiştir: Görünüm",inverse,[listed(after)])
         if op=="validate":result={"status":"completed","output":None,"warnings":[]}
         out.append(command_case(name,add_sheet(s),{"op":op,"input":ask,"result":result,"expect":{"ids":[1],"canUndo":False,"sheets":[listed(after if op=="execute" else s)]}}))
     fit("Dikdörtgeni %5 payla sığdır")
@@ -113,7 +112,7 @@ def fit_cases():
         out.append(command_case(name,add_sheet(),{"op":"execute","input":{"item":PLAN["items"][0]["id"],**input_},"result":failed(code,message,path),"expect":{"sheets":[listed(PLAN)],"ids":[1]}}))
     for name,s,code,message,path in [
         ("Kilitli görünüm",copy.deepcopy(PLAN),"item_locked","Kilitli görünüm penceresi değiştirilemez.",None),
-        ("Harita olmayan öğe",copy.deepcopy(PLAN),"not_fixed_map","Öğe sabit bir görünüm penceresi olmalı.",None),
+        ("Pencere olmayan öğe",copy.deepcopy(PLAN),"not_fixed_viewport","Öğe sabit bir görünüm penceresi olmalı.",None),
     ]:
         if code=="item_locked":s["items"][0]["locked"]=True
         else:s["items"][0]["kind"]={"type":"text","content":"Pafta notu"}

@@ -14,7 +14,7 @@ rules of docs/adr/8037, 8038 and 8039 §6:
   listesi), Mimari hesap raporu when there are calculation tables beside the lists;
 - the numbers: the phase's code (ÖP for Ön proje, UP otherwise) and two digits from 01, a number a sheet has skipped;
   each id “ruhsat-” and the number folded (Ö → O) in lower case;
-- the paper: the smallest landscape A paper (A3 420 × 297 … A0 1189 × 841 mm) whose map room (230 mm less wide, 40 mm
+- the paper: the smallest landscape A paper (A3 420 × 297 … A0 1189 × 841 mm) whose viewport room (230 mm less wide, 40 mm
   less high) holds the storeys' plans together at the phase's scale (1/100, Uygulama 1/50) and the site plan (the ground
   storey's drawing with the parcel) at 1/500 with a tenth to spare, else at 1/1000; every sheet on it but a list's;
 - the calculation tables (docs/adr/8037 §3): Mahal listesi and Metrekare cetveli with rooms, Emsal ve TAKS with a
@@ -184,7 +184,7 @@ def the_set(s, inp, used=(), renovation=False, tables=(), lists=()):
         sheets.append({"id": sid, "number": number, "title": t})
         own = t in lists
         book.append({"drawingInfo": "$any", "height": "$any" if own else paper[2], "id": sid, "items": "$any",
-                     "maps": "$any", "name": f"{number} {t}", "width": "$any" if own else paper[1]})
+                     "viewports": "$any", "name": f"{number} {t}", "width": "$any" if own else paper[1]})
     values = {v["name"]: v["text"] for v in inp.get("values", [])}
     out = {"paper": paper[0], "scale": scale, "siteScale": site_scale, "sheets": sheets}
     if tables:

@@ -698,7 +698,7 @@ def edited(t, e):
 
 SETTINGS = {"srid": 0, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "deg", "plotScale": 100,
             "workspace": "cad"}
-UNITS = {"axes": "cad", "unit": "m", "areaUnit": "m2", "lengthDecimals": 3, "areaDecimals": 2}
+UNITS = {"unit": "m", "areaUnit": "m2", "lengthDecimals": 3, "areaDecimals": 2}
 
 ROOM = [(0, 0), (5, 0), (5, 4), (0, 4)]  # 20 m²
 ROOMS_OLD = [["Oda", "Alan", "Kat"], ["Salon", "24.5", "1"], ["Mutfak", "12.25", "1"]]

@@ -49,7 +49,6 @@ SETUP = {**{k: v for k, v in POLYGON["setup"].items() if k != "entities"}, "enti
 IDS = [e["id"] for e in ENTITIES]
 NEXT = max(IDS) + 1
 UNCHANGED = {"ids": IDS, "dirty": False, "revision": "same"}
-GIS = {"axes": "gis", "unit": "m"}
 FONT = SETUP["settings"].get("drawingFont", "barlow")
 
 

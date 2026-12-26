@@ -14,12 +14,12 @@
       "items": [
         {
           "id": "m1",
-          "name": "Harita",
+          "name": "Görünüm",
           "frame": { "left": 30000, "top": 20000, "width": 260000, "height": 200000 },
           "constraints": { "h": "leftRight", "v": "topBottom", "relativeTo": "margins" },
           "kind": {
-            "type": "map",
-            "view": { "type": "fixed", "center": { "x": 487150, "y": 4417820 }, "scale": 1000 },
+            "type": "viewport",
+            "view": { "center": { "x": 487150, "y": 4417820 }, "scale": 1000 },
             "labelBand": 6000,
             "grids": [{ "name": "Karelaj" }]
           }
@@ -29,7 +29,7 @@
           "name": "Ölçek",
           "frame": { "left": 300000, "top": 30000, "width": 60000, "height": 12000 },
           "constraints": { "h": "right", "v": "top", "relativeTo": "margins" },
-          "kind": { "type": "scaleBar", "map": "m1" }
+          "kind": { "type": "scaleBar", "viewport": "m1" }
         },
         {
           "id": "na1",
@@ -37,7 +37,7 @@
           "frame": { "left": 370000, "top": 30000, "width": 20000, "height": 30000 },
           "rotation": 15000,
           "constraints": { "h": "right", "v": "top", "relativeTo": "margins" },
-          "kind": { "type": "northArrow", "map": "m1" }
+          "kind": { "type": "northArrow", "viewport": "m1" }
         },
         {
           "id": "t1",

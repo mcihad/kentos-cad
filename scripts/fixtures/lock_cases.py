@@ -23,10 +23,8 @@ Polar tracking, as the core does it: the cursor's angle from the reference
 in degrees, rounded to the nearest step (halves up), its ray captures the
 cursor when it lies ahead (along > 0) within `tol` of it.
 
-The angles (ADR 0165 §4): a CAD project's from east counter-clockwise, a CBS
-project's semt from north clockwise; degrees or grads. Sapma turns the
-previous edge's direction that way: counter-clockwise (left) in CAD,
-clockwise (right) in CBS.
+The angles (ADR 0165 §4): from east counter-clockwise, degrees or grads. Sapma turns the
+previous edge's direction that way, to the left.
 
 Dik kapat (§4): where the line through the last corner square to the last
 edge meets the line through the first corner square to the first edge; none
@@ -181,17 +179,17 @@ def radians(angle, grads):
     return mp.mpf(angle) * mp.pi / (200 if grads else 180)
 
 
-def direction(angle, from_north, grads):
+def direction(angle, grads):
     a = radians(angle, grads)
-    return (mp.sin(a), mp.cos(a)) if from_north else (mp.cos(a), mp.sin(a))
+    return (mp.cos(a), mp.sin(a))
 
 
-def direction_case(name, angle, from_north, grads):
-    return {"name": name, "angle": angle, "fromNorth": from_north, "grads": grads,
-            "expect": pt(direction(angle, from_north, grads))}
+def direction_case(name, angle, grads):
+    return {"name": name, "angle": angle, "grads": grads,
+            "expect": pt(direction(angle, grads))}
 
 
-def deflected(prev, frm, angle, from_north, grads):
+def deflected(prev, frm, angle, grads):
     p, f = ex(prev), ex(frm)
     dx, dy = f[0] - p[0], f[1] - p[1]
     n2 = dx * dx + dy * dy
@@ -202,14 +200,12 @@ def deflected(prev, frm, angle, from_north, grads):
     uy = (mp.mpf(dy.numerator) / dy.denominator) / n
     a = radians(angle, grads)
     c, s = mp.cos(a), mp.sin(a)
-    if from_north:
-        return (ux * c + uy * s, uy * c - ux * s)
     return (ux * c - uy * s, ux * s + uy * c)
 
 
-def deflected_case(name, prev, frm, angle, from_north, grads):
-    return {"name": name, "prev": pt(prev), "from": pt(frm), "angle": angle, "fromNorth": from_north,
-            "grads": grads, "expect": pt(deflected(prev, frm, angle, from_north, grads))}
+def deflected_case(name, prev, frm, angle, grads):
+    return {"name": name, "prev": pt(prev), "from": pt(frm), "angle": angle,
+            "grads": grads, "expect": pt(deflected(prev, frm, angle, grads))}
 
 
 # ── Dik kapat ─────────────────────────────────────────────────────────────────
@@ -305,7 +301,7 @@ def edge_case(name, edge, p):
 
 
 def build():
-    u_semt50 = pt(direction(50, True, True))
+    u_50 = pt(direction(50, True))
     u35 = (0.6, 0.8)
     lock = [
         lock_case("nothing locked: the cursor", (1, 2), (5, 7)),
@@ -321,9 +317,9 @@ def build():
         lock_case("both ways with a length: the cursor's side", (2, 3), (-50, -50), length=5, u=u35, both=True),
         lock_case("both ways, the cursor square to the line: this way", (0, 0), (0, 5), length=2, u=(1, 0), both=True),
         lock_case("a snapped corner projected: as far as its level", (0, 0), (7, 3), u=(0, 1)),
-        lock_case("TM, one way along a 50 grad semt", (E0, N0), (E0 + 20, N0 - 5), u=u_semt50),
-        lock_case("TM, both ways along a 50 grad semt with a length", (E0, N0), (E0 - 20, N0 - 5), length=14.125,
-                  u=u_semt50, both=True),
+        lock_case("TM, one way along 50 grads", (E0, N0), (E0 + 20, N0 - 5), u=u_50),
+        lock_case("TM, both ways along 50 grads with a length", (E0, N0), (E0 - 20, N0 - 5), length=14.125,
+                  u=u_50, both=True),
     ]
     constrained = [
         constrained_case("no reference: the cursor, nothing locked", None, (3, 4), ortho=True, length=5),
@@ -343,28 +339,19 @@ def build():
         constrained_case("TM: polar tracking alone, no lock", (E0, N0), (E0 + 10, N0 + 0.3), polar=15),
     ]
     directions = [
-        direction_case("CAD 0°: east", 0, False, False),
-        direction_case("CAD 30°", 30, False, False),
-        direction_case("CAD 90°: north", 90, False, False),
-        direction_case("CAD 225°", 225, False, False),
-        direction_case("CAD −90°: south", -90, False, False),
-        direction_case("CAD in grads, 100: north", 100, False, True),
-        direction_case("CBS 50 grads: north-east", 50, True, True),
-        direction_case("CBS 100 grads: east", 100, True, True),
-        direction_case("CBS 300 grads: west", 300, True, True),
-        direction_case("CBS in degrees, 30°", 30, True, False),
+        direction_case("0°: east", 0, False),
+        direction_case("30°", 30, False),
+        direction_case("90°: north", 90, False),
+        direction_case("225°", 225, False),
+        direction_case("−90°: south", -90, False),
+        direction_case("In grads, 100: north", 100, True),
     ]
     deflections = [
-        deflected_case("CAD: 90° turns left of an edge east", (0, 0), (10, 0), 90, False, False),
-        deflected_case("CBS: 100 grads turns right of an edge east", (0, 0), (10, 0), 100, True, True),
-        deflected_case("CAD: −45° turns right", (0, 0), (10, 0), -45, False, False),
-        deflected_case("CBS: 0, straight on", (0, 0), (3, 4), 0, True, True),
-        deflected_case("CAD: 30° left of an edge (3, 4)", (1, 1), (4, 5), 30, False, False),
-        deflected_case("CBS in degrees: 90° right of an edge north", (0, 0), (0, 7), 90, True, False),
-        deflected_case("CBS, TM coordinates: 50 grads right of an edge (3, 4)", (E0, N0), (E0 + 30, N0 + 40), 50,
-                       True, True),
-        deflected_case("CAD: 180° back the way it came", (2, 2), (5, 6), 180, False, False),
-        deflected_case("no previous edge: none", (4, 4), (4, 4), 30, False, False),
+        deflected_case("90° turns left of an edge east", (0, 0), (10, 0), 90, False),
+        deflected_case("−45° turns right", (0, 0), (10, 0), -45, False),
+        deflected_case("30° left of an edge (3, 4)", (1, 1), (4, 5), 30, False),
+        deflected_case("180° back the way it came", (2, 2), (5, 6), 180, False),
+        deflected_case("no previous edge: none", (4, 4), (4, 4), 30, False),
     ]
     squares = [
         square_case("a rectangle closes square on the first corner", (0, 0), (10, 0), (10, 0), (10, 5)),

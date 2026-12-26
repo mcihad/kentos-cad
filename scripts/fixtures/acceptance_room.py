@@ -65,7 +65,7 @@ def polygon(pts: list[tuple[float, float]]) -> dict:
     return {"kind": "polygon", "pts": [list(p) for p in pts]}
 
 
-# K11, K12: the sheets: id, name, scale. Each is A3 landscape with a map frame (left, top, width,
+# K11, K12: the sheets: id, name, scale. Each is A3 landscape with a viewport (left, top, width,
 # height in micrometres from the page's top left) showing CENTER, and a title block.
 SHEETS = [("kat-plani", "Kat planı", 50), ("vaziyet", "Vaziyet", 100)]
 MAP_FRAME = (20000, 10000, 390000, 230000)
@@ -86,16 +86,16 @@ def cell(label: str, value: str) -> dict:
 
 
 def sheet(sid: str, name: str, scale: int) -> dict:
-    """A sheet as the sheet core writes it (kentos.sheet/1): A3 landscape, the map and the antet."""
+    """A sheet as the sheet core writes it (kentos.sheet/1): A3 landscape, the viewport and the antet."""
     left, top, width, height = MAP_FRAME
     return {
         "id": sid, "name": name,
         "page": {"paper": "a3", "orientation": "landscape", "size": {"width": 420000, "height": 297000},
                  "margins": {"top": 10000, "right": 10000, "bottom": 10000, "left": 20000}},
         "items": [
-            {"id": f"{sid}-harita", "name": "Harita",
+            {"id": f"{sid}-gorunum", "name": "Görünüm",
              "frame": {"left": left, "top": top, "width": width, "height": height},
-             "kind": {"type": "map", "view": {"type": "fixed", "center": {"x": CENTER[0], "y": CENTER[1]},
+             "kind": {"type": "viewport", "view": {"center": {"x": CENTER[0], "y": CENTER[1]},
                                               "scale": scale, "rotation": 0}}},
             {"id": f"{sid}-antet", "name": "Antet",
              "frame": {"left": 230000, "top": 245000, "width": 180000, "height": 42000},
@@ -330,10 +330,10 @@ def build() -> dict:
     })
 
     # K11, K12: two A3 sheets (micrometres on the paper), the drawing at 1:50 and at 1:100 in their
-    # map frames, a title block (antet) each; one change of the sheet book.
+    # viewports, a title block (antet) each; one change of the sheet book.
     sheets = [sheet(*s) for s in SHEETS]
     listed = [{"id": sid, "name": name, "width": 420.0, "height": 297.0, "items": 2,
-               "maps": [{"item": f"{sid}-harita", "name": "Harita", "scale": scale}]}
+               "viewports": [{"item": f"{sid}-gorunum", "name": "Görünüm", "scale": scale}]}
               for sid, name, scale in SHEETS]
     steps.append({
         "name": "K11 İki A3 pafta: 1:50 kat planı ve 1:100 vaziyet, antetleriyle",
@@ -358,7 +358,7 @@ def build() -> dict:
     }
     steps.append({"name": "DXF: bütün çizim milimetrede", "export": "dxf", "expect": {"dxf": dxf}})
 
-    # The PDF: a page each, A3 landscape; the 5000 mm line drawn where its map puts it, 100 mm long
+    # The PDF: a page each, A3 landscape; the 5000 mm line drawn where its viewport puts it, 100 mm long
     # at 1:50 and 50 mm at 1:100 (page millimetres from the bottom left, as PDF measures).
     pages = []
     for sid, name, scale in SHEETS:

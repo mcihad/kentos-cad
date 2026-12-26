@@ -30,5 +30,5 @@ items={i['id']:i for i in t['sheet']['items']}
 assert items['horizontal']['frame']['width']==100000
 assert items['vertical']['frame']['height']==100000
 assert items['model']['kind']['viewLocked']
-assert items['model']['bindings']==[dict(property='map.scale',expression='50')]
+assert items['model']['bindings']==[dict(property='viewport.scale',expression='50')]
 assert len({i['name'] for i in items.values()})==len(items)

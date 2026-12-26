@@ -103,35 +103,26 @@
               "width": 390000
             },
             "hidden": false,
-            "id": "ground-harita",
+            "id": "ground-gorunum",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 0,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 50,
-                "type": "fixed"
+                "scale": 50
               },
               "viewLocked": true
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 0,
             "printable": true,
@@ -212,7 +203,7 @@
   },
   "cases": [
     {
-      "name": "locked-visible-map",
+      "name": "locked-visible-viewport",
       "expect": [],
       "absent": [
         "viewport_scale_unlocked",
@@ -220,7 +211,7 @@
       ]
     },
     {
-      "name": "unlocked-map",
+      "name": "unlocked-viewport",
       "patch": {
         "viewLocked": false
       },
@@ -242,7 +233,7 @@
       ]
     },
     {
-      "name": "hidden-map-not-a-warning",
+      "name": "hidden-viewport-not-a-warning",
       "patch": {
         "viewLocked": false
       },
@@ -255,7 +246,7 @@
       ]
     },
     {
-      "name": "unprinted-map-not-a-warning",
+      "name": "unprinted-viewport-not-a-warning",
       "patch": {
         "viewLocked": false
       },
@@ -1054,7 +1045,7 @@
       ]
     },
     {
-      "name": "visible-map-service-refused",
+      "name": "visible-viewport-service-refused",
       "service": true,
       "resourceLayerVisible": true,
       "expect": [

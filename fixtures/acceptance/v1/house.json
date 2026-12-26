@@ -661,7 +661,7 @@
      "sheets": [
       {
        "name": "A-101 Zemin kat planı",
-       "maps": [
+       "viewports": [
         {
          "level": "zemin"
         }
@@ -669,7 +669,7 @@
       },
       {
        "name": "A-102 1. kat planı",
-       "maps": [
+       "viewports": [
         {
          "level": "kat1"
         }
