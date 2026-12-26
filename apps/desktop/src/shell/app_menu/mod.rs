@@ -81,7 +81,7 @@ const NAV: [Nav; 13] = [
         target: Target::Pane(Pane::Export),
     },
     Nav {
-        label: "Yazdır ve pafta",
+        label: "Yazdır",
         icon: Some(Icon::Print),
         target: Target::Command("file.print"),
     },

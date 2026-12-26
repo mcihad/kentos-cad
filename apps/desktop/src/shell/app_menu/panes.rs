@@ -131,7 +131,7 @@ impl App {
             "Farklı kaydet" => "Yeni bir DWG ya da DXF dosyasına".to_owned(),
             "İçe aktar" => "DWG, DXF, NCZ, PDF".to_owned(),
             "Dışa aktar" => "DWG, DXF, PDF".to_owned(),
-            "Yazdır ve pafta" => "Pafta düzeni ve çıktı".to_owned(),
+            "Yazdır" => "Çizim ya da öndeki pafta".to_owned(),
             "Seçimi dosyaya kaydet" => "Seçili nesneler yeni bir çizime".to_owned(),
             "Yayınla" => "Paftalar tek işte, çizim paketi".to_owned(),
             "Çizim araçları" => "Birimler, denetim, temizlik".to_owned(),

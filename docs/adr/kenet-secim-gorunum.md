@@ -88,7 +88,7 @@ gibi (9504) yaygın CAD programının belgelediği biçimdedir. Bilerek ayrılı
   (9506)
 - Nesne isteyen her soru aynı kuralla toplar ve yazılanı alır: W, C, F, WP, CP, L (son), P (önceki), ALL, R (çıkar),
   A (ekle), U (geri), G (adı yazılan grup, 9508); Türkçe adları da geçer. Her seçimden sonra “N bulundu, toplam M.” denir, Enter bitirir.
-  Çizimde nesne grubu olmadığı için G bunu söyler. (9506)
+  (9506)
 - Komut bitince ya da bırakılınca seçim kalkar, P onu geri verir. Birleştir, Patlat, Parçala, Blok oluştur ve alan araçları
   gibi sonuç üreten komutlarda sonuç seçili kalır. Komuta hazır verilen ve kullanılmayan seçim, yerine başlayan komuta
   geçer; komutun kendi topladığı geçmez. (9506)
@@ -99,7 +99,7 @@ gibi (9504) yaygın CAD programının belgelediği biçimdedir. Bilerek ayrılı
   alanı içine tıklayınca da alır: gösterilen alanın kendisidir. (9506; 9234'ün seçimdeki yerine)
 - Çift tıklama nesnenin düzenleyicisini açar: yazı, ölçü ve kılavuzda yerinde alan, tabloda hücre penceresi, çoklu çizgi
   ve NURBS'te Eğriyi düzenle, taramada Taramayı düzenle, özniteliksiz blokta blok düzenleyicisi, ötekilerde
-  Öznitelikler. Aynı nesnenin iki ayrı yerine hızlı tıklamak ve Shift'li tıklama çift tıklama sayılmaz.
+  Özellikler. Aynı nesnenin iki ayrı yerine hızlı tıklamak ve Shift'li tıklama çift tıklama sayılmaz.
   Düzenleyici bırakılınca nesne seçili kalmaz. (9506)
 - Kaynak: üreticinin 2026 yardımı, [seçim](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-0DD5DA73-9DC5-4424-8FED-7BBE3BE52A4D.htm),
   [PICKDRAG](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-46CBF4EF-E210-447D-AE6E-793249551640.htm), [PICKADD](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-47C2A568-30EE-4F07-916F-884CDE25CBCA.htm),
