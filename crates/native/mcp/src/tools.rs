@@ -436,11 +436,9 @@ pub fn compact(catalog: &Value) -> Vec<Value> {
     ));
     for t in kentos_headless::agent_tools::tools() {
         let mut schema = t.input.clone();
-        schema["properties"]["drawing"] = drawing_arg();
-        match schema["required"].as_array_mut() {
-            Some(required) => required.insert(0, json!("drawing")),
-            None => schema["required"] = json!(["drawing"]),
-        }
+        // Not asked for when it can be told (docs/adr/9520 §6): one drawing open, or the one in front on the desktop.
+        schema["properties"]["drawing"] = json!({ "type": "string", "description": format!(
+            "{DRAWING} Verilmezse tek açık çizim; hiçbiri açık değilse masaüstünde öndeki çizim.") });
         tools.push(json!({
             "name": t.name,
             "title": t.title,
@@ -528,12 +526,49 @@ impl kentos_headless::agent_tools::Host for WithWorkshop<'_> {
     }
 }
 
+/// The drawing a call that names none is about: the only one open here; none open, the one in front on the desktop,
+/// attached to now (the user opened it to agents, or there is no link to attach to).
+fn the_drawing(server: &mut Server) -> Result<String, Value> {
+    let open: Vec<&String> = server
+        .desktops
+        .keys()
+        .chain(server.drawings.keys())
+        .collect();
+    match open[..] {
+        [only] => Ok(only.clone()),
+        [] => {
+            let attached = run(server, "desktop.attach", &json!({})).map_err(|_| {
+                refused(
+                    "no_document",
+                    "Açık çizim yok. KentOS'ta bir çizim açık ve Python sekmesinden “Ajanlara aç” denmişse o \
+                     kullanılır; yoksa drawing.open ile bir dosya ya da drawing.new ile yeni çizim açın.",
+                )
+            })?;
+            attached["structuredContent"]["drawing"]
+                .as_str()
+                .map(str::to_owned)
+                .ok_or_else(|| refused("no_document", "Masaüstünde açık çizim yok."))
+        }
+        _ => Err(refused(
+            "invalid_input",
+            format!(
+                "Birden çok çizim açık; hangisi olduğunu drawing ile söyleyin: {}.",
+                open.iter()
+                    .map(|h| h.as_str())
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ),
+        )),
+    }
+}
+
 /// An agents' tool on a drawing (docs/adr/8056 §2): the server's own or a desktop's, the drawing's guard keeping
 /// the plans it was shown.
 fn agent_call(server: &mut Server, name: &str, args: &Value) -> Result<Value, Value> {
-    let handle = text(args, "drawing")
-        .ok_or_else(|| refused("invalid_input", "drawing gerekli."))?
-        .to_owned();
+    let handle = match text(args, "drawing") {
+        Some(handle) => handle.to_owned(),
+        None => the_drawing(server)?,
+    };
     let mut args = args.clone();
     if let Some(fields) = args.as_object_mut() {
         fields.remove("drawing");
@@ -638,11 +673,26 @@ fn command_tool(c: &Value) -> Value {
     })
 }
 
-/// A tool's answer: the value as structured content and its JSON as text.
-fn answer(value: Value, error: bool) -> Value {
-    let text = serde_json::to_string(&value).unwrap_or_default();
+/// A tool's answer: the value as structured content and its JSON as text; a picture in it (`image`) as a picture, its
+/// bytes out of the words.
+fn answer(mut value: Value, error: bool) -> Value {
+    let picture = value
+        .get("image")
+        .filter(|i| i["data"].is_string() && i["mimeType"].is_string())
+        .cloned();
+    let mut content = Vec::new();
+    if let Some(picture) = picture {
+        if let Some(fields) = value.as_object_mut() {
+            fields.remove("image");
+        }
+        content.push(
+            json!({ "type": "image", "data": picture["data"], "mimeType": picture["mimeType"] }),
+        );
+    }
+    content
+        .push(json!({ "type": "text", "text": serde_json::to_string(&value).unwrap_or_default() }));
     json!({
-        "content": [{ "type": "text", "text": text }],
+        "content": content,
         "structuredContent": value,
         "isError": error,
     })
@@ -920,8 +970,9 @@ fn run(server: &mut Server, name: &str, args: &Value) -> Result<Value, Value> {
                 return Ok(answer(
                     json!({
                         "profile": "compact",
-                        "guard": "Yazan her komut önce mode: plan ile planlanır; execute yalnız o planı ve yalnız çizim \
-                                  o andan beri değişmediyse yazar (planId). Okuyan komut hemen çalışır.",
+                        "guard": "Yalnız ekleyen yazma mode: auto ile hemen yazılır. Var olanı değiştiren ya da silen \
+                                  planlanır; execute yalnız o planı ve yalnız çizim o andan beri değişmediyse yazar \
+                                  (planId). Okuyan komut hemen çalışır.",
                         "drawings": open["structuredContent"]["drawings"],
                     }),
                     false,

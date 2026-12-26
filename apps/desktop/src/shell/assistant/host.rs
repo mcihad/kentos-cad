@@ -143,6 +143,7 @@ fn stable(code: &str) -> &'static str {
         "unknown_method",
         "unknown_command",
         "unknown_object",
+        "values_withheld",
         // An extension audit's (extensions/audit_agents.rs).
         "unknown_rule",
         "not_ready",

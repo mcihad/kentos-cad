@@ -39,7 +39,7 @@ pub fn text_answer(text: &[&str]) -> Vec<String> {
 
 const SIGNATURE: &str = "EqQBCgIYAhIM1gbcDa9GJwZA2b3hGgxBdjrkzLoky3dl1pkiMOYds";
 
-fn tool_call_answer() -> Vec<String> {
+pub fn tool_call_answer() -> Vec<String> {
     named(&[
         ("message_start", start()),
         (
@@ -132,7 +132,7 @@ fn a_text_answer_streams_and_the_request_is_as_the_api_wants_it() {
     assert_eq!(body["model"], "claude-opus-5-5");
     assert_eq!(body["stream"], true);
     assert!(body["max_tokens"].as_u64().is_some());
-    assert_eq!(body["system"], "Sen bir CAD asistanısın.");
+    assert_eq!(body["system"][0]["text"], "Sen bir CAD asistanısın.");
     assert_eq!(
         body["messages"],
         json!([{"role": "user", "content": [{"type": "text", "text": "Merhaba"}]}])

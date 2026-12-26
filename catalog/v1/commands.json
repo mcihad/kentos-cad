@@ -54511,6 +54511,12 @@
       "meaning": "Bu çizimde o kimlikte nesne, katman ya da blok yok."
     },
     {
+      "code": "values_withheld",
+      "kind": "host",
+      "retryable": false,
+      "meaning": "Çizimin değerleri bu ajana gönderilmiyor; yazıları okunacağı için resmi de gönderilmez."
+    },
+    {
       "code": "unknown_system",
       "kind": "host",
       "retryable": false,

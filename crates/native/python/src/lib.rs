@@ -303,6 +303,17 @@ impl PySession {
         text(&self.inner.measure_many(&uids).map_err(host)?)
     }
 
+    /// A picture of the drawing as it prints, `params` JSON (`bbox`, `side`): its PNG in base64 with what it shows.
+    fn picture(&self, params: &str) -> PyResult<String> {
+        let params: serde_json::Value = serde_json::from_str(params).map_err(|e| {
+            host(HeadlessError::new(
+                "invalid_input",
+                format!("Resmin girdisi okunamadı: {e}"),
+            ))
+        })?;
+        text(&self.inner.picture(&params).map_err(host)?)
+    }
+
     /// Undoes the last step; its name, or None.
     fn undo(&mut self) -> PyResult<Option<String>> {
         self.inner.try_undo().map_err(host)

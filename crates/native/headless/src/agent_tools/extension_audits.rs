@@ -164,7 +164,8 @@ pub(super) fn extension_fix(
     }
     let input = fix.get("input").cloned().unwrap_or_else(|| json!({}));
     let answer = guarded(host, guard, command, reads_only(descriptor), input, args)?;
-    let executed = args.get("mode").and_then(Value::as_str) == Some("execute")
+    let executed = (args.get("mode").and_then(Value::as_str) == Some("execute")
+        || answer["written"] == true)
         && answer.get("status").and_then(Value::as_str) == Some("completed");
     if !executed {
         return Ok(answer);

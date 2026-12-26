@@ -677,7 +677,10 @@ impl<'a, Message: Clone + 'a> AiToolCall<'a, Message> {
             let asked = if call.expanded || call.detail.is_empty() {
                 APPROVAL_QUESTION
             } else {
-                call.detail.as_str()
+                // Its first paragraph: what it does in words, not the input under them.
+                call.detail
+                    .split_once("\n\n")
+                    .map_or(call.detail.as_str(), |(words, _)| words)
             };
             body = body.push(
                 container(
@@ -943,6 +946,13 @@ impl<'a, Message: Clone + 'a> AiMessage<'a, Message> {
                     dotted(usage.output_tokens),
                     usage.elapsed.as_secs_f64()
                 )));
+                if usage.cached_tokens > 0 && usage.input_tokens > 0 {
+                    // What was sent again and read from the cache: the reason a long chat stays quick.
+                    body = body.push(caption(format!(
+                        "Gönderilenin %{} kadarı önbellekten",
+                        (usage.cached_tokens * 100 / usage.input_tokens).min(100)
+                    )));
+                }
                 // The conversation's tokens a line of their own: the narrow dock keeps both readable.
                 if let Some(total) = usage.conversation {
                     body = body.push(caption(match usage.limit {
@@ -963,6 +973,9 @@ impl<'a, Message: Clone + 'a> From<AiMessage<'a, Message>> for Element<'a, Messa
     }
 }
 
+/// What the strip over the message box offers: its icon, its words and what it asks.
+pub type StripAction<'a, Message> = (Icon, &'a str, Message);
+
 /// Complete AI workspace with transcript and prompt composer. Its events are
 /// the same ones exposed by the smaller standalone components.
 pub struct AiConversation<'a, Message> {
@@ -974,6 +987,7 @@ pub struct AiConversation<'a, Message> {
     height: Length,
     attachments: bool,
     suggestions: Vec<(&'a str, Message)>,
+    strip: Option<(String, Vec<StripAction<'a, Message>>)>,
 }
 impl<'a, Message: Clone + 'a> AiConversation<'a, Message> {
     pub fn new(state: &'a Conversation, on_event: impl Fn(AiEvent) -> Message + 'a) -> Self {
@@ -986,6 +1000,7 @@ impl<'a, Message: Clone + 'a> AiConversation<'a, Message> {
             height: Fill,
             attachments: false,
             suggestions: Vec::new(),
+            strip: None,
         }
     }
     pub fn title(mut self, title: &'a str) -> Self {
@@ -1012,6 +1027,11 @@ impl<'a, Message: Clone + 'a> AiConversation<'a, Message> {
         self.suggestions.push((label, message));
         self
     }
+    /// A line over the message box that says what the chat did, with what can be done about it.
+    pub fn strip(mut self, words: String, actions: Vec<StripAction<'a, Message>>) -> Self {
+        self.strip = Some((words, actions));
+        self
+    }
     /// The panel's body: the header (when there is height for it), the chat and the box with Gönder.
     fn body(&self, with_header: bool) -> Element<'a, Message> {
         let phase = self.state.phase();
@@ -1025,8 +1045,9 @@ impl<'a, Message: Clone + 'a> AiConversation<'a, Message> {
                     .size(typography::caption())
                     .style(style::text::muted)
             ]
-            .spacing(3),
-            space::horizontal(),
+            .spacing(3)
+            // The name and the model wrap in what the state's tag leaves: a dock's width does not cut the tag.
+            .width(Fill),
             tag(phase.label())
         ]
         .spacing(10)
@@ -1079,10 +1100,11 @@ impl<'a, Message: Clone + 'a> AiConversation<'a, Message> {
             output = output.id(id);
         }
         let follow = self.on_event.clone();
-        let output =
-            super::scroll::ScrollFollow::new(output, self.state.following(), move |following| {
-                follow(AiEvent::Follow(following))
-            });
+        // An empty chat is read from its top: its end is the last suggestion.
+        let follows = self.state.following() && self.state.messages().len() > 0;
+        let output = super::scroll::ScrollFollow::new(output, follows, move |following| {
+            follow(AiEvent::Follow(following))
+        });
         let events = self.on_event.clone();
         let composer = AiPrompt::new(&self.state.prompt, move |event| events(event))
             .busy(self.state.pending().is_some())
@@ -1096,8 +1118,32 @@ impl<'a, Message: Clone + 'a> AiConversation<'a, Message> {
                 .push(container(header).width(Fill).padding([14, 18]))
                 .push(crate::widget::horizontal_divider());
         }
+        let mut column = column.push(output);
+        if let Some((words, actions)) = &self.strip {
+            let mut line = row![].spacing(4).align_y(iced::Center);
+            for (glyph, label, message) in actions.clone() {
+                line = line.push(small(glyph, label, message));
+            }
+            column = column.push(crate::widget::horizontal_divider()).push(
+                container(
+                    // A narrow dock puts the actions under the words: neither breaks in the middle.
+                    row![
+                        text(words.clone())
+                            .size(typography::caption())
+                            .wrapping(text::Wrapping::None)
+                            .style(style::text::muted),
+                        line
+                    ]
+                    .spacing(12)
+                    .align_y(iced::Center)
+                    .wrap()
+                    .vertical_spacing(2),
+                )
+                .padding([6, 16])
+                .width(Fill),
+            );
+        }
         column
-            .push(output)
             .push(container(composer).padding([12, 16]).width(Fill))
             .into()
     }

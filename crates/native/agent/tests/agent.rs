@@ -28,6 +28,8 @@ mod models;
 mod profiles;
 #[path = "agent/responses.rs"]
 mod responses;
+#[path = "agent/speed.rs"]
+mod speed;
 
 /// The key the tests send; the providers here echo it back to prove it never reaches a message.
 pub const KEY: &str = "sk-test-SECRET-1234";
@@ -136,6 +138,7 @@ pub fn usage(events: &[Event]) -> Vec<(u64, u64)> {
             Event::Usage {
                 input_tokens,
                 output_tokens,
+                ..
             } => Some((*input_tokens, *output_tokens)),
             _ => None,
         })

@@ -21,6 +21,9 @@
 //!   add, change and remove, and the plan's id); `mode: "execute"` takes that id and writes only that plan, and only
 //!   when the drawing has not changed since (the protocol's `expected.plan` and `expected.revision`, docs/adr/0253 §2).
 //!   A plan is taken once. A command that only reads runs at once.
+//! - **One call for what only adds (docs/adr/9520):** `mode: "auto"` plans and, when the plan only adds, writes it at
+//!   once (auto.rs); `scene.draw` draws a whole plan of objects so (draw.rs); `scene.picture` shows what is drawn;
+//!   [`context()`] is the drawing's state an agent is told beside its user's words.
 
 use std::collections::HashMap;
 use std::sync::OnceLock;
@@ -31,11 +34,15 @@ use serde_json::{Map, Value, json};
 
 use crate::HeadlessError;
 
+mod auto;
+mod context;
 mod discover;
+mod draw;
 mod extension_audits;
 mod link_workshop;
 mod workshop_trial;
 
+pub use context::context;
 pub use workshop_trial::{
     MOST_COMMANDS as TRIAL_MOST_COMMANDS, MOST_FEATURES as TRIAL_MOST_FEATURES,
     steps_given as trial_steps_given, trial_outcome,
@@ -487,6 +494,14 @@ pub fn call_words(name: &str, args: &Value) -> String {
             let id = text(args, "extension").or_else(|_| text(args, "code"));
             words.extend(id.ok().map(str::to_owned));
         }
+        "scene.draw" => {
+            words.push(title.to_owned());
+            let items = args
+                .get("items")
+                .and_then(Value::as_array)
+                .map_or(0, Vec::len);
+            words.push(format!("{items} öğe"));
+        }
         "command.batch" => {
             words.push(title.to_owned());
             let steps = args
@@ -554,9 +569,10 @@ pub fn tools() -> Vec<Tool> {
             json!({
                 "command": { "type": "string", "description": "Komutun kimliği (catalog.search ve catalog.describe verir)." },
                 "input": { "type": "object", "description": "Komutun girdisi, catalog.describe'ın şemasıyla." },
-                "mode": { "type": "string", "enum": ["plan", "execute", "validate"], "default": "plan",
-                    "description": "plan: yazacağını gösterir, hiçbir şey yazmaz, planId verir; execute: o planı yazar \
-                     (planId ister); validate: yalnız denetler. Yalnız okuyan komut hemen çalışır." },
+                "mode": { "type": "string", "enum": ["auto", "plan", "execute", "validate"], "default": "plan",
+                    "description": "auto (en hızlısı): planlar, yalnız ekliyorsa hemen yazar, var olanı değiştiriyorsa \
+                     planını gösterir ve planId verir; plan: yalnız gösterir; execute: gösterilen planı yazar (planId \
+                     ister); validate: yalnız denetler. Yalnız okuyan komut hemen çalışır." },
                 "planId": { "type": "string", "description": "execute için: aynı komut ve girdiyle alınan planın kimliği." }
             }),
             &["command"],
@@ -624,6 +640,25 @@ pub fn tools() -> Vec<Tool> {
             read_only: true,
             destructive: false,
         },
+        draw::tool(),
+        Tool {
+            name: "scene.picture",
+            title: "Resmine bak",
+            description: "Çizimin resmini verir (yazdırılacağı gibi: çizgi kalınlıkları, taramalar, yazılar): çizdiğini \
+                          gözle denetlemek için. bbox verilmezse çizilenlerin tamamı. Ölçü okumak için scene.measure."
+                .into(),
+            input: object(
+                json!({
+                    "bbox": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4,
+                              "description": "Bakılacak yer: [minX, minY, maxX, maxY], metre." },
+                    "side": { "type": "integer", "minimum": 500, "maximum": 2000, "default": 1100,
+                              "description": "Resmin uzun kenarı, piksel." }
+                }),
+                &[],
+            ),
+            read_only: true,
+            destructive: false,
+        },
         Tool {
             name: "catalog.categories",
             title: "Komut kategorileri",
@@ -687,10 +722,10 @@ pub fn tools() -> Vec<Tool> {
                 Discipline::Arch => "Mimari komutu çalıştır",
             },
             description: format!(
-                "{} komutlarından birini çalıştırır. Yazan komut önce mode: plan ile planlanır (ne eklenecek, \
-                 değişecek, silinecek; planId); mode: execute aynı komut, girdi ve planId ile yalnız o planı ve \
-                 yalnız çizim o andan beri değişmediyse yazar; her yazma bir geri alma adımıdır. Koordinatlar \
-                 projenin düzleminde metredir.",
+                "{} komutlarından birini çalıştırır. mode: auto ile yalnız ekleyen komut tek çağrıda yazılır; var olanı \
+                 değiştiren ya da silen planını (ne eklenecek, değişecek, silinecek; planId) gösterir ve mode: execute \
+                 ile, aynı girdi ve planId verilince, çizim o andan beri değişmediyse yazılır. Her yazma bir geri alma \
+                 adımıdır. Koordinatlar projenin düzleminde metredir. Çok nesne çizmek için scene.draw.",
                 capitalized(door.words)
             ),
             input: run_input(),
@@ -918,16 +953,18 @@ pub fn tools() -> Vec<Tool> {
     list.push(Tool {
         name: "command.batch",
         title: "Toplu yazma",
-        description: "Birden çok komutu tek geri alma adımında yazar (cad.changeset.apply): adımlar sırayla, bir \
-                      adımın çıktısına sonraki adım adıyla başvurabilir. Önce mode: plan, sonra planId ile execute."
+        description: "Birden çok komutu tek geri alma adımında yazar (cad.changeset.apply): adımlar sırayla. Bir adım \
+                      as ile adlanır; sonraki adım çıktısına başvurur: \"$ad\" (uid), \"$ad.uids[0]\", \"$ad.layer\". \
+                      mode: auto yalnız ekleyen kümeyi hemen yazar; değiştiren kümenin planı planId ile execute edilir."
             .into(),
         input: object(
             json!({
                 "steps": { "type": "array", "minItems": 1, "items": { "type": "object",
-                    "properties": { "command": { "type": "string" }, "input": { "type": "object" }, "name": { "type": "string" } },
+                    "properties": { "command": { "type": "string" }, "input": { "type": "object" },
+                        "as": { "type": "string", "description": "Adımın adı (harf, rakam, _)." } },
                     "required": ["command", "input"] } },
                 "label": { "type": "string", "description": "Geri alma adımının adı." },
-                "mode": { "type": "string", "enum": ["plan", "execute", "validate"], "default": "plan" },
+                "mode": { "type": "string", "enum": ["auto", "plan", "execute", "validate"], "default": "plan" },
                 "planId": { "type": "string" }
             }),
             &["steps"],
@@ -1059,6 +1096,8 @@ pub fn call(
         "scene.entity" => host.request("entity", args),
         "scene.measure" => host.request("measure", args),
         "scene.selection" => host.request("selection", &none),
+        "scene.draw" => draw::draw(host, guard, args),
+        "scene.picture" => host.request("picture", args),
         "catalog.categories" => Ok(categories(host)),
         "catalog.search" => search(host, args),
         // A code and an installed extension are the common catalog's too (docs/adr/8057 §109).
@@ -1140,6 +1179,32 @@ fn batch(host: &mut dyn Host, guard: &mut Guard, args: &Value) -> Result<Value, 
         .and_then(Value::as_array)
         .filter(|s| !s.is_empty())
         .ok_or_else(|| HeadlessError::new("invalid_input", "steps en az bir adım ister."))?;
+    // A step's name was offered as `name` and never reached the set, which reads `as`: an agent still writing it is
+    // understood.
+    let steps: Vec<Value> = steps
+        .iter()
+        .map(|s| {
+            let mut s = s.clone();
+            if let Some(fields) = s.as_object_mut()
+                && !fields.contains_key("as")
+                && let Some(name) = fields.remove("name")
+            {
+                fields.insert("as".into(), name);
+            }
+            s
+        })
+        .collect();
+    batch_steps(host, guard, &steps, args).map(|(_, answer)| answer)
+}
+
+/// The change set of `steps` under the guard, by the call's `mode`, `planId` and `label`: the host's whole answer and
+/// the model's.
+fn batch_steps(
+    host: &mut dyn Host,
+    guard: &mut Guard,
+    steps: &[Value],
+    args: &Value,
+) -> Result<(Value, Value), HeadlessError> {
     for step in steps {
         let command = text(step, "command")?;
         if descriptor(command).is_none() {
@@ -1156,7 +1221,11 @@ fn batch(host: &mut dyn Host, guard: &mut Guard, args: &Value) -> Result<Value, 
     if let Some(label) = args.get("label").filter(|l| l.is_string()) {
         input["label"] = label.clone();
     }
-    guarded(host, guard, "cad.changeset.apply", false, input, args)
+    if args["mode"] == "auto" {
+        return auto::auto(host, guard, "cad.changeset.apply", &input);
+    }
+    let answer = guarded(host, guard, "cad.changeset.apply", false, input, args)?;
+    Ok((answer.clone(), answer))
 }
 
 /// The owner's guard around a command's call: a read runs at once; a write is planned, then executed only as planned.
@@ -1171,6 +1240,8 @@ fn guarded(
     let mode = args.get("mode").and_then(Value::as_str).unwrap_or("plan");
     let call = |op: &str, input: &Value| json!({ "command": command, "op": op, "input": input });
     match (mode, reads) {
+        ("auto", true) => host.request("call", &call("execute", &input)),
+        ("auto", false) => auto::auto(host, guard, command, &input).map(|(_, answer)| answer),
         ("validate", _) => host.request("call", &call("validate", &input)),
         ("plan" | "execute", true) => host.request("call", &call("execute", &input)),
         ("plan", false) => {
@@ -1207,7 +1278,7 @@ fn guarded(
         }
         (other, _) => Err(HeadlessError::new(
             "invalid_input",
-            format!("mode “{other}” olamaz: plan, execute ya da validate."),
+            format!("mode “{other}” olamaz: auto, plan, execute ya da validate."),
         )),
     }
 }

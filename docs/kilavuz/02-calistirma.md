@@ -272,6 +272,8 @@ cargo test -p kentos-desktop python::tests::screens -- --ignored --nocapture   #
 cargo test -p kentos-mcp   # MCP sunucusu: yeni ve eski istemci, araçlar, redler, kaynaklar, stdio süreci (ADR 0133)
 claude mcp add kentos -- $PWD/target/debug/kentos-mcp   # MCP sunucusunu bir istemciye tanıtma örneği (önce cargo build -p kentos-mcp)
 python3 scripts/python/sdk.py   # katalog değişince kentos.cad'in tiplerini ve sarmalayıcılarını yeniden yaz; --check farkı arar
+cargo test -p kentos-desktop --lib assistant::drawn_tests::screens -- --ignored --nocapture   # Asistan panelinin resimleri, .run/gui-evidence/kullanim-9520/
+cargo test --release -p kentos-headless --test headless the_cost_of_drawing_a_plan -- --ignored --nocapture   # bir planı ajanla çizmenin bedeli: çağrı, bayt, süre (ADR 9520)
 cargo test -p kentos-sheet-ui --test screens -- --ignored   # masaüstünün pafta tasarımcısı resimleri, .run/shots/sheet-desktop/
 cargo test -p kentos-sheet-ui --test screens adr_0206 -- --ignored --nocapture   # görünümün ölçek düğmeleri ve koordinat listesinin kaynağı, .run/shots/sheet-desktop/*-0206-* (ADR 0206)
 python3 scripts/fixtures/cad_open_cases.py --check; cargo test -p kentos-native-application --lib cad_open opened_scale; KENTOS_WRITE_WIZARD=1 cargo test -p kentos-project --lib wizard   # açılan çizimin ölçeği yazılarından (32 bağımsız durum) ve sihirbazın cevapları fixtures/project/v1/wizard.json'a (ADR 0626)

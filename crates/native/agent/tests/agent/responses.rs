@@ -27,7 +27,7 @@ fn message_item(text: &str) -> Value {
         "content": [{"type": "output_text", "text": text, "annotations": []}]})
 }
 
-fn text_answer(pieces: &[&str]) -> Vec<String> {
+pub fn text_answer(pieces: &[&str]) -> Vec<String> {
     let whole: String = pieces.concat();
     let mut events = vec![
         ev(
@@ -67,7 +67,7 @@ fn call_item() -> Value {
         "arguments": "{\"mode\":\"plan\",\"command\":\"cad.lines.create\"}", "call_id": "call_abc", "name": "cad__run"})
 }
 
-fn tool_call_answer() -> Vec<String> {
+pub fn tool_call_answer() -> Vec<String> {
     stream(vec![
         ev(
             "response.created",

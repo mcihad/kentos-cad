@@ -11,9 +11,9 @@
 //! kept the agent (13 November 2026). An agent's token limits, per conversation and per day, are its form's too
 //! (docs/adr/8056 §6).
 
-use iced::widget::{Column, column, row};
+use iced::widget::{Column, column, container, row};
 use iced::{Center, Element, Fill, Task};
-use kentos_agent::profiles::{AgentProfile, KeySource, ProfileField, PythonRuns};
+use kentos_agent::profiles::{AgentProfile, Effort, KeySource, ProfileField, PythonRuns};
 use kentos_agent::providers::ProviderKind;
 use kentos_agent::{read_tokens, spending_words, tokens_words};
 use kentos_ui::widget::{Banner, Choice, Dialog, Form, InputField, Select, Suggest, Suggestion};
@@ -44,6 +44,10 @@ pub enum AgentsEdit {
     Withhold,
     /// Kod çalıştırma › Atölyedeki kodu: its place in [`PythonRuns::ALL`] (docs/adr/8057 §104).
     Python(usize),
+    /// Düşünme: its place in [`super::drawn::EFFORTS`].
+    Effort(usize),
+    /// Bağlantı ayarını kopyala: the MCP server's entry for another program.
+    CopyMcp,
     /// The token limits, as typed (docs/adr/8056 §6).
     ConversationTokens(String),
     DailyTokens(String),
@@ -99,6 +103,8 @@ pub struct Editor {
     withhold: bool,
     /// What it may do with the Python it writes (docs/adr/8057 §104).
     python: PythonRuns,
+    /// How long it thinks (docs/adr/9520 §5).
+    effort: Option<Effort>,
     /// The provider's models, once fetched.
     models: Vec<String>,
     fetching: bool,
@@ -131,6 +137,7 @@ impl Editor {
             daily_tokens: String::new(),
             withhold: false,
             python: PythonRuns::Ask,
+            effort: None,
             models: Vec::new(),
             fetching: false,
             checking: false,
@@ -162,6 +169,7 @@ impl Editor {
             daily_tokens: profile.daily_tokens.map(tokens_words).unwrap_or_default(),
             withhold: profile.withhold_values,
             python: profile.python_runs,
+            effort: profile.effort,
             models: Vec::new(),
             fetching: false,
             checking: false,
@@ -186,6 +194,7 @@ impl Editor {
         p.daily_tokens = read_tokens(&self.daily_tokens).unwrap_or(None);
         p.withhold_values = self.withhold;
         p.python_runs = self.python;
+        p.effort = self.effort;
         p
     }
 
@@ -264,6 +273,7 @@ impl App {
                 });
             }
             AgentsEdit::Save => return self.agents_save(),
+            AgentsEdit::CopyMcp => return iced::clipboard::write(mcp_entry()),
             AgentsEdit::Cancel => agents.editor = None,
             edit => {
                 let Some(e) = agents.editor.as_mut() else {
@@ -328,6 +338,11 @@ impl App {
                     }
                     AgentsEdit::Default => e.default = !e.default,
                     AgentsEdit::Withhold => e.withhold = !e.withhold,
+                    AgentsEdit::Effort(i) => {
+                        if let Some((effort, _)) = super::drawn::EFFORTS.get(i) {
+                            e.effort = *effort;
+                        }
+                    }
                     AgentsEdit::Python(i) => {
                         if let Some(&runs) = PythonRuns::ALL.get(i) {
                             e.python = runs;
@@ -511,6 +526,37 @@ impl App {
                 )
             },
         );
+        // Another program's agent on this drawing, over MCP (docs/adr/9520 §6): what to give it, and the door it uses.
+        let open = self.python.link.is_some();
+        form = form
+            .section("Başka yapay zekâ programları")
+            .wide(
+                label::caption(
+                    "MCP destekleyen bir yapay zekâ programı da bu çizimi okuyup çizebilir: bağlantı ayarını o programın \
+                     MCP ayarına yapıştırın, sonra çizimi ajanlara açın. Yazdığı her şey ekranda hemen görünür ve geri \
+                     alınabilir.",
+                )
+                .style(style::text::muted),
+            )
+            .wide(
+                container(label::caption(mcp_entry()).font(kentos_ui::theme::typography::mono()))
+                    .padding(8)
+                    .width(Fill)
+                    .style(style::container::keycap),
+            )
+            .wide(
+                row![
+                    words::check(
+                        open,
+                        "Açık çizimi ajanlara aç",
+                        Some(Message::Python(crate::python::Event::Link)),
+                    ),
+                    iced::widget::space::horizontal(),
+                    words::secondary("Bağlantı ayarını kopyala", Some(msg(AgentsEdit::CopyMcp))),
+                ]
+                .spacing(8)
+                .align_y(Center),
+            );
         form.section("Kayıt")
             .wide(label::caption(kept))
             .wide(label::caption(ledger))
@@ -628,13 +674,28 @@ impl App {
             )
             .required()
             .error(e.problem(ProfileField::Name))
-            .field(
-                "Model",
-                row![model, fetch].spacing(8).align_y(Center),
-            )
+            .field("Model", row![model, fetch].spacing(8).align_y(Center))
             .required()
             .help(model_help)
-            .error(e.problem(ProfileField::Model))
+            .error(e.problem(ProfileField::Model));
+        if e.profile().takes_effort() {
+            let efforts = super::drawn::EFFORTS;
+            form = form
+                .field(
+                    "Düşünme",
+                    Select::new(
+                        efforts.iter().map(|(_, words)| Choice::new(*words)),
+                        efforts.iter().position(|(x, _)| *x == e.effort),
+                        |i| msg(AgentsEdit::Effort(i)),
+                    )
+                    .searchable(false),
+                )
+                .help(
+                    "Hızlı kısa düşünür ve çabuk çizer; Derin karışık işlerde daha özenlidir ve daha çok token harcar. \
+                     Asistan panelinden de değişir.",
+                );
+        }
+        form = form
             .field(
                 "Adres",
                 input(
@@ -803,6 +864,17 @@ impl App {
             .row(Banner::info(format!("Gizlilik: {}", preset.privacy)))
             .into()
     }
+}
+
+/// The MCP server beside this program, as the settings of a program that takes MCP servers name one.
+fn mcp_entry() -> String {
+    let program = format!("kentos-mcp{}", std::env::consts::EXE_SUFFIX);
+    let path = kentos_launch::install::program_dir().map_or_else(
+        || program.clone(),
+        |d| d.join(&program).display().to_string(),
+    );
+    let entry = serde_json::json!({ "mcpServers": { "kentos": { "command": path } } });
+    serde_json::to_string_pretty(&entry).unwrap_or_default()
 }
 
 /// The model suggestions of the form: the provider's suggested models, then those its list gave, each once, with a

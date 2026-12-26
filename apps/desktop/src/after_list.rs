@@ -84,6 +84,11 @@ pub(crate) static AFTER: &[Hook] = &[
         app.follow_ifc_viewer();
         Task::batch([scene3d, app.follow_windows()])
     }),
+    // The panels Asistan folded for its room open again when it leaves the front (assistant/drawn.rs).
+    hook!(assistant_room, |app, _pass| {
+        app.assistant_room_given_back();
+        Task::none()
+    }),
     hook!(follow_layout, |app, _pass| app
         .follow_layout(Instant::now())),
     hook!(follow_navigation, |app, _pass| app

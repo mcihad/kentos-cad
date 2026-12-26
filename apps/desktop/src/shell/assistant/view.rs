@@ -8,15 +8,26 @@ use kentos_ui::widget::ai::AiConversation;
 use kentos_ui::widget::{Choice, Select, Tip, tip};
 use kentos_ui::{label, style};
 
+use super::drawn::EFFORTS;
 use super::{Event, msg};
 use crate::app::{App, Message};
 use crate::exchange::words;
 
-/// What an empty chat offers, sent as it is.
-const SUGGESTIONS: [&str; 3] = [
+/// What an empty chat offers, sent as it is: for a drawing with nothing in it, with objects selected, and with objects.
+const FOR_EMPTY: [&str; 3] = [
+    "10 × 8 m bir 2+1 daire planı çiz: duvarlar, kapılar, pencereler, mahal adları ve dış ölçülerle.",
+    "6 × 4 m bir oda çiz: bir kapı, iki pencere, mahal adı ve ölçüleriyle.",
+    "Mimari plan için katmanları aç: duvar, kapı, pencere, mahal, ölçü, yazı, mobilya.",
+];
+const FOR_SELECTION: [&str; 3] = [
+    "Seçtiğim nesneler neler? Ölçüleriyle söyle.",
+    "Seçtiğim nesneleri ölçülendir.",
+    "Seçtiklerimin yanına aynısını çiz.",
+];
+const FOR_DRAWN: [&str; 3] = [
     "Bu çizimde neler var? Kısaca özetle.",
-    "Etkin katmana köşesi (0, 0) olan 6 × 4 m bir dikdörtgen alan çiz.",
-    "Katmanları ve her birindeki nesne sayısını listele.",
+    "Mahalleri alanlarıyla listele.",
+    "Çizimi denetle; eksikleri önem sırasıyla söyle.",
 ];
 
 impl App {
@@ -32,7 +43,16 @@ impl App {
                 tooltip::Position::Bottom,
             )
         };
+        let (tall, tall_says) = if self.assistant_is_tall() {
+            ("Küçült", "Öteki panelleri yeniden açar.")
+        } else {
+            (
+                "Büyüt",
+                "Sohbet sütunun tamamını alır; öteki paneller başlıklarına daralır.",
+            )
+        };
         row![
+            action(Icon::Maximize, tall, tall_says, Event::Tall),
             action(
                 Icon::DocumentNew,
                 "Yeni sohbet",
@@ -60,8 +80,8 @@ impl App {
                 label::caption(
                     "Asistan, çizimi sizin seçtiğiniz bir yapay zekâ sağlayıcısıyla (Anthropic, OpenAI, Gemini, \
                      DeepSeek, Kimi, GLM, Qwen, Mistral, xAI, OpenRouter ya da bu bilgisayardaki bir sunucu) ve \
-                     kendi API anahtarınızla okur ve çizer. Yazan her komutu önce planlar; silen ya da değiştiren \
-                     bir yazmayı onayınıza sunar."
+                     kendi API anahtarınızla okur ve çizer. Yeni çizdiği hemen ekrana gelir ve tek adımda \
+                     geri alınır; sileceğini ya da değiştireceğini önce onayınıza sunar."
                 )
                 .style(style::text::muted),
                 words::primary("Ajan ekle", Some(msg(Event::Settings))),
@@ -70,6 +90,8 @@ impl App {
             return container(first).padding(14).width(Fill).into();
         };
         let mut body = column![].spacing(6).height(Fill);
+        let mut choices = row![].spacing(6).align_y(iced::Center);
+        let effort = agent.takes_effort();
         if agents.len() > 1 {
             let chosen = agents.iter().position(|p| p.id == agent.id);
             let picker = Select::new(
@@ -80,7 +102,32 @@ impl App {
                 |i| msg(Event::Choose(i)),
             )
             .searchable(false);
-            body = body.push(container(picker).padding([6, 8]).width(Fill));
+            choices = choices.push(container(picker).width(Fill));
+        } else if effort {
+            choices = choices.push(
+                label::caption("Düşünme")
+                    .style(style::text::muted)
+                    .width(Fill),
+            );
+        }
+        if effort {
+            let picker = Select::new(
+                EFFORTS.iter().map(|(_, words)| Choice::new(*words)),
+                EFFORTS.iter().position(|(e, _)| *e == agent.effort),
+                |i| msg(Event::Effort(i)),
+            )
+            .searchable(false);
+            choices = choices.push(tip(
+                container(picker).width(118),
+                Tip::new("Düşünme").body(
+                    "Hızlı: kısa düşünür, çabuk çizer. Derin: uzun düşünür, karışık işlerde daha özenlidir. \
+                     Kendi ayarı: sağlayıcının varsayılanı.",
+                ),
+                tooltip::Position::Bottom,
+            ));
+        }
+        if effort || agents.len() > 1 {
+            body = body.push(container(choices).padding([6, 8]).width(Fill));
         }
         // Said where the chat is: the agent's answers about the drawing leave its values out (docs/adr/8057 §103).
         if a.withholds_values() {
@@ -98,7 +145,31 @@ impl App {
             .title(&a.shown.0)
             .model(&a.shown.1)
             .output_id("asistan-sohbet");
-        for text in SUGGESTIONS {
+        let waiting = a.waiting();
+        if waiting > 1 {
+            chat = chat.strip(
+                format!("{waiting} işlem onayınızı bekliyor"),
+                vec![
+                    (Icon::Close, "Hepsini reddet", msg(Event::AnswerAll(false))),
+                    (Icon::Check, "Hepsini onayla", msg(Event::AnswerAll(true))),
+                ],
+            );
+        } else if let Some(wrote) = &a.wrote {
+            let mut actions = vec![(Icon::ZoomExtents, "Göster", msg(Event::Show))];
+            if self.assistant_can_undo(wrote) {
+                actions.push((Icon::Undo, "Geri al", msg(Event::Undo)));
+            }
+            chat = chat.strip(wrote.words(), actions);
+        }
+        let empty = self.document.as_ref().is_none_or(|d| d.model.is_empty());
+        let offered = if empty {
+            FOR_EMPTY
+        } else if self.selection.ids().is_empty() {
+            FOR_DRAWN
+        } else {
+            FOR_SELECTION
+        };
+        for text in offered {
             chat = chat.suggestion(text, msg(Event::Suggest(text)));
         }
         body.push(chat).into()

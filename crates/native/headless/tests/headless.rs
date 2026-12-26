@@ -25,6 +25,8 @@ mod exchange;
 #[path = "headless/file_work.rs"]
 mod file_work;
 
+#[path = "headless/agent_draw.rs"]
+mod agent_draw;
 #[path = "headless/agent_tools.rs"]
 mod agent_tools;
 #[path = "headless/block_families.rs"]

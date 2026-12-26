@@ -11,7 +11,7 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use super::chat::{Quirks, call_json, nine, quirks};
-use super::{Decoder, Live, Reply, Stop, count, fresh_call_id, parse_input};
+use super::{Decoder, Live, Reply, Stop, Tokens, count, fresh_call_id, parse_input};
 use crate::conversation::{Echo, Message, Part, Reasoning, ToolCall};
 use crate::failure::Failure;
 use crate::json::{Json, Obj};
@@ -38,7 +38,7 @@ pub(crate) struct Reader {
     details: Vec<Value>,
     calls: BTreeMap<u64, Partial>,
     finish_reason: Option<String>,
-    usage: Option<(u64, u64)>,
+    usage: Option<Tokens>,
     done: bool,
 }
 
@@ -152,7 +152,15 @@ impl Decoder for Reader {
             .unwrap_or(&Value::Null);
         for u in [&v["usage"], &choice["usage"]] {
             if u.is_object() {
-                self.usage = Some((count(&u["prompt_tokens"]), count(&u["completion_tokens"])));
+                // DeepSeek says its cache hits in a field of its own, Kimi beside the counts too.
+                let cached = count(&u["prompt_tokens_details"]["cached_tokens"])
+                    .max(count(&u["prompt_cache_hit_tokens"]))
+                    .max(count(&u["cached_tokens"]));
+                self.usage = Some(Tokens {
+                    input: count(&u["prompt_tokens"]),
+                    cached,
+                    output: count(&u["completion_tokens"]),
+                });
             }
         }
         let d = &choice["delta"];
@@ -205,7 +213,12 @@ impl Decoder for Reader {
                     name.clone_into(&mut call.name);
                 }
                 match &tc["function"]["arguments"] {
-                    Value::String(s) => call.arguments.push_str(s),
+                    Value::String(s) => {
+                        call.arguments.push_str(s);
+                        if !s.is_empty() {
+                            live.push(Live::Drafting(call.name.clone(), s.clone()));
+                        }
+                    }
                     whole @ (Value::Object(_) | Value::Array(_)) => {
                         call.arguments = whole.to_string()
                     }

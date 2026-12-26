@@ -183,6 +183,9 @@ class DesktopSession(_document.SessionBase):
     def measure_many(self, uids: str) -> str:
         return self._ask("measureMany", uids=json.loads(uids))
 
+    def picture(self, params: str) -> str:
+        return self._ask("picture", **json.loads(params))
+
     def relax(self, on: bool) -> None:
         self._channel.call("relax", {"on": on})
 

@@ -26,7 +26,7 @@ use crate::tools::{ToolNames, ToolSpec};
 use crate::wire::{self, Call, Live, Stop};
 
 /// The tool rounds a turn may take; a model still calling tools after them is stopped and told why.
-pub const MAX_TOOL_ROUNDS: usize = 25;
+pub const MAX_TOOL_ROUNDS: usize = 60;
 
 /// The tokens spent before a turn starts, in its conversation and on the day, that it counts on from (docs/adr/8056
 /// §9): a model that calls tools again after its answer crossed one of its agent's limits is stopped there, its calls
@@ -45,15 +45,20 @@ pub enum Event {
     Text(String),
     /// A piece of the reasoning the provider shows.
     Reasoning(String),
+    /// A piece of the input the model is writing for a tool it is about to call (the app's name of it): what it draws
+    /// is on its way. The whole call comes as [`Event::ToolCall`].
+    Drafting { name: String, piece: String },
     /// The model calls a tool (the app's name, the input it wrote); answer it with [`Turn::answer`].
     ToolCall {
         id: String,
         name: String,
         input: Value,
     },
-    /// The tokens of one request to the model (each round has its own).
+    /// The tokens of one request to the model (each round has its own); `cached_tokens` of the input came from the
+    /// provider's prompt cache.
     Usage {
         input_tokens: u64,
+        cached_tokens: u64,
         output_tokens: u64,
     },
     /// The model answered: the conversation for the next turn.
@@ -251,10 +256,15 @@ impl Job {
             let request = wire::request(&call);
             let decoder = wire::decoder(&call);
             let events = self.events.clone();
+            let app_names = Arc::clone(&names);
             let mut live = move |l: Live| {
                 let _ = events.send(match l {
                     Live::Text(t) => Event::Text(t),
                     Live::Reasoning(r) => Event::Reasoning(r),
+                    Live::Drafting(name, piece) => Event::Drafting {
+                        name: app_names.app(&name),
+                        piece,
+                    },
                 });
             };
             let key = self.key.as_deref();
@@ -263,17 +273,24 @@ impl Job {
                 () = stopped(&mut self.stop) => return Err(Failure::cancelled()),
                 reply = http::stream(&endpoint, request, decoder, who, key, &mut live) => reply?,
             };
-            if let Some((input_tokens, output_tokens)) = reply.usage {
+            if let Some(t) = reply.usage {
                 let _ = self.events.send(Event::Usage {
-                    input_tokens,
-                    output_tokens,
+                    input_tokens: t.input,
+                    cached_tokens: t.cached,
+                    output_tokens: t.output,
                 });
-                let tokens = input_tokens.saturating_add(output_tokens);
+                let tokens = t.input.saturating_add(t.output);
                 self.spent.conversation = self.spent.conversation.saturating_add(tokens);
                 self.spent.today = self.spent.today.saturating_add(tokens);
             }
             if reply.stop == Stop::ContextFull {
                 return Err(Failure::context_full());
+            }
+            if reply.stop == Stop::Refused {
+                return Err(Failure::bad_request(format!(
+                    "{who} bu isteği güvenlik denetimine takıldığı için yanıtlamadı. İsteği başka sözlerle yazın ya da \
+                     başka bir ajan seçin."
+                )));
             }
             let calls: Vec<ToolCall> = reply.message.tool_calls().cloned().collect();
             conversation.messages.push(reply.message);
@@ -301,8 +318,8 @@ impl Job {
                     ),
                 );
                 return Err(Failure::bad_request(format!(
-                    "Ajan {MAX_TOOL_ROUNDS} araç turunda işi bitiremedi ve durduruldu. İsteği daha küçük adımlara \
-                     bölün ya da “devam et” yazın."
+                    "Ajan {MAX_TOOL_ROUNDS} araç turunda işi bitiremedi ve durduruldu. “Yeniden dene” \
+                     kaldığı yerden sürdürür; işi daha küçük adımlara da bölebilirsiniz."
                 )));
             }
             for c in &calls {

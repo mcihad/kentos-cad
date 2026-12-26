@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 use serde_json::Value;
 
-use super::{Call, Decoder, Live, Reply, Request, Stop, count, fresh_call_id, parse_input};
+use super::{Call, Decoder, Live, Reply, Request, Stop, Tokens, count, fresh_call_id, parse_input};
 use crate::conversation::{Echo, Message, Part, Reasoning, Role, ToolCall};
 use crate::failure::Failure;
 use crate::json::{Json, Obj};
@@ -54,11 +54,27 @@ pub(crate) fn request(call: &Call<'_>) -> Request {
             },
             Role::Tool => {
                 for r in m.tool_results_iter() {
+                    let text = r.text(false);
+                    let output: Json =
+                        match r.image.as_ref().filter(|_| call.profile.sees_pictures()) {
+                            Some(i) => vec![
+                                Obj::new()
+                                    .put("type", "input_text")
+                                    .put("text", text)
+                                    .into(),
+                                Obj::new()
+                                    .put("type", "input_image")
+                                    .put("image_url", i.data_url())
+                                    .into(),
+                            ]
+                            .into(),
+                            None => text.into(),
+                        };
                     input.push(
                         Obj::new()
                             .put("type", "function_call_output")
                             .put("call_id", r.id.as_str())
-                            .put("output", r.text(false))
+                            .put("output", output)
                             .into(),
                     );
                 }
@@ -94,6 +110,13 @@ pub(crate) fn request(call: &Call<'_>) -> Request {
         .put_some("tool_choice", offered.then_some("auto"))
         .put("store", false)
         .put("include", vec![Json::from("reasoning.encrypted_content")])
+        .put("prompt_cache_key", call.conversation.cache_key())
+        .put_some(
+            "reasoning",
+            call.profile
+                .effort_sent()
+                .map(|e| Obj::new().put("effort", e)),
+        )
         .put("stream", true)
         .text();
     Request {
@@ -118,7 +141,9 @@ pub(crate) struct Reader {
     /// The answer's output as `response.completed` gives it.
     output: Vec<Value>,
     incomplete: Option<String>,
-    usage: Option<(u64, u64)>,
+    /// The names of the calls being written, by their output index.
+    drafts: BTreeMap<u64, String>,
+    usage: Option<Tokens>,
     done: bool,
 }
 
@@ -137,6 +162,7 @@ impl Reader {
             items: BTreeMap::new(),
             output: Vec::new(),
             incomplete: None,
+            drafts: BTreeMap::new(),
             usage: None,
             done: false,
         }
@@ -148,7 +174,11 @@ impl Reader {
         }
         let u = &response["usage"];
         if u.is_object() {
-            self.usage = Some((count(&u["input_tokens"]), count(&u["output_tokens"])));
+            self.usage = Some(Tokens {
+                input: count(&u["input_tokens"]),
+                cached: count(&u["input_tokens_details"]["cached_tokens"]),
+                output: count(&u["output_tokens"]),
+            });
         }
         self.done = true;
     }
@@ -167,6 +197,17 @@ impl Decoder for Reader {
             }
             "response.reasoning_summary_text.delta" | "response.reasoning_text.delta" => {
                 live.push(Live::Reasoning(delta()));
+            }
+            "response.output_item.added" => {
+                if let Some(name) = v["item"]["name"].as_str() {
+                    self.drafts
+                        .insert(count(&v["output_index"]), name.to_owned());
+                }
+            }
+            "response.function_call_arguments.delta" => {
+                if let Some(name) = self.drafts.get(&count(&v["output_index"])) {
+                    live.push(Live::Drafting(name.clone(), delta()));
+                }
             }
             "response.output_item.done" => {
                 self.items

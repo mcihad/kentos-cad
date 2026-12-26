@@ -13,6 +13,7 @@ use serde_json::{Value, json};
 
 // The tests by topic.
 mod blocks;
+mod compact;
 mod drawing;
 mod libraries;
 mod project;

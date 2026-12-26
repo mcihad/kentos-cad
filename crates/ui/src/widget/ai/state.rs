@@ -5,6 +5,9 @@ use iced::widget::text_editor::{self, Action};
 
 const MESSAGE_LIMIT: usize = 100;
 const TEXT_LIMIT: usize = 512 * 1024;
+/// The tool calls one answer shows. A call past it would be lost to the user, one waiting for an approval with it: an
+/// agent working in sixty rounds stays under it.
+const TOOL_LIMIT: usize = 512;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Phase {
@@ -117,6 +120,8 @@ pub struct Source {
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Usage {
     pub input_tokens: u64,
+    /// What of the input the provider had in its prompt cache; 0 when it says nothing of one.
+    pub cached_tokens: u64,
     pub output_tokens: u64,
     pub elapsed: Duration,
     /// The conversation's tokens so far, in and out, when the host counts them; with its limit, when it has one.
@@ -540,7 +545,7 @@ impl Conversation {
             let expanded = existing.expanded;
             *existing = tool;
             existing.expanded = expanded;
-        } else if message.tools.len() < 32 {
+        } else if message.tools.len() < TOOL_LIMIT {
             message.tools.push(tool);
         } else {
             return false;

@@ -48,6 +48,9 @@ codes! {
     UNKNOWN_METHOD = "unknown_method", Host, false, "Bu bağlantıda böyle bir yöntem yok.";
     /// No object, layer or block with that id in this drawing (a query).
     UNKNOWN_OBJECT = "unknown_object", Host, false, "Bu çizimde o kimlikte nesne, katman ya da blok yok.";
+    /// An agent asked for the picture of a drawing whose values it is not sent (docs/adr/9520 §3): the values may stand
+    /// in its texts.
+    VALUES_WITHHELD = "values_withheld", Host, false, "Çizimin değerleri bu ajana gönderilmiyor; yazıları okunacağı için resmi de gönderilmez.";
     /// A coordinate system the registry does not know.
     UNKNOWN_SYSTEM = "unknown_system", Host, false, "Koordinat sistemi kayıtta yok; EPSG kodunu ya da tanımı denetleyin.";
     /// A file that cannot be read, or is not a KentOS drawing.

@@ -11,6 +11,7 @@ drawing is closed.
 
 from __future__ import annotations
 
+import base64
 import json
 import math
 import os
@@ -100,6 +101,9 @@ class SessionBase:
         raise NotImplementedError
 
     def measure_many(self, uids: str) -> str:
+        raise NotImplementedError
+
+    def picture(self, params: str) -> str:
         raise NotImplementedError
 
     def relax(self, on: bool) -> None:
@@ -864,6 +868,22 @@ class Document:
             units=_units(raw.get("units")),
             basis=_basis(raw.get("basis")),
         )
+
+    def picture(
+        self, path: str | os.PathLike[str] | None = None, *, bbox: BoundsLike | None = None, side: int = 1100
+    ) -> bytes:
+        """The drawing as it prints, a PNG: all that is drawn, or the part in
+        ``bbox``; its long side ``side`` pixels (500 to 2000). Written to
+        ``path`` too when one is given (docs/adr/9520 §3)."""
+        asked: dict[str, Any] = {"side": side}
+        box = _bbox(bbox)
+        if box is not None:
+            asked["bbox"] = list(box)
+        raw = json.loads(_host(self._session.picture, json.dumps(asked)))
+        png = base64.b64decode(raw["image"]["data"])
+        if path is not None:
+            Path(path).write_bytes(png)
+        return png
 
     def measure_many(self, uids: Sequence[str]) -> Measures:
         """Many objects' measures, at most 1000: each object,

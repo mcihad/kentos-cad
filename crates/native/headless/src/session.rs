@@ -434,6 +434,11 @@ impl Session {
         Ok(query::measure_many(&self.doc, uids)?)
     }
 
+    /// A picture of the drawing as it prints (docs/adr/9520 §3): `{bbox?, side?}`.
+    pub fn picture(&self, params: &Value) -> Result<Value, HeadlessError> {
+        crate::picture::picture(&self.doc, params)
+    }
+
     /// Undoes the last step; its name, or none when there is nothing to undo.
     pub fn undo(&mut self) -> Option<String> {
         self.doc.undo()

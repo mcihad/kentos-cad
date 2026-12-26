@@ -47,6 +47,7 @@ pub mod package_exchange;
 mod package_leave;
 mod package_resources;
 mod package_review;
+mod picture;
 pub mod publish;
 mod publish_bim;
 mod publish_status;

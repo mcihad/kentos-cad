@@ -6,6 +6,7 @@ use iced::advanced::widget::{Id, Operation};
 use iced::keyboard::{self, key};
 use iced::{Element, Event, Point, Rectangle, Size};
 
+use crate::icon::Icon;
 use crate::snapshot::{Input, Snapshot};
 
 use super::*;
@@ -360,6 +361,7 @@ fn an_answer_says_its_tokens_and_the_conversations() {
             request.id,
             Some(Usage {
                 input_tokens: 19_529,
+                cached_tokens: 0,
                 output_tokens: 1_290,
                 elapsed: std::time::Duration::from_millis(5_000),
                 conversation,
@@ -396,4 +398,36 @@ fn an_answer_says_its_tokens_and_the_conversations() {
         count(&mut snapshot, &uncounted, "Yanıt 1.290 token, 5.0 sn"),
         1
     );
+}
+
+/// The strip over the message box in a dock's width (docs/adr/9520 §4): its words and every action whole, the actions
+/// under the words when they do not fit beside them.
+#[test]
+fn a_narrow_strip_keeps_its_words_and_actions() {
+    let mut snapshot = Snapshot::software(Size::new(312.0, 640.0)).unwrap();
+    let state = Conversation::default();
+    for label in [
+        "2 işlem onayınızı bekliyor",
+        "Hepsini reddet",
+        "Hepsini onayla",
+    ] {
+        let count = Arc::new(Mutex::new(0));
+        let view: Element<'_, AiEvent> = AiConversation::new(&state, |e| e)
+            .strip(
+                "2 işlem onayınızı bekliyor".to_owned(),
+                vec![
+                    (Icon::Close, "Hepsini reddet", AiEvent::Undo),
+                    (Icon::Check, "Hepsini onayla", AiEvent::Redo),
+                ],
+            )
+            .into();
+        snapshot.operate(
+            view,
+            Box::new(CountText {
+                label: label.to_owned(),
+                count: count.clone(),
+            }),
+        );
+        assert_eq!(*count.lock().unwrap(), 1, "{label}");
+    }
 }

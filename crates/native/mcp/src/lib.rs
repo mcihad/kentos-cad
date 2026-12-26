@@ -30,6 +30,7 @@
 
 mod desktop;
 mod extensions;
+mod prompts;
 mod server;
 mod tools;
 

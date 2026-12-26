@@ -556,5 +556,6 @@ Yan yana gelen numaralar aynı dosyadaysa aralık olarak yazılır; aralıktaki 
 | 9517 | [dosya-bicimleri](dosya-bicimleri.md) |
 | 9518 | [dosya-bicimleri](dosya-bicimleri.md) |
 | 9519 | [arayuz](arayuz.md) |
+| 9520 | [yapay-zeka-mcp](yapay-zeka-mcp.md) |
 
 Listede olmayan numaralar 25 Aralık 2026'da silinen kısımlarındır; metinleri git geçmişindedir.

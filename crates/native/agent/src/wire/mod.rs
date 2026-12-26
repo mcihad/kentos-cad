@@ -47,6 +47,18 @@ pub(crate) struct Request {
 pub(crate) enum Live {
     Text(String),
     Reasoning(String),
+    /// A piece of a tool call's input as the model writes it: the tool's name on the wire, the piece.
+    Drafting(String, String),
+}
+
+/// The tokens of one answer.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) struct Tokens {
+    /// Everything read, the cached part included.
+    pub input: u64,
+    /// What of the input the provider read from its prompt cache.
+    pub cached: u64,
+    pub output: u64,
 }
 
 /// Why the model stopped, beyond calling tools (which the message's calls say).
@@ -57,6 +69,8 @@ pub(crate) enum Stop {
     Length,
     /// The conversation no longer fits the model.
     ContextFull,
+    /// The provider's safety checks declined the request.
+    Refused,
 }
 
 /// An answer read to its end.
@@ -64,8 +78,7 @@ pub(crate) enum Stop {
 pub(crate) struct Reply {
     pub message: Message,
     pub stop: Stop,
-    /// Input and output tokens of this answer.
-    pub usage: Option<(u64, u64)>,
+    pub usage: Option<Tokens>,
 }
 
 /// Reads one answer's events.

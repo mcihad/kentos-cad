@@ -4,13 +4,17 @@
 //! or the tools' results, results first in their user message and all of a turn's in one. Thinking and redacted
 //! thinking blocks go back unchanged with their signatures; a tool's input goes back as the model wrote it, in its key
 //! order, since a signature binds its block to everything before it.
+//!
+//! The prompt cache is asked for (docs/adr/9520 §5): a breakpoint on the instructions, which with the tools before them
+//! are the same in every request, and one that moves with the conversation's end, so a round reads what the last one
+//! wrote at a tenth of its price instead of the whole conversation again. A tool's input streams as it is written.
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use serde_json::Value;
 
-use super::{Call, Decoder, Live, Reply, Request, Stop, count, fresh_call_id, parse_input};
+use super::{Call, Decoder, Live, Reply, Request, Stop, Tokens, count, fresh_call_id, parse_input};
 use crate::conversation::{Echo, Message, Part, Reasoning, Role, ToolCall};
 use crate::failure::Failure;
 use crate::json::{Json, Obj};
@@ -22,6 +26,12 @@ use crate::tools::{ToolNames, schema_for};
 pub(crate) const VERSION: &str = "2026-10-21";
 /// The output budget of an answer, which the API requires; thinking counts toward it.
 const MAX_TOKENS: u64 = 32_000;
+/// The budget of a model that decides its thinking itself: a whole floor plan's input fits beside its thinking.
+const MAX_TOKENS_ADAPTIVE: u64 = 64_000;
+
+fn ephemeral() -> Obj {
+    Obj::new().put("type", "ephemeral")
+}
 
 pub(crate) fn request(call: &Call<'_>) -> Request {
     let mut messages: Vec<(&'static str, Vec<Json>)> = Vec::new();
@@ -44,6 +54,9 @@ pub(crate) fn request(call: &Call<'_>) -> Request {
         .into_iter()
         .map(|(role, blocks)| Obj::new().put("role", role).put("content", blocks).into())
         .collect();
+    // A server between (a company's gateway) may not know the newest fields: they go to the provider's own address only.
+    let own = call.preset.base_url == Some(call.base);
+    let adaptive = call.profile.thinks_adaptively();
     let tools: Vec<Json> = call
         .tools
         .iter()
@@ -55,14 +68,47 @@ pub(crate) fn request(call: &Call<'_>) -> Request {
                     "input_schema",
                     schema_for(Wire::AnthropicMessages, &t.input_schema),
                 )
+                .put_some("eager_input_streaming", own.then_some(true))
                 .into()
         })
         .collect();
     let system = &call.conversation.system;
     let body = Obj::new()
         .put("model", call.profile.model.as_str())
-        .put("max_tokens", MAX_TOKENS)
-        .put_some("system", (!system.is_empty()).then_some(system.as_str()))
+        .put(
+            "max_tokens",
+            if adaptive {
+                MAX_TOKENS_ADAPTIVE
+            } else {
+                MAX_TOKENS
+            },
+        )
+        .put_some(
+            "thinking",
+            adaptive.then(|| {
+                Obj::new()
+                    .put("type", "adaptive")
+                    .put("display", "summarized")
+            }),
+        )
+        .put_some(
+            "output_config",
+            call.profile
+                .effort_sent()
+                .map(|e| Obj::new().put("effort", e)),
+        )
+        .put("cache_control", ephemeral())
+        .put_some(
+            "system",
+            (!system.is_empty()).then(|| {
+                vec![Json::from(
+                    Obj::new()
+                        .put("type", "text")
+                        .put("text", system.as_str())
+                        .put("cache_control", ephemeral()),
+                )]
+            }),
+        )
         .put("messages", messages)
         .put_some(
             "tool_choice",
@@ -96,10 +142,21 @@ fn result_blocks(m: &Message) -> Vec<Json> {
     m.tool_results_iter()
         .map(|r| {
             let text = r.text(true);
+            let content: Option<Json> = match &r.image {
+                Some(i) => {
+                    let source = Obj::new()
+                        .put("type", "base64")
+                        .put("media_type", i.mime_type.as_str())
+                        .put("data", i.data.as_str());
+                    let picture = Obj::new().put("type", "image").put("source", source);
+                    Some(vec![text_block(&text), picture.into()].into())
+                }
+                None => (!text.is_empty()).then(|| text.into()),
+            };
             Obj::new()
                 .put("type", "tool_result")
                 .put("tool_use_id", block_id(&r.id))
-                .put_some("content", (!text.is_empty()).then_some(text))
+                .put_some("content", content)
                 .put_some("is_error", r.is_error.then_some(true))
                 .into()
         })
@@ -177,8 +234,7 @@ pub(crate) struct Reader {
     who: &'static str,
     blocks: BTreeMap<u64, Block>,
     stop_reason: Option<String>,
-    input_tokens: u64,
-    output_tokens: u64,
+    tokens: Tokens,
     counted: bool,
     done: bool,
 }
@@ -197,8 +253,7 @@ impl Reader {
             who,
             blocks: BTreeMap::new(),
             stop_reason: None,
-            input_tokens: 0,
-            output_tokens: 0,
+            tokens: Tokens::default(),
             counted: false,
             done: false,
         }
@@ -206,12 +261,14 @@ impl Reader {
 
     fn usage(&mut self, u: &Value) {
         if u.is_object() {
-            let input = count(&u["input_tokens"])
-                + count(&u["cache_creation_input_tokens"])
-                + count(&u["cache_read_input_tokens"]);
+            let cached = count(&u["cache_read_input_tokens"]);
+            let input =
+                count(&u["input_tokens"]) + count(&u["cache_creation_input_tokens"]) + cached;
             // `message_delta` counts are running totals.
-            self.input_tokens = self.input_tokens.max(input);
-            self.output_tokens = self.output_tokens.max(count(&u["output_tokens"]));
+            let t = &mut self.tokens;
+            t.input = t.input.max(input);
+            t.cached = t.cached.max(cached);
+            t.output = t.output.max(count(&u["output_tokens"]));
             self.counted = true;
         }
     }
@@ -260,8 +317,12 @@ impl Decoder for Reader {
                     (Some(Block::Thinking { signature, .. }), Some("signature_delta")) => {
                         signature.push_str(&piece("signature"));
                     }
-                    (Some(Block::ToolUse { input, .. }), Some("input_json_delta")) => {
-                        input.push_str(&piece("partial_json"));
+                    (Some(Block::ToolUse { input, name, .. }), Some("input_json_delta")) => {
+                        let p = piece("partial_json");
+                        input.push_str(&p);
+                        if !p.is_empty() {
+                            live.push(Live::Drafting(name.clone(), p));
+                        }
                     }
                     _ => {}
                 }
@@ -363,14 +424,13 @@ impl Decoder for Reader {
         let stop = match self.stop_reason.as_deref() {
             Some("max_tokens") => Stop::Length,
             Some("model_context_window_exceeded") => Stop::ContextFull,
+            Some("refusal") => Stop::Refused,
             _ => Stop::Done,
         };
         Ok(Reply {
             message: Message::from_provider(parts, Echo::new(self.kind, &self.model, items)),
             stop,
-            usage: self
-                .counted
-                .then_some((self.input_tokens, self.output_tokens)),
+            usage: self.counted.then_some(self.tokens),
         })
     }
 }

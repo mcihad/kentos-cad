@@ -585,3 +585,21 @@ Bütün sayfalar 13 Kasım 2026'da okundu. Tarih gösteren sayfaların tarihi pa
 - [T4] Gemini 3.6 Flash / 3.5 Flash-Lite, Vertex OpenAI uyumlu uçta araç çağrısı — https://discuss.ai.google.dev/t/tool-calling-doesnt-work-for-new-gemini-3-6-flash-and-gemini-3-5-flash-lite-models-on-vertex-ai-enterprise-agents-platform-via-openai-compatibility-api/175801
 - [T5] Vercel AI SDK issue #11802 (Mistral tool call id 9 karakter) — https://github.com/vercel/ai/issues/11802
 - [T6] vLLM Mistral tokenizer/tool parser (kimliği 9 karaktere indirme) — https://docs.vllm.ai/en/latest/api/vllm/tokenizers/mistral/
+
+## Ek: hız, resim ve düşünme (27 Aralık 2026, ADR 9520)
+
+Sağlayıcıların kendi belgelerinden; KentOS'un kullandığı alanlar:
+
+| Sağlayıcı | İstem önbelleği | Araç sonucunda resim | Düşünme uzunluğu |
+|---|---|---|---|
+| Anthropic | `cache_control: ephemeral` (araçlar → sistem → iletiler; en çok 4 yer, 5 dakika) | `tool_result.content` içinde `image` | `thinking: adaptive` ve `output_config.effort` (Claude 4.6 ve sonrası) |
+| OpenAI (Responses) | kendiliğinden; `prompt_cache_key` aynı sohbeti aynı yere götürür | `function_call_output.output` dizisinde `input_image` | `reasoning.effort` |
+| xAI (Responses) | kendiliğinden; `prompt_cache_key` | belgelenmemiş: gönderilmez | `reasoning.effort` |
+| Gemini | kendiliğinden; `cachedContentTokenCount` | Gemini 3 ve sonrası: `functionResponse.parts[].inlineData` | `thinkingConfig.thinkingLevel` |
+| Qwen | kendiliğinden | `tool` iletisinde `image_url` | gönderilmez |
+| DeepSeek, Kimi, GLM | kendiliğinden | gönderilmez | `reasoning_effort`: `low`, `high`, `max` |
+| Mistral | `prompt_cache_key` | gönderilmez | `reasoning_effort` |
+| OpenRouter | sağlayıcıya göre | gönderilmez | `reasoning.effort` |
+
+Yazılırken gösterilen çağrı: Anthropic'te `eager_input_streaming` yalnız sağlayıcının kendi adresinde istenir; aradaki
+bir sunucu tanımadığı alanı reddedebilir. Bu alanlar taklit sunucuyla sınandı; ücretli gerçek çağrı yapılmadı.

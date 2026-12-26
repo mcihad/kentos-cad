@@ -77,6 +77,24 @@ pub struct ToolResult {
     pub output: Value,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub is_error: bool,
+    /// The picture the tool gave beside its words (docs/adr/9520 §3), for a provider whose results carry pictures.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub image: Option<ResultImage>,
+}
+
+/// A picture in a tool's result: its media type and its bytes in base64.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ResultImage {
+    pub mime_type: String,
+    pub data: String,
+}
+
+impl ResultImage {
+    /// The picture as a `data:` address.
+    pub(crate) fn data_url(&self) -> String {
+        format!("data:{};base64,{}", self.mime_type, self.data)
+    }
 }
 
 /// What can be shown of an assistant's reasoning (a summary, the thinking text; often empty when the provider keeps it
@@ -124,17 +142,27 @@ impl Echo {
 }
 
 impl ToolResult {
-    /// A tool's answer as the desktop gives it: a value, or an error's message.
+    /// A tool's answer as the desktop gives it: a value, or an error's message. A picture in the value
+    /// (`image: {mimeType, data}`) is taken out of its words: as text its bytes would only cost tokens.
     pub fn from_answer(call: &ToolCall, answer: Result<Value, String>) -> ToolResult {
-        let (output, is_error) = match answer {
+        let (mut output, is_error) = match answer {
             Ok(v) => (v, false),
             Err(message) => (Value::String(message), true),
         };
+        let image = output
+            .get("image")
+            .and_then(|i| serde_json::from_value::<ResultImage>(i.clone()).ok());
+        if image.is_some()
+            && let Some(fields) = output.as_object_mut()
+        {
+            fields.remove("image");
+        }
         ToolResult {
             id: call.id.clone(),
             name: call.name.clone(),
             output,
             is_error,
+            image,
         }
     }
 
@@ -285,6 +313,17 @@ impl Conversation {
         out
     }
 
+    /// A key that stays the same while the conversation grows, for a provider that finds its prompt cache by one: from
+    /// the instructions and the user's first message, which no later turn changes. It says nothing of them.
+    pub(crate) fn cache_key(&self) -> String {
+        let first = self.messages.first().map(Message::text).unwrap_or_default();
+        let salt = crate::tools::fnv1a(self.system.as_bytes(), 0) as u32;
+        format!(
+            "kentos-{:016x}",
+            crate::tools::fnv1a(first.as_bytes(), salt)
+        )
+    }
+
     /// Whether the model is to speak next: the last message is the user's or the tools' results.
     pub fn awaits_reply(&self) -> bool {
         self.messages
@@ -390,5 +429,28 @@ mod tests {
         assert!(err.is_error);
         assert_eq!(err.text(true), "yok");
         assert_eq!(err.text(false), r#"{"error":"yok"}"#);
+        // A picture leaves the words: its bytes are not read as text.
+        let seen = json!({"image": {"mimeType": "image/png", "data": "iVBORw0="}, "width": 8});
+        let seen = ToolResult::from_answer(&call, Ok(seen));
+        assert_eq!(seen.text(false), r#"{"width":8}"#);
+        assert_eq!(
+            seen.image.unwrap().data_url(),
+            "data:image/png;base64,iVBORw0="
+        );
+    }
+
+    #[test]
+    fn the_cache_key_stays_while_the_conversation_grows() {
+        let mut c = Conversation::new("sistem");
+        c.push_user("bir oda çiz");
+        let key = c.cache_key();
+        c.messages
+            .push(Message::assistant(vec![Part::Text("çizdim".into())]));
+        c.push_user("bir oda daha");
+        assert_eq!(c.cache_key(), key);
+        assert!(!key.contains("oda"));
+        let mut other = Conversation::new("sistem");
+        other.push_user("bir duvar çiz");
+        assert_ne!(other.cache_key(), key);
     }
 }

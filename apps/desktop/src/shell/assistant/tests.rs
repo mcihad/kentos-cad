@@ -135,7 +135,7 @@ pub(super) fn chatting(provider: &Provider) -> App {
 }
 
 /// `app` with the provider's agent the default, its key for this session only.
-fn chatting_in(mut app: App, provider: &Provider) -> App {
+pub(super) fn chatting_in(mut app: App, provider: &Provider) -> App {
     let mut agent = AgentProfile::new(
         ProviderKind::OpenAiCompatible,
         "Deneme ajanı",

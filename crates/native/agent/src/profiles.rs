@@ -55,6 +55,20 @@ impl PythonRuns {
     }
 }
 
+/// How long the model thinks before it answers (docs/adr/9520 §5): the user's trade between speed and care. None
+/// chosen: the provider's own.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Effort {
+    Low,
+    Medium,
+    High,
+}
+
+impl Effort {
+    pub const ALL: [Effort; 3] = [Effort::Low, Effort::Medium, Effort::High];
+}
+
 /// An agent: a provider, a model and how to reach it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -86,6 +100,9 @@ pub struct AgentProfile {
     /// What it may do with the Python it writes (docs/adr/8057 §104, PY-AI-11).
     #[serde(default, skip_serializing_if = "PythonRuns::is_ask")]
     pub python_runs: PythonRuns,
+    /// How long it thinks; none: the provider's own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub effort: Option<Effort>,
 }
 
 /// A field of the agent window, for where a problem is said.
@@ -121,7 +138,67 @@ impl AgentProfile {
             daily_tokens: None,
             withhold_values: false,
             python_runs: PythonRuns::Ask,
+            effort: None,
         }
+    }
+
+    /// Whether the model decides its thinking itself, and so takes an effort: Anthropic's from 4.6 on. An older or an
+    /// unknown name is sent neither; the model answers as it does by itself.
+    pub(crate) fn thinks_adaptively(&self) -> bool {
+        self.kind == ProviderKind::Anthropic
+            && version(&self.model, "claude-").is_some_and(|(family, v)| match family {
+                "opus" | "sonnet" => v >= (4, 6),
+                "haiku" | "fable" | "mythos" => v.0 >= 5,
+                _ => false,
+            })
+    }
+
+    /// Whether how long this agent's model thinks can be chosen; the settings offer it only then.
+    pub fn takes_effort(&self) -> bool {
+        match self.kind {
+            ProviderKind::Anthropic => self.thinks_adaptively(),
+            ProviderKind::Gemini => self.gemini_from_3(),
+            ProviderKind::OpenAi
+            | ProviderKind::Xai
+            | ProviderKind::DeepSeek
+            | ProviderKind::Kimi
+            | ProviderKind::Glm
+            | ProviderKind::Mistral
+            | ProviderKind::OpenRouter => true,
+            _ => false,
+        }
+    }
+
+    /// The chosen effort in the provider's own word: three of them have low, high and max, no medium.
+    pub(crate) fn effort_sent(&self) -> Option<&'static str> {
+        let effort = self.effort.filter(|_| self.takes_effort())?;
+        let three = matches!(
+            self.kind,
+            ProviderKind::DeepSeek | ProviderKind::Kimi | ProviderKind::Glm
+        );
+        Some(match (effort, three) {
+            (Effort::Low, _) => "low",
+            (Effort::Medium, false) => "medium",
+            (Effort::Medium, true) | (Effort::High, false) => "high",
+            (Effort::High, true) => "max",
+        })
+    }
+
+    /// Whether a tool's result may carry a picture to this agent (docs/adr/9520 §3): only where the provider's own
+    /// documentation says so. The picture tool is offered only then.
+    pub fn sees_pictures(&self) -> bool {
+        match self.kind {
+            ProviderKind::Anthropic | ProviderKind::OpenAi | ProviderKind::Qwen => true,
+            ProviderKind::Gemini => self.gemini_from_3(),
+            _ => false,
+        }
+    }
+
+    fn gemini_from_3(&self) -> bool {
+        let model = self.model.trim().trim_start_matches("models/");
+        !["gemini-1", "gemini-2"]
+            .iter()
+            .any(|old| model.starts_with(old))
     }
 
     pub fn preset(&self) -> Preset {
@@ -172,6 +249,19 @@ impl AgentProfile {
         }
         out
     }
+}
+
+/// A model's family and version from its name after `prefix` (`claude-opus-5-6`: opus, 5.6); none for another form.
+fn version<'a>(model: &'a str, prefix: &str) -> Option<(&'a str, (u32, u32))> {
+    let mut parts = model.trim().strip_prefix(prefix)?.split('-');
+    let family = parts.next()?;
+    let major = parts.next()?.parse().ok()?;
+    // A date after the major (`claude-opus-4-20250514`) is no minor.
+    let minor = parts
+        .next()
+        .and_then(|m| m.parse().ok())
+        .filter(|m| *m < 100);
+    Some((family, (major, minor.unwrap_or(0))))
 }
 
 /// An API key; never printed.

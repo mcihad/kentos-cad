@@ -35,6 +35,8 @@ pub(crate) struct Quirks {
     pub nine_char_ids: bool,
     /// An output budget; Kimi's thinking wants at least 16 000 (its default is not documented).
     pub max_tokens: Option<u64>,
+    /// `prompt_cache_key` finds the conversation's prompt cache (Mistral; the others cache by themselves).
+    pub cache_key: bool,
 }
 
 pub(crate) fn quirks(kind: ProviderKind) -> Quirks {
@@ -64,6 +66,7 @@ pub(crate) fn quirks(kind: ProviderKind) -> Quirks {
             thinking_chunks: true,
             tool_name: true,
             nine_char_ids: true,
+            cache_key: true,
             ..base
         },
         ProviderKind::Qwen => Quirks {
@@ -142,12 +145,25 @@ pub(crate) fn request(call: &Call<'_>) -> Request {
             },
             Role::Tool => {
                 for r in m.tool_results_iter() {
+                    let text = r.text(false);
+                    let content: Json =
+                        match r.image.as_ref().filter(|_| call.profile.sees_pictures()) {
+                            Some(i) => vec![
+                                Obj::new().put("type", "text").put("text", text).into(),
+                                Obj::new()
+                                    .put("type", "image_url")
+                                    .put("image_url", Obj::new().put("url", i.data_url()))
+                                    .into(),
+                            ]
+                            .into(),
+                            None => text.into(),
+                        };
                     messages.push(
                         Obj::new()
                             .put("role", "tool")
                             .put("tool_call_id", call_id(&q, &r.id))
                             .put_some("name", q.tool_name.then(|| call.names.wire(&r.name)))
-                            .put("content", r.text(false))
+                            .put("content", content)
                             .into(),
                     );
                 }
@@ -172,6 +188,7 @@ pub(crate) fn request(call: &Call<'_>) -> Request {
         })
         .collect();
     let offered = !tools.is_empty();
+    let effort = call.profile.effort_sent();
     let body = Obj::new()
         .put("model", call.profile.model.as_str())
         .put("messages", messages)
@@ -179,6 +196,20 @@ pub(crate) fn request(call: &Call<'_>) -> Request {
         .put_some("tool_choice", (offered && q.tool_choice).then_some("auto"))
         .put_some("tool_stream", (offered && q.tool_stream).then_some(true))
         .put_some("max_tokens", q.max_tokens)
+        .put_some(
+            "prompt_cache_key",
+            q.cache_key.then(|| call.conversation.cache_key()),
+        )
+        .put_some(
+            "reasoning_effort",
+            effort.filter(|_| kind != ProviderKind::OpenRouter),
+        )
+        .put_some(
+            "reasoning",
+            effort
+                .filter(|_| kind == ProviderKind::OpenRouter)
+                .map(|e| Obj::new().put("effort", e)),
+        )
         .put("stream", true)
         .put_some(
             "stream_options",

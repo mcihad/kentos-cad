@@ -210,12 +210,10 @@ fn a_conversation_moved_from_deepseek_to_anthropic_goes_without_deepseeks_reason
     );
     finished(&run(&mut turn, no_tools));
     let r = &mock.requests()[0];
-    assert!(
-        !r.body.contains("reasoning_content") && !r.body.contains("thinking"),
-        "{}",
-        r.body
-    );
+    assert!(!r.body.contains("reasoning_content"), "{}", r.body);
     let m = r.json()["messages"].clone();
+    // The request asks for thinking; no message carries any.
+    assert!(!m.to_string().contains("thinking"), "{m}");
     assert_eq!(m[1]["role"], "assistant");
     assert_eq!(m[1]["content"][0]["type"], "tool_use");
     assert_eq!(m[1]["content"][0]["id"], "call_00_U6LlnerzaOh30ePShR1A1483");

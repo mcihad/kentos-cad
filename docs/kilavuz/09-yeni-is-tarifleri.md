@@ -39,7 +39,8 @@ eksikse araç bitmiş sayılmaz:
   tipli katmandan da).
 - **MCP ve yapay zekâ ajanı:** ikisi aynı araç katmanından çalışır (`kentos_headless::agent_tools`, ADR 8056 §2, §4); araç
   katalogdan gelir, komut bölümünün kapısından çalışır: `cad.run` ortak çekirdek, `arch.run` Mimari. Var olanı değiştiren komut `agent_tools.rs`'in `DESTRUCTIVE` listesine yazılır; yazan komut
-  önce `plan`, sonra aynı girdiyle `execute` edilir.
+  önce `plan`, sonra aynı girdiyle `execute` edilir; yalnız ekleyeni `mode: "auto"` tek çağrıda yazar. Sık çizilen yeni bir
+  nesne `scene.draw`'a tür olarak da eklenir (`agent_tools/draw.rs`, ADR 9520 §2).
 - **Eklenti:** eklentinin kodu komutu `run` ya da `call` ile çalıştırır; okuyan komut `document.read`, yazan
   `document.write` izni ister (ADR 8057; `apps/desktop/src/shell/extensions/runner.rs`). Başsız konakta yalnız
   `headless-python` bildiren eklenti çalışır. Geri al, yinele ve dosya işleri eklentiye kapalıdır (`not_for_extensions`).

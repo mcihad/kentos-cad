@@ -9,7 +9,8 @@
 //! - `layers`: the layer tree;
 //! - `entities` `{layer?, kinds?, bbox?, after?, limit?}`: a page of objects;
 //!   `bbox` is `[min_x, min_y, max_x, max_y]`;
-//! - `entity` `{uid}`, `measure` `{uid}`: one object, its measures.
+//! - `entity` `{uid}`, `measure` `{uid}`: one object, its measures;
+//! - `picture` `{bbox?, side?}`: the drawing as a PNG; `extents`: the box of what is drawn.
 //!
 //! - `call` `{command, op?, input, version?, requestId?, expected?}`: a
 //!   command by the protocol (docs/adr/0253 §4): its `CallAnswer`, the
@@ -228,6 +229,12 @@ pub fn call_for_agent_with(
                 None => call_from(doc, jobs, drawing, method, params),
             }
         }
+        // A hidden value may be written on the drawing (a label, a text): a picture cannot be cut as words are.
+        "picture" => Err(HeadlessError::new(
+            "values_withheld",
+            "Çizimin değerleri bu ajana gönderilmiyor; resminde yazıları okunacağı için resmi de gönderilmez. Çizimi \
+             scene.entities ve scene.measure ile okuyun.",
+        )),
         _ => call_from(doc, jobs, drawing, method, params),
     };
     match answer {
@@ -321,6 +328,9 @@ fn plain(
         }
         "summary" => Ok(summary(doc)),
         "layers" => to_value(doc.layers().nodes()),
+        // What is drawn, to look at, and its box (docs/adr/9520 §3).
+        "picture" => crate::picture::picture(doc, params),
+        "extents" => Ok(crate::picture::extents(doc)),
         // The block definitions in the drawing's order (docs/adr/0144).
         "blocks" => to_value(&doc.blocks().iter().map(|b| &**b).collect::<Vec<_>>()),
         // The associative arrays in the order they were made (docs/adr/0300).
@@ -393,7 +403,7 @@ fn plain(
         other => Err(HeadlessError::new(
             "unknown_method",
             format!(
-                "“{other}” bir istek değil: run, call, summary, layers, entities, entity, measure, measureMany, journal, replay, start, job, wait ya da cancel."
+                "“{other}” bir istek değil: run, call, summary, layers, picture, extents, entities, entity, measure, measureMany, journal, replay, start, job, wait ya da cancel."
             ),
         )),
     }

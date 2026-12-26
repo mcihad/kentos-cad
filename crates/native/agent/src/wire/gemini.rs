@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 use serde_json::{Map, Value};
 
-use super::{Call, Decoder, Live, Reply, Request, Stop, count, fresh_call_id, ours};
+use super::{Call, Decoder, Live, Reply, Request, Stop, Tokens, count, fresh_call_id, ours};
 use crate::conversation::{Echo, Message, Part, Reasoning, Role, ToolCall};
 use crate::failure::Failure;
 use crate::json::{Json, Obj};
@@ -93,6 +93,12 @@ pub(crate) fn request(call: &Call<'_>) -> Request {
             offered
                 .then(|| Obj::new().put("functionCallingConfig", Obj::new().put("mode", "AUTO"))),
         )
+        .put_some(
+            "generationConfig",
+            call.profile.effort_sent().map(|level| {
+                Obj::new().put("thinkingConfig", Obj::new().put("thinkingLevel", level))
+            }),
+        )
         .text();
     // A listed model comes as `models/…`; a tuned one has its own path.
     let model = call.profile.model.trim();
@@ -157,7 +163,19 @@ fn response_part(r: &crate::conversation::ToolResult, call: &Call<'_>) -> Json {
     let function = Obj::new()
         .put_some("id", (!ours(&r.id)).then_some(r.id.as_str()))
         .put("name", call.names.wire(&r.name))
-        .put("response", response);
+        .put("response", response)
+        .put_some(
+            "parts",
+            r.image
+                .as_ref()
+                .filter(|_| call.profile.sees_pictures())
+                .map(|i| {
+                    let data = Obj::new()
+                        .put("mimeType", i.mime_type.as_str())
+                        .put("data", i.data.as_str());
+                    vec![Json::from(Obj::new().put("inlineData", data))]
+                }),
+        );
     Obj::new().put("functionResponse", function).into()
 }
 
@@ -172,7 +190,7 @@ pub(crate) struct Reader {
     parts: Vec<(Value, String)>,
     finish: Option<String>,
     blocked: Option<String>,
-    usage: Option<(u64, u64)>,
+    usage: Option<Tokens>,
 }
 
 impl Reader {
@@ -215,7 +233,11 @@ impl Decoder for Reader {
         let u = &v["usageMetadata"];
         if u.is_object() {
             let output = count(&u["candidatesTokenCount"]) + count(&u["thoughtsTokenCount"]);
-            self.usage = Some((count(&u["promptTokenCount"]), output));
+            self.usage = Some(Tokens {
+                input: count(&u["promptTokenCount"]),
+                cached: count(&u["cachedContentTokenCount"]),
+                output,
+            });
         }
         let candidate = &v["candidates"][0];
         // The parts again in their own order, to go back exactly as they came.
