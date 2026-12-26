@@ -34,14 +34,10 @@ taşı, ölçülendir, yazdır) gerçek pencerede yardım açmadan, tek düzeltm
 - [ ] `UX-07` Şeritteki katman, renk, çizgi tipi ve kalınlık listeleri seçiliye uygulanır, seçim yokken günceli kurar.
 - [ ] `UX-08` Ekran: çizim sekmeleri hep görünür ve sağ tık menülüdür; sekmedeki × paftayı silmez; durum çubuğu alışılmış
   sıradadır (▾ ve ☰ ile); Özellikler paletinin adı ve yeri; görünüm denetimi ve gezinme çubuğu; sağ tık menüleri.
-- [ ] `UX-09` Eksik komutlar: yazdır, grup, hızlı seç, metin düzenle (çift tık), OOPS, nesne gizle, benzerini ekle, yazılan
-  ayar adları (LTSCALE, OSMODE, FILLETRAD…).
 - [ ] `UX-10` Özellikler paleti: bölümler ve satırların sırası ve adı (Genel, Geometri, Metin, Çeşitli), tür listesi, nesne
   seç ve hızlı seç düğmeleri, seçim yokken güncel değerler, karışık seçimde `*DEĞİŞİK*`.
 - [ ] `UX-11` Blok öznitelikleri: ATTDEF, ATTEDIT, EATTEDIT, BATTMAN, ATTSYNC, ATTDISP, ATTREQ adları ve soruları; görünmez,
   sabit, doğrulanan, önceden dolu kipleri; çift tıkla düzenleme.
-- [ ] `UX-12` Kısayollar ve takma adlar: standart tuş ve takma ad listesinin tamamı tek tek denetlenir; karşılığı olmayan
-  yazılır, başka işe giden kalmaz.
 - [ ] `UX-13` Şerit sekmeleri: her sekmenin grupları, düğmelerin sırası ve açılır listeleri standart yerleşimle tek tek
   karşılaştırılır; bağlamsal sekmeler (Tarama, Metin, Dizi, Blok) tamamlanır.
 
