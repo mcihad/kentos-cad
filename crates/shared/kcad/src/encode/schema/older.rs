@@ -780,15 +780,6 @@ pub(super) fn schema_oldest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> u32 {
     if objs.iter().any(|e| !e.base().attachments.is_empty()) {
         return SCHEMA_WITH_ATTACHMENTS;
     }
-    // Schema 39: a vertex measure of an object of the drawing or of a block definition.
-    if objs.iter().any(has_measure)
-        || doc
-            .blocks
-            .iter()
-            .any(|b| b.entities.iter().any(has_measure))
-    {
-        return SCHEMA_WITH_MEASURES;
-    }
     // Schema 37: the project's variables.
     if !doc.settings.variables.is_empty() {
         return SCHEMA_WITH_VARIABLES;

@@ -185,13 +185,8 @@ fn same_path(a: &PathEntity, b: &PathEntity, polygon: bool, tol: f64) -> Option<
     let pa: Vec<P> = a.pts.iter().map(|v| p(*v)).collect();
     let pb: Vec<P> = b.pts.iter().map(|v| p(*v)).collect();
     let (d, turn) = same_points(&pa, &pb, closed, tol)?;
-    // Elevations, measures and widths are compared only in order.
-    let extras = a.zs.is_some()
-        || b.zs.is_some()
-        || a.ms.is_some()
-        || b.ms.is_some()
-        || a.widths.is_some()
-        || b.widths.is_some();
+    // Elevations and widths are compared only in order.
+    let extras = a.zs.is_some() || b.zs.is_some() || a.widths.is_some() || b.widths.is_some();
     if extras {
         if turn != Turn::Same {
             return None;
@@ -203,7 +198,7 @@ fn same_path(a: &PathEntity, b: &PathEntity, polygon: bool, tol: f64) -> Option<
             }
             _ => false,
         };
-        if !zs(&a.zs, &b.zs) || !zs(&a.ms, &b.ms) || a.widths != b.widths {
+        if !zs(&a.zs, &b.zs) || a.widths != b.widths {
             return None;
         }
     }
@@ -234,21 +229,11 @@ fn same(a: &Entity, b: &Entity, tol: f64) -> Option<f64> {
         (Entity::Line(x), Entity::Line(y)) => {
             let (xa, xb, ya, yb) = (p(x.a), p(x.b), p(y.a), p(y.b));
             let forward = maximum(far(xa, ya), far(xb, yb));
-            if forward <= tol
-                && same_opt(x.za, y.za, tol)
-                && same_opt(x.zb, y.zb, tol)
-                && same_opt(x.ma, y.ma, tol)
-                && same_opt(x.mb, y.mb, tol)
-            {
+            if forward <= tol && same_opt(x.za, y.za, tol) && same_opt(x.zb, y.zb, tol) {
                 return Some(forward);
             }
             let back = maximum(far(xa, yb), far(xb, ya));
-            (back <= tol
-                && same_opt(x.za, y.zb, tol)
-                && same_opt(x.zb, y.za, tol)
-                && same_opt(x.ma, y.mb, tol)
-                && same_opt(x.mb, y.ma, tol))
-            .then_some(back)
+            (back <= tol && same_opt(x.za, y.zb, tol) && same_opt(x.zb, y.za, tol)).then_some(back)
         }
         // In one plane too: one at another Z, or one without a Z and one with, is no repeat (docs/adr/9407 decision 18).
         (Entity::Circle(x), Entity::Circle(y)) => {
@@ -384,11 +369,7 @@ fn find(items: &[Item], input: &EntitiesCleanup, tol: f64) -> Plan {
             .enumerate()
             .filter(|(i, _)| !gone[*i])
             .filter_map(|(i, it)| match &it.e {
-                Entity::Line(l)
-                    if l.za.is_none() && l.zb.is_none() && l.ma.is_none() && l.mb.is_none() =>
-                {
-                    Some((i, l))
-                }
+                Entity::Line(l) if l.za.is_none() && l.zb.is_none() => Some((i, l)),
                 _ => None,
             })
             .collect();
@@ -415,7 +396,6 @@ fn find(items: &[Item], input: &EntitiesCleanup, tol: f64) -> Plan {
                     a: Vec2 { x: m.a.x, y: m.a.y },
                     b: Vec2 { x: m.b.x, y: m.b.y },
                     zs: None,
-                    ms: None,
                 },
             ));
         }
@@ -444,7 +424,6 @@ fn find(items: &[Item], input: &EntitiesCleanup, tol: f64) -> Plan {
         let widths = path.widths.as_deref();
         let keeps = |k: usize| {
             own(&path.zs, k)
-                || own(&path.ms, k)
                 || widths.is_some_and(|w| {
                     let before = w.get((k + n - 1) % n).copied().unwrap_or([0.0, 0.0]);
                     let after = w.get(k).copied().unwrap_or([0.0, 0.0]);
@@ -499,7 +478,6 @@ fn find(items: &[Item], input: &EntitiesCleanup, tol: f64) -> Plan {
                 pts: new_pts,
                 bulges,
                 zs: pick(&path.zs),
-                ms: pick(&path.ms),
                 parts: None,
                 closed: path.closed,
                 widths: new_widths,

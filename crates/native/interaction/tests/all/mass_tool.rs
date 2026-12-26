@@ -164,7 +164,6 @@ fn a_closed_line_polygon_or_circle_clicked_gives_its_footprint_its_arcs_and_cour
             zs: None,
         }]),
         zs: None,
-        ms: None,
         parts: None,
         closed: false,
         widths: None,

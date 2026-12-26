@@ -1,6 +1,5 @@
-//! What the exchange files (IFC, LandXML) share across modules (docs/adr/8054 §11): a file written whole and read
-//! back before it takes its name, a UTC stamp and its reading, and a command's refusal with its path. Road design
-//! and architecture both write such files; the core keeps these so neither needs the other.
+//! What the exchange files (IFC, BCF) share (docs/adr/8054 §11): a file written whole and read
+//! back before it takes its name, a UTC stamp and its reading, and a command's refusal with its path.
 
 use std::path::{Path, PathBuf};
 

@@ -171,30 +171,8 @@ const KNOWN: &[&str] = &[
     "xmltodict",
     "yarl",
     "zipp",
-    // Geospatial, survey and drawing.
-    "affine",
-    "branca",
-    "cartopy",
+    // Geometry, drawing and arrays.
     "ezdxf",
-    "fiona",
-    "folium",
-    "gdal",
-    "geojson",
-    "geopandas",
-    "geopy",
-    "laspy",
-    "mercantile",
-    "netcdf4",
-    "osmnx",
-    "owslib",
-    "pdal",
-    "pygeos",
-    "pyogrio",
-    "pyproj",
-    "pyshp",
-    "pystac",
-    "rasterio",
-    "rioxarray",
     "rtree",
     "shapely",
     "tifffile",
@@ -210,7 +188,6 @@ pub const SUGGESTED: &[(&str, &str)] = &[
         "shapely",
         "geometri işlemleri: kesişim, tampon, birleşim, alan (GEOS)",
     ),
-    ("pyproj", "koordinat sistemleri ve dönüşümler (PROJ)"),
     ("numpy", "sayı dizileri ve vektör hesabı"),
     ("pandas", "tablolar: süzme, gruplama, birleştirme"),
     (
@@ -238,7 +215,7 @@ pub fn suggested(allowed: Option<&[String]>) -> Vec<(String, String)> {
     let Some(allowed) = allowed else {
         return out;
     };
-    // A requirement's name: what stands before its version or its markers (`numpy>=2`, `pyproj; python_version…`).
+    // A requirement's name: what stands before its version or its markers (`numpy>=2`, `pandas; python_version…`).
     let allowed: Vec<String> = allowed
         .iter()
         .map(|a| {

@@ -32,7 +32,7 @@ use kentos_commands::{
     RingGeometry, Vec2,
 };
 use kentos_domain::{Document, Slot, Uuid};
-use kentos_geometry_core::ops::elevation::{Carry, Elevated};
+use kentos_geometry_core::ops::elevation::Carry;
 use kentos_geometry_core::ops::widths::Widened;
 
 use crate::ExecutionContext;
@@ -707,39 +707,6 @@ fn written_w(g: &EntityGeometry) -> bool {
     )
 }
 
-/// Whether measures are written with the geometry: a
-/// line's or a polyline's own or a part's list.
-fn written_m(g: &EntityGeometry) -> bool {
-    match g {
-        EntityGeometry::Line { ms, .. } => ms.is_some(),
-        EntityGeometry::Polyline { ms, parts, .. } => {
-            ms.is_some() || parts.iter().flatten().any(|p| p.ms.is_some())
-        }
-        _ => false,
-    }
-}
-
-/// A geometry's written measures: each list with its
-/// vertex count and its path.
-fn written_measures(g: &EntityGeometry) -> Vec<(&[Option<f64>], usize, String)> {
-    let mut out: Vec<(&[Option<f64>], usize, String)> = Vec::new();
-    match g {
-        EntityGeometry::Line { ms: Some(ms), .. } => out.push((ms, 2, ".ms".into())),
-        EntityGeometry::Polyline { pts, ms, parts, .. } => {
-            if let Some(ms) = ms {
-                out.push((ms, pts.len(), ".ms".into()));
-            }
-            for (k, part) in parts.iter().flatten().enumerate() {
-                if let Some(ms) = &part.ms {
-                    out.push((ms, part.pts.len(), format!(".parts[{k}].ms")));
-                }
-            }
-        }
-        _ => {}
-    }
-    out
-}
-
 /// A geometry's written elevations (docs/adr/0142): each list with its
 /// vertex count and its path.
 fn written_elevations(g: &EntityGeometry) -> Vec<(&[Option<f64>], usize, String)> {
@@ -834,7 +801,7 @@ fn finite(g: &EntityGeometry) -> bool {
                     .flatten()
                     .all(|q| pt(&q.p) && q.z.is_none_or(f64::is_finite))
         }
-        EntityGeometry::Line { a, b, zs, ms } => pt(a) && pt(b) && heights(zs) && heights(ms),
+        EntityGeometry::Line { a, b, zs } => pt(a) && pt(b) && heights(zs),
         EntityGeometry::Wall(w) => {
             pts(&w.pts) && values(&w.bulges) && w.width.is_finite() && w.offset.is_finite()
         }
@@ -842,7 +809,6 @@ fn finite(g: &EntityGeometry) -> bool {
             pts: p,
             bulges,
             zs,
-            ms,
             parts,
             widths,
             ..
@@ -850,7 +816,6 @@ fn finite(g: &EntityGeometry) -> bool {
             pts(p)
                 && values(bulges)
                 && heights(zs)
-                && heights(ms)
                 && widths
                     .iter()
                     .flatten()
@@ -858,7 +823,7 @@ fn finite(g: &EntityGeometry) -> bool {
                 && parts
                     .iter()
                     .flatten()
-                    .all(|q| pts(&q.pts) && values(&q.bulges) && heights(&q.zs) && heights(&q.ms))
+                    .all(|q| pts(&q.pts) && values(&q.bulges) && heights(&q.zs))
         }
         EntityGeometry::Polygon {
             pts: p,

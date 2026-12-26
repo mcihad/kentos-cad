@@ -430,7 +430,6 @@ fn too_dense_a_pattern_is_refused() {
     let far = |x: f64, y: f64| Wire { x: E + x, y: N + y };
     let square = Entity::Polygon(PathEntity {
         space_separator: None,
-        ms: None,
         base: EntityBase {
             look: Default::default(),
             id: 0,
@@ -492,7 +491,6 @@ fn a_click_in_a_part_of_a_multi_part_parcel_fills_that_part() {
     let at = |x: f64, y: f64| Wire { x: E + x, y: N + y };
     let mut two = parcel;
     two.parts = Some(vec![kentos_commands::AreaPart {
-        ms: None,
         pts: vec![
             at(40.0, 20.0),
             at(50.0, 20.0),

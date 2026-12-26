@@ -1,5 +1,5 @@
 //! The project's system as an IFC file says it (EK-7 Tablo 7.6–7.7; docs/adr/8047 §8, 8072 §3). The building's model
-//! and the road's alignments take it from here, so that the two files stand on each other: the registry's projected
+//! takes it from here: the registry's projected
 //! system the drawing is in, unturned; or the projected base of the project's local system, the local plane turned,
 //! scaled and shifted onto it; and the height of the file's zero in the project's heights. A file says no system, with
 //! the reason, for what it cannot carry: no system, a local system on no projected base or by an
@@ -42,7 +42,7 @@ fn base_of(base: &CrsBase) -> Result<(String, String), String> {
 }
 
 /// The project's system in an IFC file whose zero stands `height` metres high in the project's heights (the
-/// building's ±0.00; the road's 0, its heights the project's own); why the file says none, when it cannot say one.
+/// building's ±0.00); why the file says none, when it cannot say one.
 pub fn of(doc: &Document, height: Option<f64>) -> Result<Crs, String> {
     let settings = doc.settings();
     let (name, words, plane) = match (settings.srid, &settings.custom_crs) {

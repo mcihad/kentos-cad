@@ -198,9 +198,9 @@ fn a_lock_older_than_its_project_is_stale() {
         ["python_lock_stale"]
     );
     assert_eq!(
-        stale(&PROJECT.replace("[\"shapely>=2.0\"]", "[\"shapely>=2.0\", \"pyproj>=3.6\"]")),
+        stale(&PROJECT.replace("[\"shapely>=2.0\"]", "[\"shapely>=2.0\", \"pandas>=2.2\"]")),
         ["python_lock_stale", "python_lock_stale"],
-        "the list differs and pyproj is not resolved"
+        "the list differs and pandas is not resolved"
     );
     assert_eq!(
         stale(&PROJECT.replace(">=3.12,<3.15", ">=3.13,<3.15")),

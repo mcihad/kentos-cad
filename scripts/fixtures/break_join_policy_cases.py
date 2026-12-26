@@ -5,7 +5,7 @@
 
 Writes fixtures/commands/v1/cad.entities.break.policy.json, cad.entities.join.policy.json and cad.entities.reverse.json
 beside reshape_command_cases.py's files. A drawing of objects that carry everything an object can (layer, colour, line
-weight, line type and its scale, transparency, symbol, attributes, label, attachments, elevations, measures, widths)
+weight, line type and its scale, transparency, symbol, attributes, label, attachments, elevations, widths)
 and associative dimensions tied to them; each is broken, joined or turned the other way, and what every piece, joined
 object or turned object keeps is the ADR's policy, computed here without KentOS code:
 
@@ -18,7 +18,7 @@ object or turned object keeps is the ADR's policy, computed here without KentOS 
   was given and joined nothing is said with why.
 - Yönü çevir: lines swap their ends, polylines, areas and fit-point curves run backwards, their arcs turning the other
   way; arcs, circles and kinds without a direction are left out with a warning.
-- Elevations and measures go with the vertices: a vertex on a source vertex takes its value, one on a source edge the
+- Elevations go with the vertices: a vertex on a source vertex takes its value, one on a source edge the
   edge's linearly by length. Widths go with the edges, linearly along them; a turned edge swaps them.
 - An associative dimension's point keeps its coordinates and follows the object (a piece, the joined one, the turned
   one) it lies on, at the place it lies on there: an end (a line's start or end), a vertex; a point on no piece breaks
@@ -69,11 +69,11 @@ def base(i, layer="cizim", attrs=None, **extra):
 
 
 def line(i, a, b, **extra):
-    return {"kind": "line", **base(i, **{k: v for k, v in extra.items() if k not in ("za", "zb", "ma", "mb")}),
-            "a": p(*a), "b": p(*b), **{k: extra[k] for k in ("za", "zb", "ma", "mb") if k in extra}}
+    return {"kind": "line", **base(i, **{k: v for k, v in extra.items() if k not in ("za", "zb")}),
+            "a": p(*a), "b": p(*b), **{k: extra[k] for k in ("za", "zb") if k in extra}}
 
 
-def polyline(i, pts, bulges=None, closed=False, zs=None, ms=None, widths=None, **extra):
+def polyline(i, pts, bulges=None, closed=False, zs=None, widths=None, **extra):
     e = {"kind": "polyline", **base(i, **extra), "pts": [p(*q) for q in pts]}
     if bulges:
         e["bulges"] = bulges
@@ -81,8 +81,6 @@ def polyline(i, pts, bulges=None, closed=False, zs=None, ms=None, widths=None, *
         e["closed"] = True
     if zs:
         e["zs"] = zs
-    if ms:
-        e["ms"] = ms
     if widths:
         e["widths"] = widths
     return e
@@ -124,8 +122,8 @@ def vertex(i):
 
 
 ENTITIES = [
-    line(1, (0, 0), (10, 0), attrs={"Tür": "Duvar"}, za=1, zb=3, ma=0, mb=10, **RICH),
-    polyline(2, [(0, 10), (10, 10), (10, 20)], zs=[1, 2, 3], ms=[0, 10, 20], widths=[[0.2, 0.4], [0.4, 0.6], [0, 0]],
+    line(1, (0, 0), (10, 0), attrs={"Tür": "Duvar"}, za=1, zb=3, **RICH),
+    polyline(2, [(0, 10), (10, 10), (10, 20)], zs=[1, 2, 3], widths=[[0.2, 0.4], [0.4, 0.6], [0, 0]],
              attrs={"Tür": "Bordür"}, symbol="bordur", lineType="dashdot"),
     polyline(3, [(20, 0), (30, 0)], bulges=[1, 0], attrs={"Tür": "Kemer"}),
     {"kind": "polygon", **base(4, attrs={"Ada": "101"}, label="101"),
@@ -137,8 +135,8 @@ ENTITIES = [
     dimension(9, (0, 0), (10, 0), {"a": ref(1, START), "b": ref(1, END)}),
     dimension(10, (0, 10), (10, 20), {"a": ref(2, vertex(0)), "b": ref(2, vertex(2))}),
     # Birleştir.
-    line(12, (0, 30), (5, 30), attrs={"Tür": "Yol", "No": "1"}, za=0, zb=1, ma=0, mb=5, color="#3E63DD"),
-    line(13, (5, 30), (10, 30), attrs={"Tür": "Yol", "No": "2"}, za=1, zb=2, ma=5, mb=10),
+    line(12, (0, 30), (5, 30), attrs={"Tür": "Yol", "No": "1"}, za=0, zb=1, color="#3E63DD"),
+    line(13, (5, 30), (10, 30), attrs={"Tür": "Yol", "No": "2"}, za=1, zb=2),
     line(14, (10, 30), (10, 40), za=2, zb=5),
     {"kind": "arc", **base(15, attrs={"Tür": "Kavis"}), "c": p(30, 30), "r": 5, "a0": 0, "a1": math.pi / 2},
     {"kind": "arc", **base(16), "c": p(30, 30), "r": 5, "a0": math.pi / 2, "a1": math.pi},
@@ -328,30 +326,30 @@ def ccw_ring(pts, bulges):
 
 # ── Values that go with the vertices and the edges ─────────────────────────────────────────────────────────────────
 
-def vertex_values(e, key):
-    """The source's values at its vertices: (point, value) for elevations ('z') or measures ('m')."""
+def vertex_values(e):
+    """The source's elevations at its vertices: (point, value)."""
     if e["kind"] == "line":
-        a, b = (("za", "zb") if key == "z" else ("ma", "mb"))
+        a, b = "za", "zb"
         if a not in e:
             return None
         return [(xy(e["a"]), e[a]), (xy(e["b"]), e[b])]
-    lst = e.get("zs" if key == "z" else "ms")
+    lst = e.get("zs")
     if not lst:
         return None
     return list(zip([xy(q) for q in e["pts"]], lst))
 
 
-def carried(sources, q, key):
+def carried(sources, q):
     """A vertex's value from the sources: on a source vertex its value, on a source edge linearly by length."""
     for e in sources:
-        vals = vertex_values(e, key)
+        vals = vertex_values(e)
         if not vals:
             continue
         for (v, z) in vals:
             if math.hypot(v[0] - q[0], v[1] - q[1]) <= 1e-6:
                 return z
     for e in sources:
-        vals = vertex_values(e, key)
+        vals = vertex_values(e)
         if not vals:
             continue
         closed = e["kind"] == "polygon" or e.get("closed", False)
@@ -411,10 +409,9 @@ def keeping(e, eid, data=True):
 
 def as_line(e, eid, a, b, sources):
     out = {"kind": "line", **keeping(e, eid), "a": p(*a), "b": p(*b)}
-    for key, (ka, kb) in (("z", ("za", "zb")), ("m", ("ma", "mb"))):
-        va, vb = carried(sources, a, key), carried(sources, b, key)
-        if va is not None and vb is not None:
-            out[ka], out[kb] = va, vb
+    va, vb = carried(sources, a), carried(sources, b)
+    if va is not None and vb is not None:
+        out["za"], out["zb"] = va, vb
     return out
 
 
@@ -424,10 +421,9 @@ def as_polyline(e, eid, pts, bulges, sources, kind="polyline", closed=False):
         out["bulges"] = bulges + [0] * (len(pts) - len(bulges))
     if closed and kind == "polyline":
         out["closed"] = True
-    for key, name in (("z", "zs"), ("m", "ms")):
-        vals = [carried(sources, q, key) for q in pts]
-        if any(v is not None for v in vals):  # a vertex no rule reaches has none (null)
-            out[name] = vals
+    vals = [carried(sources, q) for q in pts]
+    if any(v is not None for v in vals):  # a vertex no rule reaches has none (null)
+        out["zs"] = vals
     if kind == "polyline" and not closed:
         w = widths_of(sources, pts)
         if w:
@@ -567,7 +563,7 @@ def not_found(u):
 def break_cases():
     return [
         break_case("Çizgi iki noktası arasından: iki parça da her şeyi taşır (katman, renk, kalınlık, çizgi tipi ve ölçeği, "
-                   "saydamlık, sembol, öznitelik, etiket, ek); kot ve ölçü (M) köşeleriyle", 1, (4, 0), (6, 0), plan_only=True),
+                   "saydamlık, sembol, öznitelik, etiket, ek); kot köşeleriyle", 1, (4, 0), (6, 0), plan_only=True),
         break_case("Çizgi tek noktada: ilişkili ölçünün ucu üstünde durduğu yeni parçayı izler, noktası yerinde kalır", 1, (5, 0),
                    dims=[9]),
         break_case("Çizgi iki noktası arasından: ölçünün sağ ucu yeni parçanın ucunda", 1, (4, 0), (6, 0), dims=[9]),
@@ -818,9 +814,8 @@ def turned(eid):
     out = copy.deepcopy(e)
     if k == "line":
         out["a"], out["b"] = e["b"], e["a"]
-        for x, y in (("za", "zb"), ("ma", "mb")):
-            if x in e:
-                out[x], out[y] = e[y], e[x]
+        if "za" in e:
+            out["za"], out["zb"] = e["zb"], e["za"]
         return out
     if k == "spline":
         out["pts"] = e["pts"][::-1]
@@ -839,9 +834,8 @@ def turned(eid):
             for i in range(n - 1):
                 rb[i] = -b[n - 2 - i]
         out["bulges"] = rb
-    for key in ("zs", "ms"):
-        if key in e:
-            out[key] = e[key][::-1]
+    if "zs" in e:
+        out["zs"] = e["zs"][::-1]
     if "widths" in e:
         w = e["widths"]
         # Edge i of the turned path is edge n-2-i (open) run the other way: its widths swapped.
@@ -892,9 +886,9 @@ def reverse_case(name, uids, dims=(), twice=False):
 
 def reverse_cases():
     return [
-        reverse_case("Çizgi: uçları, kotları ve ölçüleri (M) yer değiştirir; kimliği ve bütün taşıdıkları kalır; adım “Yönü çevir”", [1]),
+        reverse_case("Çizgi: uçları ve kotları yer değiştirir; kimliği ve bütün taşıdıkları kalır; adım “Yönü çevir”", [1]),
         reverse_case("Çizgi: ilişkili ölçünün uçları yerinde kalır, başlangıç ve son yer değiştirir", [1], dims=[9]),
-        reverse_case("Çoklu çizgi: köşeler, kotlar ve ölçüler tersine; genişlikler kenarlarıyla döner, başlangıç ve son yer değiştirir", [2]),
+        reverse_case("Çoklu çizgi: köşeler ve kotlar tersine; genişlikler kenarlarıyla döner, başlangıç ve son yer değiştirir", [2]),
         reverse_case("Çoklu çizgi: ölçünün köşeleri ters sıradaki yerlerine geçer", [2], dims=[10]),
         reverse_case("Yaylı kenarlı çoklu çizgi: yay öbür yöne döner (büküm eksi)", [3]),
         reverse_case("Kapalı alan: halka ters sırayla", [4]),

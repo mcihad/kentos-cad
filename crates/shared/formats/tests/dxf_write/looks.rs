@@ -65,8 +65,6 @@ fn an_objects_look_and_a_layers_plot_go_out_and_come_back() {
             b: tm(10.0, 0.0),
             za: None,
             zb: None,
-            ma: None,
-            mb: None,
         })
     };
     let objects = vec![
@@ -193,8 +191,6 @@ fn line_types_with_patterns_go_out_and_come_back() {
         b: Vec2 { x: 10.0, y: 0.0 },
         za: None,
         zb: None,
-        ma: None,
-        mb: None,
     };
     let mut input = input(vec![Entity::Line(l)]);
     input.layers[0].line_pattern = Some("GAZ".into());

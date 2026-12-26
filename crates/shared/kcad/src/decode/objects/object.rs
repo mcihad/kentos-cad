@@ -178,8 +178,6 @@ pub(crate) fn object(
                 f.zb_at = r.position();
                 f.zb = Some(r.float()?);
             }
-            "ma" => f.ma = Some(r.float()?),
-            "mb" => f.mb = Some(r.float()?),
             "r" => f.r = Some(r.float()?),
             "a0" => f.a0 = Some(r.float()?),
             "a1" => f.a1 = Some(r.float()?),
@@ -326,10 +324,6 @@ pub(crate) fn object(
             "zs" => {
                 f.zs_at = r.position();
                 f.zs = Some(elevations(r)?);
-            }
-            "ms" => {
-                f.ms_at = r.position();
-                f.ms = Some(elevations(r)?);
             }
             "holes" if kind == Kind::Polygon => f.rings = Some(list(r, |r, _| ring(r, has))?),
             "holes" => f.loops = Some(list(r, |r, _| points(r))?),

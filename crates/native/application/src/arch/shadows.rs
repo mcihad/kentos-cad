@@ -452,7 +452,6 @@ pub fn objects_of(doc: &Document, shadows: &[Hour]) -> Vec<NewObject> {
                     pts: pts(r),
                     bulges: None,
                     zs: None,
-                    ms: None,
                     parts: None,
                     closed: true,
                     widths: None,

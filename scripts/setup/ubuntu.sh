@@ -3,7 +3,7 @@
 #
 # Kurulanlar:
 #   - derleme araçları ve masaüstünün (Iced + wgpu) sistem kitaplıkları
-#   - GDAL, PROJ, OpenCASCADE (geliştirme paketleriyle), LibreOffice, poppler, sqlite3 (bağımsız başvuruların ve
+#   - OpenCASCADE (geliştirme paketleriyle), LibreOffice, poppler (bağımsız başvuruların ve
 #     çapraz denetimlerin araçları)
 #   - Rust (rust-toolchain.toml'daki sürüm, clippy, rustfmt)
 #   - Node.js 24 (bağımlılık yönünün denetimi), GitHub CLI
@@ -78,7 +78,7 @@ if want apt; then
   apt_install \
     build-essential clang lld mold cmake ninja-build pkg-config git git-lfs curl wget ca-certificates gnupg \
     unzip zip xz-utils bzip2 jq ripgrep fd-find tree htop bc file util-linux zsh \
-    libssl-dev libsqlite3-dev zlib1g-dev \
+    libssl-dev zlib1g-dev \
     `# Iced + wgpu + winit (X11 ve Wayland), yazı tipleri, Vulkan` \
     libxkbcommon-dev libxkbcommon-x11-0 libwayland-dev libx11-dev libx11-xcb-dev libxcursor-dev \
     libxrandr-dev libxi-dev libxinerama-dev libxcb1-dev libxcb-render0-dev libxcb-shape0-dev \
@@ -89,12 +89,11 @@ if want apt; then
     python3 python3-dev python3-venv python3-pip pipx \
     python3-numpy python3-mpmath python3-sympy python3-matplotlib python3-pil python3-jsonschema \
     python3-openpyxl python3-shapely python3-scipy \
-    `# GDAL, PROJ, OpenCASCADE (geliştirme paketleriyle)` \
-    gdal-bin python3-gdal proj-bin proj-data libproj-dev python3-pyproj \
+    `# OpenCASCADE (geliştirme paketleriyle)` \
     libocct-foundation-dev libocct-modeling-data-dev libocct-modeling-algorithms-dev \
     libocct-data-exchange-dev libocct-ocaf-dev \
     `# çapraz denetimlerin araçları` \
-    sqlite3 poppler-utils imagemagick inkscape \
+    poppler-utils imagemagick inkscape \
     gh
 fi
 
@@ -210,7 +209,7 @@ fi
 
 # --- Özet ----------------------------------------------------------------------------------------
 say "Bitti"
-for t in rustc cargo node uv gdalinfo projinfo soffice gh; do
+for t in rustc cargo node uv soffice gh; do
   if have "$t"; then printf '  %-14s %s\n' "$t" "$("$t" --version 2>/dev/null | head -1)"; else printf '  %-14s —\n' "$t"; fi
 done
 if [[ ${#FAILED[@]} -gt 0 ]]; then

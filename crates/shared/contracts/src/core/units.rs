@@ -12,8 +12,7 @@
 //! their attribute definitions. What it leaves: angles,
 //! ratios (bulges, a dimension's and a leader's sizes, which are times
 //! their height), an insert's own scale (its definition is scaled with the
-//! drawing), paper sizes (pen widths) and a route's measures (M, the route's
-//! own unit).
+//! drawing) and paper sizes (pen widths).
 
 use crate::{
     AreaPart, AttributeDefinition, BlockDefinition, Bounds, DrawingUnit, Entity, HatchPatternType,
@@ -34,34 +33,9 @@ pub const UNITS: &[(&str, &str)] = &[
     ("elevation", "Düşey metre: kot, z, yükseklik."),
     ("volume", "Hacim: m³ (alan × düşey metre)."),
     (
-        "volume-m",
-        "Taşıma momenti: m³·m (hacim × taşıma uzaklığı).",
-    ),
-    ("discharge", "Debi: m³/s."),
-    ("velocity", "Hız: m/s."),
-    ("rainfall", "Yağış şiddeti: mm/sa."),
-    (
-        "area-per-person",
-        "Bir kişiye düşen alan: m²/kişi (imar planının donatı standartları, kişi başına yeşil alan).",
-    ),
-    (
-        "density",
-        "Nüfus yoğunluğu: kişi/ha (imar planının net ve brüt yoğunluğu).",
-    ),
-    ("money", "Para: tanımın para biriminde."),
-    (
-        "money/volume",
-        "Birim fiyat: para / m³, tanımın para biriminde.",
-    ),
-    (
-        "money/volume-km",
-        "Taşıma birim fiyatı: para / (m³·km), tanımın para biriminde.",
-    ),
-    (
         "m",
         "Her sistemde metre: izdüşümün parametreleri, ölçme doğrulukları.",
     ),
-    ("measure", "Rotanın ölçüsü (M), rotanın kendi biriminde."),
     (
         "constraint",
         "Ölçü kısıtının değeri: uzunlukta metre, açıda radyan.",
@@ -99,23 +73,14 @@ pub const UNITS: &[(&str, &str)] = &[
     ),
     ("azimuth-deg", "Kuzeyden saat yönünde derece."),
     (
-        "survey-angle",
-        "Ölçme açısı girdinin unit'inde, yoksa projenin açı biriminde (grad ya da derece); saat yönünde.",
-    ),
-    (
         "1",
         "Birimsiz sayı: çarpan, oran, büküm, saydamlık (0–1), ağırlık, öncelik, katsayı.",
     ),
     ("percent", "Yüzde (0–100)."),
     (
-        "station-grade",
-        "Km (m) ve o km'deki eğim oranı çifti: dever çizelgesinin kırık noktaları.",
-    ),
-    (
         "grade",
-        "Eğim oranı: düşey bölü yatay, birimsiz; 0,02 %2'dir. Boyuna eğim, enine eğim ve dever bununla yazılır, ekranda yüzdeye açıkça çevrilir.",
+        "Eğim oranı: düşey bölü yatay, birimsiz; 0,02 %2'dir. Ekranda yüzdeye açıkça çevrilir.",
     ),
-    ("ppm", "Milyonda bir."),
     (
         "pattern",
         "Tarama deseninin tanımının birimi; taramanın ölçeğiyle çarpılınca metre.",
@@ -132,75 +97,14 @@ pub const UNITS: &[(&str, &str)] = &[
         "Koordinat sisteminin EPSG kodu; 0: yok (yerel proje).",
     ),
     ("scale", "Ölçeğin paydası: 1:N'nin N'si."),
-    ("zoom", "Karo düzeyi."),
     ("bytes", "Bayt."),
     ("version", "Sürüm numarası."),
     (
         "value",
         "Verinin kendi birimi: kuralın eşiği, alanın değeri.",
     ),
-    ("km/h", "Kilometre bölü saat."),
-    ("t/m3", "Yoğunluk: ton bölü metreküp."),
-    (
-        "m2/s",
-        "Metre başına debi: m³/s bölü metre, birim genişlikten geçen su (yolu aşan suyun metresi).",
-    ),
-    ("m/s2", "Metre bölü saniye kare: ivme ve yavaşlama."),
-    (
-        "m/s3",
-        "Metre bölü saniye küp: ivmenin değişme hızı (klotoidde konfor).",
-    ),
-    ("s", "Saniye."),
-    (
-        "m2",
-        "Metre kare: bir konum kovaryansının ve varyansının birimi (σ²).",
-    ),
-    (
-        "day-min",
-        "Günün dakikası: 0 gece yarısı, 1440 ertesi gece yarısı (07:30 450'dir).",
-    ),
     ("system", "Adı verilen koordinat sisteminin kendi birimi."),
-    ("arcsec", "Yay saniyesi (″)."),
-    (
-        "year",
-        "Ondalık yıl: koordinat epoku (2023.5 yılın ortası).",
-    ),
-    (
-        "m/yr",
-        "Yılda metre: bir noktanın hızı, yer merkezli X, Y, Z (TUSAGA-Aktif istasyonlarının yayımlanan hızları gibi).",
-    ),
-    (
-        "size-unit",
-        "Birimi yanındaki sizeUnit alanının söylediği: piksel ya da projenin uzunluğu.",
-    ),
-    (
-        "px/length",
-        "Görünümün ölçeği: ekran pikseli bölü projenin uzunluk birimi (px/m).",
-    ),
-    ("ms", "Milisaniye: bir işin süresi."),
-    (
-        "1/m",
-        "Eğrilik: metrede dönüş (radyan bölü metre), 1/yarıçap; sola dönüş artı.",
-    ),
-    (
-        "m/%",
-        "Düşey kurbun K değeri: yatay metre bölü yüzde eğim farkı.",
-    ),
-    ("1/m2", "Yoğunluk: metrekare başına sayı (nokta bölü m²)."),
-    ("t", "Ton: kütle (1000 kg)."),
-    ("kg", "Kilogram: kütle."),
-    ("kW", "Kilovat: güç."),
-    ("kWh", "Kilovatsaat: iş ve enerji."),
-    ("min", "Dakika."),
     ("h", "Saat."),
-    ("L", "Litre: yakıt."),
-    (
-        "L/kWh",
-        "Litre bölü kilovatsaat: motorun özgül yakıt tüketimi.",
-    ),
-    ("L/h", "Litre bölü saat: rölantide yakıt."),
-    ("kg/L", "Kilogram bölü litre: yakıtın litresinin salımı."),
-    ("volume/h", "Saatte hacim: üretim."),
     (
         "W/m2K",
         "Isıl geçirgenlik: watt bölü metrekare kelvin (TS 825'in U değeri).",

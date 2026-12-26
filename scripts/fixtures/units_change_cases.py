@@ -11,8 +11,7 @@ The expectations are built here from the ADR's rule, without KentOS code:
   and sizes, a paragraph's box, a curved text's curve, a hatch's line spacing and its pattern's metres per unit, a
   NURBS curve's fit tolerance, a picture's frame, block definitions (base point, objects, attribute
   definitions), the home view and the anchor; angles, ratios (bulges, a dimension's and a leader's sizes, which are
-  times their height), an insert's own scale, a NURBS curve's knots, weights and tangents, paper sizes and a route's
-  measures (M) stay;
+  times their height), an insert's own scale, a NURBS curve's knots, weights and tangents, and paper sizes stay;
 - the unit and the scaled drawing are one undo step “Birimi değiştir”; metres are written as no unit;
 - the refusals and their order are the contract's (crates/shared/commands/src/cad_units.rs).
 
@@ -80,8 +79,8 @@ def base(id_, layer="cizim", **extra):
 # given a value that is not a whole number of metres, every field that stays given one too.
 ENTITIES = [
     {"kind": "point", **base(1), "p": p(1.25, 0.5), "z": 0.75, "parts": [{"p": p(2.5, 0.5), "z": 0.8}]},
-    {"kind": "line", **base(2, lineWeight=0.35), "a": p(0.0, 0.0), "b": p(4.0, 0.0), "za": 0.1, "zb": 0.2, "ma": 0.0, "mb": 4.0},
-    {"kind": "polyline", **base(3), "pts": [p(0.0, 1.0), p(2.0, 1.5), p(3.25, 1.0)], "bulges": [0.5, 0.0], "zs": [0.1, None, 0.3], "ms": [0.0, None, 7.5]},
+    {"kind": "line", **base(2, lineWeight=0.35), "a": p(0.0, 0.0), "b": p(4.0, 0.0), "za": 0.1, "zb": 0.2},
+    {"kind": "polyline", **base(3), "pts": [p(0.0, 1.0), p(2.0, 1.5), p(3.25, 1.0)], "bulges": [0.5, 0.0], "zs": [0.1, None, 0.3]},
     {"kind": "polygon", **base(4), "pts": [p(0.0, 2.0), p(4.0, 2.0), p(4.0, 5.0), p(0.0, 5.0)],
      "holes": [{"pts": [p(1.0, 3.0), p(2.0, 3.0), p(2.0, 4.0)], "zs": [0.5, 0.5, None]}],
      "parts": [{"pts": [p(5.0, 2.0), p(6.0, 2.0), p(6.0, 3.0)], "holes": [{"pts": [p(5.2, 2.2), p(5.6, 2.2), p(5.6, 2.6)]}]}]},

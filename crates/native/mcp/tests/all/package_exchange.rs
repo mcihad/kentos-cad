@@ -46,7 +46,7 @@ fn the_package_carries_the_open_files_and_their_matrix_over_mcp() {
     let refused = call(
         &mut server,
         "file.package",
-        json!({"drawing": drawing, "path": dir.join("baska"), "name": "blok", "exchange": {"formats": ["gpkg"]}}),
+        json!({"drawing": drawing, "path": dir.join("baska"), "name": "blok", "exchange": {"formats": ["xyz"]}}),
     );
     assert_eq!(refused["isError"], true, "{refused}");
     assert!(!dir.join("baska").exists());

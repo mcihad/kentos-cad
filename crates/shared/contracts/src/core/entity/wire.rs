@@ -176,8 +176,6 @@ struct AreaPartIn {
     holes: Option<Vec<RingGeometry>>,
     #[serde(default)]
     zs: Zs,
-    #[serde(default)]
-    ms: Zs,
 }
 
 #[derive(Serialize)]
@@ -189,8 +187,6 @@ struct AreaPartOut<'a> {
     holes: &'a Option<Vec<RingGeometry>>,
     #[serde(skip_serializing_if = "none")]
     zs: &'a Zs,
-    #[serde(skip_serializing_if = "none")]
-    ms: &'a Zs,
 }
 
 impl<'de> Deserialize<'de> for AreaPart {
@@ -202,7 +198,6 @@ impl<'de> Deserialize<'de> for AreaPart {
             bulges: p.bulges,
             holes: p.holes,
             zs,
-            ms: p.ms,
         })
     }
 }
@@ -215,7 +210,6 @@ impl Serialize for AreaPart {
             bulges: &self.bulges,
             holes: &self.holes,
             zs: apart,
-            ms: &self.ms,
         }
         .serialize(s)
     }
@@ -232,8 +226,6 @@ struct PathBodyIn {
     holes: Option<Vec<RingGeometry>>,
     #[serde(default)]
     zs: Zs,
-    #[serde(default)]
-    ms: Zs,
     #[serde(default)]
     parts: Option<Vec<AreaPart>>,
     #[serde(default)]
@@ -252,8 +244,6 @@ struct PathBodyOut<'a> {
     #[serde(skip_serializing_if = "none")]
     zs: &'a Zs,
     #[serde(skip_serializing_if = "none")]
-    ms: &'a Zs,
-    #[serde(skip_serializing_if = "none")]
     parts: &'a Option<Vec<AreaPart>>,
     #[serde(skip_serializing_if = "not")]
     closed: &'a bool,
@@ -261,7 +251,7 @@ struct PathBodyOut<'a> {
     widths: &'a Option<Vec<[f64; 2]>>,
 }
 
-/// What a path leaves out: a polyline's holes, an area's measures, closing and widths.
+/// What a path leaves out: a polyline's holes, an area's closing and widths.
 const NO_HOLES: &Option<Vec<RingGeometry>> = &None;
 const NO_ZS: &Zs = &None;
 const NO_WIDTHS: &Option<Vec<[f64; 2]>> = &None;
@@ -302,7 +292,6 @@ impl<'de> Deserialize<'de> for PathEntity {
             bulges: body.bulges,
             holes: body.holes,
             zs,
-            ms: body.ms,
             parts: body.parts,
             closed: body.closed,
             widths: body.widths,
@@ -321,7 +310,6 @@ impl Serialize for PathEntity {
                 bulges: &self.bulges,
                 holes: &self.holes,
                 zs: apart,
-                ms: &self.ms,
                 parts: &self.parts,
                 closed: &self.closed,
                 widths: &self.widths,
@@ -336,7 +324,6 @@ type PolylineFields = (
     Vec<Vec2>,
     Option<Vec<f64>>,
     Zs,
-    Zs,
     Option<Vec<AreaPart>>,
     bool,
     Option<Vec<[f64; 2]>>,
@@ -345,7 +332,7 @@ type PolylineFields = (
 pub(crate) fn polyline_in<'de, D: Deserializer<'de>>(d: D) -> Result<PolylineFields, D::Error> {
     let b = PathBodyIn::deserialize(d)?;
     let (pts, zs) = b.pts.with_old(b.zs).map_err(de::Error::custom)?;
-    Ok((pts, b.bulges, zs, b.ms, b.parts, b.closed, b.widths))
+    Ok((pts, b.bulges, zs, b.parts, b.closed, b.widths))
 }
 
 // serde gives a variant's writer each of its fields.
@@ -354,7 +341,6 @@ pub(crate) fn polyline_out<S: Serializer>(
     pts: &[Vec2],
     bulges: &Option<Vec<f64>>,
     zs: &Zs,
-    ms: &Zs,
     parts: &Option<Vec<AreaPart>>,
     closed: &bool,
     widths: &Option<Vec<[f64; 2]>>,
@@ -366,7 +352,6 @@ pub(crate) fn polyline_out<S: Serializer>(
         bulges,
         holes: NO_HOLES,
         zs: apart,
-        ms,
         parts,
         closed,
         widths,
@@ -403,7 +388,6 @@ pub(crate) fn polygon_out<S: Serializer>(
         bulges,
         holes,
         zs: apart,
-        ms: NO_ZS,
         parts,
         closed: OPEN,
         widths: NO_WIDTHS,
@@ -573,10 +557,6 @@ struct LineIn {
     za: Option<f64>,
     #[serde(default)]
     zb: Option<f64>,
-    #[serde(default)]
-    ma: Option<f64>,
-    #[serde(default)]
-    mb: Option<f64>,
 }
 
 #[derive(Serialize)]
@@ -589,10 +569,6 @@ struct LineOut<'a> {
     za: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     zb: Option<f64>,
-    #[serde(skip_serializing_if = "none")]
-    ma: &'a Option<f64>,
-    #[serde(skip_serializing_if = "none")]
-    mb: &'a Option<f64>,
 }
 
 impl<'de> Deserialize<'de> for LineEntity {
@@ -605,8 +581,6 @@ impl<'de> Deserialize<'de> for LineEntity {
             b: l.b.place(),
             za,
             zb,
-            ma: l.ma,
-            mb: l.mb,
         })
     }
 }
@@ -620,8 +594,6 @@ impl Serialize for LineEntity {
             b,
             za,
             zb,
-            ma: &self.ma,
-            mb: &self.mb,
         }
         .serialize(s)
     }
@@ -635,8 +607,6 @@ struct GeometryLineIn {
     b: Coord,
     #[serde(default)]
     zs: Zs,
-    #[serde(default)]
-    ms: Zs,
 }
 
 #[derive(Serialize)]
@@ -645,11 +615,9 @@ struct GeometryLineOut<'a> {
     b: Coord,
     #[serde(skip_serializing_if = "none")]
     zs: &'a Zs,
-    #[serde(skip_serializing_if = "none")]
-    ms: &'a Zs,
 }
 
-type LineFields = (Vec2, Vec2, Zs, Zs);
+type LineFields = (Vec2, Vec2, Zs);
 
 pub(crate) fn line_in<'de, D: Deserializer<'de>>(d: D) -> Result<LineFields, D::Error> {
     let l = GeometryLineIn::deserialize(d)?;
@@ -658,14 +626,13 @@ pub(crate) fn line_in<'de, D: Deserializer<'de>>(d: D) -> Result<LineFields, D::
         (Some([za, zb]), None) => Some(vec![za, zb]),
         (None, old) => old,
     };
-    Ok((l.a.place(), l.b.place(), zs, l.ms))
+    Ok((l.a.place(), l.b.place(), zs))
 }
 
 pub(crate) fn line_out<S: Serializer>(
     a: &Vec2,
     b: &Vec2,
     zs: &Zs,
-    ms: &Zs,
     s: S,
 ) -> Result<S::Ok, S::Error> {
     if beside() {
@@ -673,7 +640,6 @@ pub(crate) fn line_out<S: Serializer>(
             a: Coord::at(*a, None),
             b: Coord::at(*b, None),
             zs,
-            ms,
         }
         .serialize(s);
     }
@@ -683,7 +649,6 @@ pub(crate) fn line_out<S: Serializer>(
         a: Coord::at(*a, two.map(|z| z[0])),
         b: Coord::at(*b, two.map(|z| z[1])),
         zs: NO_ZS,
-        ms,
     }
     .serialize(s)
 }

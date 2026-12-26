@@ -43,7 +43,7 @@ ENTITIES = [
     {"kind": "point", "layerId": "nokta", "attrs": {"Ad": "N2", "Kod": "KOT"}, "p": P(40.0, 12.5), "z": 99.875},
     {"kind": "point", "layerId": "nokta", "attrs": {"Ad": "N3", "Kod": "KOT"}, "p": P(70.0, 30.0), "z": 98.5},
     {"kind": "polyline", "layerId": "guzergah", "attrs": {"Ad": "Hat 1", "Uzunluk": "120.5"},
-     "pts": [P(0.0, 0.0), P(50.0, 0.0), P(100.0, 20.0)], "zs": [100.0, 99.5, 98.25], "ms": [0.0, 50.0, 103.85]},
+     "pts": [P(0.0, 0.0), P(50.0, 0.0), P(100.0, 20.0)], "zs": [100.0, 99.5, 98.25]},
     {"kind": "polyline", "layerId": "yol", "attrs": {"Ad": "Kenar"}, "color": "#E5484D",
      "pts": [P(0.0, 50.0), P(40.0, 50.0), P(60.0, 70.0)], "bulges": [0.0, 0.4142135623730951, 0.0]},
     {"kind": "circle", "layerId": "baca", "attrs": {"Ad": "B1"}, "c": P(80.0, 80.0), "r": 0.6},

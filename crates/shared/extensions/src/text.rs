@@ -19,7 +19,7 @@ pub(crate) enum Kind {
     Prose,
 }
 
-/// How `path` is read: none for a file not of text (an image, a GeoPackage).
+/// How `path` is read: none for a file not of text (an image, a drawing).
 pub(crate) fn kind(path: &str) -> Option<Kind> {
     match paths::extension(path).as_str() {
         "py" | "pyi" | "json" | "toml" | "lock" | "svg" | "csv" | "cfg" | "ini" | "yaml"
@@ -287,7 +287,7 @@ mod tests {
     #[test]
     fn a_users_home_path_is_refused_in_code_and_warned_in_prose() {
         assert_eq!(
-            codes("src/a.py", "p = \"/home/cihad/veri/x.gpkg\"\n").0,
+            codes("src/a.py", "p = \"/home/ayse/veri/x.dwg\"\n").0,
             ["text_user_path"]
         );
         assert_eq!(

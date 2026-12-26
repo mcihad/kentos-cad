@@ -182,14 +182,12 @@ fn objects(
                         a: pts[0],
                         b: pts[1],
                         zs: None,
-                        ms: None,
                     }
                 } else {
                     EntityGeometry::Polyline {
                         pts,
                         bulges: None,
                         zs: None,
-                        ms: None,
                         parts: None,
                         closed: *closed,
                         widths: None,

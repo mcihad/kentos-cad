@@ -462,7 +462,6 @@ pub fn parts_polygon(base: &crate::EntityBase, parts: &[SpacePart]) -> crate::Pa
             bulges: p.outer.bulges.clone(),
             holes: holes(p),
             zs: None,
-            ms: None,
         })
         .collect();
     crate::PathEntity {
@@ -472,7 +471,6 @@ pub fn parts_polygon(base: &crate::EntityBase, parts: &[SpacePart]) -> crate::Pa
         bulges: first.outer.bulges.clone(),
         holes: holes(&first),
         zs: None,
-        ms: None,
         parts: (!rest.is_empty()).then_some(rest),
         closed: false,
         widths: None,

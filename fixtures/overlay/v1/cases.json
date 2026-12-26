@@ -1,7 +1,7 @@
 {
  "format": "kentos.overlay-cases",
  "version": 1,
- "note": "Written by scripts/fixtures/overlay_cases.py: straight-edged cases by GEOS (GDAL's OGR), arc cases by their closed forms (mpmath, 50 digits). `budget` is how far a measure may be off (m²); `chain` sets are joined one after another and must measure as the union (docs/adr/0500).",
+ "note": "Written by scripts/fixtures/overlay_cases.py: straight-edged cases by GEOS (shapely), arc cases by their closed forms (mpmath, 50 digits). `budget` is how far a measure may be off (m²); `chain` sets are joined one after another and must measure as the union (docs/adr/0500).",
  "cases": [
   {
    "name": "iki örtüşen kare",
@@ -820,7 +820,7 @@
      "holes": 0
     },
     "intersection": {
-     "area": 0.0010000000000047748,
+     "area": 0.0009999999999976694,
      "areas": 1,
      "holes": 0
     },
@@ -892,7 +892,7 @@
    "budget": 1e-07,
    "expect": {
     "union": {
-     "area": 199.99900000000002,
+     "area": 199.999,
      "areas": 2,
      "holes": 0
     },
@@ -907,7 +907,7 @@
      "holes": 0
     },
     "bMinusA": {
-     "area": 99.99900000000001,
+     "area": 99.999,
      "areas": 1,
      "holes": 0
     }
@@ -2957,12 +2957,12 @@
      "holes": 0
     },
     "intersection": {
-     "area": 0.009999999776482582,
+     "area": 0.009999999892897904,
      "areas": 1,
      "holes": 0
     },
     "aMinusB": {
-     "area": 99.99000000022352,
+     "area": 99.9900000001071,
      "areas": 1,
      "holes": 0
     },

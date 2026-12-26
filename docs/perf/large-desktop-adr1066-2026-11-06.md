@@ -1,6 +1,6 @@
 # Büyük karma 2B çizim: bir milyon nesnede tarama, Hepsini seç ve ilk kare (6 Kasım 2026)
 
-`plan/cad-advanced.md` CAD-ADV-19, [ADR 1066](../adr/render.md). Ölçüm düzeni
+[ADR 1066](../adr/render.md). Ölçüm düzeni
 ve veri seti ADR 1062'ninkidir. Ham veri: [önce](large-desktop-adr1066-once-2026-11-06.json) (`origin/main` `8563e0e2e`
 ikilisi), [sonra](large-desktop-adr1066-sonra-2026-11-06.json) (bu dalın ikilisi). İkisi aynı makinede arka arkaya, aynı
 sabit izle; ikisi de sembol tablosu korunarak derlendi (`--config 'profile.release.package.kentos-desktop.strip="none"'`,

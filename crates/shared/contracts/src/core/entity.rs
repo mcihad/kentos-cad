@@ -116,27 +116,6 @@ pub struct LineEntity {
     /// The end's elevation, m; none without one. On the wire `b`'s `z`.
     #[cfg_attr(feature = "schema", schemars(skip))]
     pub zb: Option<f64>,
-    /// The start's measure (M) on a route, in the route's own unit; absent =
-    /// none.
-    #[cfg_attr(
-        feature = "schema",
-        schemars(
-            default,
-            skip_serializing_if = "Option::is_none",
-            extend("x-unit" = "measure")
-        )
-    )]
-    pub ma: Option<f64>,
-    /// The end's measure; absent = none.
-    #[cfg_attr(
-        feature = "schema",
-        schemars(
-            default,
-            skip_serializing_if = "Option::is_none",
-            extend("x-unit" = "measure")
-        )
-    )]
-    pub mb: Option<f64>,
 }
 
 /// A closed ring in vertex + bulge form (a polygon hole). Its vertices' elevations are in its points on the wire.
@@ -196,17 +175,6 @@ pub struct AreaPart {
     /// the wire each point's `z`.
     #[cfg_attr(feature = "schema", schemars(skip))]
     pub zs: Option<Vec<Option<f64>>>,
-    /// A polyline's part's measures, as the polyline's own `ms`;
-    /// an area's part has none.
-    #[cfg_attr(
-        feature = "schema",
-        schemars(
-            default,
-            skip_serializing_if = "Option::is_none",
-            extend("x-unit" = "measure")
-        )
-    )]
-    pub ms: Option<Vec<Option<f64>>>,
 }
 
 /// Polyline or polygon: vertices, DXF bulges (tan(θ/4), CCW positive) and, for polygons, holes. Its vertices'
@@ -253,18 +221,6 @@ pub struct PathEntity {
     /// On the wire each point's `z`.
     #[cfg_attr(feature = "schema", schemars(skip))]
     pub zs: Option<Vec<Option<f64>>>,
-    /// A polyline's vertices' measures (M) on a route, as many as `pts`;
-    /// `null` for a vertex without one; absent when none has one.
-    /// A polygon has none: a route is a line.
-    #[cfg_attr(
-        feature = "schema",
-        schemars(
-            default,
-            skip_serializing_if = "Option::is_none",
-            extend("x-unit" = "measure")
-        )
-    )]
-    pub ms: Option<Vec<Option<f64>>>,
     /// A polygon's or a polyline's parts past its first, whose own are the
     /// fields above; absent for one part (docs/adr/0143, 0174). A
     /// polyline's parts are open, of two vertices or more, without holes.
@@ -620,10 +576,9 @@ impl PathEntity {
                 || self.holes.is_some()
                 || self.parts.is_some()
                 || self.widths.is_some()
-                || self.zs.is_some()
-                || self.ms.is_some())
+                || self.zs.is_some())
         {
-            return Some("Mahal ayırıcı tek parçalı, düzlemsel ve genişliksiz çoklu çizgi olmalı; polygon, delik, kot veya M verisi içeremez.".into());
+            return Some("Mahal ayırıcı tek parçalı, düzlemsel ve genişliksiz çoklu çizgi olmalı; polygon, delik ya da kot içeremez.".into());
         }
         path_extras_problem(
             self.pts.len(),

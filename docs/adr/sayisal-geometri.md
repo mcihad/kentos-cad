@@ -62,7 +62,6 @@ politika](../specs/numeric-policy.md) belgesindedir.
 ### Sonradan verilen kararlar (kodda "karar N")
 
 - Koordinatın üçüncü ekseni arayüzde de "Z"dir; Mimari'de sıra X, Y, Z'dir. (9407 karar 1, 9407 karar 36)
-- Ölçü (M) `Coords`'a girmez. (9407 karar 2)
 - Ayrı 3B ölçek komutu yoktur; Ölçekle Z'yi ölçeklemez. (9407 karar 3)
 - Nokta ve çizgi Z'lerini kendi alanlarında taşır (`z`, `za`, `zb`). (9407 karar 4)
 - Düzlem türlerinin Z'si sözleşme ve belge uzantısıyla birlikte geldi. (9407 karar 5)

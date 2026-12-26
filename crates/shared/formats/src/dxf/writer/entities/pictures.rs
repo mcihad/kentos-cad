@@ -71,7 +71,6 @@ impl Writer<'_> {
             let corners = crate::blocks::image_corners(i);
             let frame = PathEntity {
                 space_separator: None,
-                ms: None,
                 base: i.base.clone(),
                 zs: i.image.z.map(|z| vec![Some(z); corners.len()]),
                 pts: corners,

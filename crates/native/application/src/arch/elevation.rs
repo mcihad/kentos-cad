@@ -1,12 +1,11 @@
-//! The Zs and the measures of what `cad.entities.edit` writes. The core's operations give the Zs of the vertices they
+//! The Zs of what `cad.entities.edit` writes. The core's operations give the Zs of the vertices they
 //! keep and make, and the geometry carries them: written as they are (docs/adr/9407 §3). A geometry without them is in
-//! plan; when the edit moved an object's own vertices, each keeps its Z ([`keep`], docs/adr/9407 decision 11). A
-//! route's measures (M) are carried from the objects the edit names by the core's rules for them
-//! (`kentos_geometry_core::ops::elevation`). It passes the shared cases.
+//! plan; when the edit moved an object's own vertices, each keeps its Z ([`keep`], docs/adr/9407 decision 11).
+//! It passes the shared cases.
 
 use kentos_commands::{AreaPart, Entity, EntityGeometry, RingGeometry, Vec2 as Point};
 use kentos_geometry_core::Vec2;
-use kentos_geometry_core::ops::elevation::{Carry, Elevated, ON};
+use kentos_geometry_core::ops::elevation::{Elevated, ON};
 use kentos_geometry_core::ops::elevation_fill::{fill_along, fill_along_spline};
 
 use crate::geometry::{edit_geometry, shape};
@@ -71,70 +70,6 @@ pub fn paths(e: &Entity) -> Vec<Elevated> {
             out
         }
         _ => Vec::new(),
-    }
-}
-
-/// A route's paths with their measures (M) in the elevations' place:
-/// a line's two ends, a polyline then each other part;
-/// nothing for the other kinds (an area has none). The core's elevation
-/// rules carry measures as they carry elevations.
-pub fn measure_paths(e: &Entity) -> Vec<Elevated> {
-    match e {
-        Entity::Line(l) => vec![Elevated {
-            pts: vec![v(&l.a), v(&l.b)],
-            bulges: None,
-            closed: false,
-            zs: vec![l.ma, l.mb],
-        }],
-        Entity::Polyline(p) => std::iter::once(path(&p.pts, &p.bulges, p.closed, &p.ms))
-            .chain(
-                p.parts
-                    .iter()
-                    .flatten()
-                    .map(|q| path(&q.pts, &q.bulges, false, &q.ms)),
-            )
-            .collect(),
-        _ => Vec::new(),
-    }
-}
-
-/// `entity` with the measures its vertices take from `sources` and from
-/// `same`, the paths of the object it replaces, by the core's rules.
-/// Whether any vertex got one: an area or another kind
-/// gets none.
-pub fn carry_measures(
-    entity: &mut Entity,
-    sources: &[Elevated],
-    same: &[Elevated],
-    how: Carry,
-) -> bool {
-    let run = |pts: &[Point], k: usize| -> Option<Vec<Option<f64>>> {
-        let pts: Vec<Vec2> = pts.iter().map(v).collect();
-        let ms = kentos_geometry_core::ops::elevation::carry_measures(
-            &pts,
-            false,
-            same.get(k),
-            sources,
-            how,
-        );
-        ms.iter().any(Option::is_some).then_some(ms)
-    };
-    match entity {
-        Entity::Line(l) => {
-            let ms = run(&[l.a, l.b], 0);
-            (l.ma, l.mb) = ms.map_or((None, None), |m| (m[0], m[1]));
-            l.ma.is_some() || l.mb.is_some()
-        }
-        Entity::Polyline(p) => {
-            p.ms = run(&p.pts, 0);
-            let mut any = p.ms.is_some();
-            for (k, part) in p.parts.iter_mut().flatten().enumerate() {
-                part.ms = run(&part.pts, k + 1);
-                any |= part.ms.is_some();
-            }
-            any
-        }
-        _ => false,
     }
 }
 
@@ -539,7 +474,6 @@ fn wires(pts: &[Vec2]) -> Vec<Point> {
 pub fn with_paths(e: &Entity, ps: &[Elevated]) -> Option<EntityGeometry> {
     match e {
         Entity::Line(_) => Some(EntityGeometry::Line {
-            ms: None,
             a: wire(ps[0].pts[0]),
             b: wire(ps[0].pts[1]),
             zs: Some(ps[0].zs.clone()),
@@ -552,7 +486,6 @@ pub fn with_paths(e: &Entity, ps: &[Elevated]) -> Option<EntityGeometry> {
                 .flatten()
                 .zip(ps.iter().skip(1))
                 .map(|(part, p)| AreaPart {
-                    ms: None,
                     pts: wires(&p.pts),
                     bulges: part.bulges.clone(),
                     zs: Some(p.zs.clone()),
@@ -560,7 +493,6 @@ pub fn with_paths(e: &Entity, ps: &[Elevated]) -> Option<EntityGeometry> {
                 })
                 .collect();
             Some(EntityGeometry::Polyline {
-                ms: None,
                 pts: wires(&ps[0].pts),
                 bulges: l.bulges.clone(),
                 zs: Some(ps[0].zs.clone()),
@@ -590,7 +522,6 @@ pub fn with_paths(e: &Entity, ps: &[Elevated]) -> Option<EntityGeometry> {
                 .map(|part| {
                     let own = ring(&part.bulges);
                     AreaPart {
-                        ms: None,
                         pts: own.pts,
                         bulges: own.bulges,
                         zs: own.zs,

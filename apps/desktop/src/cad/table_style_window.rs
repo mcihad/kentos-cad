@@ -1,4 +1,4 @@
-//! Tablo stilleri (docs/adr/1127 §4): the project's table styles (docs/adr/1126) in the road windows' layout
+//! Tablo stilleri (docs/adr/1127 §4): the project's table styles (docs/adr/1126) in the forms' layout
 //! (DESIGN.md §7.19). Over the form the kit's table lists the styles, each with how many tables follow it (the
 //! drawing's and its blocks'); pressing a row chooses it. The form edits the chosen style: its name, then one of its
 //! three cell styles at a time (Başlık, Sütun başı, Veri), each field empty for “the table's own”: its words' text

@@ -5,8 +5,7 @@
 #     scripts/fixtures/py scripts/fixtures/check_all.py            # make fixtures-check'in yaptığı
 #
 # Ortam scripts/fixtures/pyproject.toml ile uv.lock'tan .run/fixtures-py'ye kurulur (uv ilk çalıştırmada kurar,
-# kilit değişince eşitler). GDAL ortamda yoktur: onu isteyen üreteç (`from osgeo`) sistemin Python'uyla
-# (`python3-gdal`) elle koşar.
+# kilit değişince eşitler).
 set -eu
 root=$(cd "$(dirname "$0")/../.." && pwd)
 uv=$(command -v uv || echo "$HOME/.local/bin/uv")

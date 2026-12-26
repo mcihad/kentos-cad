@@ -87,7 +87,6 @@ fn drawing_with(n: usize, edit: impl FnOnce(&mut DocumentSnapshotV1)) -> Documen
             .collect();
         entities.push(Entity::Polygon(PathEntity {
             space_separator: None,
-            ms: None,
             base: base(i as u32 + 1, "parsel"),
             pts,
             bulges: None,
@@ -102,7 +101,6 @@ fn drawing_with(n: usize, edit: impl FnOnce(&mut DocumentSnapshotV1)) -> Documen
         let y = 4_420_000.0 + f64::from(i) * 100.0;
         entities.push(Entity::Polyline(PathEntity {
             space_separator: None,
-            ms: None,
             base: base(n as u32 + i + 1, "yol"),
             pts: vec![
                 Vec2 { x: 486_000.0, y },

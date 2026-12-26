@@ -7,7 +7,7 @@ use super::*;
 pub fn entity_of(geometry: &EntityGeometry, base: EntityBase) -> Entity {
     match geometry.clone() {
         EntityGeometry::Point { p, z, parts } => Entity::Point(PointEntity { base, p, z, parts }),
-        EntityGeometry::Line { a, b, zs, ms } => {
+        EntityGeometry::Line { a, b, zs } => {
             let at = |list: &Option<Vec<Option<f64>>>, k: usize| {
                 list.as_ref().and_then(|l| l.get(k).copied().flatten())
             };
@@ -17,15 +17,12 @@ pub fn entity_of(geometry: &EntityGeometry, base: EntityBase) -> Entity {
                 b,
                 za: at(&zs, 0),
                 zb: at(&zs, 1),
-                ma: at(&ms, 0),
-                mb: at(&ms, 1),
             })
         }
         EntityGeometry::Polyline {
             pts,
             bulges,
             zs,
-            ms,
             parts,
             closed,
             widths,
@@ -36,13 +33,11 @@ pub fn entity_of(geometry: &EntityGeometry, base: EntityBase) -> Entity {
             bulges,
             holes: None,
             zs: held(zs),
-            ms: held(ms),
-            // Every part as written, its elevations and measures held as the polyline's (docs/adr/0174).
+            // Every part as written, its elevations held as the polyline's (docs/adr/0174).
             parts: parts.map(|ps| {
                 ps.into_iter()
                     .map(|mut p| {
                         p.zs = held(p.zs);
-                        p.ms = held(p.ms);
                         p.holes = None;
                         p
                     })
@@ -71,7 +66,6 @@ pub fn entity_of(geometry: &EntityGeometry, base: EntityBase) -> Entity {
             };
             Entity::Polygon(PathEntity {
                 space_separator: None,
-                ms: None,
                 base,
                 pts,
                 bulges,

@@ -177,7 +177,7 @@ codes! {
     /// An export over a CAD drawing KentOS did not write, without `replaceSource` (docs/adr/1061 §5).
     SOURCE_OVERWRITE = "source_overwrite", Failed, false, "Var olan dosya KentOS'un yazmadığı bir CAD çizimi; üzerine yazmak için replaceSource da verilmeli.";
     /// A flatten whose objects hold no elevation or measure to remove (docs/adr/1061 §4).
-    NOTHING_TO_FLATTEN = "nothing_to_flatten", Failed, false, "Seçilen nesnelerde kaldırılacak kot (Z) ya da ölçü (M) yok.";
+    NOTHING_TO_FLATTEN = "nothing_to_flatten", Failed, false, "Seçilen nesnelerde kaldırılacak kot (Z) yok.";
     /// The file could not be written or read back.
     /// KentOS's reader of a format refused the file KentOS's writer made for a round trip (docs/adr/1660).
     EXCHANGE_UNREADABLE = "exchange_unreadable", Failed, false, "KentOS'un okuyucusu KentOS'un yazdığı dosyayı okuyamadı; ileti nedenini söyler.";

@@ -101,9 +101,9 @@ pub(super) fn areas(e: &Entity, path: &str) -> Result<Vec<Area>, Stop> {
             || p.parts.iter().flatten().any(|part| {
                 nonzero(&part.zs) || part.holes.iter().flatten().any(|h| nonzero(&h.zs))
             });
-        if has_elevation || p.ms.iter().flatten().any(Option::is_some) {
+        if has_elevation {
             return Err(invalid(
-                "Kot veya M değeri taşıyan kontur bu 2B dönüşümde desteklenmiyor; kaynak korunarak işlem durduruldu.",
+                "Kot taşıyan kontur bu 2B dönüşümde desteklenmiyor; kaynak korunarak işlem durduruldu.",
                 path,
             ));
         }

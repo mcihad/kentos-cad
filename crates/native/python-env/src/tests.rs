@@ -945,7 +945,7 @@ fn recommended_packages_are_found_in_turkish() {
     use crate::catalog;
     let list = catalog::builtin();
     assert_eq!(list.format, "kentos.python-packages");
-    assert!(list.packages.len() >= 25, "{}", list.packages.len());
+    assert!(list.packages.len() >= 20, "{}", list.packages.len());
     let mut names = std::collections::BTreeSet::new();
     for entry in &list.packages {
         assert_eq!(
@@ -961,7 +961,6 @@ fn recommended_packages_are_found_in_turkish() {
     let found =
         |q: &str| -> Vec<String> { list.search(q).iter().map(|e| e.name.clone()).collect() };
     assert_eq!(found("").len(), list.packages.len());
-    assert!(found("koordinat").contains(&"pyproj".to_owned()));
     assert!(
         found("SAYISAL").contains(&"numpy".to_owned()),
         "ı without its letter"

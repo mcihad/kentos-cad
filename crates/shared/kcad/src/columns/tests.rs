@@ -55,8 +55,6 @@ fn a_point_is_laid_out_as_the_table_says() {
 fn unpacking_gives_back_the_objects_and_refuses_what_does_not_hold_together() {
     let entities = vec![
         Entity::Line(LineEntity {
-            ma: None,
-            mb: None,
             base: base("a"),
             a: Vec2 { x: 1.0, y: 2.0 },
             b: Vec2 { x: 3.0, y: 4.0 },
@@ -162,8 +160,6 @@ fn unpacking_gives_back_the_objects_and_refuses_what_does_not_hold_together() {
 #[test]
 fn elevations_are_laid_out_as_the_table_says() {
     let line = Entity::Line(LineEntity {
-        ma: None,
-        mb: None,
         base: base("0"),
         a: Vec2 { x: 1.0, y: 2.0 },
         b: Vec2 { x: 3.0, y: 4.0 },
@@ -177,7 +173,6 @@ fn elevations_are_laid_out_as_the_table_says() {
     ];
     let polygon = Entity::Polygon(PathEntity {
         space_separator: None,
-        ms: None,
         base: base("0"),
         pts: pts.clone(),
         bulges: Some(vec![0.5]),
@@ -284,8 +279,6 @@ fn elevations_are_laid_out_as_the_table_says() {
 fn a_changed_bit_or_field_is_a_difference() {
     let line = |x: f64| {
         Entity::Line(LineEntity {
-            ma: None,
-            mb: None,
             base: base("a"),
             a: Vec2 { x, y: 0.0 },
             b: Vec2 { x: 1.0, y: 1.0 },

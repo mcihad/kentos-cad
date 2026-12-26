@@ -230,12 +230,10 @@ impl Packer {
                 b,
                 za,
                 zb,
-                ma,
-                mb,
             }) => {
                 self.point(a);
                 self.point(b);
-                for (bit, z) in [(OPT[0], za), (OPT[1], zb), (OPT[2], ma), (OPT[3], mb)] {
+                for (bit, z) in [(OPT[0], za), (OPT[1], zb)] {
                     if let Some(z) = z {
                         flags |= bit;
                         self.float(*z);
@@ -250,7 +248,6 @@ impl Packer {
                     bulges,
                     holes,
                     zs,
-                    ms,
                     parts,
                     closed,
                     widths,
@@ -264,10 +261,6 @@ impl Packer {
                     flags |= OPT[2];
                     self.elevations(z);
                 }
-                if let Some(m) = ms {
-                    flags |= OPT[4];
-                    self.elevations(m);
-                }
                 if let Some(holes) = holes {
                     flags |= OPT[1];
                     self.holes(holes);
@@ -280,7 +273,6 @@ impl Packer {
                         bulges,
                         holes,
                         zs,
-                        ms,
                     } in parts
                     {
                         let mut part = 0;
@@ -293,9 +285,6 @@ impl Packer {
                         if holes.is_some() {
                             part |= PART_HOLES;
                         }
-                        if ms.is_some() {
-                            part |= PART_MEASURES;
-                        }
                         self.int(part);
                         self.points(pts);
                         if let Some(b) = bulges {
@@ -303,9 +292,6 @@ impl Packer {
                         }
                         if let Some(z) = zs {
                             self.elevations(z);
-                        }
-                        if let Some(m) = ms {
-                            self.elevations(m);
                         }
                         if let Some(holes) = holes {
                             self.holes(holes);

@@ -182,7 +182,6 @@ fn polyline(input: PolylineCreate, id: u32) -> Entity {
     let (pts, zs) = new_zs::split(&input.pts);
     Entity::Polyline(PathEntity {
         space_separator: None,
-        ms: None,
         base: EntityBase {
             look: kentos_commands::ObjectLook {
                 line_type: input.line_type,

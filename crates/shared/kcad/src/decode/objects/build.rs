@@ -82,13 +82,10 @@ pub(super) fn build(
             b: required(r, f.b, "b")?,
             za: f.za,
             zb: f.zb,
-            ma: f.ma,
-            mb: f.mb,
         }),
         Kind::Polyline | Kind::Polygon => {
             let pts = required(r, f.pts.take(), "pts")?;
             let zs = as_long_as(r, f.zs.take(), f.zs_at, pts.len(), "zs", VERTICES)?;
-            let ms = measures_as_long_as(r, f.ms.take(), f.ms_at, pts.len())?;
             let path = PathEntity {
                 space_separator: f.space_separator.take().map(Box::new),
                 base,
@@ -96,7 +93,6 @@ pub(super) fn build(
                 bulges: f.bulges.take(),
                 holes: f.rings.take(),
                 zs,
-                ms,
                 parts: f.parts.take(),
                 closed: f.closed.take().unwrap_or(false),
                 widths: f.widths.take(),

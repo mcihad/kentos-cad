@@ -16,10 +16,9 @@ use std::hash::{BuildHasherDefault, Hasher};
 use crate::math::V3;
 use crate::tile::{Aabb, ContentRef, Hierarchy, Refine, Tile, TileKey};
 
-/// A source mesh: its part (the host's: a surface, a corridor, an asset), its vertices in the source's coordinates,
+/// A source mesh: its part (the host's: a ground, a wall, a slab), its vertices in the source's coordinates,
 /// its triangles, and whether it is shaded smooth (each vertex the area-weighted normal of the triangles around it in
-/// the whole mesh, so tiles meet without a seam: a terrain) or flat (its faces' edges shown: a corridor's platform
-/// and slopes).
+/// the whole mesh, so tiles meet without a seam: a ground) or flat (its faces' edges shown: a wall).
 #[derive(Clone, Copy, Debug)]
 pub struct SourceMesh<'a> {
     pub part: u32,

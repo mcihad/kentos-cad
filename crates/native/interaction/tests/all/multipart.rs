@@ -20,7 +20,6 @@ fn part(pts: &[[f64; 2]]) -> AreaPart {
         bulges: None,
         holes: None,
         zs: None,
-        ms: None,
     }
 }
 
@@ -37,7 +36,6 @@ fn bench() -> Bench {
         bulges: None,
         holes: None,
         zs: Some(vec![Some(10.0), Some(20.0)]),
-        ms: None,
         parts: Some(vec![
             part(&[[0.0, 5.0], [10.0, 5.0], [10.0, 9.0]]),
             part(&[[0.0, 12.0], [4.0, 12.0]]),

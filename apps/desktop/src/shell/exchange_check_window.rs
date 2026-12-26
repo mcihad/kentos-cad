@@ -292,10 +292,10 @@ impl App {
                         who(&n.area_uid)
                     ),
                 ));
-                if n.height.is_some() || n.measure.is_some() {
+                if n.height.is_some() {
                     lines.push(words::text_line(
                         Kind::Info,
-                        format!("Kot farkı en çok {} m, ölçü (M) farkı en çok {}.", opt(n.height), opt(n.measure)),
+                        format!("Kot farkı en çok {} m.", opt(n.height)),
                     ));
                 }
                 let numeric = [n.above, n.shape_above, n.length_above, n.area_above].iter().filter(|a| **a > 0).count();

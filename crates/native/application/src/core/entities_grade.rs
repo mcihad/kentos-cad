@@ -345,7 +345,7 @@ fn check(doc: &Document, input: &EntitiesGrade) -> Result<(Slot, Entity, Entitie
 }
 
 /// The object through its high or low point: the range's elevations on the ring `at`, a vertex added
-/// inside an edge (its bulges split, a line made a polyline), the measures and widths carried; the point's vertex after
+/// inside an edge (its bulges split, a line made a polyline), the widths carried; the point's vertex after
 /// it and whether it was added.
 fn peaked(
     e: &Entity,
@@ -380,7 +380,6 @@ fn peaked(
             bulges: None,
             holes: None,
             zs: Some(z),
-            ms: None,
             parts: None,
             closed: false,
             widths: None,
@@ -398,11 +397,7 @@ fn peaked(
                 });
                 *ring_zs = Some(z);
             }
-            // The measures and widths come again by the carrying rules below.
-            q.ms = None;
-            for part in q.parts.iter_mut().flatten() {
-                part.ms = None;
-            }
+            // The widths come again by the carrying rules below.
             q.widths = None;
             if matches!(e, Entity::Polygon(_)) {
                 Entity::Polygon(q)
@@ -412,13 +407,7 @@ fn peaked(
         }
         _ => e.clone(),
     };
-    // The added vertex's measure and the edges' widths, as an edit carries them (on a source edge: along it).
-    crate::elevation::carry_measures(
-        &mut next,
-        &crate::elevation::measure_paths(e),
-        &[],
-        Carry::Along,
-    );
+    // The edges' widths, as an edit carries them (on a source edge: along it).
     if let Some(source) = crate::widths::source(e) {
         crate::widths::carry(&mut next, &[source], None, Carry::Along);
     }

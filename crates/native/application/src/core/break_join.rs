@@ -245,7 +245,7 @@ fn check_break(doc: &Document, input: &EntitiesBreak) -> Result<Checked, Stop> {
     let second = input.second.map_or(first, point);
     let whole = shape(e);
     // A multi-part polyline breaks in the part the first point is on, its pieces staying parts of the one
-    // object: its id, data, elevations and measures kept (docs/adr/0307).
+    // object: its id, data, elevations kept (docs/adr/0307).
     let parted = matches!(whole, Shape::Polyline { .. }) && is_multi_part(&whole);
     let part = if parted { part_near(&whole, first) } else { 0 };
     if parted && input.second.is_some() && part_near(&whole, second) != part {

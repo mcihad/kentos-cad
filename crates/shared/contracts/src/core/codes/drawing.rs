@@ -158,7 +158,7 @@ codes! {
     /// rules (docs/adr/0196 §1).
     INVALID_PATH = "invalid_path", Failed, false, "Yol çizgi, yay, daire ya da çoklu çizgi değil ya da uzunluğu yok; ya da yazının eğrisi kurallarına uymuyor.";
 
-    // ── Elevations and measures ─────────────────────────────────────────
+    // ── Elevations ──────────────────────────────────────────────────────
     /// A warning: an edit could not carry the elevations of an object's vertices to what it wrote (docs/adr/0142),
     /// wrote an object of vertices with Zs and without in plan as `mixedDimensions: drop` asked (docs/adr/9407 §4), or
     /// exploded a dimension whose points share no Z into pieces in plan (decision 26).
@@ -174,8 +174,7 @@ codes! {
     /// one, a multi-point's points (docs/adr/9407 §6, decision 13).
     ELEVATION_UNFILLED = "elevation_unfilled", Warning, false, "Bazı eksik köşeler yol boyunca doldurulamadı: yollarında değer alınacak iki Z'li köşe yok.";
     /// An object whose vertices mix Zs and no Zs (old data, docs/adr/9407 §6, decision 15) in work that reads every
-    /// vertex's Z: an XYZ file would write 0 for a path's ones without (`withoutZ: zero`), a terrain leaves a
-    /// breakline out and takes a multi-point's points with Zs (`left[].why`). Kot ver's Yol boyunca doldur fills a
+    /// vertex's Z. Kot ver's Yol boyunca doldur fills a
     /// path's. A warning when the work could still be done: Böl put points without a Z where the object has none
     /// (decision 19).
     MISSING_Z = "missing_z", FailedOrWarning, false, "Nesnenin kotu eksik: Z'li ve Z'siz köşe bir arada. Kot ver › Yol boyunca doldur ile doldurun.";
@@ -184,12 +183,6 @@ codes! {
     Z_NOT_MOVED = "z_not_moved", Warning, false, "Z'si olmayan nesneler düşeyde taşınmadı (dz): düzlemde taşındılar, Z'siz kaldılar.";
     /// Elevations written with a geometry that are not one for each vertex (docs/adr/0142).
     INVALID_ELEVATIONS = "invalid_elevations", Failed, false, "Geometriyle yazılan kotlar her köşeye bir tane değil.";
-    /// A warning: an edit could not carry the measures (M) of a route's
-    /// vertices to what it wrote.
-    MEASURE_LOST = "measure_lost", Warning, false, "Düzenleme rotanın bazı köşelerinin ölçüsünü (M) taşıyamadı.";
-    /// Measures written with a geometry that are not one for each vertex, or
-    /// measures given to an area.
-    INVALID_MEASURES = "invalid_measures", Failed, false, "Ölçüler her köşeye bir tane değil ya da alana ölçü verildi.";
 
     // ── Closed and wide polylines ───────────────────────────────────────
     /// A warning: an edit could not carry a polyline's widths to every edge

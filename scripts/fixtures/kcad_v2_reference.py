@@ -823,9 +823,7 @@ def line_part(pt):
     elevations; no holes."""
     assert len(pt["pts"]) >= 2, "çoklu çizginin parçası: en az iki köşe"
     assert "zs" not in pt or len(pt["zs"]) == len(pt["pts"]), "parça: kot sayısı köşe sayısına eşit olmalı"
-    assert "ms" not in pt or len(pt["ms"]) == len(pt["pts"]), "parça: ölçü sayısı köşe sayısına eşit olmalı"
-    # Schema 39: its measures, as its elevations.
-    return cmap(fields(pt, {"pts": (points, True), "bulges": (floats, False), "zs": (elevations, False), "ms": (elevations, False)}, "line part"))
+    return cmap(fields(pt, {"pts": (points, True), "bulges": (floats, False), "zs": (elevations, False)}, "line part"))
 
 
 def point_part(pp):
@@ -849,9 +847,7 @@ def path_fields(holes):
     else:
         # Schema 17 (docs/adr/0174): a polyline's parts.
         table["parts"] = (lambda ps: array([line_part(pt) for pt in ps]), False)
-        # Schema 39: a polyline's measures, a route's; an area has none.
         table["spaceSeparator"] = (opaque, False)
-        table["ms"] = (elevations, False)
         # Schema 46 (docs/adr/0258): a closed line, written only when closed; each vertex's edge's widths.
         table["closed"] = (lambda b: boolean(b) if b is True else None, False)
         table["widths"] = (lambda ws: array([floats(w) for w in ws]), False)
@@ -952,8 +948,7 @@ KINDS = {
     # Schema 17 (docs/adr/0174): a multi-point object's points past its first.
     "point": {"p": (point, True), "z": (f64, False), "parts": (lambda ps: array([point_part(pp) for pp in ps]), False)},
     # A line's end without an elevation has no key (spec §5.2): `null` is only for a vertex in `zs`.
-    # Schema 39: its ends' measures, as its elevations.
-    "line": {"a": (point, True), "b": (point, True), "za": (f64, False), "zb": (f64, False), "ma": (f64, False), "mb": (f64, False)},
+    "line": {"a": (point, True), "b": (point, True), "za": (f64, False), "zb": (f64, False)},
     "polyline": path_fields(False),
     "polygon": path_fields(True),
     "circle": {"c": (point, True), "r": (f64, True)},
@@ -1332,7 +1327,6 @@ def entity(e, uid, index):
     for pts, zs in CURVE_ZS.get(kind, (("pts", "zs"),)):
         assert not XYZ_RULES[0] or zs not in e or (pts in e and len(e[zs]) == len(e[pts])), \
             f"nesne {index} ({kind}): {zs} sayısı {pts} sayısına eşit olmalı"
-    assert "ms" not in e or len(e["ms"]) == len(e["pts"]), f"nesne {index} ({kind}): ölçü sayısı köşe sayısına eşit olmalı"
     table = {
         "layerId": (text, True),
         "color": (text, False),
@@ -2136,7 +2130,7 @@ def document(d):
 
 def schema_of(entities, blocks=None, layers=(), settings=None, has_sheets=False, has_requests=False, has_arrays=False, has_constraints=False, has_dimension_sets=False):
     """The oldest schema that holds the drawing: 53 with associative arrays (docs/adr/0300), 44 with the project's sheet book (docs/adr/0251), 43 with a dimension's references (docs/adr/0249 §4), 42 with the project's address data, §4), 40 with an object's
-    attachments or a layer's actions or card (docs/adr/0225), 39 with vertex measures, 37 with the settings' variables, 35 with a layer's filter, 34 with a layer's time
+    attachments or a layer's actions or card (docs/adr/0225), 37 with the settings' variables, 35 with a layer's filter, 34 with a layer's time
     setting, a scenario or a scenario layer's base
     layer, 33 with the project's networks, 32 with a layer drawn
     from a map service or one whose objects came from
@@ -2326,9 +2320,6 @@ def schema_of(entities, blocks=None, layers=(), settings=None, has_sheets=False,
             for e in es
         )
 
-    def measured(es):
-        return any(any(k in e for k in ("ma", "mb", "ms")) or any("ms" in pt for pt in e.get("parts", []) if e["kind"] == "polyline") for e in es)
-
     # Schema 56 (docs/adr/0313): a line type with a pattern, a line type scale, a pattern named by a layer, a state's
     # style or an object.
     def line_patterned(nodes):
@@ -2473,8 +2464,6 @@ def schema_of(entities, blocks=None, layers=(), settings=None, has_sheets=False,
         return 43
     if any("attachments" in e for e in entities):
         return 40
-    if measured(entities) or any(measured(b["entities"]) for b in blocks or []):
-        return 39
     if settings and "variables" in settings:
         return 37
     if settings and ("annotation" in settings or any(k in st for st in settings.get("dimensionStyles", []) for k in DIMENSION_LINES)):
@@ -2762,18 +2751,11 @@ def broken(minimal_content, minimal_file):
     files["elevation-infinity.kcad"] = in_schema(4, line(zb=infinity))
     files["elevation-int.kcad"] = in_schema(4, path("polyline", 3, zs=array([f64(101.5), uint(102), f64(103.25)])))
     files["line-elevation-null.kcad"] = in_schema(4, line(za=b"\xf6"))
-    # Vertex measures are schema 39's: in schema 37 unknown fields; an area has none (an unknown
-    # field there); `ms` has one entry per vertex, a line's end without one no key, as the elevations.
-    files["measures-in-schema-37.kcad"] = in_schema(37, line(ma=f64(0.0), mb=f64(10.0)))
-    files["measures-in-polygon.kcad"] = in_schema(39, path("polygon", 4, ms=elevations([0.0, 1.0, 2.0, 3.0])))
-    files["measure-wrong-length.kcad"] = in_schema(39, path("polyline", 3, ms=elevations([0.0, 1.0])))
-    files["line-measure-null.kcad"] = in_schema(39, line(mb=b"\xf6"))
-    files["part-measure-wrong-length.kcad"] = in_schema(39, path("polyline", 3, parts=array([cmap({"pts": square_line(5), "ms": elevations([1.0])})])))
-    # Attachments are schema 40's (docs/adr/0225 §1): in schema 39 an unknown field; an empty list is not written; each
+    # Attachments are schema 40's (docs/adr/0225 §1): in schema 37 an unknown field; an empty list is not written; each
     # has its name and exactly one source, an address is http or https; the contract's rules broken one at a time.
     attached = lambda xs, n=40: in_schema(n, cmap({"point": cmap({**common, "p": point(one["p"]), "attachments": array(xs)})}))
     tapu = cmap({"name": text("Tapu"), "file": text("belgeler/101-5.pdf")})
-    files["attachments-in-schema-39.kcad"] = attached([tapu], 39)
+    files["attachments-in-schema-37.kcad"] = attached([tapu], 37)
     files["attachments-empty.kcad"] = attached([])
     files["attachment-two-sources.kcad"] = attached([cmap({"name": text("Tapu"), "file": text("a.pdf"), "url": text("https://a.org/a.pdf")})])
     files["attachment-no-source.kcad"] = attached([cmap({"name": text("Tapu")})])
@@ -3601,7 +3583,6 @@ def build():
     out["layer-fields.kcad"] = container(document(load("layer-fields.json")))
     out["annotation.kcad"] = container(document(load("annotation.json")))
     out["variables.kcad"] = container(document(load("variables.json")))
-    out["measures.kcad"] = container(document(load("measures.json")))
     out["attachments.kcad"] = container(document(load("attachments.json")))
     out["dimension-refs.kcad"] = container(document(load("dimension-refs.json")))
     out["dimension-rules.kcad"] = container(document(load("dimension-rules.json")))
@@ -5309,7 +5290,6 @@ def build():
     separator_bad("role-type",lambda e:e.update(spaceSeparator=[]))
     separator_bad("widths",lambda e:e.update(widths=[[.1,.1],[0.,0.]]))
     separator_bad("elevations",lambda e:e.update(zs=[0.,0.]))
-    separator_bad("measures",lambda e:e.update(ms=[0.,1.]))
     separator_bad("one-point",lambda e:e.update(pts=e["pts"][:1]))
     separator_bad("coincident",lambda e:e.update(pts=[e["pts"][0],e["pts"][0]]))
 

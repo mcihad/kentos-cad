@@ -83,7 +83,7 @@ pub enum PackagedKind {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct PackagedFile {
-    /// Its path in the package, `/` between its parts (`veri/kadastro.gpkg`).
+    /// Its path in the package, `/` between its parts (`veri/plan.dxf`).
     pub path: String,
     /// The file it was copied from.
     pub from: String,

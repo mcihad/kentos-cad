@@ -105,11 +105,10 @@ const FORMS: &[Form] = &[
 ];
 
 /// The schemes a password in an address reaches: databases, queues, file and mail servers, web services (a package
-/// index or a WMS behind a password).
+/// index behind a password).
 const SCHEMES: &[&str] = &[
     "postgres",
     "postgresql",
-    "postgis",
     "mysql",
     "mariadb",
     "mssql",
@@ -483,7 +482,7 @@ mod tests {
             "postgres://u:{sifre}@h/x",
             "ftp://anonymous:@ftp.ornek.bel.tr/",
             "https://pypi.org/simple",
-            "http://localhost:8080/wms?SERVICE=WMS",
+            "http://localhost:8080/ara?SORGU=KAPI",
             "kentos://ayar:deger@yer",
         ] {
             assert!(found(text).is_empty(), "{text}");

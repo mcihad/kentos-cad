@@ -8,7 +8,7 @@
 //!   boxes, then the lines and areas left by the nearest of any class (a circle read back as a line).
 //! - **Numeric:** each vertex read back measured to the original's geometry exactly (points, lines, arcs of
 //!   polylines and areas, circles, arcs; an ellipse, a spline or a NURBS by its outline of 1024 pieces), the heights
-//!   and measures vertex by vertex where the counts agree, the length's and the area's differences.
+//!   vertex by vertex where the counts agree, the length's and the area's differences.
 //! - **Semantic:** the losses of [`EXCHANGE_LOSSES`], each with its detail and the originals' ids; the blocks' and the
 //!   tables' by `exchange_parts` (docs/adr/2380).
 //!
@@ -113,31 +113,27 @@ fn curved(e: &Entity) -> bool {
     }
 }
 
-/// The vertices' heights and measures in order (a path's first part, then its holes, then its other parts).
-fn heights(e: &Entity) -> (Vec<Option<f64>>, Vec<Option<f64>>) {
+/// The vertices' heights in order (a path's first part, then its holes, then its other parts).
+fn heights(e: &Entity) -> Vec<Option<f64>> {
     match e {
-        Entity::Point(p) => (vec![p.z], vec![None]),
-        Entity::Line(l) => (vec![l.za, l.zb], vec![None, None]),
+        Entity::Point(p) => vec![p.z],
+        Entity::Line(l) => vec![l.za, l.zb],
         Entity::Polyline(p) | Entity::Polygon(p) => {
             let of =
                 |v: &Option<Vec<Option<f64>>>, n: usize| v.clone().unwrap_or_else(|| vec![None; n]);
             let mut z = of(&p.zs, p.pts.len());
-            let mut m = of(&p.ms, p.pts.len());
             for h in p.holes.iter().flatten() {
                 z.extend(of(&h.zs, h.pts.len()));
-                m.extend(vec![None; h.pts.len()]);
             }
             for q in p.parts.iter().flatten() {
                 z.extend(of(&q.zs, q.pts.len()));
-                m.extend(of(&q.ms, q.pts.len()));
                 for h in q.holes.iter().flatten() {
                     z.extend(of(&h.zs, h.pts.len()));
-                    m.extend(vec![None; h.pts.len()]);
                 }
             }
-            (z, m)
+            z
         }
-        _ => (Vec::new(), Vec::new()),
+        _ => Vec::new(),
     }
 }
 
@@ -705,25 +701,17 @@ fn compare(
                 numeric.shape_above += 1;
             }
         }
-        let ((zo, mo), (zn, mn)) = (heights(o), heights(n));
+        let (zo, zn) = (heights(o), heights(n));
         let some = |v: &[Option<f64>]| v.iter().any(Option::is_some);
         if some(&zo) && !some(&zn) {
             losses.add("zLost", "", &ouid);
         } else if !some(&zo) && some(&zn) {
             losses.add("zAdded", "", &ouid);
         }
-        if some(&mo) && !some(&mn) {
-            losses.add("mLost", "", &ouid);
-        }
         if zo.len() == zn.len() {
             for (a, b) in zo.iter().zip(&zn) {
                 if let (Some(a), Some(b)) = (a, b) {
                     bigger(&mut numeric.height, (a - b).abs());
-                }
-            }
-            for (a, b) in mo.iter().zip(&mn) {
-                if let (Some(a), Some(b)) = (a, b) {
-                    bigger(&mut numeric.measure, (a - b).abs());
                 }
             }
         }
@@ -869,12 +857,11 @@ mod tests {
             .map_or(0, |l| l.count)
     }
 
-    /// DXF has no M and no ids of its own here; the parcel's hole is a polyline of its own.
+    /// DXF has no ids of its own here; the parcel's hole is a polyline of its own.
     #[test]
-    fn a_dxf_trip_loses_measures_and_splits_the_hole() {
+    fn a_dxf_trip_loses_the_ids_and_splits_the_hole() {
         let r = checked(ExchangeFormat::Dxf);
         assert!(r.not_written.is_empty(), "{:?}", r.not_written);
-        assert_eq!(loss(&r, "mLost", None), 1);
         assert_eq!(loss(&r, "identityLost", None), 8);
         assert_eq!(loss(&r, "kindChanged", Some("polygon → polyline")), 1);
         assert_eq!(loss(&r, "extra", Some("polyline")), 1);

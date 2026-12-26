@@ -65,11 +65,11 @@ fn a_v1_file_becomes_the_reference_migration() {
     assert_eq!(without_slots(&doc.to_snapshot_v2()), without_slots(&want));
     assert_eq!(
         doc.project_id().map(|p| p.to_string()).as_deref(),
-        Some("49244190-47df-59e7-9b85-85012fa6db18")
+        Some("ae8c7bb2-54fb-5841-a5bc-25c2348a0511")
     );
     assert_eq!(
         doc.migrated_from().map(|s| s.source_sha256.as_str()),
-        Some("2e1bbb0bfea75f4793f98d97d4bf259923269678c5b66f473e611c0e797a6c20")
+        Some("01932451faae8ffb23f0ebea6c4f18dadfa13316cd21632d8997d742cc230fa8")
     );
 }
 

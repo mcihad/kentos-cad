@@ -72,7 +72,6 @@ fn recognizable(e: &Entity) -> bool {
         Entity::Polyline(p)
             if p.pts.len() <= repeats::PATH_VERTEX_LIMIT
                 && p.zs.as_ref().is_none_or(|v| v.iter().all(Option::is_none))
-                && p.ms.as_ref().is_none_or(|v| v.iter().all(Option::is_none))
                 && p.space_separator.is_none()
                 && p.parts.as_ref().is_none_or(|v| v.is_empty())
                 && p.holes.as_ref().is_none_or(|v| v.is_empty()) =>
@@ -93,9 +92,6 @@ fn unsupported_reason(e: &Entity) -> &'static str {
         }
         Entity::Polyline(p) if p.zs.as_ref().is_some_and(|v| v.iter().any(Option::is_some)) => {
             "Kaynak çoklu çizgi yükseklik (Z) verisi içeriyor. Bu arama 2B çizgiler içindir; Z verisi atlanmadı. Yalnız 2B nesneleri kaynak seçin."
-        }
-        Entity::Polyline(p) if p.ms.as_ref().is_some_and(|v| v.iter().any(Option::is_some)) => {
-            "Kaynak çoklu çizgi güzergâh ölçüsü (M) içeriyor. Bu veri sıradan 2B geometri sayılmadı. M verisi olmayan bir bileşeni kaynak seçin."
         }
         Entity::Polyline(p) if p.space_separator.is_some() => {
             "Kaynak çoklu çizgi mahal ayırıcıdır. Mahal bağlantısı yok sayılmadı. Bu arama için sıradan bir 2B bileşen seçin."

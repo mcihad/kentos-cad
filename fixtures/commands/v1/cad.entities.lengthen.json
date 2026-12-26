@@ -68,9 +68,7 @@
      "x": 10,
      "y": 0,
      "z": 3
-    },
-    "ma": 0,
-    "mb": 10
+    }
    },
    {
     "kind": "arc",
@@ -106,11 +104,6 @@
       "y": 30,
       "z": 3
      }
-    ],
-    "ms": [
-     0,
-     10,
-     20
     ],
     "widths": [
      [
@@ -328,7 +321,7 @@
  },
  "cases": [
   {
-   "name": "Fark: çizginin ucu 2 m uzar; ucun kotu ve ölçüsü (M) uç kenar boyunca sürer; adım “Uzat-kısalt”",
+   "name": "Fark: çizginin ucu 2 m uzar; ucun kotu uç kenar boyunca sürer; adım “Uzat-kısalt”",
    "steps": [
     {
      "op": "plan",
@@ -360,9 +353,7 @@
           "x": 12,
           "y": 0,
           "z": 3.4
-         },
-         "ma": 0,
-         "mb": 12
+         }
         }
        ],
        "created": [],
@@ -412,9 +403,7 @@
          "x": 12,
          "y": 0,
          "z": 3.4
-        },
-        "ma": 0,
-        "mb": 12
+        }
        }
       },
       "revision": "changed",
@@ -440,9 +429,7 @@
          "x": 10,
          "y": 0,
          "z": 3
-        },
-        "ma": 0,
-        "mb": 10
+        }
        }
       }
      }
@@ -482,9 +469,7 @@
           "x": 10,
           "y": 0,
           "z": 3
-         },
-         "ma": 3,
-         "mb": 10
+         }
         }
        ],
        "created": [],
@@ -558,9 +543,7 @@
           "x": 10,
           "y": 0,
           "z": 3
-         },
-         "ma": -5,
-         "mb": 10
+         }
         }
        ],
        "created": [],
@@ -610,9 +593,7 @@
          "x": 10,
          "y": 0,
          "z": 3
-        },
-        "ma": -5,
-        "mb": 10
+        }
        }
       },
       "revision": "changed",
@@ -959,9 +940,7 @@
           "x": 15,
           "y": 0,
           "z": 4
-         },
-         "ma": 0,
-         "mb": 15
+         }
         }
        ],
        "created": [],
@@ -1003,7 +982,7 @@
    ]
   },
   {
-   "name": "Yüzde: çoklu çizgi %40 başından kısalır; kalan köşeler kotunu ve ölçüsünü korur, yeni baş kesilen kenarınkini alır",
+   "name": "Yüzde: çoklu çizgi %40 başından kısalır; kalan köşeler kotunu korur, yeni baş kesilen kenarınkini alır",
    "steps": [
     {
      "op": "plan",
@@ -1037,10 +1016,6 @@
            "y": 30,
            "z": 3
           }
-         ],
-         "ms": [
-          12,
-          20
          ],
          "widths": [
           [
@@ -1139,7 +1114,7 @@
    ]
   },
   {
-   "name": "Toplam: çoklu çizgi 25 m'ye uzar; kenarlar genişliklerini korur, ucun kotu ve ölçüsü sürer",
+   "name": "Toplam: çoklu çizgi 25 m'ye uzar; kenarlar genişliklerini korur, ucun kotu sürer",
    "steps": [
     {
      "op": "plan",
@@ -1178,11 +1153,6 @@
            "y": 35,
            "z": 3.5
           }
-         ],
-         "ms": [
-          0,
-          10,
-          25
          ],
          "widths": [
           [
@@ -1239,7 +1209,7 @@
    ]
   },
   {
-   "name": "Toplam: çoklu çizgi 15 m'ye kısalır; yeni uç kesilen kenarın kotunu, ölçüsünü ve genişliğini uzunlukla alır",
+   "name": "Toplam: çoklu çizgi 15 m'ye kısalır; yeni uç kesilen kenarın kotunu ve genişliğini uzunlukla alır",
    "steps": [
     {
      "op": "plan",
@@ -1278,11 +1248,6 @@
            "y": 25,
            "z": 2.5
           }
-         ],
-         "ms": [
-          0,
-          10,
-          15
          ],
          "widths": [
           [
@@ -1699,9 +1664,7 @@
           "x": 14,
           "y": 0,
           "z": 3.8
-         },
-         "ma": 0,
-         "mb": 14
+         }
         }
        ],
        "created": [],
@@ -1781,9 +1744,7 @@
           "x": 6,
           "y": 0,
           "z": 2.2
-         },
-         "ma": 0,
-         "mb": 6
+         }
         }
        ],
        "created": [],

@@ -168,8 +168,6 @@ impl<'l> Emitter<'l> {
         match crate::geom::edge_on(c, u, w, t0, t1, full) {
             Some((a, end)) => {
                 self.push(Entity::Line(LineEntity {
-                    ma: None,
-                    mb: None,
                     base: b,
                     a,
                     b: end,
@@ -369,7 +367,6 @@ impl<'l> Emitter<'l> {
             }
             self.push(Entity::Polygon(PathEntity {
                 space_separator: None,
-                ms: None,
                 base: b,
                 pts,
                 bulges,
@@ -410,7 +407,6 @@ impl<'l> Emitter<'l> {
             };
             self.push(Entity::Polyline(PathEntity {
                 space_separator: None,
-                ms: None,
                 base: b,
                 pts,
                 bulges,

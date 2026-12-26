@@ -551,7 +551,7 @@ impl<'a, Message: 'a> Widget<Message, Theme, Renderer> for Grows<'a, Message> {
                 .collect()
         } else {
             // A pixel kept over: the others' heights are fractional (text), and a body over its room by a rounding
-            // shows a scrollbar for nothing (Kübaj, docs/adr/0938 §3).
+            // shows a scrollbar for nothing (docs/adr/0938 §3).
             shares_capped(&least, &most, used, room.map(|r| r - 1.0))
         };
         for (i, height) in growing.into_iter().zip(heights) {

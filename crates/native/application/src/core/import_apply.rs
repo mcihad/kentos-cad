@@ -1,6 +1,5 @@
 //! Puts what a reader produced into the drawing:
-//! the desktop's import windows (DXF, NCZ, GeoJSON, Shapefile, KML,
-//! coordinate lists, GNSS) and `file.import.dxf` ([`crate::file_import`],
+//! the desktop's import windows (DXF, DWG, NCZ) and `file.import.dxf` ([`crate::file_import`],
 //! docs/adr/0257 §3) write through here, so a window and a script take a
 //! file in alike. The targets are checked first, so nothing changes when one
 //! is missing or locked; then the new layers are made and every object goes
@@ -649,24 +648,6 @@ pub fn apply_styled_import(
     apply_inner(doc, entities, None, blocks, styles, plan)
 }
 
-/// As [`apply_import`], each object with the lasting id given (a GeoPackage's rows): refused when an
-/// id is an object of the drawing already.
-pub fn apply_import_with_uids(
-    doc: &mut Document,
-    objects: Vec<(Uuid, Entity)>,
-    plan: &ImportPlan,
-) -> Result<Applied, String> {
-    let (uids, entities): (Vec<Uuid>, Vec<Entity>) = objects.into_iter().unzip();
-    apply_inner(
-        doc,
-        entities,
-        Some(uids),
-        Vec::new(),
-        Styles::default(),
-        plan,
-    )
-}
-
 fn apply_inner(
     doc: &mut Document,
     entities: Vec<Entity>,
@@ -1221,8 +1202,6 @@ mod tests {
 
     fn line(layer: &str) -> Entity {
         Entity::Line(LineEntity {
-            ma: None,
-            mb: None,
             base: base(layer),
             a: Vec2 { x: 0.0, y: 0.0 },
             b: Vec2 { x: 1.0, y: 1.0 },

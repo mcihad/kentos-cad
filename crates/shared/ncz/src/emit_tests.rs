@@ -24,7 +24,6 @@ fn parcel(layer: &str, x: f64, label: &str) -> Entity {
         [(0.0, 0.0), (20.0, 0.0), (20.0, 20.0), (0.0, 20.0)].map(|(a, b)| Vec2 { x: x + a, y: b });
     Entity::Polygon(PathEntity {
         space_separator: None,
-        ms: None,
         base: base(layer, Some(label)),
         pts: pts.to_vec(),
         bulges: None,

@@ -209,7 +209,6 @@ fn straight_path(e: &mut kentos_commands::Entity) {
         p.holes = None;
         p.widths = None;
         p.zs = None;
-        p.ms = None;
     }
 }
 fn curved_path(e: &mut kentos_commands::Entity) {
@@ -248,7 +247,6 @@ const FORMS: &[(&str, &str, Form)] = &[
             p.holes = None;
             p.widths = None;
             p.zs = None;
-            p.ms = None;
             p.space_separator = None;
         }
     }),

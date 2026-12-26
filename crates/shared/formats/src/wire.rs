@@ -1,4 +1,4 @@
-//! The objects' JSON as the writers take it (DXF, GeoJSON, KML, GPX): the contract's objects and block
+//! The objects' JSON as the writers take it (DXF, DWG): the contract's objects and block
 //! definitions, read by one hand-written serde visitor per object instead of the contract's derived code. The
 //! derive reads a tagged enum of flattened structs by buffering every object; this reads the same JSON field by
 //! field, straight into the objects (no tree in between, so a large export is not held twice). The points' Zs are
@@ -76,7 +76,6 @@ struct Fields {
     line_weight: Option<f64>,
     look: kentos_contracts::look::ObjectLook,
     widths: Option<Vec<[f64; 2]>>,
-    ms: Option<Vec<Option<f64>>>,
     /// Points with their Zs as the contract writes them; a kind without Zs takes their places.
     p: Option<Coord>,
     z: Option<f64>,
@@ -243,7 +242,6 @@ impl Fields {
                             let (pts, zs) =
                                 path_in(&need(q.pts, "pts")?, q.zs).map_err(E::custom)?;
                             Ok(AreaPart {
-                                ms: None,
                                 pts,
                                 bulges: q.bulges,
                                 holes: q.holes,
@@ -300,7 +298,6 @@ impl Fields {
             let (pts, zs) = path_in(&need(pts, "pts")?, zs).map_err(E::custom)?;
             Ok(PathEntity {
                 space_separator: None,
-                ms: self.ms.clone(),
                 base,
                 pts,
                 bulges,
@@ -333,15 +330,7 @@ impl Fields {
             "point" => Entity::Point(point(base, self.p, self.z, parts)?),
             "line" => {
                 let (a, b, za, zb) = ends(self.a, self.b)?;
-                Entity::Line(LineEntity {
-                    ma: None,
-                    mb: None,
-                    base,
-                    a,
-                    b,
-                    za,
-                    zb,
-                })
+                Entity::Line(LineEntity { base, a, b, za, zb })
             }
             "polyline" => Entity::Polyline(path(
                 base,
@@ -640,7 +629,6 @@ impl<'de> Deserialize<'de> for Wire {
                         "byLayer" => f.look.by_layer = map.next_value()?,
                         "wipeout" => f.look.wipeout = map.next_value()?,
                         "widths" => f.widths = map.next_value()?,
-                        "ms" => f.ms = map.next_value()?,
                         "p" => f.p = Some(map.next_value()?),
                         "z" => f.z = map.next_value()?,
                         "a" => f.a = Some(map.next_value()?),

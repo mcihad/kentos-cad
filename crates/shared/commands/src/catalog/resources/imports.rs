@@ -1,5 +1,4 @@
-//! The catalog's descriptors of data sources and what is made from them: sources, derivations, processing,
-//! imports, topology and addresses.
+//! The catalog's descriptors of the import commands.
 
 use super::*;
 use serde_json::json;

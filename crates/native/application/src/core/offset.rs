@@ -10,7 +10,7 @@
 //! (`offset_entity`, `through_distance`), as the tool always took them, and
 //! they are written through `cad.entities.edit`'s `offset` operation
 //! ([`crate::edit`]), which gives each copy its source's layer, colour, line
-//! weight, elevations and measures. The plan and the write are that one
+//! weight and elevations. The plan and the write are that one
 //! computation over the same document.
 //!
 //! The checks, in order (the first that fails answers):

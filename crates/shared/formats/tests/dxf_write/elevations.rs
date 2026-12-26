@@ -170,8 +170,6 @@ fn a_path_with_arcs_keeps_them_and_holds_one_elevation_at_most() {
 fn what_cannot_be_written_is_left_out_and_said() {
     let bad = |za: f64| {
         Entity::Line(LineEntity {
-            ma: None,
-            mb: None,
             base: base("parsel"),
             a: tm(0.0, 0.0),
             b: tm(1.0, 1.0),
@@ -181,7 +179,6 @@ fn what_cannot_be_written_is_left_out_and_said() {
     };
     let path = Entity::Polyline(PathEntity {
         space_separator: None,
-        ms: None,
         base: base("yol"),
         pts: vec![tm(0.0, 0.0), tm(1.0, 0.0)],
         bulges: None,
@@ -206,7 +203,6 @@ fn what_cannot_be_written_is_left_out_and_said() {
     // A list of elevations that does not match the vertices is flat: nothing to write it from.
     let short = Entity::Polyline(PathEntity {
         space_separator: None,
-        ms: None,
         base: base("yol"),
         pts: vec![tm(0.0, 0.0), tm(1.0, 0.0), tm(2.0, 0.0)],
         bulges: None,
@@ -240,7 +236,6 @@ fn a_multi_part_area_is_one_closed_polyline_a_part() {
     };
     let area = Entity::Polygon(PathEntity {
         space_separator: None,
-        ms: None,
         base: with("parsel", |b| {
             b.attrs.insert("Ada".into(), "101".into());
             b.label = Some("101/5".into());
@@ -250,7 +245,6 @@ fn a_multi_part_area_is_one_closed_polyline_a_part() {
         holes: None,
         zs: None,
         parts: Some(vec![kentos_contracts::AreaPart {
-            ms: None,
             pts: ring(20.0),
             bulges: None,
             holes: Some(vec![hole.clone()]),

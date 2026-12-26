@@ -903,7 +903,7 @@ pub const MAX_ORDER: u64 = i32::MAX as u64;
 
 /// The document schemas that brought a field this codec reads, oldest first. A file may be written in any schema from
 /// the first to the last ([`schema_is_read`]): a number between two of these brings nothing of its own.
-pub const SCHEMAS: [u32; 167] = [
+pub const SCHEMAS: [u32; 166] = [
     kentos_contracts::DOCUMENT_VERSION_2,
     SCHEMA_WITH_LINE_WEIGHTS,
     SCHEMA_WITH_ELEVATIONS,
@@ -927,7 +927,6 @@ pub const SCHEMAS: [u32; 167] = [
     SCHEMA_WITH_LAYER_FIELDS,
     SCHEMA_WITH_ANNOTATION,
     SCHEMA_WITH_VARIABLES,
-    SCHEMA_WITH_MEASURES,
     SCHEMA_WITH_ATTACHMENTS,
     SCHEMA_WITH_DIMENSION_REFS,
     SCHEMA_WITH_SHEETS,

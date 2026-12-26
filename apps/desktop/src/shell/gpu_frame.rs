@@ -16,10 +16,6 @@ use kentos_render_wgpu::{Camera, Rgba8};
 /// over the picture in the stack's order (the drawing's own labels and the screen's marks are the labels' `Spots`').
 #[derive(Clone, Debug, Default)]
 pub struct GpuLayers {
-    pub terrain: crate::glyph_layer::GlyphSlot,
-    pub alignment: crate::glyph_layer::GlyphSlot,
-    pub approved: crate::glyph_layer::GlyphSlot,
-    pub services: crate::glyph_layer::GlyphSlot,
     pub selection: crate::glyph_layer::GlyphSlot,
     pub edits: crate::glyph_layer::GlyphSlot,
 }
@@ -277,8 +273,8 @@ fn inside(ring: &[[f64; 2]], p: [f64; 2]) -> bool {
 }
 
 /// A path's rings as polygons, each an outer ring and its holes, as a nonzero fill reads them: rings turning as the
-/// largest one does are outer, the others holes of the smallest outer ring they lie in (a letter's counters, a terrain's
-/// gaps; a letter's separate parts are separate outers).
+/// largest one does are outer, the others holes of the smallest outer ring they lie in (a letter's counters;
+/// a letter's separate parts are separate outers).
 fn polygons(rings: Vec<Vec<[f64; 2]>>) -> Vec<Vec<Vec<[f64; 2]>>> {
     let Some(largest) = rings
         .iter()

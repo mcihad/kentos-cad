@@ -16,7 +16,6 @@ fn a_multi_part_area_counts_every_part() {
     };
     let at = |x: f64, y: f64| Wire { x: E + x, y: N + y };
     p.parts = Some(vec![kentos_commands::AreaPart {
-        ms: None,
         pts: vec![at(30.0, 0.0), at(40.0, 0.0), at(40.0, 10.0), at(30.0, 10.0)],
         bulges: None,
         holes: Some(vec![kentos_commands::RingGeometry {
@@ -48,14 +47,12 @@ fn multi_part_lines_and_points_count_every_part() {
     };
     let road = Entity::Polyline(kentos_commands::PathEntity {
         space_separator: None,
-        ms: None,
         base: line.base.clone(),
         pts: vec![at(-24.0, -12.0), at(-8.0, -12.0)],
         bulges: None,
         holes: None,
         zs: None,
         parts: Some(vec![kentos_commands::AreaPart {
-            ms: None,
             pts: vec![at(0.0, -20.0), at(0.0, -10.0), at(5.0, -10.0)],
             bulges: None,
             holes: None,
@@ -946,8 +943,6 @@ fn several_objects_share_their_attributes_and_take_one_value() {
             },
             za: None,
             zb: None,
-            ma: None,
-            mb: None,
         })
     };
     let first = add(
@@ -1045,8 +1040,6 @@ fn several_architectural_objects_take_one_level() {
             },
             za: None,
             zb: None,
-            ma: None,
-            mb: None,
         }),
     );
     select(&mut app, &[w, c, line]);
@@ -1078,8 +1071,6 @@ fn a_hundred_thousand_objects_build_the_panel_quickly() {
                 },
                 za: None,
                 zb: None,
-                ma: None,
-                mb: None,
             }),
         ));
     }

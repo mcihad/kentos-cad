@@ -281,7 +281,6 @@ fn path_entity(
         bulges: None,
         holes,
         zs: None,
-        ms: None,
         parts: None,
         closed: !area,
         widths: None,

@@ -36,7 +36,7 @@ pub const JOIN_TOLERANCE: f64 = 0.001;
 /// pieces, the first in its place keeping its id, the others new objects
 /// from it. Every piece keeps what the object carried (docs/adr/0296): its
 /// layer, colour, line weight, line type, transparency, symbol, attributes,
-/// label and attachments; its elevations, measures and widths go with the
+/// label and attachments; its elevations and widths go with the
 /// vertices where they lie. An associative dimension's point on the object
 /// follows the piece it lies on, or breaks (`vertex_gone`) when it lay in
 /// the part taken away. Lines, polylines, areas, arcs, circles, ellipses,
@@ -81,7 +81,7 @@ pub struct EntitiesBreak {
 /// Join (docs/adr/0296): a chain of lines on one straight line
 /// is that line; a chain of arcs of one circle is one arc, or the circle
 /// when it closes; any other chain a polyline. The joined object keeps all
-/// its first object carried; the others' elevations, measures and widths go
+/// its first object carried; the others' elevations and widths go
 /// with their vertices, their attributes and label do not: a key whose value
 /// differs is said (`data_conflict`). An object of `uids` that joins nothing
 /// is said with why (`not_joined`). An associative dimension's point on a
@@ -134,7 +134,7 @@ pub struct EntitiesJoin {
 /// step “Yönü çevir”. Lines swap their ends; polylines, areas (and their
 /// holes), closed polylines, fit-point curves and NURBS curves run
 /// backwards, their arcs turning the other way. Every object keeps its id
-/// and all it carries; its elevations, measures and widths go with their
+/// and all it carries; its elevations and widths go with their
 /// vertices, so they run backwards too; an associative dimension's point
 /// keeps its place on it (docs/adr/0296). Arcs, circles and ellipses always
 /// run counter-clockwise: they, and kinds with no direction, are left out

@@ -61,8 +61,6 @@ fn triangle() -> Vec<Vec2> {
 
 fn line(id: u32, za: Option<f64>, zb: Option<f64>) -> Entity {
     Entity::Line(LineEntity {
-        ma: None,
-        mb: None,
         base: base(id),
         a: v(1.0, 2.0),
         b: v(3.0, 4.0),
@@ -74,7 +72,6 @@ fn line(id: u32, za: Option<f64>, zb: Option<f64>) -> Entity {
 fn path(id: u32, polygon: bool, zs: Option<Vec<Option<f64>>>) -> Entity {
     let p = PathEntity {
         space_separator: None,
-        ms: None,
         base: base(id),
         pts: triangle(),
         bulges: None,

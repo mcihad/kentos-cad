@@ -61,7 +61,6 @@ pub fn for_export(
                     holes: None,
                     // In the hatch's plane (docs/adr/9407 decision 18), as its tiles.
                     zs: h.z.map(|z| vec![Some(z); ring.len()]),
-                    ms: None,
                     parts: None,
                     closed: true,
                     widths: None,
@@ -272,7 +271,6 @@ fn tile_block(
                     bulges: None,
                     holes: None,
                     zs: None,
-                    ms: None,
                     parts: None,
                     closed: *closed,
                     widths: None,

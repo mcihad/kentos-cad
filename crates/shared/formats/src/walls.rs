@@ -357,7 +357,6 @@ fn plain_of(base: &EntityBase, pieces: Vec<kentos_geometry_core::block::Piece>) 
                 bulges,
                 holes: None,
                 zs: None,
-                ms: None,
                 parts: None,
                 closed,
                 widths: None,
@@ -368,8 +367,6 @@ fn plain_of(base: &EntityBase, pieces: Vec<kentos_geometry_core::block::Piece>) 
                 b: Vec2 { x: end.x, y: end.y },
                 za: None,
                 zb: None,
-                ma: None,
-                mb: None,
             }),
             Shape::Hatch {
                 ring,

@@ -13,10 +13,10 @@ an elliptical arc's lengths with mpmath at 40 digits:
   nearest point of the path.
 - Lengthening continues the end edge: a line along itself, an arc (and a polyline's arc edge, its bulge tan(θ/4) the
   new θ) on its circle, an elliptical arc on its ellipse (the parameter whose length along it is the new one). A
-  polyline's edges keep their widths; the moving end's elevation and measure run on along the end edge by length,
+  polyline's edges keep their widths; the moving end's elevation runs on along the end edge by length,
   from its two ends'.
 - Shortening cuts the path at the new length from the fixed end: the vertices kept keep theirs, the new end takes the
-  cut edge's elevation, measure and width by length.
+  cut edge's elevation and width by length.
 - Refusals in order: invalid_uid, not_finite, invalid_change (Fark or Toplam with neither or both of length and
   angle), entity_not_found, layer_locked, not_lengthenable (a closed polyline, an area, a circle, a whole ellipse, a
   point), multi_part, not_lengthenable again for an object with no length (a line whose ends meet), angle_needs_arc,
@@ -65,9 +65,9 @@ def base(i, layer="cizim"):
 
 
 ENTITIES = [
-    {"kind": "line", **base(1), "a": p(0, 0), "b": p(10, 0), "za": 1, "zb": 3, "ma": 0, "mb": 10},
+    {"kind": "line", **base(1), "a": p(0, 0), "b": p(10, 0), "za": 1, "zb": 3},
     {"kind": "arc", **base(2), "c": p(30, 0), "r": 5, "a0": 0, "a1": math.pi / 2},
-    {"kind": "polyline", **base(3), "pts": [p(0, 20), p(10, 20), p(10, 30)], "zs": [1, 2, 3], "ms": [0, 10, 20],
+    {"kind": "polyline", **base(3), "pts": [p(0, 20), p(10, 20), p(10, 30)], "zs": [1, 2, 3],
      "widths": [[0.2, 0.4], [0.4, 0.6], [0, 0]]},
     {"kind": "polyline", **base(4), "pts": [p(20, 20), p(30, 20), p(40, 20)], "bulges": [0, B90, 0]},
     {"kind": "ellipse", **base(5), "c": p(60, 0), "major": p(6, 0), "ratio": 0.5, "t0": 0, "t1": math.pi / 2},
@@ -170,7 +170,7 @@ def lengthened(e, at_end, new):
         f = new / old
         end = (fixed[0] + (moving[0] - fixed[0]) * f, fixed[1] + (moving[1] - fixed[1]) * f)
         e["b" if at_end else "a"] = p(*end)
-        for zf, zm in (("za", "zb"), ("ma", "mb")) if at_end else (("zb", "za"), ("mb", "ma")):
+        for zf, zm in ((("za", "zb"),) if at_end else (("zb", "za"),)):
             if zf in e and zm in e:
                 e[zm] = num(e[zf] + (e[zm] - e[zf]) * f)
         return e
@@ -214,13 +214,12 @@ def lengthened(e, at_end, new):
         if any(bulges):
             e["bulges"] = bulges
         mi, fi = (n - 1, n - 2) if at_end else (0, 1)
-        for key in ("zs", "ms"):
-            if key in e:
-                vals = e[key]
-                vals[mi] = num(vals[fi] + (vals[mi] - vals[fi]) * (new_edge / old_edge))
+        if "zs" in e:
+            vals = e["zs"]
+            vals[mi] = num(vals[fi] + (vals[mi] - vals[fi]) * (new_edge / old_edge))
         return e
     # Shortening a straight polyline: cut the path `s` from its start (the new length at the end, the rest at the
-    # start), keep the head or the tail; the cut edge's elevation, measure and width at the cut by length.
+    # start), keep the head or the tail; the cut edge's elevation and width at the cut by length.
     s = new if at_end else old - new
     run = 0.0
     for i in range(n - 1):
@@ -232,16 +231,15 @@ def lengthened(e, at_end, new):
     else:
         raise AssertionError("the cut is on the path")
     cut = (pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t)
-    out = {k2: v for k2, v in e.items() if k2 not in ("pts", "zs", "ms", "widths", "bulges")}
+    out = {k2: v for k2, v in e.items() if k2 not in ("pts", "zs", "widths", "bulges")}
     if at_end:
         out["pts"] = [p(*v) for v in pts[:i + 1]] + [p(*cut)]
     else:
         out["pts"] = [p(*cut)] + [p(*v) for v in pts[i + 1:]]
-    for key in ("zs", "ms"):
-        if key in e:
-            vals = e[key]
-            at_cut = num(vals[i] + (vals[i + 1] - vals[i]) * t)
-            out[key] = [num(v) for v in vals[:i + 1]] + [at_cut] if at_end else [at_cut] + [num(v) for v in vals[i + 1:]]
+    if "zs" in e:
+        vals = e["zs"]
+        at_cut = num(vals[i] + (vals[i + 1] - vals[i]) * t)
+        out["zs"] = [num(v) for v in vals[:i + 1]] + [at_cut] if at_end else [at_cut] + [num(v) for v in vals[i + 1:]]
     if "widths" in e:
         w = e["widths"]
         w0, w1 = w[i]
@@ -318,10 +316,10 @@ def cases():
     L1, L3 = length_of(BY_ID[1]), length_of(BY_ID[3])
     arc, ell = BY_ID[2], BY_ID[5]
     out = [
-        case("Fark: çizginin ucu 2 m uzar; ucun kotu ve ölçüsü (M) uç kenar boyunca sürer; adım “Uzat-kısalt”",
+        case("Fark: çizginin ucu 2 m uzar; ucun kotu uç kenar boyunca sürer; adım “Uzat-kısalt”",
              1, "end", {"kind": "delta", "length": 2}, lengthened(BY_ID[1], True, L1 + 2), exact=True, undo=True),
         case("Fark eksi: çizginin başı 3 m kısalır; kalan uçların kotu yerinden", 1, "start", {"kind": "delta", "length": -3},
-             {**BY_ID[1], "a": p(3, 0), "za": 1.6, "ma": 3}),
+             {**BY_ID[1], "a": p(3, 0), "za": 1.6}),
         case("Fark: çizginin başı 5 m uzar; başın kotu geriye sürer", 1, "start", {"kind": "delta", "length": 5},
              lengthened(BY_ID[1], False, L1 + 5), exact=True),
         case("Fark: yay ucundan kendi çemberinde uzar", 2, "end", {"kind": "delta", "length": 2.5},
@@ -335,13 +333,13 @@ def cases():
         refused("Açı yalnız yayda: çizgiye açı angle_needs_arc", inp(1, "end", {"kind": "delta", "angle": 0.5}), "angle_needs_arc",
                 ANGLE, "change.angle"),
         case("Yüzde: çizgi %150", 1, "end", {"kind": "percent", "percent": 150}, lengthened(BY_ID[1], True, L1 * 1.5)),
-        case("Yüzde: çoklu çizgi %40 başından kısalır; kalan köşeler kotunu ve ölçüsünü korur, yeni baş kesilen kenarınkini alır",
+        case("Yüzde: çoklu çizgi %40 başından kısalır; kalan köşeler kotunu korur, yeni baş kesilen kenarınkini alır",
              3, "start", {"kind": "percent", "percent": 40}, lengthened(BY_ID[3], False, L3 * 0.4)),
         refused("Yüzde sıfır: yeni uzunluk sıfırdan büyük değil", inp(1, "end", {"kind": "percent", "percent": 0}), "invalid_length",
                 INVALID_LENGTH, "change"),
-        case("Toplam: çoklu çizgi 25 m'ye uzar; kenarlar genişliklerini korur, ucun kotu ve ölçüsü sürer", 3, "end",
+        case("Toplam: çoklu çizgi 25 m'ye uzar; kenarlar genişliklerini korur, ucun kotu sürer", 3, "end",
              {"kind": "total", "length": 25}, lengthened(BY_ID[3], True, 25)),
-        case("Toplam: çoklu çizgi 15 m'ye kısalır; yeni uç kesilen kenarın kotunu, ölçüsünü ve genişliğini uzunlukla alır", 3, "end",
+        case("Toplam: çoklu çizgi 15 m'ye kısalır; yeni uç kesilen kenarın kotunu ve genişliğini uzunlukla alır", 3, "end",
              {"kind": "total", "length": 15}, lengthened(BY_ID[3], True, 15)),
         case("Fark: çoklu çizginin yaylı uç kenarı kendi çemberinde uzar, bükümü yeni açısının", 4, "end",
              {"kind": "delta", "length": 3}, lengthened(BY_ID[4], True, length_of(BY_ID[4]) + 3)),

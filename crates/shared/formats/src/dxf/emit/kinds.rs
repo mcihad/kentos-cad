@@ -61,8 +61,6 @@ impl<'l> Emitter<'l> {
                 };
                 let (a, bb) = (xy(ctx.full.point(*a)), xy(ctx.full.point(*bb)));
                 self.push(Entity::Line(LineEntity {
-                    ma: None,
-                    mb: None,
                     base: b(),
                     a,
                     b: bb,
@@ -306,7 +304,6 @@ impl<'l> Emitter<'l> {
                 let zs = Self::heights(Map3::IDENTITY, e, ring.iter().copied(), false);
                 self.push(Entity::Polygon(PathEntity {
                     space_separator: None,
-                    ms: None,
                     base: b(),
                     pts: ring.into_iter().map(xy).collect(),
                     bulges: None,
@@ -582,7 +579,6 @@ impl<'l> Emitter<'l> {
                 let zs = Self::heights(Map3::IDENTITY, e, ring.iter().copied(), false);
                 self.push(Entity::Polyline(PathEntity {
                     space_separator: None,
-                    ms: None,
                     base: b(),
                     pts: ring.into_iter().map(xy).collect(),
                     bulges: None,

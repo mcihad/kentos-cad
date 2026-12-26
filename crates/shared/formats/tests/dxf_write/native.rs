@@ -250,7 +250,6 @@ fn mask(pts: Vec<Vec2>, bulges: Option<Vec<f64>>, frame: bool) -> Entity {
     base.look.wipeout = Some(Wipeout { frame });
     Entity::Polygon(PathEntity {
         space_separator: None,
-        ms: None,
         base,
         pts,
         bulges,
@@ -309,8 +308,6 @@ fn a_mask_is_a_wipeout() {
 fn clipped(inverted: bool) -> (DxfWriteInput, Vec<Vec2>) {
     let line = |a: Vec2, b: Vec2| {
         Entity::Line(LineEntity {
-            ma: None,
-            mb: None,
             base: base(""),
             a,
             b,
@@ -611,8 +608,6 @@ fn a_masked_text_is_an_mtext_with_a_background() {
 #[test]
 fn a_web_address_is_the_format_s_hyperlink() {
     let mut e = Entity::Line(LineEntity {
-        ma: None,
-        mb: None,
         base: base("yapi"),
         a: v(E0, N0),
         b: v(E0 + 1.0, N0),

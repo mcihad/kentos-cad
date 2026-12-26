@@ -476,7 +476,7 @@ mod tests {
     }
 
     /// The showcase's `ayarlar` as it writes itself (apps/ui-showcase/src/settings.rs).
-    const SHOWCASE: &str = "# KentOS CAD ayarları\ntema = aydinlik\nvurgu = turuncu\nharita-zemini = siyah\n\
+    const SHOWCASE: &str = "# KentOS CAD ayarları\ntema = aydinlik\nvurgu = turuncu\n\
         yazi-ailesi = inter\nes-aralikli = ibm-plex-mono\nyazi-boyutu = 14\n\
         yuva = sol 260: ; sag 360: katmanlar* @0.45 / ozellikler* @0.55; alt 252: tablo* gorevler @1.00\n";
 

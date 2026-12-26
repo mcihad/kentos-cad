@@ -15,6 +15,38 @@ DWG ve DXF yazar; KentOS'un kaydettiği dosya birebir geri açılır ([9501, 950
 - [ ] `DWG-07` Kabul: gerçek ofis çizimleri başka CAD programlarında açılıp gözle ve ölçüyle denetlenir. Yalnız kendi
   okuyucumuzla gidiş dönüş kanıt sayılmaz.
 
+### 1.1 Alışılmış CAD kullanımı (öncelik, 26 Aralık 2026)
+
+Hedef: DWG ile çalışan standart CAD programından gelen kullanıcı yabancılık çekmeden çizer; davranış, sıra, ad, tuş ve
+görünüm bildiği gibidir ([9504](docs/adr/arayuz.md)). Kabul: ezbere bilinen komut dizileri (çiz, ötele, buda, yuvarla,
+taşı, ölçülendir, yazdır) gerçek pencerede yardım açmadan, tek düzeltme yapmadan biter.
+
+- [ ] `UX-01` Seçim: tık ekler, Shift+tık çıkarır; boş yere tık iki tıklı kutu, sürükleme serbest seçim; seçim sorusunda
+  W, C, F, WP, CP, L, P, ALL, R, A, U yazılır; Sil önce toplar, Enter siler.
+- [ ] `UX-02` Tutamaç: Enter ve Boşluk esnet, taşı, döndür, ölçekle, aynala arasında gezer; C kopyalar.
+- [ ] `UX-03` Koordinat: ikinci nokta imleç girişi açıkken görelidir, `#` mutlak; `.5` ve tek başına `@` okunur.
+- [ ] `UX-04` Komut sürerken yazılan kenet (END, MID, CEN…), FROM, TK, M2P; başında `'` olan komut araya girer, başka
+  komut kendiliğinden başlamaz.
+- [ ] `UX-05` Komutların soru sırası, seçenek harfleri ve `<varsayılan>` gösterimi (ötele, yuvarla, pah, taşı, aynala,
+  çokgen, metin, esnet, yakınlaştır).
+- [ ] `UX-06` Katmanlar: boş katman ve güncel katman dosyada kalır; `0` hep vardır; Varsayılan kalınlık, renk numarası,
+  açıklama, saydamlık, pencerede dondurma; katman değişikliği geri alınır; kilitli katman soluk; palet sıralanan tablo.
+- [ ] `UX-07` Şeritteki katman, renk, çizgi tipi ve kalınlık listeleri seçiliye uygulanır, seçim yokken günceli kurar.
+- [ ] `UX-08` Ekran: çizim sekmeleri hep görünür ve sağ tık menülüdür; sekmedeki × paftayı silmez; durum çubuğu alışılmış
+  sıradadır (▾ ve ☰ ile); Özellikler paletinin adı ve yeri; görünüm denetimi ve gezinme çubuğu; sağ tık menüleri.
+- [ ] `UX-09` Eksik komutlar: yazdır, grup, hızlı seç, metin düzenle (çift tık), OOPS, nesne gizle, benzerini ekle, yazılan
+  ayar adları (LTSCALE, OSMODE, FILLETRAD…).
+- [ ] `UX-10` Özellikler paleti: bölümler ve satırların sırası ve adı (Genel, Geometri, Metin, Çeşitli), tür listesi, nesne
+  seç ve hızlı seç düğmeleri, seçim yokken güncel değerler, karışık seçimde `*DEĞİŞİK*`.
+- [ ] `UX-11` Blok öznitelikleri: ATTDEF, ATTEDIT, EATTEDIT, BATTMAN, ATTSYNC, ATTDISP, ATTREQ adları ve soruları; görünmez,
+  sabit, doğrulanan, önceden dolu kipleri; çift tıkla düzenleme.
+- [ ] `UX-12` Kısayollar ve takma adlar: standart tuş ve takma ad listesinin tamamı tek tek denetlenir; karşılığı olmayan
+  yazılır, başka işe giden kalmaz.
+- [ ] `UX-13` Şerit sekmeleri: her sekmenin grupları, düğmelerin sırası ve açılır listeleri standart yerleşimle tek tek
+  karşılaştırılır; bağlamsal sekmeler (Tarama, Metin, Dizi, Blok) tamamlanır.
+
+Görünüm (renk, simge, yazı) sahibince beğenildi: bu işlerde değiştirilmez.
+
 ## 2. Dağıtım
 
 - [ ] `NCZ-01` **Dağıtım kapısı.** `kentos-ncz` GPL-2.0-or-later bir kaynaktan türetildi. Yazarı KentOS'a izin veren bir

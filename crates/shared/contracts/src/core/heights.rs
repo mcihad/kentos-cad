@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum HeightKind {
-    /// Heights above the horizontal datum's ellipsoid (a GNSS receiver's).
+    /// Heights above the horizontal datum's ellipsoid.
     Ellipsoidal,
     /// Heights above a geoid or a mean sea level (levelling's).
     Orthometric,

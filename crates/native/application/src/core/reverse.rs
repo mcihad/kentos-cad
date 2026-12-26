@@ -6,7 +6,7 @@
 //!
 //! The reversed shape is the shared core's (`ops::reshape::reverse`), written
 //! through `cad.entities.edit`'s `reverse` operation ([`crate::edit`]): each
-//! object keeps its id and all it carries, its elevations, measures and
+//! object keeps its id and all it carries, its elevations and
 //! widths go with their vertices (so they run backwards too), and an
 //! associative dimension's point keeps its place on it
 //! (`Document::relocate_ties`).

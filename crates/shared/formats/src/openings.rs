@@ -137,8 +137,6 @@ pub fn plain_pieces(base: &EntityBase, o: &OpeningFields, view: View) -> Vec<Ent
                     b: back(end),
                     za: None,
                     zb: None,
-                    ma: None,
-                    mb: None,
                 }),
                 Shape::Arc { c, r, a0, a1, z: _ } => Entity::Arc(ArcEntity {
                     base: b,
@@ -160,7 +158,6 @@ pub fn plain_pieces(base: &EntityBase, o: &OpeningFields, view: View) -> Vec<Ent
                     bulges,
                     holes: None,
                     zs: None,
-                    ms: None,
                     parts: None,
                     closed,
                     widths: None,

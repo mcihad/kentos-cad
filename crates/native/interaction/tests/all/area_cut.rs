@@ -123,7 +123,6 @@ fn an_area_with_a_hole_is_left_to_alan_bol() {
     };
     let path = kentos_commands::PathEntity {
         space_separator: None,
-        ms: None,
         base: crate::common::base("cizim"),
         pts: [[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]]
             .into_iter()

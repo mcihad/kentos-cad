@@ -111,17 +111,6 @@ pub fn defining_bounds(e: &Entity) -> Option<Bounds> {
     b
 }
 
-/// Whether an object has a measure (M): an end of a line, a
-/// vertex of a polyline or of its part.
-pub fn has_measure(e: &Entity) -> bool {
-    let some = |ms: &Option<Vec<Option<f64>>>| ms.iter().flatten().any(Option::is_some);
-    match e {
-        Entity::Line(l) => l.ma.is_some() || l.mb.is_some(),
-        Entity::Polyline(p) => some(&p.ms) || p.parts.iter().flatten().any(|q| some(&q.ms)),
-        _ => false,
-    }
-}
-
 fn union<'a>(it: impl Iterator<Item = &'a Bounds>) -> Option<Bounds> {
     it.fold(None::<Bounds>, |acc, b| {
         Some(match acc {
@@ -345,14 +334,6 @@ fn summarise_with(result: &mut ImportResult, replace_bounds: bool) {
         result.report.source.push(SourceFact {
             label: "Kotlu nesne".into(),
             value: elevated.to_string(),
-        });
-    }
-    // A route's measures: how many objects brought theirs.
-    let measured = result.entities.iter().filter(|e| has_measure(e)).count();
-    if measured > 0 {
-        result.report.source.push(SourceFact {
-            label: "Ölçülü nesne".into(),
-            value: measured.to_string(),
         });
     }
 }

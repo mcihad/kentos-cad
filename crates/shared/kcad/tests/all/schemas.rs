@@ -1,6 +1,6 @@
 //! The rule every schema change keeps (docs/adr/0265, docs/specs/kcad-v2.md §3.1):
-//! each schema the codec reads has a sample written in it that every reader opens, and each schema after the
-//! first has a sample of its newest feature in the schema before, which the readers refuse; the version past the
+//! each schema the codec reads has a sample written in it that every reader opens, and each schema after
+//! another one read has a sample of its newest feature in the schema before, which the readers refuse; the version past the
 //! newest is refused as `schema_version`. A schema added without both fails here.
 
 use std::collections::BTreeSet;
@@ -58,7 +58,8 @@ fn every_schema_has_a_sample_and_the_one_before_refuses_its_feature() {
             written.contains(&s) || s == kentos_kcad::SCHEMA_WITH_MODULE_VERSIONS,
             "schema {s} has no sample written in it"
         );
-        if s != SCHEMAS[0] {
+        // A schema after one that is read no more has no sample there: its file would be refused by its version alone.
+        if s != SCHEMAS[0] && SCHEMAS.contains(&(s - 1)) {
             assert!(
                 refused.contains(&(s - 1)),
                 "schema {s}'s feature has no sample refused in schema {}",

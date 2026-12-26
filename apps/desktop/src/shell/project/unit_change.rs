@@ -206,7 +206,6 @@ mod tests {
                         attachments: Vec::new(),
                     },
                     pts: vec![p(0.0, 0.0), p(4.0, 0.0), p(4.0, 3.0), p(0.0, 3.0)],
-                    ms: None,
                     bulges: None,
                     holes: None,
                     zs: None,

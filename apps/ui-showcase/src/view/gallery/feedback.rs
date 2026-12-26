@@ -56,8 +56,8 @@ impl Showcase {
 
         let tasks = TaskList::new()
             .push(
-                Task::new("GeoJSON olarak dışa aktar")
-                    .detail("Türkiye.geojson: 38 / 60 öğe")
+                Task::new("DXF olarak dışa aktar")
+                    .detail("Zemin kat.dxf: 38 / 60 öğe")
                     .running(Some(0.63))
                     .on_cancel(pressed("İptal et")),
             )
@@ -131,8 +131,8 @@ impl Showcase {
                     .style(style::container::bordered),
                 Some(
                     "TaskList::new()\n    \
-                 .push(Task::new(\"GeoJSON olarak dışa aktar\")\n        \
-                 .detail(\"Türkiye.geojson: 38 / 60 öğe\")\n        \
+                 .push(Task::new(\"DXF olarak dışa aktar\")\n        \
+                 .detail(\"Zemin kat.dxf: 38 / 60 öğe\")\n        \
                  .running(Some(0.63))\n        \
                  .on_cancel(Message::Cancel(id)))\n    \
                  .push(Task::new(\"DXF olarak dışa aktar\").state(State::Failed).on_retry(Message::Retry(id)))",

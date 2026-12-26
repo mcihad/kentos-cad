@@ -4,8 +4,8 @@
 //! own vertices, and float32 corners that should meet may part by a hair, docs/adr/8171 §2.3), each edge with the
 //! normals of the faces on it. An edge is drawn when one face has it (an open body's rim), when more
 //! than two do (where a body's parts meet), or when its two faces turn by at least the crease angle; a face split in
-//! triangles, or a corridor's strips on a gentle curve, stay one surface. Two bodies are never joined: a wall's end
-//! against another wall keeps both outlines. A smooth body (the terrain: its vertices carry normals) has none.
+//! triangles, or a curved wall's strips on a gentle arc, stay one surface. Two bodies are never joined: a wall's end
+//! against another wall keeps both outlines. A smooth body (the ground: its vertices carry normals) has none.
 
 use std::collections::HashMap;
 

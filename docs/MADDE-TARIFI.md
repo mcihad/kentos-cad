@@ -132,7 +132,7 @@ Python) yazılır, şema sabiti yerine uzantının adıyla.
 - **Girdi ve çıktı:** JSON çağrıları (`ops::<konu>::calls`), sıcak yolda tipli tamponlar. Geometri deposunda
   (`store/`) olan şekiller oradan okunur.
 - **Bağımsız başvuru:** `scripts/fixtures/<konu>_cases.py`. KentOS kodu kullanmadan ADR'den yazılır. mpmath (50 basamak), kesirler,
-  shapely, ezdxf ya da pyproj gibi kütüphaneler kullanılabilir.
+  shapely ya da ezdxf gibi kütüphaneler kullanılabilir.
   - Çıktısı `fixtures/<konu>/v1/cases.json` dosyasıdır.
   - `--check` bayrağı dosyanın betiğin yazdığıyla aynı olduğunu denetler.
   - Kural: betik beklentiyi KentOS'tan almaz. Fixture değişirse farkı oku.

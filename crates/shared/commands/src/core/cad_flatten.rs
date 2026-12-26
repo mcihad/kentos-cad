@@ -1,7 +1,6 @@
-//! 2B düzleme indir (docs/adr/1061 §4): the elevations (Z) of objects, and when
-//! asked their measures (M), removed or set to one level, as one undo step, with the plan as its preview: which
+//! 2B düzleme indir (docs/adr/1061 §4): the elevations (Z) of objects removed or set to one level, as one undo step, with the plan as its preview: which
 //! objects change, how many vertices lose their elevation and between which elevations they were. Opening a drawing
-//! never does this by itself: a file's Z and M are kept until this command is run.
+//! never does this by itself: a file's Z is kept until this command is run.
 
 use serde::{Deserialize, Serialize};
 
@@ -14,7 +13,7 @@ pub const CAD_ENTITIES_FLATTEN_VERSION: u32 = 1;
 pub const FLATTEN_STEP: &str = "2B düzleme indir";
 
 /// Input of `cad.entities.flatten` v1: the objects (points, lines, polylines and areas with their parts and holes)
-/// whose vertex elevations go, or become `plane`; with `measures`, whose measures go too. An object with neither
+/// whose vertex elevations go, or become `plane`. An object with none
 /// to change is left as it is; nothing to change at all is `nothing_to_flatten`. Other kinds hold no elevation and
 /// are passed over.
 ///
@@ -33,9 +32,6 @@ pub struct EntitiesFlatten {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
     pub plane: Option<f64>,
-    /// Remove the measures (M) too; absent: they stay (a route's measure is not geometry).
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub measures: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub expected_revision: Option<String>,
@@ -54,9 +50,6 @@ pub struct EntitiesFlattened {
     /// The vertices whose elevation went or changed.
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub vertices: u32,
-    /// The measures removed.
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
-    pub measures: u32,
     /// The lowest and highest elevation those vertices had, m.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]

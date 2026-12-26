@@ -25,7 +25,6 @@ fn path_of(
 ) -> PathEntity {
     PathEntity {
         space_separator: None,
-        ms: None,
         base,
         pts: ring.into_iter().map(xy).collect(),
         bulges: None,
@@ -82,7 +81,6 @@ impl Emitter<'_> {
             base.look.wipeout = Some(kentos_contracts::look::Wipeout { frame: mask.frame });
             return self.push(Entity::Polygon(PathEntity {
                 space_separator: None,
-                ms: None,
                 base,
                 pts: mask.pts,
                 bulges: mask.bulges,

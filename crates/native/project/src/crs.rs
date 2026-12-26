@@ -77,7 +77,7 @@ pub fn datum_label(datum: &str) -> &str {
     }
 }
 
-/// The local system's SRID: not an EPSG code; PostGIS reads 0 as “unknown” (docs/adr/0165 §2).
+/// The local system's SRID: not an EPSG code (docs/adr/0165 §2).
 pub const LOCAL_SRID: u32 = 0;
 
 /// A system as a sentence names it: “TUREF / TM36

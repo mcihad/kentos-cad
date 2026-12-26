@@ -45,11 +45,11 @@ use crate::{
     SCHEMA_WITH_DRAWING_UNIT, SCHEMA_WITH_ELEVATIONS, SCHEMA_WITH_HATCH_PATTERNS,
     SCHEMA_WITH_IMAGES, SCHEMA_WITH_IMPERIAL, SCHEMA_WITH_LAYER_FIELDS, SCHEMA_WITH_LAYER_SNAP,
     SCHEMA_WITH_LAYER_STATES, SCHEMA_WITH_LEADERS, SCHEMA_WITH_LINE_PARTS,
-    SCHEMA_WITH_LINE_WEIGHTS, SCHEMA_WITH_LINKED_TEXTS, SCHEMA_WITH_LOOK, SCHEMA_WITH_MEASURES,
-    SCHEMA_WITH_NURBS, SCHEMA_WITH_PARAGRAPHS, SCHEMA_WITH_PARTS, SCHEMA_WITH_POLYLINE_EXTRAS,
-    SCHEMA_WITH_REQUESTS, SCHEMA_WITH_SHEETS, SCHEMA_WITH_STYLES, SCHEMA_WITH_SUBREF_EXTRAS,
-    SCHEMA_WITH_TABLES, SCHEMA_WITH_TEXT_EXTRAS, SCHEMA_WITH_TEXT_PATHS, SCHEMA_WITH_UCS,
-    SCHEMA_WITH_VARIABLES, SCHEMA_WITH_VIEWS,
+    SCHEMA_WITH_LINE_WEIGHTS, SCHEMA_WITH_LINKED_TEXTS, SCHEMA_WITH_LOOK, SCHEMA_WITH_NURBS,
+    SCHEMA_WITH_PARAGRAPHS, SCHEMA_WITH_PARTS, SCHEMA_WITH_POLYLINE_EXTRAS, SCHEMA_WITH_REQUESTS,
+    SCHEMA_WITH_SHEETS, SCHEMA_WITH_STYLES, SCHEMA_WITH_SUBREF_EXTRAS, SCHEMA_WITH_TABLES,
+    SCHEMA_WITH_TEXT_EXTRAS, SCHEMA_WITH_TEXT_PATHS, SCHEMA_WITH_UCS, SCHEMA_WITH_VARIABLES,
+    SCHEMA_WITH_VIEWS,
 };
 use names::{
     angle_unit, area_unit, drawing_font, drawing_unit, length_style, line_type, point_symbol,
@@ -1107,8 +1107,8 @@ mod tests {
             &["type", "angle", "spacing"],
             // A polygon's hole (docs/adr/0142).
             &["zs", "pts", "bulges"],
-            // A polygon's part (docs/adr/0143), a polyline's with its measures.
-            &["ms", "zs", "pts", "holes", "bulges"],
+            // A polygon's or a polyline's part (docs/adr/0143, 0174).
+            &["zs", "pts", "holes", "bulges"],
             // A block definition and an attribute definition (docs/adr/0144).
             &[
                 "id",
