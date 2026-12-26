@@ -35209,7 +35209,7 @@ class LayersEdit(_Model):
       false), `activate` (a new layer becomes the active one in the same step;
       a group never does);
     - `style`: `layer`, and any of `color`, `lineType`, `lineWeight`; a locked
-      node takes it too (a look, as `cad.layers.renderer`'s);
+      node takes it too (a look);
     - `move`: `layer`, `parent` (a group; absent: the top), `index` (as add's);
     - `remove`: `layer`; the objects on it (on every layer under a group) go
       in the same step;
