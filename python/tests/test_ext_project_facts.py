@@ -27,7 +27,7 @@ def measured() -> dict:
 class ProjectAuditFactsTest(unittest.TestCase):
     def setUp(self) -> None:
         self.raw = measured()
-        self.facts = ext.GisAuditFacts({"layers": [], "cut": False, "project": self.raw}).project
+        self.facts = ext.AuditFacts({"layers": [], "cut": False, "project": self.raw}).project
 
     def test_the_layers_and_their_counts_are_the_drawing_s(self) -> None:
         self.assertEqual(self.raw["format"], "kentos.auditFacts")
@@ -63,19 +63,19 @@ class ProjectAuditFactsTest(unittest.TestCase):
         self.assertEqual(empty.totals, {"invalid": 0, "overlaps": 0, "gaps": 0})
 
     def test_a_rule_answers_findings_from_the_facts_alone(self) -> None:
-        def no_overlaps(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]:
+        def no_overlaps(facts: ext.AuditFacts) -> list[ext.AuditFinding]:
             parcels = facts.project.layer("parsel")
             return [ext.AuditFinding(f"Parsel {o.area:g} m² çakışıyor", "error", o.a) for o in parcels.overlaps] + [
                 ext.AuditFinding(f"{g.area:g} m² boşluk", "warning", g.around[0]) for g in parcels.gaps]
 
-        answer = findings_of(no_overlaps(ext.GisAuditFacts({"project": self.raw})))
+        answer = findings_of(no_overlaps(ext.AuditFacts({"project": self.raw})))
         self.assertEqual(answer["findings"], [
             {"severity": "error", "message": "Parsel 50 m² çakışıyor", "featureId": uid(2)},
             {"severity": "warning", "message": "60 m² boşluk", "featureId": uid(6)},
         ])
 
     def test_a_kentos_that_does_not_measure_says_the_ability_is_missing(self) -> None:
-        facts = ext.GisAuditFacts({"layers": [], "cut": False})
+        facts = ext.AuditFacts({"layers": [], "cut": False})
         self.assertEqual(facts.layers(), [], "the layers are read as before")
         with self.assertRaises(ext.NotAvailable):
             facts.project

@@ -71,6 +71,6 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)).
 ## Ölçekli yerleştirme
 
 - Ölçekli olan bloğun tanımı değil yerleştirmesidir; çarpanları ölçeklerin oranıyla değişir. (9385)
-- Ölçekli yerleştirme `.kcad`'de `kentos.annotative-inserts` zorunlu uzantısıyla, DXF'te o anki temsiliyle yazılır.
+- Ölçekli yerleştirme belgede `kentos.annotative-inserts` zorunlu uzantısıyla, DXF'te o anki temsiliyle yazılır.
   (9385)
 - Kopyalanan mahalin etiketi ve bağları kopyayı izler. (0793)

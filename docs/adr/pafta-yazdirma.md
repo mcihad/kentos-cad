@@ -9,7 +9,7 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). Ruhsat pa
   söylenir ve çizim yine açılır. (0251)
 - Kâğıt konumu “Sol / Üst / Genişlik / Yükseklik” diye adlanır, “X / Y” değil; modelin eksenleriyle karışmaz. (0164)
 - Tasarımcı ve otomasyon aynı kitabı ve aynı işlemleri kullanır; `cad.sheets.set` okur, `cad.sheets.edit` yazar. (0592)
-- Yeni pafta şablondan aynı işlevle kurulur (`from_template`); eksik bilgi yalnız şablonun yerleştireceği haritası varsa
+- Yeni pafta şablondan aynı işlevle kurulur (`from_template`); eksik bilgi yalnız şablonun yerleştireceği görünüm varsa
   sorulur. (0592, 9147)
 - Yeni paftada kapsam önce seçilir (görünüm, katman, çizimin tamamı ya da sabit ölçek), küçük resimle gösterilir. (9147,
   9187)
@@ -59,6 +59,6 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). Ruhsat pa
 - Teslim her sayfanın kaynak nesnelerini özetleriyle yazar; durum sorgusu eskiyen sayfanın nedenini bu dökümden söyler.
   (1320)
 - Bir görünüm kümesinden detay paftaları kurulur; durum sorgusu hangi sayfanın eskidiğini söyler. (1090, 1112)
-- Pafta takımı projenin tek kitabıdır; ana sayfanın haritası her kâğıtta kendi çerçevesini alır. (0607)
+- Pafta takımı projenin tek kitabıdır; ana sayfanın görünümü her kâğıtta kendi çerçevesini alır. (0607)
 - PDF altlığındaki dolu yollar dolgusuyla çizilir. (0611)
-- Ön denetim, görünümün alanını kesen haritayı `map_view_cut` ile uyarır. (0794)
+- Ön denetim, modelin alanını kesen görünümü uyarır. (0794)

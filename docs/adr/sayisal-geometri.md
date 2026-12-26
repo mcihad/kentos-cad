@@ -7,7 +7,7 @@ politika](../specs/numeric-policy.md) belgesindedir.
 
 - Kesin değer ondalık metin (`DecimalString`) ya da kesir (`ShareValue`) olarak taşınır; f64'ten geçmez. (0004)
 - Yuvarlama yalnız adlı ve sürümlü `NumericPolicy` ile yapılır; kabul edilmeyen metin yuvarlanıp alınmaz. (0004)
-- Hisse tam kesirdir; dağıtım artığı bilinen bir kuralla verilir ve toplam korunur. (0004)
+- Arsa payı tam kesirdir; dağıtım artığı bilinen bir kuralla verilir ve toplam korunur. (0004)
 
 ## Çekirdek
 
@@ -52,9 +52,9 @@ politika](../specs/numeric-policy.md) belgesindedir.
   §3)
 - XY ile XYZ birleşince komut sorar: `work` çalışma kotunu verir, `drop` Z'siz yazar ve `elevation_lost` der; seçim
   yoksa `mixed_dimensions` ile reddeder. (9407 §4)
-- Sözleşmede nokta `{x, y, z?}`'dir. Düzlem türlerinin ve eğrilerin Z'si `.kcad`'de `kentos.xyz` zorunlu uzantısıyla
+- Sözleşmede nokta `{x, y, z?}`'dir. Düzlem türlerinin ve eğrilerin Z'si belgede `kentos.xyz` zorunlu uzantısıyla
   yazılır. (9407 §5)
-- Eski dosyanın eksik kotu olduğu gibi açılır ve saklanır; değer uydurulmaz. Z'ye dayanan iş `missing_z` der. (9407
+- Eksik kot olduğu gibi açılır ve saklanır; değer uydurulmaz. Z'ye dayanan iş `missing_z` der. (9407
   §6)
 - 3B uzunluk köşe köşe `hypot3` iledir. Taşı, Döndür, Aynala ve Ölçekle Z'yi değiştirmez; Taşı isteğe bağlı `dz` alır.
   (9407 §7)
@@ -65,7 +65,7 @@ politika](../specs/numeric-policy.md) belgesindedir.
 - Ölçü (M) `Coords`'a girmez. (9407 karar 2)
 - Ayrı 3B ölçek komutu yoktur; Ölçekle Z'yi ölçeklemez. (9407 karar 3)
 - Nokta ve çizgi Z'lerini kendi alanlarında taşır (`z`, `za`, `zb`). (9407 karar 4)
-- Düzlem türlerinin Z'si sözleşme ve `.kcad` uzantısıyla birlikte geldi. (9407 karar 5)
+- Düzlem türlerinin Z'si sözleşme ve belge uzantısıyla birlikte geldi. (9407 karar 5)
 - Sözleşmenin `zs`'i sınırda bir kez okunur; sayısı tutmayan yol XY'dir. (9407 karar 6)
 - Ötele'nin kopyasında her köşe, yapıldığı kaynak köşenin Z'sini alır. (9407 karar 7)
 - Orta tutamacın köşesi kenarın üstündeyse kenarın Z'sini alır, dışındaysa Z'siz kalır. (9407 karar 8)
@@ -88,8 +88,6 @@ politika](../specs/numeric-policy.md) belgesindedir.
 - Tek kotlu eğrinin Z'si son basamağında oynamaz. (9407 karar 24)
 - Patlatılan ölçünün parçaları, noktalarının paylaştığı Z'dedir. (9407 karar 26)
 - Birim ölçeği her Z'yi ölçekler: birim değişince Z de uzunluktur. (9407 karar 27)
-- Koordinat dönüşümünde Z, düşey datum aynıysa geçer, değişiyorsa sorulur; dışa aktarımda hedefin kotu esastır. (9407
-  karar 32, 9407 karar 33)
 - 3B uzunluk tek yuvarlamayla hesaplanır. (9407 karar 34)
 - Yeni nesnenin Z'si "Z ile çiz" seçimindendir; Mimari'de türetilir. (9407 karar 35)
 - Plan dışı küçük açıklar, ilgili işe dokunuldukça yapılır. (9407 karar 37)
@@ -99,8 +97,7 @@ politika](../specs/numeric-policy.md) belgesindedir.
 - Şekiller Z ile çiz'i ilk noktadan önce sunar. (9407 karar 47)
 - İzlenen köşe çizginin Z'sini alır. (9407 karar 48)
 - Z ile çiz kişinin ayarıdır ve saklanır. (9407 karar 49)
-- Çakışma ve Topoloji Z'li alanda da çalışır; kurulan köşe komşu kenarın Z'sini alır. (9407 karar 50)
+- Bindirme Z'li alanda da çalışır; kurulan köşe komşu kenarın Z'sini alır. (9407 karar 50)
 - Kırpılan bloğun çerçevesi bloğun düzlemindedir. (9407 karar 52)
 - Noktanın parçaya uzaklığı ve eğrinin örneklenmesi tek işlevdir. (9407 karar 53)
 - İleti yerini adıyla anar: noktada "köşe" denmez. (9407 karar 54)
-- Karar 28–31, 38, 40–44 ve 51 veri tabloları, sunucu ve işlem araçları içindi; konularıyla birlikte kalktı.

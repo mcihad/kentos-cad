@@ -29,16 +29,16 @@ const CACHE: &str = "onbellek";
 /// What a file is to the user, which says the folder it is kept in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Folder {
-    /// The user's choices: the settings, the window's layout, connections, agents.
+    /// The user's choices: the settings, the window's layout, agents.
     Settings,
-    /// What the user collects and takes along: their own symbols, form sections, the launcher's apps.
+    /// What the user collects and takes along: their own symbols.
     Library,
-    /// This computer's own files, large or of no use on another: recovery copies, the copies and drafts of cloud
-    /// projects, sheet books, grids, downloads.
+    /// This computer's own files, large or of no use on another: recovery copies, sheet
+    /// books, downloads.
     Device,
     /// What a program remembers from one run to the next: the recent files, each drawing's last view, logs.
     State,
-    /// What can be fetched or made again: map tiles, raster pyramids, point cloud indexes.
+    /// What can be fetched or made again.
     Cache,
 }
 
@@ -48,7 +48,7 @@ impl Folder {
         self.of(KENTOS_CAD)
     }
 
-    /// The folder of a program with files of its own (`kentos-launcher`).
+    /// The folder of a program by its name.
     pub fn of(self, program: &str) -> Option<PathBuf> {
         self.on(std::env::consts::OS, program, |name| {
             std::env::var_os(name)

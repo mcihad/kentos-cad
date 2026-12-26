@@ -120,7 +120,7 @@ class EklentiYuzu(unittest.TestCase):
                                       ("a-tarih-yok", "Eksik veri: Başvuru tarihi", "warning"),
                                       ("a-2019", "Uzman incelemesi: Başvuru günü", "info")]:
             olgu = olgular(durumlar[kimlik])
-            facts = ext.GisAuditFacts({"layers": [], "cut": False, "project": {"tolerance": 0.0, "layers": [],
+            facts = ext.AuditFacts({"layers": [], "cut": False, "project": {"tolerance": 0.0, "layers": [],
                                                                                "cut": False, **olgu}})
             bulgular = denetim.asansor_denetimi(facts)
             with self.subTest(durum=kimlik):

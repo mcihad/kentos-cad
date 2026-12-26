@@ -3,7 +3,7 @@
   "version": 1,
   "id": "usage-snap-acquire",
   "title": "Kullanım: Uzantı ve Paralel; bir çizginin ucunda durulur, imleç uzantıda 4 m yazılarak ilerler; öbür çizginin kenarında durulur, son noktadan ona paralel 5 m çizilir",
-  "source": "Kullanım senaryosu (kentos-cad kullan, apps/web/scripts/e2e/use.mjs), ADR 0163 §2",
+  "source": "Kullanım senaryosu (kentos-cad kullan), ADR 0163 §2",
   "covers": ["HYB-09"],
   "document": "snap-acquire.kcad",
   "view": { "center": [487000, 4420000], "metresPerPixel": 0.1 },

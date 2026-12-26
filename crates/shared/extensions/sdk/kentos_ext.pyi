@@ -153,7 +153,7 @@ class MapToolContext(CommandContext):
         """Writes ``shape`` (a :class:`Shape`, any GeoJSON geometry or anything with ``__geo_interface__``) as a new object of ``layer`` (its id, or its name when only one layer has it) with ``attrs``, and says what it wrote: an area for a polygon, a line for a line string, a point for a point."""
 
 
-class GisAuditFacts:
+class AuditFacts:
     """What an audit rule reads: the drawing's layers holding objects, each object a :class:`Feature` (persistent id, kind, layer, attributes, shape as GeoJSON), taken when the audit began, and what KentOS measured in it (:attr:`project`)."""
     #: KentOS gave only the first objects of a very large drawing (its limit): a rule may say so.
     cut: bool

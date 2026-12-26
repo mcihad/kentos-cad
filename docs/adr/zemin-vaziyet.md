@@ -1,4 +1,4 @@
-# Vaziyet planı, arazi ve çok bina
+# Vaziyet planı, zemin ve çok bina
 
 Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)).
 

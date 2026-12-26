@@ -9,7 +9,7 @@ Her yüzün lisansı yanındadır.
 | `arayuz/` | Arayüzün yüzleri: Inter, IBM Plex Sans ve Mono, Noto Sans, Roboto, Source Sans 3, Plus Jakarta Sans, JetBrains Mono (kaynakları `arayuz/README.md`'de) |
 | `yedek/` | Yazı tiplerinde olmayan harfler için yedek yüzler: Noto Sans, Noto Sans Arabic, Hebrew ve Math |
 
-Programlar bu yüzleri derlenirken içlerine alır. Sınamalar, başsız çalışma ve WASM bu yüzden klasöre bakmadan aynı
+Programlar bu yüzleri derlenirken içlerine alır. Sınamalar ve başsız çalışma bu yüzden klasöre bakmadan aynı
 harfleri çizer.
 
 ## Listeler buradan

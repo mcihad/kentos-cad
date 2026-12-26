@@ -1,6 +1,6 @@
 # Ortak tip ve örnek değerleri
 
-Native arayüz, Python ve MCP kabulü ADR0863'tedir; web yüzeyi ayrı kapsamdadır.
+Native arayüz, Python ve MCP kabulü ADR0863'tedir.
 
 Bir çizim bloğunun **Tip değerleri…** penceresindeki Tip değeri aynı
 blok tanımının bütün kullanımlarına aittir. Örnek değeri sadece seçilen

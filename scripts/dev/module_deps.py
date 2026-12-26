@@ -9,8 +9,7 @@ paketinin dosyası o modülün klasörüdür; çekirdek modül paketlerine Cargo
   tests/, *_tests.rs, tests.rs, sahneler ve resimler.
 - İzlenen bağlar: kabuktan cad'e ve modüle; cad'den modüle. Modülün çekirdeğe (cad) ve her dosyanın kabuğa bağı
   serbesttir.
-- Modül adına göre dal: programın türünde `Module::Architecture`, `Map`, `Gis`, `Road`. Program tek üründür; dal
-  geri gelmez.
+- Modül adına göre dal: programın türünde `Module::Architecture`. Program tek üründür; dal geri gelmez.
 
 Taban (scripts/dev/module_deps.baseline.json) her bağ yönünde bağlı dosyaların sayısını ve listesini, kabukta ve
 çekirdekte dalların sayısını tutar. Taban yalnız azalır.
@@ -53,7 +52,7 @@ MOD = re.compile(r"^(?:pub(?:\([^)]*\))?\s+)?mod\s+([a-z_][a-z0-9_]*)\s*;", re.M
 DECL = re.compile(r'#\[path\s*=\s*"([^"]+)"\]\s*(?:#\[[^\]]*\]\s*)*(?:pub(?:\([^)]*\))?\s+)?mod\s+([a-z_][a-z0-9_]*)\s*;')
 CRATE_PATH = re.compile(r"\bcrate::([a-z_][a-z0-9_]*)")
 CRATE_GROUP = re.compile(r"\bcrate::\{")
-BRANCH = re.compile(r"\bModule::(Architecture|Map|Gis|Road)\b")
+BRANCH = re.compile(r"\bModule::Architecture\b")
 LINE_COMMENT = re.compile(r"//[^\n]*")
 BLOCK_COMMENT = re.compile(r"/\*.*?\*/", re.S)
 

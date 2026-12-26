@@ -1,7 +1,7 @@
 # KentOS Mimari — yapılacaklar
 
 Güncelleme: 26 Aralık 2026. Yalnız açık işler yazılıdır; biten işin kaydı git geçmişinde ve alanın
-[karar dosyasındadır](docs/adr/README.md). Eski uzun liste (harita, CBS, yol, bulut) kaldırıldı (ADR 9500).
+[karar dosyasındadır](docs/adr/README.md).
 
 - `[ ]` başlanmadı, `[~]` bir kısmı yapıldı ve satırda kalanı yazılı.
 - Sıra bölümlerin sırasıdır. Bir işin bitmesi §22'nin koşullarına bağlıdır.
@@ -75,11 +75,9 @@ kabulün sağlandığı söylenir.
 
 - [ ] `FILE-26` Kurtarma kopyası bütün çizim yerine değişiklik günlüğüyle yazılır; kayıt sürerken de kopya yazılır.
 - [ ] `FILE-27` Akarak yazma ve doğrulama: kaydın bellek artışı bugün dosyanın yaklaşık 6,6 katı.
-- [ ] `BAK-01` DWG ve DXF içindeki KentOS belgesinin kodlaması sadeleşir: eski şema sürümleri, v1 göçü ve kaldırılan
-  modüllerin alanları gider (dosyası dağıtılmadı); bağımsız okuyucu (`tools/kcad/kcad.py`) onu izler.
+- [ ] `BAK-01` DWG ve DXF içindeki KentOS belgesinin kodlaması sadeleşir; bağımsız okuyucu (`tools/kcad/kcad.py`) onu izler.
 - [ ] `BAK-02` Kod yorumlarında ve dosya adlarında kalan başka uygulama adları (dokunuldukça).
 - [ ] `BAK-03` “the web” anan yorumlar (dokunuldukça; `make guard` sayar, sayı yalnız azalır).
-- [ ] `BAK-04` Vitrin örnek eklentisi (`samples/eklenti-vitrini`) parsel örneğinden Mimari örneğine çevrilir.
 
 ## 20. Performans
 

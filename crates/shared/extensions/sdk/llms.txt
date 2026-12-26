@@ -21,7 +21,7 @@ sürecinde ve kendi Python ortamında çalışır. Ayrı süreç bir korumalı a
   `ctx.doc.entities(layer=…)`; yazmak `kentos.cad` komutlarıyla (`cad.entities.set(ctx.doc, uids=[…],
   operation="attributes", attrs={…})`); `ctx.doc.select(uidler)` bulduğunu seçili bırakır. Bir çalıştırmanın bütün
   yazmaları tek geri alma adımıdır; hata veren ya da durdurulan çalıştırma geri alınır.
-- `@ext.audit("kimlik")` → `entrypoints.audits`: `def f(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]`.
+- `@ext.audit("kimlik")` → `entrypoints.audits`: `def f(facts: ext.AuditFacts) -> list[ext.AuditFinding]`.
   `facts.layers()`, `facts.features(katman_kimliği_ya_da_adı)`, `facts.all_features()`, `facts.group_related(katman,
   foreign_key=…)`, `facts.cut`. KentOS'un Rust'ta ölçtüğü olgular `facts.project` (`ext.ProjectAuditFacts`;
   `.layer("parsel")` → `ext.LayerFacts`: geometriye göre sayılar, `area`, `length`, `invalid`, `overlaps`, `gaps`,
@@ -364,7 +364,7 @@ class MapToolContext(CommandContext):
         """Writes ``shape`` (a :class:`Shape`, any GeoJSON geometry or anything with ``__geo_interface__``) as a new object of ``layer`` (its id, or its name when only one layer has it) with ``attrs``, and says what it wrote: an area for a polygon, a line for a line string, a point for a point."""
 
 
-class GisAuditFacts:
+class AuditFacts:
     """What an audit rule reads: the drawing's layers holding objects, each object a :class:`Feature` (persistent id, kind, layer, attributes, shape as GeoJSON), taken when the audit began, and what KentOS measured in it (:attr:`project`)."""
     #: KentOS gave only the first objects of a very large drawing (its limit): a rule may say so.
     cut: bool

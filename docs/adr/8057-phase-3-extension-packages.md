@@ -1,7 +1,6 @@
 # ADR 8057: Eklenti paketleri (`.kek`)
 
-Bu dosya 25 Aralık 2026'da kısaltıldı: bölüm numaraları koddaki `8057 §N` atıfları için korunur, her bölümün kararı
-kısa yazılıdır. Uzun metin ve ölçümler git geçmişindedir. SDK'nın kararlılık ilkesi [Python ve
+Bölüm numaraları koddaki `8057 §N` atıfları içindir; aradaki boş numaralar kullanılmaz. SDK'nın kararlılık ilkesi [Python ve
 eklenti](python-eklenti.md) dosyasındadır.
 
 ## §1. Paket standardı, denetleyici ve paketleyici
@@ -34,44 +33,19 @@ hazırlanır, her dosya kilitteki özetine karşı denetlenir.
 Eklentinin Python'u kendi sürecinde ve kendi ortamında çalışır; çizime yalnız aracı üzerinden ve izin verilen
 yeteneklerle ulaşır.
 
-## §7. İşlemler araçları: tanımdan pencere, ayrı süreçte iş, tipli sonuç
+## §9. Çizim aracı: Rust şekli çizer, eklentinin kodu yerleştirir
 
-Konusu İşlemler araçlarıydı; işlem motoru kaldırıldı ([9500](9500-only-mimari.md)). Eski manifestin bu katkısı okunur.
-
-## §8. İfade işlevleri: `ext.<eklenti>.<işlev>(…)`
-
-Konusu ifade işleviydi; ifade motoru kaldırıldı ([9500](9500-only-mimari.md)). Eski manifestin bu katkısı okunur.
-
-## §9. Harita aracı: Rust şekli çizer, eklentinin kodu yerleştirir
-
-Harita aracının şeklini Rust çizer (kenetlenme, Enter, Esc); eklentinin kodu biten şekli alıp nesneyi yerleştirir.
-
-## §10. İşlemler aracının tanımı kurulumdan önce denetlenir
-
-Konusu İşlemler araçlarıydı; işlem motoru kaldırıldı ([9500](9500-only-mimari.md)). Eski manifestin bu katkısı okunur.
+Çizim aracının şeklini Rust çizer (kenetlenme, Enter, Esc); eklentinin kodu biten şekli alıp nesneyi yerleştirir.
 
 ## §11. Eklenti Vitrini: her gösterimin eklentisi
 
 Eklenti Vitrini (`samples/eklenti-vitrini`) her katkının çalışan örneğidir; eklenti sistemi geliştikçe o da
 geliştirilir.
 
-## §12. Form eylemi eklenti aracını açar; eklenti sabitlenir
-
-Form eylemi, eklenti aracını sürümü ve paket özetiyle sabitliyordu. Form ve işlem araçları kaldırıldı
-([9500](9500-only-mimari.md)).
-
-## §13. Model adımı eklenti aracını sabitler
-
-Konusu İşlemler araçlarıydı; işlem motoru kaldırıldı ([9500](9500-only-mimari.md)). Eski manifestin bu katkısı okunur.
-
-## §14. Araç tanımında yapay zekâ açıklaması: `modelDescription`
-
-Konusu İşlemler araçlarıydı; işlem motoru kaldırıldı ([9500](9500-only-mimari.md)). Eski manifestin bu katkısı okunur.
-
 ## §15. Çalışma kökeni: katman onu yapan eklentiyi ve ortamı söyler
 
-Katmanı bir eklentinin aracı yaptıysa köken alanı eklentiyi, sürümünü ve ortamını söyler; alan `.kcad`'de okunur ve
-yazılır.
+Katmanı bir eklentinin aracı yaptıysa köken alanı eklentiyi, sürümünü ve ortamını söyler; alan çizimle
+saklanır.
 
 ## §16. Eklentiden eklentiye çağrı ve önizlemede kod yok
 
@@ -139,7 +113,7 @@ Kapı 3'ün kod çalıştırmayan payı bağlamayı ve panelin kurulmasını kur
 Ajan denetimi kullanıcının gördüğü yoldan çalıştırır (`audit.run`, `audit.report`, `audit.apply_fix`); aynı anda tek
 denetim sürer.
 
-## §28. Manifestin, katman şemasının ve araç tanımının JSON Schema'ları
+## §28. Manifestin, katman şemasının ve panelin JSON Schema'ları
 
 Manifestin, katman şemasının ve panelin JSON Schema'ları okuyucunun Rust tiplerinden üretilir; ayrışırsa sınama
 kırmızıdır.
@@ -201,10 +175,6 @@ Yeni olgu aynı sürümde gelir, anlam değişirse sürüm değişir.
 
 `filePicker` kullanıcının seçtiği dosyanın mutlak yolunu verir ve `files.userSelected` ister.
 
-## §42. Bulut denetim işi: iş çalıştırıcısında aynı olgular, aynı kural, aynı rapor
-
-Konusu buluttu ya da sunucuydu; ikisi de kaldırıldı ([9500](9500-only-mimari.md)).
-
 ## §43. Panel içi sekme: `tab`
 
 `tab` anahtarı bileşeni bir sayfaya koyar; sekmesiz bileşen her sayfada görünür.
@@ -218,34 +188,14 @@ genişlemez.
 
 `crsPicker`'ın değeri `EPSG:<kod>`'dur.
 
-## §46. Eklentinin komutundan KentOS'un yerleşik aracı: `ctx.run_tool`
-
-Konusu İşlemler araçlarıydı; işlem motoru kaldırıldı ([9500](9500-only-mimari.md)). Eski manifestin bu katkısı okunur.
-
-## §47. Eklentinin İşlemler aracından KentOS'un yerleşik aracı: kendi verisiyle
-
-Konusu İşlemler araçlarıydı; işlem motoru kaldırıldı ([9500](9500-only-mimari.md)). Eski manifestin bu katkısı okunur.
-
-## §48. Aracın örnekleri: tanımda sentetik veri ve doğruluk sınaması
-
-Konusu İşlemler araçlarıydı; işlem motoru kaldırıldı ([9500](9500-only-mimari.md)). Eski manifestin bu katkısı okunur.
-
-## §49. Aracın kendi girdisini yerinde değiştirmesi: `writes: true` ve `ctx.update`
-
-Konusu İşlemler araçlarıydı; işlem motoru kaldırıldı ([9500](9500-only-mimari.md)). Eski manifestin bu katkısı okunur.
-
-## §50. Sunucunun denetim işi: `project.audit`
-
-Konusu buluttu ya da sunucuydu; ikisi de kaldırıldı ([9500](9500-only-mimari.md)).
-
 ## §51. Türkiye mevzuatının ilk kuralları: `tr.kentos.mevzuat`
 
 Mevzuat kuralları `catalog/standards/` altında kaynak klasördür ve öbür eklentilerle aynı yoldan çalışır; ayrı bir
 yerleşik kural yolu yoktur.
 
-## §52. Denemede komutlar ve harita araçları
+## §52. Denemede komutlar ve çizim araçları
 
-Denemede komut, panelin düğmesi ve harita aracı da çalıştırılır; sonuç ve hatalar yazıyla döner.
+Denemede komut, panelin düğmesi ve çizim aracı da çalıştırılır; sonuç ve hatalar yazıyla döner.
 
 ## §53. Mimari olgular, üçüncü dilim: mahalin türü ve dar kenarı, yağmurlama, merdivene açılan kapı
 
@@ -264,13 +214,9 @@ verilemediğini söyler.
 
 Çıkmaz koridor ve ara katlı daire kuralları olgulardaki yürüyüşü yerel denetimle aynı biçimde okur.
 
-## §57. Panelden harita seçimi: `pointPicker`
+## §57. Panelden nokta seçimi: `pointPicker`
 
 `pointPicker` noktayı yazarak ya da çizimden aldırır; değeri `[x, y]`'dir.
-
-## §58. İşin bütçesi kuralın Python'unu da ölçer
-
-Konusu buluttu ya da sunucuydu; ikisi de kaldırıldı ([9500](9500-only-mimari.md)).
 
 ## §59. Çizgi ve sayı adımı: `divider`, `numberField`'ın `step`'i
 
@@ -280,29 +226,13 @@ Konusu buluttu ya da sunucuydu; ikisi de kaldırıldı ([9500](9500-only-mimari.
 
 `ctx.dialog(…, steps=True)` alanların sekmelerini adım yapar.
 
-## §61. Bulut denetim kutusu işletim sistemi düzeyinde: Landlock; UDP açık kalır
-
-Konusu buluttu ya da sunucuydu; ikisi de kaldırıldı ([9500](9500-only-mimari.md)).
-
 ## §62. Panelden çizgi ve alan: `shapePicker`
 
 `shapePicker` çizgi, alan, dikdörtgen ya da daire çizdirir; değeri GeoJSON'dur.
 
-## §63. Bulut denetim kutusunda soket yok: seccomp süzgeci
-
-Konusu buluttu ya da sunucuydu; ikisi de kaldırıldı ([9500](9500-only-mimari.md)).
-
 ## §64. Sayı alanında birim: `numberField`'ın `units`'i
 
 `units` sayının başka birimle yazılmasını sağlar; kod değeri alanın kendi biriminde alır.
-
-## §65. Bulut denetim kutusunun Landlock tabanı ABI 1: eski çekirdeğin bıraktığını süzgeç kapatır
-
-Konusu buluttu ya da sunucuydu; ikisi de kaldırıldı ([9500](9500-only-mimari.md)).
-
-## §66. Sunucu denetim sürümünün Python ortamını hazırlar: kilidin tekerlekleri, özetleriyle
-
-Konusu buluttu ya da sunucuydu; ikisi de kaldırıldı ([9500](9500-only-mimari.md)).
 
 ## §67. İlişki seçicisi ve listesi: `relationPicker`, `relationList`
 
@@ -349,17 +279,9 @@ Yapay zekânın yazdığı eklentinin manifestine KentOS `generated` damgası ko
 
 SDK düz metin olarak da verilir (`llms.txt`).
 
-## §78. İfade işlevinin örnekleri: çağrı ve değeri
-
-Konusu ifade işleviydi; ifade motoru kaldırıldı ([9500](9500-only-mimari.md)). Eski manifestin bu katkısı okunur.
-
 ## §79. Bölümün kullanım sınıfı olgularda; konut olmayan bölümlerin kaçış uzaklığı
 
 Bölümün kullanım sınıfı olgulardadır ve niteliğinden okunur; nitelik bir sınıf söylemiyorsa alan yoktur.
-
-## §80. İfade işlevleri başsız konaklarda
-
-Konusu ifade işleviydi; ifade motoru kaldırıldı ([9500](9500-only-mimari.md)). Eski manifestin bu katkısı okunur.
 
 ## §81. Kurulum incelemesinde Python paketleri; tanınmış bir paketin adına bir harf uzak ad
 
@@ -421,10 +343,6 @@ Kaynağından derlenecek paket doğrulamada ve kurulum incelemesinde söylenir.
 
 Kişisel ortamda denenen paket, geliştirilen eklentinin bağımlılığına eklenebilir.
 
-## §96. Kurum ilkesi eklenti kodunu sunucudan uzak tutabilir
-
-Konusu buluttu ya da sunucuydu; ikisi de kaldırıldı ([9500](9500-only-mimari.md)).
-
 ## §97. Geliştirme ortamı: çalışma klasöründen kurulan eklentinin kendi türü
 
 Çalışma klasöründen kurulan eklentinin geliştirme ortamı ayrıdır; yayın ortamı yerine geçmez.
@@ -462,18 +380,9 @@ Ajanın kendi Python'unu çalıştırması ayrı yetkidir: her seferinde sorar (
 
 İskelet sık kullanılan paketleri önerir; ajan listede olmayan adı uydurmaz, sorar.
 
-## §106. Eklentinin çevirisi manifeste, panellere ve formlara bağlandı
+## §106. Eklentinin çevirisi manifeste ve panellere bağlı
 
 Eklentinin çevirisi (`l10n/<dil>.json`) manifestin ve panelin metinlerine bağlıdır.
-
-## §107. Kataloğa gönder: geliştirilen eklenti klasöründen kataloğa, incelemeye
-
-Kataloğa gönderme, sunucudaki kataloğa yükleme ve inceleme isteğiydi; sunucuyla birlikte kaldırıldı
-([9500](9500-only-mimari.md)).
-
-## §108. Ajan isteği bir modelle zincirler: satır içi model, kısa araç dizini, çıktı adları
-
-Konusu İşlemler araçlarıydı; işlem motoru kaldırıldı ([9500](9500-only-mimari.md)). Eski manifestin bu katkısı okunur.
 
 ## §109. Ortak keşif kataloğu: komut, araç, eklenti ve yanıt kodu tek aramada
 
@@ -487,10 +396,6 @@ Hata ayıklama raporu ortamı, sürümleri, şemaları ve kodun anlamını yazar
 
 Komut geçmişinin Python'u ve yeniden oynatması da anahtarları gizler.
 
-## §112. İskeletin taşınabilir form şablonu
-
-İskelet form şablonu da yazabiliyordu; form motoru kaldırıldı ([9500](9500-only-mimari.md)).
-
 ## §113. Uyumluluk matrisi keşfedilebilir: SDK'da bir bölüm, ortak katalogda eklenti başına
 
 Uyumluluk (protokol, Python aralığı, bilgisayarlar, çalışma yerleri) SDK'nın bir bölümüdür.
@@ -503,10 +408,6 @@ Keşif sayfalanır; ötesi varsa yanıt `next` taşır.
 
 `image` PNG'nin yanında JPEG de alır.
 
-## §116. İşlemler'in her kapısı aynı sonucu verir: uyum sınaması
-
-Konusu İşlemler araçlarıydı; işlem motoru kaldırıldı ([9500](9500-only-mimari.md)). Eski manifestin bu katkısı okunur.
-
 ## §117. Kapanan panel geç cevabı almaz: panelin kendi numarası
 
 Kapanan panele geç gelen cevap uygulanmaz; her açılan panelin kendi numarası vardır.
@@ -518,10 +419,6 @@ Kurumun kendi paketleri yalnız kendi deposundan alınır (`pinnedPackageIndexes
 ## §119. Emekli eklenti söylenir, yerine geçene götürür
 
 Emekliye ayrılan eklenti bunu ve yerine geçeni söyler.
-
-## §120. İşlemler'in sonuç dosyası hata enjeksiyonuyla: parça kalmaz, istek bir kez yazar
-
-Konusu İşlemler araçlarıydı; işlem motoru kaldırıldı ([9500](9500-only-mimari.md)). Eski manifestin bu katkısı okunur.
 
 ## §121. Güncelleme yetkiyi kendiliğinden genişletmez: kişinin önceki cevabı
 

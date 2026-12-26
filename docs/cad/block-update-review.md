@@ -14,7 +14,7 @@ fiziksel kapıya 240 mm kol ekler; API uzunlukları bu tanımda metredir:
 ```python
 from kentos import cad
 
-doc = cad.Document.open("fixtures/kcad/v2/dynamic-blocks.kcad")
+doc = cad.Document.from_bytes(open("fixtures/kcad/v2/dynamic-blocks.kcad", "rb").read())
 before = doc.to_bytes()
 block = doc.blocks()[0]
 pieces = list(block.entities)

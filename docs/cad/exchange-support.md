@@ -4,13 +4,13 @@
 
 ## Sağlayıcı karar matrisi
 
-| Yol | Windows | macOS | Linux | ARM64 | Web | Rust bağlantısı | Headless/offline | Dağıtım ve maliyet | Bakım / karar |
-|---|---|---|---|---|---|---|---|---|---|
-| OpenCADCodec Git | Rust hedefi | Rust hedefi; Apple Silicon testli | Rust hedefi | hedefe göre denetlenir | upstream clock JS ister; KentOS web adaptörü ertelendi | saf Rust; FFI yok | yerel, ağsız | MPL-2.0; SDK ücreti yok; lisans bildirimleri korunur | kaynak revizyonu ve lock sabit; yedi DWG hedefi korpusu; seçilen yol |
-| Autodesk RealDWG 2027 | Windows 11 ilanı | bu sürüm sayfasında ilan edilmemiş | ilan edilmemiş | ilan edilmemiş | doğrudan ilan edilmemiş | C++/.NET için C ABI köprüsü veya ayrı süreç gerekir | SDK uygulaması; sunucu/dağıtım koşulları sözleşmeyle | Tech Soft 3D lisansı/evaluasyonu; fiyat teklifi gerekir | platform ve kapalı SDK bakım maliyeti; bu çalışma alanına kurulmaz |
-| ODA Drawings | x86/x64 tabloda | x64/arm64 tabloda | x86/x64/ARM64 tabloda | platform tablosuna bağlı | ayrı inWeb ürünü | native köprü veya ayrı süreç | yerel SDK; SaaS üyelik kademesine bağlı | Commercial ilk yıl 3.000 USD, yenileme 2.250; 100 koltuk sınırı. Sustaining ilk yıl 7.500, yenileme 4.500; sınırsız dağıtım ve web/SaaS. Fiyatlar kontrol tarihindeki liste | aylık bakım; üyelik kesilince dağıtım hakkının sürdüğü varsayılmaz; yedek seçenek |
-| GNU LibreDWG | derleme/CLI denenmeli | derleme/CLI denenmeli | C/CLI yolu | toolchain'e bağlı | KentOS entegrasyonu yok | C FFI veya izole CLI | yerel ve offline | GPL-3.0-or-later; SDK satın alma ücreti yok, ürün lisans uyumu ayrıca değerlendirilir | bağımsız karşılaştırma adayı; KentOS runtime bağımlılığına eklenmez |
-| Yetkili uzak dönüşüm | istemci bağımsız | istemci bağımsız | istemci bağımsız | istemci bağımsız | servis arayüzü | sürümlü HTTP/iş sözleşmesi | headless olabilir; offline değil | sağlayıcı/iş başına maliyet, aktarım ve saklama sözleşmesi | bu projede etkin değil; dosya/servis/hedef/izin kullanıcı tarafından açıkça seçilmeden çağrılmaz |
+| Yol | Windows | macOS | Linux | ARM64 | Rust bağlantısı | Headless/offline | Dağıtım ve maliyet | Bakım / karar |
+|---|---|---|---|---|---|---|---|---|
+| OpenCADCodec Git | Rust hedefi | Rust hedefi; Apple Silicon testli | Rust hedefi | hedefe göre denetlenir | saf Rust; FFI yok | yerel, ağsız | MPL-2.0; SDK ücreti yok; lisans bildirimleri korunur | kaynak revizyonu ve lock sabit; yedi DWG hedefi korpusu; seçilen yol |
+| Autodesk RealDWG 2027 | Windows 11 ilanı | bu sürüm sayfasında ilan edilmemiş | ilan edilmemiş | ilan edilmemiş | C++/.NET için C ABI köprüsü veya ayrı süreç gerekir | SDK uygulaması; sunucu/dağıtım koşulları sözleşmeyle | Tech Soft 3D lisansı/evaluasyonu; fiyat teklifi gerekir | platform ve kapalı SDK bakım maliyeti; bu çalışma alanına kurulmaz |
+| ODA Drawings | x86/x64 tabloda | x64/arm64 tabloda | x86/x64/ARM64 tabloda | platform tablosuna bağlı | native köprü veya ayrı süreç | yerel SDK; SaaS üyelik kademesine bağlı | Commercial ilk yıl 3.000 USD, yenileme 2.250; 100 koltuk sınırı. Sustaining ilk yıl 7.500, yenileme 4.500; sınırsız dağıtım ve web/SaaS. Fiyatlar kontrol tarihindeki liste | aylık bakım; üyelik kesilince dağıtım hakkının sürdüğü varsayılmaz; yedek seçenek |
+| GNU LibreDWG | derleme/CLI denenmeli | derleme/CLI denenmeli | C/CLI yolu | toolchain'e bağlı | C FFI veya izole CLI | yerel ve offline | GPL-3.0-or-later; SDK satın alma ücreti yok, ürün lisans uyumu ayrıca değerlendirilir | bağımsız karşılaştırma adayı; KentOS runtime bağımlılığına eklenmez |
+| Yetkili uzak dönüşüm | istemci bağımsız | istemci bağımsız | istemci bağımsız | istemci bağımsız | sürümlü HTTP/iş sözleşmesi | headless olabilir; offline değil | sağlayıcı/iş başına maliyet, aktarım ve saklama sözleşmesi | bu projede etkin değil; dosya/servis/hedef/izin kullanıcı tarafından açıkça seçilmeden çağrılmaz |
 
 RealDWG'nin C++/.NET arayüzü ve güncel Windows gereksinimi [Autodesk'in ürün sayfasından](https://aps.autodesk.com/developer/overview/realdwg-api), ODA platformları [resmî platform tablosundan](https://www.opendesign.com/supported-platforms/drawings), ODA kademeleri/fiyatları [resmî fiyat sayfasından](https://www.opendesign.com/pricing?language=en) doğrulandı. LibreDWG lisansı ve C kütüphanesi niteliği [GNU ürün sayfasında](https://www.gnu.org/software/libredwg/) belgelenir. Codec için pazarlama tablosu yerine [kilitlenen kaynağın Cargo.toml'u](https://github.com/hakanaktt/acadrust/blob/93449222904e9df1ba14e275b6b764df93227b33/Cargo.toml) (12 Kasım 2026'dan beri; ADR 8053), kaynak kodu ve KentOS testleri esas alınır. Tabloya yazılmayan sağlayıcı platformu destekli kabul edilmez; işletim sistemi desteğinden CPU mimarisi desteği çıkarılmaz.
 
@@ -92,7 +92,7 @@ Yatay/düşey ve 1 mm altı çizgi/poligonun pafta seçme çerçevesi geometri b
 
 ## İçe aktarma fiziksel ölçeği (23 Ekim 2026)
 
-DWG/DXF'nin kaynak birimi native CAD ve CBS projelerinde aynı biçimde uygulanır;
+DWG/DXF'nin kaynak birimi her projede aynı biçimde uygulanır;
 koordinat sistemi olması, bildirilen milimetrenin ham metre sayılması anlamına
 gelmez. `fileUnit` açık kaynak birimi seçimidir. Alternatif `scaleReference`
 (`sourceLength`: dosyadaki ham uzunluk, `realLength`: metre) bilinen bir ölçüyle

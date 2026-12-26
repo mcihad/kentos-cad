@@ -3,7 +3,7 @@
   "version": 1,
   "id": "usage-lock-edges",
   "title": "Kullanım: Nesneye paralel ve dik; Çoklu çizgi'de eğik çizgiye tıklamak doğrultusunu kilitler, nokta paralel doğruya iner; yayın tepesine dik kilit, yazılan 6 m güneye",
-  "source": "Kullanım senaryosu (kentos-cad kullan, apps/web/scripts/e2e/use.mjs), ADR 0166 §3",
+  "source": "Kullanım senaryosu (kentos-cad kullan), ADR 0166 §3",
   "covers": ["HYB-10"],
   "document": "lock-edges.kcad",
   "view": { "center": [487000, 4420000], "metresPerPixel": 0.1 },

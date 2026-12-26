@@ -14,7 +14,7 @@ sıfırlar. Her işlem tek geri alma adımıdır. Tanımın kendisi değişmez.
 ```python
 from kentos import cad
 
-doc = cad.Document.open("fixtures/kcad/v2/dynamic-blocks.kcad")
+doc = cad.Document.from_bytes(open("fixtures/kcad/v2/dynamic-blocks.kcad", "rb").read())
 uid = next(doc.entities()).uid
 cad.blocks.parameters(doc, operation="set", uids=[uid],
                       values={"Genişlik": 1.05, "Görünüş": "Sade"})
@@ -53,7 +53,7 @@ ortak tip parametresine dönüştürmez.
 ```python
 from kentos import cad
 
-doc = cad.Document.open("proje.kcad")
+doc = cad.Document.open("proje.dwg")
 block = next(b for b in doc.blocks() if b.name == "Kapı (dinamik)")
 # Mevcut parametreleri ve eylemleri koruyarak yalnız sunum metadata'sını değiştir.
 dynamic = block.to_json()["dynamic"]
@@ -66,7 +66,7 @@ args = dict(operation="dynamic", block=block.id,
 review = cad.blocks.edit.answer(doc, **args, op="plan")
 assert review.status == "completed", review
 cad.blocks.edit(doc, **args, expected=cad.Expected(plan=review.plan_id))
-doc.save("duzenlenmis.kcad")
+doc.save("duzenlenmis.dwg")
 ```
 
 Listede olmayan parametreler otomatik gruplarda gösterilir. Grup adları

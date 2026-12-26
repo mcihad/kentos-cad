@@ -1,6 +1,6 @@
 # Mimari: 3B görünüm, kesit ve eksik araçlar — araştırma raporu
 
-27 Kasım 2026. Dal `mimari-bim` (main `82b6c8ef1`'den). Plan: plan/mimari-bim.md. Karar:
+27 Kasım 2026. Dal `mimari-bim` (main `82b6c8ef1`'den). Karar:
 [ADR 8171](../adr/mimari-tasiyici.md).
 
 ## 1. İstek
@@ -11,7 +11,7 @@ Sahibin sözleri (27 Kasım 2026):
   esnasında ciddi bozulmalar oluyor, ayrıca mimari proje çizimlerinde birçok eksik aracımız var çizimle ilgili çok
   ciddi sıkıntılarımız var piyasadaki özellikle mimari çizim ve BİM araçlarını incele iyi bir rapor …"
 - İş sürerken: "Kesit değiştirirken ve döndürürken üçgenlerde ve mesh yapılarda titremeler ve kayıplar oluyor ayrıca"
-  (ileti "ayrıca"da bitiyor; devamı gelince plana eklenecek).
+  (ileti "ayrıca"da bitiyor).
 
 ## 2. Nasıl bakıldı
 
@@ -141,7 +141,7 @@ Kaynaklar: üreticilerin 2026 sürüm notları ve yardım sayfaları:
 | Çizelge, metraj, alan cetveli, IFC, BCF | hepsinde | var |
 | **Temel** (tekil, sürekli, radye) | Revit, Archicad (Allplan "foundation slab"), ideCAD (statikle) | **yok** |
 | **Duvar profili** (parapet, harpuşta, söve, denizlik, silme, oyuk) | Revit "Wall Sweep/Reveal", Archicad karmaşık profil | **yok** |
-| **Arazi ve kazı-dolgu** (bina oturumu, tesviye) | Revit Toposolid, Archicad Mesh, Vectorworks DTM | Yol'da arazi var, Mimari'de **yok** |
+| **Arazi ve kazı-dolgu** (bina oturumu, tesviye) | Revit Toposolid, Archicad Mesh, Vectorworks DTM | **yok** |
 | **Serbest biçimli eleman** (kütle, morph, kabuk) | Revit kütle, Archicad Morph ve Shell | **yok** |
 | **3B görünüm paftada** (aksonometri, perspektif, kesit perspektifi) | hepsinde | **yok** (paftada yalnız 2B görünüm) |
 | **Mahal renk planı** (kullanım, daire, yangın bölmesi renkleri ve lejandı) | Revit "Color Fill", Archicad zon renkleri | **yok** |
@@ -168,7 +168,7 @@ Kaynaklar: üreticilerin 2026 sürüm notları ve yardım sayfaları:
 
 ## 7. Öneri
 
-Plan plan/mimari-bim.md:
+İş listesi:
 
 - **Faz A: 3B ve kesit, sahibin bildirdikleri.**
   - MB-01: birleşim kuralı.

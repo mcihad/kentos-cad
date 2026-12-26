@@ -1,18 +1,6 @@
 # Logs
 logs
 *.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-
-node_modules
-dist
-dist-ssr
-*.local
-# The portal's route generator writes its scratch files here (TanStack Router, docs/adr/9005).
-.tanstack
 
 # Editor directories and files
 .vscode/*
@@ -25,8 +13,7 @@ dist-ssr
 *.sln
 *.sw?
 
-# GUI evidence stays local; manifests and model fixtures remain versioned.
-# New captures belong under .run/gui-evidence/ (already ignored below).
+# GUI evidence stays local: captures belong under .run/gui-evidence/ (already ignored below).
 /docs/baseline/**/*.png
 /docs/baseline/**/*.jpg
 /docs/baseline/**/*.jpeg
@@ -36,10 +23,10 @@ dist-ssr
 # Rust
 /target
 
-# Local server credentials (kentosd db-setup writes them; never committed)
+# Secrets of this machine, never committed
 .env.local
 
-# Claude Code agent worktrees (tool state, never source; docs/baseline/2026-09-25.md)
+# Claude Code agent worktrees (tool state, never source)
 .claude/worktrees/
 
 # Background services started by make (PIDs and logs; scripts/dev/svc.sh)

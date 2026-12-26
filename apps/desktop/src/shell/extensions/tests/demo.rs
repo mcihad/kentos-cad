@@ -28,8 +28,8 @@ pub(super) fn vitrin_package() -> Vec<u8> {
 
 #[test]
 fn the_demo_extension_installs_with_every_contribution_on_its_tab() {
-    // samples/eklenti-vitrini: the extension every demo uses (the owner, 14 November 2026). The review asks the
-    // desktop's own tool check (its TAKS tool passes), and its tab shows each of its Python contributions.
+    // samples/eklenti-vitrini: the extension every demo uses (the owner, 14 November 2026). Its tab
+    // shows each of its Python contributions.
     let dir = temp("vitrin");
     let mut gis = app(&dir);
     install(&mut gis, "vitrin.kek", vitrin_package());
@@ -49,17 +49,13 @@ fn the_demo_extension_installs_with_every_contribution_on_its_tab() {
             "Yapıları numarala",
             "Hata örneği",
             "Katmanları kur",
-            "TAKS",
-            "Yapı numarası",
-            "Yapı tamponu",
-            "Çekme mesafesi",
             "Yapı ara",
             "Değer say",
             "Parsel kartı",
             "Yakın yapılar",
             "Alandaki yapılar",
-            "Bakım kayıtları",
             "Yapı yerleştir",
+            "Yapı numarası",
             "Parsel çakışması"
         ]
     );

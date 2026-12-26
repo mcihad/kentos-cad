@@ -3,7 +3,7 @@
   "version": 1,
   "id": "usage-stream-draw",
   "title": "Kullanım: Akış; Çoklu çizgi'de Akış açılır, Adım boyu 3 m yazılır; imleç parsellerin kuzeyinde derenin yatağını izledikçe her 3 m'de bir köşe bırakır; Enter dereyi yazar",
-  "source": "Kullanım senaryosu (kentos-cad kullan, apps/web/scripts/e2e/use.mjs), ADR 0161",
+  "source": "Kullanım senaryosu (kentos-cad kullan), ADR 0161",
   "covers": ["UX-01", "UX-06"],
   "document": "trace-draw.kcad",
   "view": { "center": [487000, 4420015], "metresPerPixel": 0.2 },

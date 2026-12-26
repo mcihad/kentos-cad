@@ -11,7 +11,7 @@ Bloklar panelinde sağ tuş **Kart…** açın. Bileşen bilgisi seçeneği aç�
 tip adı ve yayın numarası görünür; yeni kimlikler otomatik hazırlanır.
 **Kimlik ayrıntıları** bölümü aynı aile/tipin kimliğini kopyalamak veya
 kitaplıktaki kimliği yapıştırmak içindir. **Vazgeç** çizimi değiştirmez.
-Kaydetmek buluta yayın yapmaz. Dosya açılışında kendiliğinden yükseltme yoktur.
+Dosya açılışında kendiliğinden yükseltme yoktur.
 
 ## Python
 
@@ -21,7 +21,7 @@ Bağımsız Python betiğinde mevcut bir çizime kimlik vermek:
 from uuid import uuid4
 from kentos import cad
 
-doc = cad.Document.open('/mutlak/yol/cizim.kcad')
+doc = cad.Document.open('/mutlak/yol/cizim.dwg')
 block = doc.blocks()[0]
 publication = cad.BlockPublication(
     family_id=str(uuid4()),       # yeni aile; aynı ailenin diğer tiplerinde korunur
@@ -34,7 +34,7 @@ plan = cad.blocks.edit.answer(doc, **args, op='plan')
 if plan.status == 'completed':
     result = cad.blocks.edit.answer(doc, **args, expected=cad.Expected(plan=plan.plan_id))
     if result.status == 'completed':
-        doc.save('/mutlak/yol/kimlikli.kcad')
+        doc.save('/mutlak/yol/kimlikli.dwg')
 ```
 
 Yeni tip üretmediğinizde rastgele yeni kimlik üretmeyin; mevcut

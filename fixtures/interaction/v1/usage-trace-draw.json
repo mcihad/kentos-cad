@@ -3,7 +3,7 @@
   "version": 1,
   "id": "usage-trace-draw",
   "title": "Kullanım: İzle; komşu parsellere yaslanan yeni parselin son kenarı komşuların sınırı boyunca izlenerek önizlenir ve kapanır; yaylı yol kenarı boyunca çoklu çizgi",
-  "source": "Kullanım senaryosu (kentos-cad kullan, apps/web/scripts/e2e/use.mjs), ADR 0161",
+  "source": "Kullanım senaryosu (kentos-cad kullan), ADR 0161",
   "covers": ["UX-01", "UX-06"],
   "document": "trace-draw.kcad",
   "view": { "center": [486998, 4419999], "metresPerPixel": 0.12 },

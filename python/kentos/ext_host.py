@@ -256,7 +256,7 @@ def run(channel: Channel, streams: tuple[Stream, Stream], message: dict[str, Any
         link = ext._Link(channel.send, run_id, stop, channel.call)
         if kind == "audit":
             # The drawing's layers as data, taken when it began: a rule has no drawing, it answers findings.
-            facts = ext.GisAuditFacts(dict(message.get("facts") or {}))
+            facts = ext.AuditFacts(dict(message.get("facts") or {}))
             if stop.is_set():
                 raise ext.Stopped()
             result = findings_of(fn(facts))

@@ -3,29 +3,27 @@
 Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). Kaydet yalnız DWG ve DXF yazar
 (9501, 9502); içlerindeki KentOS belgesinin bayt düzeni [kcad-v2.md](../specs/kcad-v2.md)'dedir.
 
-## `.kcad` dosyası yok (9502)
+## Proje dosyası (9502)
 
-- 26 Aralık 2026'da sahibin kararıyla `.kcad` biçimi iptal edildi: program henüz dağıtılmadı, açılacak eski dosya yoktur.
-  Pencere, komut, Python, MCP ve eklenti `.kcad` ya da eski JSON proje dosyasını açmaz, yazmaz ve anmaz; Dosyayı kurtar
-  komutu (`file.recover`) kaldırıldı. Kaydet, blok yazma, paket ve yayın klasörü DWG ya da DXF yazar.
+- Proje dosyası yalnız DWG ya da DXF'tir: Kaydet, blok yazma, paket ve yayın klasörü bu ikisini yazar.
 - KentOS belgesinin kodlaması iç kodlama olarak kalır: Kaydet'in yazdığı DWG ve DXF onu taşır (9501), kurtarma kopyası
   (`*.kurtarma`) onunla yazılır. Python'un `to_bytes` ve `from_bytes`'ı bellekteki durumdur, dosya değildir.
 - Ortak durumların kaynak çizimleri bağımsız üreteçlerin yazdığı belgelerdir (`fixtures/**/*.kcad`); kullanıcının açtığı
   hâlleri yanlarındaki `.dxf`'tir (`cargo run -p kentos-headless --example ornek_dxf`).
 
-| Kanal | DWG ve DXF aç, kaydet | `.kcad` |
-|---|---|---|
-| Pencere | var | yok, karar |
-| Python (`Document.open`, `save`) | var | yok, karar |
-| MCP (`drawing.open`, `drawing.save`) | var | yok, karar |
-| Eklenti | yok: dosya işleri eklentiye kapalıdır | yok |
+| Kanal | DWG ve DXF aç, kaydet |
+|---|---|
+| Pencere | var |
+| Python (`Document.open`, `save`) | var |
+| MCP (`drawing.open`, `drawing.save`) | var |
+| Eklenti | yok: dosya işleri eklentiye kapalıdır |
 
 ## KentOS belgesinin kodlaması
 
-- Sürümlü binary anlık görüntüdür; içinde veritabanı, sorgu indeksi ya da işlem günlüğü yoktur. (0011)
+- Sürümlü binary anlık görüntüdür; içinde sorgu dizini ya da işlem günlüğü yoktur. (0011)
 - Yük KentOS CBOR profilidir ve belirlenimlidir: en kısa tam sayı, sıralı anahtar, float her zaman binary64. Okuyucu
   katıdır; bilinmeyen zorunlu uzantı açık hatadır. (0025)
-- Sınırlar: yük 2³⁰ bayt, derinlik 64, dizi ve harita 2²⁴ öğe. (0025)
+- Sınırlar: yük 2³⁰ bayt, derinlik 64, dizi ve eşlem 2²⁴ öğe. (0025)
 - Belge şeması 257'de donmuştur. Paylaşılan belgenin yeni alanı ya da türü adlı zorunlu uzantıyla (`kentos.<konu>`), modül
   ya da eklenti verisi kendi modül sürümüyle gelir; yazıcı uzantının adını yalnız içerik varsa yazar. (9404)
 - Kayıtta dosya kodlandıktan sonra geri çözülüp özgün belgeyle karşılaştırılır; nesneler tipli sütunlarla geçer. (0030)
@@ -155,7 +153,7 @@ olanı uyumlu kılacak bir teknik geliştir” (26 Aralık 2026).
   1 GiB'dir; DWG olmayan dosya ne olduğuyla söylenir. (8053)
 - REGION'ın her düzlemsel yüzü delikleriyle alan, WIPEOUT maske olur. (9227; görüntü 9503)
 - Okunmayan DGN çizgi stilleri, onları kullanan nesne sayısıyla raporlanır. (9229)
-- Okunmayan nesneler atılınca nesne haritası küçültülür; köprü metni hızlanır, içeriği aynı kalır. (9215)
+- Okunmayan nesneler atılınca nesne dizini küçültülür; köprü metni hızlanır, içeriği aynı kalır. (9215)
 
 ## PDF okuma
 
@@ -181,7 +179,7 @@ olanı uyumlu kılacak bir teknik geliştir” (26 Aralık 2026).
 - Yerleşim ve yapılaşma akıllı nesneleri imar işareti olur; yol ve fonksiyon adı nesneleri de işarettir. (9379, 9384)
 - İmar işaretinin değerleri nesnenin özniteliğidir: yol genişliği, plan notu ve fonksiyon adı ayrı işaret türleridir.
   (9378, 9383)
-- TAKS ve KAKS tek işarette birleşir (“TAKS/KAKS”); eski ayrı işaretler olduğu gibi kalır. (9399)
+- TAKS ve KAKS tek işarette birleşir (“TAKS/KAKS”). (9399)
 
 ## Paket
 
@@ -190,8 +188,6 @@ olanı uyumlu kılacak bir teknik geliştir” (26 Aralık 2026).
 - Bulunamayan ve okunamayan bağlı dosya ayrı sayılır; eksik varken paket “bütün” denmez. (1103)
 - Rapor yazı tipi, SHX, çizgi tipi, desen ve baskı stillerini kullananlarıyla listeler. (1111)
 - İstenirse çizimin başka biçimlere yazılmış hâli `devir/` altına konur ve kayıp raporu o dosyalardan çıkar. (2780)
-- Projenin adladığı datum ve geoit ızgaraları `izgaralar/<SHA-256>` olarak pakete girer; açılan proje onları yanında
-  kendiliğinden bulur, cihazın kitaplığına yazmaz. (3180, 3580)
 
 ## Fotoğraf
 

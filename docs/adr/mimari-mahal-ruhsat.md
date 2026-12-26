@@ -54,7 +54,7 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). Mevzuat d
 - Kesit, görünüş ve detay işaretleri kalıcı görünüme bağlıdır; paftadaki çerçevesinin çizim numarasını gösterir. (0345,
   0721)
 - Kot ölçüsü kata bağlanabilir; kuzey oku, revizyon listesi ve malzeme lejandı canlıdır. (0721)
-- Paftadaki harita bir katı gösterebilir; kat planı paftaları seçilen katlardan üretilir. (0716, 0718)
+- Paftadaki görünüm bir katı gösterebilir; kat planı paftaları seçilen katlardan üretilir. (0716, 0718)
 - Oda iç görünüşü mahalin yanından türetilir; yalnız modelin bildiği duvarlar çizilir. (0799)
 - Türk anteti, pafta takımı ve PDF/A teslimi EK-2 adlarıyla kurulur. (8037)
 - Ruhsat yayını paftanın türevinin güncel olup olmadığını denetler; eskiyen türev bulgudur. (8065)

@@ -8,12 +8,12 @@ olarak yazılır; numarası 9505'ten sürer.
 
 | Alan | Dosya | Numara sayısı |
 |---|---|---|
-| Çekirdek ve belge | [cekirdek-belge.md](cekirdek-belge.md) | 39 |
+| Çekirdek ve belge | [cekirdek-belge.md](cekirdek-belge.md) | 38 |
 | Komutlar ve kanallar | [komutlar.md](komutlar.md) | 22 |
-| Koordinat sistemi | [koordinat.md](koordinat.md) | 4 |
-| Dosya biçimleri | [dosya-bicimleri.md](dosya-bicimleri.md) | 64 |
+| Koordinat sistemi | [koordinat.md](koordinat.md) | 3 |
+| Dosya biçimleri | [dosya-bicimleri.md](dosya-bicimleri.md) | 66 |
 | Çizim araçları | [cizim-araclari.md](cizim-araclari.md) | 73 |
-| Kenet, seçim ve görünüm | [kenet-secim-gorunum.md](kenet-secim-gorunum.md) | 45 |
+| Kenet, seçim ve görünüm | [kenet-secim-gorunum.md](kenet-secim-gorunum.md) | 46 |
 | Kısıt ve parametre | [kisit-parametre.md](kisit-parametre.md) | 21 |
 | Blok ve sembol | [blok-sembol.md](blok-sembol.md) | 52 |
 | Yazı ve ölçü | [yazi-olcu.md](yazi-olcu.md) | 35 |
@@ -30,13 +30,13 @@ olarak yazılır; numarası 9505'ten sürer.
 | Mimari: denetim ve teslim | [mimari-denetim.md](mimari-denetim.md) | 59 |
 | Mimari: 3B ve IFC | [mimari-3b-ifc.md](mimari-3b-ifc.md) | 34 |
 | Zemin ve vaziyet | [zemin-vaziyet.md](zemin-vaziyet.md) | 6 |
-| Python ve eklenti | [python-eklenti.md](python-eklenti.md) | 11 |
+| Python ve eklenti | [python-eklenti.md](python-eklenti.md) | 12 |
 | Eklenti paketleri (`.kek`) | [8057-phase-3-extension-packages.md](8057-phase-3-extension-packages.md) | 1 |
 | Yapay zekâ ve MCP | [yapay-zeka-mcp.md](yapay-zeka-mcp.md) | 5 |
 | Sayısal temel ve geometri | [sayisal-geometri.md](sayisal-geometri.md) | 9 |
 | Render | [render.md](render.md) | 50 |
 | Performans ve bellek | [performans.md](performans.md) | 13 |
-| Arayüz | [arayuz.md](arayuz.md) | 75 |
+| Arayüz | [arayuz.md](arayuz.md) | 77 |
 | Kurulum ve bakım | [kurulum.md](kurulum.md) | 5 |
 | Yalnız Mimari kararı | [9500-only-mimari.md](9500-only-mimari.md) | 1 |
 
@@ -121,7 +121,7 @@ Yan yana gelen numaralar aynı dosyadaysa aralık olarak yazılır; aralıktaki 
 | 0164 | [pafta-yazdirma](pafta-yazdirma.md) |
 | 0165 | [cekirdek-belge](cekirdek-belge.md) |
 | 0166 | [kenet-secim-gorunum](kenet-secim-gorunum.md) |
-| 0167–0168 | [koordinat](koordinat.md) |
+| 0168 | [koordinat](koordinat.md) |
 | 0170 | [performans](performans.md) |
 | 0172–0173 | [cizim-araclari](cizim-araclari.md) |
 | 0174 | [cekirdek-belge](cekirdek-belge.md) |
@@ -205,7 +205,6 @@ Yan yana gelen numaralar aynı dosyadaysa aralık olarak yazılır; aralıktaki 
 | 0624 | [cekirdek-belge](cekirdek-belge.md), [dosya-bicimleri](dosya-bicimleri.md) |
 | 0625 | [dosya-bicimleri](dosya-bicimleri.md) |
 | 0626 | [cekirdek-belge](cekirdek-belge.md) |
-| 0631 | [koordinat](koordinat.md) |
 | 0637 | [kenet-secim-gorunum](kenet-secim-gorunum.md) |
 | 0654 | [cekirdek-belge](cekirdek-belge.md), [performans](performans.md) |
 | 0656 | [mimari-duvar-aciklik](mimari-duvar-aciklik.md) |
@@ -380,9 +379,7 @@ Yan yana gelen numaralar aynı dosyadaysa aralık olarak yazılır; aralıktaki 
 | 2580–2600 | [cizim-araclari](cizim-araclari.md) |
 | 2780 | [dosya-bicimleri](dosya-bicimleri.md) |
 | 3000 | [cizim-araclari](cizim-araclari.md) |
-| 3180 | [dosya-bicimleri](dosya-bicimleri.md) |
 | 3400 | [cizim-araclari](cizim-araclari.md) |
-| 3580 | [dosya-bicimleri](dosya-bicimleri.md) |
 | 3980 | [dosya-bicimleri](dosya-bicimleri.md) |
 | 4200 | [cizim-araclari](cizim-araclari.md) |
 | 4380–4800 | [dosya-bicimleri](dosya-bicimleri.md) |

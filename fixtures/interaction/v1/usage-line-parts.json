@@ -3,7 +3,7 @@
   "version": 1,
   "id": "usage-line-parts",
   "title": "Kullanım: çok parçalı çizgi ve nokta; kotlu bir çizgi ve kotsuz bir çoklu çizgi Parçaları birleştir ile tek, iki parçalı çoklu çizgi olur (kart sorar, çalışma kotu verilir) (Öznitelikler'de Parça sayısı, kartta Parça, Koordinat listesinde Parça 1 ve 2); üç nokta tek, çok noktalı nesne olur (Nokta sayısı ve kotları); Parçalara ayır onları geri ayırır",
-  "source": "Kullanım senaryosu (kentos-cad kullan, apps/web/scripts/e2e/use.mjs), ADR 0174",
+  "source": "Kullanım senaryosu (kentos-cad kullan), ADR 0174",
   "covers": [
     "UX-01",
     "UX-09"

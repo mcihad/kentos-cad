@@ -18,7 +18,7 @@ R-1/R-2/R-3 ve Beton/Çelik/Polimer birbirinden farklı kullanıcı değerleridi
 ```python
 from kentos import cad
 
-doc = cad.Document.open("fixtures/interaction/v1/block-attribute-identity.kcad")
+doc = cad.Document.from_bytes(open("fixtures/interaction/v1/block-attribute-identity.kcad", "rb").read())
 block = next(b for b in doc.blocks() if b.name == "Rögar")
 attributes = [a.to_json() for a in block.attributes]
 attributes[0]["tag"] = "KOD"
@@ -44,6 +44,4 @@ verinin yerine kaynaktakini koyma sözleşmesini korur. Bu işlem normal tanım
 satırını değiştirmekle aynı politika değildir; otomasyon bunu ancak bu
 sonucu istediğinde kullanmalıdır. Aynı işlemde tek Undo değerleri getirir.
 
-Bu dilim masaüstü/native/Python/MCP kabulüdür. Web öznitelik penceresinin
-eşitleme kapsamı, iç içe güncelleme önizlemesi ve bileşen sürüm yönetimi
-CAD-ADV-06'da henüz açıktır. [ADR 0844](../adr/blok-sembol.md).
+Karar: [ADR 0844](../adr/blok-sembol.md).

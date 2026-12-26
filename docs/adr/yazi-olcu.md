@@ -22,7 +22,7 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)).
 
 - Çizim ölçeği değişince ölçeği izleyen yazı, ölçü ve kılavuz yeni boyunu alır; elle verilen yükseklik kalır. (0205)
 - Ölçekli açıklama nesnesi ölçek başına görünüşünü taşır; var olan nesne kendiliğinden ölçekli olmaz. (0323)
-- Paftadaki haritanın ölçeği çizim ölçeğinden ayrı seçilir ve iki yöne aktarılabilir. (0206)
+- Paftadaki görünümün ölçeği çizim ölçeğinden ayrı seçilir ve iki yöne aktarılabilir. (0206)
 
 ## Ölçü
 
@@ -33,7 +33,7 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)).
 - Ölçüyü oluşturan ve düzenleyen işler komuttur (`cad.dimensions.create`, `cad.dimensions.edit`); zincir ve baz ölçüsü de.
   (0255, 0320, 0321)
 - Elle yazılan metinde `<>` ölçülen değerdir; yazılan değer ile ölçülen değer ayrıdır. (0321)
-- Koordinat, yay uzunluğu, kırıklı yarıçap, semt ve eğim ayrı ölçü türleridir. (0147)
+- Koordinat, yay uzunluğu, kırıklı yarıçap, yön ve eğim ayrı ölçü türleridir. (0147)
 - Merkez işareti ve eksen çizgisi bağlandığı eğriyi ya da kenarları izler. (0322)
 - Açıklığın genişliği ve merkezi kendi başvuru noktalarıdır (iki jamb ve ortası). (0694)
 - NURBS üzerindeki ölçü eğrinin kendisini izler. (0826)

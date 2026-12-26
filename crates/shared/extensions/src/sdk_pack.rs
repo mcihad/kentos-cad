@@ -26,7 +26,7 @@ sürecinde ve kendi Python ortamında çalışır. Ayrı süreç bir korumalı a
   `ctx.doc.entities(layer=…)`; yazmak `kentos.cad` komutlarıyla (`cad.entities.set(ctx.doc, uids=[…],
   operation="attributes", attrs={…})`); `ctx.doc.select(uidler)` bulduğunu seçili bırakır. Bir çalıştırmanın bütün
   yazmaları tek geri alma adımıdır; hata veren ya da durdurulan çalıştırma geri alınır.
-- `@ext.audit("kimlik")` → `entrypoints.audits`: `def f(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]`.
+- `@ext.audit("kimlik")` → `entrypoints.audits`: `def f(facts: ext.AuditFacts) -> list[ext.AuditFinding]`.
   `facts.layers()`, `facts.features(katman_kimliği_ya_da_adı)`, `facts.all_features()`, `facts.group_related(katman,
   foreign_key=…)`, `facts.cut`. KentOS'un Rust'ta ölçtüğü olgular `facts.project` (`ext.ProjectAuditFacts`;
   `.layer("parsel")` → `ext.LayerFacts`: geometriye göre sayılar, `area`, `length`, `invalid`, `overlaps`, `gaps`,
@@ -979,7 +979,7 @@ mod tests {
             odd["body"][0]["type"] = json!("saat");
             assert!(!errors(&schema, &odd).is_empty(), "{}", path.display());
         }
-        assert_eq!(read, 6, "the Vitrin's six panels");
+        assert_eq!(read, 5, "the Vitrin's five panels");
     }
 
     /// The audit facts classes are a part of their own (docs/adr/8078 §7): found in the stub, named in the pack's, and
@@ -998,7 +998,7 @@ mod tests {
         assert!(!classes.contains("class SemanticFix") && !classes.contains("class AuditFinding"));
         let agent = agent_stub();
         assert!(agent.contains("part=factsApi") && !agent.contains("class ProjectAuditFacts"));
-        assert!(agent.contains("class GisAuditFacts") && agent.contains("class AuditFinding"));
+        assert!(agent.contains("class AuditFacts") && agent.contains("class AuditFinding"));
         for line in EXT_STUB.lines().filter(|l| l.starts_with("class ")) {
             let there = usize::from(agent.lines().any(|l| l == line))
                 + usize::from(classes.lines().any(|l| l == line));

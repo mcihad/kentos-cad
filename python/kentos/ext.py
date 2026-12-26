@@ -45,6 +45,7 @@ from typing import Any, Callable, TypeVar
 
 __all__ = [
     "ArchitectureFacts",
+    "AuditFacts",
     "AuditFinding",
     "CommandContext",
     "CommandResult",
@@ -52,7 +53,6 @@ __all__ = [
     "EscapeWalk",
     "Feature",
     "Gap",
-    "GisAuditFacts",
     "InvalidGeometry",
     "LayerFacts",
     "MapToolContext",
@@ -740,7 +740,7 @@ class MapToolContext(CommandContext):
         return CommandResult(message=f"“{node.name}” katmanına bir {what} yazıldı.")
 
 
-class GisAuditFacts:
+class AuditFacts:
     """What an audit rule reads (docs/adr/8057 §17): the drawing's layers holding objects, each object a
     :class:`Feature` (persistent id, kind, layer, attributes, shape as GeoJSON), taken when the audit began, and what
     KentOS measured in it (:attr:`project`). A rule writes nothing: it answers :class:`AuditFinding` s, each with an

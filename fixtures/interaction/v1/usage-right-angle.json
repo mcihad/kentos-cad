@@ -3,7 +3,7 @@
   "version": 1,
   "id": "usage-right-angle",
   "title": "Kullanım: Dik açı ve Dik kapat; Kapalı alan ile L biçimli bir yapı: ilk kenar eğik ve serbest, sonrakiler öncekine dik; Dik kapat son köşeyi ilk kenara dik kapatır",
-  "source": "Kullanım senaryosu (kentos-cad kullan, apps/web/scripts/e2e/use.mjs), ADR 0166 §4",
+  "source": "Kullanım senaryosu (kentos-cad kullan), ADR 0166 §4",
   "covers": ["HYB-10"],
   "document": "empty.kcad",
   "view": { "center": [487000, 4420000], "metresPerPixel": 0.05 },

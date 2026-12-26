@@ -47,7 +47,7 @@ def kaynakli(madde: str, kaynak: str | None) -> str:
 
 
 @ext.audit("imar-durumu")
-def imar_durumu(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]:
+def imar_durumu(facts: ext.AuditFacts) -> list[ext.AuditFinding]:
     """Projenin İmar durumu varsa emsal (katlar alanı / net parsel) ve TAKS (taban alanı / net parsel) planın verdiği
     değerlere: aşan hata. TAKS verilmemişse 5/6: ayrık, blok, ikiz nizamda %40'ı, bitişikte %60'ı aşan hata; nizam
     yazılmamışsa %60'ı aşan hata, %40-%60 arası uyarı. %30'u aşan emsal harici alan katlar alanına eklendi: bilgi."""

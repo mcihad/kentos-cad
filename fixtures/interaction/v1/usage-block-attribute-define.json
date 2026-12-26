@@ -3,7 +3,7 @@
   "version": 1,
   "id": "usage-block-attribute-define",
   "title": "Kullanım: rögar bloğuna numara özniteliği tanımlanır; pencerede satır eklenir, yeri seçili rögarda gösterilir, kaydedilince bütün rögarlar kendi numaralarını yazar",
-  "source": "Kullanım senaryosu (kentos-cad kullan, apps/web/scripts/e2e/use.mjs); ADR 0144, 6b-2 adımı",
+  "source": "Kullanım senaryosu (kentos-cad kullan); ADR 0144, 6b-2 adımı",
   "covers": ["CAD-04"],
   "document": "blocks.kcad",
   "view": { "center": [487020, 4420010], "metresPerPixel": 0.035 },

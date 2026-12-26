@@ -24,14 +24,13 @@ crates/shared/         contracts, commands (komut türleri ve katalog), geometry
                        scene3d (3B sahne çekirdeği), model-view (model görüntüleyicisinin saf çekirdeği; ADR 8073)
 fixtures/              sürümlü ortak test verisi
 scripts/               ortak build/fixture araçları
-tools/                 bağımsız araçlar (KCAD v2 Python okuyucusu, OpenCASCADE başvurusu)
+tools/                 bağımsız araçlar (KentOS belgesinin Python okuyucusu, OpenCASCADE başvurusu)
 samples/               örnek eklenti ve betikler
 catalog/               komut, arayüz ve ayar katalogları; mevzuat kural paketleri (catalog/README.md)
 docs/adr/              alan başına karar dosyaları ve eski numaraların dizini (README.md)
-docs/perf/             tarihli ölçümler ve ortam sınırlamaları
+docs/perf/             tarihli ölçümler
 docs/inventory/        eklenti API kapsamı (arayüz kataloğu catalog/v1/desktop.json'dadır)
-docs/baseline/         tarihli başlangıç kayıtları: test, e2e, fixture, vitrin
+docs/baseline/         sınamaların okuduğu dondurulmuş çizimler ve cevaplar
+docs/research/         araştırma notları (kaynaklar ve karşılaştırmalar)
 docs/deps/             bağımlılık kaydı
 ```
-
-Kaldırılan parçaların dosyaları Git geçmişindedir.

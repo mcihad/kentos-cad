@@ -1,6 +1,6 @@
 # IFC okuma motoru denemesi — 16 Kasım 2026
 
-ADR 8061 §7'nin ölçümleri (plan/ifc-uyum.md IFC-07, bim-plan B12). Motor: IFClite'ın Rust çekirdeği `ifc-lite-core` ve
+ADR 8061 §7'nin ölçümleri. Motor: IFClite'ın Rust çekirdeği `ifc-lite-core` ve
 `ifc-lite-geometry` 28.3.0 (sabit sürüm, `=28.3.0`), yalnız `kentos-ifc`'in `read` ve `geometry` özelliklerinin
 arkasında.
 

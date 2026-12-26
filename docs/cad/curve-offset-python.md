@@ -7,7 +7,7 @@ Bütün uzaklıklar metre; çizim birimi veya ekran yakınlığı çağrıyı de
 ```python
 from kentos import cad
 
-doc = cad.Document.open("cizim.kcad")
+doc = cad.Document.open("cizim.dwg")
 uid = next(doc.entities(kinds="nurbs")).uid
 by = cad.DistanceOffsetBy(distance=0.20, side=(12.0, 8.0))
 approximation = cad.OffsetApproximation(tolerance=0.0001)  # 0,1 mm

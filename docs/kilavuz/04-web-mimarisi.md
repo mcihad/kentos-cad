@@ -1,7 +1,6 @@
 # KentOS CAD kılavuzu — §4 Program davranışı
 
-> [CLAUDE.md](../../CLAUDE.md)'nin 4. bölümüdür. Koddaki “CLAUDE.md §4.N” atıfları bu dosyayı gösterir. Kaldırılan web uygulamasının mimarisi
-anlatılmaz; aşağıda yalnız masaüstünün de uyduğu davranış vardır.
+> [CLAUDE.md](../../CLAUDE.md)'nin 4. bölümüdür. Koddaki “CLAUDE.md §4.N” atıfları bu dosyayı gösterir.
 
 ### 4.4 Durum kapsamları
 
@@ -43,7 +42,7 @@ kamerayı kendisi değiştirmez, `ViewChange` ister. Pano oturumundur; kesme `ca
 tek geri alma adımıdır. Katman ve grup eklemek ve silmek de geri alınır (ADR 0072, 0076).
 
 - Kaydedildi işareti yalnız gerçekten kaydedilen sürümü temizler; kaydetme sürerken yapılan değişiklik kirli kalır.
-- Yazılan baytlar geri okunup doğrulanmadan dosyaya yazılmaz. v1 JSON okunur, üzerine yazılmaz.
+- Yazılan baytlar geri okunup doğrulanmadan dosyaya yazılmaz.
 - Aday belge doğrulanmadan açık çizimin yerine geçmez; açılış aşamalı ve durdurulabilirdir (ADR 0030).
 - Kurtarma kopyası hiçbir çizim dosyasının içinde ya da yanında değildir.
 - Her nesnenin kalıcı `uid`'i vardır (ADR 0014): düzenleme ve geri alma korur, dosya yazar.

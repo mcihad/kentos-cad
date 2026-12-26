@@ -1,7 +1,7 @@
 # Türkiye mevzuatının ilk denetim kuralları: PAİY 29 ve BYKHY'nin kaçış uzaklıkları
 
-Tarih: 16 Kasım 2026. Konu: `catalog/standards/tr-mevzuat` paketi (`tr.kentos.mevzuat` 0.1.0–0.3.0), plan/eklenti.md
-ADIM 20'nin "ulusal/belediye kurallarının Python betikleri" maddesi. Kurallar yalnız KentOS'un Rust'ta ölçtüğü mimari
+Tarih: 16 Kasım 2026. Konu: `catalog/standards/tr-mevzuat` paketi (`tr.kentos.mevzuat` 0.1.0–0.3.0):
+ulusal ve belediye kurallarının Python betikleri. Kurallar yalnız KentOS'un Rust'ta ölçtüğü mimari
 olguları (`facts.project.architecture`, ADR 8057 §39; 0.2.0'dan beri §53'ün mahal türü, dar kenar, yağmurlama ayarı ve
 merdivene açılan kapı) okur; bu not hangi hükmün aynen ne dediğini, olguların hangisine karar verebildiğini ve neyin
 neden dışarıda kaldığını yazar.

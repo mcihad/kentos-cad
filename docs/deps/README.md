@@ -20,7 +20,7 @@ kayda yazılmamış bağımlılıktır.
 
 ## Rust bağımlılıkları
 
-25 Aralık 2026'da kalan crate'lerin `Cargo.toml`'larından ve indirilen paketlerin lisans alanından okundu.
+Crate'lerin `Cargo.toml`'larından ve indirilen paketlerin lisans alanından okundu.
 
 | Bağımlılık | Lisans | Kullanan (`kentos-…`) | Karar |
 |---|---|---|---|

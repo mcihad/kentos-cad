@@ -3,8 +3,8 @@
 KentOS'un görsel dilini ve etkileşim kurallarını tanımlar. Mimari ve kod
 kuralları için [CLAUDE.md](CLAUDE.md) dosyasına bakın. Değerlerin tek kaynağı KentOS UI'ın jetonlarıdır
 (`crates/ui/src/theme/tokens.rs`); bu belge o değerlerin **neden** öyle olduğunu ve nasıl kullanılacağını anlatır.
-`--c-…`, `--fs-…` gibi adlar jetonların rol adlarıdır. Ürün KentOS Mimari'dir; kaldırılan kısımların bölümleri tek satır
-notla durur, numaralar koddaki atıflar için korunur.
+`--c-…`, `--fs-…` gibi adlar jetonların rol adlarıdır. Bölüm numaralarını kod anar: boş numara yeniden
+kullanılmaz.
 
 ---
 
@@ -12,7 +12,7 @@ notla durur, numaralar koddaki atıflar için korunur.
 
 1. **Çizim alanı önce gelir.** Arayüz sakin, yoğun ve geri planda kalır. Göz, pafta üzerindeki veride durmalıdır.
 2. **Tek vurgu, tek anlam.** Vurgu rengi yalnızca şunları işaretler: etkin araç, seçim, odak, birincil eylem ve "değişecek" durumu. Başka hiçbir şey vurgu renginde değildir. Vurgu rengini kullanıcı seçer (§3.5; varsayılan **lacivert**); bu belgede geçen “amber” sözü vurgu rengi demektir.
-3. **Sahanın dili.** Terimler, birimler ve işaretler mimarın ve ölçmecinin kullandığı gibidir: duvar, açıklık, mahal, kat, kot, aks, pafta, ada ve parsel, "K" kuzey oku.
+3. **Sahanın dili.** Terimler, birimler ve işaretler mimarın kullandığı gibidir: duvar, açıklık, mahal, kat, kot, aks, pafta, ada ve parsel, "K" kuzey oku.
 4. **Klavye birinci sınıftır.** Her araç ve komutun kısayolu vardır ve görünür durumdadır (şeridin ve komut aramanın ipucu, menü, F1 listesi).
 5. **Dürüst arayüz.** Yapılmamış özellik "geliştirme aşamasında" yazar. Koordinat dönüştürülmüyorsa bunu açıkça söyler. Sessiz başarısızlık yoktur.
 6. **Masaüstü iş istasyonu.** Uzun oturumlar için tasarlanır: yüksek bilgi yoğunluğu, düşük göz yorgunluğu, sabit yerleşim. Mobil hedeflenmez.
@@ -100,7 +100,7 @@ Serin, kâğıt paftayı andıran griler. Krem ya da sıcak kâğıt tonu kullan
 - Varsayılan katman renkleri **orta doygunlukta** seçilir ki iki temada da okunsun. Sarı ve beyaz gibi tek temada kaybolan renklerden kaçının.
 - Gelenek korunur:
 
-  Taslak siyah (`ink`), yapı açık mavi ve hafif dolgulu, eşyükselti kahverengi, kot noktası yeşil artıdır.
+  Taslak siyah (`ink`), yapı açık mavi ve hafif dolguludur.
 
 - Kullanıcı renk paleti (`DRAW_COLORS`): Kırmızı, Sarı, Yeşil, Camgöbeği, Mavi, Eflatun, Gri. İsimlerle sunulur.
 
@@ -225,10 +225,6 @@ Tek istisna şeridin gölgesidir (§7.3.1): şeridin altında yalnız çizim ala
 
 ## 7. Bileşenler
 
-### 7.1 Menü çubuğu
-
-Kaldırıldı (ADR 0155): menüler şeridin sekmeleridir; proje adı, kaydedilmemiş noktası, koordinat sistemi düğmesi ve **Tam ekran** düğmesi şeridin sekme satırındadır (§7.3.1).
-
 ### 7.1.1 Uygulama menüsü
 
 Şeridin sekme satırındaki KentOS logosuna tıklayınca açılır (`apps/desktop/src/shell/app_menu/`, ADR 0050).
@@ -248,7 +244,7 @@ Kaldırıldı (ADR 0155): menüler şeridin sekmeleridir; proje adı, kaydedilme
   9392](docs/adr/arayuz.md)).
 - **İki satırlı öğe** (`MenuItem.detail`): adın altında ne yaptığını ve nasıl kullanıldığını söyleyen üçüncül renkte bir satır; simge 22 px'e büyür. Adından anlaşılmayan yöntemler için kullanılır (ör. Nokta hesabı).
 - Açma ve kapama durumu olan komutlarda simge yerine onay sütunu gösterilir. Araç komutları eylem olarak simgeyle gösterilir.
-- **İşaret listesi** (art arda işaretlenen türler: Seçim süzgeci, Kenet türleri, Çakışma'nın katmanları; [ADR 0187](docs/adr/kenet-secim-gorunum.md) 8 Ekim eki): yukarıdaki kuralın istisnasıdır. Her satır komutun kısa adını (“Nokta”, “Uç nokta”) ve simgesini onay sütununun yanında gösterir, başlıklı blok başlığıyla başlar, satır seçilince menü açık kalır ve işaretler yerinde yenilenir; toplu satırlar (“Bütün türler”, “Hiçbir tür”) da açık bırakır. Esc, dışarı tıklamak ya da sıradan bir satır kapatır. KentOS UI'da `Menu::stay`.
+- **İşaret listesi** (art arda işaretlenen türler: Seçim süzgeci, Kenet türleri; [ADR 0187](docs/adr/kenet-secim-gorunum.md) 8 Ekim eki): yukarıdaki kuralın istisnasıdır. Her satır komutun kısa adını (“Nokta”, “Uç nokta”) ve simgesini onay sütununun yanında gösterir, başlıklı blok başlığıyla başlar, satır seçilince menü açık kalır ve işaretler yerinde yenilenir; toplu satırlar (“Bütün türler”, “Hiçbir tür”) da açık bırakır. Esc, dışarı tıklamak ya da sıradan bir satır kapatır. KentOS UI'da `Menu::stay`.
 - Devre dışı öğeler soluk görünür ama listede kalır; kullanıcı özelliğin varlığını görür.
 - Ekran kenarına sığmazsa yukarıya ya da sola açılır.
 - **Her menü tek sütundur** (sahibin kararı, 1 Aralık 2026; [ADR 9391](docs/adr/arayuz.md)):
@@ -259,10 +255,6 @@ Kaldırıldı (ADR 0155): menüler şeridin sekmeleridir; proje adı, kaydedilme
   (Türkçe harfler katlanır, takma adlar da sayılır), kalanların bölüm başlıkları üstlerinde kalır, ilk kalan vurgulanır;
   Esc önce yazılanı temizler. Uzun listede o listenin son çalıştırılan beş komutu en üstte “Son kullanılanlar”
   başlığıyla durur. Sağ tık menüsünde arama satırı yoktur: imlecin yanında okunur.
-
-### 7.3 Araç çubuğu
-
-Kaldırıldı (ADR 0155): geçerli özellikler (katman, renk, tip, kalınlık) ve çizim ölçeği şeridin Giriş sekmesindedir (§7.3.1).
 
 ### 7.3.1 Şerit
 
@@ -378,17 +370,12 @@ Resim sınamaları: `ribbon_grid_tests::screens` (her sekme 1024, 1372 ve 1920 p
 
 ### 7.3.2 Proje türleri
 
-Bir tür vardır: Mimari projesi (teknik çizim). Harita, CBS ve Yol türleri ile tür seçimi kaldırıldı
-([ADR 9500](docs/adr/9500-only-mimari.md)).
+Bir tür vardır: Mimari projesi (teknik çizim).
 
 - **Sekmeler:** Dosya, Giriş, Mimari, Belge ve teslim, Ekle, Açıklama, Değiştir, Görünüm, Yönet, Çıktı. Giriş gündelik
   çizim, değiştirme ve açıklama araçlarını, katmanları ve geçerli özellikleri bir arada tutar; Yönet stilleri,
   denetimleri, otomasyonu ve eklentileri; Çıktı paftaları ve projeden çıkan her şeyi (yazdırma, yayın, dışa aktarma,
   paket).
-
-### 7.4 Kayan araç kutusu
-
-Kaldırıldı (ADR 0155): her araç şeridin sekmelerindedir; aracın kısayolu, açıklaması ve kullanım adımları şerit düğmesinin ipucunda ve aramada görünür.
 
 ### 7.4.1 Komut şeridi
 
@@ -516,42 +503,22 @@ ADR 0165 §3; kuralları `fixtures/project/v1/wizard.json`'la tutulur.
 - **Ölçek ve ayrıntılar:** proje adı (açılışta seçili, yazmak yerine geçer; Enter Oluştur'dur), ölçek hapları (1:1–1:1.000; seçili hap dolu amber) ve “1:” başka ölçek alanı, çizim yazı tipi, kesikli çerçeveli **Özet** (koordinatlar, birim, il, ölçek, katmanlar, açılış görünümü); açık çizime ne olacağını söyleyen not gerekirse altta.
 - Oluştur'da kaydedilmemiş değişiklik sorusu sihirbazın üstünde açılır; oradaki Vazgeç sihirbaza döner. Yerel projenin birimi sonraki sihirbazın başlangıcıdır (Uygulama ayarları → Yeni projeler: Çizim birimi). Sayfa açılınca klavye il aramasına ya da proje adına geçer.
 
-### 7.11 İşlem araçları (pencere ve araç kutusu)
-
-Kaldırıldı ([ADR 9500](docs/adr/9500-only-mimari.md)). İşlem penceresinin iskeleti hesap pencerelerinde yaşar (§7.19).
-
-### 7.12 Model tasarımcısı
-
-Kaldırıldı ([ADR 9500](docs/adr/9500-only-mimari.md)).
-
-### 7.14 Stil pencereleri (stil yöneticisi, sembol tasarımcısı, katman stili)
-
-Kaldırıldı ([ADR 9500](docs/adr/9500-only-mimari.md)). Düzenleyicinin üst çubuğu iki uçludur: solda işin geçmişi ve komutları, sağda görünüm ve yakınlaştırma; dar pencerede sol uç sarar, sağ uç ilk satırda kalır (ADR 9121).
-
 ### 7.15 Dosya alışverişi pencereleri (içe ve dışa aktarma)
 
 - **Aile:** alan etiketi üstte ve ikincil renkte (`--fs-xs`), denetim altında, gerekiyorsa altında üçüncül bir ipucu satırı. Bir satırdaki alanlar üstten hizalanır.
 - **Dosya satırı:** en üstte panel başlığı tonunda kutu; açma simgesi, dosya adı (600) ve altında üçüncül bilgi satırı ("3 veri satırı, UTF-8, ilk satır başlık").
 - **DXF içe aktar** (900 px):
   - Dosya satırının bilgi satırı dosyanın sürümünü, kodlamasını ve birimini söyler ("Sürüm: DXF 2000 (AC1015), Karakter kodlaması: Windows-1254 (Türkçe), Birim ($INSUNITS): metre").
-  - Katman tablosu (önizleme tablosu gibi): başta bütün katmanları seçen ve her satırda katmanı alan onay kutusu, katman rengi örneği ve adı, nesne sayısı (tabular, sağa dayalı) ve "Nereye" sütunu üçüncül renkte: "“Parsel” katmanına eklenir", "yeni katman, gizli" ya da (satır hata tonunda, kutusu devre dışı) "“Parsel” katmanı kilitli; alınmaz. Kilidini Katmanlar panelinden açın.".
+  - Katman tablosu (önizleme tablosu gibi): başta bütün katmanları seçen ve her satırda katmanı alan onay kutusu, katman rengi örneği ve adı, nesne sayısı (tabular, sağa dayalı) ve "Nereye" sütunu üçüncül renkte: "“Duvar” katmanına eklenir", "yeni katman, gizli" ya da (satır hata tonunda, kutusu devre dışı) "“Duvar” katmanı kilitli; alınmaz. Kilidini Katmanlar panelinden açın.".
   - Özet kutusu: yeşil onayla "n nesne alınacak: 12 çizgi, 3 yay …" ve kaç yeni katmanın dosya adlı grupta kurulacağı; ⓘ ile dönüştürülenler (bloklar patlatıldı, ölçüler çizgi ve yazıya patlatıldı, tarama yayları parçalandı …), amber ⚠ ile alınmayanlar (tür, sayı, neden ve ilk satır numaraları); kapsam satırı.
   - "Bu koordinatlar hangi sistemde?": datuma göre gruplu açılır liste, projenin sistemi seçili; altında üçüncül not "Koordinatlar olduğu gibi alınır; dönüştürülmez, yuvarlanmaz." Başka bir sistem seçilince uyarı çıkar ve birincil düğme kapalı kalır.
   - Alt çubuk: solda hayalet "Başka dosya…", ortada durum, sağda "Vazgeç" ve birincil "İçe aktar".
 
-### 7.16 İfade oluşturucu
+### 7.17 Grafik
 
-Kaldırıldı ([ADR 9500](docs/adr/9500-only-mimari.md)). Formül alanı ve hata satırı §7.13'ün genel kurallarına uyar.
-
-### 7.17 İstatistik ve Grafik
-
-İstatistik ve Grafik sekmeleri kaldırıldı ([ADR 9500](docs/adr/9500-only-mimari.md)). Eklenti panelinin grafiği (`apps/desktop/src/shell/chart/`) aynı dili kullanır:
+Eklenti panelinin grafiği (`apps/desktop/src/shell/chart/`):
 
 - **Grafiğin dili** (u = yazı boyu / 12; yazı arayüzün `--fs-xs`'i ve yazı tipi): 12u kenar boşluğu; yatay ızgara `--c-line` saç çizgisi, eksen `--c-line-strong`; değer ekseninin başlığı sol üstte, kategori ekseninin başlığı sağ altta (ikincil). Çubuk en çok 24u geniş, veri ucu 4u yuvarlak; çizgi 2u, 60 ya da daha az noktada 4u işaret ve 2u zemin halkası; saçılım noktası 4u ve halkalı (2 000'den çok noktada 2u, halkasız). Seri renkleri `--chart-1` … `--chart-8` sırayla, döngüsüz; Diğer `--chart-other`; yazılar hiçbir zaman seri renginde değil, mürekkep jetonlarıyla. Seçim: vurgulu öğe `--c-accent`, böyle bir öğe varken öbürleri %35. Üzerine gelinen öğe birinci mürekkeple 1,5 px çerçevelenir; ipucu popover zemininde, imlecin yanında, alanın içinde: her satırda değer önce (birinci mürekkep, ilk satır yarı kalın), ad sonra (ikincil). Pasta halkadır, ortasında toplam ve “Toplam”; lejant sağda (renk örneği, ad, değer, pay). Histogramda Ortalama ve Ortanca dikey çizgiler, adları zemin rengi kutuda. Saçılımda eğilim çizgisi ikincil, yazısı sağ üstte. Saçılımda sürüklenen kutu vurgu tonunda zemin ve vurgu çizgisi.
-
-### 7.18 KentOS Launcher
-
-Kaldırıldı ([ADR 9500](docs/adr/9500-only-mimari.md)).
 
 ### 7.19 Hesap pencereleri
 
@@ -627,8 +594,7 @@ diliyle çizilir.
   projeleri adlarıyla “(altlık model)” diye durur.
 - **Sahne** kenardan kenara; zemini çizim alanının zeminidir (Görünüm › Çizim zemini), tepeye doğru o zeminin mavisiyle
   biraz koyulaşır; yüksek karşıtlık zemininde düz siyah. Sağ üstte kuzey oku (§8): kamerayla döner, tıklanınca kamera
-  kuzeye bakar; ipucu modelin hangi yandan ve kaç derece yukarıdan görüldüğünü yazar. Sol altta lejant (`Legend`, harita
-  lejantının kutusu): gösterilen parçalar, sahnedeki renkleriyle yüz biçiminde, kenarı bir ton koyu; saydam parça kendi
+  kuzeye bakar; ipucu modelin hangi yandan ve kaç derece yukarıdan görüldüğünü yazar. Sol altta lejant (`Legend`): gösterilen parçalar, sahnedeki renkleriyle yüz biçiminde, kenarı bir ton koyu; saydam parça kendi
   renginde kenarla; başlığı daraltır. Lejant ve kuzey oku imleci üstlerinde tutar: üstlerinde başlayan sürükleme modeli
   döndürmez. Seçilen nokta vurgu renginde halkadır.
 - **Durum çubuğu** (`StatusBar`, §7.7): solda seçilen noktanın nesnesi ve koordinatları projenin türünün eksen adlarıyla

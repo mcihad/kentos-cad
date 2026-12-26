@@ -8,8 +8,6 @@
 # sırayla çalışır: iki terminalden aynı anda başlatılırsa ikincisi bekler, makine
 # kilitlenmez (CLAUDE.md §2). Kilitsiz çalıştırmak için: make test-rust HEAVY=
 #
-# Tek ürün KentOS Mimari'dir (25 Aralık 2026): Harita, CBS, Yol, bulut, portal ve başlatıcı kaldırıldı.
-#
 # Değiştirilebilir değerler:
 #   LABEL         ölçüm raporunun etiketi (latest)
 #   FILE          desktop-snapshot'ın çizeceği DWG ya da DXF dosyası (boşsa açık çizim yok)
@@ -29,7 +27,7 @@ HEAVY ?= $(SVC) heavy
 		down desktop desktop-release showcase stop stop-desktop stop-showcase \
 		status logs logs-desktop \
 		build-rust build-desktop catalog \
-		check verify guard test-rust test-desktop fixtures-changed fixtures-check fmt fmt-check arch ui-snapshots desktop-snapshot \
+		check verify guard test-rust test-desktop test-python fixtures-changed fixtures-check fmt fmt-check arch ui-snapshots desktop-snapshot \
 		clean clean-rust
 
 ##@ Yardım
@@ -107,10 +105,21 @@ verify: ## Commit öncesi tam takım: check + masaüstü derlemesi
 	@$(MAKE) check build-desktop
 
 test-rust: ## cargo test + clippy + bağımlılık yönü
-	$(HEAVY) npm run -s rust:test
+	$(HEAVY) cargo test
+	$(HEAVY) cargo clippy --all-targets -- -D warnings
+	node scripts/arch/deps.mjs
+	python3 scripts/dev/source_size.py
+
+# The packages of the program's window; the rest is the workspace's default members (test-rust).
+DESKTOP := -p kentos-ui -p kentos-ui-showcase -p kentos-render-wgpu -p kentos-sheet-ui -p kentos-desktop \
+	-p kentos-desktop-arch -p kentos-cad
 
 test-desktop: ## Arayüz kütüphanesi, vitrin ve masaüstü testleri + clippy
-	$(HEAVY) npm run -s rust:test:desktop
+	$(HEAVY) env RUST_MIN_STACK=67108864 cargo test $(DESKTOP)
+	$(HEAVY) cargo clippy $(DESKTOP) --all-targets -- -D warnings
+
+test-python: ## Python SDK: üreteç güncel mi, maturin'le derleme (.run/py), testler, clippy
+	$(HEAVY) sh scripts/python/test.sh
 
 fixtures-changed: ## Yalnız değişenin ortak komut durumları (BASE=origin/main, FILES=a,b; eşlenemeyen değişiklikte hepsi)
 	$(HEAVY) node scripts/dev/changed-fixtures.mjs

@@ -7,7 +7,7 @@ alınır; revizyona sabitlenmez (sahibin kararı, 24 Kasım 2026; ADR 8053). Der
 Byte dizileri ↔ KentOS sözleşmeleri sınırı, birim/kayıp raporu ve yeniden okuma
 denetimi burada; dosya yolları, atomik yazma ve belge/undo ev sahibindedir.
 Kapsam, sürüm yükseltme ve açık üretim kabulü sınırları:
-[ADR 0586](../../../docs/adr/0586-dwg-opencadcodec-git.md).
+[ADR 0586](../../../docs/adr/dosya-bicimleri.md).
 
 `cargo test -p kentos-dwg` adaptör örneklerini sınar.
 `cargo run -p kentos-dwg --example corpus` codec ile binary örnekleri yeniden üretir;
