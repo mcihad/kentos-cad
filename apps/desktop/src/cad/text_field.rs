@@ -398,12 +398,20 @@ mod tests {
             .collect()
     }
 
+    /// Yazı's height and angle, asked before the first field: the ones shown are kept.
+    pub(super) fn keep_height_and_angle(app: &mut App) {
+        for _ in 0..2 {
+            let _ = app.update(Message::Run("tool.confirm"));
+        }
+    }
+
     #[test]
     fn opening_a_drawing_discards_inline_editors_and_their_late_keep() {
         for paragraph in [false, true] {
             let mut app = app_with_drawing();
             let _ = app.update(Message::Run("tool.text"));
             press(&mut app, Point::new(300.0, 200.0));
+            keep_height_and_angle(&mut app);
             let mut inline = app.cad.text_field.clone().expect("a text field");
             let _ = app.update(Message::Cad(crate::cad::Event::TextField(Event::Input(
                 "Kalır".into(),
@@ -457,6 +465,8 @@ mod tests {
         let mut app = app_with_drawing();
         let _ = app.update(Message::Run("tool.text"));
         press(&mut app, Point::new(300.0, 200.0));
+        assert!(app.cad.text_field.is_none(), "the height is asked first");
+        keep_height_and_angle(&mut app);
         let open = app.cad.text_field.clone().expect("the field opened");
         assert!(open.editing.is_none() && open.text.is_empty());
         assert_eq!(open.placeholder, "Yazıyı yazın");
@@ -483,6 +493,7 @@ mod tests {
         // Beside the parcel, as the report's text stood beside its lines.
         let area = app.viewport.bounds;
         press(&mut app, Point::new(area.width * 0.30, area.height * 0.45));
+        keep_height_and_angle(&mut app);
         let open = app.cad.text_field.clone().expect("the field opened");
         assert!(
             app.session
@@ -532,6 +543,7 @@ mod tests {
         let _ = app.update(Message::Run("tool.text"));
         let before = texts(&app).len();
         press(&mut app, Point::new(300.0, 200.0));
+        keep_height_and_angle(&mut app);
         let _ = app.update(Message::Cad(crate::cad::Event::TextField(Event::Input(
             "Gitmez".into(),
         ))));
@@ -745,6 +757,7 @@ fn screens() {
                         let area = app.viewport.bounds;
                         let at = iced::Point::new(area.width * 0.6, area.height * 0.3);
                         let _ = app.update(Message::Viewport(crate::viewport::Event::Pressed(at)));
+                        tests::keep_height_and_angle(&mut app);
                         let _ = app.update(Message::Cad(crate::cad::Event::TextField(
                             Event::Input("Ada 101 Parsel 7".into()),
                         )));

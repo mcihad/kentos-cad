@@ -20,7 +20,7 @@ fn a_door_can_be_placed_by_coordinate_and_requires_a_wall() {
     assert!(set(&mut b, "E", "0.9 m"));
     assert!(b.type_text("487004,4420020"));
     assert_eq!(b.doc.len(), 1);
-    assert!(b.type_text("487004,4420000.1"));
+    assert!(b.type_text("#487004,4420000.1"));
     let Entity::Opening(door) = b.newest() else {
         panic!("the typed point should insert a door");
     };

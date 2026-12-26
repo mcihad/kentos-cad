@@ -8,6 +8,7 @@ use crate::entity::Shape;
 use crate::geom::bulge::bulge_path_edges;
 use crate::geom::intersect::closest_on_edge;
 use crate::tools::point_input::{Angles, Constrained, Tracking, constrain_cursor};
+use crate::tools::point_text::{Pairs, point_from_text_in, trim_white};
 use crate::vec2::Vec2;
 use crate::vec2::dist;
 use kentos_num::{PI, atan, atan2, cos, sin};
@@ -194,9 +195,12 @@ pub fn object_frame(shape: &Shape, at: Vec2, current: f64) -> Option<(Vec2, f64)
 /// Typed point text read in `frame` (docs/adr/0261 §4): an absolute point is
 /// the frame's, a relative one goes along its axes, a polar angle is from
 /// its axes; a distance along the tracking line or toward the cursor is the
-/// same in any frame. Points in and out are the world's.
+/// same in any frame. A `*` before the numbers (`*x,y`, `@*dx,dy`) reads them in the world, whatever the frame
+/// (docs/adr/9505 §1). Points in and out are the world's.
+#[allow(clippy::too_many_arguments)]
 pub fn point_from_text_framed(
     text: &str,
+    pairs: Pairs,
     last: Option<Vec2>,
     cursor: Option<Vec2>,
     along: impl Fn(f64) -> Option<Vec2>,
@@ -204,12 +208,22 @@ pub fn point_from_text_framed(
     angles: Angles,
     frame: &Frame,
 ) -> Option<Vec2> {
-    use crate::tools::point_text::point_from_text_in;
+    let t = trim_white(text);
+    // `*x,y` is the world's `#x,y`, `@*dx,dy` the world's `@dx,dy`.
+    let world = match (t.strip_prefix('*'), t.strip_prefix("@*")) {
+        (Some(rest), _) => Some(format!("#{rest}")),
+        (_, Some(rest)) => Some(format!("@{rest}")),
+        _ => None,
+    };
+    if let Some(text) = world {
+        return point_from_text_in(&text, pairs, last, None, |_| None, to_metres, angles);
+    }
     if frame.is_world() {
-        return point_from_text_in(text, last, cursor, along, to_metres, angles);
+        return point_from_text_in(text, pairs, last, cursor, along, to_metres, angles);
     }
     point_from_text_in(
         text,
+        pairs,
         last.map(|p| frame.to_frame(p)),
         cursor.map(|p| frame.to_frame(p)),
         |d| along(d).map(|p| frame.to_frame(p)),

@@ -352,7 +352,7 @@ fn a_named_full_axis_previews_and_commits_without_freezing_its_other_radius() {
     );
     assert!(preview.strokes.len() >= 2);
     assert_eq!(b.doc.to_snapshot_v2(), before);
-    assert!(b.type_text(&format!("{E},{}", N + 3.)));
+    assert!(b.type_text(&format!("#{E},{}", N + 3.)));
     assert!(!b.session.grip_active());
     let Some(Entity::Ellipse(e)) = b.doc.get(Slot(1)) else {
         panic!()

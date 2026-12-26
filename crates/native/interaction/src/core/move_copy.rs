@@ -29,6 +29,7 @@ use kentos_geometry_core::tools::point_text::{split_rise, trim_white};
 use crate::Vec2;
 use crate::format::Format;
 use crate::log::Level;
+use crate::made::Made;
 use crate::modify::{Modify, Stages, array_selection, transform_selection};
 use crate::points::plain_number;
 use crate::prompt::{Prompt, upper_tr};
@@ -40,6 +41,9 @@ pub const MOVE_LABEL: &str = "Taşı";
 /// The copy tool's id: its command is `tool.copy`.
 pub const COPY_ID: &str = "copy";
 pub const COPY_LABEL: &str = "Kopyala";
+
+/// Enter for the second point: the first one's coordinates are the displacement.
+pub(crate) const BASE_AS_DISPLACEMENT: &str = "İlk noktayı yer değiştirme say";
 
 /// Kopyala's Dizi: its count once typed, and whether the copies share the displacement.
 #[derive(Clone, Copy, Debug, Default)]
@@ -60,6 +64,8 @@ pub struct Move {
     single: bool,
     /// The last displacement used (the session's), offered at Enter: east, north and up.
     last: Option<[f64; 3]>,
+    /// The copies written since the base point.
+    made: Made,
     /// The project's units, as of the last event.
     format: Option<Format>,
 }
@@ -76,6 +82,13 @@ impl Move {
             copy: true,
             ..Self::default()
         })
+    }
+
+    /// The base point as a displacement: what Enter for the second point uses (docs/adr/9505 §5). In the drawing's
+    /// UCS, as the point reads there.
+    fn base_displacement(&self, cx: &Context<'_>) -> Option<Vec2> {
+        let origin = cx.frame().to_world(Vec2::new(0.0, 0.0));
+        self.base.map(|b| Vec2::new(b.x - origin.x, b.y - origin.y))
     }
 
     /// Moves or copies the selection by (`dx`, `dy`) and `dz` up (0: the Zs stay); with Dizi, the line of copies in
@@ -110,7 +123,9 @@ impl Move {
         }
         let rise = (dz != 0.0).then_some(dz);
         let transform = Transform::Move { dx, dy, dz: rise };
-        if let Some(n) = transform_selection(transform, self.copy, cx) {
+        let done = transform_selection(transform, self.copy, cx);
+        let written = done.is_some();
+        if let Some(n) = done {
             cx.memory.last_displacement = Some([dx, dy, dz]);
             let done = if self.copy {
                 "kopyalandı"
@@ -128,28 +143,33 @@ impl Move {
             cx.say(Level::Success, line);
         }
         if self.copy && !self.single && !self.displacement {
+            if written {
+                self.made.note(cx);
+            }
             Flow::Stay
         } else {
             Flow::Exit
         }
     }
+}
 
-    /// A displacement typed as `dX,dY`, `@dX,dY` or `@d<a`: the vector from the origin; with a third number, `dX,dY,dZ`,
-    /// its rise in the project's unit (docs/adr/9407 decision 34), else 0.
-    fn typed_displacement(text: &str, cx: &mut Context<'_>) -> Option<[f64; 3]> {
-        let (plan, dz) = match split_rise(text) {
-            Some((pair, rise)) => {
-                let f = cx.format();
-                (pair, rise.metres(|n| f.to_metres(n)))
-            }
-            None => (text, 0.0),
-        };
-        let t = trim_white(plan);
-        let t = t.strip_prefix('@').unwrap_or(t);
-        let origin = Vec2::new(0.0, 0.0);
-        let p = cx.typed_point(&format!("@{t}"), Some(origin), None)?;
-        Some([p.x, p.y, dz])
-    }
+/// A displacement typed as `dX,dY`, `@dX,dY` or `@d<a`: the vector from the origin; with a third number, `dX,dY,dZ`,
+/// its rise in the project's unit (docs/adr/9407 decision 34), else 0.
+pub(crate) fn typed_displacement(text: &str, cx: &mut Context<'_>) -> Option<[f64; 3]> {
+    let (plan, dz) = match split_rise(text) {
+        Some((pair, rise)) => {
+            let f = cx.format();
+            (pair, rise.metres(|n| f.to_metres(n)))
+        }
+        None => (text, 0.0),
+    };
+    let t = trim_white(plan);
+    let t = t.strip_prefix(['@', '#']).unwrap_or(t);
+    let origin = Vec2::new(0.0, 0.0);
+    let p = cx.typed_point(&format!("@{t}"), Some(origin), None)?;
+    // A difference, not a place the next `@` is measured from.
+    cx.locks.typed.set(None);
+    Some([p.x, p.y, dz])
 }
 
 impl Stages for Move {
@@ -165,6 +185,7 @@ impl Stages for Move {
         self.base = None;
         self.displacement = false;
         self.array = None;
+        self.made = Made::default();
         self.see(cx);
         Flow::Stay
     }
@@ -213,7 +234,8 @@ impl Stages for Move {
                     label,
                     format!("dizinin ikinci noktasını belirtin ({c} yer)"),
                 )
-                .option_with("Sığdır", "S", if a.fit { "açık" } else { "kapalı" }),
+                .option_with("Sığdır", "S", if a.fit { "açık" } else { "kapalı" })
+                .also("Fit"),
             }
             .option("Kopya yerleştirmeye dön", "Enter");
         }
@@ -221,20 +243,33 @@ impl Stages for Move {
             None => {
                 let prompt = Prompt::new(label, format!("{n} nesne için temel noktayı belirtin"))
                     .option("Yer değiştirme", "Y")
+                    .also("Displacement")
                     .option("Koordinat farkı gir", "Enter");
                 if self.copy {
-                    prompt.option_with("Kip", "P", if self.single { "tek" } else { "çoklu" })
+                    prompt
+                        .option_with("Kip", "P", if self.single { "tek" } else { "çoklu" })
+                        .also("mOde")
                 } else {
                     prompt
                 }
             }
             Some(_) if self.copy => {
-                Prompt::new(label, "kopyanın yerini belirtin ya da @dX,dY yazın")
+                let prompt = Prompt::new(label, "ikinci noktayı belirtin")
                     .option("Dizi", "A")
-                    .option("Bitir", "Enter")
+                    .also("Array");
+                if self.made.any() {
+                    prompt
+                        .option("Geri", "G")
+                        .also("Undo")
+                        .option("Bitir", "Enter")
+                        .also("Exit")
+                } else {
+                    prompt.option(BASE_AS_DISPLACEMENT, "Enter")
+                }
             }
-            Some(_) => Prompt::new(label, "hedef noktayı belirtin ya da @dX,dY yazın")
-                .option("Taşımadan bitir", "Enter"),
+            Some(_) => {
+                Prompt::new(label, "ikinci noktayı belirtin").option(BASE_AS_DISPLACEMENT, "Enter")
+            }
         }
     }
 
@@ -258,7 +293,7 @@ impl Stages for Move {
     fn typed(&mut self, text: &str, cx: &mut Context<'_>) -> Option<Flow> {
         let key = upper_tr(trim_white(text));
         if self.displacement {
-            let [dx, dy, dz] = Self::typed_displacement(text, cx)?;
+            let [dx, dy, dz] = typed_displacement(text, cx)?;
             return Some(self.apply(dx, dy, dz, cx));
         }
         if let Some(a) = &mut self.array {
@@ -294,12 +329,18 @@ impl Stages for Move {
                 self.array = Some(Array::default());
                 Some(Flow::Stay)
             }
+            // The newest copy goes, when the drawing has not changed since.
+            (Some(_), "G") if self.made.any() => {
+                self.made.take_back(cx);
+                Some(Flow::Stay)
+            }
             _ => None,
         }
     }
 
     /// Enter: at the base point, Yer değiştirme (the default); in it, the last displacement, or with none
-    /// the tool leaves; in Dizi, back to the copies; after a base point, the tool leaves (Bitir).
+    /// the tool leaves; in Dizi, back to the copies; after a base point, the base as the displacement, and once
+    /// something was copied the tool leaves (docs/adr/9505 §5).
     fn confirm(&mut self, cx: &mut Context<'_>) -> Flow {
         if self.array.is_some() {
             self.array = None;
@@ -315,7 +356,17 @@ impl Stages for Move {
             self.displacement = true;
             return Flow::Stay;
         }
-        Flow::Exit
+        if self.made.any() {
+            return Flow::Exit;
+        }
+        // One displacement, and the tool leaves: a copy so made does not go on.
+        match self.base_displacement(cx) {
+            Some(d) => {
+                self.displacement = true;
+                self.apply(d.x, d.y, 0.0, cx)
+            }
+            None => Flow::Exit,
+        }
     }
 
     fn preview(&self, hover: Vec2) -> Option<Affine> {

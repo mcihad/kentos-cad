@@ -63,6 +63,7 @@ impl App {
             polar: s
                 .bool("drafting.polar")
                 .then(|| s.number("drafting.polarIncrement")),
+            relative_pairs: s.bool("drafting.cursorInput"),
             snap_aperture: s.number("drafting.snapAperture"),
             snap: s.bool("drafting.snap"),
             snap_kinds: snap_kinds(|key| s.bool(key)),

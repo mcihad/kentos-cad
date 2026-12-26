@@ -95,6 +95,16 @@
         0
       ],
       "expect": {
+        "prompt": "Yazı: kâğıt üzerindeki yazı yüksekliğini mm olarak yazın (Enter: 3)"
+      }
+    },
+    {
+      "key": "Enter",
+      "note": "Stilin yüksekliği, sonra açı: Enter ikisini de bırakır (ADR 9505)."
+    },
+    {
+      "key": "Enter",
+      "expect": {
         "prompt": "Yazı: yazıyı tıkladığınız yere yazın; Enter ekler, Esc vazgeçer"
       }
     },

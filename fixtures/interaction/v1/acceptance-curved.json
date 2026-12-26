@@ -41,7 +41,7 @@
    "key": "Enter"
   },
   {
-   "text": "10,0"
+   "text": "#10,0"
   },
   {
    "key": "Enter"
@@ -53,19 +53,19 @@
    "key": "Enter"
   },
   {
-   "text": "10,8"
+   "text": "#10,8"
   },
   {
    "key": "Enter"
   },
   {
-   "text": "D"
+   "text": "L"
   },
   {
    "key": "Enter"
   },
   {
-   "text": "0,8"
+   "text": "#0,8"
   },
   {
    "key": "Enter"
@@ -270,13 +270,13 @@
    "key": "Enter"
   },
   {
-   "text": "5.35,6.8"
+   "text": "#5.35,6.8"
   },
   {
    "key": "Enter"
   },
   {
-   "text": "4.2,6.8"
+   "text": "#4.2,6.8"
   },
   {
    "key": "Enter"

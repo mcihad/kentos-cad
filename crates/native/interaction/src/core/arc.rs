@@ -501,13 +501,17 @@ impl Arc {
                 ),
             )
             .option("Bitiş noktası", "N")
-            .option("Kiriş", "U"),
+            .also("End")
+            .option("Kiriş", "U")
+            .also("chord Length"),
             Sub::Chord => Prompt::new(LABEL, "kiriş boyunu yazın ya da gösterin (eksi: büyük yay)")
                 .option("Bitiş noktası", "N")
+                .also("End")
                 .option("Açı", "A"),
             _ => Prompt::new(LABEL, "bitiş noktasını belirtin")
                 .option("Açı", "A")
-                .option("Kiriş", "U"),
+                .option("Kiriş", "U")
+                .also("chord Length"),
         }
     }
 
@@ -521,21 +525,27 @@ impl Arc {
                 ),
             )
             .option("Merkez", "M")
+            .also("Center")
             .option("Yön", "Y")
+            .also("Direction")
             .option("Yarıçap", "R"),
             Sub::Direction => {
                 Prompt::new(LABEL, "başlangıçtaki teğet yönünü gösterin ya da açı yazın")
                     .option("Merkez", "M")
+                    .also("Center")
                     .option("Açı", "A")
                     .option("Yarıçap", "R")
             }
             Sub::Radius => Prompt::new(LABEL, "yarıçapı gösterin ya da yazın (eksi: büyük yay)")
                 .option("Merkez", "M")
+                .also("Center")
                 .option("Açı", "A")
-                .option("Yön", "Y"),
+                .option("Yön", "Y")
+                .also("Direction"),
             _ => Prompt::new(LABEL, "yayın merkezini belirtin")
                 .option("Açı", "A")
                 .option("Yön", "Y")
+                .also("Direction")
                 .option("Yarıçap", "R"),
         }
     }
@@ -598,10 +608,13 @@ impl Tool for Arc {
                 ),
                 0 => Prompt::new(LABEL, "başlangıç noktasını belirtin")
                     .option("Merkez", "M")
+                    .also("Center")
                     .option("Devam", "D"),
                 1 => Prompt::new(LABEL, "yay üzerinde ikinci bir nokta belirtin")
                     .option("Merkez", "M")
-                    .option("Bitiş", "B"),
+                    .also("Center")
+                    .option("Bitiş", "B")
+                    .also("End"),
                 _ => Prompt::new(LABEL, "bitiş noktasını belirtin"),
             },
         }

@@ -38,6 +38,28 @@ use crate::{angle, coordinate};
 
 pub use crate::tool_table::TOOLS;
 
+/// The drawing tools that go on to the next object here where the standard command ends after one
+/// ([`Session::between_objects`]).
+const ONE_OBJECT: [&str; 17] = [
+    "circle",
+    "arc",
+    "rectangle",
+    "rectangle3",
+    "regularPolygon",
+    "ellipse",
+    "spline",
+    "polyline",
+    "polygon",
+    "donut",
+    "revcloud",
+    "text",
+    "mtext",
+    "leader",
+    "dimension",
+    "fillet",
+    "chamfer",
+];
+
 /// The tools that run over a command without ending it (Kaydır,
 /// Yakınlaştır, Mesafe ölç; docs/adr/0283): they change the view or
 /// only read the drawing. A tool that writes is never one of them.
@@ -122,6 +144,10 @@ pub struct Session {
     track_taken: Option<Vec2>,
     /// The pointer's last place, for a distance typed as a reference.
     cursor: Option<Vec2>,
+    /// The last point given to any command of this drawing (docs/adr/9505 §1).
+    last_point: Option<Vec2>,
+    /// The drawing's revision when the running tool started ([`Self::between_objects`]).
+    started_at: u64,
     /// How many tools have started ([`Session::runs`]).
     runs: u64,
     /// The layer the running tool writes on, by name, as last settled (docs/adr/8008): the panel's Katman.
@@ -371,15 +397,29 @@ impl Session {
     pub fn activate(&mut self, cx: &mut Context<'_>) {
         // A new command starts with nothing locked (docs/adr/0166 §1).
         cx.locks.reset();
+        cx.locks.last_point = self.last_point;
         self.lock_pick = None;
         self.drop_reference();
         cx.selection.set_hover(None);
+        self.started_at = cx.doc.revision();
         if let Some(tool) = &mut self.tool
             && tool.activate(cx) == Flow::Exit
         {
             self.tool = None;
         }
         self.see_layer(cx);
+    }
+
+    /// Whether the running tool is one that the standard ends after one object, has written since it started and waits for
+    /// the next one's first point: a command's name typed now starts that command (docs/adr/9505 §2). `revision` is
+    /// the drawing's now.
+    pub fn between_objects(&self, revision: u64) -> bool {
+        self.parents.is_empty()
+            && revision != self.started_at
+            && self
+                .tool
+                .as_ref()
+                .is_some_and(|t| t.point_count() == 0 && ONE_OBJECT.contains(&t.id()))
     }
 
     /// The running tool's layer, by name (docs/adr/8008): its kind's with the layer key on, else the active one;
@@ -421,6 +461,7 @@ impl Session {
         self.exit();
         self.select.reset();
         self.cursor = None;
+        self.last_point = None;
         self.pick_pressed = false;
         self.resumed = false;
     }
@@ -637,9 +678,6 @@ impl Session {
             .is_some_and(|t| t.accepts_points() && t.snaps())
     }
 
-    /// Referans noktası (docs/adr/0166 §5): the next press or typed point
-    /// is the reference the locks and relative input are measured from,
-    /// not a corner; false (and why) when no command takes points.
     /// Geçici izleme noktası (docs/adr/0270 §3): the next press or typed point is acquired as an object tracking
     /// point, not placed; false (and why) when no command takes points.
     pub fn ask_track_point(&mut self, cx: &mut Context<'_>) -> bool {
@@ -664,6 +702,9 @@ impl Session {
         cx.say(Level::Info, line);
     }
 
+    /// Referans noktası (docs/adr/0166 §5): the next press or typed point
+    /// is the reference the locks and relative input are measured from,
+    /// not a corner; false (and why) when no command takes points.
     pub fn ask_reference(&mut self, cx: &mut Context<'_>) -> bool {
         if !self.takes_points() {
             cx.say(Level::Warn, NO_REFERENCE_TOOL.to_owned());
@@ -717,7 +758,27 @@ impl Session {
     fn prime(&self, cx: &mut Context<'_>) {
         cx.locks.travel = self.travel();
         cx.locks.reference = self.reference;
+        cx.locks.last_point = self.last_point;
         cx.locks.frame = cx.frame();
+    }
+
+    /// Whether the running command's step takes a point now: not while a modify tool picks its objects. A typed snap,
+    /// FROM and the like are read then (docs/adr/9505 §2).
+    pub fn asks_point(&self) -> bool {
+        self.takes_points() && !self.tool.as_ref().is_some_and(|t| t.picks_objects())
+    }
+
+    /// The last point given to any command of this drawing: what `@` alone is.
+    pub fn last_point(&self) -> Option<Vec2> {
+        self.last_point
+    }
+
+    /// After a point was given: the tool's own last point when it moved, else `given`, is the last point.
+    fn note_point(&mut self, before: Option<Vec2>, given: Option<Vec2>) {
+        let after = self.snap_from();
+        if let Some(p) = after.filter(|_| after != before).or(given) {
+            self.last_point = Some(p);
+        }
     }
 
     /// What rules the next point's place with the pointer at `p` (docs/adr/0268 §1): the tools' own rule, from
@@ -923,9 +984,16 @@ impl Session {
             self.pick_pressed = true;
             return;
         }
+        let before = self.snap_from();
+        let given = self
+            .asks_point()
+            .then(|| crate::points::constrain(before, p, cx).0);
         match &mut self.tool {
             Some(tool) => tool.pointer_down(p, cx),
             None => self.select.pointer_down(p, cx),
+        }
+        if given.is_some() {
+            self.note_point(before, given);
         }
         self.settle(cx);
         // The press that ended a tool run over a command (Pencere yakınlaştır's
@@ -1037,7 +1105,9 @@ impl Session {
             Some(tool) => tool.accepts_points() && tool.accept_point(p, cx),
             None => self.select.accept_point(p, cx),
         };
-        if !taken {
+        if taken {
+            self.last_point = Some(p);
+        } else {
             cx.say(Level::Warn, NO_POINT_NOW.to_owned());
         }
         self.settle(cx);
@@ -1188,14 +1258,26 @@ impl Session {
         // An option by its name in full (docs/adr/0281): “kopya” is K. A tool taking words (a style's
         // name) reads the text first.
         let words = self.takes_words();
+        // An option by its standard word, short or in full: “c”, “close” (docs/adr/9505 §3).
+        if !words
+            && (self.tool.is_some() || self.select.grip_active())
+            && let Some(key) = self.prompt().option_for_standard(text).map(|o| o.key)
+        {
+            return self.send_option(key, cx);
+        }
         if !words && let Some(taken) = self.option_word(text, false, cx) {
             return taken;
         }
+        let before = self.snap_from();
+        cx.locks.typed.set(None);
         let taken = match self.tool.as_mut() {
             Some(tool) => tool.input(text, cx),
             // A typed point places a grip being moved.
             None => self.select.input(text, cx),
         };
+        if taken && let Some(p) = cx.locks.typed.take() {
+            self.note_point(before, Some(p));
+        }
         self.settle(cx);
         if taken {
             return true;
@@ -1230,7 +1312,12 @@ impl Session {
         if fold_tr(text.trim()) == fold_tr(key) {
             return None;
         }
-        Some(match key {
+        Some(self.send_option(key, cx))
+    }
+
+    /// The running command's (or a hot grip's) option chosen by its own key: Enter's confirms, Esc's cancels.
+    fn send_option(&mut self, key: &str, cx: &mut Context<'_>) -> bool {
+        match key {
             "Enter" => {
                 self.confirm(cx);
                 true
@@ -1244,7 +1331,7 @@ impl Session {
                 self.settle(cx);
                 taken
             }
-        })
+        }
     }
 
     /// `#ad` typed where a point is asked
@@ -1263,6 +1350,7 @@ impl Session {
                     None => self.select.accept_point(p, cx),
                 };
                 if taken {
+                    self.last_point = Some(p);
                     return;
                 }
                 format!("#{name}: bu adımda nokta istenmiyor.")
@@ -1338,6 +1426,7 @@ impl Session {
     /// Enter, Space or a quick right click while a tool runs: it commits what
     /// it has, or leaves when it has nothing.
     pub fn confirm(&mut self, cx: &mut Context<'_>) {
+        self.prime(cx);
         // A transparent tool that takes no confirm ends with it (docs/adr/0283).
         if self.over_transparent() && self.tool.as_ref().is_some_and(|t| !t.confirms()) {
             self.unnest(None, cx);

@@ -102,7 +102,7 @@ move 500 450
 type 5,0
 key Return
 wait 400
-type 5,7
+type #5,7
 key Return
 wait 400
 key Escape

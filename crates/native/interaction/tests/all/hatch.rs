@@ -690,6 +690,8 @@ fn a_text_inside_is_left_open_unless_asked() {
     b.draft.snap = false;
     b.start("text");
     b.click(-22.0, 0.5);
+    b.confirm(); // the height shown
+    b.confirm(); // the angle shown
     b.run(|s, cx| s.text_typed(Some("Ad"), cx));
     assert!(matches!(b.newest(), Entity::Text(_)), "a text");
     b.start("hatch");

@@ -11,7 +11,7 @@ use kentos_domain::Document;
 use kentos_interaction::object_tracking::ObjectTracking;
 use kentos_interaction::{
     Context, Draft, Level, Line, LockState, Memory, Pointer, Selection, Session, Spatial, Vec2,
-    View, ViewChange,
+    View, ViewChange, snap_kinds,
 };
 
 pub const EMPTY: &str = include_str!("../../../../../fixtures/interaction/v1/empty.kcad");
@@ -86,7 +86,20 @@ impl Bench {
             doc,
             session: Session::new(),
             log: Vec::new(),
-            draft: Draft::default(),
+            // The tests' own snap kinds, not the settings' first ones.
+            draft: Draft {
+                snap_kinds: snap_kinds(|key| {
+                    !matches!(
+                        key,
+                        "snap.nearest"
+                            | "snap.centroid"
+                            | "snap.extension"
+                            | "snap.parallel"
+                            | "snap.grid"
+                    )
+                }),
+                ..Draft::default()
+            },
             selection: Selection::new(),
             memory: Memory::default(),
             shift: false,

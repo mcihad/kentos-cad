@@ -137,6 +137,7 @@ impl Section {
                 "snap.endpoint",
                 "snap.midpoint",
                 "snap.center",
+                "snap.quadrant",
                 "snap.node",
                 "snap.insertion",
                 "snap.intersection",

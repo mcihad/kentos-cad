@@ -41,7 +41,7 @@ click 236 525   # Yatak odası
 wait 300
 type 4.65,0
 key Return
-type 8.15,4.5
+type #8.15,4.5
 key Return
 wait 1000
 click 240 1032  # Mahal adı ▾
@@ -50,7 +50,7 @@ click 236 525   # Yatak odası
 wait 300
 type 8.3,0
 key Return
-type 11,4.5
+type #11,4.5
 key Return
 wait 1000
 click 240 1032  # Mahal adı ▾
@@ -59,7 +59,7 @@ click 236 833   # Koridor
 wait 300
 type 4.65,4.65
 key Return
-type 7.85,8
+type #7.85,8
 key Return
 wait 1000
 click 240 1032  # Mahal adı ▾
@@ -68,7 +68,7 @@ click 236 665   # Banyo
 wait 300
 type 8,4.65
 key Return
-type 11,8
+type #11,8
 key Return
 wait 1000
 shot f02-odalar

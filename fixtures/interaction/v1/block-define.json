@@ -43,7 +43,7 @@
     { "run": "tool.line" },
     { "text": "487031.4,4420011.5" },
     { "key": "Enter" },
-    { "text": "487032.6,4420011.5" },
+    { "text": "#487032.6,4420011.5" },
     { "key": "Enter", "expect": { "entities": 14, "newest": { "kind": "line", "points": [[11.4, 1.5], [12.6, 1.5]] } } },
     { "key": "Esc", "expect": { "tool": "select" } },
     {

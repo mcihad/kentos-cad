@@ -26,7 +26,7 @@ type 487005,4420005,815.5
 wait 400
 key Return
 wait 600
-type 487015,4420003,816.25
+type #487015,4420003,816.25
 wait 400
 key Return
 wait 800

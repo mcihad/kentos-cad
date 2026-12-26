@@ -21,6 +21,8 @@
     {"click": [0, 0], "expect": {"entities": 3, "newest": {"kind": "point", "label": null, "attrs": {"Tür": "Detay"}, "layer": "Nokta"}}},
     {"template": "p-ada", "note": "Yazı'nın yüksekliği (kâğıtta mm), hizası ve zemini şablonun", "expect": {"prompt": "Ada numarası · Yazı: yazının başlangıcına tıklayın [Stil (S): Standart / Yükseklik (Y): 3 mm / Açı (A): 0° / Hiza (H): orta / Genişlik (G): 1 / Zemin (Z): açık / Artır (R): kapalı]", "tool": "text", "activeLayer": ["Yazılar"]}},
     {"click": [10, 0]},
+    {"key": "Enter", "note": "Yükseklik sorulur: şablonunki kalır"},
+    {"key": "Enter", "note": "Açı sorulur: 0° kalır"},
     {"text": "Ada 101"},
     {"key": "Enter", "note": "1:500'de 3 mm yerde 1,5 m", "expect": {"entities": 4, "newest": {"kind": "text", "points": [[10, 0]], "text": "Ada 101", "height": 1.5, "align": "middleCenter", "mask": true, "layer": "Yazılar"}}},
     {"shot": "sablon-yazi", "note": "Ada numarası şablonuyla yazı: kâğıtta 3 mm, ortalı, zeminli"},

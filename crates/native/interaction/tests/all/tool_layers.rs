@@ -27,6 +27,8 @@ fn a_text_goes_to_the_project_s_text_layer() {
     assert_eq!(b.doc.layers().active(), "cizim");
     b.start("text");
     b.click(4.0, 2.0);
+    b.confirm(); // the height shown
+    b.confirm(); // the angle shown
     b.run(|s, cx| s.text_typed(Some("Ada 101"), cx));
     let Entity::Text(t) = b.newest() else {
         panic!("a text")
@@ -55,6 +57,8 @@ fn a_locked_text_layer_is_said_and_a_missing_one_leaves_the_active_layer() {
     named(&mut b, "yok-boyle");
     b.start("text");
     b.click(4.0, 2.0);
+    b.confirm(); // the height shown
+    b.confirm(); // the angle shown
     b.run(|s, cx| s.text_typed(Some("Ada 102"), cx));
     let Entity::Text(t) = b.newest() else {
         panic!("a text")

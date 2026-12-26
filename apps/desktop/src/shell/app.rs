@@ -446,7 +446,7 @@ pub struct App {
     /// The row the tree's keys chose, kept in view.
     pub(crate) layer_reveal: Option<String>,
     /// The one-shot snap and the command it was chosen in.
-    pub(crate) snap_once: Option<(kentos_interaction::SnapKind, &'static str)>,
+    pub(crate) snap_once: Option<(crate::drawing_menus::OnceSnap, &'static str)>,
     pub(crate) text_field_focus: bool,
     pub(crate) paragraph_focus: bool,
     pub(crate) navigator: crate::navigator::PanelState,

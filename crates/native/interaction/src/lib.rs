@@ -236,6 +236,8 @@ pub mod locks;
 mod log;
 #[path = "core/look.rs"]
 pub mod look;
+#[path = "core/made.rs"]
+mod made;
 #[path = "core/match_properties.rs"]
 pub mod match_properties;
 #[path = "viewer_tools/meeting.rs"]
@@ -282,6 +284,8 @@ pub mod pick_objects;
 pub mod point;
 #[path = "core/point_calc/mod.rs"]
 pub mod point_calc;
+#[path = "core/point_track.rs"]
+pub mod point_track;
 #[path = "core/points.rs"]
 mod points;
 #[path = "core/polar.rs"]

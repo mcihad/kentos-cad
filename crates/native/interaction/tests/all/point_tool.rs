@@ -49,7 +49,7 @@ fn seen(b: &Bench) -> Vec<([f64; 2], Option<f64>)> {
 }
 
 fn typed_at(de: f64, dn: f64) -> String {
-    format!("{},{}", E + de, N + dn)
+    format!("#{},{}", E + de, N + dn)
 }
 
 fn prompt(z: &str) -> String {

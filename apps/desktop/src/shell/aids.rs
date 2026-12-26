@@ -96,9 +96,11 @@ mod tests {
     fn polar_is_out_of_use_while_ortho_rules_and_toggling_keeps_the_command() {
         let mut app = crate::files_testing::app_with_drawing();
         open(&mut app, Objects::new());
-        let _ = app
-            .settings
-            .choose(&[("drafting.snap", serde_json::Value::Bool(false))]);
+        let _ = app.settings.choose(&[
+            ("drafting.snap", serde_json::Value::Bool(false)),
+            ("drafting.polar", serde_json::Value::Bool(false)),
+            ("drafting.polarIncrement", serde_json::Value::from(45)),
+        ]);
         app.apply_settings();
         run(&mut app, "tool.polyline");
         click(&mut app, [0.0, 0.0]);

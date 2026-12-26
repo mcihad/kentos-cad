@@ -470,34 +470,74 @@ impl Path {
         point
     }
 
-    pub(super) fn arc_options(&self, prompt: Prompt, done: bool) -> Prompt {
-        let mut prompt = prompt
-            .option("Düz", "D")
-            .option("Açı", "A")
-            .option("Merkez", "M")
-            .option("Yarıçap", "R")
-            .option("İkinci nokta", "İ")
-            .option("Doğrultu", "T");
-        // After a centre, the chord's length (docs/adr/0288).
-        if let Spec::Centre { c: Some(_) } = self.spec {
-            prompt = prompt.option("Uzunluk", "U");
+    /// A wall or a space's edge: L is Kat there, as in every building tool (docs/adr/8003).
+    fn of_building(&self) -> bool {
+        self.shape == Shape::Wall || self.separator_level.is_some()
+    }
+
+    /// Uzunluk's letter: the standard L; U in a building's tool, whose L is Kat.
+    pub(super) fn length_key(&self) -> &'static str {
+        if self.of_building() { "U" } else { "L" }
+    }
+
+    /// Düz's letter in the arc mode, as [`Self::length_key`].
+    pub(super) fn straight_key(&self) -> &'static str {
+        if self.of_building() { "D" } else { "L" }
+    }
+
+    /// The last option's standard word, where its L does not go to Kat.
+    pub(super) fn standard_option(&self, prompt: Prompt, word: &'static str) -> Prompt {
+        if self.of_building() {
+            prompt
+        } else {
+            prompt.also(word)
         }
+    }
+
+    pub(super) fn arc_options(&self, prompt: Prompt, done: bool) -> Prompt {
+        // After a centre: the angle or the chord's length (docs/adr/0288), or Geri to let the centre go.
+        if let Spec::Centre { c: Some(_) } = self.spec {
+            let prompt = prompt
+                .option("Açı", "A")
+                .option("Uzunluk", "L")
+                .option("Geri", "G")
+                .also("Undo");
+            return if done {
+                prompt.option("Bitir", "Enter")
+            } else {
+                prompt
+            };
+        }
+        let mut prompt = self
+            .standard_option(prompt.option("Düz", self.straight_key()), "Line")
+            .option("Açı", "A")
+            .also("Angle")
+            .option("Merkez", "M")
+            .also("CEnter")
+            .option("Yarıçap", "R")
+            .also("Radius")
+            .option("İkinci nokta", "İ")
+            .also("Second")
+            .option("Doğrultu", "T")
+            .also("Direction");
         // Çoklu çizgi's width and Kapat in arc mode too (docs/adr/0288).
         if self.shape == Shape::Open {
             if self.takes_widths() {
-                prompt = prompt.option_with("Genişlik", "E", self.width_text());
+                prompt = prompt
+                    .option_with("Genişlik", "E", self.width_text())
+                    .also("Width");
             }
             if self.pts.len() >= 2 {
-                prompt = prompt.option("Kapat", "K");
+                prompt = prompt.option("Kapat", "K").also("Close");
             }
         }
         if self.shape == Shape::Wall {
             prompt = self.wall_chips(prompt);
             if self.pts.len() >= 2 {
-                prompt = prompt.option("Kapat", "K");
+                prompt = prompt.option("Kapat", "K").also("Close");
             }
         }
-        let prompt = prompt.option("Geri", "G");
+        let prompt = prompt.option("Geri", "G").also("Undo");
         if done {
             prompt.option("Bitir", "Enter")
         } else {

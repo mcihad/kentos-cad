@@ -19,6 +19,18 @@ fn a_click_asks_for_the_field_and_enter_adds_the_text() {
         "Yazı: yazının başlangıcına tıklayın [Stil (S): Standart / Yükseklik (Y): 2.5 mm / Açı (A): 0° / Hiza (H): sol taban / Genişlik (G): 1 / Zemin (Z): kapalı / Artır (R): kapalı]"
     );
     b.click(4.0, 2.0);
+    // Then the height and the angle, each kept by Enter; the field opens after them.
+    assert_eq!(
+        b.session.prompt().text(),
+        "Yazı: kâğıt üzerindeki yazı yüksekliğini mm olarak yazın (Enter: 2.5)"
+    );
+    b.confirm();
+    assert_eq!(
+        b.session.prompt().text(),
+        "Yazı: yazının açısını yazın ya da doğrultusunu gösterin (Enter: 0°)"
+    );
+    assert!(b.views.is_empty());
+    b.confirm();
     // The field opens where the text starts: 2.5 mm at 1:1000 is 2.5 m.
     let Some(ViewChange::Text(field)) = b.views.last().cloned() else {
         panic!("a text field asked for: {:?}", b.views);
@@ -61,6 +73,8 @@ fn esc_or_nothing_typed_writes_nothing_and_the_tool_waits() {
     let mut b = Bench::new("text");
     let count = b.doc.entities().count();
     b.click(0.0, 0.0);
+    b.confirm();
+    b.confirm();
     b.run(|s, cx| s.text_typed(None, cx));
     b.click(1.0, 0.0);
     b.run(|s, cx| s.text_typed(Some("   "), cx));
@@ -80,7 +94,7 @@ fn height_and_angle_are_typed_or_shown_and_kept() {
     assert!(b.type_text("Y"));
     assert_eq!(
         b.session.prompt().text(),
-        "Yazı: kâğıt üzerindeki yazı yüksekliğini mm olarak yazın"
+        "Yazı: kâğıt üzerindeki yazı yüksekliğini mm olarak yazın (Enter: 2.5)"
     );
     // A decimal comma is a point; zero is not a height.
     assert!(!b.type_text("0"));
@@ -301,6 +315,10 @@ fn hiza_genişlik_zemin_and_artır_are_kept_and_written() {
     // The field stands as the text will, and the text is written with its extras.
     let write = |b: &mut Bench, at: [f64; 2], text: &str| {
         b.click(at[0], at[1]);
+        // The first text's height and angle are asked.
+        while b.views.is_empty() {
+            b.confirm();
+        }
         let Some(ViewChange::Text(field)) = b.views.last().cloned() else {
             panic!("a text field asked for: {:?}", b.views);
         };

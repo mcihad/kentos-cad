@@ -67,7 +67,7 @@
     {
       "key": "drafting.polar",
       "type": "boolean",
-      "default": false,
+      "default": true,
       "scope": "session",
       "hosts": [
         "desktop"
@@ -82,7 +82,7 @@
     {
       "key": "drafting.polarIncrement",
       "type": "number",
-      "default": 45,
+      "default": 90,
       "choices": [
         {
           "value": 15,
@@ -325,14 +325,14 @@
       "version": 1,
       "group": "snap",
       "title": "Uç nokta",
-      "description": "Çizgi, parsel ve bina köşeleri; dairelerin çeyrek noktaları.",
+      "description": "Çizgilerin, yayların ve kenarların uçları; köşeler.",
       "sensitive": false,
       "apply": "live"
     },
     {
       "key": "snap.midpoint",
       "type": "boolean",
-      "default": true,
+      "default": false,
       "scope": "user",
       "hosts": [
         "desktop"
@@ -360,9 +360,24 @@
       "apply": "live"
     },
     {
+      "key": "snap.quadrant",
+      "type": "boolean",
+      "default": false,
+      "scope": "user",
+      "hosts": [
+        "desktop"
+      ],
+      "version": 1,
+      "group": "snap",
+      "title": "Çeyrek nokta",
+      "description": "Dairelerin, yayların ve elipslerin 0°, 90°, 180° ve 270° noktaları.",
+      "sensitive": false,
+      "apply": "live"
+    },
+    {
       "key": "snap.node",
       "type": "boolean",
-      "default": true,
+      "default": false,
       "scope": "user",
       "hosts": [
         "desktop"
@@ -377,7 +392,7 @@
     {
       "key": "snap.insertion",
       "type": "boolean",
-      "default": true,
+      "default": false,
       "scope": "user",
       "hosts": [
         "desktop"
@@ -407,7 +422,7 @@
     {
       "key": "snap.perpendicular",
       "type": "boolean",
-      "default": true,
+      "default": false,
       "scope": "user",
       "hosts": [
         "desktop"
@@ -422,7 +437,7 @@
     {
       "key": "snap.tangent",
       "type": "boolean",
-      "default": true,
+      "default": false,
       "scope": "user",
       "hosts": [
         "desktop"
@@ -467,7 +482,7 @@
     {
       "key": "snap.extension",
       "type": "boolean",
-      "default": false,
+      "default": true,
       "scope": "user",
       "hosts": [
         "desktop"

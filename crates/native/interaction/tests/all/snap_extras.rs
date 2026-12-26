@@ -39,7 +39,18 @@ fn near(a: [f64; 2], b: [f64; 2]) -> bool {
 #[test]
 fn the_additions_are_off_at_first() {
     let mut b = bench();
-    assert_eq!(b.draft.snap_kinds, default_snap_kinds());
+    // The settings' first kinds; Uzantı is among them (docs/adr/9505 §4).
+    b.draft.snap_kinds = default_snap_kinds();
+    let first = [
+        SnapKind::Endpoint,
+        SnapKind::Center,
+        SnapKind::Intersection,
+        SnapKind::Extension,
+    ];
+    assert_eq!(
+        default_snap_kinds(),
+        first.iter().fold(0, |bits, kind| bits | kind.bit())
+    );
     assert_eq!(snap_at(&mut b, -13.25, -3.25), None);
     assert_eq!(snap_at(&mut b, 5.3, 7.8), None);
 }

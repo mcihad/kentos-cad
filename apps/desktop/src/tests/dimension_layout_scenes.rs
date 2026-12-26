@@ -155,6 +155,8 @@ fn mirrored(app: &mut App) {
     run(app, "tool.mirror");
     click(app, [12.0, -6.0]);
     click(app, [12.0, 12.0]);
+    // The sources stay: the last question's default.
+    run(app, "tool.confirm");
     app.selection.clear();
     look(app, [-1.5, -4.0, 25.5, 10.5]);
     hover(app, [12.0, 10.0]);

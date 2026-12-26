@@ -32,16 +32,16 @@ fn prompts_say_the_step_and_its_options() {
     b.click(0.0, 0.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Kapalı alan: sonraki noktayı belirtin [Yay (Y) / Uzunluk (U) / İzle (İ) / Akış (A) / Geri (G)]"
+        "Kapalı alan: sonraki noktayı belirtin [Yay (Y) / Uzunluk (L) / İzle (İ) / Akış (Ş) / Geri (G)]"
     );
     b.click(10.0, 0.0);
     b.click(10.0, 10.0);
     // A ring of three corners offers Dik kapat (docs/adr/0166 §4).
-    assert_eq!(b.options(), ["Y", "U", "İ", "A", "D", "G", "Enter"]);
+    assert_eq!(b.options(), ["Y", "L", "İ", "Ş", "D", "G", "Enter"]);
     assert!(b.type_text("y"));
     assert_eq!(
         b.session.prompt().text(),
-        "Kapalı alan: yayın bitiş noktasını belirtin [Düz (D) / Açı (A) / Merkez (M) / Yarıçap (R) / İkinci nokta (İ) / Doğrultu (T) / Geri (G) / Bitir (Enter)]"
+        "Kapalı alan: yayın bitiş noktasını belirtin [Düz (L) / Açı (A) / Merkez (M) / Yarıçap (R) / İkinci nokta (İ) / Doğrultu (T) / Geri (G) / Bitir (Enter)]"
     );
     assert!(b.type_text("A"));
     assert_eq!(
@@ -53,8 +53,8 @@ fn prompts_say_the_step_and_its_options() {
         b.session.prompt().step,
         "yayın üzerinden geçeceği bir nokta belirtin"
     );
-    assert!(b.type_text("D"));
-    assert!(b.type_text("U"));
+    assert!(b.type_text("L"));
+    assert!(b.type_text("L"));
     assert_eq!(
         b.session.prompt().text(),
         "Kapalı alan: son doğrultuda devam edilecek uzunluğu yazın [Geri (G)]"
@@ -107,7 +107,7 @@ fn typed_values_are_exact() {
     b.move_to(20.0, -15.0);
     assert!(b.type_text("-4"));
     assert!(b.type_text("+7"));
-    assert!(b.type_text("487010,4419990"));
+    assert!(b.type_text("#487010,4419990"));
     b.confirm();
     let (pts, _) = newest(&b);
     assert_eq!(
@@ -181,14 +181,14 @@ fn giving_the_first_corner_again_closes_the_area() {
         "the first corner is not written twice"
     );
     // Typed exactly.
-    for text in ["487010,4419985", "@10,0", "@0,10", "487010,4419985"] {
+    for text in ["487010,4419985", "@10,0", "@0,10", "#487010,4419985"] {
         assert!(b.type_text(text));
     }
     assert_eq!(b.doc.len(), 3);
     // With fewer than three corners the first one is not added again.
     assert!(b.type_text("486975,4420005"));
-    assert!(b.type_text("@5,0"));
-    assert!(b.type_text("486975,4420005"));
+    assert!(b.type_text("5,0"), "from the last point");
+    assert!(b.type_text("#486975,4420005"));
     assert_eq!((b.doc.len(), b.points()), (3, 2));
     assert_eq!(b.last_level(), Some(Level::Warn));
     assert_eq!(
@@ -233,7 +233,7 @@ fn arc_options_shape_one_segment() {
     assert_eq!(b.last_level(), Some(Level::Warn));
     assert!(b.type_text("90"));
     b.click(10.0, 10.0);
-    assert!(b.type_text("D"));
+    assert!(b.type_text("L"));
     b.click(0.0, 10.0);
     b.confirm();
     let (_, bulges) = newest(&b);
@@ -284,10 +284,10 @@ fn arc_options_shape_one_segment() {
 fn length_continues_the_last_direction() {
     let mut b = Bench::new("polygon");
     b.click(0.0, 0.0);
-    assert!(b.type_text("U"));
+    assert!(b.type_text("L"));
     assert_eq!(b.last_level(), Some(Level::Warn), "no direction yet");
     b.click(3.0, 4.0);
-    assert!(b.type_text("U"));
+    assert!(b.type_text("L"));
     assert!(b.type_text("0"));
     assert_eq!(
         b.log.last().map(|l| l.text.as_str()),

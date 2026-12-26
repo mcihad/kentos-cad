@@ -112,6 +112,11 @@ pub struct LockState {
     /// cursor rule and typed relative points are measured from it instead
     /// of the tool's last corner. The session sets it before each event.
     pub reference: Option<Vec2>,
+    /// The last point given to any command (docs/adr/9505 §1): `@` in one with no point yet is measured from it, and
+    /// Çizgi's Enter goes on from it. The session sets it before each event.
+    pub last_point: Option<Vec2>,
+    /// The place the last typed text was read as, for the session to keep as the last point once the tool took it.
+    pub(crate) typed: std::cell::Cell<Option<Vec2>>,
     /// The east and north coordinates the next point keeps (docs/adr/0267 §1), metres in [`Self::frame`].
     pub east: Option<f64>,
     pub north: Option<f64>,

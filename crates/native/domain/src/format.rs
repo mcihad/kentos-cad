@@ -117,8 +117,26 @@ impl Format {
         "@mesafe<açı"
     }
 
-    /// The value field's hint.
-    pub fn input_hint(&self) -> String {
+    /// A pair as it is typed after a point while the input beside the cursor is on: the differences from it, or
+    /// absolute with `#` (docs/adr/9505 §1).
+    pub fn difference_label(&self) -> &'static str {
+        "dX,dY"
+    }
+
+    pub fn absolute_label(&self) -> &'static str {
+        "#X,Y"
+    }
+
+    /// The value field's hint; `relative` when a pair with no mark is measured from the last point.
+    pub fn input_hint(&self, relative: bool) -> String {
+        if relative {
+            return format!(
+                "mesafe · {} · {} · {}",
+                self.difference_label(),
+                self.absolute_label(),
+                self.polar_label()
+            );
+        }
         format!(
             "mesafe · {} · {} · {}",
             self.pair_label(),
@@ -646,7 +664,8 @@ mod tests {
             settings.workspace = workspace;
             let f = Format::of(&settings);
             assert_eq!(f.point(Vec2::new(120.0, 45.5)), "X 120.000  Y 45.500");
-            assert_eq!(f.input_hint(), "mesafe · X,Y · @dX,dY · @mesafe<açı");
+            assert_eq!(f.input_hint(false), "mesafe · X,Y · @dX,dY · @mesafe<açı");
+            assert_eq!(f.input_hint(true), "mesafe · dX,dY · #X,Y · @mesafe<açı");
             assert_eq!(f.angles(), Angles { grads: false });
         }
         // A bearing of 0 g (north) is 90° from east, 300 g (west) 180°, 100 g (east) 0°.

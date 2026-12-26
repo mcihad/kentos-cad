@@ -126,9 +126,9 @@ impl App {
                             (None, None) => {
                                 let settings: Vec<String> = self.field_settings().into_iter().map(|s| s.label).collect();
                                 if settings.is_empty() {
-                                    format.input_hint()
+                                    format.input_hint(self.pairs_relative())
                                 } else {
-                                    format!("{} · Tab: {}", format.input_hint(), settings.join(", "))
+                                    format!("{} · Tab: {}", format.input_hint(self.pairs_relative()), settings.join(", "))
                                 }
                             },
                         },

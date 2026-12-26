@@ -34,6 +34,7 @@ use crate::app::{App, COMMAND_INPUT, Message};
 use crate::asked::Ask;
 use crate::catalog::{Standing, catalog};
 use crate::command_rows::{CommandRow, command_row};
+use crate::drawing_menus::OnceSnap;
 use crate::keys::{self, KeyPress};
 use crate::viewport;
 
@@ -430,6 +431,10 @@ impl App {
                     }
                     self.viewport.change(ViewChange::Pan { dx, dy });
                 }
+                // Pencere yakınlaştır's options: the view commands themselves, which start nothing to wait for.
+                ViewChange::Command(id) => {
+                    let _ = self.run(id);
+                }
                 change => self.navigating(|app| app.viewport.change(change)),
             }
         }
@@ -777,13 +782,17 @@ impl App {
         match self.snap_once() {
             // A one-shot Uzantı snaps to ends too: an end is rested on to
             // acquire its extension (docs/adr/0163 §2).
-            Some(kind) => Draft {
+            Some(OnceSnap::Kind(kind)) => Draft {
                 snap: true,
                 snap_kinds: if kind == SnapKind::Extension {
                     kind.bit() | SnapKind::Endpoint.bit()
                 } else {
                     kind.bit()
                 },
+                ..self.draft
+            },
+            Some(OnceSnap::Off) => Draft {
+                snap: false,
                 ..self.draft
             },
             None => self.draft,
@@ -1036,3 +1045,5 @@ mod words_step_tests;
 
 #[path = "input/fields.rs"]
 pub(crate) mod fields;
+#[path = "input/typed_points.rs"]
+mod typed_points;

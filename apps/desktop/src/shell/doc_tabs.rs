@@ -895,7 +895,10 @@ mod tests {
         let point = kentos_interaction::Vec2::new(10.0, 20.0);
         app.tracking.acquire_point(point);
         app.locks.lock_length(3.0, point);
-        app.snap_once = Some((kentos_interaction::SnapKind::Endpoint, "Uç nokta"));
+        app.snap_once = Some((
+            crate::drawing_menus::OnceSnap::Kind(kentos_interaction::SnapKind::Endpoint),
+            "Uç nokta",
+        ));
         app.command_input = "yarım girdi".into();
         app.close_tab_now();
         assert!(app.document.is_none());

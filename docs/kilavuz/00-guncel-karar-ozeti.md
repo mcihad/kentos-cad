@@ -5,4 +5,4 @@
 ## 0. Kararlar
 
 Kararlar alan başına tek dosyadadır: [docs/adr/README.md](../adr/README.md). Bir özelliğe dokunmadan önce o alanın dosyası
-okunur. Yeni karar o dosyaya kısa bir madde olarak yazılır; ayrı bir gerekçe gerekiyorsa 9505'ten sürer.
+okunur. Yeni karar o dosyaya kısa bir madde olarak yazılır; ayrı bir gerekçe gerekiyorsa 9512'den sürer.

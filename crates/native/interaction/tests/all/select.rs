@@ -388,7 +388,6 @@ fn the_pointer_is_a_pick_for_objects_and_a_cross_for_points() {
         ("line", Cursor::Cross),
         ("erase", Cursor::Pick),
         ("trim", Cursor::Pick),
-        ("offset", Cursor::Pick),
         ("hatch", Cursor::Pick),
         ("move", Cursor::Cross),
         ("pan", Cursor::Grab),
@@ -397,4 +396,9 @@ fn the_pointer_is_a_pick_for_objects_and_a_cross_for_points() {
         assert_eq!(b.session.cursor(), cursor, "{tool}");
         b.run(|s, cx| s.cancel(cx));
     }
+    // Ötele asks its distance first, by two points too; then it picks.
+    b.start("offset");
+    assert_eq!(b.session.cursor(), Cursor::Cross, "the distance");
+    b.confirm();
+    assert_eq!(b.session.cursor(), Cursor::Pick, "the object");
 }

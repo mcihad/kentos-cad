@@ -136,6 +136,7 @@ mod space_void;
 mod spiral_stair;
 mod stair_above;
 mod stair_design;
+mod standard_orders;
 mod tagged_spaces;
 mod wall_distance;
 

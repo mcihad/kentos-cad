@@ -44,7 +44,7 @@ fn a_curve_preview_requires_consent_then_matches_the_script_and_single_undo() {
     assert_eq!(b.last_level(), Some(Level::Warn));
     // A refused click keeps the picked curve available for fixing settings.
     assert!(b.run(|s, cx| s.configure("Y", "yes", cx)));
-    assert!(b.run(|s, cx| s.configure("T", "0.1mm", cx)));
+    assert!(b.run(|s, cx| s.configure("O", "0.1mm", cx)));
     b.move_to(2., 2.);
     let preview = b.session.preview(&Format::default()).unwrap();
     assert!(preview.tag.unwrap().lines.join(" ").contains("hata ≤"));
@@ -78,14 +78,14 @@ fn invalid_tolerance_preserves_the_previous_setting_and_tolerance_prompt_cancels
     let mut b = bench();
     assert!(b.run(|s, cx| s.configure("Y", "yes", cx)));
     let old = b.memory.offset_tolerance;
-    assert!(!b.run(|s, cx| s.configure("T", "0", cx)));
+    assert!(!b.run(|s, cx| s.configure("O", "0", cx)));
     assert_eq!(b.memory.offset_tolerance, old);
-    assert!(b.type_text("T"));
+    assert!(b.type_text("O"));
     b.move_to(1., 0.);
     assert!(b.session.prompt().step.contains("tolerans"));
     b.run(|s, cx| s.cancel(cx));
     assert_eq!(b.session.tool_id(), "offset");
-    assert!(b.type_text("T"));
+    assert!(b.type_text("O"));
     assert!(b.type_text("0.01mm"));
     assert!((b.memory.offset_tolerance - 0.00001).abs() < 1e-15);
 }

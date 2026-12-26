@@ -47,7 +47,9 @@
     { "rightClick": [10, -15], "note": "Kısa sağ tık Enter'dır: zincir biter, araç kapanır; sonraki tık seçer (UR2-001).", "expect": { "tool": "select", "entities": 4, "log": "success" } },
     { "key": "Enter", "note": "Komut yokken Enter Çizgi'yi yeniden açar.", "expect": { "tool": "line", "points": 0 } },
     { "click": [0, -20], "expect": { "points": 1 } },
-    { "key": "Enter", "note": "Tek noktayla onay hiçbir şey yazmaz; araç ilk noktaya döner.", "expect": { "tool": "line", "points": 0, "entities": 4 } },
-    { "rightClick": [0, -20], "note": "Taslak boşken sağ tık komuttan çıkar.", "expect": { "tool": "select", "entities": 4 } }
+    { "key": "Enter", "note": "Tek noktayla onay hiçbir şey yazmaz, komuttan çıkar.", "expect": { "tool": "select", "points": 0, "entities": 4 } },
+    { "key": "Enter", "expect": { "tool": "line", "points": 0 } },
+    { "key": "Enter", "note": "İlk noktada Enter son noktadan başlar.", "expect": { "tool": "line", "points": 1 } },
+    { "rightClick": [0, -20], "note": "Tek noktayla sağ tık da komuttan çıkar.", "expect": { "tool": "select", "entities": 4 } }
   ]
 }

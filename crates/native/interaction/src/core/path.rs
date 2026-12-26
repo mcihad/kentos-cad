@@ -867,9 +867,9 @@ impl Path {
                 }
             }
             // Çoklu çizgi's width can be set before its first point (docs/adr/0258 §2).
-            Shape::Open if self.takes_widths() => {
-                prompt.option_with("Genişlik", "E", self.width_text())
-            }
+            Shape::Open if self.takes_widths() => prompt
+                .option_with("Genişlik", "E", self.width_text())
+                .also("Width"),
             // Maske's frame and Nesne (docs/adr/0310 §5).
             Shape::Wipeout => prompt
                 .toggle("Çerçeve", "Ç", !self.memory.wipeout_no_frame)
@@ -983,7 +983,9 @@ impl Path {
         if n == 0 && self.shape == Shape::Reshape {
             return match self.reshape_target {
                 None => Prompt::new(label, "biçimi değişecek alanı ya da çizgiyi seçin"),
-                Some(_) => Prompt::new(label, "hattın ilk noktasını belirtin").option("Geri", "G"),
+                Some(_) => Prompt::new(label, "hattın ilk noktasını belirtin")
+                    .option("Geri", "G")
+                    .also("Undo"),
             };
         }
         if n == 0 {
@@ -998,7 +1000,8 @@ impl Path {
         if self.fixed() {
             let prompt = Prompt::new(label, "sonraki noktayı belirtin")
                 .toggle("Sabit ilk nokta", "S", true)
-                .option("Geri", "G");
+                .option("Geri", "G")
+                .also("Undo");
             return if done {
                 prompt.option("Bitir", "Enter")
             } else {
@@ -1008,15 +1011,19 @@ impl Path {
         // G takes the point back from here too, rather than start Kapalı alan (docs/adr/0069).
         if self.ask_length {
             return Prompt::new(label, "son doğrultuda devam edilecek uzunluğu yazın")
-                .option("Geri", "G");
+                .option("Geri", "G")
+                .also("Undo");
         }
         if self.ask_step {
-            return Prompt::new(label, "akışın adım boyunu yazın").option("Geri", "G");
+            return Prompt::new(label, "akışın adım boyunu yazın")
+                .option("Geri", "G")
+                .also("Undo");
         }
         if self.ask_width {
             return match self.width_start {
                 None => Prompt::new(label, "başlangıç genişliğini yazın (0: genişliksiz)")
-                    .option("Geri", "G"),
+                    .option("Geri", "G")
+                    .also("Undo"),
                 Some(start) => Prompt::new(
                     label,
                     format!(
@@ -1024,7 +1031,8 @@ impl Path {
                         self.format.length(start)
                     ),
                 )
-                .option("Geri", "G"),
+                .option("Geri", "G")
+                .also("Undo"),
             };
         }
         if !self.arc_mode {
@@ -1036,21 +1044,21 @@ impl Path {
             let open = self.shape == Shape::Open;
             if open {
                 if n >= 2 {
-                    prompt = prompt.option("Kapat", "K");
+                    prompt = prompt.option("Kapat", "K").also("Close");
                 }
-                prompt = prompt.option("Geri", "G");
+                prompt = prompt.option("Geri", "G").also("Undo");
                 if done {
                     prompt = prompt.option("Bitir", "Enter");
                 }
             }
             if !straight {
-                prompt = prompt.option("Yay", "Y");
+                prompt = prompt.option("Yay", "Y").also("Arc");
             }
-            prompt = prompt.option("Uzunluk", "U");
+            prompt = self.standard_option(prompt.option("Uzunluk", self.length_key()), "Length");
             if !straight {
                 prompt = prompt.toggle("İzle", "İ", self.memory.trace);
             }
-            let mut prompt = prompt.toggle("Akış", "A", self.memory.stream);
+            let mut prompt = prompt.toggle("Akış", "Ş", self.memory.stream);
             if self.memory.stream {
                 prompt = prompt.option_with(
                     "Adım boyu",
@@ -1068,17 +1076,19 @@ impl Path {
             if self.shape == Shape::Wall {
                 prompt = self.wall_chips(prompt);
                 if n >= 2 {
-                    prompt = prompt.option("Kapat", "K");
+                    prompt = prompt.option("Kapat", "K").also("Close");
                 }
             }
             // Çoklu çizgi's width (docs/adr/0258); its Kapat, Geri and Bitir lead the line (above).
             if open {
                 if self.takes_widths() {
-                    prompt = prompt.option_with("Genişlik", "E", self.width_text());
+                    prompt = prompt
+                        .option_with("Genişlik", "E", self.width_text())
+                        .also("Width");
                 }
                 return prompt;
             }
-            let prompt = prompt.option("Geri", "G");
+            let prompt = prompt.option("Geri", "G").also("Undo");
             return if done {
                 prompt.option("Bitir", "Enter")
             } else {
@@ -1106,14 +1116,17 @@ impl Path {
                 sweep: Some(_),
                 r: None,
             } => {
-                return Prompt::new(label, "yayın yarıçapını yazın").option("Geri", "G");
+                return Prompt::new(label, "yayın yarıçapını yazın")
+                    .option("Geri", "G")
+                    .also("Undo");
             }
             Spec::ChordBy { sweep: None, .. } => {
                 return Prompt::new(
                     label,
                     "yayın iç açısını derece olarak yazın (artı saat yönünün tersine)",
                 )
-                .option("Geri", "G");
+                .option("Geri", "G")
+                .also("Undo");
             }
             Spec::ChordBy { .. } => "kirişin doğrultusunu gösterin",
             Spec::CentreAngle { .. } => {
@@ -1121,11 +1134,13 @@ impl Path {
                     label,
                     "yayın iç açısını derece olarak yazın (artı saat yönünün tersine)",
                 )
-                .option("Geri", "G");
+                .option("Geri", "G")
+                .also("Undo");
             }
             Spec::CentreChord { .. } => {
                 return Prompt::new(label, "kirişin uzunluğunu yazın (eksi: saat yönünde)")
-                    .option("Geri", "G");
+                    .option("Geri", "G")
+                    .also("Undo");
             }
             Spec::Tangent if self.tangent().is_none() && self.arc_via.is_none() => {
                 "yayın üzerinden geçeceği bir nokta belirtin"
