@@ -40,7 +40,6 @@ fn layer(id: &str, style: LayerStyle) -> LayerNode {
         children: Vec::new(),
         snap: None,
         fields: Vec::new(),
-        compose: None,
         derivation: None,
     }
 }
@@ -54,7 +53,6 @@ fn style(color: &str, line_type: LineType, weight: f64) -> LayerStyle {
         fill: None,
         point: None,
         pick_interior: None,
-        renderer: None,
     }
 }
 

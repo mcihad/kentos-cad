@@ -59,11 +59,6 @@ impl StyledLayerPart {
     /// A part whose numbers live on the GPU once a view uploaded them: the CPU lets them go then. A view keeps the
     /// buffers of such a part for as long as anyone else holds the part; one that has not got them says so
     /// (`FrameStats::parts_lost`) and the part is built again.
-    ///
-    /// Only a mask reads a part's numbers on the CPU while drawing (its source's markers' boxes, docs/adr/0226 §3): the
-    /// app makes a mask's source [`new`](Self::new). Until 25 November every part with a marker kept them, a million
-    /// markers 40 MB besides the GPU's copy; a view meeting a mask's source without them (the
-    /// mask set after the part was built) says so as above.
     pub fn on_gpu(id: u64, layer: StyledLayer) -> Self {
         Self::made(id, layer, true)
     }
@@ -97,11 +92,6 @@ impl StyledLayerPart {
     /// Its numbers, while the CPU has them.
     pub fn numbers(&self) -> MutexGuard<'_, Option<Numbers>> {
         self.numbers.lock().unwrap_or_else(PoisonError::into_inner)
-    }
-
-    /// Whether the GPU lets its numbers go once a view has them (made [`on_gpu`](Self::on_gpu)).
-    pub fn lets_numbers_go(&self) -> bool {
-        self.let_go
     }
 
     /// Whether its numbers are on the GPU only: a view without its buffers cannot draw it.
@@ -138,10 +128,6 @@ pub struct StyledScene {
     /// order of the layer built whole: `batches::merged_order`); none draws
     /// every layer's batches in turn.
     pub order: Option<Arc<Vec<(u32, u32)>>>,
-    /// The document layers drawn into a picture of their own and composed
-    /// (docs/adr/0226 §3, §4): each one's scene layers, in order, and how it
-    /// meets the drawing. Layers not listed draw straight into it.
-    pub compose: Vec<(Range<u32>, Arc<crate::compose::LayerComposeDraw>)>,
 }
 
 /// What a frame of styled layers needs.
@@ -968,11 +954,10 @@ fn no_single_asked() -> bool {
 
 /// Whether a batch gives every sample of a pixel it draws the same colour (docs/adr/9246): a line, a marker or a block's
 /// lines, whose edges their shaders smooth and whose quads reach a pixel past them (each sample of a pixel they draw
-/// inside the quad), and no effect of its own. Drawn one sample a pixel and laid over, it is the same picture; a fill's
+/// inside the quad). Drawn one sample a pixel and laid over, it is the same picture; a fill's
 /// edge is smoothed by the samples themselves.
-fn whole_pixels(g: &GpuBatch, b: &StyledBatch) -> bool {
+fn whole_pixels(g: &GpuBatch) -> bool {
     matches!(g.pipe, Pipe::Stroke | Pipe::Marker | Pipe::StrokeInstanced)
-        && (b.group == 0 || b.effect.is_none())
 }
 
 /// The items a drawn batch's draws take: its shown or level ranges' items, an instanced batch's definition times its
@@ -1111,8 +1096,6 @@ pub struct ViewStyled {
     order: Option<Arc<Vec<(u32, u32)>>>,
     /// The draw order as `(layer, batch)` pairs, made each frame.
     pub(crate) seq: Vec<(u32, u32)>,
-    /// The scene's compositions (`StyledScene::compose`).
-    pub(crate) compose: Vec<(Range<u32>, Arc<crate::compose::LayerComposeDraw>)>,
     /// Büyüteç's frame uniform and what it sees: its box, device pixels per
     /// metre and pixel ratio (docs/adr/0181 §5).
     lens: Option<(wgpu::Buffer, wgpu::BindGroup)>,
@@ -1139,7 +1122,6 @@ impl ViewStyled {
             under: 0,
             order: None,
             seq: Vec::new(),
-            compose: Vec::new(),
             lens: None,
             lens_view: None,
             pictures: HashMap::new(),
@@ -1155,11 +1137,6 @@ impl ViewStyled {
         self.under.hash(hasher);
         self.order.as_deref().hash(hasher);
         self.pictures_rev.hash(hasher);
-        // The compositions and their masks' labels (docs/adr/0226 §3, §4).
-        for (range, c) in &self.compose {
-            range.hash(hasher);
-            c.hash_into(hasher);
-        }
         bytemuck::bytes_of(&self.uniform).hash(hasher);
         for layer in &self.layers {
             layer.id.hash(hasher);
@@ -1175,7 +1152,7 @@ impl ViewStyled {
 
     /// What the view shows but for the camera's place (docs/adr/1067 §2), into `hasher`: its key without the camera's
     /// centre or which batches the view's box meets; false (nothing hashed of note) when a moved picture of it would
-    /// not be its picture at another place: effect groups (composed), or a pattern or hatch laid on the screen.
+    /// not be its picture at another place: a pattern or hatch laid on the screen.
     pub(crate) fn shift_key(&self, hasher: &mut impl Hasher) -> bool {
         self.content_key(hasher, true)
     }
@@ -1188,9 +1165,6 @@ impl ViewStyled {
     }
 
     fn content_key(&self, hasher: &mut impl Hasher, scale: bool) -> bool {
-        if !self.compose.is_empty() {
-            return false;
-        }
         self.under.hash(hasher);
         let u = &self.uniform;
         if scale {
@@ -1223,180 +1197,11 @@ impl ViewStyled {
         true
     }
 
-    /// What the composer needs of a batch of the draw order (docs/adr/0226 §2): whether
-    /// it draws this frame, its symbol level, and its effect group's effects (none: no group).
-    pub(crate) fn batch_facts(
-        &self,
-        l: u32,
-        b: u32,
-    ) -> Option<(
-        bool,
-        f64,
-        Option<&Arc<kentos_native_style::batches::Effect>>,
-    )> {
-        let layer = self.layers.get(l as usize)?;
-        let g = layer.batches.get(b as usize)?;
-        let source = layer.source.layer.batches.get(b as usize)?;
-        let drawn = g.visible && g.count > 0;
-        let effect = if source.group > 0 {
-            source.effect.as_ref()
-        } else {
-            None
-        };
-        Some((drawn, source.level, effect))
-    }
-
-    /// The boxes of the markers the scene layers `layers` draw this frame, as the
-    /// marker shader places them (`markerVs`), grown by `grow` device pixels: a mask's
-    /// shapes (docs/adr/0226 §3). Each box: its middle and half size in the target's
-    /// pixels from its top left, the cosine and sine of its turn as the screen turns
-    /// and its growth.
-    pub(crate) fn marker_boxes(&self, layers: Range<u32>, grow: f32, out: &mut Vec<[f32; 7]>) {
-        use kentos_native_style::batches::{BatchKind, MarkerLook, Unit};
-        let u = &self.uniform;
-        let (px_per_m, dpr) = (f64::from(u.px_per_m), f64::from(u.dpr));
-        let centre = [
-            f64::from(u.offset[0]) + f64::from(u.offset_lo[0]),
-            f64::from(u.offset[1]) + f64::from(u.offset_lo[1]),
-        ];
-        let (vw, vh) = (f64::from(u.viewport[0]), f64::from(u.viewport[1]));
-        let twist = self.twist;
-        let (ts, tc) = twist.sin_cos();
-        for layer in self
-            .layers
-            .get(layers.start as usize..layers.end as usize)
-            .unwrap_or(&[])
-        {
-            // A part with markers keeps its numbers on the CPU (`StyledLayerPart::on_gpu`).
-            let held = layer.source.numbers();
-            let Some(numbers) = held.as_ref() else {
-                continue;
-            };
-            let (data, lows) = (&numbers.data, &numbers.low);
-            for (g, b) in layer.batches.iter().zip(&layer.source.layer.batches) {
-                // A symbol drawn by its vectors gives the boxes its markers had (docs/adr/9208).
-                if b.instances.as_ref().is_some_and(|i| i.mark.is_some()) {
-                    if !g.visible || g.count == 0 {
-                        continue;
-                    }
-                    let tile = [centre[0] - b.origin[0], centre[1] - b.origin[1]];
-                    for (middle, size, turn) in kentos_native_style::svg_marks::boxes(data, lows, b)
-                    {
-                        let (w, h) = (size[0] * px_per_m, size[1] * px_per_m);
-                        let (dx, dy) = (
-                            (middle[0] - tile[0]) * px_per_m,
-                            (middle[1] - tile[1]) * px_per_m,
-                        );
-                        let (u, v) = (dx * tc + dy * ts, dy * tc - dx * ts);
-                        let (x, y) = (vw / 2.0 + u, vh / 2.0 - v);
-                        let reach = w.max(h) + f64::from(grow) + 2.0;
-                        if x < -reach || y < -reach || x > vw + reach || y > vh + reach {
-                            continue;
-                        }
-                        let (sa, ca) = (turn - twist).sin_cos();
-                        out.push([
-                            x as f32,
-                            y as f32,
-                            (w / 2.0) as f32,
-                            (h / 2.0) as f32,
-                            ca as f32,
-                            -sa as f32,
-                            grow,
-                        ]);
-                    }
-                    continue;
-                }
-                let BatchKind::Marker {
-                    unit,
-                    look,
-                    offset,
-                    anchor,
-                    ..
-                } = &b.kind
-                else {
-                    continue;
-                };
-                if !g.visible || g.count == 0 {
-                    continue;
-                }
-                let k = if *unit == Unit::World { px_per_m } else { dpr };
-                // An image's proportions come from the atlas (`set_aspect`); a text gives its height.
-                let (fit, aspect) = match look {
-                    MarkerLook::Image { fit_height, .. } => (
-                        if *fit_height { 2 } else { 1 },
-                        f64::from(g.block.f[24]).max(1e-6),
-                    ),
-                    MarkerLook::Shape { .. } => (0, 1.0),
-                };
-                let tile = [centre[0] - b.origin[0], centre[1] - b.origin[1]];
-                for (at, m) in data
-                    .get(b.range.clone())
-                    .unwrap_or(&[])
-                    .as_chunks::<5>()
-                    .0
-                    .iter()
-                    .enumerate()
-                {
-                    let mut w = f64::from(m[3]) * k;
-                    let mut h = f64::from(m[4]) * k;
-                    match fit {
-                        1 => h = w * aspect,
-                        2 => w = h / aspect,
-                        _ if h <= 0.0 => h = w,
-                        _ => {}
-                    }
-                    let q = [
-                        -anchor[0] * w + offset[0] * k,
-                        -anchor[1] * h + offset[1] * k,
-                    ];
-                    let (sa, ca) = (f64::from(m[2]) - twist).sin_cos();
-                    let turned = [ca * q[0] - sa * q[1], sa * q[0] + ca * q[1]];
-                    let (dx, dy) = (
-                        (f64::from(m[0])
-                            + f64::from(lows.get(b.range.start + at * 5).copied().unwrap_or(0.0))
-                            - tile[0])
-                            * px_per_m,
-                        (f64::from(m[1])
-                            + f64::from(
-                                lows.get(b.range.start + at * 5 + 1).copied().unwrap_or(0.0),
-                            )
-                            - tile[1])
-                            * px_per_m,
-                    );
-                    let (u, v) = (dx * tc + dy * ts, dy * tc - dx * ts);
-                    let x = vw / 2.0 + u + turned[0];
-                    let y = vh / 2.0 - v - turned[1];
-                    let reach = w.max(h) + f64::from(grow) + 2.0;
-                    if x < -reach || y < -reach || x > vw + reach || y > vh + reach {
-                        continue;
-                    }
-                    out.push([
-                        x as f32,
-                        y as f32,
-                        (w / 2.0) as f32,
-                        (h / 2.0) as f32,
-                        ca as f32,
-                        -sa as f32,
-                        grow,
-                    ]);
-                }
-            }
-        }
-    }
-
-    /// The camera centre from the layers' origin, device pixels per metre, the pixel
-    /// ratio, the target's size and the view's twist, as the last prepared frame has them.
-    pub(crate) fn frame_facts(&self) -> ([f64; 2], f64, f64, [f32; 2], f64) {
-        let u = &self.uniform;
+    /// Device pixels per metre and the pixel ratio, as the last prepared frame has them.
+    pub(crate) fn frame_facts(&self) -> (f64, f64) {
         (
-            [
-                f64::from(u.offset[0]) + f64::from(u.offset_lo[0]),
-                f64::from(u.offset[1]) + f64::from(u.offset_lo[1]),
-            ],
-            f64::from(u.px_per_m),
-            f64::from(u.dpr),
-            u.viewport,
-            self.twist,
+            f64::from(self.uniform.px_per_m),
+            f64::from(self.uniform.dpr),
         )
     }
 
@@ -1432,7 +1237,7 @@ impl ViewStyled {
             if !g.visible || g.count == 0 {
                 continue;
             }
-            if whole_pixels(g, source) {
+            if whole_pixels(g) {
                 start.get_or_insert(k);
                 items += work(g, source);
             } else {
@@ -1507,27 +1312,6 @@ impl ViewStyled {
     /// Whether it holds the only copy of numbers a part the app still holds has (`StyledLayerPart::on_gpu`): a view
     /// left undrawn keeps its buffers then (the drawing area under a sheet), for the app has nothing to upload them
     /// from again.
-    /// Whether a mask's source layer has markers whose boxes it cannot read: its numbers were let go.
-    fn masks_lack_numbers(&self) -> bool {
-        let reads = |b: &StyledBatch| {
-            matches!(b.kind, BatchKind::Marker { .. })
-                || b.instances
-                    .as_ref()
-                    .and_then(|i| i.mark)
-                    .is_some_and(|m| m.boxes)
-        };
-        self.compose
-            .iter()
-            .flat_map(|(_, draw)| draw.masks.iter().filter_map(|m| m.markers.clone()))
-            .any(|r| {
-                self.layers
-                    .get(r.start as usize..(r.end as usize).min(self.layers.len()))
-                    .unwrap_or(&[])
-                    .iter()
-                    .any(|l| l.source.numbers().is_none() && l.source.batches().iter().any(reads))
-            })
-    }
-
     pub fn holds_only_copies(&self) -> bool {
         self.layers
             .iter()

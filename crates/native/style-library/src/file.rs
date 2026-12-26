@@ -129,12 +129,12 @@ const PLACEMENTS: [&str; 7] = [
     "segmentCenter",
 ];
 
-/// The layer types a kind of symbol may have. Geometri üretici is in all three (docs/adr/0226 §1), and a
+/// The layer types a kind of symbol may have.  A
 /// fill takes a gradient (a hatch's, docs/adr/0186 §3): a symbol the designer made was refused on saving.
 fn layer_types(kind: &str) -> Option<&'static [&'static str]> {
     match kind {
-        "marker" => Some(&["shape", "svg", "text", "raster", "geometryGenerator"]),
-        "line" => Some(&["simpleLine", "markerLine", "geometryGenerator"]),
+        "marker" => Some(&["shape", "svg", "text", "raster"]),
+        "line" => Some(&["simpleLine", "markerLine"]),
         "fill" => Some(&[
             "simpleFill",
             "hatchFill",
@@ -144,52 +144,10 @@ fn layer_types(kind: &str) -> Option<&'static [&'static str]> {
             "centroidMarker",
             "simpleLine",
             "markerLine",
-            "geometryGenerator",
         ]),
         _ => None,
     }
 }
-
-/// Geometri üretici's steps and the numbers each takes, with their names (docs/adr/0226 §1;
-/// `kentos_style_core`'s `Step`).
-const STEPS: &[(&str, &[(&str, &str)])] = &[
-    ("centroid", &[]),
-    ("pointOnSurface", &[]),
-    ("vertices", &[]),
-    ("boundary", &[]),
-    ("offset", &[("distance", "uzaklık")]),
-    (
-        "extend",
-        &[("start", "baştaki uzama"), ("end", "sondaki uzama")],
-    ),
-    ("buffer", &[("distance", "uzaklık")]),
-    ("envelope", &[]),
-    ("hull", &[]),
-    ("circle", &[("radius", "yarıçap")]),
-    (
-        "wedge",
-        &[
-            ("direction", "yön"),
-            ("width", "genişlik"),
-            ("radius", "yarıçap"),
-            ("inner", "iç yarıçap"),
-        ],
-    ),
-    (
-        "polygon",
-        &[
-            ("sides", "köşe sayısı"),
-            ("radius", "yarıçap"),
-            ("rotation", "dönüş"),
-        ],
-    ),
-    (
-        "translate",
-        &[("dx", "doğuya öteleme"), ("dy", "kuzeye öteleme")],
-    ),
-    ("rotate", &[("angle", "açı")]),
-    ("scale", &[("x", "yatay ölçek"), ("y", "düşey ölçek")]),
-];
 
 /// `String(v)` of JavaScript, for what a message quotes (absent is `undefined`).
 fn js_str(v: Option<&Value>) -> String {
@@ -491,38 +449,6 @@ impl Check {
                     self.color(&lw, g("color2"), "ikinci renk", false);
                     self.num(&lw, g("angle"), "açı", Num::default());
                 }
-                "geometryGenerator" => {
-                    match g("steps") {
-                        None => {}
-                        Some(Value::Array(steps)) => {
-                            for (k, step) in steps.iter().enumerate() {
-                                let sw = format!("{lw} › adım {}", k + 1);
-                                let kind = js_str(step.get("kind"));
-                                let Some((_, numbers)) = STEPS.iter().find(|(n, _)| *n == kind)
-                                else {
-                                    self.bad(&sw, format!("bilinmeyen adım “{kind}”"));
-                                    continue;
-                                };
-                                for (key, name) in *numbers {
-                                    self.num(
-                                        &sw,
-                                        step.get(*key),
-                                        name,
-                                        Num {
-                                            dd: true,
-                                            ..Num::default()
-                                        },
-                                    );
-                                }
-                            }
-                        }
-                        Some(_) => self.bad(&lw, "adımlar bir liste olmalı"),
-                    }
-                    match g("symbol") {
-                        Some(symbol) => self.walk(Some(symbol), &format!("{lw} › çizen sembol")),
-                        None => self.bad(&lw, "çizen sembol yok"),
-                    }
-                }
                 _ => {}
             }
             if let Some(m) = g("marker").filter(|m| m.is_object())
@@ -752,8 +678,7 @@ pub fn validate_item(it: &Value, i: usize) -> Vec<String> {
         }
         Some("asset") => {
             let format = js_str(g("format"));
-            // A raster's file may be a GeoTIFF too, or a NetCDF.
-            if !matches!(format.as_str(), "svg" | "png" | "jpeg" | "tiff" | "netcdf") {
+            if !matches!(format.as_str(), "svg" | "png" | "jpeg") {
                 issues.push(format!("{w}: bilinmeyen varlık biçimi"));
             }
             match g("data").and_then(Value::as_str) {
@@ -778,13 +703,9 @@ pub fn validate_item(it: &Value, i: usize) -> Vec<String> {
                     }
                 }
                 Some(data) => {
-                    let ok = [
-                        "data:image/png;base64,",
-                        "data:image/jpeg;base64,",
-                        "data:image/tiff;base64,",
-                    ]
-                    .iter()
-                    .any(|p| data.starts_with(p));
+                    let ok = ["data:image/png;base64,", "data:image/jpeg;base64,"]
+                        .iter()
+                        .any(|p| data.starts_with(p));
                     if !ok {
                         issues.push(format!("{w}: görüntü verisi data: adresi olmalı"));
                     }

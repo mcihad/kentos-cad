@@ -9,10 +9,10 @@ The expectations are built here from the ADR's rule, without KentOS code:
   spline's and a NURBS curve's points', the plane's of a circle, an arc, an ellipse, a text, a hatch, an insert, a
   leader, a table and a picture; docs/adr/9407 decision 27), a text's, a dimension's, a leader's and a table's height
   and sizes, a paragraph's box, a curved text's curve, a hatch's line spacing and its pattern's metres per unit, a
-  NURBS curve's fit tolerance, a picture's and a raster's frame, block definitions (base point, objects, attribute
+  NURBS curve's fit tolerance, a picture's frame, block definitions (base point, objects, attribute
   definitions), the home view and the anchor; angles, ratios (bulges, a dimension's and a leader's sizes, which are
-  times their height), an insert's own scale, a NURBS curve's knots, weights and tangents, paper sizes, a route's
-  measures (M) and a point cloud's points stay;
+  times their height), an insert's own scale, a NURBS curve's knots, weights and tangents, paper sizes and a route's
+  measures (M) stay;
 - the unit and the scaled drawing are one undo step “Birimi değiştir”; metres are written as no unit;
 - the refusals and their order are the contract's (crates/shared/commands/src/cad_units.rs).
 
@@ -37,7 +37,6 @@ METRES = {"mm": (1, 1000), "cm": (1, 100), "m": (1, 1), "in": (254, 10000), "ft"
 
 INVALID_REVISION = "Beklenen sürüm “on iki” geçerli bir sürüm değil; sürüm “12” gibi bir tamsayı yazısıdır. Sürümü belgeden ya da komutun planından alın."
 CONFLICT = "Çizim bu komut hazırlandıktan sonra değişti; hiçbir şey yazılmadı. Komutu çizimin şimdiki hâline göre yeniden hazırlayın."
-CLOUDS = "Nokta bulutlarının noktaları dosyalarındadır; 1 bulut ölçeklenmedi."
 
 
 class Factor:
@@ -110,10 +109,6 @@ ENTITIES = [
      "cells": [["A", "B"], ["1", "2"]], "frame": 0.05, "z": 0.95},
     {"kind": "image", **base(20), "p": p(12.0, 0.0), "width": 2.0, "height": 1.5, "rotation": 0.1, "file": "foto.png",
      "clip": [p(0.0, 0.0), p(1.0, 0.0), p(0.5, 1.0)], "opacity": 0.5, "z": 0.125},
-    {"kind": "raster", **base(21), "affine": [20.0, 0.05, 0.0, 10.0, 0.0, -0.05], "width": 200, "height": 100, "bands": 1, "sample": "u8",
-     "file": "tarama.tif", "srid": 0, "style": {"render": "gray", "bands": [1]}},
-    {"kind": "pointcloud", **base(22), "sources": [{"file": "bulut.laz", "format": "laz", "count": 1000, "bounds": [0.0, 0.0, 0.0, 3.0, 2.0, 1.0]}],
-     "bounds": [0.0, 0.0, 0.0, 3.0, 2.0, 1.0], "count": 1000, "srid": 0, "style": {"render": "rgb", "size": 2}},
     # Its control and fit points with their Zs (one without), its fit tolerance a length; knots, weights, tangents stay.
     {"kind": "nurbs", **base(23), "degree": 2, "ctrl": [p(11.0, 3.0), p(12.0, 4.5), p(13.0, 3.0)], "zs": [0.2, 0.4, None],
      "knots": [0.0, 0.0, 0.0, 1.0, 1.0, 1.0], "weights": [1.0, 0.5, 1.0], "fit": [p(11.0, 3.0), p(13.0, 3.0)], "fitZs": [0.2, None],
@@ -182,11 +177,6 @@ def scale_ring(r, f):
 def scale_entity(e, f):
     e = copy.deepcopy(e)
     k = e["kind"]
-    if k == "pointcloud":
-        return e  # its points are in its files
-    if k == "raster":
-        e["affine"] = [f(v) for v in e["affine"]]  # its corner and its pixels' steps; its width and height are pixels
-        return e
     for key in ("p", "a", "b", "c", "major"):  # an xline's direction is a unit vector: it stays
         if key in e:
             e[key] = scale_point(e[key], f)
@@ -310,18 +300,8 @@ def unchanged_expect(entities, unit):
     }
 
 
-def scaled_count(entities):
-    return sum(1 for e in entities if e["kind"] != "pointcloud")
-
-
 def warnings_for(entities):
-    out = []
-    if any(e["kind"] == "pointcloud" for e in entities):
-        out.append(warning("point_clouds_kept", CLOUDS))
-    return out
-
-
-NO_CLOUD = [e for e in ENTITIES if e["kind"] != "pointcloud"]
+    return []
 
 
 def refused(name, input_, code, message, path=None, setup_doc=None, uids=None):
@@ -334,7 +314,7 @@ def refused(name, input_, code, message, path=None, setup_doc=None, uids=None):
 
 def cases():
     out = []
-    n, nb = scaled_count(ENTITIES), len(BLOCKS)
+    n, nb = len(ENTITIES), len(BLOCKS)
 
     out.append({"name": "mm'den m'ye, boylar korunur: yalnız birim değişir; nesneler, bloklar, ana görünüm aynı",
                 "steps": [step("execute", {"from": "mm", "to": "m", "geometry": "keep"}, done(output("mm", "m", "keep", 1.0, 0, 0)),
@@ -388,10 +368,10 @@ def cases():
                                {"ids": [], "homeView": scale_bounds(HOME, Factor("mm", "m")), "origin": scale_point(ORIGIN, Factor("mm", "m")),
                                 "blocks": blocks_without_ids([scale_block(b, Factor("mm", "m")) for b in BLOCKS])})]})
 
-    out.append({"name": "Bulutsuz, toleranssız çizim: uyarı yok",
-                "setup": setup(NO_CLOUD),
-                "steps": [step("execute", {"from": "mm", "to": "cm", "geometry": "scale"}, done(output("mm", "cm", "scale", 10.0, len(NO_CLOUD), nb)),
-                               {"entities": {str(e["id"]): scale_entity(e, Factor("mm", "cm")) for e in NO_CLOUD}})]})
+    out.append({"name": "Toleranssız çizim: uyarı yok",
+                "setup": setup(ENTITIES),
+                "steps": [step("execute", {"from": "mm", "to": "cm", "geometry": "scale"}, done(output("mm", "cm", "scale", 10.0, len(ENTITIES), nb)),
+                               {"entities": {str(e["id"]): scale_entity(e, Factor("mm", "cm")) for e in ENTITIES}})]})
 
     out.append({"name": "Plan: ne olacağını söyler, yazmaz",
                 "steps": [step("plan", {"from": "mm", "to": "m", "geometry": "scale"}, done(output("mm", "m", "scale", 1000.0, n, nb), warnings_for(ENTITIES)),

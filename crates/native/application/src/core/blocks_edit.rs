@@ -965,7 +965,7 @@ pub(crate) fn rescaled(block: &mut BlockDefinition, s: kentos_commands::units::S
     }
 }
 
-/// `update`'s input on its own (docs/adr/0316 §1): objects given, none a table, a picture, a raster or a point cloud,
+/// `update`'s input on its own (docs/adr/0316 §1): objects given, none a table or a picture,
 /// each a geometry `cad.entities.create` would take, no two with one local id but 0 (new); a finite base point; the
 /// attribute definitions as `attributes` checks them.
 fn update_input(input: &BlocksEdit) -> Result<(), Stop> {
@@ -982,8 +982,6 @@ fn update_input(input: &BlocksEdit) -> Result<(), Stop> {
         let refused = match e {
             Entity::Table(_) => Some((codes::TABLE_IN_BLOCK, "tablo")),
             Entity::Image(_) => Some((codes::IMAGE_IN_BLOCK, "resim")),
-            Entity::Raster(_) => Some((codes::RASTER_IN_BLOCK, "raster")),
-            Entity::PointCloud(_) => Some((codes::POINTCLOUD_IN_BLOCK, "nokta bulutu")),
             _ => None,
         };
         if let Some((code, what)) = refused {

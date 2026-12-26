@@ -27,33 +27,32 @@ class _XrefsEdit(LocalCommand[XrefsEdit, XrefsEdited, XrefsEdited]):
     bağlar ve yönetir; her işlem tek geri alma adımı. operation.kind: attach (path
     mutlak .dwg, .dxf ya da .pdf yolu; page PDF'in sayfası, 1'den, yoksa 1; mode attach
     ya da overlay; name yoksa dosyanın adı; at, scale, rotation derece; layerId
-    yerleştirmenin katmanı): kaynağın nesneleri (resim, raster ve tablo dışında) bir
-    blok tanımı olur, katmanları “Dış başvuru: ad” grubunun altına gelir, bir
-    yerleştirme konur; reload kaynağı yeniden okur (yerleştirmeler aynı, kaynağın
-    nesnelerine bağlı ölçüler ve kılavuz uçları aynı nesneleri izler, silineninki
-    kopar); unload içeriği boşaltır; repath yeni yoldaki dosyayı bağlar ve yükler;
-    detach tanımı, getirdiklerini, bütün yerleştirmelerini ve katman grubunu siler; bind
-    (mode bind: katmanlar grupta kalır; insert: aynı yoldaki katmanlarla birleşir)
-    sıradan bloğa çevirir; paths projenin arama yollarını yazar (ayar; kaynak yolunda ve
-    göreli yolunda yoksa bu klasörlerde aranır); underlay PDF altlığının görünüşünü
-    yazar (fade %0–80 soldurma, monochrome tek renk, plot false yazdırılmaz);
-    resetLayers bu çizimde dış başvurunun katmanlarına yapılan değişiklikleri (renk,
-    çizgi tipi, kalınlık tek geri alma adımı; görünürlük, kilit, dondurma ve yazdırma
-    katman bayrağı) kaynağınkine döndürür, katman durumları (paftaların kendi görünüşü)
-    kalır. diff: true ile reload ve repath (planı önizlemedir) değişeni söyler: parçalar
-    yerel kimlikleriyle same, changed, added, removed; getirdiği tanımlardan gelen ve
-    giden; parçalara bağlı ölçü, kılavuz, tarama, yazı alanı ve tablo hücreleri
-    followers'ta (follows, breaks, unties); kopan bağ ties_break uyarısıyla söylenir.
-    Kaynağın kalıcı kimliğini tanımadığı nesne içeriğiyle bulunur; kaynakta silinen
-    parçanın yeri ve yerel kimliği başka nesneye geçmez. PDF altlığı: sayfanın
-    çizgileri, dolguları ve yazıları kâğıt metresinde (1 pt = 0,0254/72 m) sol alt
-    köşesinden bir çizim olarak okunur, katmanları PDF'in isteğe bağlı içerik grupları;
-    resimler ve gölgelemeler alınmaz (pdf_left_out); kenet ve ölçü onun çizgilerine olur
-    ama sonuç kâğıttan okunmuştur, kanıtlanmış CAD geometrisi değildir
-    (underlay_measure). Kaynağın attach dış başvuruları iç içe gelir, overlay olanlar
-    gelmez; döngü xref_cycle. drawing açık çizimin dosya yolu: göreli yol ve döngü için.
-    İç içe gelen dış başvuru kendi başına değiştirilemez (nested_xref). Plan yazmadan ne
-    olacağını söyler.
+    yerleştirmenin katmanı): kaynağın nesneleri (resim ve tablo dışında) bir blok tanımı
+    olur, katmanları “Dış başvuru: ad” grubunun altına gelir, bir yerleştirme konur;
+    reload kaynağı yeniden okur (yerleştirmeler aynı, kaynağın nesnelerine bağlı ölçüler
+    ve kılavuz uçları aynı nesneleri izler, silineninki kopar); unload içeriği boşaltır;
+    repath yeni yoldaki dosyayı bağlar ve yükler; detach tanımı, getirdiklerini, bütün
+    yerleştirmelerini ve katman grubunu siler; bind (mode bind: katmanlar grupta kalır;
+    insert: aynı yoldaki katmanlarla birleşir) sıradan bloğa çevirir; paths projenin
+    arama yollarını yazar (ayar; kaynak yolunda ve göreli yolunda yoksa bu klasörlerde
+    aranır); underlay PDF altlığının görünüşünü yazar (fade %0–80 soldurma, monochrome
+    tek renk, plot false yazdırılmaz); resetLayers bu çizimde dış başvurunun
+    katmanlarına yapılan değişiklikleri (renk, çizgi tipi, kalınlık tek geri alma adımı;
+    görünürlük, kilit, dondurma ve yazdırma katman bayrağı) kaynağınkine döndürür,
+    katman durumları (paftaların kendi görünüşü) kalır. diff: true ile reload ve repath
+    (planı önizlemedir) değişeni söyler: parçalar yerel kimlikleriyle same, changed,
+    added, removed; getirdiği tanımlardan gelen ve giden; parçalara bağlı ölçü, kılavuz,
+    tarama, yazı alanı ve tablo hücreleri followers'ta (follows, breaks, unties); kopan
+    bağ ties_break uyarısıyla söylenir. Kaynağın kalıcı kimliğini tanımadığı nesne
+    içeriğiyle bulunur; kaynakta silinen parçanın yeri ve yerel kimliği başka nesneye
+    geçmez. PDF altlığı: sayfanın çizgileri, dolguları ve yazıları kâğıt metresinde (1
+    pt = 0,0254/72 m) sol alt köşesinden bir çizim olarak okunur, katmanları PDF'in
+    isteğe bağlı içerik grupları; resimler ve gölgelemeler alınmaz (pdf_left_out); kenet
+    ve ölçü onun çizgilerine olur ama sonuç kâğıttan okunmuştur, kanıtlanmış CAD
+    geometrisi değildir (underlay_measure). Kaynağın attach dış başvuruları iç içe
+    gelir, overlay olanlar gelmez; döngü xref_cycle. drawing açık çizimin dosya yolu:
+    göreli yol ve döngü için. İç içe gelen dış başvuru kendi başına değiştirilemez
+    (nested_xref). Plan yazmadan ne olacağını söyler.
     """
     __slots__ = ()
     id = "cad.xrefs.edit"
@@ -80,9 +79,9 @@ class _XrefsEdit(LocalCommand[XrefsEdit, XrefsEdited, XrefsEdited]):
         işlem tek geri alma adımı. operation.kind: attach (path mutlak .dwg, .dxf ya da .pdf
         yolu; page PDF'in sayfası, 1'den, yoksa 1; mode attach ya da overlay; name yoksa
         dosyanın adı; at, scale, rotation derece; layerId yerleştirmenin katmanı): kaynağın
-        nesneleri (resim, raster ve tablo dışında) bir blok tanımı olur, katmanları “Dış
-        başvuru: ad” grubunun altına gelir, bir yerleştirme konur; reload kaynağı yeniden
-        okur (yerleştirmeler aynı, kaynağın nesnelerine bağlı ölçüler ve kılavuz uçları aynı
+        nesneleri (resim ve tablo dışında) bir blok tanımı olur, katmanları “Dış başvuru:
+        ad” grubunun altına gelir, bir yerleştirme konur; reload kaynağı yeniden okur
+        (yerleştirmeler aynı, kaynağın nesnelerine bağlı ölçüler ve kılavuz uçları aynı
         nesneleri izler, silineninki kopar); unload içeriği boşaltır; repath yeni yoldaki
         dosyayı bağlar ve yükler; detach tanımı, getirdiklerini, bütün yerleştirmelerini ve
         katman grubunu siler; bind (mode bind: katmanlar grupta kalır; insert: aynı yoldaki

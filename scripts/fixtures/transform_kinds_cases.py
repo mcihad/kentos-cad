@@ -7,8 +7,8 @@ Writes fixtures/commands/v1/cad.entities.transform.kinds.json beside transform_c
 one object of every kind (and the variants a kind keeps: a point's extra points, a polyline's bulges, measures,
 elevations and widths, a closed polyline, a multi-part polyline, an area's holes and parts, a NURBS curve with its fit
 points and tangents, a line and a ray without end, a multi-line text, a text along a curve, a dimension of each
-sideways rule, the three hatch fills, a block insert with attributes, a leader, a table, an image with a clip, a
-raster, a point cloud), every one moved, turned, scaled and mirrored (plan: the objects as they would be, nothing
+sideways rule, the three hatch fills, a block insert with attributes, a leader, a table, an image with a
+clip), every one moved, turned, scaled and mirrored (plan: the objects as they would be, nothing
 written), copied (the copy count). An associative dimension following its object is docs/adr/0249's cases' (its ties
 are the document's, before the record).
 
@@ -88,11 +88,6 @@ ENTITIES = [
      "columns": [1.0, 2.25], "cells": [["A", "B"], ["1", "2"]], "frame": 0.05},
     {"kind": "image", **base(20), "p": p(12.0, 0.0), "width": 2.0, "height": 1.5, "rotation": 0.1, "file": "foto.png",
      "clip": [p(0.0, 0.0), p(1.0, 0.0), p(0.5, 1.0)], "opacity": 0.5},
-    {"kind": "raster", **base(21), "affine": [20.0, 0.05, 0.0, 10.0, 0.0, -0.05], "width": 200, "height": 100, "bands": 1,
-     "sample": "u8", "file": "tarama.tif", "srid": 0, "style": {"render": "gray", "bands": [1]}},
-    {"kind": "pointcloud", **base(22), "sources": [{"file": "bulut.laz", "format": "laz", "count": 1000,
-                                                    "bounds": [0.0, 0.0, 0.0, 3.0, 2.0, 1.0]}],
-     "bounds": [0.0, 0.0, 0.0, 3.0, 2.0, 1.0], "count": 1000, "srid": 0, "style": {"render": "rgb", "size": 2}},
     {"kind": "nurbs", **base(23), "degree": 2, "ctrl": [p(0.0, 10.0), p(1.0, 11.0), p(2.0, 10.0), p(3.0, 11.5)],
      "knots": [0.0, 0.0, 0.0, 0.5, 1.0, 1.0, 1.0], "weights": [1.0, 0.5, 1.0, 1.0], "fit": [p(0.0, 10.0), p(3.0, 11.5)],
      "fitTolerance": 0.01, "tangents": [p(0.6, 0.8), None]},
@@ -109,7 +104,6 @@ TEXTS = {10, 11, 18, 19}
 # frame, a text along a curve mirrored (its corners read back into its frame). The core's libm (fdlibm) and the
 # platform's may round them an ulp apart; their steps carry `within` (10⁻¹²).
 LIBM = {6, 11, 20}
-CLOUD = 22
 
 BLOCKS = [{
     "id": BLOCK,
@@ -175,7 +169,7 @@ def transformed(e, m, new_id=None, policy="readable"):
     k = e["kind"]
     s = scale_of(m)
     flip = reflects(m)
-    if k in ("line", "circle", "arc", "ellipse", "spline", "dimension", "leader", "image", "raster") or (
+    if k in ("line", "circle", "arc", "ellipse", "spline", "dimension", "leader", "image") or (
             k in ("polygon",)) or (k == "hatch" and e["pattern"]["type"] in ("lines", "cross")):
         return moved(e, m, new_id, policy)
     out = json.loads(json.dumps(e))
@@ -316,7 +310,6 @@ MAPS = [
     ("aynala", MIRROR, mirror((2.0, -1.0), (5.0, 3.0))),
 ]
 SAME = {"ids": IDS, "canUndo": False, "canRedo": False, "dirty": False, "revision": "same"}
-FIXED = "Nokta bulutu taşınmaz, döndürülmez, ölçeklenmez, aynalanmaz ve kopyalanmaz: konumu dosyasındadır. Bulutu seçimden çıkarın."
 NAMES = {
     1: "nokta: ek noktaları ve kotları", 2: "çizgi: kotları ve ölçüleri (M) kalır", 3: "çoklu çizgi: kavisleri, kotları ve ölçüleri",
     4: "alan: delikleri ve parçaları, deliğin kotları", 5: "daire", 6: "yay: saat yönünün tersine kalır",
@@ -326,7 +319,7 @@ NAMES = {
     12: "hizalı ölçü: ok boyu ve uzatma payı kalır, aynada uzaklık işaret değiştirir", 13: "eğim ölçüsü: kotları kalır",
     14: "çizgi taraması: deliği, açısı yarım tura göre, aralığı ölçekle", 15: "desenli tarama: açısı ve ölçeği, aynada aileleri",
     16: "dolu tarama", 17: "blok: ölçeği, dönüşü, aynası ve öznitelikleri", 18: "kılavuz: notu yazı gibi döner, ok boyu kalır",
-    19: "tablo: köşesi, satır ve sütunları, çerçevesi", 20: "resim: çerçevesi ve kırpması", 21: "raster: dönüşümü birleşir",
+    19: "tablo: köşesi, satır ve sütunları, çerçevesi", 20: "resim: çerçevesi ve kırpması",
     23: "NURBS eğrisi: denetim ve geçiş noktaları, teğetleri, toleransı", 24: "ışın", 25: "kapalı ve genişlikli çoklu çizgi: genişlikler ölçeklenir",
     26: "çok parçalı çoklu çizgi: her parça",
 }
@@ -346,8 +339,6 @@ def plan_step(transform, entities, copy_=False):
 def kind_cases():
     out = []
     for i in IDS:
-        if i == CLOUD:
-            continue
         e = BY_ID[i]
         steps = []
         for name, t, m in MAPS:
@@ -390,13 +381,6 @@ def other_cases():
                                 "revision": "changed"}},
                     {"op": "undo", "returns": "Kopyala", "expect": {"ids": IDS}},
                 ]})
-    # The point cloud: its place is its files'.
-    for name, t, _ in MAPS:
-        out.append({"name": f"nokta bulutu: {name} reddedilir, pointcloud_fixed; ötekiler de yazılmaz",
-                    "steps": [{"op": "execute", "input": {"uids": [U(2), U(CLOUD)], "transform": t},
-                               "result": {"status": "failed", "error": {"code": "pointcloud_fixed", "message": FIXED,
-                                                                        "path": "uids[1]"}},
-                               "expect": SAME}]})
     # Several kinds in one turn, in the input's order.
     pairs = [(i, clean(transformed(BY_ID[i], MAPS[1][2]))) for i in (17, 4, 25)]
     out.append({"name": "birden çok tür tek dönüşümde: blok, delikli alan, kapalı genişlikli çoklu çizgi; girdinin sırasıyla",
@@ -410,7 +394,7 @@ def build():
         "title": "Her nesne türü: taşı, döndür, ölçekle, aynala; kopya sayısı; izleyen nesneler",
         "note": "ADR 0291. Çizimde her türden bir nesne (ve türün tuttukları); her biri dört dönüşümle planlanır (yazılmaz): "
                 "taşı (12.5, -7.25), (1, 1) çevresinde 0,5 radyan, (1, 1) çevresinde 2,5 kat, (2, -1)–(5, 3) ekseninde ayna. "
-                "Yazının aynası CAD-EDIT-06'nındır. Nokta bulutu reddedilir. Bağımsız başvuru: "
+                "Yazının aynası CAD-EDIT-06'nındır. Bağımsız başvuru: "
                 "scripts/fixtures/transform_kinds_cases.py (affine_reference.py ile).",
         "setup": setup(), "cases": kind_cases() + other_cases(),
     }

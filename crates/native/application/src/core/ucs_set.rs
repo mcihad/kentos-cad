@@ -112,8 +112,6 @@ fn kind_word(e: &kentos_commands::Entity) -> &'static str {
         E::Nurbs(_) => "NURBS eğrisi",
         E::Table(_) => "Tablo",
         E::Image(_) => "Resim",
-        E::Raster(_) => "Raster",
-        E::PointCloud(_) => "Nokta bulutu",
         E::Xline(_) => "Yardımcı çizgi",
         E::Ray(_) => "Işın",
         _ => "Bu",

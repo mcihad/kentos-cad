@@ -26,8 +26,6 @@ pub(super) fn kind_label(e: &Entity) -> &'static str {
         Entity::Leader(_) => "Kılavuz",
         Entity::Table(_) => "Tablo",
         Entity::Image(_) => "Resim",
-        Entity::Raster(_) => "Raster",
-        Entity::PointCloud(_) => "Nokta bulutu",
         Entity::Wall(_) => "Duvar",
         Entity::Opening(_) => "Açıklık",
         Entity::Space(_) => "Mahal",
@@ -129,7 +127,7 @@ pub(super) fn finite(e: &Entity) -> bool {
         Entity::Insert(i) => ok(i.p) && nums_ok(&[i.scale, i.rotation]),
         Entity::Leader(l) => all_ok(&l.pts) && nums_ok(&[l.height, l.rotation]),
         // Never written (docs/adr/0192, Kapsam dışı): said in the report.
-        Entity::Image(_) | Entity::Raster(_) | Entity::PointCloud(_) => true,
+        Entity::Image(_) => true,
         Entity::Wall(w) => w.wall.pts.iter().all(|p| ok(*p)) && w.wall.width.is_finite(),
         Entity::Opening(o) => o.opening.place.iter().all(|p| ok(*p)) && o.opening.width.is_finite(),
         Entity::Space(s) => s

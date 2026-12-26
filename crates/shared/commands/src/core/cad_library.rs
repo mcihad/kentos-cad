@@ -1,7 +1,7 @@
 //! The project's style library through a command (docs/adr/0314 §3): `cad.library.edit`
 //! creates, updates, copies, renames, moves and removes the project's items (symbols, drawings and pictures, object
 //! templates), takes a `.kstil` file's items in, gives them out as a `.kstil` file's text, and gives a symbol to
-//! objects or layers. The library is a project part outside the undo steps (docs/adr/0092): writing it makes the
+//! objects. The library is a project part outside the undo steps (docs/adr/0092): writing it makes the
 //! drawing unsaved; giving a symbol is one undo step “Sembol ver”. The system's and the user's libraries are the
 //! host's: the command sees the project's.
 
@@ -28,16 +28,16 @@ pub enum LibraryOperation {
     Rename,
     /// `id` moved to the category `path`.
     Move,
-    /// `id` taken away when nothing uses it: an object's or a layer's symbol, a template, a symbol drawing it.
+    /// `id` taken away when nothing uses it: an object's symbol, a template, a symbol drawing it.
     Remove,
     /// A `.kstil` file's text (`kstil`) taken in; an id the library has kept, replaced (`conflict: replace`).
     Import,
     /// The items `ids` (absent: every one) with what they draw with, as a `.kstil` file's text; nothing is written.
     Export,
-    /// The symbol `id` given to objects (`uids`) or a layer (`layer`, its single symbol): one undo step.
+    /// The symbol `id` given to objects (`uids`): one undo step.
     Assign,
     /// The project's library as a whole: `items` and `categories` in place of what it holds, each item by the file's
-    /// rules; an item that objects, layers or the new items still use is not taken away. What a style window writes
+    /// rules; an item that objects or the new items still use is not taken away. What a style window writes
     /// after its edits.
     Replace,
 }

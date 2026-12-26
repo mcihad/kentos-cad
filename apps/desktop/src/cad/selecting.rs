@@ -249,8 +249,6 @@ pub fn kind_title(kind: &str) -> &'static str {
         "viewmark" => "Görünüm işareti",
         "slab" => "Döşeme",
         "nurbs" => "NURBS eğrisi",
-        "raster" => "Raster",
-        "pointcloud" => "Nokta bulutu",
         _ => "Nesne",
     }
 }

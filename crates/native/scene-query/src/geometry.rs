@@ -10,9 +10,8 @@ use kentos_commands::{
     DimensionStyle, DrawingFont, EllipseEntity, Entity, EntityBase, EntityGeometry, EntityId,
     GradientShape, HatchAssoc, HatchEntity, HatchGradient, HatchPattern as ContractPattern,
     HatchPatternType, ImageEntity, ImageFields, InsertEntity, LeaderArrow, LeaderEntity,
-    LineEntity, NurbsEntity, PathEntity, PatternLine, PointEntity, RasterEntity, RasterFields,
-    RasterSample, RingGeometry, SplineEntity, TableAlign, TableEntity, TableGrid, TableSource,
-    TextEntity, Vec2 as Point,
+    LineEntity, NurbsEntity, PathEntity, PatternLine, PointEntity, RingGeometry, SplineEntity,
+    TableAlign, TableEntity, TableGrid, TableSource, TextEntity, Vec2 as Point,
 };
 use kentos_geometry_core::Vec2;
 use kentos_geometry_core::api::json::Json;
@@ -717,136 +716,6 @@ pub fn contract_image(shape: Shape) -> Option<ImageFields> {
     }
 }
 
-/// A raster's fields as the geometry core takes them: its
-/// look as the contract's JSON, which the core carries.
-pub fn core_raster(r: &RasterFields) -> Shape {
-    Shape::Raster {
-        affine: r.affine,
-        width: f64::from(r.width),
-        height: f64::from(r.height),
-        bands: f64::from(r.bands),
-        sample: r.sample.name().to_owned(),
-        asset: r.asset.clone(),
-        file: r.file.clone(),
-        url: r.url.clone(),
-        srid: f64::from(r.srid),
-        style: Box::new(Json::parse(&r.style.to_json_text()).unwrap_or(Json::Null)),
-        opacity: r.opacity,
-        dataset: r
-            .dataset
-            .as_ref()
-            .and_then(|d| Json::parse(&d.to_json_text()).ok())
-            .map(Box::new),
-        tiles: r
-            .tiles
-            .as_ref()
-            .and_then(|t| Json::parse(&serde_json::to_string(t).ok()?).ok())
-            .map(Box::new),
-    }
-}
-
-/// A raster the core computed as the contract holds it; none for another
-/// shape, or numbers and a look the contract cannot hold.
-pub fn contract_raster(shape: Shape) -> Option<RasterFields> {
-    let Shape::Raster {
-        affine,
-        width,
-        height,
-        bands,
-        sample,
-        asset,
-        file,
-        url,
-        srid,
-        style,
-        opacity,
-        dataset,
-        tiles,
-    } = shape
-    else {
-        return None;
-    };
-    let tiles = match tiles {
-        Some(t) => Some(
-            serde_json::from_str::<kentos_commands::RasterTiles>(
-                &kentos_geometry_core::api::json::to_string(&t),
-            )
-            .ok()?,
-        ),
-        None => None,
-    };
-    let dataset = match dataset {
-        Some(d) => Some(kentos_commands::RasterDataset::from_json_text(
-            &kentos_geometry_core::api::json::to_string(&d),
-        )?),
-        None => None,
-    };
-    let whole =
-        |v: f64| (v >= 0.0 && v.fract() == 0.0 && v <= f64::from(u32::MAX)).then_some(v as u32);
-    Some(RasterFields {
-        affine,
-        width: whole(width)?,
-        height: whole(height)?,
-        bands: whole(bands)?,
-        sample: RasterSample::from_name(&sample)?,
-        asset,
-        file,
-        url,
-        srid: whole(srid)?,
-        style: kentos_commands::RasterStyle::from_json_text(
-            &kentos_geometry_core::api::json::to_string(&style),
-        )?,
-        opacity,
-        dataset,
-        // A raster the core moved or reshaped is no longer where its record put it.
-        georef: None,
-        // Its tiles are the table's wherever it is drawn.
-        tiles,
-    })
-}
-
-/// A point cloud's fields as the geometry core takes them:
-/// its files and look as the contract's JSON, which the core carries.
-pub fn core_cloud(c: &kentos_commands::PointCloudFields) -> Shape {
-    Shape::PointCloud {
-        bounds: c.bounds,
-        count: c.count as f64,
-        sources: Json::parse(&kentos_commands::sources_json_text(&c.sources)).unwrap_or(Json::Null),
-        srid: f64::from(c.srid),
-        style: Json::parse(&c.style.to_json_text()).unwrap_or(Json::Null),
-        opacity: c.opacity,
-    }
-}
-
-/// A point cloud the core carried as the contract holds it; none for another
-/// shape, or numbers, files and a look the contract cannot hold.
-pub fn contract_cloud(shape: Shape) -> Option<kentos_commands::PointCloudFields> {
-    let Shape::PointCloud {
-        bounds,
-        count,
-        sources,
-        srid,
-        style,
-        opacity,
-    } = shape
-    else {
-        return None;
-    };
-    let whole = |v: f64| (v >= 0.0 && v.fract() == 0.0 && v.is_finite()).then_some(v as u64);
-    Some(kentos_commands::PointCloudFields {
-        sources: kentos_commands::sources_from_json_text(
-            &kentos_geometry_core::api::json::to_string(&sources),
-        )?,
-        bounds,
-        count: whole(count)?,
-        srid: u32::try_from(whole(srid)?).ok()?,
-        style: kentos_commands::PointCloudStyle::from_json_text(
-            &kentos_geometry_core::api::json::to_string(&style),
-        )?,
-        opacity,
-    })
-}
-
 /// A storey's top (docs/adr/8044 §1): its floor and its height, else the next storey's floor; none for a storey the
 /// project does not have.
 pub fn storey_top(settings: &kentos_commands::ProjectSettings, level: Option<&str>) -> Option<f64> {
@@ -943,8 +812,6 @@ pub fn shape(entity: &Entity) -> Shape {
         },
         Entity::Table(t) => core_table(t),
         Entity::Image(i) => core_image(&i.image),
-        Entity::Raster(r) => core_raster(&r.raster),
-        Entity::PointCloud(c) => core_cloud(&c.cloud),
         Entity::Wall(w) => kentos_formats::walls::core_wall(&w.wall),
         Entity::Opening(o) => kentos_formats::openings::core_opening(&o.opening),
         Entity::Space(s) => kentos_formats::spaces::core_space(&s.space),
@@ -1608,8 +1475,6 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
             z,
         },
         s @ Shape::Image { .. } => EntityGeometry::Image(contract_image(s)?),
-        s @ Shape::Raster { .. } => EntityGeometry::Raster(contract_raster(s)?),
-        s @ Shape::PointCloud { .. } => EntityGeometry::PointCloud(contract_cloud(s)?),
         s @ Shape::Wall { .. } => EntityGeometry::Wall(kentos_formats::walls::contract_wall(&s)?),
         // An opening is edited by its own command (docs/adr/0341).
         // A grid, column, stair or ramp by its own commands too (docs/adr/0343 §4).

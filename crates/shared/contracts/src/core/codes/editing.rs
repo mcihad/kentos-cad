@@ -210,8 +210,6 @@ codes! {
     SAME_UNIT = "same_unit", Failed, false, "Çizimin birimi zaten bu; değişecek bir şey yok.";
     /// A unit change from a unit the drawing is not in.
     UNIT_MISMATCH = "unit_mismatch", Failed, false, "Çizim söylenen birimde değil; from çizimin şimdiki birimi olmalı.";
-    /// A cloud's points are in its files: a unit change does not scale them.
-    POINT_CLOUDS_KEPT = "point_clouds_kept", Warning, false, "Nokta bulutlarının noktaları dosyalarındadır; ölçeklenmedi.";
     /// The sheet book is the paper's: a unit change does not scale its maps.
     SHEETS_KEPT = "sheets_kept", Warning, false, "Pafta kitabı ölçeklenmedi; paftaların görünüm pencerelerini yeni boylara göre ayarlayın.";
 
@@ -219,7 +217,7 @@ codes! {
     /// A name longer than 80 characters.
     INVALID_NAME = "invalid_name", Failed, false, "Ad 80 karakterden uzun.";
 
-    // ── Filters, cards, composition, labels ─────────────────────────────
+    // ── Fields, attachments and photos ──────────────────────────────────
     /// A field the input names that is not there: a layer's by its name or a text's by its number
     /// (docs/adr/0325).
     FIELD_NOT_FOUND = "field_not_found", Failed, false, "Verilen alan yok: katmanda bu adla ya da yazıda bu sırada alan bulunmuyor.";

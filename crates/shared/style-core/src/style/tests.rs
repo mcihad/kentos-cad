@@ -14,8 +14,7 @@ use kentos_num::{PI, cos, maximum, minimum, sin};
 
 use super::batch::Batches;
 use super::build::{
-    LayerObjects, MODE_DIMENSION, MODE_RENDERER, MODE_SET, Program, build_layer, compile_one,
-    styled_parts,
+    LayerObjects, MODE_DIMENSION, MODE_SET, Program, build_layer, compile_one, styled_parts,
 };
 use super::compile::{Env, Geom, to_drawn, to_world};
 use super::model::Unit;
@@ -280,7 +279,7 @@ fn a_layer_build_says_the_markers_and_waves_its_paths_left_out() {
     let waves = r##"{"type":"line","layers":[{"id":"w","type":"simpleLine","color":"#0000FF","width":0.3,
         "wave":{"shape":"sine","length":5,"amplitude":1,"connect":false}}]}"##;
     let p = format!(
-        r##"{{"symbols":{{}},"renderer":null,"sets":[{{"line":{ticks}}},{{"line":{waves}}}],"refs":[],"colors":["#FF0000"],"assets":{{}}}}"##
+        r##"{{"symbols":{{}},"sets":[{{"line":{ticks}}},{{"line":{waves}}}],"refs":[],"colors":["#FF0000"],"assets":{{}}}}"##
     );
     let out = build_out(
         &p,
@@ -461,8 +460,6 @@ fn number(v: &Json) -> Option<f64> {
 
 const RED: &str =
     r##"{"type":"line","layers":[{"id":"r","type":"simpleLine","color":"#FF0000","width":0.3}]}"##;
-const BLUE: &str =
-    r##"{"type":"line","layers":[{"id":"b","type":"simpleLine","color":"#0000FF","width":0.3}]}"##;
 
 /// The stroke batches' colours, in draw order.
 fn strokes(batches: &[Json]) -> Vec<String> {
@@ -473,73 +470,21 @@ fn strokes(batches: &[Json]) -> Vec<String> {
         .collect()
 }
 
-fn program(renderer: &str) -> String {
+/// A program whose one set draws lines with `line`.
+fn program(line: &str) -> String {
     format!(
-        r##"{{"symbols":{{}},"renderer":{renderer},"sets":[{{"line":{BLUE}}}],"refs":[],"colors":["#000000"],"assets":{{}}}}"##
+        r##"{{"symbols":{{}},"sets":[{{"line":{line}}}],"refs":[],"colors":["#000000"],"assets":{{}}}}"##
     )
 }
 
-/// A layer's own symbols draw every object; a renderer of an older file that changed one set of symbols by a value draws
-/// that set, any other (one that chose by a value, one for the whole layer, an unknown one) the layer's simple look.
-#[test]
-fn a_layer_draws_its_one_set_of_symbols_or_its_simple_look() {
-    let draw = |renderer: &str| {
-        strokes(
-            &build(
-                &program(renderer),
-                &[line((0.0, 0.0), (1.0, 0.0), [MODE_RENDERER, 0, 0, 0])],
-                v(0.0, 0.0),
-            )
-            .0,
-        )
-    };
-    for own in [
-        "single",
-        "unclassed",
-        "proportional",
-        "bivariate",
-        "dotDensity",
-        "chart",
-    ] {
-        let r = format!(r#"{{"type":"{own}","expr":"Tur","symbols":{{"line":{RED}}}}}"#);
-        assert_eq!(draw(&r), ["#FF0000"], "{own}");
-    }
-    for simple in [
-        "null".to_owned(),
-        r#"{"type":"chart","fields":[]}"#.to_owned(),
-        r#"{"type":"single","symbols":{}}"#.to_owned(),
-        r#"{"type":"single","symbols":{"line":{"ref":"yok"}}}"#.to_owned(),
-        format!(
-            r#"{{"type":"categorized","expr":"Tur","categories":[{{"value":"yol","symbols":{{"line":{RED}}}}}]}}"#
-        ),
-        format!(
-            r#"{{"type":"graduated","expr":"$uzunluk","classes":[{{"min":0,"max":5,"symbols":{{"line":{RED}}}}}]}}"#
-        ),
-        format!(
-            r#"{{"type":"rules","rules":[{{"id":"1","filter":"yanlış","symbols":{{"line":{RED}}}}}]}}"#
-        ),
-        r#"{"type":"heatmap","radius":10}"#.to_owned(),
-        format!(
-            r#"{{"type":"cluster","distance":10,"renderer":{{"type":"single","symbols":{{"line":{RED}}}}}}}"#
-        ),
-        r#"{"type":"displacement"}"#.to_owned(),
-        format!(r#"{{"type":"inverted","symbols":{{"fill":{RED}}}}}"#),
-        r#"{"type":"bilinmeyen"}"#.to_owned(),
-    ] {
-        assert_eq!(draw(&simple), ["#0000FF"], "{simple}");
-    }
-}
-
-/// What an older file wrote over attributes draws the same on every object: its value without attributes.
+/// A symbol's value written as a formula over attributes draws the same on every object: its value without attributes.
 #[test]
 fn a_symbol_s_formulas_draw_their_value_without_attributes() {
     let own = r##"{"type":"line","layers":[{"id":"r","type":"simpleLine","enabled":{"expr":"[Var]"},
         "color":{"expr":"[Renk]"},"width":{"expr":"varsayılan([En], 2) * 2"}}]}"##;
     let (batches, _) = build(
-        &program(&format!(
-            r#"{{"type":"single","symbols":{{"line":{own}}}}}"#
-        )),
-        &[line((0.0, 0.0), (1.0, 0.0), [MODE_RENDERER, 0, 0, 0])],
+        &program(own),
+        &[line((0.0, 0.0), (1.0, 0.0), [MODE_SET, 0, 0, 0])],
         v(0.0, 0.0),
     );
     assert_eq!(strokes(&batches), ["ink"]);
@@ -550,7 +495,7 @@ fn a_symbol_s_formulas_draw_their_value_without_attributes() {
 #[test]
 fn equal_styles_share_a_batch_of_origin_relative_segments() {
     let p = format!(
-        r##"{{"symbols":{{}},"renderer":null,"sets":[{{"line":{RED}}}],"refs":[],"colors":["#FF0000"],"assets":{{}}}}"##
+        r##"{{"symbols":{{}},"sets":[{{"line":{RED}}}],"refs":[],"colors":["#FF0000"],"assets":{{}}}}"##
     );
     let objects = [
         line(
@@ -586,7 +531,7 @@ fn equal_styles_share_a_batch_of_origin_relative_segments() {
 #[test]
 fn a_pattern_runs_on_along_a_path_past_its_vertices() {
     let p = format!(
-        r##"{{"symbols":{{}},"renderer":null,"sets":[{{"line":{RED}}}],"refs":[],"colors":["#FF0000"],"assets":{{}}}}"##
+        r##"{{"symbols":{{}},"sets":[{{"line":{RED}}}],"refs":[],"colors":["#FF0000"],"assets":{{}}}}"##
     );
     let path = |closed: bool| Obj {
         shape: Shape::Polyline {
@@ -630,9 +575,7 @@ fn a_pattern_runs_on_along_a_path_past_its_vertices() {
 
 #[test]
 fn dimensions_keep_their_hairlines_beside_the_layers_symbols() {
-    let single = program(&format!(
-        r#"{{"type":"single","symbols":{{"line":{RED}}}}}"#
-    ));
+    let single = program(RED);
     let dim = Obj {
         shape: Shape::Dimension {
             a: v(0.0, 0.0),
@@ -652,7 +595,7 @@ fn dimensions_keep_their_hairlines_beside_the_layers_symbols() {
     };
     let (batches, _) = build(
         &single,
-        &[line((0.0, 0.0), (1.0, 0.0), [MODE_RENDERER, 0, -1, 0]), dim],
+        &[line((0.0, 0.0), (1.0, 0.0), [MODE_SET, 0, -1, 0]), dim],
         v(0.0, 0.0),
     );
     let s = strokes(&batches);
@@ -696,7 +639,7 @@ fn a_dimension_draws_its_lines_as_its_look_names_them() {
             how: [MODE_DIMENSION, 0, -1, 0],
         };
         let p = format!(
-            r##"{{"symbols":{{}},"renderer":null,"sets":[],"refs":[],"colors":["#000000"],"assets":{{}}{}}}"##,
+            r##"{{"symbols":{{}},"sets":[],"refs":[],"colors":["#000000"],"assets":{{}}{}}}"##,
             if hairlines {
                 r#","hairlines":true"#
             } else {
@@ -821,7 +764,7 @@ fn a_fill_symbol_on_a_point_draws_its_centroid_marks_there() {
 #[test]
 fn a_leader_strokes_its_lines_and_fills_its_arrowhead() {
     let p = format!(
-        r##"{{"symbols":{{}},"renderer":null,"sets":[{{"line":{RED},"fill":{{"type":"fill","layers":[{{"id":"s","type":"simpleFill","color":"#FF0000"}}]}}}}],"refs":[],"colors":["#FF0000"],"assets":{{}}}}"##
+        r##"{{"symbols":{{}},"sets":[{{"line":{RED},"fill":{{"type":"fill","layers":[{{"id":"s","type":"simpleFill","color":"#FF0000"}}]}}}}],"refs":[],"colors":["#FF0000"],"assets":{{}}}}"##
     );
     let leader = |arrow: Option<&str>| Obj {
         shape: Shape::Leader {
@@ -862,7 +805,7 @@ fn a_leader_strokes_its_lines_and_fills_its_arrowhead() {
 #[test]
 fn an_object_brought_to_the_front_draws_its_fill_over_the_strokes_behind() {
     let p = format!(
-        r##"{{"symbols":{{}},"renderer":null,"sets":[{{"line":{RED},"fill":{{"type":"fill","layers":[{{"id":"s","type":"simpleFill","color":"#FF0000"}}]}}}}],"refs":[],"colors":["#FF0000"],"assets":{{}}}}"##
+        r##"{{"symbols":{{}},"sets":[{{"line":{RED},"fill":{{"type":"fill","layers":[{{"id":"s","type":"simpleFill","color":"#FF0000"}}]}}}}],"refs":[],"colors":["#FF0000"],"assets":{{}}}}"##
     );
     let leader = |y: f64| Obj {
         shape: Shape::Leader {
@@ -924,7 +867,7 @@ fn a_multi_point_object_draws_every_point() {
     }
     let marker = r##"{"type":"marker","layers":[{"id":"m","type":"shape","shape":"circle","size":2,"fill":"#FF0000"}]}"##;
     let p = format!(
-        r##"{{"symbols":{{}},"renderer":null,"sets":[{{"marker":{marker}}}],"refs":[],"colors":["#FF0000"],"assets":{{}}}}"##
+        r##"{{"symbols":{{}},"sets":[{{"marker":{marker}}}],"refs":[],"colors":["#FF0000"],"assets":{{}}}}"##
     );
     let obj = |shape: Shape| Obj {
         shape,

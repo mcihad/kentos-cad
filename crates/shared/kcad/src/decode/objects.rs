@@ -8,28 +8,25 @@
 //! text's `align`, `widthFactor` and `mask` (docs/adr/0145), schema 8 the
 //! `leader` kind (docs/adr/0146), schema 9 the dimension's new kinds, its
 //! `mask` and a slope's `za`, `zb` (docs/adr/0147), schema 22 the `table`
-//! kind (docs/adr/0184), schema 24 the `image` kind (docs/adr/0192) and 29
-//! the `raster` kind, the drawing's only; in an older schema they are
+//! kind (docs/adr/0184) and schema 24 the `image` kind (docs/adr/0192), the
+//! drawing's only; in an older schema they are
 //! unknown fields, kinds or values. A block definition's objects are read
 //! the same way, without persistent ids.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use kentos_contracts::{
-    ArcEntity, AreaPart, BlockDefinition, BlockId, CellRange, CircleEntity, CloudFormat,
-    CloudRender, CloudSource, ConstructionEntity, DimensionArrow, DimensionEntity, DimensionLook,
-    DimensionRefs, DimensionStyle, DimensionTextPlace, DrawingUnit, EllipseEntity, Entity,
-    EntityBase, EntityId, GradientShape, HatchAssoc, HatchEntity, HatchGradient, HatchPattern,
-    HatchPatternType, ImageEntity, ImageFields, InsertEntity, LeaderArrow, LeaderEntity,
-    LineEntity, MAX_AFFIX, MAX_DIMENSION_DECIMALS, MAX_DIMENSION_RATIO, MAX_LEADER_ARROW,
-    MAX_LINE_SPACING, MAX_LINE_WEIGHT, MAX_OBLIQUE, MAX_RASTER_BANDS, MAX_RASTER_SIDE,
-    MAX_WIDTH_FACTOR, MIN_LEADER_ARROW, MIN_LINE_SPACING, Paragraph, PathEntity, PatternLine,
-    PointCloudEntity, PointCloudFields, PointCloudStyle, PointEntity, PointPart, PointShape,
-    PointSizeUnit, RasterEntity, RasterFields, RasterRender, RasterResampling, RasterSample,
-    RasterStretch, RasterStyle, RingGeometry, SUBREF_INDEX_LIMIT, SplineEntity, SubPlace, SubRef,
-    TableAlign, TableEntity, TableGrid, TableSource, TextAlign, TextEntity, TextFace, TextRun,
-    TextScript, Vec2, is_hex_colour, label_scale_ok, leader_arrow_holds, line_weight_holds,
-    oblique_holds, width_factor_ok,
+    ArcEntity, AreaPart, BlockDefinition, BlockId, CellRange, CircleEntity, ConstructionEntity,
+    DimensionArrow, DimensionEntity, DimensionLook, DimensionRefs, DimensionStyle,
+    DimensionTextPlace, DrawingUnit, EllipseEntity, Entity, EntityBase, EntityId, GradientShape,
+    HatchAssoc, HatchEntity, HatchGradient, HatchPattern, HatchPatternType, ImageEntity,
+    ImageFields, InsertEntity, LeaderArrow, LeaderEntity, LineEntity, MAX_AFFIX,
+    MAX_DIMENSION_DECIMALS, MAX_DIMENSION_RATIO, MAX_LEADER_ARROW, MAX_LINE_SPACING,
+    MAX_LINE_WEIGHT, MAX_OBLIQUE, MAX_WIDTH_FACTOR, MIN_LEADER_ARROW, MIN_LINE_SPACING, Paragraph,
+    PathEntity, PatternLine, PointEntity, PointPart, RingGeometry, SUBREF_INDEX_LIMIT,
+    SplineEntity, SubPlace, SubRef, TableAlign, TableEntity, TableGrid, TableSource, TextAlign,
+    TextEntity, TextFace, TextRun, TextScript, Vec2, is_hex_colour, label_scale_ok,
+    leader_arrow_holds, line_weight_holds, oblique_holds, width_factor_ok,
 };
 
 use super::{PREALLOCATE, floats, id16, list, map, named, point, points, required, text, unknown};
@@ -37,10 +34,15 @@ use crate::cbor::{Reader, Seg};
 use crate::error::{Code, KcadError};
 use crate::watch::{EVERY, Step};
 use crate::{
-    SCHEMA_WITH_ANNOTATION, SCHEMA_WITH_ATTACHMENTS, SCHEMA_WITH_BLOCKS, SCHEMA_WITH_COMPOSE,
-    SCHEMA_WITH_CUSTOM_CRS, SCHEMA_WITH_DIMENSION_REFS, SCHEMA_WITH_DIMENSIONS,
-    SCHEMA_WITH_DRAWING_UNIT, SCHEMA_WITH_ELEVATIONS, SCHEMA_WITH_HATCH_PATTERNS,
-    SCHEMA_WITH_IMAGES, SCHEMA_WITH_LAYER_FIELDS, SCHEMA_WITH_LAYER_SNAP, SCHEMA_WITH_LAYER_STATES,
+    SCHEMA_WITH_ANNOTATION, SCHEMA_WITH_ATTACHMENTS, SCHEMA_WITH_BLOCKS, SCHEMA_WITH_CUSTOM_CRS,
+    SCHEMA_WITH_DIMENSION_REFS, SCHEMA_WITH_DIMENSIONS, SCHEMA_WITH_DRAWING_UNIT,
+    SCHEMA_WITH_ELEVATIONS, SCHEMA_WITH_HATCH_PATTERNS, SCHEMA_WITH_IMAGES,
+    SCHEMA_WITH_LAYER_FIELDS, SCHEMA_WITH_LAYER_SNAP, SCHEMA_WITH_LAYER_STATES,
+    SCHEMA_WITH_LEADERS, SCHEMA_WITH_LINE_PARTS, SCHEMA_WITH_LINE_WEIGHTS,
+    SCHEMA_WITH_LINKED_TEXTS, SCHEMA_WITH_MEASURES, SCHEMA_WITH_NURBS, SCHEMA_WITH_PARAGRAPHS,
+    SCHEMA_WITH_PARTS, SCHEMA_WITH_POLYLINE_EXTRAS, SCHEMA_WITH_REQUESTS, SCHEMA_WITH_SHEETS,
+    SCHEMA_WITH_STYLES, SCHEMA_WITH_TABLES, SCHEMA_WITH_TEXT_EXTRAS, SCHEMA_WITH_TEXT_PATHS,
+    SCHEMA_WITH_VARIABLES,
 };
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -63,8 +65,6 @@ enum Kind {
     Leader,
     Table,
     Image,
-    Raster,
-    PointCloud,
     Wall,
     Opening,
     Space,
@@ -103,8 +103,6 @@ const KINDS: &[(&str, Kind)] = &[
     ("leader", Kind::Leader),
     ("table", Kind::Table),
     ("image", Kind::Image),
-    ("raster", Kind::Raster),
-    ("pointcloud", Kind::PointCloud),
     ("wall", Kind::Wall),
     ("opening", Kind::Opening),
     ("space", Kind::Space),
@@ -122,37 +120,10 @@ const KINDS: &[(&str, Kind)] = &[
 ];
 
 /// Every field an object may have; each kind takes its own.
-/// A raster's own fields.
-#[derive(Default)]
-struct RasterRead {
-    affine: Option<[f64; 6]>,
-    width: Option<u32>,
-    height: Option<u32>,
-    bands: Option<u32>,
-    sample: Option<RasterSample>,
-    srid: Option<u32>,
-    style: Option<RasterStyle>,
-    dataset: Option<kentos_contracts::RasterDataset>,
-    georef: Option<Box<kentos_contracts::RasterGeoref>>,
-    tiles: Option<kentos_contracts::RasterTiles>,
-}
-
-/// A point cloud's own fields.
-#[derive(Default)]
-struct CloudRead {
-    sources: Option<Vec<CloudSource>>,
-    bounds: Option<[f64; 6]>,
-    count: Option<u64>,
-    style: Option<PointCloudStyle>,
-}
-
 #[derive(Default)]
 struct Fields {
     /// An annotation's scales (docs/adr/0323).
     annotative: Option<Box<kentos_contracts::Annotative>>,
-    raster: RasterRead,
-    cloud: CloudRead,
-    url: Option<String>,
     uid: Option<EntityId>,
     attrs: Option<BTreeMap<String, String>>,
     color: Option<String>,

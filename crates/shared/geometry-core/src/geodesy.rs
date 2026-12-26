@@ -3,7 +3,6 @@
 //! series to the sixth order in n, as PROJ's `tmerc`; the cases are PROJ's (fixtures/geodesy/v1/tm-forward.json,
 //! scripts/fixtures/tm_cases.py). `libm` keeps every platform bit for bit equal.
 
-use crate::op;
 use crate::vec2::Vec2;
 use kentos_num::PI;
 

@@ -1,4 +1,4 @@
-//! docs/adr/9317: a map's layer that draws with a symbol neither the project nor the system has (one of Kitaplığım the
+//! docs/adr/9317: an object drawn with a symbol neither the project nor the system has (one of Kitaplığım the
 //! project was not saved with) prints its plain look, and Ön denetim says which, once a symbol; a symbol the project
 //! holds prints and is not said.
 use kentos_domain::Document;
@@ -13,9 +13,7 @@ fn drawing(held: bool) -> Document {
     ))
     .unwrap();
     let (mut raw, page) = (fx["model"].clone(), fx["book"].clone());
-    raw["layers"][0]["style"]["renderer"] =
-        json!({ "type": "single", "symbols": { "fill": { "ref": "u-deneme" } } });
-    raw["entities"] = json!([{ "kind": "polygon", "id": 1, "layerId": "cizim", "attrs": {},
+    raw["entities"] = json!([{ "kind": "polygon", "id": 1, "layerId": "cizim", "attrs": {}, "symbol": "u-deneme",
         "pts": [{ "x": 0.0, "y": -1.0 }, { "x": 5.0, "y": -1.0 }, { "x": 5.0, "y": 1.0 }, { "x": 0.0, "y": 1.0 }] }]);
     if held {
         raw["styles"]["items"] = json!([{ "kind": "symbol", "id": "u-deneme", "name": "Deneme", "path": [],

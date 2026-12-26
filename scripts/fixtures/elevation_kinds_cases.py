@@ -135,7 +135,7 @@ def chosen(ids, mode):
 
 # ── The command's words ───────────────────────────────────────────────────────────────────────────────────────────
 
-NONE_TAKES = ("Seçimde kot alan nesne yok: ölçü, yardımcı çizgi, ışın, raster, nokta bulutu, yapı öğesi ve kayıt kot "
+NONE_TAKES = ("Seçimde kot alan nesne yok: ölçü, yardımcı çizgi, ışın, yapı öğesi ve kayıt kot "
               "almaz. Çizgi, alan, nokta, eğri, daire, yazı ya da blok seçin.")
 NOTHING_TO_RAISE = ("Seçili nesnelerin hiçbirinde kot yok; fark eklenecek bir şey bulunamadı. Önce Sabit ile kot "
                     "verin.")

@@ -100,7 +100,7 @@ fn memory_stages() {
     use kentos_commands as k;
     use std::mem::size_of;
     println!(
-        "Entity {} bayt; türler: Point {}, Line {}, Path {}, Circle {}, Arc {}, Ellipse {}, Spline {}, Nurbs {}, Xline {}, Text {}, Dimension {}, Hatch {}, Insert {}, Leader {}, Table {}, Image {}, Raster {}, PointCloud {}, Wall {}, Opening {}, Space {}, Grid {}, Column {}, Stair {}, Ramp {}, Tag {}, ViewMark {}; EntityBase {}",
+        "Entity {} bayt; türler: Point {}, Line {}, Path {}, Circle {}, Arc {}, Ellipse {}, Spline {}, Nurbs {}, Xline {}, Text {}, Dimension {}, Hatch {}, Insert {}, Leader {}, Table {}, Image {}, Wall {}, Opening {}, Space {}, Grid {}, Column {}, Stair {}, Ramp {}, Tag {}, ViewMark {}; EntityBase {}",
         size_of::<k::Entity>(),
         size_of::<k::PointEntity>(),
         size_of::<k::LineEntity>(),
@@ -118,8 +118,6 @@ fn memory_stages() {
         size_of::<k::LeaderEntity>(),
         size_of::<k::TableEntity>(),
         size_of::<k::ImageEntity>(),
-        size_of::<k::RasterEntity>(),
-        size_of::<k::PointCloudEntity>(),
         size_of::<k::WallEntity>(),
         size_of::<k::OpeningEntity>(),
         size_of::<k::SpaceEntity>(),

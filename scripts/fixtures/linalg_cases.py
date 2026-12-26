@@ -10,8 +10,7 @@ the zero's sign) follow its rules, written out below.
   vec.json     Vec2 and Vec3: add, sub, neg, scale, dot, cross, perp, lerp, mid, cross_at and rotate (the plane's), len,
                len2, dist, dist2, try_unit
   mat.json     det2, det3, Mat2 and Mat3 (apply, mul), Mat4 (column by column: mul, apply)
-  affine.json  the plane's map (compose, apply, apply_linear, determinant, rotation, scaling, mirror, from_raster),
-               space's (apply, then, determinant, inverse) and rotation_zyx
+  affine.json  the plane's map (compose, apply, apply_linear, determinant, rotation, scaling, mirror)
   small.json   solve under each pivot rule, sym2_eigen, sym_eigen (cyclic Jacobi)
   sym2.json    a symmetric 2×2's exact eigenvalues, each the nearest double: flat ellipses of either sign,
                an adjustment's error ellipse, the sums of squares of points along a line at map coordinates
@@ -438,41 +437,6 @@ def affine_answer(op, args):
         a = div(sub(mul(dx, dx), mul(dy, dy)), l2)
         b = div(mul(mul(2.0, dx), dy), l2)
         return [a, b, b, -a, sub(sub(px, mul(a, px)), mul(b, py)), add(sub(py, mul(b, px)), mul(a, py))]
-    if op == "from_raster":
-        x0, a, b, y0, c, d = args[0]
-        return [a, c, b, d, x0, y0]
-    if op == "affine3_apply":
-        m, (x, y, z) = args
-        return [chain([mul(m[4 * r], x), mul(m[4 * r + 1], y), mul(m[4 * r + 2], z), m[4 * r + 3]]) for r in range(3)]
-    if op == "affine3_then":
-        b, a = args  # self, after
-        out = []
-        for k in range(12):
-            i, j = k // 4, k % 4
-            s = chain([mul(a[4 * i], b[j]), mul(a[4 * i + 1], b[4 + j]), mul(a[4 * i + 2], b[8 + j])])
-            out.append(add(s, a[4 * i + 3]) if j == 3 else s)
-        return out
-    if op == "affine3_determinant":
-        m = args[0]
-        return det3([m[0:3], m[4:7], m[8:11]])
-    if op == "affine3_inverse":
-        m = args[0]
-        d = det3([m[0:3], m[4:7], m[8:11]])
-        if not (d != 0 and math.isfinite(d)):
-            return None
-        pairs = [((5, 10), (6, 9)), ((2, 9), (1, 10)), ((1, 6), (2, 5)), ((6, 8), (4, 10)), ((0, 10), (2, 8)),
-                 ((2, 4), (0, 6)), ((4, 9), (5, 8)), ((1, 8), (0, 9)), ((0, 5), (1, 4))]
-        i = [div(sub(mul(m[p], m[q]), mul(m[r], m[s])), d) for (p, q), (r, s) in pairs]
-        t = [-chain([mul(i[3 * r], m[3]), mul(i[3 * r + 1], m[7]), mul(i[3 * r + 2], m[11])]) for r in range(3)]
-        return [i[0], i[1], i[2], t[0], i[3], i[4], i[5], t[1], i[6], i[7], i[8], t[2]]
-    if op == "rotation_zyx":
-        x, y, z = args[0]
-        sa, ca = trig(x)
-        sb, cb = trig(y)
-        sg, cg = trig(z)
-        return [mul(cg, cb), add(mul(-sg, ca), mul(mul(cg, sb), sa)), add(mul(sg, sa), mul(mul(cg, sb), ca)),
-                mul(sg, cb), add(mul(cg, ca), mul(mul(sg, sb), sa)), add(mul(-cg, sa), mul(mul(sg, sb), ca)),
-                -sb, mul(cb, sa), mul(cb, ca)]
     raise AssertionError(op)
 
 
@@ -514,9 +478,7 @@ def mat_cases() -> list[list]:
 
 
 AFFINE_SHAPES = {"compose": (6, 6), "apply": (6, 2), "apply_linear": (6, 2), "determinant": (6,), "rotation": (1, 2),
-                 "scaling": (1, 2), "mirror": (2, 2), "from_raster": (6,), "affine3_apply": (12, 3),
-                 "affine3_then": (12, 12), "affine3_determinant": (12,), "affine3_inverse": (12,),
-                 "rotation_zyx": (3,)}
+                 "scaling": (1, 2), "mirror": (2, 2)}
 
 
 def angle(q: Sequence, kind: str) -> float:
@@ -539,8 +501,6 @@ def affine_cases() -> list[list]:
             for _ in range(20):
                 if op == "rotation":
                     args = [[angle(q, kind)], numbers(q, kind, 2)]
-                elif op == "rotation_zyx":
-                    args = [[angle(q, kind), angle(q, kind), angle(q, kind)]]
                 elif op == "scaling":
                     args = [[q.pick([2.0, 0.5, -1.0, q.between(0.1, 10.0)] if kind != "özel" else [math.nan, 0.0])],
                             numbers(q, kind, 2)]

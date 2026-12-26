@@ -514,13 +514,6 @@ fn explode_pieces(e: &Shape, value_text: &str, font: Font, density: Option<Densi
         Shape::Image { .. } => Cut::Error(
             "Resim patlatılmaz; bir kısmını göstermek için Resmi kırp'ı kullanın.".into(),
         ),
-        Shape::Raster { .. } => Cut::Error(
-            "Raster patlatılmaz; görünüşü için Raster stili'ni, yeri için Raster oturt'u kullanın."
-                .into(),
-        ),
-        Shape::PointCloud { .. } => Cut::Error(
-            "Nokta bulutu patlatılmaz; görünüşü için Nokta bulutu stili'ni kullanın.".into(),
-        ),
         _ => Cut::Error("Bu nesne zaten temel bir nesne; patlatılacak bir şey yok.".into()),
     }
 }

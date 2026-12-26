@@ -1,5 +1,5 @@
 //! `cad.assets.check` v1 (docs/adr/0349 §2): every file the drawing links to — external
-//! references, linked images, rasters, point clouds, linked tables, attachments — with where
+//! references, linked images, linked tables, attachments — with where
 //! it was found and whether it changed since it was read, in one structured answer for the desktop, Python and an AI
 //! agent alike. Read-only: nothing is loaded, nothing written.
 
@@ -20,10 +20,6 @@ pub enum AssetKind {
     Xref,
     /// A linked image.
     Image,
-    /// A linked raster.
-    Raster,
-    /// A point cloud's file.
-    PointCloud,
     /// A linked table's file.
     Table,
     /// An object's attachment.
@@ -88,7 +84,7 @@ pub struct AssetsCheck {
 #[serde(rename_all = "camelCase")]
 pub struct AssetStatus {
     pub kind: AssetKind,
-    /// The object it belongs to (an image, raster, point cloud, table or an object with the attachment), by its
+    /// The object it belongs to (an image, table or an object with the attachment), by its
     /// lasting id.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub uid: Option<String>,

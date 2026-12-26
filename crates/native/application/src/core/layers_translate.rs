@@ -310,7 +310,6 @@ pub(crate) fn write(
                     fill: None,
                     point: None,
                     pick_interior: None,
-                    renderer: None,
                     ..base
                 });
                 match doc.add_layer_at(new, input.parent.as_deref(), None, None, false) {

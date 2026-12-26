@@ -2637,7 +2637,6 @@ dependencies = [
  "kentos-project",
  "kentos-scene-query",
  "kentos-sheet",
- "kentos-style-core",
  "kentos-style-library",
  "serde",
  "serde_json",

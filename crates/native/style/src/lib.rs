@@ -8,7 +8,7 @@
 //!   system one; [`system`] holds the shipped library.
 //! - [`simple`]: a layer's simple look (colour, line type, weight, fill,
 //!   point symbol) and a hatch object's own pattern as symbols, so every layer
-//!   goes through the same drawing path; [`renderer`]: a layer's own symbols.
+//!   goes through the same drawing path; [`symbol_set`]: its symbols by geometry class.
 //! - [`program`]: one layer's build: how each object is drawn and the program
 //!   the core reads.
 //! - [`batches`]: the core's batches with their colours from the theme, their
@@ -39,12 +39,12 @@ pub mod picture;
 pub mod preview;
 pub mod program;
 pub mod raster;
-pub mod renderer;
 #[cfg(test)]
 mod shapes_tests;
 pub mod simple;
 // SVG symbols as vectors on the model screen.
 pub mod svg_marks;
+pub mod symbol_set;
 pub mod template_form;
 pub mod uniform;
 pub mod vector_tiles;

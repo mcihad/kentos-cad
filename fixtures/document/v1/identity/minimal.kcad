@@ -5,8 +5,7 @@
   "homeView": null,
   "layers": [
     { "id": "yol", "name": "Yol", "type": "layer", "visible": true, "locked": false, "expanded": false,
-      "style": { "lineWeight": 0.50, "lineType": "dotted", "color": "#336699",
-        "renderer": { "type": "single", "symbols": { "line": { "ref": "temel.cizgi" } }, "b": 2.0, "a": 2, "c": [1, 2.5, { "z": null, "y": true }] } },
+      "style": { "lineWeight": 0.50, "lineType": "dotted", "color": "#336699" },
       "children": [] }
   ],
   "activeLayer": "yol",
@@ -19,6 +18,6 @@
     { "kind": "text", "layerId": "yol", "id": 5, "p": { "x": 500001, "y": 4420001 },
       "text": "Satır\nçizgi \u001F / \\ \"", "height": 2, "rotation": 0, "attrs": {} }
   ],
-  "styles": { "items": [], "categories": [] },
+  "styles": { "items": [ { "kind": "symbol", "b": 2.0, "a": 2, "c": [1, 2.5, { "z": null, "y": true }] } ], "categories": [] },
   "extra": "bilinmeyen üst alan"
 }

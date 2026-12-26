@@ -49,20 +49,12 @@ pub(crate) struct Features {
     pub(super) text_paths: bool,
     /// Schema 26: a layer's fields, `fields`.
     pub(crate) layer_fields: bool,
-    /// Schema 29: the `raster` kind.
-    pub(super) rasters: bool,
-    /// Schema 31: the `pointcloud` kind and a raster's `url`.
-    pub(super) point_clouds: bool,
     /// Schema 37: the settings' `variables`.
     pub(crate) variables: bool,
-    /// Schema 38: a raster's `dataset` and its look's `edges`.
-    pub(super) multidim: bool,
     /// Schema 39: the vertex measures (`ma`, `mb`, a polyline's and its parts' `ms`).
     pub(super) measures: bool,
     /// Schema 40: an object's `attachments`, a layer's `actions` and `card` (docs/adr/0225).
     pub(crate) attachments: bool,
-    /// Schema 41: a layer's `compose` (docs/adr/0226 §3, §4).
-    pub(crate) compose: bool,
     /// Schema 43: a dimension's `refs` (docs/adr/0249 §4).
     pub(super) dimension_refs: bool,
     /// Schema 44: the document's `sheets` (docs/adr/0251).
@@ -152,23 +144,15 @@ pub(crate) struct Features {
     pub(crate) xref_paths: bool,
     /// Schema 102: a layer's type and the project's Otomatik seçim (docs/adr/0622 §5).
     pub(crate) layer_geometry: bool,
-    /// Schema 100: a georeference record's `crs` (docs/adr/0594 §1).
-    pub(crate) georef_crs: bool,
     /// Schema 85: an insert's clipping and a PDF underlay's page and look (docs/adr/0351).
     pub(crate) clipping: bool,
     /// Schema 86: the settings' heights (docs/adr/0519).
     pub(crate) heights: bool,
-    /// Schema 88: a raster's georeference record.
-    pub(crate) georef: bool,
-    /// Schema 103: a raster's GeoPackage tile table.
-    pub(crate) raster_tiles: bool,
     /// Schema 104: a layer field's kinds of docs/adr/0629 §2.
     pub(crate) field_kinds: bool,
     pub(crate) withheld_fields: bool,
     /// Schema 135: what a CAD project is drawn for.
     pub(crate) cad_work: bool,
-    /// Schema 251: a point cloud file's place in the drawing.
-    pub(crate) cloud_poses: bool,
     /// Schema 255: the layer each annotation tool draws on (usage review UR-003).
     pub(crate) tool_layers: bool,
     /// Schema 257: a text linked to a point without a scale, its name (docs/adr/9314).
@@ -381,12 +365,8 @@ impl Features {
             images: schema >= SCHEMA_WITH_IMAGES,
             text_paths: schema >= SCHEMA_WITH_TEXT_PATHS,
             layer_fields: schema >= SCHEMA_WITH_LAYER_FIELDS,
-            rasters: schema >= SCHEMA_WITH_RASTERS,
-            point_clouds: schema >= SCHEMA_WITH_POINT_CLOUDS,
-            multidim: schema >= SCHEMA_WITH_MULTIDIM,
             measures: schema >= SCHEMA_WITH_MEASURES,
             attachments: schema >= SCHEMA_WITH_ATTACHMENTS,
-            compose: schema >= SCHEMA_WITH_COMPOSE,
             dimension_refs: schema >= SCHEMA_WITH_DIMENSION_REFS,
             sheets: schema >= SCHEMA_WITH_SHEETS,
             requests: schema >= SCHEMA_WITH_REQUESTS,
@@ -463,15 +443,11 @@ impl Features {
             xrefs: schema >= crate::SCHEMA_WITH_XREFS,
             xref_paths: schema >= crate::SCHEMA_WITH_XREF_PATHS,
             layer_geometry: schema >= crate::SCHEMA_WITH_LAYER_GEOMETRY,
-            georef_crs: schema >= crate::SCHEMA_WITH_GEOREF_CRS,
             clipping: schema >= crate::SCHEMA_WITH_CLIPPING,
             heights: schema >= crate::SCHEMA_WITH_HEIGHTS,
-            georef: schema >= crate::SCHEMA_WITH_GEOREF,
-            raster_tiles: schema >= crate::SCHEMA_WITH_RASTER_TILES,
             field_kinds: schema >= crate::SCHEMA_WITH_FIELD_KINDS,
             withheld_fields: schema >= crate::SCHEMA_WITH_WITHHELD_FIELDS,
             cad_work: schema >= crate::SCHEMA_WITH_CAD_WORK,
-            cloud_poses: schema >= crate::SCHEMA_WITH_CLOUD_POSES,
             tool_layers: schema >= crate::SCHEMA_WITH_TOOL_LAYERS,
             name_links: schema >= crate::SCHEMA_WITH_NAME_LINKS,
             pens: false,
@@ -732,28 +708,6 @@ pub(super) fn allowed(kind: Kind, key: &str, has: Features) -> bool {
                     | "file"
                     | "clip"
                     | "opacity"
-            ),
-            Kind::Raster => {
-                matches!(
-                    key,
-                    "affine"
-                        | "width"
-                        | "height"
-                        | "bands"
-                        | "sample"
-                        | "asset"
-                        | "file"
-                        | "srid"
-                        | "style"
-                        | "opacity"
-                ) || (has.point_clouds && key == "url")
-                    || (has.multidim && key == "dataset")
-                    || (has.georef && key == "georef")
-                    || (has.raster_tiles && key == "tiles")
-            }
-            Kind::PointCloud => matches!(
-                key,
-                "sources" | "bounds" | "count" | "srid" | "style" | "opacity"
             ),
         }
 }

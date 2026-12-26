@@ -264,21 +264,6 @@ def selection(doc, uids):
 
     tree = prune(doc["layers"])
     kept_nodes = all_ids(tree)
-
-    # A mask keeps the targets the new drawing has; with none left it goes, and the composition with nothing left
-    # (docs/adr/0226 §3).
-    def keep_masks(nodes):
-        for n in nodes:
-            c = n.get("compose")
-            if c is not None and "mask" in c:
-                c = n["compose"] = {**c, "mask": {**c["mask"], "targets": [t for t in c["mask"]["targets"] if t in kept_nodes]}}
-                if not c["mask"]["targets"]:
-                    c.pop("mask")
-                if not c:
-                    n.pop("compose")
-            keep_masks(n["children"])
-
-    keep_masks(tree)
     leaves = [n["id"] for n, _ in walk(tree) if n["type"] == "layer"]
     active = doc["activeLayer"] if doc["activeLayer"] in leaves else leaves[0]
     out = []
@@ -298,19 +283,14 @@ def selection(doc, uids):
             else:
                 e.pop("source")
         out.append(e)
-    # The library: what the kept objects, blocks' objects and layers use.
+    # The library: what the kept objects and blocks' objects use.
     items = doc["styles"]["items"]
     symbols = {e["symbol"] for e in out if "symbol" in e} | {e["symbol"] for b in kept_blocks for e in b["entities"] if "symbol" in e}
-    layer_styles = [n["style"] for n, _ in walk(tree)]
-    for st in layer_styles:
-        strings_at(st, "ref", symbols)
-    # A picture's image and a raster's embedded file.
-    assets = {e["asset"] for e in out if e["kind"] in ("image", "raster") and "asset" in e}
+    # A picture's image.
+    assets = {e["asset"] for e in out if e["kind"] == "image" and "asset" in e}
     for it in items:
         if it["kind"] == "symbol" and it["id"] in symbols:
             strings_at(it, "asset", assets)
-    for st in layer_styles:
-        strings_at(st, "asset", assets)
     kept_items = [it for it in items if (it["kind"] == "symbol" and it["id"] in symbols) or (it["kind"] == "asset" and it["id"] in assets)]
     settings = copy.deepcopy(doc["settings"])
     states = []
@@ -369,12 +349,6 @@ def take_layers(ours, theirs, paths, same, taken):
             last = depth == len(here) - 1
             if hit is None:
                 made = {**copy.deepcopy(source), "id": free_id(source["id"], taken), "children": []}
-                # A mask's targets name the other drawing's layers: the mask does not come; the opacity and the
-                # mode do (docs/adr/0226 §3).
-                if "compose" in made:
-                    made["compose"].pop("mask", None)
-                    if not made["compose"]:
-                        made.pop("compose")
                 parent_list.append(made)
                 parent_list = made["children"]
                 continue
@@ -569,9 +543,9 @@ def anchor_points(e):
 
 def file_block(ours, theirs, file_name):
     ours = copy.deepcopy(ours)
-    # A block holds no picture, raster or table: counted with the pictures.
-    kept = [e for e in theirs["entities"] if e["kind"] not in ("image", "raster", "table")]
-    left = {"images": sum(e["kind"] in ("image", "raster") for e in theirs["entities"]), "tables": sum(e["kind"] == "table" for e in theirs["entities"])}
+    # A block holds no picture or table: counted with the pictures.
+    kept = [e for e in theirs["entities"] if e["kind"] not in ("image", "table")]
+    left = {"images": sum(e["kind"] == "image" for e in theirs["entities"]), "tables": sum(e["kind"] == "table" for e in theirs["entities"])}
     corners = [b for b in (plain_bounds(e) for e in kept) if b is not None]
     base = {"x": min(c[0] for c in corners), "y": min(c[1] for c in corners)}
     for e in kept:
@@ -650,7 +624,6 @@ def layer_take(ours, theirs, path):
     take_layers(ours, theirs, wanted, "skip", set(before))
     if our_node_for(ours, their_paths, target["id"]) is None:
         return None
-    made_styles = [n["style"] for n, _ in walk(ours["layers"]) if n["id"] not in before]
     # Styles by name, the missing added (the import's rule, docs/adr/0183 §7).
     styles = {}
     for key, field in (("textStyles", "textStyle"), ("dimensionStyles", "dimStyle")):
@@ -668,16 +641,14 @@ def layer_take(ours, theirs, path):
                 styles[s["id"]] = hit["id"]
         if not mine:
             ours["settings"].pop(key)
-    # The library items the objects, their pictures and the made layers draw with, when we have none such.
+    # The library items the objects and their pictures draw with, when we have none such.
     have = {it["id"] for it in ours["styles"]["items"]}
     items = []
     for e in objects:
         if "symbol" in e:
             items.append(e["symbol"])
-        if e["kind"] in ("image", "raster") and "asset" in e:
+        if e["kind"] == "image" and "asset" in e:
             items.append(e["asset"])
-    for st in made_styles:
-        items += sorted(strings_at(st, "ref", set())) + sorted(strings_at(st, "asset", set()))
     take_items(ours, theirs, [i for i in items if i not in have], "skip")
     # The blocks by name: a met one is ours, the others come with what they place.
     take_blocks(ours, theirs, {b["name"] for b in nested_blocks}, "skip", their_paths)
@@ -692,18 +663,6 @@ def layer_take(ours, theirs, path):
     return {"drawing": ours, "objects": out}
 
 
-# The source drawing with a layer whose look draws with a library symbol (its picture too).
-THEIRS_LOOK = copy.deepcopy(THEIRS)
-THEIRS_LOOK["name"] = "Kaynak (görünüş)"
-THEIRS_LOOK["layers"][1]["children"][1]["style"]["renderer"] = {"type": "single", "symbol": {"ref": "sym-parsel"}}
-
-# The source drawing with layer compositions (docs/adr/0226 §3, §4): Parsel faded, its labels masking Bina and Yol; Yol
-# multiplied.
-THEIRS_COMPOSE = copy.deepcopy(THEIRS)
-THEIRS_COMPOSE["name"] = "Kaynak (katman çizimi)"
-THEIRS_COMPOSE["layers"][1]["children"][0]["compose"] = {"opacity": 0.7, "mask": {"labels": True, "size": 1.0, "targets": ["k-bina", "k-yol"]}}
-THEIRS_COMPOSE["layers"][1]["children"][1]["compose"] = {"mask": {"markers": True, "size": 0.5, "targets": ["k-yol"]}}
-THEIRS_COMPOSE["layers"][2]["compose"] = {"blend": "multiply"}
 
 
 # ── The cases ─────────────────────────────────────────────────────────
@@ -722,15 +681,13 @@ def build():
         "format": "kentos.exchange-cases",
         "version": 1,
         "source": SOURCE,
-        "drawings": {"ours": OURS, "theirs": THEIRS, "theirsLook": THEIRS_LOOK, "theirsCompose": THEIRS_COMPOSE},
+        "drawings": {"ours": OURS, "theirs": THEIRS},
         "selections": [
             {"name": "parsel, bağlı yazısı, lamba (iç içe Direk), ilişkisi kaydedilmeyen nesneye taramanın, tablo ve resim",
              "from": "theirs", "uids": [U(0x2001), U(0x2004), U(0x2005), U(0x2006), U(0x2007), U(0x2008)],
              "expect": selection(THEIRS, [U(0x2001), U(0x2004), U(0x2005), U(0x2006), U(0x2007), U(0x2008)])},
             {"name": "yalnız yol çizgisi: tek katman, etkin katman o",
              "from": "theirs", "uids": [U(0x2003)], "expect": selection(THEIRS, [U(0x2003)])},
-            {"name": "maske yeni çizimin katmanlarını tutar: Yol gelmez, Parsel'in maskesi Bina'yı, Bina'nınki hiçbir şeyi tutmaz",
-             "from": "theirsCompose", "uids": [U(0x2001), U(0x2002)], "expect": selection(THEIRS_COMPOSE, [U(0x2001), U(0x2002)])},
             {"name": "bağlı yazı nesnesiyle, ilişkili tarama nesnesiyle: bağlar kalır",
              "from": "theirs", "uids": [U(0x2002), U(0x2006), U(0x2001), U(0x2004)],
              "expect": selection(THEIRS, [U(0x2002), U(0x2006), U(0x2001), U(0x2004)])},
@@ -740,9 +697,6 @@ def build():
             {"name": "aynı adlılar değiştirilir, proje ayarları da", "into": "ours", "from": "theirs", "picks": {**picks, "settings": True}, "same": "replace",
              "expect": take(OURS, THEIRS, {**picks, "settings": True}, "replace")},
             {"name": "yalnız proje ayarları", "into": "ours", "from": "theirs", "picks": {"settings": True}, "same": "skip", "expect": take(OURS, THEIRS, {"settings": True}, "skip")},
-            {"name": "katmanın saydamlığı ve karışım kipi gelir, maskesi gelmez (öbür çizimin katmanları)",
-             "into": "ours", "from": "theirsCompose", "picks": {"layers": ["Kadastro / Bina", "Yol"]}, "same": "skip",
-             "expect": take(OURS, THEIRS_COMPOSE, {"layers": ["Kadastro / Bina", "Yol"]}, "skip")},
         ],
         "files": [
             {"name": "kaynak çizim blok olur: resim ve tablo kalır, katmanlar yoluyla açılır, Direk'in adı sayı alır",
@@ -753,8 +707,6 @@ def build():
              "into": "ours", "from": "theirs", "path": "Kadastro / Parsel", "expect": layer_take(OURS, THEIRS, "Kadastro / Parsel")},
             {"name": "bizde olmayan katman açılır; lamba bloğu iç içe Direk'iyle, aynı adlı Direk bizimki",
              "into": "ours", "from": "theirs", "path": "Yol", "expect": layer_take(OURS, THEIRS, "Yol")},
-            {"name": "açılan katmanın görünüşünün simgesi ve resmi de gelir, taramanın ilişkisi düşer",
-             "into": "ours", "from": "theirsLook", "path": "Kadastro / Bina", "expect": layer_take(OURS, THEIRS_LOOK, "Kadastro / Bina")},
             {"name": "grup katman değildir", "into": "ours", "from": "theirs", "path": "Kadastro", "expect": layer_take(OURS, THEIRS, "Kadastro")},
             {"name": "olmayan yol", "into": "ours", "from": "theirs", "path": "Yok", "expect": layer_take(OURS, THEIRS, "Yok")},
         ],

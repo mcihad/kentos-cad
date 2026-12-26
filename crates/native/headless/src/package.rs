@@ -1,11 +1,11 @@
 //! Paketle (`file.package`, docs/adr/0506): the project with the files it uses, in one folder. The plan walks the
-//! drawing's snapshot for every linked file (linked images and rasters with their world files, point cloud files, linked
-//! tables, attachments), names each copy once under `veri/`, rewrites the links to the copies and encodes the project
+//! drawing's snapshot for every linked file (linked images, linked tables,
+//! attachments), names each copy once under `veri/`, rewrites the links to the copies and encodes the project
 //! file; the write copies the files into a temporary folder, reads each back against its SHA-256, writes the project
 //! file whole and renames the folder into place. Missing files and addresses stay as they are, each said.
 //!
-//! External references' sources go too (docs/adr/0350 §4), byte for byte so their digests hold; linked images and
-//! rasters, and the sources, are looked for with the project's search paths (`links::find_in`). A text style drawn in a
+//! External references' sources go too (docs/adr/0350 §4), byte for byte so their digests hold; linked images
+//! and the sources are looked for with the project's search paths (`links::find_in`). A text style drawn in a
 //! substitute face is said as left out; KentOS's own faces come with it. `paket.json` lists all of it. `leaveOut` keeps
 //! an object's files or an external reference's source out (docs/adr/0596 §3, `package_leave`).
 //!
@@ -35,12 +35,6 @@ const DATA: &str = "veri";
 /// The manifest's name in the package and its format (docs/adr/0350 §4).
 pub const MANIFEST: &str = "paket.json";
 pub const MANIFEST_FORMAT: &str = "kentos.package/1";
-
-/// A raster's files beside it, by the extension added to its stem or to its whole name.
-const WORLD_FILES: &[&str] = &[
-    "wld", "pgw", "pngw", "jgw", "jpgw", "jpegw", "tfw", "tifw", "tiffw", "gfw", "bpw",
-];
-const WHOLE_NAME_SIDECARS: &[&str] = &["aux.xml", "ovr"];
 
 fn refuse(code: &str, message: impl Into<String>, path: &str) -> Refused {
     Box::new(kentos_commands::CommandError {
@@ -108,50 +102,6 @@ impl Copies {
         self.by_source.insert(from.to_path_buf(), self.list.len());
         self.list.push((from.to_path_buf(), rel.clone(), kind, 1));
         rel
-    }
-
-    /// A raster's world and auxiliary files beside `from`, copied under the names its copy `rel` gives them.
-    fn sidecars(&mut self, from: &Path, rel: &str) {
-        let Some(dir) = from.parent() else {
-            return;
-        };
-        let file = from
-            .file_name()
-            .map(|n| n.to_string_lossy().into_owned())
-            .unwrap_or_default();
-        let stem = Path::new(&file)
-            .file_stem()
-            .map(|s| s.to_string_lossy().into_owned())
-            .unwrap_or_default();
-        let copy = rel.rsplit('/').next().unwrap_or(rel).to_owned();
-        let copy_stem = Path::new(&copy)
-            .file_stem()
-            .map(|s| s.to_string_lossy().into_owned())
-            .unwrap_or_default();
-        let mut found: Vec<(PathBuf, String)> = Vec::new();
-        for ext in WORLD_FILES {
-            for e in [ext.to_string(), ext.to_uppercase()] {
-                let p = dir.join(format!("{stem}.{e}"));
-                if p.is_file() {
-                    found.push((p, format!("{copy_stem}.{ext}")));
-                    break;
-                }
-            }
-        }
-        for ext in WHOLE_NAME_SIDECARS {
-            let p = dir.join(format!("{file}.{ext}"));
-            if p.is_file() {
-                found.push((p, format!("{copy}.{ext}")));
-            }
-        }
-        for (p, name) in found {
-            if self.by_source.contains_key(&p) || !self.names.insert(name.to_lowercase()) {
-                continue;
-            }
-            self.by_source.insert(p.clone(), self.list.len());
-            self.list
-                .push((p, format!("{DATA}/{name}"), PackagedKind::Sidecar, 1));
-        }
     }
 }
 
@@ -583,8 +533,7 @@ fn xref(
     }
 }
 
-/// One object's links: its file (an image or a raster, looked for with the search paths too), a point cloud's files,
-/// a linked table, its attachments.
+/// One object's links: its file (an image, looked for with the search paths too), a linked table, its attachments.
 #[allow(clippy::too_many_arguments)]
 fn walk_entity(
     e: &mut Value,
@@ -596,14 +545,9 @@ fn walk_entity(
     left: &mut Vec<PackageLeft>,
 ) {
     let at = at.to_owned();
-    let raster = e.get("kind").and_then(Value::as_str) == Some("raster");
-    let picture = matches!(
-        e.get("kind").and_then(Value::as_str),
-        Some("image" | "raster")
-    );
+    let picture = e.get("kind").and_then(Value::as_str) == Some("image");
     let link = |slot: &mut Value,
                 kind: PackagedKind,
-                sidecars: bool,
                 looks: &[String],
                 copies: &mut Copies,
                 left: &mut Vec<PackageLeft>| {
@@ -628,9 +572,6 @@ fn walk_entity(
         match found {
             Some(p) if p.is_file() => {
                 let rel = copies.take(&p, kind);
-                if sidecars {
-                    copies.sidecars(&p, &rel);
-                }
                 *slot = Value::String(rel);
             }
             _ => left.push(PackageLeft {
@@ -643,38 +584,15 @@ fn walk_entity(
     };
     if let Some(slot) = e.get_mut("file") {
         let looks: &[String] = if picture { search } else { &[] };
-        link(slot, PackagedKind::Picture, raster, looks, copies, left);
-    }
-    if let Some(url) = e.get("url").and_then(Value::as_str) {
-        left.push(PackageLeft {
-            kind: PackagedKind::Picture,
-            path: url.to_owned(),
-            why: LeftWhy::Address,
-            at: at.clone(),
-        });
-    }
-    if let Some(Value::Array(parts)) = e.get_mut("sources") {
-        for part in parts.iter_mut() {
-            if let Some(slot) = part.get_mut("file") {
-                link(slot, PackagedKind::Picture, false, &[], copies, left);
-            }
-            if let Some(url) = part.get("url").and_then(Value::as_str) {
-                left.push(PackageLeft {
-                    kind: PackagedKind::Picture,
-                    path: url.to_owned(),
-                    why: LeftWhy::Address,
-                    at: at.clone(),
-                });
-            }
-        }
+        link(slot, PackagedKind::Picture, looks, copies, left);
     }
     if let Some(slot) = e.pointer_mut("/source/path") {
-        link(slot, PackagedKind::Table, false, &[], copies, left);
+        link(slot, PackagedKind::Table, &[], copies, left);
     }
     if let Some(Value::Array(list)) = e.get_mut("attachments") {
         for a in list.iter_mut() {
             if let Some(slot) = a.get_mut("file") {
-                link(slot, PackagedKind::Attachment, false, &[], copies, left);
+                link(slot, PackagedKind::Attachment, &[], copies, left);
             }
         }
     }

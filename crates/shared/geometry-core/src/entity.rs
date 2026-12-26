@@ -645,41 +645,6 @@ pub enum Shape {
         /// Its plane's Z (decision 18 of docs/adr/9407); none: XY.
         z: Option<f64>,
     },
-    /// A raster: its pixels placed by `affine`
-    /// (`[x₀, a, b, y₀, c, d]`, GDAL's order: pixel corner (i, j) at
-    /// x₀ + a·i + b·j, y₀ + c·i + d·j), `width` × `height` pixels; its bands,
-    /// samples, source, system, look (the contract's JSON) and opacity, which
-    /// the core carries through and the raster pass draws with (`geom::raster`).
-    Raster {
-        affine: [f64; 6],
-        width: f64,
-        height: f64,
-        bands: f64,
-        sample: String,
-        asset: Option<String>,
-        file: Option<String>,
-        /// An address read by ranges.
-        url: Option<String>,
-        srid: f64,
-        style: Box<crate::api::json::Json>,
-        opacity: Option<f64>,
-        /// A NetCDF variable and its slice (the contract's JSON).
-        dataset: Option<Box<crate::api::json::Json>>,
-        /// A GeoPackage tile table it shows from `file` (the contract's JSON).
-        tiles: Option<Box<crate::api::json::Json>>,
-    },
-    /// A point cloud: its files' bounds together
-    /// (`[x₁, y₁, z₁, x₂, y₂, z₂]`), its points, its files (the contract's
-    /// JSON), system, look and opacity, which the core carries through and the
-    /// points pass draws with; the core sees its plan's rectangle (`geom::pointcloud`).
-    PointCloud {
-        bounds: [f64; 6],
-        count: f64,
-        sources: crate::api::json::Json,
-        srid: f64,
-        style: crate::api::json::Json,
-        opacity: Option<f64>,
-    },
     /// A wall (docs/adr/0339): its path (the base line, bulges one per vertex) and the rest of its source; the store
     /// draws, picks and snaps it by its pieces (`geom::wall::pieces`), its grips, stretch and transforms act on its path.
     Wall {
@@ -765,8 +730,6 @@ crate::json_tagged!(Shape, "kind",
     Leader => "leader" { pts, text, height, rotation, arrow, arrow_size => "arrowSize", mask, arms, blocks, z },
     Table => "table" { p, rotation, height, rows, columns, cells, merges, aligns, header, grid, frame, source, styles, breaks, z & face: Box<crate::text::face::Face> },
     Image => "image" { p, width, height, rotation, mirror, asset, file, clip, opacity, z },
-    Raster => "raster" { affine, width, height, bands, sample, asset, file, url, srid, style, opacity, dataset, tiles },
-    PointCloud => "pointcloud" { bounds, count, sources, srid, style, opacity },
     Wall => "wall" { pts, bulges & wall: Box<crate::geom::wall::Spec> },
     Opening => "opening" { at, width, place & opening: Box<crate::geom::opening::Spec> },
     Space => "space" { parts & space: crate::geom::space::Spec },
@@ -1403,8 +1366,6 @@ pub fn entity_anchor(e: &Shape) -> Option<Vec2> {
         | Shape::Table { p, .. } => *p,
         // The middle of the part shown (docs/adr/0192).
         Shape::Image { .. } => centroid(&crate::geom::image::shown(e)),
-        // The middle of its frame.
-        Shape::Raster { .. } | Shape::PointCloud { .. } => centroid(&entity_vertices(e)),
     })
 }
 

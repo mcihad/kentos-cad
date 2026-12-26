@@ -52,13 +52,6 @@ pub fn decode(out: Batches, o: &DecodeOptions) -> Result<StyledLayer, String> {
         let min_scale = d.get("minScale").and_then(Value::as_f64);
         let max_scale = d.get("maxScale").and_then(Value::as_f64);
         let (level, key) = order_of(d, style);
-        let group = d.get("group").and_then(Value::as_u64).unwrap_or(0) as u32;
-        let effect = (group > 0)
-            .then(|| {
-                d.get("effect")
-                    .map(|e| std::sync::Arc::new(looks.effect(e)))
-            })
-            .flatten();
         let batch = match s(d, "kind") {
             "stroke" => {
                 let unit = Unit::read(style.get("unit"));
@@ -81,8 +74,6 @@ pub fn decode(out: Batches, o: &DecodeOptions) -> Result<StyledLayer, String> {
                     reach_unit: unit,
                     min_scale,
                     max_scale,
-                    group,
-                    effect: effect.clone(),
                     weight_cap: if paper(style) { held } else { 0.0 },
                     line_type_loss: line_type_loss(style),
                     lod: lod_of(d),
@@ -102,8 +93,6 @@ pub fn decode(out: Batches, o: &DecodeOptions) -> Result<StyledLayer, String> {
                 reach_unit: Unit::World,
                 min_scale,
                 max_scale,
-                group,
-                effect: effect.clone(),
                 weight_cap: if s(style, "kind") == "hatch" && paper(style) {
                     held
                 } else {
@@ -154,8 +143,6 @@ pub fn decode(out: Batches, o: &DecodeOptions) -> Result<StyledLayer, String> {
                     reach_unit: unit,
                     min_scale,
                     max_scale,
-                    group,
-                    effect: effect.clone(),
                     weight_cap: 0.0,
                     line_type_loss: None,
                     lod: lod_of(d),
@@ -218,10 +205,6 @@ pub(super) fn order_of(d: &Value, style: &Value) -> (f64, u64) {
     // tile says none, and its keys stay as they were.
     if let Some(origin) = d.get("origin") {
         origin.to_string().hash(&mut hasher);
-    }
-    // An effect group's batches are its own (docs/adr/0226 §2); without one the key stays.
-    if let Some(group) = d.get("group") {
-        group.to_string().hash(&mut hasher);
     }
     (level, hasher.finish())
 }
@@ -436,7 +419,6 @@ pub fn merged_order(parts: &[&[StyledBatch]]) -> Vec<(usize, usize)> {
         let (a, b) = (&parts[pa][ba], &parts[pb][bb]);
         a.level
             .total_cmp(&b.level)
-            .then(a.group.cmp(&b.group))
             .then(kind_rank(a).cmp(&kind_rank(b)))
             .then(first[&a.key].cmp(&first[&b.key]))
             .then(pa.cmp(&pb))
@@ -633,38 +615,9 @@ impl StyledLayer {
             if let Some(m) = b.max_scale {
                 o.insert("maxScale".into(), json!(m));
             }
-            // Its effect group (docs/adr/0226 §2).
-            if let Some(e) = &b.effect {
-                o.insert("group".into(), json!(b.group));
-                o.insert("effect".into(), effect_json(e));
-            }
         }
         v
     }
-}
-
-pub(super) fn effect_json(e: &Effect) -> Value {
-    let shadow = |s: &ShadowFx| json!({ "dx": s.dx, "dy": s.dy, "blur": s.blur, "color": s.color });
-    let glow = |g: &GlowFx| json!({ "spread": g.spread, "blur": g.blur, "color": g.color });
-    let mut v = json!({ "unit": e.unit.name() });
-    if let Value::Object(o) = &mut v {
-        if let Some(s) = &e.shadow {
-            o.insert("shadow".into(), shadow(s));
-        }
-        if let Some(g) = &e.glow {
-            o.insert("glow".into(), glow(g));
-        }
-        if let Some(s) = &e.inner_shadow {
-            o.insert("innerShadow".into(), shadow(s));
-        }
-        if let Some(g) = &e.inner_glow {
-            o.insert("innerGlow".into(), glow(g));
-        }
-        if e.blur > 0.0 {
-            o.insert("blur".into(), json!(e.blur));
-        }
-    }
-    v
 }
 
 pub(super) fn paint_json(p: &FillPaintBatch) -> Value {

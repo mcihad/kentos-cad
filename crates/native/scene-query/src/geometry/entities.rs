@@ -361,16 +361,6 @@ pub fn entity_of(geometry: &EntityGeometry, base: EntityBase) -> Entity {
             z,
         })),
         EntityGeometry::Image(image) => Entity::Image(ImageEntity { base, image }),
-        EntityGeometry::Raster(raster) => Entity::Raster(RasterEntity {
-            base,
-            raster: Box::new(raster),
-        }),
-        EntityGeometry::PointCloud(cloud) => {
-            Entity::PointCloud(kentos_commands::PointCloudEntity {
-                base,
-                cloud: Box::new(cloud),
-            })
-        }
         EntityGeometry::Wall(wall) => Entity::Wall(kentos_commands::WallEntity {
             base,
             wall: Box::new(wall),

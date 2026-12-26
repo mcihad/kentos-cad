@@ -286,26 +286,6 @@ pub fn image_corners(i: &kentos_contracts::ImageEntity) -> Vec<Vec2> {
     f.corners().iter().map(|p| back(*p)).collect()
 }
 
-/// A raster's frame's four corners.
-pub fn raster_corners(r: &kentos_contracts::RasterEntity) -> Vec<Vec2> {
-    r.raster
-        .corners()
-        .iter()
-        .map(|&(x, y)| Vec2 { x, y })
-        .collect()
-}
-
-/// A point cloud's plan's four corners.
-pub fn cloud_corners(c: &kentos_contracts::PointCloudEntity) -> Vec<Vec2> {
-    let [x1, y1, x2, y2] = c.cloud.rect();
-    vec![
-        Vec2 { x: x1, y: y1 },
-        Vec2 { x: x2, y: y1 },
-        Vec2 { x: x2, y: y2 },
-        Vec2 { x: x1, y: y2 },
-    ]
-}
-
 /// A table's four corners (docs/adr/0184 §2): top left, top right, bottom
 /// right, bottom left.
 pub fn table_corners(t: &TableEntity) -> Vec<Vec2> {
@@ -741,22 +721,6 @@ pub(crate) fn shape(e: &Entity) -> Shape {
             opacity: i.image.opacity,
             z: i.image.z,
         },
-        // A point cloud is no block's piece either; its plan for what it covers.
-        Entity::PointCloud(c) => {
-            let f = &c.cloud;
-            let json = |t: String| {
-                kentos_geometry_core::api::json::Json::parse(&t)
-                    .unwrap_or(kentos_geometry_core::api::json::Json::Null)
-            };
-            Shape::PointCloud {
-                bounds: f.bounds,
-                count: f.count as f64,
-                sources: json(kentos_contracts::sources_json_text(&f.sources)),
-                srid: f64::from(f.srid),
-                style: json(f.style.to_json_text()),
-                opacity: f.opacity,
-            }
-        }
         Entity::Wall(w) => crate::walls::core_wall(&w.wall),
         Entity::Opening(o) => crate::openings::core_opening(&o.opening),
         Entity::Space(s) => crate::spaces::core_space(&s.space),
@@ -771,43 +735,6 @@ pub(crate) fn shape(e: &Entity) -> Shape {
         Entity::Railing(r) => crate::arch_elements::core_railing(&r.railing),
         Entity::Tag(t) => crate::arch_elements::core_tag(&t.tag),
         Entity::ViewMark(m) => crate::arch_elements::core_viewmark(&m.mark),
-        // A raster is no block's piece either; its frame for what it covers.
-        Entity::Raster(r) => {
-            let f = &r.raster;
-            Shape::Raster {
-                affine: f.affine,
-                width: f64::from(f.width),
-                height: f64::from(f.height),
-                bands: f64::from(f.bands),
-                sample: f.sample.name().to_owned(),
-                asset: f.asset.clone(),
-                file: f.file.clone(),
-                url: f.url.clone(),
-                srid: f64::from(f.srid),
-                style: Box::new(
-                    kentos_geometry_core::api::json::Json::parse(&f.style.to_json_text())
-                        .unwrap_or(kentos_geometry_core::api::json::Json::Null),
-                ),
-                opacity: f.opacity,
-                dataset: f
-                    .dataset
-                    .as_ref()
-                    .and_then(|d| {
-                        kentos_geometry_core::api::json::Json::parse(&d.to_json_text()).ok()
-                    })
-                    .map(Box::new),
-                tiles: f
-                    .tiles
-                    .as_ref()
-                    .and_then(|t| {
-                        kentos_geometry_core::api::json::Json::parse(
-                            &serde_json::to_string(t).ok()?,
-                        )
-                        .ok()
-                    })
-                    .map(Box::new),
-            }
-        }
         // Its attributes show as texts, which these formats leave out of a block.
         Entity::Insert(i) => Shape::Insert {
             params: core_params(&i.parameters),
@@ -1129,11 +1056,7 @@ fn entity(s: &Shape) -> Option<Entity> {
             z: *z,
         }),
         // A block holds no table (docs/adr/0184 §1); the core opens inserts.
-        Shape::Insert { .. }
-        | Shape::Table { .. }
-        | Shape::Image { .. }
-        | Shape::Raster { .. }
-        | Shape::PointCloud { .. } => {
+        Shape::Insert { .. } | Shape::Table { .. } | Shape::Image { .. } => {
             return None;
         }
         // A block holds no wall (docs/adr/0339 §4).

@@ -14,7 +14,7 @@ use kentos_domain::Slot;
 use kentos_interaction::Spatial;
 use kentos_native_style::StylePalette;
 use kentos_native_style::batches::{DecodeOptions, decode};
-use kentos_native_style::library::StyleLibrary;
+use kentos_native_style::library::{Source, StyleLibrary};
 use kentos_native_style::program::{BuildOptions, build_layer};
 use kentos_render_wgpu::Bounds;
 use kentos_render_wgpu::scene;
@@ -27,7 +27,7 @@ use super::scene::{
 };
 use crate::document::Document;
 
-fn layer(id: &str, color: &str, renderer: Option<Value>) -> LayerNode {
+fn layer(id: &str, color: &str) -> LayerNode {
     LayerNode {
         geometry: None,
         frozen: None,
@@ -46,27 +46,21 @@ fn layer(id: &str, color: &str, renderer: Option<Value>) -> LayerNode {
             fill: Some("#E06C7533".into()),
             point: None,
             pick_interior: None,
-            renderer,
         },
         children: Vec::new(),
         snap: None,
         fields: Vec::new(),
-        compose: None,
         derivation: None,
     }
 }
 
 /// `n` square parcels on `parsel`, then ten two-bend roads on `yol`, in that document order.
-fn drawing(n: usize, renderer: Option<Value>) -> Document {
-    drawing_with(n, renderer, |_| {})
+fn drawing(n: usize) -> Document {
+    drawing_with(n, |_| {})
 }
 
 /// As `drawing`, its snapshot changed by `edit` before it opens.
-fn drawing_with(
-    n: usize,
-    renderer: Option<Value>,
-    edit: impl FnOnce(&mut DocumentSnapshotV1),
-) -> Document {
+fn drawing_with(n: usize, edit: impl FnOnce(&mut DocumentSnapshotV1)) -> Document {
     let mut entities = Vec::with_capacity(n + 10);
     let base = |id: u32, layer: &str| EntityBase {
         look: Default::default(),
@@ -176,10 +170,7 @@ fn drawing_with(
         },
         home_view: None,
         // The top of the tree draws last: `parsel` over `yol`, which is the scene's first part.
-        layers: vec![
-            layer("parsel", "#E06C75", renderer),
-            layer("yol", "#4E79A7", None),
-        ],
+        layers: vec![layer("parsel", "#E06C75"), layer("yol", "#4E79A7")],
         active_layer: "parsel".into(),
         entities,
         styles: ProjectStyles::default(),
@@ -241,7 +232,7 @@ fn parcel_parts(scene: &StyledScene) -> &[Arc<StyledLayerPart>] {
 fn a_large_layer_is_built_in_runs_of_places_and_a_small_one_whole() {
     let library = kentos_native_style::system::library();
     let n = PARTS_FROM + 2000;
-    let doc = drawing(n, None);
+    let doc = drawing(n);
     let mut spatial = Spatial::of(&doc.model);
     let mut cache = StyledCache::default();
     let scene = scene_of(&mut cache, &doc, &mut spatial, &library);
@@ -272,7 +263,7 @@ fn a_large_layer_is_built_in_runs_of_places_and_a_small_one_whole() {
 fn one_edit_builds_its_part_again_and_the_others_stay() {
     let library = kentos_native_style::system::library();
     let n = PARTS_FROM + 2000;
-    let mut doc = drawing(n, None);
+    let mut doc = drawing(n);
     let mut spatial = Spatial::of(&doc.model);
     let mut cache = StyledCache::default();
     let before = scene_of(&mut cache, &doc, &mut spatial, &library);
@@ -312,7 +303,7 @@ fn an_object_drawn_in_its_own_order_builds_its_layer_whole_and_back_in_parts() {
     // the parts it touched whether they hold one.
     let library = kentos_native_style::system::library();
     let n = PARTS_FROM + 2000;
-    let mut doc = drawing(n, None);
+    let mut doc = drawing(n);
     let mut spatial = Spatial::of(&doc.model);
     let mut cache = StyledCache::default();
     let runs = (n as u64).div_ceil(PART_PLACES) as usize;
@@ -351,7 +342,7 @@ fn an_object_drawn_in_its_own_order_builds_its_layer_whole_and_back_in_parts() {
 fn a_part_left_empty_goes() {
     let library = kentos_native_style::system::library();
     let n = 2 * PART_PLACES as usize + 100;
-    let mut doc = drawing(n, None);
+    let mut doc = drawing(n);
     let mut spatial = Spatial::of(&doc.model);
     let mut cache = StyledCache::default();
     let before = scene_of(&mut cache, &doc, &mut spatial, &library);
@@ -374,15 +365,23 @@ fn a_part_left_empty_goes() {
 /// the markers a path left out over its limit are said once for the layer, never dropped unseen.
 #[test]
 fn the_markers_a_layer_left_out_are_said_once() {
-    let library = kentos_native_style::system::library();
+    let mut library = kentos_native_style::system::library();
     // A dot every 0.05 mm round a 25 m parcel: 2 000 000 places, the limit's 1 000 000 drawn.
-    let renderer = json!({ "type": "single", "symbols": { "fill": { "type": "fill", "layers": [{
+    let symbol = json!({ "type": "fill", "layers": [{
         "id": "t", "type": "markerLine", "unit": "m", "placement": "interval", "interval": 0.00005,
         "marker": { "type": "marker", "layers": [
             { "id": "d", "type": "shape", "shape": "circle", "size": 0.01, "fill": "fg" }
         ] }
-    }] } } });
-    let doc = drawing(1, Some(renderer));
+    }] });
+    library
+        .add(
+            Source::Project,
+            json!({ "kind": "symbol", "id": "p-dizi", "name": "Dizi", "path": [], "symbol": symbol }),
+        )
+        .expect("the symbol");
+    let doc = drawing_with(1, |s| {
+        s.entities[0].base_mut().symbol = Some("p-dizi".into())
+    });
     let mut spatial = Spatial::of(&doc.model);
     let mut cache = StyledCache::default();
     let scene = scene_of(&mut cache, &doc, &mut spatial, &library);
@@ -398,33 +397,6 @@ fn the_markers_a_layer_left_out_are_said_once() {
     assert!(cache.take_dropped().is_empty());
 }
 
-/// a layer whose markers cut another (a mask by its markers' boxes, docs/adr/0226 §3) keeps its
-/// parts' numbers for the mask to read on the CPU; every other layer's parts let them go once the GPU has them.
-#[test]
-fn a_mask_s_source_keeps_its_numbers_and_the_rest_let_them_go() {
-    let library = kentos_native_style::system::library();
-    let doc = drawing_with(1, None, |s| {
-        s.layers[0].compose = Some(kentos_commands::LayerCompose {
-            mask: Some(kentos_commands::LayerMask {
-                labels: false,
-                markers: true,
-                size: 1.0,
-                targets: vec!["yol".into()],
-            }),
-            ..Default::default()
-        });
-    });
-    let mut spatial = Spatial::of(&doc.model);
-    let mut cache = StyledCache::default();
-    let scene = scene_of(&mut cache, &doc, &mut spatial, &library);
-    assert_eq!(scene.layers.len(), 2, "yol beneath, parsel over it");
-    assert!(scene.layers[0].lets_numbers_go(), "yol lets its numbers go");
-    assert!(
-        !scene.layers[1].lets_numbers_go(),
-        "parsel cuts yol with its markers: it keeps them"
-    );
-}
-
 #[test]
 fn the_parts_draw_what_the_layer_built_whole_draws() {
     parts_draw_whole(PARTS_FROM + 2000);
@@ -438,7 +410,7 @@ fn the_shorter_parts_draw_what_the_layer_built_whole_draws() {
 
 fn parts_draw_whole(n: usize) {
     let library = kentos_native_style::system::library();
-    let doc = drawing(n, None);
+    let doc = drawing(n);
     let mut spatial = Spatial::of(&doc.model);
     let mut cache = StyledCache::default();
     let scene = scene_of(&mut cache, &doc, &mut spatial, &library);
@@ -508,7 +480,7 @@ fn parts_draw_whole(n: usize) {
 #[test]
 fn a_changed_definition_draws_its_inserts_again() {
     let library = kentos_native_style::system::library();
-    let mut doc = drawing(10, None);
+    let mut doc = drawing(10);
     let block: kentos_commands::BlockDefinition = serde_json::from_value(json!({
         "id": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d0001", "name": "Rögar", "base": { "x": 0, "y": 0 },
         "entities": [{ "kind": "line", "id": 1, "layerId": "", "attrs": {}, "a": { "x": -2, "y": 0 }, "b": { "x": 2, "y": 0 } }]
@@ -546,7 +518,7 @@ fn a_changed_definition_draws_its_inserts_again() {
 #[test]
 fn a_block_s_pieces_take_the_insert_s_line_type_and_transparency() {
     let library = kentos_native_style::system::library();
-    let mut doc = drawing(1, None);
+    let mut doc = drawing(1);
     let block: kentos_commands::BlockDefinition = serde_json::from_value(json!({
         "id": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d0002", "name": "Kapı", "base": { "x": 0, "y": 0 },
         "entities": [
@@ -623,7 +595,7 @@ fn a_block_s_pieces_take_the_insert_s_line_type_and_transparency() {
 #[test]
 fn a_hatch_s_fill_takes_its_transparency() {
     let library = kentos_native_style::system::library();
-    let mut doc = drawing(1, None);
+    let mut doc = drawing(1);
     let ring = json!([{ "x": 486_500.0, "y": 4_420_500.0 }, { "x": 486_510.0, "y": 4_420_500.0 },
                       { "x": 486_510.0, "y": 4_420_510.0 }, { "x": 486_500.0, "y": 4_420_510.0 }]);
     for pattern in [
@@ -701,7 +673,7 @@ fn a_far_zoom_builds_again_only_for_construction_lines() {
             )
         };
     for with_line in [false, true] {
-        let mut doc = drawing(200, None);
+        let mut doc = drawing(200);
         if with_line {
             let mut base = doc.model.get(Slot(1)).expect("a parcel").base().clone();
             base.id = 0;
@@ -748,7 +720,7 @@ fn a_far_zoom_builds_again_only_for_construction_lines() {
 fn a_smaller_layer_whose_objects_lie_close_is_built_in_shorter_runs() {
     let library = kentos_native_style::system::library();
     let n = 4400;
-    let mut doc = drawing(n, None);
+    let mut doc = drawing(n);
     let mut spatial = Spatial::of(&doc.model);
     let mut cache = StyledCache::default();
     let before = scene_of(&mut cache, &doc, &mut spatial, &library);
@@ -794,7 +766,7 @@ fn a_smaller_layer_whose_objects_lie_close_is_built_in_shorter_runs() {
         "whole"
     );
     // A layer of SMALL_PARTS_FROM objects spread over more than SMALL_SPAN places: whole.
-    let mut doc = drawing(SMALL_SPAN as usize + 2 * SMALL_PARTS_FROM, None);
+    let mut doc = drawing(SMALL_SPAN as usize + 2 * SMALL_PARTS_FROM);
     let moved: Vec<(Slot, Entity)> = (1..=SMALL_SPAN as u32 + 2 * SMALL_PARTS_FROM as u32)
         .filter(|i| i % 16 != 1)
         .map(|i| {
@@ -845,7 +817,7 @@ fn with_table(doc: &mut Document) -> Slot {
 fn a_table_whose_words_alone_changed_leaves_its_part() {
     let library = kentos_native_style::system::library();
     for n in [100, 4400] {
-        let mut doc = drawing(n, None);
+        let mut doc = drawing(n);
         let slot = with_table(&mut doc);
         let mut spatial = Spatial::of(&doc.model);
         let mut cache = StyledCache::default();
@@ -891,7 +863,7 @@ fn a_table_whose_words_alone_changed_leaves_its_part() {
 fn a_deep_view_builds_the_objects_its_box_meets_split_at_its_edge() {
     use kentos_native_style::batches::BatchKind;
     let library = kentos_native_style::system::library();
-    let doc = drawing(400, None);
+    let doc = drawing(400);
     let mut spatial = Spatial::of(&doc.model);
     spatial.sync(&doc.model);
     // The numbers the strokes of a scene hold: as many as its segments, six a segment.

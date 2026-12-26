@@ -125,7 +125,7 @@ pub enum ShapeWork {
     },
     /// Kot ver: the objects' vertices given elevations: points, lines, polylines, areas, splines and NURBS curves at
     /// their vertices, a circle, an arc, an ellipse, a text, a hatch, a block's insert, a leader, a table and an image
-    /// at their plane (docs/adr/9407 decision 20). A dimension, a construction line, a ray, a raster, a point cloud, a
+    /// at their plane (docs/adr/9407 decision 20). A dimension, a construction line, a ray, a
     /// building element and a record take none.
     Elevation {
         ids: Vec<String>,

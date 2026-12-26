@@ -45,7 +45,7 @@ def node(id_, name, style=STYLE, locked=False):
 
 LAYERS = [
     node("park", "Park"),
-    node("agaclar", "Ağaçlar", {**STYLE, "renderer": {"type": "single", "symbols": {"marker": {"ref": "p-agac"}}}}),
+    node("agaclar", "Ağaçlar"),
     node("kilitli", "Kilitli", locked=True),
 ]
 
@@ -58,7 +58,7 @@ def square(id_, layer, x, **own):
 ENTITIES = [
     square(1, "park", 0, symbol="p-alan"),
     square(2, "park", 20),
-    {"kind": "point", "id": 3, "layerId": "agaclar", "attrs": {}, "p": {"x": X + 5, "y": Y + 30}},
+    {"kind": "point", "id": 3, "layerId": "agaclar", "attrs": {}, "p": {"x": X + 5, "y": Y + 30}, "symbol": "p-agac"},
     square(4, "kilitli", 40),
 ]
 IDS = [e["id"] for e in ENTITIES]
@@ -134,12 +134,12 @@ def kstil(items):
     return json.dumps({"format": "kentos-style", "version": 1, "items": items}, ensure_ascii=False)
 
 
-def in_use(id_, objects, layers, items):
-    return f"“{id_}” öğesini {objects} nesne, {layers} katman ve kitaplığın {items} öğesi kullanıyor; önce onlardan kaldırın."
+def in_use(id_, objects, items):
+    return f"“{id_}” öğesini {objects} nesne ve kitaplığın {items} öğesi kullanıyor; önce onlardan kaldırın."
 
 
-def kept_out(id_, objects, layers, items):
-    return f"“{id_}” öğesini {objects} nesne, {layers} katman ve kitaplığın {items} öğesi kullanıyor; kitaplıktan çıkarılamaz."
+def kept_out(id_, objects, items):
+    return f"“{id_}” öğesini {objects} nesne ve kitaplığın {items} öğesi kullanıyor; kitaplıktan çıkarılamaz."
 
 
 def cases():
@@ -200,8 +200,8 @@ def cases():
                 "“p-yok” kimlikli öğe projenin kitaplığında yok.", "id"),
         refused("Ret: dışa aktarılacak öğe yok", {"operation": "export", "ids": ["p-agac", "p-yok"]}, "library_item_not_found",
                 "“p-yok” kimlikli öğe projenin kitaplığında yok.", "ids[1]"),
-        refused("Ret: nesnenin sembolü silinmez", {"operation": "remove", "id": "p-alan"}, "library_item_in_use", in_use("p-alan", 1, 0, 0), "id"),
-        refused("Ret: sembolün çizimi silinmez", {"operation": "remove", "id": "p-cizim"}, "library_item_in_use", in_use("p-cizim", 0, 0, 1), "id"),
+        refused("Ret: nesnenin sembolü silinmez", {"operation": "remove", "id": "p-alan"}, "library_item_in_use", in_use("p-alan", 1, 0), "id"),
+        refused("Ret: sembolün çizimi silinmez", {"operation": "remove", "id": "p-cizim"}, "library_item_in_use", in_use("p-cizim", 0, 1), "id"),
         {"name": "Ret: hazırlandığı sürümden sonra çizim değişmiş", "steps": [
             {"op": "captureRevision", "as": "once"},
             step("execute", {"operation": "rename", "id": "p-bos", "name": "Bir"}, done(True, replaced=["p-bos"]), {"revision": "changed"}),
@@ -228,13 +228,13 @@ def cases():
         refused("Ret: hepsini yazmada kategori yolu metin değil", {"operation": "replace", "items": ITEMS, "categories": [{"path": "Semboller"}]},
                 "invalid_library_item", "Kitaplığın kategorileri kurallara uymuyor: kategori 1: yol metin listesi olmalı.", "categories"),
         refused("Ret: hepsini yazma nesnenin sembolünü çıkarmaz", {"operation": "replace", "items": [CIZIM, AGAC, BOS]}, "library_item_in_use",
-                kept_out("p-alan", 1, 0, 0), "items"),
-        refused("Ret: hepsini yazma katmanın sembolünü çıkarmaz", {"operation": "replace", "items": [CIZIM, ALAN, BOS]}, "library_item_in_use",
-                kept_out("p-agac", 0, 1, 0), "items"),
+                kept_out("p-alan", 1, 0), "items"),
+        refused("Ret: hepsini yazma noktanın sembolünü çıkarmaz", {"operation": "replace", "items": [CIZIM, ALAN, BOS]}, "library_item_in_use",
+                kept_out("p-agac", 1, 0), "items"),
         refused("Ret: hepsini yazma kalan sembolün çizimini çıkarmaz", {"operation": "replace", "items": [AGAC, ALAN, BOS]}, "library_item_in_use",
-                kept_out("p-cizim", 0, 0, 1), "items"),
+                kept_out("p-cizim", 0, 1), "items"),
         refused("Ret: çizim sembol değil", {"operation": "assign", "id": "p-cizim", "uids": ["$uidOf:1"]}, "not_a_symbol",
-                "“Ağaç çizimi” bir sembol değil; nesnelere ve katmanlara yalnız sembol verilir.", "id"),
+                "“Ağaç çizimi” bir sembol değil; nesnelere yalnız sembol verilir.", "id"),
     ]
     return out
 

@@ -242,15 +242,11 @@ fn a_shared_master_raster_map_uses_each_pages_own_captured_ink() {
     use serde_json::json;
     let data = cases();
     let c = &data["cases"][0];
+    let mut model = c["model"].clone();
+    model["styles"]["items"] = json!([{"kind":"symbol","id":"u-desen","name":"Desen","path":[],"symbol":{"type":"fill","layers":[{"id":"pattern","type":"patternFill","marker":{"type":"marker","layers":[{"id":"dot","type":"shape","shape":"circle","size":0.8,"fill":"#3366cc","stroke":null}]},"spacingX":3,"spacingY":3}]}}]);
     let mut doc =
-        kentos_domain::Document::from_snapshot(serde_json::from_value(c["model"].clone()).unwrap())
-            .unwrap();
-    let mut style = doc.layers().get("cizim").unwrap().style.clone();
-    style.renderer = Some(
-        json!({"type":"single","symbols":{"fill":{"type":"fill","layers":[{"id":"pattern","type":"patternFill","marker":{"type":"marker","layers":[{"id":"dot","type":"shape","shape":"circle","size":0.8,"fill":"#3366cc","stroke":null}]},"spacingX":3,"spacingY":3}]}}}),
-    );
-    doc.set_layer_style("cizim", style, "Desen");
-    doc.add(serde_json::from_value(json!({"kind":"polygon","id":0,"layerId":"cizim","attrs":{},"pts":[{"x":0,"y":-1},{"x":5,"y":-1},{"x":5,"y":1},{"x":0,"y":1}]})).unwrap()).unwrap();
+        kentos_domain::Document::from_snapshot(serde_json::from_value(model).unwrap()).unwrap();
+    doc.add(serde_json::from_value(json!({"kind":"polygon","id":0,"layerId":"cizim","symbol":"u-desen","attrs":{},"pts":[{"x":0,"y":-1},{"x":5,"y":-1},{"x":5,"y":1},{"x":0,"y":1}]})).unwrap()).unwrap();
     let mut b = book(c);
     let map = b.sheets[0].items.pop().unwrap();
     b.sheets[0].master = Some("master".into());

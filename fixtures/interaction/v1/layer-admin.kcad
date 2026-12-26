@@ -141,15 +141,7 @@
       "style": {
         "color": "fg",
         "lineType": "continuous",
-        "lineWeight": 0.25,
-        "renderer": {
-          "type": "single",
-          "symbols": {
-            "line": {
-              "ref": "p-yol"
-            }
-          }
-        }
+        "lineWeight": 0.25
       },
       "children": []
     },
@@ -252,6 +244,31 @@
             "y": 0
           },
           "r": 0.5
+        }
+      ]
+    },
+    {
+      "id": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d2002",
+      "name": "Tabela",
+      "base": {
+        "x": 0,
+        "y": 0
+      },
+      "entities": [
+        {
+          "kind": "line",
+          "id": 1,
+          "layerId": "yol",
+          "symbol": "p-yol",
+          "attrs": {},
+          "a": {
+            "x": 0,
+            "y": 0
+          },
+          "b": {
+            "x": 2,
+            "y": 0
+          }
         }
       ]
     }

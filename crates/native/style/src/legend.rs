@@ -1,13 +1,10 @@
 //! The legend of a drawing (plan açıklamaları):
-//! for each layer, what its symbols mean, and the picture Lejant saves.
+//! for each layer, what its symbols mean.
 //!
-//! - [`legend_of`]: a layer shows its own symbols, else its simple look, one
-//!   row per geometry class it has (named “(alan)”, “(çizgi)”, “(nokta)”
+//! - [`legend_of`]: a layer shows its simple look, one\n//!   row per geometry class it has (named “(alan)”, “(çizgi)”, “(nokta)”
 //!   when there are several); objects with a symbol of their own add that
 //!   symbol once, under its library name.
 //! - [`legend_layers`]: the layers it reads, the top of the list first.
-//! - [`legend_layout`]: where everything of the picture goes, in logical
-//!   pixels, drawn at [`LegendLayout::scale`] on white paper.
 //!
 //! It is held to `fixtures/style/v1/legend.json`.
 
@@ -15,8 +12,8 @@ use kentos_contracts::{Entity, LayerStyle};
 use serde::Serialize;
 use serde_json::Value;
 
-use crate::renderer::{GeometryClass, SymbolSet, ref_id, symbols_of};
 use crate::simple::symbols_of_layer_style;
+use crate::symbol_set::{GeometryClass, SymbolSet, ref_id};
 
 /// A row of a layer's legend: what it says and the symbol drawn beside it.
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -95,15 +92,12 @@ pub fn legend_of(layers: &[LegendLayer<'_>], src: &impl LegendSources) -> Vec<Le
         if classes.is_empty() {
             continue;
         }
-        let set = match layer.style.renderer.as_ref().and_then(symbols_of) {
-            Some(own) => SymbolSet::from_value(own),
-            None => SymbolSet::from_value(&symbols_of_layer_style(
-                layer.style,
-                &layer.style.color,
-                layer.style.line_weight,
-                false,
-            )),
-        };
+        let set = SymbolSet::from_value(&symbols_of_layer_style(
+            layer.style,
+            &layer.style.color,
+            layer.style.line_weight,
+            false,
+        ));
         // The set's symbols for the layer's geometry, one row each when there are several.
         let found: Vec<(GeometryClass, Value)> = classes
             .iter()
@@ -166,156 +160,4 @@ pub fn legend_layers<'a>(
         .filter(|(_, visible)| !visible_only || *visible)
         .map(|(l, _)| *l)
         .collect()
-}
-
-// ── The window and its picture ─────────────────────────────────────────
-
-/// What the legend window says.
-pub mod texts {
-    pub const TITLE: &str = "Lejant";
-    pub const SAVE: &str = "PNG olarak kaydet";
-    pub const CLOSE: &str = "Kapat";
-    pub const VISIBLE_ONLY: &str = "Yalnızca görünen katmanlar";
-    pub const HEADINGS: &str = "Katman adlarını başlık yaz";
-    pub const NOTHING: &str = "Lejanta girecek çizilmiş nesne yok.";
-    pub const NO_ROWS: &str = "Lejantta satır yok.";
-    pub const SAVED: &str = "Lejant PNG olarak kaydedildi (beyaz kâğıt, 2× çözünürlük).";
-    pub const FILE: &str = "lejant.png";
-    pub const HEADING: &str = "LEJANT";
-
-    /// The footer's count.
-    pub fn rows(n: usize) -> String {
-        format!("{n} satır")
-    }
-}
-
-/// The picture's colours over the screen's: white paper, black ink, whatever the theme.
-pub struct LegendPaper {
-    pub background: [f32; 4],
-    pub ink: &'static str,
-    pub paper: &'static str,
-    pub fg: &'static str,
-    pub fg_dim: &'static str,
-}
-
-pub const PAPER: LegendPaper = LegendPaper {
-    background: [1.0, 1.0, 1.0, 1.0],
-    ink: "#000000",
-    paper: "#FFFFFF",
-    fg: "#111111",
-    fg_dim: "#555555",
-};
-
-const FONT: &str = "Arial, \"Liberation Sans\", sans-serif";
-
-/// A line of text on the picture; `align` right means `x` is where it ends.
-#[derive(Clone, Debug, PartialEq, Serialize)]
-pub struct LegendText {
-    pub text: String,
-    pub font: String,
-    pub color: String,
-    pub x: i64,
-    pub y: i64,
-    pub align: &'static str,
-}
-
-/// Where an entry's symbol is drawn: on white, framed.
-#[derive(Clone, Debug, PartialEq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct LegendPicture {
-    pub x: i64,
-    pub y: i64,
-    pub w: i64,
-    pub h: i64,
-    pub frame: String,
-    pub frame_width: f64,
-}
-
-/// A row of the picture: a layer's heading or an entry.
-#[derive(Clone, Debug, PartialEq, Serialize)]
-pub struct LegendRow {
-    pub kind: &'static str,
-    pub label: LegendText,
-    pub picture: Option<LegendPicture>,
-}
-
-/// The legend picture in logical pixels, drawn at `scale`.
-#[derive(Clone, Debug, PartialEq, Serialize)]
-pub struct LegendLayout {
-    pub scale: i64,
-    pub width: i64,
-    pub height: i64,
-    pub background: String,
-    pub heading: LegendText,
-    pub name: LegendText,
-    pub rows: Vec<LegendRow>,
-}
-
-/// A row's height and where the first one starts.
-pub const ROW: i64 = 30;
-pub const TOP: i64 = 56;
-/// The margin under the last row.
-pub const BOTTOM: i64 = 16;
-
-fn text(
-    text: &str,
-    weight: u16,
-    size: u16,
-    color: &str,
-    (x, y): (i64, i64),
-    align: &'static str,
-) -> LegendText {
-    LegendText {
-        text: text.to_owned(),
-        font: format!("{weight} {size}px {FONT}"),
-        color: color.to_owned(),
-        x,
-        y,
-        align,
-    }
-}
-
-/// Where everything of the picture goes: the groups shown, with or without layer headings.
-pub fn legend_layout(groups: &[LegendGroup], headings: bool, drawing_name: &str) -> LegendLayout {
-    const W: i64 = 520;
-    let count: usize = groups
-        .iter()
-        .map(|g| g.entries.len() + usize::from(headings))
-        .sum();
-    let mut rows = Vec::with_capacity(count);
-    let mut y = TOP;
-    for group in groups {
-        if headings {
-            rows.push(LegendRow {
-                kind: "heading",
-                label: text(&group.layer_name, 700, 12, "#000000", (20, y + 19), "left"),
-                picture: None,
-            });
-            y += ROW;
-        }
-        for e in &group.entries {
-            rows.push(LegendRow {
-                kind: "entry",
-                label: text(&e.label, 400, 12, "#000000", (90, y + 19), "left"),
-                picture: e.symbol.as_ref().map(|_| LegendPicture {
-                    x: 20,
-                    y: y + 3,
-                    w: 56,
-                    h: 24,
-                    frame: "#BBBBBB".to_owned(),
-                    frame_width: 0.5,
-                }),
-            });
-            y += ROW;
-        }
-    }
-    LegendLayout {
-        scale: 2,
-        width: W,
-        height: TOP + i64::try_from(count).unwrap_or(i64::MAX / ROW) * ROW + BOTTOM,
-        background: "#FFFFFF".to_owned(),
-        heading: text(texts::HEADING, 700, 18, "#000000", (20, 34), "left"),
-        name: text(drawing_name, 400, 11, "#555555", (W - 20, 34), "right"),
-        rows,
-    }
 }

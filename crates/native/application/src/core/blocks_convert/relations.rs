@@ -52,12 +52,6 @@ pub(super) fn appearance(
             ));
         }
     }
-    if node.style.renderer.is_some() {
-        return Err(refuse(
-            "Katman kural tabanlı görünüş üretiyor. Aynı görünüş alt nesneler için doğrulanmadan dönüşüm yapılmaz.",
-            format!("layers.{layer}.style"),
-        ));
-    }
     let mut ordered: Vec<_> = all.iter().collect();
     ordered.sort();
     for uid in ordered {

@@ -7,7 +7,7 @@
 Writes fixtures/commands/v1/cad.assets.check.json with Python's standard library, no KentOS code, from ADR 0349 and ADR 0350 §2:
 
 - a linked file is looked for at its path when absolute, then at its relative path from the open drawing's folder; an
-  external reference, a linked image and a raster also in the project's search paths (`xrefPaths`), each first with its
+  external reference, a linked image also in the project's search paths (`xrefPaths`), each first with its
   relative path, then with its file's name; the places looked in are said when nothing is found;
 - its state: `changed` when a SHA-256 is kept (an external reference's `digest`, a linked table's `digest`)
   and the file's is another (`digests` asked), `missing` when not found, `unloaded`, `remote` for an
@@ -235,29 +235,6 @@ def image(file, **f):
             "rotation": 0.0, "file": file, **f}
 
 
-def raster(file=None, url=None):
-    e = {"kind": "raster", "layerId": "cizim", "attrs": {}, "affine": [0.0, 1.0, 0.0, 10.0, 0.0, -1.0], "width": 10,
-         "height": 10, "bands": 1, "sample": "u8", "srid": 0, "style": {"render": "gray", "bands": [1]}}
-    if file:
-        e["file"] = file
-    if url:
-        e["url"] = url
-    return e
-
-
-def cloud(*sources):
-    return {"kind": "pointcloud", "layerId": "cizim", "attrs": {}, "sources": list(sources),
-            "bounds": [0.0, 0.0, 0.0, 3.0, 2.0, 1.0], "count": 1000, "srid": 0, "style": {"render": "rgb", "size": 2}}
-
-
-def cloud_file(f):
-    return {"file": f, "format": "xyz", "count": 1000, "bounds": [0.0, 0.0, 0.0, 3.0, 2.0, 1.0]}
-
-
-def cloud_url(u):
-    return {"url": u, "format": "copc", "count": 1000, "bounds": [0.0, 0.0, 0.0, 3.0, 2.0, 1.0]}
-
-
 def table(path, digest):
     return {"kind": "table", "layerId": "cizim", "attrs": {}, "p": {"x": 0.0, "y": 0.0}, "rotation": 0.0,
             "height": 0.25, "rows": [0.5], "columns": [2.0], "cells": [["Oda"]],
@@ -273,9 +250,7 @@ PLAN = fx("xref/v1/plan.kcad")
 PLAN_SHA = sha(PLAN)
 XREF_ID = "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d7400"
 BLOCK_ID = "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d7500"
-PNG = fx("raster/v1/files/gray16.png")
-TIF = fx("raster/v1/files/i8.tif")
-CSV = fx("pointcloud/v1/files/bulut.csv")
+PNG = fx("image/v1/files/gray16.png")
 TABLE = fx("table/v1/files/cubuk.csv")
 PDF = fx("interaction/v1/belgeler/tapu-101-5.pdf")
 
@@ -308,7 +283,7 @@ def add(name, setup, input_, assets, note=None, op="execute"):
     cases.append(c)
 
 
-DRAWING_FILE = fx("raster/v1/ana.kcad")  # the open drawing's file beside the rasters (it need not be there)
+DRAWING_FILE = fx("image/v1/ana.kcad")  # the open drawing's file beside the pictures (it need not be there)
 
 add("bağlı dosyası olmayan çizim", drawing([line()]), {}, [])
 add("mutlak yoldaki resim bulunur", drawing([image(PNG)]), {},
@@ -320,10 +295,6 @@ add("göreli yoldaki resim, açık çizimin dosyası verilmezse bulunamaz ve hi�
 add("olmayan mutlak yol denenen yerle söylenir", drawing([image("/yok/foto.png")]), {"drawing": DRAWING_FILE},
     [status("image", "/yok/foto.png", drawing=DRAWING_FILE, uid="$uidOf:1")],
     note="Mutlak yolun dosyası yoksa adı açık çizimin klasöründe aranmaz: yalnız dış başvuru arama yollarında aranır.")
-add("bağlı raster ve adresten okunan raster", drawing([raster(TIF), raster(url="https://ornek.org/orto.tif?x=1")]), {},
-    [status("raster", TIF, uid="$uidOf:1"), address("raster", "https://ornek.org/orto.tif?x=1", uid="$uidOf:2")])
-add("nokta bulutunun dosyası ve adresi sırasıyla", drawing([cloud(cloud_file(CSV), cloud_url("https://ornek.org/bulut.copc.laz"))]), {},
-    [status("pointCloud", CSV, uid="$uidOf:1"), address("pointCloud", "https://ornek.org/bulut.copc.laz", uid="$uidOf:1")])
 add("bağlı tablonun dosyası okunduğu gibi", drawing([table(TABLE, sha(TABLE))]), {},
     [status("table", TABLE, digest=sha(TABLE), uid="$uidOf:1")])
 add("bağlı tablonun dosyası değişti: şimdiki özetiyle", drawing([table(TABLE, "0" * 64)]), {},
@@ -375,12 +346,9 @@ add("arama yolu açık çizimin dosyası olmadan göreli ise atlanır",
     drawing([insert(XREF_ID)], blocks=[xref_block("/yok/plan.kcad", PLAN_SHA)], settings={"xrefPaths": ["v1", fx("xref/v1")]}), {},
     [status("xref", "/yok/plan.kcad", search=["v1", fx("xref/v1")], digest=PLAN_SHA, block=XREF_ID, name="Plan")])
 add("arama yolu resimlere uygulanır: adıyla bulunur",
-    drawing([image("/yok/gray16.png")], settings={"xrefPaths": ["/ortak", fx("raster/v1/files")]}), {},
-    [status("image", "/yok/gray16.png", search=["/ortak", fx("raster/v1/files")], uid="$uidOf:1")],
-    note="ADR 0350 §2: resim ve raster dış başvuru gibi aranır.")
-add("arama yolu rasterlere uygulanır, göreli yoluyla",
-    drawing([raster("files/i8.tif")], settings={"xrefPaths": ["v1"]}), {"drawing": fx("raster/ana.kcad")},
-    [status("raster", "files/i8.tif", drawing=fx("raster/ana.kcad"), search=["v1"], uid="$uidOf:1")])
+    drawing([image("/yok/gray16.png")], settings={"xrefPaths": ["/ortak", fx("image/v1/files")]}), {},
+    [status("image", "/yok/gray16.png", search=["/ortak", fx("image/v1/files")], uid="$uidOf:1")],
+    note="ADR 0350 §2: resim dış başvuru gibi aranır.")
 add("arama yolu eklere uygulanmaz",
     drawing([line(attachments=[{"name": "Tapu", "file": "/yok/tapu-101-5.pdf"}])],
             settings={"xrefPaths": [fx("interaction/v1/belgeler")]}), {},

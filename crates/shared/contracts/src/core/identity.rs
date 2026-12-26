@@ -32,7 +32,6 @@ use crate::document::{
     DOCUMENT_FORMAT, DOCUMENT_VERSION_2, DocumentSnapshotV1, DocumentSnapshotV2, MigrationSource,
     ProjectSettings,
 };
-use crate::layer::LayerNode;
 
 /// `4a5259a1-97f7-4742-88ce-b747287025ed`: the namespace every v1 drawing's
 /// ids are derived from (a random v4 UUID drawn once, 25 September 2026).
@@ -242,7 +241,7 @@ fn hex(bytes: &[u8]) -> String {
 /// optional fields are left out, every float64 is written in its shortest
 /// round-trip form (`486512.0`, `0.18`, `1e-7`), attributes are sorted by
 /// name, and the keys of the opaque parts (the project's style items and
-/// categories, layer renderers) are sorted at every depth. Fields the
+/// categories) are sorted at every depth. Fields the
 /// contract does not know are not written.
 ///
 /// So whitespace, line ends, the order of keys and the spelling of a float64
@@ -274,7 +273,6 @@ pub fn write_canonical_v1<W: io::Write>(
     {
         v.sort_all_objects();
     }
-    sort_renderers(&mut sorted.layers);
     write(&sorted, out)
 }
 
@@ -291,7 +289,6 @@ fn opaque_sorted(snapshot: &DocumentSnapshotV1) -> bool {
         .iter()
         .chain(&snapshot.styles.categories)
         .all(sorted_value)
-        && renderers_sorted(&snapshot.layers)
 }
 
 fn sorted_value(v: &Value) -> bool {
@@ -301,21 +298,6 @@ fn sorted_value(v: &Value) -> bool {
         }
         Value::Array(list) => list.iter().all(sorted_value),
         _ => true,
-    }
-}
-
-fn renderers_sorted(nodes: &[LayerNode]) -> bool {
-    nodes.iter().all(|n| {
-        n.style.renderer.as_ref().is_none_or(sorted_value) && renderers_sorted(&n.children)
-    })
-}
-
-fn sort_renderers(nodes: &mut [LayerNode]) {
-    for n in nodes {
-        if let Some(r) = n.style.renderer.as_mut() {
-            r.sort_all_objects();
-        }
-        sort_renderers(&mut n.children);
     }
 }
 

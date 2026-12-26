@@ -684,10 +684,7 @@ impl App {
                     .as_deref()
                     .is_some_and(|c| THEMED.contains(&c))
             });
-        let styled = nodes
-            .iter()
-            .filter(|l| l.style.renderer.is_some() || l.style.fill.is_some())
-            .count();
+        let styled = nodes.iter().filter(|l| l.style.fill.is_some()).count();
         let hidden = nodes.iter().filter(|l| !layers.is_visible(&l.id)).count();
         let mut names: BTreeMap<String, usize> = BTreeMap::new();
         for l in &nodes {

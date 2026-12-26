@@ -9,19 +9,14 @@ use kentos_geometry_core::Vec2;
 use kentos_geometry_core::geom::offset::offset_path;
 use kentos_num::{PI, cos, hypot, maximum, minimum, round_half_up, sin};
 
-use super::generate::{self, Gen};
 use super::model::{
-    Base, GeometryGenerator, Glow, Layer, MarkerKind, MarkerLayer, MarkerLine, Shadow, SimpleLine,
-    Symbol, SymbolType, Unit,
+    Base, Layer, MarkerKind, MarkerLayer, MarkerLine, SimpleLine, Symbol, SymbolType, Unit,
 };
 use super::place::{
     PlaceGroup, WaveSpec, centroid_of, interior_point, line_middle, place_along_counted, positive,
     wave_paths_counted,
 };
-use super::prim::{
-    Common, EffectSpec, FillPaint, GlowSpec, Look, MarkerStyle, PrimUnit, ShadowSpec, Sink,
-    StrokeStyle, Tile,
-};
+use super::prim::{Common, FillPaint, Look, MarkerStyle, PrimUnit, Sink, StrokeStyle, Tile};
 use kentos_formula::text::utf16_len;
 
 /// A CSS pixel on paper (96 dpi), where a length in px must become geometry.
@@ -502,100 +497,9 @@ fn base_of(layer: &Layer) -> Option<&Base> {
         Layer::HatchFill(h) => Some(&h.base),
         Layer::GradientFill(g) => Some(&g.base),
         Layer::PatternFill(p) => Some(&p.base),
-        Layer::GeometryGenerator(g) => Some(&g.base),
         Layer::Unknown => None,
     }
 }
-
-// ── Effects and generators (docs/adr/0226) ─────────────────────────────
-
-/// A layer's effects as the page draws them: lengths in the layer's drawn
-/// unit (px, or metres in the world), the shadows' angle as a shift east
-/// and north.
-fn effect_spec(base: &Base, env: &Env) -> Option<EffectSpec> {
-    let e = base.effects.as_ref()?;
-    let px = drawn_in_px(base.unit, env);
-    let len = |v: f64| {
-        let x = if px {
-            to_px(v, base.unit)
-        } else {
-            to_world(v, base.unit, env)
-        };
-        if x.is_finite() { x } else { 0.0 }
-    };
-    let unit_opacity = |o: f64| {
-        if o.is_finite() {
-            o.clamp(0.0, 1.0)
-        } else {
-            0.5
-        }
-    };
-    let shadow = |s: &Shadow| {
-        let d = len(s.distance);
-        ShadowSpec {
-            dx: d * sin(s.angle * DEG),
-            dy: d * cos(s.angle * DEG),
-            blur: maximum(len(s.blur), 0.0),
-            color: s.color.clone(),
-            opacity: unit_opacity(s.opacity),
-        }
-    };
-    let glow = |g: &Glow| GlowSpec {
-        spread: maximum(len(g.spread), 0.0),
-        blur: maximum(len(g.blur), 0.0),
-        color: g.color.clone(),
-        opacity: unit_opacity(g.opacity),
-    };
-    Some(EffectSpec {
-        unit: if px { PrimUnit::Px } else { PrimUnit::World },
-        shadow: e.drop_shadow.as_ref().map(shadow),
-        glow: e.outer_glow.as_ref().map(glow),
-        inner_shadow: e.inner_shadow.as_ref().map(shadow),
-        inner_glow: e.inner_glow.as_ref().map(glow),
-        blur: e.blur.map_or(0.0, |b| maximum(len(b), 0.0)),
-    })
-}
-
-/// A geometry generator's result drawn with its symbol, its layers at
-/// sub-levels of `level`.
-fn emit_generator(g: &GeometryGenerator, geom: &Geom, level: f64, env: &Env, sink: &mut dyn Sink) {
-    if g.base.enabled == Some(false) {
-        return;
-    }
-    let Some(symbol) = &g.symbol else {
-        return;
-    };
-    match generate::run(&g.steps, Gen::of(geom), env, g.base.unit) {
-        Gen::Points(points) => {
-            for p in points {
-                compile_layers(symbol, &Geom::Marker(p), env, sink, level, SUB_LEVEL, false);
-            }
-        }
-        Gen::Lines(paths) if !paths.is_empty() => {
-            compile_layers(
-                symbol,
-                &Geom::Line(paths),
-                env,
-                sink,
-                level,
-                SUB_LEVEL,
-                false,
-            );
-        }
-        Gen::Areas(mut parts) => {
-            let g = match parts.len() {
-                0 => return,
-                1 => Geom::Fill(parts.remove(0)),
-                _ => Geom::Fills(parts),
-            };
-            compile_layers(symbol, &g, env, sink, level, SUB_LEVEL, false);
-        }
-        Gen::Lines(_) => {}
-    }
-}
-
-/// The level between the layers of a symbol inside a generator (as inside a marker line).
-const SUB_LEVEL: f64 = 1.0 / 256.0;
 
 fn emit_fill_layer(layer: &Layer, rings: &[Vec<Vec2>], level: f64, env: &Env, sink: &mut dyn Sink) {
     if let Layer::SimpleLine(SimpleLine { rings: which, .. })
@@ -873,51 +777,16 @@ pub fn compile_symbol(
     sink: &mut dyn Sink,
     level_base: f64,
 ) {
-    compile_layers(symbol, geom, env, sink, level_base, 1.0, true);
-}
-
-/// A symbol's layers on a geometry, layer `i` at `level_base + i · step`;
-/// at the top (`top`) a layer with effects is an effect group of its own
-/// (docs/adr/0226 §2), inside a generator its effects are the generator's.
-/// A geometry generator sees the whole object (a multi-part area's parts
-/// together); the other layers draw a multi-part area part by part
-/// (docs/adr/0143).
-#[allow(clippy::too_many_arguments)]
-fn compile_layers(
-    symbol: &Symbol,
-    geom: &Geom,
-    env: &Env,
-    sink: &mut dyn Sink,
-    level_base: f64,
-    step: f64,
-    top: bool,
-) {
     for (i, l) in symbol.layers.iter().enumerate() {
-        let level = if step == 1.0 {
-            level_base + i as f64
-        } else {
-            level_base + (i.min(255) as f64) * step
-        };
-        // A layer's effect group, around what it draws.
-        let grouped = top
-            && match base_of(l).and_then(|b| effect_spec(b, env)) {
-                Some(spec) => {
-                    sink.effects(Some(&spec), level);
-                    true
-                }
-                None => false,
-            };
-        match (l, geom) {
-            (Layer::GeometryGenerator(g), _) => emit_generator(g, geom, level, env, sink),
-            (_, Geom::Fills(parts)) => {
+        let level = level_base + i as f64;
+        match geom {
+            // A multi-part area part by part (docs/adr/0143).
+            Geom::Fills(parts) => {
                 for rings in parts {
                     layer_on(symbol.kind, l, &Geom::Fill(rings.clone()), level, env, sink);
                 }
             }
             _ => layer_on(symbol.kind, l, geom, level, env, sink),
-        }
-        if grouped {
-            sink.effects(None, level);
         }
     }
 }

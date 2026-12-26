@@ -220,18 +220,16 @@ impl<'d> Encoder<'d> {
 
     pub(super) fn layer(&mut self, n: &'d LayerNode) -> Result<(), KcadError> {
         let fields = !n.fields.is_empty();
-        let compose = n.compose.as_ref();
         self.open(
             8 + usize::from(n.snap.is_some())
                 + usize::from(fields)
-                + usize::from(compose.is_some())
                 + usize::from(n.plot == Some(false))
                 + usize::from(n.frozen == Some(true))
                 + usize::from(n.geometry.is_some())
                 + usize::from(n.derivation.is_some()),
             true,
         )?;
-        // id (2), name plot snap type (4), style (5), fields frozen locked (6), compose visible (7), children expanded
+        // id (2), name plot snap type (4), style (5), fields frozen locked (6), visible (7), children expanded
         // geometry (8), derivation (10).
         self.key("id");
         self.at(Seg::Name("id"), |e| e.text(&n.id))?;
@@ -282,10 +280,6 @@ impl<'d> Encoder<'d> {
         }
         self.key("locked");
         self.w.bool(n.locked);
-        if let Some(c) = compose {
-            self.key("compose");
-            self.at(Seg::Name("compose"), |e| e.layer_compose(n.kind, c))?;
-        }
         self.key("visible");
         self.w.bool(n.visible);
         self.key("children");
@@ -502,21 +496,13 @@ impl<'d> Encoder<'d> {
     }
 
     pub(super) fn layer_style(&mut self, s: &'d LayerStyle) -> Result<(), KcadError> {
-        if matches!(s.renderer, Some(Value::Null)) {
-            return Err(self.fail(
-                Code::BadValue,
-                "çizici null olamaz; çizici yoksa alan boş bırakılır",
-            ));
-        }
         let n = 3
             + usize::from(s.line_pattern.is_some())
             + usize::from(s.fill.is_some())
             + usize::from(s.point.is_some())
-            + usize::from(s.renderer.is_some())
             + usize::from(s.pick_interior.is_some());
         self.open(n, true)?;
-        // fill (4), color point (5), lineType renderer (8), lineWeight (10), linePattern (11),
-        // pickInterior (12).
+        // fill (4), color point (5lineType (8), lineWeight (10), linePattern (11), pickInterior (12).
         if let Some(fill) = &s.fill {
             self.key("fill");
             self.at(Seg::Name("fill"), |e| e.text(fill))?;
@@ -537,10 +523,6 @@ impl<'d> Encoder<'d> {
         }
         self.key("lineType");
         self.w.text(line_type(s.line_type));
-        if let Some(r) = &s.renderer {
-            self.key("renderer");
-            self.at(Seg::Name("renderer"), |e| e.opaque(r))?;
-        }
         self.key("lineWeight");
         self.at(Seg::Name("lineWeight"), |e| e.float(s.line_weight))?;
         if let Some(pattern) = &s.line_pattern {

@@ -33,11 +33,7 @@ impl Document {
         use kentos_contracts::{ArrayLayout, Entity};
         use std::sync::Arc;
         let mut ops = Vec::new();
-        for stored in self
-            .store
-            .iter()
-            .filter(|stored| !matches!(&*stored.entity, Entity::PointCloud(_)))
-        {
+        for stored in self.store.iter() {
             let e = &*stored.entity;
             let before = stored.clone();
             let mut entity = e.clone();

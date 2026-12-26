@@ -95,8 +95,9 @@ fn a_rich_map_prints_as_an_actual_picture_with_its_text_and_pattern() {
     ))
     .unwrap();
     let case = &data["cases"][0];
-    let mut doc =
-        Document::from_snapshot(serde_json::from_value(case["setup"].clone()).unwrap()).unwrap();
+    let mut setup = case["setup"].clone();
+    setup["styles"]["items"] = json!([{"kind":"symbol","id":"u-desen","name":"Desen","path":[],"symbol":{"type":"fill","layers":[{"id":"p","type":"patternFill","marker":{"type":"marker","layers":[{"id":"m","type":"shape","shape":"circle","size":0.8,"fill":"#3366cc","stroke":null}]},"spacingX":3,"spacingY":3}]}}]);
+    let mut doc = Document::from_snapshot(serde_json::from_value(setup).unwrap()).unwrap();
     doc.remove(&[kentos_domain::Slot(1)]);
     let mut text = doc.get(kentos_domain::Slot(2)).unwrap().clone();
     if let kentos_contracts::Entity::Text(t) = &mut text {
@@ -108,12 +109,7 @@ fn a_rich_map_prints_as_an_actual_picture_with_its_text_and_pattern() {
     book.sheets
         .push(serde_json::from_value(case["sheet"].clone()).unwrap());
     book.sheets[0].export.dpi = 96;
-    let mut style = doc.layers().get("cizim").unwrap().style.clone();
-    style.renderer = Some(
-        json!({"type":"single","symbols":{"fill":{"type":"fill","layers":[{"id":"p","type":"patternFill","marker":{"type":"marker","layers":[{"id":"m","type":"shape","shape":"circle","size":0.8,"fill":"#3366cc","stroke":null}]},"spacingX":3,"spacingY":3}]}}}),
-    );
-    doc.set_layer_style("cizim", style, "Desen");
-    doc.add(serde_json::from_value(json!({"kind":"polygon","id":0,"layerId":"cizim","attrs":{},"pts":[{"x":0,"y":-1},{"x":5,"y":-1},{"x":5,"y":1},{"x":0,"y":1}]})).unwrap()).unwrap();
+    doc.add(serde_json::from_value(json!({"kind":"polygon","id":0,"layerId":"cizim","symbol":"u-desen","attrs":{},"pts":[{"x":0,"y":-1},{"x":5,"y":-1},{"x":5,"y":1},{"x":0,"y":1}]})).unwrap()).unwrap();
     doc.set_sheets(kentos_sheet::project::project_sheets(&book, |_| None).unwrap())
         .unwrap();
     let pdf = kentos_plot::book::book_pdf(&doc, &[], "test", "2026-10-22").unwrap();

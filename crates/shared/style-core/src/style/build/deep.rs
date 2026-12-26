@@ -237,7 +237,7 @@ mod tests {
         let mut store = Store::new();
         store.put_json(json).expect("object");
         let program = Program::read(
-            r##"{"symbols":{},"renderer":null,"sets":[{"line":{"type":"line","layers":[{"id":"r","type":"simpleLine","color":"#FF0000","width":0.3}]}}],"refs":[],"colors":["#FF0000"],"assets":{}}"##,
+            r##"{"symbols":{},"sets":[{"line":{"type":"line","layers":[{"id":"r","type":"simpleLine","color":"#FF0000","width":0.3}]}}],"refs":[],"colors":["#FF0000"],"assets":{}}"##,
         )
         .expect("program");
         let ids = [1.0];

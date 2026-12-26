@@ -54,14 +54,12 @@ const NAMES: [&str; 32] = [
 ];
 
 /// (file ending, name, why): a name kept because it is a protocol, a service type or a file signature.
-const ALLOWED: [(&str, &str, &str); 7] = [
+const ALLOWED: [(&str, &str, &str); 5] = [
     ("contracts/src/core/shape_resource.rs", "AutoCAD-86", "the first bytes of an SHX shape file, read to recognise it"),
     ("geometry-core/src/text/shx.rs", "AutoCAD-86", "the first bytes of an SHX shape file, and the message that lists the signatures read"),
     ("formats/src/dxf/mod.rs", "AutoCAD Binary DXF", "the first bytes of a binary DXF file"),
     ("formats/src/dxf/preflight.rs", "AutoCAD Binary DXF", "the first bytes of a binary DXF file"),
     ("dwg/src/lib.rs", "AutoCAD Binary DXF", "the first bytes of a binary DXF file"),
-    ("formats/src/raster/write.rs", "GDALMetadata", "the element a GeoTIFF's metadata tag (42112) holds, as its registration names it"),
-    ("formats/src/raster/cog.rs", "GDAL_STRUCTURAL_METADATA_SIZE", "the key a cloud optimized GeoTIFF's header block starts with"),
 ];
 
 fn root() -> PathBuf {

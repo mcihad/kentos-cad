@@ -758,24 +758,6 @@ impl Writer<'_> {
                 );
                 false
             }
-            // Nor a point cloud.
-            Entity::PointCloud(_) => {
-                self.report.skip(
-                    "Nokta bulutu",
-                    "DXF'e nokta bulutu yazılmaz: bulut kendi dosyasındadır (LAS, LAZ, COPC); dosyayı ayrıca verin",
-                    0,
-                );
-                false
-            }
-            // Nor a raster.
-            Entity::Raster(_) => {
-                self.report.skip(
-                    "Raster",
-                    "DXF'e raster yazılmaz: DXF rasteri ayrı bir dosyadan okur (IMAGE, IMAGEDEF); rasteri ayrıca verin",
-                    0,
-                );
-                false
-            }
             // A picture is an IMAGE naming its file (docs/adr/9503).
             Entity::Image(i) => self.image(i),
         };

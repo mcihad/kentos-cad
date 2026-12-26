@@ -54,9 +54,6 @@ use wgpu::util::DeviceExt;
 
 use crate::Vec2;
 use crate::camera::Camera;
-use crate::compose::{
-    ComposeFrame, ComposeTargets, Composer, DrawBatches, Into as ComposeInto, PicturePass, Planner,
-};
 use crate::layout::{self, FrameUniform, PipelineSpec};
 use crate::scene::{LayerRanges, ScenePart};
 use crate::settings::RenderSettings;
@@ -65,6 +62,7 @@ use crate::stats::FrameStats;
 
 // The type's methods by topic.
 mod rendering;
+use crate::single::{Overlay, SinglePicture, Step, steps};
 use crate::styled::{ImageSource, StyledFrame, StyledGpu, StyledScene, ViewStyled};
 use crate::targets::{self, Compose, Targets, pop_error_now, supported_samples};
 
@@ -197,8 +195,8 @@ pub struct Renderer {
     chunk_bytes: u64,
     /// The styled layers' pipelines and atlas, made with the first styled frame (docs/adr/0090).
     styled: Option<StyledGpu>,
-    /// The composing pipelines, made with the first composed frame (docs/adr/0226).
-    composer: Option<Composer>,
+    /// Lays one-sample stretches over the picture, made with the first one (docs/adr/9246).
+    overlay: Option<Overlay>,
     /// The drawing's text's pipeline and glyph atlas, made with the first texts (docs/adr/9212 §5).
     glyphs: Option<crate::glyphs::GlyphGpu>,
 }
@@ -266,7 +264,7 @@ impl Renderer {
             views: HashMap::new(),
             chunk_bytes: device.limits().max_buffer_size.min(MAX_CHUNK_BYTES),
             styled: None,
-            composer: None,
+            overlay: None,
             glyphs: None,
         })
     }
@@ -624,26 +622,23 @@ impl Renderer {
         // What it shows but for the camera's place, when a moved picture would be its picture (docs/adr/1067 §2).
         let mut content = DefaultHasher::new();
         state.plain_content.hash(&mut content);
-        state.content =
-            (styled.shift_key(&mut content) && !needs_compose(styled)).then(|| content.finish());
+        state.content = styled.shift_key(&mut content).then(|| content.finish());
         state.zoom_content = state.plain_zoom.and_then(|plain| {
             let mut zoomed = DefaultHasher::new();
             plain.hash(&mut zoomed);
-            (styled.zoom_key(&mut zoomed) && !needs_compose(styled)).then(|| zoomed.finish())
+            styled.zoom_key(&mut zoomed).then(|| zoomed.finish())
         });
         state.stats.draw_calls += drawn;
         state.stats.styled_items = styled.items();
         state.stats.resident_bytes += bytes;
         state.stats.parts_lost = styled.lost;
         state.stats.parked_bytes = styled.parked_bytes();
-        // Composed layers and effect groups (docs/adr/0226), and a frame drawn whole's long stretches of strokes and
-        // marks drawn one sample a pixel and laid over (docs/adr/9246): planned now, recorded in render. A frame that
-        // moves or scales the kept picture draws its strips on the picture's samples, as before.
-        state.compose = None;
-        state.single_only = false;
+        // A frame drawn whole's long stretches of strokes and marks are drawn one sample a pixel and laid over
+        // (docs/adr/9246): planned now, recorded in render. A frame that moves or scales the kept picture draws its
+        // strips on the picture's samples.
+        state.steps = None;
         state.stats.single_runs = 0;
-        let effects = needs_compose(styled);
-        let moved = !effects && (state.shift().is_some() || state.zoom_plan().is_some());
+        let moved = state.shift().is_some() || state.zoom_plan().is_some();
         // On one sample a pixel the stretch has nothing to save: it would only be laid over once more.
         let multisampled = state.targets.as_ref().is_some_and(|t| t.samples > 1);
         let singles = if moved || !state.single_runs || !multisampled {
@@ -655,29 +650,20 @@ impl Renderer {
             gpu.ensure(device, crate::styled::gpu::FLOAT_PICTURE);
         }
         if let Some(targets) = &state.targets
-            && (effects || !singles.is_empty())
+            && !singles.is_empty()
         {
-            let composer = self
-                .composer
-                .get_or_insert_with(|| Composer::new(device, format));
-            composer.ensure(device, targets.samples);
-            let fresh = state
-                .compose_targets
-                .as_ref()
-                .is_some_and(|c| c.size == targets.size && c.samples == targets.samples);
-            if !fresh {
-                state.compose_targets =
-                    Some(ComposeTargets::new(format, targets.size, targets.samples));
-            }
-            if let Some(ct) = state.compose_targets.as_mut() {
-                let (_, px_per_m, dpr, _, _) = styled.frame_facts();
-                let mut planner = Planner::new(composer, ct, device, px_per_m, dpr);
-                plan_composed(&mut planner, styled, &singles);
-                state.compose = Some(planner.finish(queue));
-                state.single_only = !effects;
-                state.stats.single_runs = singles.len() as u32;
-                state.stats.target_bytes += ct.bytes;
-            }
+            let overlay = self
+                .overlay
+                .get_or_insert_with(|| Overlay::new(device, format));
+            overlay.ensure(device, targets.samples);
+            let picture = match state.single.take() {
+                Some(p) if p.size == targets.size => p,
+                _ => SinglePicture::new(device, overlay, targets.size),
+            };
+            state.stats.target_bytes += picture.bytes;
+            state.single = Some(picture);
+            state.steps = Some(steps(styled.seq.len(), &singles));
+            state.stats.single_runs = singles.len() as u32;
         }
         state.stats.picture_kept = state.picture_kept();
         state.stats.picture_moved = !state.stats.picture_kept && state.shift().is_some();
@@ -901,159 +887,6 @@ impl Renderer {
     }
 }
 
-/// Draws a stretch of the styled draw order into a composed frame's pass.
-struct Batches<'a> {
-    gpu: &'a StyledGpu,
-    view: &'a ViewStyled,
-    samples: u32,
-}
-
-impl DrawBatches for Batches<'_> {
-    fn draw_batches(&self, pass: &mut wgpu::RenderPass<'_>, seq: Range<usize>) {
-        self.gpu.draw_seq(pass, self.view, self.samples, seq);
-    }
-
-    fn draw_single(&self, pass: &mut wgpu::RenderPass<'_>, seq: Range<usize>) {
-        self.gpu
-            .draw_seq(pass, self.view, crate::styled::gpu::FLOAT_PICTURE, seq);
-    }
-}
-
-/// Whether a frame composes (docs/adr/0226): a composed layer, or an effect group drawn.
-fn needs_compose(view: &ViewStyled) -> bool {
-    !view.compose.is_empty()
-        || view.seq.iter().any(|&(l, b)| {
-            view.batch_facts(l, b)
-                .is_some_and(|(drawn, _, e)| drawn && e.is_some())
-        })
-}
-
-/// The composed frame's passes from the view's draw order (docs/adr/0226): the
-/// plain stretches straight into the picture, each composed layer's stretch
-/// into its own picture and laid over or mixed in, each effect group's into
-/// its own with its effects.
-fn plan_composed(planner: &mut Planner<'_>, view: &ViewStyled, singles: &[Range<usize>]) {
-    let seq = &view.seq;
-    let composed_of = |l: u32| view.compose.iter().position(|(r, _)| r.contains(&l));
-    let mut i = 0;
-    while i < seq.len() {
-        let c = composed_of(seq[i].0);
-        let start = i;
-        while i < seq.len() && composed_of(seq[i].0) == c {
-            i += 1;
-        }
-        let Some(c) = c else {
-            runs(planner, view, start..i, ComposeInto::Picture, singles);
-            continue;
-        };
-        let drawn = (start..i).any(|k| {
-            view.batch_facts(seq[k].0, seq[k].1)
-                .is_some_and(|(d, _, _)| d)
-        });
-        if !drawn {
-            continue;
-        }
-        planner.layer_clear();
-        runs(planner, view, start..i, ComposeInto::Layer, singles);
-        let draw = &view.compose[c].1;
-        let (centre, px_per_m, dpr, size, twist) = view.frame_facts();
-        let (ts, tc) = twist.sin_cos();
-        let mut boxes: Vec<[f32; 7]> = Vec::new();
-        for m in &draw.masks {
-            let grow = m.grow * dpr as f32;
-            for b in m.labels.iter() {
-                // The turn as the screen turns (y down), the view's twist with it (docs/adr/0285 §2), its
-                // sine and cosine made here in double precision.
-                let (sin, cos) = (-(f64::from(b.turn).to_radians() - twist)).sin_cos();
-                let (dx, dy) = (
-                    (b.centre[0] - centre[0]) * px_per_m,
-                    (b.centre[1] - centre[1]) * px_per_m,
-                );
-                let (u, v) = (dx * tc + dy * ts, dy * tc - dx * ts);
-                boxes.push([
-                    (f64::from(size[0]) / 2.0 + u) as f32,
-                    (f64::from(size[1]) / 2.0 - v) as f32,
-                    b.size[0] * dpr as f32 / 2.0,
-                    b.size[1] * dpr as f32 / 2.0,
-                    cos as f32,
-                    sin as f32,
-                    grow,
-                ]);
-            }
-            if let Some(r) = &m.markers {
-                view.marker_boxes(r.clone(), grow, &mut boxes);
-            }
-        }
-        let mask = (!draw.masks.is_empty()).then(|| planner.boxes(&boxes));
-        planner.layer(draw.opacity, draw.blend, mask);
-    }
-}
-
-/// A stretch split into its plain runs and its effect groups' runs.
-fn runs(
-    planner: &mut Planner<'_>,
-    view: &ViewStyled,
-    range: Range<usize>,
-    into: ComposeInto,
-    singles: &[Range<usize>],
-) {
-    let seq = &view.seq;
-    let facts = |k: usize| view.batch_facts(seq[k].0, seq[k].1);
-    let mut k = range.start;
-    while k < range.end {
-        let start = k;
-        match facts(k).and_then(|(_, level, e)| e.map(|e| (level, e.clone()))) {
-            None => {
-                while k < range.end && facts(k).is_none_or(|(_, _, e)| e.is_none()) {
-                    k += 1;
-                }
-                plain(planner, start..k, into, singles);
-            }
-            Some((level, effect)) => {
-                // One symbol layer's group: the same level and the same effects, part after part.
-                while k < range.end
-                    && facts(k)
-                        .is_some_and(|(_, l, e)| l == level && e.is_some_and(|e| **e == *effect))
-                {
-                    k += 1;
-                }
-                if (start..k).any(|j| facts(j).is_some_and(|(d, _, _)| d)) {
-                    planner.group(start..k, &effect, into);
-                }
-            }
-        }
-    }
-}
-
-/// A plain stretch into its place: into the picture, its parts in a one-sample stretch (docs/adr/9246) drawn so and
-/// laid over, the rest on the picture's samples; into a composed layer, as it is.
-fn plain(
-    planner: &mut Planner<'_>,
-    range: Range<usize>,
-    into: ComposeInto,
-    singles: &[Range<usize>],
-) {
-    if into != ComposeInto::Picture {
-        planner.batches(range, into);
-        return;
-    }
-    let mut at = range.start;
-    for s in singles {
-        let (a, z) = (s.start.max(range.start), s.end.min(range.end));
-        if a >= z {
-            continue;
-        }
-        if a > at {
-            planner.batches(at..a, into);
-        }
-        planner.single(a..z);
-        at = z;
-    }
-    if at < range.end {
-        planner.batches(at..range.end, into);
-    }
-}
-
 /// The pipelines of the shared WGSL for targets of `format` and `samples` per pixel.
 fn build_pipelines(
     device: &wgpu::Device,
@@ -1188,12 +1021,9 @@ struct View {
     overlay: Option<(wgpu::Buffer, wgpu::BindGroup)>,
     /// Büyüteç's frame uniform (docs/adr/0181 §5), once it is open.
     lens: Option<(wgpu::Buffer, wgpu::BindGroup)>,
-    /// The composing pictures and this frame's composed passes (docs/adr/0226).
-    compose_targets: Option<ComposeTargets>,
-    compose: Option<ComposeFrame>,
-    /// This frame composes only for its one-sample stretches (docs/adr/9246): its picture is the plain one, kept to be
-    /// moved by a pan as a plain frame's is.
-    single_only: bool,
+    /// The one-sample picture and this frame's steps, when it has one-sample stretches (docs/adr/9246).
+    single: Option<SinglePicture>,
+    steps: Option<Vec<Step>>,
     /// The settings ask for the one-sample stretches (`RenderSettings::single_runs`).
     single_runs: bool,
     /// The view is being panned (`FrameInput::moving`), and what its picture shows but for the camera's place: the
@@ -1316,9 +1146,8 @@ impl View {
             overlays: 0,
             overlay: None,
             lens: None,
-            compose_targets: None,
-            compose: None,
-            single_only: false,
+            single: None,
+            steps: None,
             single_runs: true,
             moving: false,
             plain_content: 0,
@@ -1348,7 +1177,7 @@ impl View {
     /// The whole picture pixels this frame moves the kept picture by, while the view is panned: none when it draws
     /// the picture whole (docs/adr/1067 §2).
     fn shift(&self) -> Option<[i32; 2]> {
-        if !(self.keep && self.moving) || self.compose.is_some() {
+        if !(self.keep && self.moving) || self.steps.is_some() {
             return None;
         }
         let content = self.content?;
@@ -1361,7 +1190,7 @@ impl View {
     /// The zoomed picture this frame shows while the wheel zooms (docs/adr/1068): from the source set aside (false), or
     /// from the sharp picture kept, set aside first (true); none when the frame is drawn whole.
     fn zoom_plan(&self) -> Option<(crate::zoomed::Plan, bool)> {
-        if !(self.keep && self.moving) || self.compose.is_some() {
+        if !(self.keep && self.moving) || self.steps.is_some() {
             return None;
         }
         let content = self.zoom_content?;

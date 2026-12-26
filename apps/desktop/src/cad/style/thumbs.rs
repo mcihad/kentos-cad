@@ -17,7 +17,7 @@ use iced::{Element, Rectangle, mouse, wgpu};
 use kentos_native_style::StylePalette;
 use kentos_native_style::library::StyleLibrary;
 use kentos_native_style::preview::{Geometry, preview};
-use kentos_native_style::renderer::ref_id;
+use kentos_native_style::symbol_set::ref_id;
 use kentos_render_wgpu::styled::{StyledLayerPart, StyledScene};
 use kentos_render_wgpu::{Camera, FrameInput, RenderSettings, Rgba8, ScenePart, Vec2, ViewId};
 use serde_json::Value;
@@ -304,7 +304,6 @@ impl shader::Primitive for Frame {
             layers: vec![self.built.part.clone()],
             under: 0,
             order: None,
-            compose: Vec::new(),
         };
         let pending = renderer.prepare_styled(device, queue, self.id, &scene, &*self.images);
         self.built.pending.store(pending, Ordering::Relaxed);

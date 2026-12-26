@@ -616,67 +616,6 @@
         "z": 0.125
       },
       {
-        "kind": "raster",
-        "id": 21,
-        "layerId": "cizim",
-        "attrs": {},
-        "affine": [
-          20.0,
-          0.05,
-          0.0,
-          10.0,
-          0.0,
-          -0.05
-        ],
-        "width": 200,
-        "height": 100,
-        "bands": 1,
-        "sample": "u8",
-        "file": "tarama.tif",
-        "srid": 0,
-        "style": {
-          "render": "gray",
-          "bands": [
-            1
-          ]
-        }
-      },
-      {
-        "kind": "pointcloud",
-        "id": 22,
-        "layerId": "cizim",
-        "attrs": {},
-        "sources": [
-          {
-            "file": "bulut.laz",
-            "format": "laz",
-            "count": 1000,
-            "bounds": [
-              0.0,
-              0.0,
-              0.0,
-              3.0,
-              2.0,
-              1.0
-            ]
-          }
-        ],
-        "bounds": [
-          0.0,
-          0.0,
-          0.0,
-          3.0,
-          2.0,
-          1.0
-        ],
-        "count": 1000,
-        "srid": 0,
-        "style": {
-          "render": "rgb",
-          "size": 2
-        }
-      },
-      {
         "kind": "nurbs",
         "id": 23,
         "layerId": "cizim",
@@ -836,8 +775,6 @@
               18,
               19,
               20,
-              21,
-              22,
               23
             ],
             "entities": {
@@ -1366,67 +1303,6 @@
                 ],
                 "opacity": 0.5,
                 "z": 0.125
-              },
-              "21": {
-                "kind": "raster",
-                "id": 21,
-                "layerId": "cizim",
-                "attrs": {},
-                "affine": [
-                  20.0,
-                  0.05,
-                  0.0,
-                  10.0,
-                  0.0,
-                  -0.05
-                ],
-                "width": 200,
-                "height": 100,
-                "bands": 1,
-                "sample": "u8",
-                "file": "tarama.tif",
-                "srid": 0,
-                "style": {
-                  "render": "gray",
-                  "bands": [
-                    1
-                  ]
-                }
-              },
-              "22": {
-                "kind": "pointcloud",
-                "id": 22,
-                "layerId": "cizim",
-                "attrs": {},
-                "sources": [
-                  {
-                    "file": "bulut.laz",
-                    "format": "laz",
-                    "count": 1000,
-                    "bounds": [
-                      0.0,
-                      0.0,
-                      0.0,
-                      3.0,
-                      2.0,
-                      1.0
-                    ]
-                  }
-                ],
-                "bounds": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  3.0,
-                  2.0,
-                  1.0
-                ],
-                "count": 1000,
-                "srid": 0,
-                "style": {
-                  "render": "rgb",
-                  "size": 2
-                }
               },
               "23": {
                 "kind": "nurbs",
@@ -1579,8 +1455,6 @@
               18,
               19,
               20,
-              21,
-              22,
               23
             ],
             "entities": {
@@ -2110,67 +1984,6 @@
                 "opacity": 0.5,
                 "z": 0.125
               },
-              "21": {
-                "kind": "raster",
-                "id": 21,
-                "layerId": "cizim",
-                "attrs": {},
-                "affine": [
-                  20.0,
-                  0.05,
-                  0.0,
-                  10.0,
-                  0.0,
-                  -0.05
-                ],
-                "width": 200,
-                "height": 100,
-                "bands": 1,
-                "sample": "u8",
-                "file": "tarama.tif",
-                "srid": 0,
-                "style": {
-                  "render": "gray",
-                  "bands": [
-                    1
-                  ]
-                }
-              },
-              "22": {
-                "kind": "pointcloud",
-                "id": 22,
-                "layerId": "cizim",
-                "attrs": {},
-                "sources": [
-                  {
-                    "file": "bulut.laz",
-                    "format": "laz",
-                    "count": 1000,
-                    "bounds": [
-                      0.0,
-                      0.0,
-                      0.0,
-                      3.0,
-                      2.0,
-                      1.0
-                    ]
-                  }
-                ],
-                "bounds": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  3.0,
-                  2.0,
-                  1.0
-                ],
-                "count": 1000,
-                "srid": 0,
-                "style": {
-                  "render": "rgb",
-                  "size": 2
-                }
-              },
               "23": {
                 "kind": "nurbs",
                 "id": 23,
@@ -2314,14 +2127,12 @@
               "to": "m",
               "geometry": "scale",
               "factor": 1000.0,
-              "objects": 22,
+              "objects": 21,
               "blocks": 1,
               "revision": "$current"
             },
             "warnings": [
               {
-                "code": "point_clouds_kept",
-                "message": "Nokta bulutlarının noktaları dosyalarındadır; 1 bulut ölçeklenmedi."
               }
             ]
           },
@@ -2347,8 +2158,6 @@
               18,
               19,
               20,
-              21,
-              22,
               23
             ],
             "entities": {
@@ -2877,67 +2686,6 @@
                 ],
                 "opacity": 0.5,
                 "z": 125.0
-              },
-              "21": {
-                "kind": "raster",
-                "id": 21,
-                "layerId": "cizim",
-                "attrs": {},
-                "affine": [
-                  20000.0,
-                  50.0,
-                  0.0,
-                  10000.0,
-                  0.0,
-                  -50.0
-                ],
-                "width": 200,
-                "height": 100,
-                "bands": 1,
-                "sample": "u8",
-                "file": "tarama.tif",
-                "srid": 0,
-                "style": {
-                  "render": "gray",
-                  "bands": [
-                    1
-                  ]
-                }
-              },
-              "22": {
-                "kind": "pointcloud",
-                "id": 22,
-                "layerId": "cizim",
-                "attrs": {},
-                "sources": [
-                  {
-                    "file": "bulut.laz",
-                    "format": "laz",
-                    "count": 1000,
-                    "bounds": [
-                      0.0,
-                      0.0,
-                      0.0,
-                      3.0,
-                      2.0,
-                      1.0
-                    ]
-                  }
-                ],
-                "bounds": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  3.0,
-                  2.0,
-                  1.0
-                ],
-                "count": 1000,
-                "srid": 0,
-                "style": {
-                  "render": "rgb",
-                  "size": 2
-                }
               },
               "23": {
                 "kind": "nurbs",
@@ -3090,8 +2838,6 @@
               18,
               19,
               20,
-              21,
-              22,
               23
             ],
             "entities": {
@@ -3621,67 +3367,6 @@
                 "opacity": 0.5,
                 "z": 0.125
               },
-              "21": {
-                "kind": "raster",
-                "id": 21,
-                "layerId": "cizim",
-                "attrs": {},
-                "affine": [
-                  20.0,
-                  0.05,
-                  0.0,
-                  10.0,
-                  0.0,
-                  -0.05
-                ],
-                "width": 200,
-                "height": 100,
-                "bands": 1,
-                "sample": "u8",
-                "file": "tarama.tif",
-                "srid": 0,
-                "style": {
-                  "render": "gray",
-                  "bands": [
-                    1
-                  ]
-                }
-              },
-              "22": {
-                "kind": "pointcloud",
-                "id": 22,
-                "layerId": "cizim",
-                "attrs": {},
-                "sources": [
-                  {
-                    "file": "bulut.laz",
-                    "format": "laz",
-                    "count": 1000,
-                    "bounds": [
-                      0.0,
-                      0.0,
-                      0.0,
-                      3.0,
-                      2.0,
-                      1.0
-                    ]
-                  }
-                ],
-                "bounds": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  3.0,
-                  2.0,
-                  1.0
-                ],
-                "count": 1000,
-                "srid": 0,
-                "style": {
-                  "render": "rgb",
-                  "size": 2
-                }
-              },
               "23": {
                 "kind": "nurbs",
                 "id": 23,
@@ -3832,8 +3517,6 @@
               18,
               19,
               20,
-              21,
-              22,
               23
             ],
             "entities": {
@@ -4362,67 +4045,6 @@
                 ],
                 "opacity": 0.5,
                 "z": 125.0
-              },
-              "21": {
-                "kind": "raster",
-                "id": 21,
-                "layerId": "cizim",
-                "attrs": {},
-                "affine": [
-                  20000.0,
-                  50.0,
-                  0.0,
-                  10000.0,
-                  0.0,
-                  -50.0
-                ],
-                "width": 200,
-                "height": 100,
-                "bands": 1,
-                "sample": "u8",
-                "file": "tarama.tif",
-                "srid": 0,
-                "style": {
-                  "render": "gray",
-                  "bands": [
-                    1
-                  ]
-                }
-              },
-              "22": {
-                "kind": "pointcloud",
-                "id": 22,
-                "layerId": "cizim",
-                "attrs": {},
-                "sources": [
-                  {
-                    "file": "bulut.laz",
-                    "format": "laz",
-                    "count": 1000,
-                    "bounds": [
-                      0.0,
-                      0.0,
-                      0.0,
-                      3.0,
-                      2.0,
-                      1.0
-                    ]
-                  }
-                ],
-                "bounds": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  3.0,
-                  2.0,
-                  1.0
-                ],
-                "count": 1000,
-                "srid": 0,
-                "style": {
-                  "render": "rgb",
-                  "size": 2
-                }
               },
               "23": {
                 "kind": "nurbs",
@@ -5162,67 +4784,6 @@
             "z": 0.125
           },
           {
-            "kind": "raster",
-            "id": 21,
-            "layerId": "cizim",
-            "attrs": {},
-            "affine": [
-              20.0,
-              0.05,
-              0.0,
-              10.0,
-              0.0,
-              -0.05
-            ],
-            "width": 200,
-            "height": 100,
-            "bands": 1,
-            "sample": "u8",
-            "file": "tarama.tif",
-            "srid": 0,
-            "style": {
-              "render": "gray",
-              "bands": [
-                1
-              ]
-            }
-          },
-          {
-            "kind": "pointcloud",
-            "id": 22,
-            "layerId": "cizim",
-            "attrs": {},
-            "sources": [
-              {
-                "file": "bulut.laz",
-                "format": "laz",
-                "count": 1000,
-                "bounds": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  3.0,
-                  2.0,
-                  1.0
-                ]
-              }
-            ],
-            "bounds": [
-              0.0,
-              0.0,
-              0.0,
-              3.0,
-              2.0,
-              1.0
-            ],
-            "count": 1000,
-            "srid": 0,
-            "style": {
-              "render": "rgb",
-              "size": 2
-            }
-          },
-          {
             "kind": "nurbs",
             "id": 23,
             "layerId": "cizim",
@@ -5351,14 +4912,12 @@
               "to": "cm",
               "geometry": "scale",
               "factor": 10.0,
-              "objects": 22,
+              "objects": 21,
               "blocks": 1,
               "revision": "$current"
             },
             "warnings": [
               {
-                "code": "point_clouds_kept",
-                "message": "Nokta bulutlarının noktaları dosyalarındadır; 1 bulut ölçeklenmedi."
               }
             ]
           },
@@ -5384,8 +4943,6 @@
               18,
               19,
               20,
-              21,
-              22,
               23
             ],
             "entities": {
@@ -5914,67 +5471,6 @@
                 ],
                 "opacity": 0.5,
                 "z": 1.25
-              },
-              "21": {
-                "kind": "raster",
-                "id": 21,
-                "layerId": "cizim",
-                "attrs": {},
-                "affine": [
-                  200.0,
-                  0.5,
-                  0.0,
-                  100.0,
-                  0.0,
-                  -0.5
-                ],
-                "width": 200,
-                "height": 100,
-                "bands": 1,
-                "sample": "u8",
-                "file": "tarama.tif",
-                "srid": 0,
-                "style": {
-                  "render": "gray",
-                  "bands": [
-                    1
-                  ]
-                }
-              },
-              "22": {
-                "kind": "pointcloud",
-                "id": 22,
-                "layerId": "cizim",
-                "attrs": {},
-                "sources": [
-                  {
-                    "file": "bulut.laz",
-                    "format": "laz",
-                    "count": 1000,
-                    "bounds": [
-                      0.0,
-                      0.0,
-                      0.0,
-                      3.0,
-                      2.0,
-                      1.0
-                    ]
-                  }
-                ],
-                "bounds": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  3.0,
-                  2.0,
-                  1.0
-                ],
-                "count": 1000,
-                "srid": 0,
-                "style": {
-                  "render": "rgb",
-                  "size": 2
-                }
               },
               "23": {
                 "kind": "nurbs",
@@ -6715,67 +6211,6 @@
             "z": 0.125
           },
           {
-            "kind": "raster",
-            "id": 21,
-            "layerId": "cizim",
-            "attrs": {},
-            "affine": [
-              20.0,
-              0.05,
-              0.0,
-              10.0,
-              0.0,
-              -0.05
-            ],
-            "width": 200,
-            "height": 100,
-            "bands": 1,
-            "sample": "u8",
-            "file": "tarama.tif",
-            "srid": 0,
-            "style": {
-              "render": "gray",
-              "bands": [
-                1
-              ]
-            }
-          },
-          {
-            "kind": "pointcloud",
-            "id": 22,
-            "layerId": "cizim",
-            "attrs": {},
-            "sources": [
-              {
-                "file": "bulut.laz",
-                "format": "laz",
-                "count": 1000,
-                "bounds": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  3.0,
-                  2.0,
-                  1.0
-                ]
-              }
-            ],
-            "bounds": [
-              0.0,
-              0.0,
-              0.0,
-              3.0,
-              2.0,
-              1.0
-            ],
-            "count": 1000,
-            "srid": 0,
-            "style": {
-              "render": "rgb",
-              "size": 2
-            }
-          },
-          {
             "kind": "nurbs",
             "id": 23,
             "layerId": "cizim",
@@ -6904,14 +6339,12 @@
               "to": "mm",
               "geometry": "scale",
               "factor": 0.1,
-              "objects": 22,
+              "objects": 21,
               "blocks": 1,
               "revision": "$current"
             },
             "warnings": [
               {
-                "code": "point_clouds_kept",
-                "message": "Nokta bulutlarının noktaları dosyalarındadır; 1 bulut ölçeklenmedi."
               }
             ]
           },
@@ -6937,8 +6370,6 @@
               18,
               19,
               20,
-              21,
-              22,
               23
             ],
             "entities": {
@@ -7467,67 +6898,6 @@
                 ],
                 "opacity": 0.5,
                 "z": 0.0125
-              },
-              "21": {
-                "kind": "raster",
-                "id": 21,
-                "layerId": "cizim",
-                "attrs": {},
-                "affine": [
-                  2.0,
-                  0.005,
-                  0.0,
-                  1.0,
-                  0.0,
-                  -0.005
-                ],
-                "width": 200,
-                "height": 100,
-                "bands": 1,
-                "sample": "u8",
-                "file": "tarama.tif",
-                "srid": 0,
-                "style": {
-                  "render": "gray",
-                  "bands": [
-                    1
-                  ]
-                }
-              },
-              "22": {
-                "kind": "pointcloud",
-                "id": 22,
-                "layerId": "cizim",
-                "attrs": {},
-                "sources": [
-                  {
-                    "file": "bulut.laz",
-                    "format": "laz",
-                    "count": 1000,
-                    "bounds": [
-                      0.0,
-                      0.0,
-                      0.0,
-                      3.0,
-                      2.0,
-                      1.0
-                    ]
-                  }
-                ],
-                "bounds": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  3.0,
-                  2.0,
-                  1.0
-                ],
-                "count": 1000,
-                "srid": 0,
-                "style": {
-                  "render": "rgb",
-                  "size": 2
-                }
               },
               "23": {
                 "kind": "nurbs",
@@ -8268,67 +7638,6 @@
             "z": 0.125
           },
           {
-            "kind": "raster",
-            "id": 21,
-            "layerId": "cizim",
-            "attrs": {},
-            "affine": [
-              20.0,
-              0.05,
-              0.0,
-              10.0,
-              0.0,
-              -0.05
-            ],
-            "width": 200,
-            "height": 100,
-            "bands": 1,
-            "sample": "u8",
-            "file": "tarama.tif",
-            "srid": 0,
-            "style": {
-              "render": "gray",
-              "bands": [
-                1
-              ]
-            }
-          },
-          {
-            "kind": "pointcloud",
-            "id": 22,
-            "layerId": "cizim",
-            "attrs": {},
-            "sources": [
-              {
-                "file": "bulut.laz",
-                "format": "laz",
-                "count": 1000,
-                "bounds": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  3.0,
-                  2.0,
-                  1.0
-                ]
-              }
-            ],
-            "bounds": [
-              0.0,
-              0.0,
-              0.0,
-              3.0,
-              2.0,
-              1.0
-            ],
-            "count": 1000,
-            "srid": 0,
-            "style": {
-              "render": "rgb",
-              "size": 2
-            }
-          },
-          {
             "kind": "nurbs",
             "id": 23,
             "layerId": "cizim",
@@ -8457,14 +7766,12 @@
               "to": "m",
               "geometry": "scale",
               "factor": 100.0,
-              "objects": 22,
+              "objects": 21,
               "blocks": 1,
               "revision": "$current"
             },
             "warnings": [
               {
-                "code": "point_clouds_kept",
-                "message": "Nokta bulutlarının noktaları dosyalarındadır; 1 bulut ölçeklenmedi."
               }
             ]
           },
@@ -8490,8 +7797,6 @@
               18,
               19,
               20,
-              21,
-              22,
               23
             ],
             "entities": {
@@ -9020,67 +8325,6 @@
                 ],
                 "opacity": 0.5,
                 "z": 12.5
-              },
-              "21": {
-                "kind": "raster",
-                "id": 21,
-                "layerId": "cizim",
-                "attrs": {},
-                "affine": [
-                  2000.0,
-                  5.0,
-                  0.0,
-                  1000.0,
-                  0.0,
-                  -5.0
-                ],
-                "width": 200,
-                "height": 100,
-                "bands": 1,
-                "sample": "u8",
-                "file": "tarama.tif",
-                "srid": 0,
-                "style": {
-                  "render": "gray",
-                  "bands": [
-                    1
-                  ]
-                }
-              },
-              "22": {
-                "kind": "pointcloud",
-                "id": 22,
-                "layerId": "cizim",
-                "attrs": {},
-                "sources": [
-                  {
-                    "file": "bulut.laz",
-                    "format": "laz",
-                    "count": 1000,
-                    "bounds": [
-                      0.0,
-                      0.0,
-                      0.0,
-                      3.0,
-                      2.0,
-                      1.0
-                    ]
-                  }
-                ],
-                "bounds": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  3.0,
-                  2.0,
-                  1.0
-                ],
-                "count": 1000,
-                "srid": 0,
-                "style": {
-                  "render": "rgb",
-                  "size": 2
-                }
               },
               "23": {
                 "kind": "nurbs",
@@ -9820,67 +9064,6 @@
             "z": 0.125
           },
           {
-            "kind": "raster",
-            "id": 21,
-            "layerId": "cizim",
-            "attrs": {},
-            "affine": [
-              20.0,
-              0.05,
-              0.0,
-              10.0,
-              0.0,
-              -0.05
-            ],
-            "width": 200,
-            "height": 100,
-            "bands": 1,
-            "sample": "u8",
-            "file": "tarama.tif",
-            "srid": 0,
-            "style": {
-              "render": "gray",
-              "bands": [
-                1
-              ]
-            }
-          },
-          {
-            "kind": "pointcloud",
-            "id": 22,
-            "layerId": "cizim",
-            "attrs": {},
-            "sources": [
-              {
-                "file": "bulut.laz",
-                "format": "laz",
-                "count": 1000,
-                "bounds": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  3.0,
-                  2.0,
-                  1.0
-                ]
-              }
-            ],
-            "bounds": [
-              0.0,
-              0.0,
-              0.0,
-              3.0,
-              2.0,
-              1.0
-            ],
-            "count": 1000,
-            "srid": 0,
-            "style": {
-              "render": "rgb",
-              "size": 2
-            }
-          },
-          {
             "kind": "nurbs",
             "id": 23,
             "layerId": "cizim",
@@ -10009,14 +9192,12 @@
               "to": "cm",
               "geometry": "scale",
               "factor": 0.01,
-              "objects": 22,
+              "objects": 21,
               "blocks": 1,
               "revision": "$current"
             },
             "warnings": [
               {
-                "code": "point_clouds_kept",
-                "message": "Nokta bulutlarının noktaları dosyalarındadır; 1 bulut ölçeklenmedi."
               }
             ]
           },
@@ -10042,8 +9223,6 @@
               18,
               19,
               20,
-              21,
-              22,
               23
             ],
             "entities": {
@@ -10572,67 +9751,6 @@
                 ],
                 "opacity": 0.5,
                 "z": 0.00125
-              },
-              "21": {
-                "kind": "raster",
-                "id": 21,
-                "layerId": "cizim",
-                "attrs": {},
-                "affine": [
-                  0.2,
-                  0.0005,
-                  0.0,
-                  0.1,
-                  0.0,
-                  -0.0005
-                ],
-                "width": 200,
-                "height": 100,
-                "bands": 1,
-                "sample": "u8",
-                "file": "tarama.tif",
-                "srid": 0,
-                "style": {
-                  "render": "gray",
-                  "bands": [
-                    1
-                  ]
-                }
-              },
-              "22": {
-                "kind": "pointcloud",
-                "id": 22,
-                "layerId": "cizim",
-                "attrs": {},
-                "sources": [
-                  {
-                    "file": "bulut.laz",
-                    "format": "laz",
-                    "count": 1000,
-                    "bounds": [
-                      0.0,
-                      0.0,
-                      0.0,
-                      3.0,
-                      2.0,
-                      1.0
-                    ]
-                  }
-                ],
-                "bounds": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  3.0,
-                  2.0,
-                  1.0
-                ],
-                "count": 1000,
-                "srid": 0,
-                "style": {
-                  "render": "rgb",
-                  "size": 2
-                }
               },
               "23": {
                 "kind": "nurbs",
@@ -11372,67 +10490,6 @@
             "z": 0.125
           },
           {
-            "kind": "raster",
-            "id": 21,
-            "layerId": "cizim",
-            "attrs": {},
-            "affine": [
-              20.0,
-              0.05,
-              0.0,
-              10.0,
-              0.0,
-              -0.05
-            ],
-            "width": 200,
-            "height": 100,
-            "bands": 1,
-            "sample": "u8",
-            "file": "tarama.tif",
-            "srid": 0,
-            "style": {
-              "render": "gray",
-              "bands": [
-                1
-              ]
-            }
-          },
-          {
-            "kind": "pointcloud",
-            "id": 22,
-            "layerId": "cizim",
-            "attrs": {},
-            "sources": [
-              {
-                "file": "bulut.laz",
-                "format": "laz",
-                "count": 1000,
-                "bounds": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  3.0,
-                  2.0,
-                  1.0
-                ]
-              }
-            ],
-            "bounds": [
-              0.0,
-              0.0,
-              0.0,
-              3.0,
-              2.0,
-              1.0
-            ],
-            "count": 1000,
-            "srid": 0,
-            "style": {
-              "render": "rgb",
-              "size": 2
-            }
-          },
-          {
             "kind": "nurbs",
             "id": 23,
             "layerId": "cizim",
@@ -11561,14 +10618,12 @@
               "to": "mm",
               "geometry": "scale",
               "factor": 0.001,
-              "objects": 22,
+              "objects": 21,
               "blocks": 1,
               "revision": "$current"
             },
             "warnings": [
               {
-                "code": "point_clouds_kept",
-                "message": "Nokta bulutlarının noktaları dosyalarındadır; 1 bulut ölçeklenmedi."
               }
             ]
           },
@@ -11594,8 +10649,6 @@
               18,
               19,
               20,
-              21,
-              22,
               23
             ],
             "entities": {
@@ -12124,67 +11177,6 @@
                 ],
                 "opacity": 0.5,
                 "z": 0.000125
-              },
-              "21": {
-                "kind": "raster",
-                "id": 21,
-                "layerId": "cizim",
-                "attrs": {},
-                "affine": [
-                  0.02,
-                  5e-05,
-                  0.0,
-                  0.01,
-                  0.0,
-                  -5e-05
-                ],
-                "width": 200,
-                "height": 100,
-                "bands": 1,
-                "sample": "u8",
-                "file": "tarama.tif",
-                "srid": 0,
-                "style": {
-                  "render": "gray",
-                  "bands": [
-                    1
-                  ]
-                }
-              },
-              "22": {
-                "kind": "pointcloud",
-                "id": 22,
-                "layerId": "cizim",
-                "attrs": {},
-                "sources": [
-                  {
-                    "file": "bulut.laz",
-                    "format": "laz",
-                    "count": 1000,
-                    "bounds": [
-                      0.0,
-                      0.0,
-                      0.0,
-                      3.0,
-                      2.0,
-                      1.0
-                    ]
-                  }
-                ],
-                "bounds": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  3.0,
-                  2.0,
-                  1.0
-                ],
-                "count": 1000,
-                "srid": 0,
-                "style": {
-                  "render": "rgb",
-                  "size": 2
-                }
               },
               "23": {
                 "kind": "nurbs",
@@ -12925,67 +11917,6 @@
             "z": 0.125
           },
           {
-            "kind": "raster",
-            "id": 21,
-            "layerId": "cizim",
-            "attrs": {},
-            "affine": [
-              20.0,
-              0.05,
-              0.0,
-              10.0,
-              0.0,
-              -0.05
-            ],
-            "width": 200,
-            "height": 100,
-            "bands": 1,
-            "sample": "u8",
-            "file": "tarama.tif",
-            "srid": 0,
-            "style": {
-              "render": "gray",
-              "bands": [
-                1
-              ]
-            }
-          },
-          {
-            "kind": "pointcloud",
-            "id": 22,
-            "layerId": "cizim",
-            "attrs": {},
-            "sources": [
-              {
-                "file": "bulut.laz",
-                "format": "laz",
-                "count": 1000,
-                "bounds": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  3.0,
-                  2.0,
-                  1.0
-                ]
-              }
-            ],
-            "bounds": [
-              0.0,
-              0.0,
-              0.0,
-              3.0,
-              2.0,
-              1.0
-            ],
-            "count": 1000,
-            "srid": 0,
-            "style": {
-              "render": "rgb",
-              "size": 2
-            }
-          },
-          {
             "kind": "nurbs",
             "id": 23,
             "layerId": "cizim",
@@ -13114,14 +12045,12 @@
               "to": "in",
               "geometry": "scale",
               "factor": 25.4,
-              "objects": 22,
+              "objects": 21,
               "blocks": 1,
               "revision": "$current"
             },
             "warnings": [
               {
-                "code": "point_clouds_kept",
-                "message": "Nokta bulutlarının noktaları dosyalarındadır; 1 bulut ölçeklenmedi."
               }
             ]
           },
@@ -13147,8 +12076,6 @@
               18,
               19,
               20,
-              21,
-              22,
               23
             ],
             "entities": {
@@ -13677,67 +12604,6 @@
                 ],
                 "opacity": 0.5,
                 "z": 3.175
-              },
-              "21": {
-                "kind": "raster",
-                "id": 21,
-                "layerId": "cizim",
-                "attrs": {},
-                "affine": [
-                  508.0,
-                  1.27,
-                  0.0,
-                  254.0,
-                  0.0,
-                  -1.27
-                ],
-                "width": 200,
-                "height": 100,
-                "bands": 1,
-                "sample": "u8",
-                "file": "tarama.tif",
-                "srid": 0,
-                "style": {
-                  "render": "gray",
-                  "bands": [
-                    1
-                  ]
-                }
-              },
-              "22": {
-                "kind": "pointcloud",
-                "id": 22,
-                "layerId": "cizim",
-                "attrs": {},
-                "sources": [
-                  {
-                    "file": "bulut.laz",
-                    "format": "laz",
-                    "count": 1000,
-                    "bounds": [
-                      0.0,
-                      0.0,
-                      0.0,
-                      3.0,
-                      2.0,
-                      1.0
-                    ]
-                  }
-                ],
-                "bounds": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  3.0,
-                  2.0,
-                  1.0
-                ],
-                "count": 1000,
-                "srid": 0,
-                "style": {
-                  "render": "rgb",
-                  "size": 2
-                }
               },
               "23": {
                 "kind": "nurbs",
@@ -14478,67 +13344,6 @@
             "z": 0.125
           },
           {
-            "kind": "raster",
-            "id": 21,
-            "layerId": "cizim",
-            "attrs": {},
-            "affine": [
-              20.0,
-              0.05,
-              0.0,
-              10.0,
-              0.0,
-              -0.05
-            ],
-            "width": 200,
-            "height": 100,
-            "bands": 1,
-            "sample": "u8",
-            "file": "tarama.tif",
-            "srid": 0,
-            "style": {
-              "render": "gray",
-              "bands": [
-                1
-              ]
-            }
-          },
-          {
-            "kind": "pointcloud",
-            "id": 22,
-            "layerId": "cizim",
-            "attrs": {},
-            "sources": [
-              {
-                "file": "bulut.laz",
-                "format": "laz",
-                "count": 1000,
-                "bounds": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  3.0,
-                  2.0,
-                  1.0
-                ]
-              }
-            ],
-            "bounds": [
-              0.0,
-              0.0,
-              0.0,
-              3.0,
-              2.0,
-              1.0
-            ],
-            "count": 1000,
-            "srid": 0,
-            "style": {
-              "render": "rgb",
-              "size": 2
-            }
-          },
-          {
             "kind": "nurbs",
             "id": 23,
             "layerId": "cizim",
@@ -14667,14 +13472,12 @@
               "to": "ft",
               "geometry": "scale",
               "factor": 12.0,
-              "objects": 22,
+              "objects": 21,
               "blocks": 1,
               "revision": "$current"
             },
             "warnings": [
               {
-                "code": "point_clouds_kept",
-                "message": "Nokta bulutlarının noktaları dosyalarındadır; 1 bulut ölçeklenmedi."
               }
             ]
           },
@@ -14700,8 +13503,6 @@
               18,
               19,
               20,
-              21,
-              22,
               23
             ],
             "entities": {
@@ -15230,67 +14031,6 @@
                 ],
                 "opacity": 0.5,
                 "z": 1.5
-              },
-              "21": {
-                "kind": "raster",
-                "id": 21,
-                "layerId": "cizim",
-                "attrs": {},
-                "affine": [
-                  240.0,
-                  0.6000000000000001,
-                  0.0,
-                  120.0,
-                  0.0,
-                  -0.6000000000000001
-                ],
-                "width": 200,
-                "height": 100,
-                "bands": 1,
-                "sample": "u8",
-                "file": "tarama.tif",
-                "srid": 0,
-                "style": {
-                  "render": "gray",
-                  "bands": [
-                    1
-                  ]
-                }
-              },
-              "22": {
-                "kind": "pointcloud",
-                "id": 22,
-                "layerId": "cizim",
-                "attrs": {},
-                "sources": [
-                  {
-                    "file": "bulut.laz",
-                    "format": "laz",
-                    "count": 1000,
-                    "bounds": [
-                      0.0,
-                      0.0,
-                      0.0,
-                      3.0,
-                      2.0,
-                      1.0
-                    ]
-                  }
-                ],
-                "bounds": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  3.0,
-                  2.0,
-                  1.0
-                ],
-                "count": 1000,
-                "srid": 0,
-                "style": {
-                  "render": "rgb",
-                  "size": 2
-                }
               },
               "23": {
                 "kind": "nurbs",
@@ -16031,67 +14771,6 @@
             "z": 0.125
           },
           {
-            "kind": "raster",
-            "id": 21,
-            "layerId": "cizim",
-            "attrs": {},
-            "affine": [
-              20.0,
-              0.05,
-              0.0,
-              10.0,
-              0.0,
-              -0.05
-            ],
-            "width": 200,
-            "height": 100,
-            "bands": 1,
-            "sample": "u8",
-            "file": "tarama.tif",
-            "srid": 0,
-            "style": {
-              "render": "gray",
-              "bands": [
-                1
-              ]
-            }
-          },
-          {
-            "kind": "pointcloud",
-            "id": 22,
-            "layerId": "cizim",
-            "attrs": {},
-            "sources": [
-              {
-                "file": "bulut.laz",
-                "format": "laz",
-                "count": 1000,
-                "bounds": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  3.0,
-                  2.0,
-                  1.0
-                ]
-              }
-            ],
-            "bounds": [
-              0.0,
-              0.0,
-              0.0,
-              3.0,
-              2.0,
-              1.0
-            ],
-            "count": 1000,
-            "srid": 0,
-            "style": {
-              "render": "rgb",
-              "size": 2
-            }
-          },
-          {
             "kind": "nurbs",
             "id": 23,
             "layerId": "cizim",
@@ -16220,14 +14899,12 @@
               "to": "m",
               "geometry": "scale",
               "factor": 3.2808398950131235,
-              "objects": 22,
+              "objects": 21,
               "blocks": 1,
               "revision": "$current"
             },
             "warnings": [
               {
-                "code": "point_clouds_kept",
-                "message": "Nokta bulutlarının noktaları dosyalarındadır; 1 bulut ölçeklenmedi."
               }
             ]
           },
@@ -16253,8 +14930,6 @@
               18,
               19,
               20,
-              21,
-              22,
               23
             ],
             "entities": {
@@ -16783,67 +15458,6 @@
                 ],
                 "opacity": 0.5,
                 "z": 0.41010498687664043
-              },
-              "21": {
-                "kind": "raster",
-                "id": 21,
-                "layerId": "cizim",
-                "attrs": {},
-                "affine": [
-                  65.61679790026247,
-                  0.16404199475065617,
-                  0.0,
-                  32.808398950131235,
-                  0.0,
-                  -0.16404199475065617
-                ],
-                "width": 200,
-                "height": 100,
-                "bands": 1,
-                "sample": "u8",
-                "file": "tarama.tif",
-                "srid": 0,
-                "style": {
-                  "render": "gray",
-                  "bands": [
-                    1
-                  ]
-                }
-              },
-              "22": {
-                "kind": "pointcloud",
-                "id": 22,
-                "layerId": "cizim",
-                "attrs": {},
-                "sources": [
-                  {
-                    "file": "bulut.laz",
-                    "format": "laz",
-                    "count": 1000,
-                    "bounds": [
-                      0.0,
-                      0.0,
-                      0.0,
-                      3.0,
-                      2.0,
-                      1.0
-                    ]
-                  }
-                ],
-                "bounds": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  3.0,
-                  2.0,
-                  1.0
-                ],
-                "count": 1000,
-                "srid": 0,
-                "style": {
-                  "render": "rgb",
-                  "size": 2
-                }
               },
               "23": {
                 "kind": "nurbs",
@@ -17584,67 +16198,6 @@
             "z": 0.125
           },
           {
-            "kind": "raster",
-            "id": 21,
-            "layerId": "cizim",
-            "attrs": {},
-            "affine": [
-              20.0,
-              0.05,
-              0.0,
-              10.0,
-              0.0,
-              -0.05
-            ],
-            "width": 200,
-            "height": 100,
-            "bands": 1,
-            "sample": "u8",
-            "file": "tarama.tif",
-            "srid": 0,
-            "style": {
-              "render": "gray",
-              "bands": [
-                1
-              ]
-            }
-          },
-          {
-            "kind": "pointcloud",
-            "id": 22,
-            "layerId": "cizim",
-            "attrs": {},
-            "sources": [
-              {
-                "file": "bulut.laz",
-                "format": "laz",
-                "count": 1000,
-                "bounds": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  3.0,
-                  2.0,
-                  1.0
-                ]
-              }
-            ],
-            "bounds": [
-              0.0,
-              0.0,
-              0.0,
-              3.0,
-              2.0,
-              1.0
-            ],
-            "count": 1000,
-            "srid": 0,
-            "style": {
-              "render": "rgb",
-              "size": 2
-            }
-          },
-          {
             "kind": "nurbs",
             "id": 23,
             "layerId": "cizim",
@@ -17801,8 +16354,6 @@
               18,
               19,
               20,
-              21,
-              22,
               23
             ],
             "entities": {
@@ -18331,67 +16882,6 @@
                 ],
                 "opacity": 0.5,
                 "z": 0.125
-              },
-              "21": {
-                "kind": "raster",
-                "id": 21,
-                "layerId": "cizim",
-                "attrs": {},
-                "affine": [
-                  20.0,
-                  0.05,
-                  0.0,
-                  10.0,
-                  0.0,
-                  -0.05
-                ],
-                "width": 200,
-                "height": 100,
-                "bands": 1,
-                "sample": "u8",
-                "file": "tarama.tif",
-                "srid": 0,
-                "style": {
-                  "render": "gray",
-                  "bands": [
-                    1
-                  ]
-                }
-              },
-              "22": {
-                "kind": "pointcloud",
-                "id": 22,
-                "layerId": "cizim",
-                "attrs": {},
-                "sources": [
-                  {
-                    "file": "bulut.laz",
-                    "format": "laz",
-                    "count": 1000,
-                    "bounds": [
-                      0.0,
-                      0.0,
-                      0.0,
-                      3.0,
-                      2.0,
-                      1.0
-                    ]
-                  }
-                ],
-                "bounds": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  3.0,
-                  2.0,
-                  1.0
-                ],
-                "count": 1000,
-                "srid": 0,
-                "style": {
-                  "render": "rgb",
-                  "size": 2
-                }
               },
               "23": {
                 "kind": "nurbs",
@@ -19131,67 +17621,6 @@
             "z": 0.125
           },
           {
-            "kind": "raster",
-            "id": 21,
-            "layerId": "cizim",
-            "attrs": {},
-            "affine": [
-              20.0,
-              0.05,
-              0.0,
-              10.0,
-              0.0,
-              -0.05
-            ],
-            "width": 200,
-            "height": 100,
-            "bands": 1,
-            "sample": "u8",
-            "file": "tarama.tif",
-            "srid": 0,
-            "style": {
-              "render": "gray",
-              "bands": [
-                1
-              ]
-            }
-          },
-          {
-            "kind": "pointcloud",
-            "id": 22,
-            "layerId": "cizim",
-            "attrs": {},
-            "sources": [
-              {
-                "file": "bulut.laz",
-                "format": "laz",
-                "count": 1000,
-                "bounds": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  3.0,
-                  2.0,
-                  1.0
-                ]
-              }
-            ],
-            "bounds": [
-              0.0,
-              0.0,
-              0.0,
-              3.0,
-              2.0,
-              1.0
-            ],
-            "count": 1000,
-            "srid": 0,
-            "style": {
-              "render": "rgb",
-              "size": 2
-            }
-          },
-          {
             "kind": "nurbs",
             "id": 23,
             "layerId": "cizim",
@@ -19348,8 +17777,6 @@
               18,
               19,
               20,
-              21,
-              22,
               23
             ],
             "entities": {
@@ -19878,67 +18305,6 @@
                 ],
                 "opacity": 0.5,
                 "z": 0.125
-              },
-              "21": {
-                "kind": "raster",
-                "id": 21,
-                "layerId": "cizim",
-                "attrs": {},
-                "affine": [
-                  20.0,
-                  0.05,
-                  0.0,
-                  10.0,
-                  0.0,
-                  -0.05
-                ],
-                "width": 200,
-                "height": 100,
-                "bands": 1,
-                "sample": "u8",
-                "file": "tarama.tif",
-                "srid": 0,
-                "style": {
-                  "render": "gray",
-                  "bands": [
-                    1
-                  ]
-                }
-              },
-              "22": {
-                "kind": "pointcloud",
-                "id": 22,
-                "layerId": "cizim",
-                "attrs": {},
-                "sources": [
-                  {
-                    "file": "bulut.laz",
-                    "format": "laz",
-                    "count": 1000,
-                    "bounds": [
-                      0.0,
-                      0.0,
-                      0.0,
-                      3.0,
-                      2.0,
-                      1.0
-                    ]
-                  }
-                ],
-                "bounds": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  3.0,
-                  2.0,
-                  1.0
-                ],
-                "count": 1000,
-                "srid": 0,
-                "style": {
-                  "render": "rgb",
-                  "size": 2
-                }
               },
               "23": {
                 "kind": "nurbs",
@@ -20545,7 +18911,7 @@
       ]
     },
     {
-      "name": "Bulutsuz, toleranssız çizim: uyarı yok",
+      "name": "Toleranssız çizim: uyarı yok",
       "setup": {
         "format": "kentos.document",
         "version": 1,
@@ -21157,32 +19523,6 @@
             "z": 0.125
           },
           {
-            "kind": "raster",
-            "id": 21,
-            "layerId": "cizim",
-            "attrs": {},
-            "affine": [
-              20.0,
-              0.05,
-              0.0,
-              10.0,
-              0.0,
-              -0.05
-            ],
-            "width": 200,
-            "height": 100,
-            "bands": 1,
-            "sample": "u8",
-            "file": "tarama.tif",
-            "srid": 0,
-            "style": {
-              "render": "gray",
-              "bands": [
-                1
-              ]
-            }
-          },
-          {
             "kind": "nurbs",
             "id": 23,
             "layerId": "cizim",
@@ -21311,7 +19651,7 @@
               "to": "cm",
               "geometry": "scale",
               "factor": 10.0,
-              "objects": 22,
+              "objects": 21,
               "blocks": 1,
               "revision": "$current"
             },
@@ -21845,32 +20185,6 @@
                 "opacity": 0.5,
                 "z": 1.25
               },
-              "21": {
-                "kind": "raster",
-                "id": 21,
-                "layerId": "cizim",
-                "attrs": {},
-                "affine": [
-                  200.0,
-                  0.5,
-                  0.0,
-                  100.0,
-                  0.0,
-                  -0.5
-                ],
-                "width": 200,
-                "height": 100,
-                "bands": 1,
-                "sample": "u8",
-                "file": "tarama.tif",
-                "srid": 0,
-                "style": {
-                  "render": "gray",
-                  "bands": [
-                    1
-                  ]
-                }
-              },
               "23": {
                 "kind": "nurbs",
                 "id": 23,
@@ -21950,14 +20264,12 @@
               "to": "m",
               "geometry": "scale",
               "factor": 1000.0,
-              "objects": 22,
+              "objects": 21,
               "blocks": 1,
               "revision": "$current"
             },
             "warnings": [
               {
-                "code": "point_clouds_kept",
-                "message": "Nokta bulutlarının noktaları dosyalarındadır; 1 bulut ölçeklenmedi."
               }
             ]
           },
@@ -21983,8 +20295,6 @@
               18,
               19,
               20,
-              21,
-              22,
               23
             ],
             "entities": {
@@ -22513,67 +20823,6 @@
                 ],
                 "opacity": 0.5,
                 "z": 0.125
-              },
-              "21": {
-                "kind": "raster",
-                "id": 21,
-                "layerId": "cizim",
-                "attrs": {},
-                "affine": [
-                  20.0,
-                  0.05,
-                  0.0,
-                  10.0,
-                  0.0,
-                  -0.05
-                ],
-                "width": 200,
-                "height": 100,
-                "bands": 1,
-                "sample": "u8",
-                "file": "tarama.tif",
-                "srid": 0,
-                "style": {
-                  "render": "gray",
-                  "bands": [
-                    1
-                  ]
-                }
-              },
-              "22": {
-                "kind": "pointcloud",
-                "id": 22,
-                "layerId": "cizim",
-                "attrs": {},
-                "sources": [
-                  {
-                    "file": "bulut.laz",
-                    "format": "laz",
-                    "count": 1000,
-                    "bounds": [
-                      0.0,
-                      0.0,
-                      0.0,
-                      3.0,
-                      2.0,
-                      1.0
-                    ]
-                  }
-                ],
-                "bounds": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  3.0,
-                  2.0,
-                  1.0
-                ],
-                "count": 1000,
-                "srid": 0,
-                "style": {
-                  "render": "rgb",
-                  "size": 2
-                }
               },
               "23": {
                 "kind": "nurbs",
@@ -23373,67 +21622,6 @@
             "z": 0.125
           },
           {
-            "kind": "raster",
-            "id": 21,
-            "layerId": "cizim",
-            "attrs": {},
-            "affine": [
-              20.0,
-              0.05,
-              0.0,
-              10.0,
-              0.0,
-              -0.05
-            ],
-            "width": 200,
-            "height": 100,
-            "bands": 1,
-            "sample": "u8",
-            "file": "tarama.tif",
-            "srid": 0,
-            "style": {
-              "render": "gray",
-              "bands": [
-                1
-              ]
-            }
-          },
-          {
-            "kind": "pointcloud",
-            "id": 22,
-            "layerId": "cizim",
-            "attrs": {},
-            "sources": [
-              {
-                "file": "bulut.laz",
-                "format": "laz",
-                "count": 1000,
-                "bounds": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  3.0,
-                  2.0,
-                  1.0
-                ]
-              }
-            ],
-            "bounds": [
-              0.0,
-              0.0,
-              0.0,
-              3.0,
-              2.0,
-              1.0
-            ],
-            "count": 1000,
-            "srid": 0,
-            "style": {
-              "render": "rgb",
-              "size": 2
-            }
-          },
-          {
             "kind": "nurbs",
             "id": 23,
             "layerId": "cizim",
@@ -23622,8 +21810,6 @@
               18,
               19,
               20,
-              21,
-              22,
               23
             ],
             "canUndo": false,
@@ -24243,67 +22429,6 @@
             "z": 0.125
           },
           {
-            "kind": "raster",
-            "id": 21,
-            "layerId": "cizim",
-            "attrs": {},
-            "affine": [
-              20.0,
-              0.05,
-              0.0,
-              10.0,
-              0.0,
-              -0.05
-            ],
-            "width": 200,
-            "height": 100,
-            "bands": 1,
-            "sample": "u8",
-            "file": "tarama.tif",
-            "srid": 0,
-            "style": {
-              "render": "gray",
-              "bands": [
-                1
-              ]
-            }
-          },
-          {
-            "kind": "pointcloud",
-            "id": 22,
-            "layerId": "cizim",
-            "attrs": {},
-            "sources": [
-              {
-                "file": "bulut.laz",
-                "format": "laz",
-                "count": 1000,
-                "bounds": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  3.0,
-                  2.0,
-                  1.0
-                ]
-              }
-            ],
-            "bounds": [
-              0.0,
-              0.0,
-              0.0,
-              3.0,
-              2.0,
-              1.0
-            ],
-            "count": 1000,
-            "srid": 0,
-            "style": {
-              "render": "rgb",
-              "size": 2
-            }
-          },
-          {
             "kind": "nurbs",
             "id": 23,
             "layerId": "cizim",
@@ -24458,8 +22583,6 @@
               18,
               19,
               20,
-              21,
-              22,
               23
             ],
             "canUndo": false,
@@ -24509,8 +22632,6 @@
               18,
               19,
               20,
-              21,
-              22,
               23
             ],
             "canUndo": false,
@@ -24560,8 +22681,6 @@
               18,
               19,
               20,
-              21,
-              22,
               23
             ],
             "canUndo": false,
@@ -25180,67 +23299,6 @@
             "z": 0.125
           },
           {
-            "kind": "raster",
-            "id": 21,
-            "layerId": "cizim",
-            "attrs": {},
-            "affine": [
-              20.0,
-              0.05,
-              0.0,
-              10.0,
-              0.0,
-              -0.05
-            ],
-            "width": 200,
-            "height": 100,
-            "bands": 1,
-            "sample": "u8",
-            "file": "tarama.tif",
-            "srid": 0,
-            "style": {
-              "render": "gray",
-              "bands": [
-                1
-              ]
-            }
-          },
-          {
-            "kind": "pointcloud",
-            "id": 22,
-            "layerId": "cizim",
-            "attrs": {},
-            "sources": [
-              {
-                "file": "bulut.laz",
-                "format": "laz",
-                "count": 1000,
-                "bounds": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  3.0,
-                  2.0,
-                  1.0
-                ]
-              }
-            ],
-            "bounds": [
-              0.0,
-              0.0,
-              0.0,
-              3.0,
-              2.0,
-              1.0
-            ],
-            "count": 1000,
-            "srid": 0,
-            "style": {
-              "render": "rgb",
-              "size": 2
-            }
-          },
-          {
             "kind": "nurbs",
             "id": 23,
             "layerId": "cizim",
@@ -25395,8 +23453,6 @@
               18,
               19,
               20,
-              21,
-              22,
               23
             ],
             "canUndo": false,
@@ -26015,67 +24071,6 @@
             "z": 0.125
           },
           {
-            "kind": "raster",
-            "id": 21,
-            "layerId": "cizim",
-            "attrs": {},
-            "affine": [
-              20.0,
-              0.05,
-              0.0,
-              10.0,
-              0.0,
-              -0.05
-            ],
-            "width": 200,
-            "height": 100,
-            "bands": 1,
-            "sample": "u8",
-            "file": "tarama.tif",
-            "srid": 0,
-            "style": {
-              "render": "gray",
-              "bands": [
-                1
-              ]
-            }
-          },
-          {
-            "kind": "pointcloud",
-            "id": 22,
-            "layerId": "cizim",
-            "attrs": {},
-            "sources": [
-              {
-                "file": "bulut.laz",
-                "format": "laz",
-                "count": 1000,
-                "bounds": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  3.0,
-                  2.0,
-                  1.0
-                ]
-              }
-            ],
-            "bounds": [
-              0.0,
-              0.0,
-              0.0,
-              3.0,
-              2.0,
-              1.0
-            ],
-            "count": 1000,
-            "srid": 0,
-            "style": {
-              "render": "rgb",
-              "size": 2
-            }
-          },
-          {
             "kind": "nurbs",
             "id": 23,
             "layerId": "cizim",
@@ -26231,8 +24226,6 @@
               18,
               19,
               20,
-              21,
-              22,
               23
             ],
             "canUndo": false,
@@ -26283,8 +24276,6 @@
               18,
               19,
               20,
-              21,
-              22,
               23
             ],
             "canUndo": false,

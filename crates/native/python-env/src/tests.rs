@@ -968,7 +968,6 @@ fn recommended_packages_are_found_in_turkish() {
     );
     assert!(found("sayısal").contains(&"numpy".to_owned()));
     assert!(found("excel").contains(&"openpyxl".to_owned()));
-    assert!(found("nokta bulutu").contains(&"laspy".to_owned()));
     assert!(found("İSTATİSTİK").contains(&"scipy".to_owned()));
     assert!(found("bulunmayan bir şey").is_empty());
     assert_eq!(

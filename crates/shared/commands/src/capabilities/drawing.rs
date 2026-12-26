@@ -328,7 +328,6 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "invalid_align",
                 "invalid_transform",
                 "too_few_objects",
-                "pointcloud_fixed",
                 "slots_exhausted",
                 "layer_not_found",
                 "not_a_layer",
@@ -343,15 +342,7 @@ pub(super) const ENTRIES: &[Entry] = &[
             "room_sources_not_copied",
             "z_not_moved",
         ],
-        targets: || {
-            vec![target(
-                None,
-                &["*"],
-                &["pointcloud"],
-                Some("pointcloud_fixed"),
-                Some("Nokta bulutunun yeri dosyalarınındır."),
-            )]
-        },
+        targets: none,
     },
     Entry {
         id: "cad.entities.edit",
@@ -387,8 +378,6 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "not_a_table",
                 "invalid_image",
                 "unknown_asset",
-                "invalid_raster",
-                "invalid_pointcloud",
                 "invalid_scale",
                 "unknown_block",
                 "invalid_line_weight",
@@ -412,7 +401,6 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "invalid_spacing",
                 "invalid_fill",
                 "invalid_path",
-                "pointcloud_fixed",
                 "slots_exhausted",
                 "block_refused",
             ],
@@ -424,22 +412,13 @@ pub(super) const ENTRIES: &[Entry] = &[
             "room_sources_not_copied",
         ],
         targets: || {
-            vec![
-                target(
-                    None,
-                    &["*"],
-                    &["pointcloud"],
-                    Some("pointcloud_fixed"),
-                    None,
-                ),
-                target(
-                    Some("path"),
-                    &["line", "arc", "circle", "polyline"],
-                    &[],
-                    Some("invalid_path"),
-                    Some("Yolun kendisi; dizilen nesneler bütün türlerden."),
-                ),
-            ]
+            vec![target(
+                Some("path"),
+                &["line", "arc", "circle", "polyline"],
+                &[],
+                Some("invalid_path"),
+                Some("Yolun kendisi; dizilen nesneler bütün türlerden."),
+            )]
         },
     },
     Entry {
@@ -849,8 +828,6 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "invalid_table",
                 "invalid_image",
                 "unknown_asset",
-                "invalid_raster",
-                "invalid_pointcloud",
                 "invalid_scale",
                 "unknown_block",
                 "invalid_link",
@@ -907,8 +884,6 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "block_too_large",
                 "table_in_block",
                 "image_in_block",
-                "raster_in_block",
-                "pointcloud_in_block",
                 "block_refused",
                 "slots_exhausted",
             ],
@@ -919,11 +894,9 @@ pub(super) const ENTRIES: &[Entry] = &[
             vec![target(
                 None,
                 &["*"],
-                &["table", "image", "raster", "pointcloud"],
+                &["table", "image"],
                 None,
-                Some(
-                    "Tablo, resim, raster ve nokta bulutu blok tanımına girmez (table_in_block, image_in_block, raster_in_block, pointcloud_in_block).",
-                ),
+                Some("Tablo ve resim blok tanımına girmez (table_in_block, image_in_block)."),
             )]
         },
     },
@@ -949,7 +922,6 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "invalid_height",
                 "table_in_block",
                 "image_in_block",
-                "raster_in_block",
                 "block_refused",
                 "no_library",
                 "invalid_library",

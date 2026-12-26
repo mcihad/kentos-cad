@@ -8,7 +8,6 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
     let (mut id, mut name, mut kind, mut style) = (None, None, None, None);
     let (mut locked, mut visible, mut children, mut expanded) = (None, None, None, None);
     let (mut snap, mut fields) = (None, None);
-    let mut compose = None;
     let (mut plot, mut frozen) = (None, None);
     let mut derivation: Option<kentos_contracts::LayerDerivation> = None;
     let mut geometry: Option<kentos_contracts::LayerGeometry> = None;
@@ -25,7 +24,6 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
                 }
                 frozen = Some(true);
             }
-            "compose" if has.compose => compose = Some(compose::layer_compose(r)?),
             // Schema 102 (docs/adr/0622 §5): what the layer holds.
             "geometry" if has.layer_geometry => {
                 let at = r.position();
@@ -148,15 +146,6 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
                 ));
             }
             (fields, _) => fields.unwrap_or_default(),
-        },
-        compose: match (compose, kind) {
-            (Some(_), Some(LayerNodeType::Group)) => {
-                return Err(r.fail(
-                    Code::BadValue,
-                    "grubun katman çizimi olmaz; katman çizimi yalnız katmanındır",
-                ));
-            }
-            (compose, _) => compose,
         },
     })
 }
@@ -336,8 +325,7 @@ pub(crate) fn line_type_named(r: &mut Reader<'_>) -> Result<LineType, KcadError>
 pub(super) fn layer_style(r: &mut Reader<'_>, patterns: bool) -> Result<LayerStyle, KcadError> {
     let (mut fill, mut color, mut point_) = (None, None, None);
     let mut pattern = None;
-    let (mut line_type, mut renderer, mut line_weight, mut pick_interior) =
-        (None, None, None, None);
+    let (mut line_type, mut line_weight, mut pick_interior) = (None, None, None);
     map(r, |r, key| {
         match key {
             "fill" => fill = Some(text(r)?),
@@ -345,15 +333,6 @@ pub(super) fn layer_style(r: &mut Reader<'_>, patterns: bool) -> Result<LayerSty
             "point" => point_ = Some(point_style(r)?),
             "lineType" => line_type = Some(line_type_named(r)?),
             "linePattern" if patterns => pattern = Some(text(r)?),
-            "renderer" => {
-                if r.next_is_null() {
-                    return Err(r.fail(
-                        Code::BadValue,
-                        "null yazılmaz; çizici yoksa alan hiç yazılmaz",
-                    ));
-                }
-                renderer = Some(r.opaque()?);
-            }
             "lineWeight" => line_weight = Some(r.float()?),
             "pickInterior" => pick_interior = Some(r.bool()?),
             _ => return Err(unknown(r)),
@@ -368,7 +347,6 @@ pub(super) fn layer_style(r: &mut Reader<'_>, patterns: bool) -> Result<LayerSty
         fill,
         point: point_,
         pick_interior,
-        renderer,
     })
 }
 

@@ -42,8 +42,6 @@ fn batch(range: Range<usize>, dash: Option<Vec<f64>>, offset: f64) -> StyledBatc
         reach_unit: Unit::World,
         min_scale: None,
         max_scale: None,
-        group: 0,
-        effect: None,
         weight_cap: 0.0,
         line_type_loss: None,
         lod: None,

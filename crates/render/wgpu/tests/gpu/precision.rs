@@ -111,8 +111,6 @@ fn scene(center: Vec2, kind: usize, id: u64) -> StyledScene {
                     reach_unit: Unit::Px,
                     min_scale: None,
                     max_scale: None,
-                    group: 0,
-                    effect: None,
                     weight_cap: 0.,
                     line_type_loss: None,
                     lod: None,

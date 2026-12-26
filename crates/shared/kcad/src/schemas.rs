@@ -149,12 +149,6 @@ pub const SCHEMA_WITH_TEXT_PATHS: u32 = 25;
 /// its layers' schemas on its next save.
 pub const SCHEMA_WITH_LAYER_FIELDS: u32 = 26;
 
-/// Document schema 29 (docs/specs/kcad-v2.md §6.1): schema 28 and the
-/// `raster` kind, in the drawing only. A writer writes it
-/// only when the drawing has a raster: any other drawing stays 28 or older,
-/// byte for byte; a reader of those refuses a raster rather than lose it.
-pub const SCHEMA_WITH_RASTERS: u32 = 29;
-
 /// Document schema 30 (docs/specs/kcad-v2.md §6.1): schema 29 and the
 /// project's annotation heights, the settings' `annotation`; a dimension's
 /// and a dimension style's line fields (`dimLineColor`, `lineWeight`,
@@ -165,25 +159,11 @@ pub const SCHEMA_WITH_RASTERS: u32 = 29;
 /// refuses them rather than draw another look.
 pub const SCHEMA_WITH_ANNOTATION: u32 = 30;
 
-/// Document schema 31 (docs/specs/kcad-v2.md §6.1): schema 30 and the
-/// `pointcloud` kind, in the drawing only, and a raster's
-/// address, `url` (§1). A writer writes it only when the drawing has a point
-/// cloud or a raster read from an address: any other drawing stays 30 or
-/// older, byte for byte; a reader of those refuses them rather than lose them.
-pub const SCHEMA_WITH_POINT_CLOUDS: u32 = 31;
-
 /// Document schema 37 (docs/specs/kcad-v2.md §6.4.9): schema 36 and the
 /// settings' `variables`, the project's `@` values. A
 /// writer writes it only when the project has one: any other drawing stays
 /// 36 or older, byte for byte; a reader of those refuses it rather than lose it.
 pub const SCHEMA_WITH_VARIABLES: u32 = 37;
-
-/// Document schema 38 (docs/specs/kcad-v2.md §6.6): schema 37 and
-/// multidimensional rasters: a raster's `dataset` (a NetCDF
-/// variable and its slice) and its look's `edges` (a mesh's lines). A writer
-/// writes it only when a raster has one of these: any other drawing stays 37
-/// or older, byte for byte; a reader of those refuses them rather than lose them.
-pub const SCHEMA_WITH_MULTIDIM: u32 = 38;
 
 /// Document schema 39 (docs/specs/kcad-v2.md §6.6): schema 38 and vertex
 /// measures (M), a line's `ma` and `mb`, a polyline's and its parts' `ms`.
@@ -199,12 +179,6 @@ pub const SCHEMA_WITH_MEASURES: u32 = 39;
 /// reader of those refuses them rather than lose them. A block definition's
 /// objects have no attachments.
 pub const SCHEMA_WITH_ATTACHMENTS: u32 = 40;
-
-/// Schema 41 (docs/adr/0226 §3, §4): a layer's `compose` (its opacity, its
-/// blending mode and the mask its labels and markers cut into other layers),
-/// written only when a layer has one; older readers refuse such a file
-/// instead of drawing it as it was not meant.
-pub const SCHEMA_WITH_COMPOSE: u32 = 41;
 
 /// Schema 43 (docs/specs/kcad-v2.md §6.6, docs/adr/0249 §4): a dimension's
 /// `refs` (the places on objects its points follow), written only when a
@@ -371,18 +345,9 @@ pub const SCHEMA_WITH_CLIPPING: u32 = 85;
 /// Schema 86 (docs/adr/0519 §1): the settings' `heights` (what the elevations are: their kind and vertical
 /// system), written only when the project names one.
 pub const SCHEMA_WITH_HEIGHTS: u32 = 86;
-/// Schema 88: a raster's `georef`, the record of how it was georeferenced (its JSON), written only
-/// when a raster has one.
-pub const SCHEMA_WITH_GEOREF: u32 = 88;
-/// Schema 100 (docs/adr/0594 §1): a georeference record's `crs`, the targets' system as a definition when it is no
-/// EPSG code, written only when a record has one.
-pub const SCHEMA_WITH_GEOREF_CRS: u32 = 100;
 /// Schema 102 (docs/adr/0622 §5): a layer's `geometry` (what it holds: `point`, `line`, `area`, `annotation`) and the
 /// settings' `autoSelect` (Otomatik seçim), written only when a layer has a type or the project chose.
 pub const SCHEMA_WITH_LAYER_GEOMETRY: u32 = 102;
-/// Schema 103: a raster's `tiles`, the GeoPackage tile table it shows from its file (its table,
-/// zoom and first column and row of pixels), written only when a raster has one.
-pub const SCHEMA_WITH_RASTER_TILES: u32 = 103;
 /// Schema 104: a layer field of the kinds `bigint`, `instant`, `uuid`, `json` or `binary`, written
 /// only when a layer has one.
 pub const SCHEMA_WITH_FIELD_KINDS: u32 = 104;
@@ -643,8 +608,6 @@ pub const SCHEMA_WITH_COLUMN_SIDE_BONDS: u32 = 244;
 pub const SCHEMA_WITH_MODULE_SCOPE: u32 = 245;
 // Harita's schemas, written as 238–245 on map-cad-bitir beside Mimari's own 238–245 on main, follow Mimari's
 // from 246 (the merge of 12 November 2026), as Mimari's followed main's in a6e482f22.
-/// Schema 251: a point cloud file's place in the drawing, kept without writing the file (`pose`).
-pub const SCHEMA_WITH_CLOUD_POSES: u32 = 251;
 /// Schema 254 (docs/adr/8054 §10): the payload's root may carry `modules`, each module's and each `.kek` extension's
 /// own version of the data it adds, so a module's new data no longer raises the document schema of the others.
 pub const SCHEMA_WITH_MODULE_VERSIONS: u32 = 254;

@@ -138,17 +138,17 @@
         "minimal.kcad"
       ],
       "canonical": "minimal.canonical.json",
-      "sourceSha256": "11dbbc142aa26b78ac906f4669dbabd9ed648938fedab22bda976f1517803cc3",
-      "namespace": "92186ea6-5b1b-5f81-9da4-c5800129f8b3",
-      "project": "9e53cf49-df50-5cff-8abe-54601f2277bd",
+      "sourceSha256": "869e722b0a8a2c4688734a2bd433a798ae64c01971b7a51bbec5d12806c869db",
+      "namespace": "38b41ef2-7fc2-5138-963f-5cf46559af39",
+      "project": "8094ab84-0cfd-5450-836b-49d8bec27098",
       "entities": [
         {
           "id": 9,
-          "uid": "0cc8ae35-3c75-52b8-945e-96cefc2b1d09"
+          "uid": "6b925e96-0822-51f4-881d-0388fa0e9407"
         },
         {
           "id": 5,
-          "uid": "60b50361-19e1-5197-8557-9ee917dadb2e"
+          "uid": "6b94f657-1d90-5e70-b1e7-430bc64ec2db"
         }
       ]
     }

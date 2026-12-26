@@ -600,7 +600,6 @@ fn make_layers(
             style: (**style).clone(),
             snap: None,
             fields: fields.clone(),
-            compose: None,
             plot: *plot,
             geometry: None,
         };
@@ -1135,10 +1134,6 @@ fn finite(e: &Entity) -> bool {
                     && i.clip.as_deref().is_none_or(ps)
                     && i.opacity.is_none_or(f64::is_finite)
             }
-            Entity::Raster(e) => {
-                fs(&e.raster.affine) && e.raster.opacity.is_none_or(f64::is_finite)
-            }
-            Entity::PointCloud(e) => crate::edit::cloud_finite(&e.cloud),
             Entity::Leader(e) => ps(&e.pts) && fs(&[e.height, e.rotation]),
             Entity::Table(e) => {
                 p(&e.p)

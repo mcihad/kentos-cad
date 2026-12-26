@@ -1559,10 +1559,6 @@ pub enum Entity {
     Table(Box<crate::TableEntity>),
     /// A picture (docs/adr/0192).
     Image(crate::ImageEntity),
-    /// An orthophoto, a scanned sheet or an elevation model.
-    Raster(crate::RasterEntity),
-    /// A point cloud: LAS, LAZ, COPC or text files.
-    PointCloud(crate::PointCloudEntity),
     /// A wall (docs/adr/0339): its path, width, justification and components; its faces drawn from them.
     Wall(crate::WallEntity),
     /// A door, a window or a bare opening in a wall (docs/adr/0341): its wall's id, its place along it and its
@@ -1607,8 +1603,6 @@ impl Entity {
                 | Entity::Hatch(_)
                 | Entity::Insert(_)
                 | Entity::Image(_)
-                | Entity::Raster(_)
-                | Entity::PointCloud(_)
         )
     }
 
@@ -1645,8 +1639,6 @@ impl Entity {
             Entity::Leader(e) => &e.base,
             Entity::Table(e) => &e.base,
             Entity::Image(e) => &e.base,
-            Entity::Raster(e) => &e.base,
-            Entity::PointCloud(e) => &e.base,
         }
     }
 
@@ -1684,8 +1676,6 @@ impl Entity {
             Entity::Leader(e) => &mut e.base,
             Entity::Table(e) => &mut e.base,
             Entity::Image(e) => &mut e.base,
-            Entity::Raster(e) => &mut e.base,
-            Entity::PointCloud(e) => &mut e.base,
         }
     }
 
@@ -1724,8 +1714,6 @@ impl Entity {
             Entity::Leader(_) => "leader",
             Entity::Table(_) => "table",
             Entity::Image(_) => "image",
-            Entity::Raster(_) => "raster",
-            Entity::PointCloud(_) => "pointcloud",
         }
     }
 }

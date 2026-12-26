@@ -350,8 +350,6 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
             e.image = contract_image(s)?;
             e.image.z = e.image.z.or(own);
         }
-        (Entity::Raster(e), s @ Shape::Raster { .. }) => *e.raster = contract_raster(s)?,
-        (Entity::PointCloud(e), s @ Shape::PointCloud { .. }) => *e.cloud = contract_cloud(s)?,
         (Entity::Wall(e), s @ Shape::Wall { .. }) => {
             *e.wall = kentos_formats::walls::contract_wall(&s)?
         }

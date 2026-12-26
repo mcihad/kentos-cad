@@ -6,7 +6,7 @@
   "name": "Eklenti Vitrini",
   "icon": "assets/vitrin.svg",
   "summary": "KentOS eklenti sisteminin yeteneklerini küçük, gerçek örneklerle gösterir.",
-  "description": "KentOS'un geliştirme ve gösterim örneği (samples/eklenti-vitrini): bir vaziyet planının parsellerini ve yapılarını okuyan ve yazan komutlar, Durdur ve hata örnekleri, paneller (yapı arama, parsel kartında TAKS, yakındaki ve alandaki yapılar), çizimde yapı yerleştiren bir araç, numarasız yapıları bulup düzelten bir denetim ve katmanın sağ tık menüsü. Örnek çizim: samples/eklenti-vitrini/vitrin.dwg.",
+  "description": "KentOS'un geliştirme ve gösterim örneği (samples/eklenti-vitrini): bir vaziyet planının parsellerini ve yapılarını okuyan ve yazan komutlar, Durdur ve hata örnekleri, paneller (yapı arama, parsel kartında TAKS, yakındaki ve alandaki yapılar) yapı yerleştiren bir araç, numarasız yapıları bulup düzelten bir denetim ve katmanın sağ tık menüsü. Örnek çizim: samples/eklenti-vitrini/vitrin.dwg.",
   "authors": [
     "KentOS"
   ],

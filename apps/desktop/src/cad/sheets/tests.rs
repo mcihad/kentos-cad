@@ -311,6 +311,33 @@ fn a_sheet_s_pdf_is_written_with_the_drawing_s_vectors_and_faces() {
     assert!(app.log.lines().any(|l| l.text.contains("yazıldı")), "said");
 }
 
+/// Every polygon of `layer` drawn with the fill `symbol`, an item of Kitaplığım.
+fn drawn_with(
+    doc: &mut crate::document::Document,
+    library: &mut kentos_native_style::library::StyleLibrary,
+    layer: &str,
+    symbol: &serde_json::Value,
+) {
+    library
+        .add(
+            kentos_native_style::library::Source::User,
+            serde_json::json!({ "kind": "symbol", "id": "u-desenli", "name": "Desenli", "path": [], "symbol": symbol }),
+        )
+        .expect("the symbol");
+    let slots: Vec<_> = doc
+        .model
+        .by_layer(layer)
+        .map(|e| kentos_domain::Slot(e.base().id))
+        .collect();
+    for slot in slots {
+        let mut e = doc.model.get(slot).expect("an object").clone();
+        if matches!(e, kentos_commands::Entity::Polygon(_)) {
+            e.base_mut().symbol = Some("u-desenli".into());
+            doc.model.update(slot, e);
+        }
+    }
+}
+
 /// A layer with no vector form here (a pattern fill): the PDF window
 /// names it and why, and its map goes to the PDF as a picture at the window's resolution.
 #[test]
@@ -320,16 +347,6 @@ fn a_map_with_a_pattern_fill_goes_as_a_picture_and_the_window_says_why() {
     app.viewport.camera.center = Vec2::new(486_530.0, 4_420_200.0);
     // Bina's areas filled with a pattern of dots.
     let doc = app.document.as_mut().unwrap();
-    let mut style = doc
-        .model
-        .layers()
-        .get("bina")
-        .map(|l| l.style.clone())
-        .expect("the Bina layer");
-    style.renderer = Some(
-        serde_json::json!({ "type": "single", "symbols": { "fill": { "type": "fill", "layers": [{ "id": "p", "type": "patternFill", "marker": { "type": "marker", "layers": [{ "id": "m", "type": "shape", "shape": "circle", "size": 0.8, "fill": "#3366cc", "stroke": null }] }, "spacingX": 3, "spacingY": 3 }] } } }),
-    );
-    assert!(doc.model.set_layer_style("bina", style, "Desenli yapılar"));
     // A building's outline on it, as the web's demo has them.
     let building: kentos_commands::Entity = serde_json::from_value(serde_json::json!({
         "kind": "polygon", "layerId": "bina", "attrs": {}, "id": 0,
@@ -338,6 +355,12 @@ fn a_map_with_a_pattern_fill_goes_as_a_picture_and_the_window_says_why() {
     }))
     .expect("a polygon");
     doc.model.add(building).expect("added");
+    drawn_with(
+        doc,
+        &mut app.cad.styles.library,
+        "bina",
+        &serde_json::json!({ "type": "fill", "layers": [{ "id": "p", "type": "patternFill", "marker": { "type": "marker", "layers": [{ "id": "m", "type": "shape", "shape": "circle", "size": 0.8, "fill": "#3366cc", "stroke": null }] }, "spacingX": 3, "spacingY": 3 }] }),
+    );
     app.spatial.reload(&app.document.as_ref().unwrap().model);
     new_sheet(&mut app);
     let ways = app.sheets.pdf_ways(&app.sheet_painter());

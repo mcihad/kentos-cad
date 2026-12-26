@@ -1,13 +1,9 @@
-//! The legend as `fixtures/style/v1/legend.json` holds it: the layers it
-//! reads, each layer's rows, the picture's layout and the window's texts.
+//! The legend as `fixtures/style/v1/legend.json` holds it: the layers it reads and each layer's rows.
 
 use std::path::PathBuf;
 
 use kentos_contracts::{Entity, LayerStyle};
-use kentos_native_style::legend::{
-    LegendEntry, LegendGroup, LegendLayer, LegendSources, PAPER, legend_layers, legend_layout,
-    legend_of, texts,
-};
+use kentos_native_style::legend::{LegendLayer, LegendSources, legend_layers, legend_of};
 use serde_json::{Value, json};
 
 fn fixture() -> Value {
@@ -107,116 +103,23 @@ fn the_legend_is_the_fixture_s() {
         if json!(ids) != case["layers"] {
             problems.push(format!("layers {visible_only}: {ids:?}"));
         }
-        // The layers with one set of symbols or none; the file's other renderers are no longer drawn.
-        let one_set: Vec<LegendLayer<'_>> = layers
-            .iter()
-            .copied()
-            .filter(|l| {
-                let r = l.style.renderer.as_ref();
-                r.is_none_or(|r| r["type"] == "single")
-            })
-            .collect();
-        let want: Vec<&Value> = case["groups"]
-            .as_array()
-            .expect("groups")
-            .iter()
-            .filter(|g| one_set.iter().any(|l| g["layerId"] == l.id))
-            .collect();
-        assert!(want.len() >= 3, "{} layers", want.len());
-        let groups = serde_json::to_value(legend_of(&one_set, &src)).expect("groups");
-        if norm(&groups) != norm(&json!(want)) {
+        let want = &case["groups"];
+        let groups = serde_json::to_value(legend_of(&layers, &src)).expect("groups");
+        if norm(&groups) != norm(want) {
             problems.push(format!(
                 "groups {visible_only}:\n  got  {groups}\n  want {}",
-                json!(want)
+                want
             ));
         }
     }
 
-    // The picture's layout of the file's own rows.
-    let visible: Vec<LegendGroup> = f["legends"]
-        .as_array()
-        .expect("legends")
-        .iter()
-        .find(|c| c["visibleOnly"] == true)
-        .and_then(|c| c["groups"].as_array())
-        .expect("the visible layers' rows")
-        .iter()
-        .map(|g| LegendGroup {
-            layer_id: g["layerId"].as_str().expect("id").to_owned(),
-            layer_name: g["layerName"].as_str().expect("name").to_owned(),
-            entries: g["entries"]
-                .as_array()
-                .expect("entries")
-                .iter()
-                .map(|e| LegendEntry {
-                    label: e["label"].as_str().expect("label").to_owned(),
-                    symbol: e.get("symbol").filter(|s| !s.is_null()).cloned(),
-                })
-                .collect(),
-        })
-        .collect();
-    let drawing = f["drawingName"].as_str().expect("drawingName");
-    for case in f["layouts"].as_array().expect("layouts") {
-        let left: Vec<&str> = case["left"]
-            .as_array()
-            .expect("left")
-            .iter()
-            .filter_map(Value::as_str)
-            .collect();
-        let groups: Vec<LegendGroup> = visible
-            .iter()
-            .filter(|g| !left.contains(&g.layer_id.as_str()))
-            .cloned()
-            .collect();
-        if let Some(rows) = case.get("rows").and_then(Value::as_u64) {
-            let n: usize = groups.iter().map(|g| g.entries.len()).sum();
-            assert_eq!(n as u64, rows, "rows with {left:?} left out");
-        }
-        let headings = case["headings"].as_bool().expect("headings");
-        let layout =
-            serde_json::to_value(legend_layout(&groups, headings, drawing)).expect("layout");
-        if norm(&layout) != norm(&case["layout"]) {
-            problems.push(format!(
-                "layout headings {headings}, left {left:?}:\n  got  {layout}\n  want {}",
-                case["layout"]
-            ));
-        }
-    }
-
-    let paper = json!({
-        "background": PAPER.background,
-        "ink": PAPER.ink,
-        "paper": PAPER.paper,
-        "fg": PAPER.fg,
-        "fgDim": PAPER.fg_dim,
-    });
-    if norm(&paper) != norm(&f["paper"]) {
-        problems.push(format!("paper: {paper}"));
-    }
-    let words = json!({
-        "title": texts::TITLE,
-        "save": texts::SAVE,
-        "close": texts::CLOSE,
-        "visibleOnly": texts::VISIBLE_ONLY,
-        "headings": texts::HEADINGS,
-        "rows": { "n": 12, "text": texts::rows(12) },
-        "nothing": texts::NOTHING,
-        "noRows": texts::NO_ROWS,
-        "saved": texts::SAVED,
-        "file": texts::FILE,
-        "heading": texts::HEADING,
-    });
-    if norm(&words) != norm(&f["texts"]) {
-        problems.push(format!("texts:\n  got  {words}\n  want {}", f["texts"]));
-    }
     assert!(problems.is_empty(), "{}", problems.join("\n"));
 }
 
 #[test]
-fn an_unreadable_renderer_shows_the_simple_look_and_texts_have_no_rows() {
+fn a_layer_shows_its_simple_look_and_texts_have_no_rows() {
     let style: LayerStyle = serde_json::from_value(json!({
         "color": "#4E79A7", "lineType": "continuous", "lineWeight": 0.25,
-        "renderer": { "type": "voronoi", "cells": 5 },
     }))
     .expect("style");
     let entities: Vec<Entity> = [

@@ -40,7 +40,6 @@
 //! | leader | n; arrow if any (its place in `LeaderArrow::ALL`) | pts (2n), height, rotation, arrow size if any | text if any, its scales as JSON if any (option 4) |
 //! | table | n, m, r, then per cell row its length; q if merges, then row, col, rows, cols per range; a if aligns, then each its place in `TableAlign::ALL`; grid if any (its place in `TableGrid::ALL`); font if any; source if any: its kind (0 coordinates, 1 areas, 2 attributes, 3 file), then k objects, or a file's sheet flag (0 or 1) | p, rotation, height, rows (n), columns (m), oblique if any, frame if any | each cell (row by row), text style if any, the source's objects (UUID text) or the file's name and sheet, then schema 68's styles, formulas, fields, link and block schedule as one JSON object if any (docs/adr/0327) |
 //! | image | n if clip | p, width, height, rotation, clip (2n) if clip, opacity if any | asset if any, file if any |
-//! | raster | width, height, bands, sample (its place in `RASTER_SAMPLES`), srid; the look's kind (`RASTER_RENDERS`), its band count and bands, its stretch (`RASTER_STRETCHES`), its flags (`LOOK_*`); a dataset's dimension count and flags, each dimension's index, value count and flags | affine (6), opacity if any; the look's min, max, azimuth, altitude, z factor and nodata, each if any; each dimension's values | the look's ramp if any, its edges if any, asset if any, file if any, url if any; a dataset's variable, vector, mesh, each dimension's name and units; its georeference record as one JSON text if any (option 5); its tile table as one JSON text if any (option 6) |
 //! | wall | n, 1 if bulges | pts (2n), bulges (n) if any | the rest of its source (closed, width, justify, offset, style, components, caps, fill, height, arch, joins, cleanup) as one JSON object (docs/adr/0339, 0340) |
 //! | space | | | its parts and the rest of its source (seed, method, number, name, usage, arch, height, finishes, broken) as one JSON object (docs/adr/0342) |
 //! | opening | n | place (2n) | the rest of its source (host, at, anchor, width, form, leaves, operation, hand, side, swing, showSwing, frame, sill, head, depth, inset, style, number, broken) as one JSON object (docs/adr/0341, 0719) |
@@ -48,7 +47,6 @@
 //! | tag | | | its fields (of, at, content, shape, size, leader, text, anchor, broken) as one JSON object (docs/adr/0344) |
 //! | viewmark | | | its fields (form, points, radius, at, angle, flip, mark, target, size, label, broken) as one JSON object (docs/adr/0345) |
 //! | slab | | | its fields (parts, role, thickness, offset, arch, material, edge, excluded) as one JSON object (docs/adr/0722) |
-//! | pointcloud | srid, n (files); the look's kind (its place in `CloudRender::ALL`), its flags (`CLOUD_*`), the hidden classes' count and classes; per file its format (its place in `CloudFormat::ALL`) and source (1 asset, 2 file, 4 url; 8 added with a place) | bounds (6), count, the look's size, opacity if any, the look's min and max if any; per file its count and bounds (6), its place (16) if any | the look's ramp if any; per file its asset, file or url |
 //!
 //! A point is two floats, x then y. Flags: 1 colour, 2 label, 4 symbol, 8
 //! line weight (docs/adr/0139); a
@@ -72,8 +70,7 @@
 //! docs/adr/0146), arrow size (docs/adr/0205 §7); table: merges, aligns, header (no value), grid, text
 //! style, font, bold (no value), italic (no value), oblique, source, frame
 //! (docs/adr/0184); image: mirror (no value), asset, file, clip, opacity
-//! (docs/adr/0192); raster: asset, file, opacity, url;
-//! pointcloud: opacity). A
+//! (docs/adr/0192)). A
 //! hole's flags: 1 bulges, 2 elevations; a part's: 1 bulges, 2 elevations, 4
 //! holes, 8 measures.
 //!
@@ -115,73 +112,15 @@ use kentos_contracts::{
     DrawingUnit, EllipseEntity, Entity, EntityBase, EntityId, GradientShape, HatchAssoc,
     HatchEntity, HatchGradient, HatchPattern, HatchPatternType, ImageEntity, ImageFields,
     InsertEntity, LeaderArrow, LeaderEntity, LineEntity, LineType, LookPart, Paragraph, PathEntity,
-    PatternLine, PointEntity, PointPart, RasterEntity, RasterFields, RasterRender, RasterSample,
-    RasterStretch, RingGeometry, SplineEntity, SubPlace, SubRef, TableAlign, TableEntity,
-    TableGrid, TableSource, TextAlign, TextEntity, TextFace, TextRun, TextScript, Vec2,
+    PatternLine, PointEntity, PointPart, RingGeometry, SplineEntity, SubPlace, SubRef, TableAlign,
+    TableEntity, TableGrid, TableSource, TextAlign, TextEntity, TextFace, TextRun, TextScript,
+    Vec2,
 };
 
 use crate::error::{Code, KcadError};
 
-/// A raster's samples, numbered as the columns hold them.
-pub const RASTER_SAMPLES: [RasterSample; 8] = [
-    RasterSample::U8,
-    RasterSample::I8,
-    RasterSample::U16,
-    RasterSample::I16,
-    RasterSample::U32,
-    RasterSample::I32,
-    RasterSample::F32,
-    RasterSample::F64,
-];
-
 /// The kinds, numbered as `kinds` holds them.
-/// A raster look's kinds, numbered as the columns hold them.
-pub const RASTER_RENDERS: [RasterRender; 6] = [
-    RasterRender::Rgb,
-    RasterRender::Gray,
-    RasterRender::Palette,
-    RasterRender::Ramp,
-    RasterRender::Hillshade,
-    RasterRender::RampShade,
-];
-
-/// A raster look's stretches, numbered as the columns hold them.
-pub const RASTER_STRETCHES: [RasterStretch; 4] = [
-    RasterStretch::None,
-    RasterStretch::MinMax,
-    RasterStretch::Percent,
-    RasterStretch::Manual,
-];
-
-/// A raster look's optional fields, as its flags in the columns.
-const LOOK_MIN: u32 = 1;
-const LOOK_MAX: u32 = 2;
-const LOOK_RAMP: u32 = 4;
-const LOOK_INVERT: u32 = 8;
-const LOOK_AZIMUTH: u32 = 16;
-const LOOK_ALTITUDE: u32 = 32;
-const LOOK_Z_FACTOR: u32 = 64;
-const LOOK_NODATA: u32 = 128;
-const LOOK_NEAREST: u32 = 256;
-/// A mesh's lines' colour: a text after the ramp.
-const LOOK_EDGES: u32 = 512;
-
-/// A point cloud's look's flags.
-const CLOUD_MIN: u32 = 1;
-const CLOUD_MAX: u32 = 2;
-const CLOUD_RAMP: u32 = 4;
-const CLOUD_INVERT: u32 = 8;
-const CLOUD_RGB8: u32 = 16;
-const CLOUD_METRES: u32 = 32;
-const CLOUD_SQUARE: u32 = 64;
-/// A point cloud file's source.
-const SOURCE_ASSET: u32 = 1;
-const SOURCE_FILE: u32 = 2;
-const SOURCE_URL: u32 = 4;
-/// A point cloud file with a place in the drawing: its 16 numbers follow its bounds.
-const SOURCE_POSE: u32 = 8;
-
-pub const KINDS: [&str; 34] = [
+pub const KINDS: [&str; 32] = [
     "point",
     "line",
     "polyline",
@@ -199,8 +138,8 @@ pub const KINDS: [&str; 34] = [
     "leader",
     "table",
     "image",
-    "raster",
-    "pointcloud",
+    "railing",
+    "mass",
     "nurbs",
     "wall",
     "opening",
@@ -214,8 +153,6 @@ pub const KINDS: [&str; 34] = [
     "slab",
     "beam",
     "roof",
-    "railing",
-    "mass",
 ];
 
 const COLOR: u32 = 1;
@@ -424,8 +361,8 @@ fn kind_index(entity: &Entity) -> u8 {
         Entity::Leader(_) => 14,
         Entity::Table(_) => 15,
         Entity::Image(_) => 16,
-        Entity::Raster(_) => 17,
-        Entity::PointCloud(_) => 18,
+        Entity::Railing(_) => 17,
+        Entity::Mass(_) => 18,
         Entity::Nurbs(_) => 19,
         Entity::Wall(_) => 20,
         Entity::Opening(_) => 21,
@@ -439,8 +376,6 @@ fn kind_index(entity: &Entity) -> u8 {
         Entity::Slab(_) => 29,
         Entity::Beam(_) => 30,
         Entity::Roof(_) => 31,
-        Entity::Railing(_) => 32,
-        Entity::Mass(_) => 33,
     }
 }
 

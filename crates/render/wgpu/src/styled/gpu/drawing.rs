@@ -9,7 +9,7 @@ impl StyledGpu {
     }
 
     /// Draws the batches of a stretch of the view's draw order (`ViewStyled::seq`):
-    /// the composer's runs (docs/adr/0226).
+    /// a frame with one-sample stretches (docs/adr/9246).
     pub fn draw_seq(
         &self,
         pass: &mut wgpu::RenderPass<'_>,
@@ -38,7 +38,7 @@ impl StyledGpu {
         samples: u32,
         strip: [f64; 4],
     ) {
-        let (_, px_per_m, dpr, _, _) = view.frame_facts();
+        let (px_per_m, dpr) = view.frame_facts();
         self.draw_through(
             pass,
             view,
@@ -313,7 +313,7 @@ impl StyledGpu {
         // draws their averaged coverage, which reads only the colour, the lines' width and spacing, the unit, the tile
         // and the paper width held (`hatchFs`); consecutive batches that agree on those, side by side in the buffer,
         // draw the same pixels in one call as in theirs. The lens draws each as it is.
-        let (_, px_per_m, dpr, _, _) = view.frame_facts();
+        let (px_per_m, dpr) = view.frame_facts();
         let far = |g: &GpuBatch| {
             let k = if g.block.u[0] == 0 { px_per_m } else { dpr } as f32;
             g.pipe == Pipe::Hatch

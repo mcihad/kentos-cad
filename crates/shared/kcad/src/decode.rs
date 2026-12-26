@@ -9,7 +9,6 @@
 mod arrays;
 mod attachments;
 mod blocks;
-mod compose;
 mod crs;
 mod objects;
 mod requests;
@@ -28,11 +27,10 @@ use heights::height_reference;
 use kentos_contracts::{
     AngleUnit, AnnotationHeights, AnnotationKind, AreaUnit, Bounds, CadWork, DOCUMENT_FORMAT,
     DOCUMENT_VERSION, DOCUMENT_VERSION_2, DocumentSnapshotV2, DrawingFont, DrawingUnit,
-    FieldChoice, GeoidModel, HeightKind, HeightReference, LayerField, LayerFieldKind, LayerNode,
-    LayerNodeType, LayerSnap, LayerState, LayerStateNode, LayerStyle, LengthStyle, LineType,
-    MAX_ANNOTATION_MM, MigrationSource, PointStyle, PointSymbol, ProjectId, ProjectSettings,
-    ProjectStyles, Vec2, Workspace, annotation_mm_holds, layer_fields_problem,
-    layer_states_problem,
+    FieldChoice, HeightKind, HeightReference, LayerField, LayerFieldKind, LayerNode, LayerNodeType,
+    LayerSnap, LayerState, LayerStateNode, LayerStyle, LengthStyle, LineType, MAX_ANNOTATION_MM,
+    MigrationSource, PointStyle, PointSymbol, ProjectId, ProjectSettings, ProjectStyles, Vec2,
+    Workspace, annotation_mm_holds, layer_fields_problem, layer_states_problem,
 };
 
 use crate::cbor::{Any, Reader, Seg};
@@ -448,7 +446,6 @@ fn body(r: &mut Reader<'_>, schema: u32, arch: u16) -> Result<DocumentSnapshotV2
     let (entities, uids) = required(r, entities, "entities")?;
     let settings = required(r, settings_, "settings")?;
     let active_layer = required(r, active_layer, "activeLayer")?;
-    compose_tree(r, &layers)?;
     let blocks = blocks.map(|(list, _)| list).unwrap_or_default();
     let arrays = arrays_.unwrap_or_default();
     if !arrays.is_empty() {
@@ -987,18 +984,6 @@ fn constraints(
         return Err(r.fail_at(Code::BadValue, at, &format!("{place}: {problem}")));
     }
     Ok((at, set))
-}
-
-/// Schema 41's tree rule (docs/adr/0226 §3, §4), as `composes_problem` says
-/// it: a composition on a layer, its mask cutting into other layers of the tree.
-fn compose_tree(r: &mut Reader<'_>, layers: &[LayerNode]) -> Result<(), KcadError> {
-    let Some(problem) = kentos_contracts::composes_problem(layers) else {
-        return Ok(());
-    };
-    r.push(Seg::Name("layers"));
-    let e = r.fail(Code::BadValue, &problem);
-    r.pop();
-    Err(e)
 }
 
 /// Schema 30's annotation heights (docs/adr/0205 §1): each kind's paper

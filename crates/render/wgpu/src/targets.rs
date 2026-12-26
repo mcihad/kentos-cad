@@ -235,8 +235,7 @@ pub struct Targets {
     /// Scaled up when composed (the picture is smaller than the area).
     pub scaled: bool,
     msaa: Option<wgpu::TextureView>,
-    /// The resolved picture: composed into the host's frame, read by a layer's mix
-    /// (docs/adr/0226 §4, copied from).
+    /// The resolved picture: composed into the host's frame, copied from when a pan moves the kept picture.
     pub(crate) resolve_texture: wgpu::Texture,
     pub(crate) resolve: wgpu::TextureView,
     /// The moved part of the kept picture while the strips a pan uncovered are drawn (docs/adr/1067 §2); while the
@@ -478,8 +477,7 @@ impl Targets {
         *self.kept.lock().unwrap_or_else(PoisonError::into_inner) = Some(key);
     }
 
-    /// The attachment of one of a composed frame's passes into the picture
-    /// (docs/adr/0226): cleared to `clear` or loaded, the multisampled texture
+    /// The attachment of one of several passes into the picture (docs/adr/9246): cleared to `clear` or loaded, the multisampled texture
     /// kept for the next pass, the picture resolved at its end when `resolve`.
     pub fn attachment_kept(
         &self,

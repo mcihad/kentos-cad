@@ -36,7 +36,6 @@ pub fn put_nodes(
                     style: n.style.clone(),
                     snap: n.snap.clone(),
                     fields: n.fields.clone(),
-                    compose: n.compose.clone(),
                     // What it holds comes with it (docs/adr/0622 §5).
                     geometry: n.geometry,
                 };

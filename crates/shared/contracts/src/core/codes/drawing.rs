@@ -296,7 +296,7 @@ codes! {
     /// A dimension the core cannot draw, or a field its kind does not take (docs/adr/0147 §6).
     INVALID_DIMENSION = "invalid_dimension", Failed, false, "Ölçü çekirdeğin çizebileceği biçimde değil ya da türünün almadığı bir alan var.";
 
-    // ── Tables, pictures, rasters, point clouds ─────────────────────────
+    // ── Tables, pictures ────────────────────────────────────────────────
     /// A table's rows, columns, cells, merged ranges, alignments or source
     /// out of their rules (docs/adr/0184 §6).
     INVALID_TABLE = "invalid_table", Failed, false, "Tablonun satırları, sütunları, hücreleri, birleşik alanları ya da kaynağı kurallarına uymuyor.";
@@ -310,17 +310,6 @@ codes! {
     UNKNOWN_ASSET = "unknown_asset", Failed, false, "Projenin kitaplığında bu kimlikte PNG ya da JPEG resim yok.";
     /// A picture among the objects a block is defined from (docs/adr/0192 §1).
     IMAGE_IN_BLOCK = "image_in_block", Failed, false, "Blok tanımının nesneleri arasında resim olamaz.";
-    /// A raster's affine, size, bands, samples, source, look or opacity out
-    /// of their rules.
-    INVALID_RASTER = "invalid_raster", Failed, false, "Rasterin dönüşümü, boyu, bantları, kaynağı ya da görünüşü kurallarına uymuyor.";
-    /// A raster among the objects a block is defined from.
-    RASTER_IN_BLOCK = "raster_in_block", Failed, false, "Blok tanımının nesneleri arasında raster olamaz.";
-    /// A point cloud's files, bounds, points, look or opacity out of their rules.
-    INVALID_POINTCLOUD = "invalid_pointcloud", Failed, false, "Nokta bulutunun dosyaları, kutusu, noktaları ya da görünüşü kurallarına uymuyor.";
-    /// A point cloud among the objects a block is defined from.
-    POINTCLOUD_IN_BLOCK = "pointcloud_in_block", Failed, false, "Blok tanımının nesneleri arasında nokta bulutu olamaz.";
-    /// A point cloud moved, turned, scaled, mirrored or copied.
-    POINTCLOUD_FIXED = "pointcloud_fixed", Failed, false, "Nokta bulutunun yeri dosyalarınındır; taşınmaz, döndürülmez, ölçeklenmez, kopyalanmaz.";
 
     // ── Blocks ──────────────────────────────────────────────────────────
     /// A chosen repeat cannot be converted without losing topology, appearance or root relations.

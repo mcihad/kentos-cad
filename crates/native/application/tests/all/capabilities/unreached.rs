@@ -520,11 +520,6 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
         "katmanın zorunlu alanı: her oluşturan komutun ortak denetimi (checks::object_attrs), cad.entities.create'in durumlarında; yapımlar onun yolundan yazar (ADR 0199 §2, 0622 §9)",
     ),
     (
-        "cad.entities.edit",
-        "invalid_raster",
-        "raster nesnesinin kuralları: oluşturan komutla ortak denetim (edit::geometry_checks), cad.entities.create'in durumlarında (ADR 0204 §9)",
-    ),
-    (
         "cad.annotations.write",
         "attribute_required",
         "katmanın zorunlu alanı: her oluşturan komutun ortak denetimi (checks::object_attrs), cad.entities.create'in durumlarında; açıklamalar onun yolundan yazar (ADR 0199 §2, 0622 §9)",

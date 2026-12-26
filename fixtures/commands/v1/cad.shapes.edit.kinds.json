@@ -2586,7 +2586,7 @@
             "status": "failed",
             "error": {
               "code": "not_a_path",
-              "message": "Seçimde kot alan nesne yok: ölçü, yardımcı çizgi, ışın, raster, nokta bulutu, yapı öğesi ve kayıt kot almaz. Çizgi, alan, nokta, eğri, daire, yazı ya da blok seçin.",
+              "message": "Seçimde kot alan nesne yok: ölçü, yardımcı çizgi, ışın, yapı öğesi ve kayıt kot almaz. Çizgi, alan, nokta, eğri, daire, yazı ya da blok seçin.",
               "path": "work.ids"
             }
           },

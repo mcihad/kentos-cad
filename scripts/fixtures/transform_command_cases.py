@@ -286,30 +286,6 @@ cases.append({
     ],
 })
 
-# A raster: its affine composed with the transform: the first pixel's corner goes where the drawing
-# goes, the columns' and rows' steps by the linear part; moved, turned, mirrored and scaled as copies alike. A scanned
-# sheet's pixels lean a little: no step is a zero that a mirror would make −0.
-RASTER = {"kind": "raster", "id": 22, "layerId": "yapi", "attrs": {"Pafta": "12"}, "affine": [487000, 0.5, 0.0125, 4420800, 0.0125, -0.5], "width": 2000,
-          "height": 1500, "bands": 3, "sample": "u8", "file": "orto/pafta-12.tif", "srid": 5256, "style": {"render": "rgb", "bands": [1, 2, 3]}}
-R_SETUP = {**SETUP, "entities": ENTITIES + [RASTER]}
-R_IDS = IDS + [22]
-cases.append({
-    "name": "raster: dönüşümü taşı, döndür, aynala ve ölçekle ile birleşir; ilk pikselin köşesi çizimle gider, sütun ve satır adımları doğrusal kısımla (ADR 0204 §7)",
-    "setup": R_SETUP,
-    "steps": [
-        {"op": "execute", "input": {"uids": [U(22)], "transform": move(12.5, -7.25)}, "result": done(changed=[U(22)]),
-         "expect": {"ids": R_IDS, "entities": entities((22, moved(RASTER, M_MOVE))), "revision": "changed"}},
-        {"op": "undo", "returns": "Taşı", "expect": {"entities": entities((22, RASTER))}},
-        {"op": "execute", "input": {"uids": [U(22)], "transform": rotate(*O10, HALF_PI)}, "result": done(changed=[U(22)]),
-         "expect": {"entities": entities((22, moved(RASTER, M_ROT))), "revision": "changed"}},
-        {"op": "undo", "returns": "Döndür", "expect": {"entities": entities((22, RASTER))}},
-        {"op": "execute", "input": {"uids": [U(22)], "transform": mirror_t(*AX)}, "result": done(changed=[U(22)]),
-         "expect": {"entities": entities((22, moved(RASTER, M_MIRROR))), "revision": "changed"}},
-        {"op": "execute", "input": {"uids": [U(22)], "transform": scale(487000, 4420040, 2), "copy": True}, "result": done(created=[U(23)]),
-         "expect": {"ids": R_IDS + [23], "entities": entities((23, moved(moved(RASTER, M_MIRROR), scaling(2, (487000, 4420040)), 23))), "revision": "changed"}},
-    ],
-})
-
 cases.append({
     "name": "birden çok nesne ve tekrarlanan kimlik: her nesne bir kez, girdinin sırasıyla; yayın açıları ve noktanın kotu, yazısı, öznitelikleri kalır",
     "steps": [

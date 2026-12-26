@@ -536,15 +536,6 @@ fn check(doc: &Document, input: &EntitiesTransform) -> Result<Checked, Stop> {
             locked.push(uid.clone());
             continue;
         }
-        // A cloud's place is its files': no transform moves or copies it.
-        if matches!(entity, Entity::PointCloud(_)) {
-            let i = input.uids.iter().position(|u| u == uid).unwrap_or(0);
-            return Err(Stop::failed(checks::error(
-                codes::POINTCLOUD_FIXED,
-                "Nokta bulutu taşınmaz, döndürülmez, ölçeklenmez, aynalanmaz ve kopyalanmaz: konumu dosyasındadır. Bulutu seçimden çıkarın.".into(),
-                Some(format!("uids[{i}]")),
-            )));
-        }
         let before = shape(entity);
         if matrix
             .as_ref()
@@ -787,21 +778,6 @@ pub(crate) fn finite_shape(s: &Shape) -> bool {
                 && clip.as_deref().is_none_or(pts)
                 && opacity.is_none_or(f64::is_finite)
         }
-        Shape::Raster {
-            affine,
-            width,
-            height,
-            opacity,
-            ..
-        } => {
-            affine.iter().all(|v| v.is_finite())
-                && width.is_finite()
-                && height.is_finite()
-                && opacity.is_none_or(f64::is_finite)
-        }
-        Shape::PointCloud {
-            bounds, opacity, ..
-        } => bounds.iter().all(|v| v.is_finite()) && opacity.is_none_or(f64::is_finite),
         Shape::Opening {
             at, width, place, ..
         } => at.is_finite() && width.is_finite() && pts(place),

@@ -21,15 +21,6 @@ def make():
    entity=dict(kind='image',id=20,layerId='cizim',attrs={},file='$work/logo.png',p=dict(x=0,y=0),width=w,height=h,rotation=0)
    add(f'image-{unit}-{ppi}ppi-scale{scale}-factor{factor}',unit=unit,scale=scale,factor=factor,entity=entity,files=[dict(fixture='interaction/v1/logo.png',to='logo.png')],expect=['low_resolution'] if ppi<150 else [],absent=[] if ppi<150 else ['low_resolution'],ppi=ppi)
  add('missing-visible-image',entity=dict(kind='image',id=20,layerId='cizim',attrs={},file='$work/gone.png',p=dict(x=0,y=0),width=1,height=1,rotation=0),expect=['missing_reference'])
- for kind in ['raster','cloud']:
-  original=next(c for c in base['cases'] if any(e['kind']==('raster' if kind=='raster' else 'pointcloud') for e in c['entities']))
-  entity=copy.deepcopy(original['entities'][0]);entity['layerId']='resources';outside=copy.deepcopy(entity)
-  view={}
-  if kind=='raster':entity['affine'][0]=0;entity['affine'][3]=0
-  else:view['center']=dict(x=(entity['bounds'][0]+entity['bounds'][3])/2,y=(entity['bounds'][1]+entity['bounds'][4])/2)
-  add(f'{kind}-visible-refused',entity=entity,files=original['files'],resourceLayerVisible=True,expect=['plot_provider_unsupported'],**view)
-  add(f'{kind}-hidden-omission-is-intentional',entity=entity,files=original['files'],expect=[],absent=['plot_provider_unsupported'],**view)
-  add(f'{kind}-outside-viewport-not-printed',entity=outside,files=original['files'],resourceLayerVisible=True,expect=[],absent=['plot_provider_unsupported'])
  add('off-page-paper-item',extraItem=dict(id='off',name='Kâğıt dışında',frame=dict(left=500000,top=10000,width=10000,height=10000),kind=dict(type='text',content='Taşma',style=dict(size=3500))),expect=['off_page'])
  add('paper-text-does-not-fit',extraItem=dict(id='small',name='Dar yazı',frame=dict(left=10000,top=10000,width=1000,height=1000),kind=dict(type='text',content='Bu yazı bu kutuya sığamaz',style=dict(size=9000))),expect=['text_overflow'])
  pngdata=(ROOT/'fixtures/interaction/v1/logo.png').read_bytes()

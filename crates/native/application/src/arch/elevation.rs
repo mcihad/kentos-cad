@@ -275,11 +275,10 @@ pub fn keep(entity: &mut Entity, from: &Entity) -> bool {
 // ── Kot ver (docs/adr/0142, 0622 §9): what a write does to the vertices' elevations ──
 
 /// The kinds that take no elevation ([`takes`]), as a count's note names them.
-pub const TAKE_NONE: &str =
-    "ölçü, yardımcı çizgi, ışın, raster, nokta bulutu, yapı öğesi ya da kayıt";
+pub const TAKE_NONE: &str = "ölçü, yardımcı çizgi, ışın, yapı öğesi ya da kayıt";
 
 /// What is said when nothing selected takes an elevation ([`takes`]): the command's refusal and the tool's word.
-pub const NONE_TAKES: &str = "Seçimde kot alan nesne yok: ölçü, yardımcı çizgi, ışın, raster, nokta bulutu, yapı öğesi ve kayıt kot almaz. Çizgi, alan, nokta, eğri, daire, yazı ya da blok seçin.";
+pub const NONE_TAKES: &str = "Seçimde kot alan nesne yok: ölçü, yardımcı çizgi, ışın, yapı öğesi ve kayıt kot almaz. Çizgi, alan, nokta, eğri, daire, yazı ya da blok seçin.";
 
 /// What is said when Artır finds no Z to raise, at a vertex or a plane: the command's refusal and the tool's word.
 pub const NOTHING_TO_RAISE: &str = "Seçili nesnelerin hiçbirinde kot yok; fark eklenecek bir şey bulunamadı. Önce Sabit ile kot verin.";
@@ -287,7 +286,7 @@ pub const NOTHING_TO_RAISE: &str = "Seçili nesnelerin hiçbirinde kot yok; fark
 /// Whether an object's kind takes elevations (Kot ver, Öznitelikler's Kot): a point (its `z`), a line, a polyline and
 /// an area at their vertices; a spline at its points and a NURBS curve at its control and fit points; a kind in a
 /// plane at its plane (docs/adr/9407 decision 20). A dimension (its Zs are its own values), a construction line, a
-/// ray, a raster, a point cloud, a building element (its Zs come from its storey) and a record take none.
+/// ray, a building element (its Zs come from its storey) and a record take none.
 pub fn takes(e: &Entity) -> bool {
     matches!(
         e,

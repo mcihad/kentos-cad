@@ -343,7 +343,7 @@ pub(super) fn compile(
     {
         return false;
     }
-    if l.offset.is_some() || l.shift.is_some() || l.wave.is_some() || l.base.effects.is_some() {
+    if l.offset.is_some() || l.shift.is_some() || l.wave.is_some() {
         return false;
     }
     if l.base.enabled == Some(false) {

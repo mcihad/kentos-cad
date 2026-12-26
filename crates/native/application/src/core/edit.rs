@@ -620,58 +620,6 @@ fn image_finite(i: &kentos_commands::ImageFields) -> bool {
             .all(|q| q.x.is_finite() && q.y.is_finite())
 }
 
-/// Whether every number of a raster is finite: its affine, its opacity and its look's.
-pub fn raster_finite(r: &kentos_commands::RasterFields) -> bool {
-    let s = &r.style;
-    r.affine
-        .iter()
-        .chain(&r.opacity)
-        .chain(&s.min)
-        .chain(&s.max)
-        .chain(&s.azimuth)
-        .chain(&s.altitude)
-        .chain(&s.z_factor)
-        .chain(&s.nodata)
-        .all(|v| v.is_finite())
-}
-
-/// Whether every number of a point cloud is finite: its bounds, its files', its opacity and its look's.
-pub fn cloud_finite(c: &kentos_commands::PointCloudFields) -> bool {
-    let s = &c.style;
-    c.bounds
-        .iter()
-        .chain(c.sources.iter().flat_map(|f| f.bounds.iter()))
-        .chain(&c.opacity)
-        .chain(&s.min)
-        .chain(&s.max)
-        .chain(std::iter::once(&s.size))
-        .all(|v| v.is_finite())
-}
-
-/// Whether the project's library has the LAS, LAZ, COPC or XYZ cloud `id`.
-pub fn has_cloud(doc: &Document, id: &str) -> bool {
-    doc.styles().items.iter().any(|it| {
-        it.get("kind").and_then(|k| k.as_str()) == Some("asset")
-            && it.get("id").and_then(|k| k.as_str()) == Some(id)
-            && matches!(
-                it.get("format").and_then(|k| k.as_str()),
-                Some("las" | "laz" | "copc" | "xyz")
-            )
-    })
-}
-
-/// Whether the project's library has the GeoTIFF, PNG, JPEG or NetCDF raster `id`.
-pub fn has_raster(doc: &Document, id: &str) -> bool {
-    doc.styles().items.iter().any(|it| {
-        it.get("kind").and_then(|k| k.as_str()) == Some("asset")
-            && it.get("id").and_then(|k| k.as_str()) == Some(id)
-            && matches!(
-                it.get("format").and_then(|k| k.as_str()),
-                Some("tiff" | "png" | "jpeg" | "netcdf")
-            )
-    })
-}
-
 /// Whether the project's library has the PNG or JPEG image `id` (docs/adr/0192 §2).
 pub fn has_picture(doc: &Document, id: &str) -> bool {
     doc.styles().items.iter().any(|it| {
@@ -694,34 +642,6 @@ pub(crate) fn check_blocks<'a>(
     list: &str,
 ) -> Result<(), Stop> {
     for (i, g) in geometries {
-        if let EntityGeometry::PointCloud(cloud) = g
-            && let Some((k, asset)) = cloud.sources.iter().enumerate().find_map(|(k, s)| {
-                s.asset
-                    .as_ref()
-                    .filter(|a| !has_cloud(doc, a))
-                    .map(|a| (k, a))
-            })
-        {
-            return Err(Stop::failed(error(
-                codes::UNKNOWN_ASSET,
-                format!(
-                    "“{asset}” kimlikli nokta bulutu projenin kitaplığında yok: silinmiş ya da başka bir çizimin olabilir. Projenin kitaplığındaki bir LAS, LAZ, COPC ya da XYZ bulutunun kimliğini verin."
-                ),
-                Some(format!("{list}[{i}].geometry.sources[{k}].asset")),
-            )));
-        }
-        if let EntityGeometry::Raster(raster) = g
-            && let Some(asset) = &raster.asset
-            && !has_raster(doc, asset)
-        {
-            return Err(Stop::failed(error(
-                codes::UNKNOWN_ASSET,
-                format!(
-                    "“{asset}” kimlikli raster projenin kitaplığında yok: silinmiş ya da başka bir çizimin olabilir. Projenin kitaplığındaki bir GeoTIFF, PNG, JPEG ya da NetCDF'in kimliğini verin."
-                ),
-                Some(format!("{list}[{i}].geometry.asset")),
-            )));
-        }
         if let EntityGeometry::Image(image) = g
             && let Some(asset) = &image.asset
             && !has_picture(doc, asset)
@@ -1116,7 +1036,5 @@ fn finite(g: &EntityGeometry) -> bool {
             ..
         } => pts(p) && height.is_finite() && rotation.is_finite() && level(z),
         EntityGeometry::Image(image) => image_finite(image),
-        EntityGeometry::Raster(raster) => raster_finite(raster),
-        EntityGeometry::PointCloud(cloud) => cloud_finite(cloud),
     }
 }

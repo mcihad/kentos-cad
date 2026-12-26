@@ -10,7 +10,7 @@ library, no KentOS code. The layer and object rules are the drawing exchange's i
 (scripts/fixtures/exchange_cases.py, docs/adr/0193); this script adds the reference's own rules from ADR 0348:
 
 - the source's layers under the group “Dış başvuru: ad”, every layer path taken, a path the drawing has kept as it is;
-- its objects but pictures, rasters and tables (said), and but the inserts of its overlaid references, the
+- its objects but pictures and tables (said), and but the inserts of its overlaid references, the
   definition's in the source's order, numbered from 1, their persistent ids beside them (`objects`); on a reload an
   object the definition had keeps its local id, a new one takes the next after the highest;
 - the blocks they place renamed `ad|blok` (attached references among them keep their source, `parent` this one);
@@ -228,7 +228,7 @@ def load(ours, theirs, name, ident, xref):
     skip = {b["id"] for b in theirs.get("blocks", []) if b.get("xref", {}).get("kind") == "overlay"}
     kept, kept_uids, left = [], [], 0
     for e, u in zip(theirs["entities"], theirs["uids"]):
-        if e["kind"] in ("image", "raster", "table"):
+        if e["kind"] in ("image", "table"):
             left += 1
         elif e["kind"] == "insert" and e["block"] in skip:
             pass
@@ -429,7 +429,7 @@ def failed(code, message, path):
 
 
 NOTHING = {"ids": [1], "canUndo": False, "canRedo": False, "dirty": False, "revision": "same"}
-LEFT = {"code": "objects_left_out", "message": "1 resim, raster ya da tablo bloğa konamadığı için alınmadı.",
+LEFT = {"code": "objects_left_out", "message": "1 resim ya da tablo bloğa konamadığı için alınmadı.",
         "path": "operation"}
 PLAN_ID = "$blockOf:Plan"
 
@@ -839,7 +839,7 @@ add(edit_cases, "çizim olmayan dosya", [
 ])
 add(edit_cases, "bloğa konacak nesnesi olmayan çizim", [
     {"op": "execute", "input": {"operation": attach_op("bos.kcad", name="Boş")},
-     "result": failed("xref_empty", "“Boş” içinde dış başvuruya konacak nesne yok; resimler, rasterler ve tablolar bloğa konamaz.",
+     "result": failed("xref_empty", "“Boş” içinde dış başvuruya konacak nesne yok; resimler ve tablolar bloğa konamaz.",
                       "operation.path"), "expect": NOTHING},
 ])
 add(edit_cases, "açık çizimin kendisi: döngü", [

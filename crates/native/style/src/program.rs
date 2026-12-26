@@ -20,15 +20,14 @@ use kentos_geometry_core::store::Store;
 use kentos_num::{maximum, round_half_up};
 use kentos_style_core::style::batch::Batches;
 use kentos_style_core::style::build::{
-    LayerObjects, MODE_DIMENSION, MODE_FRAME, MODE_IMAGE, MODE_OWN, MODE_RENDERER, MODE_SET,
-    MODE_SKIP, Program, View, build_layer_with as core_build,
+    LayerObjects, MODE_DIMENSION, MODE_IMAGE, MODE_OWN, MODE_SET, MODE_SKIP, Program, View,
+    build_layer_with as core_build,
 };
 use serde_json::{Map, Value, json};
 
 use kentos_scene_query::geometry::{edit_geometry, entity_of};
 
 use crate::library::StyleLibrary;
-use crate::renderer::{ref_id, symbols_of};
 use crate::simple::{Stroke, hatch_symbol_of, leader_symbols_of, symbols_of_layer_style};
 
 /// Metres of paper per CSS pixel at 96 dpi (0.26458 mm).
@@ -78,15 +77,6 @@ pub struct LayerCall {
     pub objects: Vec<i32>,
     /// Every insert's pieces' sets, insert after insert (`LayerObjects::pieces`).
     pub pieces: Vec<i32>,
-}
-
-/// The library symbols a set refers to.
-fn set_refs(set: &Value, out: &mut Vec<String>) {
-    for slot in ["marker", "line", "fill"] {
-        if let Some(id) = set.get(slot).and_then(ref_id) {
-            out.push(id.to_owned());
-        }
-    }
 }
 
 /// Image assets the symbols tile (`assetsOf`): their sizes go to the core,
@@ -317,13 +307,23 @@ pub fn layer_call(
     opts: &BuildOptions,
     store: &Store,
 ) -> LayerCall {
+    call(style, entities, opts, store, None)
+}
+
+/// A layer's build, its objects drawn with `symbols` (a set) where given instead of the layer's simple look.
+fn call(
+    style: &LayerStyle,
+    entities: &[&Entity],
+    opts: &BuildOptions,
+    store: &Store,
+    symbols: Option<&Value>,
+) -> LayerCall {
     let mut it = Interned {
         lines: opts.line_types.cloned().unwrap_or_default(),
         ..Interned::default()
     };
     let mut objects = Vec::with_capacity(4 * entities.len());
-    // The layer's own symbols; none, or a renderer that no longer draws: its simple look.
-    let own_set = style.renderer.as_ref().and_then(symbols_of);
+    let shown = symbols.map(|s| it.set(s.clone()));
     let mut pieces = Vec::new();
     // Most objects take the layer's colour and weight: the last ones' indices are kept, not looked up again.
     let mut last: Option<(&str, u64, i32, i32)> = None;
@@ -482,8 +482,6 @@ pub fn layer_call(
                 Entity::Dimension(_) => (MODE_DIMENSION, 0),
                 // Its own bytes over its frame, its frame a hairline (docs/adr/0192 §3).
                 Entity::Image(_) => (MODE_IMAGE, 0),
-                // Kept from older files, not drawn: its frame a hairline.
-                Entity::Raster(_) | Entity::PointCloud(_) => (MODE_FRAME, 0),
                 Entity::Hatch(h) => (
                     MODE_SET,
                     it.set(stroke.apply(json!({ "fill": hatch_symbol_of(h, color, opts.origin) }))),
@@ -539,19 +537,14 @@ pub fn layer_call(
                             (MODE_OWN, it.own_derived(id, t, place))
                         }
                     }
-                    None if own_set.is_none() => (MODE_SET, s),
-                    None => (MODE_RENDERER, 0),
+                    None => (MODE_SET, shown.unwrap_or(s)),
                 },
             };
         objects.extend([mode, a, s, c]);
     }
-    let mut used = it.refs.clone();
-    if let Some(set) = own_set {
-        set_refs(set, &mut used);
-    }
     let mut seen = HashSet::new();
     let mut symbols = Map::new();
-    for id in used {
+    for id in it.refs.iter().cloned() {
         if !seen.insert(id.clone()) {
             continue;
         }
@@ -568,11 +561,9 @@ pub fn layer_call(
     }
     let symbols = Value::Object(symbols);
     let sets = Value::Array(it.sets);
-    let renderer = own_set.and(style.renderer.clone()).unwrap_or(Value::Null);
     let mut tiled = Vec::new();
     tiled_assets(&symbols, &mut tiled);
     tiled_assets(&sets, &mut tiled);
-    tiled_assets(&renderer, &mut tiled);
     let mut assets = Map::new();
     for id in tiled {
         if let Some((w, h)) = opts.library.asset(&id).and_then(|a| a.size()) {
@@ -581,7 +572,6 @@ pub fn layer_call(
     }
     let mut program = json!({
         "symbols": symbols,
-        "renderer": renderer,
         "sets": sets,
         "refs": it.refs,
         "colors": it.colors,
@@ -611,7 +601,33 @@ pub fn build_layer(
     entities: &[&Entity],
     opts: &BuildOptions,
 ) -> Result<(LayerCall, Batches), String> {
-    let call = layer_call(style, entities, opts, store);
+    built(
+        store,
+        layer_call(style, entities, opts, store),
+        entities,
+        opts,
+    )
+}
+
+/// One object drawn with `symbols`, a set (a symbol's picture, preview.rs).
+pub fn build_shown(
+    store: &Store,
+    style: &LayerStyle,
+    symbols: &Value,
+    entity: &Entity,
+    opts: &BuildOptions,
+) -> Result<Batches, String> {
+    let list = [entity];
+    let call = call(style, &list, opts, store, Some(symbols));
+    Ok(built(store, call, &list, opts)?.1)
+}
+
+fn built(
+    store: &Store,
+    call: LayerCall,
+    entities: &[&Entity],
+    opts: &BuildOptions,
+) -> Result<(LayerCall, Batches), String> {
     let program = Program::read(&call.program)?;
     let ids: Vec<f64> = entities.iter().map(|e| f64::from(e.base().id)).collect();
     // The draw order bands (docs/adr/0260 §3), only when an object has its own order or is a mask.

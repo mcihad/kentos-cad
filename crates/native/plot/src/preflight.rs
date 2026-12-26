@@ -316,9 +316,6 @@ pub(crate) fn inspect_captured(
                     continue;
                 }
                 let id = e.base().id;
-                if matches!(e, Entity::Raster(_) | Entity::PointCloud(_)) {
-                    out.push(finding(&m.item,"plot_provider_unsupported",format!("{id} numaralı raster/nokta bulutu bu çıktı hattında çizilemiyor; eksik pafta üretilmeyecek."),"Baskı için desteklenen bir resim altlığı hazırlayın veya bu katmanı viewportta baskıdan çıkarın.",Severity::Error));
-                }
                 // A leader's note too: its SHX text style (docs/adr/1025).
                 if matches!(
                     e,
@@ -617,71 +614,8 @@ pub(crate) fn raster_resolution(
         let ppi = (f64::from(w) / (f64::from(m.clip.width) / 25400. * factor))
             .min(f64::from(h) / (f64::from(m.clip.height) / 25400. * factor));
         if ppi < 150. - 1e-9 {
-            out.push(finding(&m.item,"low_resolution",format!("Görünümün gerçek raster çıktısı nihai baskıda {ppi:.0} ppi; hedef dpi, bellek sınırı ve baskı büyütmesi birlikte hesaba katıldı."),"Baskı büyütmesini azaltın veya görünümü daha küçük fiziksel paftalara bölün.",Severity::Warning));
+            out.push(finding(&m.item,"low_resolution",format!("Görünümün gerçek resim çıktısı nihai baskıda {ppi:.0} ppi; hedef dpi, bellek sınırı ve baskı büyütmesi birlikte hesaba katıldı."),"Baskı büyütmesini azaltın veya görünümü daha küçük fiziksel paftalara bölün.",Severity::Warning));
         }
     }
     Ok(out)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use serde_json::{Value, json};
-    #[test]
-    fn sheet_preflight_provider_guard_also_protects_direct_cpu_and_atlas_map_drawers() {
-        let fx: Value = serde_json::from_str(include_str!(
-            "../../../../fixtures/sheet/v1/native-preflight.json"
-        ))
-        .unwrap();
-        for name in ["raster-visible-refused", "cloud-visible-refused"] {
-            let c = fx["cases"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .find(|c| c["name"] == name)
-                .unwrap();
-            let mut model = fx["model"].clone();
-            model["layers"][1]["visible"] = json!(true);
-            model["entities"]
-                .as_array_mut()
-                .unwrap()
-                .push(c["entity"].clone());
-            let doc = Document::from_snapshot(serde_json::from_value(model).unwrap()).unwrap();
-            let mut book = fx["book"].clone();
-            if let Some(center) = c.get("center") {
-                book["sheets"][0]["items"][0]["kind"]["view"]["center"] = center.clone();
-            }
-            let book: SheetBook = serde_json::from_value(book).unwrap();
-            let render = crate::book::base_inputs(&doc, "Test", "2026-10-23");
-            let list = display::display_list(&book, "ground", &render).unwrap();
-            let map = list
-                .prims
-                .iter()
-                .find_map(|p| if let Prim::Map(m) = p { Some(m) } else { None })
-                .unwrap();
-            let mut spatial = Spatial::new();
-            spatial.ignore_object_isolation();
-            spatial.reload(&doc);
-            let library = crate::book::library_of(&doc);
-            let center = map.view.center.unwrap();
-            let src = crate::maps::MapSource {
-                level: map.level.as_ref(),
-                phase: map.phase,
-                ceiling: map.ceiling,
-                hidden: &map.hidden,
-                pens: &map.pens,
-                mono: map.mono,
-                options: &map.options,
-                doc: &doc,
-                store: spatial.store(),
-                library: &library,
-                origin: kentos_geometry_core::Vec2::new(center.x, center.y),
-            };
-            let result = crate::render_map_image(&src, map, &[], [64, 64], None);
-            assert!(
-                result.is_err(),
-                "{name}: unsupported data must not become a successful blank map"
-            );
-        }
-    }
 }

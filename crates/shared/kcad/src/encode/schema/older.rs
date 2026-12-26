@@ -377,29 +377,9 @@ pub(super) fn schema_older(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u
     if wide(&doc.layers) {
         return Some(crate::SCHEMA_WITH_FIELD_KINDS);
     }
-    // Schema 103: a raster showing a GeoPackage tile table.
-    if objs
-        .iter()
-        .any(|e| matches!(e, Entity::Raster(r) if r.raster.tiles.is_some()))
-    {
-        return Some(crate::SCHEMA_WITH_RASTER_TILES);
-    }
     // Schema 102 (docs/adr/0622 §5): a layer's type, the project's Otomatik seçim.
     if doc.settings.auto_select.is_some() || typed(&doc.layers) {
         return Some(crate::SCHEMA_WITH_LAYER_GEOMETRY);
-    }
-    // Schema 100 (docs/adr/0594 §1): a georeference record's targets' system as a definition.
-    if objs.iter().any(
-        |e| matches!(e, Entity::Raster(r) if r.raster.georef.as_ref().is_some_and(|g| g.crs.is_some())),
-    ) {
-        return Some(crate::SCHEMA_WITH_GEOREF_CRS);
-    }
-    // Schema 88: a raster's georeference record.
-    if objs
-        .iter()
-        .any(|e| matches!(e, Entity::Raster(r) if r.raster.georef.is_some()))
-    {
-        return Some(crate::SCHEMA_WITH_GEOREF);
     }
     // Schema 86 (docs/adr/0519 §1): what the elevations are.
     if doc.settings.heights.is_some() {
@@ -796,10 +776,6 @@ pub(super) fn schema_oldest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> u32 {
     {
         return SCHEMA_WITH_DIMENSION_REFS;
     }
-    // Schema 41 (docs/adr/0226 §3, §4): a layer's composition.
-    if composed(&doc.layers) {
-        return SCHEMA_WITH_COMPOSE;
-    }
     // Schema 40 (docs/adr/0225): an object's attachment.
     if objs.iter().any(|e| !e.base().attachments.is_empty()) {
         return SCHEMA_WITH_ATTACHMENTS;
@@ -813,24 +789,9 @@ pub(super) fn schema_oldest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> u32 {
     {
         return SCHEMA_WITH_MEASURES;
     }
-    // Schema 38: a raster showing a NetCDF variable, or a mesh's lines.
-    if objs.iter().any(|e| match e {
-        Entity::Raster(r) => r.raster.dataset.is_some() || r.raster.style.edges.is_some(),
-        _ => false,
-    }) {
-        return SCHEMA_WITH_MULTIDIM;
-    }
     // Schema 37: the project's variables.
     if !doc.settings.variables.is_empty() {
         return SCHEMA_WITH_VARIABLES;
-    }
-    // Schema 31: a point cloud, or a raster read from an address; the drawing's only.
-    if objs.iter().any(|e| match e {
-        Entity::PointCloud(_) => true,
-        Entity::Raster(r) => r.raster.url.is_some(),
-        _ => false,
-    }) {
-        return SCHEMA_WITH_POINT_CLOUDS;
     }
     // Schema 30 (docs/adr/0205): annotation heights, a dimension's lines, a
     // leader's arrowhead size or one of the DXF arrowheads.
@@ -854,10 +815,6 @@ pub(super) fn schema_oldest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> u32 {
             .any(|b| annotated(Objs::Plain(&b.entities)))
     {
         return SCHEMA_WITH_ANNOTATION;
-    }
-    // A raster is the drawing's only.
-    if objs.iter().any(|e| matches!(e, Entity::Raster(_))) {
-        return SCHEMA_WITH_RASTERS;
     }
     if schemas(&doc.layers) {
         return SCHEMA_WITH_LAYER_FIELDS;

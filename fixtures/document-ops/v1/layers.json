@@ -454,7 +454,7 @@
         {
           "op": "setLayerStyle",
           "id": "a",
-          "patch": {"renderer": {"type": "single", "symbols": {"fill": {"ref": "temel.alan.dolu"}}}},
+          "patch": {"fill": "#7FB2E526"},
           "expect": {
             "layers": {
               "a": {
@@ -462,7 +462,7 @@
                   "color": "#FF0000",
                   "lineType": "continuous",
                   "lineWeight": 0.18,
-                  "renderer": {"type": "single", "symbols": {"fill": {"ref": "temel.alan.dolu"}}}
+                  "fill": "#7FB2E526"
                 }
               }
             }
@@ -471,7 +471,7 @@
         {
           "op": "setLayerStyle",
           "id": "a",
-          "patch": {"renderer": null},
+          "patch": {"fill": null},
           "note": "null alanı siler.",
           "expect": {"layers": {"a": {"style": {"color": "#FF0000", "lineType": "continuous", "lineWeight": 0.18}}}}
         },
@@ -485,7 +485,7 @@
                   "color": "#FF0000",
                   "lineType": "continuous",
                   "lineWeight": 0.18,
-                  "renderer": {"type": "single", "symbols": {"fill": {"ref": "temel.alan.dolu"}}}
+                  "fill": "#7FB2E526"
                 }
               }
             }

@@ -401,11 +401,9 @@ pub(crate) fn line_type_check_needed(
         }
     }
     fn layers(nodes: &[kentos_contracts::LayerNode], bad: &impl Fn(Option<&str>) -> bool) -> bool {
-        nodes.iter().any(|n| {
-            bad(n.style.line_pattern.as_deref())
-                || n.style.renderer.as_ref().is_some_and(long_dash)
-                || layers(&n.children, bad)
-        })
+        nodes
+            .iter()
+            .any(|n| bad(n.style.line_pattern.as_deref()) || layers(&n.children, bad))
     }
     layers(doc.layers().nodes(), &bad)
         || doc
@@ -422,9 +420,9 @@ pub(crate) fn line_type_check_needed(
             .iter()
             .flat_map(|s| &s.nodes)
             .any(|n| {
-                n.style.as_ref().is_some_and(|s| {
-                    bad(s.line_pattern.as_deref()) || s.renderer.as_ref().is_some_and(long_dash)
-                })
+                n.style
+                    .as_ref()
+                    .is_some_and(|s| bad(s.line_pattern.as_deref()))
             })
         || map
             .layer_overrides
@@ -642,22 +640,6 @@ fn built_layers_profile_unchecked(
         // no map and no paper, and a layer with none of them has no content group in the file.
         let objects: Vec<&kentos_contracts::Entity> =
             in_order(reaching.remove(node.id.as_str()).unwrap_or_default());
-        if objects.iter().any(|e| {
-            matches!(
-                e,
-                kentos_contracts::Entity::Raster(_) | kentos_contracts::Entity::PointCloud(_)
-            ) && src.store.get(f64::from(e.base().id)).is_none_or(|v| {
-                v.bounds.max_x >= extent[0]
-                    && v.bounds.min_x <= extent[2]
-                    && v.bounds.max_y >= extent[1]
-                    && v.bounds.min_y <= extent[3]
-            })
-        }) {
-            return Err(format!(
-                "“{}” katmanında henüz baskıya aktarılamayan raster/nokta bulutu var; eksik içerikle çıktı üretilmeyecek.",
-                node.name
-            ));
-        }
         if objects.is_empty() {
             if labels.iter().any(|l| l.layer == node.id) {
                 built.push((node.id.clone(), node.name.clone(), Default::default()));

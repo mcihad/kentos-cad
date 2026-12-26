@@ -217,7 +217,7 @@ fn the_readers_errors_name_their_places() {
     let refused = |name: &str| kentos_kcad::decode(&read(name)).expect_err(name);
     for (file, code, place) in [
         (
-            "broken/measures-in-schema-38.kcad",
+            "broken/measures-in-schema-37.kcad",
             Code::UnknownField,
             "line/ma",
         ),

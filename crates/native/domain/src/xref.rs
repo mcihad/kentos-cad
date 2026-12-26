@@ -83,7 +83,7 @@ pub fn load(
     let theirs_json = to_json(theirs)?;
     let layers_before: HashSet<String> = all_ids(arr(&ours_json, "layers"));
     let (drawing, info) = load_json(&ours_json, &theirs_json, name, &id_text(id), source)
-        .ok_or_else(|| format!("“{name}” içinde dış başvuruya konacak nesne yok; resimler, rasterler ve tablolar bloğa konamaz."))?;
+        .ok_or_else(|| format!("“{name}” içinde dış başvuruya konacak nesne yok; resimler ve tablolar bloğa konamaz."))?;
     let layers = walked(arr(&drawing, "layers"))
         .into_iter()
         .filter(|(n, _)| str_of(n, "type") == "layer" && !layers_before.contains(str_of(n, "id")))
@@ -186,7 +186,7 @@ pub fn load_json(
     let mut left = 0;
     for (k, e) in all.iter().enumerate() {
         match str_of(e, "kind") {
-            "image" | "raster" | "table" => left += 1,
+            "image" | "table" => left += 1,
             "insert" if skip.contains(str_of(e, "block")) => {}
             _ => {
                 kept.push(e.clone());

@@ -127,10 +127,10 @@ pub(super) const ENTRIES: &[Entry] = &[
             vec![target(
                 None,
                 &["*"],
-                &["pointcloud"],
+                &[],
                 Some("nothing_to_stretch"),
                 Some(
-                    "Köşesi pencerede olan nesne esner; nokta bulutu esnemez. Listelenen nesne penceresinde köşesi yoksa outside_window, bağlı olduğu nesneyi izliyorsa (ilişkili tarama, bağlı yazı, bütün noktaları bağlı ölçü) follows_object uyarısıyla atlanır.",
+                    "Köşesi pencerede olan nesne esner. Listelenen nesne penceresinde köşesi yoksa outside_window, bağlı olduğu nesneyi izliyorsa (ilişkili tarama, bağlı yazı, bütün noktaları bağlı ölçü) follows_object uyarısıyla atlanır.",
                 ),
             )]
         },

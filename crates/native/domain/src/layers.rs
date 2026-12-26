@@ -46,9 +46,6 @@ pub struct NewLayer {
     pub plot: Option<bool>,
     /// Dondur (docs/adr/0311 §1): `Some(true)` frozen (a DXF's frozen layer).
     pub frozen: Option<bool>,
-    /// A layer's composition (docs/adr/0226 §3, §4), kept by the node it makes;
-    /// a group keeps none.
-    pub compose: Option<kentos_contracts::LayerCompose>,
     /// What a layer holds (docs/adr/0622 §5); a group keeps none.
     pub geometry: Option<kentos_contracts::LayerGeometry>,
 }
@@ -67,7 +64,6 @@ impl NewLayer {
             style: default_style(),
             snap: None,
             fields: Vec::new(),
-            compose: None,
             geometry: None,
         }
     }
@@ -91,7 +87,6 @@ pub fn default_style() -> LayerStyle {
         fill: None,
         point: None,
         pick_interior: None,
-        renderer: None,
     }
 }
 
@@ -604,7 +599,6 @@ impl LayerTree {
             } else {
                 Vec::new()
             },
-            compose: new.compose.filter(|_| new.kind == LayerNodeType::Layer),
             style: new.style,
             children: Vec::new(),
             derivation: None,
@@ -731,7 +725,7 @@ fn visit_mut(
 }
 
 /// What a node keeps outside the undo history (docs/adr/0253 §1): its
-/// visibility, lock, fold, name and snapping, its style's classes switched on and off.
+/// visibility, lock, fold, name and snapping, .
 #[derive(Clone, Debug, PartialEq)]
 struct NodeFlags {
     visible: bool,
@@ -739,7 +733,6 @@ struct NodeFlags {
     expanded: bool,
     name: String,
     snap: Option<LayerSnap>,
-    renderer: Option<serde_json::Value>,
 }
 
 /// Every node's flags, by id: what a failed command's step puts back.
@@ -759,7 +752,6 @@ impl LayerTree {
                         expanded: node.expanded,
                         name: node.name.clone(),
                         snap: node.snap.clone(),
-                        renderer: node.style.renderer.clone(),
                     },
                 );
                 walk(&node.children, out);
@@ -780,7 +772,6 @@ impl LayerTree {
                 node.expanded = f.expanded;
                 f.name.clone_into(&mut node.name);
                 node.snap = f.snap.clone();
-                node.style.renderer = f.renderer.clone();
             }
         });
     }

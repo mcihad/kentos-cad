@@ -138,7 +138,7 @@ fn copy_check(doc: &Document, input: &EntitiesCopy) -> Result<Clip, Stop> {
     for (i, (e, u)) in objects.iter().zip(&uids).enumerate() {
         let what = match e {
             Entity::Insert(ins) => Uuid::from_bytes(ins.block.0).to_string(),
-            Entity::Image(_) | Entity::Raster(_) => i.to_string(),
+            Entity::Image(_) => i.to_string(),
             _ => String::new(),
         };
         let key = (e.base().layer_id.clone(), e.base().symbol.clone(), what);
@@ -356,7 +356,7 @@ fn look_of(e: &Entity, i: usize) -> Look {
             Entity::Insert(ins) => Some(ins.block),
             _ => None,
         },
-        picture: matches!(e, Entity::Image(_) | Entity::Raster(_)).then_some(i),
+        picture: matches!(e, Entity::Image(_)).then_some(i),
     }
 }
 
@@ -387,7 +387,7 @@ impl Taught {
             if let Some(id) = dim_style(from) {
                 t.dim_styles.insert(id.clone(), dim_style(to).cloned());
             }
-            if matches!(from, Entity::Image(_) | Entity::Raster(_)) {
+            if matches!(from, Entity::Image(_)) {
                 t.pictures.insert(i, to.clone());
             }
         }

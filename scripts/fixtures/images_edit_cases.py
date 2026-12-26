@@ -129,11 +129,11 @@ def line():
 
 
 LOGO = fx("interaction/v1/logo.png")
-RGB = fx("raster/v1/files/rgb.png")
-GRAY = fx("raster/v1/files/gray16.png")
+RGB = fx("image/v1/files/rgb.png")
+GRAY = fx("image/v1/files/gray16.png")
 JPEG = fx("exif/v1/konum.jpg")
 FAKE = fx("attachments/v1/sahte.jpg")
-DRAWING = fx("raster/v1/ana.kcad")
+DRAWING = fx("image/v1/ana.kcad")
 UID = "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d7600"
 
 cases = []
@@ -220,8 +220,8 @@ embed_case("Göm: göreli yol açık çizimin klasöründen okunur", [image("fil
            {"operation": {"kind": "embed"}, "drawing": DRAWING}, [(1, ok_found("files/gray16.png", DRAWING))])
 embed_case("Göm: yerinde olmayan dosya arama yolunda adıyla bulunur", [image("/eski/proje/gray16.png")],
            {"operation": {"kind": "embed"}},
-           [(1, ok_found("/eski/proje/gray16.png", None, [fx("raster/v1/files")]))],
-           settings={"xrefPaths": ["/ortak", fx("raster/v1/files")]})
+           [(1, ok_found("/eski/proje/gray16.png", None, [fx("image/v1/files")]))],
+           settings={"xrefPaths": ["/ortak", fx("image/v1/files")]})
 embed_case("Göm: JPEG'in boyu çerçeve başlığından", [image(JPEG)], {"operation": {"kind": "embed"}}, [(1, JPEG)])
 embed_case("Göm: kilitli katmandaki resim atlanır ve sayılır", [image(LOGO), image(RGB, layer_id="kilitli", x=5.0)],
            {"operation": {"kind": "embed"}}, [(1, LOGO)],
@@ -277,7 +277,7 @@ add("Yeniden bağla: boş yol", drawing([image(LOGO)]),
 add("Yeniden bağla: dosya yok", drawing([image(LOGO)]),
     {"operation": {"kind": "relink", "uids": ["$uidOf:1"], "file": "/yok/yeni.png"}},
     refused("file_not_found", "yeni.png bulunamadı. Bakılan yerler: /yok/yeni.png.", "operation.file"))
-add("Yeniden bağla: arama yollarına bakılmaz", drawing([image(LOGO)], settings={"xrefPaths": [fx("raster/v1/files")]}),
+add("Yeniden bağla: arama yollarına bakılmaz", drawing([image(LOGO)], settings={"xrefPaths": [fx("image/v1/files")]}),
     {"operation": {"kind": "relink", "uids": ["$uidOf:1"], "file": "/yok/rgb.png"}},
     refused("file_not_found", "rgb.png bulunamadı. Bakılan yerler: /yok/rgb.png.", "operation.file"))
 add("Yeniden bağla: PNG ya da JPEG olmayan dosya", drawing([image(LOGO)]),

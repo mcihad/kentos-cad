@@ -229,22 +229,6 @@ pub fn warp_shape(shape: &Shape, zs: &[Vec<Option<f64>>], warp: &Warp) -> Warped
     if warp.is_similarity() {
         return similar(shape, zs, warp);
     }
-    // A raster under an affine: its affine composed exactly, to + J·(corner − from).
-    if let Shape::Raster { affine, .. } = shape {
-        let Warp { from, to, m: j } = *warp;
-        let [x0, a, b, y0, c, d] = *affine;
-        let lin = |vx: f64, vy: f64| (j[0] * vx + j[2] * vy, j[1] * vx + j[3] * vy);
-        let o = lin(x0 - from.x, y0 - from.y);
-        let (col, row) = (lin(a, c), lin(b, d));
-        let mut out = shape.clone();
-        if let Shape::Raster { affine: next, .. } = &mut out {
-            *next = [to.x + o.0, col.0, row.0, to.y + o.1, col.1, row.1];
-        }
-        return Warped {
-            shape: out,
-            zs: zs.to_vec(),
-        };
-    }
     if let Some(done) = common(shape, zs, warp) {
         return done;
     }

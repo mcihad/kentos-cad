@@ -363,14 +363,12 @@ impl App {
 /// The plan's files and links, in words: “veri/cephe.png ← /iş/cephe.png”, “Ortofoto.tif: yerinde yok”.
 fn preview_of(out: &ProjectPackaged) -> Preview {
     let kind = |k: kentos_commands::PackagedKind| match k {
-        kentos_commands::PackagedKind::Picture => "resim ya da raster",
-        kentos_commands::PackagedKind::Sidecar => "raster yanı",
+        kentos_commands::PackagedKind::Picture => "resim",
         kentos_commands::PackagedKind::Table => "tablo",
         kentos_commands::PackagedKind::Attachment => "ek",
         kentos_commands::PackagedKind::Xref => "dış başvuru",
         kentos_commands::PackagedKind::Font => "yazı tipi",
         kentos_commands::PackagedKind::Exchange => "devir dosyası",
-        kentos_commands::PackagedKind::Grid => "ızgara",
     };
     let why = |w: kentos_commands::LeftWhy| match w {
         kentos_commands::LeftWhy::Missing => "yerinde yok",

@@ -1,5 +1,5 @@
 //! `cad.assets.check` v1 (docs/adr/0349 §2): every file the drawing links to, where it was
-//! found and whether it changed since it was read. Read-only. External references, linked images and rasters are looked
+//! found and whether it changed since it was read. Read-only. External references, linked images are looked
 //! for with the project's search paths (xref fallbacks must match their saved digest), the other links at their path and from the
 //! drawing's folder, as their own loaders do.
 //! The shared cases are `fixtures/commands/v1/cad.assets.check.json`.
@@ -25,7 +25,7 @@ fn file_name(path: &str) -> String {
 /// What a check gathers, in the answer's order.
 struct Walk<'a> {
     input: &'a AssetsCheck,
-    /// The project's search paths: external references', images' and rasters' (docs/adr/0350 §2).
+    /// The project's search paths: external references' and images' (docs/adr/0350 §2).
     search: Vec<String>,
     out: Vec<AssetStatus>,
 }
@@ -139,43 +139,6 @@ impl Walk<'_> {
                     );
                 }
             }
-            Entity::Raster(r) => {
-                if let Some(f) = &r.raster.file {
-                    let search = self.search.clone();
-                    self.file(
-                        AssetKind::Raster,
-                        f,
-                        None,
-                        &search,
-                        None,
-                        uid.clone(),
-                        block,
-                        None,
-                    );
-                }
-                if let Some(u) = &r.raster.url {
-                    self.address(AssetKind::Raster, u, uid.clone(), block, None);
-                }
-            }
-            Entity::PointCloud(c) => {
-                for s in &c.cloud.sources {
-                    if let Some(f) = &s.file {
-                        self.file(
-                            AssetKind::PointCloud,
-                            f,
-                            None,
-                            &[],
-                            None,
-                            uid.clone(),
-                            block,
-                            None,
-                        );
-                    }
-                    if let Some(u) = &s.url {
-                        self.address(AssetKind::PointCloud, u, uid.clone(), block, None);
-                    }
-                }
-            }
             Entity::Table(t) => {
                 if let Some(TableSource::File {
                     path: Some(p),
@@ -218,13 +181,10 @@ impl Walk<'_> {
     }
 }
 
-/// Whether `e` can link anything [`Walk::entity`] reports: a picture, a raster, a point cloud, a table read from a
-/// file, or an attachment.
+/// Whether `e` can link anything [`Walk::entity`] reports: a picture, a table read from a file, or an
+/// attachment.
 fn links_anything(e: &Entity) -> bool {
-    matches!(
-        e,
-        Entity::Image(_) | Entity::Raster(_) | Entity::PointCloud(_) | Entity::Table(_)
-    ) || !e.base().attachments.is_empty()
+    matches!(e, Entity::Image(_) | Entity::Table(_)) || !e.base().attachments.is_empty()
 }
 
 /// The drawing's linked files.

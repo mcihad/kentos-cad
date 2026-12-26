@@ -397,11 +397,6 @@ pub(super) fn allowed(kind: u8) -> u32 {
         15 => OPT[..13].iter().fold(0, |m, b| m | b),
         // A picture: mirror, asset, file, clip, opacity (docs/adr/0192).
         16 => OPT[..6].iter().fold(0, |m, b| m | b),
-        // A raster: asset, file, opacity, url, dataset, georeference
-        // record, tile table.
-        17 => OPT[..7].iter().fold(0, |m, b| m | b),
-        // A point cloud: opacity.
-        18 => OPT[0],
         _ => 0,
     }
 }

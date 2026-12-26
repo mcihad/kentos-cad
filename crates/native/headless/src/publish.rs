@@ -402,7 +402,7 @@ pub(crate) fn page_of(
                 "{} görünüm penceresi resim olarak yazıldı: çizgileri ve taramaları vektör değil, yazıları aranamaz.",
                 a.raster_maps
             ),
-            "Resme dönmeyi gerektiren kaynağı (raster, nokta bulutu, servis) denetleyin ya da çözünürlüğü artırın.",
+            "Resme dönmeyi gerektiren çizimi (desen dolgusu, resim karosu) denetleyin ya da çözünürlüğü artırın.",
         );
     }
     if a.placeholders > 0 {
@@ -908,7 +908,7 @@ fn work(
                         "plot_rasterized",
                         note,
                         false,
-                        "Çözünürlüğü ve raster kaynaklarını denetleyin.".into(),
+                        "Çözünürlüğü ve resimleri denetleyin.".into(),
                     ));
                 }
                 if let Err(e) = stopped(progress) {

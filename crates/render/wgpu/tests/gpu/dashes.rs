@@ -51,8 +51,6 @@ pub(super) fn remote_cumulative_phase_matches_local_reference(gpu: &mut Gpu) {
             reach_unit: Unit::World,
             min_scale: None,
             max_scale: None,
-            group: 0,
-            effect: None,
             weight_cap: 0.,
             line_type_loss: None,
             lod: None,
@@ -188,8 +186,6 @@ pub(super) fn full_patterns_match_independent_samples(gpu: &mut Gpu) {
                     reach_unit: Unit::World,
                     min_scale: None,
                     max_scale: None,
-                    group: 0,
-                    effect: None,
                     weight_cap: 0.,
                     line_type_loss: None,
                     lod: None,
@@ -426,7 +422,7 @@ pub(super) fn complex_linetype_timing(gpu: &mut Gpu) {
             for frame in 0..44 {
                 camera.center.x = 2. + f64::from(frame % 2) / 80.;
                 camera.scale = if frame % 4 < 2 { 80. } else { 81. };
-                let (total, cpu) = super::compose_timing::frame(gpu, &target, &camera, &settings);
+                let (total, cpu) = timed(gpu, &target, &camera, &settings);
                 if frame == 0 {
                     cold = total;
                 }
@@ -444,6 +440,60 @@ pub(super) fn complex_linetype_timing(gpu: &mut Gpu) {
         }
     }
     gpu.styled = None;
+}
+
+/// One frame into the 1440 × 900 `view` as the desktop draws its area (the kept picture's own targets, composed
+/// into the frame), waited for: milliseconds from preparing to the GPU's end, and to the submission.
+fn timed(
+    gpu: &mut Gpu,
+    view: &wgpu::TextureView,
+    camera: &Camera,
+    settings: &RenderSettings,
+) -> (f64, f64) {
+    let t = std::time::Instant::now();
+    gpu.renderer
+        .prepare(
+            &gpu.device,
+            &gpu.queue,
+            1,
+            &[],
+            &kentos_render_wgpu::FrameInput {
+                camera,
+                origin: kentos_render_wgpu::Vec2::new(0.0, 0.0),
+                size_px: [1440.0, 900.0],
+                origin_px: [0.0, 0.0],
+                scale_factor: 1.0,
+                settings,
+                keep_picture: true,
+                moving: false,
+                drawing: None,
+                overlays: 0,
+            },
+        )
+        .expect("the frame prepares");
+    if let Some(scene) = &gpu.styled {
+        let _ = gpu
+            .renderer
+            .prepare_styled(&gpu.device, &gpu.queue, 1, scene, &super::RedPictures);
+    }
+    assert!(
+        gpu.renderer.owns_targets(1),
+        "a kept picture draws into its own targets"
+    );
+    let mut encoder = gpu
+        .device
+        .create_command_encoder(&wgpu::CommandEncoderDescriptor { label: None });
+    gpu.renderer
+        .render(&mut encoder, view, [0, 0, 1440, 900], 1);
+    let index = gpu.queue.submit([encoder.finish()]);
+    let cpu = t.elapsed().as_secs_f64() * 1000.0;
+    gpu.device
+        .poll(wgpu::PollType::Wait {
+            submission_index: Some(index),
+            timeout: None,
+        })
+        .expect("the frame finishes");
+    (t.elapsed().as_secs_f64() * 1000.0, cpu)
 }
 
 /// ADR 1124: a dot (a zero-length dash) is a disc of the line's weight on the GPU and its CPU twin, for a short
@@ -482,8 +532,6 @@ pub(super) fn round_dots_match_the_disc(gpu: &mut Gpu) {
             reach_unit: Unit::World,
             min_scale: None,
             max_scale: None,
-            group: 0,
-            effect: None,
             weight_cap: 0.,
             line_type_loss: None,
             lod: None,

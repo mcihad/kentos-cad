@@ -173,21 +173,7 @@
       "style": {
        "color": "fg",
        "lineType": "continuous",
-       "lineWeight": 0.25,
-       "renderer": {
-        "type": "rules",
-        "rules": [
-         {
-          "id": "r1",
-          "label": "Yol",
-          "symbols": {
-           "line": {
-            "ref": "p-yol"
-           }
-          }
-         }
-        ]
-       }
+       "lineWeight": 0.25
       },
       "children": []
      },
@@ -201,23 +187,7 @@
       "style": {
        "color": "fg",
        "lineType": "continuous",
-       "lineWeight": 0.25,
-       "renderer": {
-        "type": "single",
-        "symbols": {
-         "marker": {
-          "type": "marker",
-          "layers": [
-           {
-            "id": "m1",
-            "type": "svg",
-            "asset": "p-isaret",
-            "size": 3
-           }
-          ]
-         }
-        }
-       }
+       "lineWeight": 0.25
       },
       "children": []
      },
@@ -478,12 +448,6 @@
       "name": "resim.png"
      },
      {
-      "id": "p-isaret",
-      "kind": "asset",
-      "source": "project",
-      "name": "işaret.svg"
-     },
-     {
       "id": "p-logo",
       "kind": "asset",
       "source": "project",
@@ -715,61 +679,6 @@
       ]
      },
      "kept": 0
-    },
-    {
-     "name": "Lejant işaretsiz: kaldığı için stilindeki Yol çizgisi de kalır",
-     "checked": {
-      "layers": [
-       "eski",
-       "y2019",
-       "y2020",
-       "kapi"
-      ],
-      "groups": [
-       "arsiv",
-       "bos-grup",
-       "altyapi"
-      ],
-      "blocks": [
-       "0190b3a1-0000-7000-8000-000000000002",
-       "0190b3a1-0000-7000-8000-000000000003",
-       "0190b3a1-0000-7000-8000-000000000004"
-      ],
-      "symbols": [
-       "p-yol",
-       "p-bos"
-      ],
-      "assets": [
-       "p-resim",
-       "p-yalniz"
-      ]
-     },
-     "removed": {
-      "layers": [
-       "eski",
-       "y2019",
-       "y2020",
-       "kapi"
-      ],
-      "groups": [
-       "bos-grup",
-       "arsiv",
-       "altyapi"
-      ],
-      "blocks": [
-       "0190b3a1-0000-7000-8000-000000000002",
-       "0190b3a1-0000-7000-8000-000000000004",
-       "0190b3a1-0000-7000-8000-000000000003"
-      ],
-      "symbols": [
-       "p-bos"
-      ],
-      "assets": [
-       "p-resim",
-       "p-yalniz"
-      ]
-     },
-     "kept": 1
     },
     {
      "name": "Eski kapı işaretsiz: Kapı katmanı ve Menteşe onun için kalır",

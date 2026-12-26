@@ -7,12 +7,10 @@ use super::*;
 mod older;
 
 /// The oldest schema that holds the drawing: 39 when an object of it or of a
-/// block definition has a vertex measure, 31
-/// when it has a point cloud or a raster read from an address,
-/// 30 when the project has
+/// block definition has a vertex measure, 30 when the project has
 /// annotation heights or a dimension style lines, or a dimension of it or of
 /// a block definition has lines or a leader an arrowhead size or one of
-/// the DXF arrowheads (docs/adr/0205), 29 when it has a raster, 26 when a layer has fields,
+/// the DXF arrowheads (docs/adr/0205), 26 when a layer has fields,
 /// 25 when a text of it or of a block definition has a
 /// curve (docs/adr/0196), 24 when it has a picture (docs/adr/0192), 23 when a
 /// hatch has a pattern, a gradient or a tie (docs/adr/0186), 22 when it has a table
@@ -53,13 +51,6 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     // Schema 255 (usage review UR-003): the layer each annotation tool draws on.
     if !doc.settings.tool_layers.is_empty() {
         return Some(crate::SCHEMA_WITH_TOOL_LAYERS);
-    }
-    // Schema 251: a point cloud file's place in the drawing.
-    if objs
-        .iter()
-        .any(|e| matches!(e, Entity::PointCloud(c) if c.cloud.placed()))
-    {
-        return Some(crate::SCHEMA_WITH_CLOUD_POSES);
     }
     // Schema 245 (docs/adr/8050): a room module's columns, stairs, ramps, slabs, room separators and kitchen runs.
     if doc
@@ -593,12 +584,6 @@ pub(crate) fn building_program(e: &Entity) -> bool {
 
 fn snaps(nodes: &[LayerNode]) -> bool {
     nodes.iter().any(|n| n.snap.is_some() || snaps(&n.children))
-}
-
-fn composed(nodes: &[LayerNode]) -> bool {
-    nodes
-        .iter()
-        .any(|n| n.compose.is_some() || composed(&n.children))
 }
 
 fn wide(nodes: &[LayerNode]) -> bool {

@@ -21,7 +21,7 @@ use kentos_geometry_core::Vec2;
 use kentos_geometry_core::triangulate::fill_into;
 use kentos_num::{atan2, cos, hypot, maximum, round_half_up, sin};
 
-use super::prim::{EffectSpec, FillPaint, Look, MarkerStyle, Sink, StrokeStyle, group_key, num};
+use super::prim::{FillPaint, Look, MarkerStyle, Sink, StrokeStyle, num};
 use kentos_formula::number;
 
 /// An instance's outline: its main coordinates, its levels' coordinates, its far proxy's, and its own extent.
@@ -69,12 +69,9 @@ struct Entry {
     /// Largest marker width and height (markers), or half the stroke width (strokes).
     w: f64,
     h: f64,
-    /// Its effect group (from 1; 0 none) and the group's effects (docs/adr/0226 §2).
-    group: u32,
-    effect: Option<String>,
     /// Its width measured on the ground (docs/adr/0793 §1).
     ground: bool,
-    /// The key it was asked for (before its scale, tile, group and band), so an instanced batch finds its sibling.
+    /// The key it was asked for (before its scale, tile and band), so an instanced batch finds its sibling.
     raw: String,
     /// 0, or 1 for an instanced batch: it draws right after its sibling, the batch of the same style (docs/adr/1063 §2).
     sub: u8,
@@ -206,11 +203,6 @@ pub struct BatchSink {
     /// Markers and waves the paths' limits left out.
     markers_left: u64,
     waves_left: u64,
-    /// The effect group what follows belongs to (0 none) and its effects;
-    /// the groups made, by their key (docs/adr/0226 §2).
-    group: u32,
-    group_json: String,
-    groups: HashMap<String, u32>,
     /// The draw order band of what follows (0 unless an object has its own order).
     band: i32,
     /// A definition being drawn once (`recorder`): what an instance could not draw the same refuses it.
@@ -227,10 +219,10 @@ pub struct BatchSink {
 /// How many styles of a kind are remembered.
 const RECENT: usize = 16;
 
-/// The latest styles seen (with their tile and effect group)
+/// The latest styles seen (with their tile)
 /// and their batches, newest replacing the oldest.
 struct Recent<T> {
-    list: Vec<(T, [f64; 2], u32, usize)>,
+    list: Vec<(T, [f64; 2], usize)>,
     next: usize,
 }
 
@@ -242,15 +234,15 @@ impl<T: PartialEq + Clone> Recent<T> {
         }
     }
 
-    fn find(&self, style: &T, tile: [f64; 2], group: u32) -> Option<usize> {
+    fn find(&self, style: &T, tile: [f64; 2]) -> Option<usize> {
         self.list
             .iter()
-            .find(|(s, t, g, _)| *t == tile && *g == group && s == style)
-            .map(|&(_, _, _, e)| e)
+            .find(|(s, t, _)| *t == tile && s == style)
+            .map(|&(_, _, e)| e)
     }
 
-    fn remember(&mut self, style: &T, tile: [f64; 2], group: u32, e: usize) {
-        let item = (style.clone(), tile, group, e);
+    fn remember(&mut self, style: &T, tile: [f64; 2], e: usize) {
+        let item = (style.clone(), tile, e);
         if self.list.len() < RECENT {
             self.list.push(item);
         } else {
@@ -290,9 +282,6 @@ impl BatchSink {
             hide_strokes: false,
             markers_left: 0,
             waves_left: 0,
-            group: 0,
-            group_json: String::new(),
-            groups: HashMap::new(),
             band: 0,
             recording: false,
             refused: false,
@@ -304,7 +293,7 @@ impl BatchSink {
 
     /// A sink a block definition is drawn into once, from its base point (docs/adr/1063 §2): [`Self::into_def`] gives
     /// its batches unless something of it would not draw the same placed by any similarity (a dash or line type, a
-    /// pattern, a marker, an effect, a scale range).
+    /// pattern, a marker, a scale range).
     pub fn recorder() -> BatchSink {
         let mut s = BatchSink::new(Vec2::new(0.0, 0.0));
         s.recording = true;
@@ -334,7 +323,7 @@ impl BatchSink {
 
     /// The recorded definition's batches, in the order they were met; none when refused.
     pub fn into_def(mut self, id: usize) -> Option<Def> {
-        if self.refused || self.group != 0 {
+        if self.refused {
             return None;
         }
         self.triangulate();
@@ -345,7 +334,7 @@ impl BatchSink {
             if e.data.len() + lods < 6 {
                 continue;
             }
-            if e.tile != [0.0, 0.0] || e.kind == Kind::Marker || e.group != 0 {
+            if e.tile != [0.0, 0.0] || e.kind == Kind::Marker {
                 return None;
             }
             // A far proxy for strokes that draw many segments even at their coarsest level (docs/adr/1065 §2).
@@ -386,9 +375,9 @@ impl BatchSink {
     /// An insert of a recorded definition, placed by the similarity `m` of uniform scale `k` (docs/adr/1063 §2):
     /// each of the definition's batches gets an instance in the batch instanced from it, which draws right after the
     /// batch of its style (where the insert's pieces would have gone).
-    /// False, and nothing drawn, inside an effect group (the insert is then drawn piece by piece).
+    /// False, and nothing drawn, while a definition is recorded (the insert is then drawn piece by piece).
     pub fn instance(&mut self, def: &Arc<Def>, m: &[f64; 6], k: f64) -> bool {
-        if self.group != 0 || self.recording {
+        if self.recording {
             return false;
         }
         self.place(def, m, k);
@@ -430,8 +419,6 @@ impl BatchSink {
                         ],
                         w: b.w,
                         h: b.h,
-                        group: 0,
-                        effect: None,
                         ground: b.ground,
                         raw: b.raw.clone(),
                         sub: 1,
@@ -518,10 +505,9 @@ impl BatchSink {
             key.to_owned()
         };
         let k = format!(
-            "{key}|{}|{}|{}",
+            "{key}|{}|{}",
             number::to_string(tile[0]),
-            number::to_string(tile[1]),
-            self.group
+            number::to_string(tile[1])
         );
         let k = if self.band == 0 {
             k
@@ -551,8 +537,6 @@ impl BatchSink {
             ],
             w: 0.0,
             h: 0.0,
-            group: self.group,
-            effect: (self.group > 0).then(|| self.group_json.clone()),
             ground,
             raw,
             sub: 0,
@@ -599,11 +583,9 @@ impl BatchSink {
         let mut order: Vec<usize> = (0..self.entries.len()).collect();
         order.sort_by(|&a, &b| {
             let (a, b) = (&self.entries[a], &self.entries[b]);
-            // An effect group's batches stay together (docs/adr/0226 §2); 0 is none.
             a.band
                 .cmp(&b.band)
                 .then(a.level.total_cmp(&b.level))
-                .then(a.group.cmp(&b.group))
                 .then(a.kind.cmp(&b.kind))
                 .then(a.order.cmp(&b.order))
                 .then(a.sub.cmp(&b.sub))
@@ -716,13 +698,6 @@ impl BatchSink {
             num(&mut json, e.w);
             json.push_str(",\"h\":");
             num(&mut json, e.h);
-            // Its effect group and effects (docs/adr/0226 §2).
-            if let Some(effect) = &e.effect {
-                json.push_str(",\"group\":");
-                num(&mut json, f64::from(e.group));
-                json.push_str(",\"effect\":");
-                json.push_str(effect);
-            }
             json.push('}');
             let all = || {
                 main.iter()
@@ -863,7 +838,7 @@ impl Sink for BatchSink {
         }
         // An empty path still makes its batch, as before tiles (the batches' order).
         let tile = path.first().map_or([0.0, 0.0], |&p| self.tile_of(p));
-        let e = match self.recent_strokes.find(style, tile, self.group) {
+        let e = match self.recent_strokes.find(style, tile) {
             Some(e) => e,
             None => {
                 let mut key = String::from("s|");
@@ -876,7 +851,7 @@ impl Sink for BatchSink {
                     style.ground && style.width > 0.0,
                     || key[2..].to_string(),
                 );
-                self.recent_strokes.remember(style, tile, self.group, e);
+                self.recent_strokes.remember(style, tile, e);
                 e
             }
         };
@@ -1060,20 +1035,6 @@ impl Sink for BatchSink {
         }
         self.waves_left = self.waves_left.saturating_add(n);
     }
-
-    fn effects(&mut self, spec: Option<&EffectSpec>, level: f64) {
-        let Some(spec) = spec else {
-            self.group = 0;
-            return;
-        };
-        if self.recording {
-            self.refused = true;
-        }
-        let json = spec.json();
-        let next = self.groups.len() as u32 + 1;
-        self.group = *self.groups.entry(group_key(&json, level)).or_insert(next);
-        self.group_json = json;
-    }
 }
 
 impl BatchSink {
@@ -1139,7 +1100,7 @@ impl BatchSink {
             _ => paint,
         };
         let tile = self.tile_of(outer[0]);
-        let e = match self.recent_fills.find(paint, tile, self.group) {
+        let e = match self.recent_fills.find(paint, tile) {
             Some(e) => e,
             None => {
                 let mut key = String::from("f|");
@@ -1152,7 +1113,7 @@ impl BatchSink {
                     paint.ground(),
                     || key[2..].to_string(),
                 );
-                self.recent_fills.remember(paint, tile, self.group, e);
+                self.recent_fills.remember(paint, tile, e);
                 e
             }
         };
@@ -1165,7 +1126,7 @@ impl BatchSink {
 
     fn place_marker(&mut self, style: &MarkerStyle, at: Vec2, angle: f64) {
         let tile = self.tile_of(at);
-        let e = match self.recent_markers.find(style, tile, self.group) {
+        let e = match self.recent_markers.find(style, tile) {
             Some(e) => e,
             None => {
                 let key = style.key();
@@ -1174,7 +1135,7 @@ impl BatchSink {
                     style.write_json(&mut s);
                     s
                 });
-                self.recent_markers.remember(style, tile, self.group, e);
+                self.recent_markers.remember(style, tile, e);
                 e
             }
         };

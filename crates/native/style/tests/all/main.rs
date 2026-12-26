@@ -3,7 +3,6 @@
 //! One binary links once where each file was linked on its own.
 
 mod general_library;
-mod generator_timing;
 mod kstil;
 mod legend;
 mod line_type_timing;

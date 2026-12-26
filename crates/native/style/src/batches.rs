@@ -353,10 +353,6 @@ pub struct StyledBatch {
     pub reach_unit: Unit,
     pub min_scale: Option<f64>,
     pub max_scale: Option<f64>,
-    /// Its effect group (from 1; 0 none) and the group's effects (docs/adr/0226 §2):
-    /// a group's batches are drawn into a picture of their own, then composed.
-    pub group: u32,
-    pub effect: Option<std::sync::Arc<Effect>>,
     /// Logical px per world unit a paper width (a stroke's or a hatch's, paper mm drawn at the plot scale) is held to
     /// on the model screen (docs/adr/0793 §1): zoomed in past the drawing scale the line keeps its paper width instead
     /// of swelling with the world. 0 holds nothing (a sheet, a width on the ground or in px).
@@ -429,16 +425,9 @@ pub struct Instances {
 }
 
 /// What a symbol drawn by its vectors keeps of its marker batch (docs/adr/9208): it draws among the marks, where its
-/// markers drew, and gives their boxes to a mask (docs/adr/0226 §3) as the marker shader placed them.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Mark {
-    /// The marker box's anchor, as the marker batch had it.
-    pub anchor: [f64; 2],
-    /// The box's height over its width: the symbol's own.
-    pub aspect: f64,
-    /// The symbol's first colour gives the boxes; its other colours, drawn over it, have the same.
-    pub boxes: bool,
-}
+/// markers drew.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Mark;
 
 /// An instanced batch's far proxy (docs/adr/1065 §2).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -509,36 +498,6 @@ fn instances_of(d: &Value) -> Option<Instances> {
         proxy,
         mark: None,
     })
-}
-
-/// A shadow as the page draws it (docs/adr/0226 §2): its offset (x right,
-/// y up) and blur in the effect's unit, its colour with its opacity.
-#[derive(Clone, Debug, PartialEq)]
-pub struct ShadowFx {
-    pub dx: f64,
-    pub dy: f64,
-    pub blur: f64,
-    pub color: [f64; 4],
-}
-
-/// A glow as the page draws it: its spread and blur in the effect's unit, its colour with its opacity.
-#[derive(Clone, Debug, PartialEq)]
-pub struct GlowFx {
-    pub spread: f64,
-    pub blur: f64,
-    pub color: [f64; 4],
-}
-
-/// A symbol layer's draw effects as the page draws them (docs/adr/0226 §2):
-/// lengths in `unit` (metres, or CSS px), colours as the view shows them.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Effect {
-    pub unit: Unit,
-    pub shadow: Option<ShadowFx>,
-    pub glow: Option<GlowFx>,
-    pub inner_shadow: Option<ShadowFx>,
-    pub inner_glow: Option<GlowFx>,
-    pub blur: f64,
 }
 
 /// A layer's batches in draw order and their numbers, one after another.

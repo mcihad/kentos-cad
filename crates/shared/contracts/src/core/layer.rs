@@ -65,7 +65,7 @@ pub struct PointStyle {
     pub size: f64,
 }
 
-/// A layer's look. `renderer` (the style engine, docs/STYLE.md) is opaque JSON in v1.
+/// A layer's look: colour, line type, line weight, fill and point symbol.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -86,8 +86,6 @@ pub struct LayerStyle {
     pub point: Option<PointStyle>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pick_interior: Option<bool>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub renderer: Option<serde_json::Value>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -187,8 +185,6 @@ pub fn kind_words(kind: &str) -> &'static str {
         "hatch" => "tarama",
         "insert" => "blok",
         "image" => "resim",
-        "raster" => "raster",
-        "pointcloud" => "nokta bulutu",
         "viewmark" => "görünüm işareti",
         _ => "nesne",
     }
@@ -216,11 +212,6 @@ pub struct LayerNode {
     /// schema (and nothing written). Only a layer has them, never a group.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub fields: Vec<crate::fields::LayerField>,
-    /// How it is composed into the drawing (Katman çizimi, docs/adr/0226 §3,
-    /// §4): opacity, blending mode, the mask it cuts into other layers;
-    /// absent, opaque and normal. Only a layer has it, never a group.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub compose: Option<crate::layer_compose::LayerCompose>,
     /// What the layer holds (docs/adr/0622 §5): points, lines, areas or annotation; absent, any kind. Only a layer
     /// has it, never a group.
     #[serde(default, skip_serializing_if = "Option::is_none")]

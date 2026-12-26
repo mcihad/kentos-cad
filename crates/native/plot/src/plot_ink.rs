@@ -298,23 +298,6 @@ pub(crate) fn render(
     let vector = VectorScale { scale, origin };
     for (id, _, layer) in built {
         let style = resolved.model(id);
-        if layer.batches.iter().any(|b| b.effect.is_some()) {
-            if style.is_some_and(|s| s.join.is_some_and(|j| j != LineJoin::Round))
-                && layer
-                    .batches
-                    .iter()
-                    .any(|b| matches!(b.kind, BatchKind::Stroke { .. }))
-            {
-                return Err("plot_profile_effect_join: Efektli çizginin baskı birleşimini değiştirmek desteklenmiyor; bu katmanın birleşimini Nesneden al yapın veya efekti kaldırın.".into());
-            }
-            if let Some(s) = style {
-                cpu_style(layer, s, scale);
-            }
-            let rgba = paint(w, h, view, &[layer], images)
-                .ok_or("Baskı efekti için bellek ayrılamadı.")?;
-            over(&mut target, &rgba, w, h)?;
-            continue;
-        }
         let batches = std::mem::take(&mut layer.batches);
         for batch in batches {
             layer.batches = vec![batch];

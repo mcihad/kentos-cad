@@ -7,15 +7,14 @@ definitions, and the project library's symbols and assets. Something stays when 
 - a layer, when an object of the drawing is on it, or an object of a definition that stays;
 - a group, when a node under it stays;
 - a definition, when an insert of the drawing places it, or an insert in a definition that stays;
-- a symbol, when an object of the drawing or of a definition that stays draws with it, a layer that stays names it in
-  its style (`ref`), or a template of any library names it (`symbol`, its members' too);
-- an asset, when a symbol that stays (of any library) draws with it, a layer that stays does in its style (`asset`), a
+- a symbol, when an object of the drawing or of a definition that stays draws with it, or a template of any library names it (`symbol`, its members' too);
+- an asset, when a symbol that stays (of any library) draws with it, a
   picture of the drawing shows it (its `asset`, docs/adr/0192 §2), or an object holds it as an embedded photo (its
   `attachments`, docs/adr/0225 §1).
 
 Found is the largest set of those that nothing staying uses: start with all of them and give back, round after round,
 what something staying uses. Locked empty layers are listed too, to be unlocked first; they stay. Removing the checked
-ones takes the same rule over the checked ones alone: one left unchecked may keep others (a layer its symbol, a block
+ones takes the same rule over the checked ones alone: one left unchecked may keep others (a symbol its picture, a block
 its layer). Definitions go in rounds (one an insert in another goes after it), groups deepest first, so each is empty
 when it goes.
 
@@ -125,12 +124,6 @@ def used_by_staying(doc, going):
             continue
         if parent is not None:
             used.add(("groups", parent["id"]))
-        if n["type"] == "layer":
-            renderer = n["style"].get("renderer")
-            for ref in strings_at(renderer, "ref", set()):
-                used.add(("symbols", ref))
-            for asset in strings_at(renderer, "asset", set()):
-                used.add(("assets", asset))
     for it in doc["library"]:
         if it["kind"] == "template":
             for ref in strings_at(it["template"], "symbol", set()):
@@ -217,16 +210,12 @@ def apply(doc, checked):
     return removed, len(asked) - len(going)
 
 
-def style(renderer=None):
-    s = {"color": "fg", "lineType": "continuous", "lineWeight": 0.25}
-    if renderer is not None:
-        s["renderer"] = renderer
-    return s
+STYLE = {"color": "fg", "lineType": "continuous", "lineWeight": 0.25}
 
 
-def node(id_, name, kind="layer", locked=False, children=None, renderer=None):
+def node(id_, name, kind="layer", locked=False, children=None):
     return {"id": id_, "name": name, "type": kind, "visible": True, "locked": locked, "expanded": True,
-            "style": style(renderer), "children": children or []}
+            "style": dict(STYLE), "children": children or []}
 
 
 AGAC = "0190b3a1-0000-7000-8000-000000000001"
@@ -236,8 +225,6 @@ DIREK = "0190b3a1-0000-7000-8000-000000000004"
 
 
 def drawing():
-    lejant_style = {"type": "rules", "rules": [{"id": "r1", "label": "Yol", "symbols": {"line": {"ref": "p-yol"}}}]}
-    inline = {"type": "single", "symbols": {"marker": {"type": "marker", "layers": [{"id": "m1", "type": "svg", "asset": "p-isaret", "size": 3}]}}}
     tree = [
         node("kadastro", "Kadastro", "group", children=[
             node("parsel", "Parsel"),
@@ -252,8 +239,8 @@ def drawing():
         node("altyapi", "Altyapı", "group"),
         node("bitki", "Bitki"),
         node("kapi", "Kapı"),
-        node("lejant", "Lejant", renderer=lejant_style),
-        node("isaret", "İşaret", renderer=inline),
+        node("lejant", "Lejant"),
+        node("isaret", "İşaret"),
         node("yol", "Yol"),
         node("cizim", "Çizim"),
         node("kilitli-grup", "Kilitli grup", "group", locked=True, children=[node("ic", "İç")]),
@@ -288,7 +275,6 @@ def drawing():
         {"id": "p-yaprak-resmi", "kind": "asset", "source": "project", "name": "yaprak.svg"},
         {"id": "p-ok-resmi", "kind": "asset", "source": "project", "name": "ok.svg"},
         {"id": "p-resim", "kind": "asset", "source": "project", "name": "resim.png"},
-        {"id": "p-isaret", "kind": "asset", "source": "project", "name": "işaret.svg"},
         {"id": "p-logo", "kind": "asset", "source": "project", "name": "logo.svg"},
         {"id": "p-yalniz", "kind": "asset", "source": "project", "name": "yalnız.svg"},
         {"id": "p-foto", "kind": "asset", "source": "project", "name": "saha.jpg"},
@@ -321,7 +307,6 @@ def cases():
     applies = []
     for name, checked in [
         ("Bulunanların hepsi işaretli: hepsi gider; bloklar iç içe sırayla, gruplar en derinden", every),
-        ("Lejant işaretsiz: kaldığı için stilindeki Yol çizgisi de kalır", without("layers", "lejant")),
         ("Eski kapı işaretsiz: Kapı katmanı ve Menteşe onun için kalır", without("blocks", KAPI)),
         ("Arşiv / 2019 işaretsiz: Arşiv grubu da kalır, 2020 ve Boş grup gider", without("layers", "y2019")),
         ("Kullanılmayan simge işaretsiz: çizdiği resim.png de kalır", without("symbols", "p-bos")),

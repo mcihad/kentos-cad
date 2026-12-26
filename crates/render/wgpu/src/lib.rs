@@ -38,7 +38,6 @@
 pub mod axes;
 pub mod camera;
 pub mod color;
-pub mod compose;
 pub mod glyphs;
 pub mod layout;
 pub mod precision;
@@ -48,6 +47,7 @@ pub mod scene;
 pub use kentos_render_scene3d as scene3d;
 pub mod settings;
 pub mod shader;
+pub mod single;
 pub mod stats;
 pub mod styled;
 pub mod targets;

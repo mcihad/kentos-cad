@@ -210,7 +210,6 @@ fn node(id: &str, name: &str, style: LayerStyle) -> LayerNode {
         children: Vec::new(),
         snap: None,
         fields: Vec::new(),
-        compose: None,
         derivation: None,
     }
 }

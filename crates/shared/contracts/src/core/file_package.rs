@@ -1,6 +1,6 @@
 //! Paketle (docs/adr/0506): the project with the files it uses, in one folder, so it opens on
-//! another computer. The folder holds the project file and `veri/` with a copy of each linked file (images with their
-//! world files, linked tables, attachments); the copies are named once each, the project's links rewritten to them,
+//! another computer. The folder holds the project file and `veri/` with a copy of each linked file (images,
+//! linked tables, attachments); the copies are named once each, the project's links rewritten to them,
 //! relative to the folder. An address and a missing file are not copied: their links stay
 //! and the answer says each (`package_left`). The
 //! folder is made whole or not at all: written under a temporary name, every copy read back and its SHA-256
@@ -63,10 +63,8 @@ pub struct PackageProject {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum PackagedKind {
-    /// A linked image or raster, or a point cloud's file.
+    /// A linked picture.
     Picture,
-    /// A raster's world file or auxiliary file beside it.
-    Sidecar,
     /// A linked table's file.
     Table,
     /// An object's attachment.

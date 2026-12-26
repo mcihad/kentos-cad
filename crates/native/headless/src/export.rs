@@ -145,8 +145,7 @@ pub fn dxf_input(doc: &Document, chosen: &[(String, Vec<&Entity>)]) -> DxfWriteI
     // parameters and actions.
     let (mut blocks, mut notes) =
         kentos_native_application::block_variants::plain_for_export(doc.blocks(), &mut entities);
-    // Tile hatches (docs/adr/9388): DXF's hatch holds line families only; an SVG's tiles go as a block's inserts, a
-    // raster's as the boundary alone, said.
+    // Tile hatches (docs/adr/9388): DXF's hatch holds line families only; an SVG's tiles go as a block's inserts, an\n    // image's as the boundary alone, said.
     notes.extend(kentos_native_application::hatch_tiles_export::for_export(
         doc,
         &mut entities,

@@ -12,13 +12,11 @@ pub mod cad_marks;
 pub mod changed;
 pub mod compile;
 pub mod fixed;
-pub mod generate;
 mod line_lod;
 pub mod model;
 pub mod place;
 pub mod placed;
 pub mod prim;
-pub mod rules;
 pub mod seen_through;
 
 #[cfg(test)]

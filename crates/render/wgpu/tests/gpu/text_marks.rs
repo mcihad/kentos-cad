@@ -166,8 +166,6 @@ fn layer(text: &str) -> StyledLayer {
         reach_unit: Unit::World,
         min_scale: None,
         max_scale: None,
-        group: 0,
-        effect: None,
         weight_cap: 0.0,
         line_type_loss: None,
         lod: None,
